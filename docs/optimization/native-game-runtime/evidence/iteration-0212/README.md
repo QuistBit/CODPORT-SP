@@ -1,0 +1,35 @@
+# E0214 / iteration0212 — native recommendation gates and selected-row ownership
+
+Parent `e101deb1bad6d784ed8dcd6e193100ef5c82bf89`. Active src `79991b77caad96c7e8fee48d73e122eca62f3bef` / tools `1c3ae2d052ae519de08b765f8184485b6f5f9d46` unchanged. Configuration review remains full `0814942f3eb3123d2328e43bc4ff0b9992f3eece` / src `fdade690f656eafcb17998466dfa11084e643f92` in iteration0211/proposal. No production patch or activation this iteration. Qualified original configure.csv checksum acknowledgement, startup decision/order and the finite native row-selection window. Corrected the earlier archived-settings interpretation: names come from CSV headers and applied values from the chosen CSV row. configure.cfg executes first, followed by those selected values and archive marking; this array path does not restore prior user settings.
+
+## Correction to the previous handoff
+
+The E0209–E0213 shorthand about restoring saved archived settings after configure.cfg was too broad and misidentified the arrays. Complete native42f5d0 dataflow shows header→name array at42f8c0, selected CSV cell→value array at42fb22, then configure.cfg queue/execute at42fd1e/42fd28, selected name/value setters at42fd42 and existing-Cvar flags|ARCHIVE at42fd51. The arrays are **not a user-value snapshot**. This corrects that array-path interpretation; it does not claim complete behavior of the CFG executor or every command inside the resource.
+
+A second rejected interpretation is choosing the numerically best/highest-CPU row. The actual42f9d2 selection window checks candidate eligibility against machine caps, then compares the previously chosen tuple against **current machine caps**, rather than ranking the new tuple against the old. A later eligible lower-CPU row can replace a higher-CPU row; an exact-cap prior choice can suppress replacement. Ten finite native instruction cases establish this behavior. Preserve source row order; do not substitute a sorted or intuitive closest-row algorithm. Full lexer/whole selector semantics and nonfinite numeric domains remain unqualified.
+
+## Native checksum and startup behavior
+
+Complete42f560 reads configure.csv, computes wrapping32-bit `h = h*31337 + sign_extended_int8(byte)`, frees it and passes `(h & 0x0fffffff)+1` to actual4513f0. That function registers **sys_configSum** with default0/flags65. Old0 acknowledges the checksum without prompting or requesting reconfiguration. Equal checksum returns0 without writing. Different nonzero checksum asks MessageBoxA0x44: YES6returns1, other results return0, and the new checksum is acknowledged even on NO/other. Private original5541byte CSV gives239067564. Signed-byte, NUL and wrap cases plus the original resource are exercised; the CSV itself is not distributed.
+
+Actual42ff47..42ffab first handles com_recommendedSet default0/archive1 and checksum choice, optionally calls recommendation(0) and sets recommendedSet1. A separate451540 hardware-change decision can request another recommendation(0). Post-recommendation command-line overrides42ffa3 occur last. Recommendation/hardware/override leaves record only; neither whole recommendation nor real hardware/dialog/CFG execution is implied.
+
+Static full-body observations: CPU cap uses1.02 scaling; system threshold raw<128→128, otherwise raw+8; video threshold has minimum32. Actual hardware collection4514d0 and profile comparison/persistence451540/451640 still require restoration, not substitution with current high/low CPU/video booleans. Native recommendation queues configure.cfg, applies selected CSV values, marks archive, saves hardware/checksum, and optionally queues **snd_restart**, while the current RTCW method chooses four high/low recipe CFGs and optionally vid_restart. These are substantive architectural differences, not a rename.
+
+## Verification and limits
+
+54groups/config plain+hostASan PASS with actual original complete checksum gate/acknowledgement function, startup window and finite row-selection window. All18selected conditional instructions are unchanged. Recording FS/Cvar/localization/dialog/recommendation/hardware leaves, no OS dialog or hardware query. Original instructions are private runtime input and not ASan-instrumented; authored observers are. The selector executes native code without external callbacks on a bounded authored scratch frame; no production scheduler or VM stack is replaced.
+
+Initial authored warnings, incorrect sys_configSum spelling and an invalid differing-checksum sentinel were corrected. The original selector rejected the initial highest-CPU expectation; that is retained as a rejected interpretation, not a native-code failure or justification to change its operands. Accepted receipts are recommend-v6. [Contract/source ranges](RECOMMENDATION_CONTRACT.json), [branch preservation](CONTROL_FLOW_AUDIT.json), [receipts](validation-summary.json).
+
+Private package inventory contains one configure.csv and two configure.cfg versions; [metadata](RESOURCE_METADATA.json) contains only hashes/shape. Python CSV was used for metadata only, not as the native parser or runtime VFS acceptance. No resource bytes, original instruction bytes or disassembly are distributed.
+
+No production code changed. E0213 configuration source/ENGINE/DLL hashes, Windows bridge, native server owner, OFF sound and E0185 artifacts are unchanged and reused. No redundant module rebuild, game/full Training/device retry, speed or campaign claim. Full native CSV lexer/session state and hardware/profile producers are concrete remaining dependencies; no guessed registration or unused helper was added to simulate completion.
+
+Reproduce in configured x86 MSVC developer environment with private original image and CSV:
+
+```text
+python docs/optimization/native-game-runtime/evidence/iteration-0212/run_recommendation.py --root . --image <private-ENGINE-memory-image.bin> --csv <private-original-configure.csv> --build-dir <fresh-output>
+```
+
+Add `--asan` for host ASan. Next: P9M2A4B restore the native CSV/hardware recommendation pipeline in finite connected parts. First qualify the actual43f840 CSV lexer/session CSV mode and its row/header/error handling using the private original configure.csv; preserve asset row order and E0214 cap-based selection, do not sort or invent a best-row rule. Bind the real4514d0 hardware collector and451540/451640 profile-change/persistence consumers before replacing the current RTCW recipes; high/low CPU booleans are not equivalent hardware data. Then implement the smallest complete common/Windows consumer with configure.cfg→selected CSV values→archive/profile save→optional snd_restart and post-recommendation overrides42ffa3. The arrays are selected CSV values, not a saved user-settings snapshot. Reuse E0214 checksum/dialog/startup/selector54groups/18branches and unchanged E0213 Windows bridge29groups/2ENGINE TUs/modules; no repeated CFG census/export/device/GUI tests. Keep iteration0211 proposal review-only, server owner/OFF sound/E0185 unchanged.

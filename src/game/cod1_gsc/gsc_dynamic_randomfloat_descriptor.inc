@@ -7,7 +7,7 @@ static int dynamic_randomfloat_argument(const GscProgram *g,int index,int depth)
     if(!g||index<0||index>=g->expr_count||depth>48)return 0;
     e=&g->expr[index];
     switch(e->kind) {
-      case E_NUMBER:return float_arithmetic_literal_bits(g,index,&bits)||randomfloat_literal_bits(g,index,&bits);
+      case E_NUMBER:return float32_randomfloat_literal_bits(g,index,&bits)||float_arithmetic_literal_bits(g,index,&bits)||randomfloat_literal_bits(g,index,&bits);
       case E_STRING:case E_LOCALIZED_STRING:case E_VECTOR:case E_EMPTY_ARRAY:
       case E_FUNC_REF:case E_ANIM_REF:case E_ANIMTREE_VALUE:
       case E_RAW_STRING:case E_RAW_LOCALIZED_STRING:case E_THREAD_CALL:return 0;

@@ -1,0 +1,391 @@
+{
+  "schema": 1,
+  "experiment": "E0068",
+  "iteration": "0066",
+  "profile": "exposedcombat",
+  "status": "bounded_archive_layer_resource_metadata",
+  "source_parent": "af7ab6ed93c556b453069de592baf6191fa05d18",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "previous_census": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\delta-census.json",
+    "bytes": 40557,
+    "sha256": "7145aa77530bd463ff567ff004d3bb24d985bab713f396f1bcb2cb4abfb4f66a"
+  },
+  "previous_resource_schema": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\corner-resource-identities.json",
+    "bytes": 5585,
+    "sha256": "77d11c0d9d16aced612deb50ad3099f82960460f867b924c9d469be6c83f7ada"
+  },
+  "finite_leaf_reference": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0048\\next-site-summary.json",
+    "bytes": 3756,
+    "sha256": "b3878ae106c2ae639864aab8043f2968519917b819d0d1f685d982e70f1fcfa4"
+  },
+  "conditional_source_reference": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0065\\conditional-source-check.json",
+    "bytes": 3487,
+    "sha256": "e40f3876fe06dc9bdf0ebacfdc14c19dc701c4d1588956a4ea467a1725be0f91"
+  },
+  "VFS_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\files.c",
+    "bytes": 95260,
+    "sha256": "454fb92f8db5e037028e578b2f77b77714dd4aff5495c41b8f7ad4e291ddcaea"
+  },
+  "decoder_header_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\cod1_actor_root14.h",
+    "bytes": 9405,
+    "sha256": "010af2392af99040741b91ab317bc30bbe3d30e942be4093bcaf9091c837d8b9"
+  },
+  "scope": "Only seven exact resource keys searched across current known16 archive central directories; ATR and six XAnim payloads read in memory for identities and nine-byte v14 header metadata only. Reuses saved declaration/winner records; no campaign, GetMoveDelta, Corner, cache or GSC census.",
+  "archive_count": 16,
+  "current_archive_filename_set_matches_E42": true,
+  "winning_containers_before_after": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    }
+  ],
+  "winning_container_pins_match_saved_E42": true,
+  "resources": [
+    {
+      "key": "animtrees/generic_human.atr",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+          "archive_order": 10,
+          "member": "animtrees/generic_human.atr",
+          "bytes": 82787,
+          "CRC32": "ca4e05d0"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+        "archive_order": 10,
+        "member": "animtrees/generic_human.atr",
+        "bytes": 82787,
+        "CRC32": "ca4e05d0",
+        "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+      },
+      "container_stable_before_after": true,
+      "current_ATR_identity_matches_saved_E47": true
+    },
+    {
+      "key": "xanim/stand_shoot_jump_left",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/stand_shoot_jump_left",
+          "bytes": 3873,
+          "CRC32": "705199c0"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/stand_shoot_jump_left",
+        "bytes": 3873,
+        "CRC32": "705199c0",
+        "sha256": "1400d9c242fb44d98f415c3de00ff5071948328dc6dc18b4b6ceda389362d257"
+      },
+      "container_stable_before_after": true,
+      "name": "stand_shoot_jump_left",
+      "header_metadata": {
+        "version": 14,
+        "frames": 36,
+        "bones": 55,
+        "flags": 2,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": false
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "stand_shoot_jump_left",
+        "ordinal": 223,
+        "parent": 75,
+        "branch": false,
+        "flags": []
+      },
+      "catalog_leaf_exists_in_saved_matching_ATR": true,
+      "current_winner_matches_saved_E42": true,
+      "header_within_current_decoder_admission": true,
+      "root_track_flag_present": true,
+      "production_catalog_or_decoder_executed": false
+    },
+    {
+      "key": "xanim/stand_shoot_jump_right",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/stand_shoot_jump_right",
+          "bytes": 3860,
+          "CRC32": "dee7bebb"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/stand_shoot_jump_right",
+        "bytes": 3860,
+        "CRC32": "dee7bebb",
+        "sha256": "ed206b58273f254c399af79211d0288f43ea2a42d01fb9fe4cc56be06b150eb6"
+      },
+      "container_stable_before_after": true,
+      "name": "stand_shoot_jump_right",
+      "header_metadata": {
+        "version": 14,
+        "frames": 30,
+        "bones": 55,
+        "flags": 2,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": false
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "stand_shoot_jump_right",
+        "ordinal": 224,
+        "parent": 75,
+        "branch": false,
+        "flags": []
+      },
+      "catalog_leaf_exists_in_saved_matching_ATR": true,
+      "current_winner_matches_saved_E42": true,
+      "header_within_current_decoder_admission": true,
+      "root_track_flag_present": true,
+      "production_catalog_or_decoder_executed": false
+    },
+    {
+      "key": "xanim/stand_shoot_walk_left",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/stand_shoot_walk_left",
+          "bytes": 2652,
+          "CRC32": "c4fe68e8"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/stand_shoot_walk_left",
+        "bytes": 2652,
+        "CRC32": "c4fe68e8",
+        "sha256": "d6368976d947cbdaa0ba99e4a3d3870b89eb073c6e663738ecb40ad528bad3af"
+      },
+      "container_stable_before_after": true,
+      "name": "stand_shoot_walk_left",
+      "header_metadata": {
+        "version": 14,
+        "frames": 20,
+        "bones": 55,
+        "flags": 3,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": true
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "stand_shoot_walk_left",
+        "ordinal": 198,
+        "parent": 196,
+        "branch": false,
+        "flags": []
+      },
+      "catalog_leaf_exists_in_saved_matching_ATR": true,
+      "current_winner_matches_saved_E42": true,
+      "header_within_current_decoder_admission": true,
+      "root_track_flag_present": true,
+      "production_catalog_or_decoder_executed": false
+    },
+    {
+      "key": "xanim/stand_shoot_walk_right",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/stand_shoot_walk_right",
+          "bytes": 2787,
+          "CRC32": "e54295c3"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/stand_shoot_walk_right",
+        "bytes": 2787,
+        "CRC32": "e54295c3",
+        "sha256": "a35d2ba771598823094ae6e6e921da4f5c088de81a6c0bf903980fadf31f2339"
+      },
+      "container_stable_before_after": true,
+      "name": "stand_shoot_walk_right",
+      "header_metadata": {
+        "version": 14,
+        "frames": 22,
+        "bones": 55,
+        "flags": 3,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": true
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "stand_shoot_walk_right",
+        "ordinal": 199,
+        "parent": 196,
+        "branch": false,
+        "flags": []
+      },
+      "catalog_leaf_exists_in_saved_matching_ATR": true,
+      "current_winner_matches_saved_E42": true,
+      "header_within_current_decoder_admission": true,
+      "root_track_flag_present": true,
+      "production_catalog_or_decoder_executed": false
+    },
+    {
+      "key": "xanim/stand_shoot_run_left",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/stand_shoot_run_left",
+          "bytes": 2804,
+          "CRC32": "ad93c3b5"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/stand_shoot_run_left",
+        "bytes": 2804,
+        "CRC32": "ad93c3b5",
+        "sha256": "d21ddbc342dbf40d6dc9d76ed2b01bc120ef3df88026513ae45c58c6e0f8eb33"
+      },
+      "container_stable_before_after": true,
+      "name": "stand_shoot_run_left",
+      "header_metadata": {
+        "version": 14,
+        "frames": 18,
+        "bones": 55,
+        "flags": 3,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": true
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "stand_shoot_run_left",
+        "ordinal": 189,
+        "parent": 186,
+        "branch": false,
+        "flags": []
+      },
+      "catalog_leaf_exists_in_saved_matching_ATR": true,
+      "current_winner_matches_saved_E42": true,
+      "header_within_current_decoder_admission": true,
+      "root_track_flag_present": true,
+      "production_catalog_or_decoder_executed": false
+    },
+    {
+      "key": "xanim/stand_shoot_run_right",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/stand_shoot_run_right",
+          "bytes": 3638,
+          "CRC32": "52b55cbf"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/stand_shoot_run_right",
+        "bytes": 3638,
+        "CRC32": "52b55cbf",
+        "sha256": "56d328e053269e6d9fbf3cccadaf472bfb616ebf23729a2331c80dd5366034c5"
+      },
+      "container_stable_before_after": true,
+      "name": "stand_shoot_run_right",
+      "header_metadata": {
+        "version": 14,
+        "frames": 19,
+        "bones": 55,
+        "flags": 3,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": true
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "stand_shoot_run_right",
+        "ordinal": 190,
+        "parent": 186,
+        "branch": false,
+        "flags": []
+      },
+      "catalog_leaf_exists_in_saved_matching_ATR": true,
+      "current_winner_matches_saved_E42": true,
+      "header_within_current_decoder_admission": true,
+      "root_track_flag_present": true,
+      "production_catalog_or_decoder_executed": false
+    }
+  ],
+  "catalog_leaf_existence_flags": [
+    {
+      "name": "stand_shoot_jump_left",
+      "exists_in_saved_matching_ATR": true,
+      "branch": false,
+      "flags": []
+    },
+    {
+      "name": "stand_shoot_jump_right",
+      "exists_in_saved_matching_ATR": true,
+      "branch": false,
+      "flags": []
+    },
+    {
+      "name": "stand_shoot_walk_left",
+      "exists_in_saved_matching_ATR": true,
+      "branch": false,
+      "flags": []
+    },
+    {
+      "name": "stand_shoot_walk_right",
+      "exists_in_saved_matching_ATR": true,
+      "branch": false,
+      "flags": []
+    },
+    {
+      "name": "stand_shoot_run_left",
+      "exists_in_saved_matching_ATR": true,
+      "branch": false,
+      "flags": []
+    },
+    {
+      "name": "stand_shoot_run_right",
+      "exists_in_saved_matching_ATR": true,
+      "branch": false,
+      "flags": []
+    }
+  ],
+  "missing_selected_keys": [],
+  "header_or_root_flag_blockers": [],
+  "finite_flow_authority": "Exactly six saved E0050 defined leaf names plus E0067 conditional initialized domain; no new native-init, global cache/alias/reflection or VM argument closure.",
+  "native_jobs": 0,
+  "production_edits": 0,
+  "original_GSC_reads": 0,
+  "original_resource_unique_keys_read_in_memory": 7,
+  "original_resource_payload_read_operations": 14,
+  "payload_read_operation_scope": "Seven preliminary exact-key identity/header reads plus seven before/after-container-pinned sealing reads; no payload file was written.",
+  "original_payloads_written": false,
+  "original_payloads_embedded": false,
+  "actual_production_decode_acceptance": false,
+  "actual_production_catalog_acceptance": false,
+  "original_numeric_equivalence_acceptance": false,
+  "live_GAME_or_Actor_acceptance": false,
+  "limit": "Archive-layer winners only; current loose/profile/mounted overrides are outside this isolated component. Full16 container rechecks and actual production decoder/DATA execution belong to the runner. Header admission/root flag does not validate the full root track."
+}

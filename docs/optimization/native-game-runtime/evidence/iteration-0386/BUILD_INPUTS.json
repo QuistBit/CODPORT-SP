@@ -1,0 +1,116 @@
+{
+  "source_head": "d1355974c02a67d1c887f8f8a19671735dcf8dae",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "active_tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "top_layers_canonical": {
+    "iteration-0337/campaign-entry.patch": {
+      "bytes": 15205,
+      "sha256": "a7ff12ff3a0f0ae02fffa637551c52810485307eaca06b3559e90ac4797bff60"
+    },
+    "iteration-0384/native-held-grenade.patch": {
+      "bytes": 26132,
+      "sha256": "e669e8aaee492bcc3890eaa7f7fbbafae895a9dd0cc179c92d309ccd156968f9"
+    },
+    "iteration-0386/actor-grenade-methods.patch": {
+      "bytes": 52706,
+      "sha256": "d6333be91adc5cf13491e3c0e4cd5240e68ba5c86896f57268faa63a8d325d15"
+    }
+  },
+  "candidate_modified_compiler_inputs": {
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "bytes": 511990,
+      "sha256": "f5f36b3d55e2e56dba1fb9850ab6b5f434dd4c12a561ce62f9d62e13e7d48677"
+    },
+    "src/game/cod1_gsc/gsc_fixture.h": {
+      "bytes": 191837,
+      "sha256": "94db47f49b6336a522f48dba0d041e1f48721904f399b7c4c9fd9d5c0d3b799f"
+    },
+    "src/game/cod1_gsc/gsc_session.c": {
+      "bytes": 216295,
+      "sha256": "3aee0554aa7bb1fc8cb04f397262977d4f01e2f8a700cb101ac3c9c9cdbec1e0"
+    },
+    "src/game/cod1_gsc/gsc_session.h": {
+      "bytes": 72242,
+      "sha256": "94b299181c19d1127e75d0234ffb805659e79810648f2535d938d465b84f0af7"
+    },
+    "src/game/cod1_gsc/gsc_session_actor_grenade.inc": {
+      "bytes": 6930,
+      "sha256": "1fa8fdd495a1563e5ac6685d47ff4d4aefc43a2f65dd1a563c2e0e0b51c3c7a3"
+    },
+    "src/game/cod1_gsc/gsc_session_modules.inc": {
+      "bytes": 24146,
+      "sha256": "f8d0be57a820af9e6ad26a64df1a73d7b2b85ad424aa8feaea16f0b3d2fc99fe"
+    },
+    "src/game/cod1_gsc/gsc_stack_host.inc": {
+      "bytes": 11267,
+      "sha256": "f64804542658d94c066540b28830be9b0ddc6b3dca66ecd78ce06dbbdda333c2"
+    },
+    "src/game/cod1_gsc/gsc_vm_actor_grenade.inc": {
+      "bytes": 5382,
+      "sha256": "d891a33609113585811c66ecd4794acb68645b5e825600bbf4f88e9012b95bc3"
+    },
+    "src/game/cod1_gsc/gsc_vm_results.inc": {
+      "bytes": 83316,
+      "sha256": "be92f2d476806a6950f006296e109db2aa1d196e97060c42b6c252802eb36fc3"
+    },
+    "src/game/g_cod1_actor_grenade.h": {
+      "bytes": 2560,
+      "sha256": "7c0f9a4df4f8abcd3237440a43eb1a248d42f4623f406e8a9b4480c03c1f0707"
+    },
+    "src/game/gsc_host/g_cod1_actor_grenade.inc": {
+      "bytes": 44934,
+      "sha256": "b80367b3e8273025b544c0f2fb0b7fadec232901b8ec414268988e5cb71098e4"
+    },
+    "src/game/gsc_host/g_cod1_actor_grenade_game.inc": {
+      "bytes": 2298,
+      "sha256": "e55141d1acd24d8fea9f4ef2923bbd833bb5c2c7e3225ebba190fe5b841f21a1"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "bytes": 192845,
+      "sha256": "be8a8a5542713ab1f19abe054ba58a3c27bd00b0cc333c77ae6c4ba51c541392"
+    }
+  },
+  "products": {
+    "WolfSP.exe": {
+      "bytes": 2004480,
+      "sha256": "84b3419c9c6fd8653bfea89d29e7de8a7a180e338ef8185c3d60088e02ea5922"
+    },
+    "qagamex86.dll": {
+      "bytes": 4166144,
+      "sha256": "0822ae83cc6d7b5d995545ca2e975a3177bd07a70e5b69d41625a5d58e1d9b53"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "game": {
+    "translation_units": 60,
+    "warning_count": 2090,
+    "implicit_warning_count": 0
+  },
+  "botlib": {
+    "translation_units": 29,
+    "warning_count": 16,
+    "implicit_warning_count": 0
+  },
+  "renderer": {
+    "translation_units": 97,
+    "warning_count": 13,
+    "implicit_warning_count": 0
+  },
+  "splines": {
+    "translation_units": 8,
+    "warning_count": 0,
+    "implicit_warning_count": 0
+  },
+  "wolf": {
+    "translation_units": 62,
+    "warning_count": 10,
+    "implicit_warning_count": 0
+  }
+}

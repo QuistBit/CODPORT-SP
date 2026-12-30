@@ -63,6 +63,13 @@ typedef struct {
 #include "../../qcommon/cod1_actor_perception14.h"
 typedef struct { uint64_t serial;GscEntityRef owner; } Cod1ObservationTarget;
 typedef struct {
+    uint32_t since;
+    GscEntityRef source;
+    vec2_t normal;
+    float limit;
+    int friendly;
+} Cod1ActorSuppressionPlane;
+typedef struct {
     int32_t activation;
     uint64_t serial;
     GscEntityRef owner;
@@ -79,6 +86,7 @@ typedef struct {
     int towerGoalTick;
     struct {GscEntityRef brush;uint64_t frame;int tick;} towerTouch;
     cod1ActorLocalDefaults_t defaults;
+    Cod1ActorSuppressionPlane suppressionPlanes[4];
     /* One allocation-owned projection of native DWORD264/1170. Original
      * C490 clears all122C bytes before4D710; neither is a ready flag. The
      * actual reserve/reset/retire whole-record clear owns their lifetime.
@@ -181,6 +189,8 @@ typedef struct {
      * storage follows this same reserve/reset/retire lifetime and enemy owner.
      * No expired-event or enemy-transition producer is silently simulated. */
     int32_t nativeEnemyDeadline38;
+    /* Sentient +3C. One reference per owner, cleared on retirement. */
+    uint32_t nativeAttackers3c;
 } cod1SentientRecord_t;
 static cod1ActorRecord_t cod1Actors[COD1_ACTOR_CAPACITY];
 static cod1SentientRecord_t cod1Sentients[COD1_SENTIENT_CAPACITY];
@@ -277,6 +287,58 @@ static int32_t ActorRetirementStamp( int32_t *counter ) {
     if ( *counter > INT32_MIN ) --*counter;
     return *counter;
 }
+static int32_t ActorThreatSigned(uint32_t n){
+ int32_t v;memcpy(&v,&n,4);return v;
+}
+static int ActorThreatTimer(cod1ActorScriptedController_t*m){
+ int32_t minimum=ActorThreatSigned((uint32_t)level.time+500u);
+ if(m->timer34>=minimum)return 1;
+ if(!m->revision||m->revision>=UINT64_MAX-1)return 0;
+ m->timer34=minimum;++m->revision;return 1;
+}
+/* Actor retirement and expiry have different effects. Expiry preserves the
+ * source for the next selection. Retirement invalidates every matching source,
+ * including an expired row. The geometric plane and observation tail survive. */
+static void ActorThreatRelease(cod1SentientRecord_t *retiring,
+                               cod1SentientRecord_t *other, uint32_t otherIndex,
+                               uint32_t retiringIndex) {
+    cod1ActorRecord_t *observer;
+    unsigned i;
+
+    if (ActorRefEqual(&retiring->enemy, &other->owner) && other->nativeAttackers3c)
+        --other->nativeAttackers3c;
+    if (other->kind != COD1_ACTOR_LEASE_ACTOR) {
+        if (ActorRefEqual(&other->enemy, &retiring->owner))
+            memset(&other->enemy, 0, sizeof(other->enemy));
+        return;
+    }
+    if (other->actorIndex >= COD1_ACTOR_CAPACITY) return;
+    observer = cod1Actors + other->actorIndex;
+    /* A reused pool slot must never receive another Actor's cleanup. */
+    if (observer->activation < 0 || observer->sentientIndex != otherIndex ||
+        observer->serial != other->serial ||
+        !ActorRefEqual(&observer->owner, &other->owner)) return;
+
+    observer->observations.row[retiringIndex].word[0] = 0;
+    memset(observer->observationTargets + retiringIndex, 0,
+           sizeof(observer->observationTargets[retiringIndex]));
+    for (i = 0; i < sizeof(observer->suppressionPlanes) / sizeof(observer->suppressionPlanes[0]); ++i) {
+        Cod1ActorSuppressionPlane *plane = observer->suppressionPlanes + i;
+        if (!ActorRefEqual(&plane->source, &retiring->owner)) continue;
+        plane->since = 0;
+        memset(&plane->source, 0, sizeof(plane->source));
+        plane->friendly = 0;
+    }
+    if (ActorRefEqual(&observer->favoriteEnemy10f8, &retiring->owner))
+        memset(&observer->favoriteEnemy10f8, 0, sizeof(observer->favoriteEnemy10f8));
+    if (ActorRefEqual(&other->enemy, &retiring->owner)) {
+        if (retiring->nativeAttackers3c) --retiring->nativeAttackers3c;
+        memset(&other->enemy, 0, sizeof(other->enemy));
+        other->nativeEnemyDeadline38 = 0;
+        if (other->defaults.team == 2 && !ActorThreatTimer(&observer->scriptedController))
+            observer->scriptedController.invalid = 1;
+    }
+}
 static void ActorRetireSentient( uint32_t index ) {
     cod1SentientRecord_t *s = &cod1Sentients[index];
     unsigned i;
@@ -290,11 +352,7 @@ static void ActorRetireSentient( uint32_t index ) {
                 other->rawGoal.entityGoal=s->rawGoal.entityGoal;
             else memset(&other->rawGoal.entityGoal,0,sizeof(other->rawGoal.entityGoal));
         }
-        if(other->kind==COD1_ACTOR_LEASE_ACTOR && other->actorIndex<COD1_ACTOR_CAPACITY){
-            cod1ActorRecord_t *observer=cod1Actors+other->actorIndex;
-            observer->observations.row[index].word[0]=0;
-            memset(observer->observationTargets+index,0,sizeof(observer->observationTargets[index]));
-        }
+        ActorThreatRelease(s, other, i, index);
     }
     if ( s->owner.slot < MAX_GENTITIES &&
          cod1SentientByEntity[s->owner.slot] == index + 1 )

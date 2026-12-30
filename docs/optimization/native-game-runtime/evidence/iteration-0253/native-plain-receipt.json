@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "asan_host": false,
+  "native_machine_code_instrumented": false,
+  "fixture_sha256": "930ccc7f5629b4846ee6a5dd063e433a71d087660a1883269e191ec64735431b",
+  "relocations_sha256": "52b189467b4bbc4127a62a4d1a714d5a4c2e40ed4e31bfb807363cd9f26e00a3",
+  "exe_sha256": "41574c4ceda86b938cedcaddf32b380cf59623926198f54a121390fb457b7799",
+  "compiled_relocation_table_exact": true,
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_bytes_published": false,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/MT",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0253\\native_entity_object_test.c",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain\\native.exe",
+        "/link",
+        "/BASE:0x10000000",
+        "/DYNAMICBASE:NO",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.0328153998125345,
+      "user_cpu_seconds": 0.625,
+      "kernel_cpu_seconds": 0.234375,
+      "cpu_seconds": 0.859375,
+      "peak_working_set_bytes": 25927680,
+      "peak_pagefile_bytes": 20451328,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain\\native.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.11007789988070726,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 27107328,
+      "peak_pagefile_bytes": 22261760,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0253\\native-v6-plain\\run.stderr.log"
+    }
+  ],
+  "result": "NATIVE_ENTITY original_image=private exact_operand_relocation=PASS native_control_flow_unchanged=1\nNATIVE_ENTITY MT_init=PASS\nNATIVE_ENTITY VM_init=PASS\nNATIVE_ENTITY class_init=PASS\nNATIVE_ENTITY aliases=1 old=6 fresh=7 dead_kind=17 old_extra_refs=0 cache_detached=PASS replacement_distinct=PASS\nNATIVE_ENTITY aliases=1 last_Value_release=PASS actual_row_reuse=PASS current_entity_preserved=PASS\nNATIVE_ENTITY MT_init=PASS\nNATIVE_ENTITY VM_init=PASS\nNATIVE_ENTITY class_init=PASS\nNATIVE_ENTITY aliases=2 old=6 fresh=7 dead_kind=17 old_extra_refs=1 cache_detached=PASS replacement_distinct=PASS\nNATIVE_ENTITY aliases=2 last_Value_release=PASS actual_row_reuse=PASS current_entity_preserved=PASS\nPASS native_entity_object cases=2 real_initializers=1 native_control_flow_unchanged=1 complete_notify_graph=UNTESTED\n"
+}

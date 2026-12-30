@@ -38,8 +38,15 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/bg_cod1_inventory.h"
 
 static pmove_t cg_pmove;
+#ifdef CG_COD1_LINK_PREDICTION
+#include "cg_cod1_link_prediction.inc"
+#endif
 
 static int cg_numSolidEntities;
+
+/* Read the same collision list used by CG_ClipMoveToEntities. No extra
+ * work or changes to prediction when the range is not being sampled. */
+int CG_Cod1RenderTestSolidCount(void) { return cg_numSolidEntities; }
 static centity_t   *cg_solidEntities[MAX_ENTITIES_IN_SNAPSHOT];
 static int cg_numTriggerEntities;
 static centity_t   *cg_triggerEntities[MAX_ENTITIES_IN_SNAPSHOT];
@@ -316,13 +323,15 @@ static void CG_TouchItem( centity_t *cent ) {
 		return;
 	}
 
-//----(SA) wolf -- not allowing this for single player games
-//	if( cgs.gametype == GT_SINGLE_PLAYER) {
-//		return;
-//	}
+	/* CoD resolves a pickup against server-owned slots, clip and reserve
+	 * counts and the use target. A local RTCW touch cannot consume it. */
+	if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+	     cent->currentState.modelindex > 0 && cent->currentState.modelindex < bg_numItems &&
+	     bg_itemlist[cent->currentState.modelindex].giType == IT_WEAPON ) return;
 
 //----(SA) autoactivate
-	if ( !cg_autoactivate.integer ) {
+	if ( !cg_autoactivate.integer ||
+         (cgs.gametype==GT_SINGLE_PLAYER && (cg.predictedPlayerState.stats[STAT_COD1_MODE]&COD1_BLOCK_AUTO_PICKUP)) ) {
 		return;
 	}
 //----(SA) end
@@ -517,6 +526,34 @@ static qboolean CG_ReadPredictionCommands( int cmdNum, usercmd_t *cmd, usercmd_t
 }
 
 
+/* Manual USE can reach a health kit beyond the automatic contact
+ * volume. A pickup can therefore arrive unpredicted with the last
+ * acknowledged command, just like a weapon. Only admit new slots in
+ * this local player's lifetime; a predicted touch already owns its slot. */
+static qboolean CG_Cod1NewNativePickup(const playerState_t *ps,const playerState_t *old) {
+    int i,slot,event;
+    if (!cgs.cod1MapEntities || cgs.gametype != GT_SINGLE_PLAYER || cg.mapRestart ||
+        ps->clientNum != cg.clientNum || old->clientNum != ps->clientNum ||
+        old->persistant[PERS_SPAWN_COUNT] != ps->persistant[PERS_SPAWN_COUNT] ||
+        old->aiChar || ps->aiChar || (ps->pm_flags & PMF_FOLLOW) ||
+        ps->pm_type == PM_INTERMISSION || ps->persistant[PERS_TEAM] == TEAM_SPECTATOR ||
+        old->stats[STAT_HEALTH] <= 0 || ps->stats[STAT_HEALTH] <= 0 ||
+        ps->commandTime < old->commandTime || old->eventSequence < 0 ||
+        ps->eventSequence <= old->eventSequence) return qfalse;
+    i = ps->eventSequence - MAX_EVENTS;
+    if (i < old->eventSequence) i = old->eventSequence;
+    for (; i < ps->eventSequence; ++i) {
+        slot = i & (MAX_EVENTS - 1);
+        event = ps->events[slot];
+        if ((event == EV_ITEM_PICKUP || event == EV_ITEM_PICKUP_QUIET) &&
+            CG_Cod1AliasPickupItem(ps->eventParms[slot])) return qtrue;
+        if ((event == EV_COD1_WEAPON_AMMO_PICKUP || event == EV_COD1_WEAPON_AMMO_PICKUP_QUIET) &&
+            CG_Cod1WeaponPickupItem(ps->eventParms[slot])) return qtrue;
+    }
+    return qfalse;
+}
+
+
 /*
 =================
 CG_PredictPlayerState
@@ -553,6 +590,10 @@ void CG_PredictPlayerState( void ) {
 	vec3_t deltaAngles;
 	usercmd_t previousRawCmd;
 	qboolean previousRawValid = qfalse;
+	snapshot_t *predictionFrame;
+#ifdef CG_COD1_LINK_PREDICTION
+	cgCod1LinkRead_t bound = {0};
+#endif
 
 	cg.hyperspace = qfalse; // will be set if touching a trigger_teleport
 
@@ -573,7 +614,14 @@ void CG_PredictPlayerState( void ) {
 	// non-predicting local movement will grab the latest angles
 	if ( cg_nopredict.integer || cg_synchronousClients.integer
 		 || ( cg.snap->ps.eFlags & EF_MG42_ACTIVE ) ) { // RF, somewhat of a hack, but just disable prediction if on MG42, since it's just not very prediction friendly
-		CG_InterpolatePlayerState( qtrue );
+		/* In the automated USE replay GAME supplies the only usercmd.
+		 * CL's idle local command is unrelated. Interpolate the accepted
+		 * view exactly as in demo playback, without inventing a command. */
+		qboolean replay = cg_synchronousClients.integer && cg.cod1ActorDropPlayback &&
+		                  cgs.localServer && cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+		                  cg.snap->ps.clientNum == cg.clientNum && cg.snap->ps.pm_type == PM_NORMAL &&
+		                  !( cg.snap->ps.eFlags & EF_MG42_ACTIVE );
+		CG_InterpolatePlayerState( replay ? qfalse : qtrue );
 		return;
 	}
 
@@ -630,13 +678,13 @@ void CG_PredictPlayerState( void ) {
 	// the server time is beyond our current cg.time,
 	// because predicted player positions are going to
 	// be ahead of everything else anyway
-	if ( cg.nextSnap && !cg.nextFrameTeleport && !cg.thisFrameTeleport ) {
-		cg.predictedPlayerState = cg.nextSnap->ps;
-		cg.physicsTime = cg.nextSnap->serverTime;
-	} else {
-		cg.predictedPlayerState = cg.snap->ps;
-		cg.physicsTime = cg.snap->serverTime;
-	}
+	predictionFrame = cg.nextSnap && !cg.nextFrameTeleport && !cg.thisFrameTeleport
+		? cg.nextSnap : cg.snap;
+	cg.predictedPlayerState = predictionFrame->ps;
+	cg.physicsTime = predictionFrame->serverTime;
+#ifdef CG_COD1_LINK_PREDICTION
+	if ( !CG_Cod1LinkBegin( &bound, predictionFrame ) ) return;
+#endif
 
 	if ( pmove_msec.integer < 8 ) {
 		trap_Cvar_Set( "pmove_msec", "8" );
@@ -676,7 +724,14 @@ void CG_PredictPlayerState( void ) {
 		}
 
 		if ( cg_pmove.pmove_fixed ) {
-			PM_UpdateViewAngles( cg_pmove.ps, &cg_pmove.cmd, CG_Trace );
+#ifdef CG_COD1_LINK_PREDICTION
+			if ( bound.frame ) {
+				if ( !CG_Cod1LinkStep( &bound, 1 ) ) return;
+			} else
+#endif
+			{
+				PM_UpdateViewAngles( cg_pmove.ps, &cg_pmove.cmd, CG_Trace );
+			}
 		}
 
 		// don't do anything if the time is before the snapshot player time
@@ -700,7 +755,11 @@ void CG_PredictPlayerState( void ) {
 		// from the snapshot, but on a wan we will have
 		// to predict several commands to get to the point
 		// we want to compare
-		if ( cg.predictedPlayerState.commandTime == oldPlayerState.commandTime ) {
+		if ( cg.predictedPlayerState.commandTime == oldPlayerState.commandTime
+#ifdef CG_COD1_LINK_PREDICTION
+			 && ( !bound.frame || cg.thisFrameTeleport )
+#endif
+			 ) {
 			vec3_t delta;
 			float len;
 
@@ -776,7 +835,14 @@ void CG_PredictPlayerState( void ) {
 			}
 		}
 
-		Pmove( &cg_pmove );
+#ifdef CG_COD1_LINK_PREDICTION
+		if ( bound.frame ) {
+			if ( !CG_Cod1LinkStep( &bound, 0 ) ) return;
+		} else
+#endif
+		{
+			Pmove( &cg_pmove );
+		}
 
 		moved = qtrue;
 
@@ -789,6 +855,10 @@ void CG_PredictPlayerState( void ) {
 	}
 
 	if ( !moved ) {
+		/* The next frame takes its old state from this prediction.
+		 * Deliver the ordered event list now, without another Pmove. */
+		if (CG_Cod1NewNativePickup(&cg.predictedPlayerState,&oldPlayerState))
+			CG_TransitionPlayerState(&cg.predictedPlayerState,&oldPlayerState);
 		if ( cg_showmiss.integer ) {
 			CG_Printf( "not moved\n" );
 		}

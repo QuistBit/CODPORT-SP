@@ -189,29 +189,36 @@ static void CN_SourceRotate3(const float *q,const float *v,float *out) {
 #endif
 /* Skin one retained vertex through the current local part skeleton. The
  * caller handles normal normalization after any additional pose blending. */
-static int CN_SourceSkinVertex(const cnSourceVertex_t *src,
-                               const cv14Skeleton *sk,
-                               float xyz[3], float normal[3]) {
+static int CN_SourceSkinVertexWorld(const cnSourceVertex_t *src,
+                                    const cv14Transform *world, int bones,
+                                    float xyz[3], float normal[3]) {
     const cnSourceWeight_t *w;
     float p[3];
     int i, k;
-    if (!src || !sk || !xyz || !normal || sk->n <= 0 ||
-        sk->n > CV14_BONES || !src->numWeights ||
-        src->numWeights > CN_SOURCE_MAX_WEIGHTS || src->normalBone >= sk->n)
+    if (!src || !world || !xyz || !normal || bones <= 0 ||
+        bones > CV14_BONES || !src->numWeights ||
+        src->numWeights > CN_SOURCE_MAX_WEIGHTS || src->normalBone >= bones)
         return 0;
-    CN_SourceRotate3(sk->world[src->normalBone].q, src->normal, normal);
+    CN_SourceRotate3(world[src->normalBone].q, src->normal, normal);
     xyz[0] = xyz[1] = xyz[2] = 0;
     for (i = 0; i < src->numWeights; i++) {
         w = &src->weight[i];
-        if (w->bone >= sk->n) return 0;
-        CN_SourceRotate3(sk->world[w->bone].q,w->offset,p);
-        for(k=0;k<3;k++)p[k]+=sk->world[w->bone].p[k];
+        if (w->bone >= bones) return 0;
+        CN_SourceRotate3(world[w->bone].q,w->offset,p);
+        for(k=0;k<3;k++)p[k]+=world[w->bone].p[k];
         for (k = 0; k < 3; k++) xyz[k] += w->weight * p[k];
     }
     for (k = 0; k < 3; k++)
         if (!(xyz[k] > -100000000 && xyz[k] < 100000000) ||
             !(normal[k] > -100000000 && normal[k] < 100000000)) return 0;
     return 1;
+}
+
+static int CN_SourceSkinVertex(const cnSourceVertex_t *src,
+                               const cv14Skeleton *sk,
+                               float xyz[3], float normal[3]) {
+    if (!src || !sk || !xyz || !normal) return 0;
+    return CN_SourceSkinVertexWorld(src, sk->world, sk->n, xyz, normal);
 }
 
 #endif /* COD1_NATIVE_SOURCE14_H */

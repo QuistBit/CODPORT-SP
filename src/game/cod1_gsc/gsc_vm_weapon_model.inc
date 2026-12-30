@@ -1,4 +1,4 @@
-/* Separate selected query: all arguments have already evaluated left-to-right. */
+/* The caller evaluates every expression. This query reads source slot 0. */
 int gsc_program_select_weapon_model_query(GscProgram *g) {
     if(!g||g->invalid||g->linked||g->weapon_model_selected||!g->names_syntax||!g->scalar_switch_syntax)return 0;
     g->weapon_model_selected=1;return 1;

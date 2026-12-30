@@ -1,0 +1,46 @@
+{
+  "scripts": 809,
+  "paths": [
+    {
+      "path": "animscripts/setposemovement.gsc",
+      "pak": "pak5.pk3",
+      "source": "bfbda770825e513c19be2d0cd5200bf70a9421e2ec70bd9c0fe40b593e78bb56",
+      "bytes": 41454,
+      "calls": [
+        [
+          1107,
+          "isin",
+          ""
+        ],
+        [
+          1111,
+          "enter",
+          "self.criticalSectionDebugString"
+        ],
+        [
+          1150,
+          "leave",
+          ""
+        ],
+        [
+          1164,
+          "isin",
+          ""
+        ],
+        [
+          1169,
+          "enter",
+          "self.criticalSectionDebugString"
+        ],
+        [
+          1213,
+          "leave",
+          ""
+        ]
+      ]
+    }
+  ],
+  "trigger": "tested negative membership",
+  "leave": "same frame-local successful entry flag",
+  "developer_only": false
+}

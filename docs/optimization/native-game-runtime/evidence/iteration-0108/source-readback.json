@@ -1,0 +1,87 @@
+{
+  "source_parent": "37b6ef7d24bcea92cc2d09f0e342af9c7fbe3cda",
+  "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+  "proposal_src_tree": "11fc34d909665a4d7c13705a00e2d079adf1f765",
+  "delta_from_E0109": [
+    "src/game/gsc_host/g_cod1_turret_factory.inc"
+  ],
+  "unchanged_source_count": 1856,
+  "patch_reconstructs_all_13_normalized_sources": true,
+  "unchanged_actual_bodies": [
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0108\\proposal\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+        "bytes": 19788,
+        "sha256": "6a0b0729795dec29f451e09471ddb9de665e4e2ae0507525f071846d13ef4b3a"
+      },
+      "function": "GscTurretFactoryModelBody",
+      "body_sha256": "f619870161536843974c57f5401582c198eed98771bf64cfb838909df909bf88"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0108\\proposal\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+        "bytes": 19788,
+        "sha256": "6a0b0729795dec29f451e09471ddb9de665e4e2ae0507525f071846d13ef4b3a"
+      },
+      "function": "GscTurretFactoryFrameFence",
+      "body_sha256": "76c2f38ba2a034f5f01b9cc329fba790becfbc24679964091aff726e55172eb0"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0108\\proposal\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+        "bytes": 19788,
+        "sha256": "6a0b0729795dec29f451e09471ddb9de665e4e2ae0507525f071846d13ef4b3a"
+      },
+      "function": "GscTurretFactoryFrames",
+      "body_sha256": "4829657d6abf6f5728e7ae5f7bb149621a68f6ae2d0aa77e53e98b488279ac06"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0108\\proposal\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+        "bytes": 19788,
+        "sha256": "6a0b0729795dec29f451e09471ddb9de665e4e2ae0507525f071846d13ef4b3a"
+      },
+      "function": "GscTurretFactoryFinish",
+      "body_sha256": "6ef9534f5cf61cac50d770fbad0054da7c1a6ecef0de8c784507a32e1b94e87c"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0108\\proposal\\src\\game\\gsc_host\\g_cod1_item_precache_host.inc",
+        "bytes": 17713,
+        "sha256": "83619f826f68d4f5ba14e65bacf48d0cfbd30ace3b895058c4883f424cd9d22f"
+      },
+      "function": "GscTestItemTime",
+      "body_sha256": "9e039f0d13b0f9463bbddf1e8810579ea7f07004da6c6103204f63a2a953e747"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0108\\proposal\\src\\game\\gsc_host\\g_cod1_item_precache_host.inc",
+        "bytes": 17713,
+        "sha256": "83619f826f68d4f5ba14e65bacf48d0cfbd30ace3b895058c4883f424cd9d22f"
+      },
+      "function": "GscTestItemPublish",
+      "body_sha256": "72d904b749859f0d24dda3f792f2b70c3b8e5c872870fe109b26826faa27c86e"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0108\\proposal\\src\\game\\gsc_host\\g_cod1_item_registration_owner.inc",
+        "bytes": 2542,
+        "sha256": "16bb120880e7404f0f0e55058a5566f7733e5550ee82b353ce533bb675cd42b5"
+      },
+      "function": "GscItemRegistrationOwnerIdentity",
+      "body_sha256": "702eef756f73c2663b7351a6e209dbc445a4e273b80c52d077e945ebc046d688"
+    }
+  ],
+  "change": "Rows capture actual item kind/serial and CI epoch/incarnation from the existing constructor lease. Pure JournalBody validates current map binding without callbacks. ThreadCurrent snapshots intent/row/entity/journal before actual ItemCurrent and performs all final comparisons/allocation/body checks afterward.",
+  "scope": "Existing entity/resource rows in the component are authored, actual shared initializer/publisher/binding/current execute. Constructor still has old initialization/Direct/frame boundaries and is NOT accepted as independent.",
+  "lifetime": "Cancellation, journal reset, changed copied row/body/intent, deletion/reused allocation, slot identity, and private output reject without overwriting callback mutations. Unrelated entity remains outside this certificate owner.",
+  "logical_snapshot_sizes": {
+    "row": 20064,
+    "entity": 3128,
+    "journal": 360,
+    "reference": 16,
+    "total": 23568,
+    "limit": "sizeof logical snapshots, not measured bus traffic or CPU cost; cost/frequency must be profiled before production integration"
+  },
+  "untouched": "Original GSC, tick50ms/20Hz, active sourceC4, shared ABI/selector, model/precache/cleanup/finish and frame algorithms. Prepare adds captured owner fields only at its existing final row resource assignment; allocation/ticket/precache ordering unchanged."
+}

@@ -96,6 +96,7 @@ static int payload_deliver_owner(GscRuntime *r,const GscEntityRef *owner,const c
             if(r->error[0])return -1;
             continue;
         }
+        if(!stack_event_delivery_validate(r,task)){rfail(r,line,"event archive delivery owner expired");return -1;}
         if(task->event_frame<0||task->event_frame>=task->depth||
            task->event_count<0||task->event_count>GSC_EVENT_PAYLOAD_CAPACITY) {
             rfail(r,line,"invalid event waiter frame");return -1;
@@ -144,7 +145,7 @@ static int payload_deliver_owner(GscRuntime *r,const GscEntityRef *owner,const c
         /* Payload locals and queue membership are committed. Only this wait
          * is consumed; the task retains its original independent owners. */
         if(r->owned_wait_delivery_enabled)clear_wait_owner(task);
-        task->status=TASK_READY;awakened++;
+        task->status=TASK_READY;stack_event_delivery_commit(r,task);awakened++;
     }
 release_payload:
     for(k=0;k<compact_count;k++)stack_value_clear(&r->stack_strings,&cells[k]);

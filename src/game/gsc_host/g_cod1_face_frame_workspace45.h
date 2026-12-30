@@ -10,16 +10,20 @@ typedef struct C1FaceFrameAllocation {
  struct C1FaceFrameAllocation *next;
 } C1FaceFrameAllocation;
 static C1FaceFrameAllocation *actorFaceIdle45,*actorFaceActive45;
-static C1FaceFrameCall *ActorFaceFrameAllocate(void){
+static C1FaceFrameCall *ActorFaceFrameCheckout45(size_t header){
  C1FaceFrameAllocation *a=actorFaceIdle45;
+ if(header>sizeof(a->call))return NULL;
  if(a)actorFaceIdle45=NULL;
  else a=malloc(sizeof(*a));
  if(!a)return NULL;
- memset(&a->call,0,sizeof(a->call));
+ memset(&a->call,0,header);
  a->call.actor=&a->actor;
  a->call.entity=&a->entity;
  a->next=actorFaceActive45;actorFaceActive45=a;
  return &a->call;
+}
+static inline C1FaceFrameCall *ActorFaceFrameAllocate(void){
+ return ActorFaceFrameCheckout45(sizeof(C1FaceFrameCall));
 }
 static void ActorFaceFrameFree(C1FaceFrameCall *c){
  C1FaceFrameAllocation **link=&actorFaceActive45,*a;
@@ -27,8 +31,8 @@ static void ActorFaceFrameFree(C1FaceFrameCall *c){
  while(*link&& &(*link)->call!=c)link=&(*link)->next;
  a=*link;if(!a)return;
  *link=a->next;a->next=NULL;
- /* Idle bytes carry no semantic state. Checkout zeros the call and the
-  * original Acquire overwrites both snapshots before using them. */
+ /* Idle bytes carry no semantic state. Checkout zeros the header.
+  * The reader overwrites all trailing snapshots before using them. */
  if(!actorFaceIdle45)actorFaceIdle45=a;
  else free(a);
 }

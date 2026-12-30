@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "experiment": "E0055",
+  "status": "passed",
+  "launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 35293,
+    "sha256": "fdbb53adaa7587caf8fbbc97c064aa212bcd5792f71295672e65be55518c1766"
+  },
+  "before_compat": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-launcher-before-compat.py",
+    "bytes": 33648,
+    "sha256": "abcc20eb12d27f5ae59a94537ab00d90d50e8856a0e767d1fdd2ab61a385e57d"
+  },
+  "probe_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-compat-probe.py",
+    "bytes": 6989,
+    "sha256": "5f0e3e2302abe38e07801c0554a2724f727abbc56928ec409330eb0d7fd6553d"
+  },
+  "primary_source": "https://docs.mesa3d.org/envvars.html#mesa-extension-max-year",
+  "scope": "Only authored plan/environment/guard qualification. Actual old-game buffer hypothesis and menu outcome require separate runtime evidence.",
+  "checks": [
+    "python_syntax",
+    "default_no_extension_year",
+    "explicit_year2005_plan",
+    "Mesa_manifest_required",
+    "year2000_through2026_bounds",
+    "actual_benign_child_environment",
+    "parent_environment_unchanged",
+    "all_prior_inherited_guards_refuse",
+    "debug_execution_cleanup_and_inherited_guard_function_bodies_unchanged",
+    "no_target_command_or_cvar_change"
+  ],
+  "plans": {
+    "default": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-compat-default-plan.json",
+      "bytes": 26175,
+      "sha256": "80321b9d84a088738738753a21d8051f6fda5ce0b811b9b24291c722feef48eb"
+    },
+    "year2005": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-compat-year2005-plan.json",
+      "bytes": 26677,
+      "sha256": "16f13a439cc4c12f3cfef4da221872190547792104e0a5c1c4a2f6264c39dd3e"
+    }
+  },
+  "actual_selected_child_values": {
+    "MESA_EXTENSION_MAX_YEAR": "2005",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "MESA_GL_VERSION_OVERRIDE": null,
+    "MESA_GLSL_VERSION_OVERRIDE": null,
+    "MESA_EXTENSION_OVERRIDE": null,
+    "MESA_NO_ERROR": null
+  },
+  "rejected": [
+    {
+      "label": "without-mesa",
+      "returncode": 1,
+      "output_created": false,
+      "reason_class": "requires Mesa manifest"
+    },
+    {
+      "label": "year1999",
+      "returncode": 1,
+      "output_created": false,
+      "reason_class": "year outside bounded2000..2026"
+    },
+    {
+      "label": "year2027",
+      "returncode": 1,
+      "output_created": false,
+      "reason_class": "year outside bounded2000..2026"
+    }
+  ],
+  "inherited_guards_tested": [
+    "MESA_GL_VERSION_OVERRIDE",
+    "MESA_GLSL_VERSION_OVERRIDE",
+    "MESA_EXTENSION_OVERRIDE",
+    "MESA_EXTENSION_MAX_YEAR",
+    "MESA_NO_ERROR"
+  ],
+  "game_processes_launched": 0,
+  "old_debug_validation": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-validation-before-compat.json",
+    "bytes": 2989,
+    "sha256": "4a0ef8216d74b4bda64b0014bbd3e90ca272dbd6dd26bcf6352ad08d8d2772a7"
+  }
+}

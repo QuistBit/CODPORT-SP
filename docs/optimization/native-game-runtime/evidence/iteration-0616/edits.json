@@ -1,0 +1,124 @@
+{
+ "new": [
+  "src/game/gsc_host/g_cod1_actor_map_perception.inc",
+  "src/game/gsc_host/g_cod1_actor_map_sight_pose.inc"
+ ],
+ "edits": {
+  "src/game/gsc_host/g_cod1_actor_observation.inc": [
+   [
+    "/* Original6AA70/6BA60 supported branches, selected ONLY by the private\n * returned-INIT caller or the pre-INIT masked node branch at 73941.",
+    "/* Original6AA70/6BA60 supported branches. The live state-9 caller\n * passes its own private owner separately from the INIT paths."
+   ],
+   [
+    "static int ActorSpawnSight(const C1VisibilityPlan*,const cod1ActorLease_t*,char*,size_t);\nstatic int ActorSpawnNative6AA70(const cod1ActorLease_t*l,char*error,size_t cap){",
+    "typedef struct C1MapPerception C1MapPerception;\nstatic int ActorSpawnSight(const C1VisibilityPlan*,const cod1ActorLease_t*,char*,size_t,const C1MapPerception*);\nstatic int ActorVisibilityProcess(const cod1ActorLease_t*l,char*error,size_t cap,const C1MapPerception*update){"
+   ],
+   [
+    "ActorSpawnSight(&plan,&target,error,cap)",
+    "ActorSpawnSight(&plan,&target,error,cap,update)"
+   ],
+   [
+    "/* GAME 6B6B0, fresh observer.",
+    "static int ActorSpawnNative6AA70(const cod1ActorLease_t*l,char*error,size_t cap){\n return ActorVisibilityProcess(l,error,cap,NULL);\n}\n/* GAME 6B6B0, fresh observer."
+   ],
+   [
+    "static int ActorSpawnNative6BA60(const cod1ActorLease_t*l,char*error,size_t cap){",
+    "static int ActorMapThreatSelect(const C1MapPerception*,const cod1ActorLease_t*,unsigned,unsigned);\nstatic int ActorThreatProcess(const cod1ActorLease_t*l,char*error,size_t cap,const C1MapPerception*update){"
+   ],
+   [
+    " if(ActorThreatMapOwner(l)){",
+    " if(update){\n  if(ActorMapThreatSelect(update,l,team,opponent[team]))return 1;\n  EntityError(error,cap,\"map native6BA60 requires held UPDATE, fresh observer and current ranking inputs\");return 0;\n }\n if(ActorThreatMapOwner(l)){"
+   ],
+   [
+    "  * Zero/future deadline has no event4 or deadline clear; native returns. */\n return 1;\n}",
+    "  * Zero/future deadline has no event4 or deadline clear; native returns. */\n return 1;\n}\nstatic int ActorSpawnNative6BA60(const cod1ActorLease_t*l,char*error,size_t cap){\n return ActorThreatProcess(l,error,cap,NULL);\n}"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_spawn_sight.inc": [
+   [
+    "/* Only a returned, still issued dynamic INIT with its one selected clock\n * may lend the map bank for the unmounted perception lookup. This is not a\n * legacy animation receipt or a public pose grant. */",
+    "/* INIT and held normal UPDATE have separate, nontransferable owners.\n * Both require the current map bank, tree and real player. */"
+   ],
+   [
+    " cod1ActorLease_t target;",
+    " cod1ActorLease_t observer,target;\n const C1MapPerception*update;"
+   ],
+   [
+    "static int ActorSightPrivate",
+    "#include \"g_cod1_actor_map_perception.inc\"\nstatic int ActorSightPrivate"
+   ],
+   [
+    "(cod1Sight&&ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight)))",
+    "(cod1Sight&&(ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight))||\n    (cod1Sight->update&&ActorOverlap(p,n,cod1Sight->update,sizeof(*cod1Sight->update)))))"
+   ],
+   [
+    "*l=&o->scope.lease,*t=&o->target;",
+    "*l=&o->observer,*t=&o->target;"
+   ],
+   [
+    "    memcmp(f,&o->scope,sizeof(*f))||!f->active||f->cancelled||!f->session||\n    !f->borrowed||memcmp(f->borrowed,&f->seal,sizeof(f->seal))||\n    f->now!=o->now||!o->bank.program||o->bank.program!=f->program||o->bank.epoch!=cod1EntityEpoch||\n    !f->id||o->bank.id!=f->id||!ActorLeaseValid(l)||!ActorLeaseValid(t)||",
+    "    !o->bank.program||!o->bank.id||o->bank.epoch!=cod1EntityEpoch||\n    (o->update?\n     (!ActorMapPerceptionSame(o->update)||memcmp(l,&o->update->seal.lease,sizeof(*l))||\n      memcmp(&o->bank,&o->update->seal.map.bank,sizeof(o->bank))):\n     (cod1ControllerOperation.busy||memcmp(f,&o->scope,sizeof(*f))||!f->active||f->cancelled||!f->session||\n      memcmp(l,&f->lease,sizeof(*l))||!f->borrowed||memcmp(f->borrowed,&f->seal,sizeof(f->seal))||\n      f->now!=o->now||o->bank.program!=f->program||o->bank.id!=f->id))||\n    !ActorLeaseValid(l)||!ActorLeaseValid(t)||"
+   ],
+   [
+    "    cod1ControllerOperation.busy||cod1FaceFrameOperation||",
+    "    cod1FaceFrameOperation||"
+   ],
+   [
+    "    !m->initTask||m->initTask!=f->run.task_serial||m->entered_ms!=o->now||",
+    "    !m->initTask||(!o->update&&(m->initTask!=f->run.task_serial||m->entered_ms!=o->now))||"
+   ],
+   [
+    "ActorSightSame(o)&&ActorSpawnControllerCurrent(&cod1SpawnControllerScope)&&ActorSightSame(o);",
+    "ActorSightSame(o)&&(o->update?ActorControllerCurrent(o->update->owner):\n    ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o);"
+   ],
+   [
+    "&c->lease,&o->scope.lease",
+    "&c->lease,&o->observer"
+   ],
+   [
+    "cod1ActorXAnim[o->scope.lease.actorIndex]",
+    "cod1ActorXAnim[o->observer.actorIndex]"
+   ],
+   [
+    "const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap){",
+    "const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap,\n const C1MapPerception*update){"
+   ],
+   [
+    "    memcmp(l,&cod1SpawnControllerScope.lease,sizeof(*l))||!cod1SpawnControllerScope.active){\n  EntityError(error,cap,\"spawn native6A2B0 requires returned map INIT and an actual player pair\");return 0;",
+    "    (update?(!ActorMapPerceptionSame(update)||memcmp(l,&update->seal.lease,sizeof(*l))):\n     (memcmp(l,&cod1SpawnControllerScope.lease,sizeof(*l))||!cod1SpawnControllerScope.active))){\n  EntityError(error,cap,update?\"map native6A2B0 requires held UPDATE and an actual player pair\":\n   \"spawn native6A2B0 requires returned map INIT and an actual player pair\");return 0;"
+   ],
+   [
+    " o->scope=cod1SpawnControllerScope;o->target=*t;o->bank=cod1GenericMapOwner;",
+    " if(!update)o->scope=cod1SpawnControllerScope;\n o->update=update;o->observer=*l;o->target=*t;o->bank=cod1GenericMapOwner;"
+   ],
+   [
+    "a->observationTargets[j].serial=t->serial;",
+    "a->observationTargets[j].serial=t->serial;\n if(update)ActorMapSightMirror(update,a,j,goal);"
+   ],
+   [
+    "static int ActorSightOwner(",
+    "#include \"g_cod1_actor_map_sight_pose.inc\"\nstatic int ActorSightOwner("
+   ]
+  ],
+  "src/game/gsc_host/foley_state9_tail.inc": [
+   [
+    "static int ActorState9Tail(",
+    "static int ActorMapPerceptionRun(C1ControllerOperation*,char*,size_t);\nstatic int ActorState9Tail("
+   ],
+   [
+    " if(!ActorSpawnNative6AA70(&o->lease,error,cap)||!ActorControllerCurrent(o)||",
+    " if(o->map.bank.program){\n  if(!ActorMapPerceptionRun(o,error,cap))return TrainingContactRefused(o,__LINE__,-1);\n }else if(!ActorSpawnNative6AA70(&o->lease,error,cap)||!ActorControllerCurrent(o)||"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_source_tags.inc": [
+   [
+    "static int ActorSourceTagSample(",
+    "static int ActorMapSightUpdate(void);\nstatic int ActorMapSightPose(C1FActorTagCall*,C1FActorTagResource*,c1ab14Accumulator_t*,unsigned*);\nstatic int ActorSourceTagSample("
+   ],
+   [
+    " return ActorSourceTagChannels(c,r,NULL,NULL,out,bones);",
+    " if(c&&c->sourcePose==2&&ActorMapSightUpdate())return ActorMapSightPose(c,r,out,bones);\n return ActorSourceTagChannels(c,r,NULL,NULL,out,bones);"
+   ]
+  ]
+ }
+}

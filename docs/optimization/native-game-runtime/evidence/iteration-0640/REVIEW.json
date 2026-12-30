@@ -1,0 +1,127 @@
+{
+  "anchors": {
+    "client_loop": {
+      "bytes": 7232,
+      "sha256": "db63ee18549279ca03843ccd96ecd9b7e3afc56d91f9938b147bbdefcba652e1"
+    },
+    "game_loop": {
+      "bytes": 11609,
+      "sha256": "2c3cffc494c31ff10473a0e14526afa8a0df57220d50ff4aa8da5de0bc9753e3"
+    },
+    "map_previous": {
+      "bytes": 7335,
+      "sha256": "eca6d32f7a1617f401245c2543e27a38c8cbc390c06203e468ad671cc0399bcf"
+    },
+    "map_record": {
+      "bytes": 13910,
+      "sha256": "5b024a0747efd573249021618a8cee34a4541d62d0d1bc436d385a0594bf8085"
+    },
+    "prefix": {
+      "bytes": 16179,
+      "sha256": "ae7a55224c92ec75a28bf684dd49feaab6f4c76ef5d8396a9ade1f6a51384af3"
+    }
+  },
+  "changed": {
+    "loops": [
+      [
+        "mixer"
+      ],
+      [
+        "mixer",
+        "server",
+        "cgame"
+      ]
+    ],
+    "scripted": [
+      [
+        "state",
+        "xanim",
+        "vm"
+      ],
+      [
+        "state",
+        "xanim",
+        "vm",
+        "notes",
+        "dobj"
+      ]
+    ]
+  },
+  "external_critical": {
+    "ai": [
+      "vm",
+      "xanim"
+    ],
+    "animation": [
+      "events"
+    ],
+    "campaign": [
+      "bootstrap",
+      "player",
+      "ui"
+    ],
+    "client": [
+      "abi",
+      "snapshot"
+    ],
+    "gameplay": [
+      "collision",
+      "vm"
+    ],
+    "graphics": [
+      "bsp",
+      "resources",
+      "xmodel"
+    ],
+    "legacy": [
+      "snapshot",
+      "state"
+    ],
+    "scripts": [
+      "game"
+    ],
+    "server": [],
+    "windows": []
+  },
+  "goals": [
+    "equivalence",
+    "playable"
+  ],
+  "groups": 10,
+  "initial": {
+    "acyclic": true,
+    "edges": 182,
+    "rows": 82
+  },
+  "iteration": 640,
+  "npc": {
+    "acyclic": true,
+    "edges": 56,
+    "rows": 20
+  },
+  "parent": "eea9262908d4fd5c3c4153bedf378b44af8c4173",
+  "previous": {
+    "npc": {
+      "bytes": 294003,
+      "sha256": "854bf0b22e8cde811cea19e2e370e7a86e4ba15c623b30a199892592d3e3be3a"
+    },
+    "readiness": {
+      "bytes": 226852,
+      "sha256": "956d4fb7d245dd90b151fa756220e9d85a38e96a9e925476fed296657eb85571"
+    }
+  },
+  "proposed": {
+    "acyclic": true,
+    "edges": 186,
+    "rows": 82
+  },
+  "references": 163,
+  "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "valid_scores": {
+    "A": 73,
+    "F": 74,
+    "I": 64,
+    "P": 0,
+    "V": 57
+  }
+}

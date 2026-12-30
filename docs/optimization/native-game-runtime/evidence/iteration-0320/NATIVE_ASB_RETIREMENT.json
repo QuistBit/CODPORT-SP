@@ -1,0 +1,323 @@
+{
+  "experiment": "E0322",
+  "source_parent": "887bcd55791311cdd58b95fd29b80b16c323391d",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "cases": {
+    "dense_row": {
+      "experiment": "E0322",
+      "source_head": "887bcd55791311cdd58b95fd29b80b16c323391d",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "retirement": "row",
+      "native_XAnim_DObj": false,
+      "scope": {
+        "question": "Will GAME reject a staged cold ASB GetEye if final native validation retires the row with the issued partial Step still live?",
+        "expected": "At frame 2 the ordinary controller pauses for a genuine notetrack and VM GetEye stages the cold ASB matrix. Final EntityValidate performs one controlled retirement; GAME refuses completion and VM preserves the output and the same-tick cache.",
+        "outside_scope": "The diagnostic invokes stock retirement at a controlled final callback. Rejection may stop the current controller under the existing VM error contract. No natural retirement, recovery after a failed GetEye, stock Look, or full Training/us_intro is implied.",
+        "retirement": "row"
+      },
+      "private_report": {
+        "bytes": 33718,
+        "sha256": "ca8c1c9922e21628d1fa099d78ce7bfe094023843ed5359749eac1b3936b7648"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 208555,
+          "sha256": "40dec868663d7d46f1261745bf14d6e67fd99f11bbb75c17e453e75920d214c1"
+        },
+        "stderr.log": {
+          "bytes": 197,
+          "sha256": "8fd77b03a44e1c9174e58871a86fd0bdf6d26e787750bcdcffb0ee4073e8aab0"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "f1ffe90a526d6532ac7211b8467a63fa7745b15b30e51af4596542fcbdb2aa03",
+          "bytes": 4111872
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "f1ffe90a526d6532ac7211b8467a63fa7745b15b30e51af4596542fcbdb2aa03",
+          "bytes": 4111872
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1463,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "partial_events": [
+        {
+          "line": 1486,
+          "text": "[E0321 ARM] owner=223 frame=2 tick=100 bucket=50 accepted=1 task=250 status=3"
+        },
+        {
+          "line": 1487,
+          "text": "[E0317 PARTIAL] owner=223 frame=2 tick=1050 iteration=1"
+        },
+        {
+          "line": 1489,
+          "text": "[E0320 TARGET] owner=223 frame=2 tick=1050 rows=10 ordinary=1 general=0 body=1 invalid=0 asb=8 cold=7 facial=0 asb_facial=0 target=141"
+        },
+        {
+          "line": 1490,
+          "text": "[E0317 EYE] receiver=223 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1491,
+          "text": "[E0317 COMMIT] receiver=223 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1493,
+          "text": "[E0317 EYE] receiver=141 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1494,
+          "text": "[E0320 SAMPLE] receiver=141 owner=223 frame=2 tick=1050 facial1647=0"
+        },
+        {
+          "line": 1495,
+          "text": "[E0322 STAGED] mode=8 receiver=141 owner=223 frame=2 tick=1050 cache_valid=0 scripted_revision=2"
+        },
+        {
+          "line": 1496,
+          "text": "[E0322 VALIDATOR] mode=8 receiver=141 lease_current=1 ref_current=1 row_current=0 face_ready=1 scripted_ready=1 bank_before=2 bank_after=2"
+        },
+        {
+          "line": 1497,
+          "text": "[E0322 COMPLETE] mode=8 receiver=141 reply=1 accepted=0 cache_preserved=1 current_cache=0 window=1"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=250 owner=223 target=141 frame=2 tick=100 bucket=50 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0322 VM] receiver=141 validator_finished=1 callback_returned=1 published=0 output_present=1 untouched=1 status=0"
+        }
+      ],
+      "controller_refusal": [
+        {
+          "line": 1498,
+          "text": "[Training] Elder owned locomotion failed source=1: line 1: spatial completion lost its GAME owner [diag/partial_eye::probe/14984]"
+        }
+      ],
+      "frame": 2,
+      "physical_tick_ms": 1050,
+      "VM_tick_ms": 100,
+      "partial_owner": 223,
+      "receiver": 141,
+      "issued_partial_window_live_at_refusal": true,
+      "pose_sampled": true,
+      "receiver_allocation_current": true,
+      "completion_accepted": false,
+      "VM_output_unchanged": true,
+      "eye_cache_unchanged": true,
+      "controller_resumed": false,
+      "full_training_attempt": false,
+      "measured_performance": false
+    },
+    "sparse_dobj_bank": {
+      "experiment": "E0322",
+      "source_head": "887bcd55791311cdd58b95fd29b80b16c323391d",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "retirement": "bank",
+      "native_XAnim_DObj": true,
+      "scope": {
+        "question": "Will GAME reject a staged cold ASB GetEye if final native validation retires the bank with the issued partial Step still live?",
+        "expected": "At frame 2 the ordinary controller pauses for a genuine notetrack and VM GetEye stages the cold ASB matrix. Final EntityValidate performs one controlled retirement; GAME refuses completion and VM preserves the output and the same-tick cache.",
+        "outside_scope": "The diagnostic invokes stock retirement at a controlled final callback. Rejection may stop the current controller under the existing VM error contract. No natural retirement, recovery after a failed GetEye, stock Look, or full Training/us_intro is implied.",
+        "retirement": "bank"
+      },
+      "private_report": {
+        "bytes": 33918,
+        "sha256": "d8a3d8f27196aedcc1a33f59eec6453c3874f68de84d21b64d4de413d67e8a2c"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 208650,
+          "sha256": "4a035a309989a816865d0b6c018be41f06a95db7db052997180a1e3db229cbce"
+        },
+        "stderr.log": {
+          "bytes": 197,
+          "sha256": "8fd77b03a44e1c9174e58871a86fd0bdf6d26e787750bcdcffb0ee4073e8aab0"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "f1ffe90a526d6532ac7211b8467a63fa7745b15b30e51af4596542fcbdb2aa03",
+          "bytes": 4111872
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "f1ffe90a526d6532ac7211b8467a63fa7745b15b30e51af4596542fcbdb2aa03",
+          "bytes": 4111872
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1469,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "partial_events": [
+        {
+          "line": 1492,
+          "text": "[E0321 ARM] owner=223 frame=2 tick=100 bucket=50 accepted=1 task=250 status=3"
+        },
+        {
+          "line": 1493,
+          "text": "[E0317 PARTIAL] owner=223 frame=2 tick=1050 iteration=1"
+        },
+        {
+          "line": 1495,
+          "text": "[E0320 TARGET] owner=223 frame=2 tick=1050 rows=10 ordinary=1 general=0 body=1 invalid=0 asb=8 cold=7 facial=0 asb_facial=0 target=141"
+        },
+        {
+          "line": 1496,
+          "text": "[E0317 EYE] receiver=223 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1497,
+          "text": "[E0317 COMMIT] receiver=223 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1499,
+          "text": "[E0317 EYE] receiver=141 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1500,
+          "text": "[E0320 SAMPLE] receiver=141 owner=223 frame=2 tick=1050 facial1647=0"
+        },
+        {
+          "line": 1501,
+          "text": "[E0322 STAGED] mode=9 receiver=141 owner=223 frame=2 tick=1050 cache_valid=0 scripted_revision=2"
+        },
+        {
+          "line": 1502,
+          "text": "[E0322 VALIDATOR] mode=9 receiver=141 lease_current=1 ref_current=1 row_current=1 face_ready=1 scripted_ready=0 bank_before=2 bank_after=3"
+        },
+        {
+          "line": 1503,
+          "text": "[E0322 COMPLETE] mode=9 receiver=141 reply=1 accepted=0 cache_preserved=1 current_cache=0 window=0"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=250 owner=223 target=141 frame=2 tick=100 bucket=50 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0322 VM] receiver=141 validator_finished=1 callback_returned=1 published=0 output_present=1 untouched=1 status=0"
+        }
+      ],
+      "controller_refusal": [
+        {
+          "line": 1504,
+          "text": "[Training] Elder owned locomotion failed source=1: line 1: spatial completion lost its GAME owner [diag/partial_eye::probe/14984]"
+        }
+      ],
+      "frame": 2,
+      "physical_tick_ms": 1050,
+      "VM_tick_ms": 100,
+      "partial_owner": 223,
+      "receiver": 141,
+      "issued_partial_window_live_at_refusal": false,
+      "pose_sampled": true,
+      "receiver_allocation_current": true,
+      "completion_accepted": false,
+      "VM_output_unchanged": true,
+      "eye_cache_unchanged": true,
+      "controller_resumed": false,
+      "full_training_attempt": false,
+      "measured_performance": false
+    }
+  },
+  "positive_control": "E0321",
+  "compared_SourcePose_retirement": "E0319",
+  "staged_ASB_matrices": 2,
+  "rejected_ASB_publications": 2,
+  "VM_outputs_preserved": 2,
+  "eye_caches_preserved": 2,
+  "failed_drain_contract": 2,
+  "natural_retirement": false,
+  "full_training_attempt": false,
+  "stock_Look": false,
+  "active_patch_applied": false,
+  "measured_performance": false
+}

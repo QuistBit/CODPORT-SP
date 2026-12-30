@@ -1,0 +1,99 @@
+diff --git a/src/cgame/cg_cod1_native_sound_entity.inc b/src/cgame/cg_cod1_native_sound_entity.inc
+index 5f56e8f..f584c38 100644
+--- a/src/cgame/cg_cod1_native_sound_entity.inc
++++ b/src/cgame/cg_cod1_native_sound_entity.inc
+@@ -9,0 +10,12 @@ int CG_Cod1NativeSoundEntityCurrent(const centity_t*cent){c1ncRequest_t q;snapsh
++
++/* Explicit full-source entry. Caller supplies a real typed source result; it is
++ * only a dependency and ENGINE revalidates every field/current owner. This does
++ * not install snapshots or manufacture native provenance for legacy centities. */
++int CG_Cod1NativeSoundSourceCurrent(const centity_t*cent,const c1nfQuery_t*query,const c1nfSource_t*source){
++ c1nfQuery_t input;c1nfSource_t value;c1ncRequest_t q;snapshot_t*s;int time;
++ if(!query||!source)return 0;input=*query;value=*source;
++ if(!C1NF_Valid(&input)||!CG_CNC_Capture(cent,&q,&s,&time)||input.entity!=(uint32_t)q.state.number||input.server_time!=q.server_time||input.server_command!=q.server_command||input.snap_flags!=q.snap_flags||strcmp(input.marker,q.marker)||memcmp(&value.state,&q.state,sizeof(q.state)))return 0;
++ q.source_kind=C1NC_NATIVE_SOURCE;q.source_message=input.message;q.source_owner=value.owner;
++ if(!C1NC_Valid(&q))return 0;
++ return trap_Cod1NativeSoundEntityCurrent(&q)==1&&CG_CNC_Return(cent,&q,s,time)&&!memcmp(query,&input,sizeof(input))&&!memcmp(source,&value,sizeof(value));
++}
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index 6c70159..3039411 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2697,0 +2698,2 @@ int trap_Cod1NativeEntitySourceRead(const c1nfQuery_t*,c1nfSource_t*);
++
++int CG_Cod1NativeSoundSourceCurrent(const centity_t*,const c1nfQuery_t*,const c1nfSource_t*);
+diff --git a/src/cgame/cg_main.c b/src/cgame/cg_main.c
+index 64e8100..09f5a2e 100644
+--- a/src/cgame/cg_main.c
++++ b/src/cgame/cg_main.c
+@@ -88 +88 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
+-		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) && arg2 == sizeof(c1nfQuery_t) && arg3 == sizeof(c1nfSource_t) ? C1NR_CGAME_ABI : -1;
++		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) && arg2 == sizeof(c1nfQuery_t) && arg3 == sizeof(c1nfSource_t) && arg4 == sizeof(c1ncRequest_t) && arg5 == sizeof(c1nbRequest_t) ? C1NR_CGAME_ABI : -1;
+diff --git a/src/client/cl_cgame.c b/src/client/cl_cgame.c
+index b288228..13e77f0 100644
+--- a/src/client/cl_cgame.c
++++ b/src/client/cl_cgame.c
+@@ -1112 +1112 @@ void CL_InitCGame( void ) {
+-	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t), sizeof(c1nfQuery_t), sizeof(c1nfSource_t)) != C1NR_CGAME_ABI) {
++	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t), sizeof(c1nfQuery_t), sizeof(c1nfSource_t), sizeof(c1ncRequest_t), sizeof(c1nbRequest_t)) != C1NR_CGAME_ABI) {
+diff --git a/src/client/cl_cod1_native_sound_entity.inc b/src/client/cl_cod1_native_sound_entity.inc
+index 9dd87c2..55f31f8 100644
+--- a/src/client/cl_cod1_native_sound_entity.inc
++++ b/src/client/cl_cod1_native_sound_entity.inc
+@@ -5 +5 @@ extern int SV_Cod1NativeSoundEntitySnapshotRead(unsigned,const entityState_t*,in
+-typedef struct {CNRLease owner;c1ncRequest_t q;const c1ncRequest_t*borrowed;clSnapshot_t latest,source;int parse_count,parse_slot,has_entity;c1neReceipt_t entity;} CNCLease;
++typedef struct {CNRLease owner;c1ncRequest_t q;const c1ncRequest_t*borrowed;clSnapshot_t latest,source;entityState_t raw;int parse_count,parse_slot,has_entity;c1neReceipt_t entity;} CNCLease;
+@@ -6,0 +7,8 @@ static int CNC_Snapshot(CNCLease*l){int age,j,count,found;uint32_t retained;
++ if(l->q.source_kind==C1NC_NATIVE_SOURCE){clSnapshot_t*s;
++  if(!cl.snap.valid||l->q.source_message!=cl.snap.messageNum)return 0;s=cl.snapshots+((unsigned)l->q.source_message&PACKET_MASK);
++  if(!s->valid||s->messageNum!=l->q.source_message||s->serverTime!=l->q.server_time||s->serverCommandNum!=l->q.server_command||(uint32_t)s->snapFlags!=l->q.snap_flags||s->serverTime!=cl.snap.serverTime||s->serverCommandNum!=cl.snap.serverCommandNum||s->snapFlags!=cl.snap.snapFlags||s->numEntities!=cl.snap.numEntities||s->parseEntitiesNum!=cl.snap.parseEntitiesNum||s->numEntities<0||s->numEntities>MAX_GENTITIES)return 0;
++  retained=(uint32_t)cl.parseEntitiesNum-(uint32_t)s->parseEntitiesNum;if(retained>=MAX_PARSE_ENTITIES||retained<(unsigned)s->numEntities)return 0;
++  count=s->numEntities;if(count>MAX_ENTITIES_IN_SNAPSHOT)count=MAX_ENTITIES_IN_SNAPSHOT;found=0;
++  for(j=0;j<count;j++){unsigned at=((uint32_t)s->parseEntitiesNum+(unsigned)j)&(MAX_PARSE_ENTITIES-1);if(cl.parseEntities[at].number!=l->q.state.number)continue;l->parse_slot=(int)at;l->raw=cl.parseEntities[at];++found;}
++  if(found!=1)return 0;l->source=*s;return 1;
++ }
+@@ -13 +21 @@ static int CNC_Snapshot(CNCLease*l){int age,j,count,found;uint32_t retained;
+-  if(found==1){l->source=*s;return 1;}
++  if(found==1){l->source=*s;l->raw=cl.parseEntities[l->parse_slot];return 1;}
+@@ -16 +24 @@ static int CNC_Snapshot(CNCLease*l){int age,j,count,found;uint32_t retained;
+-static int CNC_Pure(const CNCLease*l){return CNR_Current((void*)&l->owner)&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&cl.parseEntitiesNum==l->parse_count&&!memcmp(&cl.snap,&l->latest,sizeof(l->latest))&&!memcmp(cl.snapshots+((unsigned)l->source.messageNum&PACKET_MASK),&l->source,sizeof(l->source))&&!memcmp(cl.parseEntities+l->parse_slot,&l->q.state,sizeof(l->q.state));}
++static int CNC_Pure(const CNCLease*l){return CNR_Current((void*)&l->owner)&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&cl.parseEntitiesNum==l->parse_count&&!memcmp(&cl.snap,&l->latest,sizeof(l->latest))&&!memcmp(cl.snapshots+((unsigned)l->source.messageNum&PACKET_MASK),&l->source,sizeof(l->source))&&!memcmp(cl.parseEntities+l->parse_slot,&l->raw,sizeof(l->raw));}
+@@ -25 +33 @@ static int CNC_Current(void*context){CNCLease*l=context;vmInvocation_t after;c1n
+- l->owner.call=after;if(!CNC_Pure(l)||(l->has_entity&&memcmp(&l->entity,&entity,sizeof(entity))))return 0;l->entity=entity;l->has_entity=1;return 1;
++ l->owner.call=after;if((l->q.source_kind==C1NC_NATIVE_SOURCE&&memcmp(&l->q.source_owner,&entity,sizeof(entity)))||!CNC_Pure(l)||(l->has_entity&&memcmp(&l->entity,&entity,sizeof(entity))))return 0;l->entity=entity;l->has_entity=1;return 1;
+@@ -31,2 +39,3 @@ static int CL_Cod1NativeSoundEntityCurrent(const c1ncRequest_t*input){CNCLease l
+- * The existing CNC full-record predicate is unchanged; ordinary CG installation
+- * of this full source is a separate integration step. */
++ * CNC native requests compare their complete expected native record and exact
++ * allocation receipt through the live GAME query; raw visibility stays pinned.
++ * Ordinary CG installation is a separate integration step. */
+diff --git a/src/game/bg_cod1_native_sound_bind.h b/src/game/bg_cod1_native_sound_bind.h
+index 910bd4a..1a18f00 100644
+--- a/src/game/bg_cod1_native_sound_bind.h
++++ b/src/game/bg_cod1_native_sound_bind.h
+@@ -5 +5 @@
+-#define C1NB_VERSION 1u
++#define C1NB_VERSION 2u
+diff --git a/src/game/bg_cod1_native_sound_client.h b/src/game/bg_cod1_native_sound_client.h
+index 6431679..62551c9 100644
+--- a/src/game/bg_cod1_native_sound_client.h
++++ b/src/game/bg_cod1_native_sound_client.h
+@@ -7,3 +7,8 @@
+-#define C1NC_VERSION 1u
+-typedef struct {uint32_t version,bytes,reserved,snap_flags;int32_t server_time,server_command;char marker[49];entityState_t state;} c1ncRequest_t;
+-static int C1NC_Valid(const c1ncRequest_t*q){uint64_t epoch;uint32_t server;return q&&q->version==C1NC_VERSION&&q->bytes==sizeof(*q)&&!q->reserved&&q->state.number>=MAX_CLIENTS&&q->state.number<MAX_GENTITIES&&memchr(q->marker,0,sizeof(q->marker))&&strlen(q->marker)==48&&C1NR_Marker(q->marker,&epoch,&server);}
++#define C1NC_VERSION 2u
++enum {C1NC_LEGACY_SOURCE=0,C1NC_NATIVE_SOURCE=1};
++typedef struct {uint32_t version,bytes,reserved,snap_flags;int32_t server_time,server_command;char marker[49];entityState_t state;uint32_t source_kind;int32_t source_message;c1neReceipt_t source_owner;} c1ncRequest_t;
++static int C1NC_Valid(const c1ncRequest_t*q){uint64_t epoch;uint32_t server;static const c1neReceipt_t zero={0};
++ if(!q||q->version!=C1NC_VERSION||q->bytes!=sizeof(*q)||q->reserved||q->state.number<MAX_CLIENTS||q->state.number>=MAX_GENTITIES||!memchr(q->marker,0,sizeof(q->marker))||strlen(q->marker)!=48||!C1NR_Marker(q->marker,&epoch,&server))return 0;
++ if(q->source_kind==C1NC_LEGACY_SOURCE)return !q->source_message&&!memcmp(&q->source_owner,&zero,sizeof(zero));
++ return q->source_kind==C1NC_NATIVE_SOURCE&&q->source_message>=0&&q->source_owner.module_revision&&q->source_owner.module_revision!=UINT64_MAX&&q->source_owner.epoch==epoch&&q->source_owner.serial&&q->source_owner.serial!=UINT64_MAX&&q->source_owner.entity==(uint32_t)q->state.number&&q->source_owner.generation&&q->source_owner.time==q->server_time&&!q->source_owner.reserved;
++}
+diff --git a/src/game/bg_cod1_native_sound_resource.h b/src/game/bg_cod1_native_sound_resource.h
+index 47a70b6..26d12a1 100644
+--- a/src/game/bg_cod1_native_sound_resource.h
++++ b/src/game/bg_cod1_native_sound_resource.h
+@@ -6 +6 @@
+-#define C1NR_CGAME_ABI (COD1_ACTOR_CGAME_ABI+0x40000)
++#define C1NR_CGAME_ABI (COD1_ACTOR_CGAME_ABI+0x50000)

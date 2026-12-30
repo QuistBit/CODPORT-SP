@@ -1,0 +1,116 @@
+{
+  "experiment": "E0154",
+  "iteration": 152,
+  "parent": "a7d48cceb9cfcaf2242a41f7d85d898bcc02c7a0",
+  "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "CGAME_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+  "spans": [
+    {
+      "name": "snapshot_id_writer",
+      "address": "0x44d4f0",
+      "end": "0x44d56d",
+      "bytes": 125,
+      "sha256": "692f77539a2bde389da23e7ceae39cbba71aeb9f6a12155f93da36c92c63e5b1",
+      "executed": true
+    },
+    {
+      "name": "snapshot_id_reader",
+      "address": "0x40f890",
+      "end": "0x40f8f9",
+      "bytes": 105,
+      "sha256": "96e6cc673dd1311533e08f2826f64f881f7f932680126b21a4933b3248ce3b9a",
+      "executed": true
+    },
+    {
+      "name": "CL_GetSnapshot",
+      "address": "0x401140",
+      "end": "0x401237",
+      "bytes": 247,
+      "sha256": "662be27d74f3525df0d58bfd63f49bf96e7926df0be6530b35af7c47b691d6e8",
+      "executed": true
+    },
+    {
+      "name": "CG_SystemCalls",
+      "address": "0x401a50",
+      "end": "0x403e0d",
+      "bytes": 9149,
+      "sha256": "d3efd3c31d828dba030fbb4a800f7806f7a522baae0af0f8a4c467858b20c6a3",
+      "executed": false
+    },
+    {
+      "name": "LocateGameData",
+      "address": "0x449990",
+      "end": "0x4499b5",
+      "bytes": 37,
+      "sha256": "7cfebc45a477d26387735e8a6a57da175afbde65d7d6748799051eb012e1a90e",
+      "executed": true
+    },
+    {
+      "name": "CG_initial_entity_source",
+      "address": "0x30021f90",
+      "end": "0x30022088",
+      "bytes": 248,
+      "sha256": "8d82c7f79743a03dfb13e753fa6905860a034af255e27e59127bf48b9deb7ece",
+      "executed": true
+    }
+  ],
+  "route": "SP snapshot writer/reader/getter carry entity indices, not nonclient entity field deltas. CG syscall F8 returns registered GAME base+index*stride; original CG initial snapshot copies0x9c bytes from that source.",
+  "qualification": "ACCEPTED_BOUNDED_ORIGINAL_SP_ENTITY_ID_AND_SHARED_SOURCE_PATH",
+  "native_probe": {
+    "groups": 35,
+    "digest": "b950d3c21a59b27f",
+    "checks": 147828,
+    "source_sha256": "83e246e2ceee3a90d5509bc0d2d795bc6e35f2a044b775c2d48ff91a23a1dbc7",
+    "exe_sha256": "fa3d819d65f70024c20968798a7861c21655eb02a24aed4c68a9672619e11db8"
+  },
+  "dispatch": {
+    "snapshot_opcode": "0x53",
+    "snapshot_case": "0x402a83",
+    "snapshot_call": "0x402a89 -> 0x401140",
+    "entity_source_opcode": "0xf8",
+    "entity_case": "0x403d6f",
+    "entity_pointer": "registered_base + index * registered_stride",
+    "registration": "0x44a5f7 -> 0x44a608 -> 0x449990",
+    "qualification": "ENGINE dispatcher statically inspected; dynamic CG F8 observer returns the same authored registered-pointer relation. Dispatcher itself NOT executed."
+  },
+  "snapshot": {
+    "writer": "0x44d4f0..0x44d56d",
+    "reader": "0x40f890..0x40f8f9",
+    "getter": "0x401140..0x401237",
+    "entity_index_bits": 11,
+    "terminator": 2047,
+    "parse_index_ring": 2048,
+    "CG_count_offset": "0x73e8",
+    "CG_ids_offset": "0x73ec",
+    "CG_server_command_offset": "0x93f0",
+    "CG_PS_offset": 8,
+    "CG_PS_bytes": "0x73e0",
+    "older_request": "latest-1 refused",
+    "no_claim_for": "full packet bit packing, complete original PS codec, full PVS selection, all save/demo paths or unexamined multiplayer protocols"
+  },
+  "entity_source": {
+    "native_state_bytes": "0x9c",
+    "native_cent_stride": "0x178",
+    "initial_copy_slots": 2048,
+    "event_sequence_offset": "0x84",
+    "event_sequence_bits_in_memory": 32,
+    "qualified_sequence_values": [
+      "0",
+      "1",
+      "255",
+      "256",
+      "257",
+      "7fffffff",
+      "80000000",
+      "ffffffff"
+    ],
+    "registration_strides": [
+      "0x200",
+      "0x2c8"
+    ],
+    "next_snapshot_static": "0x300222c0 reads F8; returned state number word+6 selects destination; copies0x9c bytes. Not dynamically executed here."
+  },
+  "hypothesis_rejected": "Treating port NETF(eventSequence)=8 as an original native SP entity field codec and simply changing it to32. The qualified SP route carries IDs and reads full registered GAME state instead.",
+  "production_change": false,
+  "proposal_change": false
+}

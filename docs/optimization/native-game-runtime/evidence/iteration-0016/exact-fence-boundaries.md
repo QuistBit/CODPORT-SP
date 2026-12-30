@@ -1,0 +1,58 @@
+# E0018: exact full-snapshot fence boundaries
+
+Независимый read-only review NGR-0108, parent `2754d9bd18a56690f5bb307f243f25ebc8c1772a`, по [регламенту](../../AUTOMATION.md), [STATE](../../STATE.md) и [заранее принятому плану](../iteration-0015/next-exact-fences.md). Reviewer не запускает сборки/timing и не редактирует production/tests. Source proof ниже не заменяет runtime/build/provenance gates root.
+
+## Контракт четырёх сравнений
+
+В [ActorGenericTransactionCore](../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc):428/522 разрешена только замена четырёх `memcmp(actorCopy/live actor)` и `memcmp(entityCopy/live entity)` mismatch expressions на `!R242ExactATRBytesEqual` с **теми же** operands и `sizeof(*copy)`. `memcmp != 0` означает различие; actual R242 возвращает 1 при равенстве, поэтому `!` сохраняет отказ. Lexicographic magnitude/sign не используется.
+
+| Граница | Обязательные неизменённые действия |
+|---|---|
+| До первого fence, 417–426 | Admission/private/overlap/build, owned `owner=*ref`, request malloc/copy, epoch/busy, actual lease, actor/entity malloc и полный byte capture |
+| Первый fence, 427–429 | `current(ctx)!=1`, ref/request CRT equality, actor/entity exact equality, cancelled/epoch; прежний short-circuit порядок |
+| Между fences | Те же ordinary/specialized/compatibility decisions, mutator, command staging и source callbacks; full snapshots продолжают жить |
+| Final fence, 519–523 | cancelled/epoch/entity-ready/spawn/restart, второй current, request/ref CRT, новая actual lease и полное lease CRT equality, actor/entity exact equality, cancelled/revision |
+| После проверки, 524–546 | Прежний commit/publication или rollback/discard, три frees и очистка operation; ни ранней публикации, ни нового пути unwind |
+
+Full actor13376 B/entity3128 B (MSVC x86 actual GAME layouts), padding и allocations сохраняются. Request/ref/lease, MG-row и прочие comparisons остаются CRT. Ни размер snapshot, ни число guards, ни два current вызова, ни частота актёров не меняются. Запрещены zero/shrink, global `memcmp` substitution, новый shared/client interface и повтор E0003.
+
+После root focused/control PASS actual candidate diff независимо перечитан: единственный изменённый `src` файл — generic_host.inc, ровно две строки и четыре expressions. Проверка parent text с universal-newline normalization заменила только два actor и два entity expressions **внутри Core** и получила exact current whole-file match; прочие одноимённые comparisons вне Core не заменены. Parent file SHA-256 `8ee07b417ba6cc01a0655e6f8b22070877c923b891c6b8925895294c17057d6a`, candidate `c0d15b3b9cf676a97039bea92d8552396f8c6edd301bfb18bc5fe507cfeffde9`. Header diff отсутствует, его SHA ниже совпал. Static diff blocker не найден; это ещё не performance acceptance.
+
+## Valid spans и reentry
+
+[ActorGoalLease](../../../../../src/game/gsc_host/g_cod1_actor_goal.inc):16–23 проверяет entity allocation, `slot<MAX_GENTITIES`, mapping и `actorIndex<COD1_ACTOR_CAPACITY`; затем actual lease/state. [cod1Actors](../../../../../src/game/gsc_host/g_cod1_actor_registry.inc):185 и [g_entities](../../../../../src/game/g_main.c):62 — fixed static arrays, не освобождаемые callback. Local `owner`/`lease` определяют те же bounded addresses до и после callback; удаление/reuse меняет authority/bytes, но не делает storage освобождённым. Heap copies существуют от malloc/capture до done:546. Никакого заимствованного pointer с новым сроком жизни кандидат не вводит.
+
+Backend не вызывает GAME/ENGINE, не выделяет память, не пишет inputs и не публикует state. Между его byte loads нет нового reentry. Existing current/lease/cancel/epoch/revision checks остаются необходимыми для смыслового владения: valid storage address сам по себе не подтверждает прежнего владельца. Snapshot equality по-прежнему включает padding и не разыменовывает сохранённые внутри объекта pointer values. Нельзя расширять контракт на invalid pointers, MMIO либо одновременно изменяемую другим потоком память.
+
+[Transaction wrapper](../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc):548–556 сохраняет controller SourceEnter/SourceCurrent/SourceFinish. Помимо generic SETANIM Invoke (710), Core/Transaction используют aim-at-pos (g_cod1_actor_aim_at_pos.inc:48/51), active-prone (:96), immediate (:137), look (:128/219), scripted (:95), face-frame (:182) и no-change preparation (generic_host:984). Их actual production semantics не считаются полностью покрытыми одним SETANIM fixture; central regression/full build и bounded smoke обязательны.
+
+## Exact backend proof и ISA
+
+Неизменяемый [actual header](../../../../../src/qcommon/cod1_exact_bytes_r242.h), parent SHA-256 `e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf`:
+
+- `R242ExactSSEBytesEqual`:9–27 читает unaligned blocks64/16 B и scalar tail. XOR фиксирует любой отличающийся bit, OR не позволяет различиям сократиться, integer byte equality/movemask возвращает false ровно при наличии различия.
+- `R325_Avx2Equal`:56–75 применяет тот же exact predicate для blocks256/32 B и передаёт остаток actual SSE helper; `zeroupper` перед каждым return. Каждый load находится в remaining span, хвост не округляется вверх. Return equality не требует того же порядка/числа reads на mismatch, что CRT.
+- Dispatcher:81–85 выбирает AVX2 только для n≥1024 и `R325_HasAvx2()`. Feature checks:40–54 требуют OSXSAVE+AVX, XCR0 XMM/YMM и AVX2; `_xgetbv` не вызывается раньше feature admission. Только process-local lazy capability cache изменяется, не GAME owner.
+- SSE/AVX инструкции здесь integer, raw float encodings не интерпретируются. Это source argument в пользу сохранения x87/MXCSR, но cold detection/warm/direct-path FP runtime oracle всё равно обязателен. `zeroupper` не означает сохранения caller-volatile upper YMM register contents и не является требованием GAME ABI.
+
+Actual header уже входит в GAME до generic Core через turret_host:128 → turret_animation_host:1, затем turret_host:129. В SETANIM full-source fixture [float include seam](../../../../../tools/tests/actor_float_query_test.c):208/217–223 `QueryExact` делегирует actual R242, а alias снимается до Generic Core. Старые xanim tests с `#define R242ExactATRBytesEqual ... !memcmp` не доказывают эту реализацию. Proof требует actual header dependency/hash, exact source diff и отсутствия локального shim у четырёх sites.
+
+## Focused review и обязательная приёмка
+
+Read-only проверены frozen [exact_bytes_test.c](../../../../../tools/tests/exact_bytes_test.c) и [run_exact_bytes_test.py](../../../../../tools/tests/run_exact_bytes_test.py). Direct SSE seam — существующий `R242ExactSSEBytesEqual`; direct AVX function pointer вызывается только после actual `R325_HasAvx2()` positive, synthetic capability proof — pure `R325_Avx2Bits` (1152 cases). Default process сначала вызывает dispatcher FPCase и только затем explicit Has: cold CPUID path не прогрет другой backend invocation и static cache не переопределяется. Header подключён напрямую, payload не заменяется тестовым kernel.
+
+Проверены all256×256 one-byte pairs, all lengths0…1025, все8 bit flips каждого byte actual13376/3128 spans, 32×32 независимых alignments boundary lengths, reproducible random spans и10×10 raw IEEE payload pairs как4 B и embedded1025 B. Guard cases используют reserved inaccessible pages с read-only committed body; span ставится у начала/конца body каждого input независимо, оба argument orders проходят actual backend и CRT oracle, equal/first/last differences. Guard zero-length pointer не разыменовывается. RO pages и full-array canaries проверяют отсутствие payload writes.
+
+FPCase сохраняет/восстанавливает caller FXSAVE state и проверяет raw x87 control/status, MXCSR control/status вокруг actual call, включая sticky flags/rounding/precision и sNaN payload. Сравнение oracle выполняется после восстановления caller state. Это не сравнение всех512 bytes FXSAVE image и не доказательство сохранения caller-volatile vector register contents. Successful AVX host receipt ожидает1685893 backend calls: dispatcher561965, SSE561964, AVX561964; fallback-host AVX calls0 и FP cases17 вместо25. Direct SSE на AVX host не доказывает аппаратный non-AVX dispatch; non-vector compile fallback остаётся вне MSVC x86 SSE2 scope.
+
+Runner проверяет ровно один result/PASS marker, exact schema/bool/int types и counts, x86 PE, actual compiler dependency Source и presence header Includes, source/header/compiler/binary hashes. Static review обнаружил два локальных metadata gaps: Python equality принимало float elements в actual_lengths, dependency gate не проверял Data.Source. Implementer исправил оба до freeze; итоговый source повторно прочитан. CLI отказывает лишним args, build-dir должен быть new/empty и не совпадать с source/Git roots; существующие files не очищаются. Child nonzero/stderr и malformed receipt переводят report в failed, report записывается finally; default temporary directory удаляется штатным context manager, для сохранения evidence root использует explicit retained build-dir. Reviewer не выполнял сам эти runtime checks и не устанавливает итоговый PASS: source review не заменяет root logs/negative probes/ASan.
+
+Root results отдельно сохранены: [focused canonical4 fresh processes и ASan1](exact-components.json), [actual Invoke control](components-control.json). В обоих reports status passed; каждый focused процесс действительно начинает fresh dispatcher state. Candidate functional/full-build/paired results оцениваются отдельно и не следуют из этих control receipts.
+
+## Paired driver review
+
+Прочитан новый [compare_actor_setanim_transactions.py](../../../../../tools/tests/compare_actor_setanim_transactions.py). Он использует общий Win32 measure API и существующие strict workload/profile/detail validators. Quiet manifests требуют timing=true, profiling/detail=false; embedded build IDs связываются с pinned manifest, scalar/layout/checksum receipts и zero operation/reallocation/profile/detail observations проверяются до использования измерения. Четыре cells исполняются по8 пар, AB/BA и обратный порядок cells чередуются. Каждый child обязан иметь CPU≥1 s; размер workload фиксирован для обеих сторон. After-series binary/manifest hashes сверяются повторно. Original resources подготавливаются вне child measurement, isolated cwd удаляется context manager; startup/prefill/cleanup входят в measured process.
+
+Median считается по **парным CPU deltas**, wins — только при строго меньшем candidate CPU; tie не считается win. Для каждой cell нужны8 pairs, median≤−5% и wins≥6. Pilot получает только CALIBRATED; aggregate не обходит failed cell, ARCHITECTURAL_ONLY outcome отсутствует. `PERFORMANCE_GATE_PASSED` этого driver не означает full semantic/build/gameplay acceptance. Первичный review отметил две небольшие robustness границы: unexpected benchmark stderr ещё не отклонялся, а API init выполнялась до report try/finally. Root исправил обе; повторное чтение подтвердило empty-stderr gate и API init внутри try, поэтому failure report сохраняется и при API-init exception. Это были устранённые source gaps, не наблюдённая runtime failure.
+
+Приёмка остаётся неизменной: focused actual-header byte/bit/tail/unaligned/guard-page/FP suite; actual full-GAME-layout Invoke regression canonical/quiet/ASan, central checks/provenance, full four-module build и existing bounded graph smoke. Performance оценивается quiet whole-child CPU отдельно от raw QPC/wall:8 AB/BA пар×4 ordinary/specialized×1/32 cells; **каждая** cell должна дать ≥5% median CPU improvement и ≥6/8 wins, без регрессий. Любой gate failure → REJECT/restore control, ARCHITECTURAL_ONLY fallback отсутствует. До результатов нет принятого speed/campaign/full-tick/original-CPU claim.

@@ -1,0 +1,220 @@
+{
+  "server": {
+    "burnville": {
+      "candidate": "d80dc5e8be962a05f709757d6d31c3b23e704ce8a3eec3a897d526d1277b1fd2",
+      "cases": {
+        "brush_rotated_all": 3762,
+        "brush_rotated_view": 3762,
+        "brush_straight_all": 1254,
+        "brush_straight_view": 1254,
+        "surface_rotated_all": 81,
+        "surface_rotated_view": 81,
+        "surface_straight_all": 27,
+        "surface_straight_view": 27
+      },
+      "fixed_results": 0,
+      "fixed_sequences": 10248,
+      "geometry": "7458c826aecbccc7e1586284221e74c7805037228019e506f36f5a09fee4a3b8",
+      "hits": {
+        "brush_rotated_all": 3744,
+        "brush_rotated_view": 3405,
+        "brush_straight_all": 1248,
+        "brush_straight_view": 1135,
+        "surface_rotated_all": 16,
+        "surface_rotated_view": 15,
+        "surface_straight_all": 5,
+        "surface_straight_view": 5
+      },
+      "input": "f1251938bec98e234108ce87c673c4cc59b469d07d5052304e04583c66abc3cd",
+      "map_sha256": "a137d5e9c0ba09b592aa45dc4ed87e278aba3388e28b56b2ef1f1e0a82c51c84",
+      "models": 427,
+      "original": "d80dc5e8be962a05f709757d6d31c3b23e704ce8a3eec3a897d526d1277b1fd2",
+      "outcomes": {
+        "clear": 675,
+        "entity": 9573
+      },
+      "queries": 10248,
+      "visits": {
+        "bounds": 204,
+        "brush": 50644,
+        "bsp": 10248,
+        "candidate": 10248,
+        "curve": 108,
+        "inline": 10248,
+        "leaf": 20496,
+        "mesh": 96,
+        "model": 10248,
+        "prepared": 20496,
+        "sector": 43308,
+        "transformed": 10248,
+        "world": 10248
+      }
+    },
+    "fixture": {
+      "candidate": "190dba7b4945b81a27d17731557eae5faffe036b5ab59a9e09b6e5171016ce36",
+      "cases": {
+        "absent_owner": 1,
+        "block": 1,
+        "both_on_split": 1,
+        "children_then_parent": 1,
+        "corner": 6,
+        "empty": 1,
+        "end_on_split": 1,
+        "ignore_observer": 1,
+        "ignore_player": 1,
+        "inline": 32,
+        "mask_miss": 1,
+        "mixed": 2600,
+        "negative_to_positive": 1,
+        "no_pass": 1,
+        "observer_child": 1,
+        "observer_sibling": 1,
+        "old_dynamic": 1,
+        "old_surface_miss": 1,
+        "order_pass": 1,
+        "order_stop": 1,
+        "owner_other": 1,
+        "owner_self": 1,
+        "parent_miss": 1,
+        "player_child": 1,
+        "player_sibling": 1,
+        "positive_to_negative": 1,
+        "previous_brush": 1,
+        "squat_box": 1,
+        "squat_capsule": 1,
+        "start_on_split": 1,
+        "stationary": 1,
+        "stationary_player": 1,
+        "transformed_none": 1,
+        "translated_capsule": 1,
+        "whole_ray": 1,
+        "world_first": 1
+      },
+      "fixed_results": 39,
+      "fixed_sequences": 71,
+      "geometry": "2cf6a8bd61ad8e6142732036cb4d32b0ba5a781f0628094abd6078e978f30692",
+      "hits": {
+        "absent_owner": 1,
+        "block": 1,
+        "children_then_parent": 1,
+        "corner": 4,
+        "inline": 20,
+        "mixed": 372,
+        "no_pass": 1,
+        "old_dynamic": 1,
+        "order_pass": 1,
+        "order_stop": 1,
+        "owner_other": 1,
+        "owner_self": 1,
+        "squat_box": 1,
+        "stationary": 1,
+        "translated_capsule": 1,
+        "whole_ray": 1
+      },
+      "input": "4e7dbed4a79d59a2d392cbd7d1c214e0d3709e41f5e51a6606260a1f6fb8d2fd",
+      "map_sha256": null,
+      "models": 3,
+      "original": "190dba7b4945b81a27d17731557eae5faffe036b5ab59a9e09b6e5171016ce36",
+      "outcomes": {
+        "clear": 2259,
+        "entity": 409,
+        "world": 3
+      },
+      "queries": 2671,
+      "visits": {
+        "bounds": 49,
+        "box": 1813,
+        "brush": 6280,
+        "bsp": 2669,
+        "candidate": 7201,
+        "capsule": 1813,
+        "curve": 16,
+        "inline": 32,
+        "leaf": 4514,
+        "mesh": 8,
+        "model": 3658,
+        "prepared": 6329,
+        "sector": 16490,
+        "swap": 1813,
+        "temporary": 3626,
+        "transformed": 3658,
+        "world": 2671
+      }
+    },
+    "pathfinder": {
+      "candidate": "678fd97ae96af5c55bde920d437a0f1a3fe8c3e2c19be05e1ece51ea9c654370",
+      "cases": {
+        "brush_rotated_all": 1197,
+        "brush_rotated_view": 1197,
+        "brush_straight_all": 399,
+        "brush_straight_view": 399,
+        "surface_rotated_all": 441,
+        "surface_rotated_view": 441,
+        "surface_straight_all": 147,
+        "surface_straight_view": 147
+      },
+      "fixed_results": 0,
+      "fixed_sequences": 4368,
+      "geometry": "5a03e88d58acafcd64c2eabec90ca9d84c0bf946ddb825374dcfb42c8e348d12",
+      "hits": {
+        "brush_rotated_all": 1173,
+        "brush_rotated_view": 1038,
+        "brush_straight_all": 391,
+        "brush_straight_view": 346,
+        "surface_rotated_all": 180,
+        "surface_rotated_view": 6,
+        "surface_straight_all": 48,
+        "surface_straight_view": 2
+      },
+      "input": "6d3a1839560a62a2710257b4916f514ae51c1bbe1c667860e34784646457cfdf",
+      "map_sha256": "64afbf1369e174745630af4688548558838302af2c68151b6bedebade6e125c0",
+      "models": 182,
+      "original": "678fd97ae96af5c55bde920d437a0f1a3fe8c3e2c19be05e1ece51ea9c654370",
+      "outcomes": {
+        "clear": 1184,
+        "entity": 3184
+      },
+      "queries": 4368,
+      "visits": {
+        "bounds": 1071,
+        "brush": 31404,
+        "bsp": 4368,
+        "candidate": 4368,
+        "curve": 36,
+        "inline": 4368,
+        "leaf": 8736,
+        "mesh": 769,
+        "model": 4368,
+        "prepared": 8736,
+        "sector": 18114,
+        "transformed": 4368,
+        "world": 4368
+      }
+    }
+  },
+  "world": {
+    "burnville": {
+      "cases": 15854,
+      "regression": {
+        "input": "7bb260d943eec6e56862473128032f532bf8a0dadf9c16e7f2df0d6bf71a8e7e",
+        "output": "236db70b8741c4531356e19a85076dd0c8c831a487273bfd16ce2257eea22c9e",
+        "pairs": 3184
+      },
+      "results": "78954f3c773d3c850ec0fe289c3615210a985c0c4aa6b16842821b65421f7c3c"
+    },
+    "fixture": {
+      "cases": 3839,
+      "regression": {},
+      "results": "e2ec7dd5236990d86cdce3eacbeca697ba6de310288df6351fe19d926fe418c5"
+    },
+    "pathfinder": {
+      "cases": 18400,
+      "regression": {
+        "input": "797e6ce9da697253247dead421c7e7782cb11d4926cdccc016927f18fb782d25",
+        "output": "cb339c645ed58f67e815368750a49b1c2aed56a52684b14aaccd8cb1de21c3bb",
+        "pairs": 6046
+      },
+      "results": "1aa8e8c1eaabe5097c2375b47feb84e96e21f1a97f1850df8f51805f9cf21de2"
+    }
+  }
+}

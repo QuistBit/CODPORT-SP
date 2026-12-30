@@ -1,0 +1,291 @@
+{
+  "experiment": "E0318",
+  "controlled_script_caller": true,
+  "active_production_changed": false,
+  "cases": {
+    "dense": {
+      "experiment": "E0318",
+      "source_head": "f20f362e74f16a7a9fb5923228e292080d28807b",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope": {
+        "question": "Can a cold GetEye to a current committed SourcePose receiver publish a native head matrix during the real issued Step/Drain window?",
+        "expected": "The controlled child receives its owner's cached GetEye, then samples a naturally cold foreign recipient through physical VM/Session/GAME and reads the recipient's same-tick cache on repetition. The original owner resumes.",
+        "outside_scope": "The diagnostic replaces no input and gives no actor clock authority. Natural Elder-to-Foley and full Training/us_intro are outside this run."
+      },
+      "sv_fps": 20,
+      "native_sparse_xanim": false,
+      "native_dobj": false,
+      "private_report": {
+        "bytes": 33665,
+        "sha256": "007778cfbff9c378ebc1a99ef1e12be6b1b8bad0cb97fca50784872c82ec47df"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 213920,
+          "sha256": "d6e5812a2d38fac8b62bc4fb198a5d364d168397ec5163a6278bf849b32df92a"
+        },
+        "stderr.log": {
+          "bytes": 142,
+          "sha256": "4c0f649a5d6122565cd00287ee6c02c1742b27c32bdd9d2acb2006c6fe33f0d7"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "3d8d52c154884539d92c97fb83a9659e6bb0fbb29a658708df6268677d6d5b2d",
+          "bytes": 4106240
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "3d8d52c154884539d92c97fb83a9659e6bb0fbb29a658708df6268677d6d5b2d",
+          "bytes": 4106240
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1469,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "game_events": [
+        {
+          "line": 1611,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1612,
+          "text": "[E0317 ROWS] owner=199 frame=61 tick=4000 prior=0 current=9 asb=0 source=9 invalid=0 cold=8 target=141"
+        },
+        {
+          "line": 1613,
+          "text": "[E0317 EYE] receiver=199 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1614,
+          "text": "[E0317 INSPECT] receiver=199 tick=4000 path=1 prepared=1 sampled=1"
+        },
+        {
+          "line": 1615,
+          "text": "[E0317 INSPECT_FINAL] receiver=199 frame=61 tick=4000 cache_preserved=1"
+        },
+        {
+          "line": 1616,
+          "text": "[E0317 EYE] receiver=141 owner=199 frame=61 tick=4000 hit=0"
+        },
+        {
+          "line": 1617,
+          "text": "[E0317 COMMIT] receiver=141 owner=199 frame=61 tick=4000"
+        },
+        {
+          "line": 1618,
+          "text": "[E0318 SOURCE] receiver=141 owner=199 tick=4000 resource=2 sparse=0"
+        },
+        {
+          "line": 1619,
+          "text": "[E0317 EYE] receiver=141 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1620,
+          "text": "[E0317 RESUME] owner=199 frame=61 tick=4000 iteration=1"
+        }
+      ],
+      "vm_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=366 owner=199 target=141 frame=61 tick=3050 bucket=3000 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0317 RETURN] parent=366 owner=199 target=141 result=3"
+        }
+      ],
+      "post_resume_event": {
+        "line": 1645,
+        "text": "[Foley course] row4 Think held; presentation continues owner=199/228 tick=9250"
+      },
+      "same_tick_cache_read_back": true,
+      "cold_current_foreign_source_matrix": true,
+      "own_cache_preserved_on_private_sample": true,
+      "actual_closed_ASB_read": false,
+      "final_late_retirement_tested": false,
+      "measured_performance": false,
+      "full_training_attempt": false
+    },
+    "sparse_dobj": {
+      "experiment": "E0318",
+      "source_head": "f20f362e74f16a7a9fb5923228e292080d28807b",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope": {
+        "question": "Can a cold GetEye to a current committed SourcePose receiver publish a native head matrix during the real issued Step/Drain window?",
+        "expected": "The controlled child receives its owner's cached GetEye, then samples a naturally cold foreign recipient through physical VM/Session/GAME and reads the recipient's same-tick cache on repetition. The original owner resumes.",
+        "outside_scope": "The diagnostic replaces no input and gives no actor clock authority. Natural Elder-to-Foley and full Training/us_intro are outside this run."
+      },
+      "sv_fps": 20,
+      "native_sparse_xanim": true,
+      "native_dobj": true,
+      "private_report": {
+        "bytes": 33687,
+        "sha256": "f59a9190de1bcf7374ed53d2f61173d4baac33ff09f54ea0d39212624bfe8ccc"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 212657,
+          "sha256": "e4f4d304de19f4db12c774e911e8778b2d9eab22304b99249955cac46337714d"
+        },
+        "stderr.log": {
+          "bytes": 142,
+          "sha256": "04e3df3e936cf97fd4fca43c185392d64eaa203b008c1ab78161c81b5a9b12d9"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "3d8d52c154884539d92c97fb83a9659e6bb0fbb29a658708df6268677d6d5b2d",
+          "bytes": 4106240
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "3d8d52c154884539d92c97fb83a9659e6bb0fbb29a658708df6268677d6d5b2d",
+          "bytes": 4106240
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1463,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "game_events": [
+        {
+          "line": 1605,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1606,
+          "text": "[E0317 ROWS] owner=199 frame=61 tick=4000 prior=0 current=9 asb=0 source=9 invalid=0 cold=8 target=141"
+        },
+        {
+          "line": 1607,
+          "text": "[E0317 EYE] receiver=199 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1608,
+          "text": "[E0317 INSPECT] receiver=199 tick=4000 path=1 prepared=1 sampled=1"
+        },
+        {
+          "line": 1609,
+          "text": "[E0317 INSPECT_FINAL] receiver=199 frame=61 tick=4000 cache_preserved=1"
+        },
+        {
+          "line": 1610,
+          "text": "[E0317 EYE] receiver=141 owner=199 frame=61 tick=4000 hit=0"
+        },
+        {
+          "line": 1611,
+          "text": "[E0317 COMMIT] receiver=141 owner=199 frame=61 tick=4000"
+        },
+        {
+          "line": 1612,
+          "text": "[E0318 SOURCE] receiver=141 owner=199 tick=4000 resource=2 sparse=1"
+        },
+        {
+          "line": 1613,
+          "text": "[E0317 EYE] receiver=141 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1614,
+          "text": "[E0317 RESUME] owner=199 frame=61 tick=4000 iteration=1"
+        }
+      ],
+      "vm_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=368 owner=199 target=141 frame=61 tick=3050 bucket=3000 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0317 RETURN] parent=368 owner=199 target=141 result=3"
+        }
+      ],
+      "post_resume_event": {
+        "line": 1639,
+        "text": "[Foley course] row4 Think held; presentation continues owner=199/228 tick=9250"
+      },
+      "same_tick_cache_read_back": true,
+      "cold_current_foreign_source_matrix": true,
+      "own_cache_preserved_on_private_sample": true,
+      "actual_closed_ASB_read": false,
+      "final_late_retirement_tested": false,
+      "measured_performance": false,
+      "full_training_attempt": false
+    }
+  }
+}

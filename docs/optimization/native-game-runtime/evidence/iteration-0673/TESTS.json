@@ -1,0 +1,60 @@
+{
+  "alerts-plain": {
+    "log": {
+      "bytes": 812,
+      "sha256": "cb17f36ecae8948a88ad21a0963a0840d2c1a66c00f723a2c4f8c1d8d70212f6"
+    },
+    "results": [
+      "bound face tree: restart staged, stale resource discarded, 5 refusals",
+      "stock face leaves: 15 committed commands, 5 discarded resource revisions, 5 sync admission boundaries",
+      "tiny positive: 8 accepted calls; 2 receipt-overflow refusals and 4 exact-zero refusals",
+      "bound clock: first end tick=100 ordinal=1615 token=1616",
+      "bound clock: first end tick=84 ordinal=1616 token=1617"
+    ]
+  },
+  "alerts-asan": {
+    "log": {
+      "bytes": 812,
+      "sha256": "cb17f36ecae8948a88ad21a0963a0840d2c1a66c00f723a2c4f8c1d8d70212f6"
+    },
+    "results": [
+      "bound face tree: restart staged, stale resource discarded, 5 refusals",
+      "stock face leaves: 15 committed commands, 5 discarded resource revisions, 5 sync admission boundaries",
+      "tiny positive: 8 accepted calls; 2 receipt-overflow refusals and 4 exact-zero refusals",
+      "bound clock: first end tick=100 ordinal=1615 token=1616",
+      "bound clock: first end tick=84 ordinal=1616 token=1617"
+    ]
+  },
+  "clock-pose": {
+    "log": {
+      "bytes": 970,
+      "sha256": "6bba8c2816f50f7d21f5dfbb2ed5ce3c55d2a147169d6ec4a7f6aeb1e8849bfe"
+    },
+    "results": [
+      "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback",
+      "stock XAnims: 304 differential steps, 48 partial, 592 events",
+      "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders"
+    ]
+  },
+  "setanim": {
+    "report": {
+      "bytes": 7322,
+      "sha256": "a5dc5f97b2f00f1f7cbae2c384f12584bcda89997f9a4467ce192f76375d919e"
+    },
+    "results": [
+      "PASS actor setanim transaction cases=193",
+      "SETANIM_PROFILE_TESTS PASS cases=5 original_cases=193",
+      "SETANIM_DETAIL_TESTS PASS cases=3"
+    ]
+  },
+  "look": {
+    "source": "1fcf503a60a7eaca3d796e86d6bb54cd6715dbe1eacfd07bc2d2112d74241ea1",
+    "core": "5bbad0766cd18cf2629f3cf32593c9171fa55485061097b581412845352494f1",
+    "rejected": 12,
+    "cases": 108,
+    "observer": "46eb1f8faff3694b262627e03a7ee6b744bd4bb730a12f925c782d0392a9eb2c",
+    "worker": "d659c114e86c5160837631b4b23c9f878beaadef",
+    "fixture": "54eb4a71319dd4d6732b99601bc86383d48d34c8851dcd96b04cf2e1aa0f19fd",
+    "exit": 0
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "iteration": 253,
+  "experiment": "E0255",
+  "original_ENGINE_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_GAME": {
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "original_bytes_published": false,
+  "ENGINE_functions": [
+    {
+      "role": "variable_pool_init",
+      "address": "0x45ddc0",
+      "end_exclusive": "0x45de26",
+      "bytes": 102,
+      "sha256": "a781947b67fd706f2390d37430d20904346517d4398a500a23dce1ccbd04473a"
+    },
+    {
+      "role": "VM_init",
+      "address": "0x462e30",
+      "end_exclusive": "0x462e73",
+      "bytes": 67,
+      "sha256": "2e93de6803582149d880e3fdf322f619715628d32f847bcecd6b034be054c6af"
+    },
+    {
+      "role": "class_directory_init",
+      "address": "0x45f9b0",
+      "end_exclusive": "0x45fac1",
+      "bytes": 273,
+      "sha256": "249e33cbdf3a84005b8220f74ed2dbd998cefe736217000f5ef0ba528fd03c69"
+    },
+    {
+      "role": "entity_number_invalidate_API50",
+      "address": "0x45f8f0",
+      "end_exclusive": "0x45f9a5",
+      "bytes": 181,
+      "sha256": "01d232d0706831b523029a39c0927fca514ee9fd52daca4e51e8efcb2ea69577"
+    },
+    {
+      "role": "entity_key_unlink_and_release",
+      "address": "0x45f130",
+      "end_exclusive": "0x45f17e",
+      "bytes": 78,
+      "sha256": "15d55d89de232ca39a20e72a81f3ab07fa569be2f30bd7092dc64922899f9400"
+    },
+    {
+      "role": "variable_payload_release",
+      "address": "0x45ead0",
+      "end_exclusive": "0x45eb1f",
+      "bytes": 79,
+      "sha256": "dd96506f512f7e99b328b923858430c56ae4e0a85495fc45f3ffd11bd1ceabc7"
+    },
+    {
+      "role": "entity_notify_cleanup",
+      "address": "0x4688e0",
+      "end_exclusive": "0x468a30",
+      "bytes": 336,
+      "sha256": "8f4066544fc8a7ef0a915660c018d02fc0e12fcc28ddb917864a07a9ce7d766f"
+    }
+  ],
+  "GAME_functions": [
+    {
+      "role": "gentity_teardown",
+      "address": "0x20046200",
+      "end_exclusive": "0x20046524",
+      "bytes": 804,
+      "sha256": "784e326b67e79ac56f99d6fcae3a8bbac7fa7e3eed1b01d08b820824c5b51ab2"
+    },
+    {
+      "role": "class_directory_call_prefix",
+      "address": "0x2002ffdb",
+      "end_exclusive": "0x2002fff9",
+      "bytes": 30,
+      "sha256": "5f7bf1fd7f5f49fcf055a53bd728b6fb1169e67e0d964f922c3cf2c70e8bc744"
+    }
+  ],
+  "actual_import": {
+    "binding": "GAME 0x2004c010 copies102DWORD API table to0x200e9938",
+    "table_sha256": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+    "slot": 50,
+    "slot_address": "0x200e9a00",
+    "target": "0x45f8f0",
+    "actual_gentity_teardown_call": "0x200464ba",
+    "arguments": "word at gentity+6; class0",
+    "order": "API50 before712byte gentity clear; separate field+0x98 saved/restored incremented",
+    "counter_98_meaning": "not fully qualified; no claim it is the VM object ID or a complete allocation-generation ABI"
+  },
+  "native_invalidation": {
+    "active_gate": "0x13f9d52",
+    "cached_lookup": "class then (entity_number-0x800000)&0xffffff",
+    "metadata_transition": "(metadata &0xfffffff1)|0x11: low type13 ->17",
+    "temporary_reference": true,
+    "order": [
+      "set dead metadata",
+      "retain temporary reference",
+      "0x4688e0 cancel/clear entity notify state",
+      "0x45e430 clear object child variables",
+      "0x45eb70 release temporary reference",
+      "0x45f130 unlink class/entity cache key and dispose its object Value"
+    ],
+    "cache_release": "variable disposal tag7 ->0x45eb70; outstanding Value refs preserve the dead VM row until their last release",
+    "retains_live_gentity_allocation": false
+  },
+  "executed_component": {
+    "cases": 2,
+    "aliases": [
+      1,
+      2
+    ],
+    "old_object_id": 6,
+    "new_same_entity_object_id": 7,
+    "dead_object_kind": 17,
+    "old_extra_refwords_after_cache_detach": [
+      0,
+      1
+    ],
+    "last_Value_release_recycles_old_row": true,
+    "new_cached_object_untouched": true,
+    "actual_native_initializers": [
+      "0x45b670 MT",
+      "0x462e30 VM/variables",
+      "0x45f9b0 writable class directory"
+    ],
+    "no_authored_row_or_flag_seeding": true,
+    "host_configs": [
+      "plain",
+      "ASan"
+    ],
+    "native_machine_code_ASan_instrumented": false,
+    "notify_domain": "No active notify/archive fields. Real0x4688e0 is called and exits via actual no-property branch; no stub/no-op replacement.",
+    "reset_scope": "Native constructors reset test cases; no complete VM shutdown/heap release or all-original-pointer equivalence claim"
+  },
+  "relocation": {
+    "count": 614,
+    "header_sha256": "52b189467b4bbc4127a62a4d1a714d5a4c2e40ed4e31bfb807363cd9f26e00a3",
+    "method": "Exact decoded absolute operands in bounded code plus three explicit7entry tag tables; relative calls/conditionals unchanged; no diagnostic branch patched",
+    "conditional_instructions_byte_unchanged": 206,
+    "tag_tables": [
+      "0x45eb20 variable disposal",
+      "0x45ecbc Value retain",
+      "0x45ed00 Value release"
+    ],
+    "compiled_tables_exact_in_both_binaries": true,
+    "private_fixed_address_attempts": "REJECTED: Windows address collision; mapped only owned private copy after relocation. NULL output-directory and missing third jump-table relocation corrected from native fault and actual GAME call, no production edit."
+  },
+  "remaining": [
+    "Actual armed notify/endon/archive graph cancellation/unwind is not newly executed here; static helper and prior archive studies retained",
+    "This component invokes original ENGINE object APIs, not GAME teardown callbacks or a campaign",
+    "Port entity archive admission requires a demonstrated stable typed-identity/lifetime mapping and delete/reuse/notify/restore checks; current full-prefix refusal preserved"
+  ],
+  "reused": [
+    {
+      "path": "evidence/iteration-0252/ENTITY_OBJECT_OWNERSHIP.json",
+      "sha256": "1debccdbd8804776d0b7fa3dc4e273496da9bf65e4ff9ef8306c8d19b89d2446"
+    },
+    {
+      "path": "evidence/iteration-0078/original-world-object-contract.json",
+      "sha256": "673fd6e30084f862b500e386ae27bd1beb9d4a382cfca5ebce1ae38bfdcb717c"
+    },
+    {
+      "path": "evidence/iteration-0241/NATIVE_ARCHIVE_CONTRACT.json",
+      "sha256": "468af6e39879d2273d1b682fe0987902f77a60adbbe019f7c942df5a7ea52e70"
+    }
+  ]
+}

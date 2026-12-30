@@ -1,0 +1,107 @@
+{
+  "experiment": "E0066",
+  "kind": "READ_ONLY_PROTOCOL_PLAN_NOT_ACTIVATED",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "no_game_or_gui_launched": true,
+  "no_trace_activated": true,
+  "no_control_writer_needed": true,
+  "producer": "existing ENGINE CL_R241TraceCommand owns six-field control publication and CG acknowledgement",
+  "normal_commands": [
+    "r241_trace start",
+    "r241_trace status",
+    "r241_trace stop"
+  ],
+  "start_admission": [
+    "CA_ACTIVE",
+    "cgameStarted",
+    "cgvm present",
+    "actual renderer non-SMP; do not change mode if refused",
+    "no active or unexported prior capture",
+    "valid monotonic QPC/QPF and nonzero internal map generation"
+  ],
+  "control_fields_in_order": [
+    "capture_id:uint32 nonzero increasing",
+    "internal_engine_map_generation:uint32 nonzero, not GSC epoch",
+    "process_id:uint32 actual GetCurrentProcessId",
+    "qpc_frequency:uint64 actual QueryPerformanceFrequency",
+    "qpc_start:uint64 actual QueryPerformanceCounter",
+    "qpc_deadline:uint64 start+frequency*20"
+  ],
+  "control_cvar": "r241_trace_control",
+  "cg_validation": "exactly six fields/no tail; nonzero id/map/PID; PID==current; exact QPF; now>=start and start before deadline; duration<=20 seconds",
+  "maximum_seconds": 20,
+  "maximum_engine_rows": 2048,
+  "maximum_cgame_rows": 4096,
+  "stop_required_for_export": true,
+  "auto_stop_only_freezes": true,
+  "private_output": "<verified launch report profile>/main/r241/trace-<pid>-<absolute_qpc_start>-<capture_id_8digits>-{engine,cgame}.csv",
+  "never_overwrites_existing_export": true,
+  "ownership": "Recheck future launch owner PID/image/creation and actual runtime module hashes; metadata availability pins below are previous accepted files, not a future live-process identity.",
+  "availability_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0065-port\\runtime\\WolfSP.exe",
+      "bytes": 1988096,
+      "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0065-port\\runtime\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263"
+    }
+  ],
+  "source_and_offline_validator_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\client\\cl_r241_frame_trace.inc",
+      "bytes": 16799,
+      "sha256": "3d5bde66fcd48500a899803430af9e60b23a662cf9e4f76465342aa5e306dba8"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\cgame\\cg_r241_frame_trace.inc",
+      "bytes": 12588,
+      "sha256": "f97c39602e47145370ad8022a7a39ec535ae1f2fd28c1cbda293a1b3b112ff58"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\bg_cod1_jump.h",
+      "bytes": 4737,
+      "sha256": "57c8535b7afb73485d759423342d2c4f43602233f9b75fd72f2d491dae0d8b8d"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\bg_public.h",
+      "bytes": 54898,
+      "sha256": "dffd99877c54cd6b73b9a9f72e43de2d3ab864c7bddabc9445cdcbfef13f4a2d"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_owner_observer\\client_frame_trace.py",
+      "bytes": 11296,
+      "sha256": "324ec1768c62618988b371fef6b774031e5462e3121a4affaae09173d60d4bad"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\opt_r28_frame_profile.py",
+      "bytes": 7377,
+      "sha256": "367c21e875ec2845e63e6291379d2c6b40a70968bb07180bb1672a8fb68ffc3e"
+    }
+  ],
+  "offline_admission": [
+    "both complete headers/footers/counts",
+    "identical id/map/pid/frequency/start/deadline",
+    "PID equals verified owned runtime PID",
+    "invalid==0 and overflow==0 for both",
+    "engine cg_ack==1 and cg_lost==0",
+    "monotonic non-overlapping QPC rows",
+    "active/non-menu/non-partial/single non-stereo CG frames",
+    "CG mask31 and predict_mask3",
+    "QPC containment join and matching input_time"
+  ],
+  "functional_jump_witness": [
+    "predicted body origin_z and velocity_z sampled before/during/after click",
+    "PMF_JUMP_HELD bit2 in pred_pm_flags and separately snap_pm_flags",
+    "if upward excursion not sampled or invalid coverage: INCONCLUSIVE, not no jump"
+  ],
+  "limits": [
+    "CG prediction/snapshot-flag witness, not independent authoritative SV jump instrumentation",
+    "no EV_JUMP field in R241 CSV",
+    "do not use eFlags pred_flags/snap_flags as pm_flags",
+    "a flag alone does not measure jump apex or full course success",
+    "no original/port numeric parity or performance claim"
+  ]
+}

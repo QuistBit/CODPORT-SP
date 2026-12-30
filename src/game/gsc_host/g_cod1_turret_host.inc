@@ -133,9 +133,11 @@ static int TurretPrepare(C1TRecord *r,int now) {
 #include "g_cod1_actor_face_host.inc"
 #include "g_cod1_actor_scripted_resources.inc"
 #include "g_cod1_actor_face_frame.inc"
+#include "g_cod1_actor_pose_read.inc"
 #include "g_cod1_actor_face_tags.inc"
 #include "g_cod1_actor_current_root.inc"
 #include "g_cod1_actor_locomotion_resources.inc"
+#include "g_cod1_actor_phase_command.inc"
 #include "g_cod1_actor_general_root_interval.inc"
 #include "g_cod1_actor_scripted_frame.inc"
 #include "g_cod1_actor_scripted_prefix.inc"
@@ -423,12 +425,52 @@ static int FoleyPrivateFrameNote(void *ctx,const cod1ActorFaceNote_t *note){
  return ok;
 }
 static int MoodyIdleTree(const C1GARecord *);
-static int FoleyDispatchFrame(const GscEntityRef *ref,int now,uint64_t generation,int (*current)(void*),void *ctx,int beforeVm,const cod1ActorLease_t *prepared){
+/* A yielded clock borrows one prepared row, never an old C stack or tree.
+ * Commands may change its revision between partial steps; allocation, frame,
+ * resources and the current-provider identity must still be the same. */
+typedef struct {
+ int active,now,previousTime,gameFrame;uint64_t epoch,frame,runtime,catalog,identity,catalogReceipt,resources[5];
+ cod1ActorLease_t lease;int(*current)(void*);void *context;
+} C1ActorClockContinuation;
+static int ActorClockContinuationCurrent(const C1ActorClockContinuation*c,const GscEntityRef*ref,
+ int now,uint64_t frame,int(*current)(void*),void*ctx){
+ cod1ActorLease_t lease;const C1GARecord*r;const C1FaceFrame*f;uint64_t resources[5];
+ if(!c||!c->active||!ref||!current||c->current!=current||c->context!=ctx||now!=level.time||
+    now!=c->now||!frame||frame!=c->frame||level.previousTime!=c->previousTime||level.framenum!=c->gameFrame||
+    !cod1EntityReady||level.spawning||level.restarted||!c->runtime||!c->catalog||!c->identity||c->catalogReceipt!=cod1GenericReceipt||
+    c->epoch!=cod1EntityEpoch||c->epoch!=cod1GenericEpoch||!ActorRefEqual(ref,&c->lease.entity)||
+    !ActorGoalLease(ref,&lease)||memcmp(&lease,&c->lease,sizeof(lease)))return 0;
+ r=cod1GenericActors+lease.actorIndex;f=cod1FaceFrames+lease.actorIndex;
+ if(!r->used||!r->notify||r->tick!=now||r->runtime!=c->runtime||r->catalog!=c->catalog||
+    r->notify->ownerIdentity!=c->identity||memcmp(&r->lease,&lease,sizeof(lease))||
+    !f->selected||!f->scripted||!f->open||f->done||f->count||f->poisoned||
+    f->tick!=now||f->frame!=frame||f->gameFrame!=c->gameFrame||f->runtime!=c->runtime||
+    f->catalog!=c->catalog||f->identity!=c->identity||memcmp(&f->lease,&lease,sizeof(lease)))return 0;
+ ActorPhaseCommandResources(resources);return !memcmp(resources,c->resources,sizeof(resources));
+}
+static int ActorClockContinuationSave(C1ActorClockContinuation*c,const GscEntityRef*ref,
+ const cod1ActorLease_t*expected,int now,uint64_t frame,int(*current)(void*),void*ctx){
+ C1ActorClockContinuation next;cod1ActorLease_t lease;const C1GARecord*r;
+ if(!c||!current||current(ctx)!=1||!ActorGoalLease(ref,&lease)||memcmp(&lease,expected,sizeof(lease)))return 0;
+ r=cod1GenericActors+lease.actorIndex;if(!r->notify)return 0;memset(&next,0,sizeof(next));
+ next.active=1;next.now=now;next.previousTime=level.previousTime;next.gameFrame=level.framenum;next.epoch=cod1EntityEpoch;next.frame=frame;
+ next.catalogReceipt=cod1GenericReceipt;
+ next.runtime=r->runtime;next.catalog=r->catalog;next.identity=r->notify->ownerIdentity;
+ next.lease=lease;next.current=current;next.context=ctx;ActorPhaseCommandResources(next.resources);
+ if(!ActorClockContinuationCurrent(&next,ref,now,frame,current,ctx))return 0;
+ *c=next;return 1;
+}
+static int FoleyDispatchFrameSliceCore(const GscEntityRef *ref,int now,uint64_t generation,int (*current)(void*),void *ctx,int beforeVm,const cod1ActorLease_t *prepared,C1ActorClockContinuation *continuation,int(*expired)(void)){
  cod1ActorLease_t lease;
  C1FaceFrame *f;
  cod1ActorScriptedController_t *owner;
  int resume=0;
  if(!current || current(ctx)!=1 || !ActorGoalLease(ref,&lease) || now!=level.time)return 0;
+ if(continuation&&continuation->active){
+  if(!ActorClockContinuationCurrent(continuation,ref,now,generation,current,ctx)||
+     (prepared&&memcmp(prepared,&continuation->lease,sizeof(*prepared))))return 0;
+  prepared=&continuation->lease;
+ }
  if(!ActorScriptedClockSelected(lease.actorIndex))return G_Cod1ActorGenericFrame(ref,now,current,ctx);
  f=cod1FaceFrames+lease.actorIndex; owner=&cod1Actors[lease.actorIndex].scriptedController;
  if(g_debugMove.integer&&now<=250)G_Printf("[Foley private] scripted frame entry slot=%u tick=%d generic=%d gen=%llu frame=%llu entered=%d entered_ms=%d done=%d open=%d count=%d poisoned=%d\n",ref->slot,f->tick,cod1GenericActors[lease.actorIndex].tick,(unsigned long long)generation,(unsigned long long)f->frame,owner->entered,owner->entered_ms,f->done,f->open,f->count,f->poisoned);
@@ -463,10 +505,30 @@ static int FoleyDispatchFrame(const GscEntityRef *ref,int now,uint64_t generatio
        owner->runtime!=f->runtime||owner->catalog!=f->catalog||f->poisoned||!f->open||f->count||
        f->frame!=generation||f->tick!=now||memcmp(&lease,&f->lease,sizeof(lease))||
        (cod1Actors[lease.actorIndex].nativeData.entity.nativeEntityFlags&0x10000u))return 0;
+    /* Original GAME2001F42A yields here with the SAME prepared entity index.
+     * Do not interrupt a step, packet delivery or the current VM bucket. */
+    if(continuation&&expired){
+     C1ActorClockContinuation next;int yielded;
+     if(!ActorClockContinuationSave(&next,ref,&lease,now,generation,current,ctx))return 0;
+     yielded=expired();
+     if(current(ctx)!=1||!ActorClockContinuationCurrent(&next,ref,now,generation,current,ctx))return 0;
+     if(yielded){*continuation=next;return 2;}
+    }
    }
  }while(resume);
  if(g_debugMove.integer&&(generation<8 || (ref->slot==199 && now<=1500)))G_Printf("[Foley private] selected frame owner=%u now=%d gen=%llu closed=%d\n",ref->slot,now,(unsigned long long)generation,!f->open);
  return f->done && !f->open && !f->count && !f->poisoned && current(ctx)==1;
+}
+
+static int FoleyDispatchFrameSlice(const GscEntityRef *ref,int now,uint64_t generation,int(*current)(void*),void*ctx,
+ int beforeVm,const cod1ActorLease_t*prepared,C1ActorClockContinuation*continuation,int(*expired)(void)){
+ int result=FoleyDispatchFrameSliceCore(ref,now,generation,current,ctx,beforeVm,prepared,continuation,expired);
+ if(continuation&&result!=2)memset(continuation,0,sizeof(*continuation));
+ return result;
+}
+static int FoleyDispatchFrame(const GscEntityRef *ref,int now,uint64_t generation,int(*current)(void*),void*ctx,
+ int beforeVm,const cod1ActorLease_t*prepared){
+ return FoleyDispatchFrameSlice(ref,now,generation,current,ctx,beforeVm,prepared,NULL,NULL);
 }
 
 int FoleyPrivateDispatch(const GscEntityRef *ref,int now,uint64_t generation,int (*current)(void*),void *ctx){
@@ -506,10 +568,42 @@ int TrainingMoodyFrame(const GscEntityRef *ref,int now,uint64_t generation,int p
  if(prepare)return CourseClockBegin46(ref,now,generation,current,ctx);
  {int ok=FoleyDispatchFrame(ref,now,generation,current,ctx,1,&lease);if(!ok)G_Printf("[382 frame] dispatch refused tick=%d prepare=%d\n",now,prepare);return ok;}
 }
-static int FoleyPrivateSelectedBeforeVm(const GscEntityRef *ref,int now,uint64_t generation,int (*current)(void*),void *ctx,cod1ActorLease_t *lease){
+/* End consumers receive only a prepared row from their existing selector.
+ * Their native stage owns resume; the common slice retains all command,
+ * frame and resource checks. Legacy synchronous entries above stay intact. */
+int TrainingJumperClockEndSlice(int now,uint64_t generation,int resume,int(*current)(void*),void*ctx,int(*expired)(void)){
+ static C1ActorClockContinuation continuation;
+ GscEntityRef ref;cod1ActorLease_t lease;const C1FaceFrame*f;int result=0;
+ if(!resume)memset(&continuation,0,sizeof(continuation));
+ if(!TrainingJumperRead(&ref)){result=!resume;goto done;}
+ if((resume&&!continuation.active)||!ActorGoalLease(&ref,&lease)||
+    !ActorScriptedClockSelected(lease.actorIndex)||!current||current(ctx)!=1||now!=level.time)goto done;
+ f=cod1FaceFrames+lease.actorIndex;
+ if(!resume&&f->tick==now&&!f->frame&&!f->open){result=1;goto done;}
+ if(f->tick!=now||f->frame!=generation||!f->open||f->count||!ActorRefEqual(&f->lease.entity,&ref))goto done;
+ return FoleyDispatchFrameSlice(&ref,now,generation,current,ctx,1,&lease,&continuation,expired);
+ done:memset(&continuation,0,sizeof(continuation));return result;
+}
+int TrainingMoodyEndSlice(const GscEntityRef*ref,int now,uint64_t generation,int resume,
+ int(*current)(void*),void*ctx,int(*expired)(void)){
+ static C1ActorClockContinuation continuation;
+ cod1ActorLease_t lease;const C1FaceFrame*f;int result=0;
+ if(!resume)memset(&continuation,0,sizeof(continuation));
+ /* NULL is a cancellation from the owning native selector, not a row. */
+ if(!ref||(resume&&!continuation.active)||!ActorGoalLease(ref,&lease)||
+    !current||current(ctx)!=1||now!=level.time)goto done;
+ if(!ActorScriptedClockSelected(lease.actorIndex)){result=!resume;goto done;}
+ if(!MoodyIdleTree(cod1GenericActors+lease.actorIndex))goto done;
+ f=cod1FaceFrames+lease.actorIndex;
+ if(!resume&&f->tick==now&&!f->frame&&!f->open){result=1;goto done;}
+ return FoleyDispatchFrameSlice(ref,now,generation,current,ctx,1,&lease,&continuation,expired);
+ done:memset(&continuation,0,sizeof(continuation));return result;
+}
+static int FoleyPrivateSelectedBeforeVm(const GscEntityRef *ref,int now,uint64_t generation,int (*current)(void*),void *ctx,
+ cod1ActorLease_t *lease,C1ActorClockContinuation*continuation,int(*expired)(void)){
  if(!ActorGoalLease(ref,lease) || current(ctx)!=1 || now!=level.time)return 0;
- if(!ActorScriptedClockSelected(lease->actorIndex))return 1;
- return FoleyDispatchFrame(ref,now,generation,current,ctx,1,NULL);
+ if(!ActorScriptedClockSelected(lease->actorIndex))return !continuation||!continuation->active;
+ return FoleyDispatchFrameSlice(ref,now,generation,current,ctx,1,NULL,continuation,expired);
 }
 
 int FoleyPrivateQueuedController(const GscEntityRef *ref,int now,uint64_t frame,uint64_t *serial){
@@ -612,6 +706,7 @@ typedef struct {
  unsigned next,count,stage;
  GscEntityRef instructor;
  cod1ActorLease_t instructorLease,speaking[COD1_ACTOR_CAPACITY];
+ C1ActorClockContinuation continuation;
 } CourseClockCursor;
 
 static int CourseClockRunner(CourseClockCursor *cursor,unsigned i,int now,uint64_t frame,
@@ -638,14 +733,14 @@ static int CourseClockRunner(CourseClockCursor *cursor,unsigned i,int now,uint64
   }else if(!FoleyPrivateDispatch(&lease.entity,now,frame,current,ctx)||!ActorLeaseValid(&lease)){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
  return 1;
 }
-static int TrainingCourseClockSteps(CourseClockCursor *cursor,const GscEntityRef *instructor,
+static int TrainingCourseClockStepsCore(CourseClockCursor *cursor,const GscEntityRef *instructor,
     int now,uint64_t frame,int (*current)(void*),void *ctx,int (*expired)(void)){
  if(!frame||now!=level.time||!current||current(ctx)!=1)return 0;
  if(cursor->stage==0){
   if(instructor)cursor->instructor=*instructor;
+  else memset(&cursor->instructor,0,sizeof(cursor->instructor));
   cursor->stage=1;
- }else if(!instructor||instructor->epoch!=cursor->instructor.epoch||
-          instructor->slot!=cursor->instructor.slot||instructor->generation!=cursor->instructor.generation)return 0;
+ }else if(instructor?!ActorRefEqual(instructor,&cursor->instructor):cursor->instructor.epoch!=0)return 0;
  while(cursor->stage==1 && cursor->next<COD1_ACTOR_CAPACITY){
   unsigned i=cursor->next++;
   if(!cod1FaceFrames[i].selected||!cod1FaceFrames[i].scripted)continue;
@@ -661,36 +756,50 @@ static int TrainingCourseClockSteps(CourseClockCursor *cursor,const GscEntityRef
   if(!CourseClockBegin46(&l->entity,now,frame,current,ctx))return 0;
   if(expired && expired())return 2;
  }
- if(cursor->stage==2){
-  if(!FoleyPrivateSelectedBeforeVm(instructor,now,frame,current,ctx,&cursor->instructorLease)||current(ctx)!=1){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
-  cursor->stage=3;cursor->next=0;
+ if(cursor->stage==2){cursor->stage=3;cursor->next=0;}
+ if(cursor->stage==3){
+  if(instructor){
+   int result=FoleyPrivateSelectedBeforeVm(instructor,now,frame,current,ctx,&cursor->instructorLease,&cursor->continuation,expired);
+   if(!result||current(ctx)!=1){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
+   if(result==2){if(!ActorClockContinuationCurrent(&cursor->continuation,instructor,now,frame,current,ctx))return 0;return 2;}
+  }
+  cursor->stage=4;cursor->next=0;
   if(cursor->count && expired && expired())return 2;
  }
  while(cursor->next<cursor->count){
-  const cod1ActorLease_t *l=&cursor->speaking[cursor->next++];
-  if(!ActorLeaseValid(l)){if(!G_Cod1EntityDeleteRetiredIdentity(&l->entity,l)){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}continue;}
-  if(!FoleyDispatchFrame(&l->entity,now,frame,current,ctx,1,l)||current(ctx)!=1){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
+  const cod1ActorLease_t *l=&cursor->speaking[cursor->next];int result;
+  if(!ActorLeaseValid(l)){if(cursor->continuation.active||!G_Cod1EntityDeleteRetiredIdentity(&l->entity,l)){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}++cursor->next;continue;}
+  result=FoleyDispatchFrameSlice(&l->entity,now,frame,current,ctx,1,l,&cursor->continuation,expired);
+  if(!result||current(ctx)!=1){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
+  if(result==2){if(!ActorClockContinuationCurrent(&cursor->continuation,&l->entity,now,frame,current,ctx))return 0;return 2;}
+  ++cursor->next;
   /* A note can retire the whole course. Once the last actor finishes,
    * return completion before the outer scheduler checks its deadline. */
   if(cursor->next < cursor->count && expired && expired())return 2;
  }
  return 1;
 }
+static int TrainingCourseClockSteps(CourseClockCursor*cursor,const GscEntityRef*instructor,
+ int now,uint64_t frame,int(*current)(void*),void*ctx,int(*expired)(void)){
+ int result=TrainingCourseClockStepsCore(cursor,instructor,now,frame,current,ctx,expired);
+ if(result!=2)memset(&cursor->continuation,0,sizeof(cursor->continuation));
+ return result;
+}
 int TrainingCourseClocksBeforeVm(const GscEntityRef *instructor,int now,uint64_t frame,
                                  int (*current)(void*),void *ctx){
  CourseClockCursor cursor;
- cursor.stage=cursor.next=cursor.count=0;
+ cursor.stage=cursor.next=cursor.count=0;memset(&cursor.continuation,0,sizeof(cursor.continuation));
  return TrainingCourseClockSteps(&cursor,instructor,now,frame,current,ctx,NULL);
 }
 int FoleySameBucketRetirement(const GscEntityRef *,const cod1ActorLease_t *);
 int TrainingCourseClocksBeforeVmSlice(const GscEntityRef *instructor,int now,uint64_t frame,
     int (*current)(void*),void *ctx,int resume,int (*expired)(void)){
  static CourseClockCursor cursor;
- if(!resume)cursor.stage=cursor.next=cursor.count=0;
+ if(!resume){cursor.stage=cursor.next=cursor.count=0;memset(&cursor.continuation,0,sizeof(cursor.continuation));}
  /* After Foley's step, the remaining runners own their individual leases.
   * A note can commit the original instructor's deletion before we resume. */
- if(!G_Cod1EntitySameAllocation(instructor)){
-  if(!resume || cursor.stage!=3 || !FoleySameBucketRetirement(instructor,&cursor.instructorLease))return 0;
+ if(instructor&&!G_Cod1EntitySameAllocation(instructor)){
+  if(!resume || cursor.stage!=4 || !FoleySameBucketRetirement(instructor,&cursor.instructorLease)){memset(&cursor.continuation,0,sizeof(cursor.continuation));return 0;}
   if(g_debugMove.integer)G_Printf("[Training course] resumed after committed instructor retirement tick=%d remaining=%u\n",
                                   now,cursor.count-cursor.next);
  }

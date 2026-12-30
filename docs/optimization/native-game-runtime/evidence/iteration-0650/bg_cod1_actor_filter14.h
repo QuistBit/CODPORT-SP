@@ -1,0 +1,147 @@
+#ifndef BG_COD1_ACTOR_FILTER14_H
+#define BG_COD1_ACTOR_FILTER14_H
+#include "bg_cod1_path_follow.h"
+
+/* First pass of GAME 53500, argument 1, nonempty path, zero progress
+ * and no retained avoidance chain. All 36 physical Sentient positions are
+ * explicit. A zero-initialized row has unknown occupancy, not vacancy.
+ * The caller owns liveness, reciprocal links, epoch and the two position
+ * sources through the entire transaction. This header touches no live data. */
+enum { C1AF14_FREE=-1, C1AF14_ACTOR=1, C1AF14_OTHER=2, C1AF14_ROWS=36 };
+typedef struct {
+    int kind,slot,team;
+    float trBase[3];
+} C1AF14Member;
+typedef struct {
+    int now,owner,category,nonzero11d0,empty778,timeout,deadline;
+    uint32_t mask;
+    float origin[3],delta[2],interval;
+    C1AF14Member members[C1AF14_ROWS];
+} C1AF14Frame;
+typedef struct {
+    int classified,nearKind,nearIndex;
+    float limitSquared;
+    int timeout,deadline,tail;
+    int clearPairs,store770,store6fe,store774;
+} C1AF14Stage;
+
+static int C1AF14Validate(const unsigned char *p,const C1AF14Frame *v){
+    uint32_t seen[64]={0};
+    float movement[3]={v->delta[0],v->delta[1],v->interval};
+    unsigned i,actors=0;
+    if(v->now<0 || v->timeout<0 || v->deadline<0 ||
+       (unsigned)v->owner>=C1AF14_ROWS || v->members[v->owner].kind!=C1AF14_ACTOR ||
+       (v->category!=4 && v->category!=1 && v->category!=7) ||
+       (unsigned)v->nonzero11d0>1u || v->empty778!=1 ||
+       (v->nonzero11d0 && v->timeout<=v->now && v->now>INT32_MAX-50) ||
+       !C1MMP14_Vec(movement)||!C1MMP14_Vec(v->origin)||v->interval<0 ||
+       !C1PFData(p,v->origin)||C1PFShort(p,0x384)!=0 ||
+       (unsigned)C1PFShort(p,0x38a)>2047u)return 0;
+    for(i=0;i<C1AF14_ROWS;i++){
+        const C1AF14Member *r=v->members+i;
+        unsigned bit,word;
+        if(r->kind==C1AF14_FREE)continue;
+        if((r->kind!=C1AF14_ACTOR && r->kind!=C1AF14_OTHER) ||
+           (unsigned)r->slot>=2046u || (unsigned)r->team>=4u ||
+           !C1MMP14_Vec(r->trBase))return 0;
+        if(r->kind==C1AF14_ACTOR && ++actors>32u)return 0;
+        bit=1u<<((unsigned)r->slot&31u);word=(unsigned)r->slot>>5;
+        if(seen[word]&bit)return 0;
+        seen[word]|=bit;
+    }
+    return 1;
+}
+
+/* Return a provisional stage. classified remains -1 at the first peer
+ * requiring 539ce or 53a56. The stage must not be used to publish any
+ * pre-conflict stores until the interaction has also been resolved. */
+static int C1AF14ScanInner(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *out){
+    static const int excluded[4]={0,2,1,0};
+    C1AF14Stage s={0};
+    float x,y,speed,radius,margin,look,dirx,diry;
+    unsigned i;
+    if(!C1AF14Validate(p,v))return 0;
+    s.clearPairs=1;s.tail=C1PFShort(p,0x38a);
+    s.deadline=v->deadline;s.timeout=v->timeout;
+    s.classified=1;s.nearIndex=C1AF14_ROWS;
+    if(v->now<v->timeout){*out=s;return 1;}
+    if(v->nonzero11d0){
+        s.timeout=v->now+50;s.store770=1;
+        *out=s;return 1;
+    }
+    x=(float)((double)v->delta[0]*20.0);
+    y=(float)((double)v->delta[1]*20.0);
+    speed=(float)((double)y*y+(double)x*x);
+    if(speed<1){
+        x=C1PFFloat(p,0x398);y=C1PFFloat(p,0x39c);
+        if((x==0 && y==0)||fabsf(x)>1000000||fabsf(y)>1000000)return 0;
+        x=(float)((double)x*190.0);y=(float)((double)y*190.0);
+        speed=190.0f*190.0f;
+    }
+    radius=v->interval<30?30:v->interval;
+    s.limitSquared=(float)((double)radius*radius);
+    if(s.limitSquared<speed)s.limitSquared=speed;
+    margin=v->category==1?(float)((double)speed*0.010000000707805157f):0.0f;
+    look=C1PFFloat(p,0x3b0);
+    dirx=C1PFFloat(p,0x3a4);diry=C1PFFloat(p,0x3a8);
+    for(i=0;i<C1AF14_ROWS;i++){
+        const C1AF14Member *r=v->members+i;
+        float a,b,c,squared,projection;
+        if(r->kind==C1AF14_FREE || i==(unsigned)v->owner)continue;
+        if(r->kind==C1AF14_ACTOR && r->team==excluded[v->members[v->owner].team])continue;
+        c=(float)((double)v->origin[2]-r->trBase[2]);
+        if((double)c*c>=6400.0)continue;
+        a=(float)((double)r->trBase[0]-v->origin[0]);
+        b=(float)((double)r->trBase[1]-v->origin[1]);
+        squared=(float)((double)b*b+(double)a*a);
+        if(squared>=s.limitSquared)continue;
+        projection=(float)(((double)b*y+(double)a*x)-margin);
+        if(projection<=0 && (double)b*diry+(double)a*dirx<=0 && look>0.001f)continue;
+        if(r->kind==C1AF14_OTHER && !(v->mask&UINT32_C(0x02000000)))continue;
+        s.classified=-1;s.nearKind=r->kind;s.nearIndex=(int)i;
+        *out=s;return 1;
+    }
+    s.clearPairs=2;
+    if(s.tail!=2047){
+        s.tail=2047;s.store6fe=1;
+        if(v->category!=1 && v->now>=v->deadline){*out=s;return 1;}
+    }
+    s.deadline=0;s.store774=1;s.classified=0;
+    *out=s;return 1;
+}
+static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *out){
+    int ok;
+    if(!p||!v||!out||C1PSOverlap(p,C1PF_BYTES,v,sizeof(*v))||
+       C1PSOverlap(p,C1PF_BYTES,out,sizeof(*out))||
+       C1PSOverlap(v,sizeof(*v),out,sizeof(*out)))return 0;
+#if defined(_MSC_VER) && defined(_M_IX86)
+    {
+        unsigned char saved[108],discard[108];
+        uint32_t mx,nearest=0x1f80;
+        const unsigned short cw=0x027f;
+        __asm fnsave saved
+        __asm stmxcsr mx
+        __asm fldcw cw
+        __asm ldmxcsr nearest
+        ok=C1AF14ScanInner(p,v,out);
+        __asm fnsave discard
+        __asm ldmxcsr mx
+        __asm frstor saved
+    }
+#else
+    ok=C1AF14ScanInner(p,v,out);
+#endif
+    return ok;
+}
+
+/* Caller requesting a classification receives nothing on an invalid input
+ * or unresolved peer. Class 1 still requires GAME 53330 before selection. */
+static int C1AF14Resolve(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *out){
+    C1AF14Stage staged;
+    if(!p||!v||!out||C1PSOverlap(p,C1PF_BYTES,out,sizeof(*out))||
+       C1PSOverlap(v,sizeof(*v),out,sizeof(*out))||!C1AF14Scan(p,v,&staged)||
+       staged.classified<0 || staged.nearKind || staged.nearIndex!=C1AF14_ROWS)return 0;
+    *out=staged;
+    return 1;
+}
+#endif

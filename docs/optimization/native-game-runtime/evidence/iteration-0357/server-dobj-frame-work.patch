@@ -1,0 +1,130 @@
+diff --git a/src/server/sv_main.c b/src/server/sv_main.c
+--- a/src/server/sv_main.c
++++ b/src/server/sv_main.c
+@@ -28,6 +28,7 @@
+ 
+ 
+ #include "server.h"
++#include "../qcommon/vm_local.h"
+ #include "sv_cod1_shared_api.h"
+ #include "../qcommon/cod1_client_trace_r241.h"
+ #include <stdint.h>
+@@ -857,6 +858,7 @@
+ #include "sv_cod1_frame_work.inc"
+ 
+ void SV_ResetFrameSlices( void ) {
++	SV_ClearDObjFrameWork();
+ 	svC1Supported = qfalse;
+ 	SV_C1SP_Reset();
+ 	svXAnimPublish = svXAnimNeedsPublish = qfalse;
+diff --git a/src/server/sv_cod1_frame_work.inc b/src/server/sv_cod1_frame_work.inc
+--- a/src/server/sv_cod1_frame_work.inc
++++ b/src/server/sv_cod1_frame_work.inc
+@@ -1,3 +1,5 @@
++#include "sv_cod1_dobj_frame_work.h"
++
+ /* GAME owns the stage and entity cursor. ENGINE owns the publication time.
+  * A renderer opportunity is single-use, including stereo and nested redraws. */
+ static struct {
+@@ -6,6 +8,53 @@
+     unsigned offeredAt, started, partialCalls, repeated, finished, barriers, visits;
+ } svFrameSlice;
+ static int svFrameSliceDrainMsec;
++
++/* One generation per actual full or budgeted GAME execution. The original
++ * changes its skeleton stamp before GAME 11 in either mode, even for
++ * successive entries with the same logical time. */
++static uint64_t svDObjWorkGeneration;
++static struct {
++    svCod1DObjFrameWork_t receipt;
++    vm_t *vm;
++} svDObjFrameWork;
++
++static void SV_ClearDObjFrameWork(void) {
++    svDObjFrameWork.receipt.generation = 0;
++    svDObjFrameWork.vm = NULL;
++}
++
++svCod1DObjFrameWork_t SV_Cod1DObjFrameWorkCurrent(void) {
++    svCod1DObjFrameWork_t inactive = {0};
++    if (!svDObjFrameWork.receipt.generation || !svFrameSlice.running ||
++        svDObjFrameWork.vm != gvm || svDObjFrameWork.vm != currentVM ||
++        svDObjFrameWork.receipt.serverId != sv.serverId ||
++        sv.state != SS_GAME || sv.restarting)
++        return inactive;
++    return svDObjFrameWork.receipt;
++}
++
++static int SV_CallDObjFrameWork(int command, int time, int budget) {
++    int result;
++    /* A nested execution cannot borrow or reinstate the outer receipt. */
++    if (svDObjFrameWork.receipt.generation) {
++        SV_ClearDObjFrameWork();
++    } else if (gvm && gvm->dllHandle && gvm->entryPoint &&
++               sv.state == SS_GAME && !sv.restarting &&
++               sv_gametype && sv_gametype->integer == GT_SINGLE_PLAYER &&
++               CM_HasV59() && svDObjWorkGeneration != UINT64_MAX) {
++        svDObjFrameWork.vm = gvm;
++        svDObjFrameWork.receipt.generation = ++svDObjWorkGeneration;
++        svDObjFrameWork.receipt.serverId = sv.serverId;
++        svDObjFrameWork.receipt.gameTime = time;
++        svDObjFrameWork.receipt.command = command;
++    }
++    if (command == GAME_RUN_FRAME_SLICE)
++        result = VM_Call(gvm, command, time, budget);
++    else
++        result = VM_Call(gvm, command, time);
++    SV_ClearDObjFrameWork();
++    return result;
++}
+ 
+ int SV_FrameSliceDrainMsec(void) {
+     return svFrameSliceDrainMsec;
+@@ -74,7 +123,7 @@
+         return;
+     }
+     svFrameSlice.running = qtrue;
+-    result = VM_Call(gvm, GAME_RUN_FRAME_SLICE, svFrameSlice.target, budget);
++    result = SV_CallDObjFrameWork(GAME_RUN_FRAME_SLICE, svFrameSlice.target, budget);
+     svFrameSlice.running = qfalse;
+     svFrameSliceDrainMsec += (int)((unsigned)Sys_Milliseconds() - start);
+     if (svTickProbe.start) ++svTickProbe.partialCalls;
+@@ -100,7 +149,7 @@
+     if (ownsSegment) SV_TickOpenPartial(SV_TickEntry(), svFrameSlice.step);
+     start = (unsigned)Sys_Milliseconds();
+     svFrameSlice.running = qtrue;
+-    VM_Call(gvm, GAME_RUN_FRAME, svFrameSlice.target);
++    SV_CallDObjFrameWork(GAME_RUN_FRAME, svFrameSlice.target, 0);
+     svFrameSlice.running = qfalse;
+     svFrameSlice.sealed = qtrue;
+     ++svFrameSlice.barriers;
+@@ -115,7 +164,7 @@
+         Com_Error(ERR_DROP, "GAME frame time changed before publication");
+     if (!svFrameSlice.sealed) {
+         svFrameSlice.running = qtrue;
+-        VM_Call(gvm, GAME_RUN_FRAME, svs.time);
++        SV_CallDObjFrameWork(GAME_RUN_FRAME, svs.time, 0);
+         svFrameSlice.running = qfalse;
+     }
+     if (svFrameSlice.step) ++svFrameSlice.finished;
+diff --git a/src/server/sv_cod1_dobj_frame_work.h b/src/server/sv_cod1_dobj_frame_work.h
+new file mode 100644
+--- /dev/null
++++ b/src/server/sv_cod1_dobj_frame_work.h
+@@ -0,0 +1,16 @@
++/* Private ENGINE context for a synchronous server GAME execution. An open
++ * logical frame alone cannot authorize physical DObj pose preparation. */
++#ifndef SV_COD1_DOBJ_FRAME_WORK_H
++#define SV_COD1_DOBJ_FRAME_WORK_H
++
++#include <stdint.h>
++
++typedef struct {
++    uint64_t generation;
++    int serverId, gameTime, command;
++} svCod1DObjFrameWork_t;
++
++/* A zero generation is inactive. The context grants no entity ownership. */
++svCod1DObjFrameWork_t SV_Cod1DObjFrameWorkCurrent(void);
++
++#endif

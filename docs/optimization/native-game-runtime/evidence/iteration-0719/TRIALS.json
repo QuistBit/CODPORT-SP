@@ -1,0 +1,89 @@
+{
+  "release": {
+    "public": {
+      "zip": "CODPORT-SP-E0721-Pathfinder-x86-Lite.zip",
+      "commit": "9b12c423366265452453e31ddbb8c0515c05aa0c",
+      "parent": "0de1ef77b71d24f78646ddab5118b89db6c04c09",
+      "branch": "downloads/e0721-pathfinder-x86-lite",
+      "sha256": "da26cf580f5ff8fec4febb994bfd6cac77b3f34cc3cd0a7a49edf66d72afd864"
+    },
+    "archive": {
+      "zip": "CODPORT-SP-E0721-Pathfinder-x86-Lite.zip",
+      "bytes": 4403016,
+      "sha256": "da26cf580f5ff8fec4febb994bfd6cac77b3f34cc3cd0a7a49edf66d72afd864",
+      "files": {
+        "qagamex86.dll": "0e4dcd1b3ed5bd2fdcd1fe04bee198beaf83da8f2981c67ac5ac0c2ca3a97f9a",
+        "WolfSP.exe": "229248c74909825d0832aaf845fddd856354388cd55eb8a91518e55f90ec623c",
+        "cgamex86.dll": "021fc40841b9311b5e4454bcac219745b98154021e3941b1f22194c09917f6e4",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1",
+        "Pathfinder.cmd": "48067def123380d246ed97045cb2a9bdc4bde4975d7e7c01b2694aabbc44ad63",
+        "COPYING.txt": "360d4df5f7132655442b1cc004cdb66bbfffd9552fe29bb9c79f579a39c9fa60"
+      }
+    },
+    "src_tree": "d0f47f88e4dc29b960b3e525dd666f615833c907",
+    "receipt": {
+      "bytes": 20140,
+      "sha256": "e1c56abb15c1172215a9f526a6a31cb9140bef611e80e63f5eb04bde349b6150"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "interfaces": {
+      "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+      "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+      "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+    }
+  },
+  "diagnostic": {
+    "case": "e0721-route646",
+    "map": "pathfinder",
+    "command": null,
+    "commit": "42147afdcd95bda0ef853ce10e390c7d54ea5ead",
+    "abi": [
+      86,
+      61
+    ],
+    "receipt": {
+      "bytes": 20884,
+      "sha256": "4dd355eabe30ff533a1988265380ae16944eab96d95fc5f08969ebeff921259a"
+    },
+    "artifacts": {
+      "qagamex86.dll": {
+        "bytes": 5404672,
+        "sha256": "64c693795bcf9f3434a384d0bd17da9d51ce953249a8233157228c102e44b2d7"
+      },
+      "cgamex86.dll": {
+        "bytes": 1317888,
+        "sha256": "14c734aa5ca4cfe5477e61206b826ddc51b5d5f24f695efda83ac056903b1530"
+      },
+      "WolfSP.exe": {
+        "bytes": 2121216,
+        "sha256": "60354cacdc9928ad68c42bdaa7638d2449405b7b09e221da4b5f4c4275592ce7"
+      }
+    },
+    "log": {
+      "bytes": 229831,
+      "sha256": "f31536d060eeefa3e8831faa4e165131aff9ce372286dc5e4e9476fa1a7cc3a2"
+    },
+    "exit": {
+      "supervisor": 0,
+      "timeline": 0,
+      "child": 0,
+      "reaped": true,
+      "status": "executed"
+    },
+    "observations": [
+      {
+        "line": 1125,
+        "text": "[GSC R77] prepared maps/pathfinder.gsc (no effects during load)"
+      },
+      {
+        "line": 1155,
+        "text": "CoD1 pre-player graph unavailable"
+      }
+    ]
+  },
+  "reported_by_user": "Pathfinder reaches the drop. Subsequent maps are not confirmed.",
+  "source_of_release": "0de1ef77b71d24f78646ddab5118b89db6c04c09"
+}

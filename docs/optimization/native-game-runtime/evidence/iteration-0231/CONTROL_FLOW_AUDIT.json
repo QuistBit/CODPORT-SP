@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "complete_native_functions": 3,
+  "native_bytes": 302,
+  "absolute_operands": 27,
+  "direct_call_sites": 10,
+  "conditional_instructions": 10,
+  "all_nonoperand_bytes_unchanged": true,
+  "scope": "complete native registered quit and loaded/referenced clear; quiescent timer state, external shutdown/OS exit callbacks recorded, no real process/device shutdown",
+  "comparison": "projected FS→loaded frees→referenced frees→exit and recursive fast path; existing port client/server stage order unchanged, not declared native-identical",
+  "no_production_noops": true,
+  "native_instruction_bytes_not_published": true
+}

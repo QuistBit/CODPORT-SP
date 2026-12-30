@@ -1,0 +1,50 @@
+{
+  "after": {
+    "bytes": 254858,
+    "sha256": "33f119722efae159e41baa9daa7f7d29989ac4e59ecfafaae4232736d131c9f6"
+  },
+  "before": {
+    "bytes": 254858,
+    "sha256": "5f5e9d36c0cb30bb283c9de9f8e2622a20460da490eaeea0c6328c8082c7c024"
+  },
+  "changes": {
+    "src/game/g_main.c": {
+      "bytes": 90882,
+      "sha256": "276a2b296d05561a37ccbceff8154f2e5c5facc4c4c9134d79bca4a772a5137f"
+    },
+    "src/game/gsc_host/g_cod1_actor_placed_init.inc": {
+      "bytes": 49881,
+      "sha256": "39570fef1b0141b7189ca8940d89fdbd7a9546b21ac534f21b042ac9272997a5"
+    },
+    "src/game/gsc_host/g_cod1_actor_spawn_sight.inc": {
+      "bytes": 47209,
+      "sha256": "336d7142c5883f811eeabbba606290f63278855fd5e06554f03d32a753a55dfe"
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 133047,
+      "sha256": "a32b41abe38866152abbc416a2d9ed08b903633fec8da5a28cd390cb771b176b"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "bytes": 221656,
+      "sha256": "38f33c1477f73698424cf4a829d9cd11264607164230c56cf128df388c913acf"
+    }
+  },
+  "hooks": {
+    "src/game/g_main.c": 7,
+    "src/game/gsc_host/g_cod1_actor_placed_init.inc": 1,
+    "src/game/gsc_host/g_cod1_actor_spawn_sight.inc": 2,
+    "src/game/gsc_host/g_cod1_entity_host.c": 2,
+    "src/game/gsc_host/g_cod1_gsc_test.c": 1
+  },
+  "reverse": 5,
+  "revision_headers": {
+    "tools/source-revisions/118C/game/q_shared.h": {
+      "bytes": 53906,
+      "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+    },
+    "tools/source-revisions/453A/game/q_shared.h": {
+      "bytes": 53906,
+      "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+    }
+  }
+}

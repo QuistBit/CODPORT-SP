@@ -1,0 +1,6 @@
+port busy=0 direction=1 take=48 health=52 before_notify=48 notify_attempts=1 stop=0 unavailable=0 retire=0
+port busy=1 direction=1 take=48 health=52 before_notify=48 notify_attempts=1 stop=1 unavailable=0 retire=0
+port busy=1 direction=0 take=600 health=-500 before_notify=0 notify_attempts=0 stop=0 unavailable=1 retire=0
+port busy=1 direction=1 take=600 health=-500 before_notify=600 notify_attempts=2 stop=1 unavailable=0 retire=0
+port busy=0 direction=1 take=600 health=-500 before_notify=600 notify_attempts=1 stop=0 unavailable=0 retire=1
+PASS damage plans=44 known_actor_vectors=31 indeterminate=7 queues=29 no_change=7 exit_required=2

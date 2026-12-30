@@ -1,0 +1,1120 @@
+{
+  "excess_is_not_owner_attribution": true,
+  "functional_inputs": {
+    "E0596": {
+      "src/game/g_main.c": {
+        "bytes": 88255,
+        "sha256": "9fd1d6eaf1857366c8a321c123f96648f1e728b46fa20d2c36558c242653089c"
+      },
+      "src/game/gsc_host/g_cod1_course_profile46.h": {
+        "bytes": 2634,
+        "sha256": "526ecfbe84f992614d094f7927e5b99394fe34936cd913f8099876437c959a07"
+      },
+      "src/game/gsc_host/g_cod1_entity_links.inc": {
+        "bytes": 23654,
+        "sha256": "21c95b63b4f0e9df97d67e3274fae4ea7f5a6ae321719052fe2e6c2be5974bd4"
+      },
+      "src/game/gsc_host/g_cod1_frame_profile35.h": {
+        "bytes": 3707,
+        "sha256": "5a6075478cf18419d3442e2e0ea606325f0199c8ea08544c30ca54ec7174c86a"
+      },
+      "src/game/gsc_host/g_cod1_gsc_test.c": {
+        "bytes": 217408,
+        "sha256": "1ab384370ca56456127186fdcfbe3811ec1554423967efa595cf8e5f110de1da"
+      },
+      "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+        "bytes": 14482,
+        "sha256": "9bb3571a6ef1d318173e1d012a292af53100e7ef9db6ae3a8fecbc93ed6d50eb"
+      },
+      "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+        "bytes": 69817,
+        "sha256": "42b54b540a8ab1058bd526289a20c1563a607c3eb23cc7588dcaa378ab7eaee5"
+      },
+      "src/game/gsc_host/g_cod1_turret_host.inc": {
+        "bytes": 64869,
+        "sha256": "bd5766b55f7cf64d670e639c988e91245d59c5d6862748c8febe996ca3736d1c"
+      }
+    },
+    "E0604": {
+      "src/game/g_main.c": {
+        "bytes": 88255,
+        "sha256": "9fd1d6eaf1857366c8a321c123f96648f1e728b46fa20d2c36558c242653089c"
+      },
+      "src/game/gsc_host/g_cod1_course_profile46.h": {
+        "bytes": 2634,
+        "sha256": "526ecfbe84f992614d094f7927e5b99394fe34936cd913f8099876437c959a07"
+      },
+      "src/game/gsc_host/g_cod1_entity_links.inc": {
+        "bytes": 24629,
+        "sha256": "785b641799e2310f1579e1b02bba3e5376facece28b202a07dfb5f95d7fcd292"
+      },
+      "src/game/gsc_host/g_cod1_frame_profile35.h": {
+        "bytes": 3707,
+        "sha256": "5a6075478cf18419d3442e2e0ea606325f0199c8ea08544c30ca54ec7174c86a"
+      },
+      "src/game/gsc_host/g_cod1_gsc_test.c": {
+        "bytes": 217774,
+        "sha256": "65e29565e0cd16fae5b60b1c21af51e1339da22f29f80777ba606e4d36d6cd82"
+      },
+      "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+        "bytes": 14482,
+        "sha256": "9bb3571a6ef1d318173e1d012a292af53100e7ef9db6ae3a8fecbc93ed6d50eb"
+      },
+      "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+        "bytes": 69817,
+        "sha256": "42b54b540a8ab1058bd526289a20c1563a607c3eb23cc7588dcaa378ab7eaee5"
+      },
+      "src/game/gsc_host/g_cod1_turret_host.inc": {
+        "bytes": 64869,
+        "sha256": "bd5766b55f7cf64d670e639c988e91245d59c5d6862748c8febe996ca3736d1c"
+      }
+    }
+  },
+  "original_game_comparison": false,
+  "per_actor_equality_measured_in_later_runs": false,
+  "profiles": {
+    "15-16": {
+      "bucket_exceeds_course_windows": 7,
+      "excess_qpc_ticks": 376292,
+      "first": 108550,
+      "last": 116750,
+      "stats": {
+        "actors": {
+          "calls": 165,
+          "largest_call_ticks": 51625,
+          "largest_tick_ticks": 51625,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 3.79059,
+          "sum_ticks": 6254478,
+          "windows": 33
+        },
+        "ai": {
+          "calls": 165,
+          "largest_call_ticks": 398,
+          "largest_tick_ticks": 398,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00174,
+          "sum_ticks": 2867,
+          "windows": 33
+        },
+        "bucket_admit": {
+          "calls": 66,
+          "largest_call_ticks": 86,
+          "largest_tick_ticks": 86,
+          "max_calls_in_window": 8,
+          "qpc_ms_per_game_tick": 0.00044,
+          "sum_ticks": 734,
+          "windows": 23
+        },
+        "bucket_post": {
+          "calls": 66,
+          "largest_call_ticks": 76,
+          "largest_tick_ticks": 76,
+          "max_calls_in_window": 8,
+          "qpc_ms_per_game_tick": 0.00043,
+          "sum_ticks": 709,
+          "windows": 23
+        },
+        "bucket_vm": {
+          "calls": 66,
+          "largest_call_ticks": 178873,
+          "largest_tick_ticks": 178873,
+          "max_calls_in_window": 8,
+          "qpc_ms_per_game_tick": 0.51192,
+          "sum_ticks": 844664,
+          "windows": 23
+        },
+        "course": {
+          "calls": 165,
+          "largest_call_ticks": 28091,
+          "largest_tick_ticks": 28091,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.97952,
+          "sum_ticks": 1616203,
+          "windows": 33
+        },
+        "entities": {
+          "calls": 165,
+          "largest_call_ticks": 315,
+          "largest_tick_ticks": 315,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.01895,
+          "sum_ticks": 31260,
+          "windows": 33
+        },
+        "game": {
+          "calls": 165,
+          "largest_call_ticks": 292248,
+          "largest_tick_ticks": 292248,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 10.89343,
+          "sum_ticks": 17974163,
+          "windows": 33
+        },
+        "game_post": {
+          "calls": 165,
+          "largest_call_ticks": 68,
+          "largest_tick_ticks": 68,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.0029,
+          "sum_ticks": 4783,
+          "windows": 33
+        },
+        "gsc": {
+          "calls": 165,
+          "largest_call_ticks": 291608,
+          "largest_tick_ticks": 291608,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 10.85163,
+          "sum_ticks": 17905186,
+          "windows": 33
+        },
+        "native": {
+          "calls": 165,
+          "largest_call_ticks": 251228,
+          "largest_tick_ticks": 251228,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 6.19004,
+          "sum_ticks": 10213558,
+          "windows": 33
+        },
+        "native_other": {
+          "calls": 1155,
+          "largest_call_ticks": 180402,
+          "largest_tick_ticks": 236888,
+          "max_calls_in_window": 35,
+          "qpc_ms_per_game_tick": 4.77589,
+          "sum_ticks": 7880212,
+          "windows": 33
+        },
+        "vm_current": {
+          "calls": 165,
+          "largest_call_ticks": 82437,
+          "largest_tick_ticks": 82437,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.19843,
+          "sum_ticks": 327410,
+          "windows": 33
+        },
+        "vm_exclusive": {
+          "calls": 165,
+          "largest_call_ticks": 120107,
+          "largest_tick_ticks": 120107,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.20077,
+          "sum_ticks": 331273,
+          "windows": 33
+        }
+      },
+      "ticks": 165,
+      "windows": 33
+    },
+    "16-17": {
+      "bucket_exceeds_course_windows": 13,
+      "excess_qpc_ticks": 707038,
+      "first": 119050,
+      "last": 125000,
+      "stats": {
+        "actors": {
+          "calls": 120,
+          "largest_call_ticks": 69127,
+          "largest_tick_ticks": 69127,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 3.37028,
+          "sum_ticks": 4044336,
+          "windows": 24
+        },
+        "ai": {
+          "calls": 120,
+          "largest_call_ticks": 244,
+          "largest_tick_ticks": 244,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00157,
+          "sum_ticks": 1886,
+          "windows": 24
+        },
+        "bucket_admit": {
+          "calls": 42,
+          "largest_call_ticks": 41,
+          "largest_tick_ticks": 41,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00036,
+          "sum_ticks": 436,
+          "windows": 20
+        },
+        "bucket_post": {
+          "calls": 42,
+          "largest_call_ticks": 42,
+          "largest_tick_ticks": 42,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00051,
+          "sum_ticks": 609,
+          "windows": 20
+        },
+        "bucket_vm": {
+          "calls": 42,
+          "largest_call_ticks": 119600,
+          "largest_tick_ticks": 119600,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 1.06885,
+          "sum_ticks": 1282617,
+          "windows": 20
+        },
+        "course": {
+          "calls": 120,
+          "largest_call_ticks": 18283,
+          "largest_tick_ticks": 18283,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.85941,
+          "sum_ticks": 1031286,
+          "windows": 24
+        },
+        "entities": {
+          "calls": 120,
+          "largest_call_ticks": 332,
+          "largest_tick_ticks": 332,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.0181,
+          "sum_ticks": 21718,
+          "windows": 24
+        },
+        "game": {
+          "calls": 120,
+          "largest_call_ticks": 313743,
+          "largest_tick_ticks": 313743,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 11.84502,
+          "sum_ticks": 14214020,
+          "windows": 24
+        },
+        "game_post": {
+          "calls": 120,
+          "largest_call_ticks": 222,
+          "largest_tick_ticks": 222,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00288,
+          "sum_ticks": 3461,
+          "windows": 24
+        },
+        "gsc": {
+          "calls": 120,
+          "largest_call_ticks": 313244,
+          "largest_tick_ticks": 313244,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 11.80494,
+          "sum_ticks": 14165929,
+          "windows": 24
+        },
+        "native": {
+          "calls": 120,
+          "largest_call_ticks": 260955,
+          "largest_tick_ticks": 260955,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 7.63093,
+          "sum_ticks": 9157118,
+          "windows": 24
+        },
+        "native_other": {
+          "calls": 840,
+          "largest_call_ticks": 166883,
+          "largest_tick_ticks": 250068,
+          "max_calls_in_window": 35,
+          "qpc_ms_per_game_tick": 6.30664,
+          "sum_ticks": 7567965,
+          "windows": 24
+        },
+        "vm_current": {
+          "calls": 120,
+          "largest_call_ticks": 100344,
+          "largest_tick_ticks": 100344,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.20666,
+          "sum_ticks": 247987,
+          "windows": 24
+        },
+        "vm_exclusive": {
+          "calls": 120,
+          "largest_call_ticks": 131330,
+          "largest_tick_ticks": 131330,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.22277,
+          "sum_ticks": 267321,
+          "windows": 24
+        }
+      },
+      "ticks": 120,
+      "windows": 24
+    },
+    "17-21": {
+      "bucket_exceeds_course_windows": 14,
+      "excess_qpc_ticks": 492516,
+      "first": 127550,
+      "last": 136750,
+      "stats": {
+        "actors": {
+          "calls": 185,
+          "largest_call_ticks": 137292,
+          "largest_tick_ticks": 137292,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 3.32391,
+          "sum_ticks": 6149238,
+          "windows": 37
+        },
+        "ai": {
+          "calls": 185,
+          "largest_call_ticks": 358,
+          "largest_tick_ticks": 358,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00169,
+          "sum_ticks": 3118,
+          "windows": 37
+        },
+        "bucket_admit": {
+          "calls": 118,
+          "largest_call_ticks": 49,
+          "largest_tick_ticks": 56,
+          "max_calls_in_window": 10,
+          "qpc_ms_per_game_tick": 0.00065,
+          "sum_ticks": 1197,
+          "windows": 30
+        },
+        "bucket_post": {
+          "calls": 118,
+          "largest_call_ticks": 120,
+          "largest_tick_ticks": 120,
+          "max_calls_in_window": 10,
+          "qpc_ms_per_game_tick": 0.00096,
+          "sum_ticks": 1771,
+          "windows": 30
+        },
+        "bucket_vm": {
+          "calls": 118,
+          "largest_call_ticks": 140725,
+          "largest_tick_ticks": 150717,
+          "max_calls_in_window": 10,
+          "qpc_ms_per_game_tick": 1.70262,
+          "sum_ticks": 3149838,
+          "windows": 30
+        },
+        "course": {
+          "calls": 185,
+          "largest_call_ticks": 156870,
+          "largest_tick_ticks": 156870,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 1.97081,
+          "sum_ticks": 3646002,
+          "windows": 37
+        },
+        "entities": {
+          "calls": 185,
+          "largest_call_ticks": 1114,
+          "largest_tick_ticks": 1114,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.02089,
+          "sum_ticks": 38649,
+          "windows": 37
+        },
+        "game": {
+          "calls": 185,
+          "largest_call_ticks": 309886,
+          "largest_tick_ticks": 309886,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 12.24757,
+          "sum_ticks": 22657999,
+          "windows": 37
+        },
+        "game_post": {
+          "calls": 185,
+          "largest_call_ticks": 68,
+          "largest_tick_ticks": 68,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00278,
+          "sum_ticks": 5149,
+          "windows": 37
+        },
+        "gsc": {
+          "calls": 185,
+          "largest_call_ticks": 309515,
+          "largest_tick_ticks": 309515,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 12.20489,
+          "sum_ticks": 22579044,
+          "windows": 37
+        },
+        "native": {
+          "calls": 185,
+          "largest_call_ticks": 263306,
+          "largest_tick_ticks": 263306,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 7.76859,
+          "sum_ticks": 14371898,
+          "windows": 37
+        },
+        "native_other": {
+          "calls": 1295,
+          "largest_call_ticks": 170318,
+          "largest_tick_ticks": 173794,
+          "max_calls_in_window": 35,
+          "qpc_ms_per_game_tick": 5.33789,
+          "sum_ticks": 9875094,
+          "windows": 37
+        },
+        "vm_current": {
+          "calls": 185,
+          "largest_call_ticks": 81292,
+          "largest_tick_ticks": 81292,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.16312,
+          "sum_ticks": 301769,
+          "windows": 37
+        },
+        "vm_exclusive": {
+          "calls": 185,
+          "largest_call_ticks": 18709,
+          "largest_tick_ticks": 18709,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.26108,
+          "sum_ticks": 482989,
+          "windows": 37
+        }
+      },
+      "ticks": 185,
+      "windows": 37
+    },
+    "21-24": {
+      "bucket_exceeds_course_windows": 0,
+      "excess_qpc_ticks": 0,
+      "first": 140050,
+      "last": 141250,
+      "stats": {
+        "actors": {
+          "calls": 25,
+          "largest_call_ticks": 25660,
+          "largest_tick_ticks": 25660,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 2.29536,
+          "sum_ticks": 573840,
+          "windows": 5
+        },
+        "ai": {
+          "calls": 25,
+          "largest_call_ticks": 230,
+          "largest_tick_ticks": 230,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00188,
+          "sum_ticks": 469,
+          "windows": 5
+        },
+        "bucket_admit": {
+          "calls": 54,
+          "largest_call_ticks": 180,
+          "largest_tick_ticks": 223,
+          "max_calls_in_window": 14,
+          "qpc_ms_per_game_tick": 0.0027,
+          "sum_ticks": 674,
+          "windows": 5
+        },
+        "bucket_post": {
+          "calls": 54,
+          "largest_call_ticks": 85,
+          "largest_tick_ticks": 238,
+          "max_calls_in_window": 14,
+          "qpc_ms_per_game_tick": 0.0043,
+          "sum_ticks": 1076,
+          "windows": 5
+        },
+        "bucket_vm": {
+          "calls": 54,
+          "largest_call_ticks": 123322,
+          "largest_tick_ticks": 298803,
+          "max_calls_in_window": 14,
+          "qpc_ms_per_game_tick": 11.10735,
+          "sum_ticks": 2776837,
+          "windows": 5
+        },
+        "course": {
+          "calls": 25,
+          "largest_call_ticks": 320107,
+          "largest_tick_ticks": 320107,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 12.20765,
+          "sum_ticks": 3051912,
+          "windows": 5
+        },
+        "entities": {
+          "calls": 25,
+          "largest_call_ticks": 519,
+          "largest_tick_ticks": 519,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.01803,
+          "sum_ticks": 4507,
+          "windows": 5
+        },
+        "game": {
+          "calls": 25,
+          "largest_call_ticks": 495879,
+          "largest_tick_ticks": 495879,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 22.32836,
+          "sum_ticks": 5582091,
+          "windows": 5
+        },
+        "game_post": {
+          "calls": 25,
+          "largest_call_ticks": 94,
+          "largest_tick_ticks": 94,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00308,
+          "sum_ticks": 769,
+          "windows": 5
+        },
+        "gsc": {
+          "calls": 25,
+          "largest_call_ticks": 495256,
+          "largest_tick_ticks": 495256,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 22.28859,
+          "sum_ticks": 5572147,
+          "windows": 5
+        },
+        "native": {
+          "calls": 25,
+          "largest_call_ticks": 459769,
+          "largest_tick_ticks": 459769,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 19.19381,
+          "sum_ticks": 4798453,
+          "windows": 5
+        },
+        "native_other": {
+          "calls": 175,
+          "largest_call_ticks": 112698,
+          "largest_tick_ticks": 114901,
+          "max_calls_in_window": 35,
+          "qpc_ms_per_game_tick": 6.40462,
+          "sum_ticks": 1601154,
+          "windows": 5
+        },
+        "vm_current": {
+          "calls": 25,
+          "largest_call_ticks": 80304,
+          "largest_tick_ticks": 80304,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.44812,
+          "sum_ticks": 112029,
+          "windows": 5
+        },
+        "vm_exclusive": {
+          "calls": 25,
+          "largest_call_ticks": 2073,
+          "largest_tick_ticks": 2073,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.10159,
+          "sum_ticks": 25397,
+          "windows": 5
+        }
+      },
+      "ticks": 25,
+      "windows": 5
+    },
+    "3-15": {
+      "bucket_exceeds_course_windows": 13,
+      "excess_qpc_ticks": 641102,
+      "first": 95550,
+      "last": 106250,
+      "stats": {
+        "actors": {
+          "calls": 215,
+          "largest_call_ticks": 136759,
+          "largest_tick_ticks": 136759,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 2.30689,
+          "sum_ticks": 4959815,
+          "windows": 43
+        },
+        "ai": {
+          "calls": 215,
+          "largest_call_ticks": 257,
+          "largest_tick_ticks": 257,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00155,
+          "sum_ticks": 3326,
+          "windows": 43
+        },
+        "bucket_admit": {
+          "calls": 198,
+          "largest_call_ticks": 87,
+          "largest_tick_ticks": 87,
+          "max_calls_in_window": 8,
+          "qpc_ms_per_game_tick": 0.00093,
+          "sum_ticks": 1991,
+          "windows": 43
+        },
+        "bucket_post": {
+          "calls": 198,
+          "largest_call_ticks": 40,
+          "largest_tick_ticks": 53,
+          "max_calls_in_window": 8,
+          "qpc_ms_per_game_tick": 0.00102,
+          "sum_ticks": 2191,
+          "windows": 43
+        },
+        "bucket_vm": {
+          "calls": 198,
+          "largest_call_ticks": 138695,
+          "largest_tick_ticks": 163246,
+          "max_calls_in_window": 8,
+          "qpc_ms_per_game_tick": 1.5599,
+          "sum_ticks": 3353783,
+          "windows": 43
+        },
+        "course": {
+          "calls": 215,
+          "largest_call_ticks": 173623,
+          "largest_tick_ticks": 173623,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 1.89063,
+          "sum_ticks": 4064847,
+          "windows": 43
+        },
+        "entities": {
+          "calls": 215,
+          "largest_call_ticks": 392,
+          "largest_tick_ticks": 392,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.01792,
+          "sum_ticks": 38531,
+          "windows": 43
+        },
+        "game": {
+          "calls": 215,
+          "largest_call_ticks": 362390,
+          "largest_tick_ticks": 362390,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 12.59146,
+          "sum_ticks": 27071630,
+          "windows": 43
+        },
+        "game_post": {
+          "calls": 215,
+          "largest_call_ticks": 60,
+          "largest_tick_ticks": 60,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00289,
+          "sum_ticks": 6206,
+          "windows": 43
+        },
+        "gsc": {
+          "calls": 215,
+          "largest_call_ticks": 362016,
+          "largest_tick_ticks": 362016,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 12.55208,
+          "sum_ticks": 26986981,
+          "windows": 43
+        },
+        "native": {
+          "calls": 215,
+          "largest_call_ticks": 326900,
+          "largest_tick_ticks": 326900,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 9.50256,
+          "sum_ticks": 20430495,
+          "windows": 43
+        },
+        "native_other": {
+          "calls": 1505,
+          "largest_call_ticks": 228177,
+          "largest_tick_ticks": 230262,
+          "max_calls_in_window": 35,
+          "qpc_ms_per_game_tick": 7.27119,
+          "sum_ticks": 15633063,
+          "windows": 43
+        },
+        "vm_current": {
+          "calls": 215,
+          "largest_call_ticks": 100128,
+          "largest_tick_ticks": 100128,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.14851,
+          "sum_ticks": 319302,
+          "windows": 43
+        },
+        "vm_exclusive": {
+          "calls": 215,
+          "largest_call_ticks": 121183,
+          "largest_tick_ticks": 121183,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.15988,
+          "sum_ticks": 343749,
+          "windows": 43
+        }
+      },
+      "ticks": 215,
+      "windows": 43
+    },
+    "3-24": {
+      "bucket_exceeds_course_windows": 54,
+      "excess_qpc_ticks": 2518407,
+      "first": 95550,
+      "last": 141250,
+      "stats": {
+        "actors": {
+          "calls": 915,
+          "largest_call_ticks": 144616,
+          "largest_tick_ticks": 144616,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 3.0766,
+          "sum_ticks": 28150884,
+          "windows": 183
+        },
+        "ai": {
+          "calls": 915,
+          "largest_call_ticks": 398,
+          "largest_tick_ticks": 398,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00156,
+          "sum_ticks": 14243,
+          "windows": 183
+        },
+        "bucket_admit": {
+          "calls": 670,
+          "largest_call_ticks": 190,
+          "largest_tick_ticks": 223,
+          "max_calls_in_window": 14,
+          "qpc_ms_per_game_tick": 0.00079,
+          "sum_ticks": 7227,
+          "windows": 155
+        },
+        "bucket_post": {
+          "calls": 670,
+          "largest_call_ticks": 120,
+          "largest_tick_ticks": 238,
+          "max_calls_in_window": 14,
+          "qpc_ms_per_game_tick": 0.00102,
+          "sum_ticks": 9310,
+          "windows": 155
+        },
+        "bucket_vm": {
+          "calls": 670,
+          "largest_call_ticks": 178873,
+          "largest_tick_ticks": 344492,
+          "max_calls_in_window": 14,
+          "qpc_ms_per_game_tick": 2.07614,
+          "sum_ticks": 18996666,
+          "windows": 155
+        },
+        "course": {
+          "calls": 915,
+          "largest_call_ticks": 356424,
+          "largest_tick_ticks": 356424,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 2.4344,
+          "sum_ticks": 22274767,
+          "windows": 183
+        },
+        "entities": {
+          "calls": 915,
+          "largest_call_ticks": 1114,
+          "largest_tick_ticks": 1114,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.01903,
+          "sum_ticks": 174169,
+          "windows": 183
+        },
+        "game": {
+          "calls": 915,
+          "largest_call_ticks": 495879,
+          "largest_tick_ticks": 495879,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 12.82244,
+          "sum_ticks": 117325368,
+          "windows": 183
+        },
+        "game_post": {
+          "calls": 915,
+          "largest_call_ticks": 222,
+          "largest_tick_ticks": 222,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.00288,
+          "sum_ticks": 26363,
+          "windows": 183
+        },
+        "gsc": {
+          "calls": 915,
+          "largest_call_ticks": 495256,
+          "largest_tick_ticks": 495256,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 12.78148,
+          "sum_ticks": 116950528,
+          "windows": 183
+        },
+        "native": {
+          "calls": 915,
+          "largest_call_ticks": 459769,
+          "largest_tick_ticks": 459769,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 8.84637,
+          "sum_ticks": 80944278,
+          "windows": 183
+        },
+        "native_other": {
+          "calls": 6405,
+          "largest_call_ticks": 228177,
+          "largest_tick_ticks": 250068,
+          "max_calls_in_window": 35,
+          "qpc_ms_per_game_tick": 6.00902,
+          "sum_ticks": 54982511,
+          "windows": 183
+        },
+        "vm_current": {
+          "calls": 915,
+          "largest_call_ticks": 100344,
+          "largest_tick_ticks": 100344,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.16285,
+          "sum_ticks": 1490035,
+          "windows": 183
+        },
+        "vm_exclusive": {
+          "calls": 915,
+          "largest_call_ticks": 131330,
+          "largest_tick_ticks": 131330,
+          "max_calls_in_window": 5,
+          "qpc_ms_per_game_tick": 0.20551,
+          "sum_ticks": 1880397,
+          "windows": 183
+        }
+      },
+      "ticks": 915,
+      "windows": 183
+    }
+  },
+  "qpc_hz": 10000000,
+  "registered_controller_calls_are_not_individual_actor_invocations": true,
+  "route_checks": {
+    "E0338": {
+      "actors": 7,
+      "arrival_lines_with_notified_serial": 133,
+      "delays_ms": {
+        "14-15": {
+          "1100": 2,
+          "1150": 1,
+          "1250": 1,
+          "1300": 1,
+          "900": 1,
+          "950": 1
+        },
+        "15-16": {
+          "10500": 7
+        },
+        "16-17": {
+          "8450": 7
+        },
+        "17-21": {
+          "11500": 1,
+          "11550": 1,
+          "11700": 2,
+          "11900": 1,
+          "12300": 1,
+          "12400": 1
+        },
+        "21-22": {
+          "700": 7
+        },
+        "22-23": {
+          "2350": 7
+        },
+        "23-24": {
+          "1000": 1,
+          "1050": 2,
+          "2100": 1,
+          "2200": 1,
+          "2350": 2
+        }
+      }
+    },
+    "E0422": {
+      "actors": 7,
+      "arrival_lines_with_notified_serial": 133,
+      "delays_ms": {
+        "14-15": {
+          "1000": 1,
+          "1100": 1,
+          "1150": 1,
+          "1250": 1,
+          "1650": 1,
+          "900": 1,
+          "950": 1
+        },
+        "15-16": {
+          "10500": 7
+        },
+        "16-17": {
+          "8450": 7
+        },
+        "17-21": {
+          "11500": 1,
+          "11550": 1,
+          "11600": 1,
+          "11650": 1,
+          "11900": 1,
+          "12150": 1,
+          "12600": 1
+        },
+        "21-22": {
+          "700": 7
+        },
+        "22-23": {
+          "2350": 7
+        },
+        "23-24": {
+          "1000": 1,
+          "1050": 2,
+          "2100": 1,
+          "2200": 1,
+          "2300": 1,
+          "2350": 1
+        }
+      },
+      "first_clip_after_arrival_row_15_ms": [
+        50,
+        50,
+        100,
+        100,
+        100,
+        200,
+        200
+      ],
+      "host_minus_vm": 950,
+      "second_clip_after_first_ms": 1450
+    },
+    "E0596-private": {
+      "actors": 7,
+      "arrival_lines_with_notified_serial": 133,
+      "delays_ms": {
+        "14-15": {
+          "1000": 2,
+          "1100": 2,
+          "1250": 2,
+          "1850": 1
+        },
+        "15-16": {
+          "10500": 7
+        },
+        "16-17": {
+          "8450": 7
+        },
+        "17-21": {
+          "11500": 2,
+          "11700": 1,
+          "11850": 1,
+          "12450": 1,
+          "12550": 1,
+          "12700": 1
+        },
+        "21-22": {
+          "700": 7
+        },
+        "22-23": {
+          "2350": 7
+        },
+        "23-24": {
+          "1000": 1,
+          "1050": 2,
+          "2150": 2,
+          "2300": 1,
+          "2350": 1
+        }
+      }
+    },
+    "E0597": {
+      "actors": 7,
+      "arrival_lines_with_notified_serial": 133,
+      "delays_ms": {
+        "14-15": {
+          "1000": 1,
+          "1050": 2,
+          "1150": 1,
+          "1300": 1,
+          "1500": 1,
+          "1700": 1
+        },
+        "15-16": {
+          "10500": 7
+        },
+        "16-17": {
+          "8450": 7
+        },
+        "17-21": {
+          "11550": 2,
+          "11700": 1,
+          "11750": 1,
+          "11900": 1,
+          "12400": 1,
+          "12450": 1
+        },
+        "21-22": {
+          "700": 7
+        },
+        "22-23": {
+          "2350": 7
+        },
+        "23-24": {
+          "1000": 1,
+          "1050": 2,
+          "2150": 1,
+          "2200": 1,
+          "2300": 1,
+          "2350": 1
+        }
+      }
+    },
+    "E0598": {
+      "actors": 7,
+      "arrival_lines_with_notified_serial": 133,
+      "delays_ms": {
+        "14-15": {
+          "1100": 2,
+          "1200": 1,
+          "1300": 1,
+          "1950": 1,
+          "950": 2
+        },
+        "15-16": {
+          "10500": 7
+        },
+        "16-17": {
+          "8450": 6,
+          "8500": 1
+        },
+        "17-21": {
+          "11600": 1,
+          "11650": 2,
+          "11750": 1,
+          "11900": 1,
+          "12250": 1,
+          "12400": 1
+        },
+        "21-22": {
+          "700": 7
+        },
+        "22-23": {
+          "2350": 7
+        },
+        "23-24": {
+          "1000": 1,
+          "1050": 2,
+          "2150": 1,
+          "2200": 1,
+          "2250": 1,
+          "2300": 1
+        }
+      }
+    }
+  },
+  "shared_windows_only": true,
+  "sparse_rows_zero_filled": true,
+  "thread_time_or_fps": false,
+  "user_log_published": false
+}

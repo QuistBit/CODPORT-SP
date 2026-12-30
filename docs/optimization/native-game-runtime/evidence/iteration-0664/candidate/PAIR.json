@@ -1,0 +1,83 @@
+{
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "qagamex86.dll": {
+      "bytes": 4078592,
+      "sha256": "7917dfa1c225fb0d071ccf9ce3a00e03967b2b71fa69ad75e85907ff55399060"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "candidate": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
+  "controls": {
+    "advance_source": {
+      "bytes": 3346,
+      "sha256": "5a19a07e7507e7563041cd41b63111f5a08256ae8055b5008f581ecad4677d0f"
+    },
+    "assist": {
+      "exit_tower.py": "c6a1826dac14cab8bbfd0fb8cdd143da564b7b22a80a1e17b846c839038950bf",
+      "throw_precisely.py": "5607cd1e197297c1ba0cbef816e6c5b1f6b5839516dbfb5b1b35f2b20531276d"
+    },
+    "generated": {
+      "advance_charge.py": "817970ebdc1828cc3282f31dbaeae3af5bd7490d197f3b11ddc46ea04931134f",
+      "advance_grenade_entry.py": "01d6887ac4188d22aea91ff85953bc3423be53807747dbc25f32ee373b643623",
+      "advance_range.py": "4b8d13c0d9a233a2eab1252e5ef0e26a0ff51435a21ebb326b9f9d05590f3a31",
+      "advance_smg.py": "16e0e9daa58f6b991cf877b80547d7e410cc18a0183b643f7defd0810bcd1261",
+      "advance_sniper.py": "827a87a021e4eff57cf5abd63c85ea2f8a5d0a9d933f63129ed5f245e44042aa",
+      "advance_training_end.py": "711880146ace65246aecd0baf6fdb519bcef8e3c7125591b759c4206d129d2a5",
+      "collect_stock_grenades.py": "e7c74b44e8abc758782f6538757c585a9227c3e9bb70c8721bdd0db4cbdb5568",
+      "exit_tower.py": "e53cd210932bd2f4de169c93d84c2ce471ac5de279ac5c9563cab62d72a3a1fe",
+      "range_driver.py": "038a617da17e2201145808af99b776ed2c582248b12d5e0b2bf02a251b7572b1",
+      "send_route_step.py": "ac329b2ed872165d8b0a9b50a9464d4b80ebf05e20bac9466431c0b884c29701",
+      "throw_precisely.py": "e49ec8bff872f0c38cc8167652fd91314821978f62544770919ce0baf4e89ca1",
+      "throw_stock_grenades.py": "889eeb3965c1b7de8ea789afb82bdb0606845aabf2d9a85f05ef18beff72e07e",
+      "walk_to_gate.py": "827904fc4dd91ac9e6934253c2ecf82d129e16ea7123028cd5d5bb6ebe4ea3af"
+    },
+    "later_script": {
+      "bytes": 3597,
+      "sha256": "d828c5b571e22defee96cf928c27269c9298c0c86159086112e3672bc4820316"
+    },
+    "later_source": "e0598-natural-pcm",
+    "source": "e0663-ordinary-candidate",
+    "trial": "e0666-ordinary-candidate"
+  },
+  "experiment": "E0666",
+  "files": {
+    "WolfSP.exe": "build/native-game-runtime/iteration-0329/engine-pcm/bin/WolfSP.exe",
+    "cgamex86.dll": "build/native-game-runtime/iteration-0335/weapon-observer-cgame/bin/cgamex86.dll",
+    "qagamex86.dll": "build/native-game-runtime/iteration-0664/ordinary/bin/qagamex86.dll",
+    "uix86.dll": "build/native-game-runtime/iteration-0335/pregame-ui/bin/uix86.dll"
+  },
+  "observer_abi": {
+    "output": {
+      "bytes": 126,
+      "sha256": "729a742948c68eb6cafe1e05834690cc5c437ee518ba29edc90b06c29a2a77ef"
+    },
+    "result": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+    "status": 0
+  },
+  "parent": "68afe4878cfd6a3533fe6a4725dbdac09ba9ed0a",
+  "production_src_tree": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "question": {
+    "bytes": 1361,
+    "sha256": "671b5e20f82ad4168096d3a419f3aaabc0c7dcd12ed2b499047a7e7525cc89c2"
+  },
+  "settings": {
+    "cg_e0330Route": "1",
+    "cl_anglespeedkey": "0.1",
+    "g_debugMove": "2",
+    "s_e0331Pcm": "1",
+    "ui_e0337ClickPregame": "1"
+  },
+  "side": "candidate",
+  "trial": "e0666-ordinary-candidate"
+}

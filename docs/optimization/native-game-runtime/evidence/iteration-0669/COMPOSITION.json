@@ -1,0 +1,3194 @@
+{
+  "active_input": {
+    "bytes": 244318,
+    "sha256": "73749a94e8d05b643f7a6dd717832acbfa06612145e6ad89a36cc032b427d98b"
+  },
+  "basis": "41c79ea146271f636cc721438353ee5218b1eb59",
+  "before_d04": {
+    "changes": {
+      "added": 80,
+      "edited": 313,
+      "removed": 1
+    },
+    "consumers": {
+      "src/cgame/cg_cod1_face_resource40.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_cod1_face_unmounted_actor.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_cod1_grenade_feedback.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_cod1_impacts.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_cod1_loop_sound.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_cod1_prompts.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_cod1_viewmodel.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_event.c": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_local.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_main.c": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_snapshot.c": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/cgame/cg_weapons.c": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "cgame"
+        ]
+      },
+      "src/client/cl_cod1_keybinding.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/cl_cod1_stance.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/cl_input.c": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/client.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_al_lab.cpp": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_al_lab.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_al_lab.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_al_loaded.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_cod1_ambient.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_cod1_loaded_al.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_cod1_loaded_loop.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_cod1_loaded_owner.h": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_cod1_loaded_owner.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_cod1_loop_sample.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_cod1_loop_sound.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_cod1_voice.inc": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_dma.c": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/client/snd_mix.c": {
+        "changed_in_active": false,
+        "patch": "client",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/game/bg_cod1_actor_runtime.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "renderer",
+          "wolf"
+        ]
+      },
+      "src/game/bg_cod1_actor_teleport.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_bullet_trace14.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_drop_queue.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_entity_link_math.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_fire_event.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_grenade_terminal.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_keybinding.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "wolf"
+        ]
+      },
+      "src/game/bg_cod1_link_move.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_link_posture.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_loop_parameters.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "wolf"
+        ]
+      },
+      "src/game/bg_cod1_loop_sound.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "wolf"
+        ]
+      },
+      "src/game/bg_cod1_material_impact.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_node_reachable.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_path_navigation.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_path_search.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_prone_pitch.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_script_sound.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_sound_channel.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/game/bg_cod1_stance_move.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_surface14.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_vehicle14.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_vehicle_frame14.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/bg_cod1_viewhands.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "renderer",
+          "wolf"
+        ]
+      },
+      "src/game/bg_cod1_viewprofile.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "renderer",
+          "wolf"
+        ]
+      },
+      "src/game/bg_misc.c": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "ui"
+        ]
+      },
+      "src/game/bg_pmove.c": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game"
+        ]
+      },
+      "src/game/bg_public.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "ui",
+          "wolf"
+        ]
+      },
+      "src/game/cod1_dobj.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game",
+          "wolf"
+        ]
+      },
+      "src/game/cod1_dobj_physical_pose.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game",
+          "wolf"
+        ]
+      },
+      "src/game/cod1_gsc/actor-float-profile.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/actor-float-session.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/actor-float-vm.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/animtime-descriptor.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/animtime-profile.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/animtime-session.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/animtime-vm.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/cod1_normal_health14.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_damage_command.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_declaration_namespace.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_fixture.c": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_fixture.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_player_descriptor.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_postcohort_private.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_receiver_bind.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session.c": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_actor_graph.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_actor_methods.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_animation_namespace.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_damage_command.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_declaration_items.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_delete_transactions.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_entity_links.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_hint.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_map_actor_animations.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_map_actor_look.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_map_item_actor_fields.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_map_scripted_pair.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_modules.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_node_graph.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_postcohort.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_r232_turrets.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_r233_actor_drop.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_r243_critical.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_spawn_entry.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_vehicle_methods.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_vehicle_nodes.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_weapon_classname.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_session_world_event.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_stack_exec.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_stack_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vehicle_methods_descriptor.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_actor_critical.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_actor_methods.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_actor_spawn.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_ai_arrays.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_animation_namespace.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_animation_refs.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_array_collect.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_array_lookup55.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_arrays.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_bsp_construction.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_bullet_trace.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_cohort_storage.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_cow_lookup55.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_damage_command.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_delete_transactions.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_endon.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_entity_fields.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_entity_methods.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_event_order.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_event_payloads.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_flow.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_game_owner.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_hint.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_keybinding.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_lifetime.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_native_bridge.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_native_turret_events.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_node_queries.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_player_natives.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_postcohort.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r232_actor_look.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r232_source_float.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r232_turret_animations.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r232_turrets.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r233_actor_drop.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r243_scripted_prefix.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r243_scripted_start.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_resource_bootstrap.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_results.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_scripted_receiver.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_spawner_arrays.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_spawner_team_arrays.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_state.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_struct.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_vehicle_methods.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_vehicle_nodes.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_waittillmatch.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_vm_world_event.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/gsc_world_event.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/stance-descriptor.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/stance-profile.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/stance-session.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_gsc/stance-vm.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/cod1_location_trace.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game",
+          "wolf"
+        ]
+      },
+      "src/game/cod1_spatial.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game",
+          "wolf"
+        ]
+      },
+      "src/game/g_active.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_client.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_animation.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": []
+      },
+      "src/game/g_cod1_actor_bootstrap.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_critical_core.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_grenade.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_read_phase.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_scripted_controller.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_scripted_queue_core.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_scripted_record.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_teleport.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_actor_traverse_core.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": []
+      },
+      "src/game/g_cod1_dynamic_path_graph.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_entity_host.h": {
+        "changed_in_active": true,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_field_float.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_grenade_hints.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_grenade_hints.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_gsc_event_payload.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_health_fence.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_health_mask.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_item_lifecycle.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_late_disconnect_world.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_mapspawn.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade_bounce.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade_forecast.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade_held.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade_move.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade_ray.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade_step.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_native_grenade_terminal.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_navigation_route.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_node_disconnectpaths.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_node_graph_stage.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_node_host.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_node_prepare.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_node_prepare.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_node_registry.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_path_entity_host.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_path_entity_registry.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_path_sight.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_player_lifetime.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_player_lifetime.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_player_trail.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_trigger_damage.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_turret.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_turret_factory.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_turret_shot.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": []
+      },
+      "src/game/g_cod1_vehicle.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_cod1_weapon_mask.inc": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_func_decs.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_funcs.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_items.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_local.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_main.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_missile.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_mover.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_public.h": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game",
+          "wolf"
+        ]
+      },
+      "src/game/g_save.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_spawn.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_syscalls.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_trigger.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/g_utils.c": {
+        "changed_in_active": false,
+        "patch": "game",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_action.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_active_prone.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_animation_motion.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_critical.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_damage_direction.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_damage_finish.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_damage_owner.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_damage_owner.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_delete_receipts.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_dobj.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_dobj_bones.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_drop_factory.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_entity_goal.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_entity_hooks.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_face_tags.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_float.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_generic_host.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_grenade.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_grenade_arc.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_group_bones.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_immediate_host.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_inherited_entry.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_locomotion_select.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_look_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_may_move.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_methods_game.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_model_read.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_model_registry.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_named_notify.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_observation.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_physical_dobj_pose.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_placed_init.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_postcohort.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_postinit_placed_target.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_postinit_position.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_projected_entry.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_registry.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_reserve.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_route.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_script_fields.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_scripted_frame.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_scripted_record.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_shoot.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_source_tags.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_spatial.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_spawn_factory.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_spawn_sight.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_teleport.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_unmounted_tags.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_weapon_fields.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_actor_xanim.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_ai_array_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_ammo_inventory.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_campaign_entry47.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_campaign_features47.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_campaign_lane47.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_campaign_owner47.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_client_startup.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_combat_events.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_damage_command.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_damage_table.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_dropped_item.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_entity_delete.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_entity_delete_transaction.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_entity_hints.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_entity_host.c": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_entity_links.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_entity_native_static.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_entity_playback.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_gsc_test.c": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_item_lifecycle.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_keybinding_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_loop_delivery_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_loop_fx_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_loop_sound_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_map_animation_namespace.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_map_hint.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_map_items.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_native_turret_events.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_navigation_actor_input.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_placed_actor_intake.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_player_natives.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_player_normal_health.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_player_viewmodel.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_pose_ground.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_r243_animtime.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_r243_stance.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_record_replace.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_script_damage_plan.h": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_script_model_parts.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_script_model_tags.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_script_model_thread.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_script_record_visit.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_script_thread_authority.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_select_thread_entities.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_shellshock_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_spatial_natives.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_training_carbine_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_trigger_queue_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_turret_animation_bank.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_turret_animation_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_turret_factory.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_turret_host.inc": {
+        "changed_in_active": true,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_turret_mount_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_turret_shot_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_vehicle_delete.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_vehicle_host.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_vehicle_methods.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/gsc_host/g_cod1_world_event.inc": {
+        "changed_in_active": false,
+        "patch": "scripts",
+        "users": [
+          "game"
+        ]
+      },
+      "src/game/q_shared.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "renderer",
+          "wolf"
+        ]
+      },
+      "src/qcommon/cm_cod1_path_world_sight.inc": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/cm_public.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "renderer",
+          "wolf"
+        ]
+      },
+      "src/qcommon/cm_trace.c": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/cod1_actor_generic_metadata14.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game",
+          "wolf"
+        ]
+      },
+      "src/qcommon/cod1_actor_sample_bones14.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "wolf"
+        ]
+      },
+      "src/qcommon/cod1_dobj_bone_query.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "game",
+          "wolf"
+        ]
+      },
+      "src/qcommon/cod1_dobj_box_trace.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/cod1_model_resource.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "game",
+          "renderer",
+          "wolf"
+        ]
+      },
+      "src/qcommon/cod1_path_inline_sight.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/cod1_path_sight.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/msg.c": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/v59/v59_collision.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/v59/v59_path_curve.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/v59/v59_path_mesh.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/v59/v59_path_query.inc": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/qcommon/v59/v59_path_sight.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/server.h": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_actor_model_apply.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_dobj.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_dobj_frame_work.h": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_dobj_pool.h": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_dobj_pose.h": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_dobj_pose.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_dobj_query.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_frame_work.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_location_game.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_location_trace.h": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_location_trace.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_model_bounds.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_model_collision.h": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_model_part.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_path_sight.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_path_world_sight.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_play_api.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_play_sample.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_precache.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_script_playback.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_cod1_spatial.inc": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_game.c": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_main.c": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "src/server/sv_world.c": {
+        "changed_in_active": false,
+        "patch": "server",
+        "users": [
+          "wolf"
+        ]
+      },
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "botlib",
+          "renderer",
+          "ui",
+          "wolf"
+        ]
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "changed_in_active": false,
+        "patch": "shared",
+        "users": [
+          "cgame",
+          "wolf"
+        ]
+      },
+      "tools/tests/gsc_declaration_items_test.c": {
+        "changed_in_active": false,
+        "patch": "tests",
+        "users": []
+      },
+      "tools/tests/opt_r47b_campaign_features_test.c": {
+        "changed_in_active": false,
+        "patch": "tests",
+        "users": []
+      },
+      "tools/tests/opt_r47d_campaign_owner_test.c": {
+        "changed_in_active": false,
+        "patch": "tests",
+        "users": []
+      },
+      "tools/tests/opt_r47e_campaign_lane_test.c": {
+        "changed_in_active": false,
+        "patch": "tests",
+        "users": []
+      },
+      "tools/tests/opt_r47i_campaign_default_test.c": {
+        "changed_in_active": false,
+        "patch": "tests",
+        "users": []
+      }
+    },
+    "overlap": {
+      "src/game/g_cod1_entity_host.h": {
+        "base": {
+          "bytes": 15815,
+          "sha256": "caf71663098602290576706458494366175a8cc9ee12e689eea9d6a7080b1534"
+        },
+        "conflicts": 0,
+        "head": {
+          "bytes": 15918,
+          "sha256": "6218dfdbe17cbb792e10749683b963d2eb706363b6523a54f11bde7ff14adb60"
+        },
+        "paired": {
+          "bytes": 18762,
+          "sha256": "bd6379a30c4bd019001e28f1d4092447a63284d27e3b5da9f31dafbafb8582af"
+        },
+        "preview": {
+          "bytes": 18762,
+          "sha256": "bd6379a30c4bd019001e28f1d4092447a63284d27e3b5da9f31dafbafb8582af"
+        }
+      },
+      "src/game/gsc_host/g_cod1_actor_active_prone.inc": {
+        "base": {
+          "bytes": 9220,
+          "sha256": "b1358e4d988e6fdd1af20a00e1686d8f486211c4a0b5cb56a91896006a86d20e"
+        },
+        "conflicts": 1,
+        "head": {
+          "bytes": 9362,
+          "sha256": "d2bf066db5e1393a160722921ee11b3b26676dba0fdd6f85675d094af3b2f38d"
+        },
+        "paired": {
+          "bytes": 12007,
+          "sha256": "de89a8a0c44ded3e7cf6b088ac5d05c09e415d051c479357c1d04006a35215ad"
+        },
+        "preview": {
+          "bytes": 12517,
+          "sha256": "aa328d1eda32e1ce3bd6164d0ec781f5b9c0dc405e4a0a142a4529e8769422db"
+        }
+      },
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": {
+        "base": {
+          "bytes": 5876,
+          "sha256": "57b9b390daace733037b6d9d260e2eb22b7a57b788a15a1cbdf30e1a002c355d"
+        },
+        "conflicts": 0,
+        "head": {
+          "bytes": 6221,
+          "sha256": "22b80e7282faae7480b5daa7a64c6332053d973d98132a395658d174196f6954"
+        },
+        "paired": {
+          "bytes": 5878,
+          "sha256": "6aa0eaa7f2722e2bcc7ef73cf72a3071d1fd8309fa6f12d95f3dc2e84e25d2aa"
+        },
+        "preview": {
+          "bytes": 6221,
+          "sha256": "22b80e7282faae7480b5daa7a64c6332053d973d98132a395658d174196f6954"
+        }
+      },
+      "src/game/gsc_host/g_cod1_actor_delete_receipts.inc": {
+        "base": {
+          "bytes": 5861,
+          "sha256": "a330345e1e9e0ce0660daca8c12c61a76707d2f6e0d27ab521fe8764ad6f47ec"
+        },
+        "conflicts": 0,
+        "head": {
+          "bytes": 7033,
+          "sha256": "2db04b67eef78286546dfb95b1fb593e41d5d1d541e9a8ca0b12adb9ef62046c"
+        },
+        "paired": {
+          "bytes": 7033,
+          "sha256": "2db04b67eef78286546dfb95b1fb593e41d5d1d541e9a8ca0b12adb9ef62046c"
+        },
+        "preview": {
+          "bytes": 7033,
+          "sha256": "2db04b67eef78286546dfb95b1fb593e41d5d1d541e9a8ca0b12adb9ef62046c"
+        }
+      },
+      "src/game/gsc_host/g_cod1_actor_generic_host.inc": {
+        "base": {
+          "bytes": 77511,
+          "sha256": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b"
+        },
+        "conflicts": 0,
+        "head": {
+          "bytes": 77339,
+          "sha256": "8892e1fc74edac426b569b654fce56692b357e543fa48a8706670a1a04ea49ec"
+        },
+        "paired": {
+          "bytes": 89765,
+          "sha256": "1c1d23a7c84f8e1df12b1af947e05b217e55b86ada9ff1f11ec12170e8dc51c0"
+        },
+        "preview": {
+          "bytes": 89765,
+          "sha256": "1c1d23a7c84f8e1df12b1af947e05b217e55b86ada9ff1f11ec12170e8dc51c0"
+        }
+      },
+      "src/game/gsc_host/g_cod1_actor_immediate_host.inc": {
+        "base": {
+          "bytes": 15043,
+          "sha256": "b6e8951e768566eb32aa6279cc1105e0620e8315b7ef5e307578bdfdd8e02e5c"
+        },
+        "conflicts": 0,
+        "head": {
+          "bytes": 15045,
+          "sha256": "8771824dd4f5d124b885e857a424e23da2e1518b9ffbb175a5bde6ed726af8ff"
+        },
+        "paired": {
+          "bytes": 15772,
+          "sha256": "aed8e19b23baa766c8a1b5bd8849ac2beb1556b26735cdfdf9fe053aa6ccf1e2"
+        },
+        "preview": {
+          "bytes": 15772,
+          "sha256": "aed8e19b23baa766c8a1b5bd8849ac2beb1556b26735cdfdf9fe053aa6ccf1e2"
+        }
+      },
+      "src/game/gsc_host/g_cod1_actor_named_notify.inc": {
+        "base": {
+          "bytes": 6599,
+          "sha256": "c5fb0083648d59ce2949cbf130658715beacb045c03d842f07c6568d0eb597c3"
+        },
+        "conflicts": 1,
+        "head": {
+          "bytes": 6702,
+          "sha256": "202c2547f6bfdc322a3759260ded7cde6602f957b178c3b667a3cac122683037"
+        },
+        "paired": {
+          "bytes": 6702,
+          "sha256": "aa725da908f0cee0fd22e4a5d2e2ff7bf5e736212779363f2e01dc8594a214f7"
+        },
+        "preview": {
+          "bytes": 7633,
+          "sha256": "f5dd2b134b428e8136c51e1c3dc719f08d1bd4175ec83e7355f69c26c0fe1afa"
+        }
+      },
+      "src/game/gsc_host/g_cod1_actor_scripted_record.inc": {
+        "base": {
+          "bytes": 19738,
+          "sha256": "f57e7312c3fb9b02fd1902215e46502b89116d30827da9ac0ff54c617e40d626"
+        },
+        "conflicts": 1,
+        "head": {
+          "bytes": 21610,
+          "sha256": "4d3262296bafdb13a424c03a54d024d681c9afded4c843d0c37ab2b8b695cce3"
+        },
+        "paired": {
+          "bytes": 32501,
+          "sha256": "ed83e8e6cc705b2cb529541ee88daf366170bde0ee3efcb86b39dd859cda8ac5"
+        },
+        "preview": {
+          "bytes": 32915,
+          "sha256": "73ac1f57b32f56d84dcc727bca5636e7c280743960b06e3e5d7eedc5b9b5039e"
+        }
+      },
+      "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+        "base": {
+          "bytes": 12632,
+          "sha256": "d8f5452d57ededa0147cc3704da89aee92b791a2fa73addbceeaa9ce9b78bf85"
+        },
+        "conflicts": 0,
+        "head": {
+          "bytes": 13209,
+          "sha256": "32b0dd4f3ff7a57e38470d842a53ee0f88beaefa407806a8113c72b88e1fe38d"
+        },
+        "paired": {
+          "bytes": 14482,
+          "sha256": "9bb3571a6ef1d318173e1d012a292af53100e7ef9db6ae3a8fecbc93ed6d50eb"
+        },
+        "preview": {
+          "bytes": 14475,
+          "sha256": "62a2a05d9d89f17f8cc96654f0e45dcbbda03e6cbdd0bc4f43d32e36079f9c02"
+        }
+      },
+      "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+        "base": {
+          "bytes": 70462,
+          "sha256": "05e8733a73622813baf1573ca33de1955002aabc756662ec374e630006180572"
+        },
+        "conflicts": 0,
+        "head": {
+          "bytes": 69956,
+          "sha256": "19f8f8847745bdc18e41655832a3e9c210500bd5b40b99cef6624fa756c9fc87"
+        },
+        "paired": {
+          "bytes": 69817,
+          "sha256": "42b54b540a8ab1058bd526289a20c1563a607c3eb23cc7588dcaa378ab7eaee5"
+        },
+        "preview": {
+          "bytes": 69817,
+          "sha256": "42b54b540a8ab1058bd526289a20c1563a607c3eb23cc7588dcaa378ab7eaee5"
+        }
+      },
+      "src/game/gsc_host/g_cod1_turret_host.inc": {
+        "base": {
+          "bytes": 61473,
+          "sha256": "23f481c4e6e6c57b7fa95e168b4c6dc0adff4aabad461b77821fadc6bc67d62d"
+        },
+        "conflicts": 0,
+        "head": {
+          "bytes": 61495,
+          "sha256": "7643cadfb61e98c54ab326260b213e2775c95950c61f02e6f8ecefeae6f76d32"
+        },
+        "paired": {
+          "bytes": 64869,
+          "sha256": "bd5766b55f7cf64d670e639c988e91245d59c5d6862748c8febe996ca3736d1c"
+        },
+        "preview": {
+          "bytes": 64869,
+          "sha256": "bd5766b55f7cf64d670e639c988e91245d59c5d6862748c8febe996ca3736d1c"
+        }
+      }
+    },
+    "patches": {
+      "client": 30,
+      "game": 65,
+      "scripts": 218,
+      "server": 25,
+      "shared": 51,
+      "tests": 5
+    },
+    "preserve": {
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": {
+        "bytes": 6221,
+        "sha256": "22b80e7282faae7480b5daa7a64c6332053d973d98132a395658d174196f6954"
+      },
+      "src/game/gsc_host/g_cod1_actor_named_notify.inc": {
+        "bytes": 6702,
+        "sha256": "202c2547f6bfdc322a3759260ded7cde6602f957b178c3b667a3cac122683037"
+      },
+      "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+        "bytes": 14475,
+        "sha256": "62a2a05d9d89f17f8cc96654f0e45dcbbda03e6cbdd0bc4f43d32e36079f9c02"
+      },
+      "src/qcommon/cod1_actor_aim_weight14.h": {
+        "bytes": 3357,
+        "sha256": "175c3aa5b086a39a9e066e074f111084eeba4a82429ecb7f5f19a97344e6943e"
+      }
+    },
+    "recent": [
+      "src/game/g_cod1_entity_host.h",
+      "src/game/gsc_host/g_cod1_actor_active_prone.inc",
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+      "src/game/gsc_host/g_cod1_actor_delete_receipts.inc",
+      "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+      "src/game/gsc_host/g_cod1_actor_named_notify.inc",
+      "src/game/gsc_host/g_cod1_actor_scripted_record.inc",
+      "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+      "src/game/gsc_host/g_cod1_training_turret_host.inc",
+      "src/game/gsc_host/g_cod1_turret_host.inc",
+      "src/qcommon/cod1_actor_aim_weight14.h",
+      "tools/tests/actor_read_phase_test.c",
+      "tools/tests/actor_setanim_transaction_test.c",
+      "tools/tests/run_actor_look_phase_test.py",
+      "tools/tests/run_actor_pose_read_test.py",
+      "tools/tests/run_actor_setanim_transaction_test.py",
+      "tools/tests/xanim_game_command_test.c"
+    ],
+    "recompile": {
+      "game/src/game/gsc_host/g_cod1_entity_host.c": [
+        "src/game/gsc_host/g_cod1_actor_named_notify.inc",
+        "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+        "src/qcommon/cod1_actor_aim_weight14.h"
+      ],
+      "game/src/game/gsc_host/g_cod1_gsc_test.c": [
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc"
+      ]
+    },
+    "targets": [
+      "botlib",
+      "cgame",
+      "game",
+      "renderer",
+      "splines",
+      "ui",
+      "wolf"
+    ],
+    "units": 299,
+    "unused": [
+      "src/game/g_cod1_actor_animation.h",
+      "src/game/g_cod1_actor_traverse_core.h",
+      "src/game/g_cod1_turret_shot.h",
+      "tools/tests/gsc_declaration_items_test.c",
+      "tools/tests/opt_r47b_campaign_features_test.c",
+      "tools/tests/opt_r47d_campaign_owner_test.c",
+      "tools/tests/opt_r47e_campaign_lane_test.c",
+      "tools/tests/opt_r47i_campaign_default_test.c"
+    ]
+  },
+  "entry": {
+    "files": {
+      "src/game/gsc_host/g_cod1_campaign_entry47.h": {
+        "bytes": 1995,
+        "identical": true,
+        "sha256": "03363e6991cf04d9f88137f870dd6ebb13a3a881ac2882e2bbceeefbb7f24194"
+      },
+      "src/game/gsc_host/g_cod1_campaign_features47.h": {
+        "bytes": 2742,
+        "identical": false,
+        "sha256": "8e2431c683eea03f0dada0ec2b9ff15d1a5866787fcdfd80583d8a8ca04020c0"
+      },
+      "src/game/gsc_host/g_cod1_campaign_lane47.h": {
+        "bytes": 2129,
+        "identical": true,
+        "sha256": "be214261dc19e31d5f6c6b74b7257f088271cbe0bb66b19a78fd784b3bed762a"
+      },
+      "src/game/gsc_host/g_cod1_campaign_owner47.h": {
+        "bytes": 2531,
+        "identical": true,
+        "sha256": "36d4df9b00ae1672558196d6a091cabae63dbc75b09499454160214ee6d8b5b1"
+      },
+      "src/game/gsc_host/g_cod1_gsc_test.c": {
+        "bytes": 188013,
+        "identical": false,
+        "sha256": "8f0083fa81741c60135be11ef10b8561099b166552cf5a98cc77e444478dffd3"
+      },
+      "tools/tests/opt_r47b_campaign_features_test.c": {
+        "bytes": 2564,
+        "identical": false,
+        "sha256": "6110fa921a80579e1b3de3d51dab011c0bd7370a341442457ca29d202f883862"
+      },
+      "tools/tests/opt_r47d_campaign_owner_test.c": {
+        "bytes": 2635,
+        "identical": true,
+        "sha256": "5a05519ceabd6592938b453221f753badd794abf4d06c860ac4fdde20b0b87f3"
+      },
+      "tools/tests/opt_r47e_campaign_lane_test.c": {
+        "bytes": 2739,
+        "identical": true,
+        "sha256": "b27ef4665785c9a725dc6cad9f2db5b83b0cc279a0a2b4171a1b1611a7ff9024"
+      },
+      "tools/tests/opt_r47i_campaign_default_test.c": {
+        "bytes": 2108,
+        "identical": true,
+        "sha256": "6712e838f6793683dfdbdbc2ade2547f5cb2136ea762957840b73be0c0a2c93c"
+      }
+    },
+    "patch": {
+      "bytes": 15205,
+      "sha256": "a7ff12ff3a0f0ae02fffa637551c52810485307eaca06b3559e90ac4797bff60"
+    }
+  },
+  "flight_samples": 0,
+  "full_pair_integrated": false,
+  "input_hashes": {
+    "CONSUMERS.json": {
+      "bytes": 237007,
+      "sha256": "cd27650a858cb7707a283d609e506d9789e3b93ee43c2ae5d296ebe7c52d1bda"
+    },
+    "D04.json": {
+      "bytes": 2029,
+      "sha256": "7acb8f9761018fcd4b9602b91afb6d8bf95e53639e4dd85d1c9391f1b6d92be8"
+    },
+    "GAME_LINKED.json": {
+      "bytes": 4861,
+      "sha256": "cfc80abc2127521fe991acdbeca0fee99c1d1d7868f24a2c951b22a3a33d99dc"
+    },
+    "P0_INPUTS.json": {
+      "bytes": 140966,
+      "sha256": "2799fab10fb900fbfce7b3fc2f86303f0a6dffb40cebd2c70b86305539e47f63"
+    },
+    "p0/COMPATIBILITY.json": {
+      "bytes": 154447,
+      "sha256": "81781b327f1722a00ca5639c869cbe4d7722dea03f85339265a537d1f82ee8e1"
+    }
+  },
+  "ordinary_abi_changed": false,
+  "paired_input": {
+    "bytes": 254832,
+    "sha256": "bb4fa12977c15b23a7f770111c221bb2d9753730be3f965ae001fbc551b4c44b"
+  },
+  "parent": "ac1e34c646884d38b09a506803e1b15213ea0c71",
+  "restrictions": "Private paired candidate only. No original archive, module, player input directory or console is included.",
+  "runtime": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4544000,
+      "sha256": "4b2f5a91d91c3ca13eb27e560bac6f28fc61b80259fbd011ea96ebed176e472f"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  }
+}

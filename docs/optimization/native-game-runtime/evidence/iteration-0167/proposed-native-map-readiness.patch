@@ -1,0 +1,93 @@
+diff --git a/src/client/cl_cod1_native_sound_operation.inc b/src/client/cl_cod1_native_sound_operation.inc
+index 82e1f48..d2ee3f4 100644
+--- a/src/client/cl_cod1_native_sound_operation.inc
++++ b/src/client/cl_cod1_native_sound_operation.inc
+@@ -11 +11,2 @@ static int CL_Cod1NativeSoundOperation(const c1noRequest_t*input){CNOLease l;SNA
+- (void)S_Cod1NativeVoiceInitialize(&l.q,&choice,CNO_Current,&l);
++ if(S_Cod1NativeMapPrepare(&choice.binding.scope,CNO_Current,&l))
++  (void)S_Cod1NativeVoiceInitialize(&l.q,&choice,CNO_Current,&l);
+diff --git a/src/client/snd_al_lab.inc b/src/client/snd_al_lab.inc
+index 5061d49..9932e0a 100644
+--- a/src/client/snd_al_lab.inc
++++ b/src/client/snd_al_lab.inc
+@@ -4,0 +5 @@ static char alLabMap[MAX_QPATH];
++#include "snd_cod1_native_map.inc"
+@@ -9 +10 @@ static void S_AL_LabInit(void){
+- alLabHrtf=Cvar_Get("s_alHrtf","1",CVAR_ARCHIVE|CVAR_LATCH);alLabEffects=Cvar_Get("s_alEffects","1",CVAR_ARCHIVE);alLabMap[0]=0;
++ alLabHrtf=Cvar_Get("s_alHrtf","1",CVAR_ARCHIVE|CVAR_LATCH);alLabEffects=Cvar_Get("s_alEffects","1",CVAR_ARCHIVE);S_AL_MapReset();alLabMap[0]=0;
+@@ -13 +14 @@ static void S_AL_LabInit(void){
+-static void S_AL_LabShutdown(void){ALab_Shutdown();Cmd_RemoveCommand("s_al_info");Cmd_RemoveCommand("s_al_base");}
++static void S_AL_LabShutdown(void){S_AL_MapReset();ALab_Shutdown();Cmd_RemoveCommand("s_al_info");Cmd_RemoveCommand("s_al_base");}
+@@ -17,3 +18 @@ void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
+- const char *map=Cvar_VariableString("mapname");
+- if(!ALab_Active())return;
+- if(Q_stricmp(map,alLabMap)){void *data=NULL;char path[MAX_QPATH];int bytes;ALab_Clear(1,1);Q_strncpyz(alLabMap,map,sizeof(alLabMap));Com_sprintf(path,sizeof(path),"eagle/%s.eal",map);bytes=FS_ReadFile(path,&data);ALab_LoadEal(data,bytes,map);if(data)FS_FreeFile(data);}
++ if(!ALab_Active()||!S_Cod1NativeMapPrepare(NULL,NULL,NULL))return;
+diff --git a/src/client/snd_cod1_native_map.inc b/src/client/snd_cod1_native_map.inc
+new file mode 100644
+index 0000000..dee3742
+--- /dev/null
++++ b/src/client/snd_cod1_native_map.inc
+@@ -0,0 +1,54 @@
++/* Map physical readiness is separate from alias registration and playback
++ * ownership. Both native intake and actual outer output use this transaction.
++ * A cached map never grants GAME/CG authority or retries a failed event. */
++static uint64_t alMapRevision=1,alMapInstance,alMapAudio,alMapCGame;
++static int alMapValid,alMapKnown,alMapBusy;
++static char alMapMarker[49];
++static void*alMapData;
++static uint64_t alMapAbort;
++static void S_AL_MapReset(void){void*data=NULL;alMapValid=alMapKnown=0;if(alMapRevision!=UINT64_MAX)++alMapRevision;
++ /* Normal reentry preserves the outer file pin; error teardown owns an
++  * abandoned transaction and must not strand its busy flag/file. */
++ if(com_errorEntered){data=alMapData;alMapData=NULL;if(alMapAbort){VM_Cod1InvocationClearAbort(alMapAbort);alMapAbort=0;}alMapBusy=0;}
++ if(data)FS_FreeFile(data);
++}
++static void S_AL_MapAborted(void*unused){void*data=alMapData;(void)unused;alMapData=NULL;alMapAbort=0;S_AL_MapReset();if(data)FS_FreeFile(data);alMapBusy=0;}
++typedef struct {SNAScope scope;const SNAScope*borrowed;char map[MAX_QPATH];void*lock;uint64_t revision,instance,native_revision,audio;int rate,scoped;int(*current)(void*);void*context;} ALMapLease;
++static int ALMap_Pure(const ALMapLease*l){SNCReceipt clock;const char*map;
++ if(!alMapBusy||alMapRevision!=l->revision||l->revision==UINT64_MAX||crit!=l->lock||!snd.s_soundStarted||com_errorEntered||dma.speed!=l->rate||snvRevision!=l->native_revision||!ALab_Active()||ALab_NativeInstance(l->rate)!=l->instance)return 0;
++ map=Cvar_VariableString("mapname");if(!map||Q_stricmp(map,l->map))return 0;
++ return !l->scoped||(!memcmp(l->borrowed,&l->scope,sizeof(l->scope))&&S_Cod1NativeClockRead(&clock)&&clock.audio_instance==l->audio);
++}
++static int ALMap_Current(ALMapLease*l){return ALMap_Pure(l)&&(!l->current||l->current(l->context)==1)&&ALMap_Pure(l);}
++int S_Cod1NativeMapPrepare(const SNAScope*scope,int(*current)(void*),void*context){ALMapLease l;SNCReceipt clock;const char*map;char path[MAX_QPATH];void*data;void*lock;int bytes,ok=0,bootstrap=0;
++ if(!crit||!snd.s_soundStarted||alMapBusy||snvBusy||alMapRevision==UINT64_MAX||snvRevision>=UINT64_MAX-1)return 0;
++ memset(&l,0,sizeof(l));l.scoped=scope!=NULL;l.current=current;l.context=context;
++ if(scope){if(!current||!C1NR_Valid(&scope->request)||!scope->cgame_instance||!memchr(scope->map,0,sizeof(scope->map))||!S_Cod1NativeClockRead(&clock))return 0;l.scope=*scope;l.borrowed=scope;l.audio=clock.audio_instance;}
++ map=Cvar_VariableString("mapname");if(!map||(!map[0]&&scope)||strlen(map)+11>sizeof(path)||(map[0]&&Cod1SS_Loadspec("",map)<0)||(scope&&Q_stricmp(map,l.scope.map)))return 0;strcpy(l.map,map);
++ if(!ALab_Active())return !current||current(context)==1; /* base PCM needs no AL dataset */
++ l.lock=lock=crit;l.rate=dma.speed;l.revision=alMapRevision;l.native_revision=snvRevision;l.instance=ALab_NativeInstance(l.rate);
++ Sys_EnterCriticalSection(lock);if(alMapBusy||snvBusy||crit!=lock)goto unlocked;alMapBusy=1;
++ if(scope){alMapAbort=VM_Cod1InvocationArmAbort(S_AL_MapAborted,NULL);if(!alMapAbort)goto done;}
++ if(!ALMap_Current(&l))goto done;
++ if(alMapValid&&alMapInstance==l.instance&&!Q_stricmp(alLabMap,l.map)&&(!scope||!alMapKnown||(alMapAudio==l.audio&&alMapCGame==scope->cgame_instance&&!memcmp(alMapMarker,scope->request.marker,49)))){
++  if(scope&&!alMapKnown){alMapKnown=1;alMapAudio=l.audio;alMapCGame=scope->cgame_instance;memcpy(alMapMarker,scope->request.marker,49);}ok=ALMap_Current(&l);goto done;
++ }
++ bootstrap=1;alMapValid=alMapKnown=0;
++ /* Own one logical clear before any physical map clear. Nested retirement
++  * during cleanup must not be hidden by adopting its later revision. */
++ ++l.native_revision;S_Cod1NativeVoiceClear();if(!ALMap_Current(&l))goto done;
++ ALab_Clear(1,1);if(!ALMap_Current(&l))goto done;
++ bytes=0;if(l.map[0]){Com_sprintf(path,sizeof(path),"eagle/%s.eal",l.map);bytes=FS_ReadFile(path,&alMapData);}
++ if(!ALMap_Current(&l))goto done;
++ (void)ALab_LoadEal(alMapData,bytes,l.map);if(!ALMap_Current(&l))goto done;
++ data=alMapData;alMapData=NULL;if(data)FS_FreeFile(data);if(!ALMap_Current(&l))goto done;
++ /* Missing EAL retains the existing explicitly dry policy when backend
++  * remains healthy; malformed data/fault does not become readiness. */
++ Q_strncpyz(alLabMap,l.map,sizeof(alLabMap));alMapInstance=l.instance;alMapKnown=scope!=NULL;alMapAudio=l.audio;alMapCGame=scope?scope->cgame_instance:0;if(scope)memcpy(alMapMarker,scope->request.marker,49);alMapValid=1;ok=1;
++done:
++ data=alMapData;alMapData=NULL;if(data)FS_FreeFile(data);
++ if(alMapAbort){VM_Cod1InvocationClearAbort(alMapAbort);alMapAbort=0;}
++ if(!ok&&bootstrap&&alMapRevision==l.revision)alMapValid=alMapKnown=0;
++ alMapBusy=0;
++unlocked:Sys_LeaveCriticalSection(lock);return ok;
++}
+diff --git a/src/client/snd_cod1_native_voice.h b/src/client/snd_cod1_native_voice.h
+index 5a5e10b..2e19cc3 100644
+--- a/src/client/snd_cod1_native_voice.h
++++ b/src/client/snd_cod1_native_voice.h
+@@ -7,0 +8,3 @@
++/* Synchronous map/EAL bootstrap before native voice intake. Null scope is
++ * legacy outer-output preparation, never native ownership authority. */
++int S_Cod1NativeMapPrepare(const SNAScope*,int(*current)(void*),void*);

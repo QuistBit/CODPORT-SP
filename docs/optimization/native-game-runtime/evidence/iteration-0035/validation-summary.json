@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "source_parent": "7eea153f6da40a9f8c7814768ab14178475874c7",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "decision": "ACCEPTED_BOUNDED_WEAPON_BANK_BASELINE",
+  "iteration": 35,
+  "experiment": "E0037",
+  "production_speed_claim": false,
+  "full_E0035_acceptance": false,
+  "full_campaign_claim": false,
+  "full_tick_claim": false,
+  "source_task": "NGR-0117B2B2",
+  "source_task_status": "DONE",
+  "overall_NGR_0117_status": "IN_PROGRESS",
+  "status": "passed",
+  "canonical_functional_children": 42,
+  "functional_counts": {
+    "plain": {
+      "children": 4,
+      "raw_byte_cases": 19440,
+      "selected_row_cases": 576,
+      "state_cases": 72,
+      "recovery_pairs": 20088
+    },
+    "asan": {
+      "children": 38,
+      "raw_byte_cases": 19440,
+      "selected_row_cases": 5472,
+      "state_cases": 684,
+      "recovery_pairs": 25596
+    }
+  },
+  "formal_children": 32,
+  "formal_queries": 176128,
+  "formal_minimum_scoped_thread_cpu_seconds": 0.359375,
+  "typed_refusals": 51,
+  "restored_input_refusals": 8,
+  "wrong_resource_refusals": 1,
+  "native_cli_refusals": 4,
+  "counts": {
+    "compile_attempts": 4,
+    "link_attempts": 3,
+    "native_attempts_from_report_steps": 88,
+    "CLI_protocol_refusals": 4,
+    "reports": 92,
+    "resource_contexts": 88,
+    "native_attempts_including_cli_refusals": 92
+  },
+  "raw_files": 514,
+  "raw_bytes": 11494185,
+  "raw_containers": 5,
+  "opaque_files": 10,
+  "all_resources_cleaned": true,
+  "independent_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0035\\independent-final-readback.json",
+    "bytes": 229617,
+    "sha256": "2839c05b937d6cd5a7e59af00d64a5ca3decce132036f07199601e01c03c9fa6"
+  },
+  "collection_verdict": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0035\\packed\\collection-verdict.json",
+    "bytes": 205458,
+    "sha256": "4e4b2bb4a5c8943092d1905d06741488987fca95b228c42dc3f65cc1e50efee5"
+  },
+  "benchmark_summary": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0035\\benchmark-summary.json",
+    "bytes": 5024,
+    "sha256": "449f86fddb333edb23cda406e71035da7f70c0bee3f7bd0111e923f2779cc0de"
+  },
+  "limits": [
+    "Explicit diagnostic Mask binding, not genuine entity/actor/GAME initialization.",
+    "E0035 full ASan graph/equivalence remains incomplete; no Game source candidate or original-GAME correspondence."
+  ]
+}

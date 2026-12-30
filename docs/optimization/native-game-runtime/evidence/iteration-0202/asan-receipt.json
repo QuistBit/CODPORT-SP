@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "asan": true,
+  "source_sha256": "3054b6a22977d041f8906ad696f379feb1e27495c4c3e1d3abcb54358cf9f594",
+  "runner_sha256": "4491fb2792821a7341576c6d3b3e4ceac46df1c2e35e676fa4126dd7c0e8fa77",
+  "production_inputs": [
+    {
+      "path": "src/client/cl_ui.c",
+      "sha256": "457df0628d14ee01e1efff4ebea90f71664c0bef43ae019f3054d207bec8630a"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "2a30edbce76bec3e694dc8d8f36c4eb8dac8e07e1c784a4ae9d286b4ab97921b"
+    },
+    {
+      "path": "src/game/q_shared.h",
+      "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+    },
+    {
+      "path": "src/cgame/tr_types.h",
+      "sha256": "d863eedb24851d0676aeb5f5707c46749d4e01b0a15d2910b59a2c4e1602d1c5"
+    },
+    {
+      "path": "src/ui/ui_public.h",
+      "sha256": "5eae2f3c899b090863553a3a9a0fa89add957365306c86604facb9fbdcecba3b"
+    }
+  ],
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/we4013",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/fp:strict",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\cgame",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\ui",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0202\\bootstrap_contract.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\test.obj",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.1975010000169277,
+      "user_cpu_seconds": 0.984375,
+      "kernel_cpu_seconds": 0.359375,
+      "cpu_seconds": 1.34375,
+      "peak_working_set_bytes": 32514048,
+      "peak_pagefile_bytes": 30969856,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.17568569991271943,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 46788608,
+      "peak_pagefile_bytes": 321056768,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\run.stderr.log"
+    }
+  ],
+  "scope": "Complete original ENGINE UI bootstrap/API gate and original configuration-string getter, two real renderer-copy basic blocks with authored terminal return/calling frames; actual port CL_InitUI/CG_ConfigString and layout headers. Platform/menu-tokenization/VM/create/error endpoints and storage authored. No actual UI/CG/GAME init internals, renderer, native string allocation/refcount ownership or full module ABI acceptance. Original machine code is not ASan-instrumented.",
+  "result": "PASS BOOTSTRAP groups=49 original_UI_API=6 port_UI_API=4 original_GL_copy=160 port_glconfig=7268 port_width_offset=7236 port_height_offset=7240 original_config_id_bits=16 stride=8 data_offset=4 full_game_initializations=0\n"
+}

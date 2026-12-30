@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Documents\Codex\2026-12-02\new-chat\work\native-automation\iteration-0038\independent_audit.py", line 93, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "C:\Users\Administrator\Documents\Codex\2026-12-02\new-chat\work\native-automation\iteration-0038\independent_audit.py", line 67, in main
+    retention=unpack(args.packed,args.collector_status);sys.path.insert(0,str(ROOT/'tools/tests'));import run_randomfloat_native_oracle_test as suite
+  File "C:\Users\Administrator\Documents\Codex\2026-12-02\new-chat\work\native-automation\iteration-0038\independent_audit.py", line 42, in unpack
+    req(len(opaque)==idx['opaque_file_count']and idx['commercial_asset_payloads_retained']is False and idx['original_GSC_or_BSP_text_retained']is False,'No original commercial payload retained')
+                                                                                                       ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'original_GSC_or_BSP_text_retained'

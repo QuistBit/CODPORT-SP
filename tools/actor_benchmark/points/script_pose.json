@@ -1,0 +1,49 @@
+[
+  {
+    "path": "cgame/cg_cod1_script_pose.inc",
+    "name": "CGSPX14_Resource",
+    "group": "CGAME",
+    "actor": "(r ? r->state.number : -1)",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "m = calloc(1, sizeof(*m));",
+        "before": "C1PERF_WORK(\"cg_script_model_misses\",1);C1PERF_WORK(\"cg_script_model_owner_sum\",r->state.number);C1PERF_WORK(\"cg_script_model_slot_sum\",r->state.modelindex);C1PERF_WORK(\"cg_script_model_parts\",d.partCount);"
+      },
+      {
+        "anchor": "*head = m;",
+        "after": "C1PERF_WORK(\"cg_script_model_ready\",1);"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_script_pose.inc",
+    "name": "CGSPX14_Clip",
+    "group": "CGAME",
+    "actor": "(r ? r->state.number : -1)",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "entry = calloc(1, sizeof(*entry));",
+        "before": "C1PERF_WORK(\"cg_script_clip_misses\",1);C1PERF_WORK(\"cg_script_clip_owner_sum\",r->state.number);"
+      },
+      {
+        "anchor": "m->clips = entry;",
+        "after": "C1PERF_WORK(\"cg_script_clip_ready\",1);"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_render_rig.inc",
+    "name": "CGR_Read",
+    "group": "CGAME",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "bytes = CGTA_Read(path, &n);",
+        "after": "C1PERF_WORK(\"cg_rig_read_bytes\",(bytes && n > 0) ? n : 0);"
+      }
+    ]
+  }
+]

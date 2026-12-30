@@ -1,0 +1,79 @@
+{
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "executed_functions": [
+    {
+      "name": "owner",
+      "address": "0x452c10",
+      "bytes": 318,
+      "source_sha256": "7f03a08756aa038d477fb4a3310f61977dc150411ccbb49aba02bb1b6b6c2984"
+    },
+    {
+      "name": "basename",
+      "address": "0x452b80",
+      "bytes": 138,
+      "source_sha256": "6a3f4291710f3f3d7558b0cf0581d4bc5022bcb0769c7d8b0efec79e4c80b6e6"
+    },
+    {
+      "name": "clean",
+      "address": "0x451f62",
+      "bytes": 11,
+      "source_sha256": "81e070c0e1462154926bed471300f9041b7ef5bc4d9947d969e35008b5b12982"
+    }
+  ],
+  "Windows_owner": {
+    "entry": "452c10",
+    "WinMain_call": "452da5 before Com_Init452e8c",
+    "marker_basename_builder": "452b80",
+    "marker_format": "__ plus executable basename before first dot; native slash/colon and scan behavior covered on five finite paths",
+    "directory": "relative process working directory, not fs_homepath",
+    "open_existing": {
+      "access": "GENERIC_READ",
+      "share": 0,
+      "creation": "OPEN_EXISTING",
+      "attributes": "FILE_ATTRIBUTE_HIDDEN"
+    },
+    "create": {
+      "access": "GENERIC_WRITE",
+      "share": 0,
+      "creation": "CREATE_ALWAYS",
+      "attributes": "FILE_ATTRIBUTE_HIDDEN"
+    },
+    "record": "four-byte native DWORD current PID",
+    "existing_read_failure_or_short": "close then overwrite, no dialog",
+    "live_other_matching_process": "refuse startup; no overwrite or dialog; other-process provider authored in execution",
+    "current_pid_or_dead_other": "MessageBoxA flags0x33 with improper-quit localization keys",
+    "dialog_results": {
+      "yes6": "set persistent13f9e20=1 then create/write",
+      "no7": "create/write without clearing prior latch",
+      "cancel2": "return0 without overwrite",
+      "other": "including0: create/write without clearing prior latch"
+    },
+    "creation_or_write_failure": "disk-full localization keys, MessageBoxA flags0x10, exit(-1)",
+    "success": "close written handle,return1",
+    "persistent_latch": "not cleared by normal success; command-line safe tokens remain nonpersistent as E0211"
+  },
+  "callers_static": {
+    "allowdupe": "WinMain checks exact first9bytes allowdupe plus following <=space; matching prefix bypasses basename/controller",
+    "commandline": "original ESI copied unchanged to common command buffer later; no prefix-stripping claim",
+    "clean_quit": "Sys_Quit451f62 unconditionally attempts DeleteFileA using current marker buffer before later common cleanup",
+    "other_clean_deletes": [
+      "44fab8",
+      "44fbcc low-memory refusal branches"
+    ],
+    "missing_acceptance": "Allowdupe initial buffer and complete startup/quit/error ownership integration not executed; do not infer initialized marker contents from post-init capture"
+  },
+  "opaque_leaves": [
+    "other-process matcher452a70",
+    "localization451240",
+    "CRT formatter51a70e",
+    "security-cookie check523cd9",
+    "OS file/dialog/process leaves",
+    "full Sys_Quit and WinMain"
+  ],
+  "limits": [
+    "Original controller/basename and bounded clean-delete instruction windows only",
+    "No production bridge, actual marker IO, dialog, process enumeration, GUI/session or OS policy change",
+    "Native instructions not ASan instrumented; authored observers are",
+    "No complete Windows/bootstrap, recommended/configure.cfg, profile, campaign or performance acceptance"
+  ]
+}

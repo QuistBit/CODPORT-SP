@@ -1,0 +1,1392 @@
+{
+  "order": [
+    "0x20069e10",
+    "0x20074750",
+    "0x20016b40",
+    "0x2003a080",
+    "0x2003fc30",
+    "0x2001a780",
+    "0x200388c0"
+  ],
+  "table_base_references": {
+    "0x200891d8": [
+      "0x20074763",
+      "0x200747ad"
+    ],
+    "0x20089540": [
+      "0x20069e23",
+      "0x20069e6d"
+    ],
+    "0x2008a600": [
+      "0x2003fc43",
+      "0x2003fc8d"
+    ],
+    "0x2008a828": [
+      "0x2003a093",
+      "0x2003a0dd"
+    ],
+    "0x2008a888": [
+      "0x200388d3",
+      "0x2003891d"
+    ],
+    "0x2008b128": [
+      "0x2001a793",
+      "0x2001a7dd"
+    ],
+    "0x2008b1f8": [
+      "0x20016b53",
+      "0x20016b9d"
+    ]
+  },
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "scope": "First 64 spellings from E0390. Original 38930 resolver on lowercased names and verbatim spellings. Port direct descriptor literals do not establish profile selection. No method bodies called here.",
+  "unique_folded": 59,
+  "table_hits": 64,
+  "literal_hits": 38,
+  "sites": [
+    {
+      "name": "BeginPrediction",
+      "lookup": [
+        "0x20069e10",
+        "0x200690f0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/death",
+        352,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089690",
+          "0x200690f0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "EndPrediction",
+      "lookup": [
+        "0x20069e10",
+        "0x20069340"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/death",
+        364,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089698",
+          "0x20069340"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "MagicGrenadeManual",
+      "lookup": [
+        "0x200388c0",
+        "0x20031f30"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/death",
+        530,
+        3,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aaa8",
+          "0x20031f30"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "startscriptedanim",
+      "lookup": [
+        "0x20069e10",
+        "0x20066b80"
+      ],
+      "verbatim": true,
+      "site": [
+        "animscripts/scripted",
+        14,
+        6,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089540",
+          "0x20066b80"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "useAnimTree",
+      "lookup": [
+        "0x200388c0",
+        "0x20037c30"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/pathfinder",
+        646,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aa80",
+          "0x20037c30"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "linkto",
+      "lookup": [
+        "0x200388c0",
+        "0x20031560"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/pathfinder",
+        840,
+        4,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a8c8",
+          "0x20031560"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "animscripted",
+      "lookup": [
+        "0x200388c0",
+        "0x20037050"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/pathfinder",
+        846,
+        4,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a888",
+          "0x20037050"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "unlink",
+      "lookup": [
+        "0x200388c0",
+        "0x20031910"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/pathfinder",
+        857,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a8d8",
+          "0x20031910"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "setHintString",
+      "lookup": [
+        "0x200388c0",
+        "0x20033b50"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/pathfinder",
+        1120,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aa08",
+          "0x20033b50"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "UseAnimTree",
+      "lookup": [
+        "0x200388c0",
+        "0x20037c30"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/pathfinder",
+        1170,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aa80",
+          "0x20037c30"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "DoDamage",
+      "lookup": [
+        "0x200388c0",
+        "0x20032f50"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/pathfinder",
+        1338,
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a970",
+          "0x20032f50"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "stopanimscripted",
+      "lookup": [
+        "0x200388c0",
+        "0x20036f60"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/pathfinder",
+        1718,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a890",
+          "0x20036f60"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "SetFriendlyChain",
+      "lookup": [
+        "0x200388c0",
+        "0x20032280"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/pathfinder",
+        2205,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aab8",
+          "0x20032280"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "cantAttackFromCover",
+      "lookup": [
+        "0x20069e10",
+        "0x20067840"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/utility",
+        185,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x200895c8",
+          "0x20067840"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "melee",
+      "lookup": [
+        "0x20069e10",
+        "0x20066c80"
+      ],
+      "verbatim": true,
+      "site": [
+        "animscripts/melee",
+        354,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089550",
+          "0x20066c80"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "DropWeapon",
+      "lookup": [
+        "0x20069e10",
+        "0x200678b0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/shared",
+        79,
+        3,
+        3
+      ],
+      "rows": [
+        [
+          "0x200895d0",
+          "0x200678b0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "SetAnimKnobRestart",
+      "lookup": [
+        "0x200388c0",
+        "0x20037250"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/corner",
+        83,
+        4,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aa20",
+          "0x20037250"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "enterCriticalSection",
+      "lookup": [
+        "0x20069e10",
+        "0x20068020"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/setposemovement",
+        1111,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x200895e8",
+          "0x20068020"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "leaveCriticalSection",
+      "lookup": [
+        "0x20069e10",
+        "0x20068100"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/setposemovement",
+        1150,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x200895f0",
+          "0x20068100"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "PredictAnim",
+      "lookup": [
+        "0x20069e10",
+        "0x200697a0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/predict",
+        76,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x200896b0",
+          "0x200697a0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "PredictOriginAndAngles",
+      "lookup": [
+        "0x20069e10",
+        "0x200696e0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/predict",
+        78,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x200896a8",
+          "0x200696e0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "lerpposition",
+      "lookup": [
+        "0x20069e10",
+        "0x20069590"
+      ],
+      "verbatim": true,
+      "site": [
+        "animscripts/predict",
+        138,
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "0x200896a0",
+          "0x20069590"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "shellshock",
+      "lookup": [
+        "0x200388c0",
+        "0x20037de0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_utility",
+        943,
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aad0",
+          "0x20037de0"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "setnormalhealth",
+      "lookup": [
+        "0x200388c0",
+        "0x20032d90"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_load",
+        98,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a968",
+          "0x20032d90"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "animcustom",
+      "lookup": [
+        "0x20069e10",
+        "0x20069ac0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_truck",
+        191,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x200896e8",
+          "0x20069ac0"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "allowedstances",
+      "lookup": [
+        "0x20069e10",
+        "0x200682b0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_truck",
+        303,
+        3,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089610",
+          "0x200682b0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "dodamage",
+      "lookup": [
+        "0x200388c0",
+        "0x20032f50"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_truck",
+        407,
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a970",
+          "0x20032f50"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "useanimtree",
+      "lookup": [
+        "0x200388c0",
+        "0x20037c30"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_truck",
+        512,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aa80",
+          "0x20037c30"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "setanimknobrestart",
+      "lookup": [
+        "0x200388c0",
+        "0x20037250"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_truck",
+        545,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008aa20",
+          "0x20037250"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "allowedStances",
+      "lookup": [
+        "0x20069e10",
+        "0x200682b0"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_truck",
+        635,
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089610",
+          "0x200682b0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "pushPlayer",
+      "lookup": [
+        "0x20069e10",
+        "0x20069db0"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_anim",
+        978,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089710",
+          "0x20069db0"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "useturret",
+      "lookup": [
+        "0x20069e10",
+        "0x20068a00"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_spawner",
+        968,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089648",
+          "0x20068a00"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "setmode",
+      "lookup": [
+        "0x200388c0",
+        "0x200333f0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_spawner",
+        969,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a9b8",
+          "0x200333f0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "settargetentity",
+      "lookup": [
+        "0x200388c0",
+        "0x20033550"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_spawner",
+        976,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a9c8",
+          "0x20033550"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "stopuseturret",
+      "lookup": [
+        "0x20069e10",
+        "0x20068ac0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_spawner",
+        1072,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x20089650",
+          "0x20068ac0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "giveMaxAmmo",
+      "lookup": [
+        "0x20016b40",
+        "0x20015570"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_spawner",
+        1404,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008b230",
+          "0x20015570"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "cleartargetentity",
+      "lookup": [
+        "0x200388c0",
+        "0x20033600"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_spawner",
+        1579,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a9d0",
+          "0x20033600"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "stopEngineSound",
+      "lookup": [
+        "0x2003fc30",
+        "0x20040560"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/chateau",
+        395,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a668",
+          "0x20040560"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "setTurretTargetEnt",
+      "lookup": [
+        "0x2003fc30",
+        "0x20040620"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_tank",
+        406,
+        2,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a698",
+          "0x20040620"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "clearTurretTarget",
+      "lookup": [
+        "0x2003fc30",
+        "0x20040700"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_tank",
+        416,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a6a0",
+          "0x20040700"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "freevehicle",
+      "lookup": [
+        "0x2003fc30",
+        "0x20040290"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_tank",
+        544,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a640",
+          "0x20040290"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "setViewmodel",
+      "lookup": [
+        "0x20016b40",
+        "0x20015c60"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_loadout",
+        330,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008b280",
+          "0x20015c60"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "startfiring",
+      "lookup": [
+        "0x200388c0",
+        "0x20033290"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_mg42",
+        125,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a9a0",
+          "0x20033290"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "stopfiring",
+      "lookup": [
+        "0x200388c0",
+        "0x20033300"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_mg42",
+        132,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a9a8",
+          "0x20033300"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "ShootTurret",
+      "lookup": [
+        "0x200388c0",
+        "0x20033370"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_mg42",
+        212,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a9b0",
+          "0x20033370"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "maketurretunusable",
+      "lookup": [
+        "0x200388c0",
+        "0x200337c0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_tankgun",
+        13,
+        0,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a9e8",
+          "0x200337c0"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "setTurretTeam",
+      "lookup": [
+        "0x200388c0",
+        "0x20033680"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_tankgun",
+        28,
+        1,
+        3
+      ],
+      "rows": [
+        [
+          "0x2008a9d8",
+          "0x20033680"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "isStanceAllowed",
+      "lookup": [
+        "0x20069e10",
+        "0x200683a0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/combat",
+        48,
+        1,
+        6
+      ],
+      "rows": [
+        [
+          "0x20089618",
+          "0x200683a0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "GetClosestEnemySqDist",
+      "lookup": [
+        "0x20074750",
+        "0x200745f0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/combat",
+        80,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x200891f8",
+          "0x200745f0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "isSuppressed",
+      "lookup": [
+        "0x20069e10",
+        "0x20068540"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/cover_crouch",
+        35,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x20089628",
+          "0x20068540"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "canAttackEnemyNode",
+      "lookup": [
+        "0x20069e10",
+        "0x20069b30"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/cover_stand",
+        67,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x200896f0",
+          "0x20069b30"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "getGroundEntType",
+      "lookup": [
+        "0x20069e10",
+        "0x20069940"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/death",
+        86,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x200896c8",
+          "0x20069940"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "getMotionAngle",
+      "lookup": [
+        "0x20069e10",
+        "0x20068f40"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/death",
+        174,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x20089678",
+          "0x20068f40"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "GetNormalHealth",
+      "lookup": [
+        "0x200388c0",
+        "0x20032ce0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/pain",
+        453,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x2008a960",
+          "0x20032ce0"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "approxPathDist",
+      "lookup": [
+        "0x20069e10",
+        "0x20068200"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/walk",
+        43,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x20089600",
+          "0x20068200"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "getstance",
+      "lookup": [
+        "0x200388c0",
+        "0x20031ce0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/pathfinder",
+        2015,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x2008aa98",
+          "0x20031ce0"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "getAnimTime",
+      "lookup": [
+        "0x200388c0",
+        "0x200375a0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/setposemovement",
+        598,
+        1,
+        6
+      ],
+      "rows": [
+        [
+          "0x2008aa48",
+          "0x200375a0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "isInCriticalSection",
+      "lookup": [
+        "0x20069e10",
+        "0x20068190"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/setposemovement",
+        1107,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x200895f8",
+          "0x20068190"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "getHitEntType",
+      "lookup": [
+        "0x20069e10",
+        "0x20069870"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/predict",
+        85,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x200896b8",
+          "0x20069870"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "getHitYaw",
+      "lookup": [
+        "0x20069e10",
+        "0x200698b0"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/predict",
+        88,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x200896c0",
+          "0x200698b0"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "isDeflected",
+      "lookup": [
+        "0x20069e10",
+        "0x20069980"
+      ],
+      "verbatim": false,
+      "site": [
+        "animscripts/predict",
+        117,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x200896d0",
+          "0x20069980"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "getspeedmph",
+      "lookup": [
+        "0x2003fc30",
+        "0x20040410"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_truck",
+        228,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x2008a650",
+          "0x20040410"
+        ]
+      ],
+      "in_fixture_region": false
+    },
+    {
+      "name": "isFiringTurret",
+      "lookup": [
+        "0x200388c0",
+        "0x20032200"
+      ],
+      "verbatim": false,
+      "site": [
+        "maps/_mg42",
+        166,
+        0,
+        6
+      ],
+      "rows": [
+        [
+          "0x2008aab0",
+          "0x20032200"
+        ]
+      ],
+      "in_fixture_region": true
+    },
+    {
+      "name": "getwheelsurface",
+      "lookup": [
+        "0x2003fc30",
+        "0x200402f0"
+      ],
+      "verbatim": true,
+      "site": [
+        "maps/_treads",
+        69,
+        1,
+        6
+      ],
+      "rows": [
+        [
+          "0x2008a648",
+          "0x200402f0"
+        ]
+      ],
+      "in_fixture_region": false
+    }
+  ]
+}

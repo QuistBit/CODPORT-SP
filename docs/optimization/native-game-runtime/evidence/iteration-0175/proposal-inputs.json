@@ -1,0 +1,47 @@
+{
+  "parent": "ece869d34cc72e3d1beab22871b7a96e3fc68d72",
+  "base_candidate_tree": "2adfde7775913ec7930c12f50b82e86db7dd3d51",
+  "base_candidate_src_tree": "46f6421a61eaedad11aabecce1b600e3b7e62b30",
+  "before": [
+    {
+      "path": "src/game/bg_cod1_sound_channel.h",
+      "sha256": "54295e7552e147588254e27e0a93d371ea90acb88cf65804f31145016379774c"
+    },
+    {
+      "path": "tools/tests/cod1_loaded_owner_test.c",
+      "sha256": "afd5f1603de61457f31995d6905cb24db6360e1dbb6d2c92f01dba940052e449"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Correct original loaded channel5/body spatial routing; preserve native ordinals/rank/direct original class-slot association. No CG target permutation or dynamic activation. OFF review patch.",
+  "candidate_tree": "cf3c776553e4a9805623a943fbd03bad5f28bc3a",
+  "candidate_src_tree": "b4043434f658abdfe6c55b4f240eb30d563cf656",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "incremental_files": [
+    {
+      "path": "src/game/bg_cod1_sound_channel.h",
+      "proposal_sha256": "b203e570604f7955123b986ef249c90c2530bce0450a06547b56d1707bc779ae",
+      "proposal_git_blob_sha256": "fca0580ffaf249f0bbc44ee9af3dbdd72009b454c3ac4906fe12c69598dd23d5",
+      "normalized_sha256": "fca0580ffaf249f0bbc44ee9af3dbdd72009b454c3ac4906fe12c69598dd23d5"
+    },
+    {
+      "path": "tools/tests/cod1_loaded_owner_test.c",
+      "proposal_sha256": "762624a583dbd51a20a53d62a27460b8796c8c33876bbbd639f0ba9c4fddcd0b",
+      "proposal_git_blob_sha256": "673862f6ff848790a7fbbafdfe76a589287860666c4ab3df0262dda255b52592",
+      "normalized_sha256": "673862f6ff848790a7fbbafdfe76a589287860666c4ab3df0262dda255b52592"
+    }
+  ],
+  "patch_sha256": "680dc14e9ce5d79eb79b92825aefba7558b6c5f6f60a1a64de35b75ebffb1266",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

@@ -1,0 +1,1100 @@
+{
+  "status": "passed",
+  "started_utc": "2026-12-02T18:39:09.221315+00:00",
+  "source_parent": "7e5fa254e92968ddcc2039cd4b213be454cddb7d",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0007/\n?? tools/tests/actor_controller_storage_test.c\n?? tools/tests/benchmark_actor_controller_storage.py\n?? tools/tests/run_actor_controller_storage_test.py",
+  "binary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+  "binary_sha256": "65aed142a01b54cf36d5737dd37c5f8b7525a10bb7c33ba44f41373e59745fd7",
+  "drivers": [
+    {
+      "path": "tools\\tests\\benchmark_actor_controller_storage.py",
+      "sha256": "acf78f62f078387ff2ac5f2f905201d6d8272e58a4941e761d79479c0d81c2e3"
+    },
+    {
+      "path": "tools\\tests\\benchmark_actor_eye_query.py",
+      "sha256": "0c37b4d2091cdb00f6c5cadc09fe74ad44aa10a763526fec07b03fac702d6fb1"
+    },
+    {
+      "path": "tools\\tests\\run_native_game_runtime.py",
+      "sha256": "5ca52494c199dc9c7064d7edd2121979f167cbe6adbe3c72faf4bdd0040ef781"
+    }
+  ],
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+  },
+  "iterations_per_process": 32000000,
+  "rounds": 8,
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.618903600028716,
+      "user_cpu_seconds": 2.4375,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 2.5,
+      "peak_working_set_bytes": 5054464,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-01-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-01-empty-wrapper.stderr.log",
+      "round": 1,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 7.8125e-08,
+      "wall_seconds_per_query": 8.184073750089738e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8399149000179023,
+      "user_cpu_seconds": 0.8125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.8125,
+      "peak_working_set_bytes": 5058560,
+      "peak_pagefile_bytes": 5324800,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-01-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-01-empty-controller.stderr.log",
+      "round": 1,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 2.5390625e-08,
+      "wall_seconds_per_query": 2.6247340625559447e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.865231200004928,
+      "user_cpu_seconds": 2.6875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 2.71875,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-01-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-01-occupied-wrapper.stderr.log",
+      "round": 1,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 8.49609375e-08,
+      "wall_seconds_per_query": 8.9538475000154e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.2707564999582246,
+      "user_cpu_seconds": 1.171875,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 5431296,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-01-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-01-occupied-controller.stderr.log",
+      "round": 1,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 3.857421875e-08,
+      "wall_seconds_per_query": 3.971114062369452e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.179340000031516,
+      "user_cpu_seconds": 1.125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.15625,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-02-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-02-occupied-controller.stderr.log",
+      "round": 2,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 3.61328125e-08,
+      "wall_seconds_per_query": 3.685437500098487e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 3.0671791000058874,
+      "user_cpu_seconds": 2.90625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 2.953125,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5324800,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-02-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-02-occupied-wrapper.stderr.log",
+      "round": 2,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 9.228515625e-08,
+      "wall_seconds_per_query": 9.584934687518398e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8867967999540269,
+      "user_cpu_seconds": 0.828125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.859375,
+      "peak_working_set_bytes": 5058560,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-02-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-02-empty-controller.stderr.log",
+      "round": 2,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 2.685546875e-08,
+      "wall_seconds_per_query": 2.771239999856334e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.6238119000336155,
+      "user_cpu_seconds": 2.453125,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 2.53125,
+      "peak_working_set_bytes": 5054464,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-02-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-02-empty-wrapper.stderr.log",
+      "round": 2,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 7.91015625e-08,
+      "wall_seconds_per_query": 8.199412187605048e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.632527800044045,
+      "user_cpu_seconds": 2.5,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 2.546875,
+      "peak_working_set_bytes": 5058560,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-03-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-03-empty-wrapper.stderr.log",
+      "round": 3,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 7.958984375e-08,
+      "wall_seconds_per_query": 8.22664937513764e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8400575000559911,
+      "user_cpu_seconds": 0.734375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.765625,
+      "peak_working_set_bytes": 5050368,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-03-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-03-empty-controller.stderr.log",
+      "round": 3,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 2.392578125e-08,
+      "wall_seconds_per_query": 2.6251796876749722e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.7479683000128716,
+      "user_cpu_seconds": 2.625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 2.65625,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-03-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-03-occupied-wrapper.stderr.log",
+      "round": 3,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 8.30078125e-08,
+      "wall_seconds_per_query": 8.587400937540223e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.2194749000482261,
+      "user_cpu_seconds": 1.09375,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 1.171875,
+      "peak_working_set_bytes": 5431296,
+      "peak_pagefile_bytes": 5312512,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-03-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-03-occupied-controller.stderr.log",
+      "round": 3,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 3.662109375e-08,
+      "wall_seconds_per_query": 3.810859062650707e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.1867701000301167,
+      "user_cpu_seconds": 1.125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.140625,
+      "peak_working_set_bytes": 5431296,
+      "peak_pagefile_bytes": 5312512,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-04-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-04-occupied-controller.stderr.log",
+      "round": 4,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 3.564453125e-08,
+      "wall_seconds_per_query": 3.7086565625941145e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.909960300079547,
+      "user_cpu_seconds": 2.71875,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 2.78125,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-04-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-04-occupied-wrapper.stderr.log",
+      "round": 4,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 8.69140625e-08,
+      "wall_seconds_per_query": 9.093625937748585e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.7642189000034705,
+      "user_cpu_seconds": 0.71875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.734375,
+      "peak_working_set_bytes": 5054464,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-04-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-04-empty-controller.stderr.log",
+      "round": 4,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 2.294921875e-08,
+      "wall_seconds_per_query": 2.3881840625108453e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.670954199973494,
+      "user_cpu_seconds": 2.421875,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 2.546875,
+      "peak_working_set_bytes": 5050368,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-04-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-04-empty-wrapper.stderr.log",
+      "round": 4,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 7.958984375e-08,
+      "wall_seconds_per_query": 8.346731874917169e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.6935470000607893,
+      "user_cpu_seconds": 2.5625,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 2.640625,
+      "peak_working_set_bytes": 5054464,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-05-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-05-empty-wrapper.stderr.log",
+      "round": 5,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 8.251953125e-08,
+      "wall_seconds_per_query": 8.417334375189967e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.810401999973692,
+      "user_cpu_seconds": 0.78125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.8125,
+      "peak_working_set_bytes": 5058560,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-05-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-05-empty-controller.stderr.log",
+      "round": 5,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 2.5390625e-08,
+      "wall_seconds_per_query": 2.5325062499177874e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.9731094000162557,
+      "user_cpu_seconds": 2.828125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 2.84375,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-05-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-05-occupied-wrapper.stderr.log",
+      "round": 5,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 8.88671875e-08,
+      "wall_seconds_per_query": 9.290966875050799e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.3080195999937132,
+      "user_cpu_seconds": 1.234375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.25,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-05-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-05-occupied-controller.stderr.log",
+      "round": 5,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 3.90625e-08,
+      "wall_seconds_per_query": 4.087561249980354e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.2695895000360906,
+      "user_cpu_seconds": 1.21875,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 1.21875,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-06-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-06-occupied-controller.stderr.log",
+      "round": 6,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 3.80859375e-08,
+      "wall_seconds_per_query": 3.9674671876127835e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.784442499978468,
+      "user_cpu_seconds": 2.671875,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 2.75,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-06-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-06-occupied-wrapper.stderr.log",
+      "round": 6,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 8.59375e-08,
+      "wall_seconds_per_query": 8.701382812432712e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.789304899983108,
+      "user_cpu_seconds": 0.734375,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.734375,
+      "peak_working_set_bytes": 5058560,
+      "peak_pagefile_bytes": 5324800,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-06-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-06-empty-controller.stderr.log",
+      "round": 6,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 2.294921875e-08,
+      "wall_seconds_per_query": 2.4665778124472126e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.66716049995739,
+      "user_cpu_seconds": 2.46875,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 2.46875,
+      "peak_working_set_bytes": 5058560,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-06-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-06-empty-wrapper.stderr.log",
+      "round": 6,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 7.71484375e-08,
+      "wall_seconds_per_query": 8.334876562366844e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.6327889999374747,
+      "user_cpu_seconds": 2.515625,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 2.59375,
+      "peak_working_set_bytes": 5058560,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-07-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-07-empty-wrapper.stderr.log",
+      "round": 7,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 8.10546875e-08,
+      "wall_seconds_per_query": 8.227465624804609e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.7997709000483155,
+      "user_cpu_seconds": 0.75,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.78125,
+      "peak_working_set_bytes": 5054464,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-07-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-07-empty-controller.stderr.log",
+      "round": 7,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 2.44140625e-08,
+      "wall_seconds_per_query": 2.499284062650986e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 3.386370199965313,
+      "user_cpu_seconds": 3.109375,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 3.234375,
+      "peak_working_set_bytes": 5435392,
+      "peak_pagefile_bytes": 5324800,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-07-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-07-occupied-wrapper.stderr.log",
+      "round": 7,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 1.0107421875e-07,
+      "wall_seconds_per_query": 1.0582406874891603e-07
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.3417205999139696,
+      "user_cpu_seconds": 1.21875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.25,
+      "peak_working_set_bytes": 5427200,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-07-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-07-occupied-controller.stderr.log",
+      "round": 7,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 3.90625e-08,
+      "wall_seconds_per_query": 4.192876874731155e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.395251499954611,
+      "user_cpu_seconds": 1.25,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.28125,
+      "peak_working_set_bytes": 5431296,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-08-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-08-occupied-controller.stderr.log",
+      "round": 8,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 4.00390625e-08,
+      "wall_seconds_per_query": 4.36016093735816e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 3.257867999956943,
+      "user_cpu_seconds": 3.046875,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 3.109375,
+      "peak_working_set_bytes": 5431296,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-08-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-08-occupied-wrapper.stderr.log",
+      "round": 8,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 9.716796875e-08,
+      "wall_seconds_per_query": 1.0180837499865447e-07
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8713669000426307,
+      "user_cpu_seconds": 0.8125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.828125,
+      "peak_working_set_bytes": 5054464,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-08-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-08-empty-controller.stderr.log",
+      "round": 8,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 2.587890625e-08,
+      "wall_seconds_per_query": 2.7230215626332212e-08
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-timing\\actor-controller-storage.exe",
+        "benchmark",
+        "32000000",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 2.6066087000072002,
+      "user_cpu_seconds": 2.546875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 2.578125,
+      "peak_working_set_bytes": 5054464,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-08-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\baseline\\run-08-empty-wrapper.stderr.log",
+      "round": 8,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 32000000,
+      "receipt": {
+        "iterations": 32000000,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 32000000,
+        "checksum": 518762920196106240
+      },
+      "cpu_seconds_per_query": 8.056640625e-08,
+      "wall_seconds_per_query": 8.1456521875225e-08
+    }
+  ],
+  "limitations": [
+    "One binary baseline; no optimization candidate.",
+    "Only the controller subtree and NamesPrivate are production predicates.",
+    "Other storage leaves, including animation/resource subtrees, are controlled fixtures.",
+    "CPU/wall include setup, indirect dispatch and final validation.",
+    "Range extents describe ownership, not physical payload reads or copies.",
+    "CPU counters have finite resolution; VPS scheduling affects wall time.",
+    "No complete GAME tick, full storage chain or original ENGINE performance is measured."
+  ],
+  "finished_utc": "2026-12-02T18:40:11.801016+00:00",
+  "summary": {
+    "empty/wrapper": {
+      "cpu_seconds": 2.546875,
+      "wall_seconds": 2.63265839999076,
+      "cpu_seconds_per_query": 7.958984375e-08,
+      "wall_seconds_per_query": 8.227057499971124e-08,
+      "peak_working_set_bytes": 5054464.0,
+      "peak_pagefile_bytes": 5316608.0
+    },
+    "empty/controller": {
+      "cpu_seconds": 0.796875,
+      "wall_seconds": 0.8251584499957971,
+      "cpu_seconds_per_query": 2.490234375e-08,
+      "wall_seconds_per_query": 2.578620156236866e-08,
+      "peak_working_set_bytes": 5056512.0,
+      "peak_pagefile_bytes": 5318656.0
+    },
+    "occupied/wrapper": {
+      "cpu_seconds": 2.8125,
+      "wall_seconds": 2.9415348500479013,
+      "cpu_seconds_per_query": 8.789062499999999e-08,
+      "wall_seconds_per_query": 9.192296406399691e-08,
+      "peak_working_set_bytes": 5435392.0,
+      "peak_pagefile_bytes": 5320704.0
+    },
+    "occupied/controller": {
+      "cpu_seconds": 1.2265625,
+      "wall_seconds": 1.2701729999971576,
+      "cpu_seconds_per_query": 3.8330078125e-08,
+      "wall_seconds_per_query": 3.969290624991118e-08,
+      "peak_working_set_bytes": 5431296.0,
+      "peak_pagefile_bytes": 5316608.0
+    }
+  }
+}

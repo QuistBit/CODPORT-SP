@@ -1,0 +1,41 @@
+{
+  "probe": "real_winmm_pcm",
+  "device_index": -1,
+  "out_count": 2,
+  "input_count": 1,
+  "devices": [
+    {
+      "index": 0,
+      "code": 0,
+      "name": "CABLE Input (VB-Audio Virtual C",
+      "channels": 2,
+      "formats": 1048575
+    },
+    {
+      "index": 1,
+      "code": 0,
+      "name": "CABLE In 16ch (VB-Audio Virtual",
+      "channels": 2,
+      "formats": 1048575
+    }
+  ],
+  "calls": {
+    "open": 0,
+    "prepare": 0,
+    "write": 0,
+    "unprepare": 0,
+    "close": 0
+  },
+  "session_id": 2,
+  "wts_connect_state": 4,
+  "completed": true,
+  "format": {
+    "rate": 44100,
+    "bits": 16,
+    "channels": 2
+  },
+  "frames": 4410,
+  "header_size": 48,
+  "format_size": 18,
+  "passed": true
+}

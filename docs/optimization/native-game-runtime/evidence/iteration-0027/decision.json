@@ -1,0 +1,125 @@
+{
+  "status": "passed",
+  "decision": "ACCEPTED",
+  "experiment": "E0029",
+  "task": "NGR-0114",
+  "iteration": 27,
+  "source_parent": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+  "source_head_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": true,
+  "production_ready": true,
+  "measured_component_gain": true,
+  "production_speed_claim": true,
+  "speed_claim_scope": "defined GetEye face/turret/unmounted component workloads only",
+  "full_game_tick_acceptance": false,
+  "full_campaign_acceptance": false,
+  "original_performance_equivalence": false,
+  "actual_source_builds": 6,
+  "functional_children": 12,
+  "functional_cases_each": 834,
+  "functional_case_executions": 10008,
+  "canonical_children": 8,
+  "semantic_quiet_children": 2,
+  "asan_children": 2,
+  "tiny_children": 18,
+  "tiny_routes": [
+    "face",
+    "turret",
+    "unmounted"
+  ],
+  "counted_path_checks": 12,
+  "quiet_zero_observation_tiny_checks": 6,
+  "pilot_processes": 6,
+  "pilot_iterations": 1000000,
+  "minimum_pilot_cpu_seconds": 6.53125,
+  "formal_processes": 48,
+  "formal_operations": 48000000,
+  "iterations_each_formal_process": 1000000,
+  "minimum_formal_cpu_seconds": 6.0625,
+  "paired_summary": [
+    {
+      "route": "face",
+      "paired_cpu_delta_percent": -51.59455182293425,
+      "paired_wall_delta_percent": -50.99450619545864,
+      "wins": 8,
+      "minimum_cpu_seconds": 6.390625,
+      "control_cpu_us_per_operation": 13.9765625,
+      "candidate_cpu_us_per_operation": 6.6796875,
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 9875456,
+          "candidate": 9875456,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 5394432,
+          "candidate": 5390336,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "turret",
+      "paired_cpu_delta_percent": -52.194070905078135,
+      "paired_wall_delta_percent": -51.84848178530245,
+      "wins": 8,
+      "minimum_cpu_seconds": 6.0625,
+      "control_cpu_us_per_operation": 13.0859375,
+      "candidate_cpu_us_per_operation": 6.2265625,
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 9871360,
+          "candidate": 9871360,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 5394432,
+          "candidate": 5394432,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "unmounted",
+      "paired_cpu_delta_percent": -45.528431156981426,
+      "paired_wall_delta_percent": -45.416873560236695,
+      "wins": 8,
+      "minimum_cpu_seconds": 7.25,
+      "control_cpu_us_per_operation": 13.5234375,
+      "candidate_cpu_us_per_operation": 7.34375,
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 9875456,
+          "candidate": 9875456,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 5394432,
+          "candidate": 5390336,
+          "passed": true
+        }
+      }
+    }
+  ],
+  "performance_gate_passed": true,
+  "memory_gate_passed": true,
+  "central_suites": 15,
+  "central_runs": 16,
+  "fresh_full_build_modules": 4,
+  "full_build_status": "passed",
+  "bounded_graph_status": "GRAPH_PUBLISHED_CONTINUATION_REFUSED",
+  "actual_compiler_dependency_records": 19,
+  "generator_manifest_records": 31,
+  "distinct_current_compiler_inputs": 1123,
+  "raw_log_records": 124,
+  "original_resource_contexts_removed": 2,
+  "commercial_resources_published": false,
+  "reused_focused_exact_children": 5,
+  "fresh_focused_exact_children": 0,
+  "geteye_mutation_coverage": "existing834 selected mutation/FP/provider/buffer cases; exhaustive per-byte backend proof reused unchanged from E0018",
+  "rejected_or_superseded_attempts_this_iteration": 0,
+  "automation_status": "ACTIVE",
+  "period_minutes": 30,
+  "next_step": "NGR-0115: bounded actual GETEYE to FACE Matrix provider composition, reusing accepted E0013 bone/cache fixtures and ownership boundaries; retain full provider fences and do not infer full-tick saving from component gains."
+}

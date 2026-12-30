@@ -1,0 +1,35 @@
+# E0475 / 0473 · State 6 through motion and the change of team
+
+Parent 0e3b294565f692851b8d22315833fcc4b6d0c57c. Component evidence and an unapplied query builder. The candidate in iteration-0469 and the active branch sources are unchanged. [Question and test level](QUESTION.txt).
+
+## New observation
+
+E0474 entered the tail separately. This time the original dispatcher returned through motion and the tail for every one of 27 invocations. In the first walking invocation one Think followed the entry. Two support passes bracketed one root interval and one physical move. The first sampled (4, 6, 8), the second (5.5, 5.75, 8). The ordinary pose owner cannot discard one of these passes on the basis of tick or slot alone. This is the response to a queued transition to 6. It gives no evidence that the Training actors start or restart a prone clip here.
+
+| Original operation | Observation |
+| --- | --- |
+| 2004E170, 20059450, 200595B0 | Nine independent entries. Eight initial support passes. On the mode 8 entry initialization is skipped, then the selector chooses category 4 for motion. |
+| 200570D0 and 200530C0 | Nine script starts and nine service 122 requests in the entry calls. Across all invocations 27 selections, 27 calls to 20052DC0 and 27 root requests (112), all using byte 0. The private prediction path assumes byte 1. A supplied root result bypasses this difference only in the arithmetic comparison. |
+| 20051180 and 200669B0 | Ground at return PC 20066541 and slide at 20065AAD account for 23 queries each. The 46 queries use Actor +2D0. Support uses the masked entity +13C. The low floor case deliberately separates these inputs. |
+| 20051672 and 200516D0 | Position and ground are visible before the zero-payload groundEntChanged call on a changed ground word. Five calls with the original token from 20093F44 via the ENGINE interner. No waiter was subscribed to this event. |
+| 20011B00, 20011E10 and 20011C10 | Touch processing precedes two possible area requests. Team 1, 2, 3 use masks 0x40000, 0x80000 and 0x100000. The separate second pass uses 0x800000. Each request uses capacity 2048 and origin plus or minus (40, 40, 52). Responses were empty. |
+| 2005967D | 26 refreshes after motion, eight links from 500 through 850 ms inclusive. All eight links follow refresh. In the low floor case the height before the refresh differs from its final value. |
+
+The longest series retained one simulated Actor across **18 consecutive dispatcher calls** at 50 ms intervals. At 800 ms, 20059510 sends group event 6 with team mask 4 before 20072F60 changes Sentient +4 from team 2 to 4. Actor and Sentient still point to each other through their entity. Phase 401, motion, the second area request, support refresh and link survive. The team request disappears at 800 and 850 ms. No peer population, claimed node, attached entity, real animation tree, stock script completion or later free was exercised. The synthetic script waits and the harness advances GAME time, without simulating the full outer scheduler.
+
+## Reuse and mismatches
+
+[fixture.py](fixture.py) takes byte ranges directly from the candidate's registry and locomotion sources. [parts.json](parts.json) records the ranges and raw digests. The component calls ActorPredictionCompute and ActorPredictionSolve with the selected category and controlled root reply. It compares all 264 bytes entering physics and all 264 bytes after publication preparation, movement result and counter, flags, ground change, and every capsule in order. Facing starts neutral. Only the successful movement path is covered. No alternate navigation recovery is claimed.
+
+* For the second stationary call in steady, the original fast path preserves the prior 92-byte global scratch region. ActorPredictionSolve initializes private local scratch to zero. This single difference is checked explicitly. The counter, persistent Actor record and queries agree. Do not copy stale global scratch into an Actor. The inspected prediction publication uses the physics record.
+* The existing ActorPredictionPublish reserves an animation transaction and gsc_runtime_actor_ground requires the prediction method. Neither authorizes dispatch on behalf of this Think. The lethal finish in g_cod1_actor_damage_finish.inc clears alive before the queued transition. The movement host in g_cod1_actor_motion.inc requires an active goal and a living Actor. Preserve both existing contracts. Reuse arithmetic under the actual current Actor, Sentient, tree, time and spatial owner.
+* [E0474](../iteration-0472/README.md) computes the correct pose at the two boundaries. The first original trace callback already sees +18C=1, start=now, duration=500, both pitches cleared, old height and old phase timers. A private final plan alone cannot supply that view. Likewise entity flags are cleared before the first movement trace and origin is updated before notify. Verify callback visibility, liveness and reentry at the corresponding boundaries before a host commit.
+* [g_cod1_actor_motion_area.h](g_cod1_actor_motion_area.h) proposes per-pass geometry and mask selection for a normal, unattached Actor with current Sentient, no client and no entity +110. It matches 52 area requests and both team skips. Out-of-domain team and nonfinite input refuse without output. Resolve team and transform again after each callback. The client-only G_TouchTriggers in g_active.c cannot stand in for the two Actor enumerations. No world dispatch or contact result is implied.
+
+## Verification and next boundary
+
+The two x86 builds (plain and ASan) each matched 74 initial support, 46 movement and 237 refresh capsules, 52 area requests, five ground notification decisions and eight link decisions. Each used 26 local inputs and produced 2070 C4102 unused-label warnings from existing headers. Sanitizer coverage excludes naked assembly. No CPU timing or FPS estimate. The original probes use synthetic state and controlled system services. No original binary or game resource is distributed.
+
+On the private Windows checkout use the environment and arguments from E0474. Place these evidence files under ignored build/native-game-runtime/iteration-0473 and keep the verified iteration-0469 candidate-src and game-fields. From checkout root run original.py with fixed ENGINE, prior ENGINE and GAME, then fixture.py, probe.cmd plain, probe.cmd asan and check.py from that directory using their checkout-relative paths. [REFERENCE.json](REFERENCE.json) holds numeric observations. [BUILD_INPUTS.json](BUILD_INPUTS.json) contains the checked inputs and reused GAME results. No game or ABI rebuild for unchanged code.
+
+Next, measure when a subscribed groundEntChanged waiter can resume relative to the touch, area and refresh callbacks. Establish actual root ownership and publication with a current actor after alive clears. Check peer and claimed-node effects of team change, script completion and eventual retirement before activation. E0462 still blocks preparation at maps/pathfinder:1338. E0338 through natural map load stands.

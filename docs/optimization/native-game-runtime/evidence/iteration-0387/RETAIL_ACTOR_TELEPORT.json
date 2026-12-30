@@ -1,0 +1,232 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "handler": "0x20067d20",
+  "cases": {
+    "zero": {
+      "result": 1,
+      "calls": [
+        "origin",
+        "argc",
+        "path_origin",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        5.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        30.0,
+        60.0,
+        90.0
+      ]
+    },
+    "exactly_10": {
+      "result": 1,
+      "calls": [
+        "origin",
+        "argc",
+        "path_origin",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        15.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        30.0,
+        60.0,
+        90.0
+      ]
+    },
+    "active_path_at_10": {
+      "result": 0,
+      "calls": [
+        "origin",
+        "argc",
+        "refuse_active_path",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        5.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        30.0,
+        60.0,
+        90.0
+      ]
+    },
+    "negative_path_at_10": {
+      "result": 1,
+      "calls": [
+        "origin",
+        "argc",
+        "path_origin",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        15.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        30.0,
+        60.0,
+        90.0
+      ]
+    },
+    "over_10": {
+      "result": 1,
+      "calls": [
+        "origin",
+        "argc",
+        "player",
+        "view_direction",
+        "see_goal",
+        "see_actor",
+        "path_origin",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        16.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        30.0,
+        60.0,
+        90.0
+      ]
+    },
+    "goal_visible": {
+      "result": 0,
+      "calls": [
+        "origin",
+        "argc",
+        "player",
+        "view_direction",
+        "see_goal",
+        "refuse_visible_goal",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        5.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        30.0,
+        60.0,
+        90.0
+      ]
+    },
+    "actor_visible": {
+      "result": 0,
+      "calls": [
+        "origin",
+        "argc",
+        "player",
+        "view_direction",
+        "see_goal",
+        "see_actor",
+        "refuse_visible_actor",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        5.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        30.0,
+        60.0,
+        90.0
+      ]
+    },
+    "exactly_128": {
+      "result": 1,
+      "calls": [
+        "origin",
+        "argc",
+        "player",
+        "view_direction",
+        "see_goal",
+        "see_actor",
+        "path_origin",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        133.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        30.0,
+        60.0,
+        90.0
+      ]
+    },
+    "over_128_two_getters": {
+      "result": 1,
+      "calls": [
+        "origin",
+        "argc",
+        "angles",
+        "player",
+        "view_direction",
+        "see_goal",
+        "see_actor",
+        "update_orientation",
+        "update_facing",
+        "path_origin",
+        "return"
+      ],
+      "interpolation_bit_flipped": true,
+      "origin": [
+        134.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        3.0,
+        95.0,
+        -7.0
+      ]
+    },
+    "initialization_skips_visibility_and_toggle": {
+      "result": 1,
+      "calls": [
+        "origin",
+        "argc",
+        "angles",
+        "update_orientation",
+        "update_facing",
+        "path_origin",
+        "return"
+      ],
+      "interpolation_bit_flipped": false,
+      "origin": [
+        405.0,
+        6.0,
+        7.0
+      ],
+      "angles": [
+        3.0,
+        95.0,
+        -7.0
+      ]
+    }
+  },
+  "controlled": "argument imports, player and directional lookup, visibility answers, orientation and path helpers"
+}

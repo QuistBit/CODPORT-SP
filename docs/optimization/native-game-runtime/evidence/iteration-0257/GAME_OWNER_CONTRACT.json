@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "status": "ACTUAL_GAME_PRIMITIVE_SESSION_OWNER_BASELINE_PASS",
+  "production_scope": [
+    "Actual original GAME G_Spawn/G_FreeEntity/G_Cod1EntityCapture and generation guards",
+    "Actual EntityLookupArray classname enumeration and ready-map host",
+    "Public gsc_session_create_with_results/load/select_stack_vm/start/advance/destroy",
+    "Real VM StateField ownership, collector graph marks and COW-reference counts"
+  ],
+  "bootstrap": [
+    "dllEntry with strict bounded ENGINE import adapter",
+    "Actual G_RegisterCvars with explicit single-player cvar input; no direct g_gametype assignment",
+    "Only canonical cold level.gentities/clients/num_entities context assignments",
+    "Test-only bridge calls actual map-header classification prefix, then public EntityMapBegin/MapReady",
+    "Authored G_Spawn bodies with sound_blend classname; no vehicle factory, DObj or full worldspawn"
+  ],
+  "observed": {
+    "old_entity_fields_before": 3,
+    "old_entity_fields_after_free": 3,
+    "unrelated_fields": 1,
+    "replacement_fields": 0,
+    "orphan_array_marked_before": true,
+    "orphan_array_marked_after": true,
+    "orphan_direct_references": 1,
+    "shared_references_before": 2,
+    "shared_references_after": 2
+  },
+  "cases": [
+    {
+      "action": 0,
+      "scope": "actual free, natural same-slot G_Spawn replacement/new generation, public Session resume"
+    },
+    {
+      "action": 1,
+      "scope": "real unlink callback recursively frees/reuses slot; outer free leaves new generation current, Session resumes"
+    },
+    {
+      "action": 2,
+      "scope": "actual MapEnd during unlink invalidates epoch; Runtime-owned old/unrelated fields remain until explicit Session destroy"
+    }
+  ],
+  "next_task": "NCR-100A4E6B",
+  "parent_task_status": "NCR-100A4E6 IN_PROGRESS; partA baseline DONE, interface patch not yet implemented",
+  "limits": [
+    "Fixture owns this ordinary public Session; it is not the production global mode43/R243 time-root/vehicle factory Session",
+    "No real vehicle construction, GscVehicleDeleteBeforeFree resources, DObj/native MAIN or notify/endon graph execution",
+    "No archive selection/admission/capture/restore/SAVE change or new acceptance",
+    "Strict import adapter owns an empty spatial domain; no BSP/world/game init or client/GUI run",
+    "Old references are checked against real GAME allocation identity; no new archived-alias equality claim",
+    "Map-end case checks epoch invalidation and root lifetime, not a byte-for-byte world body reconstruction",
+    "Plain diagnostic only: reused GAME IR and newly compiled wrappers are not ASan instrumented",
+    "Source unchanged; no speed claim, new production DLL or distribution"
+  ]
+}

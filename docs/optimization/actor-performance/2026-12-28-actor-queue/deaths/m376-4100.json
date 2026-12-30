@@ -1,0 +1,1922 @@
+{
+  "schema": "actor-death-audit-v1",
+  "map": "actor_benchmark",
+  "strict": true,
+  "damage": {
+    "seed": 2003,
+    "length": 5500,
+    "clock_offset": 0,
+    "window": [
+      2100,
+      6550
+    ],
+    "leader": {
+      "steps": 110,
+      "inputs": 0,
+      "moved": 0,
+      "turns": 0,
+      "state": "88995be5"
+    },
+    "final": {
+      "ms": 5500,
+      "steps": 111,
+      "actors": 0,
+      "live": 0,
+      "wire": 0,
+      "moving": 0,
+      "enemies": 0,
+      "peak": 16,
+      "born": 16,
+      "moved": 530,
+      "hurt": 32,
+      "died": 16,
+      "acquired": 0,
+      "poses": 1439,
+      "state": "50f2fc8f"
+    }
+  },
+  "executor_scope": "run_task_results",
+  "trace_sha256": "30a6a626485f879fc8a09a3082f5076b2cce98c21d8378f81f5581001b6a913b",
+  "console_sha256": "d3b9d714fab02459eb0adff8a4cd600b384c38749100c5744255c3072f117f61",
+  "hot": true,
+  "memory": true,
+  "mode": 1,
+  "hz": 10000000,
+  "frame": 53,
+  "frame_ms": 749.7231,
+  "frame_parts": [
+    {
+      "time": 4100,
+      "kind": 2,
+      "ticks": 4555430,
+      "ticks_ms": 455.543
+    },
+    {
+      "time": 4150,
+      "kind": 2,
+      "ticks": 206759,
+      "ticks_ms": 20.6759
+    },
+    {
+      "time": 4200,
+      "kind": 2,
+      "ticks": 178769,
+      "ticks_ms": 17.8769
+    },
+    {
+      "time": 4250,
+      "kind": 2,
+      "ticks": 163030,
+      "ticks_ms": 16.303
+    }
+  ],
+  "host_tick": 4100,
+  "logical_tick": 3050,
+  "tick_log_line": 1650,
+  "server": {
+    "line": 1650,
+    "total_us": 455604.8,
+    "publish_us": 0.0,
+    "n": 1,
+    "due": 4,
+    "segments": 1
+  },
+  "tick_slices": [
+    [
+      2,
+      53,
+      4555430
+    ]
+  ],
+  "tick_ms": 455.543,
+  "owners": [
+    {
+      "tick": 3050,
+      "owner": 203,
+      "task": 641,
+      "selection": 4,
+      "receipt": 49,
+      "status": 3,
+      "line": 1610,
+      "calls": 17231,
+      "all_self_ms": 33.2926,
+      "max_self_ms": 3.5274,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 204,
+      "task": 648,
+      "selection": 4,
+      "receipt": 50,
+      "status": 3,
+      "line": 1613,
+      "calls": 17226,
+      "all_self_ms": 24.068,
+      "max_self_ms": 0.3894,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 205,
+      "task": 655,
+      "selection": 4,
+      "receipt": 51,
+      "status": 3,
+      "line": 1616,
+      "calls": 17592,
+      "all_self_ms": 28.8535,
+      "max_self_ms": 0.4285,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 206,
+      "task": 662,
+      "selection": 4,
+      "receipt": 52,
+      "status": 3,
+      "line": 1618,
+      "calls": 17898,
+      "all_self_ms": 25.7731,
+      "max_self_ms": 0.4504,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 207,
+      "task": 669,
+      "selection": 4,
+      "receipt": 53,
+      "status": 3,
+      "line": 1620,
+      "calls": 18124,
+      "all_self_ms": 25.7569,
+      "max_self_ms": 0.4502,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 208,
+      "task": 676,
+      "selection": 4,
+      "receipt": 54,
+      "status": 3,
+      "line": 1623,
+      "calls": 18079,
+      "all_self_ms": 21.3842,
+      "max_self_ms": 0.3325,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 209,
+      "task": 683,
+      "selection": 4,
+      "receipt": 55,
+      "status": 3,
+      "line": 1626,
+      "calls": 18562,
+      "all_self_ms": 21.5618,
+      "max_self_ms": 0.3161,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 210,
+      "task": 690,
+      "selection": 4,
+      "receipt": 56,
+      "status": 3,
+      "line": 1628,
+      "calls": 18749,
+      "all_self_ms": 24.008,
+      "max_self_ms": 0.3746,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 211,
+      "task": 697,
+      "selection": 4,
+      "receipt": 57,
+      "status": 3,
+      "line": 1631,
+      "calls": 19149,
+      "all_self_ms": 20.8451,
+      "max_self_ms": 0.3724,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 212,
+      "task": 704,
+      "selection": 4,
+      "receipt": 58,
+      "status": 3,
+      "line": 1634,
+      "calls": 22462,
+      "all_self_ms": 28.5896,
+      "max_self_ms": 0.6219,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 213,
+      "task": 713,
+      "selection": 4,
+      "receipt": 59,
+      "status": 3,
+      "line": 1636,
+      "calls": 20198,
+      "all_self_ms": 26.6218,
+      "max_self_ms": 1.5506,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 214,
+      "task": 720,
+      "selection": 4,
+      "receipt": 60,
+      "status": 3,
+      "line": 1638,
+      "calls": 20293,
+      "all_self_ms": 27.1307,
+      "max_self_ms": 0.3625,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 215,
+      "task": 727,
+      "selection": 4,
+      "receipt": 61,
+      "status": 3,
+      "line": 1641,
+      "calls": 20453,
+      "all_self_ms": 25.7515,
+      "max_self_ms": 0.3243,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 216,
+      "task": 734,
+      "selection": 4,
+      "receipt": 62,
+      "status": 3,
+      "line": 1644,
+      "calls": 23641,
+      "all_self_ms": 32.0996,
+      "max_self_ms": 0.4186,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 217,
+      "task": 743,
+      "selection": 4,
+      "receipt": 63,
+      "status": 3,
+      "line": 1646,
+      "calls": 24412,
+      "all_self_ms": 32.9261,
+      "max_self_ms": 0.3827,
+      "proven_site": null
+    },
+    {
+      "tick": 3050,
+      "owner": 218,
+      "task": 752,
+      "selection": 4,
+      "receipt": 64,
+      "status": 3,
+      "line": 1649,
+      "calls": 24449,
+      "all_self_ms": 33.5893,
+      "max_self_ms": 0.4565,
+      "proven_site": null
+    }
+  ],
+  "functions": {
+    "entity_certificate_current": {
+      "calls": 16504,
+      "total_ms": 25.5181,
+      "self_ms": 18.3558,
+      "max_self_ms": 0.0691,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "refresh_state_context": {
+      "calls": 2544,
+      "total_ms": 6.523,
+      "self_ms": 1.737,
+      "max_self_ms": 0.074,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "results_guard_read": {
+      "calls": 5241,
+      "total_ms": 14.5325,
+      "self_ms": 4.482,
+      "max_self_ms": 0.09,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "results_eval_continuation": {
+      "calls": 8409,
+      "total_ms": 64.4006,
+      "self_ms": 14.4065,
+      "max_self_ms": 0.1567,
+      "copied": 0,
+      "cleared": 1813560,
+      "compared": 0,
+      "allocated": 0
+    },
+    "run_task_results": {
+      "calls": 175,
+      "total_ms": 539.9231,
+      "self_ms": 10.9801,
+      "max_self_ms": 0.4504,
+      "copied": 0,
+      "cleared": 68880,
+      "compared": 0,
+      "allocated": 0
+    },
+    "result_free": {
+      "calls": 6797,
+      "total_ms": 18.6353,
+      "self_ms": 18.6353,
+      "max_self_ms": 4.2842,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "task_results_clear": {
+      "calls": 6797,
+      "total_ms": 21.0907,
+      "self_ms": 2.0843,
+      "max_self_ms": 0.0221,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "GscSoundList": {
+      "calls": 22,
+      "total_ms": 8.7301,
+      "self_ms": 0.103,
+      "max_self_ms": 0.0104,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "VfsDirTry": {
+      "calls": 610,
+      "total_ms": 27.2105,
+      "self_ms": 27.2105,
+      "max_self_ms": 1.5506,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "unzReOpen": {
+      "calls": 299,
+      "total_ms": 9.7185,
+      "self_ms": 9.7185,
+      "max_self_ms": 0.1878,
+      "copied": 38272,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "FS_FOpenFileRead": {
+      "calls": 305,
+      "total_ms": 48.6721,
+      "self_ms": 3.223,
+      "max_self_ms": 0.0746,
+      "copied": 38272,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "GscSoundRead": {
+      "calls": 132,
+      "total_ms": 30.4986,
+      "self_ms": 0.3001,
+      "max_self_ms": 0.0137,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "GscSoundExists": {
+      "calls": 119,
+      "total_ms": 18.0531,
+      "self_ms": 0.1461,
+      "max_self_ms": 0.0059,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "GscSoundResolve": {
+      "calls": 22,
+      "total_ms": 61.934,
+      "self_ms": 0.0354,
+      "max_self_ms": 0.0023,
+      "copied": 0,
+      "cleared": 528,
+      "compared": 0,
+      "allocated": 0
+    },
+    "r237_drain_bucket_core54": {
+      "calls": 802,
+      "total_ms": 23.2756,
+      "self_ms": 1.4279,
+      "max_self_ms": 0.4017,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "ActorMapDeathStep": {
+      "calls": 16,
+      "total_ms": 1.0797,
+      "self_ms": 0.2618,
+      "max_self_ms": 0.0386,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "actor_animation_current": {
+      "calls": 2688,
+      "total_ms": 5.654,
+      "self_ms": 1.4619,
+      "max_self_ms": 0.0342,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "actor_drop_current": {
+      "calls": 928,
+      "total_ms": 5.5355,
+      "self_ms": 1.5999,
+      "max_self_ms": 0.0383,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "session_map_drop_resources": {
+      "calls": 1792,
+      "total_ms": 7.1669,
+      "self_ms": 1.3111,
+      "max_self_ms": 0.0262,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "session_map_drop_current": {
+      "calls": 896,
+      "total_ms": 13.28,
+      "self_ms": 0.78,
+      "max_self_ms": 0.0211,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "GscMapDropCurrent": {
+      "calls": 1106,
+      "total_ms": 0.092,
+      "self_ms": 0.092,
+      "max_self_ms": 0.0069,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "DropActorScope": {
+      "calls": 4726,
+      "total_ms": 62.945,
+      "self_ms": 40.2853,
+      "max_self_ms": 0.1117,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 74734906,
+      "allocated": 0
+    },
+    "DropActorFence": {
+      "calls": 816,
+      "total_ms": 61.3141,
+      "self_ms": 0.9497,
+      "max_self_ms": 0.0158,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "DropActorQueueCovered": {
+      "calls": 4150,
+      "total_ms": 22.6597,
+      "self_ms": 6.9264,
+      "max_self_ms": 0.0374,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "DropScope": {
+      "calls": 1216,
+      "total_ms": 21.8864,
+      "self_ms": 0.8405,
+      "max_self_ms": 0.0071,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 2933504,
+      "allocated": 0
+    },
+    "DropFence": {
+      "calls": 608,
+      "total_ms": 49.328,
+      "self_ms": 0.4454,
+      "max_self_ms": 0.025,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "CAR_CacheMatches": {
+      "calls": 2496,
+      "total_ms": 69.8094,
+      "self_ms": 69.8094,
+      "max_self_ms": 0.1965,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "CAR_Build": {
+      "calls": 17,
+      "total_ms": 6.1054,
+      "self_ms": 0.1236,
+      "max_self_ms": 0.0198,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "CAR_BuildFull": {
+      "calls": 1,
+      "total_ms": 3.5274,
+      "self_ms": 3.5274,
+      "max_self_ms": 3.5274,
+      "copied": 0,
+      "cleared": 19300,
+      "compared": 0,
+      "allocated": 0
+    },
+    "CAR_Current": {
+      "calls": 2480,
+      "total_ms": 74.9359,
+      "self_ms": 4.0405,
+      "max_self_ms": 0.7417,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "WeaponRegistrationScope": {
+      "calls": 2080,
+      "total_ms": 60.1727,
+      "self_ms": 0.8773,
+      "max_self_ms": 0.0123,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 557440,
+      "allocated": 0
+    },
+    "WeaponRegistrationGet": {
+      "calls": 144,
+      "total_ms": 8.4066,
+      "self_ms": 0.2111,
+      "max_self_ms": 0.0184,
+      "copied": 0,
+      "cleared": 147456,
+      "compared": 0,
+      "allocated": 0
+    },
+    "WeaponRegistrationMarker": {
+      "calls": 96,
+      "total_ms": 45.1229,
+      "self_ms": 0.519,
+      "max_self_ms": 0.0262,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "WeaponRegistrationFindModelSlot": {
+      "calls": 48,
+      "total_ms": 2.7896,
+      "self_ms": 0.1361,
+      "max_self_ms": 0.0105,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "WeaponRegistrationModel": {
+      "calls": 48,
+      "total_ms": 11.3905,
+      "self_ms": 0.2884,
+      "max_self_ms": 0.0191,
+      "copied": 0,
+      "cleared": 4608,
+      "compared": 4608,
+      "allocated": 0
+    },
+    "WeaponRegistrationProject": {
+      "calls": 48,
+      "total_ms": 60.3063,
+      "self_ms": 0.8808,
+      "max_self_ms": 0.0665,
+      "copied": 6144,
+      "cleared": 3866496,
+      "compared": 0,
+      "allocated": 0
+    },
+    "G_Cod1ReadWeaponRegistration": {
+      "calls": 16,
+      "total_ms": 74.1655,
+      "self_ms": 2.3754,
+      "max_self_ms": 0.265,
+      "copied": 1287808,
+      "cleared": 0,
+      "compared": 4119616,
+      "allocated": 0
+    },
+    "DropReadRegistration": {
+      "calls": 16,
+      "total_ms": 83.1071,
+      "self_ms": 1.3349,
+      "max_self_ms": 0.2904,
+      "copied": 1596608,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 32
+    },
+    "DropResolveModel": {
+      "calls": 16,
+      "total_ms": 83.1463,
+      "self_ms": 0.0392,
+      "max_self_ms": 0.0202,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "DropModelCurrent": {
+      "calls": 64,
+      "total_ms": 20.7218,
+      "self_ms": 0.1696,
+      "max_self_ms": 0.0119,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 12288,
+      "allocated": 0
+    },
+    "DropBody": {
+      "calls": 34786,
+      "total_ms": 16.2424,
+      "self_ms": 16.2424,
+      "max_self_ms": 0.1093,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 4174320,
+      "allocated": 0
+    },
+    "G_Cod1DroppedItemSpawn": {
+      "calls": 16,
+      "total_ms": 114.1156,
+      "self_ms": 1.3126,
+      "max_self_ms": 0.115,
+      "copied": 11648,
+      "cleared": 16000,
+      "compared": 0,
+      "allocated": 0
+    },
+    "ActorMapDropCurrent": {
+      "calls": 112,
+      "total_ms": 8.7953,
+      "self_ms": 0.0561,
+      "max_self_ms": 0.0028,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "ActorMapDropTagOwned": {
+      "calls": 246,
+      "total_ms": 3.997,
+      "self_ms": 0.1157,
+      "max_self_ms": 0.0049,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 9840,
+      "allocated": 0
+    },
+    "ActorFaceTagCurrent": {
+      "calls": 536,
+      "total_ms": 6.9598,
+      "self_ms": 4.2372,
+      "max_self_ms": 0.0538,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 15432,
+      "allocated": 0
+    },
+    "C1ASC14_MapVisit": {
+      "calls": 110,
+      "total_ms": 0.9701,
+      "self_ms": 0.9701,
+      "max_self_ms": 0.0412,
+      "copied": 3934,
+      "cleared": 24064,
+      "compared": 0,
+      "allocated": 0
+    },
+    "ActorMapDropMatrix": {
+      "calls": 16,
+      "total_ms": 16.7706,
+      "self_ms": 0.0653,
+      "max_self_ms": 0.0093,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "DropActorFinalize": {
+      "calls": 16,
+      "total_ms": 11.7354,
+      "self_ms": 0.1895,
+      "max_self_ms": 0.0186,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "DropActorInvoke": {
+      "calls": 16,
+      "total_ms": 169.0151,
+      "self_ms": 1.607,
+      "max_self_ms": 0.241,
+      "copied": 1152,
+      "cleared": 578368,
+      "compared": 1344,
+      "allocated": 0
+    },
+    "GscMapDropInvoke": {
+      "calls": 16,
+      "total_ms": 169.9925,
+      "self_ms": 0.3083,
+      "max_self_ms": 0.2028,
+      "copied": 64,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "session_map_drop_invoke": {
+      "calls": 16,
+      "total_ms": 170.5365,
+      "self_ms": 0.0674,
+      "max_self_ms": 0.0166,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    },
+    "actor_drop_invoke": {
+      "calls": 16,
+      "total_ms": 170.8394,
+      "self_ms": 0.1005,
+      "max_self_ms": 0.0246,
+      "copied": 208,
+      "cleared": 5888,
+      "compared": 0,
+      "allocated": 0
+    },
+    "r243_spawn_initial": {
+      "calls": 104,
+      "total_ms": 141.8095,
+      "self_ms": 1.2699,
+      "max_self_ms": 0.0919,
+      "copied": 41440,
+      "cleared": 1637352,
+      "compared": 0,
+      "allocated": 0
+    },
+    "result_calloc": {
+      "calls": 94,
+      "total_ms": 12.2893,
+      "self_ms": 12.2893,
+      "max_self_ms": 0.3749,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 94
+    },
+    "r243_actor_script_phase6_owned_hook": {
+      "calls": 16,
+      "total_ms": 392.0077,
+      "self_ms": 1.7958,
+      "max_self_ms": 0.1542,
+      "copied": 0,
+      "cleared": 239488,
+      "compared": 1152,
+      "allocated": 0
+    },
+    "SV_Tick": {
+      "calls": 1,
+      "total_ms": 455.5405,
+      "self_ms": 0.0015,
+      "max_self_ms": 0.0015,
+      "copied": 0,
+      "cleared": 0,
+      "compared": 0,
+      "allocated": 0
+    }
+  },
+  "metrics": {
+    "program_current": {
+      "calls": 29844,
+      "units": 29844,
+      "repeated": 0
+    },
+    "program_same": {
+      "calls": 29844,
+      "units": 29844,
+      "repeated": 0
+    },
+    "program_image_bytes": {
+      "calls": 29844,
+      "units": 65179296,
+      "repeated": 0
+    },
+    "program_control_batch": {
+      "calls": 29844,
+      "units": 29844,
+      "repeated": 0
+    },
+    "session_dev_values": {
+      "calls": 10128,
+      "units": 10128,
+      "repeated": 0
+    },
+    "face_native_steps": {
+      "calls": 32,
+      "units": 32,
+      "repeated": 0
+    },
+    "queue_scans": {
+      "calls": 857,
+      "units": 857,
+      "repeated": 0
+    },
+    "queue_task_visit": {
+      "calls": 857,
+      "units": 283667,
+      "repeated": 0
+    },
+    "queue_choice": {
+      "calls": 857,
+      "units": 0,
+      "repeated": 1
+    },
+    "queue_selected": {
+      "calls": 55,
+      "units": 55,
+      "repeated": 0
+    },
+    "entity_cert": {
+      "calls": 16504,
+      "units": 16504,
+      "repeated": 0
+    },
+    "program_pair_hit": {
+      "calls": 16504,
+      "units": 16504,
+      "repeated": 0
+    },
+    "entity_cert_owner_key": {
+      "calls": 16504,
+      "units": 0,
+      "repeated": 16155
+    },
+    "refresh_actor": {
+      "calls": 2479,
+      "units": 2479,
+      "repeated": 0
+    },
+    "refresh_slow_frames": {
+      "calls": 55,
+      "units": 55,
+      "repeated": 0
+    },
+    "queue_dispatch_live": {
+      "calls": 55,
+      "units": 55,
+      "repeated": 0
+    },
+    "guard_call_stmt_start": {
+      "calls": 3121,
+      "units": 3121,
+      "repeated": 0
+    },
+    "guard_enter": {
+      "calls": 5241,
+      "units": 5241,
+      "repeated": 0
+    },
+    "guard_scan": {
+      "calls": 5241,
+      "units": 5241,
+      "repeated": 0
+    },
+    "guard_eligible": {
+      "calls": 5241,
+      "units": 5241,
+      "repeated": 0
+    },
+    "gs_stmt_util": {
+      "calls": 970,
+      "units": 970,
+      "repeated": 0
+    },
+    "gs_local_next": {
+      "calls": 2636,
+      "units": 2636,
+      "repeated": 0
+    },
+    "refresh_ownerless": {
+      "calls": 17,
+      "units": 17,
+      "repeated": 0
+    },
+    "gs_stmt_other": {
+      "calls": 1300,
+      "units": 1300,
+      "repeated": 0
+    },
+    "guard_call_eval_entry": {
+      "calls": 557,
+      "units": 557,
+      "repeated": 0
+    },
+    "refresh_native_entry": {
+      "calls": 2489,
+      "units": 2489,
+      "repeated": 0
+    },
+    "guard_call_post_native": {
+      "calls": 324,
+      "units": 324,
+      "repeated": 0
+    },
+    "guard_call_post_field": {
+      "calls": 132,
+      "units": 132,
+      "repeated": 0
+    },
+    "guard_self_method": {
+      "calls": 838,
+      "units": 838,
+      "repeated": 0
+    },
+    "guard_call_post_binary": {
+      "calls": 196,
+      "units": 196,
+      "repeated": 0
+    },
+    "guard_call_assign_commit": {
+      "calls": 294,
+      "units": 294,
+      "repeated": 0
+    },
+    "guard_call_post_variable": {
+      "calls": 112,
+      "units": 112,
+      "repeated": 0
+    },
+    "guard_call_stmt_dynamic": {
+      "calls": 48,
+      "units": 48,
+      "repeated": 0
+    },
+    "gs_stmt_shared": {
+      "calls": 656,
+      "units": 656,
+      "repeated": 0
+    },
+    "guard_return_shared": {
+      "calls": 288,
+      "units": 288,
+      "repeated": 0
+    },
+    "guard_call_post_animation": {
+      "calls": 224,
+      "units": 224,
+      "repeated": 0
+    },
+    "guard_self_store": {
+      "calls": 416,
+      "units": 416,
+      "repeated": 0
+    },
+    "guard_plain_for": {
+      "calls": 112,
+      "units": 112,
+      "repeated": 0
+    },
+    "guard_plain_back": {
+      "calls": 395,
+      "units": 395,
+      "repeated": 0
+    },
+    "drop_actor_record_bytes": {
+      "calls": 4214,
+      "units": 61254704,
+      "repeated": 0
+    },
+    "drop_actor_body_bytes": {
+      "calls": 4214,
+      "units": 13181392,
+      "repeated": 0
+    },
+    "drop_queue_complete_slots": {
+      "calls": 4150,
+      "units": 410120,
+      "repeated": 0
+    },
+    "registry_matched_definitions": {
+      "calls": 2496,
+      "units": 119808,
+      "repeated": 0
+    },
+    "drop_game_item": {
+      "calls": 16,
+      "units": 16,
+      "repeated": 0
+    },
+    "drop_session_ack": {
+      "calls": 16,
+      "units": 16,
+      "repeated": 0
+    },
+    "drop_vm_ack": {
+      "calls": 16,
+      "units": 16,
+      "repeated": 0
+    },
+    "guard_call_post_method": {
+      "calls": 50,
+      "units": 50,
+      "repeated": 0
+    },
+    "gs_stmt_quad": {
+      "calls": 222,
+      "units": 222,
+      "repeated": 0
+    },
+    "guard_plain_mutate": {
+      "calls": 186,
+      "units": 186,
+      "repeated": 0
+    },
+    "guard_call_return_in": {
+      "calls": 48,
+      "units": 48,
+      "repeated": 0
+    },
+    "guard_call_return_out": {
+      "calls": 48,
+      "units": 48,
+      "repeated": 0
+    },
+    "guard_plain_array": {
+      "calls": 16,
+      "units": 16,
+      "repeated": 0
+    },
+    "gs_stmt_face": {
+      "calls": 2609,
+      "units": 2609,
+      "repeated": 0
+    },
+    "guard_call_assign_final": {
+      "calls": 75,
+      "units": 75,
+      "repeated": 0
+    },
+    "guard_call_assign_value": {
+      "calls": 8,
+      "units": 8,
+      "repeated": 0
+    },
+    "guard_self_argument": {
+      "calls": 8,
+      "units": 8,
+      "repeated": 0
+    },
+    "guard_call_stmt_dispatch": {
+      "calls": 4,
+      "units": 4,
+      "repeated": 0
+    },
+    "refresh_other_owner": {
+      "calls": 48,
+      "units": 48,
+      "repeated": 0
+    },
+    "drop_game_none": {
+      "calls": 0,
+      "units": 0,
+      "repeated": 0
+    }
+  },
+  "run_death_lower_ms": 0.0,
+  "run_death_lower_pct": 0.0,
+  "next_maxself": {
+    "site": "result_free",
+    "ms": 4.2842
+  },
+  "ack_status": "balanced",
+  "entire_recording_parents": {
+    "FS_FOpenFileRead": {
+      "CGFA4_Read": {
+        "calls": 200,
+        "inclusive_ms": 39.5475
+      },
+      "run_task_results": {
+        "calls": 6,
+        "inclusive_ms": 1.3919
+      },
+      "ActorFaceTagRead": {
+        "calls": 270,
+        "inclusive_ms": 59.9889
+      },
+      "G_Cod1MapActorRoute": {
+        "calls": 50,
+        "inclusive_ms": 9.8451
+      },
+      "GscSoundRead": {
+        "calls": 396,
+        "inclusive_ms": 82.5126
+      },
+      "GscSoundExists": {
+        "calls": 324,
+        "inclusive_ms": 60.248
+      },
+      "RE_RegisterCod1TurretActor": {
+        "calls": 273,
+        "inclusive_ms": 36.7223
+      },
+      "R_LoadActorLod": {
+        "calls": 64,
+        "inclusive_ms": 14.3185
+      }
+    },
+    "C1ASC14_MapVisit": {
+      "CGFA4_SourceDecoded": {
+        "calls": 128,
+        "inclusive_ms": 1.254
+      },
+      "ActorMapSightPose": {
+        "calls": 142,
+        "inclusive_ms": 1.3813
+      }
+    },
+    "CAR_CacheMatches": {
+      "CAR_Build": {
+        "calls": 16,
+        "inclusive_ms": 2.4544
+      },
+      "CAR_Current": {
+        "calls": 2480,
+        "inclusive_ms": 67.355
+      }
+    },
+    "CAR_BuildFull": {
+      "CAR_Build": {
+        "calls": 1,
+        "inclusive_ms": 3.5274
+      }
+    },
+    "CAR_Build": {
+      "CAR_Current": {
+        "calls": 1,
+        "inclusive_ms": 3.5404
+      },
+      "DropReadRegistration": {
+        "calls": 16,
+        "inclusive_ms": 2.565
+      }
+    },
+    "GscSoundList": {
+      "Cod1ScriptSoundResolveModeCached56": {
+        "calls": 66,
+        "inclusive_ms": 21.7115
+      }
+    },
+    "GscSoundRead": {
+      "Cod1ScriptSoundResolveModeCached56": {
+        "calls": 396,
+        "inclusive_ms": 103.3822
+      }
+    },
+    "GscSoundExists": {
+      "Cod1ScriptSoundResolveModeCached56": {
+        "calls": 324,
+        "inclusive_ms": 64.8902
+      }
+    },
+    "entity_certificate_current": {
+      "r243_actor_float_call": {
+        "calls": 185,
+        "inclusive_ms": 0.3644
+      },
+      "actor_presence_expression": {
+        "calls": 480,
+        "inclusive_ms": 1.028
+      },
+      "bridge_property_read": {
+        "calls": 408,
+        "inclusive_ms": 0.612
+      },
+      "entity_field_read_reference": {
+        "calls": 256,
+        "inclusive_ms": 0.4395
+      },
+      "entity_field_classify_read": {
+        "calls": 40,
+        "inclusive_ms": 0.0625
+      },
+      "entity_field_read": {
+        "calls": 1122,
+        "inclusive_ms": 2.2448
+      },
+      "entity_method_invoke": {
+        "calls": 100,
+        "inclusive_ms": 0.1511
+      },
+      "script_sound_invoke": {
+        "calls": 330,
+        "inclusive_ms": 11.5989
+      },
+      "run_payload_event": {
+        "calls": 732,
+        "inclusive_ms": 1.2096
+      },
+      "payload_deliver_source": {
+        "calls": 210,
+        "inclusive_ms": 0.5878
+      },
+      "predicate_expression": {
+        "calls": 48,
+        "inclusive_ms": 0.1
+      },
+      "actor_animation_current": {
+        "calls": 7752,
+        "inclusive_ms": 13.012
+      },
+      "actor_look_current": {
+        "calls": 340,
+        "inclusive_ms": 0.4663
+      },
+      "actor_drop_current": {
+        "calls": 2784,
+        "inclusive_ms": 3.6308
+      },
+      "r243_actor_script_phase6_owned_hook": {
+        "calls": 48,
+        "inclusive_ms": 0.1706
+      },
+      "r243_spawn_initial": {
+        "calls": 248,
+        "inclusive_ms": 0.6571
+      },
+      "results_eval_continuation": {
+        "calls": 601,
+        "inclusive_ms": 0.9234
+      },
+      "run_task_results": {
+        "calls": 1444,
+        "inclusive_ms": 2.4585
+      },
+      "results_guard_read": {
+        "calls": 13468,
+        "inclusive_ms": 22.996
+      },
+      "state_field_write": {
+        "calls": 120,
+        "inclusive_ms": 0.1811
+      },
+      "state_receiver": {
+        "calls": 1653,
+        "inclusive_ms": 2.6536
+      },
+      "refresh_state_context": {
+        "calls": 6841,
+        "inclusive_ms": 11.561
+      },
+      "r243_stance_call": {
+        "calls": 96,
+        "inclusive_ms": 0.4495
+      },
+      "ActorFaceTagFence": {
+        "calls": 762,
+        "inclusive_ms": 2.7702
+      },
+      "ActorEyeInvoke": {
+        "calls": 64,
+        "inclusive_ms": 0.1066
+      },
+      "GscSoundInvokeSelected": {
+        "calls": 32,
+        "inclusive_ms": 0.2618
+      }
+    },
+    "refresh_state_context": {
+      "invoke_builtin_statement": {
+        "calls": 2,
+        "inclusive_ms": 0.0056
+      },
+      "r238_array_cow_commit": {
+        "calls": 789,
+        "inclusive_ms": 1.9087
+      },
+      "bridge_property_read": {
+        "calls": 68,
+        "inclusive_ms": 0.163
+      },
+      "entity_method_invoke": {
+        "calls": 40,
+        "inclusive_ms": 0.1119
+      },
+      "script_sound_invoke": {
+        "calls": 132,
+        "inclusive_ms": 0.5007
+      },
+      "payload_deliver_source": {
+        "calls": 48,
+        "inclusive_ms": 0.1043
+      },
+      "predicate_expression": {
+        "calls": 48,
+        "inclusive_ms": 0.1665
+      },
+      "r232_source_float_value": {
+        "calls": 853,
+        "inclusive_ms": 2.1251
+      },
+      "r232_source_float_cast": {
+        "calls": 746,
+        "inclusive_ms": 1.8622
+      },
+      "r237_dispatch_task53": {
+        "calls": 273,
+        "inclusive_ms": 2.1786
+      },
+      "r243_spawn_initial": {
+        "calls": 252,
+        "inclusive_ms": 0.6351
+      },
+      "results_eval_continuation": {
+        "calls": 1907,
+        "inclusive_ms": 4.5295
+      },
+      "results_assign": {
+        "calls": 789,
+        "inclusive_ms": 2.1003
+      },
+      "run_task_results": {
+        "calls": 344,
+        "inclusive_ms": 0.9444
+      },
+      "results_guard_read": {
+        "calls": 8,
+        "inclusive_ms": 0.0142
+      },
+      "state_field_write": {
+        "calls": 12,
+        "inclusive_ms": 0.0231
+      }
+    },
+    "actor_animation_current": {
+      "session_map_actor_animation_invoke": {
+        "calls": 48,
+        "inclusive_ms": 0.1133
+      },
+      "session_map_actor_animation_current": {
+        "calls": 5628,
+        "inclusive_ms": 13.2678
+      },
+      "actor_animation_invoke": {
+        "calls": 2076,
+        "inclusive_ms": 5.1687
+      }
+    },
+    "session_map_drop_current": {
+      "session_map_drop_invoke": {
+        "calls": 32,
+        "inclusive_ms": 0.4766
+      },
+      "DropActorFence": {
+        "calls": 816,
+        "inclusive_ms": 12.1374
+      },
+      "GscMapDropInvoke": {
+        "calls": 48,
+        "inclusive_ms": 0.666
+      }
+    },
+    "GscMapDropInvoke": {
+      "session_map_drop_invoke": {
+        "calls": 16,
+        "inclusive_ms": 169.9925
+      }
+    },
+    "session_map_drop_resources": {
+      "session_map_drop_current": {
+        "calls": 1792,
+        "inclusive_ms": 7.1669
+      }
+    },
+    "actor_drop_current": {
+      "session_map_drop_current": {
+        "calls": 896,
+        "inclusive_ms": 5.3331
+      },
+      "actor_drop_invoke": {
+        "calls": 32,
+        "inclusive_ms": 0.2024
+      }
+    },
+    "result_free": {
+      "task_results_clear": {
+        "calls": 128869,
+        "inclusive_ms": 29.4817
+      }
+    },
+    "session_map_drop_invoke": {
+      "actor_drop_invoke": {
+        "calls": 16,
+        "inclusive_ms": 170.5365
+      }
+    },
+    "task_results_clear": {
+      "r237_frame_phase_slice53": {
+        "calls": 16204,
+        "inclusive_ms": 23.1518
+      },
+      "r243_actor_script_phase6_owned_hook": {
+        "calls": 4282,
+        "inclusive_ms": 2.5846
+      },
+      "r243_spawn_initial": {
+        "calls": 248,
+        "inclusive_ms": 0.4216
+      },
+      "task_results_finish": {
+        "calls": 139,
+        "inclusive_ms": 1.5589
+      },
+      "face_note_callback": {
+        "calls": 6579,
+        "inclusive_ms": 2.0938
+      },
+      "ActorMapClockStep": {
+        "calls": 40163,
+        "inclusive_ms": 18.3195
+      },
+      "G_Cod1MapActorPublish": {
+        "calls": 59110,
+        "inclusive_ms": 19.5984
+      },
+      "G_Cod1MapActorRoute": {
+        "calls": 2144,
+        "inclusive_ms": 1.744
+      }
+    },
+    "r237_drain_bucket_core54": {
+      "r237_frame_phase_slice53": {
+        "calls": 216,
+        "inclusive_ms": 114.7269
+      },
+      "r243_actor_script_phase6_owned_hook": {
+        "calls": 2400,
+        "inclusive_ms": 3.2963
+      }
+    },
+    "run_task_results": {
+      "r237_dispatch_task53": {
+        "calls": 273,
+        "inclusive_ms": 106.5604
+      },
+      "r243_actor_script_phase6_owned_hook": {
+        "calls": 48,
+        "inclusive_ms": 879.2841
+      },
+      "r243_spawn_initial": {
+        "calls": 248,
+        "inclusive_ms": 355.9405
+      }
+    },
+    "results_guard_read": {
+      "results_eval_continuation": {
+        "calls": 4163,
+        "inclusive_ms": 11.7266
+      },
+      "results_assign": {
+        "calls": 947,
+        "inclusive_ms": 2.7716
+      },
+      "results_return": {
+        "calls": 306,
+        "inclusive_ms": 0.81
+      },
+      "run_task_results": {
+        "calls": 8044,
+        "inclusive_ms": 35.2318
+      }
+    },
+    "results_eval_continuation": {
+      "results_assign": {
+        "calls": 6776,
+        "inclusive_ms": 41.4811
+      },
+      "results_loop": {
+        "calls": 977,
+        "inclusive_ms": 5.1236
+      },
+      "run_task_results": {
+        "calls": 13184,
+        "inclusive_ms": 200.2566
+      }
+    },
+    "actor_drop_invoke": {
+      "run_task_results": {
+        "calls": 16,
+        "inclusive_ms": 170.8394
+      }
+    },
+    "r243_spawn_initial": {
+      "run_task_results": {
+        "calls": 248,
+        "inclusive_ms": 390.0913
+      }
+    },
+    "result_calloc": {
+      "run_task_results": {
+        "calls": 204,
+        "inclusive_ms": 43.2389
+      }
+    },
+    "DropBody": {
+      "Cod1ContactSweep": {
+        "calls": 815,
+        "inclusive_ms": 0.7942
+      },
+      "G_Cod1NavigationWorldBegin": {
+        "calls": 4152,
+        "inclusive_ms": 3.3985
+      },
+      "G_Cod1NavigationWorldCurrent": {
+        "calls": 8304,
+        "inclusive_ms": 4.7565
+      },
+      "G_RunFrameSlice": {
+        "calls": 3478,
+        "inclusive_ms": 2.3947
+      },
+      "DropActorFinalize": {
+        "calls": 48,
+        "inclusive_ms": 0.0199
+      },
+      "DropActorQueueCovered": {
+        "calls": 34122,
+        "inclusive_ms": 15.7333
+      },
+      "G_Cod1DroppedItemSpawn": {
+        "calls": 48,
+        "inclusive_ms": 0.0369
+      }
+    },
+    "DropFence": {
+      "G_RunFrameSlice": {
+        "calls": 5949,
+        "inclusive_ms": 15.9486
+      },
+      "DropActorFinalize": {
+        "calls": 48,
+        "inclusive_ms": 5.1711
+      },
+      "G_Cod1DroppedItemSpawn": {
+        "calls": 96,
+        "inclusive_ms": 14.155
+      },
+      "DropReadRegistration": {
+        "calls": 32,
+        "inclusive_ms": 5.0417
+      },
+      "DropModelCurrent": {
+        "calls": 2496,
+        "inclusive_ms": 26.6851
+      },
+      "G_Cod1ReadWeaponRegistration": {
+        "calls": 32,
+        "inclusive_ms": 4.0215
+      }
+    },
+    "DropModelCurrent": {
+      "G_RunFrameSlice": {
+        "calls": 784,
+        "inclusive_ms": 7.3951
+      },
+      "DropActorFinalize": {
+        "calls": 16,
+        "inclusive_ms": 5.1545
+      },
+      "G_Cod1DroppedItemSpawn": {
+        "calls": 32,
+        "inclusive_ms": 15.4648
+      }
+    },
+    "DropActorFinalize": {
+      "DropActorInvoke": {
+        "calls": 16,
+        "inclusive_ms": 11.7354
+      }
+    },
+    "ActorMapDropMatrix": {
+      "DropActorInvoke": {
+        "calls": 16,
+        "inclusive_ms": 16.7706
+      }
+    },
+    "DropActorFence": {
+      "DropActorInvoke": {
+        "calls": 336,
+        "inclusive_ms": 24.4235
+      },
+      "DropActorFinalize": {
+        "calls": 16,
+        "inclusive_ms": 1.2004
+      },
+      "ActorMapDropCurrent": {
+        "calls": 112,
+        "inclusive_ms": 8.7088
+      },
+      "DropFence": {
+        "calls": 352,
+        "inclusive_ms": 26.9814
+      }
+    },
+    "G_Cod1DroppedItemSpawn": {
+      "DropActorInvoke": {
+        "calls": 16,
+        "inclusive_ms": 114.1156
+      }
+    },
+    "ActorMapDropCurrent": {
+      "ActorMapDropMatrix": {
+        "calls": 32,
+        "inclusive_ms": 2.3156
+      },
+      "ActorFaceTagFence": {
+        "calls": 80,
+        "inclusive_ms": 6.4797
+      }
+    },
+    "DropActorScope": {
+      "DropActorFence": {
+        "calls": 3264,
+        "inclusive_ms": 48.1529
+      },
+      "ActorMapDropTagOwned": {
+        "calls": 246,
+        "inclusive_ms": 3.8262
+      },
+      "DropScope": {
+        "calls": 17306,
+        "inclusive_ms": 12.1851
+      }
+    },
+    "GscMapDropCurrent": {
+      "DropActorFence": {
+        "calls": 816,
+        "inclusive_ms": 0.0741
+      },
+      "DropFence": {
+        "calls": 8301,
+        "inclusive_ms": 0.6061
+      },
+      "GscMapDropInvoke": {
+        "calls": 34,
+        "inclusive_ms": 0.0031
+      }
+    },
+    "DropActorQueueCovered": {
+      "DropActorScope": {
+        "calls": 4150,
+        "inclusive_ms": 22.6597
+      }
+    },
+    "ActorFaceTagCurrent": {
+      "ActorFaceTagFence": {
+        "calls": 2060,
+        "inclusive_ms": 28.1053
+      }
+    },
+    "ActorMapDropTagOwned": {
+      "ActorFaceTagCurrent": {
+        "calls": 160,
+        "inclusive_ms": 2.5662
+      },
+      "ActorFaceTagStart": {
+        "calls": 16,
+        "inclusive_ms": 0.2422
+      },
+      "ActorMapLocalProjection": {
+        "calls": 16,
+        "inclusive_ms": 0.2543
+      },
+      "ActorMapSightPose": {
+        "calls": 54,
+        "inclusive_ms": 0.9343
+      }
+    },
+    "r243_actor_script_phase6_owned_hook": {
+      "G_Cod1MapActorRoute": {
+        "calls": 48,
+        "inclusive_ms": 912.3155
+      }
+    },
+    "ActorMapDeathStep": {
+      "G_Cod1MapActorRoute": {
+        "calls": 495,
+        "inclusive_ms": 2.3502
+      }
+    },
+    "DropResolveModel": {
+      "G_Cod1DroppedItemSpawn": {
+        "calls": 16,
+        "inclusive_ms": 83.1463
+      }
+    },
+    "G_Cod1ReadWeaponRegistration": {
+      "DropReadRegistration": {
+        "calls": 16,
+        "inclusive_ms": 74.1655
+      }
+    },
+    "DropReadRegistration": {
+      "DropResolveModel": {
+        "calls": 16,
+        "inclusive_ms": 83.1071
+      }
+    },
+    "DropScope": {
+      "DropFence": {
+        "calls": 17306,
+        "inclusive_ms": 38.6198
+      }
+    },
+    "CAR_Current": {
+      "DropScope": {
+        "calls": 384,
+        "inclusive_ms": 10.08
+      },
+      "G_Cod1ReadWeaponRegistration": {
+        "calls": 16,
+        "inclusive_ms": 5.5605
+      },
+      "WeaponRegistrationScope": {
+        "calls": 2080,
+        "inclusive_ms": 59.2954
+      }
+    },
+    "DropActorInvoke": {
+      "GscMapDropInvoke": {
+        "calls": 16,
+        "inclusive_ms": 169.0151
+      }
+    },
+    "GscSoundResolve": {
+      "GscSoundInvokeSelected": {
+        "calls": 66,
+        "inclusive_ms": 202.3781
+      }
+    },
+    "WeaponRegistrationScope": {
+      "G_Cod1ReadWeaponRegistration": {
+        "calls": 64,
+        "inclusive_ms": 1.9018
+      },
+      "WeaponRegistrationProject": {
+        "calls": 96,
+        "inclusive_ms": 2.9121
+      },
+      "WeaponRegistrationMarker": {
+        "calls": 1344,
+        "inclusive_ms": 39.0396
+      },
+      "WeaponRegistrationFindModelSlot": {
+        "calls": 96,
+        "inclusive_ms": 2.6535
+      },
+      "WeaponRegistrationGet": {
+        "calls": 288,
+        "inclusive_ms": 8.1955
+      },
+      "WeaponRegistrationModel": {
+        "calls": 192,
+        "inclusive_ms": 5.4702
+      }
+    },
+    "WeaponRegistrationProject": {
+      "G_Cod1ReadWeaponRegistration": {
+        "calls": 48,
+        "inclusive_ms": 60.3063
+      }
+    },
+    "WeaponRegistrationMarker": {
+      "WeaponRegistrationProject": {
+        "calls": 96,
+        "inclusive_ms": 45.1229
+      }
+    },
+    "WeaponRegistrationModel": {
+      "WeaponRegistrationProject": {
+        "calls": 48,
+        "inclusive_ms": 11.3905
+      }
+    },
+    "WeaponRegistrationGet": {
+      "WeaponRegistrationMarker": {
+        "calls": 96,
+        "inclusive_ms": 5.5643
+      },
+      "WeaponRegistrationModel": {
+        "calls": 48,
+        "inclusive_ms": 2.8423
+      }
+    },
+    "WeaponRegistrationFindModelSlot": {
+      "WeaponRegistrationModel": {
+        "calls": 48,
+        "inclusive_ms": 2.7896
+      }
+    },
+    "VfsDirTry": {
+      "VfsCsvDirectory": {
+        "calls": 792,
+        "inclusive_ms": 56.2082
+      },
+      "VfsWavDirectory": {
+        "calls": 648,
+        "inclusive_ms": 23.3475
+      },
+      "VfsOtherDirectory": {
+        "calls": 1726,
+        "inclusive_ms": 93.7455
+      }
+    },
+    "unzReOpen": {
+      "FS_FOpenFileRead": {
+        "calls": 1190,
+        "inclusive_ms": 51.1732
+      }
+    },
+    "SV_Tick": {
+      "SV_FrameWithBudget": {
+        "calls": 89,
+        "inclusive_ms": 2118.1147
+      }
+    }
+  }
+}

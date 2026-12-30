@@ -1,0 +1,86 @@
+diff --git a/src/qcommon/cod1_fs_localized_owner.inc b/src/qcommon/cod1_fs_localized_owner.inc
+index 11f1663bc62b6ba70bf1a99131593b6c07eeef17..414fb506228ea658c17a459a939f3ef6fc305b73 100644
+--- a/src/qcommon/cod1_fs_localized_owner.inc
++++ b/src/qcommon/cod1_fs_localized_owner.inc
+@@ -1,11 +1,12 @@
+ /* Native CoD searchpath owners. Internal to files.c; no module ABI. */
+-static cvar_t *fs_language, *fs_ignoreLocalized;
++static cvar_t *fs_language, *fs_ignoreLocalized, *fs_languageTranslate;
+ static const char *fs_languageNames[] = {
+  "english","french","german","italian","spanish","british","russian",
+  "polish","korean","taiwanese","japanese","chinese","thai","leet"
+ };
+ static void FS_InitLocalizedSearch(void) {
+  fs_language=Cvar_Get("cl_language","0",CVAR_ARCHIVE|CVAR_LATCH);
++ fs_languageTranslate=Cvar_Get("cl_languagetranslate","1",CVAR_LATCH);
+  /* The original public name contains this spelling. */
+  fs_ignoreLocalized=Cvar_Get("fs_ignoreLozalized","0",CVAR_LATCH|CVAR_CHEAT);
+ }
+diff --git a/src/qcommon/cod1_stringed_catalog.h b/src/qcommon/cod1_stringed_catalog.h
+index c770346fbdd463cf55c145263b8e85c6e0553021..86e418348a2feef44f32744f896b78fc16724bd8 100644
+--- a/src/qcommon/cod1_stringed_catalog.h
++++ b/src/qcommon/cod1_stringed_catalog.h
+@@ -5,4 +5,6 @@ const char *FS_StringEdGet(const char *key, int secondary);
+ unsigned FS_StringEdFlags(const char *key);
+ void FS_StringEdReset(int keepRegistry);
+ int FS_RebuildStringEdCatalog(void);
++/* Native49f050 bare-key gate; this is not the UI marker/substitution parser. */
++const char *FS_StringEdTranslate(const char *key);
+ #endif
+diff --git a/src/qcommon/cod1_stringed_catalog.inc b/src/qcommon/cod1_stringed_catalog.inc
+index b9c497cdacee8ee706fa51232246d332f779ee1d..1758be32e2511e74aa9fd29b2cf6d3a637e40d1c 100644
+--- a/src/qcommon/cod1_stringed_catalog.inc
++++ b/src/qcommon/cod1_stringed_catalog.inc
+@@ -72,3 +72,19 @@ typedef struct { char **items;unsigned size,capacity; } SEPaths;
+ static void SE_PathPush(SEPaths *v,const char *path) { if(v->size==v->capacity){unsigned cap=v->capacity?v->capacity*2:32;char **p;if(cap>INT_MAX/sizeof(*p))Com_Error(ERR_DROP,"Too many StringEd paths");p=Z_Malloc(cap*sizeof(*p));if(v->size)memcpy(p,v->items,v->size*sizeof(*p));if(v->items)Z_Free(v->items);v->items=p;v->capacity=cap;}v->items[v->size++]=CopyString(path); }
+ static void SE_Discover(const char *path,SEPaths *v) { char **dirs,**files,*child;int nd=0,nf=0,i;size_t len;dirs=FS_ListFiles(path,"/",&nd);for(i=0;i<nd;i++){if(!dirs[i][0]||dirs[i][0]=='.')continue;len=strlen(path)+strlen(dirs[i])+2;if(len>MAX_OSPATH){se_error="StringEd directory path is too long";break;}child=Z_Malloc((int)len);Com_sprintf(child,(int)len,"%s/%s",path,dirs[i]);SE_Discover(child,v);Z_Free(child);if(se_error)break;}files=FS_ListFiles(path,".str",&nf);for(i=0;!se_error&&i<nf;i++){len=strlen(path)+strlen(files[i])+2;if(len>MAX_OSPATH){se_error="StringEd file path is too long";break;}child=Z_Malloc((int)len);Com_sprintf(child,(int)len,"%s/%s",path,files[i]);SE_PathPush(v,child);Z_Free(child);}FS_FreeFileList(files);FS_FreeFileList(dirs); }
+ int FS_RebuildStringEdCatalog(void) { SEPaths v={0};unsigned i;const char *language=fs_languageNames[(fs_language->integer>=0&&fs_language->integer<14)?fs_language->integer:0],*folder,*slash,*start;size_t n;FS_StringEdReset(1);SE_Discover("localizedstrings",&v);if(!se_error&&!v.size)se_error="No StringEd catalogs found";for(i=0;!se_error&&i<v.size;i++){slash=SE_LastSeparator(v.items[i]);if(!slash)continue;start=slash;while(start>v.items[i]&&start[-1]!='/'&&start[-1]!='\\')start--;folder=start;n=(size_t)(slash-folder);if(strlen(language)==n&&!Q_stricmpn(language,folder,(int)n))se_error=SE_LoadOverlay(v.items[i],1);}for(i=0;i<v.size;i++)Z_Free(v.items[i]);if(v.items)Z_Free(v.items);return se_error?0:1; }
++
++/* Original49ef30 performs folder admission before a fresh selected load.
++ * Warning/error7 UI delivery remains a separate integration boundary. */
++static int FS_TryStringEdLanguage(void) {
++ SEPaths paths={0};unsigned i;int admitted;
++ FS_StringEdReset(1);SE_Discover("localizedstrings",&paths);
++ admitted=!se_error&&paths.size!=0;
++ for(i=0;i<paths.size;i++)Z_Free(paths.items[i]);if(paths.items)Z_Free(paths.items);
++ if(!admitted){if(!se_error)se_error="No StringEd catalogs found";Com_DPrintf("StringEd: %s\n",se_error);return 0;}
++ if(!FS_RebuildStringEdCatalog()){Com_DPrintf("StringEd: %s\n",se_error);return 0;}
++ return 1;
++}
++const char *FS_StringEdTranslate(const char *key) {
++ if(!fs_languageTranslate||!fs_languageTranslate->integer||!key||!key[0]||!key[1])return key;
++ return FS_StringEdGet(key,0);
++}
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index f510e4f44ac8ba08f2fc663f113fe1c2684dd05b..41d874b1f31eb1adc71e9b9f91f1997df6d799cb 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -276,16 +276,25 @@ static searchpath_t    *fs_searchpaths;
+ #include "cod1_stringed_catalog.inc"
+ /* Native inventory plus selected catalog producer; outer fallback remains separate. */
+ void FS_PublishLanguageAvailability(void) {
+- int language,count=0;searchpath_t *search;
++ int language,count=0,present[14]={0};searchpath_t *search;
++ fs_language=Cvar_Get("cl_language","0",CVAR_ARCHIVE|CVAR_LATCH);
+  Cvar_Get("cl_languagesavailable","0",0);
+  for(language=0;language<14;++language) {
+   for(search=fs_searchpaths;search;search=search->next)
+-   if(search->localized&&search->language==language){++count;break;}
++   if(search->localized&&search->language==language){present[language]=1;++count;break;}
+  }
+  if(!count)Com_Printf("^1ERROR: No languages available because no localized assets were found\n");
+  Cvar_Set("cl_languagesavailable",va("%i",count));
+- if(!FS_RebuildStringEdCatalog())Com_DPrintf("StringEd: %s\n",se_error);
++ if(FS_TryStringEdLanguage())return;
++ for(language=0;language<14;++language)if(present[language]) {
++  Cvar_Set("cl_language",va("%i",language));
++  fs_language=Cvar_Get("cl_language","0",CVAR_ARCHIVE|CVAR_LATCH);
++  if(FS_TryStringEdLanguage())return;
++ }
++ Cvar_Set("cl_language","0");
++ fs_language=Cvar_Get("cl_language","0",CVAR_ARCHIVE|CVAR_LATCH);
+ }
++
+ static int fs_readCount;                    // total bytes read
+ static int fs_loadCount;                    // total files read
+ static int fs_loadStack;                    // total files in memory

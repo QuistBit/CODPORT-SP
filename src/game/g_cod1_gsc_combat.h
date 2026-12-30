@@ -2,6 +2,7 @@
 #define G_COD1_GSC_COMBAT_H
 
 #include "cod1_gsc/gsc_fixture.h"
+#include "g_cod1_damage_source.h"
 
 struct gentity_s;
 
@@ -14,6 +15,10 @@ typedef struct GscCombatEventTicket {
     struct gentity_s *ownerAddress;
     struct gentity_s *attackerAddress;
     int tracked;
+    /* Explicitly selected native profile only. Legacy payload projection is
+     * separate until the VM has a proper world value; no fake EntityRef. */
+    int sourceTracked;
+    cod1DamageSource_t source;
 } GscCombatEventTicket;
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP

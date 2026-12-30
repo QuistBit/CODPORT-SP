@@ -1,0 +1,522 @@
+{
+  "schema": 1,
+  "iteration": 285,
+  "experiment": "E0287",
+  "parent": "c66d5e1da4d3ca4693781e9f550db9f6d7e04815",
+  "active_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "status": "SOURCE_ROUTE_AND_MISSING_SELECTED_COMPOSITION_MAPPED",
+  "production_changed": false,
+  "spans": [
+    {
+      "role": "BSP producer",
+      "path": "src/game/g_spawn.c",
+      "first_line": 1196,
+      "last_line": 1241,
+      "file_sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046",
+      "span_sha256": "1514fcd374f2e92747857a501015b76db9cdf346aa8f9c03909527f89929640b",
+      "ordered_tokens": [
+        "Cod1ActorPrefixBegin();",
+        "level.spawning = qtrue",
+        "Cod1ActorPrefixPrepass();",
+        "G_Cod1GscTestPrepareBeforeBsp",
+        "G_SpawnGEntityFromSpawnVars();",
+        "G_Cod1GscTestPreparePlacedResources()",
+        "level.spawning = qfalse",
+        "Cod1ActorPrefixFinish();"
+      ]
+    },
+    {
+      "role": "real declaration owner",
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "first_line": 107,
+      "last_line": 139,
+      "file_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "span_sha256": "2ab5500f8950b6892b67aba6caf6fa9ef9e534354c1d717c9a3dd8e76b34197a",
+      "ordered_tokens": [
+        "G_Cod1EntitySelectActorDeleteOwner",
+        "mode!=43",
+        "C1CP47_F_ACTOR_PREFIX",
+        "trap_FS_FOpenFile(\"radiant/keys.txt\"",
+        "G_Cod1EntitySelectBspFieldDeclarationText"
+      ]
+    },
+    {
+      "role": "original allocation intake",
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "first_line": 141,
+      "last_line": 155,
+      "file_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "span_sha256": "dbead250460e904e73833dd7c02b3368546d3eee790b898697f4656aefae9bf4",
+      "ordered_tokens": [
+        "G_Cod1EntityCapture",
+        "Cod1ActorRecordIntakeCurrent",
+        "G_Cod1PlacedActorIntake",
+        "Cod1ActorRecordBind",
+        "placed.nativeStaticAvailable"
+      ]
+    },
+    {
+      "role": "native lease and link",
+      "path": "src/game/gsc_host/g_cod1_actor_placed_entry.inc",
+      "first_line": 31,
+      "last_line": 57,
+      "file_sha256": "555c211e803fb5560112f051acafe2271b4eacd5ab40873cc76499eeaccacdf9",
+      "span_sha256": "8aa0eb4b17db47ead00624e2e6dff8aa39e4db84be2d9bbd04283a24748a8b08",
+      "ordered_tokens": [
+        "G_Cod1ActorReserve",
+        "G_Cod1ActorInitializeNativeData",
+        "G_Cod1ActorPlaceAndLink",
+        "certificate->current="
+      ]
+    },
+    {
+      "role": "ENGINE spatial owner",
+      "path": "src/server/sv_cod1_spatial.inc",
+      "first_line": 434,
+      "last_line": 474,
+      "file_sha256": "5460d32e5917134c2f24cc66d732f793ed880c6b6359bf8df762480020deb486",
+      "span_sha256": "95677b49bd503cb206c054d95931ca77d2cb2418c9e99d8eaad152beaef60b69",
+      "ordered_tokens": [
+        "CS_TableReady()",
+        "CM_HasV59()",
+        "sv_numworldSectors",
+        "CS_KeyValid",
+        "SV_GentityNum",
+        "SV_LinkEntityArea",
+        "cod1SpatialActors[input.key.slot]=state"
+      ]
+    },
+    {
+      "role": "currentstate resources in actual spawning",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "first_line": 2231,
+      "last_line": 2237,
+      "file_sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c",
+      "span_sha256": "74eaf0e2b126c7b3a45fa1885afed051f6c2cca999281fa222ef2ca6b8dc42e6",
+      "ordered_tokens": [
+        "level.spawning",
+        "GscTestEarlyPending()",
+        "C1CP47_F_NATIVE_THREADS",
+        "C1CP47_F_PLACED_INIT",
+        "G_Cod1ActorPlacedCurrentResourcesLoad"
+      ]
+    },
+    {
+      "role": "actual resource objects",
+      "path": "src/game/gsc_host/g_cod1_actor_placed_init.inc",
+      "first_line": 1,
+      "last_line": 8,
+      "file_sha256": "b0e110e599c9d5c8ec87a9a19c8331c200b4c4330d48daf2d3388a3da60cc83c",
+      "span_sha256": "24c299f85a75c3d3f584644a8865db3ccf77f12744369b46d7d6931cbcfdc321",
+      "ordered_tokens": [
+        "level.spawning",
+        "cod1GenericLookEpoch",
+        "C1AUT14_Ready",
+        "G_Cod1ActorFaceResourcesLoad",
+        "G_Cod1ActorScriptedResourcesLoad",
+        "ActorLocomotionLoad"
+      ]
+    },
+    {
+      "role": "native controller return",
+      "path": "src/game/gsc_host/g_cod1_actor_placed_init.inc",
+      "first_line": 10,
+      "last_line": 25,
+      "file_sha256": "b0e110e599c9d5c8ec87a9a19c8331c200b4c4330d48daf2d3388a3da60cc83c",
+      "span_sha256": "73376543b7a957aec0976cfb3dc5558c7bd0c6d6d71bb08b42e1d10cf7b541a2",
+      "ordered_tokens": [
+        "ActorControllerInitReturnSelected",
+        "nativeData.entity.cell01a4",
+        "nativeData.entity.cell01a8=2"
+      ]
+    },
+    {
+      "role": "durable native INIT predicate",
+      "path": "src/game/gsc_host/g_cod1_actor_placed_init.inc",
+      "first_line": 84,
+      "last_line": 93,
+      "file_sha256": "b0e110e599c9d5c8ec87a9a19c8331c200b4c4330d48daf2d3388a3da60cc83c",
+      "span_sha256": "712388da3527cd12b7777b865c455e52bfc9586f5a0b482d4a80903b722a0ff6",
+      "ordered_tokens": [
+        "ActorLeaseValid",
+        "ActorInheritedCertificate",
+        "root_pop_observed",
+        "entry_scope_released",
+        "currentstate_completed",
+        "m->initTask==run->entry.task_serial",
+        "m->timer28==500",
+        "m->timer2c==level.time+50",
+        "m->timer34==level.time+2000"
+      ]
+    },
+    {
+      "role": "actual native late pending frame",
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "first_line": 311,
+      "last_line": 350,
+      "file_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "span_sha256": "1310ce96894884ab7ccf2be224315146c08ae9b8672982b56c16a70e67641cce",
+      "ordered_tokens": [
+        "G_Cod1ActorEnterConstructedAitype",
+        "G_Cod1ActorPlacedInitInitial",
+        "++cod1ActorPrefix.returnedRows",
+        "cod1ActorLate.armed=1",
+        "api.program_identity",
+        "api.postcohort_node_owners"
+      ]
+    },
+    {
+      "role": "BSP-only graph resource owner",
+      "path": "src/qcommon/cm_cod1_navigation_resource.inc",
+      "first_line": 24,
+      "last_line": 44,
+      "file_sha256": "8fef97b9793c30977a5d355e04ada2f0b4d9addec9d7802c71be60359b07fe2f",
+      "span_sha256": "57a7dc3f8f2aeec4c355fef2eedb92285ee8241946ccb11b6119df598409b7eb",
+      "ordered_tokens": [
+        "!codWorld||!codContext",
+        "CM_Cod1NavigationLE32(p+4)!=59",
+        "p+8+31*8",
+        "memcpy(cod1NavigationBytes",
+        "cod1NavigationIncarnation=++cod1NavigationSerial",
+        "CM_Cod1NavigationResource"
+      ]
+    },
+    {
+      "role": "real node cache producer",
+      "path": "src/game/g_cod1_node_prepare.inc",
+      "first_line": 58,
+      "last_line": 97,
+      "file_sha256": "a8f956f0f032a33d097694da1c79a0438dcadb27f817255a35b0456b18350762",
+      "span_sha256": "081a89febed91cc3d8e78d45e4d8edca01772e5e30a007dafe42083de8565b33",
+      "ordered_tokens": [
+        "Cod1NodeAvailable()",
+        "p->registryEpoch=cod1NodeEpoch",
+        "gsc_session_node_script_lookup",
+        "gsc_session_snapshot",
+        "C1NP_Prepare",
+        "Cod1NodePreparedRefs"
+      ]
+    },
+    {
+      "role": "native graph stage",
+      "path": "src/game/g_cod1_node_graph_stage.inc",
+      "first_line": 125,
+      "last_line": 135,
+      "file_sha256": "ecd4132a8f63f2978d523d9c6a35f98306766206a7095c79e58a590b7c08c616",
+      "span_sha256": "b7823979c23e9fd7754f2e4e4458007f61dadcf4481f3987fc4ae8b02122dc6e",
+      "ordered_tokens": [
+        "G_Cod1NodePreparedBuild",
+        "G_Cod1PathNodeWorldBegin",
+        "C1DP_GraphLoadV7",
+        "gsc_session_node_graph_end",
+        "cod1GraphPrepared=a.prepared"
+      ]
+    },
+    {
+      "role": "ENGINE navigation route",
+      "path": "src/game/g_cod1_node_graph_stage.inc",
+      "first_line": 161,
+      "last_line": 177,
+      "file_sha256": "ecd4132a8f63f2978d523d9c6a35f98306766206a7095c79e58a590b7c08c616",
+      "span_sha256": "fd69c21b05eed855cbde1b99b746ea04c82512166601e8a288cae182d288bfe4",
+      "ordered_tokens": [
+        "gsc_session_node_graph_begin",
+        "COD1_NAV_DESCRIBE",
+        "trap_Cod1NavigationResource",
+        "COD1_NAV_COPY",
+        "Cod1GraphStageBuild"
+      ]
+    },
+    {
+      "role": "pre-player publish",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "first_line": 2173,
+      "last_line": 2202,
+      "file_sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c",
+      "span_sha256": "bb31820155bc1e5d4d818738679743ecc0570bdacfd2ff1fc38ba018c554083f",
+      "ordered_tokens": [
+        "gsc_session_snapshot",
+        "GSC_SESSION_PREPARED",
+        "G_Cod1NodeGraphStageMap",
+        "G_Cod1NodeGraphPublish",
+        "G_Cod1NodeGraphPublishedInfo"
+      ]
+    },
+    {
+      "role": "actual completed player",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "first_line": 1206,
+      "last_line": 1222,
+      "file_sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c",
+      "span_sha256": "8e8f760886e71350c4b2e3afcf6eedd801332fe67c982bde366cdf35a2b22a7c",
+      "ordered_tokens": [
+        "gscTestGraph.probe",
+        "gscTestGraph.clientReady",
+        "startup->phase!=2",
+        "GscTestClientStartupPlayerCurrentPure",
+        "PM_NORMAL",
+        "G_Cod1PlayerLifetimeSameCompleted"
+      ]
+    },
+    {
+      "role": "dedicated probe is separate",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "first_line": 2204,
+      "last_line": 2215,
+      "file_sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c",
+      "span_sha256": "06fa3bfd4a8acaa7e3ebf5ed0f59c0ca51813baf28ab886c2d891aa056542d26",
+      "ordered_tokens": [
+        "dedicated",
+        "C1CP47_F_GRAPH_STARTUP)!=2",
+        "cod1_graph_prepare",
+        "cod1_graph_continue",
+        "gscTestGraph.probe",
+        "GscTestStartPrepared"
+      ]
+    },
+    {
+      "role": "normal pending startup",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "first_line": 1286,
+      "last_line": 1299,
+      "file_sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c",
+      "span_sha256": "3da6e07b0b8cf309670a4d0a2b5947454bca60f934c67dd709042c96c1e6a166",
+      "ordered_tokens": [
+        "GscTestGraphCurrent",
+        "gscTestGraph.probe",
+        "gscTestGraph.clientReady",
+        "CON_CONNECTED",
+        "G_Cod1PlayerLifetimeSameCompleted",
+        "GscTestClientStartupFrame"
+      ]
+    },
+    {
+      "role": "late world genuine owners",
+      "path": "src/game/g_cod1_late_disconnect_world.inc",
+      "first_line": 41,
+      "last_line": 62,
+      "file_sha256": "da181ca202d1d69559af956678da753bd8a690ed319213506107ad939b3b0b95",
+      "span_sha256": "6478d1120fd3e135d897a231455b50ae1d5d38532500cb04514fc12958af3aa0",
+      "ordered_tokens": [
+        "G_Cod1EntityCapture",
+        "G_Cod1ActorPathRead",
+        "G_Cod1StartupPlayerEvent",
+        "G_Cod1StartupPlayerPath",
+        "Cod1PathNodeOwnerFlags"
+      ]
+    },
+    {
+      "role": "fixed native late provider",
+      "path": "src/game/gsc_host/g_cod1_actor_postcohort.inc",
+      "first_line": 4,
+      "last_line": 21,
+      "file_sha256": "86cde12489069d7b01a2bfde30aef4f39ef3cb1a808afacb41fda22ff34d30c7",
+      "span_sha256": "acba36061d9cd9e7260b02f53f82ea1ac32a990e1b3c12d2cb8a8290dd315e6f",
+      "ordered_tokens": [
+        "Cod1ActorPrefixAccounting",
+        "returnedRows!=cod1ActorPrefix.placedRows",
+        "G_Cod1ActorPlacedInitCohortCurrent",
+        "gsc_session_postcohort_native_scope",
+        "Cod1ActorPostCohortRowsCurrent()",
+        "G_Cod1NodeGraphPostCohortInitialOwners"
+      ]
+    },
+    {
+      "role": "fresh late graph world",
+      "path": "src/game/g_cod1_node_graph_stage.inc",
+      "first_line": 392,
+      "last_line": 420,
+      "file_sha256": "ecd4132a8f63f2978d523d9c6a35f98306766206a7095c79e58a590b7c08c616",
+      "span_sha256": "a21e1d132660cf0d41d6eab4ecaa0b0c9d5ed5f06e6da1e62ae9086056abe335",
+      "ordered_tokens": [
+        "gsc_session_postcohort_native_scope",
+        "cod1GraphPublished",
+        "cod1GraphLatePin.active=1",
+        "G_Cod1LateDisconnectBegin",
+        "Cod1GraphInitialOwners",
+        "G_Cod1NodeGraphPostCohortCurrent",
+        "G_Cod1NodeGraphPostCohortEnd",
+        "No provider/certificate call",
+        "G_Cod1LateDisconnectHeld",
+        "G_Cod1LateDisconnectEnd"
+      ]
+    },
+    {
+      "role": "existing immutable selector composition",
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "first_line": 719,
+      "last_line": 727,
+      "file_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "span_sha256": "b56ca82d87128c776efecc8d2f410de7e8bfd97fa411988d737e021ae4ce0bcc",
+      "ordered_tokens": [
+        "host.map_certificate",
+        "host.construct=Cod1ActorPrefixAdoptBsp",
+        "C1CP47_F_PLACED_INIT",
+        "C1CP47_F_PLACED_STATE",
+        "host.placed_cohort="
+      ]
+    },
+    {
+      "role": "actual GAME admission site",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "first_line": 1956,
+      "last_line": 1999,
+      "file_sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c",
+      "span_sha256": "25bf4890c2e70783dc81a8e0d041d177145a304f7b89eec60a472b25f6ee77e3",
+      "ordered_tokens": [
+        "G_Cod1ActorBspBootstrapHost",
+        "gsc_session_admit_actor_bootstrap",
+        "gsc_session_admit_node_scripts",
+        "gsc_session_prepare_runtime",
+        "gsc_session_select_stack_vm",
+        "gsc_session_construct_actors",
+        "gscTestGraph.probe=graphMode==2"
+      ]
+    },
+    {
+      "role": "stale diagnostic pinned parent",
+      "path": "tools/tests/run_actor_engine_graph_diagnostic.py",
+      "first_line": 27,
+      "last_line": 61,
+      "file_sha256": "97554a24970ca370ac373e097539c4d0dc81e4db1cbdd089025373fa3c3581a1",
+      "span_sha256": "ad638bce18d3d2dd5d4ccd98e2df383c405b5177e6bb6418f37849ca18a4d266",
+      "ordered_tokens": [
+        "PARENT='73610916329bc2f6bd6a74c88006e552d4b25911'",
+        "SRC='5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a'",
+        "iteration-0033",
+        "git_output('rev-parse','HEAD')==PARENT",
+        "manifest['identity']['production_src_tree']==SRC"
+      ]
+    }
+  ],
+  "selected_late_occurrences": [
+    {
+      "path": "src/game/cod1_gsc/gsc_actor_initial_private.h",
+      "line": 23,
+      "text": "int gsc_session_select_initial_actor_late(GscSession*,uint64_t,char*,size_t);"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "line": 288,
+      "text": "int gsc_session_select_initial_actor_late(GscSession*s,uint64_t id,char*error,size_t cap){int ok;"
+    }
+  ],
+  "late_GAME_callers": 0,
+  "native_provider_sources_identical_in_proposal": [
+    "src/game/gsc_host/g_cod1_actor_postcohort.inc",
+    "src/game/gsc_host/g_cod1_actor_placed_init.inc",
+    "src/game/g_cod1_node_graph_stage.inc",
+    "src/game/g_cod1_late_disconnect_world.inc",
+    "src/game/g_cod1_node_prepare.inc"
+  ],
+  "existing_native_producer": {
+    "route": "Actual ENGINE CM_LoadV59/FS/SV table -> GAME BSP original allocation/prepass -> native Actor reserve/data/link -> currentstate resources during real spawning -> pre-player NodeScript/native graph publication -> completed connected player startup -> actual GAME per-row entry/INIT/native timers -> pending native late frame/world -> pure finish",
+    "new_producer_executed": false
+  },
+  "component_boundary": {
+    "status": "BLOCKED_ADDRESSED_NATIVE_COMPOSITION",
+    "missing": [
+      "ENGINE mounted radiant/keys declarations and genuine CM/SV entity/spatial table/world owner in the isolated Session component",
+      "Original-allocation BSP/Actor row leases with actual native controller/currentstate/resource records",
+      "Native prepared/published graph resource/incarnation from loaded BSP and actual Session cache",
+      "Normal connected player completed-startup identity and native late world/pending GAME frame",
+      "Actual initial Task selector and late selector calls in a genuine non-cohort Actor/owned-wait/R243/R237 composition; late selection on the same PREPARED + published-graph Session before start."
+    ],
+    "not_missing": [
+      "GPU",
+      "audio",
+      "original assets on disk",
+      "a new software renderer",
+      "a new generic mock harness"
+    ],
+    "normal_full_ENGINE_route_exists": true,
+    "external_environment_failure_claimed": false
+  },
+  "rejected": [
+    {
+      "candidate": "Rerun unchanged standalone Session or obsolete graph diagnostic",
+      "reason": "Session unit has explicit missing fixed GAME provider; old diagnostic requires unrelated frozen parent/source/build. Neither selects E0286."
+    },
+    {
+      "candidate": "Treat dedicated graph2 as normal native late acceptance",
+      "reason": "It is an explicitly separate graph probe. It does not own completed connected-player startup; even a successful no-player graph route cannot qualify that path."
+    },
+    {
+      "candidate": "Treat old observed native prefix success as E0286 success",
+      "reason": "Old log has no exact loaded DLL hash and did not select the new non-cohort late API."
+    },
+    {
+      "candidate": "Manufacture native rows, flags or graph handles in component",
+      "reason": "Bypasses actual native owner rather than qualifying it."
+    }
+  ],
+  "historical_user_log": {
+    "sha256": "086a70abf05af59b59ddf614dae97d891b0ae1f7114bf6881cad5080db720dc1",
+    "bytes": 264105,
+    "already_addressed": "E0185 / iteration0183",
+    "markers": [
+      {
+        "marker": "prefix intake: placed=10 declarations=1",
+        "line": 562
+      },
+      {
+        "marker": "pre-player graph published receipt=1 nodes=199 links=2234 BeginRefs=20",
+        "line": 612
+      },
+      {
+        "marker": "completed late path scan after 10 placed actors",
+        "line": 1339
+      },
+      {
+        "marker": "ACTOR_PREFIX_COMPLETE placed=10 returned=10 resources=3 hooks=4",
+        "line": 1340
+      }
+    ],
+    "actual_loaded_module_sha256": null,
+    "current_source_acceptance": false,
+    "full_Training_accepted": false
+  },
+  "reused": {
+    "E0286_manifest_sha256": "be810eb11f2f15d4b13088d89faf23f0db58ea829340ab2ff929c50e60f2f3b7",
+    "E0286_build_receipt_sha256": "278534cf60c99154f8b23bc6b22f2440ab483fb6ab5447208a6406162380516d",
+    "proposal_src": "9e78cf320f7def1152f399b655e055532fa3158d",
+    "proposal_GAME": "a9e99350d1c4ea1fb6246fc40dcd2e1395794b054964b799fe67ddee8afb4110",
+    "plain_ASan_Sessions": 78,
+    "rerun": false,
+    "active_GAME": "52f05119e06c321e2db6e73dd182fcfd04ccd9302d40607fa01ef34522c0eeb3"
+  },
+  "next_original_world_task": {
+    "id": "NGR-0117B4C2V2_WORLD_OBJECT_LIFETIME",
+    "prior_contract_sha256": "673fd6e30084f862b500e386ae27bd1beb9d4a382cfca5ebce1ae38bfdcb717c",
+    "saved_ENGINE_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+    "saved_ENGINE_image_available": true,
+    "new_original_capture_required": false,
+    "previously_open": [
+      "Cached entity-object type and class-map teardown/retirement",
+      "Native WORLD source to actual VM object/field/notify owner"
+    ],
+    "new_basis": "E0255 dead-row identity and E0256 typed entity retention now exist, while E0079 WORLD/NONE notify projection still remains undefined. Reconcile this distinct class0/world producer with those genuine owners before adding a Value or generation."
+  },
+  "limits": [
+    "Source spans/ordered lexical tokens are a reproducible source contract, not executable CFG/runtime proof.",
+    "No new production code, compilation, components, original or game run.",
+    "No native positive late, full Actor, campaign/save/ABI or performance acceptance.",
+    "No active selector integration; E0286 remains NOT_APPLIED."
+  ],
+  "proposal_selector_guard": {
+    "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+    "file_sha256": "0f1ccf38bb990bc55453a09431ded51eedda4340d87663cea6bb38c5ef4daae9",
+    "first_line": 281,
+    "last_line": 293,
+    "span_sha256": "e7f4fbb8b0c2aa93da847218c4d90a65ed80c7527ac7f39a9c35cb2374c6343f",
+    "required_tokens": [
+      "s->actor_bootstrap.placed_cohort",
+      "!s->owned_wait_delivery_enabled",
+      "!s->r243_controller_enabled",
+      "!s->r237_frame_buckets_enabled",
+      "!s->initial_actor_tasks_enabled",
+      "s->node_script_phase!=3",
+      "!s->node_graph_receipt"
+    ]
+  }
+}

@@ -1,0 +1,693 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source_parent": "36eb7831fc845e111321b05988885ad3c3e92788",
+  "script_sha256": "1dee3aeaa4be82f6021bc3b58d8c241fecba632ddc23f7cabb2af153bd240002",
+  "validator_sha256": "691fbf924892179081fd9b0ed3e59e6bea95ea047df4be7aa81042123fcfa077",
+  "driver_sha256": "dd013861c6d9a6fca67a98b9b92492ee541ca6a756e97ec351af220d342c8856",
+  "scope": "structural receipt guards, exact comparison with one proven ASLR pointer range, real CLI/driver refusal and cleanup; no CPU performance experiment",
+  "positive": [
+    {
+      "name": "control-canonical",
+      "runs": 4,
+      "cases_each": 36,
+      "build_id": "84ade305d93b8deef8449c00358c1c4e92d3a79d3fa29e88903a717aabf61919"
+    },
+    {
+      "name": "control-quiet",
+      "runs": 1,
+      "cases_each": 36,
+      "build_id": "68e35b30c4561f3087db64514d50198cab9478fdc5490b80dd9895f861887609"
+    },
+    {
+      "name": "control-asan",
+      "runs": 1,
+      "cases_each": 36,
+      "build_id": "433ce318381c7a0ec5dce1df2b166508b2f252d64bdfb867ff3c79bcc5f390cf"
+    },
+    {
+      "name": "candidate-canonical",
+      "runs": 4,
+      "cases_each": 36,
+      "build_id": "dce5c6a2298dbb8fe4c39a2f9353f361899c35bd681e599621d843609323bf83"
+    },
+    {
+      "name": "candidate-quiet",
+      "runs": 1,
+      "cases_each": 36,
+      "build_id": "e96b1280114b67165a1948e1862d789bf4a63fb3c4fc0f7ad8e175122093dc23"
+    },
+    {
+      "name": "candidate-asan",
+      "runs": 1,
+      "cases_each": 36,
+      "build_id": "6b7b0fff4ba5711f8d10a4a869797d1d015b473795dc36ecd50a92e9b8362a84"
+    },
+    {
+      "name": "differential-control-canonical-1",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-control-canonical-2",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-control-canonical-3",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-control-canonical-4",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-control-quiet-1",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-control-asan-1",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-candidate-canonical-1",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-candidate-canonical-2",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-candidate-canonical-3",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-candidate-canonical-4",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-candidate-quiet-1",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "differential-candidate-asan-1",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    },
+    {
+      "name": "only_targetname_pointer_normalized",
+      "cases": 36,
+      "exact_match": true,
+      "only_normalization": "gentity_t.targetname pointer (raw record retained; exact full per-process expected-record check)",
+      "semantic_sha256": "95731c0c3362bda5043fcc2c42bbb023b4707b76786916335f36b60d01024d3d"
+    }
+  ],
+  "negative": [
+    {
+      "name": "result_schema_bool",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_case_count_bool",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_cases",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_unknown_field",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_configuration",
+      "refused": true,
+      "error": "ValueError: Wrong actual authority/build proof"
+    },
+    {
+      "name": "result_build_id",
+      "refused": true,
+      "error": "ValueError: Wrong actual authority/build proof"
+    },
+    {
+      "name": "result_actor_float",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_entity_size",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_sentient_size",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_request_size",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_pointer_bytes",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_normalization_offset",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_normalization_offset_bool",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent result schema/layout"
+    },
+    {
+      "name": "result_authority_false",
+      "refused": true,
+      "error": "ValueError: Wrong actual authority/build proof"
+    },
+    {
+      "name": "result_entity_oracle_false",
+      "refused": true,
+      "error": "ValueError: Wrong actual authority/build proof"
+    },
+    {
+      "name": "result_actor_oracle_integer",
+      "refused": true,
+      "error": "ValueError: Wrong actual authority/build proof"
+    },
+    {
+      "name": "missing_result",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate genuine ExactCurrent result"
+    },
+    {
+      "name": "duplicate_result",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate genuine ExactCurrent result"
+    },
+    {
+      "name": "missing_case",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate genuine ExactCurrent result"
+    },
+    {
+      "name": "duplicate_case",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate genuine ExactCurrent result"
+    },
+    {
+      "name": "missing_pass",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate genuine ExactCurrent result"
+    },
+    {
+      "name": "duplicate_pass",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate genuine ExactCurrent result"
+    },
+    {
+      "name": "missing_bind",
+      "refused": true,
+      "error": "ValueError: Missing actual Session bind markers"
+    },
+    {
+      "name": "case_unknown_field",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent case fields/types"
+    },
+    {
+      "name": "case_index_bool",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent case fields/types"
+    },
+    {
+      "name": "case_stack_integer",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent case fields/types"
+    },
+    {
+      "name": "case_session_ok_integer",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent case fields/types"
+    },
+    {
+      "name": "case_queries_float",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent case fields/types"
+    },
+    {
+      "name": "case_negative_counter",
+      "refused": true,
+      "error": "ValueError: Missing public Session/error/certificate evidence"
+    },
+    {
+      "name": "case_wrong_selection",
+      "refused": true,
+      "error": "ValueError: Wrong case selection/outcome"
+    },
+    {
+      "name": "case_wrong_state",
+      "refused": true,
+      "error": "ValueError: Wrong case selection/outcome"
+    },
+    {
+      "name": "case_missing_error",
+      "refused": true,
+      "error": "ValueError: Missing public Session/error/certificate evidence"
+    },
+    {
+      "name": "case_error_type",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent case fields/types"
+    },
+    {
+      "name": "case_wrong_marker",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent guard/commit outcome case 0: (1, 1, 2, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0) != (1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0)"
+    },
+    {
+      "name": "case_wrong_final_mask",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent guard/commit outcome case 0: (1, 1, 1, 7, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0) != (1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0)"
+    },
+    {
+      "name": "case_nested_count",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent guard/commit outcome case 5: (1, 0, -1, 1, 0, 2, 1, 1, 0, 1, 0, 1, 0, 0, 0) != (1, 0, -1, 1, 0, 2, 1, 1, 1, 1, 0, 1, 0, 0, 0)"
+    },
+    {
+      "name": "case_cancelled_count",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent guard/commit outcome case 5: (1, 0, -1, 1, 0, 2, 1, 1, 1, 0, 0, 1, 0, 0, 0) != (1, 0, -1, 1, 0, 2, 1, 1, 1, 1, 0, 1, 0, 0, 0)"
+    },
+    {
+      "name": "case_retired_check_missing",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent guard/commit outcome case 0: (1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0) != (1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0)"
+    },
+    {
+      "name": "case_guard_count",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent guard/commit outcome case 3: (1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 85, 2, 0) != (1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 86, 2, 0)"
+    },
+    {
+      "name": "case_wrong_callback_entered",
+      "refused": true,
+      "error": "ValueError: Wrong ExactCurrent guard/commit outcome case 3: (1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 86, 2, 1) != (1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 86, 2, 0)"
+    },
+    {
+      "name": "request_size",
+      "refused": true,
+      "error": "ValueError: Missing exact request/full record bytes"
+    },
+    {
+      "name": "request_byte_changed",
+      "refused": true,
+      "error": "ValueError: Request bytes do not match actual minted arguments"
+    },
+    {
+      "name": "request_padding_changed",
+      "refused": true,
+      "error": "ValueError: Request bytes do not match actual minted arguments"
+    },
+    {
+      "name": "request_preprovider_fabricated",
+      "refused": true,
+      "error": "ValueError: Refused pre-provider call fabricated a request"
+    },
+    {
+      "name": "normalization_numeric_byte_changed",
+      "refused": true,
+      "error": "ValueError: Entity normalization modified bytes beyond the one proven targetname pointer"
+    },
+    {
+      "name": "normalization_pointer_not_zero",
+      "refused": true,
+      "error": "ValueError: Entity normalization modified bytes beyond the one proven targetname pointer"
+    },
+    {
+      "name": "actor_hex_malformed",
+      "refused": true,
+      "error": "ValueError: Missing exact request/full record bytes"
+    },
+    {
+      "name": "sentient_hex_short",
+      "refused": true,
+      "error": "ValueError: Missing exact request/full record bytes"
+    },
+    {
+      "name": "entity_hex_short",
+      "refused": true,
+      "error": "ValueError: Missing exact request/full record bytes"
+    },
+    {
+      "name": "event_unknown_kind",
+      "refused": true,
+      "error": "ValueError: Wrong external callback trace"
+    },
+    {
+      "name": "event_bool",
+      "refused": true,
+      "error": "ValueError: Wrong external callback trace"
+    },
+    {
+      "name": "event_map_receipt",
+      "refused": true,
+      "error": "ValueError: Wrong map callback arguments"
+    },
+    {
+      "name": "event_entity_args",
+      "refused": true,
+      "error": "ValueError: Wrong entity-host validate arguments"
+    },
+    {
+      "name": "event_query_args",
+      "refused": true,
+      "error": "ValueError: Wrong actual query arguments/results"
+    },
+    {
+      "name": "event_count_mismatch",
+      "refused": true,
+      "error": "ValueError: Trace/counter mismatch"
+    }
+  ],
+  "differential_only": [
+    {
+      "name": "actor_numeric_byte",
+      "refused": true,
+      "error": "ValueError: Differential callback/request/result/error/full state mismatch"
+    },
+    {
+      "name": "sentient_numeric_byte",
+      "refused": true,
+      "error": "ValueError: Differential callback/request/result/error/full state mismatch"
+    },
+    {
+      "name": "entity_numeric_byte",
+      "refused": true,
+      "error": "ValueError: Differential callback/request/result/error/full state mismatch"
+    },
+    {
+      "name": "actual_error_text",
+      "refused": true,
+      "error": "ValueError: Differential callback/request/result/error/full state mismatch"
+    },
+    {
+      "name": "external_callback_order",
+      "refused": true,
+      "error": "ValueError: Differential callback/request/result/error/full state mismatch"
+    },
+    {
+      "name": "minted_call_identity",
+      "refused": true,
+      "error": "ValueError: Differential callback/request/result/error/full state mismatch"
+    }
+  ],
+  "native_cli": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current.exe",
+        "garbage"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current.exe",
+        "benchmark"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current.exe",
+        "--help"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current.exe",
+        "0"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current.exe",
+        "benchmark",
+        "128",
+        "read",
+        "1",
+        "legacy"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    }
+  ],
+  "driver_failures": [
+    {
+      "scenario": "wrong_zero_exit",
+      "driver_exit_code": 1,
+      "status": "failed",
+      "error": "ValueError: Missing/duplicate receipt STANCE_SESSION_BENCHMARK ",
+      "actual_step": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-q1vipwy1",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\wrong_zero_exit",
+        "exit_code": 0,
+        "wall_seconds": 0.28477610007394105,
+        "user_cpu_seconds": 0.203125,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.25,
+        "peak_working_set_bytes": 13271040,
+        "peak_pagefile_bytes": 11202560,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\wrong_zero_exit\\pair-01-read-1-legacy-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\wrong_zero_exit\\pair-01-read-1-legacy-control.stderr.log"
+      },
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\wrong_zero_exit\\report.json",
+      "report_sha256": "3b3813158fc0e13d9e38ad072fcfc24efa30422271cc8ab98d59a9687fd6fc39",
+      "private_cwds_removed": [
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-q1vipwy1"
+      ]
+    },
+    {
+      "scenario": "real_stderr",
+      "driver_exit_code": 1,
+      "status": "failed",
+      "error": "RuntimeError: Actual native benchmark failed or wrote stderr; retained logs",
+      "actual_step": {
+        "command": [
+          "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+          "-B",
+          "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\stderr_child.py",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench.exe",
+          "benchmark",
+          "128",
+          "read",
+          "1",
+          "legacy"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-bhuvguca",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\real_stderr",
+        "exit_code": 0,
+        "wall_seconds": 0.22703519999049604,
+        "user_cpu_seconds": 0.078125,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.140625,
+        "peak_working_set_bytes": 13885440,
+        "peak_pagefile_bytes": 7979008,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\real_stderr\\pair-01-read-1-legacy-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\real_stderr\\pair-01-read-1-legacy-control.stderr.log"
+      },
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\real_stderr\\report.json",
+      "report_sha256": "4fdc4f4ba874f396285b7fcf88bc24673335670f304ef04621c3eae00fa495b8",
+      "private_cwds_removed": [
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-bhuvguca"
+      ]
+    }
+  ],
+  "source_gate": [
+    {
+      "scenario": "both_candidate_inventories",
+      "driver_exit_code": 1,
+      "error": "ValueError: Exactly the declared private stance VM source must differ",
+      "actual_children": 0,
+      "resource_contexts": 0,
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\source-gate-result\\report.json",
+      "report_sha256": "797065f561e8f1cac67321f79cc1d88475d12c5a00051c63e9629eaa25a24425",
+      "copied_binaries": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\both-candidate-inventory\\control\\actor-stance-session-bench.exe",
+          "sha256": "298ff19da039824c0e68cf461efaae2dc13312a88f7c06cdd71f256b558da314"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\both-candidate-inventory\\candidate\\actor-stance-session-bench.exe",
+          "sha256": "298ff19da039824c0e68cf461efaae2dc13312a88f7c06cdd71f256b558da314"
+        }
+      ]
+    }
+  ],
+  "input_logs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\functional-01.stdout.log",
+      "sha256": "2701c15eb18eafe75501d202455601ec454ef1765de1022151982d38e51f9172",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "1e21650b42e56f7d16b4709ac73aaa81bcb62d598d2722102b1f607d55b6cb10"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\functional-02.stdout.log",
+      "sha256": "2701c15eb18eafe75501d202455601ec454ef1765de1022151982d38e51f9172",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "1e21650b42e56f7d16b4709ac73aaa81bcb62d598d2722102b1f607d55b6cb10"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\functional-03.stdout.log",
+      "sha256": "2701c15eb18eafe75501d202455601ec454ef1765de1022151982d38e51f9172",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "1e21650b42e56f7d16b4709ac73aaa81bcb62d598d2722102b1f607d55b6cb10"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\functional-04.stdout.log",
+      "sha256": "2701c15eb18eafe75501d202455601ec454ef1765de1022151982d38e51f9172",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "1e21650b42e56f7d16b4709ac73aaa81bcb62d598d2722102b1f607d55b6cb10"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-quiet\\functional-01.stdout.log",
+      "sha256": "04485aee745f85043264fd53849463614879d14df699f08ec53733e02d51b3fc",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-quiet\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "8724fd549b47fc1348e0a6c30cca82384e52ab0881e7ab6080a8ddd0d63ba6cc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-asan\\functional-01.stdout.log",
+      "sha256": "756bcb9c3e35b4f4cff48ba9f034b3f17597c5f4292f79ae290aa89d7ee284e8",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-asan\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "ee71ae2f4ba0279e4e43bbb4008f46bbe3c044862c663af26f36176c15be21dc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\functional-01.stdout.log",
+      "sha256": "2842ee4f6c19c77b417b17185ca1aaa8b11c91e72de927d2aaa9fb265628bf91",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "6aa9914d5714c25d3d61c2956f0cbf02856cdb2b7bda2070e7b09481c9f46e97"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\functional-02.stdout.log",
+      "sha256": "2842ee4f6c19c77b417b17185ca1aaa8b11c91e72de927d2aaa9fb265628bf91",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "6aa9914d5714c25d3d61c2956f0cbf02856cdb2b7bda2070e7b09481c9f46e97"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\functional-03.stdout.log",
+      "sha256": "2842ee4f6c19c77b417b17185ca1aaa8b11c91e72de927d2aaa9fb265628bf91",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "6aa9914d5714c25d3d61c2956f0cbf02856cdb2b7bda2070e7b09481c9f46e97"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\functional-04.stdout.log",
+      "sha256": "2842ee4f6c19c77b417b17185ca1aaa8b11c91e72de927d2aaa9fb265628bf91",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "6aa9914d5714c25d3d61c2956f0cbf02856cdb2b7bda2070e7b09481c9f46e97"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-quiet\\functional-01.stdout.log",
+      "sha256": "0d2f47f17e685abb9371fd8a65ff21cf9b4ff77d87a840d4b110a9645511e791",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-quiet\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "0ccdc3b49baacde2cae88ce612734e57f60e99dc5434554e63118bedd33d875a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-asan\\functional-01.stdout.log",
+      "sha256": "4c61eaef1b48cc0a88a8ad84d2e6ce0dfacdadb82a525efb655f80871a53b938",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-asan\\actor-stance-exact-current-source-manifest.json",
+      "manifest_sha256": "6fec2e179e24b2444f89955b567d766ec2111be3cea32195c0b4f9ae6853f973"
+    }
+  ],
+  "binaries": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-canonical\\actor-stance-exact-current.exe",
+      "sha256": "e885fc657fca17aefe7cecd038b058bff45ed18e3df5d4d6bdc42214f8d9e2e0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-quiet\\actor-stance-exact-current.exe",
+      "sha256": "0a17db6147759d3abc185cbc7d9c7a0bc34527ed88467764eeb833798aba243b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\control-asan\\actor-stance-exact-current.exe",
+      "sha256": "3f37d6c211fb80add42c41e189d46dd7564f49c6ca9c08b54f2205dc66bbed89"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-canonical\\actor-stance-exact-current.exe",
+      "sha256": "891c6e3898f63f13c4ae6e86c1b9bd1e0a66da0a37f22ca9970680fc340a2173"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-quiet\\actor-stance-exact-current.exe",
+      "sha256": "ac458a6d10328b53539d781e43903c544ae9f7143da125d1ee8cffe0e5f3cbbc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\exact-final\\candidate-asan\\actor-stance-exact-current.exe",
+      "sha256": "db07cf3387cab2a49deb4736712ece965d515e8a8f515ad47f2aa3c7184d6e55"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench.exe",
+      "sha256": "4a91b2f76c2407dabbfe07e378ea8153e6da33c1d6d3c31d7332156bde639e86"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\candidate\\cpu-quiet\\actor-stance-session-bench.exe",
+      "sha256": "298ff19da039824c0e68cf461efaae2dc13312a88f7c06cdd71f256b558da314"
+    }
+  ],
+  "negative_count": 55,
+  "differential_only_count": 6
+}

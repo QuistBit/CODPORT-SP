@@ -1,0 +1,81 @@
+{
+  "image": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "preferred_base": "0x20000000",
+  "registration": {
+    "row": "0x200a4acc",
+    "name": "0x20090fe0",
+    "handler": "0x20030f90",
+    "developer": 0
+  },
+  "handler": {
+    "start": "0x20030f90",
+    "end_exclusive": "0x2003104b",
+    "bytes": 187,
+    "sha256": "252b8b6a05afad3b959b7f8d7b4786bbc2280d44a53f4e3768a195d2de5e40c0"
+  },
+  "intake": [
+    {
+      "API_index": 6,
+      "slot": "0x200e9950",
+      "action": "GetConstString parameter0"
+    },
+    {
+      "API_index": 10,
+      "slot": "0x200e9960",
+      "action": "GetVector parameter1"
+    },
+    {
+      "API_index": 15,
+      "slot": "0x200e9974",
+      "action": "GetNumParam unsigned count >2"
+    },
+    {
+      "API_index": 1,
+      "slot": "0x200e993c",
+      "action": "GetInt parameter2 if count>2; else flags=0"
+    }
+  ],
+  "allocation": {
+    "callee": "0x20045fa0",
+    "classname_field": "0x12e",
+    "origin_fields": [
+      "0xe0",
+      "0xe4",
+      "0xe8"
+    ],
+    "flags_field": "0x130",
+    "flags_before_initializer": true,
+    "class_dispatcher": "0x200414d0"
+  },
+  "return": {
+    "on_success": "API21 at0x200e998c(entity word+6,class0); normal entity object ref, reuses E0080",
+    "on_failed_class_dispatch": "ConstString conversion API90 -> formatter0x2004ad70 -> error API45; complete nonlocal cleanup not qualified"
+  },
+  "caller": {
+    "archive": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+    },
+    "member": "maps/_load.gsc",
+    "bytes": 45878,
+    "sha256": "b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff",
+    "line": 1382,
+    "classname": "item_ammo_stielhandgranate_open",
+    "argument_count": 3,
+    "origin_shape": "self origin plus vector offset",
+    "flags_integer": 1,
+    "source_comment": "suspended",
+    "console_module_identity": "source correlation from E0084; console unqualified"
+  },
+  "scope": [
+    "Static registered handler control flow; no new native execution or complete class-dispatch reconstruction",
+    "No exactly-three cap or script-class-only whitelist in this handler; GetInt coercions and VM argument evaluation remain separate",
+    "No claim that all classes/flags are currently reconstructed in the port"
+  ],
+  "review_tool": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+}

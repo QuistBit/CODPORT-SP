@@ -1,0 +1,143 @@
+{
+  "id": "X59",
+  "status": "INTERRUPTED",
+  "task": "Установить, допускает ли состояние контроллера карты передачу управления обычной задаче движения при ещё не начавшемся первом положительном интервале времени.",
+  "technical_iteration": "X59 · E0661 /0659",
+  "owner": "animation",
+  "branch": "optimization/sp-xanim-events",
+  "base_sha": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+  "last_verified_commit": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+  "worktree_at_interruption": "На границе последней операции перед остановкой незакоммиченных файлов не отмечено.",
+  "changed_files": [],
+  "last_completed": "После X58 выполнено восстановление X59. Следующий этап остановлен до получения результата.",
+  "last_operation": {
+    "bytes": 282061,
+    "exit_code": null,
+    "finding": "Контрольная точка специалиста",
+    "head": "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+    "kind": "local",
+    "observed_utc": "2026-12-18T01:09:48.770337+00:00",
+    "operation": "X59 stopped",
+    "path": "build/worker/history/CHECKPOINT-fd1a4d5b477474fef3e374449199a8f557244d6f36ddf099bcd5a46282100b3c.json",
+    "sha256": "fd1a4d5b477474fef3e374449199a8f557244d6f36ddf099bcd5a46282100b3c",
+    "state": "stopped"
+  },
+  "interrupted_session": {
+    "attribution": "CHECKPOINT",
+    "end": "2026-12-18T01:05:41.000Z",
+    "id": "X59",
+    "marker": "2026-12-18T01:05:15.630205+00:00",
+    "owner": "animation",
+    "start": "2026-12-18T01:04:56.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/coordination/work/x58/README.md",
+    "build/worker/logs/x59-stop-202d88e579394f96a3b4e8b1409ee2c1.txt",
+    "build/native-game-runtime/iteration-0659/X59_STATUS.txt",
+    "docs/coordination/BLOCKERS.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0657/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md"
+  ],
+  "logs": [
+    "build/worker/history/CHECKPOINT-0807ddb837717e2a39eb48cf8aa9844beb35b7a0e3cbf387977e3290cc305e23.json",
+    "build/worker/history/CHECKPOINT-fd1a4d5b477474fef3e374449199a8f557244d6f36ddf099bcd5a46282100b3c.json",
+    "build/worker/logs/x59-stop-202d88e579394f96a3b4e8b1409ee2c1.txt",
+    "build/native-game-runtime/iteration-0659/X59_STATUS.txt"
+  ],
+  "checks": [
+    "В X58 записан ранний отказ. У X59 подтверждены только восстановление с кодом 0 и отдельная запись об остановке. Подтверждения запуска или завершения обычной задачи нет."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "23a405d381567a65ae8fc85cc2ec9f7d3f562ef53c6f37592f66bf5a06fe57ba",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Различены ли в имеющихся материалах готовность очереди и наступление положительного интервала?",
+  "dependencies": [
+    "Владение контроллером MAP и срок его жизни",
+    "Номер поколения Session и время VM",
+    "Очередь событий и переход между сценарным действием и обычным Think"
+  ],
+  "blockers": [
+    "Не установлены допустимость передачи, сохранность очереди, исход ожидающей задачи и момент первого законного продолжения на карте."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "Нулевое поколение препятствует показанному пути VM. Прямой вызов с временным владельцем подтверждён для бегуна Training. Вызов take_locomotion у Actor 178 на Pathfinder не доказан. Срок AI в 1150 мс не означает такой же nextthink. Поколение 1 на 1200 мс получено отдельно. Причинная связь со сбоем на 24800 мс не установлена.",
+      "references": [
+        {
+          "blob": "05b472db898a28aa601bb7ef23b2c2abe53b3ed1",
+          "bytes": 7500,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 36,
+          "kind": "public",
+          "line": 36,
+          "path": "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+          "range_sha256": "2a291908819645a74594cdd0b883f3369f6f0c92ef1ac847bfde7449ae211f93",
+          "sha256": "364f4fbb0336b723d5a7da6899d37be7e2cc01e55da0b123fd2b69c79f3ccede",
+          "symbol": "!map->receipt||!map->current||!r->r237_frame_gen"
+        },
+        {
+          "blob": "301b8c47eb2db3d4af7635578c9f68b22639e9cd",
+          "bytes": 69956,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 793,
+          "kind": "public",
+          "line": 777,
+          "path": "src/game/gsc_host/g_cod1_training_turret_host.inc",
+          "range_sha256": "25467dbe72ac9c58a13f01f11a140e58ee5c3e48459f13cb65ef906452ce80ee",
+          "sha256": "19f8f8847745bdc18e41655832a3e9c210500bd5b40b99cef6624fa756c9fc87",
+          "symbol": "if(runner->published){"
+        },
+        {
+          "blob": "c2acd31adbcf0151309bdec34535227c60c1d8b0",
+          "bytes": 9572,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 178,
+          "kind": "public",
+          "line": 121,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/ENTRY.json",
+          "range_sha256": "a4d203147378303703d0b2eeef915164d9e5cbdafe490bbae66df2752e97d94a",
+          "sha256": "cdf38a77259bb15e1cdf60c1f38936bc3923ac7940eec645aaa825c68a9b2772",
+          "symbol": "\"due\": 1150,"
+        },
+        {
+          "blob": "33307c0b8daf793ab0ed435311e6b322a6e2db7d",
+          "bytes": 13722,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 25,
+          "kind": "public",
+          "line": 25,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0662/README.md",
+          "range_sha256": "5bbced5f1d6613e2766cb37eba4f5aee7db54afff4afd12d7cf5c978c1c4e05b",
+          "sha256": "059e9e802219896de6afed59fc906eeef1551a9ac36ef96a2b2afac314f9262e",
+          "symbol": "До и после визита сохранены прямой INIT и отсутс"
+        },
+        {
+          "blob": "fb26991ac8561beff2f463f0af8cf168fd197279",
+          "bytes": 13491,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 13,
+          "kind": "public",
+          "line": 9,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0653/README.md",
+          "range_sha256": "002134e60a9aca908e265a42433cc99492ae6355150913dffefc7a450cac64f8",
+          "sha256": "893a3f9f72522b568607abe454a104025011fe6ddf5f7f6f2df49c8fcd457601",
+          "symbol": "Сценарий вернулся в 1150 мс. На кадре 20 в 1200 "
+        }
+      ],
+      "remaining": "Один владелец от первого срока до первого положительного интервала. Доказать сохранность решения и число стартов.",
+      "line": 267
+    }
+  ]
+}

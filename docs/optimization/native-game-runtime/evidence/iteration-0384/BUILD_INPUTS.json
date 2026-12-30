@@ -1,0 +1,119 @@
+{
+  "parent": "bd28455e2c03251a0e322e3c71919bf844502ee1",
+  "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "candidate_source_inputs": 1900,
+  "changed_input_raw_bytes": {
+    "src/game/g_missile.c": {
+      "bytes": 47155,
+      "sha256": "ebf70d6cc3944a49929cb6ab8c35e157009b82b8a231d40bf8bd9b01373c409f"
+    },
+    "src/game/g_cod1_native_grenade.h": {
+      "bytes": 5549,
+      "sha256": "6bd3ed9679f239e78b5ffd37f07f13ef66f5685c62f84a54a3474b50a1cbbf4d"
+    },
+    "src/game/g_cod1_native_grenade.inc": {
+      "bytes": 13556,
+      "sha256": "48c90303c3384e9e64c2ca6629c62641c16a457301b597ab0146ebd4dd1199f5"
+    },
+    "src/game/g_cod1_native_grenade_forecast.inc": {
+      "bytes": 15779,
+      "sha256": "8e25e0f7b8a941b6861075b3031ebd91aae879bdb091c552400ee6bc5aa7d49a"
+    },
+    "src/game/g_cod1_native_grenade_step.inc": {
+      "bytes": 5772,
+      "sha256": "3db360d3b6eaf912b7e19f60427d31e49d2b58cf8971ade352904279f8ef4224"
+    },
+    "src/game/g_cod1_native_grenade_terminal.inc": {
+      "bytes": 9363,
+      "sha256": "9c6e3082eed2b68b02a53af33129ec3a8d3ff8d379fc160b5675b9106ea29e03"
+    },
+    "src/game/g_cod1_native_grenade_held.inc": {
+      "bytes": 6968,
+      "sha256": "b51fed1611864436b1c704439d3663ff2b2b63c5bf5f0e1482a05691ffffc23d"
+    },
+    "src/game/g_cod1_actor_grenade.h": {
+      "bytes": 2217,
+      "sha256": "b3f3de20f54912448c88af9f57e9f40c5ac15d0793820d125f316f1f85f3f4ac"
+    },
+    "src/game/gsc_host/g_cod1_actor_grenade.inc": {
+      "bytes": 41500,
+      "sha256": "d97028caab2ead9a672a1d62e9ef98ae97f42b4e38ca9438a2eb480ebcc20ba6"
+    }
+  },
+  "retail_weapon_rows_distinct": 8,
+  "held_cases_per_configuration": 9,
+  "bounce_regression_cases_per_configuration": 14,
+  "game": {
+    "units": 60,
+    "project_count": 1025,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 155780,
+      "sha256": "2e691671921fae5ad4de7fdb1685a88f75a7161b579e2bae70157a95322ac754"
+    },
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "abi": 78,
+    "dll": {
+      "bytes": 4134912,
+      "sha256": "c420ae3ba802dece36b073a5ae09df48698d3d54a43b3f9a4e3c19f581ea6000"
+    }
+  },
+  "components": {
+    "turn-plain": {
+      "units": 1,
+      "project_count": 44,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 6905,
+        "sha256": "60cd9619f135aeaba1f6a67b79d7902bac98dc82cbda0894a5f4cfd6615f3c49"
+      },
+      "binary": {
+        "bytes": 38912,
+        "sha256": "e76dd715190239bde5b6076a8761351d9a80d1ec5308c87e8991cb255ac432f9"
+      }
+    },
+    "turn-asan": {
+      "units": 1,
+      "project_count": 44,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 6905,
+        "sha256": "60cd9619f135aeaba1f6a67b79d7902bac98dc82cbda0894a5f4cfd6615f3c49"
+      },
+      "binary": {
+        "bytes": 91136,
+        "sha256": "707494d859e8145c57be2a7c67336fa16576a0eefaf463ab57544c1fd344bf32"
+      }
+    },
+    "bounce-plain": {
+      "units": 1,
+      "project_count": 56,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 8835,
+        "sha256": "e2e69c126cc8387965392f23a3a12718e5feed3e1542770b672cc6262673244d"
+      },
+      "binary": {
+        "bytes": 71680,
+        "sha256": "25caa5aad8b5bb8b6a9ba7558f424f487b071087c5263e28437ca9129a90f901"
+      }
+    },
+    "bounce-asan": {
+      "units": 1,
+      "project_count": 56,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 8835,
+        "sha256": "e2e69c126cc8387965392f23a3a12718e5feed3e1542770b672cc6262673244d"
+      },
+      "binary": {
+        "bytes": 162816,
+        "sha256": "8181020021f2766bdf64fdb85690f49c08ab3e50d52476fac9eaef2a1fa609d1"
+      }
+    }
+  },
+  "game_rerun": false,
+  "hardware_game_fps": null
+}

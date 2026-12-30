@@ -1,0 +1,186 @@
+{
+  "iteration": 149,
+  "experiment": "E0151",
+  "parent": "afe87026d7346d6c91f0b93ec5b2e911e474cb3e",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "production_changed": false,
+  "proposal_changed": false,
+  "retained_candidate_src_tree": "3693b608c03ba5414c7b46c609015ed752076308",
+  "contract": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0149\\native-event-contract.json",
+    "bytes": 5428,
+    "sha256": "1b006760d1f274332a436e131e8f33f37b89642d05168a363f211c6168372b78"
+  },
+  "native_probe": {
+    "status": "passed",
+    "source": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0149\\native_event_probe.c",
+      "bytes": 6063,
+      "sha256": "90c445d51e37a24916aeeb1a4838d72e29f8ddce80bba238e4ada0da41021b2c"
+    },
+    "runner": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0149\\run_native_event_probe.py",
+      "bytes": 1820,
+      "sha256": "27af18dcc23f14befe0b8caa6d6a73607d316eb045e0f3d67d5fef03c2715184"
+    },
+    "originals": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+        "bytes": 737280,
+        "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+      },
+      {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll",
+        "bytes": 462848,
+        "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b"
+      }
+    ],
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/W4",
+          "/O2",
+          "/Oy-",
+          "/MT",
+          "/std:c11",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0149\\native_event_probe.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event\\test.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event\\",
+          "/link",
+          "/BASE:0x10000000",
+          "/DYNAMICBASE:NO",
+          "/FIXED"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.466511500068009,
+        "user_cpu_seconds": 0.515625,
+        "kernel_cpu_seconds": 0.234375,
+        "cpu_seconds": 0.75,
+        "peak_working_set_bytes": 26976256,
+        "peak_pagefile_bytes": 20160512,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event\\compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event\\compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event\\test.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.06913710001390427,
+        "user_cpu_seconds": 0.0,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.03125,
+        "peak_working_set_bytes": 6930432,
+        "peak_pagefile_bytes": 2043904,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event\\run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event\\run.stderr.log"
+      }
+    ],
+    "result": "PASS producer=96 cursor=146 original event transitions digest=bef4d4614e21ccf2\n"
+  },
+  "supervisor": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0149\\run_native_event_probe.py",
+      "--repo-root",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime",
+      "--game-dll",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+      "--cgame-dll",
+      "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/cgamex86.dll",
+      "--build-dir",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\event"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\supervisor",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 180,
+    "owned_child_reaped": true,
+    "wall_seconds": 1.9956960999406874,
+    "user_cpu_seconds": 0.171875,
+    "kernel_cpu_seconds": 0.25,
+    "cpu_seconds": 0.421875,
+    "peak_working_set_bytes": 24965120,
+    "peak_pagefile_bytes": 14888960,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\supervisor\\event.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0149\\supervisor\\event.stderr.log"
+  },
+  "unchanged_proposals": [
+    {
+      "iteration": "0124",
+      "manifest_sha256": "07c16f42a6b80f52c5414fe519ccfe1317b831cf977cb6b1d558c955af38822a"
+    },
+    {
+      "iteration": "0133",
+      "manifest_sha256": "966a9fe36bee17c28dbf434ac55af8da1e7b2930b28f14fb0b7fdb8c79e80933"
+    },
+    {
+      "iteration": "0134",
+      "manifest_sha256": "ca5fcc485e68af8b00d7965350545d31bdb4cca5b3214a1f0f1c9217d8c3fb84"
+    },
+    {
+      "iteration": "0137",
+      "manifest_sha256": "7c0223b66bad0b4ec5d7548021606046a3dc5bd8fe87d78443c9776cbd5c3cb8"
+    },
+    {
+      "iteration": "0139",
+      "manifest_sha256": "6fe257d77ed9f134aa9c54e064a49a0be3cb3a9ca921fb8628ba471abb94bf5b"
+    },
+    {
+      "iteration": "0140",
+      "manifest_sha256": "d8921bb771af6180d380fbc6e0cab67f1ec6930165f0611f95ddccfe973fc776"
+    },
+    {
+      "iteration": "0141",
+      "manifest_sha256": "64afb2ff3d55b1f0adb3789c4c20770b0c39ef48336c53b8cede160f61a21eda"
+    },
+    {
+      "iteration": "0142",
+      "manifest_sha256": "dae09f453ce031a1db639ac36692119efa9f1a83d03e85e119829fafb0a010d6"
+    },
+    {
+      "iteration": "0143",
+      "manifest_sha256": "f3a5cc64d15945c35657bc4445463f049a08f6228dc97b850386a65102d855c0"
+    },
+    {
+      "iteration": "0144",
+      "manifest_sha256": "94ccc91f37bdb29ec5c0a6a84f3a435cdec967bd1dbeb560d024b3c79fa29817"
+    },
+    {
+      "iteration": "0145",
+      "manifest_sha256": "0d14f67617e3b8ee8f6e49c54a930a3ff69567500692be83b02a5234165eda61"
+    },
+    {
+      "iteration": "0147",
+      "manifest_sha256": "89169d87dd7b5f74e3b72d23b88ef862bc8507bee11eea7cb2357648cc0c95d1"
+    },
+    {
+      "iteration": "0148",
+      "manifest_sha256": "3cd11f51feb265c4a0845f65b0d0d2b5f0873383c48a5326d79400cbab5c3651"
+    }
+  ],
+  "user_archive": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\outputs\\CODPORT-SP-E0138-905ad91-GAME-update.zip",
+    "bytes": 1905678,
+    "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+  },
+  "production_build": "REUSED_UNCHANGED_E0150_GAME_AND_E0149_ENGINE_CGAME_UI",
+  "ASan": "Original code not instrumented; no production edit",
+  "game_runs": 0,
+  "performance_claim": false,
+  "next": "Implement native common event producer/caller and explicit stable CG event argument/cursor scope; preserve ownership and parameter restoration. If altering entity counter transport, first qualify only original packed entity decoder/descriptor: PS+0x74 bits32 is not entity+0x84 evidence. Do not repeat qualified original producer/cursor/selector/clock/math probes."
+}

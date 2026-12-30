@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "experiment": "E0044",
+  "status": "passed",
+  "source_parent": "55ebfe5ed75df0c6fe2cd614bfd23b8906633708",
+  "production_src_tree": "e370a91fbdd0a1867ff5d4a0568aaa389c631a68",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0042\\protocol\\protocol.json",
+    "bytes": 36569,
+    "sha256": "2047bbbede319c484e1b45ff69a1dd66baf6d930911d3312a871a1b42f882100"
+  },
+  "totals": {
+    "positive_groups": 192,
+    "output_mutation_rejections": 40,
+    "generated_input_rejections": 12,
+    "invalid_CLI_exit2": 4,
+    "semantic_comparisons": 6
+  },
+  "comparisons": [
+    {
+      "left": "control-plain",
+      "right": "control-asan",
+      "kind": "all semantic fields",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "passed": true
+    },
+    {
+      "left": "candidate-plain",
+      "right": "candidate-asan",
+      "kind": "all semantic fields",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "passed": true
+    },
+    {
+      "left": "control-plain",
+      "right": "candidate-plain",
+      "backend": "legacy",
+      "kind": "all3 R211 case rows",
+      "excluded": [],
+      "passed": true
+    },
+    {
+      "left": "control-plain",
+      "right": "candidate-plain",
+      "backend": "stack",
+      "kind": "all3 R211 case rows",
+      "excluded": [],
+      "passed": true
+    },
+    {
+      "left": "control-asan",
+      "right": "candidate-asan",
+      "backend": "legacy",
+      "kind": "all3 R211 case rows",
+      "excluded": [],
+      "passed": true
+    },
+    {
+      "left": "control-asan",
+      "right": "candidate-asan",
+      "backend": "stack",
+      "kind": "all3 R211 case rows",
+      "excluded": [],
+      "passed": true
+    }
+  ]
+}

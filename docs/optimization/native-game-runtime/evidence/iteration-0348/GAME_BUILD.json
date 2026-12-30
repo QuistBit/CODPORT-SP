@@ -1,0 +1,97 @@
+{
+  "platform": "MSVC x86",
+  "game_build": {
+    "status": "PASS",
+    "translation_units": 60,
+    "warnings": 2090,
+    "C4013": 0,
+    "scope": "Native GAME binary with map hint owner. Planning is exercised by paired fixture."
+  },
+  "component": {
+    "launch_setup": 6,
+    "retail_route_comparisons": 27,
+    "port_owner_refusals": 3,
+    "tested_map_count": 4,
+    "authored_hint_count": 93,
+    "plain_asan_same_parsed_receipts": true
+  },
+  "abi": {
+    "receipt": "GAME=78 CGAME=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0",
+    "abi_probe": {
+      "bytes": 117248,
+      "sha256": "730384a43eaaa6839f7bfd2453d8da69325c2429d1e2c1101ab0665baac64d05"
+    },
+    "reused_cgame": {
+      "bytes": 1221632,
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+    }
+  },
+  "raw_compiler_inputs": {
+    "candidate-src/src/game/g_spawn.c": {
+      "bytes": 46679,
+      "sha256": "5ca97887f9e531c43ec050c9e44ce9495a24605db3f71c5b14df94ed630ddf5f"
+    },
+    "candidate-src/src/game/g_cod1_grenade_hints.h": {
+      "bytes": 340,
+      "sha256": "928b189ac1f279570c2b582a70c7bd5a69969ea48576de4c1f2f4b0ecc6c055e"
+    },
+    "candidate-src/src/game/g_cod1_grenade_hints.inc": {
+      "bytes": 2476,
+      "sha256": "ff42fbdb140ed9860b5bba06e3d4cfc20b004528a699f61b1ead3958c8a30a8f"
+    },
+    "candidate-src/src/game/gsc_host/g_cod1_actor_grenade_arc.h": {
+      "bytes": 13410,
+      "sha256": "15fbc8de3fffe591b96fae0c46e3ce5f9ca13f4802bf3fc341a05d2f70b4484b"
+    },
+    "grenade_route_probe.c": {
+      "bytes": 8285,
+      "sha256": "90e45a643aceab4dc616f883f9ab847d70417bb590050854f02973478197406a"
+    },
+    "grenade_map_fixture.c": {
+      "bytes": 2490,
+      "sha256": "f1191b50650817bfefd6420799b148e55a44ca0f814bfd14c7479f72f847c200"
+    },
+    "paired_game_stubs.c": {
+      "bytes": 159,
+      "sha256": "1e14ec63b33e0c619b4f18f344903527b4b26786535e6bb1cdabc8ab96563840"
+    },
+    "paired_box_sight_sections.inc": {
+      "bytes": 1498,
+      "sha256": "97b872bd7a0a604d0f5c0717fb23ed73a5aeffd8b8cb61f8d611c0400aa809e8"
+    },
+    "server_sight_sections.inc": {
+      "bytes": 5024,
+      "sha256": "5f43c8c372a5c9347bf1d2b4fef1a4ade0e07c78eff21e04cbbcd313303f6deb"
+    },
+    "spawn_grenade_dispatch.inc": {
+      "bytes": 192,
+      "sha256": "0bf4d448214722939ae00115ca4aeb9e811dcd3f64d1b3dfff773cb51a5febe0"
+    }
+  },
+  "raw_build_outputs": {
+    "g_spawn.obj": {
+      "bytes": 532940,
+      "sha256": "c4c6452f2ecbf5ee7a3feea4d1480e63ebe30fb99cef985fa32c146bb3b7a57f"
+    },
+    "grenade_map_fixture.obj": {
+      "bytes": 8912,
+      "sha256": "924a8892566f3592c72835cf237816c85d3854ba27b3f170cd58b08f8713be89"
+    },
+    "grenade_map_fixture_asan.obj": {
+      "bytes": 37627,
+      "sha256": "3eb46b865023f19c666148e087a95b6f1a4914a1037787b82f80c68a8a0ae384"
+    },
+    "grenade_route_probe.exe": {
+      "bytes": 157184,
+      "sha256": "f75335bcda1b76aa620eb3d49351424a180981db83fb94e953d1a85435529970"
+    },
+    "grenade_route_probe_asan.exe": {
+      "bytes": 552960,
+      "sha256": "f54be4efc563eba1cb78add2393dd198b84a1ff970ef6f60c656986d1904bb49"
+    },
+    "game-abi78/bin/qagamex86.dll": {
+      "bytes": 4080128,
+      "sha256": "4e40b962aedc835e860613aa93afc630f5e329bda4de396adf5c9af180a9f1d3"
+    }
+  }
+}

@@ -1,0 +1,653 @@
+"""Verify INIT and state-9 gaze through the real GAME review and XAnim journal.
+
+External Session, entity allocation, link and clip lookups are controlled peers.
+Use the real scripted stack, active record, named tracks and trigger proof.
+"""
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+BASE = ROOT / "src/game"
+
+CHECK = r"""
+#include <assert.h>
+#include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "cod1_gsc/gsc_fixture.h"
+#include "cod1_xanim_commands.h"
+#include "cod1_actor_scripted_record14.h"
+#include "g_cod1_actor_scripted_prefix.h"
+#include "bg_cod1_actor_look14.h"
+#define G_Printf(...) ((void)0)
+enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=14,BODY=13,FACE=12,NATIVE_TRIGGERS=4 };
+static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT]={
+ {0,5,0},{0,0,0},{0,2,0},{0,2,0},{0,3,0},{2,0,0},{2,0,0},
+ {3,0,0},{3,0,0},{4,0,0},{4,0,0},{4,1,0},{11,0,0},{0,0,0}
+};
+static struct {char name[48];}cod1GenericNames[C1GA_COUNT];
+static c1agf14Topology_t topology;
+static c1anm14Metadata_t metadata;
+typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex,sentientIndex;} cod1ActorLease_t;
+typedef struct {uint64_t ownerIdentity,serial,pending[C1GA_COUNT],generation[C1GA_COUNT];
+ int pendingTick[C1GA_COUNT];unsigned nameCount;c1afl14State_t flags[C1GA_COUNT];} Notes;
+typedef struct {unsigned ordinal;char text[64];} Name;
+typedef struct {cod1ActorLease_t lease;int tick,used,detachedMG;uint64_t revision,runtime,catalog;
+ Notes*notify;c1atl14Node_t*nodes;Name*names;unsigned lookCells[16];} C1GARecord;
+#include "gsc_host/g_cod1_actor_pose_read.h"
+typedef struct {int selected,done,open,count,nextNote,poisoned,scripted,tick,gameFrame,suppressed;
+ uint64_t frame,identity,runtime,catalog;cod1ActorLease_t lease;} C1FaceFrame;
+@owners@
+typedef struct {
+ int alive,initialized,nativeDataInitialized,dataInitialized,modelBusy,modelMethodBusy,scriptStateBusy;
+ struct{int busy;}spatial;
+ struct{int busy,present;}dobj;
+ struct{int mounted,currentStack[2],currentTop,claimedNode40;}turretMount;
+ struct{int top,stack[2],command_count;}critical;
+ struct{int active;uint64_t receipt;GscEntityRef enemy;}combat;
+ struct{int assigned;uint64_t assignment;}goal;
+ uint64_t goalGraphReceipt,positionAssignment;
+ struct{uint64_t frame,goal;int source;struct{uint64_t selection,frame,tree,registration;}push;}mapPath;
+ cod1ActorScriptedController_t scriptedController;
+ cod1ActorScriptedAux_t scriptedAux;
+} cod1ActorRecord_t;
+typedef struct {struct{unsigned node0040;}rawGoal;int claimGraph,enemyKnown;GscEntityRef enemy;}cod1SentientRecord_t;
+static cod1SentientRecord_t cod1Sentients[1];
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int EntityLinkScripted(const cod1ActorRecord_t*a){return a->scriptedAux.link==FRESH_LINK_UNATTACHED;}
+static struct {int busy;}cod1ControllerOperation,cod1NormalOperation,cod1NormalUpdate,actorStop;
+static struct {uint64_t revision;}cod1ScriptedResources={41};
+static struct {unsigned order[C1GA_COUNT];}cod1GenericSourceOrder;
+static C1NormalRecord body,other,*cod1NormalRecords[1];
+typedef struct {uint64_t identity;c1XAnimTree_t tree;} C1ActorXAnim;
+typedef struct {unsigned frames,notes,frequencyBits,flags,serial;} C1MapClipRead;
+typedef struct {cod1ActorLease_t lease;const C1ActorPoseRead*triggerPose;
+ const GscActorAnimationRequest*q;const GscActorLookRequest*lookNodes;
+ int(*current)(void*);void*ctx;int now;
+ struct{uint64_t instance,space;}view;C1MapClipRead clips[6];} C1ActorMapCommand;
+typedef struct {uint64_t epoch,lease;int tick;} C1ActorLookClock;
+static C1ActorLookClock cod1ActorLookClocks[1];
+static cod1ActorRecord_t cod1Actors[1];
+static C1GARecord cod1GenericActors[1];
+static C1ActorXAnim cod1ActorXAnim[1];
+static C1FaceFrame cod1FaceFrames[1];
+static struct {uint64_t epoch,revision;int busy;const c1anm14Metadata_t*metadata[C1GA_COUNT];}cod1LocoResources={5,11};
+static struct {int time,framenum,previousTime;}level={750,11,700};
+static struct {struct {uint64_t record,tree;struct {uint64_t selection;}queued;}projection[1];}cod1MapTrees;
+static struct {uint64_t id,program;}cod1GenericMapOwner={82,31};
+static struct {int busy;}cod1ActorLookOperation;
+static struct {int integer;}g_debugMove;
+static struct {C1GARecord*record;C1ActorXAnim*owner;uint64_t frame;}cod1ActorReserve;
+static struct {const void*session;uint64_t generation,id,epoch;int now;}bucket,*gscMapTriggerBucket;
+static cod1ActorReadPhase_t phase;
+static int settled,invalid,inside,callCount,fault,cod1LocoStage;
+static uint64_t cod1EntityEpoch=5;
+static C1MapClipRead clips[C1GA_COUNT];
+static Notes notes;
+static Name names[C1GA_COUNT];
+static c1atl14Node_t nodes[C1GA_COUNT];
+static const cod1ActorLease_t lease={{5,192,1},19,0};
+static int ActorLeaseValid(const cod1ActorLease_t*l){return !memcmp(l,&lease,sizeof(lease));}
+static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ *l=lease;return cod1Actors->alive&&!memcmp(e,&lease.entity,sizeof(*e));}
+static int G_Cod1ActorReserveSettled(void){return settled;}
+int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*p){*p=phase;return 1;}
+static int ActorMapOutsideClock(void){return !inside;}
+static int ActorMapClipRead(unsigned n,uint64_t epoch,C1MapClipRead*out){
+ if(!n||n>=C1GA_COUNT||epoch!=5||cod1GenericDefinitions[n].children)return 0;
+ *out=clips[n];return out->frames!=0;
+}
+@names@
+static int ActorGenericBinding(const GscAnimationLengthRequest*q,uint64_t rt){
+ return q->runtime_identity==rt&&rt==51&&q->ordinal&&q->ordinal<C1GA_COUNT;
+}
+static GscActorAnimationRequest issued,expected;
+static C1ActorMapCommand command;
+static int current(void*);
+static int ActorMapCommandCurrent(C1ActorMapCommand*m,const GscActorAnimationRequest*q,
+ const cod1ActorLease_t*l,int(*cb)(void*),void*ctx){
+ return !invalid&&m==&command&&q==&issued&&!memcmp(q,&expected,sizeof(*q))&&
+        cb==current&&ctx==&command&&ActorLeaseValid(l)&&m->now==level.time;
+}
+static uint64_t sideSerial;
+uint64_t MapSessionSideTask(const GscActorAnimationRequest*q,int(*cb)(void*),void*ctx,uint64_t serial,int take){
+ assert(take==0||take==1);
+ return q==&issued&&cb==current&&ctx==&command&&serial==lease.serial?sideSerial:0;
+}
+static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
+ return a->scriptedController.actorSerial==serial&&!cod1NormalRecords[0]&&
+  a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+  !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4;
+}
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return ActorLeaseValid(l)&&a->goal.assignment&&a->goalGraphReceipt;
+}
+#define ActorDeathLifetime(a) 0
+#define ActorMapMountedPhysical(l) 0
+#define ActorMapTreeForLease(l) (ActorLeaseValid(l)?&cod1ActorXAnim->tree:NULL)
+#define ActorReserveProjection(r) 1
+#define G_Cod1GscMapPathPartial(...) 0
+#define ActorMapTriggerFaceEdit(...) (abort(),0)
+#define ActorMapTriggerPathEdit(...) (abort(),0)
+#define ActorMapPathReview(...) (abort(),0)
+#define ActorMapFacialCurrent(...) (abort(),0)
+#define ActorMapPathCommandCurrent(...) (abort(),0)
+#define ActorMapPredictionEdit(...) (abort(),0)
+#define ActorReserveExchange(...) (abort(),0)
+#define ActorLocomotionReady(...) (abort(),0)
+#define ActorScriptedClockSelected(i) (cod1FaceFrames[i].selected&&cod1FaceFrames[i].scripted)
+#define ActorGenericNamedPending(r) 0
+#define ActorXAnimStageCommand(...) (abort(),0)
+#define C1AGFL14_Select(...) (abort(),0)
+#define C1AGFL14_Set(...) (abort(),0)
+#define ActorGenericClearUnnamed(...) (abort(),0)
+#define ActorLocomotionClosure(...) (abort(),0)
+@production@
+static int current(void*ctx){
+ C1MapLookBlend nested={0};
+ cod1ActorScriptedController_t*c=&cod1Actors->scriptedController;
+ assert(ctx==&command&&cod1MapReview&&cod1GenericOperation.busy&&cod1GenericOperation.commandGuard);
+ assert(!ActorMapBlendCommand(&command,0,&nested));
+ ++callCount;
+ switch(fault){
+ case 0:break;
+ case 1:return 0;
+ case 2:++c->revision;break;
+ case 3:++c->initTask;break;
+ case 4:++phase.generation;++bucket.generation;break;
+ case 5:phase.nativeStage=0;break;
+ case 6:gscMapTriggerBucket=NULL;break;
+ case 7:++cod1ActorLookClocks->tick;break;
+ case 8:++cod1FaceFrames->frame;break;
+ case 9:++cod1FaceFrames->nextNote;break;
+ case 10:++cod1Actors->mapPath.frame;break;
+ case 11:++notes.serial;break;
+ case 12:++notes.pending[issued.animation[0].ordinal];break;
+ case 13:++cod1GenericActors->lookCells[1];break;
+ case 14:++cod1GenericActors->revision;ActorMapFaceProject(0);break;
+ case 15:++cod1ActorXAnim->tree.revision;ActorMapFaceProject(0);break;
+ case 16:++clips[1].serial;break;
+ case 17:settled=0;break;
+ case 18:invalid=1;break;
+ case 19:++issued.scalar_bits[0];break;
+ case 20:++cod1LocoResources.revision;break;
+ case 21:++cod1MapTrees.projection[0].record;break;
+ case 22:++cod1MapTrees.projection[0].tree;break;
+ case 23:++cod1GenericActors->lease.entity.generation;break;
+ case 24:++cod1Actors->turretMount.mounted;break;
+ case 25:++c->selectionSerial;break;
+ case 26:++c->currentSource;break;
+ case 27:++cod1ActorLookOperation.busy;break;
+ case 28:++inside;break;
+ case 29:++cod1FaceFrames->suppressed;break;
+ case 30:++cod1GenericActors->notify->ownerIdentity;break;
+ case 31:++clips[issued.animation[0].ordinal].serial;break;
+ case 32:++body.revision;break;
+ case 33:other=body;cod1NormalRecords[0]=&other;break;
+ case 34:++cod1Actors->scriptedAux.revision;break;
+ case 35:++body.mapSelection;++c->selectionSerial;break;
+ case 36:++c->lastSelectionFrame;break;
+ case 37:++body.updated;break;
+ case 38:++body.mapRegistration;break;
+ case 39:++body.mapSlot;break;
+ case 40:++body.mapIdentity;break;
+ case 41:++cod1MapTrees.projection[0].queued.selection;break;
+ case 42:++cod1Actors->critical.command_count;break;
+ case 43:++actorStop.busy;break;
+ case 44:++cod1NormalUpdate.busy;break;
+ case 45:++cod1NormalOperation.busy;break;
+ case 46:++cod1ControllerOperation.busy;break;
+ case 47:++body.value.origin[0];break;
+ case 48:++notes.pending[BODY];break;
+ case 49:++notes.pending[FACE];break;
+ case 50:++body.endFrame;break;
+ case 51:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,BODY)->server.goalWeight=.25f;break;
+ case 52:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,FACE)->flag.cursor=0;break;
+ case 53:C1XAnimEdit(&cod1GenericOperation.commandGuard->tx,0)->client.rate=2;break;
+ case 54:++c->resumed4;break;
+ case 55:++body.lease.serial;break;
+ case 56:++c->force250;break;
+ case 57:++cod1ActorXAnim->identity;break;
+ case 58:++c->actorSerial;break;
+ case 59:++cod1FaceFrames->lease.entity.generation;break;
+ case 60:++issued.notify[0];break;
+ case 61:++sideSerial;break;
+ case 62:++cod1Actors->goalGraphReceipt;break;
+ case 63:++cod1Actors->goal.assignment;break;
+ case 64:--cod1Actors->mapPath.goal;break;
+ case 65:++cod1Actors->mapPath.source;break;
+ default:abort();
+ }
+ return 1;
+}
+static void setup(void){
+ C1GARecord*r=cod1GenericActors;
+ C1FaceFrame*f=cod1FaceFrames;
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorScriptedController_t*c=&a->scriptedController;
+ c1XAnimTree_t*t=&cod1ActorXAnim->tree;
+ c1XAnimTxn_t tx={0};
+ c1al14State_t look={0};
+ c1al14Result_t state;
+ uint32_t ids[]={1,2,3};
+ unsigned i;
+ C1XAnimDestroy(t);
+ memset(r,0,sizeof(*r));memset(f,0,sizeof(*f));memset(a,0,sizeof(*a));
+ memset(&notes,0,sizeof(notes));memset(nodes,0,sizeof(nodes));
+ sideSerial=0;invalid=callCount=fault=inside=cod1ActorLookOperation.busy=0;settled=1;
+ cod1LocoResources.revision=11;level.previousTime=700;level.time=750;
+ memset(names,0,sizeof(names));memset(&body,0,sizeof(body));cod1NormalRecords[0]=NULL;
+ cod1ControllerOperation.busy=cod1NormalOperation.busy=cod1NormalUpdate.busy=actorStop.busy=0;
+ cod1MapTrees.projection[0].queued.selection=0;level.framenum=11;
+ *cod1ActorLookClocks=(C1ActorLookClock){5,19,700};
+ r->lease=f->lease=lease;
+ r->used=f->selected=f->scripted=a->alive=a->nativeDataInitialized=a->dataInitialized=c->initialized=c->entered=1;
+ f->gameFrame=10;c->entered_ms=r->tick=f->tick=700;
+ r->revision=97;f->identity=cod1ActorXAnim->identity=notes.ownerIdentity=8;
+ c->actorSerial=19;c->revision=22;c->initTask=18;
+ r->runtime=c->runtime=f->runtime=51;r->catalog=c->catalog=f->catalog=71;
+ assert(C1AL14_Nodes(&look,ids,700,&state));state.state.active=1;
+ memcpy(r->lookCells,&state.state,sizeof(state.state));
+ r->notify=&notes;r->nodes=nodes;r->names=names;
+ assert(C1XAnimInit(t,cod1GenericDefinitions,&topology)&&C1XAnimStart(&tx,t));
+ assert(C1XAnimEnsure(&tx,1,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS));
+ assert(C1XAnimEnsure(&tx,6,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS));
+ for(i=0;i<tx.count;i++){
+  c1XAnimRow_t*row=&tx.changes[i].row;
+  unsigned n=row->ordinal;
+  row->server.rate=1;row->server.goalWeight=row->server.currentWeight=n==2?0.f:1.f;
+  row->flag.cursor=-1;nodes[n]=row->server;notes.flags[n]=row->flag;
+ }
+ assert(C1XAnimCommit(&tx));
+ ActorMapFaceProject(0);
+ for(i=0;i<C1GA_COUNT;i++)clips[i]=(C1MapClipRead){1,0,0,0,17+i};
+ bucket.session=phase.instance=&bucket;bucket.epoch=phase.epoch=5;bucket.id=phase.session=82;
+ bucket.generation=phase.generation=1;bucket.now=phase.now=750;
+ phase.gameFrame=11;phase.previousTime=700;phase.nativeStage=NATIVE_TRIGGERS;
+ gscMapTriggerBucket=&bucket;
+ assert(ActorMapFaceBound(0));
+}
+static void request(unsigned target,unsigned root,float weight){
+ const float scalar[]={weight,root?1.f:.1f,1.f};
+ memset(&command,0,sizeof(command));memset(&issued,0,sizeof(issued));
+ issued.entity=lease.entity;issued.precision_bits=53;issued.now_ms=level.time;
+ issued.method=root?GSC_ACTOR_ANIMATION_KNOB_ALL:GSC_ACTOR_ANIMATION_SET;
+ issued.runtime_identity=51;issued.catalog_identity=71;
+ issued.animation[0].ordinal=target;issued.animation[0].runtime_identity=51;
+ if(root){issued.animation[1].ordinal=root;issued.animation[1].runtime_identity=51;}
+ memcpy(issued.scalar_bits,scalar,sizeof(scalar));
+ command.q=&issued;command.now=level.time;command.current=current;command.ctx=&command;
+ command.lease=lease;command.view.instance=51;command.view.space=71;
+ command.clips[0]=clips[target];
+}
+static void register_leaf(c1XAnimTxn_t*tx,unsigned n,const char*name){
+ c1XAnimRow_t*row=C1XAnimEnsure(tx,n,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS);
+ assert(row&&ActorGenericNameSet(cod1GenericActors,n,name,strlen(name)));
+ row->server.rate=row->server.goalWeight=row->server.currentWeight=1;
+ row->server.phase=.375f;row->server.oldPhase=.25f;
+ row->client=row->server;
+ row->flag.token=n+1;row->flag.cursor=-1;
+ row->registrationGeneration=++notes.serial;
+ notes.generation[n]=notes.serial;
+}
+/* Real trigger phase eleven, selection one, closed animation frame ten.
+ * SCRIPTED UPDATE owns the normal record. A separate face can have a
+ * later registration on the same actor tree. */
+static void scripted(unsigned main,int speech){
+ cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorScriptedController_t*c=&a->scriptedController;
+ C1FaceFrame*f=cod1FaceFrames;
+ c1XAnimTree_t*t=&cod1ActorXAnim->tree;
+ c1XAnimTxn_t tx={0};
+ setup();
+ level.time=bucket.now=phase.now=1250;level.framenum=phase.gameFrame=21;
+ level.previousTime=phase.previousTime=cod1ActorLookClocks->tick=cod1GenericActors->tick=f->tick=1200;
+ f->gameFrame=20;f->done=1;f->frame=10;phase.generation=bucket.generation=11;
+ c->currentSource=4;c->lastSelectionFrame=c->selectionSerial=1;
+ a->dobj.present=1;a->turretMount.currentTop=a->critical.top=1;
+ a->turretMount.currentStack[0]=a->critical.stack[0]=4;
+ a->turretMount.currentStack[1]=a->critical.stack[1]=9;
+ a->scriptedAux.actorSerial=lease.serial;a->scriptedAux.revision=33;
+ a->scriptedAux.record=FRESH_AUX_OWNED;a->scriptedAux.link=FRESH_LINK_UNATTACHED;
+ a->scriptedAux.prefix=FRESH_PREFIX_UNUSED;
+ cod1GenericSourceOrder.order[main]=main+50;
+ assert(C1XAnimStart(&tx,t));
+ register_leaf(&tx,main,"body");
+ if(speech)register_leaf(&tx,FACE,"animscript faceanim");
+ for(unsigned i=0;i<tx.count;i++){
+  const c1XAnimRow_t*v=&tx.changes[i].row;
+  nodes[v->ordinal]=v->server;notes.flags[v->ordinal]=v->flag;
+ }
+ assert(C1XAnimCommit(&tx));
+ body.lease=lease;body.runtime=c->runtime;body.catalog=c->catalog;body.resources=cod1ScriptedResources.revision;
+ body.present=1;body.created=750;body.updated=1200;body.revision=27;
+ body.value.firstUpdate=1;body.value.clip=main;body.clipNative=cod1GenericSourceOrder.order[main];
+ body.mapSelection=c->selectionSerial;body.mapIdentity=f->identity;
+ body.mapSlot=C1XAnimGet(t,main)->generation;body.mapRegistration=notes.generation[main];
+ cod1NormalRecords[0]=&body;
+ cod1GenericActors->revision=111;ActorMapFaceProject(0);
+ assert(ActorMapFaceBound(0)&&ActorMapLiveRecord(cod1GenericActors,t,&body));
+ request(5,2,1);assert(ActorMapUnroutedLook(&command));
+}
+/* Same committed body and speech slots with a movement owner. */
+static void moving(unsigned leaf,int speech,int source){
+ cod1ActorRecord_t*a=cod1Actors;
+ scripted(leaf,speech);
+ cod1NormalRecords[0]=NULL;
+ a->scriptedAux.record=FRESH_AUX_EMPTY;
+ a->turretMount.currentTop=a->critical.top=0;
+ a->mapPath.source=a->scriptedController.currentSource=source;
+ a->mapPath.frame=a->scriptedController.lastSelectionFrame=10;
+ a->goalGraphReceipt=55;a->mapPath.goal=a->goal.assignment=8;
+ sideSerial=131;
+ assert(!ActorMapUnroutedLook(&command)&&ActorMapPathSideTask(&command)==sideSerial);
+}
+static void check(int facial,int success,int reached){
+ C1MapLookBlend eye={0};
+ c1XAnimTree_t*t=&cod1ActorXAnim->tree;
+ uint64_t tree=t->revision,record=cod1GenericActors->revision;
+ unsigned n=issued.animation[0].ordinal;
+ int calls=callCount;
+ c1atl14Node_t before[C1GA_COUNT];
+ memcpy(before,nodes,sizeof(nodes));expected=issued;
+ eye.sideTask=ActorMapPathSideTask(&command);
+ assert(ActorMapBlendCommand(&command,facial,&eye)==success);
+ assert(callCount==calls+reached&&!command.triggerPose&&!cod1MapReview&&!cod1GenericOperation.busy&&!cod1GenericOperation.commandGuard);
+ assert(t->revision==tree+(success||fault==15));
+ assert(cod1GenericActors->revision==record+(success||fault==14));
+ if(!success){
+  assert(!memcmp(before,nodes,sizeof(nodes))&&!C1XAnimGet(t,n));
+  return;
+ }
+ if(eye.eye.frame){
+  assert(eye.eye.frame==10&&eye.eye.tick==1200&&!eye.eye.initTask);
+  if(eye.sideTask){
+   assert(!eye.source&&!cod1NormalRecords[0]&&eye.sideTask==sideSerial&&
+     cod1Actors->scriptedController.lastSelectionFrame==10&&cod1Actors->mapPath.frame==10);
+  }else{
+   assert(eye.source==&body&&!cod1Actors->mapPath.frame);
+   assert(!memcmp(&eye.record,&body,sizeof(body))&&ActorMapLiveRecord(cod1GenericActors,t,&body));
+   assert(cod1Actors->scriptedController.lastSelectionFrame==1);
+  }
+  assert(cod1Actors->scriptedController.revision==22);
+  assert(cod1FaceFrames->frame==10&&cod1FaceFrames->done&&!cod1FaceFrames->open&&
+         cod1FaceFrames->tick==1200&&cod1GenericActors->tick==1200&&cod1ActorLookClocks->tick==1200);
+  assert(!memcmp(nodes+BODY,before+BODY,sizeof(nodes[BODY]))&&
+         !memcmp(nodes+FACE,before+FACE,sizeof(nodes[FACE]))&&
+         !memcmp(nodes,before,sizeof(nodes[0]))&&ActorMapFaceBound(0));
+ }else{
+  assert(eye.eye.initTask==18&&eye.eye.initRevision==22&&eye.eye.initGeneration==1);
+  assert(ActorMapFaceBound(0)&&cod1GenericActors->tick==700&&cod1FaceFrames->tick==700&&
+         !cod1FaceFrames->frame&&!cod1FaceFrames->done&&!cod1FaceFrames->open&&
+         cod1ActorLookClocks->tick==700&&!cod1Actors->mapPath.frame);
+ }
+ assert(C1XAnimGet(t,n)&&!memcmp(&C1XAnimGet(t,n)->server,nodes+n,sizeof(nodes[n])));
+}
+static void initial_face_request(void){
+ setup();
+ clips[FACE]=(C1MapClipRead){92,1,0x3f800000u,0,81};
+ request(FACE,0,1);
+ issued.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
+ strcpy(issued.notify,"animscript faceanim");
+ assert(ActorMapInitFaceRestart(&command)&&!ActorMapUnroutedLook(&command));
+}
+static void initial_face_cases(void){
+ const c1XAnimRow_t*row;
+ initial_face_request();
+ check(1,1,1);
+ row=C1XAnimGet(&cod1ActorXAnim->tree,FACE);
+ assert(row&&row->flag.token==FACE+1&&row->registrationGeneration==notes.generation[FACE]);
+ assert(notes.nameCount==1&&notes.serial==1&&notes.generation[FACE]==1);
+ assert(!notes.pending[FACE]&&!notes.pendingTick[FACE]);
+ assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+ assert(!cod1FaceFrames->frame&&!cod1FaceFrames->done&&cod1GenericActors->tick==700);
+ /* A second request in the same wave cannot steal another registration.
+  * The same registered notification can restart with a fresh generation. */
+ {
+  C1MapLookBlend retry={0};
+  uint64_t revision=cod1ActorXAnim->tree.revision;
+  int calls=callCount;
+  issued.notify[0]='X';expected=issued;
+  assert(!ActorMapBlendCommand(&command,1,&retry));
+  assert(callCount==calls&&cod1ActorXAnim->tree.revision==revision&&notes.serial==1);
+  assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+  issued.notify[0]='a';check(1,1,1);
+  row=C1XAnimGet(&cod1ActorXAnim->tree,FACE);
+  assert(row&&row->registrationGeneration==2&&notes.nameCount==1&&notes.serial==2);
+ }
+ /* Reject an unowned/changed command on either side of current().
+  * No artificial STEP, registration or weight edit can escape. */
+ for(unsigned i=1;i<=31;i++){initial_face_request();fault=i;check(1,0,1);}
+ for(unsigned i=57;i<=60;i++){initial_face_request();fault=i;check(1,0,1);}
+ initial_face_request();fault=36;check(1,0,1);
+#define DENY_INIT_FACE(expr) do{initial_face_request();expr;check(1,0,0);}while(0)
+ DENY_INIT_FACE(issued.notify[0]=0);
+ DENY_INIT_FACE(memset(issued.notify,'x',sizeof(issued.notify)));
+ DENY_INIT_FACE(issued.animation[1].ordinal=3);
+ DENY_INIT_FACE(issued.method=GSC_ACTOR_ANIMATION_FLAGGED_KNOB);
+ DENY_INIT_FACE(issued.scalar_bits[0]=0);
+ DENY_INIT_FACE(notes.pending[FACE]=1);
+ DENY_INIT_FACE(notes.pendingTick[FACE]=700);
+ DENY_INIT_FACE(clips[FACE].frequencyBits=0);
+ DENY_INIT_FACE(cod1ActorXAnim->identity++);
+ DENY_INIT_FACE(cod1GenericActors->lease.entity.generation++);
+ DENY_INIT_FACE(cod1FaceFrames->identity++);
+ DENY_INIT_FACE(cod1Actors->scriptedController.actorSerial++);
+ DENY_INIT_FACE(cod1Actors->scriptedController.initTask=0);
+ DENY_INIT_FACE(cod1Actors->scriptedController.selectionSerial++);
+ DENY_INIT_FACE(cod1Actors->scriptedController.lastSelectionFrame++);
+ DENY_INIT_FACE(cod1Actors->scriptedController.entered_ms=750);
+ DENY_INIT_FACE(cod1Actors->mapPath.frame++);
+ DENY_INIT_FACE(cod1FaceFrames->frame++);
+ DENY_INIT_FACE(cod1FaceFrames->done++);
+ DENY_INIT_FACE(cod1FaceFrames->open++);
+ DENY_INIT_FACE(cod1ActorLookClocks->lease++);
+ DENY_INIT_FACE(gscMapTriggerBucket=NULL);
+ DENY_INIT_FACE(phase.nativeStage=0);
+ DENY_INIT_FACE(settled=0);
+#undef DENY_INIT_FACE
+ initial_face_request();cod1GenericActors->tick=level.time;
+ assert(!ActorMapInitFaceRestart(&command));
+ initial_face_request();issued.animation[0].ordinal=BODY;
+ assert(!ActorMapInitFaceRestart(&command));
+ initial_face_request();cod1FaceFrames->frame=1;
+ assert(!ActorMapInitFaceRestart(&command));
+ initial_face_request();cod1Actors->mapPath.frame=1;
+ assert(!ActorMapInitFaceRestart(&command));
+ puts("INIT named facial restart, 36 callback faults and 24 preflight refusals verified");
+}
+int main(void){
+ unsigned i,order[C1GA_COUNT];
+ for(i=0;i<C1GA_COUNT;i++){
+  order[i]=i;
+  if(!cod1GenericDefinitions[i].children)cod1LocoResources.metadata[i]=&metadata;
+ }
+ strcpy(cod1GenericNames[4].name,"facial");strcpy(cod1GenericNames[11].name,"eyes_straight");
+ metadata.magic=C1ANM14_MAGIC;metadata.count=1;metadata.notes[0].token=1;
+ metadata.notes[0].phase=1;strcpy(metadata.payload[0],"end");
+ assert(C1AGM14_Valid(&metadata)&&C1AGF14_Build(cod1GenericDefinitions,C1GA_COUNT,order,&topology));
+ initial_face_cases();
+ setup();request(5,2,1);check(0,1,1);
+ assert(nodes[5].goalWeight==1&&!nodes[6].goalWeight&&!nodes[2].goalWeight);
+ request(7,3,1);check(0,1,1);assert(nodes[7].goalWeight==1&&nodes[5].goalWeight==1);
+ request(9,0,.5f);check(1,1,1);request(10,0,.25f);check(1,1,1);request(11,0,1);check(1,1,1);
+ assert(nodes[9].goalWeight==.5f&&nodes[10].goalWeight==.25f&&nodes[11].goalWeight==1);
+ for(i=1;i<=30;i++){setup();request(5,2,1);fault=i;check(0,0,1);}
+ setup();request(9,0,.5f);fault=31;check(1,0,1);
+#define DENY(expr) do{setup();request(5,2,1);expr;check(0,0,0);}while(0)
+ DENY(issued.method=GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART);
+ DENY(issued.method=GSC_ACTOR_ANIMATION_SET);
+ DENY(issued.animation[1].ordinal=3);DENY(issued.animation[1].ordinal=4);
+ DENY(issued.animation[2].ordinal=5);DENY(issued.notify[0]='x');
+ DENY(issued.scalar_bits[1]=0x7fc00000);DENY(issued.precision_bits=24);
+ DENY(notes.pendingTick[2]=700);DENY(notes.pending[5]=77);
+ DENY(command.clips[0].frames=3);DENY(command.clips[0].notes=1);
+ DENY(cod1GenericActors->lookCells[7]=0);DENY(cod1GenericActors->lookCells[11]=4);
+ DENY(phase.nativeStage=0);DENY(gscMapTriggerBucket=NULL);
+ DENY(cod1FaceFrames->open=1);DENY(cod1FaceFrames->done=1);
+ DENY(cod1FaceFrames->poisoned=1);DENY(cod1FaceFrames->frame=1);
+ DENY(cod1Actors->alive=0);DENY(cod1Actors->initialized=1);
+ DENY(cod1Actors->scriptedController.lastSelectionFrame=1);
+ DENY(cod1Actors->scriptedController.entered_ms=750);DENY(settled=0);
+ DENY(level.time=phase.now=bucket.now=command.now=issued.now_ms=800);
+ setup();request(5,0,.5f);check(1,0,0);
+ setup();request(9,0,.5f);issued.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;check(1,0,0);
+ setup();request(9,0,.5f);clips[9].frames=2;check(1,0,0);
+ for(i=0;i<2;i++){
+  scripted(BODY,i);
+  uint64_t serial=notes.serial;
+  check(0,1,1);assert(nodes[5].goalWeight==1&&!nodes[6].goalWeight);
+  request(7,3,1);assert(ActorMapUnroutedLook(&command));check(0,1,1);
+  assert(nodes[7].goalWeight==1&&nodes[5].goalWeight==1&&notes.serial==serial&&notes.nameCount==1+i);
+  assert(!strcmp(ActorGenericName(cod1GenericActors,BODY),"body"));
+  if(i)assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+ }
+ for(i=1;i<=56;i++)if(i!=31){scripted(BODY,1);fault=i;check(0,0,1);}
+ scripted(6,0);check(0,0,0); /* Scripted leaf lies in the requested knob group. */
+ scripted(BODY,1);request(9,0,.5f);assert(!ActorMapUnroutedLook(&command));check(1,0,0);
+ scripted(BODY,0);cod1Actors->mapPath.frame=3;assert(!ActorMapUnroutedLook(&command));
+ scripted(BODY,0);cod1GenericActors->tick=1250;assert(!ActorMapUnroutedLook(&command));
+ scripted(BODY,0);issued.method=GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;assert(!ActorMapUnroutedLook(&command));
+ scripted(BODY,0);cod1Actors->scriptedController.currentSource=2;assert(!ActorMapUnroutedLook(&command));
+#define REJECT(expr) do{scripted(BODY,1);expr;check(0,0,0);}while(0)
+ REJECT(cod1NormalRecords[0]=NULL);REJECT(body.value.firstUpdate=0);
+ REJECT(body.updated=1150);REJECT(body.created=1250);REJECT(body.clockSelection=1);
+ REJECT(body.endOrdinal=BODY);REJECT(body.value.clip=0);REJECT(body.value.mode=1);
+ REJECT(body.mapRegistration=notes.serial);REJECT(body.mapSlot++);
+ REJECT(body.mapIdentity++);REJECT(body.mapSelection++);REJECT(body.resources++);
+ REJECT(cod1Actors->scriptedAux.link=FRESH_LINK_UNKNOWN);
+ REJECT(cod1Actors->scriptedAux.record=FRESH_AUX_EMPTY);
+ REJECT(cod1Actors->scriptedController.lastSelectionFrame=11);
+ REJECT(cod1Actors->scriptedController.lastSelectionFrame=0);
+ REJECT(cod1Actors->scriptedController.currentSource=3);
+ REJECT(cod1Actors->turretMount.currentStack[1]=4);REJECT(cod1Actors->critical.top=0);
+ REJECT(cod1Actors->mapPath.source=1);REJECT(cod1Actors->scriptStateBusy=1);
+ REJECT(cod1FaceFrames->done=0);REJECT(cod1FaceFrames->open=1);REJECT(cod1FaceFrames->count=1);
+ REJECT(cod1FaceFrames->gameFrame=19);REJECT(cod1ActorLookClocks->tick=1150);
+ REJECT(phase.nativeStage=0);REJECT(gscMapTriggerBucket=NULL);REJECT(phase.generation=bucket.generation=12);
+ REJECT(issued.animation[1].ordinal=3);REJECT(issued.notify[0]='x');
+ REJECT(command.clips[0].frequencyBits=1);REJECT(notes.pendingTick[2]=1200);
+ REJECT(notes.pending[BODY]=7);REJECT(notes.pending[FACE]=3);
+ REJECT(cod1Actors->turretMount.mounted=1);REJECT(settled=0);
+#undef REJECT
+ for(i=1;i<=3;i++){
+  moving(BODY,i!=1,i);
+  uint64_t serial=notes.serial;
+  check(0,1,1);
+  request(7,3,1);check(0,1,1);
+  assert(nodes[5].goalWeight==1&&nodes[7].goalWeight==1&&notes.serial==serial);
+  assert(!strcmp(ActorGenericName(cod1GenericActors,BODY),"body"));
+  if(i!=1)assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
+ }
+ moving(6,1,1);check(0,0,0);
+ for(i=1;i<=65;++i){
+  if(i==31||i==32||i==37||i==38||i==39||i==40||i==47||i==50||i==55)continue;
+  moving(BODY,1,2);fault=i;check(0,0,1);
+ }
+#define REJECT_PATH(expr) do{moving(BODY,1,1);expr;check(0,0,0);}while(0)
+ REJECT_PATH(sideSerial=0);REJECT_PATH(cod1Actors->mapPath.frame--);
+ REJECT_PATH(cod1Actors->scriptedController.lastSelectionFrame--);
+ REJECT_PATH(cod1Actors->mapPath.source=2);REJECT_PATH(cod1Actors->mapPath.goal++);
+ REJECT_PATH(cod1Actors->goalGraphReceipt=0);REJECT_PATH(cod1Actors->alive=0);
+ REJECT_PATH(cod1Actors->scriptedAux.record=FRESH_AUX_OWNED);
+ REJECT_PATH(cod1Actors->scriptedAux.link=FRESH_LINK_UNKNOWN);
+ REJECT_PATH(cod1NormalRecords[0]=&body);REJECT_PATH(issued.animation[1].ordinal=3);
+ REJECT_PATH(issued.notify[0]='x');REJECT_PATH(notes.pendingTick[2]=1200);
+ REJECT_PATH(command.clips[0].frequencyBits=1);REJECT_PATH(phase.nativeStage=0);
+ REJECT_PATH(cod1FaceFrames->done=0);REJECT_PATH(cod1FaceFrames->open=1);
+ REJECT_PATH(cod1Actors->turretMount.mounted=1);REJECT_PATH(settled=0);
+#undef REJECT_PATH
+ moving(BODY,1,1);issued.method=GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;
+ assert(!ActorMapPathSideTask(&command));
+ moving(BODY,1,1);issued.animation[1].ordinal=9;assert(!ActorMapPathSideTask(&command));
+ moving(BODY,1,1);cod1GenericActors->tick=1250;assert(!ActorMapPathSideTask(&command));
+ puts("PASS independent Look tasks on stop/walk/run with rollback");
+ C1XAnimDestroy(&cod1ActorXAnim->tree);
+ puts("PASS INIT and scripted gaze, independent body and face, clock, selection and rollback");
+ return 0;
+}
+"""
+
+
+def production():
+    def read(rel):
+        return rel.read_text(encoding="utf-8")
+
+    def part(text, name):
+        m = re.search(r"^(?:static )?(?:int|void) " + name + r"\([^;]*\)\s*\{", text, re.M)
+        assert m, name
+        return text[m.start():text.index("\n}", m.start()) + 2]
+
+    def section(text, start, end):
+        pos = text.index(start)
+        return text[pos:text.index(end, pos)]
+
+    def actor(name):
+        return read(GAME / "gsc_host" / f"g_cod1_actor_{name}.inc")
+
+    placed = actor("placed_init")
+    route = read(BASE / "gsc_host/g_cod1_actor_map_route.inc")
+    look = actor("look_host")
+    update = read(BASE / "gsc_host/g_cod1_actor_map_update.inc")
+    controller = actor("scripted_controller")
+    owners = section(read(GAME / "g_cod1_actor_scripted_controller.h"), "typedef struct {", "enum {C1CP_NONE")
+    owners += section(actor("scripted_record"), "typedef struct {", "/* 13590,")
+    names = section(read(BASE / "gsc_host/g_cod1_actor_notify_names.inc"),
+                    "static const char actorGenericEmptyName", "static int ActorGenericNamesEqual(")
+    xanim = actor("xanim")
+    code = "\n".join((
+        part(actor("generic_host"), "ActorGenericReadOwnerCurrent"),
+        read(BASE / "gsc_host/g_cod1_actor_pose_read.inc"),
+        part(read(GAME / "gsc_host/g_cod1_native_thread_frame.inc"), "G_Cod1GscMapTriggerPhase"),
+        section(xanim, "typedef struct C1ActorXAnimCommand {", "/* The command object owns"),
+        "static struct {int busy;C1ActorXAnimCommand*command,*commandGuard;}cod1GenericOperation;",
+        section(placed, "/* Ordinary map SetAnim.", "static int ActorMapOneReviewPrivate("),
+        part(placed, "ActorMapReviewRecord"),
+        part(placed, "ActorMapReviewRow"),
+        part(placed, "ActorMapReviewRows"),
+        part(xanim, "ActorXAnimCommandNamesCurrent"),
+        part(placed, "ActorMapFaceBound"),
+        part(placed, "ActorMapFaceProject"),
+        section(look, "/* The map owns a separate sparse graph.", "typedef struct {GscEntityRef entity;cod1ActorLease_t lease;"),
+        section(route, "static int ActorMapFacialGroup(", "static int ActorMapFacialCurrent("),
+        part(xanim, "ActorXAnimStageJournal"),
+        part(xanim, "ActorXAnimCommandHasRegistration"),
+        part(xanim, "ActorXAnimCommandGenerations"),
+        part(xanim, "ActorXAnimPublishRows"),
+        part(actor("locomotion_resources"), "ActorLocomotionStage"),
+        section(controller, "static int ActorMapScriptedBase(", "/* A script notification can replace"),
+        part(update, "ActorMapFaceRegistration"),
+        part(update, "ActorMapFaceTrack"),
+        part(update, "ActorMapRecordTracks"),
+        part(update, "ActorMapRegisteredLeaf"),
+        part(update, "ActorMapLiveRecord"),
+        section(actor("immediate_host"), "static int ActorMapUnroutedLook(", "/* Pin the previous pose"),
+        part(route, "ActorMapPathApply"),
+        part(route, "ActorMapBlendCommand"),
+    ))
+    return CHECK.replace("@owners@", owners).replace("@names@", names).replace("@production@", code)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    code = production()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    includes = ["/I" + str(k) for k in (GAME, BASE, GAME / "cod1_gsc", BASE / "cod1_gsc", ROOT / "src/qcommon")]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "init_gaze.c").write_text(code, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", *includes,
+                        *flags, "init_gaze.c", "/link", "/incremental:no", "/STACK:8388608"], check=True, cwd=path)
+        subprocess.run([path / "init_gaze.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,77 @@
+{
+  "original_log": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\Main\\console.log",
+    "bytes": 26940,
+    "sha256": "52f91786f18e554fd8ef13dc1bddac73ab462e7e137b52b3db9d549ba5086dc6"
+  },
+  "port_log": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\profile\\main\\rtcwconsole.log",
+    "bytes": 603964,
+    "sha256": "f485e51a26f995dd17746577ca0abdcba4f90fc3e871a23fc8c9ac7e31ff0a27"
+  },
+  "port": [
+    {
+      "marker": "native_lane",
+      "line": 1238,
+      "safe_excerpt": "[Campaign R47E] native map profile=training epoch=1"
+    },
+    {
+      "marker": "gsc_prepared",
+      "line": 1561,
+      "safe_excerpt": "[GSC R77] prepared maps/training.gsc"
+    },
+    {
+      "marker": "await_ClientBegin",
+      "line": 1566,
+      "safe_excerpt": "[GSC R104] prepared startup awaits completed ClientBegin; no script executed"
+    },
+    {
+      "marker": "gsc_started",
+      "line": 8439,
+      "safe_excerpt": "[GSC R77] started at game time 800ms"
+    },
+    {
+      "marker": "actor_prefix",
+      "line": 8375,
+      "safe_excerpt": "ACTOR_PREFIX_COMPLETE"
+    },
+    {
+      "marker": "playerstart",
+      "line": 9170,
+      "safe_excerpt": "Cvar_Set2: g_playerstart 1"
+    },
+    {
+      "marker": "playerstart",
+      "line": 9175,
+      "safe_excerpt": "Cvar_Set2: g_playerstart 0"
+    },
+    {
+      "marker": "render_enabled",
+      "line": 9174,
+      "safe_excerpt": "Cvar_Set2: cg_norender 0"
+    },
+    {
+      "marker": "spawn_refusal",
+      "line": 1574,
+      "safe_excerpt": "CoD spawn point 156 native placement unavailable"
+    }
+  ],
+  "original_map_training": true,
+  "original_unpaused": true,
+  "original_autosave_compression": {
+    "uncompressed_bytes": 129953,
+    "compressed_bytes": 30032
+  },
+  "original_autosave_observed": true,
+  "graph_metadata": {
+    "nodes": 199,
+    "links": 2234,
+    "BeginRefs": 20
+  },
+  "actor_prefix": {
+    "placed": 10,
+    "returned": 10
+  },
+  "actor_lifecycle_or_objective_acceptance": false,
+  "spawn_refusal": "Separate unresolved receipt; startup/playerstart subsequently succeeded"
+}

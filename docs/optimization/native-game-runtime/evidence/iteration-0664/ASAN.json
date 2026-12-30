@@ -1,0 +1,62 @@
+{
+  "binary": {
+    "bytes": 171520,
+    "sha256": "1e5f8150a1eae2f6bdc10410c63f6f123517ac31db9a3dcf3501fab30f3bc3f5"
+  },
+  "compiler": {
+    "bytes": 712592,
+    "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+  },
+  "generated": {
+    "bytes": 1951,
+    "sha256": "960ba71ee1698a830552477fd18b06ed0446de50ca509f01dfe331f0ce5b0541"
+  },
+  "inputs": {
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+      "bytes": 13209,
+      "sha256": "32b0dd4f3ff7a57e38470d842a53ee0f88beaefa407806a8113c72b88e1fe38d"
+    },
+    "tools/tests/actor_read_phase_test.c": {
+      "bytes": 4287,
+      "sha256": "ac6f7e481b45af086a458b4e8110aebf9349324ef2c7754fe66b38d767953994"
+    },
+    "tools/tests/run_actor_pose_read_test.py": {
+      "bytes": 3872,
+      "sha256": "1931640d12d8ae91d23fad0090360b19764fb677f0928d410526f94e1480fe67"
+    }
+  },
+  "output": "ACTOR_READ_PHASE_RESULT cases=38 stages=10 rejected_output_unchanged=1 instance_identity=1",
+  "report": {
+    "bytes": 16404,
+    "sha256": "3d3a0f41ead0349c21cb1804f408b7e8471fea7ef58e790a88adcd0d38a10565"
+  },
+  "runner_exit": 0,
+  "runtime": {
+    "bytes": 1427320,
+    "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+  },
+  "steps": [
+    {
+      "err": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit_code": 0,
+      "out": {
+        "bytes": 25,
+        "sha256": "8ee7d037a5998d1c9fa1ed479e36c4d7d2403a2f70b0dd1d053c0a1a5102aa60"
+      }
+    },
+    {
+      "err": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit_code": 0,
+      "out": {
+        "bytes": 92,
+        "sha256": "f07b15132cd2eeb4aacb42babb1606df022567fa54d8dcd9ce96e733a9819a8d"
+      }
+    }
+  ]
+}

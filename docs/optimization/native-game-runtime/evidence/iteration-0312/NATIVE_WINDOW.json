@@ -1,0 +1,127 @@
+{
+  "experiment": "E0314",
+  "source_head": "3e55f32cf50ac2beee1d70af3c4b3ab18956ad23",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "scope_question": "At the genuine authored partial step, which notetrack was delivered, which tasks ran inside issued run_current, and did GetEye hit its same-tick cache?",
+  "scope_expected": "Observe the normal connected UI close, first open GetEye, partial Step/Drain/resume, and the actual issued scheduler window with VM task and pre-cache witnesses.",
+  "scope_outside": "This launch sends no gameplay input. It qualifies only the reached partial window; full Training/us_intro, broader profiles, and performance are outside the run.",
+  "sv_fps": 20,
+  "private_report": {
+    "bytes": 33699,
+    "sha256": "86f638a1bee8b76153564bce96deff4f7ddbcad8e1ee60b36bedc6195192b2bb"
+  },
+  "private_raw_logs": {
+    "console.log": {
+      "bytes": 465234,
+      "sha256": "beba66533540edf049597a376df12112de390553da2dbbd38f9b6992159b5336"
+    },
+    "stderr.log": {
+      "bytes": 333,
+      "sha256": "bc5ac7d0a2710a13a26a134f888de6d7a636ee228d32d289ff1eca24bcba5bb0"
+    },
+    "stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+      "bytes": 1985536
+    },
+    "qagamex86.dll": {
+      "sha256": "256bf3c18e9b8bf865d5ea5044faedfded2b4c68f3a11ae56456fa061cd43346",
+      "bytes": 4104192
+    },
+    "cgamex86.dll": {
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+      "bytes": 1221632
+    },
+    "uix86.dll": {
+      "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+      "bytes": 320000
+    }
+  },
+  "loaded_modules": {
+    "libgallium_wgl.dll": {
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+      "bytes": 52116480
+    },
+    "qagamex86.dll": {
+      "sha256": "256bf3c18e9b8bf865d5ea5044faedfded2b4c68f3a11ae56456fa061cd43346",
+      "bytes": 4104192
+    },
+    "opengl32.dll": {
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+      "bytes": 105472
+    },
+    "uix86.dll": {
+      "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+      "bytes": 320000
+    },
+    "cgamex86.dll": {
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+      "bytes": 1221632
+    }
+  },
+  "original_inputs_unchanged": true,
+  "owned_child_reaped": true,
+  "wall_seconds_watchdog_only": 220.8981491001323,
+  "host_session_started": [
+    {
+      "line": 1467,
+      "text": "[GSC R77] started at game time 950ms"
+    }
+  ],
+  "game_events": [
+    {
+      "line": 1640,
+      "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+    },
+    {
+      "line": 1641,
+      "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+    },
+    {
+      "line": 1642,
+      "text": "[E0313 UI] pause=0 catcher=0"
+    },
+    {
+      "line": 1737,
+      "text": "[E0313 EYE_COMPLETE] slot=199 tick=4000 reply=1 ok=1"
+    },
+    {
+      "line": 1741,
+      "text": "[E0313 PARTIAL] slot=199 frame=61 tick=4000 iteration=1 open=1 done=0 pending=0 next=0 permit=0"
+    },
+    {
+      "line": 1742,
+      "text": "[E0313 RESUME] slot=199 frame=61 iteration=1"
+    }
+  ],
+  "vm_events": [
+    {
+      "line": 1,
+      "text": "[E0314 NOTIFY] slot=199 frame=61 tick=3050 bucket=3000 event=single anim payload=dialogue woken=1"
+    },
+    {
+      "line": 2,
+      "text": "[E0314 BEGIN] slot=199 frame=61 bucket=3000"
+    },
+    {
+      "line": 3,
+      "text": "[E0314 TASK] frame=61 bucket=3000 serial=372 root=maps/_anim::animscriptDoNoteTracksThread current=animscripts/shared::DoNoteTracks pc=6043"
+    },
+    {
+      "line": 4,
+      "text": "[E0314 END] slot=199 frame=61 bucket=3000 ok=1"
+    }
+  ],
+  "last_successful_eye_host_ms": 126000,
+  "issued_partial_windows": 1,
+  "window_notify_woken": 1,
+  "window_geteye": 0,
+  "measured_performance": false,
+  "full_training_attempt": false,
+  "campaign_acceptance": false
+}

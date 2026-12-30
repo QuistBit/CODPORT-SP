@@ -1,0 +1,1266 @@
+{
+  "schema": 1,
+  "iteration": 289,
+  "experiment": "E0291",
+  "status": "WAIT_LEXICAL_OUTPUT_ORDER_QUALIFIED_STATIC",
+  "parent": "f46fde2cf41144aa1fb4a43ff691433d8fb23608",
+  "active_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "production_changed": false,
+  "original_bytes_published": false,
+  "native_execution": false,
+  "original_ENGINE_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "ENGINE_spans": [
+    {
+      "role": "real_source_mode3_parser_call",
+      "address": "0x46d7a9",
+      "end_exclusive": "0x46d7b8",
+      "sha256": "681b2aaa19ddbfcc7a5c74236db3bf4a18040189cf31c346b0b9d4ed6501e476",
+      "closed_function": false,
+      "instructions": 2,
+      "direct_branches": [],
+      "calls": [
+        {
+          "site": "0x46d7b3",
+          "target": "       0046AE90"
+        }
+      ]
+    },
+    {
+      "role": "lexer_transition_and_action_dispatch",
+      "address": "0x46bf50",
+      "end_exclusive": "0x46c05d",
+      "sha256": "065c5b62d00438db5a2fb393de7e4c47fbdf46e37060f5a66d784a46f5080d33",
+      "closed_function": false,
+      "instructions": 61,
+      "direct_branches": [
+        {
+          "site": "0x46bf75",
+          "target": "0x46bf83"
+        },
+        {
+          "site": "0x46bf99",
+          "target": "0x46bfd1"
+        },
+        {
+          "site": "0x46bf9b",
+          "target": "0x46bfa0"
+        },
+        {
+          "site": "0x46bfad",
+          "target": "0x46bfb6"
+        },
+        {
+          "site": "0x46bfcf",
+          "target": "0x46bfa0"
+        },
+        {
+          "site": "0x46bff1",
+          "target": "0x46bf60"
+        },
+        {
+          "site": "0x46bff7",
+          "target": "0x46c000"
+        },
+        {
+          "site": "0x46c01a",
+          "target": "0x46c026"
+        },
+        {
+          "site": "0x46c050",
+          "target": "0x46cd9e"
+        }
+      ],
+      "calls": []
+    },
+    {
+      "role": "lexer_waittill_return",
+      "address": "0x46cb29",
+      "end_exclusive": "0x46cb4a",
+      "sha256": "9058376d9165ac9d3163b6567b57cd76fe3891590bcac9ed9f66c051765be78a",
+      "closed_function": false,
+      "instructions": 12,
+      "direct_branches": [],
+      "calls": []
+    },
+    {
+      "role": "lexer_notify_return",
+      "address": "0x46cb6b",
+      "end_exclusive": "0x46cb8c",
+      "sha256": "b985d2677b7f08b766e2ad9b8d769be156de2920dd772cc3529a2dc6315ab1ea",
+      "closed_function": false,
+      "instructions": 12,
+      "direct_branches": [],
+      "calls": []
+    },
+    {
+      "role": "lexer_identifier_return",
+      "address": "0x46ccf7",
+      "end_exclusive": "0x46cd2d",
+      "sha256": "527b77c43bd550704abf57d40843f5aa67ede035ada00930478c468342afbc7c",
+      "closed_function": false,
+      "instructions": 20,
+      "direct_branches": [],
+      "calls": [
+        {
+          "site": "0x46cd14",
+          "target": "       0045D340"
+        }
+      ]
+    },
+    {
+      "role": "parser_action_reduce_dispatch",
+      "address": "0x46afd5",
+      "end_exclusive": "0x46b09e",
+      "sha256": "d5d35dc7e0e9772e8b234fb7ae168acc4562cea5dc6cf26199bb4b4c9dd08af4",
+      "closed_function": false,
+      "instructions": 51,
+      "direct_branches": [
+        {
+          "site": "0x46afe9",
+          "target": "0x46b0e7"
+        },
+        {
+          "site": "0x46aff7",
+          "target": "0x46b009"
+        },
+        {
+          "site": "0x46b00b",
+          "target": "0x46b016"
+        },
+        {
+          "site": "0x46b014",
+          "target": "0x46b02b"
+        },
+        {
+          "site": "0x46b01b",
+          "target": "0x46b026"
+        },
+        {
+          "site": "0x46b024",
+          "target": "0x46b02b"
+        },
+        {
+          "site": "0x46b030",
+          "target": "0x46b0e7"
+        },
+        {
+          "site": "0x46b03c",
+          "target": "0x46b0e7"
+        },
+        {
+          "site": "0x46b04c",
+          "target": "0x46b0e7"
+        },
+        {
+          "site": "0x46b05f",
+          "target": "0x46b09e"
+        },
+        {
+          "site": "0x46b066",
+          "target": "0x46b0fa"
+        },
+        {
+          "site": "0x46b07e",
+          "target": "0x46b08d"
+        },
+        {
+          "site": "0x46b091",
+          "target": "0x46baee"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x46aff9",
+          "target": "       0046BEB0"
+        }
+      ]
+    },
+    {
+      "role": "parser_token_shift",
+      "address": "0x46b09e",
+      "end_exclusive": "0x46b0e7",
+      "sha256": "b0b4d8f93d7ba5ba360cd1cb2b73a0b3a21711b217a1fc47206528174bf6e141",
+      "closed_function": false,
+      "instructions": 18,
+      "direct_branches": [
+        {
+          "site": "0x46b09e",
+          "target": "0x46b0fa"
+        },
+        {
+          "site": "0x46b0a5",
+          "target": "0x46bba3"
+        },
+        {
+          "site": "0x46b0b3",
+          "target": "0x46b0bf"
+        },
+        {
+          "site": "0x46b0d8",
+          "target": "0x46aeec"
+        },
+        {
+          "site": "0x46b0e2",
+          "target": "0x46aeec"
+        }
+      ],
+      "calls": []
+    },
+    {
+      "role": "parser_reduction_pop_and_goto",
+      "address": "0x46baee",
+      "end_exclusive": "0x46bb5d",
+      "sha256": "d7c1001b044d3d7ab9f93f11a91dd0f2002747aa259f19f1259bd1bd823ed5fb",
+      "closed_function": false,
+      "instructions": 29,
+      "direct_branches": [
+        {
+          "site": "0x46bb2d",
+          "target": "0x46bb4d"
+        },
+        {
+          "site": "0x46bb34",
+          "target": "0x46bb4d"
+        },
+        {
+          "site": "0x46bb3e",
+          "target": "0x46bb4d"
+        },
+        {
+          "site": "0x46bb48",
+          "target": "0x46aeec"
+        },
+        {
+          "site": "0x46bb58",
+          "target": "0x46aeec"
+        }
+      ],
+      "calls": []
+    },
+    {
+      "role": "wait_rule82_AST54",
+      "address": "0x46b80e",
+      "end_exclusive": "0x46b829",
+      "sha256": "51a7805f92b105dff41f618bdfad1ad56e3fedf72d72cf5c4bf752a3177cdc2c",
+      "closed_function": false,
+      "instructions": 11,
+      "direct_branches": [
+        {
+          "site": "0x46b824",
+          "target": "0x46baee"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x46b81a",
+          "target": "       0045C920"
+        }
+      ]
+    },
+    {
+      "role": "notify_rule84_AST56",
+      "address": "0x46b844",
+      "end_exclusive": "0x46b85f",
+      "sha256": "b040fc947c5c3c52b4d8805a4010033ef5a44a9644e92654b1e4b843700550ce",
+      "closed_function": false,
+      "instructions": 11,
+      "direct_branches": [
+        {
+          "site": "0x46b85a",
+          "target": "0x46baee"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x46b850",
+          "target": "       0045C920"
+        }
+      ]
+    },
+    {
+      "role": "wait_rule111_append_identifier",
+      "address": "0x46b9d0",
+      "end_exclusive": "0x46b9f6",
+      "sha256": "4ab2d31791bb16be1bbafa2dbaba2b8d2d6942a236362b0edd65bc072d64fa0f",
+      "closed_function": false,
+      "instructions": 16,
+      "direct_branches": [
+        {
+          "site": "0x46b9d7",
+          "target": "0x46b9e0"
+        },
+        {
+          "site": "0x46b9f1",
+          "target": "0x46baee"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x46b9e0",
+          "target": "       0045C7E0"
+        },
+        {
+          "site": "0x46b9e7",
+          "target": "       0045CC10"
+        }
+      ]
+    },
+    {
+      "role": "base_rule112_116_sentinel_event",
+      "address": "0x46b9f6",
+      "end_exclusive": "0x46ba1c",
+      "sha256": "67bc7047f7adcb973fc13e0cb79f4f5c41a88c83ecebd2b438ff68ac28403909",
+      "closed_function": false,
+      "instructions": 13,
+      "direct_branches": [
+        {
+          "site": "0x46ba17",
+          "target": "0x46bae9"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x46b9f8",
+          "target": "       0045C7E0"
+        },
+        {
+          "site": "0x46ba03",
+          "target": "       0045C6B0"
+        },
+        {
+          "site": "0x46ba09",
+          "target": "       0045CB00"
+        },
+        {
+          "site": "0x46ba12",
+          "target": "       0045CC10"
+        }
+      ]
+    },
+    {
+      "role": "notify_rule115_prepend_expression",
+      "address": "0x46ba1c",
+      "end_exclusive": "0x46ba37",
+      "sha256": "96c051e34c98eed8f774f0122cb35a3d1178296909f56e42be0698bd6141f052",
+      "closed_function": false,
+      "instructions": 10,
+      "direct_branches": [
+        {
+          "site": "0x46ba32",
+          "target": "0x46bae9"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x46ba24",
+          "target": "       0045C7E0"
+        },
+        {
+          "site": "0x46ba2d",
+          "target": "       0045CBB0"
+        }
+      ]
+    },
+    {
+      "role": "native_leaf_constructor",
+      "address": "0x45c6b0",
+      "end_exclusive": "0x45c703",
+      "sha256": "514d4ade6757947e38e980ffac08b268f51222afc87ae9dcc290e1e4a2d8c3bc",
+      "closed_function": true,
+      "instructions": 22,
+      "direct_branches": [
+        {
+          "site": "0x45c6d1",
+          "target": "0x45c6ef"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x45c6d3",
+          "target": "       0042A510"
+        },
+        {
+          "site": "0x45c6e1",
+          "target": "       0042E660"
+        }
+      ]
+    },
+    {
+      "role": "native_pair_constructor",
+      "address": "0x45c7e0",
+      "end_exclusive": "0x45c83a",
+      "sha256": "90cf321e5d59f3803ab8bd84d20d8ded228eb9c9e9c128056fd221e8ddf6cab9",
+      "closed_function": true,
+      "instructions": 24,
+      "direct_branches": [
+        {
+          "site": "0x45c801",
+          "target": "0x45c81f"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x45c803",
+          "target": "       0042A510"
+        },
+        {
+          "site": "0x45c811",
+          "target": "       0042E660"
+        }
+      ]
+    },
+    {
+      "role": "native_statement_constructor",
+      "address": "0x45c920",
+      "end_exclusive": "0x45c98f",
+      "sha256": "43e9659e4f0b8c9050df2992dced264a5a4d5a3504ed7a15f19305380a442a0d",
+      "closed_function": true,
+      "instructions": 30,
+      "direct_branches": [
+        {
+          "site": "0x45c941",
+          "target": "0x45c95f"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x45c943",
+          "target": "       0042A510"
+        },
+        {
+          "site": "0x45c951",
+          "target": "       0042E660"
+        }
+      ]
+    },
+    {
+      "role": "native_list_constructor",
+      "address": "0x45cb00",
+      "end_exclusive": "0x45cbb0",
+      "sha256": "88fa6755f661d2f9f9d25e2e846a3daa689336a7057118d5564f1031e2a5521a",
+      "closed_function": true,
+      "instructions": 51,
+      "direct_branches": [
+        {
+          "site": "0x45cb21",
+          "target": "0x45cb44"
+        },
+        {
+          "site": "0x45cb79",
+          "target": "0x45cba2"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x45cb23",
+          "target": "       0042A510"
+        },
+        {
+          "site": "0x45cb31",
+          "target": "       0042E660"
+        },
+        {
+          "site": "0x45cb7b",
+          "target": "       0042A510"
+        },
+        {
+          "site": "0x45cb89",
+          "target": "       0042E660"
+        }
+      ]
+    },
+    {
+      "role": "native_list_prepend",
+      "address": "0x45cbb0",
+      "end_exclusive": "0x45cc0d",
+      "sha256": "bae9f455081c09fa53e1a637aeb1baea981ae1a9d4455837f043edc0937880db",
+      "closed_function": true,
+      "instructions": 26,
+      "direct_branches": [
+        {
+          "site": "0x45cbd0",
+          "target": "0x45cbed"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x45cbd2",
+          "target": "       0042A510"
+        },
+        {
+          "site": "0x45cbe0",
+          "target": "       0042E660"
+        }
+      ]
+    },
+    {
+      "role": "native_list_append",
+      "address": "0x45cc10",
+      "end_exclusive": "0x45cc76",
+      "sha256": "60e2411ef0de8fcdfed7677f733b6b19093b1121261179b5630058fa48312945",
+      "closed_function": true,
+      "instructions": 27,
+      "direct_branches": [
+        {
+          "site": "0x45cc30",
+          "target": "0x45cc4d"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x45cc32",
+          "target": "       0042A510"
+        },
+        {
+          "site": "0x45cc40",
+          "target": "       0042E660"
+        }
+      ]
+    },
+    {
+      "role": "notify_compile_expression_walk",
+      "address": "0x459020",
+      "end_exclusive": "0x459061",
+      "sha256": "8f7ded32dc34e7cdde47705cfb6da57a920a24eb310ff774933f87680336c2a2",
+      "closed_function": false,
+      "instructions": 28,
+      "direct_branches": [
+        {
+          "site": "0x45903d",
+          "target": "0x459057"
+        },
+        {
+          "site": "0x459055",
+          "target": "0x459040"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x459029",
+          "target": "       00455E20"
+        },
+        {
+          "site": "0x459047",
+          "target": "       00457F20"
+        },
+        {
+          "site": "0x45905c",
+          "target": "       00457BA0"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "role": "lexer_accept",
+      "address": "0x567600",
+      "count": 248,
+      "width": 2,
+      "bytes": 496,
+      "sha256": "08d25ead1ac533ec07b9a5d5ca4edaa878ce164962dbdc275defde6d19c6e3e2"
+    },
+    {
+      "role": "lexer_ec_DWORD",
+      "address": "0x5677f0",
+      "count": 256,
+      "width": 4,
+      "bytes": 1024,
+      "sha256": "20cb5784761575ccd2dbf576cce962f13dac0a3fe55233985b8a5caceabdec1b"
+    },
+    {
+      "role": "lexer_meta_DWORD",
+      "address": "0x567bf0",
+      "count": 58,
+      "width": 4,
+      "bytes": 232,
+      "sha256": "72c16e78943926d9da26b8e409642466fc6097955594b0e9f27a0a1aff916f74"
+    },
+    {
+      "role": "lexer_base",
+      "address": "0x567cd8",
+      "count": 256,
+      "width": 2,
+      "bytes": 512,
+      "sha256": "36bba0d967e2543cadef2ccb821ecd567f4c7a7b5a38d9f4c41ce53a1306bf88"
+    },
+    {
+      "role": "lexer_def",
+      "address": "0x567ed8",
+      "count": 256,
+      "width": 2,
+      "bytes": 512,
+      "sha256": "322515a38fd43b9f649046e20606af3be625b88145d2b3ef8a8cf8fa0416e3c4"
+    },
+    {
+      "role": "lexer_next",
+      "address": "0x5680d8",
+      "count": 452,
+      "width": 2,
+      "bytes": 904,
+      "sha256": "2af90ecefca25077ec7f74f60d49ebd8538168e920eb8ce8f0ddb041c7f61e54"
+    },
+    {
+      "role": "lexer_check",
+      "address": "0x568460",
+      "count": 452,
+      "width": 2,
+      "bytes": 904,
+      "sha256": "5da60f9ea14aa722f4413e25c5e1b6bcf27a9a3e5193aa7f3eb6199a085e2520"
+    },
+    {
+      "role": "lexer_action_dispatch",
+      "address": "0x46cdbc",
+      "count": 98,
+      "width": 4,
+      "bytes": 392,
+      "sha256": "af99166217b68b43a46c1bd06b5861c149f37caedbeceb04f2df5065da7cb929"
+    },
+    {
+      "role": "parser_translate",
+      "address": "0x565d90",
+      "count": 344,
+      "width": 1,
+      "bytes": 344,
+      "sha256": "944024909029938a37131c3314c5103b0c0e330f341a79b1b094c68b8a08617e"
+    },
+    {
+      "role": "parser_rule_lhs",
+      "address": "0x565ee8",
+      "count": 125,
+      "width": 2,
+      "bytes": 250,
+      "sha256": "840bc4d8e0c2f5abb7116969d9f05feea37a34f51c55f9014fe19fe521e32caf"
+    },
+    {
+      "role": "parser_rule_length",
+      "address": "0x565fe8",
+      "count": 125,
+      "width": 2,
+      "bytes": 250,
+      "sha256": "6dcc8a6b51fe79094b95a3f3c81ab1996393bf0f76204f6dcbc0f7825c03aed5"
+    },
+    {
+      "role": "parser_default_reduction",
+      "address": "0x5660e8",
+      "count": 252,
+      "width": 2,
+      "bytes": 504,
+      "sha256": "29ee90c051582af1518bdfe8d6b4446b2c54373ece088866bd46172dade1b161"
+    },
+    {
+      "role": "parser_default_goto",
+      "address": "0x5662e0",
+      "count": 25,
+      "width": 2,
+      "bytes": 50,
+      "sha256": "79f6f27122f891b50cb06d31c8515c4b6b80ff702b5c1b7542f7b2095334770b"
+    },
+    {
+      "role": "parser_action_base",
+      "address": "0x566318",
+      "count": 252,
+      "width": 2,
+      "bytes": 504,
+      "sha256": "c46f99d0791dfc5763ccedec3405eadbba286398ef7f7e4844c0c951494fb3a5"
+    },
+    {
+      "role": "parser_goto_base",
+      "address": "0x566510",
+      "count": 25,
+      "width": 2,
+      "bytes": 50,
+      "sha256": "6ad21f3bee2516f044997a79d02ff40d09892461696e885b2efd1c5127debc4d"
+    },
+    {
+      "role": "parser_action",
+      "address": "0x566548",
+      "count": 1067,
+      "width": 2,
+      "bytes": 2134,
+      "sha256": "84a3a9887c61f3ff5731d22f32dd338139b1e3c43ddffe620d6ebfebd67d2689"
+    },
+    {
+      "role": "parser_check",
+      "address": "0x566da0",
+      "count": 1067,
+      "width": 2,
+      "bytes": 2134,
+      "sha256": "6d3422e2c1f2689f541644814c2dff7a8ff277db6352c70f7ed49b319548dabe"
+    },
+    {
+      "role": "parser_reduction_dispatch",
+      "address": "0x46bbc4",
+      "count": 124,
+      "width": 4,
+      "bytes": 496,
+      "sha256": "b67f3196d9e56efb5c2bee1ad223b8f809d8284da01da653c04dfba656db5cb4"
+    }
+  ],
+  "lexical_tokens": [
+    {
+      "fragment": "main",
+      "action": 90,
+      "states": [
+        31,
+        92,
+        92,
+        92,
+        244
+      ],
+      "action_target": "0x46ccf7",
+      "return_site": "0x46cd25",
+      "external": 258,
+      "internal": 4
+    },
+    {
+      "fragment": "(",
+      "action": 11,
+      "states": [
+        16,
+        244
+      ],
+      "action_target": "0x46c2a2",
+      "return_site": "0x46c2bb",
+      "external": 263,
+      "internal": 9
+    },
+    {
+      "fragment": ")",
+      "action": 12,
+      "states": [
+        17
+      ],
+      "action_target": "0x46c2c3",
+      "return_site": "0x46c2dc",
+      "external": 264,
+      "internal": 10
+    },
+    {
+      "fragment": "{",
+      "action": 9,
+      "states": [
+        50
+      ],
+      "action_target": "0x46c260",
+      "return_site": "0x46c279",
+      "external": 261,
+      "internal": 7
+    },
+    {
+      "fragment": "self",
+      "action": 48,
+      "states": [
+        46,
+        110,
+        149,
+        176,
+        244
+      ],
+      "action_target": "0x46c78d",
+      "return_site": "0x46c7a6",
+      "external": 300,
+      "internal": 46
+    },
+    {
+      "fragment": "waittill",
+      "action": 76,
+      "states": [
+        49,
+        115,
+        154,
+        181,
+        201,
+        215,
+        223,
+        229,
+        244
+      ],
+      "action_target": "0x46cb29",
+      "return_site": "0x46cb42",
+      "external": 329,
+      "internal": 75
+    },
+    {
+      "fragment": "\"event\"",
+      "action": 7,
+      "states": [
+        12,
+        58,
+        58,
+        58,
+        58,
+        58,
+        59
+      ],
+      "action_target": "0x46c208",
+      "return_site": "0x46c22c",
+      "external": 259,
+      "internal": 5
+    },
+    {
+      "fragment": ",",
+      "action": 37,
+      "states": [
+        20
+      ],
+      "action_target": "0x46c622",
+      "return_site": "0x46c63b",
+      "external": 290,
+      "internal": 36
+    },
+    {
+      "fragment": "out_a",
+      "action": 90,
+      "states": [
+        31,
+        92,
+        92,
+        92,
+        92,
+        244
+      ],
+      "action_target": "0x46ccf7",
+      "return_site": "0x46cd25",
+      "external": 258,
+      "internal": 4
+    },
+    {
+      "fragment": "out_b",
+      "action": 90,
+      "states": [
+        31,
+        92,
+        92,
+        92,
+        92,
+        244
+      ],
+      "action_target": "0x46ccf7",
+      "return_site": "0x46cd25",
+      "external": 258,
+      "internal": 4
+    },
+    {
+      "fragment": ";",
+      "action": 42,
+      "states": [
+        26
+      ],
+      "action_target": "0x46c6c7",
+      "return_site": "0x46c6e0",
+      "external": 292,
+      "internal": 38
+    },
+    {
+      "fragment": "}",
+      "action": 10,
+      "states": [
+        52
+      ],
+      "action_target": "0x46c281",
+      "return_site": "0x46c29a",
+      "external": 262,
+      "internal": 8
+    },
+    {
+      "fragment": "out_c",
+      "action": 90,
+      "states": [
+        31,
+        92,
+        92,
+        92,
+        92,
+        244
+      ],
+      "action_target": "0x46ccf7",
+      "return_site": "0x46cd25",
+      "external": 258,
+      "internal": 4
+    },
+    {
+      "fragment": "notify",
+      "action": 78,
+      "states": [
+        44,
+        108,
+        147,
+        174,
+        196,
+        210,
+        244
+      ],
+      "action_target": "0x46cb6b",
+      "return_site": "0x46cb84",
+      "external": 331,
+      "internal": 77
+    },
+    {
+      "fragment": "1",
+      "action": 35,
+      "states": [
+        24,
+        244
+      ],
+      "action_target": "0x46c5ba",
+      "return_site": "0x46c5e6",
+      "external": 287,
+      "internal": 33
+    },
+    {
+      "fragment": "2",
+      "action": 35,
+      "states": [
+        24,
+        244
+      ],
+      "action_target": "0x46c5ba",
+      "return_site": "0x46c5e6",
+      "external": 287,
+      "internal": 33
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "wait_two",
+      "pieces": [
+        "main",
+        "(",
+        ")",
+        "{",
+        "self",
+        "waittill",
+        "(",
+        "\"event\"",
+        ",",
+        "out_a",
+        ",",
+        "out_b",
+        ")",
+        ";",
+        "}"
+      ],
+      "static_steps": 34,
+      "selected_reductions": [
+        {
+          "rule": 112,
+          "lhs": 108,
+          "rhs": [
+            91
+          ],
+          "lexical_leaves": [
+            "\"event\""
+          ]
+        },
+        {
+          "rule": 111,
+          "lhs": 108,
+          "rhs": [
+            108,
+            36,
+            4
+          ],
+          "lexical_leaves": [
+            "\"event\"",
+            ",",
+            "out_a"
+          ]
+        },
+        {
+          "rule": 111,
+          "lhs": 108,
+          "rhs": [
+            108,
+            36,
+            4
+          ],
+          "lexical_leaves": [
+            "\"event\"",
+            ",",
+            "out_a",
+            ",",
+            "out_b"
+          ]
+        },
+        {
+          "rule": 82,
+          "lhs": 101,
+          "rhs": [
+            99,
+            75,
+            9,
+            108,
+            10
+          ],
+          "lexical_leaves": [
+            "self",
+            "waittill",
+            "(",
+            "\"event\"",
+            ",",
+            "out_a",
+            ",",
+            "out_b",
+            ")"
+          ]
+        }
+      ],
+      "logical_wait_outputs": [
+        "out_a",
+        "out_b"
+      ]
+    },
+    {
+      "name": "wait_three",
+      "pieces": [
+        "main",
+        "(",
+        ")",
+        "{",
+        "self",
+        "waittill",
+        "(",
+        "\"event\"",
+        ",",
+        "out_a",
+        ",",
+        "out_b",
+        ",",
+        "out_c",
+        ")",
+        ";",
+        "}"
+      ],
+      "static_steps": 37,
+      "selected_reductions": [
+        {
+          "rule": 112,
+          "lhs": 108,
+          "rhs": [
+            91
+          ],
+          "lexical_leaves": [
+            "\"event\""
+          ]
+        },
+        {
+          "rule": 111,
+          "lhs": 108,
+          "rhs": [
+            108,
+            36,
+            4
+          ],
+          "lexical_leaves": [
+            "\"event\"",
+            ",",
+            "out_a"
+          ]
+        },
+        {
+          "rule": 111,
+          "lhs": 108,
+          "rhs": [
+            108,
+            36,
+            4
+          ],
+          "lexical_leaves": [
+            "\"event\"",
+            ",",
+            "out_a",
+            ",",
+            "out_b"
+          ]
+        },
+        {
+          "rule": 111,
+          "lhs": 108,
+          "rhs": [
+            108,
+            36,
+            4
+          ],
+          "lexical_leaves": [
+            "\"event\"",
+            ",",
+            "out_a",
+            ",",
+            "out_b",
+            ",",
+            "out_c"
+          ]
+        },
+        {
+          "rule": 82,
+          "lhs": 101,
+          "rhs": [
+            99,
+            75,
+            9,
+            108,
+            10
+          ],
+          "lexical_leaves": [
+            "self",
+            "waittill",
+            "(",
+            "\"event\"",
+            ",",
+            "out_a",
+            ",",
+            "out_b",
+            ",",
+            "out_c",
+            ")"
+          ]
+        }
+      ],
+      "logical_wait_outputs": [
+        "out_a",
+        "out_b",
+        "out_c"
+      ]
+    },
+    {
+      "name": "notify_two",
+      "pieces": [
+        "main",
+        "(",
+        ")",
+        "{",
+        "self",
+        "notify",
+        "(",
+        "\"event\"",
+        ",",
+        "1",
+        ",",
+        "2",
+        ")",
+        ";",
+        "}"
+      ],
+      "static_steps": 38,
+      "selected_reductions": [
+        {
+          "rule": 116,
+          "lhs": 110,
+          "rhs": [
+            91
+          ],
+          "lexical_leaves": [
+            "\"event\""
+          ]
+        },
+        {
+          "rule": 115,
+          "lhs": 110,
+          "rhs": [
+            110,
+            36,
+            91
+          ],
+          "lexical_leaves": [
+            "\"event\"",
+            ",",
+            "1"
+          ]
+        },
+        {
+          "rule": 115,
+          "lhs": 110,
+          "rhs": [
+            110,
+            36,
+            91
+          ],
+          "lexical_leaves": [
+            "\"event\"",
+            ",",
+            "1",
+            ",",
+            "2"
+          ]
+        },
+        {
+          "rule": 84,
+          "lhs": 101,
+          "rhs": [
+            99,
+            77,
+            9,
+            110,
+            10
+          ],
+          "lexical_leaves": [
+            "self",
+            "notify",
+            "(",
+            "\"event\"",
+            ",",
+            "1",
+            ",",
+            "2",
+            ")"
+          ]
+        }
+      ],
+      "logical_wait_outputs": []
+    }
+  ],
+  "proof": {
+    "real_start": "Actual source wrapper stores lexer mode3 at46d7a9 then calls actual parser46ae90 at46d7b3; default lexer mode1 was not the source-code mode.",
+    "wait_grammar": "DFA waittill action76 returns329/internal75. Parser rule82 is [99,75,9,108,10], constructs AST kind54 and passes fourth RHS primary to AST+8.",
+    "wait_output_recursion": "Rule111 nonterminal108 -> [108,comma36,identifier4] is left recursive and passes prior list/current identifier pair to real tail append45cc10. Base112 builds a zero-kind sentinel then appends event expression.",
+    "wait_list": "Physical list head traversal is sentinel,event,out_a,out_b[,out_c]. Compiler458ec0 skips sentinel to event;458de0 starts at event.next and emits lexical out_a,out_b[,out_c].",
+    "native_mapping": "Combined with E0290: last physical native push reaches first lexical wait output. Native damage source-then-integer therefore binds first=damage integer,second=source entity.",
+    "notify_grammar": "DFA notify action78 returns331/internal77. Rule84 uses nonterminal110;115 -> [110,comma36,expression91] prepends current expression via45cbb0. Base116 sentinel/event is shared.",
+    "notify_compile_relative_order": "For notify(event,1,2), the list traversed by459020 is [2,1,sentinel,event]. This proves relative expression walk order; complete VM51/native armed scheduling is not executed here.",
+    "public_port": "Public logical payload vectors stay in declared order; combat/grenade damage vectors [damage,source] need no global reversal. R222 fused trigger(player,damage) still requires complete damage/activation boundary repair."
+  },
+  "methodology": "Static DFA/LR table traversal and lexical provenance only. Authored strings are analysis inputs, not fabricated native AST/Frame/heap/readiness. No native compiler/VM executes, no compiled bytecode is synthesized or accepted.",
+  "exploratory_corrections": [
+    "Generic lexer default1 rejects code; actual source wrapper mode3 is qualified before using code-mode DFA.",
+    "Static path tool initially refused a legal EOF shift; actual parser permits EOF shift before accepting state251. Tool corrected, no original instruction/production source changed.",
+    "Unaligned exploratory decode starts are excluded; qualified exact action/function entries are separate."
+  ],
+  "limits": [
+    "Source-level lexical ordering proof, not original parser/compiler execution, canonical-string arena ownership or emitted bytecode comparison.",
+    "Not full notify/waittillmatch/endon/filter/map/Training/SAVE acceptance.",
+    "No complete damage/contact/deadline/activation transaction reconstruction, no WORLD/NONE payload projection.",
+    "No production/ABI/build/game/audio/performance changes."
+  ],
+  "source_pins": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    {
+      "path": "src/game/g_cod1_trigger_damage.inc",
+      "sha256": "f4b6acc4a01077cb126978e3dbd9e19348173b66b9dc8d158543a6310e5edfc7"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_combat_events.inc",
+      "sha256": "be41cec4b9848c66d08999ce6090527f882597df912fde22a3a8bb1aecea1ca7"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_trigger_queue_host.inc",
+      "sha256": "d73ccb319f1876ae31108c433e1c2b8b840b3812863ba1b687fa847f4393b2e5"
+    }
+  ],
+  "reused": [
+    {
+      "path": "evidence/iteration-0288/NOTIFY_ARGUMENT_FLOW.json",
+      "sha256": "f6cc50900ea537f870cebf736d9c3c4c9871a83147daa2ff9660fa45dda0bdf0"
+    },
+    {
+      "path": "evidence/iteration-0241/NATIVE_ARCHIVE_CONTRACT.json",
+      "sha256": "468af6e39879d2273d1b682fe0987902f77a60adbbe019f7c942df5a7ea52e70"
+    },
+    {
+      "path": "evidence/iteration-0287/NATIVE_WORLD_FIELDS.json",
+      "sha256": "bb2a1d65b699d3db71c4fab8360d6824358786d96b7c95076ac4d4cc693a4771"
+    }
+  ]
+}

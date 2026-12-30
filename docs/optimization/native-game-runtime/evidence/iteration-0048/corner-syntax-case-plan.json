@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "iteration": "0048",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "groups": ["whole_original_compile_owned_IR", "public_function_and_audit_copies", "Rambo39_indexed_arguments", "Attack43_whole_table_relation", "positive_guard37_AST_key_relation", "GetMoveDelta270_argument_shape"],
+  "groups_per_configuration": 6,
+  "configurations": ["plain", "asan"],
+  "total_groups": 12,
+  "original_Program_compiles_per_configuration": 1,
+  "Program_objects_per_configuration": 1,
+  "compile_module_identifier": "animscripts/corner",
+  "V2_test_API_repair": {
+    "unaccepted_attempt": "V1 corner-plain retained in full with source/runner/plan snapshots and all failed build file pins in S48/corner-probe-v1-preservation.json; ASan was not run.",
+    "diagnosis": "Static invalid canonical module path is exactly29ASCIIbytes/FNV64 e5d3d9dc1b9f624d, matching native safe error metadata. The test supplied a filesystem-style .gsc suffix to public canonical module identity API.",
+    "change": "Only gsc_module_compile identifier loses .gsc suffix. Private original filename/key/bytes, public constructor, zero selectors, gates and all six assertions remain unchanged. This is a fixture API argument correction, not a parser/profile/production regression.",
+    "accepted_build_directories": ["corner-plain-v2", "corner-asan-v2"]
+  },
+  "original_source": {"key": "animscripts/corner.gsc", "archive": "pak5.pk3", "archive_order": 10, "bytes": 16969, "CRC32": "d9bcdf58", "sha256": "658aba916a591f7772a3da12dbc6767862a3a5c310ab76e97fd65a7af5e7e521"},
+  "constructor": "gsc_program_create_with_modules",
+  "Program_selectors": [],
+  "link_calls": 0,
+  "Runtime_or_Session_objects": 0,
+  "checks": [
+    "Compile the exact winning WHOLE original module using public production API. No source transform, snippets, synthetic AST or fallback profile. Release the private input buffer immediately after successful compile.",
+    "Read copied public function records and pre-link link-audit summary/sites after source-buffer release. Exactly one module is compiled; summary is not a successful link or execution result.",
+    "CornerBehavior39 CornerRambo is an exact local ordinary statement call with TWO indexed arguments; both have same VAR base and distinct ordinary static string keys. Only first key relates to guard.",
+    "CornerBehavior43 CornerAttack is an exact local ordinary statement call with argc3, arg1 same table VAR as both Rambo39 indices; arg0 VAR and arg2 ordinary string syntax are copied, not interpreted as runtime objects.",
+    "Within public CornerBehavior expression range find one three-conjunct positive guard AST containing bare isDefined or syntax ISDEFINED, a less-than comparison and not-equal comparison. isDefined argument is same table/key as Rambo39 arg0 and key literal reports line37. Whole positive node is required, so unary negation is not accepted. Internal AND/NE tokens are derived from pinned existing parser enum, not original native opcodes.",
+    "CornerRambo270 GetMoveDelta remains unselected/uncommitted before link, expression argc3 with VAR and numeric literal0/1 shapes. This is syntax evidence, not native binding, linked argument type or successful query."
+  ],
+  "finite_protocol": "CS_SOURCE, exactly6 strict typed CS_CASE rows, CS_RESULT. Duplicate keys, extra/missing markers and nonfinite JSON refuse. Plain/ASan exact comparison removes only source build_id/configuration.",
+  "actual_sources": "Fresh authored main and WHOLE actual gsc_fixture.c/gsc_session.c/gsc_native_imports.c in each configuration; all emitted Source/Includes, objects/binary, commands/toolchain/environment and generated identity/token header pinned. No source overlays or allocator/counter seams.",
+  "private_inputs": "Exactly one readonly private-originals/corner.gsc per build, retained hash-only through final readback/packing. All16 original PK3 hashes checked before and after bounded intake/native; exact one key searched, no repeated all-GSC census. Never publish original bytes, snippets, string spellings or compiler error text.",
+  "failure_policy": "If chosen unchanged production syntax profile cannot compile whole original source, preserve failed probe, private inputs/log identities and safe error length/hash. Do not select another profile, edit source or bypass gates to obtain acceptance.",
+  "limits": ["No public I_IF/JZ/jump/general-assignment inspection API exists", "AST key relation does not prove CFG dominance or the identity of a controlling I_IF", "Original balanced-source loop/body/dominance proof is supplied independently by core/auditor", "No new runtime array/COW matrix; existing production roots/wait/COW tests are reference-only", "No VM backend multiplication, native argument typing, linked closure, GAME/Actor/world/resource authority, campaign completion or performance claim", "No production, original GSC, client/renderer/Pathfinder edits"]
+}

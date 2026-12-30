@@ -1,0 +1,85 @@
+{
+  "archive_range": [
+    1,
+    39745
+  ],
+  "experiment": "A32",
+  "first_N": {
+    "after": [
+      {
+        "cmd": 192677,
+        "held": null,
+        "line": 9876,
+        "mode": "stand",
+        "seq": 460,
+        "snap": 193100,
+        "time": 193271
+      },
+      {
+        "cmd": 192878,
+        "held": null,
+        "line": 9892,
+        "mode": "prone",
+        "seq": 461,
+        "snap": 193300,
+        "time": 193472
+      }
+    ],
+    "button": "N",
+    "line": 9872,
+    "observed": {
+      "cmd": 192878,
+      "held": null,
+      "line": 9892,
+      "mode": "prone",
+      "seq": 461,
+      "snap": 193300,
+      "time": 193472
+    },
+    "seq": 459,
+    "time": 192878
+  },
+  "last24": 113250,
+  "old_full_rc": 2,
+  "parser": {
+    "bytes": 36486,
+    "sha256": "2468592326d8095407d58b62bb0c612675c1e67163807d22b756ccd6f8bb4fea"
+  },
+  "real": {
+    "bytes": 3318361,
+    "sha256": "bb05966b05d00ce7960bdfb3c38d0d7bc9d8c1db1fb4589cb41f931e3b875e8a"
+  },
+  "rows_before_full_tail": 6507,
+  "synthetic": {
+    "owners": 7,
+    "partial": [
+      "A30C",
+      "A28C",
+      "A28C_boundary",
+      "A30C_boundary"
+    ],
+    "refusals": 197,
+    "synthetic": true,
+    "tracked": 42
+  },
+  "tail": [
+    {
+      "cmd": 113674,
+      "held": null,
+      "line": 6491,
+      "mode": "stand",
+      "seq": 255,
+      "snap": 114000,
+      "time": 114147
+    },
+    {
+      "cmd": 113817,
+      "held": null,
+      "line": 6507,
+      "mode": "stand",
+      "seq": 256,
+      "snap": 114200,
+      "time": 114315
+    }
+  ]
+}

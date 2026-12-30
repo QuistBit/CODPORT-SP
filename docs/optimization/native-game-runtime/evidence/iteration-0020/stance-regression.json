@@ -1,0 +1,349 @@
+{
+  "status": "passed",
+  "source_parent": "cd93e15d86ba9955b4f0d64aa53a8c9a1e8d24ee",
+  "production_src_tree": "962e362c161c4392f6a2e8e661cfd87c64a3b680",
+  "production_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "whole production GAME stance query/data/path kernel on full records; controlled current/session/buffer/map/flag-provider authority",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_stance_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical\\actor-stance-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical\\actor-stance-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.938179999939166,
+      "user_cpu_seconds": 1.140625,
+      "kernel_cpu_seconds": 0.203125,
+      "cpu_seconds": 1.34375,
+      "peak_working_set_bytes": 35139584,
+      "peak_pagefile_bytes": 29331456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical\\compile.stderr.log",
+      "phase": "compile",
+      "build": "canonical"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.12514090002514422,
+      "user_cpu_seconds": 0.09375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 9535488,
+      "peak_pagefile_bytes": 4993024,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 1
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DACTOR_FLOAT_QUERY_TIMING=1",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_stance_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet\\actor-stance-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet\\actor-stance-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet",
+      "exit_code": 0,
+      "wall_seconds": 0.8849162999540567,
+      "user_cpu_seconds": 1.234375,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 1.359375,
+      "peak_working_set_bytes": 34881536,
+      "peak_pagefile_bytes": 34865152,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet\\compile.stderr.log",
+      "phase": "compile",
+      "build": "quiet"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet",
+      "exit_code": 0,
+      "wall_seconds": 0.1293137000175193,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 9523200,
+      "peak_pagefile_bytes": 4988928,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "quiet",
+      "round": 1
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_stance_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan\\actor-stance-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan\\actor-stance-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan",
+      "exit_code": 0,
+      "wall_seconds": 1.1585403999779373,
+      "user_cpu_seconds": 0.390625,
+      "kernel_cpu_seconds": 0.109375,
+      "cpu_seconds": 0.5,
+      "peak_working_set_bytes": 27148288,
+      "peak_pagefile_bytes": 21037056,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan\\compile.stderr.log",
+      "phase": "compile",
+      "build": "asan"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan",
+      "exit_code": 0,
+      "wall_seconds": 0.2992797000333667,
+      "user_cpu_seconds": 0.25,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.296875,
+      "peak_working_set_bytes": 34361344,
+      "peak_pagefile_bytes": 310476800,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "asan",
+      "round": 1
+    }
+  ],
+  "binaries": [
+    {
+      "build": "canonical",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\canonical\\actor-stance-query.exe",
+      "sha256": "efffd4dd226d595e1785bf3cac357415f10a01b0964aeb8b92d80b4f8972fa5e",
+      "timing": false,
+      "asan": false
+    },
+    {
+      "build": "quiet",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\quiet\\actor-stance-query.exe",
+      "sha256": "5e171bfe9ecd6e84eb6e034ae3e5183448a7de31caeacf03b389178443412041",
+      "timing": true,
+      "asan": false
+    },
+    {
+      "build": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\stance-regression\\asan\\actor-stance-query.exe",
+      "sha256": "5a13005ec5d4df269704bd410c4b7d81d83f4339df930bebbb5f19c7fb62ddc8",
+      "timing": false,
+      "asan": true
+    }
+  ],
+  "results": [
+    {
+      "build": "canonical",
+      "round": 1,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "counted",
+          "build_id": "9b386ad2be772c58ee4d64f061a02fdd2d8ca617aa93f6f9b05065d4a5aae49b",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 1,
+          "live": 0,
+          "zero_calls": 1724,
+          "zero_bytes": 5395456,
+          "frame_zero_bytes": 5339136,
+          "allocations": 317,
+          "frees": 316,
+          "allocated_bytes": 5339136,
+          "copy_calls": 36,
+          "copy_bytes": 144,
+          "lease_checks": 1408,
+          "current_calls": 1440,
+          "buffer_checks": 571,
+          "exact_calls": 2166,
+          "exact_bytes": 17914824,
+          "flag_calls": 7,
+          "queries": 336,
+          "accepted": 227
+        }
+      }
+    },
+    {
+      "build": "quiet",
+      "round": 1,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "quiet",
+          "build_id": "56df7e4b9a8cd23d6b3d37c9f4273635eee06d32bcb1cf70b5f0dc7298097ff2",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 0,
+          "live": 0,
+          "zero_calls": 0,
+          "zero_bytes": 0,
+          "frame_zero_bytes": 0,
+          "allocations": 0,
+          "frees": 0,
+          "allocated_bytes": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "lease_checks": 0,
+          "current_calls": 0,
+          "buffer_checks": 0,
+          "exact_calls": 0,
+          "exact_bytes": 0,
+          "flag_calls": 0,
+          "queries": 0,
+          "accepted": 0
+        }
+      }
+    },
+    {
+      "build": "asan",
+      "round": 1,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "counted",
+          "build_id": "fa8b2584de317222e66d94d1966a78807d4ace560c514dcd387eec6e487dfdf2",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 1,
+          "live": 0,
+          "zero_calls": 1724,
+          "zero_bytes": 5395456,
+          "frame_zero_bytes": 5339136,
+          "allocations": 317,
+          "frees": 316,
+          "allocated_bytes": 5339136,
+          "copy_calls": 36,
+          "copy_bytes": 144,
+          "lease_checks": 1408,
+          "current_calls": 1440,
+          "buffer_checks": 571,
+          "exact_calls": 2166,
+          "exact_bytes": 17914824,
+          "flag_calls": 7,
+          "queries": 336,
+          "accepted": 227
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "status": "PRIVATE_INLINE_EVENT_ARCHIVE_PASS",
+  "baseline": "E0270 actual TASK_EVENT -> READY notify/Frame owner contract reused",
+  "private_selection": "Existing private int flag1 timed, explicit private stack_event_queue_select composes bit2. No Runtime field/layout or public selector added; GAME/Session never activate it.",
+  "capture": "Only released actual R237 dispatcher, inline namespace and simple payload waittill. Allocated physical R243, owned_wait_delivery, cadence, waittillmatch and immediate child/prepared-entry event borrows remain live/unqualified. Shared cell/Frame capture preserves typed validation and archive-root ledger; event pin owns Task birth/Frame/local allocation/PCs.",
+  "delivery": "Real payload prevalidation authenticates captured event Frame/slots and owners after callbacks. Existing queue/local commit then latches a no-allocation/no-callback internal receipt of actual READY insertion/root/wake. Mutable payload locals stay in their real Frame; resume does not depend on retained event_name metadata.",
+  "resume": "Actual selected due queue row authenticates committed event receipt, Task birth/Frame allocations/PCs, Program/Runtime token and current clock before storage restore/dequeue. Both allocations stage first; failed restore preserves READY/payload/queue/archive/pin.",
+  "fault_scope": "Two actual first-attempt Runtime scheduler faults before any callback, then existing E0245 per-continuation protocol clears only error and retries the same real open Frame through Session. No queue/Task/receipt fields are forged; no general Session/global rollback claim.",
+  "retirement": "Existing Frame retirement clears scheduler archive/pin once; actual public script-entry producer reuses same physical Task slot with new birth. Timed checkpoint remains TASK_SLEEP/wake/stamp strict, independently retained handles cannot consume scheduler event archive.",
+  "layout": "Private StackWaitArchive header adds event kind/delivered latch/registered Frame and output slots. StackValue, Value, Runtime, public providers/selectors and intermodule ABI unchanged.",
+  "GAME_IR": {
+    "input_receipt": "../iteration-0267/GAME-build.json",
+    "sha256": "4c02567a37935bbe161258cfc153263af67a316fb89548c504807a74da74688b",
+    "source_src_tree": "3c64333b974d96197b5c55e5ce42a4347d92c217",
+    "VM_objects_excluded": true,
+    "instrumented": false
+  },
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "5efb77170ad70dc0e912819e1fb0fcd5d8253a9d221eddce361bbd2da5dbbbc6"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_frame_storage.inc",
+      "sha256": "2aa8118687a48eca4a33b4103c124ab1f0408e99fb9ebd4132d985ab78ecb175"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_lifetime.inc",
+      "sha256": "2dd770b8606a81339987be5a445453a86bd410b5f2b0a380c3cdb331066994a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_time_root.inc",
+      "sha256": "2002ba0bb07fc994a4d0237093a9662934c69386c708729c4be37f4ac4f4eaf2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_queue_admission.inc",
+      "sha256": "e6bf6c6b2a7c473f04f4d7c74157b2e492bace37f474db3849c251d1cc21f3db"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "game_event_adapter.c",
+      "sha256": "13a792b9f53f36fabc1ea8d05949b98d5edc7aab839cb98e6287b07c27295ca7"
+    },
+    {
+      "path": "game_event_bridge.in.c",
+      "sha256": "33f5f98a346aed1cc0cf8e310847ed2b4803ac92b4f78295b970c07ecb591754"
+    },
+    {
+      "path": "event_archive_test.c",
+      "sha256": "a49f75d6cd085f00f28c4a28b7dff2d9f01d4057ac13ca4a01d7730788a3444b"
+    },
+    {
+      "path": "run_event_archive.py",
+      "sha256": "0d4f7863e46da984fcfd9be09321fe07c18254ac2d195d80da9460bcce4ec22a"
+    },
+    {
+      "path": "timed_regression_test.c",
+      "sha256": "d45a8ace0a2a2f0256951d8e6c0029e350b19e498a23fa256463a15f9914618f"
+    },
+    {
+      "path": "run_timed_regression.py",
+      "sha256": "bf905c49e0e2b349acc5228a9e982f55e4860ac12c50edd4e00088f1b844802c"
+    }
+  ]
+}

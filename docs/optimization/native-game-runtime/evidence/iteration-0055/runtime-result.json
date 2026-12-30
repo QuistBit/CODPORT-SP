@@ -1,0 +1,120 @@
+{
+  "iteration": "0055",
+  "experiment": "E0057",
+  "parent": "ff61968d7a2cdc2373afe2d913ca559603ba9dd0",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "decision": "ACCEPTED_BOUNDED_LOCAL_RDP_DESKTOP_AUDIO_AND_RETAIL_MENU",
+  "scope": {
+    "ordinary_authenticated_loopback": true,
+    "parent_target_session": 2,
+    "child_session_used": false,
+    "VDD_installed": false,
+    "user_session_logoff": false,
+    "security_policy_changed": false,
+    "production_source_changed": false,
+    "production_build_repeated": false,
+    "campaign_accepted": false,
+    "input_replay_accepted": false,
+    "performance_claim": false,
+    "resident_keeper_deployed": false
+  },
+  "candidate1": {
+    "outcome": "pre-network0x20005 due missing Windows Winsock bootstrap; no TCP/TLS/server authentication",
+    "report": "loopback-001.json"
+  },
+  "candidate2": {
+    "client_sha256": "65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904",
+    "exit_code": 0,
+    "wall_seconds": 181.6395835999865,
+    "owned_job": {
+      "anonymous": true,
+      "inheritable": false,
+      "limit_flags": 8192,
+      "kill_on_job_close": true,
+      "extended_info_bytes": 144,
+      "in_any_job_before": true,
+      "in_owned_job": true,
+      "assignment_api": "AssignProcessToJobObject(Popen retained handle)",
+      "membership_api": "IsProcessInJob(actual process, exact owned job)"
+    },
+    "pre_credential_job_barrier": true,
+    "stdin_only": true,
+    "credential_redactions": 0,
+    "report": "loopback-002.json"
+  },
+  "target_binding": {
+    "loopback_tcp": "127.0.0.1 -> 127.0.0.1:3389, owned client1604",
+    "fixture_pid": 10396,
+    "fixture_creation_filetime": "134408651318073335",
+    "session_id": 2,
+    "actual_Sky_counters_observed": [
+      19,
+      31
+    ],
+    "fixture_foreground_and_full_coverage": true,
+    "normal_AltF4_exit": 0,
+    "target_verified_by_real_window_and_native_identity": true
+  },
+  "audio": {
+    "during": "Real CABLE mapper PCM44100Hz16bitstereo PASS,2outputs/1input, WTS0",
+    "after": "WTS4,2CABLE outputs/1input, realPCM PASS immediately and again at13:44UTC",
+    "reboot_performed": false,
+    "physical_hearing_or_recorded_loopback_claim": false
+  },
+  "capture": {
+    "accepted_method": "actual server-side Sky WindowsGraphicsCapture",
+    "neutral_counter_changed": true,
+    "raw_RDP_BMP_count": 0,
+    "raw_RDP_export_status": "UNVERIFIED: zero files, no reason counters yet",
+    "gate_closed_before_fixture_exit": true,
+    "screenshots_published": false
+  },
+  "retail": {
+    "GL_facts": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 60.35906199994497,
+      "user_cpu_seconds": 90.671875,
+      "kernel_cpu_seconds": 20.90625,
+      "cpu_seconds": 111.578125,
+      "peak_working_set_bytes": 115486720,
+      "peak_pagefile_bytes": 227385344
+    },
+    "termination_reason": "owned deadline",
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "retail_observation": {
+    "main_menu_version": "1.3, actual captured original main menu without externalRDP",
+    "sound": "Miles successfully initialized",
+    "single_NewGame_click": "cursor moved to button; no menu transition observed; no retry/input acceptance",
+    "Training_started": false
+  },
+  "private_raw_records": [
+    {
+      "private_path": "build\\native-campaign-runtime\\e0057-original-loopback-menu\\report.json",
+      "bytes": 50217,
+      "sha256": "698014dca65cbcaa7efd111e43154f6e052dd9e1197251eb4d5f8576bfbd9214"
+    },
+    {
+      "private_path": "build\\native-campaign-runtime\\e0057-loopback-002\\stdout.txt",
+      "bytes": 10,
+      "sha256": "79a7c1f4f967151a775b8468756306770ccd6d3801734f866c64c135ca68e22e"
+    },
+    {
+      "private_path": "build\\native-campaign-runtime\\e0057-loopback-002\\stderr.txt",
+      "bytes": 1150,
+      "sha256": "d590c0f6d0f324bcda39ac556252e43e30fc03cfdc87aa3b201ef7fd193ae35a"
+    }
+  ],
+  "next": "NCR-011: establish actual mouse-button/key delivery and duration on a fresh own neutral fixture with this accepted loopback transport; compare one bounded original/port menu command. Do not repeat blind quick clicks. Make session deadline configurable/bounded for longer game trials; retain job, active-user refusal and stdin-only secret flow."
+}

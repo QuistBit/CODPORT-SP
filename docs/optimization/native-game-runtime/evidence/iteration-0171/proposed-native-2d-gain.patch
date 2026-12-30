@@ -1,0 +1,52 @@
+diff --git a/src/client/snd_cod1_native_2d.h b/src/client/snd_cod1_native_2d.h
+new file mode 100644
+index 0000000..b0eac0c
+--- /dev/null
++++ b/src/client/snd_cod1_native_2d.h
+@@ -0,0 +1,19 @@
++#ifndef SND_COD1_NATIVE_2D_H
++#define SND_COD1_NATIVE_2D_H
++#include <float.h>
++static int C1N2_Finite(float v){return v==v&&v>=-FLT_MAX&&v<=FLT_MAX;}
++/* Loaded2D sample, not the spatial stream helper. Original pan argument is
++ * fixed .5. Startup multiplies master,class,voice; ongoing multiplies
++ * voice,class,master, retaining x87 until the final source argument store.
++ * Voice input here is after any original ducking stage, qualified separately. */
++static int C1N2_Source(float voice,float class_gain,float master,int startup,float*out){float result;
++ if(!out||(startup!=0&&startup!=1)||!C1N2_Finite(voice)||voice<0||!C1N2_Finite(class_gain)||class_gain<0||!C1N2_Finite(master)||master<0)return 0;
++#if defined(_MSC_VER) && defined(_M_IX86)
++ if(startup){__asm{fld master}__asm{fmul class_gain}__asm{fmul voice}__asm{fstp result}}
++ else{__asm{fld voice}__asm{fmul class_gain}__asm{fmul master}__asm{fstp result}}
++#else
++ return 0;
++#endif
++ if(!C1N2_Finite(result))return 0;*out=result;return 1;
++}
++#endif
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index cf9e0ef..e1e62fb 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -42,0 +43 @@ static int SNV_Bound(const SNVRow*r){SNARow*a;return SNV_Resource(r)&&(a=snaRows
++#include "snd_cod1_native_2d.h"
+@@ -47 +48 @@ static int SNV_Position(const SNVRow*r,ALabNativePosition*p){memcpy(p->world,r->
+-static int SNV_Gain(const SNVRow*r,float*out){const Cod1SSVariant*v;int left,right,master,relative=!C1SC_Spatial(r->fresh.native_channel);float gain;
++static int SNV_Gain(const SNVRow*r,int startup,float*out){const Cod1SSVariant*v;int left,right,master,relative=!C1SC_Spatial(r->fresh.native_channel);float gain;
+@@ -49 +50,2 @@ static int SNV_Gain(const SNVRow*r,float*out){const Cod1SSVariant*v;int left,rig
+- if(relative||v->dist_max<v->dist_min){
++ if(relative){if(!C1N2_Source(r->fresh.gain,1,s_mute->integer?0:s_volume->value*snd.volCurrent,startup,&gain))return 0;}
++ else if(v->dist_max<v->dist_min){
+@@ -52,2 +54,2 @@ static int SNV_Gain(const SNVRow*r,float*out){const Cod1SSVariant*v;int left,rig
+-  master=(int)(127*r->fresh.gain+.5f);if(relative)left=right=master;else S_Cod1SpatializeSlave(r->origin,master,&left,&right,v->dist_min,v->dist_max,-1);
+-  gain=relative?(float)left/256*1.41421356f:(float)(left+right)/256*.70710678f;gain*=s_mute->integer?0:s_volume->value*snd.volCurrent;
++  master=(int)(127*r->fresh.gain+.5f);S_Cod1SpatializeSlave(r->origin,master,&left,&right,v->dist_min,v->dist_max,-1);
++  gain=(float)(left+right)/256*.70710678f;gain*=s_mute->integer?0:s_volume->value*snd.volCurrent;
+@@ -88 +90 @@ static int SNV_Refresh(SNVLease*l,const SNARow*alias){SNCReceipt clock;int i;
+-  if(!C1NF_Derive(&next.fresh.source,(unsigned)C1SC_Spatial(next.fresh.native_channel),1,clock.scale,next.fresh.pitch,clock.now,0,0,&math)||!SNV_Gain(&next,&gain))return -1;
++  if(!C1NF_Derive(&next.fresh.source,(unsigned)C1SC_Spatial(next.fresh.native_channel),1,clock.scale,next.fresh.pitch,clock.now,0,0,&math)||!SNV_Gain(&next,0,&gain))return -1;
+@@ -117 +119 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- slot=SNV_Choose(&next);if(slot<0||next.length>INT_MAX/2||!SNV_Gain(&next,&gain))goto done;
++ slot=SNV_Choose(&next);if(slot<0||next.length>INT_MAX/2||!SNV_Gain(&next,1,&gain))goto done;
+@@ -150 +152 @@ int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_sa
+-  if((status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)||!C1NF_Derive(&row.fresh.source,(unsigned)C1SC_Spatial(row.fresh.native_channel),row.fresh.loop,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math)||!SNV_Gain(&row,&gain))goto failed;
++  if((status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)||!C1NF_Derive(&row.fresh.source,(unsigned)C1SC_Spatial(row.fresh.native_channel),row.fresh.loop,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math)||!SNV_Gain(&row,0,&gain))goto failed;

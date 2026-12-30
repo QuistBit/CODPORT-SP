@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-04T15:32:02.253508+00:00",
+  "status": "passed",
+  "build_returncode": 0,
+  "existing_inputs_unchanged": true,
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\sample\\tf_freerdp.c",
+    "bytes": 19856,
+    "sha256": "3280b5fba16ace2df6cb9e40f0a15f6b2e2970a28e82d63765b1e12201c92f9c"
+  },
+  "source_patch": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\sample.patch",
+    "bytes": 1409,
+    "sha256": "0399f5701391e8fe2ac534a754629bf24a9c385999c915ea0ca32dd5a020122c"
+  },
+  "original_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\source\\freerdp-3.34.1\\client\\Sample\\tf_freerdp.c",
+    "bytes": 19318,
+    "sha256": "3f1a0c8952e094efcb3e36f471632634ca8f64bc261ed9b13fe69a7a8ad554ef"
+  },
+  "original_project": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\client\\Sample\\sfreerdp.vcxproj",
+    "bytes": 47114,
+    "sha256": "597f3b1d066a43a49aef7caf7bd3a024561b6245365bce4e34cbfec17f1dbf63"
+  },
+  "private_project": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\sfreerdp-session-lifetime.vcxproj",
+    "bytes": 37682,
+    "sha256": "b613a88f3039b388063db8e0fb40b9e11f7059023f8eef7b40b1370024ab65cc"
+  },
+  "command": [
+    "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\sfreerdp-session-lifetime.vcxproj",
+    "/t:Build",
+    "/p:Configuration=Release",
+    "/p:Platform=x64",
+    "/p:BuildProjectReferences=false",
+    "/p:TargetName=codport-rdp-probe",
+    "/p:OutDir=C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\bin\\",
+    "/p:IntDir=C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\obj\\",
+    "/m:1",
+    "/nologo",
+    "/verbosity:minimal"
+  ],
+  "script": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\prepare_build.py",
+    "bytes": 6991,
+    "sha256": "12bedf37900e6f2c292bcbf301d2c67d79f02b1e03b7d3b995c7185eead15565"
+  },
+  "session_lifetime": {
+    "kind": "environment",
+    "name": "CODPORT_RDP_SESSION_SECONDS",
+    "minimum": 60,
+    "maximum": 7200,
+    "default": 180
+  },
+  "parser_headers": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\sample\\codport_session_limit.h",
+      "bytes": 1046,
+      "sha256": "387679628ae3fb0b44d1434bad4c2e37d21327736519dc49ebae52544d86c2a7"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\sample\\codport_session_limit_env.h",
+      "bytes": 813,
+      "sha256": "c08aa69bcf7b8b09b1ad85d2363298315c2f6f4266322cfa7283072daf38050a"
+    }
+  ],
+  "old_input_count": 1074,
+  "inputs_before": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\inputs-before.json",
+    "bytes": 350480,
+    "sha256": "65b7b7edf3de54ad2b91d264877ea4f836426a77d175e57fc7c6849de792652c"
+  },
+  "inputs_after": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\inputs-after.json",
+    "bytes": 350480,
+    "sha256": "65b7b7edf3de54ad2b91d264877ea4f836426a77d175e57fc7c6849de792652c"
+  },
+  "game_launches": false,
+  "rdp_sessions": false,
+  "credentials_read": false,
+  "client": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-session-lifetime-1\\codport-rdp-probe.exe",
+    "bytes": 3637760,
+    "sha256": "1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185"
+  },
+  "stage_files": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-session-lifetime-1\\codport-rdp-probe.exe",
+      "bytes": 3637760,
+      "sha256": "1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-session-lifetime-1\\libcrypto-3-x64.dll",
+      "bytes": 5367296,
+      "sha256": "534b730490e0fcd4a9f55d7f4bedfa2de7b6bf625c579d4ec030e576fd62887e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-session-lifetime-1\\libssl-3-x64.dll",
+      "bytes": 878080,
+      "sha256": "5a7cfa3ec064321982778cf68d6d13fc76575e38b6cca073be953c3ae1efbed3"
+    }
+  ],
+  "dll_dirs": [
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-session-lifetime-1"
+  ]
+}

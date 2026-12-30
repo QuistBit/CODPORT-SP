@@ -1,0 +1,129 @@
+{
+  "after": {
+    "bytes": 254859,
+    "sha256": "b2f2b5dea36589d2f06729c69fb5b150c9b1df96f36a6b391ce7c9022aaca415"
+  },
+  "before": {
+    "bytes": 254859,
+    "sha256": "d2d0c8b59b33f7e9411f63bffa87b0c249a6ef9cbf80b46ec490dd4b57b74741"
+  },
+  "changes": {
+    "src/game/bg_cod1_step.h": {
+      "bytes": 3759,
+      "sha256": "558ef64109664b66c02ba951a7b7712ea642de1875712d8e8eb3a033011c7d35"
+    },
+    "src/game/bg_pmove.c": {
+      "bytes": 134743,
+      "sha256": "32a5608b2653186c9d8d7a747487f2a9ca636a5ecf8d17e7636b163b98f55b18"
+    },
+    "src/game/bg_slidemove.c": {
+      "bytes": 12144,
+      "sha256": "c7cf9475c6fd467d7d200e2240c9d915122b0cb472ecdc411565462eca3d3e5a"
+    },
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "bytes": 545687,
+      "sha256": "e5f8fb5eb34f9c02acaa764ced788e6e96debf1203d0a290c35faa3474507422"
+    },
+    "src/game/cod1_gsc/gsc_session.c": {
+      "bytes": 249112,
+      "sha256": "f90b5f247664ea8eb2b7f02e5bd5b5f3ccd7a28dbc0821043d5c746404b4d5b0"
+    },
+    "src/game/cod_step.c": {
+      "bytes": 11976,
+      "sha256": "467d5ae11897fce9de6ae0ac648cd3d39908c1a785e2f8dcd597a0f95af7ecc8"
+    },
+    "src/game/g_active.c": {
+      "bytes": 53297,
+      "sha256": "a30e6cb399dfd1720a159cd6aa7c9b0ec5825fafd5b04c5d14227dc58a9b6c91"
+    },
+    "src/game/g_client.c": {
+      "bytes": 62646,
+      "sha256": "30296d63c0ddc65eb7a1a9404242a683d2b7301305f434bfb59f778af9ab2dfc"
+    },
+    "src/game/g_main.c": {
+      "bytes": 113277,
+      "sha256": "3636a8e26372841edac5e60d0bc986c54cfcd9c923df7c41583e24e1c1176151"
+    },
+    "src/game/gsc_host/g_cod1_actor_registry.inc": {
+      "bytes": 62962,
+      "sha256": "8d4860d75c9537a85ee94e8f51f546fcc1e9cf6159b7de6d0414af39545ac69a"
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 184106,
+      "sha256": "1c7aad3fffba7ad9b1a69526e52485805bb763c792b95e2cdd93522da23ef72a"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "bytes": 225095,
+      "sha256": "0a175e5ca9c36155a29db6d795002ea134bfb6b967355262a148939cd0140e28"
+    }
+  },
+  "diagnostic_scope": "GAME only. CGAME remains the E0649 observer with its original shared PM inputs.",
+  "fixtures": {
+    "70": {
+      "code": 0,
+      "lines": [
+        "E0659 geometry, finite precision, four time buckets, missing and actual zero, malformed streams passed"
+      ],
+      "output": {
+        "bytes": 104,
+        "sha256": "8dbb23076c05a03898ff007264bcc2084f9d841e1f5719d37d0608a10c102245"
+      }
+    },
+    "81": {
+      "code": 0,
+      "lines": [
+        "native export, impact, both sites, empty move, missing move, absent prefix, 14 refusals passed",
+        "M76 scope, projected threshold, fog, trace refusal, two contacts windows, X52 held and 16 refusals passed",
+        "M77: six impact outcomes, trigger-first, missing sample and nine refusals passed",
+        "M81 earlier and first, absent PM and empty moves, 15 refusals passed"
+      ],
+      "output": {
+        "bytes": 355,
+        "sha256": "3ebb214e7210cd5269fa445f7e4ab79bb1bdde1368518d5ce4e60d5f893df4b4"
+      }
+    }
+  },
+  "include_edits": {
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "added": [
+        "#include \"g_cod1_actor_map_perception.inc\"",
+        "#include \"g_cod1_actor_map_sight_pose.inc\"",
+        "#include \"g_cod1_actor_point_sight.inc\""
+      ],
+      "removed": [
+        "#include \"g_cod1_actor_spawn_sight.inc\""
+      ]
+    }
+  },
+  "paired_parent": "c6af21f43a86d31d00851dcc78d672e306462c5f",
+  "preflight": {
+    "counts": {
+      "game": 36,
+      "motion": 38,
+      "overlay": 12,
+      "xwork": 10
+    },
+    "staged_bytes_checked": true,
+    "volumes": [
+      355,
+      145,
+      45730
+    ]
+  },
+  "revision_headers": {
+    "tools/source-revisions/118C/game/q_shared.h": {
+      "bytes": 53906,
+      "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+    },
+    "tools/source-revisions/453A/game/q_shared.h": {
+      "bytes": 53906,
+      "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+    }
+  },
+  "shared_cgame_on_previous": [
+    "src/game/bg_cod1_step.h",
+    "src/game/bg_pmove.c",
+    "src/game/bg_slidemove.c",
+    "src/game/cod_step.c"
+  ]
+}

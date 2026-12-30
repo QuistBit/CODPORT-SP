@@ -1,0 +1,93 @@
+{
+  "iteration": 122,
+  "experiment": "E0124",
+  "status": "ACCEPTED_BOUNDED_QUIET_MODEL_STEADY_CONTRACT",
+  "original_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "dumpbin": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\bin\\Hostx64\\x86\\dumpbin.exe",
+    "bytes": 23424,
+    "sha256": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+  },
+  "spans": [
+    {
+      "role": "steady_dispatch",
+      "start": "0x20022960",
+      "end_exclusive": "0x20022a53",
+      "bytes": 243,
+      "sha256": "8ce9b339e342fe1db75cf21d4a338d67d63d7e6399527588c9e6fe564a2e9fcd"
+    },
+    {
+      "role": "sound_prefix",
+      "start": "0x20020b10",
+      "end_exclusive": "0x20020b63",
+      "bytes": 83,
+      "sha256": "9cef6750ba929d52696183fae24214ada78bb0be159aa3e6e120d8c1b021579b"
+    },
+    {
+      "role": "rest_control_already_qualified_arithmetic",
+      "start": "0x20020ca0",
+      "end_exclusive": "0x20020e57",
+      "bytes": 439,
+      "sha256": "f575e2926ab0916e750abfba8c2c3918b938cca4ba659e78b0f7e737c5930e91"
+    },
+    {
+      "role": "no_actor_idle_tail",
+      "start": "0x200224dc",
+      "end_exclusive": "0x20022628",
+      "bytes": 332,
+      "sha256": "5de841ed8d78938943ec993df04ea9b99f23492dc36a2396d1584aec366795d9"
+    },
+    {
+      "role": "state_change_prefix_notify_then_store",
+      "start": "0x20020ed0",
+      "end_exclusive": "0x20020f18",
+      "bytes": 72,
+      "sha256": "1adf90e5f23267ce0de2bb3d92ec9a43b5da35a7cf2e893739eb6929215e3ce5"
+    }
+  ],
+  "new_finding": "Ordinary no-client/no-Actor/no-target handler12 does not test model presence or request DObj/pose/resource in the return-to-rest path. It schedules now+50, performs sound prefix, then uses the existing controls math. Rest helper direct calls are only the already-qualified angle-difference helper; no dispatcher/model import. No per-frame pose query is needed just to update controls.",
+  "supported_domain": "Existing fresh factory/model owner +ordinary no structural parent/no physics object +C1TU finite/unoccupied/non-auto/no-target +zero resulting loop/stop-event/state-notify effects. Body already requires port loopSound zero. Zero sound effects match native no-event work; silent timer arithmetic may still update.",
+  "effect_boundaries": {
+    "sound": "Original prefix clears loop alias, decrements positive timer50, may emit native event0xAC before rest controls. Port sound registry/client transport requires real map-owned consumer; existing GscLoopSound provider requires separate Quake scene and is not an independent authority. Do not copy alias byte into RTCW loopSound/event ID or discard output.",
+    "state_notify": "No-Actor/no-target/no-return flag tail clears flag bits/previousTarget, invokes notification before state=0. Existing turretstatechange naming/capability evidence reused. Real Session delivery/prefix/reentry must be implemented separately; do not silently commit a notifying C1TU result."
+  },
+  "decision": "Implement only proven zero-effect model steady using unchanged C1TU14, with explicit structural/physics/body and original unsupported effects refusal. Parent handler12 restoration remains IN_PROGRESS; no full audio/notify/lifecycle acceptance.",
+  "source_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0122\\proposal\\src\\game\\bg_cod1_turret_unoccupied14.h",
+      "bytes": 2920,
+      "sha256": "725646c9e5b8a199af387f383bb69413e1e6e5a1643a6338a509fd616257e713"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0122\\proposal\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+      "bytes": 22818,
+      "sha256": "125d0a85b655b4e15f1b9e1fcfc7cbbcde3ed93a46a6c739cbaf857aed131b73"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0122\\proposal\\src\\server\\sv_cod1_dobj_pose.inc",
+      "bytes": 8060,
+      "sha256": "5d210fa50ced26812059488fcbd670220b9621407f3ccd55281fe0a44af6b8c0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_loop_sound_host.inc",
+      "bytes": 10557,
+      "sha256": "c58c3dcfe85a7b10dfe9a3cfcccbafa6c865dc5acdfd82a5be4810a34401a8ac"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "bytes": 54834,
+      "sha256": "09da8c0b3ba75f808169d4644d7fc0f9b7594b231343c48d34128510e8b65cb6"
+    }
+  ],
+  "reuse": "Original constructor/22960 numeric C1TU14/angle difference/controller/cache/phase proofs unchanged; no new native numerical execution, emulator, full-game or resource replay. Actual next pose query still receives current controls through existing C1DPC_Prepare; no cache/type/wire change.",
+  "checks": "PASS matched original calls/branch/prefix order/range hashes, kernel equality and source consumer boundaries",
+  "limits": [
+    "No original execution/emulation or full transitive actor/occupied/target/auto-ai domain",
+    "Native sound/state notify still explicit refusal, not no-op",
+    "No independent selector/bootstrap/model FS/full collision/full Training/Proton/performance acceptance"
+  ]
+}

@@ -1,6 +1,9 @@
 #ifndef BG_COD1_INVENTORY_H
 #define BG_COD1_INVENTORY_H
 #include "bg_cod1_weapondef.h"
+/* GAME 16AB0 stores !GetInt(0) per client. Keep its explicit veto in
+ * the shared mode stat so local item prediction sees the same decision. */
+#define COD1_BLOCK_AUTO_PICKUP (1 << 13)
 /* Stable inventory slots and mode bits; definition indices may depend on
  * which resource families are installed. Thompson retains mode bit zero. */
 static int CW_WeaponRoot(int weapon) {
@@ -27,6 +30,10 @@ static int CW_WeaponRoot(int weapon) {
     case WP_MK1:name="mk1britishfrag";break;
     case WP_RGD33:name="rgd-33russianfrag";break;
     case WP_STALINGRAD_AMMO:name="stalingrad_ammo";break;
+    case WP_KAR98K_PAVLOV:name="kar98k_pavlovsniper";break;
+    case WP_M1CARBINE_MEDIC:name="m1carbine_medic";break;
+    case WP_STEN_ENGINEER:name="sten_engineer";break;
+    case WP_BROWNING30CAL:name="30cal";break;
     case WP_PANZERFAUST:name="panzerfaust";break;
     case WP_GRENADE_PINEAPPLE:name="fraggrenade";break;
     case WP_GRENADE_LAUNCHER:name="stielhandgranate";break;
@@ -34,7 +41,10 @@ static int CW_WeaponRoot(int weapon) {
     }
     return CW_Find(name);
 }
-static int CW_BoltBit(int weapon) {return weapon>=WP_KAR98K && weapon<=WP_SPRINGFIELD ? 1<<(weapon-WP_KAR98K):0;}
+static int CW_BoltBit(int weapon) {
+    if(weapon==WP_KAR98K_PAVLOV)return 1<<6;
+    return weapon>=WP_KAR98K && weapon<=WP_SPRINGFIELD ? 1<<(weapon-WP_KAR98K):0;
+}
 static int CW_ModeBit(int weapon) {
     switch(weapon) {
     case WP_THOMPSON:return 1;case WP_MP44:return 2;case WP_PPSH:return 4;
@@ -42,10 +52,14 @@ static int CW_ModeBit(int weapon) {
     }
 }
 static const cwDef_t *CW_WeaponDef(int weapon) { return CW_Get(CW_WeaponRoot(weapon)); }
-static const cwDef_t *CW_PSDef(const playerState_t *ps) {
-    const cwDef_t *root=CW_WeaponDef(ps->weapon);
-    if(root && (ps->stats[STAT_COD1_MODE]&CW_ModeBit(ps->weapon)) && CW_Get(root->altIndex))return CW_Get(root->altIndex);
+/* Each owned weapon retains its own mode while holstered or pending. */
+static const cwDef_t *CW_WeaponModeDef(const playerState_t *ps,int weapon) {
+    const cwDef_t *root=CW_WeaponDef(weapon);
+    if(root && (ps->stats[STAT_COD1_MODE]&CW_ModeBit(weapon)) && CW_Get(root->altIndex))return CW_Get(root->altIndex);
     return root;
+}
+static const cwDef_t *CW_PSDef(const playerState_t *ps) {
+    return CW_WeaponModeDef(ps,ps->weapon);
 }
 static void CW_SetMode(playerState_t *ps,int weapon,int definition) {
     int root=CW_WeaponRoot(weapon),bit=CW_ModeBit(weapon);
@@ -61,6 +75,17 @@ static int CW_MaxClip(const playerState_t *ps,int weapon) {
 static int CW_MaxAmmo(const playerState_t *ps,int weapon) {
     const cwDef_t *d=ps->aiChar?NULL:CW_WeaponDef(weapon);
     return d?(int)CW_Number(d,"maxAmmo"):ammoTable[BG_FindAmmoForWeapon(weapon)].maxammo;
+}
+/* An independent weapon may reuse both physical cells of another
+ * WeaponDef. Only live ownership counts. Slot membership, a shared
+ * capacity group and leftover cells of a removed weapon do not. */
+static int CW_OwnsAmmoPair(const playerState_t *ps,int weapon,int ammo,int clip) {
+    int w;
+    if(ps->aiChar || ammo<=0 || clip<=0 || !CW_WeaponDef(weapon))return 0;
+    for(w=1;w<WP_NUM_WEAPONS;w++)
+        if(w!=weapon && COM_BitCheck(ps->weapons,w) && CW_WeaponDef(w) &&
+           BG_PlayerAmmoIndex(ps,w)==ammo && BG_FindClipForWeapon(w)==clip)return 1;
+    return 0;
 }
 #include "bg_cod1_slots.h"
 #endif

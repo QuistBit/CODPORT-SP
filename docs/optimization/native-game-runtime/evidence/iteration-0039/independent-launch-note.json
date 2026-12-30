@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "stage": "final metadata reader CLI",
+  "first_attempt_exit": 2,
+  "reason": "Root supplied unsupported --output argument; argparse refused before audit or any native work.",
+  "native_jobs": 0,
+  "correction": "Run frozen independent_audit.py --go with its fixed fresh output path; subsequent audit PASS.",
+  "source_changed": false,
+  "repacked_or_native_rerun": false
+}

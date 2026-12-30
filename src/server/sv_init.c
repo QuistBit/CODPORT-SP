@@ -38,6 +38,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "sv_cod1_shared_api.h"
 #include "../qcommon/cod1_load_profile.h"
 #include <stdint.h>
+#include <stdlib.h>
 
 /*
 ===============
@@ -262,15 +263,15 @@ void SV_InitReliableCommands( client_t *clients ) {
 	if ( sv_gametype->integer == GT_SINGLE_PLAYER ) {
 		// single player
 		// init the actual player
-		SV_InitReliableCommandsForClient( clients, MAX_RELIABLE_COMMANDS );
+		SV_InitReliableCommandsForClient( clients, MAX_SERVER_COMMANDS );
 		// all others can only be bots, so are not required
 		for ( i = 1, cl = &clients[1]; i < sv_maxclients->integer; i++, cl++ ) {
-			SV_InitReliableCommandsForClient( cl, MAX_RELIABLE_COMMANDS );  // TODO, make 0's
+			SV_InitReliableCommandsForClient( cl, MAX_SERVER_COMMANDS );  // TODO, make 0's
 		}
 	} else {
 		// multiplayer
 		for ( i = 0, cl = clients; i < sv_maxclients->integer; i++, cl++ ) {
-			SV_InitReliableCommandsForClient( clients, MAX_RELIABLE_COMMANDS );
+			SV_InitReliableCommandsForClient( clients, MAX_SERVER_COMMANDS );
 		}
 	}
 }
@@ -288,7 +289,7 @@ void SV_FreeReliableCommandsForClient( client_t *cl ) {
 	Z_Free( cl->reliableCommands.commandLengths );
 	Z_Free( cl->reliableCommands.commands );
 	//
-	Com_Memset( &cl->reliableCommands, 0, sizeof( cl->reliableCommands.bufSize ) );
+	Com_Memset( &cl->reliableCommands, 0, sizeof( cl->reliableCommands ) );
 }
 
 /*
@@ -314,17 +315,27 @@ char *SV_GetReliableCommand( client_t *cl, int index ) {
 SV_AddReliableCommand
 ===============
 */
+typedef struct {
+	int start, end, slot;
+} svReliableSpan_t;
+
+static int QDECL SV_ReliableSpanOrder( const void *a, const void *b ) {
+	const svReliableSpan_t *left = a, *right = b;
+	return ( left->start > right->start ) - ( left->start < right->start );
+}
+
 /* R128: find a complete free allocation, including the terminating byte.
  * Pointer/length metadata defines occupied spans, including empty commands.
  * A failed search never moves the rover or overwrites a pending/ACK string. */
 qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
-	int i, pass, start, end, advance, chosen = -1;
+	svReliableSpan_t spans[MAX_SERVER_COMMANDS];
+	int i, pass, count = 0, sorted = 1, start, chosen = -1;
 	size_t length;
 	uintptr_t begin, limit, pointer;
 	char *old;
 	int oldLength;
 
-	if ( !cl || !cmd || index < 0 || index >= MAX_RELIABLE_COMMANDS ||
+	if ( !cl || !cmd || index < 0 || index >= MAX_SERVER_COMMANDS ||
 		 !cl->reliableCommands.buf || cl->reliableCommands.bufSize <= 0 ||
 		 !cl->reliableCommands.commands || !cl->reliableCommands.commandLengths ) {
 		return qfalse;
@@ -345,10 +356,9 @@ qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
 		return qfalse;
 	}
 	/* Validate every stored interval before searching.  All engine allocation
-	 * sites provide MAX_RELIABLE_COMMANDS metadata slots. */
-	for ( i = 0; i < MAX_RELIABLE_COMMANDS; i++ ) {
+	 * sites provide MAX_SERVER_COMMANDS metadata slots. */
+	for ( i = 0; i < MAX_SERVER_COMMANDS; i++ ) {
 		int n = cl->reliableCommands.commandLengths[i];
-		int j;
 		pointer = (uintptr_t)cl->reliableCommands.commands[i];
 		if ( !pointer ) {
 			if ( n ) return qfalse;
@@ -358,32 +368,28 @@ qboolean SV_AddReliableCommand( client_t *cl, int index, const char *cmd ) {
 			 (uintptr_t)n >= limit - pointer ) {
 			return qfalse;
 		}
-		for ( j = 0; j < i; j++ ) {
-			uintptr_t earlier = (uintptr_t)cl->reliableCommands.commands[j];
-			if ( earlier && pointer < earlier + cl->reliableCommands.commandLengths[j] + 1 &&
-				 earlier < pointer + n + 1 ) return qfalse;
-		}
+		spans[count].start = (int)( pointer - begin );
+		spans[count].end = spans[count].start + n + 1;
+		spans[count].slot = i;
+		if ( count && spans[count-1].start > spans[count].start ) sorted = 0;
+		count++;
+	}
+
+	/* Startup normally appends in slot order. After wrap or replacement,
+	 * order only this local view. Validate the entire arena, including the
+	 * replaced slot, before allowing a single byte to change. */
+	if ( !sorted ) qsort( spans, count, sizeof( spans[0] ), SV_ReliableSpanOrder );
+	for ( i = 1; i < count; i++ ) {
+		if ( spans[i].start < spans[i-1].end ) return qfalse;
 	}
 	for ( pass = 0; pass < 2 && chosen < 0; pass++ ) {
 		start = pass ? 0 : (int)( (uintptr_t)cl->reliableCommands.rover - begin );
-		while ( (size_t)start + length + 1 <= (size_t)cl->reliableCommands.bufSize ) {
-			end = start + (int)length + 1;
-			advance = start;
-			for ( i = 0; i < MAX_RELIABLE_COMMANDS; i++ ) {
-				int occupied, occupiedEnd;
-				if ( i == index || !cl->reliableCommands.commands[i] ) continue;
-				occupied = (int)( (uintptr_t)cl->reliableCommands.commands[i] - begin );
-				occupiedEnd = occupied + cl->reliableCommands.commandLengths[i] + 1;
-				if ( start < occupiedEnd && occupied < end && occupiedEnd > advance ) {
-					advance = occupiedEnd;
-				}
-			}
-			if ( advance == start ) {
-				chosen = start;
-				break;
-			}
-			start = advance;
+		for ( i = 0; i < count; i++ ) {
+			if ( spans[i].slot == index || spans[i].end <= start ) continue;
+			if ( (size_t)start + length + 1 <= (size_t)spans[i].start ) break;
+			start = spans[i].end;
 		}
+		if ( (size_t)start + length + 1 <= (size_t)cl->reliableCommands.bufSize ) chosen = start;
 	}
 	if ( chosen < 0 ) return qfalse;
 
@@ -409,10 +415,10 @@ void SV_FreeAcknowledgedReliableCommands( client_t *cl ) {
 		return;
 	}
 	//
-	realAck = ( cl->reliableAcknowledge ) & ( MAX_RELIABLE_COMMANDS - 1 );
+	realAck = ( cl->reliableAcknowledge ) & ( MAX_SERVER_COMMANDS - 1 );
 	// move backwards one command, since we need the most recently acknowledged
 	// command for netchan decoding
-	ack = ( cl->reliableAcknowledge - 1 ) & ( MAX_RELIABLE_COMMANDS - 1 );
+	ack = ( cl->reliableAcknowledge - 1 ) & ( MAX_SERVER_COMMANDS - 1 );
 	//
 	if ( !cl->reliableCommands.commands[ack] ) {
 		return; // no new commands acknowledged
@@ -427,7 +433,7 @@ void SV_FreeAcknowledgedReliableCommands( client_t *cl ) {
 		// move the the previous command
 		ack--;
 		if ( ack < 0 ) {
-			ack = ( MAX_RELIABLE_COMMANDS - 1 );
+			ack = ( MAX_SERVER_COMMANDS - 1 );
 		}
 		if ( ack == realAck ) {
 			// never free the actual most recently acknowledged command
@@ -569,7 +575,7 @@ void SV_ChangeMaxClients( void ) {
 			}
 		} else {
 			for ( i = oldMaxClients ; i < sv_maxclients->integer ; i++ ) {
-				SV_InitReliableCommandsForClient( &svs.clients[i], MAX_RELIABLE_COMMANDS );
+				SV_InitReliableCommandsForClient( &svs.clients[i], MAX_SERVER_COMMANDS );
 			}
 		}
 	}
@@ -656,6 +662,34 @@ void SV_TouchCGame( void ) {
 	}
 }
 
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+/* A fresh benchmark can replay the phase of a map loaded after another
+ * mission. Start the server clock once, before GAME observes it. Never
+ * skip a tick or alter a live server, a restored game or manual play. */
+static int SV_ActorBenchmarkClock( const char *map, int current ) {
+    const char *p;
+    int n = 0, offset = 0;
+    if ( current || !map || strcmp( map, "actor_benchmark" ) ||
+         !sv_gametype || sv_gametype->integer != GT_SINGLE_PLAYER ||
+         Cvar_VariableIntegerValue( "savegame_loading" ) ||
+         Cvar_VariableIntegerValue( "ab_batch" ) != 1 ||
+         Cvar_VariableIntegerValue( "ab_exit" ) != 1 ) {
+        return 0;
+    }
+    p = Cvar_VariableString( "ab_clockOffset" );
+    if ( !p ) {
+        return 0;
+    }
+    while ( *p ) {
+        if ( ++n > 7 || *p < '0' || *p > '9' ) {
+            return 0;
+        }
+        offset = offset * 10 + *p++ - '0';
+    }
+    return offset <= 3600000 && !( offset % 50 ) ? offset : 0;
+}
+#endif
+
 /*
 ================
 SV_SpawnServer
@@ -666,6 +700,9 @@ This is NOT called for map_restart
 ================
 */
 void SV_SpawnServer( char *server, qboolean killBots ) {
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    unsigned campaignReceipt;
+#endif
 	int i;
 	int checksum;
 	qboolean isBot;
@@ -709,6 +746,9 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 	// done.
 
 	// shut down the existing game if it is running
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    campaignReceipt=SV_Cod1CampaignTake(server);
+#endif
 	SV_ShutdownGameProgs();
 	Cod1LoadProfileMark( &loadProfile, "game_shutdown" );
 
@@ -803,7 +843,19 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 	sv.state = SS_LOADING;
 
 	// load and spawn all other entities
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    {
+        int offset = SV_ActorBenchmarkClock( server, svs.time );
+        if ( offset ) {
+            svs.time = offset;
+            Com_Printf( "[ActorBench] clock offset=%d\n", offset );
+        }
+    }
+#endif
 	SV_InitGameProgs();
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    SV_Cod1CampaignArrive(server,campaignReceipt);
+#endif
 	Cod1LoadProfileMark( &loadProfile, "world_setup_game_init" );
 
 	// don't allow a map_restart if game is modified

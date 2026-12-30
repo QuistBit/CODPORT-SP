@@ -1,0 +1,77 @@
+diff --git a/src/qcommon/cod1_fs_language_availability.h b/src/qcommon/cod1_fs_language_availability.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..6751996276676929733bf62b1479c20170eb3e8c
+--- /dev/null
++++ b/src/qcommon/cod1_fs_language_availability.h
+@@ -0,0 +1,5 @@
++/* Internal ENGINE producer/consumer pairing; not a DLL/syscall interface. */
++#ifndef COD1_FS_LANGUAGE_AVAILABILITY_H
++#define COD1_FS_LANGUAGE_AVAILABILITY_H
++void FS_PublishLanguageAvailability(void);
++#endif
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index afadede0222fbc706c3243c561ca5dccef687d59..2640214c1813b9b3cd720a348f7736afed561127 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -30,6 +30,7 @@ If you have questions concerning this license or the applicable additional terms
+ 
+ #include "../game/q_shared.h"
+ #include "qcommon.h"
++#include "cod1_fs_language_availability.h"
+ #include "cod1_user_config_owner.h"
+ #include "cod1_startup_safe_mode.h"
+ #include "cod1_client_trace_r241.h"
+@@ -2154,6 +2155,7 @@ void Com_Init( char *commandLine ) {
+ 
+ 	// override anything from the config files with command line args
+ 	Com_StartupVariable( NULL );
++	FS_PublishLanguageAvailability();
+ 
+ 	// get dedicated here for proper hunk megs initialization
+ #ifdef DEDICATED
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index 6c648af790c162f79605a659d0ca5d57327d01a3..da2ed634c7b95df02a4205a8f700fcc202669d42 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -38,6 +38,7 @@ If you have questions concerning this license or the applicable additional terms
+ 
+ #include "../game/q_shared.h"
+ #include "qcommon.h"
++#include "cod1_fs_language_availability.h"
+ #include "cod1_user_config_owner.h"
+ #include "cod1_jobs.h"
+ #include "unzip.h"
+@@ -272,6 +273,17 @@ static cvar_t      *fs_gamedirvar;
+ static cvar_t      *fs_restrict;
+ static searchpath_t    *fs_searchpaths;
+ #include "cod1_fs_localized_owner.inc"
++/* Native49ed40 inventory publisher. Catalog admission/fallback is separate. */
++void FS_PublishLanguageAvailability(void) {
++ int language,count=0;searchpath_t *search;
++ Cvar_Get("cl_languagesavailable","0",0);
++ for(language=0;language<14;++language) {
++  for(search=fs_searchpaths;search;search=search->next)
++   if(search->localized&&search->language==language){++count;break;}
++ }
++ if(!count)Com_Printf("^1ERROR: No languages available because no localized assets were found\n");
++ Cvar_Set("cl_languagesavailable",va("%i",count));
++}
+ static int fs_readCount;                    // total bytes read
+ static int fs_loadCount;                    // total files read
+ static int fs_loadStack;                    // total files in memory
+@@ -3401,6 +3413,7 @@ void FS_InitFilesystem( void ) {
+ 
+ 	// try to start up normally
+ 	FS_Startup( BASEGAME );
++	FS_PublishLanguageAvailability();
+ 
+ 	// see if we are going to allow add-ons
+ 	FS_SetRestrictions();
+@@ -3435,6 +3448,7 @@ void FS_Restart( int checksumFeed ) {
+ 
+ 	// try to start up normally
+ 	FS_Startup( BASEGAME );
++	FS_PublishLanguageAvailability();
+ 
+ 	// see if we are going to allow add-ons
+ 	FS_SetRestrictions();

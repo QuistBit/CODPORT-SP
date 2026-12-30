@@ -1,0 +1,79 @@
+{
+  "source_parent": "b04e36899d50adc9a48fa3e2f9fbab62c79d1ff7",
+  "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+  "proposal_src_tree": "0c37e02aa71257cf5a72f422cac0a114ff7eb1cc",
+  "delta_from_E0108": [
+    "src/game/gsc_host/g_cod1_turret_precache.inc"
+  ],
+  "unchanged_source_count": 1856,
+  "patch_reconstructs_all_13_normalized_sources": true,
+  "unchanged_actual_bodies": [
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0107\\proposal\\src\\game\\gsc_host\\g_cod1_turret_precache.inc",
+        "bytes": 4516,
+        "sha256": "71a2efc423984ce372c8bd0bbe67dea5b9f160cb9f4fa1c5e07688da03d35c73"
+      },
+      "function": "GscTurretPrecacheCurrent",
+      "body_sha256": "80391e43d8603f0afc0ff56780af4a6d3b63279a53326eb8e3210527dd1cf000"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0107\\proposal\\src\\game\\gsc_host\\g_cod1_item_precache_host.inc",
+        "bytes": 17713,
+        "sha256": "83619f826f68d4f5ba14e65bacf48d0cfbd30ace3b895058c4883f424cd9d22f"
+      },
+      "function": "GscTestItemTime",
+      "body_sha256": "9e039f0d13b0f9463bbddf1e8810579ea7f07004da6c6103204f63a2a953e747"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0107\\proposal\\src\\game\\gsc_host\\g_cod1_item_precache_host.inc",
+        "bytes": 17713,
+        "sha256": "83619f826f68d4f5ba14e65bacf48d0cfbd30ace3b895058c4883f424cd9d22f"
+      },
+      "function": "GscTestItemPublish",
+      "body_sha256": "72d904b749859f0d24dda3f792f2b70c3b8e5c872870fe109b26826faa27c86e"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0107\\proposal\\src\\game\\gsc_host\\g_cod1_item_precache_host.inc",
+        "bytes": 17713,
+        "sha256": "83619f826f68d4f5ba14e65bacf48d0cfbd30ace3b895058c4883f424cd9d22f"
+      },
+      "function": "GscTestItemTransactionCurrent",
+      "body_sha256": "567bd1305fdebb749f11114786abfe4bd4924c7c059e4f3f20651cdb65c53598"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0107\\proposal\\src\\game\\gsc_host\\g_cod1_item_precache_host.inc",
+        "bytes": 17713,
+        "sha256": "83619f826f68d4f5ba14e65bacf48d0cfbd30ace3b895058c4883f424cd9d22f"
+      },
+      "function": "GscTestItemModel",
+      "body_sha256": "93cad8d6a43bae0140bc18de9d406f1076babc96434bfc344ef3b0cd082f4ddd"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0107\\proposal\\src\\game\\gsc_host\\g_cod1_item_registration_owner.inc",
+        "bytes": 2542,
+        "sha256": "16bb120880e7404f0f0e55058a5566f7733e5550ee82b353ce533bb675cd42b5"
+      },
+      "function": "GscItemRegistrationInitialFlag",
+      "body_sha256": "f85541071c59f57be1ed1a2c56cf7e234fc44b02028b312a77b6a6a2c4673919"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0107\\proposal\\src\\game\\gsc_host\\g_cod1_item_registration_owner.inc",
+        "bytes": 2542,
+        "sha256": "16bb120880e7404f0f0e55058a5566f7733e5550ee82b353ce533bb675cd42b5"
+      },
+      "function": "GscItemRegistrationOwnerIdentity",
+      "body_sha256": "702eef756f73c2663b7351a6e209dbc445a4e273b80c52d077e945ebc046d688"
+    }
+  ],
+  "change": "Precache Direct uses actual common initialization permission and copied owner kind/binding serial; captures and pins actual map startup phase across caller and final owner callbacks. Direct remains callback-free and Current ordering is unchanged. No duplicate completion bits.",
+  "privacy": "PrecachePrivate now includes the actual common map/model/binding storage guard before borrowed input copy and diagnostic output. FactoryPrivate already included that same guard, so nested private set is unchanged for factory/model consumers.",
+  "phase": "Saved E0108 existing factory/VM source qualification reused; VM before-wait gate and Session busyRUNNING wrapper untouched. Authored direct HOST permission is not a new VM grant.",
+  "unchanged": "Factory row/Prepare/finish/frame and E0108 model final fence, exported/shared ABI and selector remain unchanged/off."
+}

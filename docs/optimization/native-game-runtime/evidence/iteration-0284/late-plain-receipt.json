@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "asan": false,
+  "runner_sha256": "186509d2f4fba306a90873e32b5ed43d9720966205adfb6bdf21a9729a21df14",
+  "fixture_sha256": "167b2265c517c08753f144def55d417691202ca9e0a08f7bf831f66330a78706",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "88b85339084a04564d775026ce24864d0577f108a12973a63a83519620d7a91e",
+  "factory_sha256": "dba876ebc73274e5c7bd989301ec2c5ca415ec06563720a513962cfa94f90b38",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\proposal\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain/",
+        "/DTEST_OWNED_EVENT_ARCHIVE",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0284\\late_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\proposal\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\session_bridge.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\archive.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 20.16803910001181,
+      "user_cpu_seconds": 54.15625,
+      "kernel_cpu_seconds": 0.953125,
+      "cpu_seconds": 55.109375,
+      "peak_working_set_bytes": 105410560,
+      "peak_pagefile_bytes": 99557376,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\archive.exe",
+        "--candidate"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-v9thufik",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.4272522998508066,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.109375,
+      "cpu_seconds": 0.375,
+      "peak_working_set_bytes": 9633792,
+      "peak_pagefile_bytes": 6426624,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\run.stderr.log"
+    }
+  ],
+  "resources": [
+    {
+      "path": "animtrees/generic_human.atr",
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "animtrees/mg42.atr",
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    }
+  ],
+  "commercial_bytes_published": false,
+  "temporary_assets_removed": true,
+  "result": "INIT actual_rows=2 ordered_operations=4 completed_rows=2 native_return_mask=3 ledger_bytes=176 record_bytes=24\nLATE expected_refusal case=0 scope_seen=11 held_checks=2 reentry=0 generation_fault=0 message=late operation native owner did not finish\nLATE first_terminal=post-cohort native bridge is unavailable in this GAME build\nPASS late_task_set archive=0 mode=0 rows=2 deleted=0 delivered=0/0 finished=0/0 fresh=0\nINIT actual_rows=2 ordered_operations=4 completed_rows=2 native_return_mask=3 ledger_bytes=176 record_bytes=24\nLATE expected_refusal case=1 scope_seen=0 held_checks=0 reentry=0 generation_fault=0 message=\nPASS late_task_set archive=0 mode=1 rows=2 deleted=0 delivered=0/0 finished=0/0 fresh=0\nINIT actual_rows=2 ordered_operations=4 completed_rows=2 native_return_mask=3 ledger_bytes=176 record_bytes=24\nLATE expected_refusal case=2 scope_seen=10 held_checks=1 reentry=1 generation_fault=0 message=late operation native owner did not finish\nPASS late_task_set archive=0 mode=2 rows=2 deleted=0 delivered=0/0 finished=0/0 fresh=0\nINIT actual_rows=2 ordered_operations=4 completed_rows=2 native_return_mask=3 ledger_bytes=176 record_bytes=24\nLATE expected_refusal case=3 scope_seen=3 held_checks=0 reentry=0 generation_fault=1 message=late operation native owner did not finish\nPASS late_task_set archive=0 mode=3 rows=2 deleted=0 delivered=0/0 finished=0/0 fresh=0\nLATE incomplete_actual_rows_refused=PASS\nPASS late_task_set archive=0 mode=4 rows=1 deleted=0 delivered=0/0 finished=0/0 fresh=0\nINIT actual_rows=2 ordered_operations=4 completed_rows=2 native_return_mask=3 ledger_bytes=176 record_bytes=24\nLATE expected_refusal case=0 scope_seen=11 held_checks=2 reentry=0 generation_fault=0 message=late operation native owner did not finish\nLATE first_terminal=post-cohort native bridge is unavailable in this GAME build\nPASS late_task_set archive=1 mode=0 rows=2 deleted=0 delivered=0/0 finished=0/0 fresh=0\nINIT actual_rows=2 ordered_operations=4 completed_rows=2 native_return_mask=3 ledger_bytes=176 record_bytes=24\nLATE expected_refusal case=1 scope_seen=0 held_checks=0 reentry=0 generation_fault=0 message=\nPASS late_task_set archive=1 mode=1 rows=2 deleted=0 delivered=0/0 finished=0/0 fresh=0\nINIT actual_rows=2 ordered_operations=4 completed_rows=2 native_return_mask=3 ledger_bytes=176 record_bytes=24\nLATE expected_refusal case=2 scope_seen=10 held_checks=1 reentry=1 generation_fault=0 message=late operation native owner did not finish\nPASS late_task_set archive=1 mode=2 rows=2 deleted=0 delivered=0/0 finished=0/0 fresh=0\nINIT actual_rows=2 ordered_operations=4 completed_rows=2 native_return_mask=3 ledger_bytes=176 record_bytes=24\nLATE expected_refusal case=3 scope_seen=3 held_checks=0 reentry=0 generation_fault=1 message=late operation native owner did not finish\nPASS late_task_set archive=1 mode=3 rows=2 deleted=0 delivered=0/0 finished=0/0 fresh=0\nLATE incomplete_actual_rows_refused=PASS\nPASS late_task_set archive=1 mode=4 rows=1 deleted=0 delivered=0/0 finished=0/0 fresh=0\nPASS late_task_set Sessions=10\n",
+  "exe_sha256": "30fe52b38d8132878e9cdf2a216f3ecefdf840a7f3b5e59da9726cfb0ec206b2",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "f4d2b03d9e993df7a4d74c23155ec9252cfbc08038980c9064707c470c510e9e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\dependencies\\late_test.c.json",
+      "sha256": "3ef558d78a962edb610c4e930596a75755e73d09ab9a68cb586608dc7b721f99"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\late-v2-plain\\dependencies\\session_bridge.c.json",
+      "sha256": "3e8ff5916df8a1e7613778c7bb3b52e75a0f310d52601dfd5db0364e353191e4"
+    }
+  ]
+}

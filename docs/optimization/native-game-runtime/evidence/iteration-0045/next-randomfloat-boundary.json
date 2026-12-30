@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "experiment": "E0047",
+  "status": "source-localized-next-task-only",
+  "production_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "observation": {
+    "independent_ENGINE_readback": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0045\\engine-readback.json",
+      "bytes": 33579,
+      "sha256": "04acde29e86bb0a5b24ae8d1a31c110436d08a5f054d28e411bf3fd9133f99eb"
+    },
+    "control": {
+      "line": 479,
+      "call": "GetPartName",
+      "module": null
+    },
+    "candidate": {
+      "line": 516,
+      "call": "randomfloat",
+      "module": null
+    },
+    "candidate_report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\engine-candidate-provider\\report.json",
+      "bytes": 22102,
+      "sha256": "65c846f294051928f32e77ee72501b68d55689256ae8bd4cd6df94b9df2e223f"
+    },
+    "all_four_authored_configs_float32_randomfloat": 1,
+    "all_four_stopped_before_early_program_compilation": true,
+    "module": null,
+    "argument_kind_value_and_arity_observed": false,
+    "qualification": "Line516 is an anchored unresolved native expression call, not native execution, draw, runtime type/error or module receipt."
+  },
+  "existing_binding": {
+    "factory": "GscTestCreateMode40 already constructs dynamic-randomfloat Session and installs GscTestRandomFloatDraw. Dynamic Program constructor is selected by Session; no new API/provider binding is missing on this source path.",
+    "typed_profile": "GscTestSelectFloat32RandomFloat is already called before prepare_program. The selected explicit policy is precision_bits53/round-nearest; it is copied into Session, then Program before module graph compile/link, and Runtime separately before execution. Selection failure returns before the observed R77 preflight error.",
+    "not_broad_arithmetic": "This typed payload lane is separate from module/source/map arithmetic and randomFloatRange; those profiles are mutually exclusive. Namespace/root/turret bundle selection is neither the remedy nor an implied grant."
+  },
+  "descriptor_gate": {
+    "resolution": "Bare local script binding has priority. Otherwise expression resolver calls randomfloat_descriptor; it requires selected randomfloat_mode and callable randomfloat name. A negative result leaves the call unresolved and emits the observed generic R77 error.",
+    "arity": "Dynamic lane accepts0..MAX_PARAMS(16); zero is deliberately admitted then fails missing GetFloat argument0 only if executed. Only arg0 is the structural bound; all supplied argument effects still evaluate under the established backend policy. Excess parser/argument capacity is not inferred from line516.",
+    "literal_float": "Typed float-tag NUMBER literal, optionally unary minus, uses already parsed binary32 bits and float_arithmetic_bound_valid. Signed zero is valid; nonzero bound requires biased exponent16..254 (absolute magnitude at least2^-111, finite). Subnormal/tiny-normal/nonfinite bounds remain outside the selected domain.",
+    "literal_integer": "Integer-tag literals deliberately retain randomfloat_integer_bits and the exact-dyadic lane: exact float conversion plus reduced significand odd<=511 and normal-result domain. Typed selection does not widen original integer GetFloat/coercion semantics. Existing E0041 typed_integer513_refused explicitly preserves this restriction.",
+    "dynamic_shapes": "Variables, fields, indexing, method/scoped/dynamic calls and isdefined are admitted for runtime Value checks. Int/float casts, unary/binary supported trees have structural rules; arithmetic recursively checks both children and depth<=48. Known string/localized/vector/array/function/animation/raw/thread forms, unsupported forms and some native string/struct-returning calls remain refused.",
+    "what_is_not_known": "The current native-call line/name contains no arg0 syntax/tag/bits/operator-tree/depth or arity receipt. No specific rejected operand, module, integer literal or required semantic widening is established."
+  },
+  "runtime_and_owner_contract": {
+    "runtime_domain": "Existing randomfloat_call_selected validates actual numeric Value/tag. Typed float values use the bounded finite payload gate; integer Values still require exact conversion/domain. Missing/type/domain failures precede draw.",
+    "committed_owner": "Typed draw sends unchanged neutral bound1.0 intent to existing shared GAME owner, commits one draw and projects privately. Session/profile/operation/current checks remain; later failure never restores consumed GAME RNG.",
+    "live_GAME_guard": "GscTestRandomFloatSame requires actual ready RNG owner, current fresh map epoch, running Session/id/logical time and unchanged actual host time/current config. E0042 public-owner/diagnostic-adapter proof does not establish this live GAME wrapper or warm-world execution. All current ENGINE observations stop before Runtime/draw."
+  },
+  "prior_accepted_scope": [
+    {
+      "evidence": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0038\\component-summary.json",
+        "bytes": 30566,
+        "sha256": "6137aca68a40d95707fc8fa800481779a2fa03f416e2f0cefbba6dfa8917dfc4"
+      },
+      "scope": "E0040 conditional original scalar projection with explicit binary32 payload/selected FP contract; not original GetFloat/integer coercion or ambient FP proof. No oracle repeated."
+    },
+    {
+      "evidence": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0039\\component-summary.json",
+        "bytes": 15528,
+        "sha256": "38035a284ac14f5f99fc0e168f1e8c2daae422189a585ae7e2923e77f142c614"
+      },
+      "scope": "E0041 explicit typed VM/Session capability, Program/profile/DOMAIN/MAX and diagnostic callbacks. No need to reconstruct or reselect that API again."
+    },
+    {
+      "evidence": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\component-summary.json",
+        "bytes": 7316,
+        "sha256": "9b10cd6a514fdf75b57d53b4f255a9f65b088858a6f381d6c4ec37dc1e26b805"
+      },
+      "scope": "E0042 actual public GAME RNG owner plus typed diagnostic adapter and no rollback/reseed; live GscTestRandomFloatSame/world remains separate."
+    }
+  ],
+  "next_bounded_options": [
+    {
+      "option": "Preferred: capture one typed admission/refusal receipt from the actual current Program graph at the failing randomfloat site before Session drops it.",
+      "receipt": "Only selected profile/mode booleans, actual call arity, arg0 syntax/tag/bit-class/operator/depth and failed predicate category. Existing gsc_program_syntax_expr_get and expression/link inspection APIs return copies; keep original source strings/snippets unpublished. Add a private bounded failure observer if Session lifetime otherwise hides the Program; do not weaken the gate."
+    },
+    {
+      "option": "Respect live-link mode versus post-failure inspection.",
+      "receipt": "gsc_program_link_with_dynamic_randomfloat sets dynamic_randomfloat_mode=1 and resets it to0 on failed link. Re-resolving a failed Program after that reset can report a different descriptor decision. Observe structural facts/profile and actual live rejection or label the reset explicitly; do not reinterpret a failed re-audit as missing API."
+    },
+    {
+      "option": "After the actual predicate is known, isolate that exact class with authored production VM/Session tests.",
+      "receipt": "If it is an already-admitted shape/profile propagation defect, repair that path with finite regression checks. If it requires widening integer coercion/argument/domain/arithmetic, require new semantic evidence; B4B2 getter/publication/ambient proof is still externally blocked. Do not retry broad flags, edit original GSC, retag literals or use fake owner readiness."
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+      "bytes": 515261,
+      "sha256": "25a129167265274bac68954ba88bb50458e386adbb21697c93b21777710b54ae",
+      "file": "src/game/cod1_gsc/gsc_fixture.c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.h",
+      "bytes": 193350,
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd",
+      "file": "src/game/cod1_gsc/gsc_fixture.h"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_expression_bind.inc",
+      "bytes": 14045,
+      "sha256": "8ac2c636899c923588b786849788e584d796507ba33ef7129cb07d6a21560a9d",
+      "file": "src/game/cod1_gsc/gsc_expression_bind.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_dynamic_randomfloat_descriptor.inc",
+      "bytes": 1851,
+      "sha256": "c3712489d7922cfaeaf3e0f8e9636360313745b9b79d6df681ba6e84ad05b55f",
+      "file": "src/game/cod1_gsc/gsc_dynamic_randomfloat_descriptor.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_randomfloat_payload.inc",
+      "bytes": 2660,
+      "sha256": "b122c992adb443926f220e786c3cb33d4a74dbca8c7a38d052ad6cd54dbe91c4",
+      "file": "src/game/cod1_gsc/gsc_randomfloat_payload.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_float_arithmetic.inc",
+      "bytes": 6516,
+      "sha256": "e382f8bfc2e451cb9f60a256e7eff58cdd41ad7b7caf1748b66660354bb36119",
+      "file": "src/game/cod1_gsc/gsc_float_arithmetic.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_randomfloat.inc",
+      "bytes": 6782,
+      "sha256": "40f74baf2615437b138095e7257764089d8bc943caed690ff997d53082be479f",
+      "file": "src/game/cod1_gsc/gsc_vm_randomfloat.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_float32_randomfloat.inc",
+      "bytes": 1845,
+      "sha256": "baed32ffb72f01c213750d601259657dcb2cb5c3d0f72fc7e99fb0d299cf9fae",
+      "file": "src/game/cod1_gsc/gsc_vm_float32_randomfloat.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_float32_randomfloat.inc",
+      "bytes": 990,
+      "sha256": "b99e50f54afe55876075228dab54ee2e76258a67f6468658797578e955fc341b",
+      "file": "src/game/cod1_gsc/gsc_session_float32_randomfloat.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_modules.inc",
+      "bytes": 23689,
+      "sha256": "f54af9922dfe37a9717b7d7c8bd8aac871a2dfc07607f74ed2c8a5ebd2b9e1f4",
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 215796,
+      "sha256": "553bf40282ee75e8ce353af02ca8479e794b244c394f31f4887556d1d0790ec8",
+      "file": "src/game/cod1_gsc/gsc_session.c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 195120,
+      "sha256": "28c59557c87ca1bf43c6c6c807e59c5f608337514dcbe92b5f4afce403ec5bfa",
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_randomfloat_host.inc",
+      "bytes": 3098,
+      "sha256": "c9152e12e3266aa034a64a62136db38d7c580b790d0f30c352ce120f527116db",
+      "file": "src/game/gsc_host/g_cod1_randomfloat_host.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_float32_randomfloat_test.c",
+      "bytes": 17535,
+      "sha256": "7abc6a89c4bf1aa4f52149650655fa26f9e6b4a79df4465e49e06924235fc875",
+      "file": "tools/tests/gsc_float32_randomfloat_test.c"
+    }
+  ],
+  "implementation_changes_this_stage": 0,
+  "native_jobs": 0,
+  "original_GSC_reads_or_parse": 0,
+  "original_oracle_or_census_repeated": false,
+  "original_resource_payloads_embedded": false,
+  "failing_module_inferred": false,
+  "new_API_binding_established_as_missing": false
+}

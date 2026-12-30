@@ -1,0 +1,153 @@
+{
+  "status": "passed",
+  "method": "independent grouping/medians/ranges and per-pair raw native/dense division; whole direct child measurements, no subtraction",
+  "production_changed": false,
+  "production_speed_claim": false,
+  "baseline_only": true,
+  "summary": [
+    {
+      "owners": 1,
+      "queries_per_child": 32768,
+      "pairs": 8,
+      "minimum_cpu_seconds": 1.609375,
+      "median_paired_native_over_dense_cpu_ratio": 0.49651024976954483,
+      "median_paired_native_over_dense_wall_ratio": 0.5036592812436755,
+      "existing_backends": {
+        "native": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 1.6640625,
+            "wall_seconds": 1.7168011500034481,
+            "peak_working_set_bytes": 20283392.0,
+            "peak_pagefile_bytes": 18399232.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 1.609375,
+              "maximum": 1.765625
+            },
+            "wall_seconds": {
+              "minimum": 1.6344915000954643,
+              "maximum": 1.8138725999742746
+            },
+            "peak_working_set_bytes": {
+              "minimum": 20279296,
+              "maximum": 20287488
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 18395136,
+              "maximum": 18407424
+            }
+          },
+          "median_cpu_microseconds_per_query": 50.78315734863281,
+          "median_wall_microseconds_per_query": 52.39261322032007,
+          "maximum_peak_working_set_bytes": 20287488,
+          "maximum_peak_pagefile_bytes": 18407424
+        },
+        "dense": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 3.3125,
+            "wall_seconds": 3.3835510500357486,
+            "peak_working_set_bytes": 20275200.0,
+            "peak_pagefile_bytes": 18403328.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 3.09375,
+              "maximum": 3.546875
+            },
+            "wall_seconds": {
+              "minimum": 3.159410799969919,
+              "maximum": 3.557440200005658
+            },
+            "peak_working_set_bytes": {
+              "minimum": 20271104,
+              "maximum": 20279296
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 18395136,
+              "maximum": 18407424
+            }
+          },
+          "median_cpu_microseconds_per_query": 101.0894775390625,
+          "median_wall_microseconds_per_query": 103.25778350939174,
+          "maximum_peak_working_set_bytes": 20279296,
+          "maximum_peak_pagefile_bytes": 18407424
+        }
+      }
+    },
+    {
+      "owners": 32,
+      "queries_per_child": 32768,
+      "pairs": 8,
+      "minimum_cpu_seconds": 2.265625,
+      "median_paired_native_over_dense_cpu_ratio": 0.580176007973842,
+      "median_paired_native_over_dense_wall_ratio": 0.5752040179307607,
+      "existing_backends": {
+        "native": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 2.4921875,
+            "wall_seconds": 2.5277687999769114,
+            "peak_working_set_bytes": 25696256.0,
+            "peak_pagefile_bytes": 26847232.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 2.265625,
+              "maximum": 2.6875
+            },
+            "wall_seconds": {
+              "minimum": 2.3425183999352157,
+              "maximum": 2.737682099919766
+            },
+            "peak_working_set_bytes": {
+              "minimum": 25640960,
+              "maximum": 25743360
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 26841088,
+              "maximum": 26849280
+            }
+          },
+          "median_cpu_microseconds_per_query": 76.05552673339844,
+          "median_wall_microseconds_per_query": 77.14138183523289,
+          "maximum_peak_working_set_bytes": 25743360,
+          "maximum_peak_pagefile_bytes": 26849280
+        },
+        "dense": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 4.3359375,
+            "wall_seconds": 4.404095800011419,
+            "peak_working_set_bytes": 25542656.0,
+            "peak_pagefile_bytes": 26845184.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 4.015625,
+              "maximum": 4.640625
+            },
+            "wall_seconds": {
+              "minimum": 4.07302420004271,
+              "maximum": 5.164988799951971
+            },
+            "peak_working_set_bytes": {
+              "minimum": 25481216,
+              "maximum": 25546752
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 26836992,
+              "maximum": 26849280
+            }
+          },
+          "median_cpu_microseconds_per_query": 132.3223114013672,
+          "median_wall_microseconds_per_query": 134.40233764683285,
+          "maximum_peak_working_set_bytes": 25546752,
+          "maximum_peak_pagefile_bytes": 26849280
+        }
+      }
+    }
+  ]
+}

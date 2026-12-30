@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "experiment": "E0044",
+  "frozen_before_protocol_execution": true,
+  "native_jobs_during_preparation": 0,
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0042\\protocol_e44.py",
+    "bytes": 9344,
+    "sha256": "029f9675fb1ecbcd6da7e7bf525e0e86cca2724df44b7dd1b8de4944259149fd"
+  },
+  "positive_builds": [
+    "control-plain",
+    "candidate-plain",
+    "candidate-asan",
+    "control-asan"
+  ],
+  "positive_groups": 192,
+  "output_mutations_per_build": [
+    "missing_source",
+    "duplicate_JSON_key",
+    "source_unknown_field",
+    "source_bool_for_int",
+    "wrong_build_id",
+    "case_bool_for_int",
+    "wrong_catalog_verdict",
+    "fabricated_output",
+    "fake_accepted_queries",
+    "nonfinite_JSON"
+  ],
+  "output_mutation_rejections": 40,
+  "generated_input_targets_per_build": [
+    "gsc_declaration_namespace_build.h",
+    "gsc_declaration_namespace_factory.inc",
+    "gsc-move-delta-catalog-manifest.json"
+  ],
+  "generated_input_rejections": 12,
+  "generated_restore": "Exact original bytes in finally, then full verifier proof; no production/compiled source body mutation",
+  "invalid_CLI_exit2": 4,
+  "semantic_comparisons": 6,
+  "same_side_comparisons": "Control plain/ASan and candidate plain/ASan: all semantic fields excluding only source.build_id and source.configuration; no backend/callback normalization",
+  "R211_comparisons": "For each of two configurations and each legacy/stack backend, compare all three actual R211 case rows control versus candidate with no excluded fields",
+  "original_resource_reads": 0,
+  "accepted_delta_queries": 0,
+  "numeric_outputs": 0,
+  "execution": "Root only --go after four passed positives; fresh output separated from all component builds, src and .git",
+  "component_directory_suffix": "-v2",
+  "v1_note": "Initial control v1 native emitted48groups/exit0/MD_RESULT passed, but strict runner rejected origin=false: fixture wrongly required initial ordinary main task serial nonzero. V2 asserts exact0 from calloc/ordinary spawn source; production unchanged. Original C/runner/plan/protocol retained in scratch. Final protocol accepts four fresh *-v2 directories only."
+}

@@ -1,0 +1,320 @@
+[
+  {
+    "scenario": "wrong_zero_exit",
+    "sha256": "3b3813158fc0e13d9e38ad072fcfc24efa30422271cc8ab98d59a9687fd6fc39",
+    "report": {
+      "schema": 1,
+      "status": "failed",
+      "source_parent": "36eb7831fc845e111321b05988885ad3c3e92788",
+      "driver_sha256": "dd013861c6d9a6fca67a98b9b92492ee541ca6a756e97ec351af220d342c8856",
+      "validator_sha256": "9228974a122d05f25540d428c9ae98a152b0940644f1b8da19a50d42856a5d88",
+      "queries": 128,
+      "pilot_only": true,
+      "environment": {
+        "os": "Windows-2025Server-10.0.26100-SP0",
+        "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+      },
+      "scope": "same E0021 actual Session/VM/Sessionquery/Game stance,8cells,64calls/batch,wait0.05,normal50msadvances/budgets,controlled entity/resource/cert leaves",
+      "measurement": "whole direct child CPU,wall,peak memory includes startup/catalog parsing/script compile/priming/checksum/advances/final oracle/cleanup; PK3 preparation outside child",
+      "gate": {
+        "pairs_each_cell": 8,
+        "stack_median_cpu_change_maximum_percent": -3,
+        "stack_minimum_cpu_wins": 6,
+        "legacy_median_cpu_change_maximum_percent": 2,
+        "candidate_peak_working_set_maximum_extra_bytes": 1048576,
+        "minimum_cpu_seconds_each_child": 1
+      },
+      "binaries": [
+        {
+          "variant": "control",
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench.exe",
+          "sha256": "4a91b2f76c2407dabbfe07e378ea8153e6da33c1d6d3c31d7332156bde639e86",
+          "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench-source-manifest.json",
+          "manifest_sha256": "2310dc8b40812a2546a75d4927aec60c4f71b2290a097646f35e2c275f358247",
+          "build_id": "82336b22baa96f173003757c1bcd514a570f6a069cc643086d5c6e378bc17bc3"
+        },
+        {
+          "variant": "candidate",
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\candidate\\cpu-quiet\\actor-stance-session-bench.exe",
+          "sha256": "298ff19da039824c0e68cf461efaae2dc13312a88f7c06cdd71f256b558da314",
+          "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\candidate\\cpu-quiet\\actor-stance-session-bench-source-manifest.json",
+          "manifest_sha256": "13d23f80bb50fddc0633bfd5c35c5a13f1ec3073f41cf7faee30a002cf501ef7",
+          "build_id": "faa69e119c183ccc6516ab0fc0696d7a240ef51707e7e543e942eb423eb867ec"
+        }
+      ],
+      "pairs": [
+        {
+          "pair": 1,
+          "mode": "read",
+          "actors": 1,
+          "vm": "legacy",
+          "queries": 128,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "control": {
+            "command": [
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench.exe"
+            ],
+            "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-q1vipwy1",
+            "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\wrong_zero_exit",
+            "exit_code": 0,
+            "wall_seconds": 0.28477610007394105,
+            "user_cpu_seconds": 0.203125,
+            "kernel_cpu_seconds": 0.046875,
+            "cpu_seconds": 0.25,
+            "peak_working_set_bytes": 13271040,
+            "peak_pagefile_bytes": 11202560,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\wrong_zero_exit\\pair-01-read-1-legacy-control.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\wrong_zero_exit\\pair-01-read-1-legacy-control.stderr.log"
+          }
+        }
+      ],
+      "resource_inputs": [
+        {
+          "suite": "actor-stance-session",
+          "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+          "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-q1vipwy1",
+          "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\wrong_zero_exit",
+          "status": "failed",
+          "temporary_assets_removed": true,
+          "commercial_bytes_in_build_directory": false,
+          "helper_sha256": "26473e0327aac403e1b838be7cb87d8a84b45b3ab94aa312f465a993d4951684",
+          "archive_pin": {
+            "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+            "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+          },
+          "resources": [
+            {
+              "path": "animtrees/animation_rig_gear_trainingjump.atr",
+              "file": "animation_rig_gear_trainingjump.atr",
+              "bytes": 26,
+              "sha256": "fed28c3b918cdbaa67c1a4eac4ed77016b259d174c9bf930e0adee984d62e690",
+              "archive": "pak5.pk3",
+              "archive_bytes": 80540215,
+              "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+              "archive_mtime_ns": 1795688411644611700
+            },
+            {
+              "path": "animtrees/animation_rig_wire_trainingjump.atr",
+              "file": "animation_rig_wire_trainingjump.atr",
+              "bytes": 26,
+              "sha256": "1980b7f71d2991b3be7829c6b575fb159f7837e65fe337aa755af828ee1439b7",
+              "archive": "pak5.pk3",
+              "archive_bytes": 80540215,
+              "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+              "archive_mtime_ns": 1795688411644611700
+            },
+            {
+              "path": "animtrees/generic_human.atr",
+              "file": "generic_human.atr",
+              "bytes": 82787,
+              "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+              "archive": "pak5.pk3",
+              "archive_bytes": 80540215,
+              "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+              "archive_mtime_ns": 1795688411644611700
+            }
+          ],
+          "error": "ValueError: Missing/duplicate receipt STANCE_SESSION_BENCHMARK "
+        }
+      ],
+      "production_source_comparison": {
+        "changed_sources": [
+          "src/game/cod1_gsc/stance-vm.inc"
+        ],
+        "control_sha256": "43c8303696fa1be0b49f2659baf9f04a6b3aa358cdeec9756c9dc2361d3e425e",
+        "candidate_sha256": "d09fb0fd53082bb3981f00e89a4982f0e0f82b56865b7fd360d504d03f3390ee"
+      },
+      "error": "ValueError: Missing/duplicate receipt STANCE_SESSION_BENCHMARK "
+    }
+  },
+  {
+    "scenario": "real_stderr",
+    "sha256": "4fdc4f4ba874f396285b7fcf88bc24673335670f304ef04621c3eae00fa495b8",
+    "report": {
+      "schema": 1,
+      "status": "failed",
+      "source_parent": "36eb7831fc845e111321b05988885ad3c3e92788",
+      "driver_sha256": "dd013861c6d9a6fca67a98b9b92492ee541ca6a756e97ec351af220d342c8856",
+      "validator_sha256": "9228974a122d05f25540d428c9ae98a152b0940644f1b8da19a50d42856a5d88",
+      "queries": 128,
+      "pilot_only": true,
+      "environment": {
+        "os": "Windows-2025Server-10.0.26100-SP0",
+        "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+      },
+      "scope": "same E0021 actual Session/VM/Sessionquery/Game stance,8cells,64calls/batch,wait0.05,normal50msadvances/budgets,controlled entity/resource/cert leaves",
+      "measurement": "whole direct child CPU,wall,peak memory includes startup/catalog parsing/script compile/priming/checksum/advances/final oracle/cleanup; PK3 preparation outside child",
+      "gate": {
+        "pairs_each_cell": 8,
+        "stack_median_cpu_change_maximum_percent": -3,
+        "stack_minimum_cpu_wins": 6,
+        "legacy_median_cpu_change_maximum_percent": 2,
+        "candidate_peak_working_set_maximum_extra_bytes": 1048576,
+        "minimum_cpu_seconds_each_child": 1
+      },
+      "binaries": [
+        {
+          "variant": "control",
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench.exe",
+          "sha256": "4a91b2f76c2407dabbfe07e378ea8153e6da33c1d6d3c31d7332156bde639e86",
+          "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench-source-manifest.json",
+          "manifest_sha256": "2310dc8b40812a2546a75d4927aec60c4f71b2290a097646f35e2c275f358247",
+          "build_id": "82336b22baa96f173003757c1bcd514a570f6a069cc643086d5c6e378bc17bc3"
+        },
+        {
+          "variant": "candidate",
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\candidate\\cpu-quiet\\actor-stance-session-bench.exe",
+          "sha256": "298ff19da039824c0e68cf461efaae2dc13312a88f7c06cdd71f256b558da314",
+          "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\candidate\\cpu-quiet\\actor-stance-session-bench-source-manifest.json",
+          "manifest_sha256": "13d23f80bb50fddc0633bfd5c35c5a13f1ec3073f41cf7faee30a002cf501ef7",
+          "build_id": "faa69e119c183ccc6516ab0fc0696d7a240ef51707e7e543e942eb423eb867ec"
+        }
+      ],
+      "pairs": [
+        {
+          "pair": 1,
+          "mode": "read",
+          "actors": 1,
+          "vm": "legacy",
+          "queries": 128,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "control": {
+            "command": [
+              "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+              "-B",
+              "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\stderr_child.py",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\control\\cpu-quiet\\actor-stance-session-bench.exe",
+              "benchmark",
+              "128",
+              "read",
+              "1",
+              "legacy"
+            ],
+            "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-bhuvguca",
+            "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\real_stderr",
+            "exit_code": 0,
+            "wall_seconds": 0.22703519999049604,
+            "user_cpu_seconds": 0.078125,
+            "kernel_cpu_seconds": 0.0625,
+            "cpu_seconds": 0.140625,
+            "peak_working_set_bytes": 13885440,
+            "peak_pagefile_bytes": 7979008,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\real_stderr\\pair-01-read-1-legacy-control.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\real_stderr\\pair-01-read-1-legacy-control.stderr.log"
+          }
+        }
+      ],
+      "resource_inputs": [
+        {
+          "suite": "actor-stance-session",
+          "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+          "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-bhuvguca",
+          "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\real_stderr",
+          "status": "failed",
+          "temporary_assets_removed": true,
+          "commercial_bytes_in_build_directory": false,
+          "helper_sha256": "26473e0327aac403e1b838be7cb87d8a84b45b3ab94aa312f465a993d4951684",
+          "archive_pin": {
+            "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+            "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+          },
+          "resources": [
+            {
+              "path": "animtrees/animation_rig_gear_trainingjump.atr",
+              "file": "animation_rig_gear_trainingjump.atr",
+              "bytes": 26,
+              "sha256": "fed28c3b918cdbaa67c1a4eac4ed77016b259d174c9bf930e0adee984d62e690",
+              "archive": "pak5.pk3",
+              "archive_bytes": 80540215,
+              "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+              "archive_mtime_ns": 1795688411644611700
+            },
+            {
+              "path": "animtrees/animation_rig_wire_trainingjump.atr",
+              "file": "animation_rig_wire_trainingjump.atr",
+              "bytes": 26,
+              "sha256": "1980b7f71d2991b3be7829c6b575fb159f7837e65fe337aa755af828ee1439b7",
+              "archive": "pak5.pk3",
+              "archive_bytes": 80540215,
+              "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+              "archive_mtime_ns": 1795688411644611700
+            },
+            {
+              "path": "animtrees/generic_human.atr",
+              "file": "generic_human.atr",
+              "bytes": 82787,
+              "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+              "archive": "pak5.pk3",
+              "archive_bytes": 80540215,
+              "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+              "archive_mtime_ns": 1795688411644611700
+            }
+          ],
+          "error": "RuntimeError: Actual native benchmark failed or wrote stderr; retained logs"
+        }
+      ],
+      "production_source_comparison": {
+        "changed_sources": [
+          "src/game/cod1_gsc/stance-vm.inc"
+        ],
+        "control_sha256": "43c8303696fa1be0b49f2659baf9f04a6b3aa358cdeec9756c9dc2361d3e425e",
+        "candidate_sha256": "d09fb0fd53082bb3981f00e89a4982f0e0f82b56865b7fd360d504d03f3390ee"
+      },
+      "error": "RuntimeError: Actual native benchmark failed or wrote stderr; retained logs"
+    }
+  },
+  {
+    "scenario": "both_candidate_inventories",
+    "sha256": "797065f561e8f1cac67321f79cc1d88475d12c5a00051c63e9629eaa25a24425",
+    "report": {
+      "schema": 1,
+      "status": "failed",
+      "source_parent": "36eb7831fc845e111321b05988885ad3c3e92788",
+      "driver_sha256": "dd013861c6d9a6fca67a98b9b92492ee541ca6a756e97ec351af220d342c8856",
+      "validator_sha256": "9228974a122d05f25540d428c9ae98a152b0940644f1b8da19a50d42856a5d88",
+      "queries": 128,
+      "pilot_only": true,
+      "environment": {
+        "os": "Windows-2025Server-10.0.26100-SP0",
+        "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+      },
+      "scope": "same E0021 actual Session/VM/Sessionquery/Game stance,8cells,64calls/batch,wait0.05,normal50msadvances/budgets,controlled entity/resource/cert leaves",
+      "measurement": "whole direct child CPU,wall,peak memory includes startup/catalog parsing/script compile/priming/checksum/advances/final oracle/cleanup; PK3 preparation outside child",
+      "gate": {
+        "pairs_each_cell": 8,
+        "stack_median_cpu_change_maximum_percent": -3,
+        "stack_minimum_cpu_wins": 6,
+        "legacy_median_cpu_change_maximum_percent": 2,
+        "candidate_peak_working_set_maximum_extra_bytes": 1048576,
+        "minimum_cpu_seconds_each_child": 1
+      },
+      "binaries": [
+        {
+          "variant": "control",
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\both-candidate-inventory\\control\\actor-stance-session-bench.exe",
+          "sha256": "298ff19da039824c0e68cf461efaae2dc13312a88f7c06cdd71f256b558da314",
+          "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\both-candidate-inventory\\control\\actor-stance-session-bench-source-manifest.json",
+          "manifest_sha256": "13d23f80bb50fddc0633bfd5c35c5a13f1ec3073f41cf7faee30a002cf501ef7",
+          "build_id": "faa69e119c183ccc6516ab0fc0696d7a240ef51707e7e543e942eb423eb867ec"
+        },
+        {
+          "variant": "candidate",
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\both-candidate-inventory\\candidate\\actor-stance-session-bench.exe",
+          "sha256": "298ff19da039824c0e68cf461efaae2dc13312a88f7c06cdd71f256b558da314",
+          "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0021\\protocol-run-final\\both-candidate-inventory\\candidate\\actor-stance-session-bench-source-manifest.json",
+          "manifest_sha256": "13d23f80bb50fddc0633bfd5c35c5a13f1ec3073f41cf7faee30a002cf501ef7",
+          "build_id": "faa69e119c183ccc6516ab0fc0696d7a240ef51707e7e543e942eb423eb867ec"
+        }
+      ],
+      "pairs": [],
+      "resource_inputs": [],
+      "error": "ValueError: Exactly the declared private stance VM source must differ"
+    }
+  }
+]

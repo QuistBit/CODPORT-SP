@@ -1,0 +1,77 @@
+{
+  "parent": "45e09684a833acc3e52289f973a8211f7150400e",
+  "base_candidate_tree": "17d43d52e754e2f087ccd7a31c5fb65714014c6e",
+  "base_candidate_src_tree": "d904268f201c6a3bbafb52f9cf0c9d15a9c19f59",
+  "before": [
+    {
+      "path": "src/cgame/cg_event.c",
+      "sha256": "a9bd428c33a4ab321ebbe7e772d455e950795e4213466619198d71cf83976334"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "sha256": "7e1f1353ba9002cee4adca183687743d812b962c6f9144d2532905aaf83dc971"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "63788c6838c84663b0b6a6cb5928f7fdddae4d15b4d99c33ca54694f64309603"
+    },
+    {
+      "path": "src/cgame/cg_servercmds.c",
+      "sha256": "5b67c13493511d3ad1a5e296c4a686431b1fe44e2c480171a612d6367a0a8f28"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "sha256": "13109bc16bda1edfbd609b3793d137599dd5da33974dbc6a52d21c94ad5f970c"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "CG common event cursor continuation scoped to actual entity/snapshot writer and reset boundaries, not GAME/native resource/event authority",
+  "candidate_tree": "1bbe4521620dd5dbc952da938316ac13de599ece",
+  "candidate_src_tree": "84085caf803f3fa111f3d70b767f1ac4cac29a99",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/cgame/cg_event.c",
+      "proposal_sha256": "4ac4e407db049bdb0fc3bc38f0f24491fcab68c3a28d8e3d17948b5acd318439",
+      "proposal_git_blob_sha256": "253d53a8e319a87e19a544a40d40b873541e040d37b7471b49f0b2324d8967b8",
+      "normalized_sha256": "253d53a8e319a87e19a544a40d40b873541e040d37b7471b49f0b2324d8967b8"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "proposal_sha256": "16af7d277b905d41b6ecd310120c69f1aa6c84a0a159b4fa96059c82764d3729",
+      "proposal_git_blob_sha256": "52a71ca70f15297a99e1207eee425f66a5d38df681d44c138ee28c44277f40cd",
+      "normalized_sha256": "52a71ca70f15297a99e1207eee425f66a5d38df681d44c138ee28c44277f40cd"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "proposal_sha256": "5a55fbf1c3bddb80faa10c31f5e499848d9266d71e0a469adeaa71314a5051d2",
+      "proposal_git_blob_sha256": "442e9106af29befecd0a6e95e217290e1675471622abb3d401f8d0d6ec1788c6",
+      "normalized_sha256": "442e9106af29befecd0a6e95e217290e1675471622abb3d401f8d0d6ec1788c6"
+    },
+    {
+      "path": "src/cgame/cg_servercmds.c",
+      "proposal_sha256": "228d1b74c6633f0d1f42f89219bb50ad12bd26cf6d000a7196b2de50b5b8920f",
+      "proposal_git_blob_sha256": "bb579cbe0d4b6d63e903ce9e75e523857e35163436ce92a034076f0bd9431da1",
+      "normalized_sha256": "bb579cbe0d4b6d63e903ce9e75e523857e35163436ce92a034076f0bd9431da1"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "proposal_sha256": "188eefc53412837611b460d71643b34420d2a8d27c1743aa283c358d015d6923",
+      "proposal_git_blob_sha256": "8dae7c4cd1cdace44fcb402bde249ba0773ac75cb7c108a3624ed56224e23086",
+      "normalized_sha256": "8dae7c4cd1cdace44fcb402bde249ba0773ac75cb7c108a3624ed56224e23086"
+    }
+  ],
+  "patch_sha256": "2d2d3bb0e531c53d16576718df2554bdef22b9f694636f788dc1c89ccfa04a43",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

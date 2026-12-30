@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cg_marks.c -- wall marks
 
 #include "cg_local.h"
+#include <limits.h>
 #include "../game/bg_cod1_impact.h"
 
 /*
@@ -44,6 +45,19 @@ markPoly_t cg_activeMarkPolys;          // double linked list
 markPoly_t  *cg_freeMarkPolys;          // single linked list
 markPoly_t cg_markPolys[MAX_MARK_POLYS];
 
+/* Mark ownership is local to the diagnostic range. Mark slots are reused,
+ * so drop ownership on every free, including eviction of an older batch. */
+static unsigned cg_rangeMarkBits[(MAX_MARK_POLYS+31)/32];
+static int cg_rangeMarkCount;
+/* A decal created by CE after CG_AddMarks first appears on the next
+ * moving frame. Holding that first frame must not advance the decal. */
+static unsigned cg_rangeMarkPending[(MAX_MARK_POLYS+31)/32];
+static int cg_rangeMarkHold,cg_rangeMarkTick;
+static int CG_IsScriptRange(void) {
+    return cgs.cod1MapEntities && cgs.gametype==GT_SINGLE_PLAYER && cgs.localServer &&
+           !Q_stricmp(cgs.mapname,"maps/render_test.bsp");
+}
+
 /*
 ===================
 CG_InitMarkPolys
@@ -55,6 +69,8 @@ void    CG_InitMarkPolys( void ) {
 	int i;
 	markPoly_t *trav, *lasttrav;
 
+    memset(cg_rangeMarkBits,0,sizeof(cg_rangeMarkBits));cg_rangeMarkCount=0;
+    memset(cg_rangeMarkPending,0,sizeof(cg_rangeMarkPending));cg_rangeMarkHold=0;
 	memset( cg_markPolys, 0, sizeof( cg_markPolys ) );
 
 	cg_activeMarkPolys.nextMark = &cg_activeMarkPolys;
@@ -77,6 +93,15 @@ void CG_FreeMarkPoly( markPoly_t *le ) {
 		CG_Error( "CG_FreeLocalEntity: not active" );
 	}
 
+    if(cg_rangeMarkCount && le!=&cg_activeMarkPolys) {
+        unsigned i=(unsigned)(le-cg_markPolys);
+        if(cg_rangeMarkBits[i/32]&(1u<<(i%32))) {
+            cg_rangeMarkBits[i/32]&=~(1u<<(i%32));
+            cg_rangeMarkPending[i/32]&=~(1u<<(i%32));
+            --cg_rangeMarkCount;
+        }
+    }
+
 	// remove from the doubly linked active list
 	le->prevMark->nextMark = le->nextMark;
 	le->nextMark->prevMark = le->prevMark;
@@ -84,6 +109,33 @@ void CG_FreeMarkPoly( markPoly_t *le ) {
 	// the free list is only singly linked
 	le->nextMark = cg_freeMarkPolys;
 	cg_freeMarkPolys = le;
+}
+
+void CG_Cod1RenderTestShiftMarks(int delta) {
+    int i;
+    int64_t previous;
+    if(delta<0 || !cg_rangeMarkCount || !CG_IsScriptRange())return;
+    cg_rangeMarkHold=1;cg_rangeMarkTick=cg.time;
+    if(!delta)return;
+    previous=(int64_t)cg.time-delta;
+    for(i=0;i<MAX_MARK_POLYS;i++) {
+        markPoly_t *mp;
+        int64_t shifted;
+        if(!(cg_rangeMarkBits[i/32]&(1u<<(i%32))))continue;
+        mp=cg_markPolys+i;
+        if((int64_t)mp->time+mp->duration<previous)continue;
+        shifted=(int64_t)mp->time+delta;
+        /* CG_AddMarks uses a signed end time. Keep that sum representable
+         * even on the final frame before the engine clock rolls over. */
+        mp->time=shifted>INT_MAX-mp->duration?INT_MAX-mp->duration:(int)shifted;
+    }
+}
+
+void CG_Cod1RenderTestClearMarks(void) {
+    int i;
+    if(!cg_rangeMarkCount || !CG_IsScriptRange())return;
+    for(i=0;i<MAX_MARK_POLYS && cg_rangeMarkCount;i++)
+        if(cg_rangeMarkBits[i/32]&(1u<<(i%32)))CG_FreeMarkPoly(cg_markPolys+i);
 }
 
 /*
@@ -148,9 +200,16 @@ passed to the renderer.
 //#define	MARK_TOTAL_TIME		20000	// (SA) made this a cvar: cg_markTime  (we could cap the time or remove marks quicker if too long a time starts to cause new marks to not appear)
 #define MARK_FADE_TIME      10000
 
+typedef struct {
+    cod1RangeMarkSink_t sink;
+    void *user;
+    int born,ok;
+    markPoly_t temp;
+} cgRangeCapture;
+
 static void CG_ImpactMarkEx( qhandle_t markShader, const vec3_t origin, const vec3_t dir,
 					float orientation, float red, float green, float blue, float alpha,
-					qboolean alphaFade, float radius, qboolean temporary, int duration, qboolean nativeTriangles ) {
+					qboolean alphaFade, float radius, qboolean temporary, int duration, qboolean nativeTriangles, int rangeOwner, cgRangeCapture *capture ) {
 	vec3_t axis[3];
 	float texCoordScale;
 	vec3_t originalPoints[4];
@@ -251,8 +310,22 @@ static void CG_ImpactMarkEx( qhandle_t markShader, const vec3_t origin, const ve
 		}
 
 		// otherwise save it persistantly
-		mark = CG_AllocMark( cg.time + duration );
-		mark->time = cg.time;
+        if(capture) {
+            /* The diagnostic queue owns these fragments. No interaction
+             * with live marks, their free list or the weapon mark pool. */
+            mark=&capture->temp;
+            memset(mark,0,sizeof(*mark));
+            mark->time=capture->born;
+        } else {
+            mark=CG_AllocMark(cg.time+duration);
+            if(rangeOwner) {
+                unsigned index=(unsigned)(mark-cg_markPolys);
+                cg_rangeMarkBits[index/32]|=1u<<(index%32);
+                cg_rangeMarkPending[index/32]|=1u<<(index%32);
+                ++cg_rangeMarkCount;
+            }
+            mark->time=cg.time;
+        }
 		mark->alphaFade = alphaFade;
 		mark->markShader = markShader;
 		mark->poly.numVerts = mf->numPoints;
@@ -262,19 +335,109 @@ static void CG_ImpactMarkEx( qhandle_t markShader, const vec3_t origin, const ve
 		mark->color[3] = alpha;
 		mark->duration = duration;
 		memcpy( mark->verts, verts, mf->numPoints * sizeof( verts[0] ) );
+        if(capture && !capture->sink(capture->user,mark)) {
+            capture->ok=0;
+            return;
+        }
 	}
 }
 
 
-/* Legacy callers retain exactly the old projection path. Only tagged bullet
- * impacts request CoD world triangles; grenade rendering is not widened here. */
+int CG_Cod1RangeProject(qhandle_t shader,const vec3_t origin,const vec3_t normal,float angle,
+    float r,float g,float b,float alpha,float radius,int born,int duration,cod1RangeMarkSink_t sink,void *user) {
+    cgRangeCapture c;
+    if(!sink || born<0 || duration<=0 || born>INT_MAX-duration ||
+       !CG_IsScriptRange() || !CG_Cod1RenderTestInG())return 0;
+    c.sink=sink;c.user=user;c.born=born;c.ok=1;
+    CG_ImpactMarkEx(shader,origin,normal,angle,r,g,b,alpha,qtrue,radius,qfalse,duration,qtrue,0,&c);
+    return c.ok;
+}
+
+/* Route script marks by the v59 header inspected during CG_Init. The
+ * renderer checks its loaded world independently before clipping against
+ * triangle soups. Ordinary grenade and RTCW callers retain their projector. */
+void CG_Cod1ScriptImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,
+    float r,float g,float b,float alpha,qboolean fade,float radius,qboolean temporary,int duration) {
+    int range=CG_IsScriptRange();
+    if(range && !CG_Cod1RenderTestInG())return;
+    if(range && !temporary && duration>0 && cg.time>INT_MAX-duration) {
+        duration=INT_MAX-cg.time;
+        if(!duration)return;
+    }
+    CG_ImpactMarkEx(h,o,n,a,r,g,b,alpha,fade,radius,temporary,duration,cgs.cod1MapEntities,range,NULL);
+}
 void CG_ImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,float r,float g,float b,float alpha,
     qboolean fade,float radius,qboolean temporary,int duration) {
-    CG_ImpactMarkEx(h,o,n,a,r,g,b,alpha,fade,radius,temporary,duration,qfalse);
+    CG_ImpactMarkEx(h,o,n,a,r,g,b,alpha,fade,radius,temporary,duration,qfalse,0,NULL);
 }
 void CG_Cod1ImpactMark(qhandle_t h,const vec3_t o,const vec3_t n,float a,float r,float g,float b,float alpha,
     qboolean fade,float radius,qboolean temporary,int duration) {
-    CG_ImpactMarkEx(h,o,n,a,r,g,b,alpha,fade,radius,temporary,duration,qtrue);
+    CG_ImpactMarkEx(h,o,n,a,r,g,b,alpha,fade,radius,temporary,duration,qtrue,0,NULL);
+}
+
+static void CG_DrawMarkAt(markPoly_t *mp,int now) {
+    int j,t,fade;
+	// fade out the energy bursts
+	if ( mp->markShader == cgs.media.energyMarkShader ) {
+
+		fade = 450 - 450 * ( ( now - mp->time ) / 3000.0 );
+		if ( fade < 255 ) {
+			if ( fade < 0 ) {
+				fade = 0;
+			}
+			if ( mp->verts[0].modulate[0] != 0 ) {
+				for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
+					mp->verts[j].modulate[0] = mp->color[0] * fade;
+					mp->verts[j].modulate[1] = mp->color[1] * fade;
+					mp->verts[j].modulate[2] = mp->color[2] * fade;
+				}
+			}
+		}
+	}
+
+	// fade in the zombie spirit marks
+	if ( mp->markShader == cgs.media.zombieSpiritWallShader ) {
+
+		fade = 255 * ( ( now - mp->time ) / 2000.0 );
+		if ( fade < 255 ) {
+			if ( fade < 0 ) {
+				fade = 0;
+			}
+			if ( mp->verts[0].modulate[0] != 0 ) {
+				for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
+					mp->verts[j].modulate[0] = mp->color[0] * fade;
+					mp->verts[j].modulate[1] = mp->color[1] * fade;
+					mp->verts[j].modulate[2] = mp->color[2] * fade;
+				}
+			}
+		}
+	}
+
+	// fade all marks out with time
+	t = mp->time + mp->duration - now;
+	if ( t < (float)mp->duration / 2.0 ) {
+		fade = (int)( 255.0 * (float)t / ( (float)mp->duration / 2.0 ) );
+		if ( mp->alphaFade ) {
+			for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
+				mp->verts[j].modulate[3] = fade;
+			}
+		} else {
+			for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
+				mp->verts[j].modulate[0] = mp->color[0] * fade;
+				mp->verts[j].modulate[1] = mp->color[1] * fade;
+				mp->verts[j].modulate[2] = mp->color[2] * fade;
+			}
+		}
+	}
+
+	trap_R_AddPolyToScene( mp->markShader, mp->poly.numVerts, mp->verts );
+}
+
+int CG_Cod1RangeDrawMark(markPoly_t *mp,int now) {
+    if(!mp || !cg_markTime.integer || !CG_IsScriptRange() || !CG_Cod1RenderTestInG() ||
+       now<=mp->time || now>mp->time+mp->duration)return 0;
+    CG_DrawMarkAt(mp,now);
+    return 1;
 }
 
 /*
@@ -284,10 +447,10 @@ CG_AddMarks
 */
 
 void CG_AddMarks( void ) {
-	int j;
 	markPoly_t  *mp, *next;
-	int t;
-	int fade;
+    int held=cg_rangeMarkHold && cg_rangeMarkTick==cg.time && (cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
+    cg_rangeMarkHold=0;
+    if(cg_rangeMarkCount && !held)memset(cg_rangeMarkPending,0,sizeof(cg_rangeMarkPending));
 
 	if ( !cg_markTime.integer ) {
 		return;
@@ -305,60 +468,11 @@ void CG_AddMarks( void ) {
 			continue;
 		}
 
-		// fade out the energy bursts
-		if ( mp->markShader == cgs.media.energyMarkShader ) {
-
-			fade = 450 - 450 * ( ( cg.time - mp->time ) / 3000.0 );
-			if ( fade < 255 ) {
-				if ( fade < 0 ) {
-					fade = 0;
-				}
-				if ( mp->verts[0].modulate[0] != 0 ) {
-					for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
-						mp->verts[j].modulate[0] = mp->color[0] * fade;
-						mp->verts[j].modulate[1] = mp->color[1] * fade;
-						mp->verts[j].modulate[2] = mp->color[2] * fade;
-					}
-				}
-			}
-		}
-
-		// fade in the zombie spirit marks
-		if ( mp->markShader == cgs.media.zombieSpiritWallShader ) {
-
-			fade = 255 * ( ( cg.time - mp->time ) / 2000.0 );
-			if ( fade < 255 ) {
-				if ( fade < 0 ) {
-					fade = 0;
-				}
-				if ( mp->verts[0].modulate[0] != 0 ) {
-					for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
-						mp->verts[j].modulate[0] = mp->color[0] * fade;
-						mp->verts[j].modulate[1] = mp->color[1] * fade;
-						mp->verts[j].modulate[2] = mp->color[2] * fade;
-					}
-				}
-			}
-		}
-
-		// fade all marks out with time
-		t = mp->time + mp->duration - cg.time;
-		if ( t < (float)mp->duration / 2.0 ) {
-			fade = (int)( 255.0 * (float)t / ( (float)mp->duration / 2.0 ) );
-			if ( mp->alphaFade ) {
-				for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
-					mp->verts[j].modulate[3] = fade;
-				}
-			} else {
-				for ( j = 0 ; j < mp->poly.numVerts ; j++ ) {
-					mp->verts[j].modulate[0] = mp->color[0] * fade;
-					mp->verts[j].modulate[1] = mp->color[1] * fade;
-					mp->verts[j].modulate[2] = mp->color[2] * fade;
-				}
-			}
-		}
-
-		trap_R_AddPolyToScene( mp->markShader, mp->poly.numVerts, mp->verts );
+        if(held) {
+            unsigned i=(unsigned)(mp-cg_markPolys);
+            if(cg_rangeMarkPending[i/32]&(1u<<(i%32)))continue;
+        }
+		CG_DrawMarkAt( mp, cg.time );
 	}
 }
 

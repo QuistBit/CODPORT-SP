@@ -6,7 +6,7 @@
 /* Low-level real ET_ITEM backend, not a VM DropWeapon binding. Native item
  * content/trajectory fields are translated explicitly to port representation.
  * Caller supplies completed native spawn math; no RNG or Actor fields are
- * manufactured by this API. Registration is acquired from the real Session. */
+ * manufactured by this API. Missions acquire registration from their live session. */
 typedef struct {
  int cwIndex,reserve,clip,angular;
  float origin[3],angles[3],velocity[3],angularDelta[3];
@@ -17,6 +17,7 @@ int G_Cod1ActorDropWeapon(const GscEntityRef*,const char*,const char*,float,GscE
 int G_Cod1ActorDropWeaponChecked(const GscEntityRef*,const char*,const char*,float,GscEntityRef*,char*,size_t,int(*)(void*),void*);
 int G_Cod1DroppedItemsStop(uint64_t);
 int G_Cod1DroppedItemsSelect(uint64_t,int(*)(void*),void*);
+int G_Cod1DroppedItemsSelectWorld(uint64_t,int(*)(void*),void*);
 int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*,GscEntityRef*,char*,size_t);
 int G_Cod1DroppedItemRead(const GscEntityRef*,c1dfState*,char*,size_t);
 /* Returns1 for an owned allocation even after quarantine; never falls back

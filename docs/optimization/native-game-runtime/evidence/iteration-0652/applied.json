@@ -1,0 +1,99 @@
+{
+  "edits": {
+    "src/game/g_cod1_player_lifetime.inc": [
+      [
+        "static C1PlayerLife*Cod1PlayerLifeCompleted(const GscEntityRef*ref){",
+        "/* An inspection must not retire a connection as a side effect. Completion\n * is monotonically allocated and cannot survive another birth. */\nuint64_t G_Cod1MapSightLife(const GscEntityRef*ref,uint64_t serial){\n const C1PlayerLife*r=cod1PlayerLife;\n const gentity_t*e=g_entities;\n if(!ref||ref->slot||!serial||!r->receipt.completion||\n    !Cod1PlayerLifeRefEqual(ref,&r->receipt.entity)||!Cod1PlayerLifeDomain(0)||\n    r->pending||!G_Cod1EntitySameAllocation(ref)||r->client!=level.clients||\n    e->client!=r->client||!Cod1PlayerLifeSelection(e,0)||\n    e->client->ps.persistant[PERS_SPAWN_COUNT]!=r->receipt.spawn_count||\n    r->connection!=serial||!G_Cod1PlayerSentientCurrent(ref,serial))return 0;\n return r->receipt.completion;\n}\nstatic C1PlayerLife*Cod1PlayerLifeCompleted(const GscEntityRef*ref){"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_observation.inc": [
+      [
+        "static int ActorThreatAdvance(const cod1ActorLease_t*l,const cod1ActorLease_t*t,C1ThreatBest*best){\n cod1ActorRecord_t*a=cod1Actors+l->actorIndex;\n const c1per14Row_t*row=a->observations.row+t->sentientIndex;",
+        "static int ActorThreatAdvanceRow(const cod1ActorLease_t*l,const cod1ActorLease_t*t,C1ThreatBest*best,\n const c1per14Row_t*row){\n cod1ActorRecord_t*a=cod1Actors+l->actorIndex;"
+      ],
+      [
+        "static int ActorThreatTimerReady(const cod1ActorScriptedController_t*m){",
+        "static int ActorThreatAdvance(const cod1ActorLease_t*l,const cod1ActorLease_t*t,C1ThreatBest*best){\n return ActorThreatAdvanceRow(l,t,best,cod1Actors[l->actorIndex].observations.row+t->sentientIndex);\n}\nstatic int ActorThreatTimerReady(const cod1ActorScriptedController_t*m){"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_point_sight.inc": [
+      [
+        " o->actor.nativeVisibilityQueriesF0=++a->nativeVisibilityQueriesF0;",
+        " /* A preview accounts for this query locally. Only actual execution writes +F0. */\n if(!o->first)o->actor.nativeVisibilityQueriesF0=++a->nativeVisibilityQueriesF0;"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_spawn_sight.inc": [
+      [
+        "/* INIT and held normal UPDATE have separate, nontransferable owners.\n * Both require the current map bank, tree and real player. */",
+        "/* Evaluate a single due player on the first completed map row. The\n * projection is local. No native observation, counter, enemy, eye or VM\n * record is published. Only ordinary model resources may populate the bank. */\nextern int G_Cod1MapFirstHeld(const C1MCPrepared*,const cod1ActorBankOwner_t*,int);\nextern uint64_t G_Cod1MapSightLife(const GscEntityRef*,uint64_t);\ntypedef struct {\n const C1MCPrepared*borrowed;\n C1MCPrepared prepared;\n C1VisibilityPlan plan;\n cod1ActorLease_t target;\n uint64_t completion,registry,tag;\n vmCvar_t vars[5];\n} C1FirstSightOwner;\ntypedef struct {\n C1ActorEyeCache eye;\n c1per14Row_t row;\n C1ThreatBest best;\n float end[3],fog;\n uint32_t queries,hit;\n int issued;\n} C1FirstSightResult;\nstatic void ActorFirstSightVars(vmCvar_t*v){\n v[0]=g_cod1AIDebugThreat;v[1]=g_cod1PlayerNearAccuracy;v[2]=g_cod1PlayerFarAccuracy;\n v[3]=g_cod1PlayerNearRange;v[4]=g_cod1PlayerFarRange;\n}\nstatic int ActorFirstSightSame(const C1FirstSightOwner*h){\n const C1MCPrepared*r=h->borrowed;\n const cod1ActorLease_t*l=&h->prepared.lease,*t=&h->target;\n const cod1ActorRecord_t*a;\n const cod1ActorScriptedController_t*m;\n const cod1SentientRecord_t*s;\n const C1FaceFrame*f;\n C1VisibilityPlan p={0};\n cod1ActorLease_t target;\n vmCvar_t vars[5];\n unsigned i=l->actorIndex;\n if(!G_Cod1MapFirstHeld(r,&cod1GenericMapOwner,0)||memcmp(&h->prepared,r,sizeof(*r))||\n    !ActorLeaseValid(l)||l->kind!=COD1_ACTOR_LEASE_ACTOR||i>=COD1_ACTOR_CAPACITY||\n    !ActorLeaseValid(t)||t->kind!=COD1_ACTOR_LEASE_PLAYER||t->entity.slot||\n    !h->completion||G_Cod1MapSightLife(&t->entity,t->serial)!=h->completion||\n    !ActorMapOutsideClock()||cod1ControllerOperation.busy||cod1PlacedInitBusy||\n    cod1PlacedControllerScope.active||cod1SpawnControllerScope.active||\n    cod1NormalOperation.busy||cod1NormalUpdate.busy||cod1ActorCriticalBusy||\n    cod1GenericOperation.busy||cod1ControllerProviderGate.parent||cod1ControllerProviderGate.pending||\n    cod1FaceTagExhausted||cod1FaceTagSerial!=h->tag||CW_RegistryRevision()!=h->registry)return 0;\n ActorFirstSightVars(vars);\n if(memcmp(vars,h->vars,sizeof(vars))||g_cod1AIDebugThreat.integer==(int)l->entity.slot)return 0;\n a=cod1Actors+i;m=&a->scriptedController;f=cod1FaceFrames+i;s=cod1Sentients+l->sentientIndex;\n if(!a->alive||!a->nativeDataInitialized||!a->placedInitAttempted||!a->placedTargetApplied||\n    a->critical.top||a->critical.stack[0]!=4||a->critical.command_count||\n    a->turretMount.currentTop||a->turretMount.currentStack[0]!=4||\n    a->dobj.summary.skippedCount||!a->modelComposition.descriptorCount||\n    a->modelComposition.descriptorCount!=a->dobj.summary.modelCount||\n    !m->initialized||!m->entered||!m->initTask||m->invalid||m->resumed4||\n    m->actorSerial!=l->serial||m->selectionSerial||m->currentSource||m->lastSelectionFrame||\n    a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED||cod1NormalRecords[i]||\n    !ActorScriptedClockSelected(i)||!f->done||f->open||f->count||f->nextNote||\n    f->poisoned||f->frame!=1||f->identity!=h->prepared.identity||\n    f->gameFrame!=level.framenum||f->tick!=level.time||memcmp(&f->lease,l,sizeof(*l))||\n    !s->enemyKnown||s->defaults.team!=1||s->enemy.epoch||s->enemy.slot||s->enemy.generation||\n    a->favoriteEnemy10f8.epoch||a->favoriteEnemy10f8.slot||a->favoriteEnemy10f8.generation||\n    s->rawGoal.entityGoal.epoch||s->rawGoal.entityGoal.slot||s->rawGoal.entityGoal.generation||\n    (s->nativeEnemyDeadline38&&level.time>=s->nativeEnemyDeadline38))return 0;\n return ActorVisibilityCollect(l,&p)&&p.count==1&&\n   ActorVisibilityNext(&p,&target)==(int)t->sentientIndex&&!memcmp(t,&target,sizeof(target))&&\n   !memcmp(&p,&h->plan,sizeof(p));\n}\n\n/* INIT, held UPDATE and first-row preview have distinct owners. */"
+      ],
+      [
+        " const C1MapPerception*update;",
+        " const C1MapPerception*update;\n const C1FirstSightOwner*first;"
+      ],
+      [
+        "  (cod1Sight&&(ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight))||",
+        "  (cod1Sight&&(ActorOverlap(p,n,cod1Sight,sizeof(*cod1Sight))||\n    (cod1Sight->first&&(ActorOverlap(p,n,cod1Sight->first,sizeof(*cod1Sight->first))||\n       ActorOverlap(p,n,cod1Sight->first->borrowed,sizeof(*cod1Sight->first->borrowed))))||"
+      ],
+      [
+        "    (o->update?",
+        "    (o->first?\n     (o->update||!ActorFirstSightSame(o->first)||memcmp(l,&o->first->prepared.lease,sizeof(*l))||\n      memcmp(t,&o->first->target,sizeof(*t))||memcmp(&o->bank,&cod1GenericMapOwner,sizeof(o->bank))):\n    (o->update?"
+      ],
+      [
+        "o->bank.id!=f->id))||",
+        "o->bank.id!=f->id)))||"
+      ],
+      [
+        "!m->initTask||(!o->update&&",
+        "!m->initTask||(!o->first&&!o->update&&"
+      ],
+      [
+        "ok=ActorSightSame(o)&&(o->update?",
+        "ok=ActorSightSame(o)&&(o->first?G_Cod1MapFirstHeld(o->first->borrowed,&o->bank,0):o->update?"
+      ],
+      [
+        "static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap,\n const C1MapPerception*update){",
+        "static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap,\n const C1MapPerception*update,const C1FirstSightOwner*first,C1FirstSightResult*out){"
+      ],
+      [
+        "    (update?(!ActorMapPerceptionSame(update)||memcmp(l,&update->seal.lease,sizeof(*l))):",
+        "    (first?(update||!out||p!=&first->plan||t!=&first->target||!ActorFirstSightSame(first)):\n    (update?(!ActorMapPerceptionSame(update)||memcmp(l,&update->seal.lease,sizeof(*l))):"
+      ],
+      [
+        "!cod1SpawnControllerScope.active))){",
+        "!cod1SpawnControllerScope.active)))){"
+      ],
+      [
+        "EntityError(error,cap,update?\"map native6A2B0",
+        "EntityError(error,cap,first?\"first native6A2B0 requires held row\":update?\"map native6A2B0"
+      ],
+      [
+        " if(!update)o->scope=cod1SpawnControllerScope;",
+        " if(!update&&!first)o->scope=cod1SpawnControllerScope;\n o->first=first;"
+      ],
+      [
+        " /* Commit the cache and the entire row together, after the last callback. */",
+        " if(first){\n  C1FirstSightResult next={0};\n  /* The observer, participant and ranking inputs survived the last\n   * callback. Evaluate the projected row with the same scorer as 6BA60. */\n  if(!out||update||goal||enemy||favorite||required!=o->queryIssued)goto done;\n  next.eye=eye;memcpy(next.end,end,12);next.fog=fog.squared;\n  next.queries=p->queries+(uint32_t)required;next.issued=required;next.hit=hit;\n  next.row=a->observations.row[j];\n  ActorSightStore(&next.row,&sample,d->visibilitythreshold,required?&hit:NULL,NULL,NULL);\n  next.best.score=INT32_MIN+1;next.best.delayed=1;\n  why=\"first sight ranking\";\n  if(!ActorThreatAdvanceRow(l,t,&next.best,&next.row)||\n     (next.best.target.serial&&o->to.nativeAttackers3c>=COD1_SENTIENT_CAPACITY)||\n     !ActorSightCurrent(o)||!ActorSightProjection(o))goto done;\n  *out=next;ok=1;goto done;\n }\n /* Commit the cache and the entire row together, after the last callback. */"
+      ],
+      [
+        "/* Native threat selection here is part of the one dynamic post-INIT",
+        "static int ActorSpawnSight(const C1VisibilityPlan*p,const cod1ActorLease_t*t,char*error,size_t cap,\n const C1MapPerception*update){\n return ActorSightSample(p,t,error,cap,update,NULL,NULL);\n}\nstatic int ActorFirstSightRead(const C1MCPrepared*r,C1FirstSightResult*out,char*why,size_t cap){\n C1FirstSightOwner h={0};\n cod1ActorLease_t*t=&h.target;\n const cod1ActorLease_t*l;\n if(cod1Sight){ActorSightCancel();return 0;}\n if(!out||!r||!G_Cod1MapFirstHeld(r,&cod1GenericMapOwner,1))return 0;\n l=&r->lease;\n if(!r->identity||!ActorLeaseValid(l)||l->kind!=COD1_ACTOR_LEASE_ACTOR||\n    !cod1FaceFrames[l->actorIndex].done||cod1FaceTagBusy||cod1FaceTagOperation||\n    G_Cod1MapControllerReady(r,level.time,1)!=0||\n    !ActorVisibilityCollect(l,&h.plan)||h.plan.count!=1||ActorVisibilityNext(&h.plan,t)<0||\n    t->kind!=COD1_ACTOR_LEASE_PLAYER||t->entity.slot)return 0;\n h.borrowed=r;memcpy(&h.prepared,r,sizeof(*r));h.tag=cod1FaceTagSerial;\n h.completion=G_Cod1MapSightLife(&t->entity,t->serial);\n h.registry=CW_RegistryRevision();ActorFirstSightVars(h.vars);\n return ActorFirstSightSame(&h)&&ActorSightSample(&h.plan,t,why,cap,NULL,&h,out);\n}\n/* Private to GAME. A later controller must obtain its own decision.\n * The projection never escapes this owner's synchronous call. */\nint G_Cod1MapFirstSightVisit(const C1MCPrepared*r){\n C1FirstSightResult result={0};\n char reason[192]={0};\n int ok=ActorFirstSightRead(r,&result,reason,sizeof(reason));\n return ok;\n}\n\n/* Native threat selection here is part of the one dynamic post-INIT"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_map_controller_frame.inc": [
+      [
+        "static int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t cap){",
+        "/* Borrow only the actual, non-yielding controller row. Taking a preview\n * is one-shot. It is not a VM instruction and grants no phase or UPDATE. */\ntypedef struct {\n const C1MCPrepared*row;\n GscSession*session;\n C1MCCursor cursor;\n int cancelled,taken,host,bucket;\n} C1MapFirstCall;\nstatic C1MapFirstCall*cod1MapFirstCall;\nextern int G_Cod1MapFirstSightVisit(const C1MCPrepared*);\nint G_Cod1MapFirstHeld(const C1MCPrepared*r,const cod1ActorBankOwner_t*b,int take){\n C1MapFirstCall*p=cod1MapFirstCall;\n const C1MCCursor*c=&gscFrameCursor.mapClock;\n GscSessionSnapshot s;\n GscR237FrameView v;\n if(!p||p->cancelled||!r||r!=p->row||p->session!=gscTestSession||\n    gscFrameCursor.stage!=GSC_FRAME_ACTORS||!GscMapControllerFrameCurrent(c)||\n    c->controller>=c->count||c->q.generation!=1||memcmp(c,&p->cursor,sizeof(*c))||\n    memcmp(r,c->owners+c->controller,sizeof(*r))||\n    !b||memcmp(b,&c->q.binding.bank,sizeof(*b))||b->program!=c->q.binding.key.program||\n    !gsc_session_snapshot(gscTestSession,&s)||s.busy||s.error[0]||\n    s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||\n    s.origin_host_ms<0||s.last_host_ms!=level.time||s.last_host_ms<s.origin_host_ms||\n    s.last_host_ms-s.origin_host_ms!=s.logical_ms||\n    !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||v.frame_open||\n    v.frame_generation!=c->q.generation||v.host_now_ms!=s.logical_ms)return 0;\n if(take==1){\n  if(p->taken)return 0;\n  p->taken=1;p->host=v.host_now_ms;p->bucket=v.vm_bucket_ms;\n  return 1;\n }\n return !take&&p->taken&&p->host==v.host_now_ms&&p->bucket==v.vm_bucket_ms;\n}\nstatic int GscMapFirstPreview(const C1MCPrepared*r){\n const C1MCCursor*c=&gscFrameCursor.mapClock;\n C1MapFirstCall p;\n int stable;\n if(cod1MapFirstCall){cod1MapFirstCall->cancelled=1;return 0;}\n p.row=r;p.session=gscTestSession;p.cancelled=p.taken=0;\n memcpy(&p.cursor,c,sizeof(p.cursor));cod1MapFirstCall=&p;\n /* A missing preview never selects a MAIN or substitutes a sight answer. */\n (void)G_Cod1MapFirstSightVisit(r);\n stable=!p.cancelled&&p.session==gscTestSession&&gscFrameCursor.stage==GSC_FRAME_ACTORS&&\n  GscMapControllerFrameCurrent(c)&&!memcmp(c,&p.cursor,sizeof(*c))&&\n  c->controller<c->count&&!memcmp(r,c->owners+c->controller,sizeof(*r))&&\n  (!p.taken||G_Cod1MapFirstHeld(r,&p.cursor.q.binding.bank,0));\n cod1MapFirstCall=NULL;\n return stable;\n}\nstatic int GscMapControllerFrames(int now,int(*expired)(void),char*error,size_t cap){"
+      ],
+      [
+        " C1MCCursor*c=&gscFrameCursor.mapClock;\n if(gscFrameCursor.stage!=GSC_FRAME_ACTORS||c->q.now!=now||!GscMapControllerFrameCurrent(c))return 0;",
+        " C1MCCursor*c=&gscFrameCursor.mapClock;\n if(gscFrameCursor.stage!=GSC_FRAME_ACTORS||c->q.now!=now||!GscMapControllerFrameCurrent(c))return 0;\n if(cod1MapFirstCall){cod1MapFirstCall->cancelled=1;return 0;}"
+      ],
+      [
+        "  if(ready<0)return 0;",
+        "  if(ready<0)return 0;\n  if(!ready&&c->q.generation==1&&!GscMapFirstPreview(&row))return 0;"
+      ]
+    ]
+  },
+  "new": []
+}

@@ -1,0 +1,45 @@
+"""Extract only scoped observations and exact file pins from a private run."""
+import hashlib,json,sys
+from pathlib import Path
+w=Path('build/native-game-runtime/iteration-0427/joint')
+root=Path(sys.argv[1])
+r=json.loads((root/'report.json').read_bytes())
+def pin(name):
+    data=(root/name).read_bytes()
+    return {'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
+build=json.loads((w/'BUILD_INPUTS.json').read_bytes())
+assert r['experiment']=='E0429' and r['source_head']==build['parent']
+assert r['diagnostic_scope']['candidate_sources']==build['source']['source_hash_set']['sha256']
+assert r['map']=='pathfinder' and r['status']=='executed'
+assert r['termination_reason']=='owned supervisor request'
+keys=['owned_child_reaped','original_assets_unchanged','original_runtime_unchanged',
+      'runtime_unchanged','steam_inputs_unchanged','mesa_inputs_unchanged']
+assert all(r[k] is True for k in keys)
+modules={v['module']:v['sha256'] for v in r['loaded_modules']['modules']}
+inputs={v['name']:{k:v[k] for k in ('bytes','sha256')} for v in r['runtime_inputs']}
+assert inputs['qagamex86.dll']==build['artifacts']['game-final/bin/qagamex86.dll']
+snap=[json.loads(line) for line in (w/'plan.txt').read_text(encoding="utf-8-sig").splitlines()]
+assert [x['status'] for x in snap]==['launched','running','executed']
+assert snap[1]['owner']==snap[0]['owner'] and snap[1]['owner']['image'].lower()==str((root/'runtime/WolfSP.exe').resolve()).lower()
+loaded={v['module']:v['sha256'] for v in snap[1]['loaded_modules']['modules']}
+assert inputs['qagamex86.dll']['sha256']==loaded['qagamex86.dll']
+assert pin("runtime/qagamex86.dll")==inputs['qagamex86.dll']
+assert inputs['WolfSP.exe']==build['artifacts']['engine-paired/bin/WolfSP.exe']
+lines=(root/'profile/main/console.log').read_bytes().decode('latin-1').splitlines()
+markers=[{'line':i,'marker':line.strip()} for i,line in enumerate(lines,1) if any(s in line for s in
+    ('native map profile=pathfinder','program compiled before BSP allocation','[Actor catalog]','[612 clip storage]','prefix intake:','runtime preparation failed:'))]
+assert len(markers)==8 and markers[1]['marker'].startswith('[Actor catalog] selected')
+assert 'sealed 5995648 bytes' in markers[3]['marker']
+assert 'resources=1 peer=1 verified=1 mapProgram=1 legacy=0 clips=263' in markers[4]['marker']
+assert 'prepared=0 epoch=1 id=1 early=1 program=1 source=6 declared=2077 runtime=0 namespace=0 definition=0 nodes=0 rows=0' in markers[5]['marker']
+assert 'placed=1 declarations=1' in markers[6]['marker']
+assert 'maps/pathfinder line 840: unsupported receiver method/thread linkto' in markers[-1]['marker']
+assert not any('ClientBegin' in line or 'prepared=1 ' in line for line in lines)
+result=dict(experiment='E0429',status='RUNTIME_PREPARATION_STOPPED_LINKTO_840',source_head=r['source_head'],
+    active_src=r['production_src_tree'],candidate_set=build['source']['source_hash_set'],runtime_inputs=inputs,
+    game_module_observed_in_process=True,cgame_module_observed='cgamex86.dll' in modules or 'cgamex86.dll' in loaded,markers=markers,
+    scope='Isolated startup. No prepared Actor VM or root execution. No natural transition.',
+    unchanged_and_reaped={k:r[k] for k in keys},stop=r['termination_reason'],private_artifact_hashes={
+    'console':pin('profile/main/console.log'),'supervisor':pin('report.json'),'inventory_output':pin('../../native-game-runtime/iteration-0427/joint/plan.txt')})
+(w/'ENTRY.json').write_bytes((json.dumps(result,indent=2)+'\n').encode())
+print(markers[-1],result['cgame_module_observed'])

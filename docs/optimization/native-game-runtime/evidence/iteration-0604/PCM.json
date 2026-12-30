@@ -1,0 +1,69 @@
+{
+  "base_engine": {
+    "bytes": 2085888,
+    "sha256": "0ae827d5ee121016bec7b43980baf266876b41c1aff0d1e87d28cde645a4128e"
+  },
+  "changed": {
+    "src/win32/e0331_pcm.inc": {
+      "bytes": 3420,
+      "sha256": "cf8cc333fa9346a6b18fdcb31b60c445988d688524d0f39b598dabeb5c05f50c"
+    },
+    "src/win32/win_snd.c": {
+      "bytes": 10480,
+      "sha256": "859e09fc838d414897e9ff057c26a600e439720462cb06d1f54b695c3373b34e"
+    }
+  },
+  "compile_and_link": {
+    "bytes": 11,
+    "sha256": "b67c2d4e914570576f5a9d5351b252813a6e9eee226c9862b73db3e4f52c2ead"
+  },
+  "compiled": 1,
+  "engine": {
+    "bytes": 2087424,
+    "sha256": "954ba990ae3a07277dc019cf64426fb7b30f9f7ce7b453330d5cf80e6262df77"
+  },
+  "engine_source": "E0606",
+  "engine_tu": 62,
+  "experiment": "E0606",
+  "game_source": "E0606",
+  "input_count": 14,
+  "inputs": {
+    "bytes": 1651,
+    "sha256": "ea62c0b12dd927f79b3f609800206024887bc06a25b19c79c3eb386cbc493c03"
+  },
+  "legacy_ring": {
+    "asan": "PASS staged/committed PCM, empty clock, digest, one-ring wrap, retirement",
+    "plain": "PASS staged/committed PCM, empty clock, digest, one-ring wrap, retirement"
+  },
+  "libraries": [
+    "renderer",
+    "botlib",
+    "splines"
+  ],
+  "linked_old_objects": 61,
+  "original": {
+    "bytes": 1534,
+    "sha256": "296ccdd235fe83ff831decdd68c90793285742dbee61ffd7962b36f400bab816"
+  },
+  "rebuilt": {
+    "win_snd.obj": {
+      "bytes": 14977,
+      "sha256": "f293cec06d277b0badd4cb8ba10e0c99501ebb0f856487952448dfbb8fae84ba"
+    }
+  },
+  "responses": {
+    "compile": {
+      "bytes": 1494,
+      "sha256": "5cba6cf4646b94b8ab3406f4b621d29dfb7db6c264a8800ebfae874e090598a8"
+    },
+    "link": {
+      "bytes": 19678,
+      "sha256": "b87568a03c7b5153b5218ec09760061a3264e2257632c5ad2850b5b87be26142"
+    }
+  },
+  "reused": {
+    "bytes": 7164,
+    "sha256": "f5e2b491b722d2504463d5fd91ec42f9fc8eefa81f77024ba595b5040ea9dc98"
+  },
+  "warnings": 0
+}

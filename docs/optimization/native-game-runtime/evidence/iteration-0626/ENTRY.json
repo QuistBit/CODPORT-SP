@@ -1,0 +1,477 @@
+{
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_build": "iteration-0626",
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "complete_mission": false,
+  "deadline_seconds": 900,
+  "diagnostic_output": 114,
+  "experiment": "E0628",
+  "failed": {
+    "line": 2113,
+    "shutdown": 2117,
+    "slot": 536,
+    "terminal": 2115,
+    "text": "[Campaign] map Actor controller refused: line 0: normal controller prefix refused:",
+    "tick": 1200
+  },
+  "first_failure_changed": true,
+  "full_transition": false,
+  "maps": [
+    "pathfinder"
+  ],
+  "module_observations": [
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "uix86.dll"
+    ]
+  ],
+  "natural_entry_before": true,
+  "observations": {
+    "first_visible": {
+      "cgame": {
+        "line": 2061,
+        "observed_ms": 54719
+      },
+      "clock": {
+        "line": 2107,
+        "observed_ms": 311594
+      },
+      "coverage": {
+        "line": 303,
+        "observed_ms": 15365
+      },
+      "fields": {
+        "line": 2064,
+        "observed_ms": 56741
+      },
+      "late": {
+        "line": 2065,
+        "observed_ms": 201298
+      },
+      "main": {
+        "line": 2106,
+        "observed_ms": 311594
+      },
+      "map": {
+        "line": 2085,
+        "observed_ms": 201298
+      },
+      "reject": {
+        "line": 2112,
+        "observed_ms": 312101
+      },
+      "shutdown": {
+        "line": 2117,
+        "observed_ms": 312101
+      },
+      "target": {
+        "line": 2110,
+        "observed_ms": 312101
+      },
+      "vision": {
+        "line": 2111,
+        "observed_ms": 312101
+      }
+    },
+    "game_cpu": false,
+    "graph_interval_ms": {
+      "maximum": 145066,
+      "minimum": 144053
+    },
+    "scope": "First sightings in the flushed local log at half-second intervals, including scheduling and output latency."
+  },
+  "observed_source": {
+    "bytes": 253643,
+    "sha256": "fd1df1873fe3ee73f12e653173dbbd79a143f43d52556b6dac2e5eee20b77a58"
+  },
+  "observer_cgame_module_observed": true,
+  "original_roots": {
+    "maps/pathfinder.gsc": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+    "maps/training.gsc": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+    "maps/us_intro.gsc": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894"
+  },
+  "parent": "faa1e2d5724e2b519854e51b2dbcf5427cc29e72",
+  "pathfinder": {
+    "ambience_refused": [],
+    "client_observer": {
+      "bytes": 74004,
+      "sha256": "31ca5d69fefbb51db0b0fe2baa3d2ec06958b6498876407792eec9d3462803ed"
+    },
+    "clock_samples": [
+      {
+        "frame": 1,
+        "line": 2107,
+        "serial": 1,
+        "slot": 178,
+        "t": 1200
+      },
+      {
+        "frame": 1,
+        "line": 2108,
+        "serial": 3,
+        "slot": 536,
+        "t": 1200
+      },
+      {
+        "frame": 1,
+        "line": 2109,
+        "serial": 4,
+        "slot": 537,
+        "t": 1200
+      }
+    ],
+    "comparison_with_retail": false,
+    "complete_pathfinder": false,
+    "controller": {
+      "clip": 927,
+      "compound_guard": 119,
+      "deadline": 2150,
+      "enemy_is_player": true,
+      "frontier": "First team area check after held point observation and retained enemy",
+      "inner_condition_observed": false,
+      "last_swept": 536,
+      "live_actor_lease": true,
+      "new_stamp": 1200,
+      "old_stamp": 1150,
+      "pass_number": 1,
+      "phase6_guard": 0,
+      "phase6_predicate": 0,
+      "point_query_returned": true,
+      "positive_contact_reached": false,
+      "previous": 0,
+      "raw": 3845,
+      "record_relink_returned": true,
+      "reported_count": 0,
+      "retained": true,
+      "retained_last_seen": 1150,
+      "scope_proven_by_message": false,
+      "serial": 3,
+      "sight_reached": true,
+      "slot": 536,
+      "team_mask": 262144,
+      "tick": 1200,
+      "unfiltered_ok": true
+    },
+    "controller_samples": [],
+    "enemy_checks": [
+      {
+        "accepted": 1,
+        "after": 0,
+        "attackers": 2,
+        "attempts": 1,
+        "back": 1,
+        "cache": 0,
+        "change": 0,
+        "commit": 1,
+        "due": 2150,
+        "event": 0,
+        "graph": 0,
+        "line": 2110,
+        "next": 0,
+        "peers": 0,
+        "previous": 0,
+        "query": 1,
+        "raw": 3845,
+        "scored": 1,
+        "slot": 536,
+        "stage": 0,
+        "status": 1,
+        "stored": 3845,
+        "t": 1200
+      }
+    ],
+    "events": [],
+    "exact_assignment_traced_in_live_run": false,
+    "field_preparation": 2064,
+    "first_client_delay": null,
+    "first_ground": null,
+    "fx_refusals": 0,
+    "ground_samples": 0,
+    "idle_inputs": [
+      {
+        "actor": "sit",
+        "fps": 30,
+        "frames": 25,
+        "intervals": 25,
+        "loop": true,
+        "model_tracks": 54,
+        "note_frame": 1,
+        "ordinal": 928,
+        "resource": {
+          "bytes": 1833,
+          "sha256": "c6d0e2e18f8d7c1a5ad177bdbd55bdf67896ff980d11e082be0d9a434e3d5603"
+        },
+        "slot": 0
+      },
+      {
+        "actor": "stand",
+        "fps": 30,
+        "frames": 25,
+        "intervals": 25,
+        "loop": true,
+        "model_tracks": 54,
+        "note_frame": 1,
+        "ordinal": 919,
+        "resource": {
+          "bytes": 1478,
+          "sha256": "2cbd81665d41abd05357baeb0b00a71ddcf1e636beac3521e9ce74535730d110"
+        },
+        "slot": 0
+      },
+      {
+        "actor": "sit",
+        "fps": 30,
+        "frames": 76,
+        "intervals": 75,
+        "loop": false,
+        "model_tracks": 54,
+        "note_frame": null,
+        "ordinal": 927,
+        "resource": {
+          "bytes": 3032,
+          "sha256": "8fe62a6ae25c76266e5ad1c16d5e80137282ba7178d911a000dcce744172dc88"
+        },
+        "slot": 1
+      },
+      {
+        "actor": "stand",
+        "fps": 30,
+        "frames": 76,
+        "intervals": 75,
+        "loop": false,
+        "model_tracks": 54,
+        "note_frame": 1,
+        "ordinal": 918,
+        "resource": {
+          "bytes": 3495,
+          "sha256": "bc3e7eaa98df1f8777b455b9c8e71f7c7d493dfb46f5badce19465bcae12fb11"
+        },
+        "slot": 1
+      }
+    ],
+    "input_tested": false,
+    "last_client_delay": null,
+    "last_ground": null,
+    "late_owners_line": 2065,
+    "level_script": 2085,
+    "loader": {
+      "bytes": 45878,
+      "sha256": "b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff"
+    },
+    "loader_first": 2068,
+    "loader_last": 2084,
+    "loader_star_size": 6,
+    "map_coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "method_id_directly_observed": false,
+    "model_applications": [],
+    "model_calls": [],
+    "objective": null,
+    "old_failure_reached": false,
+    "opening_ambient": null,
+    "ordered": [
+      253,
+      260,
+      1097,
+      1099,
+      1100,
+      1101,
+      1102,
+      1267,
+      2061,
+      2067
+    ],
+    "ordinals": 782,
+    "original_controller_inits": [
+      [
+        2101,
+        536,
+        50,
+        927
+      ],
+      [
+        2102,
+        537,
+        1,
+        918
+      ]
+    ],
+    "owners_dynamic_links_traces_blocked_tick": [
+      536,
+      3,
+      5655,
+      16965,
+      20,
+      1150
+    ],
+    "phase6_observations": [],
+    "pixels_read_back": false,
+    "placed_return": 2066,
+    "player_transitions": [],
+    "post_draw": [],
+    "refusals": [
+      {
+        "a": 927,
+        "b": 1,
+        "c": 0,
+        "clear": 0,
+        "clock": 0,
+        "contacts": 119,
+        "current": 0,
+        "finish": 0,
+        "guard": 0,
+        "init": 0,
+        "line": 2112,
+        "link": 0,
+        "near": 536,
+        "phase": "prefix",
+        "phase6": 0,
+        "scan": 0,
+        "select": 0,
+        "slot": 536,
+        "start": 0,
+        "t": 1200,
+        "tail": 28,
+        "update": 0
+      }
+    ],
+    "save_refusals": 0,
+    "script_choices": [
+      {
+        "bytes": 9397,
+        "sha256": "758311517645a5d7906b5299d10a84525d9119a067e7aa46b3a8bc516c9c6fd1"
+      },
+      {
+        "bytes": 26623,
+        "sha256": "47ff164b8e5e3f65100129fd904058434bca13ec10eabc2f0216f5de07e879b7"
+      }
+    ],
+    "shared_script": {
+      "bytes": 14796,
+      "sha256": "f44705b1df96f7697cf589bcd2b766819d694fe733453cde8fb95784115ac1ef"
+    },
+    "sight_checks": [
+      {
+        "bones": 108,
+        "deadline": 2150,
+        "enemy": 1,
+        "failed": 0,
+        "favorite": 0,
+        "goal": 0,
+        "index": 1,
+        "kind": 2,
+        "last": 1150,
+        "leaves": 1,
+        "line": 2111,
+        "old": 1150,
+        "parts": 6,
+        "prev": 1150,
+        "prior": 1,
+        "required": 1,
+        "result": 1,
+        "rows": 6,
+        "side": 1,
+        "slot": 536,
+        "source": 927,
+        "stamp": 1200,
+        "t": 1200,
+        "target": 0,
+        "team": 1,
+        "visible": 0
+      }
+    ],
+    "snapshots": 0,
+    "stop_observed": false,
+    "task_named_by_observer": false,
+    "triggers": [],
+    "vehicle_catalog": 1090
+  },
+  "performance_measured": false,
+  "private_hashes": {
+    "console.log": {
+      "bytes": 284659,
+      "sha256": "b5bd614a12e0ef922f9f096bd6bb3c658d9a78c906a884c2dbe123ce7a60402f"
+    },
+    "plan.txt": {
+      "bytes": 9949,
+      "sha256": "2de6693c49fa7cf22f6622f36e2953438b375a0a2b306644af9a0116ef593186"
+    },
+    "report.json": {
+      "bytes": 33636,
+      "sha256": "98afc466dee7b20c24bc71ab90c75b029fe1d4c621596aaf3377a4a192534898"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "startup.jsonl": {
+      "bytes": 2754,
+      "sha256": "9a12ab78e65e188d6ffbe35076496a5dcd5d6685f399f484367b5df135bb1a11"
+    }
+  },
+  "reaped": true,
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4623872,
+      "sha256": "a63e28b036d8b1d8036d22b47292778c0050fe22d9c0aa21ec647be5ced0068d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "source_set": {
+    "bytes": 253641,
+    "sha256": "124540113c21ae461d6e0d18bd5b714fbf158939142a54dbe79ee05d39d94636"
+  },
+  "starts": [
+    [
+      2106,
+      1150
+    ]
+  ],
+  "status": "PATHFINDER_RETAINED_ENEMY_FIRST_AREA_CHECK",
+  "stock_buttons": [],
+  "stop": "controlled shutdown after pregame first masked contact check",
+  "termination": "owned supervisor request",
+  "watchdog_extensions": []
+}

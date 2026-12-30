@@ -1,0 +1,89 @@
+{
+  "head": "22ec704df2c248ab75f763efea0c6bb522fb714d",
+  "patch_count": 215,
+  "campaign_sequence": [
+    {
+      "changed": [
+        "src/game/gsc_host/g_cod1_actor_active_prone.inc",
+        "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+        "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+        "src/game/gsc_host/g_cod1_actor_immediate_host.inc"
+      ],
+      "patch": "docs/optimization/native-game-runtime/evidence/iteration-0331/prone-command.patch",
+      "tree": "75dc315c201d95dc02bdc9f3fc2485551391ecc2"
+    },
+    {
+      "changed": [
+        "src/game/g_cod1_entity_host.h",
+        "src/game/gsc_host/g_cod1_actor_active_prone.inc",
+        "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+        "src/game/gsc_host/g_cod1_actor_delete_receipts.inc",
+        "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+        "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/gsc_host/g_cod1_turret_host.inc"
+      ],
+      "patch": "docs/optimization/native-game-runtime/evidence/iteration-0334/course-retirement.patch",
+      "tree": "dcc4b752783049c5a376bd00883c9a70999ec158"
+    }
+  ],
+  "physical_pose_sequence": [
+    {
+      "patch": "docs/optimization/native-game-runtime/evidence/iteration-0321/game-spatial.patch",
+      "scope": "one physical GAME/Session bridge; external Actor providers still qualify separately",
+      "tree": "2d38162ba81887b91202a8c597ce1090594615a1"
+    },
+    {
+      "patch": "docs/optimization/native-game-runtime/evidence/iteration-0322/task-index.patch",
+      "scope": "live task slot and pointer generation check",
+      "tree": "8b818b4b68fbe4e7712bb501a1610e64f8a3e786"
+    },
+    {
+      "patch": "docs/optimization/native-game-runtime/evidence/iteration-0323/frame-metadata.patch",
+      "scope": "subset of FrameRead metadata only while note queue is empty",
+      "tree": "dcef11aeb88867621367624cf45fa17fd65915c2"
+    },
+    {
+      "patch": "docs/optimization/native-game-runtime/evidence/iteration-0324/eye-hit.patch",
+      "scope": "allocation-free GetEye hit with same-GAME-tick cache and late ownership checks",
+      "tree": "1bdde9caaf62e582b3f8f99448beb359de3f1de0"
+    },
+    {
+      "patch": "docs/optimization/native-game-runtime/evidence/iteration-0325/typed-owner.patch",
+      "scope": "remove duplicate VM owner checks across typed callback",
+      "tree": "590d28f246bb63ff777584a3a223dc32b63c2ab4"
+    },
+    {
+      "patch": "docs/optimization/native-game-runtime/evidence/iteration-0326/pose-fence.patch",
+      "scope": "share pose-owner check only for exact matching Look and FaceTag callbacks",
+      "tree": "3ce721d68718be1aa38b036f4f1efffca8a23bb4"
+    }
+  ],
+  "physical_pose_changed": [
+    "src/game/cod1_gsc/gsc_fixture.c",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+    "src/game/cod1_gsc/gsc_spatial_borrow.h",
+    "src/game/cod1_gsc/gsc_vm_lifetime.inc",
+    "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+    "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+    "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+    "src/game/g_cod1_spatial_borrow.h",
+    "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+    "src/game/gsc_host/g_cod1_actor_face_tags.inc",
+    "src/game/gsc_host/g_cod1_actor_look_host.inc",
+    "src/game/gsc_host/g_cod1_actor_pose_read.h",
+    "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+    "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+    "src/game/gsc_host/g_cod1_actor_source_pose.inc",
+    "src/game/gsc_host/g_cod1_actor_source_tags.inc",
+    "src/game/gsc_host/g_cod1_face_frame_workspace45.h",
+    "src/game/gsc_host/g_cod1_game_spatial.inc",
+    "src/game/gsc_host/g_cod1_gsc_test.c",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc"
+  ],
+  "scope": "Git apply and whitespace checks in a temporary index. No activation, release build, or gameplay proof for the combined spatial stack."
+}

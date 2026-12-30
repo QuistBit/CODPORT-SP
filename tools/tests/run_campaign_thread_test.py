@@ -1,0 +1,1099 @@
+"""Run the real movement MAIN and VM thread lineage checks against distinct task births."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+CAMPAIGN = ROOT / "tools/source-revisions/campaign/src/game/cod1_gsc"
+
+POP = r"""
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "g_cod1_actor_state_consumer_core.h"
+#include "cod1_gsc/gsc_map_ordinary_source.h"
+enum {FRESH_LINK_ATTACHED=1,FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0};
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {uint64_t program,runtime;int module,function;} GscActorCallable;
+typedef struct {
+ int entered,invalid,currentSource,force250,resumed4,nativeClass268,base_entered_ms,criticalEnteredMs;
+ uint64_t selectionSerial,lastSelectionFrame,actorSerial,runtime,revision;
+} cod1ActorScriptedController_t;
+typedef struct {
+ uint64_t serial,pathGraphReceipt,positionAssignment;
+ int alive,pathPlanning,stationaryGoal;
+ GscEntityRef owner;
+ GscActorCallable custom244;
+ char customLabel248[9];
+ struct {uint64_t selection,frame,aux;GscEntityRef parent;GscActorCallable function;}customReturn;
+ struct {unsigned lifeWords[32];}defaults;
+ struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],mounted;}turretMount;
+ struct {int active;uint64_t receipt;GscEntityRef enemy;}combat;
+ struct {int busy,model;}motion;
+ struct {int assigned;uint64_t assignment;}goal;
+ struct {int kind,source;uint64_t goal,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
+         struct {uint64_t serial;}contact;struct {uint64_t selection;}push;}mapPath;
+ struct {uint64_t serial;}mapTraverse;
+ struct {int source;}mapTurret;
+ struct {uint64_t actorSerial,revision;int prefix,record,link;}scriptedAux;
+ cod1ActorCriticalState_t critical;
+ cod1ActorScriptedController_t scriptedController;
+} cod1ActorRecord_t;
+typedef struct {
+ int locomotion_source;
+ uint64_t frame_generation,runtime_identity;
+ GscActorCallable custom;
+} GscActorControllerRequest;
+typedef struct {
+ uint64_t treeOwnerIdentity;struct {GscActorControllerRequest step;}q;
+ struct {struct {uint64_t program;}bank;}map;
+} C1ControllerOperation;
+static struct {uint64_t program;}cod1GenericMapOwner;
+static struct {GscEntityRef parent;}cod1EntityLinks[2];
+static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
+static int ActorControllerUnrouted(const cod1ActorRecord_t*a){return !a->turretMount.mounted;}
+static int EntityLinkScripted(const cod1ActorRecord_t*a){
+ return a->owner.slot==1&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+        a->scriptedAux.actorSerial==a->serial&&cod1EntityLinks[1].parent.epoch;
+}
+static int resumes;
+static int ActorLocomotionState(void*ctx,int phase,int state,int related,int*out){
+ assert(ctx&&phase==COD1_ACTOR_STATE_RESUME&&state==4&&related==10&&out);
+ ++resumes;*out=0;return 1;
+}
+/* imported POP */
+int main(void){
+ cod1ActorRecord_t a={0},before;
+ cod1ActorScriptedController_t*m=&a.scriptedController;
+ C1ControllerOperation op={0};
+ GscActorControllerRequest*q=&op.q.step;
+ a.owner.epoch=7;a.owner.slot=1;a.owner.generation=3;
+ cod1EntityLinks[1].parent=a.owner;cod1EntityLinks[1].parent.slot=0;
+ a.alive=m->entered=1;a.serial=a.scriptedAux.actorSerial=m->actorSerial=123;
+ a.scriptedAux.revision=9;a.scriptedAux.link=FRESH_LINK_ATTACHED;
+ a.custom244.runtime=m->runtime=q->runtime_identity=70;
+ a.custom244.program=op.map.bank.program=cod1GenericMapOwner.program=42;
+ a.custom244.module=8;a.custom244.function=12;q->custom=a.custom244;
+ memcpy(a.customLabel248,"<custom>",sizeof(a.customLabel248));
+ m->revision=20;m->selectionSerial=4;m->base_entered_ms=50;
+ m->currentSource=a.mapPath.source=GSC_MAP_CUSTOM;
+ m->lastSelectionFrame=a.mapPath.frame=q->frame_generation=32;
+ m->nativeClass268=a.mapPath.kind=1;
+ a.goal.assignment=a.mapPath.goal=1;
+ a.mapPath.releasedSerial=11;a.mapPath.releasedTree=op.treeOwnerIdentity=9;
+ a.mapPath.releasedSelection=2;
+ a.turretMount.currentTop=a.critical.top=1;
+ a.turretMount.currentStack[0]=a.critical.stack[0]=4;
+ a.turretMount.currentStack[1]=a.critical.stack[1]=10;
+ assert(ActorCustomCurrent(&a)&&!ActorCustomLinked(&a));
+ assert(Cod1ActorCriticalAppend(&a.critical,1,10));before=a;
+ assert(!ActorCustomPop(&a,1550)&&!memcmp(&before,&a,sizeof(a))&&!resumes);
+ a.critical.command_count=0;
+ assert(ActorCustomPop(&a,1550)&&resumes==1&&ActorCustomReturned(&a,32));
+ assert(!a.critical.top&&!a.turretMount.currentTop&&!a.critical.command_count);
+ assert(m->resumed4==1&&m->revision==21&&m->base_entered_ms==50&&m->selectionSerial==4);
+ before=a;assert(!ActorCustomPop(&a,1550)&&!memcmp(&before,&a,sizeof(a))&&resumes==1);
+ assert(!ActorCustomReturned(&a,31)&&!ActorCustomReturned(&a,33));
+ for(int i=0;i<96;i++){
+  q->locomotion_source=i;
+  assert(ActorCustomResumeSelection(&op,&a)==((i>=1&&i<=3)||(i>=5&&i<=16)));
+ }
+ q->locomotion_source=1;
+#define STALE(x) do{++(x);assert(!ActorCustomResumeSelection(&op,&a));--(x);assert(ActorCustomResumeSelection(&op,&a));}while(0)
+ STALE(q->frame_generation);STALE(q->custom.runtime);STALE(q->custom.program);
+ STALE(q->custom.module);STALE(q->custom.function);STALE(q->runtime_identity);
+ STALE(a.scriptedAux.revision);STALE(a.custom244.function);STALE(op.treeOwnerIdentity);
+ STALE(m->selectionSerial);STALE(m->lastSelectionFrame);STALE(m->resumed4);
+ STALE(cod1EntityLinks[1].parent.generation);STALE(a.serial);STALE(a.mapPath.frame);
+#undef STALE
+ a.mapPath.source=1;a.mapPath.kind=0;assert(ActorCustomResumeSelection(&op,&a));
+ assert(!ActorCustomReturned(&a,32));
+ m->nativeClass268=0;m->currentSource=1;m->selectionSerial++;m->resumed4=0;
+ assert(!ActorCustomResumeSelection(&op,&a)&&ActorCustomLinked(&a));
+ ++m->lastSelectionFrame;++a.mapPath.frame;assert(ActorCustomLinked(&a));
+ ++a.scriptedAux.revision;assert(!ActorCustomLinked(&a));
+ puts("PASS EXIT10 / RESUME4, one pop, previous selection, parent and callback identity");
+ return 0;
+}
+"""
+
+FIXTURE = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include <stdlib.h>
+#define G_Printf(...) ((void)0)
+enum { EVENT_ENTITY=1 };
+enum {TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD};
+enum {GSC_ENTITY_ENTRY_RETURNED=1,GSC_ENTITY_ENTRY_SLEEPING,GSC_ENTITY_ENTRY_WAITING,GSC_ENTITY_ENTRY_CANCELLED};
+typedef struct {int currentSource;uint64_t lastSelectionFrame;} cod1ActorScriptedController_t;
+enum {V_ENTITY=7};
+typedef struct { uint64_t epoch; unsigned slot,generation; } Ref;
+typedef Ref GscEntityRef;
+enum { MAX_FRAMES=8, GSC_SESSION_RUNNING=1 };
+typedef struct { uint64_t allocation;int fn,pc;struct {int kind;Ref entity;}self; } Frame;
+typedef struct { int type;char string[16]; } GscStringCastValue;
+typedef struct {
+ void*user;int(*write)(void*,const GscEntityRef*,const char*,const GscStringCastValue*,char*,size_t);
+} GscEntityFieldHost;
+typedef struct {
+ uint64_t serial,map_path_main;
+ int status,depth,context_retired,kill,endon_count,r237_enqueued,wake_ms;
+ uint64_t r237_insertion,r243_time_root_incarnation;
+ unsigned retained_owner_refs,host_entry_pins;
+ struct {int kind; Ref entity;} initial_self;
+ struct {int scope;Ref owner;char event[32];} endon[3];
+ int event_scope;Ref event_owner;char event[32];
+ struct {uint64_t serial;Ref owner;int(*current)(void);} certificate;
+ struct {uint64_t receipt;int(*current)(void);} map_certificate;
+ Frame frames[MAX_FRAMES];
+} Task;
+typedef struct { uint64_t receipt; int(*current)(void); } GscMapExecutionCertificate;
+typedef struct { uint64_t serial;Ref owner;int(*current)(void); } GscEntityExecutionCertificate;
+typedef struct {
+ int used,initial_stop,ordinary_source;
+ Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame,resumed_generation;
+ Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
+} R243ControllerMainOwner;
+typedef struct {
+ int task_count;Task *executing_task; unsigned r243_thread_start_depth; Task *actors[3];
+ int map_actor_animations_enabled,r243_select_with_cleanup,entity_method_busy,entity_field_busy,r243_controller_enabled;
+ int r243_controller_busy,entity_entry_depth,r243_actor_script_scope,r243_source_step_active;
+ void *r243_controller_capture;
+ int advancing,started,r237_frame_open,r237_frame_target_ms,now_ms,r243_previous_host_ms;
+ int *execution_budget,r237_frame_budget,bucket;
+ uint64_t r237_frame_generation,r237_frame_time_root,array_token;
+ struct {uint64_t identity;} animation_namespace;
+ int event_payloads_enabled,endon_enabled,r237_frame_buckets_enabled;
+ char error[1];
+ R243ControllerMainOwner r243_controller_main[32];
+ GscEntityFieldHost entity_fields;
+} GscRuntime;
+typedef struct { Ref entity;int now_ms;uint64_t runtime_identity,catalog_identity; } GscActorAnimationRequest;
+typedef struct { GscRuntime*runtime; int checking; } TestLease;
+typedef struct {
+ TestLease*lease;const GscActorAnimationRequest*request;int(*current)(void*);void*context;
+} MapValidationInput;
+static MapValidationInput*mapValidationInput;
+static int actor_animation_scope(const TestLease*l){return l&&l->runtime!=NULL;}
+static int r237_owner_current(GscRuntime*r,uint64_t stamp){return r&&stamp==5;}
+static int r237_bucket(const GscRuntime*r){return r->bucket;}
+static int lease_probe(void*p){return p!=NULL;}
+static int valid(void){return 1;}
+/* Keep a distinct target even with MSVC identical COMDAT folding. */
+static int other(void){return 0;}
+static int state_ref_equal(const Ref*a,const Ref*b){return !memcmp(a,b,sizeof(*b));}
+static Task*task_at(const GscRuntime*r,int i){assert(i>=0&&i<3);return r->actors[i];}
+static int task_member(const GscRuntime*r,const Task*t){
+ return t==r->actors[0]||t==r->actors[1]||t==r->actors[2];
+}
+typedef struct {uint64_t runtime_identity,actor_serial;Ref entity;int locomotion_source;uint64_t frame_generation;} GscActorControllerRequest;
+typedef struct { GscActorControllerRequest q; int now; GscMapExecutionCertificate map; GscRuntime*r; uint64_t time_root; } R243ControllerLease;
+typedef struct {
+ R243ControllerLease *lease;
+ R243ControllerMainOwner *owner,owner_seal;
+ struct {int source_changed;uint64_t selection_serial;GscEntityExecutionCertificate certificate;} selection;
+ Task *pending,*claimed_task,*running;uint64_t runningSerial,claimed_serial,claimed_receipt;
+ int armed,claimed,initial_stop,ordinary_source,runningFunction;uint32_t linkedMain;
+} R243MainCapture;
+static int r243_main_task_owned(const GscRuntime*r,const Task*t,uint64_t serial){
+ return t&&task_member(r,t)&&serial&&serial==t->serial&&t->retained_owner_refs;
+}
+static int endon_matches_owner(const GscRuntime*r,const Task*t,const Ref*owner,const char*event,unsigned object){
+ int i;
+ if(!r||!t->endon_count||object||!state_ref_equal(owner,&t->initial_self.entity))return 0;
+ if(!strcmp(event,"killanimscript"))return t->kill;
+ if(!r->endon_enabled||t->status==TASK_DEAD)return 0;
+ for(i=0;i<t->endon_count;i++)if(t->endon[i].scope==EVENT_ENTITY&&
+   state_ref_equal(owner,&t->endon[i].owner)&&!strcmp(event,t->endon[i].event))return 1;
+ return 0;
+}
+static unsigned endingFault,notified;
+static int r243_controller_scope(R243ControllerLease*l){return l&&endingFault!=11;}
+static int r243_main_owner_current(R243ControllerLease*l,const R243ControllerMainOwner*o){
+ return l->r&&o->used&&endingFault!=12;
+}
+static int gsc_session_locomotion_map_matches(const GscRuntime*r,GscMapExecutionCertificate map){
+ return r&&map.receipt==24&&endingFault!=13;
+}
+static int entity_notify_internal(GscRuntime*r,const Ref*entity,const char*name){
+ R243ControllerMainOwner*o=r->r243_controller_main;
+ Task*t=o->task;
+ assert(!strcmp(name,"killanimscript")&&state_ref_equal(entity,&o->entity));
+ assert(t->status==TASK_DEAD&&t->retained_owner_refs==1&&o->used&&!notified++);
+ switch(endingFault){
+ case 1:return -1;
+ case 2:r->error[0]=1;break;
+ case 3:++o->receipt;break;
+ case 4:++t->serial;break;
+ case 5:++t->r237_insertion;break;
+ case 6:++t->r243_time_root_incarnation;break;
+ case 7:++t->r237_enqueued;break;
+ case 8:++t->wake_ms;break;
+ case 9:r->bucket++;break;
+ case 10:r->actors[1]->status=TASK_READY;break;
+ case 19:r->actors[2]->endon_count=0;break;
+ case 20:r->actors[1]->kill=1;break;
+ case 21:r->actors[1]->certificate.current=other;break;
+ case 22:t->initial_self.entity.generation++;break;
+ }
+ return 0;
+}
+/* checks */
+typedef struct {
+ GscRuntime*runtime;
+ int busy,abort_requested,actor_bootstrap_enabled,r243_controller_enabled,r237_frame_buckets_enabled;
+ int actor_construct_complete,actor_cache_ready,script_roots_ready,actor_cache_program,script_roots_program;
+ struct {int state;uint64_t session_id;int logical_ms;} view;
+ struct {GscEntityFieldHost fields;GscMapExecutionCertificate map_certificate;} actor_bootstrap;
+} GscSession;
+static int session_actor_ready(GscSession*s){return s&&s->busy;}
+static int session_reject(char*e,size_t size,const char*reason){return 0;}
+/* field writers */
+static int copied_session_write(void*user,const GscEntityRef*e,const char*n,const GscStringCastValue*v,char*err,size_t cap){
+ GscEntityRef copy=*e;
+ return session_actor_write(user,&copy,n,v,err,cap);
+}
+static int poseSource=2,poseRootOnly;
+static uint64_t poseSelected=472;
+static int pose_callback(void*ctx,const GscEntityRef*e,const char*n,const GscStringCastValue*v,char*err,size_t cap){
+ GscSession*s=ctx;
+ GscRuntime*r=s->runtime;
+ Task*t=r->executing_task;
+ GscStringCastValue alias=*v;
+ GscEntityRef copy=*e;
+#define STORE(a,b) MapSessionPoseWrite(s,27,23800,a,b,7,9,9,4,476,poseSource,poseSelected,poseRootOnly)
+ if(!STORE(e,v))return 0;
+ assert(!STORE(&copy,v)&&!STORE(e,&alias));
+#define CHECK_SCOPE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+  (x)=(y);assert(!STORE(e,v));memcpy(&(x),orig,sizeof(x));assert(STORE(e,v));}while(0)
+ CHECK_SCOPE(t->serial,400);CHECK_SCOPE(t->depth,3);CHECK_SCOPE(t->frames[t->depth-1].allocation,7);
+ CHECK_SCOPE(t->frames[t->depth-1].fn,7);CHECK_SCOPE(t->frames[t->depth-1].pc,7);
+ CHECK_SCOPE(r->executing_task,r->actors[t==r->actors[0]?1:0]);CHECK_SCOPE(r->entity_method_busy,1);
+ CHECK_SCOPE(s->view.session_id,34);CHECK_SCOPE(s->abort_requested,1);
+ CHECK_SCOPE(s->view.logical_ms,23900);CHECK_SCOPE(s->actor_bootstrap.map_certificate.receipt,37);
+#undef CHECK_SCOPE
+#undef STORE
+ return 1;
+}
+static int mutations;
+static void resumed(Task parent,Task child){
+ GscRuntime r={0};
+ R243ControllerMainOwner*o=r.r243_controller_main+2;
+ GscActorAnimationRequest q={child.initial_self.entity,23800,7,9},alias=q;
+ TestLease l={&r,0};
+ MapValidationInput m={&l,&q,lease_probe,&q};
+ GscMapExecutionCertificate map;
+ int before=mutations;
+ r.actors[0]=&parent;r.actors[1]=r.executing_task=&child;
+ r.map_actor_animations_enabled=r.r243_select_with_cleanup=r.entity_method_busy=r.r243_controller_enabled=1;
+ r.advancing=r.started=r.r237_frame_open=1;r.r237_frame_generation=476;
+ r.r237_frame_target_ms=r.now_ms=23800;r.r243_previous_host_ms=r.bucket=23750;
+ r.r237_frame_time_root=5;r.execution_budget=&r.r237_frame_budget;r.array_token=7;
+ r.animation_namespace.identity=9;
+ parent.retained_owner_refs=1;parent.host_entry_pins=0;parent.status=TASK_SLEEP;
+ child.host_entry_pins=0;
+ o->used=1;o->ordinary_source=2;o->entity=q.entity;o->actor_serial=9;o->runtime=7;
+ o->selection=4;o->receipt=44;o->task=&parent;o->task_serial=parent.serial;o->last_frame=472;
+ memcpy(&o->certificate,&parent.certificate,sizeof(o->certificate));
+ memcpy(&o->map,&parent.map_certificate,sizeof(o->map));map=o->map;
+ mapValidationInput=&m;
+#define CALL (R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,2,472,map))
+#define REJECT(x,val) do{ \
+ unsigned char saved[sizeof(x)];memcpy(saved,&(x),sizeof(x));(x)=(val);++mutations; \
+ assert(!CALL);memcpy(&(x),saved,sizeof(x));assert(CALL); \
+}while(0)
+ assert(CALL);
+ for(int i=-2;i<=GSC_MAP_TRAVERSE_LIMIT;i++){
+  o->ordinary_source=i;
+  int wanted=(i==1||i==2||i==3||(i>=5&&i<=18));
+  int turret=(i>=32&&i<64),traverse=(i>=64&&i<96);
+  assert(GscMapTraverseSource(i)==traverse);
+  assert(GscMapTraverseKey((unsigned long long)(i-63))==(traverse?i:0));
+  int linked=turret||traverse||i==19;
+  assert(GscMapLinkedSource(i)==linked&&GscMapTurretSource(i)==turret);
+  assert(GscMapControllerSource(i)==(wanted||linked));
+  assert(!!R243MapPathResume(&r,&q,lease_probe,&q,9,4,476,i,472,map)==(wanted||linked));
+  assert(!!GscMapOrdinaryModule(i)==wanted);
+ }
+ assert(!strcmp(GscMapOrdinaryModule(5),"animscripts/combat"));
+ assert(!strcmp(GscMapOrdinaryModule(6),"animscripts/reacquire"));
+ assert(!strcmp(GscMapOrdinaryModule(7),"animscripts/concealment_crouch"));
+ assert(!strcmp(GscMapOrdinaryModule(17),"animscripts/death"));
+ assert(!strcmp(GscMapOrdinaryModule(18),"animscripts/pain"));
+ assert(!strcmp(GscMapOrdinaryModule(16),"animscripts/cover_wide_right"));
+ o->ordinary_source=2;
+ REJECT(o->used,0);REJECT(o->initial_stop,1);REJECT(o->ordinary_source,1);
+ REJECT(o->actor_serial,8);REJECT(o->runtime,6);REJECT(o->selection,5);
+ REJECT(o->receipt,0);REJECT(o->task_serial,4);REJECT(o->last_frame,471);
+ REJECT(parent.serial,12);REJECT(parent.retained_owner_refs,0);REJECT(parent.status,TASK_DEAD);
+ REJECT(parent.context_retired,1);REJECT(child.context_retired,1);REJECT(child.status,TASK_EVENT);
+ REJECT(child.retained_owner_refs,1);REJECT(child.map_path_main,0);REJECT(child.initial_self.entity.slot,14);
+ REJECT(child.certificate.serial,13);REJECT(child.map_certificate.current,other);REJECT(map.receipt,7);
+ REJECT(q.entity.generation,9);REJECT(q.now_ms,23750);REJECT(q.catalog_identity,10);REJECT(q.runtime_identity,0);
+ REJECT(m.request,&alias);REJECT(m.context,&alias);REJECT(m.lease,NULL);REJECT(l.checking,1);
+ REJECT(r.r237_frame_generation,477);REJECT(r.r237_frame_open,0);REJECT(r.bucket,23749);REJECT(r.bucket,23801);
+ REJECT(r.execution_budget,NULL);REJECT(r.r243_controller_capture,&q);REJECT(r.r243_source_step_active,1);
+ REJECT(r.actors[1],NULL);REJECT(r.actors[0],NULL);REJECT(r.r237_frame_time_root,6);
+ r.r243_controller_main[4]=*o;assert(!CALL);
+ r.r243_controller_main[4].used=0;
+ parent.status=TASK_DEAD;parent.depth=0;r.task_count=3;
+ assert(CALL&&r243_map_returned_main(&r,&parent,5));
+ /* A returned root and its executing child have distinct task receipts. */
+ {
+  GscStringCastValue v={1,"stand"};
+  GscSession s={0};
+  s.runtime=&r;s.busy=s.actor_bootstrap_enabled=s.r243_controller_enabled=s.r237_frame_buckets_enabled=1;
+  s.actor_construct_complete=s.actor_cache_ready=s.script_roots_ready=s.actor_cache_program=s.script_roots_program=1;
+  s.view.state=GSC_SESSION_RUNNING;s.view.session_id=27;s.view.logical_ms=23800;
+  s.actor_bootstrap.fields=(GscEntityFieldHost){&s,pose_callback};s.actor_bootstrap.map_certificate=map;
+  child.frames[0].allocation=5;child.frames[0].self.kind=V_ENTITY;child.frames[0].self.entity=q.entity;
+  r.entity_fields=(GscEntityFieldHost){&s,copied_session_write};
+#define POSE(n) r243_pose_field_call(&r,&q.entity,n,&v,NULL,0)
+#define NO_POSE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+  (x)=(y);assert(!POSE("anim_pose"));memcpy(&(x),orig,sizeof(x));assert(POSE("anim_pose"));}while(0)
+  assert(!POSE("anim_pose"));r.entity_field_busy=1;assert(!POSE("anim_pose"));r.entity_method_busy=0;
+  assert(POSE("anim_pose")&&!CALL);
+  assert(!POSE("anim_movement")&&!POSE("anim_alertness")&&!POSE("not_pose"));
+  assert(!r243PoseField&&!sessionActorFieldWrite&&!pose_callback(&s,&q.entity,"anim_pose",&v,NULL,0));
+  assert(!session_actor_write(&s,&q.entity,"anim_pose",&v,NULL,0));
+  NO_POSE(r.entity_field_busy,0);NO_POSE(r.executing_task,NULL);NO_POSE(r.actors[1],NULL);
+  NO_POSE(parent.retained_owner_refs,0);NO_POSE(parent.serial,321);NO_POSE(parent.depth,1);
+  NO_POSE(child.frames[0].self.kind,0);NO_POSE(child.frames[0].self.entity.generation,77);
+  NO_POSE(child.frames[0].allocation,0);
+  NO_POSE(child.map_path_main,0);NO_POSE(child.context_retired,1);NO_POSE(child.status,TASK_EVENT);
+  NO_POSE(child.certificate.serial,0);NO_POSE(child.map_certificate.current,other);NO_POSE(child.depth,0);
+  NO_POSE(q.entity.generation,5);NO_POSE(o->selection,7);NO_POSE(o->last_frame,473);
+  NO_POSE(r.r237_frame_generation,475);NO_POSE(r.r243_controller_busy,1);NO_POSE(r.r243_actor_script_scope,1);
+  NO_POSE(r.advancing,0);NO_POSE(r.r237_frame_open,0);
+  {
+   Task saved=parent;
+   poseSource=o->ordinary_source=GSC_MAP_PAIN;
+   poseSelected=o->last_frame=475;
+   assert(POSE("anim_pose")); /* A family callback on a completed prefix. */
+   poseRootOnly=1;assert(!POSE("anim_pose"));
+   poseSource=o->ordinary_source=GSC_MAP_DEATH;
+   assert(!POSE("anim_pose"));
+   parent.status=TASK_READY;parent.depth=2;parent.frames[1]=child.frames[0];
+   assert(!POSE("anim_pose"));
+   r.executing_task=&parent;
+   assert(POSE("anim_pose")&&!POSE("anim_movement"));
+   NO_POSE(parent.retained_owner_refs,0);NO_POSE(parent.map_path_main,0);
+   NO_POSE(o->task,&child);NO_POSE(o->task_serial,child.serial);
+   NO_POSE(o->selection,7);NO_POSE(o->ordinary_source,2);
+   NO_POSE(parent.frames[1].self.entity.generation,77);NO_POSE(parent.certificate.serial,0);
+   NO_POSE(r.r237_frame_open,0);NO_POSE(r.r243_controller_busy,1);
+   NO_POSE(parent.status,TASK_EVENT);NO_POSE(parent.context_retired,1);
+   poseSelected=o->last_frame=474;assert(!POSE("anim_pose"));
+   poseSelected=o->last_frame=476;assert(!POSE("anim_pose"));
+   poseSelected=o->last_frame=475;
+   NO_POSE(poseRootOnly,0);
+   poseSource=o->ordinary_source=GSC_MAP_PAIN;
+   assert(POSE("anim_pose")&&!POSE("anim_movement"));
+   NO_POSE(poseRootOnly,2);NO_POSE(parent.retained_owner_refs,0);
+   NO_POSE(parent.map_path_main,0);NO_POSE(o->task_serial,child.serial);
+   NO_POSE(o->selection,7);NO_POSE(o->ordinary_source,GSC_MAP_DEATH);
+   NO_POSE(parent.frames[1].self.entity.generation,77);NO_POSE(parent.certificate.serial,0);
+   NO_POSE(r.r237_frame_open,0);NO_POSE(parent.context_retired,1);
+   poseSelected=o->last_frame=474;assert(!POSE("anim_pose"));
+   poseSelected=o->last_frame=476;assert(!POSE("anim_pose"));
+   poseSelected=o->last_frame=475;
+   poseSource=o->ordinary_source=2;assert(!POSE("anim_pose"));
+   poseRootOnly=0;
+   poseSource=o->ordinary_source=2;poseSelected=o->last_frame=472;
+   parent=saved;r.executing_task=&child;
+   assert(POSE("anim_pose")&&!r243PoseField&&!sessionActorFieldWrite);
+   puts("PASS retained death MAIN pose from the running root only");
+  }
+  r.entity_field_busy=0;r.entity_method_busy=1;assert(CALL&&!POSE("anim_pose"));
+  assert(!r243PoseField&&!sessionActorFieldWrite);r.entity_fields=(GscEntityFieldHost){0};
+#undef NO_POSE
+#undef POSE
+  puts("PASS pending pose provenance through original VM and Session callbacks, stale frames and foreign tasks");
+ }
+ assert(!r243_map_returned_main(&r,&parent,4));
+ {
+  Task waiter=child,otherChild=child;
+  R243MapEndon endons[2];
+  otherChild.serial=103;otherChild.status=TASK_SLEEP;
+  r.actors[2]=&otherChild;
+  child.endon_count=child.kill=1;
+  child.r237_enqueued=1;child.r237_insertion=3;child.wake_ms=177;
+  child.r243_time_root_incarnation=5;
+  assert(r243_map_collect_endons(&r,&parent,&q.entity,NULL,0)==1);
+  otherChild.endon_count=otherChild.kill=1;
+  assert(!r243_map_collect_endons(&r,&parent,&q.entity,endons,1));
+  otherChild.host_entry_pins=1;assert(!r243_map_collect_endons(&r,&parent,&q.entity,NULL,0));
+  otherChild.host_entry_pins=0;otherChild.map_path_main++;
+  assert(r243_map_collect_endons(&r,&parent,&q.entity,NULL,0)==1);
+  otherChild.map_path_main--;otherChild.certificate.current=other;
+  assert(!r243_map_collect_endons(&r,&parent,&q.entity,NULL,0));
+  otherChild.certificate.current=child.certificate.current;
+  assert(r243_map_collect_endons(&r,&parent,&q.entity,endons,2)==2);
+  assert(!r243_map_endons_retired(&r,endons,2));
+  child.status=otherChild.status=TASK_DEAD;
+  child.context_retired=otherChild.context_retired=1;
+  child.endon_count=otherChild.endon_count=child.depth=otherChild.depth=0;
+  assert(r243_map_endons_retired(&r,endons,2));
+  child.wake_ms++;assert(!r243_map_endons_retired(&r,endons,2));child.wake_ms--;
+  otherChild.serial++;assert(!r243_map_endons_retired(&r,endons,2));
+  r.actors[2]=NULL;child=waiter;
+  puts("PASS returned MAIN children, shared kill, retained queue and reused slots");
+ }
+ REJECT(parent.depth,1);REJECT(parent.context_retired,1);REJECT(parent.host_entry_pins,1);
+ REJECT(child.depth,0);REJECT(child.serial,parent.serial);REJECT(child.map_path_main,9);
+ REJECT(child.context_retired,1);REJECT(child.map_certificate.receipt,17);
+ REJECT(child.certificate.current,other);REJECT(child.initial_self.entity.epoch,9);
+ child.status=TASK_SLEEP;assert(r243_map_returned_main(&r,&parent,5)&&!CALL);
+ child.status=TASK_EVENT;assert(r243_map_returned_main(&r,&parent,5)&&!CALL);
+ child.status=TASK_DEAD;assert(!r243_map_returned_main(&r,&parent,5)&&!CALL);
+ {
+  Task otherChild=child;otherChild.serial=105;otherChild.status=TASK_EVENT;
+  otherChild.retained_owner_refs=1;r.actors[2]=&otherChild;
+  assert(!r243_map_returned_main(&r,&parent,5));
+  otherChild.retained_owner_refs=0;assert(r243_map_returned_main(&r,&parent,5));
+  otherChild.context_retired=1;assert(!r243_map_returned_main(&r,&parent,5));
+  r.actors[2]=NULL;
+ }
+ parent.depth=1;parent.status=TASK_READY;r.executing_task=&parent;assert(CALL);
+ {
+  R243ControllerLease l2={{7,9,q.entity,5},23800,map};
+  R243MainCapture c={0};
+  c.lease=&l2;c.owner=o;c.claimed_task=&parent;c.claimed_serial=parent.serial;
+  c.claimed_receipt=o->receipt;c.armed=c.claimed=1;
+  c.selection.selection_serial=o->selection;c.selection.source_changed=1;
+  c.selection.certificate=o->certificate;
+  c.ordinary_source=o->ordinary_source=5;o->last_frame=0;c.owner_seal=*o;
+  r.r243_controller_capture=&c;r.r237_frame_open=0;
+  r.executing_task=&child;child.status=TASK_READY;child.host_entry_pins=1;
+  parent.depth=0;parent.status=TASK_DEAD;
+#undef CALL
+#define CALL (r243_map_drain_command(&r,&c))
+  assert(CALL);
+  REJECT(c.claimed,0);REJECT(c.armed,0);REJECT(c.pending,&parent);REJECT(c.running,&child);
+  REJECT(c.runningSerial,12);REJECT(c.claimed_serial,17);REJECT(c.claimed_receipt,0);
+  REJECT(c.owner_seal.receipt,1);REJECT(c.selection.source_changed,0);REJECT(c.selection.selection_serial,3);
+  REJECT(c.selection.certificate.serial,12);REJECT(c.ordinary_source,1);
+  REJECT(o->task_serial,0);REJECT(c.claimed_task,&child);REJECT(parent.retained_owner_refs,2);
+  REJECT(parent.host_entry_pins,1);REJECT(child.map_path_main,0);REJECT(child.depth,0);
+  REJECT(child.initial_self.entity.epoch,0);REJECT(child.status,TASK_EVENT);
+  REJECT(r.entity_entry_depth,1);REJECT(r.bucket,23749);REJECT(r.bucket,23800);
+  REJECT(r.advancing,0);REJECT(l2.q.actor_serial,2);REJECT(l2.q.entity.slot,14);
+  REJECT(l2.map.receipt,0);REJECT(l2.q.runtime_identity,0);
+  r.bucket=23799;assert(CALL);
+  parent.depth=1;parent.status=TASK_READY;r.executing_task=&parent;assert(CALL);
+  puts("PASS closed selection resumed before host time");
+ }
+ printf("PASS resumed child, root, duplicate owner and %d mutations\n",mutations-before);
+ mapValidationInput=NULL;
+#undef CALL
+#undef REJECT
+}
+#define CHANGE(x,val) do{ \
+ unsigned char saved[sizeof(x)];memcpy(saved,&(x),sizeof(x));(x)=(val);++mutations; \
+ assert(!r243_map_path_executing(&r,&root));memcpy(&(x),saved,sizeof(x)); \
+ assert(r243_map_path_executing(&r,&root)); \
+}while(0)
+static void scripted_death_test(void){
+ R243ControllerMainOwner owner={0};
+ int allowed=0;
+ for(unsigned i=0;i<4096;i++){
+  uint64_t frame=(i>>10)==0?0:(i>>10)==1?1:(i>>10)==2?123:UINT64_MAX;
+  int owned=!!(i&1),mapped=!!(i&2),source=(i&4)?GSC_MAP_DEATH:GSC_MAP_COMBAT;
+  owner.ordinary_source=(i&8)?GSC_MAP_COMBAT:0;
+  owner.initial_stop=!!(i&16);owner.resumed_generation=(i&32)?frame:0;
+  owner.selection=(i&64)?11:0;owner.receipt=(i&128)?7:0;
+  owner.last_frame=frame-((i>>8)&3);
+  /* Bits 0..2 require owned, map and death. The previous owner must
+   * carry neither a movement source, initial stop nor resume grant.
+   * Both handles must be present and the gap must be exactly one. */
+  int expected=frame>1&&(i&7)==7&&!(i&56)&&(i&192)==192&&((i>>8)&3)==1;
+  assert(locomotion_scripted_death(&owner,owned,mapped,source,frame)==expected);
+  allowed+=expected;
+ }
+ assert(allowed==2);puts("PASS scripted death selection, 4096 previous frame and ownership cases");
+}
+static void custom_frame_test(void){
+ cod1ActorScriptedController_t m={4,7};
+ assert(GSC_MAP_CUSTOM==19&&ActorCustomPreviousFrame(&m,8)&&ActorCustomPreviousFrame(&m,27));
+ assert(!ActorCustomPreviousFrame(&m,6)&&!ActorCustomPreviousFrame(&m,7));
+ m.currentSource=GSC_MAP_CUSTOM;
+ assert(ActorCustomPreviousFrame(&m,8)&&!ActorCustomPreviousFrame(&m,27));
+ assert(!ActorCustomPreviousFrame(&m,7)&&!ActorCustomPreviousFrame(&m,0));
+ m.lastSelectionFrame=UINT64_MAX;assert(!ActorCustomPreviousFrame(&m,0));
+ m.lastSelectionFrame=0;assert(!ActorCustomPreviousFrame(&m,1));
+ m.currentSource=4;assert(!ActorCustomPreviousFrame(&m,10));
+ m.currentSource=GSC_MAP_PAIN;m.lastSelectionFrame=7;assert(!ActorCustomPreviousFrame(&m,8));
+}
+static void custom_status_test(Task root,Task child){
+ GscRuntime r={0};
+ R243ControllerMainOwner*o=r.r243_controller_main,copy;
+ r.map_actor_animations_enabled=1;r.actors[0]=&root;r.actors[1]=&child;r.task_count=2;
+ o->used=1;o->ordinary_source=GSC_MAP_CUSTOM;o->receipt=17;o->selection=3;
+ o->entity=root.initial_self.entity;o->task=&root;o->task_serial=root.serial;
+ memcpy(&o->certificate,&root.certificate,sizeof(o->certificate));
+ memcpy(&o->map,&root.map_certificate,sizeof(o->map));
+ root.host_entry_pins=0;root.retained_owner_refs=1;root.status=TASK_EVENT;
+ child.host_entry_pins=0;child.status=TASK_SLEEP;
+ copy=*o;
+ /* A note during phase six can run a previous wait up to the next
+  * suspension or to completion. The entry status no longer decides. */
+#define STATUS() locomotion_custom_status(&r,o,copy.task_serial)
+ assert(STATUS()==GSC_ENTITY_ENTRY_WAITING);
+ root.status=TASK_SLEEP;assert(STATUS()==GSC_ENTITY_ENTRY_SLEEPING);
+ root.status=TASK_READY;assert(!STATUS());
+ root.status=TASK_DEAD;assert(!STATUS());root.depth=0;
+ assert(STATUS()==GSC_ENTITY_ENTRY_RETURNED);
+ child.endon_count=child.kill=1;assert(!STATUS());
+ child.kill=0;child.host_entry_pins=1;assert(!STATUS());child.host_entry_pins=0;
+ child.status=TASK_DEAD;assert(STATUS()==GSC_ENTITY_ENTRY_RETURNED);
+ assert(!locomotion_custom_status(&r,o,copy.task_serial+1));
+#define CUSTOM_BAD(x) do{++(x);assert(!STATUS());--(x);assert(STATUS()==GSC_ENTITY_ENTRY_RETURNED);}while(0)
+ CUSTOM_BAD(root.serial);CUSTOM_BAD(root.map_path_main);CUSTOM_BAD(root.context_retired);
+ CUSTOM_BAD(root.retained_owner_refs);CUSTOM_BAD(root.host_entry_pins);
+ CUSTOM_BAD(root.initial_self.entity.generation);CUSTOM_BAD(root.map_certificate.receipt);
+ CUSTOM_BAD(root.certificate.serial);CUSTOM_BAD(o->task_serial);CUSTOM_BAD(o->ordinary_source);
+#undef CUSTOM_BAD
+ r.actors[0]=NULL;assert(!STATUS());r.actors[0]=&root;
+ assert(STATUS()==GSC_ENTITY_ENTRY_RETURNED&&!memcmp(&copy,o,sizeof(copy)));
+#undef STATUS
+}
+static void pain_status_test(void){
+ unsigned i;
+ for(i=0;i<65536;i++){
+  GscRuntime r={0};
+  Task root={0},child={0};
+  R243ControllerMainOwner*o=r.r243_controller_main,copy;
+  r.actors[0]=&root;r.actors[1]=&child;r.task_count=2;
+  r.map_actor_animations_enabled=!(i&2);
+  o->task=&root;o->used=!(i&4);o->initial_stop=!!(i&8);
+  o->selection=(i&16)?3:4;o->receipt=!(i&32);
+  o->last_frame=(i&64)?8:9;o->ordinary_source=(i&128)?GSC_MAP_COMBAT:GSC_MAP_PAIN;
+  o->task_serial=7;root.serial=(i&256)?8:7;root.map_path_main=(i&512)?9:7;
+  root.status=TASK_DEAD;root.context_retired=!!(i&2048);
+  root.depth=!!(i&4096);root.host_entry_pins=!!(i&8192);
+  root.retained_owner_refs=(i&16384)?2:1;
+  child.serial=9;child.map_path_main=7;child.status=(i&32768)?TASK_SLEEP:TASK_DEAD;
+  copy=*o;
+  assert(locomotion_retained_status(&r,o,GSC_MAP_PAIN,(i&1)?0:4,(i&1024)?1:10)==(!i?GSC_MAP_PAIN_ENDED:0));
+  int key=GSC_MAP_TRAVERSE_FIRST+(i%32);
+  assert(!locomotion_retained_status(&r,o,key,4,10));
+  if(!(i&128))o->ordinary_source=key;
+  assert(locomotion_retained_status(&r,o,key,(i&1)?0:4,(i&1024)?1:10)==(!i?GSC_MAP_OVERLAY_ENDED:0));
+  assert(!locomotion_retained_status(&r,o,key+1,4,10));
+  o->ordinary_source=copy.ordinary_source;
+  assert(!memcmp(&copy,o,sizeof(copy)));
+  if(!i){
+   root.status=TASK_EVENT;assert(!locomotion_retained_status(&r,o,GSC_MAP_PAIN,4,10));
+   root.depth=1;assert(locomotion_retained_status(&r,o,GSC_MAP_PAIN,4,10)==GSC_MAP_MAIN_RUNNING);
+   root.status=TASK_SLEEP;assert(locomotion_retained_status(&r,o,GSC_MAP_PAIN,4,10)==GSC_MAP_MAIN_RUNNING);
+   root.status=TASK_READY;assert(!locomotion_retained_status(&r,o,GSC_MAP_PAIN,4,10));
+   assert(!r243_map_overlay_finished(&r,&root,GSC_MAP_DEATH));
+  }
+ }
+ puts("PASS 65536 pain and 65536 traversal thread states, exact retained owner and read-only liveness");
+}
+static void finished_death_test(void){
+ unsigned i;
+ for(i=0;i<65536;i++){
+  GscRuntime r={0};
+  Task root={0},child={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  r.actors[0]=&root;r.actors[1]=&child;r.task_count=2;
+  r.map_actor_animations_enabled=!(i&2);
+  o->task=&root;o->used=!(i&4);o->initial_stop=!!(i&8);
+  o->selection=!(i&16);o->receipt=!(i&32);
+  o->last_frame=(i&64)?8:9;o->ordinary_source=(i&128)?GSC_MAP_COMBAT:GSC_MAP_DEATH;
+  o->task_serial=7;root.serial=(i&256)?8:7;root.map_path_main=(i&512)?9:7;
+  root.status=(i&1024)?TASK_EVENT:TASK_DEAD;root.context_retired=!!(i&2048);
+  root.depth=!!(i&4096);root.host_entry_pins=!!(i&8192);
+  root.retained_owner_refs=(i&16384)?2:1;
+  child.serial=9;child.map_path_main=7;child.status=(i&32768)?TASK_SLEEP:TASK_DEAD;
+  assert(locomotion_death_returned(&r,o,!(i&1),GSC_MAP_DEATH,10)==!i);
+  assert(!locomotion_death_returned(&r,o,1,GSC_MAP_COMBAT,10));
+  assert(!locomotion_death_returned(&r,o,1,GSC_MAP_DEATH,1));
+ }
+ for(endingFault=0;endingFault<=18;endingFault++){
+  GscRuntime r={0};
+  Task root={0},child={0};
+  R243ControllerMainOwner*o=r.r243_controller_main,empty={0};
+  R243ControllerLease lease={0};
+  r.map_actor_animations_enabled=1;r.actors[0]=&root;r.actors[1]=&child;r.task_count=2;
+  o->used=1;o->ordinary_source=GSC_MAP_DEATH;o->receipt=75;o->selection=84;
+  o->last_frame=134;o->task=&root;o->entity=(Ref){3,216,2};
+  root.status=child.status=TASK_DEAD;root.retained_owner_refs=1;child.serial=91;
+  root.serial=o->task_serial=child.map_path_main=root.map_path_main=89;
+  root.r237_insertion=169;root.wake_ms=2400;
+  lease.now=r.bucket=6990;lease.r=&r;lease.q.entity=o->entity;
+  lease.map.receipt=24;lease.q.frame_generation=135;lease.q.locomotion_source=GSC_MAP_DEATH;
+  r.event_payloads_enabled=endingFault!=14;r.endon_enabled=endingFault!=15;
+  r.r237_frame_buckets_enabled=endingFault!=16;r.r237_frame_open=endingFault==17;
+  if(endingFault==18)r.executing_task=&child;
+  notified=0;
+  assert(locomotion_end_death(&lease,o)==!endingFault);
+  assert(notified==(endingFault<14));
+  assert(root.retained_owner_refs==!!endingFault);
+  if(!endingFault){
+   assert(!memcmp(o,&empty,sizeof(empty))&&root.r237_insertion==169&&root.wake_ms==2400);
+   assert(!locomotion_death_returned(&r,o,1,GSC_MAP_DEATH,135));
+  }else assert(o->used);
+ }
+ puts("PASS completed death MAIN, 65536 lifetime cases and 19 notification outcomes");
+}
+static void death_endon_test(Task root,Task child){
+ unsigned i;
+ for(i=0;i<23;i++){
+  GscRuntime r={0};
+  Task t=root,a=child,b=child,first,last;
+  R243ControllerLease lease={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  t.host_entry_pins=t.depth=0;t.status=TASK_DEAD;t.retained_owner_refs=1;
+  a.host_entry_pins=0;a.status=TASK_EVENT;a.event_scope=EVENT_ENTITY;
+  a.endon_count=2;a.endon[1].scope=EVENT_ENTITY;
+  a.endon[1].owner=a.event_owner=a.initial_self.entity;
+  memcpy(a.event,"one",sizeof("one"));memcpy(a.endon[1].event,"death",sizeof("death"));
+  b=a;b.serial++;memcpy(b.event,"two",sizeof("two"));
+  r.task_count=3;r.actors[0]=&t;r.actors[1]=&a;r.actors[2]=&b;
+  r.map_actor_animations_enabled=r.endon_enabled=r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  r.bucket=23750;
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->ordinary_source=GSC_MAP_DEATH;
+  o->entity=t.initial_self.entity;o->selection=3;o->receipt=71;o->last_frame=134;
+  lease.r=&r;lease.now=r.bucket;lease.time_root=5;lease.q.entity=o->entity;
+  lease.map.receipt=24;lease.q.frame_generation=135;lease.q.locomotion_source=GSC_MAP_DEATH;
+  endingFault=notified=0;
+  switch(i){
+  case 0:break;
+  case 1:b.status=TASK_SLEEP;break;
+  case 2:b.status=TASK_READY;b.r237_enqueued=1;break;
+  case 3:b.map_path_main++;b.endon_count=0;break;
+  case 4:b.status=TASK_DEAD;b.endon_count=0;break;
+  case 5:endingFault=19;break;
+  case 6:b.endon_count=0;break;
+  case 7:b.endon[1].owner.epoch++;break;
+  case 8:b.endon[1].owner.generation++;break;
+  case 9:b.endon[1].owner.slot++;break;
+  case 10:b.endon[1].scope=0;break;
+  case 11:memcpy(b.endon[1].event,"other",sizeof("other"));break;
+  case 12:b.certificate.current=other;break;
+  case 13:b.map_certificate.receipt++;break;
+  case 14:b.initial_self.entity.generation++;break;
+  case 15:b.host_entry_pins=1;break;
+  case 16:b.retained_owner_refs=1;break;
+  case 17:b.depth=0;break;
+  case 18:b.serial=t.serial;break;
+  case 19:b.context_retired=1;break;
+  case 20:o->entity.slot++;break;
+  case 21:r.endon_enabled=0;break;
+  case 22:r.actors[2]=NULL;break;
+  }
+  first=a;last=b;
+  assert(locomotion_death_returned(&r,o,1,GSC_MAP_DEATH,135)==(i<=5));
+  assert(locomotion_end_death(&lease,o)==(i<5));
+  assert(notified==(i<=5)&&t.retained_owner_refs==(i>=5)&&o->used==(i>=5));
+  assert(!memcmp(&a,&first,sizeof(a))&&(i==5||!memcmp(&b,&last,sizeof(b))));
+ }
+ endingFault=notified=0;
+ puts("PASS death subscribers before body transfer, unrelated tasks, stale endons and failed revalidation");
+}
+static int replacement_current(void*p){ return p!=NULL; }
+static void custom_resume_test(Task root,Task child){
+ /* The closed-frame grant survives phase 0, and is consumed together
+  * with the old reference only by a successful phase 1. */
+ for(unsigned i=0;i<18;i++){
+  GscRuntime r={0};
+  Task t=root,u=child;
+  R243ControllerLease lease={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  R243MainReplacement x={0};
+  endingFault=notified=0;
+  t.status=TASK_DEAD;t.depth=t.host_entry_pins=0;t.retained_owner_refs=1;
+  u.status=TASK_EVENT;u.host_entry_pins=0;u.endon_count=1;
+  r.actors[0]=&t;r.actors[1]=&u;r.task_count=2;
+  r.map_actor_animations_enabled=r.endon_enabled=r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  r.bucket=1550;
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->ordinary_source=GSC_MAP_CUSTOM;
+  o->entity=t.initial_self.entity;o->selection=3;o->receipt=71;
+  memcpy(&o->certificate,&t.certificate,sizeof(o->certificate));
+  memcpy(&o->map,&t.map_certificate,sizeof(o->map));
+  lease.r=&r;lease.now=r.bucket;lease.time_root=5;lease.q.entity=o->entity;
+  lease.q.frame_generation=o->resumed_generation=o->last_frame=32;
+  lease.q.locomotion_source=1;
+  switch(i){
+  case 0:break;
+  case 1:lease.q.locomotion_source=2;break;
+  case 2:lease.q.locomotion_source=GSC_MAP_COMBAT;break;
+  case 3:lease.q.frame_generation++;break;
+  case 4:o->last_frame--;break;
+  case 5:o->resumed_generation--;break;
+  case 6:lease.q.locomotion_source=GSC_MAP_CUSTOM;break;
+  case 7:lease.q.locomotion_source=GSC_MAP_PAIN;break;
+  case 8:lease.q.locomotion_source=GSC_MAP_DEATH;break;
+  case 9:lease.q.locomotion_source=GSC_MAP_TRAVERSE_FIRST;break;
+  case 10:lease.q.locomotion_source=GSC_MAP_TURRET_FIRST;break;
+  case 11:u.kill=1;break;
+  case 12:t.retained_owner_refs=2;break;
+  case 13:t.serial++;break;
+  case 14:endingFault=1;break;
+  case 15:endingFault=3;break;
+  case 16:endingFault=5;break;
+  case 17:endingFault=20;break;
+  }
+  int expected=i<3||i>=14;
+  assert(locomotion_custom_resume(&r,o,lease.q.locomotion_source,lease.q.frame_generation)==expected);
+  x.owner=o;x.lease=&lease;x.seal=*o;
+  assert(r243_replace_main(&x,0,3,replacement_current,&r)==expected);
+  assert(!notified&&o->used&&t.retained_owner_refs);
+  if(expected){
+   assert(r243_replace_main(&x,1,3,replacement_current,&r)==(i<3));
+   assert(notified==1);
+   if(i<3){
+    assert(!o->used&&!t.retained_owner_refs&&x.next==2);
+    assert(!locomotion_custom_resume(&r,o,lease.q.locomotion_source,lease.q.frame_generation));
+    assert(!r243_replace_main(&x,1,3,replacement_current,&r)&&notified==1);
+   }else assert(o->used&&t.retained_owner_refs==1);
+  }
+ }
+ endingFault=notified=0;
+ puts("PASS same-frame custom MAIN replacement, stale dispatch and post-notify changes");
+}
+static void overlay_replacement_test(Task root,Task child,int source){
+ unsigned i;
+ for(i=0;i<16;++i){
+  GscRuntime r={0};
+  Task t=root,later=child,copy;
+  R243ControllerLease lease={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  R243MainReplacement x={0};
+  endingFault=notified=0;
+  t.status=TASK_DEAD;t.depth=t.host_entry_pins=0;t.retained_owner_refs=1;
+  later.status=TASK_EVENT;later.host_entry_pins=0;later.endon_count=2;
+  later.wake_ms=177;later.r237_insertion=3;later.r243_time_root_incarnation=5;
+  r.actors[0]=&t;r.actors[1]=&later;r.task_count=2;
+  r.map_actor_animations_enabled=r.endon_enabled=r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  r.bucket=23750;
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->ordinary_source=source;
+  o->entity=t.initial_self.entity;o->selection=3;o->receipt=71;
+  lease.r=&r;lease.now=r.bucket;lease.time_root=5;lease.q.entity=o->entity;
+  switch(i){
+  case 0:later.status=TASK_DEAD;break;
+  case 1:break;
+  case 2:later.status=TASK_SLEEP;break;
+  case 3:later.status=TASK_READY;break;
+  case 4:later.host_entry_pins=1;break;
+  case 5:later.certificate.current=other;break;
+  case 6:later.initial_self.entity.generation++;break;
+  case 7:later.retained_owner_refs=1;break;
+  case 8:later.serial=t.serial;break;
+  case 9:later.depth=0;break;
+  case 10:later.context_retired=1;break;
+  case 11:t.retained_owner_refs=2;break;
+  case 12:o->ordinary_source=GSC_MAP_COMBAT;break;
+  case 13:later.kill=1;break;
+  case 14:endingFault=1;break;
+  case 15:endingFault=5;break;
+  }
+  copy=later;
+  x.owner=o;x.lease=&lease;x.seal=*o;
+  assert(r243_replace_main(&x,0,3,replacement_current,&r)==(i<4||i>=13));
+  if(!x.failed){
+   assert(x.next==1&&!notified&&t.retained_owner_refs==1);
+   assert(r243_replace_main(&x,1,3,replacement_current,&r)==(i<4));
+   assert(notified==1);
+   if(i<4)assert(x.next==2&&!o->used&&!t.retained_owner_refs);
+   else assert(o->used&&t.retained_owner_refs);
+  }else assert(o->used&&!notified&&t.retained_owner_refs);
+  assert(!memcmp(&copy,&later,sizeof(copy)));
+ }
+ endingFault=notified=0;
+ printf("PASS completed MAIN %d, independent waiters, endon retirement and stale task owners\n",source);
+}
+static void death_replacement_test(Task root,Task child){
+ unsigned i;
+ for(i=0;i<42;i++){
+  GscRuntime r={0};Task t=root,later=child,copy;
+  R243ControllerLease lease={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  R243MainReplacement x={0};
+  endingFault=notified=0;
+  t.status=TASK_DEAD;t.depth=t.host_entry_pins=0;t.retained_owner_refs=1;
+  later.status=TASK_EVENT;later.host_entry_pins=0;later.endon_count=1;
+  r.actors[0]=&t;r.actors[1]=&later;r.task_count=2;
+  r.map_actor_animations_enabled=r.endon_enabled=r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  r.bucket=23750;
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->ordinary_source=GscMapCoverSource(3);
+  o->entity=t.initial_self.entity;o->selection=3;o->receipt=71;o->last_frame=238;
+  memcpy(&o->certificate,&t.certificate,sizeof(o->certificate));
+  memcpy(&o->map,&t.map_certificate,sizeof(o->map));
+  lease.r=&r;lease.now=r.bucket;lease.time_root=5;lease.q.entity=o->entity;
+  lease.map=o->map;lease.q.frame_generation=239;lease.q.locomotion_source=GSC_MAP_DEATH;
+  lease.q.actor_serial=o->actor_serial=o->certificate.serial;
+  lease.q.runtime_identity=o->runtime=63;
+  switch(i){
+   case 0:later.status=TASK_DEAD;break;
+   case 1:break;
+   case 2:later.status=TASK_SLEEP;break;
+   case 3:later.status=TASK_READY;break;
+   case 4:later.map_path_main++;break;
+   case 5:o->ordinary_source=GSC_MAP_COMBAT;break;
+   case 6:r.task_count=1;break;
+   case 7:later.host_entry_pins=1;break;
+   case 8:later.certificate.current=other;break;
+   case 9:later.initial_self.entity.generation++;break;
+   case 10:later.retained_owner_refs=1;break;
+   case 11:later.serial=t.serial;break;
+   case 12:later.depth=0;break;
+   case 13:later.context_retired=1;break;
+   case 14:t.retained_owner_refs=2;break;
+   case 15:lease.q.locomotion_source=GSC_MAP_COMBAT;break;
+   case 16:o->ordinary_source=GSC_MAP_DEATH;break;
+   case 17:o->last_frame--;break;
+   case 18:o->last_frame++;break;
+   case 19:t.context_retired=1;break;
+   case 20:t.host_entry_pins=1;break;
+   case 21:t.depth=1;break;
+   case 22:t.map_path_main++;break;
+   case 23:t.map_certificate.receipt++;break;
+   case 24:t.certificate.owner.generation++;break;
+   case 25:t.initial_self.entity.slot++;break;
+   case 26:lease.q.runtime_identity++;break;
+   case 27:lease.q.actor_serial++;break;
+   case 28:lease.map.receipt++;break;
+   case 29:o->resumed_generation++;break;
+   case 30:lease.q.entity.generation++;break;
+   case 31:r.actors[1]=NULL;break;
+   case 32:r.map_actor_animations_enabled=0;break;
+   case 33:o->ordinary_source=4;break;
+   case 34:endingFault=1;break;
+   case 35:endingFault=5;break;
+   case 36:endingFault=20;break;
+   case 37:endingFault=21;break;
+   case 38:endingFault=22;break;
+   case 39:endingFault=3;break;
+   case 40:endingFault=4;break;
+   case 41:later.kill=1;break;
+  }
+  x.lease=&lease;x.owner=o;x.seal=*o;copy=later;
+  assert(r243_map_death_replaces_returned(&lease,o)==(i<=6||(i>=34&&i<41)));
+  assert(r243_replace_main(&x,0,3,replacement_current,&r)==(i<=6||i>=34));
+  if(i<=6||i>=34){
+   assert(!notified&&x.next==1&&o->used&&t.retained_owner_refs==1);
+   assert(r243_replace_main(&x,1,3,replacement_current,&r)==(i<=6));
+   assert(notified==1);
+  }else assert(!notified);
+  assert((i<=6)?(!o->used&&!t.retained_owner_refs):(o->used&&t.retained_owner_refs));
+  if(i!=36&&i!=37)assert(!memcmp(&copy,&later,sizeof(copy)));
+ }
+ endingFault=notified=0;
+ puts("PASS 42 death replacements of returned MAIN, exact subscriptions, identity checks and post-notify changes");
+}
+int main(void){
+ scripted_death_test();
+ pain_status_test();finished_death_test();
+ Task root={0},child,descendant,sibling;
+ GscRuntime r={0};
+ root.serial=root.map_path_main=3;root.depth=root.host_entry_pins=1;
+ root.initial_self.kind=V_ENTITY;
+ root.initial_self.entity.epoch=8;root.initial_self.entity.slot=11;root.initial_self.entity.generation=3;
+ root.certificate.serial=9;root.certificate.owner=root.initial_self.entity;
+ root.certificate.current=valid;root.map_certificate.receipt=5;root.map_certificate.current=valid;
+ r.actors[0]=r.executing_task=&root;
+ assert(r243_map_path_executing(&r,&root));
+ CHANGE(root.host_entry_pins,0);CHANGE(root.retained_owner_refs,1);CHANGE(root.map_path_main,2);
+ CHANGE(r.r243_thread_start_depth,1);
+ child=root;child.serial=4;child.map_path_main=0;
+ child.map_path_main=r243_map_path_child(&root,&child);
+ assert(child.map_path_main==root.serial);
+ r.r243_thread_start_depth=1;root.host_entry_pins=2;
+ r.actors[1]=r.executing_task=&child;
+ assert(r243_map_path_executing(&r,&root));
+ resumed(root,child);
+ death_endon_test(root,child);
+ custom_frame_test();custom_status_test(root,child);custom_resume_test(root,child);
+ overlay_replacement_test(root,child,GSC_MAP_PAIN);
+ overlay_replacement_test(root,child,GSC_MAP_CUSTOM);
+ death_replacement_test(root,child);
+ CHANGE(root.host_entry_pins,1);CHANGE(root.status,TASK_SLEEP);CHANGE(root.status,TASK_DEAD);
+ CHANGE(root.context_retired,1);CHANGE(root.initial_self.kind,1);CHANGE(root.map_path_main,4);
+ CHANGE(root.map_certificate.receipt,0);CHANGE(root.map_certificate.current,other);
+ CHANGE(root.certificate.current,NULL);CHANGE(root.certificate.serial,0);
+ CHANGE(root.certificate.owner.slot,7);CHANGE(root.serial,5);CHANGE(r.r243_thread_start_depth,0);
+ CHANGE(child.host_entry_pins,0);CHANGE(child.retained_owner_refs,1);CHANGE(child.context_retired,1);
+ CHANGE(child.status,TASK_SLEEP);CHANGE(child.status,TASK_EVENT);CHANGE(child.depth,0);
+ CHANGE(child.map_path_main,0);CHANGE(child.map_path_main,4);CHANGE(child.initial_self.kind,0);
+ CHANGE(child.initial_self.entity.generation,5);CHANGE(child.initial_self.entity.epoch,9);
+ CHANGE(child.certificate.serial,18);CHANGE(child.certificate.current,other);
+ CHANGE(child.map_certificate.receipt,6);CHANGE(child.serial,0);CHANGE(child.serial,2);
+ CHANGE(r.actors[1],NULL);CHANGE(r.executing_task,NULL);
+ sibling=child;sibling.map_path_main=0;sibling.serial=7;
+ r.actors[2]=r.executing_task=&sibling;
+ assert(!r243_map_path_executing(&r,&root));
+ descendant=sibling;descendant.serial=8;
+ assert(!r243_map_path_child(&sibling,&descendant));
+ descendant.map_path_main=r243_map_path_child(&child,&descendant);
+ assert(descendant.map_path_main==root.serial);
+ child.host_entry_pins=2;r.r243_thread_start_depth=2;r.actors[2]=r.executing_task=&descendant;
+ assert(r243_map_path_executing(&r,&root));
+ root.serial=root.map_path_main=12;
+ assert(!r243_map_path_executing(&r,&root));
+ printf("PASS root/child/grandchild, unrelated and reused tasks, mutations=%d\n",mutations);
+ return 0;
+}
+"""
+
+NODE = r"""
+#include <stdint.h>
+#include <string.h>
+#include <assert.h>
+#include <stdio.h>
+#include "gsc_node_script_types.h"
+#include "gsc_map_ordinary_source.h"
+typedef struct { uint64_t program,runtime;int module,function; } FunctionIdentity;
+typedef struct {int linked,module_count,func_count;uint64_t function_program_token;
+ struct {int module;} funcs[49];} Program;
+typedef struct { Program *program; int error[1],r243_time_root_teardown;
+ uint64_t array_token,node_script_cache;unsigned node_script_count;
+ struct {char name[64];FunctionIdentity identity;} node_scripts[32];
+} GscRuntime;
+static int find_module(const Program*p,const char*name){
+ for(int i=0;i<32;i++){
+  char expected[128];snprintf(expected,sizeof(expected),"animscripts/traverse/move_%d",i);
+  if(!strcmp(name,expected))return 31-i;
+ }
+ return -1;
+}
+static int find_func(const Program*p,int module,const char*fn){
+ return module>=0&&module<32&&!strcmp(fn,"main")?47-module:-1;
+}
+/* imported */
+int main(void){
+ int count=0;
+ for(unsigned i=0;i<32;i++)for(unsigned j=0;j<23;j++){
+  Program p={1,32,49,443};
+  GscRuntime r={0};
+  int key=GSC_MAP_TRAVERSE_FIRST+i;
+  FunctionIdentity *id=&r.node_scripts[i].identity;
+  GscNodeScriptRef ref={29,i+1};
+  r.program=&p;r.array_token=17;r.node_script_cache=29;r.node_script_count=32;
+  id->program=443;id->runtime=17;id->module=31-i;id->function=16+i;
+  p.funcs[16+i].module=31-i;
+  snprintf(r.node_scripts[i].name,64,"move_%u",i);
+  switch(j){
+   case 1:r.node_script_cache++;break;
+   case 2:r.array_token++;break;
+   case 3:p.function_program_token++;break;
+   case 4:p.linked=0;break;
+   case 5:ref.entry=0;break;
+   case 6:r.node_script_count=i;break;
+   case 7:r.node_script_count=33;break;
+   case 8:key=GSC_MAP_TURRET_FIRST+i;break;
+   case 9:key++;break;
+   case 10:ref.entry=UINT64_MAX;break;
+   case 11:id->module=-1;break;
+   case 12:p.funcs[16+i].module++;break;
+   case 13:id->function=49;break;
+   case 14:p.funcs[0].module=id->module;id->function=0;break;
+   case 15:r.error[0]=1;break;
+   case 16:r.r243_time_root_teardown=1;break;
+   case 17:memset(r.node_scripts[i].name,'a',64);break;
+   case 18:snprintf(r.node_scripts[i].name,64,"move_%u",(i+1)%32);break;
+   case 19:ref.cache=0;break;
+   case 20:r.program=NULL;break;
+   case 21:key=0;ref.entry=0;break;
+   case 22:r.node_scripts[i].name[0]='/';break;
+  }
+  assert(locomotion_traverse_main(&r,key,ref)==(j?0u:17+i));
+  assert(!locomotion_first_source(GSC_MAP_TRAVERSE_FIRST+(int)i,1,1,0));
+  ++count;
+ }
+ assert(count==736);
+ puts("PASS 32 linked traversal MAIN entries and 704 rejected script changes");
+}
+"""
+
+
+def read_function(path, name):
+    text = path.read_text(encoding="utf-8")
+    start = text.rindex(name)
+    return text[start:text.index("\n}", start) + 2]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    binding = read_function(CAMPAIGN / "gsc_vm_r243_thread_start.inc", "static uint64_t r243_map_path_child(")
+    running = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "static int r243_map_path_executing(")
+    resumed = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "int R243MapPathResume(")
+    source = (ROOT / "src/game/cod1_gsc/gsc_map_ordinary_source.h").read_text(encoding="utf-8")
+    path = ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc"
+    resume_owner = read_function(path, "static int r243_map_path_resume_owner(")
+    pose = read_function(path, "int R243MapPoseWrite(")
+    field = (CAMPAIGN / "gsc_vm_entity_fields.inc").read_text(encoding="utf-8")
+    first = field.rindex("typedef struct {", 0, field.index("} R243PoseField;"))
+    pose_call = field[first:field.index("static int entity_field_write(", first)]
+    host = CAMPAIGN / "gsc_session_actor_bootstrap.inc"
+    body = host.read_text(encoding="utf-8")
+    first = body.rindex("typedef struct {", 0, body.index("} SessionActorFieldWrite;"))
+    writers = "\n".join((read_function(host, "static int session_actor_name("),
+                         read_function(host, "static int session_actor_ref_same("),
+                         body[first:body.index('#include "gsc_session_map_attachment.inc"', first)]))
+    family = read_function(path, "static int r243_map_family_member(")
+    returned = read_function(path, "static int r243_map_returned_main(")
+    finished_pain = read_function(path, "static int r243_map_overlay_finished(")
+    pain_status = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_retained_status(")
+    transfer = read_function(path.with_name("gsc_vm_map_step.inc"), "static int r243_map_transferred_main(")
+    drain = read_function(path, "static int r243_map_drain_command(")
+    controller = (CAMPAIGN / "gsc_vm_r243_controller_driver.inc").read_text(encoding="utf-8")
+    start = controller.index("/* One select call owns the old reference")
+    kill = controller[start:controller.index("int gsc_runtime_r243_controller_prefix(", start)]
+    death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
+    returned_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_death_returned(")
+    end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")
+    custom_status = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_custom_status(")
+    custom_resume = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_custom_resume(")
+    custom_frame = read_function(ROOT / "src/game/gsc_host/g_cod1_actor_custom_select.inc",
+                                 "static int ActorCustomPreviousFrame(")
+    fixture = FIXTURE.replace("/* checks */", "\n".join((source, death, binding, running, family, returned_death, end_death, returned, finished_pain, pain_status, custom_status, custom_resume, custom_frame, transfer, drain, resume_owner, pose_call, pose, resumed, kill)))
+    fixture = fixture.replace("/* field writers */", writers)
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)
+        game = ROOT / "src/game"
+        actor = game / "gsc_host"
+        overlay = CAMPAIGN.parent / "gsc_host"
+        registry = overlay / "g_cod1_actor_registry.inc"
+        controller = overlay / "g_cod1_actor_scripted_controller.inc"
+        select = actor / "g_cod1_actor_custom_select.inc"
+        visit = actor / "g_cod1_actor_custom_visit.inc"
+        imported = [read_function(registry, "static cod1ActorCriticalState_t ActorStateQueueKernel("),
+                    read_function(registry, "static void ActorStateQueueCommit("),
+                    read_function(controller, "static void ActorControllerActualRead("),
+                    read_function(controller, "static void ActorControllerActualCommit(")]
+        imported += [read_function(select, "static int " + name + "(") for name in
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBody", "ActorCustomCurrent",
+                      "ActorCustomLinked", "ActorCustomReturned", "ActorCustomResumeSelection")]
+        imported += [read_function(visit, "static int " + name + "(") for name in
+                     ("ActorCustomPopState", "ActorCustomPop")]
+        (path / "pop.c").write_text(POP.replace("/* imported POP */", "\n".join(imported)), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/I" + str(game),
+                        *flags, "pop.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "pop.exe"], cwd=path, check=True)
+        base = ROOT / "src/game/cod1_gsc"
+        current = read_function(base / "gsc_vm_node_scripts.inc", "int gsc_runtime_node_script_current(")
+        traverse = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static uint32_t locomotion_traverse_main(")
+        initial = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_first_source(")
+        (path / "linked.c").write_text(NODE.replace("/* imported */", "\n".join((current, traverse, initial))), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/I" + str(base),
+                        *flags, "linked.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "linked.exe"], cwd=path, check=True)
+        (path / "thread.c").write_text(fixture, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3",
+                        *flags, "thread.c", "/link", "/incremental:no"], cwd=path, check=True)
+        subprocess.run([path / "thread.exe"], cwd=path, check=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,46 @@
+{
+  "parent": "f9346342fda3efa9961b065396ea184e63e55d53",
+  "base_candidate_src": "6c60bb55af38eb1fef3723f19e4094937266b10a",
+  "base_candidate_tree": "c86a2bef458e42fb867830d559cf9ca5e1bd5466",
+  "before": [
+    {
+      "path": "src/server/sv_cod1_native_sound_bank.inc",
+      "sha256": "059da1e542ab91ab225b4aeca9af6f4cdead4ab4831c4ec2a9b099b51b8a3646"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "sha256": "df244f2706674da30979626cdb28c295d9bcf6b4f0e7cf716fd27cb348b329af"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "candidate_tree": "8489f253ea9b7cba44b658354dd88a6ae9eb6ce4",
+  "candidate_src_tree": "3b6160971777d400d24885d2c5e4a2ed68f1b52a",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/server/sv_cod1_native_sound_bank.inc",
+      "proposal_sha256": "8045a293e0e96ef0572451b04080dd7abf3ef776b10e92d262819721a1806efa",
+      "proposal_git_blob_sha256": "dde1cb19f78200aa5f6b483e5dfd7986a5dfc70e93bb682749cb2487d9e629dd",
+      "normalized_sha256": "dde1cb19f78200aa5f6b483e5dfd7986a5dfc70e93bb682749cb2487d9e629dd"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "proposal_sha256": "4a381344fc5e1977ee3defe75e49ec52b2395a31781b2c2943a42d0b9221fd30",
+      "proposal_git_blob_sha256": "4a381344fc5e1977ee3defe75e49ec52b2395a31781b2c2943a42d0b9221fd30",
+      "normalized_sha256": "38535bdd3773429750dd206faafb8df906e971c119781ea467707b3e620b3e2b"
+    }
+  ],
+  "patch_sha256": "66e002889a4529e759dcc2ccc7445c73988f7d6b4c280ec613cdefc959c9aee0",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Raw tested/Git/normalized pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

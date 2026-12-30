@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "experiment": "E0054",
+  "scope": "Read-only owned-crash EventLog/WER/export metadata audit. No debugger attach, launch, registry or driver changes; no commercial memory payloads published.",
+  "saved_utc": "2026-12-04T10:43:36.007941+00:00",
+  "owner": {
+    "pid": 13644,
+    "creation_filetime": 134408542717859058,
+    "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0054-original-mesa-menu\\runtime\\CoDSP.exe"
+  },
+  "event1000": {
+    "provider": "Application Error",
+    "record_id": 3482,
+    "utc": "2026-12-04T10:37:59.1228800Z",
+    "ProcessId": "0x354c",
+    "ProcessCreationTime": "0x1dd83db8379d4f2",
+    "identity_matches_owner": true,
+    "exception_code": "0xe06d7363",
+    "module_name": "KERNELBASE.dll",
+    "module_version": "10.0.26100.4343",
+    "module_timestamp": "0x677e8431",
+    "module_path_reported": "C:/Windows/System32/KERNELBASE.dll",
+    "faulting_offset": "0x0015f4c4",
+    "report_id": "3057b994-3991-4f7c-b1f7-e767cdd2c05d"
+  },
+  "event1001": {
+    "provider": "Windows Error Reporting",
+    "record_id": 3483,
+    "utc": "2026-12-04T10:38:04.6119872Z",
+    "event_name": "APPCRASH",
+    "report_id": "3057b994-3991-4f7c-b1f7-e767cdd2c05d"
+  },
+  "WER": {
+    "report_pin": {
+      "path": "C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\AppCrash_CoDSP.exe_3377bf65cef486a24b32eee79ab9d732fb12ce_01bf6ce8_74e7b05f-e3ab-4d23-a022-0bda1ceaf0b5\\Report.wer",
+      "bytes": 16382,
+      "sha256": "5f2e3c38fb248c6a15144c83d56f809284f004ae0a4291f2345cf75a58ea82d5"
+    },
+    "report_identifier": "74e7b05f-e3ab-4d23-a022-0bda1ceaf0b5",
+    "integrator_report_identifier": "3057b994-3991-4f7c-b1f7-e767cdd2c05d",
+    "archive_files": [
+      {
+        "name": "Report.wer",
+        "bytes": 16382
+      }
+    ],
+    "selected_loaded_module_paths": [
+      {
+        "entry": "LoadedModule[0]",
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0054-original-mesa-menu\\runtime\\CoDSP.exe"
+      },
+      {
+        "entry": "LoadedModule[3]",
+        "path": "C:\\Windows\\System32\\KERNELBASE.dll"
+      },
+      {
+        "entry": "LoadedModule[29]",
+        "path": "C:\\Program Files (x86)\\Steam\\steam.dll"
+      },
+      {
+        "entry": "LoadedModule[45]",
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0054-original-mesa-menu\\runtime\\libgallium_wgl.dll"
+      },
+      {
+        "entry": "LoadedModule[54]",
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0054-original-mesa-menu\\runtime\\opengl32.DLL"
+      }
+    ],
+    "temporary_minidump_referenced": "C:/ProgramData/Microsoft/Windows/WER/Temp/WER.64e9a00e-fdf0-491d-ab82-b624eceb6ae9.tmp.mdmp",
+    "temporary_minidump_present_at_audit": false
+  },
+  "raise_boundary_static_metadata": {
+    "file_pin": {
+      "path": "C:\\Windows\\SysWOW64\\KERNELBASE.dll",
+      "bytes": 2892536,
+      "sha256": "fde5f7153d66a4b9846ab5db4b153267152cef6df26183ede18cd0df136946ee"
+    },
+    "PE_machine": 332,
+    "PE_optional_magic": 267,
+    "RaiseException_export_RVA": "0x0015f460",
+    "reported_fault_RVA": "0x0015f4c4",
+    "delta": "0x64",
+    "scope": "Static PE export address relationship, not a call stack or throwing module proof. Reported system path is the Windows/WoW64 event notation."
+  },
+  "classification": {
+    "fact": "Microsoft documents 0xE06D7363 as Visual C++ exception code; object/type parameters and caller stack are not captured by these EventLog/WER summary records.",
+    "source": "https://devblogs.microsoft.com/oldnewthing/20100730-00/?p=13273",
+    "root_cause": "UNKNOWN: KERNELBASE raise boundary alone does not establish a Mesa, original-engine, extension-string, memory or ISA defect."
+  },
+  "tools_checked": {
+    "commands_not_on_PATH": [
+      "cdb.exe",
+      "windbg.exe",
+      "procdump.exe",
+      "dumpchk.exe"
+    ],
+    "workspace_matching_executables_found": [],
+    "SDK_debuggers_x64_files": [
+      "dbgcore.dll",
+      "dbghelp.dll",
+      "msdia140.dll",
+      "srcsrv.dll",
+      "symsrv.dll"
+    ],
+    "SDK_cdb_found": false,
+    "WinDbg_store_package_found": false
+  },
+  "next_diagnostic": "A new explicitly owned bounded second-chance exception capture/minidump can retain exception parameters and thread stack offline, without registry-wide WER policy or feature caps. Existing crash has no surviving stack/dump available in examined owned WER paths. This audit did not implement or run that diagnostic."
+}

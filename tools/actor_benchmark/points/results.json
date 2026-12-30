@@ -1,0 +1,521 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_plan_enter",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "        --*budget;",
+        "after": "\n        if(s->pending[frame].expression_active){C1PERF_WORK(\"rp_atom_child\",1);}\n        else {C1PERF_WORK(\"rp_atom_root\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_plan_pair",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "        *budget-=pair?5:3;",
+        "after": "\n        if(task->results->pending[frame].expression_active){C1PERF_WORK(\"rp_fold_child\",e->results_loads);}\n        else {C1PERF_WORK(\"rp_fold_root\",e->results_loads);}"
+      },
+      {
+        "anchor": "    *budget-=2*node->phase+(status==0);",
+        "after": "\n    if(status==0){C1PERF_WORK(\"rp_refused\",node->phase);}\n    else {C1PERF_WORK(\"rp_stage\",node->phase);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_plan_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    *budget-=2*(node->argument+node->phase);",
+        "after": "\n    if(e->kind==E_METHOD_CALL){C1PERF_WORK(\"rp_method\",node->argument+node->phase);}\n    else {C1PERF_WORK(\"rp_args\",node->argument+node->phase);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "classic_frame_finish",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    classic_frame_save(r,storage);",
+        "before": "C1PERF_WORK(\"frame_classic_reset\",(size_t)f->local_count*sizeof(*storage->locals)+sizeof(storage->loops));"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_eval_continuation",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "                if(e->kind==E_VAR)anim_data_owner_copy(r,&value);",
+        "before": "                if(e->kind==E_VAR){C1PERF_WORK(\"exec_anim_owner\",1);}else{C1PERF_WORK(\"exec_anim_atom\",1);}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                    if(!state_field_value(r,&node->a,e->name,line,&value,property,NULL))return 0;",
+        "after": "\n                    C1PERF_WORK(\"exec_anim_field\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "                    e->kind==E_METHOD_CALL?scriptRead:nativeRead,&next))return 0;",
+        "after": "\n                if(scriptRead){C1PERF_WORK(\"exec_method_same\",1);if(next==EVAL_RESUME){C1PERF_WORK(\"exec_method_child\",1);}}"
+      },
+      {
+        "hot": true,
+        "anchor": "                    if(!r232_source_float_cast_read(r,e->op,&node->a,line,&value,nativeRead))return 0;",
+        "after": "\n        C1PERF_WORK(\"eval_cast\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                if(!r232_source_float_value_read(r,e->op,&node->a,&node->b,line,&value,nativeRead))return 0;",
+        "after": "\n        C1PERF_WORK(\"eval_mixed\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(!results_resume_run(r,task,line,&nativeRead))return 0;",
+        "after": "\n        C1PERF_WORK(\"eval_for\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "int continuationChecked=entryChecked;",
+        "after": " int c1GuardFirst=1;"
+      },
+      {
+        "hot": true,
+        "anchor": "R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&nativeRead))",
+        "before": "((c1GuardFirst?C1PERF_WORK(\"guard_call_eval_entry\",1):C1PERF_WORK(\"guard_call_eval_repeat\",1)),",
+        "after": ")"
+      },
+      {
+        "hot": true,
+        "anchor": "        switch(e->kind) {",
+        "before": "        c1GuardFirst=0; int c1GuardKind=e->kind;\n\n        /* Classify operands before a native call can change the pending node.\n         * The counter itself fires only if the post-expression guard runs. */\n        int abPostClass=0;\n        C1PERF_WORK(\"linear_dispatch\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            localOnly=results_binary_data(r,e,&node->a,&node->b,nativeRead);",
+        "before": "        if(e->kind==E_BINARY&&node->phase==2){\n            int left=node->a.kind,right=node->b.kind;\n            if(left==V_STRING&&right==V_STRING)\n                abPostClass=(e->op==T_EQ||e->op==T_NE)?1:2;\n            else if(left==V_VECTOR&&right==V_VECTOR)\n                abPostClass=(e->op==T_EQ||e->op==T_NE)?3:4;\n            else if(left==V_NUMBER&&right==V_NUMBER)abPostClass=5;\n            else if(left==V_ENTITY&&right==V_ENTITY)abPostClass=6;\n            else if((left==V_STRING&&right==V_NUMBER)||(left==V_NUMBER&&right==V_STRING))abPostClass=7;\n            else if(left==V_VECTOR||right==V_VECTOR)abPostClass=8;\n            else abPostClass=9;\n        }\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(e->kind==E_VECTOR) {",
+        "before": "        if(e->kind==E_NATIVE_CALL){\n            if(e->call_binding==GSC_EXPR_TARGET_BUILTIN&&e->argc==1&&node->argument==1&&\n               node->phase!=RESULTS_CALL_READY&&node->phase!=RESULTS_CALL_WAIT&&\n               e->target>=0&&e->target<BUILTIN_COUNT&&builtins[e->target].expression==builtin_isdefined){\n                int kind=node->args[0].kind;\n                if(kind==V_UNDEFINED)abPostClass=10;\n                else if(kind==V_STRING||kind==V_NUMBER||kind==V_VECTOR)abPostClass=11;\n                else if(kind==V_ENTITY)abPostClass=12;\n                else abPostClass=13;\n            }else if(e->call_binding==GSC_EXPR_TARGET_VECTOR_MATH_NATIVE)abPostClass=14;\n            else if(e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE)abPostClass=15;\n            else if(e->call_binding==GSC_EXPR_TARGET_RANDOMINT_NATIVE||\n                    e->call_binding==GSC_EXPR_TARGET_RANDOMFLOAT_NATIVE||\n                    e->call_binding==GSC_EXPR_TARGET_R232_RANDOM_RANGE)abPostClass=16;\n            else if(e->call_binding==GSC_EXPR_TARGET_ANIMATION_LENGTH_NATIVE)abPostClass=17;\n            else abPostClass=18;\n        }\n"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_guard(r,task,line))return 0;",
+        "before": "C1PERF_WORK(\"guard_call_thread_start\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "if(task->status==TASK_DEAD || !results_guard(r,task,line))return 0;",
+        "before": "if(task->status!=TASK_DEAD){C1PERF_WORK(\"guard_call_thread_finish\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!parentChecked && !R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&parentChecked)))return 0;",
+        "before": "if(!parentChecked){switch(c1GuardKind){case E_FIELD:C1PERF_WORK(\"guard_call_post_field\",1);break;case E_NATIVE_CALL:C1PERF_WORK(\"guard_call_post_native\",1);break;case E_METHOD_CALL:C1PERF_WORK(\"guard_call_post_method\",1);break;case E_VAR:C1PERF_WORK(\"guard_call_post_variable\",1);break;case E_ANIM_REF:C1PERF_WORK(\"guard_call_post_animation\",1);break;case E_BINARY:C1PERF_WORK(\"guard_call_post_binary\",1);break;case E_CAST:C1PERF_WORK(\"guard_call_post_cast\",1);break;default:C1PERF_WORK(\"guard_call_post_other\",1);break;}}if(!parentChecked){\n    switch(abPostClass){\n      case 1:C1PERF_WORK(\"gp_binary_str_eq\",1);break;\n      case 2:C1PERF_WORK(\"gp_binary_str_other\",1);break;\n      case 3:C1PERF_WORK(\"gp_binary_vec_eq\",1);break;\n      case 4:C1PERF_WORK(\"gp_binary_vec_other\",1);break;\n      case 5:C1PERF_WORK(\"gp_binary_number\",1);break;\n      case 6:C1PERF_WORK(\"gp_binary_entity\",1);break;\n      case 7:C1PERF_WORK(\"gp_binary_mixed\",1);break;\n      case 8:C1PERF_WORK(\"gp_binary_vector\",1);break;\n      case 9:C1PERF_WORK(\"gp_binary_other\",1);break;\n      case 10:C1PERF_WORK(\"gp_native_undefined\",1);break;\n      case 11:C1PERF_WORK(\"gp_native_data\",1);break;\n      case 12:C1PERF_WORK(\"gp_native_entity\",1);break;\n      case 13:C1PERF_WORK(\"gp_native_value\",1);break;\n      case 14:C1PERF_WORK(\"gp_native_math\",1);break;\n      case 15:C1PERF_WORK(\"gp_native_predicate\",1);break;\n      case 16:C1PERF_WORK(\"gp_native_random\",1);break;\n      case 17:C1PERF_WORK(\"gp_native_length\",1);break;\n      case 18:C1PERF_WORK(\"gp_native_other\",1);break;\n    }\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    if(exitRead)*exitRead=results_local_read(r,parentChecked);",
+        "after": "\n{\n if(parentChecked&&out==&pending->value&&state->active[frame]&&!pending->boundary&&\n    pending->instruction>=0&&r->program&&pending->instruction<r->program->code_count&&\n    r->program->code&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n  const Instr *abI=r->program->code+pending->instruction;\n  if(expression==abI->expr&&((abI->kind==I_JZ&&(out->kind==V_NUMBER||out->kind==V_STRING))||\n (abI->kind==I_SET&&(f->classic&&!f->compact&&(out->kind==V_UNDEFINED||out->kind==V_NUMBER||\n out->kind==V_STRING||out->kind==V_LOCALIZED_STRING||out->kind==V_VECTOR||\n out->kind==V_ENTITY||out->kind==V_LEVEL))&&!game_array_selected(r,abI->name)))){\n   int abPath=0;\n if(abI->kind==I_SET)for(int abN=0;abN<frame;abN++)if(state->pending[abN].path_ready){abPath=1;break;}\n   if(abPath){C1PERF_WORK(\"gs_tail_path\",1);}\n   else if(abI->kind==I_JZ){C1PERF_WORK(\"gs_tail_jz\",1);}\n   else {C1PERF_WORK(\"gs_tail_set\",1);}\n  }\n }\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                    if(!results_actor_capture(r,task,&node->receiver,line,&nativeRead))return 0;",
+        "after": "\n                        if(nativeRead&&node->argument<e->argc){C1PERF_WORK(\"guard_self_argument\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_assign",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "                cow=entryRead;",
+        "after": "\n                C1PERF_WORK(\"exec_cow_local\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "                    entryChecked=EVAL_RESUME;",
+        "after": "\n        if(entryChecked==EVAL_RESUME)C1PERF_WORK(\"eval_index\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "               results_local_binding(r,e->name,&result))*nextRead=EVAL_RESUME;",
+        "after": "\n        if(*nextRead==EVAL_RESUME)C1PERF_WORK(\"eval_local_commit\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            } else result=p->value;",
+        "after": "\n            if(e->kind==E_VAR&&local&&entryRead&&f->classic&&!f->compact&&\n               !p->owner_guard&&!p->path_ready&&!game_array_selected(r,e->name)&&\n               (result.kind==V_UNDEFINED||result.kind==V_NUMBER||result.kind==V_VECTOR||\n                result.kind==V_STRING||result.kind==V_LOCALIZED_STRING||result.kind==V_ENTITY||\n                result.kind==V_LEVEL||result.kind==V_ARRAY)&&\n               results_actor_statement(r,task,task->results,entryRead)){\n                if(p->boundary){C1PERF_WORK(\"guard_plain_back\",1);}\n                else if(p->instruction>=0&&p->instruction<r->program->code_count){\n                    int kind=r->program->code[p->instruction].kind;\n                    if(kind==I_MUTATE){C1PERF_WORK(\"guard_plain_mutate\",1);}\n                    else if(kind==I_GAME_SET){C1PERF_WORK(\"guard_plain_store\",1);}\n                    else if(kind==I_FOR){C1PERF_WORK(\"guard_plain_for\",1);}\n                }\n            }"
+      },
+      {
+        "hot": true,
+        "anchor": "R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&entryRead))",
+        "before": "((p->assign_phase==0?C1PERF_WORK(\"guard_call_assign_entry\",1):p->assign_phase==1?C1PERF_WORK(\"guard_call_assign_key\",1):p->assign_phase==3?C1PERF_WORK(\"guard_call_assign_value\",1):C1PERF_WORK(\"guard_call_assign_commit\",1)),",
+        "after": ")"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_guard(r,task,line)||!array_key(",
+        "before": "C1PERF_WORK(\"guard_call_assign_key_check\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "if((!local||!results_local_read(r,entryRead))&&",
+        "after": "(C1PERF_WORK(\"guard_call_assign_final\",1),1)&&"
+      },
+      {
+        "hot": true,
+        "anchor": "                        entryChecked=capture;",
+        "after": "\n                        if(capture){C1PERF_WORK(\"guard_self_store\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_loop",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_return",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "int fence=!local&&(!array||GSC_EVAL_VERIFY);",
+        "after": " if(fence){C1PERF_WORK(\"guard_call_return_in\",1);} if(array){C1PERF_WORK(\"exec_array_return\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!script_return_value_valid(r,&returned,consumed,line))return 0;",
+        "after": " if(fence){C1PERF_WORK(\"guard_call_return_out\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "        *nextRead=results_actor_statement(r,task,state,entryRead);",
+        "after": "\n    if(*nextRead){C1PERF_WORK(\"guard_return_shared\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "push_frame_core",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    if(transfer)*transfer=0;",
+        "after": "\n        if(transfer)C1PERF_WORK(\"eval_script\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(transfer)*transfer=1;",
+        "after": "\n        if(transfer)C1PERF_WORK(\"eval_child\",1);\n"
+      },
+      {
+        "anchor": "        f->compact=GSC_RUNTIME_CALLOC(1,bytes);",
+        "before": "C1PERF_WORK(\"frame_compact_bytes\",bytes); C1PERF_BEGIN(\"VM\",\"frame_compact_calloc\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "            f->classic=classic_frame_take(r);",
+        "before": "C1PERF_WORK(\"frame_classic_reused\",sizeof(*f->classic));"
+      },
+      {
+        "anchor": "            f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));",
+        "before": "C1PERF_WORK(\"frame_classic_bytes\",sizeof(*f->classic)); C1PERF_BEGIN(\"VM\",\"frame_classic_calloc\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "        if(!reusable || !r->verified_function_closure[fn]){",
+        "after": "C1PERF_WORK(\"frame_admission_walk\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "    if(argc>function->argc){rfail(r,line,\"function called with too many parameters\");goto failed;}",
+        "after": "\n    if(!argc&&f->classic){C1PERF_WORK(\"rs_frame_noarg\",function->argc==0);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_return.inc",
+    "name": "r243_pop_with_scope",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": " f=t->frames+t->depth-1;fn=r->program->funcs+f->fn;",
+        "after": "\n{\n if(f->classic&&fn->argc==0){\n  static const unsigned char rsBlank[sizeof(*f->classic)]={0};\n  int rsClean=!f->local_count&&!f->loop_count&&!(memcmp)(f->classic,rsBlank,sizeof(rsBlank));\n  if(fn->end==fn->start){C1PERF_WORK(\"rs_noarg_empty\",rsClean);}\n  else if(fn->end>fn->start&&fn->end-fn->start<=4){C1PERF_WORK(\"rs_noarg_short\",rsClean);}\n  else{C1PERF_WORK(\"rs_noarg_other\",rsClean);}\n }\n}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_frame_storage.inc",
+    "name": "frame_release",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    GSC_RUNTIME_FREE(f->classic);",
+        "before": "    if(f->classic){C1PERF_WORK(\"rs_classic_locals\",f->local_count);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_field_read",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_field_write",
+    "implementation": "state_field_commit",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "        if(!state_receiver_after_entry(r,receiver,line,NULL))return 0;",
+        "after": "\n        C1PERF_WORK(\"eval_store\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_receiver",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "refresh_state_context",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    if (!task->returned_body.serial&&readonly_context_selected(r,task)) {",
+        "before": "    if(task->returned_body.serial){C1PERF_WORK(\"refresh_retained_body\",1);}\n    else if(task->certificate.serial&&task->certificate.current==r->readonly_context.actor_current){C1PERF_WORK(\"refresh_actor\",1);}\n    else if(task->certificate.serial){C1PERF_WORK(\"refresh_other_owner\",1);}\n    else{C1PERF_WORK(\"refresh_ownerless\",1);}\n",
+        "hot": true
+      },
+      {
+        "anchor": "        int read_any = 0;",
+        "before": "        C1PERF_WORK(\"refresh_native_entry\",1);\n",
+        "hot": true
+      },
+      {
+        "anchor": "    if(task->initial_self.kind==V_ENTITY&&!returning_self(r,task,&task->initial_self.entity)) {",
+        "before": "    C1PERF_WORK(\"refresh_slow_frames\",task->depth);\n",
+        "hot": true
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "invoke_builtin_expression",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "invoke_builtin_statement",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_actor_methods.inc",
+    "name": "actor_method_vm_invoke",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "run_entity_event",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_event_payloads.inc",
+    "name": "run_payload_event",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+    "name": "r238_stage_clone",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+    "name": "r238_cow_references_reference",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_open_root",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    ResultsTask *state=task->results;",
+        "after": "\n{\n if(entryChecked&&r->native_readonly_scan==1&&!r->r55_breakdown_scope&&\n    expression>=0&&expression<r->program->expr_count){\n  const Expr *abE=r->program->expr+expression;if(abE->kind==E_NUMBER||abE->kind==E_STRING||abE->kind==E_LOCALIZED_STRING||(abE->kind==E_VAR&&(!r->anim_data_enabled||strcmp(abE->name,\"anim\"))&&(!r->game_array_enabled||strcmp(abE->name,\"game\")))){C1PERF_WORK(\"gs_root_atom\",1);}\n }\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "        if(source!=out)*out=*source;",
+        "after": "\n            C1PERF_WORK(\"gs_root_direct\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_eval_data",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "                *entryRead=results_local_read(r,checked);",
+        "after": "\n                C1PERF_WORK(\"linear_root\",1);\n{\n if(*entryRead&&out==&pending->value&&state->active[frame]&&!pending->boundary&&\n    pending->instruction>=0&&r->program&&pending->instruction<r->program->code_count&&\n    r->program->code&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n  const Instr *abI=r->program->code+pending->instruction;\n  if(expression==abI->expr&&((abI->kind==I_JZ&&(out->kind==V_NUMBER||out->kind==V_STRING))||\n (abI->kind==I_SET&&(f->classic&&!f->compact&&(out->kind==V_UNDEFINED||out->kind==V_NUMBER||\n out->kind==V_STRING||out->kind==V_LOCALIZED_STRING||out->kind==V_VECTOR||\n out->kind==V_ENTITY||out->kind==V_LEVEL))&&!game_array_selected(r,abI->name)))){\n   int abPath=0;\n if(abI->kind==I_SET)for(int abN=0;abN<frame;abN++)if(state->pending[abN].path_ready){abPath=1;break;}\n   if(abPath){C1PERF_WORK(\"gs_tail_path\",1);}\n   else if(abI->kind==I_JZ){C1PERF_WORK(\"gs_tail_jz\",1);}\n   else {C1PERF_WORK(\"gs_tail_set\",1);}\n  }\n }\n}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_reduce",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    if(RESULTS_LINEAR&&step==RESULTS_ATOM_READY&&!flow_budget(r,budget,line))return 0;",
+        "after": "\n    if(RESULTS_LINEAR&&step==RESULTS_ATOM_READY){C1PERF_WORK(\"linear_operand\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_operand",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    ResultsTask *s=task->results;",
+        "after": "\n    C1PERF_WORK(\"gs_operand_tried\",1);"
+      },
+      {
+        "anchor": "            const Value *source=slot;",
+        "before": "            {\n                C1PERF_WORK(\"gs_operand_direct\",1);\n                if(destination>=0){C1PERF_WORK(\"gs_operand_argument\",1);}\n                else if(destination==-3){C1PERF_WORK(\"gs_operand_receiver\",1);}\n                else if(destination==-2){C1PERF_WORK(\"gs_operand_b\",1);}\n                else{C1PERF_WORK(\"gs_operand_a\",1);}\n                if(r->program->expr[expression].kind==E_VAR){C1PERF_WORK(\"gs_operand_var\",1);}\n            }\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_node_push",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_clear_statement",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    state->active[frame]=0;",
+        "before": "{\n static const unsigned char rsZero[sizeof(ResultsPending)]={0};\n if(!state->active[frame]){\n  C1PERF_WORK(\"rs_implicit_zero\",!(memcmp)(p,rsZero,sizeof(*p)));\n }else if(!p->boundary&&!p->argument&&!p->key_index){\n  size_t rsFrom=offsetof(ResultsPending,owner);\n  size_t rsTo=p->value.kind==V_UNDEFINED?offsetof(ResultsPending,args):offsetof(ResultsPending,value);\n  int rsClear=!(memcmp)((const unsigned char *)p+rsFrom,rsZero,rsTo-rsFrom)&&\n              !(memcmp)(&p->loop,rsZero,sizeof(p->loop));\n  if(p->value.kind==V_UNDEFINED){C1PERF_WORK(\"rs_args_none\",rsClear);}\n  else{C1PERF_WORK(\"rs_args_value\",rsClear);}\n }\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    state->active[frame]=0;",
+        "after": "\n    if(freshKind==I_SET||freshKind==I_JZ||freshKind==I_EMPTY||\n       freshKind==I_JUMP||freshKind==I_BREAK||freshKind==I_CONTINUE){\n        size_t rsWas=offsetof(ResultsPending,args)+offsetof(ResultsPending,ancestors)-offsetof(ResultsPending,loop);\n        int rsValue=freshKind==I_SET||freshKind==I_JZ;\n        C1PERF_WORK(\"rs_fresh_value\",rsValue);\n        C1PERF_WORK(\"rs_fresh_zero_saved\",rsWas-sizeof(p->instruction)-(rsValue?sizeof(p->value):0));\n    }"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "readonly_context_selected",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "readonly_receivers_live",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_readonly_guards",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_receiver_after_entry",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_field_value",
+    "implementation": "state_field_value_read",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    index=state_field_index(r,receiver,name);",
+        "before": "    if(receiver->kind==V_ENTITY){C1PERF_WORK(\"field_dynamic_entity\",1);}\n"
+      }
+    ]
+  }
+]

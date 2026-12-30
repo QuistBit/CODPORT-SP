@@ -199,7 +199,7 @@ typedef struct {
 	// reliable messages received from server
 	int serverCommandSequence;
 	int lastExecutedServerCommand;              // last server command grabbed or executed with CL_GetServerCommand
-	char serverCommands[MAX_RELIABLE_COMMANDS][MAX_TOKEN_CHARS];
+	char serverCommands[MAX_SERVER_COMMANDS][MAX_TOKEN_CHARS];
 
 	// file transfer from server
 	fileHandle_t download;

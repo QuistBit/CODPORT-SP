@@ -1,0 +1,95 @@
+{
+  "grenade_then_dobj": [
+    {
+      "patch": "noncapsule-world-sight.patch",
+      "applied": true
+    },
+    {
+      "patch": "noncapsule-entity-sight.patch",
+      "applied": true
+    },
+    {
+      "patch": "noncapsule-server-sight.patch",
+      "applied": true
+    },
+    {
+      "patch": "paired-grenade-arc.patch",
+      "applied": true
+    },
+    {
+      "patch": "grenade-map-hints.patch",
+      "applied": true
+    },
+    {
+      "patch": "prepared-grenade-actor.patch",
+      "applied": true
+    },
+    {
+      "patch": "native-grenade-creation.patch",
+      "applied": true
+    },
+    {
+      "patch": "dobj-box-trace.patch",
+      "applied": true
+    },
+    {
+      "patch": "server-model-collision-owner.patch",
+      "applied": true
+    },
+    {
+      "patch": "dobj-bulk-pose.patch",
+      "applied": true
+    },
+    {
+      "patch": "server-dobj-frame-work.patch",
+      "applied": true
+    },
+    {
+      "patch": "paired-dobj-physical-pose.patch",
+      "applied": true
+    },
+    {
+      "patch": "physical-dobj-location-trace.patch",
+      "applied": true
+    }
+  ],
+  "dobj_then_grenade": [
+    {
+      "patch": "dobj-box-trace.patch",
+      "applied": true
+    },
+    {
+      "patch": "server-model-collision-owner.patch",
+      "applied": true
+    },
+    {
+      "patch": "dobj-bulk-pose.patch",
+      "applied": true
+    },
+    {
+      "patch": "server-dobj-frame-work.patch",
+      "applied": true
+    },
+    {
+      "patch": "paired-dobj-physical-pose.patch",
+      "applied": true
+    },
+    {
+      "patch": "physical-dobj-location-trace.patch",
+      "applied": true
+    },
+    {
+      "patch": "grenade queue with context",
+      "applied": true
+    }
+  ],
+  "touched_files": 55,
+  "grenade_files_compared_with_E0353": 28,
+  "shared_changed_paths": [
+    "src/game/g_local.h",
+    "src/game/g_syscalls.c",
+    "src/server/server.h",
+    "src/server/sv_game.c"
+  ],
+  "identical_final_files": true
+}

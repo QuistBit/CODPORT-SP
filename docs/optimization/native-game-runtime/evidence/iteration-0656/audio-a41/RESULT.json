@@ -1,0 +1,340 @@
+{
+  "inputs": [
+    {
+      "name": "cg_cod1_turret_actor.inc",
+      "sha256": "31507b312301c031786b9dd52b7aebb2ae5bae9127b46eb13e3fd215fd7b4f63"
+    },
+    {
+      "name": "cg_ents.c",
+      "sha256": "02bba6a5f6644604f8161ee795b4ab56d0a03a18beb8e5ee567244115fe74d20"
+    },
+    {
+      "name": "cg_cod1_face_unmounted_actor.inc",
+      "sha256": "9ab4e8bfe0f111a94fbaf41599c77f1b58c21ff3db3b3c2a63077c73f11a3ef7"
+    },
+    {
+      "name": "cg_cod1_shared_client_frame.inc",
+      "sha256": "fcb86a586c01f3c6b6c2207616739076574a8bda6adc8b7136e28f83cae5495a"
+    },
+    {
+      "name": "cg_cod1_source_pose.inc",
+      "sha256": "a268d7af35fea986f00513bff8c0930579ca4e1845d3ba3e3ae23dca57790325"
+    },
+    {
+      "name": "cg_cod1_anim_profile32.inc",
+      "sha256": "3e814cffd53f7da90564096a5ac11d70f180eba88cb4c43466c1f555c7cbd93b"
+    },
+    {
+      "name": "cod1_actor_source_pose14.h",
+      "sha256": "e898d813183f380b5d630636c73d44bdd891a12d9ecaabb9dc52110b1d6202b5"
+    },
+    {
+      "name": "cod1_actor_source_pose_payload14.h",
+      "sha256": "b88536202e6b762a88bf625e64040ee9ef45096b0597e60d12ca32399529dfbb"
+    },
+    {
+      "name": "cod1_actor_sparse_tree14.h",
+      "sha256": "3022efdee3ec78ca100447facd8804c360d476e31a963e5c7a99905e3052f5ce"
+    },
+    {
+      "name": "cg_snapshot.c",
+      "sha256": "0ef30e453f2f2772f989e3968450d12790611dba308f7104a99d63662f061b1b"
+    },
+    {
+      "name": "cg_view.c",
+      "sha256": "a9f3de725dbfe630abeaddd8df245fb35ac232880c5897b696dc283816034d35"
+    },
+    {
+      "name": "cg_syscalls.c",
+      "sha256": "d9a9036f58cf6801ca4ba8c4ea90a584c85deb0645cd5c1c387cfa9da1e38c91"
+    },
+    {
+      "name": "cl_cgame.c",
+      "sha256": "221075d1cbe64182cb9d0e4adaec62b4e62f618ca212f771d51cde8feea2bb16"
+    },
+    {
+      "name": "tr_cod1_turret_actor_submission.inc",
+      "sha256": "5d4ee06e6ed2133fc0722e2f33f31aa4a1e344986a8a98f11b70d7cd29627b6d"
+    },
+    {
+      "name": "inputs.json",
+      "sha256": "d3c4559cd0a07d13efc15f2638e03a30eaecadecd574a137320daf14e52a9b9d"
+    },
+    {
+      "name": "cgame-inputs.json",
+      "sha256": "b9892595e8e1570efc1c8b01b7638389c762965c146d8ef6541b23144c4c36ff"
+    },
+    {
+      "name": "RESULT.json",
+      "sha256": "7d47e37d3bdebe02e44e6d869948c90de1f5905e2f3b261962f1f8c7b01d0bda"
+    },
+    {
+      "name": "cl.rsp",
+      "sha256": "a10af553384265fb15b4042c0fc7519b26fd01ac6e74b23e99d679aed6a6e78f"
+    },
+    {
+      "name": "training38.pyz",
+      "sha256": "294801c8eb7d3db8b2952fa530275bcbe9c02ad3acb2b77a5fa3ff75291c1c9f"
+    },
+    {
+      "name": "link38.pyz",
+      "sha256": "dd411fe04f8fc432c6324fbc534752c583a5f8274ae8221cc402b9aa76c80995"
+    },
+    {
+      "name": "synthetic.txt",
+      "sha256": "a72e0c1d14ab55794fb28afae8207860ea55b4ef82762281f318b38307f4b363"
+    },
+    {
+      "name": "accept.log",
+      "sha256": "1f9a0b51f6b7cf4c8695f3e314efe1cae3f2b9c6de540a6e9794463acb9f6ad6"
+    },
+    {
+      "name": "RESULT.json",
+      "sha256": "ed641ecd4a4929bf35e23364b1ed60d1cd62d09f33c300bf78aca6d2eede5671"
+    },
+    {
+      "name": "renderer-inputs.json",
+      "sha256": "aeef7129639837542b16af089849f2c9942edd0269d840322ee8d7f077defae2"
+    }
+  ],
+  "reader": {
+    "name": "sequence41-v4.pyz",
+    "sha256": "c6162e30a959136ee9415e80062bef58e639ca91d0e32400e1e9fcd39adc15a2"
+  },
+  "checks": {
+    "synthetic": true,
+    "refusals": 76,
+    "submits": 42,
+    "clock": {
+      "concurrent_owner_frames": {
+        "7": 6
+      },
+      "tested_boundaries": 2,
+      "conditional_cautions": [
+        [
+          1,
+          "A30_edge"
+        ],
+        [
+          4,
+          "at_next_snapshot"
+        ]
+      ]
+    }
+  },
+  "E0658": {
+    "interval": "ec034e1a61122e9484d5705d50a433be30b97460e34bc9fdfa1e2d4404b6974b",
+    "owners": {
+      "141": {
+        "submits": 66,
+        "ordinal_ranges": {
+          "229": [
+            1365,
+            1391
+          ],
+          "273": [
+            1390,
+            1404
+          ],
+          "276": [
+            1854,
+            1879
+          ]
+        },
+        "overlap": [
+          1390,
+          1391
+        ],
+        "ticks273": 14
+      },
+      "220": {
+        "submits": 79,
+        "ordinal_ranges": {
+          "229": [
+            1305,
+            1334
+          ],
+          "273": [
+            1333,
+            1348
+          ],
+          "276": [
+            1780,
+            1814
+          ]
+        },
+        "overlap": [
+          1333,
+          1334
+        ],
+        "ticks273": 15
+      },
+      "221": {
+        "submits": 78,
+        "ordinal_ranges": {
+          "229": [
+            1318,
+            1347
+          ],
+          "273": [
+            1346,
+            1361
+          ],
+          "276": [
+            1794,
+            1827
+          ]
+        },
+        "overlap": [
+          1346,
+          1347
+        ],
+        "ticks273": 15
+      },
+      "222": {
+        "submits": 65,
+        "ordinal_ranges": {
+          "229": [
+            1361,
+            1388
+          ],
+          "273": [
+            1387,
+            1400
+          ],
+          "276": [
+            1843,
+            1867
+          ]
+        },
+        "overlap": [
+          1387,
+          1388
+        ],
+        "ticks273": 13
+      },
+      "223": {
+        "submits": 66,
+        "ordinal_ranges": {
+          "229": [
+            1365,
+            1391
+          ],
+          "273": [
+            1390,
+            1404
+          ],
+          "276": [
+            1846,
+            1871
+          ]
+        },
+        "overlap": [
+          1390,
+          1391
+        ],
+        "ticks273": 14
+      },
+      "224": {
+        "submits": 76,
+        "ordinal_ranges": {
+          "229": [
+            1335,
+            1362
+          ],
+          "273": [
+            1361,
+            1377
+          ],
+          "276": [
+            1810,
+            1842
+          ]
+        },
+        "overlap": [
+          1361,
+          1362
+        ],
+        "ticks273": 16
+      },
+      "225": {
+        "submits": 71,
+        "ordinal_ranges": {
+          "229": [
+            1342,
+            1369
+          ],
+          "273": [
+            1368,
+            1383
+          ],
+          "276": [
+            1828,
+            1856
+          ]
+        },
+        "overlap": [
+          1368,
+          1369
+        ],
+        "ticks273": 15
+      }
+    },
+    "proof": {
+      "all_v29_totals": [
+        24576,
+        11955,
+        12621,
+        61773,
+        115551696,
+        12621,
+        12621,
+        1411743,
+        13762,
+        13762,
+        10814,
+        1209620,
+        13762,
+        13762,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "all_owner_windows": 389,
+      "closed_normal_path": true,
+      "unique_first_reads": 486,
+      "tracked_pose_reads": 920,
+      "tracked_build_bounds": [
+        486,
+        716
+      ]
+    },
+    "clock": {
+      "concurrent_owner_frames": {
+        "1": 35,
+        "2": 72,
+        "3": 63,
+        "4": 17,
+        "5": 13
+      },
+      "tested_boundaries": 163,
+      "conditional_cautions": []
+    },
+    "tracked": 501,
+    "both": 394,
+    "blends": 419,
+    "other_v29": 13261
+  },
+  "private_output": {
+    "name": "E0658v4.log",
+    "sha256": "e4a293337bbbe5d3691f519c5d168e9aae5acfbc273716b6276835720dc280bb"
+  },
+  "returns": {
+    "pack4": 0,
+    "fixture4": 0,
+    "E0658v4": 0,
+    "evidence": 0
+  }
+}

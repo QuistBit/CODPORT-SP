@@ -1,0 +1,11 @@
+# E0044 independent source review
+
+Source clear for native validation. The only production change is one inserted line in `R243MoveDeltaSessionCatalogCurrent` in `move-delta-session.inc`. Removing that exact CRLF line restores the entire original 6,233-byte file; its normalized bytes equal parent `55ebfe5ed75df0c6fe2cd614bfd23b8906633708`. Candidate: 6,428 bytes, SHA256 `be2630c1180acbdacb4a2ae39fd8fc49ad32c696ee306010c39eef365ca6627c`, source tree `e370a91fbdd0a1867ff5d4a0568aaa389c631a68`.
+
+With copied map names, the function searches those immutable Session-owned names using `f->seal.q.tree`. Without that profile, the historical three-name ternary remains byte-for-byte unchanged. The initial request/seal/currentness condition, nonempty equal counts, every entry extraction and full entry comparison, and final currentness call all remain byte-for-byte unchanged. There are no additional external callbacks. Catalog count/entry accessors are pure reads; the Session busy guard prevents reentrant unload/destroy from freeing owned catalogs.
+
+The proposed diagnostic provider must use the actual VM/Session query transport and actual catalog matcher, record its result, then always return zero. The VM must refuse with no delta/vector output. A callback may mutate a provider-owned initially canonical request copy; the new named branch still resolves the actual immutable sealed request tree. It does not execute or grant authority to the mutated copy. Tests must not write private VM/Session/Game fields or fabricate Actor/MapReady/world readiness. The planned 24 groups per backend / 48 per build / 192 across four builds remain subject to frozen fixture and native acceptance.
+
+Entry equality compares ordinal, parent, flags, source offset and name. It intentionally excludes independent parser identity and catalog tree text; mismatch probes must change entry metadata or count. The unchanged GAME provider still permits only generic_human and its existing decoded bank/fences. This patch establishes a metadata-routing prerequisite. Real new-tree GAME loading, Actor lifecycle, delta sampling, full ticks/campaign and performance remain unaccepted.
+
+No edits to production or compiled inputs, and no native jobs, were performed by this reviewer. Exact pins and byte proofs are in [source-review.json](source-review.json).

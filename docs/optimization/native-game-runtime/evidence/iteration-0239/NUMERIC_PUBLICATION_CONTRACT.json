@@ -1,0 +1,36 @@
+{
+  "status": "NUMERIC_NATIVE_RESULT_PUBLICATION_MATCHED_BOUNDED",
+  "AddFloat": {
+    "API_index": 18,
+    "GAME_slot": "0x200e9980",
+    "entry": "0x46a5a0",
+    "bytes": 24,
+    "ABI": "cdecl one raw binary32 DWORD at ESP+4; caller cleanup; no x87/SSE conversion",
+    "tag": 4,
+    "payload": "exact supplied32bits, including signed zero/subnormal/infinity/qNaN/sNaN"
+  },
+  "AddInteger": {
+    "API_index": 17,
+    "GAME_slot": "0x200e997c",
+    "entry": "0x46a580",
+    "bytes": 24,
+    "tag": 5,
+    "payload": "exact signed int32 bit pattern; not a float conversion"
+  },
+  "push": {
+    "entry": "0x468f50",
+    "bytes": 316,
+    "cell_bytes": 8,
+    "input_count": "0xA6CEF8 consumed to0 before output reservation",
+    "top": "0xA6CF90",
+    "output_count": "0xA6CFD4 increment once",
+    "limit": "0xA68E68 inclusive valid top; native fatal call remains outside runtime domain",
+    "switch_table": "0x46908c",
+    "numeric_tag4_target": "0x469035",
+    "numeric_tag5_target": "0x469035"
+  },
+  "dynamic_scope": "numeric-only input counts0/1/3, valid last-cell stack bound, two output positions,12declared masked PC/RC profiles; opaque string/vector/object release and fatal overflow NOT executed/accepted",
+  "production_comparison": "unchanged E0079 randomfloat result constructor uses raw-bit memcpy; actual scalar_integer preserves exact signed32 apart from cached float; actual compact pack/read retains payload/tag. Nonfinite publication is not a new randomfloat input/domain grant",
+  "decision": "MATCH; no production correction or ABI/FP policy change justified",
+  "performance_claim": false
+}

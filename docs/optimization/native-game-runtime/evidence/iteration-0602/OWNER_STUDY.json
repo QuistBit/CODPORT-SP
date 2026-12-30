@@ -1,0 +1,234 @@
+{
+  "baseline": {
+    "actual_inputs": {
+      "bytes": 106759,
+      "sha256": "901632d987f6b5dffdd7be213ac21b82b8968a537c27fd06887339c6b44dc4a1"
+    },
+    "binary": {
+      "bytes": 4491264,
+      "sha256": "aa04f38b290b3669d3f59ad4b127041b5073080aeed9fa06ce52c5fd602f0536"
+    },
+    "calls": {
+      "bytes": 1200,
+      "sha256": "848a1de64fb76c86ff7e36fcaa7ef185eca8c32eb967e83496cd805455b36cbe"
+    },
+    "checks": [
+      {
+        "fields": 256,
+        "full_checks": 16,
+        "nodes": 5,
+        "refs": 0,
+        "storage": 1905944,
+        "task": 503344
+      },
+      {
+        "fields": 256,
+        "full_checks": 32,
+        "nodes": 5,
+        "refs": 1,
+        "storage": 1905944,
+        "task": 503344
+      },
+      {
+        "fields": 8192,
+        "full_checks": 144,
+        "nodes": 2048,
+        "refs": 8,
+        "storage": 5524760,
+        "task": 503344
+      },
+      {
+        "fields": 512,
+        "full_checks": 144,
+        "nodes": 1057,
+        "refs": 8,
+        "storage": 2022680,
+        "task": 503344
+      }
+    ],
+    "controlled": {
+      "bench.c": {
+        "bytes": 896,
+        "sha256": "44c6250b854896c92c8829ad750c5896845cc70d3ade85c985b0a999a6ca294a"
+      },
+      "context.c": {
+        "bytes": 19477,
+        "sha256": "51d1f19c117305eeaa1a6792cd847210382208846a39d7d2633f5e9b98badff3"
+      },
+      "probe.c": {
+        "bytes": 422,
+        "sha256": "798f26317f3bf1f4fdfeb31db6f6ba06e91f4d6d5d22ef314b0dab266fa2d0d4"
+      },
+      "session.c": {
+        "bytes": 4575,
+        "sha256": "d08f41d953374fe1016530d7aa853fc44c44b21e777fe6ef8f454e912c3045e5"
+      },
+      "vm.c": {
+        "bytes": 3779,
+        "sha256": "e177892d02c7c161e8f7e5258aab9c77d3e276954d77c6d1720c973d51287ccc"
+      }
+    },
+    "foreign": [
+      [
+        1,
+        0,
+        4,
+        16
+      ],
+      [
+        1,
+        1,
+        1,
+        2
+      ],
+      [
+        2,
+        0,
+        4,
+        16
+      ],
+      [
+        2,
+        1,
+        1,
+        3
+      ],
+      [
+        3,
+        0,
+        4,
+        16
+      ],
+      [
+        3,
+        1,
+        1,
+        4
+      ],
+      [
+        4,
+        0,
+        1,
+        4
+      ],
+      [
+        4,
+        1,
+        1,
+        4
+      ],
+      [
+        5,
+        0,
+        16,
+        16
+      ],
+      [
+        5,
+        1,
+        3,
+        3
+      ]
+    ],
+    "input_count": 791,
+    "logs": {
+      "context": {
+        "bytes": 659921,
+        "sha256": "5096a590163c33cdf82439506bd3cc3d41b7806e5b31e252ad0ecc2ef7628a37"
+      },
+      "correct": {
+        "bytes": 756,
+        "sha256": "d49619dcd88a9065a32287e32e5095e87c3c4e2157893a56b1123b91aae82a7b"
+      },
+      "link": {
+        "bytes": 73,
+        "sha256": "d3d74e217ef0fe077b345d837afa2eb875874c60691b059a198fd870cdcef930"
+      },
+      "short": {
+        "bytes": 597,
+        "sha256": "d7069b8f39e26d3bfb7368ca46a8aeff62949629ae979532bafc7e0a56b53f80"
+      },
+      "vm": {
+        "bytes": 1360,
+        "sha256": "6ebcd31e7011403850dc37e718b860689b45703155caec9f238c948bdf9c8e3a"
+      }
+    },
+    "native_comparison": {
+      "calls": 300,
+      "failures": 75,
+      "stale": 10,
+      "states": 35
+    },
+    "objects": {
+      "bench.obj": {
+        "bytes": 4562,
+        "sha256": "8cef16f4e43ecbe0cec9418db157ca193ac8aff10a8131119eee2e29ef6ccdd0"
+      },
+      "context.obj": {
+        "bytes": 731371,
+        "sha256": "ab34318c58cd8593a3afef564ce830c04921a820434d02db848ce46200c854d2"
+      },
+      "probe.obj": {
+        "bytes": 2763299,
+        "sha256": "44fb9729b45b4b9a07885bcf6587eebdad5198ccdea6775d789d744b2cc49a51"
+      },
+      "session.obj": {
+        "bytes": 899298,
+        "sha256": "01f0f4d5bef00e74cefb559ddab224d993e1f62f9a5adc3b0bc156c67b48acfc"
+      },
+      "vm.obj": {
+        "bytes": 2038603,
+        "sha256": "c5edbca4e875a45385e8d57783c0a41651c4b21faaa48f69b51d2a10c3d1bda6"
+      }
+    },
+    "scope": "Five-node controlled world. One retained task, one classic local frame, one Results record. Synthetic Session entry, actor liveness and ENGINE answers.",
+    "timing_accepted": false,
+    "warnings": {
+      "C4005": 1,
+      "C4090": 2,
+      "C4101": 7,
+      "C4102": 2070,
+      "C4405": 1,
+      "C5287": 2
+    }
+  },
+  "dependencies": {
+    "bytes": 6170,
+    "sha256": "a4f2b61199c633eba7f3d2c078c224bdfa6e337ea4f6a8f3ca8d96a724b224ed"
+  },
+  "experiment": "E0604",
+  "harness": {
+    "bench.c": {
+      "bytes": 896,
+      "sha256": "44c6250b854896c92c8829ad750c5896845cc70d3ade85c985b0a999a6ca294a"
+    },
+    "context.c": {
+      "bytes": 19477,
+      "sha256": "51d1f19c117305eeaa1a6792cd847210382208846a39d7d2633f5e9b98badff3"
+    },
+    "objects.rsp": {
+      "bytes": 2362,
+      "sha256": "e6448b77e5b67306361459994c321fd8ff3a4e059407a7a26edf00758ee068b2"
+    },
+    "probe.c": {
+      "bytes": 422,
+      "sha256": "798f26317f3bf1f4fdfeb31db6f6ba06e91f4d6d5d22ef314b0dab266fa2d0d4"
+    },
+    "run.cmd": {
+      "bytes": 1516,
+      "sha256": "f05f16f66dd0c89b7a61e550a49df5ba8d663b7d7cec8803ee5d7286fef83340"
+    },
+    "session.c": {
+      "bytes": 4575,
+      "sha256": "d08f41d953374fe1016530d7aa853fc44c44b21e777fe6ef8f454e912c3045e5"
+    },
+    "vm.c": {
+      "bytes": 3779,
+      "sha256": "e177892d02c7c161e8f7e5258aab9c77d3e276954d77c6d1720c973d51287ccc"
+    }
+  },
+  "source_set": {
+    "bytes": 247062,
+    "sha256": "6e59aad8825bff40dc42512a29d49fcd0cb1dc65519f25d11a967d0b9fb711f6"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "delegate": "0x20041a50",
+  "field_row": "0x200899a4",
+  "offset": "0x1164",
+  "type": 6,
+  "custom_setter": "0x2005b830",
+  "custom_getter": "0x0",
+  "cases": {
+    "null": {
+      "script_entity_pushes": [],
+      "field_unchanged": true
+    },
+    "missile": {
+      "script_entity_pushes": [
+        [
+          99,
+          0
+        ]
+      ],
+      "field_unchanged": true
+    },
+    "other_entity": {
+      "script_entity_pushes": [
+        [
+          112,
+          0
+        ]
+      ],
+      "field_unchanged": true
+    },
+    "entity_slot_zero": {
+      "script_entity_pushes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "field_unchanged": true
+    },
+    "write_refused": {
+      "script_error": true,
+      "field_unchanged": true
+    }
+  }
+}

@@ -8,7 +8,14 @@ static int C1TW_Valid(const entityState_t *s,int snapshotTime) {
  if(!s||s->cod1TurretVersion!=COD1_TURRET_WIRE_VERSION||s->number<0||s->number>=MAX_GENTITIES||
     (!s->cod1TurretEpochLo&&!s->cod1TurretEpochHi)||!s->cod1TurretGeneration||
     s->cod1TurretTick<0||s->cod1TurretTick>snapshotTime||s->eType!=ET_GENERAL||
-    s->modelindex<1||s->modelindex>=MAX_MODELS||s->pos.trType!=TR_STATIONARY||s->apos.trType!=TR_STATIONARY)return 0;
+    s->modelindex<1||s->modelindex>=MAX_MODELS||s->pos.trType!=s->apos.trType)return 0;
+ /* A structural link publishes both bases together. Keep the current
+  * sample authoritative for rendering, sound and the mounted DObj pair.
+  * Neither velocity nor an independent trajectory clock belongs to it. */
+ if(s->pos.trType==TR_INTERPOLATE){
+  if(s->pos.trTime||s->apos.trTime||s->pos.trDuration||s->apos.trDuration)return 0;
+  for(k=0;k<3;k++)if(s->pos.trDelta[k]!=0||s->apos.trDelta[k]!=0)return 0;
+ }else if(s->pos.trType!=TR_STATIONARY)return 0;
  for(k=0;k<3;k++)if(!(s->cod1TurretAngles[k]>=-3600&&s->cod1TurretAngles[k]<=3600)||
     !(s->pos.trBase[k]>=-1000000&&s->pos.trBase[k]<=1000000)||
     !(s->apos.trBase[k]>=-3600&&s->apos.trBase[k]<=3600))return 0;

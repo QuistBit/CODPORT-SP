@@ -49,12 +49,60 @@ static void check_projection(const c1ast14Bank_t *bank,const unsigned char lane[
     projections++;
 }
 
+static void check_full_tree(c1ast14Bank_t *bank,int usePacked){
+    c1ast14Node_t tree[34];
+    c1ab14Accumulator_t out[BONES],ref[BONES],canary[BONES];
+    unsigned char lane[128]={0};
+    unsigned i,count=bank->count;
+    c1ab14Clip_t *clip=usePacked?&packed[0].clip:&unpacked[0];
+    uint32_t infinity=0x7f800000u;
+    float saved=clip->bone[0].t[0][0];
+    for(i=0;i<BONES;i++)lane[i]=(unsigned char)(i+1);
+    /* Full trees accept a forward parent. Compact inputs are parent-first.
+     * Moving a branch in storage cannot change the descending blend order. */
+    CHECK(C1AST14_SampleBones(bank,nodes,7,lane,BONES,ref,BONES));
+    memcpy(tree,nodes,sizeof(nodes));
+    tree[1]=nodes[6];tree[6]=nodes[1];
+    tree[3].parent=tree[5].parent=6;
+    CHECK(C1AST14_Sample(bank,tree,7,out,BONES));
+    CHECK(!memcmp(out,ref,sizeof(out)));
+    CHECK(!C1AST14_SampleBones(bank,tree,7,lane,BONES,out,BONES));
+    /* A chain forwards the inherited weight. At depth 32 the pre-clip
+     * initialization call has no leaves and must return cleared channels. */
+    tree[0]=(c1ast14Node_t){0,-1,-1,1,0};
+    for(i=1;i<34;i++)tree[i]=(c1ast14Node_t){i,(int)i-1,-1,.3f,0};
+    bank->count=0;memset(out,0xa7,sizeof(out));memset(ref,0,sizeof(ref));
+    CHECK(C1AST14_Node(bank,tree,33,0,1,out,1,1,0));
+    CHECK(!memcmp(out,ref,sizeof(ref)));
+    CHECK(!C1AST14_Node(bank,tree,34,0,1,out,1,1,0));
+    bank->count=count;
+    tree[32].leaf=0;
+    CHECK(C1AST14_Sample(bank,tree,33,out,BONES));
+    tree[1].leaf=0;
+    CHECK(C1AST14_Sample(bank,tree,2,ref,BONES));
+    CHECK(!memcmp(out,ref,sizeof(out)));
+    tree[1].leaf=tree[32].leaf=-1;tree[33].leaf=0;
+    memset(out,0x21,sizeof(out));memcpy(canary,out,sizeof(out));
+    CHECK(!C1AST14_Sample(bank,tree,34,out,BONES));
+    /* A second active leaf must reject a nonfinite input left by the
+     * first one. No result or unused track may be overwritten on refusal. */
+    tree[1]=(c1ast14Node_t){3,0,0,.4f,0};
+    tree[2]=(c1ast14Node_t){1,0,0,.6f,0};
+    memcpy(&clip->bone[0].t[0][0],&infinity,4);
+    CHECK(!C1AST14_Sample(bank,tree,3,out,BONES));
+    clip->bone[0].t[0][0]=saved;
+    CHECK(!memcmp(out,canary,sizeof(out)));
+    CHECK(!C1AST14_Sample(bank,tree,3,(c1ab14Accumulator_t*)bank->clip[2]->bone[1].ti,BONES));
+    CHECK(C1AST14_Sample(bank,tree,3,out,BONES));
+}
+
 static void exercise(c1ast14Bank_t *bank,int usePacked){
     static const float phases[]={0,.125f,.49999997f,.99999994f,1};
     c1ab14Accumulator_t out[8],before[8];unsigned i,j;
     unsigned char lane[128]={0};
     c1ab14Clip_t *clip;
     create_bank(bank,usePacked);
+    check_full_tree(bank,usePacked);
     for(i=0;i<5;i++){
         for(j=0;j<7;j++)if(nodes[j].leaf>=0)nodes[j].phase=phases[(i+j)%5];
         for(j=0;j<BONES;j++){lane[j]=1;check_projection(bank,lane,1);lane[j]=0;}

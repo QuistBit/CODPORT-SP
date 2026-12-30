@@ -30,6 +30,7 @@ If you have questions concerning this license or the applicable additional terms
 // active (after loading) gameplay
 
 #include "cg_local.h"
+#include "cg_cod1_render_test.h"
 #include "cg_r241_frame_trace.h"
 #include "../ui/ui_shared.h"
 
@@ -2645,6 +2646,10 @@ CG_Draw2D
 #include "cg_cod1_objective_state.h"
 #include "../game/bg_cod1_turret_actor_wire.h"
 #include "cg_cod1_hud.h"
+void CG_RenderTestLabel(float x,float y,const char *text,float scale) {
+	if (CodHud_Init()) CodHud_Text(x,y,text,scale);
+}
+#include "cg_cod1_render_hud.inc"
 #include "cg_cod1_prompts.h"
 #include "cg_cod1_objectives.h"
 /* Crosshair trace includes scenery and other bodies. Stationary training
@@ -2983,5 +2988,6 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 	// draw status bar and other floating elements
     CG_R241TraceHudBegin();
 	CG_Draw2D();
+	if (cg_renderTestActive && cg_draw2D.integer) CG_RenderTestOverlay();
     CG_R241TraceHudEnd();
 }

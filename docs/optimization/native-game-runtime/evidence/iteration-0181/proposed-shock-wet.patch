@@ -1,0 +1,392 @@
+diff --git a/src/cgame/cg_cod1_shock_sound.inc b/src/cgame/cg_cod1_shock_sound.inc
+index 672aecf..b82e91a 100644
+--- a/src/cgame/cg_cod1_shock_sound.inc
++++ b/src/cgame/cg_cod1_shock_sound.inc
+@@ -2 +2 @@
+-static c1sxSource_t sxCGSource;static int sxCGOwned,sxCGPrevious;static uint64_t sxCGGeneration=1;static c1sxSource_t sxCGBlocked;
++static c1sxSource_t sxCGSource,sxCGWetSource;static int sxCGOwned,sxCGWetOwned,sxCGPrevious;static uint64_t sxCGGeneration=1;static c1sxSource_t sxCGBlocked;
+@@ -4,3 +4,3 @@ static int SXCG_Source(c1sxSource_t*out){c1sxSource_t q;c1sxRecord_t r;const cha
+-static void SXCG_Request(c1sxRequest_t*q,const c1sxSource_t*source,unsigned operation){unsigned i;memset(q,0,sizeof(*q));q->version=C1SX_VERSION;q->bytes=sizeof(*q);q->operation=operation;q->source=*source;q->now=cg.time;q->mix.version=C1NV_VERSION;q->mix.bytes=sizeof(q->mix);memcpy(q->mix.marker,source->resource.bank,49);for(i=0;i<10;i++)q->mix.targets[i]=1;}
+-void CG_Cod1ShockSoundReset(void){c1sxRequest_t q;c1sxSource_t old=sxCGSource;int owned=sxCGOwned;
+- if(sxCGGeneration!=UINT64_MAX)++sxCGGeneration;sxCGOwned=0;memset(&sxCGSource,0,sizeof(sxCGSource));memset(&sxCGBlocked,0,sizeof(sxCGBlocked));sxCGPrevious=0;
++static void SXCG_Request(c1sxRequest_t*q,const c1sxSource_t*source,unsigned operation){unsigned i;memset(q,0,sizeof(*q));q->version=C1SX_VERSION;q->bytes=sizeof(*q);q->operation=operation;q->source=*source;memcpy(q->room,"generic",8);q->now=cg.time;q->mix.version=C1NV_VERSION;q->mix.bytes=sizeof(q->mix);memcpy(q->mix.marker,source->resource.bank,49);for(i=0;i<10;i++)q->mix.targets[i]=1;}
++void CG_Cod1ShockSoundReset(void){c1sxRequest_t q;c1sxSource_t old=sxCGSource,wet=sxCGWetSource;int owned=sxCGOwned,wetOwned=sxCGWetOwned;uint64_t reset;
++ if(sxCGGeneration!=UINT64_MAX)++sxCGGeneration;reset=sxCGGeneration;sxCGOwned=sxCGWetOwned=0;memset(&sxCGWetSource,0,sizeof(sxCGWetSource));memset(&sxCGSource,0,sizeof(sxCGSource));memset(&sxCGBlocked,0,sizeof(sxCGBlocked));sxCGPrevious=0;
+@@ -7,0 +8 @@ void CG_Cod1ShockSoundReset(void){c1sxRequest_t q;c1sxSource_t old=sxCGSource;in
++ if(reset==sxCGGeneration&&wetOwned){SXCG_Request(&q,&wet,C1SX_WET_CLEAR);(void)trap_Cod1ShockCommand(&q);}
+@@ -9 +10 @@ void CG_Cod1ShockSoundReset(void){c1sxRequest_t q;c1sxSource_t old=sxCGSource;in
+-static void CG_Cod1ShockSoundFrame(void){c1sxSource_t source,after;c1sxRequest_t q;c1sxRecord_t record;const c1swResource_t*borrowed;c1swResource_t resource;uint64_t generation,cache;int elapsed;
++static void CG_Cod1ShockSoundFrame(void){c1sxSource_t source,after;c1sxRequest_t q;c1sxRecord_t record;const c1swResource_t*borrowed;c1swResource_t resource;uint64_t generation,cache;int elapsed;float factor;
+@@ -19,2 +20,6 @@ static void CG_Cod1ShockSoundFrame(void){c1sxSource_t source,after;c1sxRequest_t
+- if(!C1SX_Targets(&resource,elapsed,record.duration,q.mix.targets)||!C1SX_Valid(&q)||!trap_Cod1ShockCommand(&q)||generation!=sxCGGeneration||cache!=swCGGeneration||!SXCG_Source(&after)||memcmp(&source,&after,sizeof(source)))return;
+- if(sxCGGeneration==UINT64_MAX)return;++sxCGGeneration;sxCGSource=source;sxCGOwned=1;
++ if(!C1SX_TargetsFactor(&resource,elapsed,record.duration,q.mix.targets,&factor)||!C1SX_Valid(&q)||!trap_Cod1ShockCommand(&q)||generation!=sxCGGeneration||cache!=swCGGeneration||!SXCG_Source(&after)||memcmp(&source,&after,sizeof(source)))return;
++ if(sxCGGeneration==UINT64_MAX)return;++sxCGGeneration;sxCGSource=source;sxCGOwned=1;generation=sxCGGeneration;
++ /* Preserve the completed class213 prefix even if214 refuses or reenters.
++  * Remember the exact attempted wet owner before its physical imports. */
++ if(!C1SX_RoomWet(&resource,factor,q.room,&q.wet))return;q.operation=C1SX_WET;sxCGWetSource=source;sxCGWetOwned=1;
++ if(!trap_Cod1ShockCommand(&q)||generation!=sxCGGeneration||cache!=swCGGeneration||!SXCG_Source(&after)||memcmp(&source,&after,sizeof(source)))return;
+diff --git a/src/client/cl_cod1_shock_source.inc b/src/client/cl_cod1_shock_source.inc
+index 52bf134..2f25264 100644
+--- a/src/client/cl_cod1_shock_source.inc
++++ b/src/client/cl_cod1_shock_source.inc
+@@ -16 +16 @@ static int SXC_Current(void*context){SXCLease*l=context;uint64_t game;
+- if(l->q.operation==C1SX_APPLY){if(!SXC_Query(&l->caller,&l->q.source,l->owner.game_instance,&game)||game!=l->owner.game_instance)return 0;}
++ if(l->q.operation==C1SX_APPLY||l->q.operation==C1SX_WET){if(!SXC_Query(&l->caller,&l->q.source,l->owner.game_instance,&game)||game!=l->owner.game_instance)return 0;}
+@@ -20 +20 @@ static int CL_Cod1ShockCommand(const c1sxRequest_t*input){SXCLease l;uint64_t re
+- if(!input||!cgvm||!cgvm->dllHandle||!cgvm->entryPoint||com_errorEntered)return 0;memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;if(!C1SX_Valid(&l.q)||!VM_Cod1InvocationRead(cgvm,&l.caller.call))return 0;
++ if(!input||input->version!=C1SX_VERSION||input->bytes!=sizeof(*input)||!cgvm||!cgvm->dllHandle||!cgvm->entryPoint||com_errorEntered)return 0;memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;if(!C1SX_Valid(&l.q)||!VM_Cod1InvocationRead(cgvm,&l.caller.call))return 0;
+@@ -22 +22 @@ static int CL_Cod1ShockCommand(const c1sxRequest_t*input){SXCLease l;uint64_t re
+- if(l.q.operation==C1SX_CLEAR){if(l.caller.call.command!=CG_DRAW_ACTIVE_FRAME&&l.caller.call.command!=CG_INIT&&l.caller.call.command!=CG_SHUTDOWN)return 0;if(!S_Cod1NativeShockRead(&l.owner,&revision)||l.owner.cgame_instance!=l.caller.call.instance||memcmp(&l.owner.source,&l.q.source,sizeof(l.q.source)))return 0;return S_Cod1NativeShockClear(&l.owner,SXC_Current,&l)&&SXC_Current(&l);}
++ if(l.q.operation==C1SX_CLEAR||l.q.operation==C1SX_WET_CLEAR){if(l.caller.call.command!=CG_DRAW_ACTIVE_FRAME&&l.caller.call.command!=CG_INIT&&l.caller.call.command!=CG_SHUTDOWN)return 0;if(!(l.q.operation==C1SX_CLEAR?S_Cod1NativeShockRead(&l.owner,&revision):S_Cod1NativeWetRead(&l.owner,&revision))||l.owner.cgame_instance!=l.caller.call.instance||memcmp(&l.owner.source,&l.q.source,sizeof(l.q.source)))return 0;return (l.q.operation==C1SX_CLEAR?S_Cod1NativeShockClear(&l.owner,SXC_Current,&l):S_Cod1NativeWetClear(&l.owner,SXC_Current,&l))&&SXC_Current(&l);}
+@@ -25 +25 @@ static int CL_Cod1ShockCommand(const c1sxRequest_t*input){SXCLease l;uint64_t re
+- return S_Cod1NativeShockSet(&l.q,&l.owner,SXC_Current,&l)&&SXC_Current(&l);
++ return (l.q.operation==C1SX_APPLY?S_Cod1NativeShockSet(&l.q,&l.owner,SXC_Current,&l):S_Cod1NativeWetSet(&l.q,&l.owner,SXC_Current,&l))&&SXC_Current(&l);
+@@ -29,3 +29,3 @@ static int CL_Cod1ShockCommand(const c1sxRequest_t*input){SXCLease l;uint64_t re
+-static int CL_Cod1NativeMixCurrent(CNRLease*caller){SNMSource owner;uint64_t revision,instance;if(!S_Cod1NativeShockRead(&owner,&revision))return 1;
+- if(owner.cgame_instance==caller->call.instance&&SXC_Query(caller,&owner.source,owner.game_instance,&instance)&&instance==owner.game_instance)return 1;
+- (void)S_Cod1NativeShockInvalidate(&owner,revision);return 0;
++static int CL_Cod1NativeMixCurrent(CNRLease*caller){SNMSource owner;uint64_t revision,instance;int ok=1;
++ if(S_Cod1NativeShockRead(&owner,&revision)&&!(owner.cgame_instance==caller->call.instance&&SXC_Query(caller,&owner.source,owner.game_instance,&instance)&&instance==owner.game_instance)){(void)S_Cod1NativeShockInvalidate(&owner,revision);ok=0;}
++ if(S_Cod1NativeWetRead(&owner,&revision)&&!(owner.cgame_instance==caller->call.instance&&SXC_Query(caller,&owner.source,owner.game_instance,&instance)&&instance==owner.game_instance)){(void)S_Cod1NativeWetInvalidate(&owner,revision);ok=0;}return ok;
+diff --git a/src/client/snd_al_lab.cpp b/src/client/snd_al_lab.cpp
+index 2145a72..b18b596 100644
+--- a/src/client/snd_al_lab.cpp
++++ b/src/client/snd_al_lab.cpp
+@@ -39 +39,4 @@ LPALGETSOURCEDSOFT nativeGetSourced;
+-unsigned long long loadedRevision=1,loadedContext=1;
++unsigned long long loadedRevision=1,loadedContext=1,nativeWetRevision=1;
++bool nativeWetBlocked=false,nativeWetRestoreEnvironment=false;int nativeWetCurrent=-10000;
++void resetNativeWet() noexcept {if(nativeWetRevision!=ULLONG_MAX)++nativeWetRevision;nativeWetBlocked=false;nativeWetRestoreEnvironment=false;nativeWetCurrent=-10000;}
++
+@@ -81 +84 @@ extern "C" int ALab_Init(int rate,int hrtf,void(*output)(const char*))try {
+- if(dll||device||context)ALab_Shutdown();logger=output;sampleRate=rate;faulted=false;baseOnly=false;errors=0;char path[MAX_PATH];auto pathLength=GetModuleFileNameA(nullptr,path,MAX_PATH);if(!pathLength||pathLength>=MAX_PATH)return 0;auto slash=std::strrchr(path,'\\');if(!slash||static_cast<size_t>(slash+1-path)+sizeof("soft_oal.dll")>sizeof(path))return 0;std::memcpy(slash+1,"soft_oal.dll",sizeof("soft_oal.dll"));
++ if(dll||device||context)ALab_Shutdown();logger=output;resetNativeWet();sampleRate=rate;faulted=false;baseOnly=false;errors=0;char path[MAX_PATH];auto pathLength=GetModuleFileNameA(nullptr,path,MAX_PATH);if(!pathLength||pathLength>=MAX_PATH)return 0;auto slash=std::strrchr(path,'\\');if(!slash||static_cast<size_t>(slash+1-path)+sizeof("soft_oal.dll")>sizeof(path))return 0;std::memcpy(slash+1,"soft_oal.dll",sizeof("soft_oal.dll"));
+@@ -101 +104 @@ extern "C" void ALab_Clear(int raw,int music){if(!active)return;clearNative();cl
+-extern "C" void ALab_Shutdown(){if(loadedContext!=ULLONG_MAX)++loadedContext;if(active)ALab_Clear(1,1);active=false;loadedSourced=nullptr;nativeGetSourced=nullptr;if(context){qalcMakeContextCurrent(nullptr);qalcDestroyContext(context);context=nullptr;}if(device){qalcCloseDevice(device);device=nullptr;}if(dll){FreeLibrary(dll);dll=nullptr;}eal.FreeDataSet(0);}
++extern "C" void ALab_Shutdown(){if(loadedContext!=ULLONG_MAX)++loadedContext;if(active)ALab_Clear(1,1);resetNativeWet();active=false;loadedSourced=nullptr;nativeGetSourced=nullptr;if(context){qalcMakeContextCurrent(nullptr);qalcDestroyContext(context);context=nullptr;}if(device){qalcCloseDevice(device);device=nullptr;}if(dll){FreeLibrary(dll);dll=nullptr;}eal.FreeDataSet(0);}
+@@ -103 +106 @@ extern "C" int ALab_LoadEal(const void *data,int bytes,const char *name)try {
+- if(!active||faulted||baseOnly)return 0;haveData=false;defaultOnly=false;environment=-999;mapName=name?name:"";eal.FreeDataSet(0);
++ if(!active||faulted||baseOnly)return 0;if(nativeWetRevision!=ULLONG_MAX)++nativeWetRevision;haveData=false;defaultOnly=false;environment=-999;mapName=name?name:"";eal.FreeDataSet(0);
+@@ -107 +110 @@ extern "C" int ALab_LoadEal(const void *data,int bytes,const char *name)try {
+- appliedEnv=quietEnv;if(auto err=eaxSet(&listenerGuid,1,0,&quietEnv,sizeof(quietEnv)))fault("dry environment",err);return 0;
++ if(!nativeWetBlocked){appliedEnv=quietEnv;if(auto err=eaxSet(&listenerGuid,1,0,&quietEnv,sizeof(quietEnv)))fault("dry environment",err);}return 0;
+@@ -110 +113 @@ extern "C" void ALab_Listener(const float *p,const float *forward,const float *u
+- if(!active||faulted||baseOnly)return;for(int i=0;i<3;i++)if(!std::isfinite(p[i])||!std::isfinite(forward[i])||!std::isfinite(up[i])){fault("listener coordinates",-1);return;}effects=enabled!=0;std::copy(p,p+3,listener);qalListener3f(AL_POSITION,p[0],p[1],p[2]);float orientation[6]={forward[0],forward[1],forward[2],up[0],up[1],up[2]};if(forward[0]*forward[0]+forward[1]*forward[1]+forward[2]*forward[2]<.5f){orientation[0]=1;orientation[1]=orientation[2]=orientation[3]=orientation[4]=0;orientation[5]=1;}qalListenerfv(AL_ORIENTATION,orientation);
++ if(!active||faulted||baseOnly)return;for(int i=0;i<3;i++)if(!std::isfinite(p[i])||!std::isfinite(forward[i])||!std::isfinite(up[i])){fault("listener coordinates",-1);return;}auto contextId=loadedContext,wetRevision=nativeWetRevision;auto current=[&](){return active&&!faulted&&!baseOnly&&context&&loadedContext==contextId&&nativeWetRevision==wetRevision;};effects=enabled!=0;std::copy(p,p+3,listener);qalListener3f(AL_POSITION,p[0],p[1],p[2]);if(!current())return;float orientation[6]={forward[0],forward[1],forward[2],up[0],up[1],up[2]};if(forward[0]*forward[0]+forward[1]*forward[1]+forward[2]*forward[2]<.5f){orientation[0]=1;orientation[1]=orientation[2]=orientation[3]=orientation[4]=0;orientation[5]=1;}qalListenerfv(AL_ORIENTATION,orientation);if(!current()||nativeWetBlocked)return;
+@@ -112,3 +115,3 @@ extern "C" void ALab_Listener(const float *p,const float *forward,const float *u
+- if(haveData&&effects){env=defaultEnv;if(!defaultOnly){auto point=ealPoint(p);int result=eal.GetListenerDynamicAttributes(0,point,id,EMFLAG_LOCKPOSITION);if(!result)result=eal.GetEnvironmentAttributes(id,env);if(result){fault("EAL listener lookup",result);return;}}}
+- if(std::memcmp(&env,&appliedEnv,sizeof(env))){auto err=eaxSet(&listenerGuid,1,0,&env,sizeof(env));if(!err)appliedEnv=env;else{fault("EAX environment",err);return;}}
+- if(id!=environment){environment=id;EAXListenerProperties readback{};auto readStatus=eaxGet(&listenerGuid,1,0,&readback,sizeof(readback));bool equal=!readStatus&&!std::memcmp(&readback,&env,sizeof(env));if(!equal)fault("EAX environment readback",readStatus?readStatus:-1);
++ if(haveData&&effects){env=defaultEnv;if(!defaultOnly){auto point=ealPoint(p);int result=eal.GetListenerDynamicAttributes(0,point,id,EMFLAG_LOCKPOSITION);if(!current())return;if(!result)result=eal.GetEnvironmentAttributes(id,env);if(!current())return;if(result){fault("EAL listener lookup",result);return;}}}
++ if(!current())return;if(nativeWetRestoreEnvironment||std::memcmp(&env,&appliedEnv,sizeof(env))){auto err=eaxSet(&listenerGuid,1,0,&env,sizeof(env));if(!current())return;if(!err){appliedEnv=env;nativeWetRestoreEnvironment=false;}else{fault("EAX environment",err);return;}}
++ if(id!=environment){environment=id;EAXListenerProperties readback{};auto readStatus=eaxGet(&listenerGuid,1,0,&readback,sizeof(readback));if(!current())return;bool equal=!readStatus&&!std::memcmp(&readback,&env,sizeof(env));if(!equal)fault("EAX environment readback",readStatus?readStatus:-1);
+@@ -129,0 +133 @@ extern "C" void ALab_Voice(int slot,const void *key,int token,const short *pcm,i
++#include "snd_al_native_wet.inc"
+diff --git a/src/client/snd_al_lab.h b/src/client/snd_al_lab.h
+index 4ceb271..58d6837 100644
+--- a/src/client/snd_al_lab.h
++++ b/src/client/snd_al_lab.h
+@@ -42,0 +43,9 @@ int ALab_NativeReady(int rate);
++/* ENGINE-private physical EAX3 boundary, not a script receipt. The embedded
++ * EalMan is ready independently of a loaded geometry dataset. */
++typedef struct {unsigned long long context,revision;int manager_ready,geometry;} ALabNativeWetInfo;
++int ALab_NativeWetRead(ALabNativeWetInfo*);
++void ALab_NativeWetRetire(void);
++int ALab_NativeWetApply(const ALabNativeWetInfo*,int programRoom,int room,int blocked,
++    int currentLevel,int setVoices,int voiceLevel,int(*current)(void*),void*,
++    int(*voiceCurrent)(void*,int,unsigned long long,unsigned long long));
++
+diff --git a/src/client/snd_al_native.inc b/src/client/snd_al_native.inc
+index d03be3a..80bf2bc 100644
+--- a/src/client/snd_al_native.inc
++++ b/src/client/snd_al_native.inc
+@@ -8 +8 @@ bool nativeSlot(int slot) noexcept {return (slot>=0&&slot<32)||(slot>=45&&slot<N
+-struct NativeVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;bool loop=false,paused=false;int frames=0;};
++struct NativeVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;bool loop=false,paused=false;int frames=0,wetRoom=0,wetHF=0;unsigned long long wetRevision=0;};
+@@ -42,0 +43,12 @@ bool nativeArguments(const ALabNativePosition *p,int relative,int wet,float gain
++/* The qualified original conversion can request less than-10000mB near the
++ * fade tail. Do not invent a clamp: forward8 then7. A checked EAX rejection
++ * preserves that individual provider value, just as a failed original Set
++ * leaves its old value. Unexpected errors still fault; ownership/context
++ * failure always stops before the next import. */
++template<class Current> bool nativeWetValues(NativeVoice&v,int level,Current current){auto source=v.voice.source;
++ for(ALuint property:{8u,7u}){if(!current())return false;auto prior=qalGetError();if(!current()||prior!=AL_NO_ERROR)return false;auto result=eaxSet(&sourceGuid,property,source,&level,4);if(!current())return false;auto error=qalGetError();if(!current())return false;
++  if(result==AL_NO_ERROR&&error==AL_NO_ERROR){if(property==8){v.wetHF=level;if(v.voice.props)v.voice.acoustic.lRoomHF=level;}else{v.wetRoom=level;if(v.voice.props)v.voice.acoustic.lRoom=level;}}
++  else if(level< -10000&&result!=AL_NO_ERROR&&(error==AL_NO_ERROR||error==result)){int expected=property==8?v.wetHF:v.wetRoom,observed=0;if(!current())return false;auto read=eaxGet(&sourceGuid,property,source,&observed,4);if(!current())return false;auto readError=qalGetError();if(!current())return false;if(read!=AL_NO_ERROR||readError!=AL_NO_ERROR||observed!=expected){fault("native wet rejection readback",read?read:(readError?readError:AL_INVALID_OPERATION));return false;}/* verified rejected request, retain actual prior provider value */}
++  else{fault("native wet source",result?result:error);return false;}
++ }return current();
++}
+@@ -44 +56 @@ bool nativeParameters(NativeVoice &v,const ALabNativePosition *p,int relative,in
+- auto revision=nativeRevision,id=loadedContext;
++ auto revision=nativeRevision,id=loadedContext,wetRevision=nativeWetRevision;
+@@ -46 +58 @@ bool nativeParameters(NativeVoice &v,const ALabNativePosition *p,int relative,in
+- auto current=[&](){return nativeCurrent(revision,id)&&v.serial==snapshot.serial&&v.cookie==snapshot.cookie&&v.resource==snapshot.resource&&v.voice.source==snapshot.voice.source;};
++ auto current=[&](){return nativeCurrent(revision,id)&&nativeWetRevision==wetRevision&&v.serial==snapshot.serial&&v.cookie==snapshot.cookie&&v.resource==snapshot.resource&&v.voice.source==snapshot.voice.source;};
+@@ -55 +67,4 @@ bool nativeParameters(NativeVoice &v,const ALabNativePosition *p,int relative,in
+- if(!step([&](){acoustic(snapshot.voice.source,snapshot.voice.acoustic,snapshot.voice.props,relative?listener:point.world,wet!=0);}))return false;
++ {auto a=nativeWetBlocked&&wet&&effects?(snapshot.voice.props?snapshot.voice.acoustic:sourceProps(relative?listener:point.world,false)):sourceProps(relative?listener:point.world,wet!=0);
++ if(!current())return false;if(wet&&effects){a.lRoom=snapshot.wetRoom;a.lRoomHF=snapshot.wetHF;}
++ if(!snapshot.voice.props||std::memcmp(&a,&snapshot.voice.acoustic,sizeof(a))){ALenum result=AL_NO_ERROR;if(!step([&](){result=eaxSet(&sourceGuid,1,snapshot.voice.source,&a,sizeof(a));}))return false;if(result!=AL_NO_ERROR){fault("native EAX source",result);return false;}snapshot.voice.acoustic=a;snapshot.voice.props=true;}}
++
+@@ -70,2 +85,2 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
+- auto revision=nativeRevision,id=loadedContext;NativeVoice next;next.loop=loop;next.frames=frames;ALabNativePosition point=*p;next.contextId=id;next.revision=revision;nativePreparing=true;
+- auto step=[&](auto call){if(!nativeCurrent(revision,id))return false;call();return nativeCurrent(revision,id);};
++ auto revision=nativeRevision,id=loadedContext,wetRevision=nativeWetRevision;NativeVoice next;next.wetRevision=wetRevision;int initialWet=haveData?0:nativeWetCurrent;next.loop=loop;next.frames=frames;ALabNativePosition point=*p;next.contextId=id;next.revision=revision;nativePreparing=true;
++ auto step=[&](auto call){if(!nativeCurrent(revision,id)||nativeWetRevision!=wetRevision)return false;call();return nativeCurrent(revision,id)&&nativeWetRevision==wetRevision;};
+@@ -79,0 +95,3 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
++  if(!relative){ALenum result=AL_NO_ERROR;
++   if(!step([&](){result=eaxGet(&sourceGuid,7,next.voice.source,&next.wetRoom,4);})||result!=AL_NO_ERROR||!step([&](){result=eaxGet(&sourceGuid,8,next.voice.source,&next.wetHF,4);})||result!=AL_NO_ERROR||!nativeWetValues(next,initialWet,[&](){return nativeCurrent(revision,id)&&nativeWetRevision==wetRevision;}))return fail();
++  }
+@@ -103 +121 @@ extern "C" int ALab_NativeCommit(int slot,unsigned long long cookie) {
+-    !nativeCurrent(nativePending.revision,nativePending.contextId))return 0;
++    !nativeCurrent(nativePending.revision,nativePending.contextId)||nativePending.wetRevision!=nativeWetRevision)return 0;
+diff --git a/src/client/snd_al_native_wet.inc b/src/client/snd_al_native_wet.inc
+new file mode 100644
+index 0000000..78eed65
+--- /dev/null
++++ b/src/client/snd_al_native_wet.inc
+@@ -0,0 +1,18 @@
++/* Concrete EAX3 physical consumer. This does not emulate digital2D/stream
++ * software reverb and never treats wet as ordinary source gain. */
++extern "C" void ALab_NativeWetRetire(void){resetNativeWet();nativeWetRestoreEnvironment=true;}
++extern "C" int ALab_NativeWetRead(ALabNativeWetInfo*out){if(!out||!ALab_NativeReady(sampleRate)||!eaxSet||!eaxGet||nativeWetRevision==ULLONG_MAX)return 0;out->context=loadedContext;out->revision=nativeWetRevision;out->manager_ready=1;out->geometry=haveData?1:0;return 1;}
++extern "C" int ALab_NativeWetApply(const ALabNativeWetInfo*input,int program,int room,int blocked,int currentLevel,int voicesLevel,int level,int(*live)(void*),void*opaque,int(*voiceLive)(void*,int,unsigned long long,unsigned long long))try {
++ if(!input||!live||(voicesLevel&&!voiceLive)||(program!=0&&program!=1)||(blocked!=0&&blocked!=1)||(voicesLevel!=0&&voicesLevel!=1)||room<0||room>=26||currentLevel>0||level>0)return 0;
++ ALabNativeWetInfo info=*input,now{};if(!ALab_NativeWetRead(&now)||std::memcmp(&info,&now,sizeof(info))||nativeWetRevision>=ULLONG_MAX-1||!live(opaque)||!ALab_NativeWetRead(&now)||std::memcmp(&info,&now,sizeof(info)))return 0;
++ auto id=loadedContext,nrevision=nativeRevision,revision=++nativeWetRevision;nativeWetBlocked=blocked!=0;nativeWetCurrent=currentLevel;
++ auto current=[&](){return nativeCurrent(nrevision,id)&&nativeWetRevision==revision&&live(opaque)&&nativeCurrent(nrevision,id)&&nativeWetRevision==revision;};
++ auto step=[&](auto call){if(!current())return false;call();return current();};
++ if(program){ALuint value=(ALuint)room;ALenum result=AL_NO_ERROR;nativeWetRestoreEnvironment=true;if(!step([&](){result=eaxSet(&listenerGuid,2,0,&value,sizeof(value));})||result!=AL_NO_ERROR){if(current())fault("native wet room",result);return 0;}}
++ if(voicesLevel)for(int slot=0;slot<32;slot++){auto&v=nativeVoices[slot];if(!v.voice.source||!v.cookie)continue;NativeVoice old=v;
++  auto same=[&](){return current()&&v.serial==old.serial&&v.cookie==old.cookie&&v.resource==old.resource&&v.voice.source==old.voice.source&&voiceLive(opaque,slot,old.cookie,old.resource)&&current()&&v.serial==old.serial&&v.cookie==old.cookie&&v.resource==old.resource&&v.voice.source==old.voice.source;};
++  if(!same())return 0;int status=ALab_NativeStatus(slot,old.cookie,old.resource);if(!same())return 0;if(status==ALAB_NATIVE_COMPLETE)continue;if(status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)return 0;
++  if(!nativeWetValues(v,level,same)||!same())return 0;
++ }
++ return current()?1:0;
++}catch(...){exceptionFault();return 0;}
+diff --git a/src/client/snd_cod1_native_class.h b/src/client/snd_cod1_native_class.h
+index 220d821..c24b4c1 100644
+--- a/src/client/snd_cod1_native_class.h
++++ b/src/client/snd_cod1_native_class.h
+@@ -5,0 +6,4 @@ typedef struct {c1sxSource_t source;uint64_t game_instance,cgame_instance;}SNMSo
++int S_Cod1NativeWetRead(SNMSource*,uint64_t*);
++int S_Cod1NativeWetSet(const c1sxRequest_t*,const SNMSource*,int(*)(void*),void*);
++int S_Cod1NativeWetClear(const SNMSource*,int(*)(void*),void*);
++int S_Cod1NativeWetInvalidate(const SNMSource*,uint64_t);
+diff --git a/src/client/snd_cod1_native_class.inc b/src/client/snd_cod1_native_class.inc
+index 2f24a1f..f56ee81 100644
+--- a/src/client/snd_cod1_native_class.inc
++++ b/src/client/snd_cod1_native_class.inc
+@@ -34,2 +34,4 @@ int S_Cod1NativeShockInvalidate(const SNMSource*owner,uint64_t revision){void*lo
+-static int SNM_OutputPrepare(void){SNMSource owner;uint64_t revision;if(!S_Cod1NativeShockRead(&owner,&revision))return 1;if(CL_Cod1ShockSourceCurrent(&owner,0))return snmRevision==revision;return S_Cod1NativeShockInvalidate(&owner,revision);}
+-static int SNM_OutputCurrent(uint64_t*serial){SNMSource owner;uint64_t revision,next;if(!S_Cod1NativeShockRead(&owner,&revision))return 1;next=CL_Cod1ShockSourceCurrent(&owner,*serial);if(!next||snmRevision!=revision)return 0;*serial=next;return 1;}
++
++#include "snd_cod1_native_wet.inc"
++static int SNM_OutputPrepare(void){SNMSource owner;uint64_t revision;if(!SNW_OutputPrepare())return 0;if(!S_Cod1NativeShockRead(&owner,&revision))return 1;if(CL_Cod1ShockSourceCurrent(&owner,0))return snmRevision==revision;return S_Cod1NativeShockInvalidate(&owner,revision);}
++static int SNM_OutputCurrent(uint64_t*serial){SNMSource owner;uint64_t revision,next;if(!SNW_OutputCurrent(serial))return 0;if(!S_Cod1NativeShockRead(&owner,&revision))return 1;next=CL_Cod1ShockSourceCurrent(&owner,*serial);if(!next||snmRevision!=revision)return 0;*serial=next;return 1;}
+diff --git a/src/client/snd_cod1_native_clock.inc b/src/client/snd_cod1_native_clock.inc
+index 6285d6b..3654f81 100644
+--- a/src/client/snd_cod1_native_clock.inc
++++ b/src/client/snd_cod1_native_clock.inc
+@@ -10 +10 @@ static int SNC_Advance(void){if(sncSerial>=UINT64_MAX-1){sncSerial=UINT64_MAX;SN
+-void S_Cod1NativeClockRetire(void){SNM_Retire();S_Cod1NativeVoiceClear();if(sncSerial!=UINT64_MAX)++sncSerial;SNC_Clear();}
++void S_Cod1NativeClockRetire(void){SNW_Retire();SNM_Retire();S_Cod1NativeVoiceClear();if(sncSerial!=UINT64_MAX)++sncSerial;SNC_Clear();}
+@@ -29 +29 @@ int S_Cod1NativeClockBegin(void){
+- next.audio_instance=next.serial=sncSerial;if(!SNM_Begin(next.audio_instance)){S_Cod1NativeClockRetire();goto done;}sncClock=next;sncLock=lock;committed=sncSerial;ok=1;goto done;
++ next.audio_instance=next.serial=sncSerial;if(!SNM_Begin(next.audio_instance)||!SNW_Begin(next.audio_instance)){S_Cod1NativeClockRetire();goto done;}sncClock=next;sncLock=lock;committed=sncSerial;ok=1;goto done;
+@@ -55 +55 @@ int S_Cod1NativeClockFrame(void){
+- if(!SNM_Frame(&next))goto failed;
++ if(!SNM_Frame(&next)||!SNW_Frame(&next))goto failed;
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index 1f03c2c..b2fe90e 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -40,0 +41,9 @@ static int SNV_Bound(const SNVRow*r){SNARow*a;return SNV_Resource(r)&&(a=snaRows
++/* Per-voice permission at the idle wet flush, not merely a backend cookie or
++ * the selected player's global effect grant. Failed current proof may retire
++ * only this exact old logical/physical row, never a reentrant replacement. */
++static int SNV_WetCurrent(void*opaque,int slot,unsigned long long cookie,unsigned long long resource){SNWLease*l=opaque;SNVRow row;uint64_t revision,serial;int busy;if(!l||slot<0||slot>=32||!SNW_Current(l))return 0;row=snvRows[slot];revision=snvRevision;busy=snvBusy;
++ if(!row.active||row.backend!=SNV_AL||row.serial!=cookie||row.fresh.resource!=resource||!SNV_Bound(&row)||row.fresh.clock.audio_instance!=l->clock.audio_instance)return 0;
++ serial=CL_Cod1NativeVoiceCurrent(&row.fresh.scope,&row.owner,row.origin,l->host_serial);
++ if(!serial){if(crit==l->lock&&snvRevision==revision&&busy==snvBusy&&!memcmp(&row,snvRows+slot,sizeof(row))){memset(snvRows+slot,0,sizeof(row));SNV_Bump();SNV_Release(slot,&row);}return 0;}
++ l->host_serial=serial;return SNW_Current(l)&&snvRevision==revision&&busy==snvBusy&&!memcmp(&row,snvRows+slot,sizeof(row))&&SNV_Bound(&row);
++}
+@@ -66,2 +75,2 @@ static int SNV_Choose(const SNVRow*r){int begin=C1SC_Spatial(r->fresh.native_cha
+-typedef struct {c1noRequest_t q;SNAChoice choice;const c1noRequest_t*borrowed;const SNAChoice*borrowed_choice;int(*current)(void*);void*context,*lock;uint64_t revision,class_revision;int rate,effects;vec3_t listener,axis[3];} SNVLease;
+-static int SNV_Current(void*context){SNVLease*l=context;return l&&snmRevision==l->class_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&snvBusy&&snvRevision==l->revision&&snvRevision!=UINT64_MAX&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&l->current(l->context)==1&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&S_Cod1NativeAliasChoiceCurrent(&l->choice)&&snmRevision==l->class_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis));}
++typedef struct {c1noRequest_t q;SNAChoice choice;const c1noRequest_t*borrowed;const SNAChoice*borrowed_choice;int(*current)(void*);void*context,*lock;uint64_t revision,class_revision,wet_revision;int rate,effects;vec3_t listener,axis[3];} SNVLease;
++static int SNV_Current(void*context){SNVLease*l=context;return l&&snmRevision==l->class_revision&&snwRevision==l->wet_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&snvBusy&&snvRevision==l->revision&&snvRevision!=UINT64_MAX&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&l->current(l->context)==1&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&S_Cod1NativeAliasChoiceCurrent(&l->choice)&&snmRevision==l->class_revision&&snwRevision==l->wet_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis));}
+@@ -106 +115 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- memset(&next,0,sizeof(next));memset(&l,0,sizeof(l));l.q=*input;l.choice=*choice;l.borrowed=input;l.borrowed_choice=choice;l.current=current;l.context=context;l.lock=crit;l.revision=snvRevision;l.class_revision=snmRevision;l.rate=dma.speed;l.effects=Cvar_VariableIntegerValue("s_alEffects");memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
++ memset(&next,0,sizeof(next));memset(&l,0,sizeof(l));l.q=*input;l.choice=*choice;l.borrowed=input;l.borrowed_choice=choice;l.current=current;l.context=context;l.lock=crit;l.revision=snvRevision;l.class_revision=snmRevision;l.wet_revision=snwRevision;l.rate=dma.speed;l.effects=Cvar_VariableIntegerValue("s_alEffects");memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
+@@ -127 +136 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- if(copied!=next.length||!SNV_Current(&l)||!SNV_Bound(&next)||!SNV_AcousticPrepare(&l)||!SNV_Position(&next,&position)||!(next.fresh.loop?ALab_NativePrepareLoop(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,&position,relative,!relative,gain,pitch,0):ALab_NativePrepareOneShot(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,&position,relative,!relative,gain,pitch,0))||!SNV_Current(&l)||!SNV_Bound(&next))goto done;
++ if(copied!=next.length||!SNV_Current(&l)||!SNV_Bound(&next)||!SNW_PrepareActive(SNV_Current,&l)||!SNV_AcousticPrepare(&l)||!SNV_Position(&next,&position)||!(next.fresh.loop?ALab_NativePrepareLoop(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,&position,relative,!relative,gain,pitch,0):ALab_NativePrepareOneShot(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,&position,relative,!relative,gain,pitch,0))||!SNV_Current(&l)||!SNV_Bound(&next))goto done;
+@@ -135,2 +144,2 @@ unlocked:Sys_LeaveCriticalSection(lock);return ok;
+-typedef struct {uint64_t revision,host_serial,class_revision;void*lock;int rate,mute,al_active,effects;float volume,fade;vec3_t listener;vec3_t axis[3];SNCReceipt clock;} SNVOutputLease;
+-static int SNV_OutputPure(const SNVOutputLease*l){return snmRevision==l->class_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&ALab_Active()==l->al_active&&s_mute&&s_volume&&s_mute->integer==l->mute&&s_volume->value==l->volume&&snd.volCurrent==l->fade&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&S_Cod1NativeClockCurrent(&l->clock);}
++typedef struct {uint64_t revision,host_serial,class_revision,wet_revision;void*lock;int rate,mute,al_active,effects;float volume,fade;vec3_t listener;vec3_t axis[3];SNCReceipt clock;} SNVOutputLease;
++static int SNV_OutputPure(const SNVOutputLease*l){return snmRevision==l->class_revision&&snwRevision==l->wet_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&ALab_Active()==l->al_active&&s_mute&&s_volume&&s_mute->integer==l->mute&&s_volume->value==l->volume&&snd.volCurrent==l->fade&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&S_Cod1NativeClockCurrent(&l->clock);}
+@@ -144 +153 @@ int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_sa
+- if(snvBusy||crit!=lock)goto unlocked;if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.rate=dma.speed;l.al_active=1;
++ if(snvBusy||crit!=lock)goto unlocked;if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.wet_revision=snwRevision;l.rate=dma.speed;l.al_active=1;
+@@ -176 +185 @@ int S_Cod1NativeVoiceBaseOutput(int*pairs,int frames){SNVOutputLease l;
+- if(snvBusy||crit!=lock)goto unlocked;if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.rate=dma.speed;
++ if(snvBusy||crit!=lock)goto unlocked;if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.wet_revision=snwRevision;l.rate=dma.speed;
+@@ -218 +227 @@ int S_Cod1NativeVoiceToBase(void){SNVOutputLease l;double cursors[77];unsigned c
+- if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.rate=dma.speed;l.al_active=1;
++ if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.wet_revision=snwRevision;l.rate=dma.speed;l.al_active=1;
+diff --git a/src/client/snd_cod1_native_wet.inc b/src/client/snd_cod1_native_wet.inc
+new file mode 100644
+index 0000000..3a7e69c
+--- /dev/null
++++ b/src/client/snd_cod1_native_wet.inc
+@@ -0,0 +1,56 @@
++#include "snd_cod1_native_wet_math.h"
++static float snwState[3];static uint64_t snwInstance,snwRevision=1;static SNMSource snwSource;static int snwBlocked,snwDirty,snwRelease;
++static int SNV_WetCurrent(void*,int,unsigned long long,unsigned long long);
++static void SNW_Retire(void){if(snwRevision!=UINT64_MAX)++snwRevision;snwInstance=0;snwBlocked=snwDirty=snwRelease=0;memset(&snwSource,0,sizeof(snwSource));ALab_NativeWetRetire();}
++static int SNW_Begin(uint64_t instance){SNW_Retire();if(!instance||snwRevision==UINT64_MAX)return 0;memset(snwState,0,sizeof(snwState));snwInstance=instance;return 1;}
++static int SNW_Frame(const SNCReceipt*clock){float next[3];int delta,stepping;if(!clock||!snwInstance||clock->audio_instance!=snwInstance||snwRevision==UINT64_MAX)return 0;if(clock->paused)return 1;
++ memcpy(next,snwState,sizeof(next));stepping=next[2]!=0;memcpy(&delta,&clock->delta,4);if(!C1RW_Step(next,delta))return 0;if(stepping){if(snwRevision>=UINT64_MAX-1){SNW_Retire();return 0;}++snwRevision;memcpy(snwState,next,sizeof(next));if(snwSource.game_instance){snwDirty=1;snwRelease=0;}}return 1;
++}
++typedef struct {uint64_t revision;void*lock;SNCReceipt clock;SNMSource owner;const c1sxRequest_t*borrowed;c1sxRequest_t q;int(*current)(void*);void*context;uint64_t host_serial;int idle;}SNWLease;
++static int SNW_Current(void*context){SNWLease*l=context;uint64_t serial;if(!l||snwRevision!=l->revision||crit!=l->lock||!snd.s_soundStarted||snwInstance!=l->clock.audio_instance||!S_Cod1NativeClockCurrent(&l->clock)||memcmp(&snwSource,&l->owner,sizeof(l->owner)))return 0;
++ if(l->idle==1){if(l->owner.game_instance){serial=CL_Cod1ShockSourceCurrent(&l->owner,l->host_serial);if(!serial)return 0;l->host_serial=serial;}}
++ else if(l->idle==2){if(l->current&&!l->current(l->context))return 0;}
++ else if(memcmp(l->borrowed,&l->q,sizeof(l->q))||!l->current(l->context))return 0;
++ return snwRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&snwInstance==l->clock.audio_instance&&S_Cod1NativeClockCurrent(&l->clock)&&!memcmp(&snwSource,&l->owner,sizeof(l->owner))&&(l->idle||!memcmp(l->borrowed,&l->q,sizeof(l->q)));
++}
++static int SNW_Physical(SNWLease*l,int program,int room,int voices,int32_t voiceLevel){ALabNativeWetInfo info;int32_t level;if(!C1RW_Level(snwState[0],&level)||!SNW_Current(l)||!ALab_NativeWetRead(&info)||!info.manager_ready||!SNW_Current(l))return 0;
++ return ALab_NativeWetApply(&info,program,room,snwBlocked,level,voices,voiceLevel,SNW_Current,l,SNV_WetCurrent)&&SNW_Current(l);
++}
++int S_Cod1NativeWetRead(SNMSource*out,uint64_t*revision){void*lock;int ok=0;if(!out||!revision||!crit)return 0;lock=crit;Sys_EnterCriticalSection(lock);if(crit==lock&&snwInstance&&snwRevision!=UINT64_MAX&&snwSource.game_instance){*out=snwSource;*revision=snwRevision;ok=1;}Sys_LeaveCriticalSection(lock);return ok;}
++int S_Cod1NativeWetSet(const c1sxRequest_t*input,const SNMSource*owner,int(*current)(void*),void*ctx){SNWLease l;ALabNativeWetInfo info;float next[3];int room,underwater,release,ok=0;void*lock;
++ if(!input||!owner||!owner->game_instance||!owner->cgame_instance||!current||!crit||!snd.s_soundStarted)return 0;memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;l.current=current;l.context=ctx;
++ if(!C1SX_Valid(&l.q)||l.q.operation!=C1SX_WET||memcmp(&owner->source,&l.q.source,sizeof(l.q.source)))return 0;room=C1RW_UNDERWATER_ROOM;
++ lock=crit;Sys_EnterCriticalSection(lock);l.lock=lock;l.revision=snwRevision;
++ if(!snwInstance||snwRevision>=UINT64_MAX-1||!S_Cod1NativeClockRead(&l.clock)||l.clock.audio_instance!=snwInstance||!current(ctx)||l.revision!=snwRevision||crit!=lock||!snd.s_soundStarted||memcmp(input,&l.q,sizeof(l.q))||!S_Cod1NativeClockCurrent(&l.clock)||!ALab_NativeWetRead(&info)||!info.manager_ready)goto done;
++ underwater=!strcmp(l.q.room,"underwater");release=snwBlocked&&!underwater;memcpy(next,snwState,sizeof(next));if(underwater&&!C1RW_Set(next,l.q.wet,l.q.wet_duration))goto done;
++ if(!current(ctx)||l.revision!=snwRevision||crit!=lock||memcmp(input,&l.q,sizeof(l.q))||!S_Cod1NativeClockCurrent(&l.clock))goto done;
++ /* The class213 prefix is already committed. This independent214 commit is
++  * logical before imports; failure never rolls back a newer class/owner. */
++ ++snwRevision;l.revision=snwRevision;snwSource=l.owner=*owner;snwBlocked=underwater;memcpy(snwState,next,sizeof(next));if(release){snwRelease=1;snwDirty=0;}
++ /* Source properties flush at the real idle PCM boundary, where each voice
++  * obtains its own current GAME proof. This is owned parameter state, not a
++  * retained command, queued callback or a physical playback acknowledgment. */
++ ok=SNW_Physical(&l,underwater,room,0,0);
++done:Sys_LeaveCriticalSection(lock);return ok;
++}
++static int SNW_ClearOwned(const SNMSource*owner,uint64_t expected,int(*current)(void*),void*ctx){SNWLease l;void*lock;int release,ok=0;if(!owner||!owner->game_instance||!crit)return 0;memset(&l,0,sizeof(l));lock=crit;Sys_EnterCriticalSection(lock);l.lock=lock;l.revision=snwRevision;
++ if(!snwInstance||snwRevision>=UINT64_MAX-1||(expected&&expected!=snwRevision)||memcmp(owner,&snwSource,sizeof(*owner))||!S_Cod1NativeClockRead(&l.clock))goto done;
++ if(current&&(!current(ctx)||l.revision!=snwRevision||crit!=lock||memcmp(owner,&snwSource,sizeof(*owner))||!S_Cod1NativeClockCurrent(&l.clock)))goto done;
++ release=snwBlocked;++snwRevision;l.revision=snwRevision;memset(&snwSource,0,sizeof(snwSource));snwBlocked=snwDirty=0;if(release)snwRelease=1;l.idle=current?2:1;l.current=current;l.context=ctx;
++ /* Original release preserves current/target/slope; dormant arithmetic still
++  * follows raw unpaused time, but no retired source can publish physical work. */
++ ok=!ALab_Active()||SNW_Physical(&l,0,0,0,0);
++done:Sys_LeaveCriticalSection(lock);return ok;
++}
++int S_Cod1NativeWetClear(const SNMSource*owner,int(*current)(void*),void*ctx){return current?SNW_ClearOwned(owner,0,current,ctx):0;}
++int S_Cod1NativeWetInvalidate(const SNMSource*owner,uint64_t revision){return SNW_ClearOwned(owner,revision,NULL,NULL);}
++static int SNW_OutputPrepare(void){SNWLease l;SNMSource owner;uint64_t revision;int32_t level;int owned=S_Cod1NativeWetRead(&owner,&revision);if(!owned&&!snwRelease)return 1;if(!ALab_Active()){if(!owned)snwRelease=0;return !owned;}
++ memset(&l,0,sizeof(l));if(owned)l.owner=owner;l.revision=snwRevision;l.lock=crit;l.idle=1;if(!S_Cod1NativeClockRead(&l.clock))return 0;
++ if(!SNW_Current(&l)){if(!owned||!S_Cod1NativeWetInvalidate(&owner,revision))return 0;if(!snwRelease)return 1;memset(&l,0,sizeof(l));l.revision=snwRevision;l.lock=crit;l.idle=1;if(!S_Cod1NativeClockRead(&l.clock)||!SNW_Current(&l))return 0;}
++ if(!snwDirty&&!snwRelease)return 1;if(!C1RW_Level(snwState[0],&level)||!SNW_Physical(&l,0,0,1,snwRelease?0:level))return 0;if(!SNW_Current(&l))return 0;snwDirty=snwRelease=0;return 1;
++}
++static int SNW_OutputCurrent(uint64_t*serial){SNMSource owner;uint64_t revision,next;if(!S_Cod1NativeWetRead(&owner,&revision))return 1;next=CL_Cod1ShockSourceCurrent(&owner,*serial);if(!next||snwRevision!=revision)return 0;*serial=next;return 1;}
++/* A raw sound frame may precede the first native voice/output block. Flush
++ * its already scheduled wet pass before Fresh prepares a physical source;
++ * the live CNO parent supplies current GAME/CG authority at this boundary. */
++static int SNW_PrepareActive(int(*current)(void*),void*context){SNWLease l;if(!snwDirty||!snwSource.game_instance)return 1;if(!current)return 0;memset(&l,0,sizeof(l));l.owner=snwSource;l.revision=snwRevision;l.lock=crit;l.idle=2;l.current=current;l.context=context;if(!S_Cod1NativeClockRead(&l.clock)||!SNW_Physical(&l,0,0,0,0)||!SNW_Current(&l))return 0;return 1;}
+diff --git a/src/client/snd_cod1_native_wet_math.h b/src/client/snd_cod1_native_wet_math.h
+new file mode 100644
+index 0000000..b309845
+--- /dev/null
++++ b/src/client/snd_cod1_native_wet_math.h
+@@ -0,0 +1,40 @@
++#ifndef SND_COD1_NATIVE_WET_MATH_H
++#define SND_COD1_NATIVE_WET_MATH_H
++#include <stdint.h>
++#include <string.h>
++#include <float.h>
++/* Independent from the ten-class core: duration>=1, STORED float inclusive
++ * crossing, and the caller's current x87 precision/rounding mode. */
++static int C1RW_Finite(float f){return f==f&&f>=-FLT_MAX&&f<=FLT_MAX;}
++static int C1RW_Set(float state[3],float target,int duration){
++#if defined(_MSC_VER) && defined(_M_IX86)
++ float current=state[0],slope;if(!C1RW_Finite(current)||!C1RW_Finite(target))return 0;if(duration<1)duration=1;
++ __asm{fld target}__asm{fsub current}__asm{fidiv duration}__asm{fstp slope}
++ if(!C1RW_Finite(slope))return 0;state[1]=target;state[2]=slope;return 1;
++#else
++ (void)state;(void)target;(void)duration;return 0;
++#endif
++}
++static int C1RW_Step(float state[3],int delta){
++#if defined(_MSC_VER) && defined(_M_IX86)
++ float current=state[0],slope=state[2],next;if(!C1RW_Finite(current)||!C1RW_Finite(state[1])||!C1RW_Finite(slope))return 0;if(slope==0)return 1;
++ __asm{fild delta}__asm{fmul slope}__asm{fadd current}__asm{fstp next}
++ if(!C1RW_Finite(next))return 0;if((slope>0&&next>=state[1])||(slope<0&&next<=state[1])){next=state[1];state[2]=0;}state[0]=next;return 1;
++#else
++ (void)state;(void)delta;return 0;
++#endif
++}
++static int C1RW_Level(float wet,int32_t*out){
++#if defined(_MSC_VER) && defined(_M_IX86)
++ float one=1,low=.0001f,high=.9999f;double epsilon=(double).0001f,scale=3333.3333333333335;unsigned short status;int64_t value;
++ if(!out||!C1RW_Finite(wet))return 0;
++ __asm{fld wet}__asm{fadd one}__asm{fabs}__asm{fcomp epsilon}__asm{fnstsw status}
++ if((status&0x4500)==0x0100){*out=0;return 1;}if(wet<=low){*out=-10000;return 1;}if(wet>=high){*out=0;return 1;}
++ __asm{fldlg2}__asm{fld wet}__asm{fyl2x}__asm{fmul scale}__asm{fistp value}
++ *out=(int32_t)value;return 1;
++#else
++ (void)wet;(void)out;return 0;
++#endif
++}
++enum {C1RW_UNDERWATER_ROOM=22};
++#endif
+diff --git a/src/game/bg_cod1_shock_dynamic.h b/src/game/bg_cod1_shock_dynamic.h
+index be4c93b..80b7d3e 100644
+--- a/src/game/bg_cod1_shock_dynamic.h
++++ b/src/game/bg_cod1_shock_dynamic.h
+@@ -6 +6 @@
+-static int C1SX_Targets(const c1swResource_t*r,int elapsed,int duration,float*out){
++static int C1SX_TargetsFactor(const c1swResource_t*r,int elapsed,int duration,float*out,float*factorOut){
+@@ -9 +9 @@ static int C1SX_Targets(const c1swResource_t*r,int elapsed,int duration,float*ou
+- if(!r->sound_enabled){for(i=0;i<10;i++)out[i]=1;return 1;}
++ if(factorOut)*factorOut=0;if(!r->sound_enabled){for(i=0;i<10;i++)out[i]=1;return 1;}
+@@ -13 +13 @@ static int C1SX_Targets(const c1swResource_t*r,int elapsed,int duration,float*ou
+-values:for(i=0;i<10;i++){float target=r->targets[i],value;__asm{fld target}__asm{fsub one}__asm{fmul factor}__asm{fadd one}__asm{fstp value}memcpy(&bits,&value,4);if((bits&0x7f800000u)==0x7f800000u||value<0)return 0;out[i]=value;}return 1;
++values:if(factorOut)*factorOut=factor;for(i=0;i<10;i++){float target=r->targets[i],value;__asm{fld target}__asm{fsub one}__asm{fmul factor}__asm{fadd one}__asm{fstp value}memcpy(&bits,&value,4);if((bits&0x7f800000u)==0x7f800000u||value<0)return 0;out[i]=value;}return 1;
+@@ -15 +15,12 @@ values:for(i=0;i<10;i++){float target=r->targets[i],value;__asm{fld target}__asm
+- (void)r;(void)elapsed;(void)duration;(void)out;return 0;
++ (void)r;(void)elapsed;(void)duration;(void)out;(void)factorOut;return 0;
++#endif
++}
++static int C1SX_Targets(const c1swResource_t*r,int elapsed,int duration,float*out){return C1SX_TargetsFactor(r,elapsed,duration,out,NULL);}
++/* The original room multiplication is AFTER the class syscall. Retain the
++ * already stored factor, but use the control word current at that boundary. */
++static int C1SX_RoomWet(const c1swResource_t*r,float factor,char room[16],float*wet){
++#if defined(_MSC_VER) && defined(_M_IX86)
++ float value,level;uint32_t bits;if(!r||!room||!wet)return 0;memset(room,0,16);memcpy(room,"generic",8);*wet=0;if(!r->sound_enabled||factor<=0)return 1;level=r->wet;
++ __asm{fld factor}__asm{fmul level}__asm{fstp value}memcpy(&bits,&value,4);if((bits&0x7f800000u)==0x7f800000u)return 0;memcpy(room,r->room,16);*wet=value;return 1;
++#else
++ (void)r;(void)factor;return 0;
+diff --git a/src/game/bg_cod1_shock_source.h b/src/game/bg_cod1_shock_source.h
+index 925cad2..334c46a 100644
+--- a/src/game/bg_cod1_shock_source.h
++++ b/src/game/bg_cod1_shock_source.h
+@@ -6,2 +6,2 @@
+-#define C1SX_VERSION 1u
+-#define C1SX_CGAME_ABI (C1SW_CGAME_ABI+1)
++#define C1SX_VERSION 2u
++#define C1SX_CGAME_ABI (C1SW_CGAME_ABI+2)
+@@ -9 +9 @@
+-enum {C1SX_APPLY=1,C1SX_CLEAR=2};
++enum {C1SX_APPLY=1,C1SX_CLEAR=2,C1SX_WET=3,C1SX_WET_CLEAR=4};
+@@ -13 +13 @@ typedef struct {c1swRequest_t resource;char record[96];int32_t spawn_count;}c1sx
+-typedef struct {uint32_t version,bytes,operation,reserved;c1sxSource_t source;c1nvRequest_t mix;int32_t now;}c1sxRequest_t;
++typedef struct {uint32_t version,bytes,operation,reserved;c1sxSource_t source;c1nvRequest_t mix;int32_t now;char room[16];float wet;int32_t wet_duration;}c1sxRequest_t;
+@@ -21 +21 @@ static int C1SX_SourceValid(const c1sxSource_t*q){c1sxRecord_t r;uint64_t epoch,
+-static int C1SX_Valid(const c1sxRequest_t*q){unsigned i;if(!q||q->version!=C1SX_VERSION||q->bytes!=sizeof(*q)||q->reserved||(q->operation!=C1SX_APPLY&&q->operation!=C1SX_CLEAR)||!C1SX_SourceValid(&q->source)||!C1NV_Valid(&q->mix)||q->mix.duration||strcmp(q->mix.marker,q->source.resource.bank))return 0;if(q->operation==C1SX_CLEAR)for(i=0;i<10;i++)if(q->mix.targets[i]!=1)return 0;return 1;}
++static int C1SX_Valid(const c1sxRequest_t*q){unsigned i,n;if(!q||q->version!=C1SX_VERSION||q->bytes!=sizeof(*q)||q->reserved||(q->operation!=C1SX_APPLY&&q->operation!=C1SX_CLEAR&&q->operation!=C1SX_WET&&q->operation!=C1SX_WET_CLEAR)||!C1SX_SourceValid(&q->source)||!C1NV_Valid(&q->mix)||q->mix.duration||strcmp(q->mix.marker,q->source.resource.bank))return 0;for(n=0;n<16&&q->room[n];n++)if((unsigned char)q->room[n]<32||(unsigned char)q->room[n]>126)return 0;if(!n||n==16||!(q->wet==q->wet)||q->wet< -3.402823466e38F||q->wet>3.402823466e38F)return 0;if(q->operation==C1SX_WET_CLEAR&&(strcmp(q->room,"generic")||q->wet!=0||q->wet_duration))return 0;if(q->operation==C1SX_CLEAR||q->operation==C1SX_WET_CLEAR)for(i=0;i<10;i++)if(q->mix.targets[i]!=1)return 0;return 1;}

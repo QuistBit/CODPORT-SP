@@ -1,0 +1,270 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "controlled": "VM definition, model descriptors, allocator and free boundaries, empty initial handles, constructor after bank setup, zero active nodes, slice entry registers",
+  "allocation_bytes": [
+    138,
+    266,
+    18,
+    34
+  ],
+  "rows": [
+    {
+      "step": "empty pool",
+      "events": [],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "attach",
+      "events": [
+        145,
+        89,
+        94,
+        92
+      ],
+      "server": 2,
+      "client": 0,
+      "server_flags": 2,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "transfer",
+      "events": [
+        146
+      ],
+      "server": 2,
+      "client": 2,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "repeat",
+      "events": [
+        145,
+        95
+      ],
+      "server": 2,
+      "client": 2,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "reject",
+      "events": [
+        145,
+        "size-error"
+      ],
+      "server": 2,
+      "client": 2,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "replace",
+      "events": [
+        145,
+        95,
+        89,
+        94,
+        92
+      ],
+      "server": 3,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "transfer and dispose first",
+      "events": [
+        146,
+        105,
+        90
+      ],
+      "server": 3,
+      "client": 3,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 1
+    },
+    {
+      "step": "detach",
+      "events": [
+        94,
+        92
+      ],
+      "server": 4,
+      "client": 3,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 1
+    },
+    {
+      "step": "empty detach",
+      "events": [],
+      "server": 4,
+      "client": 3,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 1
+    },
+    {
+      "step": "transfer unanimated model",
+      "events": [
+        146,
+        105,
+        90
+      ],
+      "server": 4,
+      "client": 4,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 2,
+      "objects_disposed": 2
+    },
+    {
+      "step": "no model",
+      "events": [
+        145,
+        89,
+        94
+      ],
+      "server": 0,
+      "client": 4,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 2,
+      "objects_disposed": 2
+    },
+    {
+      "step": "no model replace after first",
+      "events": [
+        94
+      ],
+      "server": 0,
+      "client": 4,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 2,
+      "objects_disposed": 2
+    },
+    {
+      "step": "new before transfer",
+      "events": [
+        145,
+        89,
+        94
+      ],
+      "server": 0,
+      "client": 4,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 2,
+      "objects_disposed": 2
+    },
+    {
+      "step": "free dynamic",
+      "events": [
+        94
+      ],
+      "server": 0,
+      "client": 4,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 2,
+      "external": 0,
+      "trees_freed": 2,
+      "objects_disposed": 2
+    },
+    {
+      "step": "free external",
+      "events": [
+        94
+      ],
+      "server": 0,
+      "client": 4,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 2,
+      "external": 1,
+      "trees_freed": 2,
+      "objects_disposed": 2
+    },
+    {
+      "step": "two owned and one external",
+      "events": [
+        146,
+        105,
+        90,
+        105,
+        90,
+        105
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 4,
+      "objects_disposed": 3
+    },
+    {
+      "step": "empty transfer",
+      "events": [
+        146
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 4,
+      "objects_disposed": 3
+    }
+  ]
+}

@@ -1,0 +1,450 @@
+{
+  "log": "251a0da0b2675b12997863c7e1ae5890ddbb8622247b33c82a9cdafbefc251f8",
+  "run": "carride24",
+  "revision": "61bf5179b64971c660b726ff4b6d7cea06845c46",
+  "schema": "codport-script-render-v1",
+  "packets": [
+    {
+      "session": 3,
+      "map": "carride",
+      "serial": 7,
+      "peak": 23,
+      "max_reported_bytes": 163,
+      "reports": 2,
+      "first_peak_tick": 700,
+      "first_peak_sequence": 3
+    }
+  ],
+  "rejected_lines": 0,
+  "unassociated_renderer_lines": 2,
+  "counts": {
+    "snapshot": 4,
+    "client": 3,
+    "renderer_candidates": 17,
+    "outside-clusters": 1,
+    "client-unobserved": 1
+  },
+  "objects": [
+    {
+      "session": 3,
+      "map": "carride",
+      "serial": 7,
+      "entity": 567,
+      "model": 5,
+      "kind": "script_model",
+      "path": "xmodel/weapon_thompson",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            0.0,
+            -3.0,
+            32.0
+          ],
+          "angles": [
+            290.0,
+            219.0,
+            -38.0
+          ],
+          "sequence": 1,
+          "index": 0,
+          "clusters": 0,
+          "line": 1205
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            0.0,
+            -3.0,
+            32.0
+          ],
+          "angles": [
+            290.0,
+            219.0,
+            -38.0
+          ],
+          "handle": 376,
+          "submitted": 1,
+          "line": 2359
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2367,
+          "handle": 376,
+          "route": "lod-culled",
+          "levels": "-",
+          "lod": -1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": [
+        "outside-clusters"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "carride",
+      "serial": 7,
+      "entity": 300,
+      "model": 8,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_car",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 700,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            56146.0,
+            -24966.0,
+            804.0
+          ],
+          "angles": [
+            0.0,
+            180.0,
+            0.0
+          ],
+          "sequence": 3,
+          "index": 17,
+          "clusters": 1,
+          "line": 2065
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            56144.0,
+            -24965.0,
+            691.161
+          ],
+          "angles": [
+            -1.653,
+            178.995,
+            -0.64
+          ],
+          "handle": 384,
+          "submitted": 1,
+          "line": 2358
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2360,
+          "handle": 384,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 577,
+          "default": 0,
+          "shader": "skins/cloth@car_nside"
+        },
+        {
+          "tick": 771,
+          "line": 2361,
+          "handle": 384,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 578,
+          "default": 0,
+          "shader": "skins/metal_env@car_vm"
+        },
+        {
+          "tick": 771,
+          "line": 2362,
+          "handle": 384,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 579,
+          "default": 0,
+          "shader": "skins/glass_blend_in@car"
+        },
+        {
+          "tick": 771,
+          "line": 2363,
+          "handle": 384,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 580,
+          "default": 0,
+          "shader": "skins/wheel_metal@carwheel"
+        },
+        {
+          "tick": 771,
+          "line": 2364,
+          "handle": 384,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 581,
+          "default": 0,
+          "shader": "skins/glass_blend_out@car"
+        },
+        {
+          "tick": 771,
+          "line": 2365,
+          "handle": 384,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 582,
+          "default": 0,
+          "shader": "skins/tread_metal@cartread"
+        },
+        {
+          "tick": 771,
+          "line": 2366,
+          "handle": 384,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 564,
+          "default": 0,
+          "shader": "skins/cloth@car_medium"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "carride",
+      "serial": 7,
+      "entity": 566,
+      "model": 4,
+      "kind": "script_model",
+      "path": "xmodel/vehicle_peugeot_carride",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 700,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            56402.0,
+            -24974.0,
+            692.0
+          ],
+          "angles": [
+            0.0,
+            180.0,
+            0.0
+          ],
+          "sequence": 3,
+          "index": 18,
+          "clusters": 1,
+          "line": 2066
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "carride",
+      "serial": 7,
+      "entity": 300,
+      "model": 8,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_car",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.3",
+      "snapshot": [
+        {
+          "tick": 800,
+          "route": "pose",
+          "hidden": 0,
+          "parts": 3,
+          "nodes": 3,
+          "clip": "peugeot_wheel_drive_idlea",
+          "xyz": [
+            56144.0,
+            -24965.0,
+            691.161
+          ],
+          "angles": [
+            -1.335,
+            178.995,
+            -0.84
+          ],
+          "sequence": 6,
+          "index": 17,
+          "clusters": 1,
+          "line": 2356
+        }
+      ],
+      "client": [
+        {
+          "tick": 800,
+          "route": "pose",
+          "hidden": 0,
+          "parts": 3,
+          "nodes": 3,
+          "clip": "peugeot_wheel_drive_idlea",
+          "xyz": [
+            56144.0,
+            -24965.0,
+            691.161
+          ],
+          "angles": [
+            -1.179,
+            178.995,
+            -0.939
+          ],
+          "handle": 530,
+          "submitted": 1,
+          "line": 2369
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 820,
+          "line": 2372,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 577,
+          "default": 0,
+          "shader": "skins/cloth@car_nside"
+        },
+        {
+          "tick": 820,
+          "line": 2373,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 578,
+          "default": 0,
+          "shader": "skins/metal_env@car_vm"
+        },
+        {
+          "tick": 820,
+          "line": 2374,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 579,
+          "default": 0,
+          "shader": "skins/glass_blend_in@car"
+        },
+        {
+          "tick": 820,
+          "line": 2375,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 580,
+          "default": 0,
+          "shader": "skins/wheel_metal@carwheel"
+        },
+        {
+          "tick": 820,
+          "line": 2376,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 581,
+          "default": 0,
+          "shader": "skins/glass_blend_out@car"
+        },
+        {
+          "tick": 820,
+          "line": 2377,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 582,
+          "default": 0,
+          "shader": "skins/tread_metal@cartread"
+        },
+        {
+          "tick": 820,
+          "line": 2378,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 564,
+          "default": 0,
+          "shader": "skins/cloth@car_medium"
+        },
+        {
+          "tick": 820,
+          "line": 2379,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 1113,
+          "default": 0,
+          "shader": "skins/glass_blend_in@peuguot"
+        },
+        {
+          "tick": 820,
+          "line": 2380,
+          "handle": 530,
+          "route": "skeleton",
+          "levels": "0,0,0",
+          "lod": 0,
+          "material": 1114,
+          "default": 0,
+          "shader": "skins/glass_blend_out@peuguot"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    }
+  ],
+  "scope": "Throttled observations. Renderer candidates share an entity and handle within 200 ms. They lack generation data. Unmarked script models may also lack generations. A missing record cannot prove absence. No pixel or original-game comparison."
+}

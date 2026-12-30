@@ -1,0 +1,589 @@
+{
+  "experiment": "E0390",
+  "status": "RECEIVER_PREPARATION_PROGRESSED_TO_BEGIN_PREDICTION",
+  "scope": "Fresh direct Pathfinder launch, receiver audit only after the existing runtime rejection. Native root and natural arrival are pending.",
+  "source_head": "644557e55cbb2c05115359fa2548cc3b9a50d469",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "active_tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2004480,
+      "sha256": "84b3419c9c6fd8653bfea89d29e7de8a7a180e338ef8185c3d60088e02ea5922"
+    },
+    "qagamex86.dll": {
+      "bytes": 4174336,
+      "sha256": "a6d05d441996cbac3b467b151fbb99e2fad58e811a520a37b74d4e235213df7c"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "game_module_loaded": true,
+  "cgame_module_loaded": false,
+  "markers": [
+    {
+      "line": 239,
+      "marker": "[Campaign R47E] native map profile=pathfinder epoch=1"
+    },
+    {
+      "line": 249,
+      "marker": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+    },
+    {
+      "line": 304,
+      "marker": "[GSC R203] prefix intake: placed=1 declarations=1; hidden pending originals, controller/publication held"
+    },
+    {
+      "line": 373,
+      "marker": "[Entry receiver audit] modules=138 functions=1033 unresolved_sites=279 methods_shown=64"
+    },
+    {
+      "line": 374,
+      "marker": "[GSC R70] runtime preparation failed: animscripts/death line 352: unsupported receiver method/thread BeginPrediction"
+    }
+  ],
+  "receiver_audit": {
+    "unresolved_sites": 279,
+    "modules": 138,
+    "functions": 1033,
+    "names_reported": 64,
+    "scope": "Bounded source-graph indices can include unreachable sites. They do not prove dynamically executed operations or identify receiver classes.",
+    "sites": [
+      {
+        "method": "BeginPrediction",
+        "module": "animscripts/death",
+        "line": 352,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 309
+      },
+      {
+        "method": "EndPrediction",
+        "module": "animscripts/death",
+        "line": 364,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 310
+      },
+      {
+        "method": "MagicGrenadeManual",
+        "module": "animscripts/death",
+        "line": 530,
+        "argc": 3,
+        "kind": 3,
+        "console_line": 311
+      },
+      {
+        "method": "startscriptedanim",
+        "module": "animscripts/scripted",
+        "line": 14,
+        "argc": 6,
+        "kind": 3,
+        "console_line": 312
+      },
+      {
+        "method": "useAnimTree",
+        "module": "maps/pathfinder",
+        "line": 646,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 313
+      },
+      {
+        "method": "linkto",
+        "module": "maps/pathfinder",
+        "line": 840,
+        "argc": 4,
+        "kind": 3,
+        "console_line": 314
+      },
+      {
+        "method": "animscripted",
+        "module": "maps/pathfinder",
+        "line": 846,
+        "argc": 4,
+        "kind": 3,
+        "console_line": 315
+      },
+      {
+        "method": "unlink",
+        "module": "maps/pathfinder",
+        "line": 857,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 316
+      },
+      {
+        "method": "setHintString",
+        "module": "maps/pathfinder",
+        "line": 1120,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 317
+      },
+      {
+        "method": "UseAnimTree",
+        "module": "maps/pathfinder",
+        "line": 1170,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 318
+      },
+      {
+        "method": "DoDamage",
+        "module": "maps/pathfinder",
+        "line": 1338,
+        "argc": 2,
+        "kind": 3,
+        "console_line": 319
+      },
+      {
+        "method": "stopanimscripted",
+        "module": "maps/pathfinder",
+        "line": 1718,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 320
+      },
+      {
+        "method": "SetFriendlyChain",
+        "module": "maps/pathfinder",
+        "line": 2205,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 321
+      },
+      {
+        "method": "cantAttackFromCover",
+        "module": "animscripts/utility",
+        "line": 185,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 322
+      },
+      {
+        "method": "melee",
+        "module": "animscripts/melee",
+        "line": 354,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 323
+      },
+      {
+        "method": "DropWeapon",
+        "module": "animscripts/shared",
+        "line": 79,
+        "argc": 3,
+        "kind": 3,
+        "console_line": 324
+      },
+      {
+        "method": "SetAnimKnobRestart",
+        "module": "animscripts/corner",
+        "line": 83,
+        "argc": 4,
+        "kind": 3,
+        "console_line": 325
+      },
+      {
+        "method": "enterCriticalSection",
+        "module": "animscripts/setposemovement",
+        "line": 1111,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 326
+      },
+      {
+        "method": "leaveCriticalSection",
+        "module": "animscripts/setposemovement",
+        "line": 1150,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 327
+      },
+      {
+        "method": "PredictAnim",
+        "module": "animscripts/predict",
+        "line": 76,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 328
+      },
+      {
+        "method": "PredictOriginAndAngles",
+        "module": "animscripts/predict",
+        "line": 78,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 329
+      },
+      {
+        "method": "lerpposition",
+        "module": "animscripts/predict",
+        "line": 138,
+        "argc": 2,
+        "kind": 3,
+        "console_line": 330
+      },
+      {
+        "method": "shellshock",
+        "module": "maps/_utility",
+        "line": 943,
+        "argc": 2,
+        "kind": 3,
+        "console_line": 331
+      },
+      {
+        "method": "setnormalhealth",
+        "module": "maps/_load",
+        "line": 98,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 332
+      },
+      {
+        "method": "animcustom",
+        "module": "maps/_truck",
+        "line": 191,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 333
+      },
+      {
+        "method": "allowedstances",
+        "module": "maps/_truck",
+        "line": 303,
+        "argc": 3,
+        "kind": 3,
+        "console_line": 334
+      },
+      {
+        "method": "dodamage",
+        "module": "maps/_truck",
+        "line": 407,
+        "argc": 2,
+        "kind": 3,
+        "console_line": 335
+      },
+      {
+        "method": "useanimtree",
+        "module": "maps/_truck",
+        "line": 512,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 336
+      },
+      {
+        "method": "setanimknobrestart",
+        "module": "maps/_truck",
+        "line": 545,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 337
+      },
+      {
+        "method": "allowedStances",
+        "module": "maps/_truck",
+        "line": 635,
+        "argc": 2,
+        "kind": 3,
+        "console_line": 338
+      },
+      {
+        "method": "pushPlayer",
+        "module": "maps/_anim",
+        "line": 978,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 339
+      },
+      {
+        "method": "useturret",
+        "module": "maps/_spawner",
+        "line": 968,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 340
+      },
+      {
+        "method": "setmode",
+        "module": "maps/_spawner",
+        "line": 969,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 341
+      },
+      {
+        "method": "settargetentity",
+        "module": "maps/_spawner",
+        "line": 976,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 342
+      },
+      {
+        "method": "stopuseturret",
+        "module": "maps/_spawner",
+        "line": 1072,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 343
+      },
+      {
+        "method": "giveMaxAmmo",
+        "module": "maps/_spawner",
+        "line": 1404,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 344
+      },
+      {
+        "method": "cleartargetentity",
+        "module": "maps/_spawner",
+        "line": 1579,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 345
+      },
+      {
+        "method": "stopEngineSound",
+        "module": "maps/chateau",
+        "line": 395,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 346
+      },
+      {
+        "method": "setTurretTargetEnt",
+        "module": "maps/_tank",
+        "line": 406,
+        "argc": 2,
+        "kind": 3,
+        "console_line": 347
+      },
+      {
+        "method": "clearTurretTarget",
+        "module": "maps/_tank",
+        "line": 416,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 348
+      },
+      {
+        "method": "freevehicle",
+        "module": "maps/_tank",
+        "line": 544,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 349
+      },
+      {
+        "method": "setViewmodel",
+        "module": "maps/_loadout",
+        "line": 330,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 350
+      },
+      {
+        "method": "startfiring",
+        "module": "maps/_mg42",
+        "line": 125,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 351
+      },
+      {
+        "method": "stopfiring",
+        "module": "maps/_mg42",
+        "line": 132,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 352
+      },
+      {
+        "method": "ShootTurret",
+        "module": "maps/_mg42",
+        "line": 212,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 353
+      },
+      {
+        "method": "maketurretunusable",
+        "module": "maps/_tankgun",
+        "line": 13,
+        "argc": 0,
+        "kind": 3,
+        "console_line": 354
+      },
+      {
+        "method": "setTurretTeam",
+        "module": "maps/_tankgun",
+        "line": 28,
+        "argc": 1,
+        "kind": 3,
+        "console_line": 355
+      },
+      {
+        "method": "isStanceAllowed",
+        "module": "animscripts/combat",
+        "line": 48,
+        "argc": 1,
+        "kind": 6,
+        "console_line": 356
+      },
+      {
+        "method": "GetClosestEnemySqDist",
+        "module": "animscripts/combat",
+        "line": 80,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 357
+      },
+      {
+        "method": "isSuppressed",
+        "module": "animscripts/cover_crouch",
+        "line": 35,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 358
+      },
+      {
+        "method": "canAttackEnemyNode",
+        "module": "animscripts/cover_stand",
+        "line": 67,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 359
+      },
+      {
+        "method": "getGroundEntType",
+        "module": "animscripts/death",
+        "line": 86,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 360
+      },
+      {
+        "method": "getMotionAngle",
+        "module": "animscripts/death",
+        "line": 174,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 361
+      },
+      {
+        "method": "GetNormalHealth",
+        "module": "animscripts/pain",
+        "line": 453,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 362
+      },
+      {
+        "method": "approxPathDist",
+        "module": "animscripts/walk",
+        "line": 43,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 363
+      },
+      {
+        "method": "getstance",
+        "module": "maps/pathfinder",
+        "line": 2015,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 364
+      },
+      {
+        "method": "getAnimTime",
+        "module": "animscripts/setposemovement",
+        "line": 598,
+        "argc": 1,
+        "kind": 6,
+        "console_line": 365
+      },
+      {
+        "method": "isInCriticalSection",
+        "module": "animscripts/setposemovement",
+        "line": 1107,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 366
+      },
+      {
+        "method": "getHitEntType",
+        "module": "animscripts/predict",
+        "line": 85,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 367
+      },
+      {
+        "method": "getHitYaw",
+        "module": "animscripts/predict",
+        "line": 88,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 368
+      },
+      {
+        "method": "isDeflected",
+        "module": "animscripts/predict",
+        "line": 117,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 369
+      },
+      {
+        "method": "getspeedmph",
+        "module": "maps/_truck",
+        "line": 228,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 370
+      },
+      {
+        "method": "isFiringTurret",
+        "module": "maps/_mg42",
+        "line": 166,
+        "argc": 0,
+        "kind": 6,
+        "console_line": 371
+      },
+      {
+        "method": "getwheelsurface",
+        "module": "maps/_treads",
+        "line": 69,
+        "argc": 1,
+        "kind": 6,
+        "console_line": 372
+      }
+    ]
+  },
+  "unchanged_and_reaped": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 41014,
+      "sha256": "7287333295d8580c5901686b752d807251f2df69d0a9f5886e80e5166ce901d4"
+    },
+    "supervisor": {
+      "bytes": 34293,
+      "sha256": "a6707fee8499127dc37ff40a59894c897b224c07f3ae4e3fa9706aa25104733a"
+    }
+  }
+}

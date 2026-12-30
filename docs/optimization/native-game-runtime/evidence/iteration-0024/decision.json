@@ -1,0 +1,108 @@
+{
+  "status": "passed",
+  "decision": "ACCEPTED",
+  "production_changed": true,
+  "source_parent": "5b08f2e37e083799553437326b48bf6c88087058",
+  "control_src_tree": "eae7fc69f713d46159eed88441b5c9c26d36d975",
+  "production_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+  "inherited_cases": 24,
+  "new_cases": 32,
+  "permitted_api_cases": 31,
+  "explicit_raw_counterexamples": 1,
+  "functional_children": 12,
+  "builds": 6,
+  "actual_source_builds": 16,
+  "tiny_benchmark_processes": 8,
+  "setanim_processes": 6,
+  "setanim_cases": 193,
+  "setanim_profile_cases": 5,
+  "setanim_detail_cases": 3,
+  "central_suites": 15,
+  "central_functional_runs": 16,
+  "formal_processes": 32,
+  "formal_operations": 3200000,
+  "minimum_cpu_seconds": 2.5,
+  "paired_summary": [
+    {
+      "actors": 1,
+      "pairs": 8,
+      "median_cpu_change_percent": -31.29134900132317,
+      "cpu_wins": 8,
+      "minimum_cpu_seconds": 2.5,
+      "control": {
+        "median_cpu_us_per_operation": 39.84375,
+        "median_wall_us_per_operation": 40.88631450023968,
+        "minimum_cpu_seconds": 3.625,
+        "maximum_working_set_bytes": 10731520,
+        "maximum_pagefile_bytes": 16101376
+      },
+      "candidate": {
+        "median_cpu_us_per_operation": 27.890625,
+        "median_wall_us_per_operation": 28.367769500473514,
+        "minimum_cpu_seconds": 2.5,
+        "maximum_working_set_bytes": 10534912,
+        "maximum_pagefile_bytes": 15839232
+      },
+      "median_wall_change_percent": -31.4488152843874,
+      "peak_working_set_bytes": {
+        "control": 10731520,
+        "candidate": 10534912
+      },
+      "peak_pagefile_bytes": {
+        "control": 16101376,
+        "candidate": 15839232
+      }
+    },
+    {
+      "actors": 32,
+      "pairs": 8,
+      "median_cpu_change_percent": -36.0625993742627,
+      "cpu_wins": 8,
+      "minimum_cpu_seconds": 3.125,
+      "control": {
+        "median_cpu_us_per_operation": 56.953125,
+        "median_wall_us_per_operation": 58.337785999756306,
+        "minimum_cpu_seconds": 4.78125,
+        "maximum_working_set_bytes": 24530944,
+        "maximum_pagefile_bytes": 24514560
+      },
+      "candidate": {
+        "median_cpu_us_per_operation": 35.46875,
+        "median_wall_us_per_operation": 36.55011149996426,
+        "minimum_cpu_seconds": 3.125,
+        "maximum_working_set_bytes": 24358912,
+        "maximum_pagefile_bytes": 24252416
+      },
+      "median_wall_change_percent": -37.1034837431012,
+      "peak_working_set_bytes": {
+        "control": 24530944,
+        "candidate": 24358912
+      },
+      "peak_pagefile_bytes": {
+        "control": 24514560,
+        "candidate": 24252416
+      }
+    }
+  ],
+  "cpu_gate_passed": true,
+  "memory_gate_passed": true,
+  "exact_state_and_callback_equivalence": true,
+  "equivalence_scope": "31 permitted-API cases; pointer architecture pinned separately; raw private-write counterexample deliberately differs",
+  "dense_clone_eliminated": true,
+  "full_module_build_passed": true,
+  "bounded_graph_passed": true,
+  "speed_claim": true,
+  "full_game_tick_acceptance": false,
+  "original_performance_equivalence": false,
+  "typed_negative_checks": 574,
+  "actual_cli_refusals": 4,
+  "actual_driver_failures": 2,
+  "binary_records": 35,
+  "dependency_manifests": 26,
+  "generator_manifests": 71,
+  "raw_log_records": 119,
+  "final_private_contexts_removed": 21,
+  "superseded_dev_reports": 2,
+  "superseded_dev_contexts_removed": 2,
+  "next_gate": "NGR-0204 map/measure/prove metadata-only revision/import boundary before any certificate update"
+}

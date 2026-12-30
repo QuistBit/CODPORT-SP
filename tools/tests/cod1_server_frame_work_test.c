@@ -10,7 +10,7 @@
 typedef int qboolean;
 enum { qfalse, qtrue, GAME_OPEN_FRAME, GAME_RUN_FRAME, GAME_RUN_FRAME_SLICE, ERR_DROP,
        SS_GAME, GT_SINGLE_PLAYER, CS_ACTIVE, NA_LOOPBACK, CVAR_SERVERINFO, CVAR_SYSTEMINFO=8,
-       CS_SERVERINFO, CS_SYSTEMINFO };
+       CS_SERVERINFO, CS_SYSTEMINFO, GAME_CLIENT_THINK };
 enum { COD1_FRAME_MORE, COD1_FRAME_DONE, COD1_FRAME_TAIL };
 static int gvm, nestBarrier, publications, dispatches, logicalOpen;
 static int returns[16], returnIndex, targets[40], commands[40];

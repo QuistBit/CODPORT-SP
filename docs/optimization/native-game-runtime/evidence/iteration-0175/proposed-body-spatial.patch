@@ -1,0 +1,15 @@
+diff --git a/src/game/bg_cod1_sound_channel.h b/src/game/bg_cod1_sound_channel.h
+index 2e1b388..c7ebd22 100644
+--- a/src/game/bg_cod1_sound_channel.h
++++ b/src/game/bg_cod1_sound_channel.h
+@@ -10 +10,2 @@ static int C1SC_Valid(unsigned value){return value<C1SC_COUNT;}
+-static int C1SC_Spatial(unsigned value){return C1SC_Valid(value) && value!=C1SC_MENU && value<C1SC_BODY;}
++/* Original442CAA..442CE0: channel1 and6..9 are nonspatial;5/body is3D. */
++static int C1SC_Spatial(unsigned value){return C1SC_Valid(value) && value!=C1SC_MENU && value<=C1SC_BODY;}
+diff --git a/tools/tests/cod1_loaded_owner_test.c b/tools/tests/cod1_loaded_owner_test.c
+index b3ef810..d8efd69 100644
+--- a/tools/tests/cod1_loaded_owner_test.c
++++ b/tools/tests/cod1_loaded_owner_test.c
+@@ -89 +89 @@ int main(void){
+-     for(i=0;i<10;i++){assert(C1SC_Index(names[i])==i && C1SC_Valid(i));assert(C1SC_Spatial(i)==(i==0 || (i>=2 && i<=4)));}
++     for(i=0;i<10;i++){assert(C1SC_Index(names[i])==i && C1SC_Valid(i));assert(C1SC_Spatial(i)==(i==0 || (i>=2 && i<=5)));}

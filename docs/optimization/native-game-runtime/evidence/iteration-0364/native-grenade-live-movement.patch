@@ -1,0 +1,294 @@
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -23,6 +23,23 @@
+     const vec3_t end,cod1LocationTraceResult_t *out);
+ 
+ typedef struct {
++    GscEntityRef missile;
++    vec3_t origin;
++    int material, normal, direction;
++} cod1NativeGrenadeWater_t;
++
++typedef struct {
++    cod1LocationTraceResult_t contact;
++    vec3_t start, direction;
++} cod1NativeGrenadeMove_t;
++
++/* A READY move has already linked this allocation. Its contact and original
++ * segment feed the subsequent segment/impact phases; STILL has no contact. */
++int G_Cod1NativeGrenadeMove(const GscEntityRef *ref,
++    int (*publishWater)(void *,const cod1NativeGrenadeWater_t *),void *context,
++    cod1NativeGrenadeMove_t *out);
++
++typedef struct {
+     vec3_t origin;
+     int returnTime, sampleTime;
+ } cod1NativeGrenadeForecast_t;
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+--- a/src/game/g_cod1_native_grenade_forecast.inc
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -1,14 +1,6 @@
+ /* The original predictor samples a private trajectory every 100 ms. Its
+  * two times have distinct consumers even when the predicted flight stops. */
+ enum { NATIVE_GRENADE_FORECAST_STEP = 100 };
+-
+-static int NativeGrenadePredictSample(const trajectory_t *trajectory,int64_t time,vec3_t out) {
+-    const int64_t delta=time-trajectory->trTime;
+-    if (time<INT_MIN || time>INT_MAX || delta<INT_MIN || delta>INT_MAX)
+-        return 0;
+-    BG_EvaluateTrajectory(trajectory,(int)time,out);
+-    return NativeGrenadeVector(out);
+-}
+ 
+ static int NativeGrenadePredictBounce(trajectory_t *trajectory,const trace_t *trace,
+     int sample,int flags) {
+@@ -21,7 +13,7 @@
+     if (!(cutoff>=INT_MIN && cutoff<=INT_MAX))
+         return -1;
+     time=(int64_t)cutoff;
+-    if (!NativeGrenadePredictSample(trajectory,time,position))
++    if (!NativeGrenadeTrajectoryPosition(trajectory,time,position))
+         return -1;
+     BG_EvaluateTrajectoryDelta(trajectory,(int)time,velocity);
+     if (!NativeGrenadeVector(velocity))
+@@ -74,7 +66,7 @@
+     trajectory=owner.trajectory;
+     mask=(uint32_t)owner.mask&NATIVE_GRENADE_FORECAST_MASK;
+     bounce=allowBounce && (owner.flags&(EF_BOUNCE|EF_BOUNCE_HALF));
+-    if (!NativeGrenadePredictSample(&trajectory,owner.now,result.origin))
++    if (!NativeGrenadeTrajectoryPosition(&trajectory,owner.now,result.origin))
+         return 0;
+     result.sampleTime=owner.nextthink;
+     for (sample=(int64_t)owner.now+NATIVE_GRENADE_FORECAST_STEP;
+@@ -82,7 +74,7 @@
+         cod1LocationTraceResult_t hit;
+         vec3_t end;
+         int continuing=0;
+-        if (!NativeGrenadePredictSample(&trajectory,sample,end) ||
++        if (!NativeGrenadeTrajectoryPosition(&trajectory,sample,end) ||
+             !NativeGrenadeLocationRay(&owner,result.origin,end,mask,NULL,&hit))
+             return 0;
+         VectorCopy(hit.trace.endpos,result.origin);
+@@ -135,7 +127,7 @@
+ typedef struct {
+     GscEntityRef ref;
+     cod1NativeGrenadeForecast_t forecast;
+-    qboolean calculating;
++    qboolean calculating, moving;
+ } C1GrenadeForecastOwner;
+ 
+ static C1GrenadeForecastOwner nativeGrenadeForecasts[MAX_GENTITIES];
+diff --git a/src/game/g_cod1_native_grenade_move.inc b/src/game/g_cod1_native_grenade_move.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_native_grenade_move.inc
+@@ -0,0 +1,105 @@
++#include <float.h>
++
++/* The same captured allocation feeds the initial ray, the two distinct
++ * retries and the optional support probe, in original GAME order. */
++static int NativeGrenadeWater(const C1GrenadeTraceOwner *owner,trace_t *trace,vec3_t direction,
++    int (*publish)(void *,const cod1NativeGrenadeWater_t *),void *context) {
++    cod1NativeGrenadeWater_t event={0};
++
++    VectorNormalize2(owner->trajectory.trDelta,direction);
++    if (!NativeGrenadeVector(direction))
++        return 0;
++    direction[2]=fabsf(direction[2]);
++    event.missile=owner->ref;
++    VectorCopy(owner->origin,event.origin);
++    event.material=20;
++    event.normal=DirToByte(trace->plane.normal);
++    event.direction=DirToByte(direction);
++    return publish(context,&event)==1 && NativeGrenadeRayCurrent(owner);
++}
++
++static int NativeGrenadeLinkMove(C1GrenadeTraceOwner *owner,
++    int (*publishWater)(void *,const cod1NativeGrenadeWater_t *),void *context,
++    cod1NativeGrenadeMove_t *result) {
++    gentity_t *missile=g_entities+owner->ref.slot;
++    GscEntityRef target;
++    vec3_t end,probe;
++    trace_t *trace=&result->contact.trace;
++    int status=NativeGrenadeFlightStart(owner,end,result->direction,&result->contact);
++
++    if (status!=COD1_NATIVE_GRENADE_RAY_READY)
++        return status;
++    VectorCopy(owner->origin,result->start);
++    if ((CI_TraceBits(trace)&(CI_KNOWN|31))==(CI_KNOWN|20)) {
++        if (!NativeGrenadeWater(owner,trace,result->direction,publishWater,context) ||
++            !NativeGrenadeLocationRay(owner,owner->origin,end,owner->mask,NULL,&result->contact))
++            return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++    }
++    if (GrenadeBypassTarget(trace->entityNum,&target) &&
++        !NativeGrenadeLocationRay(owner,owner->origin,end,owner->mask,&target,&result->contact))
++        return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++
++    VectorCopy(trace->endpos,missile->r.currentOrigin);
++    VectorCopy(trace->endpos,owner->origin);
++    if (trace->startsolid)
++        trace->fraction=0;
++    if ((owner->flags&(EF_BOUNCE|EF_BOUNCE_HALF)) &&
++        (trace->fraction==1 || trace->plane.normal[2]>0.7f)) {
++        double raised,base;
++        VectorCopy(owner->origin,probe);
++        probe[2]-=1.5f;
++        if (!NativeGrenadeLocationRay(owner,owner->origin,probe,owner->mask,NULL,&result->contact))
++            goto unavailable;
++        if (trace->fraction!=1) {
++            raised=(double)trace->endpos[2]+1.5;
++            base=raised-owner->origin[2]+owner->trajectory.trBase[2];
++            if (raised< -FLT_MAX || raised>FLT_MAX || base< -FLT_MAX || base>FLT_MAX)
++                goto unavailable;
++            VectorCopy(trace->endpos,owner->origin);
++            owner->origin[2]=(float)raised;
++            owner->trajectory.trBase[2]=(float)base;
++            missile->s.pos.trBase[2]=(float)base;
++            VectorCopy(owner->origin,missile->r.currentOrigin);
++        }
++    }
++
++    trap_LinkEntity(missile);
++    return NativeGrenadeRayCurrent(owner) ? COD1_NATIVE_GRENADE_RAY_READY : COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++
++unavailable:
++    if (level.time==owner->now && G_Cod1EntitySameAllocation(&owner->ref) &&
++        missile->s.eType==ET_MISSILE && VectorCompare(missile->r.currentOrigin,owner->origin))
++        VectorCopy(result->start,missile->r.currentOrigin);
++    return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++}
++
++int G_Cod1NativeGrenadeMove(const GscEntityRef *ref,
++    int (*publishWater)(void *,const cod1NativeGrenadeWater_t *),void *context,
++    cod1NativeGrenadeMove_t *out) {
++    C1GrenadeTraceOwner owner;
++    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
++    cod1NativeGrenadeMove_t move={0};
++    int status;
++
++    if (!record || record->moving || !publishWater || !out || !G_Cod1LocationImportReady() ||
++        G_Cod1EntityStorageProtected(out,sizeof(*out)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_clients,sizeof(g_clients)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),&level,sizeof(level)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),ref,sizeof(*ref)) ||
++        !NativeGrenadeRayOwner(ref,&owner))
++        return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++
++    record->moving=qtrue;
++    status=NativeGrenadeLinkMove(&owner,publishWater,context,&move);
++    record=NativeGrenadeForecastOwner(&owner.ref);
++    if (!record)
++        return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++    record->moving=qfalse;
++    if (status==COD1_NATIVE_GRENADE_RAY_READY) {
++        if (ref->slot!=owner.ref.slot || ref->epoch!=owner.ref.epoch || ref->generation!=owner.ref.generation)
++            return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++        *out=move;
++    }
++    return status;
++}
+diff --git a/src/game/g_cod1_native_grenade_ray.inc b/src/game/g_cod1_native_grenade_ray.inc
+--- a/src/game/g_cod1_native_grenade_ray.inc
++++ b/src/game/g_cod1_native_grenade_ray.inc
+@@ -101,42 +101,69 @@
+     return 1;
+ }
+ 
+-int G_Cod1NativeGrenadeFlightRay(const GscEntityRef *ref,cod1LocationTraceResult_t *out) {
+-    C1GrenadeTraceOwner owner;
+-    vec3_t end,delta;
++/* GAME 0x20001270 keeps the float milliseconds constant and the
++ * intermediate trajectory arithmetic in the wider working precision. */
++static int NativeGrenadeTrajectoryPosition(const trajectory_t *trajectory,int64_t time,vec3_t out) {
++    const int64_t elapsed=time-trajectory->trTime;
++    double seconds,gravity=0;
++    unsigned axis;
++
++    if (time<INT_MIN || time>INT_MAX || elapsed<INT_MIN || elapsed>INT_MAX)
++        return 0;
++    if (trajectory->trType==TR_STATIONARY) {
++        VectorCopy(trajectory->trBase,out);
++        return NativeGrenadeVector(out);
++    }
++    if (trajectory->trType!=TR_LINEAR && trajectory->trType!=TR_GRAVITY)
++        return 0;
++    seconds=(double)elapsed*(double)0.001f;
++    if (trajectory->trType==TR_GRAVITY)
++        gravity=seconds*seconds*(0.5*DEFAULT_GRAVITY);
++    for (axis=0;axis<2;++axis)
++        out[axis]=(float)(seconds*trajectory->trDelta[axis]+trajectory->trBase[axis]);
++    out[2]=(float)((seconds*trajectory->trDelta[2]+trajectory->trBase[2])-gravity);
++    return NativeGrenadeVector(out);
++}
++
++static int NativeGrenadeFlightStart(const C1GrenadeTraceOwner *owner,vec3_t end,vec3_t delta,
++    cod1LocationTraceResult_t *out) {
+     uint32_t mask;
+-    int64_t elapsed;
+-    if (!G_Cod1LocationImportReady() || !out ||
+-        NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
+-        !NativeGrenadeRayOwner(ref,&owner) || !NativeGrenadeVector(owner.origin) ||
+-        !NativeGrenadeVector(owner.trajectory.trBase) || !NativeGrenadeVector(owner.trajectory.trDelta))
++
++    if (!NativeGrenadeVector(owner->origin) || !NativeGrenadeVector(owner->trajectory.trBase) ||
++        !NativeGrenadeVector(owner->trajectory.trDelta) ||
++        !NativeGrenadeTrajectoryPosition(&owner->trajectory,owner->now,end))
+         return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+-    elapsed=(int64_t)owner.now-owner.trajectory.trTime;
+-    if (elapsed<INT_MIN || elapsed>INT_MAX ||
+-        (owner.trajectory.trType!=TR_GRAVITY && owner.trajectory.trType!=TR_LINEAR &&
+-         owner.trajectory.trType!=TR_STATIONARY))
+-        return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+-    BG_EvaluateTrajectory(&owner.trajectory,owner.now,end);
+-    VectorSubtract(end,owner.origin,delta);
++    VectorSubtract(end,owner->origin,delta);
+     if (!NativeGrenadeVector(delta))
+         return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+     if (VectorLength(delta)<=0.001f)
+         return COD1_NATIVE_GRENADE_RAY_STILL;
+-    mask=(uint32_t)owner.mask;
++    mask=(uint32_t)owner->mask;
+     /* Retail compares the stored trajectory delta, including gravity paths. */
+-    if (fabsf(owner.trajectory.trDelta[2])>30.0f) {
++    if (fabsf(owner->trajectory.trDelta[2])>30.0f) {
+         cod1LocationPointRequest_t request={COD1_LOCATION_POINT_VERSION,sizeof(request),
+             {0,0,0},-1,CONTENTS_WATER};
+         uint32_t contents=0;
+-        VectorCopy(owner.origin,request.point);
++        VectorCopy(owner->origin,request.point);
+         if (trap_Cod1LocationPoint(&request,&contents)!=COD1_SPATIAL_OK ||
+             (contents!=0 && contents!=CONTENTS_WATER))
+             return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+         if (!contents)
+             mask|=CONTENTS_WATER;
+     }
+-    return NativeGrenadeLocationRay(&owner,owner.origin,end,mask,NULL,out) ?
++    return NativeGrenadeLocationRay(owner,owner->origin,end,mask,NULL,out) ?
+         COD1_NATIVE_GRENADE_RAY_READY : COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++}
++
++int G_Cod1NativeGrenadeFlightRay(const GscEntityRef *ref,cod1LocationTraceResult_t *out) {
++    C1GrenadeTraceOwner owner;
++    vec3_t end,delta;
++
++    if (!G_Cod1LocationImportReady() || !out ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
++        !NativeGrenadeRayOwner(ref,&owner))
++        return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++    return NativeGrenadeFlightStart(&owner,end,delta,out);
+ }
+ 
+ /* The caller supplies the original movement endpoint and the first hit.
+diff --git a/src/game/g_missile.c b/src/game/g_missile.c
+--- a/src/game/g_missile.c
++++ b/src/game/g_missile.c
+@@ -949,6 +949,7 @@
+ #include "g_cod1_native_grenade.inc"
+ #include "g_cod1_native_grenade_ray.inc"
+ #include "g_cod1_native_grenade_forecast.inc"
++#include "g_cod1_native_grenade_move.inc"
+ #endif
+ 
+ gentity_t *fire_grenade( gentity_t *self, vec3_t start, vec3_t dir, int grenadeWPID ) {

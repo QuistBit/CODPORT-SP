@@ -1,0 +1,112 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "cases": [
+    {
+      "start": "gravity",
+      "command": "nophysics",
+      "events": [
+        "gravity",
+        "0x81",
+        "nophysics",
+        "vector0",
+        "vector1",
+        "0x81",
+        "0x69"
+      ],
+      "before": [
+        4,
+        "0x4000200",
+        [
+          5.0,
+          6.0,
+          7.0
+        ]
+      ],
+      "during": [
+        8,
+        "0x4010200",
+        [
+          6.5,
+          6.0,
+          8.0
+        ]
+      ],
+      "after": [
+        4,
+        "0x4010200",
+        [
+          5.0,
+          6.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "start": "nophysics",
+      "command": "angle deltas",
+      "events": [
+        "nophysics",
+        "0x81",
+        "angle deltas",
+        "0x81",
+        "0x69"
+      ],
+      "before": [
+        8,
+        "0x4010200",
+        [
+          5.0,
+          6.0,
+          7.0
+        ]
+      ],
+      "during": [
+        3,
+        "0x4000200",
+        [
+          5.0,
+          6.0,
+          7.0
+        ]
+      ],
+      "after": [
+        8,
+        "0x4000200",
+        [
+          5.0,
+          6.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "start": "nophysics",
+      "command": "unknown",
+      "events": [
+        "nophysics",
+        "0x81",
+        "unknown",
+        "script_error"
+      ],
+      "before": [
+        8,
+        "0x4010200",
+        [
+          5.0,
+          6.0,
+          7.0
+        ]
+      ],
+      "during": [
+        8,
+        "0x4000200",
+        [
+          5.0,
+          6.0,
+          7.0
+        ]
+      ],
+      "after": null
+    }
+  ]
+}

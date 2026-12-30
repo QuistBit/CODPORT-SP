@@ -1,0 +1,59 @@
+{
+  "experiment": "E0057",
+  "status": "finished",
+  "command": [
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-bootstrap2\\codport-rdp-probe.exe",
+    "/v:127.0.0.1:3389",
+    "/u:Administrator",
+    "/d:WIN-67BE833BA6F",
+    "/from-stdin:force",
+    "/cert:deny,fingerprint:sha256:756c51f7bf8c8570b67d264732046ba790c479ed1840a0b51545e6a453fde928",
+    "/audio-mode:server",
+    "/size:1280x720",
+    "/gdi:sw",
+    "/log-level:WARN"
+  ],
+  "client_sha256": "65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904",
+  "supervisor_session_before": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "credential_input_read": true,
+  "target_session_verified": false,
+  "capture_gate_initially_absent": true,
+  "credential_transport": "stdin pipe only; never argv/env/file",
+  "user_session_logoff": false,
+  "system_policy_changed": false,
+  "pre_credential_job_barrier": true,
+  "credential_write_phase_started": true,
+  "supervisor_session_before_spawn": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "owned_pid": 16808,
+  "owned_job": {
+    "anonymous": true,
+    "inheritable": false,
+    "limit_flags": 8192,
+    "kill_on_job_close": true,
+    "extended_info_bytes": 144,
+    "in_any_job_before": true,
+    "in_owned_job": true,
+    "assignment_api": "AssignProcessToJobObject(Popen retained handle)",
+    "membership_api": "IsProcessInJob(actual process, exact owned job)"
+  },
+  "supervisor_session_before_credentials": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "owned_timeout": false,
+  "exit_code": 0,
+  "owned_child_reaped": true,
+  "wall_seconds": 180.48090560000855,
+  "supervisor_session_after": {
+    "session_id": 2,
+    "connect_state": 0
+  },
+  "credential_redactions": 0,
+  "owned_job_closed": true
+}

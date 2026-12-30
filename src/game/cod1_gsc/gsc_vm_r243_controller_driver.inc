@@ -412,6 +412,10 @@ int gsc_runtime_initial_stop_main(GscRuntime*r,const GscEntityExecutionCertifica
     memcmp(input,&cert,sizeof(cert))||memcmp(map,&l->map,sizeof(*map))||
     !r243_main_owner_current(l,owner)||
     (run.status!=GSC_ENTITY_ENTRY_WAITING&&run.status!=GSC_ENTITY_ENTRY_SLEEPING))goto done;
+ /* The real entry and callback-free retained transfer have returned. Its
+  * Task comes from that owner; this caller is genuinely quiet, with no
+  * interpreter/result/host borrow and no invented advancing/budget scope. */
+ if(!stack_wait_queue_suspend_quiet(r,owner->task,l->time_root))goto done;
  owner->last_frame=l->q.frame_generation;
  G_Printf("[395 initial MAIN] tick=%d owner=%u task=%llu receipt=%llu retained=1 status=%d\n",
   l->now,cert.owner.slot,(unsigned long long)run.task_serial,(unsigned long long)owner->receipt,run.status);

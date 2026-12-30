@@ -1,0 +1,482 @@
+{
+  "registration": {
+    "scope": "actor registration hook count and order only",
+    "iteration": 544,
+    "maps": {
+      "training": {
+        "hooks": 4,
+        "order_hash": "e6978c2ee467353dab45a450d4ee6ee470f98d9cf313d9ddb93c97cca52cf872",
+        "entities": 11,
+        "placed": 10,
+        "spawners": 1
+      },
+      "pathfinder": {
+        "hooks": 99,
+        "order_hash": "62859ccb7349279e2857c995b607833ed538dd96e1a4dbaab21bcf4326880ed1",
+        "entities": 93,
+        "placed": 1,
+        "spawners": 92
+      },
+      "burnville": {
+        "hooks": 123,
+        "order_hash": "e61247696e08795de3773d717a18d6835743a7d884840c74317ee3b60c89ed9c",
+        "entities": 122,
+        "placed": 11,
+        "spawners": 111
+      },
+      "dawnville": {
+        "hooks": 113,
+        "order_hash": "528307224ea5007a4ec94327d443f3a7abd79e555532582b52790ab83cef05f6",
+        "entities": 110,
+        "placed": 6,
+        "spawners": 104
+      }
+    }
+  },
+  "retail_console_survey": {
+    "logs": 127,
+    "directories": 200,
+    "logs_with_frame_profile": 0,
+    "com_speeds_off": 6
+  },
+  "retail_training": {
+    "poses": {
+      "pipe": {
+        "records": 1550,
+        "first_last_game_ms": [
+          3150,
+          95700
+        ],
+        "observed_game_times": 1265,
+        "adjacent_observed_game_delta_ms": {
+          "50": 679,
+          "100": 583,
+          "150": 2
+        },
+        "distinct_render_ms_per_observed_game_time": {
+          "1": 1186,
+          "2": 79
+        },
+        "snapshot_width_ms_per_record": {
+          "0": 2,
+          "50": 1547,
+          "150": 1
+        },
+        "same_game_and_snapshot_pair_strict_interior_render_ms_histogram": {
+          "1": 1162,
+          "2": 74
+        },
+        "sample_target_hz": 14.0,
+        "first_example_from_archive": {
+          "game_and_snapshots_ms": [
+            4700,
+            4600,
+            4650
+          ],
+          "render_ms": [
+            4615,
+            4631
+          ]
+        },
+        "whole_observed_run_s": 98.875
+      },
+      "wire": {
+        "records": 1528,
+        "first_last_game_ms": [
+          3150,
+          96750
+        ],
+        "observed_game_times": 1276,
+        "adjacent_observed_game_delta_ms": {
+          "50": 682,
+          "100": 590,
+          "150": 2,
+          "200": 1
+        },
+        "distinct_render_ms_per_observed_game_time": {
+          "1": 1217,
+          "2": 59
+        },
+        "snapshot_width_ms_per_record": {
+          "0": 1,
+          "50": 1526,
+          "150": 1
+        },
+        "same_game_and_snapshot_pair_strict_interior_render_ms_histogram": {
+          "1": 1199,
+          "2": 58
+        },
+        "sample_target_hz": 14.0,
+        "first_example_from_archive": {
+          "game_and_snapshots_ms": [
+            3450,
+            3350,
+            3400
+          ],
+          "render_ms": [
+            3375,
+            3391
+          ]
+        },
+        "whole_observed_run_s": 99.57799999997951
+      },
+      "foley": {
+        "records": 1660,
+        "first_last_game_ms": [
+          68500,
+          97700
+        ],
+        "observed_game_times": 579,
+        "adjacent_observed_game_delta_ms": {
+          "50": 572,
+          "100": 6
+        },
+        "distinct_render_ms_per_observed_game_time": {
+          "1": 34,
+          "2": 62,
+          "3": 430,
+          "4": 53
+        },
+        "snapshot_width_ms_per_record": {
+          "50": 1660
+        },
+        "same_game_and_snapshot_pair_strict_interior_render_ms_histogram": {
+          "1": 35,
+          "2": 61,
+          "3": 449,
+          "4": 34
+        },
+        "sample_target_hz": 210.0,
+        "first_example_from_archive": {
+          "game_and_snapshots_ms": [
+            68800,
+            68700,
+            68750
+          ],
+          "render_ms": [
+            68701,
+            68717,
+            68733,
+            68749
+          ]
+        },
+        "whole_observed_run_s": 101.90599999998813
+      }
+    },
+    "map_to_diary_brackets_s": [
+      [
+        3.326793500003987,
+        3.3429661999980453
+      ],
+      [
+        3.3374058999906993,
+        3.3534683999896515
+      ],
+      [
+        3.303327600006014,
+        3.318297200006782
+      ]
+    ],
+    "first_paused_median_s": 3.3429661999980453,
+    "limits": "Game and client sample times are logical time. Whole-run clocks include polling and inputs."
+  },
+  "archived_port_training": {
+    "process_to_diary_brackets_ms": {
+      "control": [
+        32726.548,
+        34154.395
+      ],
+      "candidate": [
+        36072.457,
+        37484.457
+      ]
+    },
+    "cadence_from_published_summary": {
+      "control": {
+        "logical_quantum_ms": 50,
+        "completed_ticks": 2255,
+        "wall_seconds": 112.7462933,
+        "completed_per_wall_second": 20.000657529377065,
+        "completion_spacing_ms": {
+          "n": 2255,
+          "mean": 49.998356230598674,
+          "p95": 52.915800000000004,
+          "p99": 64.80160000000001,
+          "max": 79.5224
+        }
+      },
+      "candidate": {
+        "logical_quantum_ms": 50,
+        "completed_ticks": 2163,
+        "wall_seconds": 108.1635198,
+        "completed_per_wall_second": 19.99750011833472,
+        "completion_spacing_ms": {
+          "n": 2163,
+          "mean": 50.006250485436894,
+          "p95": 52.823,
+          "p99": 65.9786,
+          "max": 70.8314
+        }
+      }
+    },
+    "limits": "Process-start clock differs from retail map-start clock. Completion spacing includes waits."
+  },
+  "local_port_startup": {
+    "scope": "Port-only historical startup totals. Inclusive scopes overlap. No inter-build sum.",
+    "runs": [
+      {
+        "case": "e0722-route680mzb",
+        "map": "burnville",
+        "command": "spmap",
+        "commit": "a6b42f13bb5bc0d6921e63ac198264dd1ed6e88c",
+        "sha256": "5ca3ec6773f849e986ec1ad6c8cab6b296239a9697917f2c4c28b0c4a68068d9",
+        "load_scopes_ms": {
+          "game_map_spawn": [
+            7390
+          ],
+          "game_init": [
+            7707
+          ],
+          "server_spawn": [
+            8796
+          ],
+          "cg_graphics": [
+            5325
+          ],
+          "cg_init_detail": [
+            5827
+          ],
+          "cgame_init": [
+            6876
+          ],
+          "client_load": [
+            7448
+          ],
+          "gsc_actor_start": [
+            21740
+          ],
+          "gsc_client_start": [
+            22082
+          ]
+        },
+        "nav_ms": [],
+        "frame_records": 0,
+        "gsc_tick_records": 0
+      },
+      {
+        "case": "e0722-route685mzd",
+        "map": "dawnville",
+        "command": "map",
+        "commit": "4755c44ec8dd09948bc162bc41c1da2ff6b228f7",
+        "sha256": "d7ef02937a632405f4afc55d93788485ebb30381fb23ef7dbfedf7474a2e85a1",
+        "load_scopes_ms": {
+          "game_map_spawn": [
+            9197
+          ],
+          "game_init": [
+            9570
+          ],
+          "server_spawn": [
+            10808
+          ],
+          "cg_graphics": [
+            8804
+          ],
+          "cg_init_detail": [
+            9365
+          ],
+          "cgame_init": [
+            10544
+          ],
+          "client_load": [
+            11148
+          ],
+          "gsc_actor_start": [
+            32714
+          ]
+        },
+        "nav_ms": [
+          56174
+        ],
+        "frame_records": 0,
+        "gsc_tick_records": 0
+      },
+      {
+        "case": "e0722-route687mzd",
+        "map": "dawnville",
+        "command": "map",
+        "commit": "74eda00a502ad5b1bfdaff0ef58823488ee5e04d",
+        "sha256": "4980262a747876074180c65e6784803719581d62b69ebb0e5d42664f35165069",
+        "load_scopes_ms": {
+          "game_map_spawn": [
+            8555
+          ],
+          "game_init": [
+            8889
+          ],
+          "server_spawn": [
+            9972
+          ],
+          "cg_graphics": [
+            8681
+          ],
+          "cg_init_detail": [
+            9232
+          ],
+          "cgame_init": [
+            10430
+          ],
+          "client_load": [
+            11080
+          ],
+          "gsc_actor_start": [
+            31544
+          ],
+          "gsc_client_start": [
+            34292
+          ]
+        },
+        "nav_ms": [
+          31074
+        ],
+        "frame_records": 0,
+        "gsc_tick_records": 0
+      },
+      {
+        "case": "e0722-route692mzd",
+        "map": "dawnville",
+        "command": "map",
+        "commit": "a8da67aa54a6fb8c68e8f9391c0c719978f56b23",
+        "sha256": "dcc913d5b9af767112b7525782600b2b496f833c887dc023e9c21dc01265487d",
+        "load_scopes_ms": {
+          "game_map_spawn": [
+            8701
+          ],
+          "game_init": [
+            9010
+          ],
+          "server_spawn": [
+            10238
+          ],
+          "cg_graphics": [
+            8483
+          ],
+          "cg_init_detail": [
+            9017
+          ],
+          "cgame_init": [
+            10118
+          ],
+          "client_load": [
+            10709
+          ],
+          "gsc_actor_start": [
+            31940
+          ],
+          "gsc_client_start": [
+            34634
+          ]
+        },
+        "nav_ms": [
+          31130
+        ],
+        "frame_records": 0,
+        "gsc_tick_records": 0
+      },
+      {
+        "case": "e0726-route774mzd",
+        "map": "dawnville",
+        "command": "map",
+        "commit": "928407798aa6d7b47f6f731f91edf9a9f7ccb2e4",
+        "sha256": "c239123ffa3a6e97bedb00c710f9fd573304043a83de06837874ab12d96cffe0",
+        "load_scopes_ms": {
+          "game_map_spawn": [
+            8397
+          ],
+          "game_init": [
+            8707
+          ],
+          "server_spawn": [
+            9914
+          ],
+          "cg_graphics": [
+            8962
+          ],
+          "cg_init_detail": [
+            9519
+          ],
+          "cgame_init": [
+            10686
+          ],
+          "client_load": [
+            11376
+          ],
+          "gsc_actor_start": [
+            6256
+          ],
+          "gsc_client_start": [
+            9251
+          ]
+        },
+        "nav_ms": [
+          292
+        ],
+        "frame_records": 0,
+        "gsc_tick_records": 0
+      },
+      {
+        "case": "e0734-route863mzj",
+        "map": "pathfinder",
+        "command": "spmap",
+        "commit": "8fe1a3a8a718e36dddf52fcd328e287cc82f04e2",
+        "sha256": "12021b97b223cd635059e648a47cd3543f18fe82465819edb7b8111b0b13bd86",
+        "load_scopes_ms": {
+          "game_map_spawn": [
+            8654
+          ],
+          "game_init": [
+            9123
+          ],
+          "server_spawn": [
+            9800
+          ],
+          "cg_graphics": [
+            6874
+          ],
+          "cg_init_detail": [
+            7447
+          ],
+          "cgame_init": [
+            8808
+          ],
+          "client_load": [
+            9586
+          ],
+          "gsc_actor_start": [
+            1092
+          ],
+          "gsc_client_start": [
+            2792
+          ]
+        },
+        "nav_ms": [
+          138
+        ],
+        "frame_records": 0,
+        "gsc_tick_records": 0
+      }
+    ]
+  },
+  "retail_vs_port_timing": {
+    "eligible_maps": [],
+    "tick_cpu_ratio": null,
+    "fps_ratio": null,
+    "load_speedup": null,
+    "scope": "The archives examined lack matched retail per-frame and active-server wall-clock intervals.",
+    "needs": [
+      "same map, objective phase, inputs and actor state",
+      "same platform, rendering, audio device, frame cap and profiling policy",
+      "same start and end events with elapsed wall times, separated waits and clock domains"
+    ]
+  }
+}

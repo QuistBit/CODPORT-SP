@@ -1,0 +1,132 @@
+table=0 reads=2 bytes=293 closed=1 loaded=1
+table=1 reads=0 bytes=0 closed=0 loaded=0
+table=2 reads=0 bytes=0 closed=1 loaded=0
+table=3 reads=1 bytes=11 closed=1 loaded=0
+table=4 reads=2 bytes=11 closed=1 loaded=1
+table=5 reads=2 bytes=26 closed=1 loaded=1
+table=6 reads=2 bytes=17 closed=1 loaded=1
+table=7 reads=2 bytes=25 closed=1 loaded=1
+table=8 reads=2 bytes=28 closed=1 loaded=1
+table=9 reads=2 bytes=16 closed=1 loaded=1
+table=10 reads=2 bytes=24 closed=1 loaded=1
+table=11 reads=2 bytes=18 closed=1 loaded=1
+table=12 reads=2 bytes=22 closed=1 loaded=1
+table=13 reads=2 bytes=25 closed=1 loaded=1
+table=14 reads=2 bytes=19 closed=1 loaded=1
+table=15 reads=2 bytes=25 closed=1 loaded=1
+table=16 reads=2 bytes=19 closed=1 loaded=0
+table=17 reads=2 bytes=18 closed=1 loaded=0
+table=18 reads=1 bytes=11 closed=1 loaded=0
+table=19 reads=2 bytes=8202 closed=1 loaded=1
+table=20 reads=2 bytes=25 closed=1 loaded=1
+table=21 reads=2 bytes=22 closed=1 loaded=1
+table=22 reads=2 bytes=20 closed=1 loaded=1
+table=23 reads=2 bytes=20 closed=1 loaded=1
+table=24 reads=2 bytes=20 closed=1 loaded=1
+PASS table retire=4 reentry=4 short=2 other=2
+mode=0 health=52 calls=1 finish=1 queued=2 order=312 again=17 n=48 live=4
+mode=0 health=70 calls=1 finish=1 queued=2 order=312 again=17 n=30 live=4
+mode=0 case=1 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=0 case=2 health=25 finish=1 killed=0 queued=1 order=1 n=1200 partial=2
+mode=0 case=3 health=1 finish=0 killed=0 queued=0 order=0 n=-1 partial=1
+deferred mode=0 case=3 raw=2,26,101 flag=1
+mode=0 case=4 health=1 finish=1 killed=0 queued=1 order=1 n=99 partial=2
+deferred mode=0 case=4 raw=2,26,101 flag=1
+mode=0 case=5 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=0 case=6 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=0 case=7 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=0 case=8 health=1 finish=1 killed=0 queued=1 order=1 n=99 partial=2
+deferred mode=0 case=8 raw=2,26,101 flag=1
+reject mode=0 case=10 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=11 phase=1 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=12 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=13 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=14 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=15 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=16 phase=0 fault=1 queue=0 health=777 calls=1 finish=0
+reject mode=0 case=17 phase=0 fault=1 queue=0 health=52 calls=1 finish=0
+reject mode=0 case=18 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=19 phase=0 fault=1 queue=0 health=100 calls=0 finish=0
+reject mode=0 case=20 phase=0 fault=1 queue=0 health=100 calls=0 finish=0
+reject mode=0 case=21 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=22 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=23 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=24 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=25 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=26 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=27 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=28 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=29 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=30 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=0 case=31 phase=0 fault=1 queue=0 health=52 calls=1 finish=0
+mode=1 health=52 calls=1 finish=1 queued=2 order=312 again=17 n=48 live=4
+mode=1 health=70 calls=1 finish=1 queued=2 order=312 again=17 n=30 live=4
+mode=1 case=1 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=1 case=2 health=25 finish=1 killed=0 queued=1 order=1 n=1200 partial=2
+mode=1 case=3 health=1 finish=0 killed=0 queued=0 order=0 n=-1 partial=1
+deferred mode=1 case=3 raw=2,26,101 flag=1
+mode=1 case=4 health=1 finish=1 killed=0 queued=1 order=1 n=99 partial=2
+deferred mode=1 case=4 raw=2,26,101 flag=1
+mode=1 case=5 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=1 case=6 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=1 case=7 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=1 case=8 health=1 finish=1 killed=0 queued=1 order=1 n=99 partial=2
+deferred mode=1 case=8 raw=2,26,101 flag=1
+reject mode=1 case=10 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=11 phase=1 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=12 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=13 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=14 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=15 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=16 phase=0 fault=1 queue=0 health=777 calls=1 finish=0
+reject mode=1 case=17 phase=0 fault=1 queue=0 health=52 calls=1 finish=0
+reject mode=1 case=18 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=19 phase=0 fault=1 queue=0 health=100 calls=0 finish=0
+reject mode=1 case=20 phase=0 fault=1 queue=0 health=100 calls=0 finish=0
+reject mode=1 case=21 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=22 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=23 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=24 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=25 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=26 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=27 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=28 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=29 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=30 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=1 case=31 phase=0 fault=1 queue=0 health=52 calls=1 finish=0
+mode=2 health=52 calls=1 finish=1 queued=2 order=312 again=17 n=48 live=4
+mode=2 health=70 calls=1 finish=1 queued=2 order=312 again=17 n=30 live=4
+mode=2 case=1 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=2 case=2 health=25 finish=1 killed=0 queued=1 order=1 n=1200 partial=2
+mode=2 case=3 health=1 finish=0 killed=0 queued=0 order=0 n=-1 partial=1
+deferred mode=2 case=3 raw=2,26,101 flag=1
+mode=2 case=4 health=1 finish=1 killed=0 queued=1 order=1 n=99 partial=2
+deferred mode=2 case=4 raw=2,26,101 flag=1
+mode=2 case=5 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=2 case=6 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=2 case=7 health=-999 finish=1 killed=1 queued=2 order=21 n=1200 partial=3
+mode=2 case=8 health=1 finish=1 killed=0 queued=1 order=1 n=99 partial=2
+deferred mode=2 case=8 raw=2,26,101 flag=1
+reject mode=2 case=10 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=11 phase=1 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=12 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=13 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=14 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=15 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=16 phase=0 fault=1 queue=0 health=777 calls=1 finish=0
+reject mode=2 case=17 phase=0 fault=1 queue=0 health=52 calls=1 finish=0
+reject mode=2 case=18 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=19 phase=0 fault=1 queue=0 health=100 calls=0 finish=0
+reject mode=2 case=20 phase=0 fault=1 queue=0 health=100 calls=0 finish=0
+reject mode=2 case=21 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=22 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=23 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=24 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=25 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=26 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=27 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=28 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=29 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=30 phase=0 fault=1 queue=0 health=100 calls=1 finish=0
+reject mode=2 case=31 phase=0 fault=1 queue=0 health=52 calls=1 finish=0
+PASS map table command

@@ -1,0 +1,26 @@
+{
+  "status": "CURRENT_OPEN_PASS_BUFFER16_REJECTED_CPU",
+  "source_change": false,
+  "accepted_review_retained": "7f6b9649d5f3358b3e3787654409a78ac836ab47",
+  "counts": {
+    "current_open_groups": 20,
+    "native_functions": 2,
+    "native_bytes": 800,
+    "native_jumps": 25,
+    "VFS_reused_groups": 105,
+    "benchmark_runs": 16,
+    "live": 0
+  },
+  "buffer": {
+    "control": 65536,
+    "candidate": 16384,
+    "decision": "REJECTED",
+    "median_paired_cpu_ratio": 1.1714285714285713,
+    "cpu_percent": 17.142857142857125,
+    "zone_peak_saved_bytes": 147456,
+    "reason": "17.14percent component CPU regression exceeds predeclared5percent gate; retain accepted64KiB default",
+    "repeat_only_with": "new architecture/workload evidence, not another unchanged16KiB retry"
+  },
+  "remaining": "complete native compressed read/close and exact mixed shared-active ENGINE snapshot/caller lifetime; full original zlib/heap equivalence",
+  "no_full_game_or_tick_claim": true
+}

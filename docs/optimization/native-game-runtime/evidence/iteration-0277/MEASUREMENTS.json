@@ -1,0 +1,572 @@
+{
+  "status": "VARIABLE_LIVE_DEPTH_LEDGER_MEASURED",
+  "experiment": "E0279",
+  "iteration": 277,
+  "control": "E0278 fixed MAX_FRAMES archive executable reused with exact input/compiled receipt/hash seal; all 16 A samples executed fresh",
+  "candidate": "Current variable live-depth archive, identical public Actor-plan/owned-wait producer, archive profile1 on both sides",
+  "comparison_receipt": {
+    "path": "comparison-receipt.json",
+    "sha256": "d5ecb4f281b49467f7c57ece6010b6ce9da83c36f261cb8aab7a169ea08d21a4"
+  },
+  "method": {
+    "environment": {
+      "os": "Windows Server 2025 Standard 10.0.26100",
+      "processor": "Common KVM processor",
+      "vCPU": 4,
+      "visible_memory_KiB": 8388068,
+      "architecture": "x86 native MSVC14.52.37025 /O2 /MT /fp:precise",
+      "hardware_GPU": false
+    },
+    "order": [
+      "A",
+      "B",
+      "B",
+      "A",
+      "B",
+      "A",
+      "A",
+      "B"
+    ],
+    "samples_per_variant_depth": 4,
+    "Sessions_per_sample": 100,
+    "warmups_per_sample": 2,
+    "CPU": "GetProcessTimes user+kernel",
+    "wall": "QueryPerformanceCounter",
+    "timed_scope": "Entire Session create/compile/ATR parse/start/notify/frames/destroy with same logical assertions/counters; probe accesses adapt to interleaved record geometry. Not an isolated archive microtimer.",
+    "allocation_scope": "GSC_RUNTIME_CALLOC only; requested total excludes malloc/realloc/Session allocations and is not retained memory",
+    "retained_scope": "Two pending checkpoint maximum over current StackTask header/capacity and all ledgers; excludes transient capture/restore overlap, Task/Frame locals and other heaps",
+    "process_memory_scope": "Entire owned process incl startup/warmups, GetProcessMemoryInfo peak working set and pagefile",
+    "limits": [
+      "KVM vCPU/cache/allocator/accounting noise; CPU not wall and no original native timing comparison",
+      "Authored map77/Actor/certificate/GSC on real production VM/Session; not full GAME/ENGINE Actor heap or campaign depth distribution",
+      "No general CPU speedup/full-server tick or complete lifetime peak claim"
+    ]
+  },
+  "depth_results": [
+    {
+      "depth": 2,
+      "profiles": {
+        "A": {
+          "child_storage_bytes": 776,
+          "peak_observed_execution_bytes": {
+            "median": 1456.0,
+            "minimum": 1456,
+            "maximum": 1456,
+            "samples": 4
+          },
+          "VM_calloc_calls_per_Session": {
+            "median": 52.0,
+            "minimum": 52.0,
+            "maximum": 52.0,
+            "samples": 4
+          },
+          "VM_calloc_requested_bytes_per_Session": {
+            "median": 6435515.0,
+            "minimum": 6435515.0,
+            "maximum": 6435515.0,
+            "samples": 4
+          },
+          "batch_cpu_seconds": {
+            "median": 2.15625,
+            "minimum": 2.0625,
+            "maximum": 2.1875,
+            "samples": 4
+          },
+          "batch_wall_seconds": {
+            "median": 2.1852034,
+            "minimum": 2.0915822,
+            "maximum": 2.2000436,
+            "samples": 4
+          },
+          "process_peak_working_set_bytes": {
+            "median": 9607168.0,
+            "minimum": 9605120,
+            "maximum": 9609216,
+            "samples": 4
+          },
+          "process_peak_pagefile_bytes": {
+            "median": 7854080.0,
+            "minimum": 7852032,
+            "maximum": 7860224,
+            "samples": 4
+          }
+        },
+        "B": {
+          "child_storage_bytes": 328,
+          "peak_observed_execution_bytes": {
+            "median": 528.0,
+            "minimum": 528,
+            "maximum": 528,
+            "samples": 4
+          },
+          "VM_calloc_calls_per_Session": {
+            "median": 52.0,
+            "minimum": 52.0,
+            "maximum": 52.0,
+            "samples": 4
+          },
+          "VM_calloc_requested_bytes_per_Session": {
+            "median": 6434107.0,
+            "minimum": 6434107.0,
+            "maximum": 6434107.0,
+            "samples": 4
+          },
+          "batch_cpu_seconds": {
+            "median": 2.140625,
+            "minimum": 2.109375,
+            "maximum": 2.234375,
+            "samples": 4
+          },
+          "batch_wall_seconds": {
+            "median": 2.13967465,
+            "minimum": 2.118345,
+            "maximum": 2.2365535,
+            "samples": 4
+          },
+          "process_peak_working_set_bytes": {
+            "median": 9646080.0,
+            "minimum": 9646080,
+            "maximum": 9646080,
+            "samples": 4
+          },
+          "process_peak_pagefile_bytes": {
+            "median": 7909376.0,
+            "minimum": 7905280,
+            "maximum": 7917568,
+            "samples": 4
+          }
+        }
+      },
+      "child_bytes_saved": 448,
+      "pairs": [
+        {
+          "order": "AB",
+          "cpu_B_over_A": 1.0,
+          "wall_B_over_A": 0.9807076587436712
+        },
+        {
+          "order": "BA",
+          "cpu_B_over_A": 1.0833333333333333,
+          "wall_B_over_A": 1.0693117870289774
+        },
+        {
+          "order": "BA",
+          "cpu_B_over_A": 0.9642857142857143,
+          "wall_B_over_A": 0.9628650086752827
+        },
+        {
+          "order": "AB",
+          "cpu_B_over_A": 0.9855072463768116,
+          "wall_B_over_A": 0.9776102054803268
+        }
+      ],
+      "paired_cpu_ratio": {
+        "median": 0.9927536231884058,
+        "minimum": 0.9642857142857143,
+        "maximum": 1.0833333333333333,
+        "samples": 4
+      },
+      "paired_wall_ratio": {
+        "median": 0.979158932111999,
+        "minimum": 0.9628650086752827,
+        "maximum": 1.0693117870289774,
+        "samples": 4
+      }
+    },
+    {
+      "depth": 4,
+      "profiles": {
+        "A": {
+          "child_storage_bytes": 776,
+          "peak_observed_execution_bytes": {
+            "median": 1456.0,
+            "minimum": 1456,
+            "maximum": 1456,
+            "samples": 4
+          },
+          "VM_calloc_calls_per_Session": {
+            "median": 54.0,
+            "minimum": 54.0,
+            "maximum": 54.0,
+            "samples": 4
+          },
+          "VM_calloc_requested_bytes_per_Session": {
+            "median": 6435547.0,
+            "minimum": 6435547.0,
+            "maximum": 6435547.0,
+            "samples": 4
+          },
+          "batch_cpu_seconds": {
+            "median": 2.140625,
+            "minimum": 2.046875,
+            "maximum": 2.1875,
+            "samples": 4
+          },
+          "batch_wall_seconds": {
+            "median": 2.1566316,
+            "minimum": 2.079505,
+            "maximum": 2.2631059,
+            "samples": 4
+          },
+          "process_peak_working_set_bytes": {
+            "median": 9588736.0,
+            "minimum": 9588736,
+            "maximum": 9588736,
+            "samples": 4
+          },
+          "process_peak_pagefile_bytes": {
+            "median": 7849984.0,
+            "minimum": 7843840,
+            "maximum": 7856128,
+            "samples": 4
+          }
+        },
+        "B": {
+          "child_storage_bytes": 392,
+          "peak_observed_execution_bytes": {
+            "median": 592.0,
+            "minimum": 592,
+            "maximum": 592,
+            "samples": 4
+          },
+          "VM_calloc_calls_per_Session": {
+            "median": 54.0,
+            "minimum": 54.0,
+            "maximum": 54.0,
+            "samples": 4
+          },
+          "VM_calloc_requested_bytes_per_Session": {
+            "median": 6434203.0,
+            "minimum": 6434203.0,
+            "maximum": 6434203.0,
+            "samples": 4
+          },
+          "batch_cpu_seconds": {
+            "median": 2.15625,
+            "minimum": 2.140625,
+            "maximum": 2.21875,
+            "samples": 4
+          },
+          "batch_wall_seconds": {
+            "median": 2.17574195,
+            "minimum": 2.1467425,
+            "maximum": 2.2617824,
+            "samples": 4
+          },
+          "process_peak_working_set_bytes": {
+            "median": 9564160.0,
+            "minimum": 9564160,
+            "maximum": 9568256,
+            "samples": 4
+          },
+          "process_peak_pagefile_bytes": {
+            "median": 7854080.0,
+            "minimum": 7852032,
+            "maximum": 7856128,
+            "samples": 4
+          }
+        }
+      },
+      "child_bytes_saved": 384,
+      "pairs": [
+        {
+          "order": "AB",
+          "cpu_B_over_A": 1.0296296296296297,
+          "wall_B_over_A": 1.0344647534546212
+        },
+        {
+          "order": "BA",
+          "cpu_B_over_A": 0.9785714285714285,
+          "wall_B_over_A": 0.9485824326647729
+        },
+        {
+          "order": "BA",
+          "cpu_B_over_A": 1.0458015267175573,
+          "wall_B_over_A": 1.0336206933861665
+        },
+        {
+          "order": "AB",
+          "cpu_B_over_A": 1.0215827338129497,
+          "wall_B_over_A": 1.0353473768996813
+        }
+      ],
+      "paired_cpu_ratio": {
+        "median": 1.0256061817212898,
+        "minimum": 0.9785714285714285,
+        "maximum": 1.0458015267175573,
+        "samples": 4
+      },
+      "paired_wall_ratio": {
+        "median": 1.0340427234203937,
+        "minimum": 0.9485824326647729,
+        "maximum": 1.0353473768996813,
+        "samples": 4
+      }
+    },
+    {
+      "depth": 8,
+      "profiles": {
+        "A": {
+          "child_storage_bytes": 776,
+          "peak_observed_execution_bytes": {
+            "median": 1456.0,
+            "minimum": 1456,
+            "maximum": 1456,
+            "samples": 4
+          },
+          "VM_calloc_calls_per_Session": {
+            "median": 58.0,
+            "minimum": 58.0,
+            "maximum": 58.0,
+            "samples": 4
+          },
+          "VM_calloc_requested_bytes_per_Session": {
+            "median": 6435611.0,
+            "minimum": 6435611.0,
+            "maximum": 6435611.0,
+            "samples": 4
+          },
+          "batch_cpu_seconds": {
+            "median": 2.3125,
+            "minimum": 2.046875,
+            "maximum": 2.40625,
+            "samples": 4
+          },
+          "batch_wall_seconds": {
+            "median": 2.33786645,
+            "minimum": 2.1245744,
+            "maximum": 2.4010082,
+            "samples": 4
+          },
+          "process_peak_working_set_bytes": {
+            "median": 9662464.0,
+            "minimum": 9658368,
+            "maximum": 9662464,
+            "samples": 4
+          },
+          "process_peak_pagefile_bytes": {
+            "median": 7892992.0,
+            "minimum": 7868416,
+            "maximum": 7892992,
+            "samples": 4
+          }
+        },
+        "B": {
+          "child_storage_bytes": 520,
+          "peak_observed_execution_bytes": {
+            "median": 720.0,
+            "minimum": 720,
+            "maximum": 720,
+            "samples": 4
+          },
+          "VM_calloc_calls_per_Session": {
+            "median": 58.0,
+            "minimum": 58.0,
+            "maximum": 58.0,
+            "samples": 4
+          },
+          "VM_calloc_requested_bytes_per_Session": {
+            "median": 6434395.0,
+            "minimum": 6434395.0,
+            "maximum": 6434395.0,
+            "samples": 4
+          },
+          "batch_cpu_seconds": {
+            "median": 2.21875,
+            "minimum": 2.140625,
+            "maximum": 2.484375,
+            "samples": 4
+          },
+          "batch_wall_seconds": {
+            "median": 2.26025355,
+            "minimum": 2.1531275,
+            "maximum": 2.49049,
+            "samples": 4
+          },
+          "process_peak_working_set_bytes": {
+            "median": 9510912.0,
+            "minimum": 9506816,
+            "maximum": 9510912,
+            "samples": 4
+          },
+          "process_peak_pagefile_bytes": {
+            "median": 7632896.0,
+            "minimum": 7622656,
+            "maximum": 7647232,
+            "samples": 4
+          }
+        }
+      },
+      "child_bytes_saved": 256,
+      "pairs": [
+        {
+          "order": "AB",
+          "cpu_B_over_A": 1.0069444444444444,
+          "wall_B_over_A": 1.0050026194738921
+        },
+        {
+          "order": "BA",
+          "cpu_B_over_A": 1.0610687022900764,
+          "wall_B_over_A": 1.0512576542388914
+        },
+        {
+          "order": "BA",
+          "cpu_B_over_A": 0.8896103896103896,
+          "wall_B_over_A": 0.8967597445106601
+        },
+        {
+          "order": "AB",
+          "cpu_B_over_A": 1.0460526315789473,
+          "wall_B_over_A": 1.037667372711076
+        }
+      ],
+      "paired_cpu_ratio": {
+        "median": 1.0264985380116958,
+        "minimum": 0.8896103896103896,
+        "maximum": 1.0610687022900764,
+        "samples": 4
+      },
+      "paired_wall_ratio": {
+        "median": 1.021334996092484,
+        "minimum": 0.8967597445106601,
+        "maximum": 1.0512576542388914,
+        "samples": 4
+      }
+    },
+    {
+      "depth": 14,
+      "profiles": {
+        "A": {
+          "child_storage_bytes": 776,
+          "peak_observed_execution_bytes": {
+            "median": 1456.0,
+            "minimum": 1456,
+            "maximum": 1456,
+            "samples": 4
+          },
+          "VM_calloc_calls_per_Session": {
+            "median": 64.0,
+            "minimum": 64.0,
+            "maximum": 64.0,
+            "samples": 4
+          },
+          "VM_calloc_requested_bytes_per_Session": {
+            "median": 6435707.0,
+            "minimum": 6435707.0,
+            "maximum": 6435707.0,
+            "samples": 4
+          },
+          "batch_cpu_seconds": {
+            "median": 2.5625,
+            "minimum": 2.3125,
+            "maximum": 2.703125,
+            "samples": 4
+          },
+          "batch_wall_seconds": {
+            "median": 2.6061434,
+            "minimum": 2.3325239,
+            "maximum": 2.6987398,
+            "samples": 4
+          },
+          "process_peak_working_set_bytes": {
+            "median": 9639936.0,
+            "minimum": 9637888,
+            "maximum": 9641984,
+            "samples": 4
+          },
+          "process_peak_pagefile_bytes": {
+            "median": 7901184.0,
+            "minimum": 7897088,
+            "maximum": 7905280,
+            "samples": 4
+          }
+        },
+        "B": {
+          "child_storage_bytes": 712,
+          "peak_observed_execution_bytes": {
+            "median": 912.0,
+            "minimum": 912,
+            "maximum": 912,
+            "samples": 4
+          },
+          "VM_calloc_calls_per_Session": {
+            "median": 64.0,
+            "minimum": 64.0,
+            "maximum": 64.0,
+            "samples": 4
+          },
+          "VM_calloc_requested_bytes_per_Session": {
+            "median": 6434683.0,
+            "minimum": 6434683.0,
+            "maximum": 6434683.0,
+            "samples": 4
+          },
+          "batch_cpu_seconds": {
+            "median": 2.421875,
+            "minimum": 2.375,
+            "maximum": 2.484375,
+            "samples": 4
+          },
+          "batch_wall_seconds": {
+            "median": 2.4289738,
+            "minimum": 2.3896699,
+            "maximum": 2.5127085,
+            "samples": 4
+          },
+          "process_peak_working_set_bytes": {
+            "median": 9586688.0,
+            "minimum": 9584640,
+            "maximum": 9588736,
+            "samples": 4
+          },
+          "process_peak_pagefile_bytes": {
+            "median": 7858176.0,
+            "minimum": 7847936,
+            "maximum": 7864320,
+            "samples": 4
+          }
+        }
+      },
+      "child_bytes_saved": 64,
+      "pairs": [
+        {
+          "order": "AB",
+          "cpu_B_over_A": 0.8959537572254336,
+          "wall_B_over_A": 0.8961492323194701
+        },
+        {
+          "order": "BA",
+          "cpu_B_over_A": 0.9101796407185628,
+          "wall_B_over_A": 0.8989494982416526
+        },
+        {
+          "order": "BA",
+          "cpu_B_over_A": 0.9875776397515528,
+          "wall_B_over_A": 0.9838344645283593
+        },
+        {
+          "order": "AB",
+          "cpu_B_over_A": 1.0472972972972974,
+          "wall_B_over_A": 1.0458516630847814
+        }
+      ],
+      "paired_cpu_ratio": {
+        "median": 0.9488786402350577,
+        "minimum": 0.8959537572254336,
+        "maximum": 1.0472972972972974,
+        "samples": 4
+      },
+      "paired_wall_ratio": {
+        "median": 0.941391981385006,
+        "minimum": 0.8961492323194701,
+        "maximum": 1.0458516630847814,
+        "samples": 4
+      }
+    }
+  ],
+  "production_change": true,
+  "private_archive_layout_changed": true,
+  "public_ABI_changed": false,
+  "performance_claim": false,
+  "memory_reduction_measured": true
+}

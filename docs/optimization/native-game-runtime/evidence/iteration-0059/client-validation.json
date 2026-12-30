@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-04T15:36:19.420382+00:00",
+  "status": "passed",
+  "manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\manifest.json",
+    "bytes": 6155,
+    "sha256": "f45edd69606630293bce299859d342e8b7f88eef9763cc3273a4093a978f662a"
+  },
+  "actual_binary_offline_results": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\offline-client-results.json",
+    "bytes": 7621,
+    "sha256": "ec66fcb32d6bf33ec627cc81cc9562d2936db18acca677df52be98812716602a"
+  },
+  "native_parser_results": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\tests\\parser-environment-results.json",
+    "bytes": 10131,
+    "sha256": "5b35631f5c4fc8c2747db0eabdd25562f1c3fab09ddc80f80407441b62a9ac60"
+  },
+  "native_parser_build": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\tests\\parser-environment-build.json",
+    "bytes": 4345,
+    "sha256": "271206d435c6745e2179d476ec1daf3d57eac454ab6aa89c948d25ccc105ceeb"
+  },
+  "tools": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+      "bytes": 784232,
+      "sha256": "87b094e4fb3c646247b8eb515b5daa4fd73f991fe7cc42e98c0c9e3d3805d6fb"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe",
+      "bytes": 3592544,
+      "sha256": "6089fbb8ca5d7beb5a69e625bf614ef23ebe07100a987c8a32b121f906e3fb51"
+    }
+  ],
+  "link_library_inputs": {
+    "accepted_command": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\client\\Sample\\sfreerdp.dir\\Release\\sfreerdp.tlog\\link.command.1.tlog",
+      "bytes": 4222,
+      "sha256": "ef9c885b14e6b6904e1126ef5c53c65fac64190770afec6a3790842874f92203"
+    },
+    "candidate_command": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\obj\\sfreerdp.tlog\\link.command.1.tlog",
+      "bytes": 7340,
+      "sha256": "063551bd6869c59e0d718c7febc3b8f805dc9e3615cf6112f0a132791bd2514c"
+    },
+    "ordered_library_count": 32,
+    "ordered_libraries_identical": true,
+    "libraries": [
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\client\\common\\release\\freerdp-client3.lib",
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\libfreerdp\\release\\freerdp3.lib",
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\winpr\\libwinpr\\release\\winpr3.lib",
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\channels\\remdesk\\common\\release\\remdesk-common.lib",
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\channels\\rdpsnd\\common\\release\\rdpsnd-common.lib",
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\libfreerdp\\release\\freerdp3.lib",
+      "credui.lib",
+      "cfgmgr32.lib",
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\winpr\\libwinpr\\release\\winpr3.lib",
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\vcpkg_installed\\x64-windows\\lib\\libssl.lib",
+      "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\vcpkg_installed\\x64-windows\\lib\\libcrypto.lib",
+      "crypt32.lib",
+      "shlwapi.lib",
+      "pathcch.lib",
+      "ncrypt.lib",
+      "dbghelp.lib",
+      "secur32.lib",
+      "advapi32.lib",
+      "ws2_32.lib",
+      "rpcrt4.lib",
+      "ntdsapi.lib",
+      "winmm.lib",
+      "kernel32.lib",
+      "user32.lib",
+      "gdi32.lib",
+      "winspool.lib",
+      "shell32.lib",
+      "ole32.lib",
+      "oleaut32.lib",
+      "uuid.lib",
+      "comdlg32.lib",
+      "advapi32.lib"
+    ]
+  },
+  "source_review": {
+    "diff_hunks": 3,
+    "code_insertions": 14,
+    "code_deletions": 2,
+    "early_validation_before_wlog_context_config_arguments_winsock": true,
+    "tls_nla_audio_decoder_gate_changes": false
+  },
+  "warnings": {
+    "codes": {
+      "C4324": 2,
+      "C4701": 1,
+      "C4702": 55
+    },
+    "scope": "C4324 from unchanged WinPR sspi header; C4701/C4702 emitted while LINK performs LTCG of cached libraries; no dependency project recompilation."
+  },
+  "old_accepted_stage": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-bootstrap2\\codport-rdp-probe.exe",
+    "bytes": 3637248,
+    "sha256": "65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904"
+  },
+  "old_cached_binary": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\rdpbuild\\client\\Sample\\Release\\sfreerdp3.exe",
+    "bytes": 3637248,
+    "sha256": "65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904"
+  },
+  "old_cached_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\source\\freerdp-3.34.1\\client\\Sample\\tf_freerdp.c",
+    "bytes": 19318,
+    "sha256": "3f1a0c8952e094efcb3e36f471632634ca8f64bc261ed9b13fe69a7a8ad554ef"
+  },
+  "new_client": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-session-lifetime-1\\codport-rdp-probe.exe",
+    "bytes": 3637760,
+    "sha256": "1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185"
+  },
+  "live_session_test": "NOT_RUN_BY_BUILD_AGENT",
+  "credentials_or_endpoint_supplied": false,
+  "script": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\qualify_build.py",
+    "bytes": 2891,
+    "sha256": "fdf95213525489e4423f0d935ac7266f0f4112f510ef6aba8fef70a281e045e2"
+  }
+}

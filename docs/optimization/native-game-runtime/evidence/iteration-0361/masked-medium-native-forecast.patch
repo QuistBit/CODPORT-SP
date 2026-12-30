@@ -1,0 +1,362 @@
+diff --git a/src/game/cod1_location_trace.h b/src/game/cod1_location_trace.h
+--- a/src/game/cod1_location_trace.h
++++ b/src/game/cod1_location_trace.h
+@@ -5,11 +5,13 @@
+ 
+ #include "cod1_spatial.h"
+ 
+-enum { G_COD1_LOCATION_TRACE = 1041, GAME_COD1_LOCATION_TRACE_API = 41 };
++enum { G_COD1_LOCATION_TRACE = 1041, G_COD1_LOCATION_POINT = 1042,
++       GAME_COD1_LOCATION_TRACE_API = 41 };
+ enum { COD1_LOCATION_NONE, COD1_LOCATION_BOX, COD1_LOCATION_SURFACE };
+ 
+ #define COD1_LOCATION_TRACE_VERSION 1u
+-#define COD1_LOCATION_API 0x4c540101
++#define COD1_LOCATION_POINT_VERSION 1u
++#define COD1_LOCATION_API 0x4c540102
+ #define COD1_LOCATION_PRIORITIES 20u
+ 
+ typedef struct {
+@@ -32,6 +34,14 @@
+     cod1LocationPart_t part;
+ } cod1LocationTraceResult_t;
+ 
++typedef struct {
++    uint32_t version, bytes;
++    float point[3];
++    int32_t passEntity;
++    uint32_t mask;
++} cod1LocationPointRequest_t;
++
++_Static_assert(sizeof(cod1LocationPointRequest_t)==28,"native location point size");
+ _Static_assert(sizeof(cod1LocationTraceRequest_t)==60,"native location request size");
+ _Static_assert(sizeof(cod1LocationPart_t)==48,"native location part size");
+ _Static_assert(sizeof(cod1LocationTraceResult_t)==112,"native location result size");
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -20,4 +20,12 @@
+ int G_Cod1NativeGrenadeForecastRay(const GscEntityRef *ref,const vec3_t start,
+     const vec3_t end,cod1LocationTraceResult_t *out);
+ 
++typedef struct {
++    vec3_t origin;
++    int returnTime, sampleTime;
++} cod1NativeGrenadeForecast_t;
++
++int G_Cod1NativeGrenadeForecast(const GscEntityRef *ref,qboolean allowBounce,
++    cod1NativeGrenadeForecast_t *out);
++
+ #endif
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -0,0 +1,131 @@
++/* The original predictor samples a private trajectory every 100 ms. Its
++ * two times have distinct consumers even when the predicted flight stops. */
++enum { NATIVE_GRENADE_FORECAST_STEP = 100 };
++
++static int NativeGrenadePredictSample(const trajectory_t *trajectory,int64_t time,vec3_t out) {
++    const int64_t delta=time-trajectory->trTime;
++    if (time<INT_MIN || time>INT_MAX || delta<INT_MIN || delta>INT_MAX)
++        return 0;
++    BG_EvaluateTrajectory(trajectory,(int)time,out);
++    return NativeGrenadeVector(out);
++}
++
++static int NativeGrenadePredictBounce(trajectory_t *trajectory,const trace_t *trace,
++    int sample,int flags) {
++    vec3_t position,velocity,change;
++    double dot,cutoff,lengthSquared;
++    unsigned axis;
++    int64_t time;
++    cutoff=(double)sample-NATIVE_GRENADE_FORECAST_STEP-
++        trunc(-(double)NATIVE_GRENADE_FORECAST_STEP*trace->fraction);
++    if (!(cutoff>=INT_MIN && cutoff<=INT_MAX))
++        return -1;
++    time=(int64_t)cutoff;
++    if (!NativeGrenadePredictSample(trajectory,time,position))
++        return -1;
++    BG_EvaluateTrajectoryDelta(trajectory,(int)time,velocity);
++    if (!NativeGrenadeVector(velocity))
++        return -1;
++    dot=((double)velocity[0]*trace->plane.normal[0]+(double)velocity[2]*trace->plane.normal[2])+
++        (double)velocity[1]*trace->plane.normal[1];
++    for (axis=0;axis<3;++axis) {
++        trajectory->trDelta[axis]=(float)((double)velocity[axis]-2.0*dot*trace->plane.normal[axis]);
++        change[axis]=trace->plane.normal[axis]*0.1f;
++    }
++    if (!NativeGrenadeVector(trajectory->trDelta))
++        return -1;
++    if (flags&EF_BOUNCE_HALF) {
++        VectorScale(trajectory->trDelta,0.5f,trajectory->trDelta);
++        lengthSquared=((double)trajectory->trDelta[0]*trajectory->trDelta[0]+
++            (double)trajectory->trDelta[2]*trajectory->trDelta[2])+
++            (double)trajectory->trDelta[1]*trajectory->trDelta[1];
++        if (trace->plane.normal[2]>0.7f && lengthSquared<400.0) {
++            trajectory->trType=TR_STATIONARY;
++            trajectory->trTime=0;
++            trajectory->trDuration=0;
++            VectorCopy(trace->endpos,trajectory->trBase);
++            VectorClear(trajectory->trDelta);
++            return 0;
++        }
++    }
++    if (change[2]>0)
++        change[2]=0;
++    VectorAdd(position,change,trajectory->trBase);
++    trajectory->trTime=sample;
++    return NativeGrenadeVector(trajectory->trBase) ? 1 : -1;
++}
++
++int G_Cod1NativeGrenadeForecast(const GscEntityRef *ref,qboolean allowBounce,
++    cod1NativeGrenadeForecast_t *out) {
++    C1GrenadeTraceOwner owner;
++    cod1NativeGrenadeForecast_t result={0};
++    trajectory_t trajectory;
++    int64_t sample;
++    unsigned mask;
++    int bounce;
++
++    if (!G_Cod1LocationImportReady() || !out ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
++        !NativeGrenadeRayOwner(ref,&owner) || !NativeGrenadeVector(owner.origin) ||
++        !NativeGrenadeVector(owner.trajectory.trBase) || !NativeGrenadeVector(owner.trajectory.trDelta) ||
++        (owner.trajectory.trType!=TR_GRAVITY && owner.trajectory.trType!=TR_LINEAR &&
++         owner.trajectory.trType!=TR_STATIONARY))
++        return 0;
++    trajectory=owner.trajectory;
++    mask=(uint32_t)owner.mask&NATIVE_GRENADE_FORECAST_MASK;
++    bounce=allowBounce && (owner.flags&(EF_BOUNCE|EF_BOUNCE_HALF));
++    if (!NativeGrenadePredictSample(&trajectory,owner.now,result.origin))
++        return 0;
++    result.sampleTime=owner.nextthink;
++    for (sample=(int64_t)owner.now+NATIVE_GRENADE_FORECAST_STEP;
++         sample<owner.nextthink;sample+=NATIVE_GRENADE_FORECAST_STEP) {
++        cod1LocationTraceResult_t hit;
++        vec3_t end;
++        int continuing=0;
++        if (!NativeGrenadePredictSample(&trajectory,sample,end) ||
++            !NativeGrenadeLocationRay(&owner,result.origin,end,mask,&hit))
++            return 0;
++        VectorCopy(hit.trace.endpos,result.origin);
++        if (hit.trace.startsolid)
++            goto blocked;
++        if (hit.trace.fraction==1 || hit.trace.plane.normal[2]>0.7f) {
++            VectorCopy(result.origin,end);
++            end[2]-=1.5f;
++            if (!NativeGrenadeLocationRay(&owner,result.origin,end,mask,&hit))
++                return 0;
++            if (hit.trace.fraction==1)
++                continue;
++            {
++                const double raised=(double)hit.trace.endpos[2]+1.5;
++                trajectory.trBase[2]=(float)(raised-result.origin[2]+trajectory.trBase[2]);
++                VectorCopy(hit.trace.endpos,result.origin);
++                result.origin[2]=(float)raised;
++                if (!isfinite(trajectory.trBase[2]) || !isfinite(result.origin[2]))
++                    return 0;
++            }
++        }
++        if (hit.trace.surfaceFlags&SURF_NOIMPACT)
++            goto blocked;
++        if (bounce) {
++            continuing=NativeGrenadePredictBounce(&trajectory,&hit.trace,(int)sample,owner.flags);
++            if (continuing<0)
++                return 0;
++        }
++        if (!continuing) {
++            result.sampleTime=(int)sample;
++            break;
++        }
++    }
++    if (!bounce && sample>INT_MAX)
++        return 0;
++    result.returnTime=bounce ? owner.nextthink : (int)sample;
++    *out=result;
++    return 1;
++
++blocked:
++    VectorCopy(owner.origin,result.origin);
++    result.returnTime=0;
++    result.sampleTime=owner.now;
++    *out=result;
++    return 1;
++}
+diff --git a/src/game/g_cod1_native_grenade_ray.inc b/src/game/g_cod1_native_grenade_ray.inc
+--- a/src/game/g_cod1_native_grenade_ray.inc
++++ b/src/game/g_cod1_native_grenade_ray.inc
+@@ -109,9 +109,17 @@
+         return COD1_NATIVE_GRENADE_RAY_STILL;
+     mask=(uint32_t)owner.mask;
+     /* Retail compares the stored trajectory delta, including gravity paths. */
+-    if (fabsf(owner.trajectory.trDelta[2])>30.0f &&
+-        !(trap_PointContents(owner.origin,-1)&CONTENTS_WATER))
+-        mask|=CONTENTS_WATER;
++    if (fabsf(owner.trajectory.trDelta[2])>30.0f) {
++        cod1LocationPointRequest_t request={COD1_LOCATION_POINT_VERSION,sizeof(request),
++            {0,0,0},-1,CONTENTS_WATER};
++        uint32_t contents=0;
++        VectorCopy(owner.origin,request.point);
++        if (trap_Cod1LocationPoint(&request,&contents)!=COD1_SPATIAL_OK ||
++            (contents!=0 && contents!=CONTENTS_WATER))
++            return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++        if (!contents)
++            mask|=CONTENTS_WATER;
++    }
+     return NativeGrenadeLocationRay(&owner,owner.origin,end,mask,out) ?
+         COD1_NATIVE_GRENADE_RAY_READY : COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+ }
+diff --git a/src/game/g_local.h b/src/game/g_local.h
+--- a/src/game/g_local.h
++++ b/src/game/g_local.h
+@@ -1316,6 +1316,7 @@
+ void G_Cod1LocationImportSupport(int supported);
+ int G_Cod1LocationImportReady(void);
+ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t *request,cod1LocationTraceResult_t *result);
++int trap_Cod1LocationPoint(const cod1LocationPointRequest_t *request,uint32_t *contents);
+ int trap_Cod1DObjPhysicalPose(const cod1DObjPoseRequest_t *borrowed,
+     const cod1DObjPoseRequest_t *snapshot,const float (*rows)[16]);
+ int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed);
+diff --git a/src/game/g_main.c b/src/game/g_main.c
+--- a/src/game/g_main.c
++++ b/src/game/g_main.c
+@@ -316,7 +316,7 @@
+ 		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? COD1_STATE_ABI : -1;
+     case GAME_COD1_LOCATION_TRACE_API:
+         if (arg0!=COD1_LOCATION_API || arg1!=sizeof(cod1LocationTraceRequest_t) ||
+-            arg2!=sizeof(cod1LocationTraceResult_t))
++            arg2!=sizeof(cod1LocationTraceResult_t) || arg3!=sizeof(cod1LocationPointRequest_t))
+             return -1;
+         G_Cod1LocationImportSupport(1);
+         return COD1_LOCATION_API;
+diff --git a/src/game/g_missile.c b/src/game/g_missile.c
+--- a/src/game/g_missile.c
++++ b/src/game/g_missile.c
+@@ -945,6 +945,7 @@
+ #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ #include "g_cod1_native_grenade.inc"
+ #include "g_cod1_native_grenade_ray.inc"
++#include "g_cod1_native_grenade_forecast.inc"
+ #endif
+ 
+ gentity_t *fire_grenade( gentity_t *self, vec3_t start, vec3_t dir, int grenadeWPID ) {
+diff --git a/src/game/g_syscalls.c b/src/game/g_syscalls.c
+--- a/src/game/g_syscalls.c
++++ b/src/game/g_syscalls.c
+@@ -348,6 +348,12 @@
+     return syscall(G_COD1_LOCATION_TRACE,request,result);
+ }
+ 
++int trap_Cod1LocationPoint(const cod1LocationPointRequest_t *request,uint32_t *contents) {
++    if (!cod1LocationImportSupport)
++        return COD1_SPATIAL_UNAVAILABLE;
++    return syscall(G_COD1_LOCATION_POINT,request,contents);
++}
++
+ int trap_Cod1DObjPhysicalPose(const cod1DObjPoseRequest_t *borrowed,
+     const cod1DObjPoseRequest_t *snapshot,const float (*rows)[16]) {
+     return syscall(G_COD1_DOBJ_PHYSICAL_POSE,borrowed,snapshot,rows);
+diff --git a/src/server/sv_cod1_location_game.inc b/src/server/sv_cod1_location_game.inc
+--- a/src/server/sv_cod1_location_game.inc
++++ b/src/server/sv_cod1_location_game.inc
+@@ -29,3 +29,64 @@
+     *out=result;
+     return COD1_SPATIAL_OK;
+ }
++
++/* The point-medium query masks candidate contents before exact probes.
++ * A hit in the world still permits the eligible entity probes. */
++int SV_Cod1NativeLocationPoint(const cod1LocationPointRequest_t *borrowed,uint32_t *out) {
++    cod1LocationPointRequest_t input;
++    cod1SpatialArea_t area={0};
++    uint32_t contents;
++    int i,status;
++    if (!borrowed || !out || CD_ExportOverlap(borrowed,sizeof(*borrowed),out,sizeof(*out)))
++        return COD1_SPATIAL_INVALID;
++    input=*borrowed;
++    if (input.version!=COD1_LOCATION_POINT_VERSION || input.bytes!=sizeof(input) ||
++        !CS_Finite(input.point))
++        return COD1_SPATIAL_INVALID;
++    if (!CS_TableReady() || !CM_HasV59() || !sv_numworldSectors)
++        return COD1_SPATIAL_UNAVAILABLE;
++    if (input.passEntity!=-1 && input.passEntity!=ENTITYNUM_NONE &&
++        (input.passEntity<0 || input.passEntity>=ENTITYNUM_WORLD ||
++        input.passEntity>=sv.num_entities))
++        return COD1_SPATIAL_INVALID;
++    contents=(uint32_t)CM_PointContents(input.point,0);
++    area.mins=input.point;
++    area.maxs=input.point;
++    area.mask=input.mask;
++    if (area.mask) {
++        status=CS_Area_r(sv_worldSectors,&area);
++        if (status!=COD1_SPATIAL_OK)
++            return status;
++    }
++    for (i=0;i<area.count;++i) {
++        const int slot=area.slots[i];
++        const sharedEntity_t *entity;
++        const float *angles;
++        clipHandle_t shape;
++        if (slot==input.passEntity)
++            continue;
++        entity=SV_GentityNum(slot);
++        angles=entity->r.currentAngles;
++        if (!CS_Finite(entity->r.currentOrigin) || !CS_Finite(angles))
++            return COD1_SPATIAL_INVALID;
++        if (entity->r.bmodel) {
++            if (entity->s.modelindex<=0 || entity->s.modelindex>=CM_NumInlineModels())
++                return COD1_SPATIAL_INVALID;
++            shape=CM_InlineModel(entity->s.modelindex);
++        } else {
++            const cod1SpatialActorState_t *actor=&cod1SpatialActors[slot];
++            const int capsule=actor->active ? (actor->flags&COD1_SPATIAL_NATIVE_CAPSULE_FLAG)!=0 :
++                (entity->r.svFlags&SVF_CAPSULE)!=0;
++            uint32_t raw;
++            status=CS_Contents(slot,entity,&raw);
++            if (status!=COD1_SPATIAL_OK)
++                return status;
++            if (!CS_Bounds(entity->r.mins,entity->r.maxs))
++                return COD1_SPATIAL_INVALID;
++            shape=CM_TempBoxModelContents(entity->r.mins,entity->r.maxs,capsule,(int)raw);
++        }
++        contents|=(uint32_t)CM_TransformedPointContents(input.point,shape,entity->r.currentOrigin,angles);
++    }
++    *out=contents&input.mask;
++    return COD1_SPATIAL_OK;
++}
+diff --git a/src/server/sv_cod1_location_trace.h b/src/server/sv_cod1_location_trace.h
+--- a/src/server/sv_cod1_location_trace.h
++++ b/src/server/sv_cod1_location_trace.h
+@@ -17,4 +17,6 @@
+ int SV_Cod1NativeLocationTrace(const cod1LocationTraceRequest_t *request,
+     cod1LocationTraceResult_t *out);
+ 
++int SV_Cod1NativeLocationPoint(const cod1LocationPointRequest_t *request,uint32_t *out);
++
+ #endif
+diff --git a/src/server/sv_game.c b/src/server/sv_game.c
+--- a/src/server/sv_game.c
++++ b/src/server/sv_game.c
+@@ -489,6 +489,10 @@
+         if (!gvm || currentVM != gvm || !gvm->dllHandle || !gvm->entryPoint)
+             return COD1_SPATIAL_UNAVAILABLE;
+         return SV_Cod1NativeLocationTrace(VMA(1),VMA(2));
++    case G_COD1_LOCATION_POINT:
++        if (!gvm || currentVM != gvm || !gvm->dllHandle || !gvm->entryPoint)
++            return COD1_SPATIAL_UNAVAILABLE;
++        return SV_Cod1NativeLocationPoint(VMA(1),VMA(2));
+     case G_COD1_DOBJ_PHYSICAL_POSE:
+         if (!gvm || currentVM != gvm || !gvm->dllHandle || !gvm->entryPoint) return 0;
+         return SV_Cod1DObjPoseBridge(VMA(1),VMA(2),VMA(3));
+@@ -1118,7 +1122,8 @@
+ 
+     if (gvm->dllHandle && gvm->entryPoint)
+         VM_Call(gvm,GAME_COD1_LOCATION_TRACE_API,COD1_LOCATION_API,
+-            (int)sizeof(cod1LocationTraceRequest_t),(int)sizeof(cod1LocationTraceResult_t));
++            (int)sizeof(cod1LocationTraceRequest_t),(int)sizeof(cod1LocationTraceResult_t),
++            (int)sizeof(cod1LocationPointRequest_t));
+ 
+     SV_Cod1SetDObjPoseSupport(gvm->dllHandle && gvm->entryPoint &&
+         VM_Call(gvm,GAME_COD1_DOBJ_PHYSICAL_POSE,0,0)==COD1_DOBJ_POSE_API);

@@ -1,0 +1,857 @@
+{
+  "original_wire": {
+    "archive": {
+      "bytes": 330133,
+      "sha256": "5ba71e26bb0fd68ad23240ab3d275d81f95c8edb503ab0eb50af7ac3cc6e9f3b"
+    },
+    "original_module_hashes": {
+      "codsp.exe": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+      "gamex86.dll": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "cgamex86.dll": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b"
+    },
+    "owners": {
+      "Ambrose": {
+        "slot": 92,
+        "actor_samples": 1197,
+        "pose_samples": 45,
+        "enter_hits": [
+          {
+            "game_ms": 63350,
+            "render_ms": 63256,
+            "tree": 418223168,
+            "leaves": {
+              "crouch2prone_gunsupport": [
+                618,
+                0.3672,
+                0,
+                1.0
+              ]
+            }
+          }
+        ],
+        "crawl_samples": 5,
+        "distinct_observed_stacks": [
+          [
+            4,
+            11
+          ],
+          [
+            4
+          ]
+        ],
+        "both_feet_samples": 6
+      },
+      "Cline": {
+        "slot": 93,
+        "actor_samples": 1208,
+        "pose_samples": 50,
+        "enter_hits": [
+          {
+            "game_ms": 63350,
+            "render_ms": 63256,
+            "tree": 418229728,
+            "leaves": {
+              "crouch2prone_gunsupport": [
+                618,
+                0.4872,
+                0,
+                1.0
+              ]
+            }
+          }
+        ],
+        "crawl_samples": 13,
+        "distinct_observed_stacks": [
+          [
+            4,
+            11
+          ],
+          [
+            4
+          ]
+        ],
+        "both_feet_samples": 1
+      },
+      "Davis": {
+        "slot": 9,
+        "actor_samples": 1153,
+        "pose_samples": 44,
+        "enter_hits": [],
+        "crawl_samples": 1,
+        "distinct_observed_stacks": [
+          [
+            4,
+            11
+          ],
+          [
+            4
+          ]
+        ],
+        "both_feet_samples": 1
+      },
+      "Elder": {
+        "slot": 91,
+        "actor_samples": 1189,
+        "pose_samples": 49,
+        "enter_hits": [],
+        "crawl_samples": 18,
+        "distinct_observed_stacks": [
+          [
+            4,
+            11
+          ],
+          [
+            4
+          ]
+        ],
+        "both_feet_samples": 19
+      },
+      "Foley": {
+        "slot": 67,
+        "actor_samples": 1167,
+        "pose_samples": 48,
+        "enter_hits": [],
+        "crawl_samples": 0,
+        "distinct_observed_stacks": [
+          [
+            4,
+            9
+          ],
+          [
+            4
+          ]
+        ],
+        "both_feet_samples": 0
+      },
+      "Lawrence": {
+        "slot": 88,
+        "actor_samples": 1178,
+        "pose_samples": 46,
+        "enter_hits": [
+          {
+            "game_ms": 62350,
+            "render_ms": 62295,
+            "tree": 418196928,
+            "leaves": {
+              "crouch2prone_gunsupport": [
+                618,
+                0.174,
+                0,
+                1.0
+              ]
+            }
+          },
+          {
+            "game_ms": 62850,
+            "render_ms": 62760,
+            "tree": 418196928,
+            "leaves": {
+              "crouch2prone_gunsupport": [
+                618,
+                0.732,
+                0,
+                1.0
+              ]
+            }
+          }
+        ],
+        "crawl_samples": 11,
+        "distinct_observed_stacks": [
+          [
+            4,
+            11
+          ],
+          [
+            4
+          ]
+        ],
+        "both_feet_samples": 13
+      },
+      "Mantarro": {
+        "slot": 89,
+        "actor_samples": 1192,
+        "pose_samples": 63,
+        "enter_hits": [
+          {
+            "game_ms": 64550,
+            "render_ms": 64469,
+            "tree": 418203488,
+            "leaves": {
+              "crouch2prone_gunsupport": [
+                618,
+                0.0828,
+                0,
+                1.0
+              ]
+            }
+          },
+          {
+            "game_ms": 65300,
+            "render_ms": 65227,
+            "tree": 418203488,
+            "leaves": {
+              "crouch2prone_gunsupport": [
+                618,
+                0.9924,
+                0,
+                0.46
+              ]
+            }
+          }
+        ],
+        "crawl_samples": 16,
+        "distinct_observed_stacks": [
+          [
+            4,
+            11
+          ],
+          [
+            4
+          ]
+        ],
+        "both_feet_samples": 18
+      },
+      "Murphy": {
+        "slot": 90,
+        "actor_samples": 1196,
+        "pose_samples": 58,
+        "enter_hits": [],
+        "crawl_samples": 20,
+        "distinct_observed_stacks": [
+          [
+            4,
+            11
+          ],
+          [
+            4
+          ]
+        ],
+        "both_feet_samples": 20
+      }
+    },
+    "scope": "passive original wire-route samples after publication; samples do not determine exact Think, GSC, transition start/restart, or server/client ownership counts"
+  },
+  "port_dense": {
+    "log": {
+      "bytes": 306883,
+      "sha256": "57235af03c560fbd9c0ec34c1bceb995617c4fe54584441fc4418c6c1267bca8"
+    },
+    "owners": {
+      "Ambrose": {
+        "lease": "224/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 60200,
+            "tree_ms": 60150,
+            "prone_tick": 60200,
+            "previous_revision": 2988,
+            "new_revision": 2989,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 60900,
+            "tree_ms": 60900,
+            "prone_tick": 60850,
+            "previous_revision": 3020,
+            "new_revision": 3021,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 62550,
+            "tree_ms": 62550,
+            "prone_tick": 62500,
+            "previous_revision": 3114,
+            "new_revision": 3115,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 86050,
+            "tree_ms": 86000,
+            "prone_tick": 86050,
+            "previous_revision": 4378,
+            "new_revision": 4379,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Cline": {
+        "lease": "225/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 59600,
+            "tree_ms": 59550,
+            "prone_tick": 59600,
+            "previous_revision": 2972,
+            "new_revision": 2973,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 60300,
+            "tree_ms": 60300,
+            "prone_tick": 60250,
+            "previous_revision": 3004,
+            "new_revision": 3005,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 61950,
+            "tree_ms": 61950,
+            "prone_tick": 61900,
+            "previous_revision": 3100,
+            "new_revision": 3101,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 85450,
+            "tree_ms": 85400,
+            "prone_tick": 85450,
+            "previous_revision": 4431,
+            "new_revision": 4432,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Davis": {
+        "lease": "141/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 58300,
+            "tree_ms": 58250,
+            "prone_tick": 58300,
+            "previous_revision": 2849,
+            "new_revision": 2850,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 59000,
+            "tree_ms": 59000,
+            "prone_tick": 58950,
+            "previous_revision": 2881,
+            "new_revision": 2882,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 60650,
+            "tree_ms": 60650,
+            "prone_tick": 60600,
+            "previous_revision": 2977,
+            "new_revision": 2978,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 83650,
+            "tree_ms": 83600,
+            "prone_tick": 83650,
+            "previous_revision": 4215,
+            "new_revision": 4216,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Elder": {
+        "lease": "223/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 61050,
+            "tree_ms": 61000,
+            "prone_tick": 61050,
+            "previous_revision": 4515,
+            "new_revision": 4516,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 61750,
+            "tree_ms": 61750,
+            "prone_tick": 61700,
+            "previous_revision": 4547,
+            "new_revision": 4548,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 63400,
+            "tree_ms": 63400,
+            "prone_tick": 63350,
+            "previous_revision": 4644,
+            "new_revision": 4645,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 86650,
+            "tree_ms": 86600,
+            "prone_tick": 86650,
+            "previous_revision": 5960,
+            "new_revision": 5961,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Lawrence": {
+        "lease": "220/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 57550,
+            "tree_ms": 57500,
+            "prone_tick": 57550,
+            "previous_revision": 2824,
+            "new_revision": 2825,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 58250,
+            "tree_ms": 58250,
+            "prone_tick": 58200,
+            "previous_revision": 2856,
+            "new_revision": 2857,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 59900,
+            "tree_ms": 59900,
+            "prone_tick": 59850,
+            "previous_revision": 2952,
+            "new_revision": 2953,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 82900,
+            "tree_ms": 82850,
+            "prone_tick": 82900,
+            "previous_revision": 4257,
+            "new_revision": 4258,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Mantarro": {
+        "lease": "221/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 58450,
+            "tree_ms": 58400,
+            "prone_tick": 58450,
+            "previous_revision": 2910,
+            "new_revision": 2911,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 59150,
+            "tree_ms": 59150,
+            "prone_tick": 59100,
+            "previous_revision": 2942,
+            "new_revision": 2943,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 60800,
+            "tree_ms": 60800,
+            "prone_tick": 60750,
+            "previous_revision": 3041,
+            "new_revision": 3042,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 83800,
+            "tree_ms": 83750,
+            "prone_tick": 83800,
+            "previous_revision": 4329,
+            "new_revision": 4330,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Murphy": {
+        "lease": "222/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 61400,
+            "tree_ms": 61350,
+            "prone_tick": 61400,
+            "previous_revision": 3086,
+            "new_revision": 3087,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 62100,
+            "tree_ms": 62100,
+            "prone_tick": 62050,
+            "previous_revision": 3118,
+            "new_revision": 3119,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 63750,
+            "tree_ms": 63750,
+            "prone_tick": 63700,
+            "previous_revision": 3215,
+            "new_revision": 3216,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 86750,
+            "tree_ms": 86700,
+            "prone_tick": 86750,
+            "previous_revision": 4502,
+            "new_revision": 4503,
+            "ground_query": 0
+          }
+        ]
+      }
+    },
+    "scope": "accepted GSC UPDATE_PRONE writes to two one-frame foot pose leaves; no transition leaf, caller PC or client publication sampled here"
+  },
+  "port_sparse": {
+    "log": {
+      "bytes": 288321,
+      "sha256": "4b8c9891a2e0b6f69de88fd22dc68aa71b6443784f2ef415bb3e89055f5697a5"
+    },
+    "owners": {
+      "Ambrose": {
+        "lease": "224/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 73300,
+            "tree_ms": 73250,
+            "prone_tick": 73300,
+            "previous_revision": 3609,
+            "new_revision": 3610,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 74000,
+            "tree_ms": 74000,
+            "prone_tick": 73950,
+            "previous_revision": 3641,
+            "new_revision": 3642,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 75650,
+            "tree_ms": 75650,
+            "prone_tick": 75600,
+            "previous_revision": 3738,
+            "new_revision": 3739,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 99400,
+            "tree_ms": 99350,
+            "prone_tick": 99400,
+            "previous_revision": 5009,
+            "new_revision": 5010,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Cline": {
+        "lease": "225/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 73400,
+            "tree_ms": 73350,
+            "prone_tick": 73400,
+            "previous_revision": 3586,
+            "new_revision": 3587,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 74100,
+            "tree_ms": 74100,
+            "prone_tick": 74050,
+            "previous_revision": 3618,
+            "new_revision": 3619,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 75750,
+            "tree_ms": 75750,
+            "prone_tick": 75700,
+            "previous_revision": 3716,
+            "new_revision": 3717,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 99500,
+            "tree_ms": 99450,
+            "prone_tick": 99500,
+            "previous_revision": 5055,
+            "new_revision": 5056,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Davis": {
+        "lease": "141/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 71650,
+            "tree_ms": 71600,
+            "prone_tick": 71650,
+            "previous_revision": 3425,
+            "new_revision": 3426,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 72350,
+            "tree_ms": 72350,
+            "prone_tick": 72300,
+            "previous_revision": 3457,
+            "new_revision": 3458,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 74000,
+            "tree_ms": 74000,
+            "prone_tick": 73950,
+            "previous_revision": 3552,
+            "new_revision": 3553,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 97000,
+            "tree_ms": 96950,
+            "prone_tick": 97000,
+            "previous_revision": 4789,
+            "new_revision": 4790,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Elder": {
+        "lease": "223/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 72200,
+            "tree_ms": 72150,
+            "prone_tick": 72200,
+            "previous_revision": 5007,
+            "new_revision": 5008,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 72900,
+            "tree_ms": 72900,
+            "prone_tick": 72850,
+            "previous_revision": 5039,
+            "new_revision": 5040,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 74550,
+            "tree_ms": 74550,
+            "prone_tick": 74500,
+            "previous_revision": 5138,
+            "new_revision": 5139,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 97800,
+            "tree_ms": 97750,
+            "prone_tick": 97800,
+            "previous_revision": 6454,
+            "new_revision": 6455,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Lawrence": {
+        "lease": "220/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 71800,
+            "tree_ms": 71750,
+            "prone_tick": 71800,
+            "previous_revision": 3487,
+            "new_revision": 3488,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 72500,
+            "tree_ms": 72500,
+            "prone_tick": 72450,
+            "previous_revision": 3519,
+            "new_revision": 3520,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 74150,
+            "tree_ms": 74150,
+            "prone_tick": 74100,
+            "previous_revision": 3616,
+            "new_revision": 3617,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 97150,
+            "tree_ms": 97100,
+            "prone_tick": 97150,
+            "previous_revision": 4919,
+            "new_revision": 4920,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Mantarro": {
+        "lease": "221/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 74600,
+            "tree_ms": 74550,
+            "prone_tick": 74600,
+            "previous_revision": 3719,
+            "new_revision": 3720,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 75300,
+            "tree_ms": 75300,
+            "prone_tick": 75250,
+            "previous_revision": 3751,
+            "new_revision": 3752,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 76950,
+            "tree_ms": 76950,
+            "prone_tick": 76900,
+            "previous_revision": 3849,
+            "new_revision": 3850,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 100950,
+            "tree_ms": 100900,
+            "prone_tick": 100950,
+            "previous_revision": 5186,
+            "new_revision": 5187,
+            "ground_query": 0
+          }
+        ]
+      },
+      "Murphy": {
+        "lease": "222/1",
+        "accepted_calls": 4,
+        "unique_host_ticks": 4,
+        "repeated_host_ticks": [],
+        "previous": 2,
+        "current": 2,
+        "operations": [
+          {
+            "host_ms": 72900,
+            "tree_ms": 72850,
+            "prone_tick": 72900,
+            "previous_revision": 3516,
+            "new_revision": 3517,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 73600,
+            "tree_ms": 73600,
+            "prone_tick": 73550,
+            "previous_revision": 3548,
+            "new_revision": 3549,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 75250,
+            "tree_ms": 75250,
+            "prone_tick": 75200,
+            "previous_revision": 3644,
+            "new_revision": 3645,
+            "ground_query": 0
+          },
+          {
+            "host_ms": 98250,
+            "tree_ms": 98200,
+            "prone_tick": 98250,
+            "previous_revision": 4932,
+            "new_revision": 4933,
+            "ground_query": 0
+          }
+        ]
+      }
+    },
+    "scope": "accepted GSC UPDATE_PRONE writes to two one-frame foot pose leaves; no transition leaf, caller PC or client publication sampled here"
+  },
+  "asset_nodes": {
+    "273": {
+      "name": "crouch2prone_gunsupport",
+      "frames": 26,
+      "notetracks": 1
+    },
+    "282": {
+      "name": "prone_shootfeet_straight45up",
+      "frames": 1,
+      "notetracks": 0
+    },
+    "284": {
+      "name": "prone_shootfeet_straight45down",
+      "frames": 1,
+      "notetracks": 0
+    }
+  }
+}

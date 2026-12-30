@@ -1,0 +1,144 @@
+int wide,fault=2,variant,diagnostic;
+#include "support.inc"
+static int association(void*u,const GscEntityTreeRequest*q,char*e,size_t c,GscEntityTreeCurrent cur,void*p){abort();}
+static int entity(void*u,const GscEntityTreeRequest*q,char*e,size_t c,GscEntityTreeCurrent cur,void*p){abort();}
+static int prefix(void*u,const GscActorScriptedPrefixRequest*q,GscEntityExecutionCertificate*out,int*admit,char*e,size_t c,int(*cur)(void*),void*p){abort();}
+static int direct(void*u,const GscActorScriptedPrefixRequest*q,char*e,size_t c,int(*cur)(void*),void*p){abort();}
+static int stop(void*u,const GscActorScriptedPrefixRequest*q,char*e,size_t c,int(*cur)(void*),void*p){abort();}
+static int ActorScriptClassify(void *u,const GscEntityRef *q,const char *name,char *e,size_t cap){abort();}
+static int ActorTrainingRead(void *u,const GscEntityRef *q,const char *name,GscStringCastValue *out,char *e,size_t cap){abort();}
+static int ActorScriptFieldWrite(void *u,const GscEntityRef *q,const char *name,const GscStringCastValue *v,char *e,size_t cap){abort();}
+const GscActorPresenceHost *G_Cod1ActorPresenceHost(void);
+char ai[512],initScript[512];
+static int initCalls,returns;
+static int commits,preps,hooks,entries;
+extern int validations,accepted,invokes,injected,mode;
+int invoke(void*,const GscActorAnimationRequest*,char*,size_t,int(*)(void*),void*);
+int validate(void*,const GscEntityRef*,uint64_t,int,char*,size_t,int(*)(void*),void*);
+int liveActor(const GscEntityRef*,uint64_t);
+void finish(void);
+void exercise(const GscPlacedInitRun*);
+const GscActorLookHost *probeLook(void);
+static int owner(const GscEntityRef*r,uint64_t serial){return MapCurrent(r->epoch)&&commits==1&&liveActor(r,serial);}
+static int commit(void*u,const GscEntityScriptEntry*e,char*why,size_t cap){
+    CHECK(!commits&&!strcmp(e->module,"aitype/probe")&&!strcmp(e->function,"main"));
+    commits++;live=45;return owner(&e->entity,45);
+}
+static int prepare_actor(void*u,const GscEntityScriptEntry*e,GscEntityExecutionCertificate*out,char*why,size_t cap){
+    CHECK(!preps&&owner(&e->entity,45));
+    out->owner=e->entity;out->serial=45;out->current=owner;
+    ++preps;return 1;
+}
+static GscPreparedEntityEntry placed;
+static int construct(void*u,const GscActorBootstrapServices*api,char*why,size_t cap){
+    GscPreparedEntityEntryHost native={NULL,commit,prepare_actor};
+    GscPreparedEntityEntryRun result={0};
+    memset(&placed,0,sizeof(placed));placed.entry.entity=ref;
+    strcpy(placed.entry.module,"aitype/probe");strcpy(placed.entry.function,"main");
+    CHECK(api->current(api->context));
+    if(!api->construct_entity(api->context,&placed,&native,&result,why,cap))return 0;
+    CHECK(result.stage==GSC_PREPARED_ENTRY_PREPARED&&!result.entry.task_serial);return 1;
+}
+static int boot(void*u,const GscActorBootstrapServices*api,char*why,size_t cap){
+    GscEntityHookBootstrapEntry root={0};GscEntityHookBootstrapResult result={0};
+    root.kind=GSC_HOOK_ROOT_GLOBAL;root.map_certificate=(GscMapExecutionCertificate){77,MapCurrent};
+    strcpy(root.module,"maps/session_probe");strcpy(root.function,"seed");
+    CHECK(api->current(api->context));
+    if(!api->start_entity_hooks(api->context,&root,1,NULL,&result,why,cap))return 0;
+    CHECK(result.attempted==1&&result.runs[0].status==GSC_ENTITY_ENTRY_RETURNED);hooks++;
+    GscEntityExecutionCertificate certificate={0};GscEntityScriptRun run={0};
+    certificate.owner=ref;certificate.serial=45;certificate.current=owner;
+    entries++;
+    int ok=api->enter_constructed_entity(api->context,&placed.entry,&certificate,&run,why,cap);
+    if(!ok){char reason[512]={0};api->copy_error(api->context,reason,sizeof(reason));printf("entry refused %s %s\n",reason,why);}
+    if(!ok)return 0;
+    CHECK(run.status==GSC_ENTITY_ENTRY_RETURNED&&run.task_serial);
+    GscPlacedInitRun trace={0};initCalls++;
+    ok=api->placed_init_initial(api->context,&ref,&certificate,&trace,why,cap);
+    if(ok){
+        CHECK(trace.entry_scope_released&&trace.entry.status==GSC_ENTITY_ENTRY_RETURNED&&trace.entry.task_serial&&
+            trace.runtime_identity&&trace.catalog_identity&&trace.program_identity&&!trace.active_children);
+        returns++;exercise(&trace);
+    }
+    return ok;
+}
+static int admission(uint64_t receipt){return receipt==37&&map_live&&validPlan;}
+void publish(GscSession *,uint64_t,GscActorCatalogView);
+void prepared(GscSession *,uint64_t,GscActorCatalogView);
+static void run(void){
+    sizes[0]=input("../iteration-0418/human.atr",atr[0],sizeof(atr[0]));
+    sizes[1]=input("../iteration-0418/other.atr",atr[1],sizeof(atr[1]));
+    input("../iteration-0418/scripted.txt",init,sizeof(init));
+    const char*nodes="setLookAtAnimNodes(%look_straight,%look_left,%look_right);";
+    snprintf(ai,sizeof(ai),"main(){level.a=self;} precache(){} spawner(){}");
+    snprintf(initScript,sizeof(initScript),"#using_animtree(\"generic_human\");\nmain(){%s%s} worker(){self %s}",
+        fault==2?"self ":fault==3?"self thread worker();":"",fault==2?nodes:"",nodes);
+    const char*o="o=m getTagOrigin(\"TAG_crate\");";
+    const char*turnText="v=m getTagAngles(\"TAG_crate\");";
+    if(variant==2)turnText="v=m getTagAngles(\"tag_crate\");";
+    if(variant==6)o="o=m getTagOrigin(\"absent_tag\");";
+    snprintf(source,sizeof(source),"#using_animtree(\"generic_human\");\nseed(){level.seed=41;}main(){"
+        "m=getent(\"prop\",\"targetname\");%s%s level.o=o;level.v=v;%swait 0.05;}",variant==1?turnText:o,variant==1?o:turnText,
+        diagnostic?"level.a setLookAtAnimNodes(%look_straight,%look_left,%look_right);":"");
+    if(wide){
+        GscAnimationCatalog *cat=gsc_animation_catalog_parse("generic_human",atr[0],sizes[0],error,sizeof(error));
+        size_t k;unsigned n=0;CHECK(cat);
+        *strrchr(source,'}')=0;
+        for(k=0;k<gsc_animation_catalog_count(cat)&&n<40;k++){
+            GscAnimationCatalogEntry row;int len;size_t room=sizeof(source)-strlen(source);
+            CHECK(gsc_animation_catalog_entry(cat,k,&row));
+            if(!(row.flags&1)||strspn(row.name,"_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")!=strlen(row.name)||
+               (row.name[0]>='0'&&row.name[0]<='9'))continue;
+            len=snprintf(source+strlen(source),room,"a=%%%s;",row.name);
+            CHECK(len>0&&(size_t)len+2<room);n++;
+        }
+        gsc_animation_catalog_free(cat);CHECK(n==40);strcat(source,"}");
+    }
+    initCalls=returns=commits=preps=hooks=entries=0;mode=scenario;
+#include "select.inc"
+    GscSessionScriptRootsPlan roots={77,37,NULL,plan,"session_probe"};
+    CHECK(gsc_session_select_script_roots(s,&roots,error,sizeof(error)));
+    CHECK(gsc_session_select_map_source_float(s,error,sizeof(error)));
+    GscSessionActorProgramPlan decl={77,37,NULL,plan,1,{"aitype/probe"}};
+    CHECK(gsc_session_select_map_actor_program(s,&decl,error,sizeof(error)));
+    CHECK(gsc_session_select_map_actor_animations(s,&an,error,sizeof(error)));
+    CHECK(gsc_session_select_map_actor_look(s,probeLook(),error,sizeof(error)));
+    CHECK(gsc_session_select_map_script_state(s,&st,error,sizeof(error)));
+    CHECK(gsc_session_select_map_scripted_pair(s,&a,&b,error,sizeof(error)));
+    GscActorScriptedStartHost z={s,stop};
+    CHECK(gsc_session_select_map_scripted_stop(s,&z,error,sizeof(error)));
+    CHECK(gsc_session_prepare_program(s,"maps/session_probe.gsc",1,&id,error,sizeof(error)));
+    GscActorCatalogView compiled=gsc_session_map_actor_catalog_view(s,id,37,selection.map_certificate,0);
+    CHECK(compiled.source&&compiled.program&&compiled.declared==2077&&!compiled.instance);
+    publish(s,id,compiled);
+    GscMapExecutionCertificate cm={37,admission};
+#include "admit.inc"
+    h.construct=construct;h.placed_init_initial=1;
+    CHECK(gsc_session_admit_actor_bootstrap(s,id,&h,error,sizeof(error)));
+    CHECK(gsc_session_prepare_runtime(s,id,error,sizeof(error)));
+    GscActorCatalogView liveView=gsc_session_map_actor_catalog_view(s,id,37,selection.map_certificate,1);
+    CHECK(liveView.source==compiled.source&&liveView.program==compiled.program&&liveView.instance&&liveView.space);
+    prepared(s,id,liveView);
+    if(backend)CHECK(gsc_session_select_stack_vm(s,id,error,sizeof(error)));
+    CHECK(gsc_session_construct_actors(s,id,error,sizeof(error)));
+    CHECK(commits==1&&preps==1&&!hooks&&!validations);
+    int rc=gsc_session_start(s,id,17050,error,sizeof(error));
+    GscSessionTiming timing;CHECK(gsc_session_timing(s,&timing));
+    printf("vm=%d case=%d constructed=%d hooks=%d entries=%d init=%d returned=%d checks=%d accepted=%d invokes=%d injected=%d rc=%d state=%d reason=%s\n",
+        backend,variant,commits,hooks,entries,initCalls,returns,validations,accepted,invokes,injected,rc,timing.state,error);
+    CHECK(hooks==1&&entries==1&&initCalls==1&&returns==1);
+    CHECK(accepted==1+diagnostic&&validations==accepted&&invokes==accepted&&!timing.busy);
+    CHECK(rc==(!diagnostic&&variant<=5)&&timing.state==(rc?GSC_SESSION_RUNNING:GSC_SESSION_FAILED));
+    CHECK(reads==releases);
+    finish();CHECK(gsc_session_destroy(s,error,sizeof(error)));
+}
+void compareTagRows(void);
+int main(void){
+    _set_error_mode(_OUT_TO_STDERR);setbuf(stdout,NULL);
+    compareTagRows();scenario=3;
+    for(backend=0;backend<2;backend++)for(wide=0;wide<2;wide++)for(variant=0;variant<32;variant++)run();
+    diagnostic=1;variant=0;
+    for(backend=0;backend<2;backend++)for(wide=0;wide<2;wide++)run();
+    puts("PASS 132");
+    return 0;
+}

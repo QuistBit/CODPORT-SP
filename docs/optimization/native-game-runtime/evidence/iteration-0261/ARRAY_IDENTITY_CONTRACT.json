@@ -1,0 +1,63 @@
+{
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_empty_array": {
+    "range": "0x463eeb..0x463f2e",
+    "Value_tag": 7,
+    "metadata": 111,
+    "subtype": 15,
+    "constructor": "0x45e8b0",
+    "object_ID": "16-bit row ID stored in Value payload",
+    "sha256": "5613bdb897703700aa9c91afb483978b06f5a67a54677c50ac70ade071789983"
+  },
+  "original_EQ_NE": {
+    "evidence": "../iteration-0260/ORIGINAL_COMPARISON.json",
+    "sha256": "07062042955b7049b2cade6adf5d8d2c6c034b012b51b41e0f91d0d4968ced78",
+    "native_receipt_sha256": "d5990cfa50ae757a2f3c4dac14f19628e476e2fed0d853ba0990d09e5f4a1286",
+    "reused_cases": 6,
+    "new_native_executions": 0,
+    "rule": "tag7 compares object IDs and never reads object subtype; distinct Value tags follow pair mismatch"
+  },
+  "port": {
+    "new_identity": "array_new appends one current Runtime-local container ID; selected game arrays carry Runtime cookie",
+    "assignment_and_arguments": "copy Value/StackValue ID/token, no eager array clone",
+    "mutation": "Existing R238 stages fresh IDs for shared root/nested containers and atomically replaces owning cell; no change here",
+    "collection": "Quiescent/statement safe points create injective mapping on marked live IDs and rewrite owning field/local/operand/pending/archive slots; never collect in comparison",
+    "predicate": "existing r238_array_value_valid, enabled COW plus game_array ownership; nonzero in-range handle and current Runtime cookie",
+    "cross_kind": "Struct/Array/Entity namespaces remain disjoint, never compare numeric payloads across kinds",
+    "legacy": "No-COW and tokenless legacy modes retain comparison refusal",
+    "unrooted_values": "Public host/event schemas expose no raw array Value. Arbitrary retained unrooted C copies are unsupported; current handles are not persistent per-slot generation IDs."
+  },
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_arrays.inc",
+      "sha256": "22ca84026856ba7afd231d0d3ca6b6efff891aa8766ea12cae6b3c9b16735e51"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_collect.inc",
+      "sha256": "7fe61ffd10b4e94653d21f9f65a338c616b3b6e959cfbc2b44c2fe3f04d7bd0b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+      "sha256": "67f51b92f8d68522e8af49b8a80d03532abf21ae8fea2c150661067b3223fc05"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_game.inc",
+      "sha256": "6fc82fa136d4a83a692a1fcdba6b03cd1bc4e5f14bbd1ffcdd79866b66c14957"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_value.inc",
+      "sha256": "a52986794ff09f5140916a0ae2d430387275b7c71ee2c7308ddef8fe377edf47"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "f160b50daa89300a7225cc183501669ba7f1f9ed299cd4a344fe74a315db4484"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_exec.inc",
+      "sha256": "98b6e0d38b20fb3ad5b455a61000e228342f4343ef21263c4823b85c40ac79fb"
+    }
+  ],
+  "new_GC_edges": false,
+  "changed_lifetime": false,
+  "shared_interface_changed": false
+}

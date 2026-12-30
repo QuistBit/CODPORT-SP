@@ -1,0 +1,51 @@
+wire 288 2304 144 266240
+slice stage=2 next=145
+notify tick=99 slot=144 payload=detach player woken=0
+current tick=99 signals=1 wakes=0
+slice stage=3 next=144
+notify tick=134 slot=144 payload=end woken=1
+current tick=134 signals=2 wakes=1
+notify tick=134 slot=144 payload=end woken=0
+load=1 start=1 stop=1 prepare=134 step=136 samples=135 blocked=136 stale=7
+signals=3 wakes=1 partial_currents=2 slices=2
+pose=135 terminal=1 retire=1 publish=136
+physical=142 links=138 unlinks=1 drops=1 resets=1 alloc=11 free=11
+backend=0 case=1 calls=1 births=1 visits=140
+wire 288 2304 144 266240
+replacement load=2 start=1 stop=1 prepare=2 step=2 samples=3 blocked=1 stale=9
+signals=0 wakes=0 partial_currents=0 slices=0
+pose=3 terminal=1 retire=1 publish=4
+physical=8 links=6 unlinks=1 drops=1 resets=1 alloc=28 free=28
+backend=0 case=8 calls=2 births=1 visits=6
+wire 288 2304 144 266240
+detach samples=2 blocked=1 stale=7
+signals=0 wakes=0 partial_currents=0 slices=0
+pose=2 terminal=0 retire=1 publish=3
+physical=7 links=5 unlinks=1 drops=1 resets=1 alloc=39 free=39
+backend=0 case=9 calls=2 births=1 visits=5
+wire 288 2304 144 266240
+slice stage=2 next=145
+notify tick=99 slot=144 payload=detach player woken=0
+current tick=99 signals=1 wakes=0
+slice stage=3 next=144
+notify tick=134 slot=144 payload=end woken=1
+current tick=134 signals=2 wakes=1
+notify tick=134 slot=144 payload=end woken=0
+load=1 start=1 stop=1 prepare=134 step=136 samples=135 blocked=136 stale=7
+signals=3 wakes=1 partial_currents=2 slices=2
+pose=135 terminal=1 retire=1 publish=136
+physical=142 links=138 unlinks=1 drops=1 resets=1 alloc=50 free=50
+backend=1 case=1 calls=1 births=1 visits=140
+wire 288 2304 144 266240
+replacement load=2 start=1 stop=1 prepare=2 step=2 samples=3 blocked=1 stale=9
+signals=0 wakes=0 partial_currents=0 slices=0
+pose=3 terminal=1 retire=1 publish=4
+physical=8 links=6 unlinks=1 drops=1 resets=1 alloc=67 free=67
+backend=1 case=8 calls=2 births=1 visits=6
+wire 288 2304 144 266240
+detach samples=2 blocked=1 stale=7
+signals=0 wakes=0 partial_currents=0 slices=0
+pose=2 terminal=0 retire=1 publish=3
+physical=7 links=5 unlinks=1 drops=1 resets=1 alloc=78 free=78
+backend=1 case=9 calls=2 births=1 visits=5
+PASS records

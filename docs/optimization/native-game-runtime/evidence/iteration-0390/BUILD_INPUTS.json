@@ -1,0 +1,79 @@
+{
+  "parent": "23805febec718f551a52946cf29680716f7536bc",
+  "source_count": 1907,
+  "source_hash_set": {
+    "bytes": 242311,
+    "sha256": "51e6318df8253f99c9f6948863766ba8c175e11fac9084cb40194aea590269b0"
+  },
+  "changed": {
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+      "bytes": 42335,
+      "sha256": "1e7a6ebbe8f787a1294f079f3f3a827574fff49456b180ee261e3e8bdd65e28c"
+    },
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": {
+      "bytes": 78654,
+      "sha256": "3e63baac2ebcba3e776948698726b8e0b13ca4d6e0a9f63b316dd9a9c6feef4e"
+    },
+    "src/game/gsc_host/g_cod1_actor_reserve.inc": {
+      "bytes": 8512,
+      "sha256": "e719c81bfdb06707427eb11072960d94f0ccee0d26ab29a7edc5ca1a6071d028"
+    },
+    "src/game/gsc_host/g_cod1_actor_xanim.inc": {
+      "bytes": 18180,
+      "sha256": "3b8b46aceb33e06660baca9a893b7a1a05fdc4829a16124f577a0aef89ffb859"
+    }
+  },
+  "basis": "Raw compiler files. Aggregate over sorted compact ASCII JSON of relative POSIX path to bytes and sha256.",
+  "translation_units": 60,
+  "compiler_input_count": 1032,
+  "compiler_input_hash_set": {
+    "bytes": 137246,
+    "sha256": "e08dce66933fba311bcaa5fdbf4df6f8182cc21092beeca37999b960173daf87"
+  },
+  "compiler_warnings": 2090,
+  "C4013": 0,
+  "logs": {
+    "compile-0.log": {
+      "bytes": 765,
+      "sha256": "6dc334b8094dfa0eb2180cedb954861ec8f2cd2474da459e008ecc6e8c3e005a"
+    },
+    "compile-1.log": {
+      "bytes": 1021395,
+      "sha256": "e92c2d4690af1cdc688f958747e674d1082a4bd3637a3ff8ef30d904eefda11f"
+    },
+    "compile-2.log": {
+      "bytes": 1435,
+      "sha256": "e6eafec754d32a4e70973b69e887a64d1eedcddfdac103151a7ac88dadbb75dc"
+    },
+    "link.log": {
+      "bytes": 413,
+      "sha256": "b55214efb0c03fccd58dadbb08bb4bdeeaec7e61b514e5f837d0a968322963c9"
+    }
+  },
+  "artifacts": {
+    "game-final/bin/qagamex86.dll": {
+      "bytes": 4175360,
+      "sha256": "ba909902f20e6b48a628e4ba9ec3b97e15dca1ab2d666e36a97f6fdf826ee56e"
+    },
+    "plain/reserve.exe": {
+      "bytes": 47616,
+      "sha256": "22f5d539bc8d4120d38191c32186f36bf7600d19a3313e43e6a6edc1383c162b"
+    },
+    "asan/reserve.exe": {
+      "bytes": 91136,
+      "sha256": "a9d843a6d7cd4ecaeef942c451933abc1b93ea68f0352260e34277ddcd4545b8"
+    },
+    "reserve_bodies.inc": {
+      "bytes": 4008,
+      "sha256": "b9fac621db77153136a215e0d189876a4b6c9c28483bab2aa582d79eaca54431"
+    },
+    "reserve_probe.c": {
+      "bytes": 8492,
+      "sha256": "8d021444128ce243e1a3c13ab6e92373944d5a2c0a333841f0fe9e469538c0a9"
+    },
+    "../iteration-0386/location_abi_probe.exe": {
+      "bytes": 136704,
+      "sha256": "f5c3b53a111a9f503388b0a18ba750e61a45191ef1b11bd96f1137684579ab49"
+    }
+  }
+}

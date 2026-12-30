@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "experiment": "E0049",
+  "status": "passed",
+  "source_parent": "460d19f9d804fd879207614ae7cd4e5b707399a5",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "resource_identities": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\corner-resource-identities.json",
+    "bytes": 5585,
+    "sha256": "77d11c0d9d16aced612deb50ad3099f82960460f867b924c9d469be6c83f7ada"
+  },
+  "production_boundary": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\move-delta-resource-boundary.json",
+    "bytes": 12699,
+    "sha256": "799c44b300b210874809c623735ab8a588c8ec6bbd0b0d21c8d19d665a545a53"
+  },
+  "resources": [
+    {
+      "key": "animtrees/generic_human.atr",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+          "archive_order": 10,
+          "member": "animtrees/generic_human.atr",
+          "bytes": 82787,
+          "CRC32": "ca4e05d0"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+        "archive_order": 10,
+        "member": "animtrees/generic_human.atr",
+        "bytes": 82787,
+        "CRC32": "ca4e05d0",
+        "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+      },
+      "container_stable_before_after": true
+    },
+    {
+      "key": "xanim/corner2rambo_right",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/corner2rambo_right",
+          "bytes": 7974,
+          "CRC32": "ca7a80d7"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/corner2rambo_right",
+        "bytes": 7974,
+        "CRC32": "ca7a80d7",
+        "sha256": "1bfbce8a4db88bc5edfa4bee9186a9eb1c340c420fda55fbb436e3262bbfc965"
+      },
+      "container_stable_before_after": true,
+      "name": "corner2rambo_right",
+      "header_metadata": {
+        "version": 14,
+        "frames": 44,
+        "bones": 54,
+        "flags": 2,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": false
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "corner2rambo_right",
+        "ordinal": 497,
+        "parent": 348,
+        "branch": false,
+        "flags": []
+      },
+      "header_within_current_decoder_admission": true,
+      "production_catalog_or_decoder_executed": false
+    },
+    {
+      "key": "xanim/corner2rambo_left",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/corner2rambo_left",
+          "bytes": 6400,
+          "CRC32": "4cdfc59c"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/corner2rambo_left",
+        "bytes": 6400,
+        "CRC32": "4cdfc59c",
+        "sha256": "e451f324c0023476df218d1df4f25db7e7044dfc5d703feda79b407f66a39883"
+      },
+      "container_stable_before_after": true,
+      "name": "corner2rambo_left",
+      "header_metadata": {
+        "version": 14,
+        "frames": 26,
+        "bones": 54,
+        "flags": 2,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": false
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "corner2rambo_left",
+        "ordinal": 471,
+        "parent": 348,
+        "branch": false,
+        "flags": []
+      },
+      "header_within_current_decoder_admission": true,
+      "production_catalog_or_decoder_executed": false
+    }
+  ],
+  "component_units": [
+    {
+      "configuration": "plain",
+      "private_resource_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\private-resource-inputs.json",
+        "bytes": 10174,
+        "sha256": "9dbc294c9c1e05915bd98a627e4b92723ef998759ad04596354d975ca6453705"
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "leaves": 2,
+        "groups": 24,
+        "decoded_owned_roots": 4,
+        "decoder_refusals": 4,
+        "DATA_accepted": 32,
+        "DATA_refused": 30,
+        "catalog_parser_calls": 1,
+        "successful_GAME_queries": 0,
+        "original_numeric_equivalence_claim": false,
+        "full_GAME_tick_claim": false,
+        "production_speed_claim": false
+      }
+    },
+    {
+      "configuration": "asan",
+      "private_resource_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\private-resource-inputs.json",
+        "bytes": 10170,
+        "sha256": "8a912f2f071742a966a81dbf2c3eac98fe4c16e38e3f340754850d3176eebf3f"
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "leaves": 2,
+        "groups": 24,
+        "decoded_owned_roots": 4,
+        "decoder_refusals": 4,
+        "DATA_accepted": 32,
+        "DATA_refused": 30,
+        "catalog_parser_calls": 1,
+        "successful_GAME_queries": 0,
+        "original_numeric_equivalence_claim": false,
+        "full_GAME_tick_claim": false,
+        "production_speed_claim": false
+      }
+    }
+  ],
+  "original_archive_postchecks": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+      "bytes": 167895169,
+      "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+      "bytes": 126070475,
+      "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+      "bytes": 17592,
+      "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+      "bytes": 8501,
+      "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+      "bytes": 9544,
+      "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+      "bytes": 165964103,
+      "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+      "bytes": 165555454,
+      "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+      "bytes": 167888227,
+      "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+      "bytes": 613326,
+      "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+      "bytes": 1091088,
+      "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+      "bytes": 18971056,
+      "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+      "bytes": 3101786,
+      "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+      "bytes": 5087181,
+      "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+    }
+  ],
+  "original_private_payloads_published": false,
+  "GAME_or_Actor_authority": false,
+  "original_numeric_equivalence_claim": false
+}

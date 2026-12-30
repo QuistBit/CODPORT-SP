@@ -1,0 +1,79 @@
+{
+  "parent": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
+  "previous_candidate": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+  "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
+  "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
+  "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/qcommon/cod1_startup_safe_mode.h",
+      "sha256": "78b8c8c20dbe9dde8b1452a05e519d8671ec95bce1cdda1765997cef8930c561",
+      "git_blob": "781eb6852c3293a56d8b6aa21bd3c9cfa3049b20"
+    },
+    {
+      "path": "src/qcommon/cod1_user_config_owner.h",
+      "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e",
+      "git_blob": "2950f662478524691a4af627322185cc833e5b9c"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "a4473a3b4cfc8816e1b702f717c8020b3581c6ac90b2da0a8a9cc9469b22de8a",
+      "git_blob": "78225a25017177b34aa0ee704e8f05dc1a1fd652"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2",
+      "git_blob": "27105aab88791a07b3e06d188f185a9c22f15f04"
+    },
+    {
+      "path": "src/win32/win_cod1_startup_owner.inc",
+      "sha256": "991d93b5728b9f07e01ec24843b263d8711af5d2e778a34cc40b0485988134b1",
+      "git_blob": "602ac5e2d23023a54ee8a61f769175fc6bfaab7b"
+    },
+    {
+      "path": "src/win32/win_main.c",
+      "sha256": "adeeb3e031d2be84fedac4d9c8d64624e4c483d69966b9281b2ce276289dc333",
+      "git_blob": "fffeb19348b97d4918c608b955c6987f621ddcd4"
+    }
+  ],
+  "changed_since_E0211": [
+    "src/qcommon/cod1_startup_safe_mode.h",
+    "src/qcommon/common.c",
+    "src/win32/win_cod1_startup_owner.inc",
+    "src/win32/win_main.c"
+  ],
+  "patches": {
+    "common": {
+      "path": "proposed-common-startup-owner.patch",
+      "sha256": "62bc51f142e9867bb1c31a59c5a900bf0a29588ab07b9a46647e9297fc0ca4d9",
+      "source_base": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+      "replay": "PASS exact selected Git blobs",
+      "paired_dependency": "common/windows require each other"
+    },
+    "windows": {
+      "path": "proposed-windows-startup-owner.patch",
+      "sha256": "963d21e1737744ade1aa4d8c51dd6dbb120931b57b08beeddffcc77267fc64ee",
+      "source_base": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+      "replay": "PASS exact selected Git blobs",
+      "paired_dependency": "common/windows require each other"
+    },
+    "bridge": {
+      "path": "proposed-bridge-startup-owner.patch",
+      "sha256": "956cf41781fb78636eb1aa67dbd545d6775fcb0a788d7e6c0338f091ba0b2887",
+      "source_base": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+      "replay": "PASS exact selected Git blobs",
+      "paired_dependency": null
+    },
+    "complete": {
+      "path": "proposed-complete-startup-owner.patch",
+      "sha256": "07f2418a18bc5d4c0eedf29df43179ceab0c334d0cc02f76971c78ad8508da32",
+      "source_base": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
+      "replay": "PASS exact selected Git blobs",
+      "paired_dependency": null
+    }
+  },
+  "review_only": true,
+  "not_applied": true,
+  "native_server_owner_not_applied": true,
+  "OFF_sound_not_applied": true
+}

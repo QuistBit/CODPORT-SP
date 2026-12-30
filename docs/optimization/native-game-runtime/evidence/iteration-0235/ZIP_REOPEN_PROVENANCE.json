@@ -1,0 +1,33 @@
+{
+  "status": "REOPEN_LAYOUT_AND_VALID_OWNER_SCOPE_QUALIFIED",
+  "entry": "0x49db40",
+  "ABI": "EAX path, stack source unz_s*, EAX new owner/NULL",
+  "spans": [
+    {
+      "name": "reader_snapshot",
+      "address": "0x422bd1",
+      "bytes": 45,
+      "sha256": "fe7c29e8a27aa624d0e92210142db9f837abb96a49262e9d060dac0209aa5848",
+      "meaning": "native consumer copies128bytes and restores FILE pointer; not a full native ZIP transaction proof"
+    },
+    {
+      "name": "current_open_allocations",
+      "address": "0x49e723",
+      "bytes": 26,
+      "sha256": "80437449a01dcc30b672ef4780e94257d054f848880edba0bb125d122ed156f2",
+      "meaning": "native current-file state108B and compressed read buffer16384B; current implementation buffer65536 remains unchanged"
+    }
+  ],
+  "allocation_boundary": "native51bba7 allocation/51bdfd open/42b0a0 copy declared; host test routes allocation through tracked Z provider, not proof of original CRT heap/zone equivalence",
+  "layout": {
+    "unz_s": 128,
+    "file_info": 80,
+    "read_state": 108,
+    "file": 0,
+    "current_info": 40,
+    "uncompressed_size": 68,
+    "current_internal": 120,
+    "active_reader": 124
+  },
+  "pending": "ENGINE shared-active→unique snapshot/lifetime contract and full native ZIP current-open/inflate/central-parser; do not infer them from direct reopen leaf"
+}

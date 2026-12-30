@@ -1,0 +1,38 @@
+# E0230 / iteration0228 — native allow-list and pak comparison
+
+Parent `a1dae79ba1c22d9abc0cad3c191ed25f0ea1930e`. Active src `79991b77caad96c7e8fee48d73e122eca62f3bef` / tools `1c3ae2d052ae519de08b765f8184485b6f5f9d46` / GAME unchanged. Configuration review full `9a4e55528bb236c82d8687ab2ae64e17745deff3` / src `a0600ed8880bebaa531fc16464f681ad44844ced`,14source files, unactivated. Only two production edits in files.c: [increment and complete review patches](proposal-inputs.json). No public declaration/syscall/DLL ABI increment.
+
+Qualified the existing checksum allow-list and restored native official-package comparison policy. FS_idPak now includes base/mp_bin, and FS_ComparePaks protects original main packages instead of inherited baseq3/missionpack roots. Collision naming, diagnostic/request formatting, truncation and search membership match complete native comparison under declared provider boundaries.
+
+## Accepted behavior
+
+Existing FS_PakIsPure is unchanged. Empty allow-lists accept a valid pack; otherwise checksum membership is required, including matches beyond the first item. It does not impose a new name/localization test. Its complete original4218d0 confirms that contract.
+
+Native FS_idPak433ca0 recognizes a base/mp_bin basename before testing base/pak0..8, base/mp_pak0..8 and base/sp_pak0..8. The port lacked mp_bin. Original FS_ComparePaks starts at433d30 (the earlier433d70 observation was inside its body) and invokes that predicate for **main**. The port used baseq3/missionpack instead. Both demonstrated mismatches are corrected, retaining the protection mechanism and all checksum/download checks. The generic predicate still accepts its base parameter, including other callers' inherited roots; the separate server transfer caller is unchanged.
+
+Comparison accepts an already loaded matching checksum regardless of node localization/name. Missing named packages preserve order and use the native request/diagnostic formats. A local collision yields name.8-digit-hex-checksum.pk3; zero reference count preserves the caller buffer. Empty basenames are ignored after classification. Valid nonnull metadata strings remain the comparison precondition; metadata-owner reconstruction is next. No network download/serving behavior is accepted from a request-list result.
+
+## Verification
+
+25allow-list,45id-pak and100comparison cases pass plain+ASan against four complete original functions: purity4218d0, filename comparator422450, id-pak433ca0 and comparison433d30,796bytes total. The original filename comparator executes as the real native callee; equality/alias behavior is exercised through classification, not a claim that every raw boolean return encoding equals the port's. Cases cover multiple allow-list positions/misses and signed boundaries, main/mod/baseq3 bases, official index boundaries/mp_bin, ASCII case and slash/colon aliases, loaded/missing/localized/null-pack nodes, empty names, both output modes, collisions, negative checksums, small output bounds and no-reference buffer preservation. Previous unchanged control bodies produce2id-policy and40comparison mismatches; candidate0. [Plain](compare-plain-receipt.json), [ASan](compare-asan-receipt.json).
+
+All34conditional instructions and all nonoperand bytes remain unchanged;26absolute operands/28call sites are rebound. Native id-pak→filename calls remain original function calls. Declared formatting/copy boundaries use actual q_shared va/Q_strcat/Com_sprintf with register bridges. Local-exists and print callbacks are controlled/recorded; return values, complete guarded buffers, callback counts and log strings are compared. Both original comparison return paths keep a checked cookie-tail shim that verifies ECX against the captured cookie and preserves EAX. No cookie check is disabled. Original instructions/reused q_shared are uninstrumented; candidate query/fixture accesses are ASan-instrumented. [Bindings](NATIVE_BINDINGS.json), [flow audit](CONTROL_FLOW_AUDIT.json).
+
+28actual production FS/ZIP/OS/Cvar/command VFS groups pass plain+ASan. Original3resource comparisons and51effective StringEd files/2666entries, native reference read/clear and configuration controls remain passing. New connected tests use actual FS_PureServerSetReferencedPaks plus a real valid ZIP collision under home/mod: main/pak0 and main/mp_bin are excluded, two mod requests/diagnostics and collision rename match exact expected text, then empty metadata preserves the buffer. This independently checks the candidate's real file provider rather than relying solely on the controlled native callback. [VFS plain](vfs-plain-receipt.json), [ASan](vfs-asan-receipt.json).
+
+The first isolated fixture compile omitted files.c's private MAX_ZPATH constant. The runner was corrected to extract the real production constants, then both modes ran in fresh directories. Production/native guards were unchanged. ENGINE1freshfiles+61hash-qualified objects/link/3DLLreuse/no warnings. [Commands/sourceDependencies/source/object/module hashes and CPU/wall/memory](validation-summary.json). E0229 reference-owner/mark/clear/export source is unchanged and its90-case proof is reused; full VFS was rerun for the changed comparison/provider.
+
+Native432d20's file-provider root is statically traced through14dfbc0 to fs_homepath registration4259f9/store425a0a; rb open/close and empty game suffix agree with the port's provider. Those slices are hashed separately; full native OS/path-provider execution is not claimed. [Contract/consumers/static provenance](PAK_COMPARISON_CONTRACT.json).
+
+## Integration scope
+
+Native compare has no direct call in the bounded captured engine text, while the port's cl_main consumer is live. Do not infer native reachability from the body alone. Current server transfer also calls generic FS_idPak with inherited missionpack/baseq3 roots; its native counterpart/transfer contract is unestablished and the source is retained. E0229 native module producers/current peer parser remain a separate BLOCKED integration; no validation is disabled or fake module marks supplied. No active review integration, original resource publication, new user archive, performance/full-game/transfer claim.
+
+Reproduce in configured x86 MSVC developer environment:
+
+```text
+python docs/optimization/native-game-runtime/evidence/iteration-0228/run_compare.py --root . --image <private-ENGINE-image> --build-dir <fresh-output>
+python docs/optimization/native-game-runtime/evidence/iteration-0228/run_vfs.py --root . --steam <original-install> --resources <private-E0219-inputs> --build-dir <fresh-output>
+```
+
+Add --asan. Proposal and previous control paths/hashes are in receipts. Next: P9M2A5G reconstruct the actual server pak-metadata ownership feeding the qualified FS queries in exact iteration0228/proposal. Map complete native counterparts for FS_PureServerSetLoadedPaks/FS_PureServerSetReferencedPaks and their command-tokenization, count/name/checksum pairing, allocation/reset/restart and searchpath reorder consumers. Use captured globals14d7944/14dbaa0/14d7960/14d3940/14dfaa4 and existing native/init evidence; identify exact entries before execution. Establish valid metadata/lifetime and actual consumers before changing ownership. Implement a proven mismatch with connected production components/build; reuse closed allow-list/id/compare/reference/catalog checks unless their inputs change. Native module producers/peer pure contract and server transfer remain separate integration dependencies; preserve guards and avoid automatic client/OFF/server-owner activation or unchanged GUI/audio runs.

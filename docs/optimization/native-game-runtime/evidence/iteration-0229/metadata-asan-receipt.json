@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "asan": true,
+  "runner_sha256": "5521119543bb94d874848d95cd5de8010a8df8501cb5b9b003d89e5acd323cd9",
+  "fixture_sha256": "c1bf6f42e05b21bf9e6bd4bd029f0ba234d4e978f4338ab055d952973ce56225",
+  "generated_source_sha256": "aba392be03a8a3beabc5639e07990462ec94944ef20b9c16c1a5fdb4b47235c2",
+  "descriptor_sha256": "701d33c3da4b225420cdc1bbd5667ca71667603c3f9af47c7a6f54746dfc7c27",
+  "production_files_sha256": "8cd6c0589a38ae2d8cf918717e4e26c6f5b7b90a6b09f72e404fe45e5867f7ba",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\cmd.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.4324964999686927,
+      "user_cpu_seconds": 1.125,
+      "kernel_cpu_seconds": 0.25,
+      "cpu_seconds": 1.375,
+      "peak_working_set_bytes": 32485376,
+      "peak_pagefile_bytes": 29249536,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.1730775001924485,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.09375,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 46706688,
+      "peak_pagefile_bytes": 319913984,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\metadata-v2-asan\\run.stderr.log"
+    }
+  ],
+  "result": "PASS referenced_owner_groups=20 allocations_per_backend=21 frees_per_backend=21 live=0 native_functions=2 candidate_mismatches=0 error_category=1\n"
+}

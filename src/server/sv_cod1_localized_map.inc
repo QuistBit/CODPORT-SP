@@ -49,6 +49,11 @@ static int C1LocalizedStartupCurrent(void){
     c->gentity->s.number==0&&c->gentity->s.eType==ET_PLAYER&&c->gentity->r.linked&&
     !(c->gentity->r.svFlags&(SVF_BOT|SVF_CASTAI))&&c1LocalizedMap.startup.player->clientNum==0;
 }
+/* Only the connected, completed local player's synchronous script start.
+ * In particular, SS_LOADING and a primed connection alone are insufficient. */
+int SV_Cod1BindingStartupCurrent(void){
+ return C1LocalizedStartupCurrent()&&svs.clients[0].netchan.remoteAddress.type==NA_LOOPBACK;
+}
 static int C1LocalizedPublishing(void){return C1LocalizedLoading()||C1LocalizedStartupCurrent();}
 static int C1LocalizedCommit(int index,const char*value){
  size_t chars=1,n;int i;char*owned;
@@ -93,8 +98,8 @@ static int C1LocalizedOutput(char*out,int cap){
   for(i=0;i<sv_maxclients->integer;i++){
    reliableCommands_t*r=&svs.clients[i].reliableCommands;
    if(r->bufSize>0&&C1LocalizedOverlap(out,128,r->buf,r->bufSize))return 0;
-   if(C1LocalizedOverlap(out,128,r->commands,sizeof(char*)*MAX_RELIABLE_COMMANDS)||
-      C1LocalizedOverlap(out,128,r->commandLengths,sizeof(int)*MAX_RELIABLE_COMMANDS))return 0;
+   if(C1LocalizedOverlap(out,128,r->commands,sizeof(char*)*MAX_SERVER_COMMANDS)||
+      C1LocalizedOverlap(out,128,r->commandLengths,sizeof(int)*MAX_SERVER_COMMANDS))return 0;
   }
  }
  return 1;

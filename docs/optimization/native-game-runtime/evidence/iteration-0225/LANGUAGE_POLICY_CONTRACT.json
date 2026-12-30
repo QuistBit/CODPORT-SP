@@ -1,0 +1,33 @@
+{
+  "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
+  "scope": "P9M2A5E3C1 count/current-language selection and raw-key translation with default warning policy, not full UI/error/Asian acceptance",
+  "production_changes": [
+    "src/qcommon/cod1_fs_localized_owner.inc",
+    "src/qcommon/cod1_stringed_catalog.h",
+    "src/qcommon/cod1_stringed_catalog.inc",
+    "src/qcommon/files.c"
+  ],
+  "selection": "publish metadata count; try current even absent, then ascending available IDs with force-set/Get before every attempt; retry duplicate current when available; after exhaustion force0 with no extra attempt or invented catalog cleanup",
+  "provider": "actual reset/folder admission/fresh reset/discovery/selected-load sequence; two FS discovery passes, not a successful no-op",
+  "translation": "cl_languagetranslate default1 flags32 has actual49f050 consumer; disabled/absent owner/len<2 returns input identity, otherwise raw-key effective getter/NULL if missing; no UI marker/substitution parsing",
+  "native_comparison": {
+    "count_groups": 7,
+    "attempt_trace_groups": 6,
+    "translation_gate_groups": 17,
+    "functions": 2,
+    "branches": 21
+  },
+  "actual_VFS": {
+    "groups": 17,
+    "Steam_unique_str_files": 51,
+    "Steam_entries": 2666,
+    "empty_selected_folder_can_succeed_without_metadata_bit": true,
+    "all_missing_catalogs_force_zero_without_extra_load": true,
+    "actual_translation_value_and_disabled_identity": true
+  },
+  "reused_catalog_control": "E0226 typed owner/parser prefix byte-for-text unchanged;19groups/57source records/2667entries/RB invariants and original20function159branch evidence reused, no new corpus grid",
+  "warning_scope": "default warnings0 only; developer diagnostics retained; original warning/error7 delivery and Asian consumers explicitly blocked",
+  "no_public_module_ABI_change": true,
+  "no_original_resources_published": true,
+  "no_speed_or_game_claim": true
+}

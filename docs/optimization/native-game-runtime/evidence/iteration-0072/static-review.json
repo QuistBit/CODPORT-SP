@@ -1,0 +1,530 @@
+{
+  "iteration": 72,
+  "experiment": "E0074",
+  "method": "Matched original GAME static review; manual register/stack interpretation, not an emulator or runtime equivalence proof",
+  "source_parent": "83a103fce1dcd03069128ee87f6eee79b2086cb7",
+  "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+  "production_changed": false,
+  "original_GAME": {
+    "file": "gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "dumpbin": {
+    "file": "dumpbin.exe",
+    "bytes": 23424,
+    "sha256": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+  },
+  "decode_command_pattern": [
+    "dumpbin.exe",
+    "/disasm:nobytes",
+    "/range:START,END",
+    "local-original-gamex86.dll"
+  ],
+  "cached_entry_reused": {
+    "evidence": "../iteration-0037/original-native-metadata.json",
+    "file": "retail-magicbullet-entry-bounded-disasm.txt",
+    "bytes": 2074,
+    "sha256": "3265f796759ecdc78dbd626b4e9e354cbaa114efda84211d6346776e7fda49c6"
+  },
+  "private_output_pins": [
+    {
+      "file": "bullet-effect-final-disasm.txt",
+      "bytes": 3478,
+      "sha256": "5c6ba6dca4114bd2ee876e2d140fb74f0a8d64b84fca251bd906c30e40c369ce"
+    },
+    {
+      "file": "bullet-effect-tail-disasm.txt",
+      "bytes": 9268,
+      "sha256": "5af76ac27a49dd67176fa5cd39d86a31c54f17b82a117fadd8dfb279fd4ab5e0"
+    },
+    {
+      "file": "bullet_effect-disasm.txt",
+      "bytes": 9388,
+      "sha256": "4c691e75ded8ea4c98c6857d34b6f175ca52fae5cd099a8b6aa109cbefdcdeb4"
+    },
+    {
+      "file": "CRT-rand-disasm.txt",
+      "bytes": 1268,
+      "sha256": "f8a4afceaf0f9988dd0851c5b875f349037d7d22633653b8ff0f111e78b1778f"
+    },
+    {
+      "file": "event-disasm.txt",
+      "bytes": 3129,
+      "sha256": "91bc5c2f62f016c263fa74881ed2c9ae732bb4ff201fdc320adefd72744be619"
+    },
+    {
+      "file": "magicbullet-body-continuation.txt",
+      "bytes": 8172,
+      "sha256": "a0a88de899c86d2ea5f6c3a7e57453a4a9cd8cd619fb056943c67572effc9e6a"
+    },
+    {
+      "file": "normalize-disasm.txt",
+      "bytes": 1579,
+      "sha256": "2f10d4d00125b6616115f485faf640dba339b71b1fe25dfa89579fdb31b3b043"
+    },
+    {
+      "file": "normalize-tail-disasm.txt",
+      "bytes": 790,
+      "sha256": "f00a1811ca9144369e15035df984610382ad3a0c42b85aeb4a9d858c76074c46"
+    },
+    {
+      "file": "random-spread-disasm.txt",
+      "bytes": 2069,
+      "sha256": "b17ccf5df0f4462b0d11e2e188ca3fbc0f70887293c6f45dcbf21c4821dc6c30"
+    },
+    {
+      "file": "spread-disasm.txt",
+      "bytes": 3927,
+      "sha256": "c83949ef0aa1c9f2b18fb087c5111347ad881494f03849ef6e11e9d4b36104e7"
+    },
+    {
+      "file": "trigger-activate-disasm.txt",
+      "bytes": 3764,
+      "sha256": "b25ba3e8b0dacfeb7c90c36a3b6fd89d5c356d83a7766c9015433193c57ad385"
+    },
+    {
+      "file": "trigger-disasm.txt",
+      "bytes": 6094,
+      "sha256": "784f43e34d4c8f1140e65e33f82416836b2c67d783b8543723e5cf63e31a14e1"
+    },
+    {
+      "file": "weapon-index-disasm.txt",
+      "bytes": 4144,
+      "sha256": "bf732e08d386cd476a99e782fa43878f7d0729c9341abc0b535e04bd368d105b"
+    }
+  ],
+  "function_review": [
+    {
+      "role": "magicbullet",
+      "start": "0x20032090",
+      "end_exclusive": "0x200321f6",
+      "bytes": 358,
+      "raw_span_sha256": "19cefd1610fb18964cef2108911273f41bb39fe0fb447541ebdc1ba7c61f5669",
+      "decoded_instruction_count": 108,
+      "internal_direct_branch_targets_verified": 4,
+      "direct_calls": [
+        {
+          "site": "0x200320bc",
+          "target": "0x2000af90"
+        },
+        {
+          "site": "0x200320ce",
+          "target": "0x2004ad70"
+        },
+        {
+          "site": "0x2003215f",
+          "target": "0x2000e030"
+        },
+        {
+          "site": "0x20032195",
+          "target": "0x20048ac0"
+        },
+        {
+          "site": "0x200321bb",
+          "target": "0x20048bd0"
+        },
+        {
+          "site": "0x200321c9",
+          "target": "0x20046530"
+        }
+      ],
+      "last_instruction": "0x200321f5",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "normalize",
+      "start": "0x2000e030",
+      "end_exclusive": "0x2000e0b1",
+      "bytes": 129,
+      "raw_span_sha256": "b526df018735faffab583f7456eb754bb07e2d6b6ea008c691b43f1d19d5897e",
+      "decoded_instruction_count": 38,
+      "internal_direct_branch_targets_verified": 1,
+      "direct_calls": [
+        {
+          "site": "0x2000e06b",
+          "target": "0x20084540"
+        }
+      ],
+      "last_instruction": "0x2000e0b0",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "endpoint",
+      "start": "0x20048ac0",
+      "end_exclusive": "0x20048b6b",
+      "bytes": 171,
+      "raw_span_sha256": "6536140723c6b61e11cc007f63a7c651690f64581b964bbff91e02fb28b22680",
+      "decoded_instruction_count": 54,
+      "internal_direct_branch_targets_verified": 0,
+      "direct_calls": [
+        {
+          "site": "0x20048aeb",
+          "target": "0x2000db80"
+        }
+      ],
+      "last_instruction": "0x20048b6a",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "spread_rng",
+      "start": "0x2000db80",
+      "end_exclusive": "0x2000dc21",
+      "bytes": 161,
+      "raw_span_sha256": "11ab0f283fba2e8c365d92afb1681f7649508412d9ab8243dffd7f5a4b5a417e",
+      "decoded_instruction_count": 44,
+      "internal_direct_branch_targets_verified": 0,
+      "direct_calls": [
+        {
+          "site": "0x2000db83",
+          "target": "0x20074d05"
+        },
+        {
+          "site": "0x2000dba8",
+          "target": "0x20074d05"
+        }
+      ],
+      "last_instruction": "0x2000dc20",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "crt_rand",
+      "start": "0x20074d05",
+      "end_exclusive": "0x20074d27",
+      "bytes": 34,
+      "raw_span_sha256": "e67e62f42a4a80e43576aff80625ae231fcb725ddf266c1f6a866a3db4cfcb9e",
+      "decoded_instruction_count": 9,
+      "internal_direct_branch_targets_verified": 0,
+      "direct_calls": [
+        {
+          "site": "0x20074d05",
+          "target": "0x20076ccd"
+        }
+      ],
+      "last_instruction": "0x20074d26",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "event",
+      "start": "0x20046530",
+      "end_exclusive": "0x200465ca",
+      "bytes": 154,
+      "raw_span_sha256": "2c6e23d46c2188cd56dd9153fe65532b92a3f4dc3f14c92ff8fe383903f4be8d",
+      "decoded_instruction_count": 47,
+      "internal_direct_branch_targets_verified": 0,
+      "direct_calls": [
+        {
+          "site": "0x20046539",
+          "target": "0x20045fa0"
+        }
+      ],
+      "last_instruction": "0x200465c9",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "bullet_backend",
+      "start": "0x20048bd0",
+      "end_exclusive": "0x2004930c",
+      "bytes": 1852,
+      "raw_span_sha256": "76f65bec1e2304e0b99a3dd43baefe2dbc5d9a136a3ea6d068d6845e3f961927",
+      "decoded_instruction_count": 528,
+      "internal_direct_branch_targets_verified": 39,
+      "direct_calls": [
+        {
+          "site": "0x2004922c",
+          "target": "0x20046530"
+        },
+        {
+          "site": "0x200492b2",
+          "target": "0x20018800"
+        },
+        {
+          "site": "0x200492fc",
+          "target": "0x20048bd0"
+        },
+        {
+          "site": "0x20048f0a",
+          "target": "0x2000dcb0"
+        },
+        {
+          "site": "0x20048f16",
+          "target": "0x2000dcb0"
+        },
+        {
+          "site": "0x20048f65",
+          "target": "0x20046530"
+        },
+        {
+          "site": "0x20049007",
+          "target": "0x2000e030"
+        },
+        {
+          "site": "0x200490ae",
+          "target": "0x20048bd0"
+        },
+        {
+          "site": "0x200490e9",
+          "target": "0x2001d010"
+        },
+        {
+          "site": "0x2004911b",
+          "target": "0x20048bd0"
+        },
+        {
+          "site": "0x2004914c",
+          "target": "0x2001d010"
+        },
+        {
+          "site": "0x2004917e",
+          "target": "0x20048bd0"
+        },
+        {
+          "site": "0x200491d8",
+          "target": "0x2000e030"
+        },
+        {
+          "site": "0x20048be8",
+          "target": "0x2001e5e0"
+        },
+        {
+          "site": "0x20048c9b",
+          "target": "0x20059790"
+        },
+        {
+          "site": "0x20048ccd",
+          "target": "0x20059890"
+        },
+        {
+          "site": "0x20048cef",
+          "target": "0x20046530"
+        },
+        {
+          "site": "0x20048d3d",
+          "target": "0x20044170"
+        },
+        {
+          "site": "0x20048deb",
+          "target": "0x20046530"
+        },
+        {
+          "site": "0x20048e36",
+          "target": "0x2000e030"
+        },
+        {
+          "site": "0x20048ef8",
+          "target": "0x20046530"
+        }
+      ],
+      "last_instruction": "0x2004930b",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "weapon_index",
+      "start": "0x2000af90",
+      "end_exclusive": "0x2000afe2",
+      "bytes": 82,
+      "raw_span_sha256": "39ee68bb0a3fea7a5a48953c73ba4f034d10ab4dceaa6d340c71cf2616facfa0",
+      "decoded_instruction_count": 36,
+      "internal_direct_branch_targets_verified": 5,
+      "direct_calls": [
+        {
+          "site": "0x2000afba",
+          "target": "0x2004ab20"
+        },
+        {
+          "site": "0x2000afce",
+          "target": "0x2001e640"
+        }
+      ],
+      "last_instruction": "0x2000afe1",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "bullet_trigger",
+      "start": "0x20044170",
+      "end_exclusive": "0x200442c2",
+      "bytes": 338,
+      "raw_span_sha256": "1e06d0f694f50fc3a6305562ffad9a5f28e7aab2150939b9b1c3ab15e4a99ab6",
+      "decoded_instruction_count": 90,
+      "internal_direct_branch_targets_verified": 6,
+      "direct_calls": [
+        {
+          "site": "0x20044175",
+          "target": "0x20079670"
+        },
+        {
+          "site": "0x200441ab",
+          "target": "0x20010990"
+        },
+        {
+          "site": "0x20044292",
+          "target": "0x20043eb0"
+        }
+      ],
+      "last_instruction": "0x200442c1",
+      "last_instruction_is_ret": true
+    },
+    {
+      "role": "trigger_activation",
+      "start": "0x20043eb0",
+      "end_exclusive": "0x20043fc8",
+      "bytes": 280,
+      "raw_span_sha256": "e39626667b17b01632f35e7b2eb53f605ed6e10052fb61c2dc91adc06fedb197",
+      "decoded_instruction_count": 68,
+      "internal_direct_branch_targets_verified": 10,
+      "direct_calls": [
+        {
+          "site": "0x20043ee4",
+          "target": "0x20043dd0"
+        },
+        {
+          "site": "0x20043f1b",
+          "target": "0x20043810"
+        },
+        {
+          "site": "0x20043f4a",
+          "target": "0x20074d05"
+        },
+        {
+          "site": "0x20043f77",
+          "target": "0x20084140"
+        }
+      ],
+      "last_instruction": "0x20043fc7",
+      "last_instruction_is_ret": true
+    }
+  ],
+  "targeted_descriptor_review": [
+    {
+      "role": "weaponType",
+      "descriptor_VA": "0x200a64e8",
+      "name_VA": "0x20098588",
+      "field_offset": "0x70",
+      "descriptor_kind": 8,
+      "descriptor_sha256": "91732fbd3bd870873921fd755b6179493e69f52868f27d14069089886e22e7e1"
+    },
+    {
+      "role": "damage",
+      "descriptor_VA": "0x200a68a8",
+      "name_VA": "0x2009810c",
+      "field_offset": "0x1c0",
+      "descriptor_kind": 4,
+      "descriptor_sha256": "750879e1344b9dfc9960c788b4591fb21a478361c02c0ee4999cc5a0e746a8de"
+    },
+    {
+      "role": "rifleBullet",
+      "descriptor_VA": "0x200a6a70",
+      "name_VA": "0x20097ec0",
+      "field_offset": "0x2c0",
+      "descriptor_kind": 5,
+      "descriptor_sha256": "2e65a84a8395cd74b85ddd9e4deb6812dc6a5f69fa1d228bd805fd6816b87633"
+    }
+  ],
+  "constant_review": [
+    {
+      "VA": "0x2009a1b8",
+      "binary32_bits": "0x3f800000",
+      "float": 1.0
+    },
+    {
+      "VA": "0x2009a1bc",
+      "binary32_bits": "0x0",
+      "float": 0.0
+    },
+    {
+      "VA": "0x2009a214",
+      "binary32_bits": "0x3bb60b61",
+      "float": 0.0055555556900799274
+    },
+    {
+      "VA": "0x2009a218",
+      "binary32_bits": "0x40490fdb",
+      "float": 3.1415927410125732
+    },
+    {
+      "VA": "0x2009a3fc",
+      "binary32_bits": "0x46000000",
+      "float": 8192.0
+    },
+    {
+      "VA": "0x2009a400",
+      "binary32_bits": "0xc0000000",
+      "float": -2.0
+    }
+  ],
+  "world_source_arithmetic": {
+    "entity_array": "0x2012fa80",
+    "stride": 712,
+    "entity_num": 2046,
+    "entity_address": "0x202934f0"
+  },
+  "source_gaps": [
+    {
+      "path": "src/game/bg_cod1_turret_bullet.h",
+      "file": "bg_cod1_turret_bullet.h",
+      "bytes": 10042,
+      "sha256": "0b913cbe143f27010464d8f4672b5256b533f678e0123f8480326c8102dcf9f7",
+      "gap": "Existing endpoint/RNG math is reusable only within its documented finite domain; not trace/damage/event authority."
+    },
+    {
+      "path": "src/game/g_weapon.c",
+      "file": "g_weapon.c",
+      "bytes": 63221,
+      "sha256": "9d6311b29603540c190a8c315f76825b43e21f8bb093f9398035bf55441f7515",
+      "gap": "RTCW Bullet_Fire_Extended has different scaling, mask, AI and impact/penetration behavior; not a native magicbullet wrapper."
+    },
+    {
+      "path": "src/game/g_cod1_trigger_damage.inc",
+      "file": "g_cod1_trigger_damage.inc",
+      "bytes": 11357,
+      "sha256": "f4b6acc4a01077cb126978e3dbd9e19348173b66b9dc8d158543a6310e5edfc7",
+      "gap": "Current carbine/player-only trigger route excludes native world source and has unproved notify order/activation timing."
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_shot_host.inc",
+      "file": "g_cod1_turret_shot_host.inc",
+      "bytes": 17673,
+      "sha256": "9b2df248552c8565f5ecf4eba60d3bd0799dae898059a3a1c34f020d03eaffd9",
+      "gap": "Mounted MG ownership and hit-domain restrictions are not a generic world-shot host."
+    },
+    {
+      "path": "src/game/g_cod1_gsc_combat.h",
+      "file": "g_cod1_gsc_combat.h",
+      "bytes": 1879,
+      "sha256": "5371d20f9617143bf9168d37b5ea5dbd01a926919ea971a91729c2ac4e339d0a",
+      "gap": "World/null source and callback lifetime need an actual authoritative contract."
+    },
+    {
+      "path": "src/game/bg_cod1_bullet_trace14.h",
+      "file": "bg_cod1_bullet_trace14.h",
+      "bytes": 2026,
+      "sha256": "051f196fc3a1f94d6216eb9d0a79d5a8b2ed7cb401600ce168d904302577a863",
+      "gap": "Query-only component does not implement bullet firing effects."
+    },
+    {
+      "path": "src/game/bg_cod1_weapon_enums14.inc",
+      "file": "bg_cod1_weapon_enums14.inc",
+      "bytes": 823,
+      "sha256": "debcc0f9ccc485be8bb661dd85bfffececeb3f44bc2e322f1b6ce856a7035169",
+      "gap": "Original-aligned enum labels support bullet/grenade/projectile interpretation; integer type dispatch comes from the matched GAME body."
+    }
+  ],
+  "validation": {
+    "original_hash_unchanged": true,
+    "cached_entry_raw_hash_matches": true,
+    "overlapping_decodes_agree": true,
+    "closed_function_returns": true,
+    "direct_local_branch_targets_resolve": true,
+    "selected_callsite_addresses_match": true,
+    "targeted_constant_and_descriptor_assertions": true
+  },
+  "not_proved": [
+    "ENGINE getter/coercion/nonlocal error behavior",
+    "VM notify logical argument order",
+    "Complete trigger filter/activation and damage lifecycle",
+    "Exact x87 raw-stack/signed-zero/nonfinite behavior",
+    "Native host restored",
+    "Gameplay/campaign correctness",
+    "Performance improvement"
+  ]
+}

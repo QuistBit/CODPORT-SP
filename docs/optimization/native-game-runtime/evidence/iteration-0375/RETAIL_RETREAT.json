@@ -1,0 +1,39 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "scope": "5D5B0 forced retreat, with alternative search controlled and no danger-node or enemy-route case.",
+  "cases": {
+    "self_association_no_route": {
+      "calls": [
+        "search_path"
+      ],
+      "reason": 602,
+      "timing_cells": [
+        600,
+        1100
+      ],
+      "secondary_preserved": false
+    },
+    "other_association_no_route": {
+      "calls": [
+        "search_path"
+      ],
+      "reason": 602,
+      "timing_cells": [
+        600,
+        1100
+      ],
+      "secondary_preserved": true
+    },
+    "route_no_enemy": {
+      "calls": [
+        "search_path"
+      ],
+      "reason": 600,
+      "timing_cells": [
+        600,
+        1100
+      ],
+      "secondary_preserved": false
+    }
+  }
+}

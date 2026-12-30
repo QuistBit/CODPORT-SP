@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "experiment": "E0049",
+  "status": "passed",
+  "source_parent": "460d19f9d804fd879207614ae7cd4e5b707399a5",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "totals": {
+    "resource_groups": 48,
+    "DATA_accepted": 64,
+    "DATA_refused": 60,
+    "decoded_owned_roots": 8,
+    "decoder_refusals": 8,
+    "catalog_parser_calls": 2,
+    "component_comparisons": 1,
+    "new_ENGINE_runs": 0,
+    "successful_GAME_queries": 0
+  },
+  "units": [
+    {
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\report.json",
+        "bytes": 493914,
+        "sha256": "fbb5f6a1acedf50aa7413a9a83f5dc54364f3c953dc3b34f917c168db8d923b3"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426780,
+        "sha256": "6a353636eb20420e8f71aa3ec64e41c401d82d5dc92cb5e3f3afaea72426d026"
+      },
+      "private_resource_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\private-resource-inputs.json",
+        "bytes": 10174,
+        "sha256": "9dbc294c9c1e05915bd98a627e4b92723ef998759ad04596354d975ca6453705"
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "leaves": 2,
+        "groups": 24,
+        "decoded_owned_roots": 4,
+        "decoder_refusals": 4,
+        "DATA_accepted": 32,
+        "DATA_refused": 30,
+        "catalog_parser_calls": 1,
+        "successful_GAME_queries": 0,
+        "original_numeric_equivalence_claim": false,
+        "full_GAME_tick_claim": false,
+        "production_speed_claim": false
+      },
+      "ASan_scope": "Fresh test main and all three whole production GSC TUs; only catalog/decoder/DATA executes, no GAME host/ENGINE instrumentation claim",
+      "actual_parent_input_equivalence": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\parent-source-equivalence.json",
+        "bytes": 200849,
+        "sha256": "8e659bf6e0efeafb29320c81fbaf897fc721ebcc23f29d013a4d95c7aa65eb38"
+      },
+      "groups": [
+        {
+          "leaf": "corner2rambo_right",
+          "name": "catalog_unique_leaf",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "owned_double_decode",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "argc1_defaults",
+          "vector_digest": "e0bd92c4",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "argc1_ignored_nonfinite",
+          "vector_digest": "e0bd92c4",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "argc2_defaults",
+          "vector_digest": "e0bd92c4",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "argc2_ignored_end",
+          "vector_digest": "e0bd92c4",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "equal_phase_zero",
+          "vector_digest": "17e22395",
+          "DATA_accepted": 3,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "forward_finite_repeat",
+          "vector_digest": "1f83ac67",
+          "DATA_accepted": 3,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "reverse_finite_repeat",
+          "vector_digest": "0b958533",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "invalid_consumed_phase_atomic",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 10
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "invalid_call_atomic",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 5
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "decoder_exact_end",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "catalog_unique_leaf",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "owned_double_decode",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "argc1_defaults",
+          "vector_digest": "89161ab2",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "argc1_ignored_nonfinite",
+          "vector_digest": "89161ab2",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "argc2_defaults",
+          "vector_digest": "89161ab2",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "argc2_ignored_end",
+          "vector_digest": "89161ab2",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "equal_phase_zero",
+          "vector_digest": "17e22395",
+          "DATA_accepted": 3,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "forward_finite_repeat",
+          "vector_digest": "b87464ea",
+          "DATA_accepted": 3,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "reverse_finite_repeat",
+          "vector_digest": "e0e6af28",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "invalid_consumed_phase_atomic",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 10
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "invalid_call_atomic",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 5
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "decoder_exact_end",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        }
+      ]
+    },
+    {
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\report.json",
+        "bytes": 494376,
+        "sha256": "153db8d7183a28727548fb87dc79636b6704cf21f17ed29f9a6f62463b374e99"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\gsc-move-delta-resource-manifest.json",
+        "bytes": 427127,
+        "sha256": "d0821ad418af366a921f91484711403aa65cac47af508eaab562674a96db0990"
+      },
+      "private_resource_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\private-resource-inputs.json",
+        "bytes": 10170,
+        "sha256": "8a912f2f071742a966a81dbf2c3eac98fe4c16e38e3f340754850d3176eebf3f"
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "leaves": 2,
+        "groups": 24,
+        "decoded_owned_roots": 4,
+        "decoder_refusals": 4,
+        "DATA_accepted": 32,
+        "DATA_refused": 30,
+        "catalog_parser_calls": 1,
+        "successful_GAME_queries": 0,
+        "original_numeric_equivalence_claim": false,
+        "full_GAME_tick_claim": false,
+        "production_speed_claim": false
+      },
+      "ASan_scope": "Fresh test main and all three whole production GSC TUs; only catalog/decoder/DATA executes, no GAME host/ENGINE instrumentation claim",
+      "actual_parent_input_equivalence": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\parent-source-equivalence.json",
+        "bytes": 200849,
+        "sha256": "8e659bf6e0efeafb29320c81fbaf897fc721ebcc23f29d013a4d95c7aa65eb38"
+      },
+      "groups": [
+        {
+          "leaf": "corner2rambo_right",
+          "name": "catalog_unique_leaf",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "owned_double_decode",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "argc1_defaults",
+          "vector_digest": "e0bd92c4",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "argc1_ignored_nonfinite",
+          "vector_digest": "e0bd92c4",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "argc2_defaults",
+          "vector_digest": "e0bd92c4",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "argc2_ignored_end",
+          "vector_digest": "e0bd92c4",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "equal_phase_zero",
+          "vector_digest": "17e22395",
+          "DATA_accepted": 3,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "forward_finite_repeat",
+          "vector_digest": "1f83ac67",
+          "DATA_accepted": 3,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "reverse_finite_repeat",
+          "vector_digest": "0b958533",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "invalid_consumed_phase_atomic",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 10
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "invalid_call_atomic",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 5
+        },
+        {
+          "leaf": "corner2rambo_right",
+          "name": "decoder_exact_end",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "catalog_unique_leaf",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "owned_double_decode",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "argc1_defaults",
+          "vector_digest": "89161ab2",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "argc1_ignored_nonfinite",
+          "vector_digest": "89161ab2",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "argc2_defaults",
+          "vector_digest": "89161ab2",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "argc2_ignored_end",
+          "vector_digest": "89161ab2",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "equal_phase_zero",
+          "vector_digest": "17e22395",
+          "DATA_accepted": 3,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "forward_finite_repeat",
+          "vector_digest": "b87464ea",
+          "DATA_accepted": 3,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "reverse_finite_repeat",
+          "vector_digest": "e0e6af28",
+          "DATA_accepted": 2,
+          "DATA_refused": 0
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "invalid_consumed_phase_atomic",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 10
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "invalid_call_atomic",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 5
+        },
+        {
+          "leaf": "corner2rambo_left",
+          "name": "decoder_exact_end",
+          "vector_digest": "811c9dc5",
+          "DATA_accepted": 0,
+          "DATA_refused": 0
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "kind": "current-only plain/ASan all DATA semantic fields",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "VM_backend_comparison": false,
+      "passed": true
+    }
+  ],
+  "functional_child_metrics": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\gsc-move-delta-resource.exe",
+        "run",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\private-originals"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.15124969999305904,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 6438912,
+      "peak_pagefile_bytes": 1925120,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\native.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-plain\\native.stderr.log",
+      "phase": "native",
+      "configuration": "plain"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\gsc-move-delta-resource.exe",
+        "run",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\private-originals"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.2542868999298662,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 0.171875,
+      "peak_working_set_bytes": 24702976,
+      "peak_pagefile_bytes": 300720128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\native.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0047\\resource-asan\\native.stderr.log",
+      "phase": "native",
+      "configuration": "asan"
+    }
+  ],
+  "source_flow": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\corner-value-flow.json",
+    "bytes": 17294,
+    "sha256": "4eb3e5e2280870bbe8c6da5e98d5eb87931d4a3053b0e78c8fa34ee296ef2245"
+  },
+  "resource_identities": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\corner-resource-identities.json",
+    "bytes": 5585,
+    "sha256": "77d11c0d9d16aced612deb50ad3099f82960460f867b924c9d469be6c83f7ada"
+  },
+  "scope": {
+    "conditional_first_incoming_producer_local_edge_only": true,
+    "CornerAttack_later_iterations_exported_dynamic_reflected_domains_closed": false,
+    "D3_complete": false,
+    "production_source_changes": 0,
+    "fresh_GAME_objects": 60,
+    "ASan": "fresh main plus all3 whole GSC TUs; executes only public catalog/decoder/DATA",
+    "original_private_inputs": "retained readonly, byte-pinned, commercial payload hash-only, never publish or archive",
+    "new_ENGINE_runs": 0,
+    "successful_GAME_queries": 0,
+    "VM_or_Session_execution": false,
+    "live_provider_clock_owner_catalog_fence_acceptance": false,
+    "Actor_world_startup_or_full_campaign_acceptance": false,
+    "full_tick_or_speed_claim": false,
+    "original_numeric_equivalence_claim": false,
+    "original_GSC_payload_published": false
+  },
+  "performance_comparison": false,
+  "VM_backend_multiplication": false,
+  "failed_attempts": 0
+}

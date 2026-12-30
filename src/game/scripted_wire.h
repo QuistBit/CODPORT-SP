@@ -66,7 +66,7 @@ static int C1ScriptedWireValid(const entityState_t*s,int snapshotTime){unsigned 
   memcpy(&phase,&s->effect2Time,sizeof(phase));
   if(!(phase>=0 && phase<=1) || s->cod1TurretActorConfig==CS_COD1_JUMPER)return 0;
  }
- if(s->cod1TurretActorVersion!=COD1_SCRIPTED_ACTOR_WIRE_VERSION||s->number<0||s->number>=MAX_GENTITIES||s->eType!=ET_GENERAL||s->pos.trType!=TR_STATIONARY||s->apos.trType!=TR_STATIONARY||!(s->cod1TurretEpochLo|s->cod1TurretEpochHi)||!s->cod1TurretActorGeneration||s->cod1TurretActorGun!=-1||s->cod1TurretActorGunGeneration||s->cod1TurretActorTick<0||s->cod1TurretActorTick>snapshotTime||s->cod1TurretActorConfig<CS_COD1_TURRET_ACTORS||(s->cod1TurretActorConfig>=CS_COD1_TURRET_ACTORS+MAX_COD1_TURRET_ACTORS && !(s->cod1TurretActorConfig==CS_COD1_JUMPER && s->effect1Time==0x4a5202))||(baseFlags!=1&&baseFlags!=3&&baseFlags!=COD1_COURSE_STOP_FLAGS))return 0;
+ if(s->cod1TurretActorVersion!=COD1_SCRIPTED_ACTOR_WIRE_VERSION||s->number<0||s->number>=MAX_GENTITIES||s->eType!=ET_GENERAL||s->pos.trType!=TR_STATIONARY||s->apos.trType!=TR_STATIONARY||!(s->cod1TurretEpochLo|s->cod1TurretEpochHi)||!s->cod1TurretActorGeneration||s->cod1TurretActorGun!=-1||s->cod1TurretActorGunGeneration||s->cod1TurretActorTick<0||s->cod1TurretActorTick>snapshotTime||(!C1TAW_ConfigValid(s->cod1TurretActorConfig) && !(s->cod1TurretActorConfig==CS_COD1_JUMPER && s->effect1Time==0x4a5202))||(baseFlags!=1&&baseFlags!=3&&baseFlags!=COD1_COURSE_STOP_FLAGS))return 0;
  if(baseFlags==COD1_COURSE_STOP_FLAGS &&
     (!(COD1_IS_RIFLE_CROUCHRUN(s->frame)||COD1_IS_COURSE_WALK_FRAME(s->frame)||COD1_IS_REST_FRAME(s->frame)) ||
      !(s->cod1TurretActorPhases[1][11]>0 && s->cod1TurretActorPhases[1][12]>0)))return 0;

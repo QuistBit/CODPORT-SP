@@ -30,6 +30,25 @@ int G_Cod1NodeGraphNegotiationCurrent(const cod1NegotiationPair_t*input){
  if(!input||Cod1GraphTargetPrivate(input,sizeof(*input))||cod1GraphBusy)return 0;
  return Cod1GraphNegotiationCopy(&input->begin,&input->end,&v)&&!memcmp(input,&v,sizeof(v));
 }
+/* A path stores sorted physical indices. Resolve each through its own
+ * authored record, then check the inverse mapping, active link, labels
+ * and published script before returning either endpoint. The caller
+ * holds the Actor and map. No VM callback or cached search parent here. */
+int G_Cod1NodeGraphNegotiationPath(uint64_t receipt,unsigned bp,unsigned ep,
+ cod1NegotiationPair_t*out){
+ const C1DPGraphCandidate*g=cod1GraphStaged;
+ GscNodeRef b={0},e={0};
+ cod1NegotiationPair_t v;
+ if(!out||cod1GraphBusy||!TrainingGraphCurrent(receipt)||!g||!g->records||
+    bp>=g->count||ep>=g->count||bp==ep||g->count>2048||
+    Cod1GraphTargetPrivate(out,sizeof(*out)))return 0;
+ b.epoch=e.epoch=cod1NodeEpoch;b.generation=e.generation=1;
+ b.index=C1NAV14_SortU16(g->records+bp*116+0x28);
+ e.index=C1NAV14_SortU16(g->records+ep*116+0x28);
+ if(!Cod1GraphNegotiationCopy(&b,&e,&v)||v.receipt!=receipt||
+    v.beginPhysical!=bp||v.endPhysical!=ep)return 0;
+ *out=v;return 1;
+}
 int G_Cod1NodeGraphNegotiationPair(GscSession*s,uint64_t id,const GscNodeRef*begin,const GscNodeRef*end,cod1NegotiationPair_t*out){
  GscNodeRef b,e;cod1NegotiationPair_t value;uint64_t receipt=cod1GraphReceipt;int ok,found=0;
  if(!s||!id||!begin||!end||!out||Cod1GraphTargetPrivate(begin,sizeof(*begin))||Cod1GraphTargetPrivate(end,sizeof(*end))||

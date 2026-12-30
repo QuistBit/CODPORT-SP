@@ -27,6 +27,14 @@ int gsc_program_select_map_start_pose(GscProgram*g){
  if(!g||!g->map_animation_names.count||g->map_start_pose_selected||!gsc_program_select_namespace_start_origin_query(g))return 0;
  g->map_start_pose_selected=1;return 1;
 }
+int gsc_program_select_declaration_start_pose(GscProgram*g){
+ if(!g||g->invalid||g->linked||g->module_count||g->expr_count||g->func_count||g->string_count||
+    (!g->automatic_declarations_pending&&!g->map_animation_names.count)||
+    !g->anim_data_selected||!g->animation_namespace_selected||g->namespace_start_origin_selected||
+    g->map_start_pose_selected||g->start_origin_selected||g->animation_refs_selected||
+    (g->animation_length_selected&&!g->declaration_length_selected)||g->animation_methods_selected)return 0;
+ g->namespace_start_origin_selected=g->map_start_pose_selected=1;return 1;
+}
 static int namespace_start_origin_entry(const GscRuntime *r,uint32_t object){
     const AnimationNamespaceEntry *entry;
     if(!object||object>(uint32_t)r->animation_namespace.entry_count)return 0;

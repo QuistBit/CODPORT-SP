@@ -1,0 +1,165 @@
+{
+  "trial": "e0674-dialog",
+  "parent": "24ae3cebaf432f60e0994034ce0fb1485fafcfc9",
+  "src": "f2590505d7d86f5f2361e5ae9f2df4cf32ce04da",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4544512,
+      "sha256": "ab98b88091fff3dfcf407e3266da3fff8251be1ffeb33b863d38ce87ba94aee0"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "loaded_samples": 5,
+  "observed": [
+    120.562,
+    247.707
+  ],
+  "assets_unchanged": true,
+  "log": {
+    "bytes": 520777,
+    "sha256": "7d9139e80091bb4667311a3c5ffa1fc6879622337d9f7ea90fdc9766e1422129"
+  },
+  "report": {
+    "bytes": 33541,
+    "sha256": "49e3e0ae3dcf8485c50ee8f693d1ed6ceef5c768c9f595c90c54c2fc75873f1d"
+  },
+  "events": {
+    "bytes": 5665,
+    "sha256": "be7ae9089da2537c6938a5bcd2faa86427eb100dd82fb9ad46cde1cb76923256"
+  },
+  "process": {
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "terminated": false,
+    "wall_seconds": 265.295346400002,
+    "user_cpu_seconds": 349.859375,
+    "kernel_cpu_seconds": 7.28125,
+    "cpu_seconds": 357.140625,
+    "peak_working_set_bytes": 821747712,
+    "peak_pagefile_bytes": 1041670144
+  },
+  "commands": {
+    "bytes": 615,
+    "sha256": "f84fd846218d93b236ef24c105490bf9f976f1faa110d0692245c020947fbfcd"
+  },
+  "plans": {
+    "bytes": 574,
+    "sha256": "2376a9a484ca69b38aded51954e8cf9942cf8a7db8faa4575e06ce43994a5a7f"
+  },
+  "input_exits": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "submitted": 123,
+  "answered": 122,
+  "released": 39,
+  "unanswered": [
+    123
+  ],
+  "missing_release": [],
+  "landing": 8500,
+  "poses": [
+    {
+      "seq": 1,
+      "snap": 9150,
+      "cmd": 9088,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 29.998
+    },
+    {
+      "seq": 5,
+      "snap": 11150,
+      "cmd": 11046,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 14.771
+    },
+    {
+      "seq": 7,
+      "snap": 12250,
+      "cmd": 12173,
+      "xyz": [
+        -848.51,
+        -122.17,
+        -167.87
+      ],
+      "yaw": 14.771
+    },
+    {
+      "seq": 121,
+      "snap": 78450,
+      "cmd": 78345,
+      "xyz": [
+        386.11,
+        3421.34,
+        12.84
+      ],
+      "yaw": 117.175
+    }
+  ],
+  "forward_delta": 129.532,
+  "triggers": [
+    [
+      283,
+      1,
+      1
+    ],
+    [
+      282,
+      1,
+      1
+    ],
+    [
+      212,
+      1,
+      1
+    ],
+    [
+      176,
+      1,
+      1
+    ],
+    [
+      284,
+      1,
+      2
+    ]
+  ],
+  "errors": [
+    "[GSC R77] frame failed: line 335: actor animation host refused or changed command: slot=536 generation=50 method=6 ordinal=1616 notify=animscript faceanim precision=53 rounding=0  [animscripts/face::PlayFaceThread/6754]",
+    "ERROR: CoD script record lost its current owner"
+  ],
+  "saves_refused": 3,
+  "fx_refused": 0,
+  "display_release_failed": true,
+  "events_observed": [
+    "[GSC R86] entity event entity=284 generation=1 name=trigger awakened=2",
+    "[E0330 OBJ] seq=116 index=1 state=4 org=171 3857 4",
+    "[E0330 ROUTE] release seq=122 time=80266 snap=80200 cmd=80086 xyz=262.49 3660.67 21.75 eye=252.51 3679.24 57.98 pitch=0.000 yaw=117.175",
+    "[sound completion] owner=536 tick=80400 seq=3 event=animscript facesound woken=1"
+  ],
+  "checks": {
+    "plain": "R239 pairs=56 disabled=1 relational_excluded=1",
+    "asan": "R239 pairs=56 disabled=1 relational_excluded=1"
+  }
+}

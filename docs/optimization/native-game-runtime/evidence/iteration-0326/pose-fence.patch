@@ -1,0 +1,57 @@
+--- a/src/game/gsc_host/g_cod1_actor_pose_read.h
++++ b/src/game/gsc_host/g_cod1_actor_pose_read.h
+@@ -27,5 +27,8 @@
+ static int ActorPoseReadAllowed(const C1GARecord*,int,const C1ActorPoseRead*);
+ static int ActorFaceUnmountedSampleRead(const GscEntityRef*,int,float[98],float[2][21],int(*)(void*),void*,const C1ActorPoseRead*);
+ static int ActorScriptedSampleFullRead(const GscEntityRef*,int,float[98],float[2][21],float[2][25],int(*)(void*),void*,const C1ActorPoseRead*);
++static int ActorLookFence(void*);
++static int ActorLookOwnsTagPose(const void*,const GscEntityRef*,const cod1ActorLease_t*,int,
++ const C1ActorPoseRead*);
+ static int ActorFaceTagMatrixRead(const GscEntityRef*,const char*,int,float[16],int(*)(void*),void*,const C1ActorPoseRead*);
+ #endif
+--- a/src/game/gsc_host/g_cod1_actor_look_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_look_host.inc
+@@ -30,6 +30,14 @@
+   ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease))&&(!c->poseRead||ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,c->now,c->poseRead));
+ }
+ static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}
++static int ActorLookOwnsTagPose(const void*context,const GscEntityRef*entity,const cod1ActorLease_t*lease,
++ int now,const C1ActorPoseRead*read){
++ const C1ALCall*c=context;
++ return c&&read&&cod1ActorLookOperation.readStage==read&&cod1ActorLookOperation.readBytes==sizeof(*read)&&
++  c->poseRead==read&&read->spatial&&c->source==read->spatial&&
++  c->current==read->spatialCurrent&&c->ctx==read->spatialContext&&
++  entity==&c->entity&&now==c->now&&!memcmp(lease,&c->lease,sizeof(*lease));
++}
+ /* The readonly unmounted sampler requires the real graph clock at this
+  * actual GAME tick. A query can be the first clock consumer before Session's
+  * frame hook; same-tick preparation never advances phases a second time. */
+--- a/src/game/gsc_host/g_cod1_actor_face_tags.inc
++++ b/src/game/gsc_host/g_cod1_actor_face_tags.inc
+@@ -116,10 +116,24 @@
+  return !a->turretMount.mounted&&a->dobj.present&&!a->dobj.busy&&!a->dobj.summary.skippedCount&&
+  a->dobj.summary.modelCount==c->actorBefore.modelComposition.descriptorCount&&
+  R242ExactATRBytesEqual(a,&c->actorBefore,sizeof(*a))&&R242ExactATRBytesEqual(g_entities+c->actor.slot,&c->entityBefore,sizeof(c->entityBefore))&&
+- ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity)&&ActorPoseReadAllowed(g,c->now,c->poseRead);
++ ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity);
++}
++static int ActorFaceTagPoseCurrent(const C1FActorTagCall*c){
++ return ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,c->now,c->poseRead);
++}
++static int ActorFaceTagLookOwnsPose(const C1FActorTagCall*c){
++ return c->current==ActorLookFence&&
++  ActorLookOwnsTagPose(c->context,c->borrowed,&c->lease,c->now,c->poseRead);
+ }
+ static int ActorFaceTagFence(C1FActorTagCall *c){
+- return ActorFaceTagCurrent(c)&&c->current(c->context)==1&&ActorFaceTagCurrent(c);
++ int shared;
++ if(!ActorFaceTagCurrent(c))return 0;
++ /* The exact Look callback checks this same receipt on both sides of
++  * GAME current. Tag still fences its own actor, resources and tree. */
++ shared=ActorFaceTagLookOwnsPose(c);
++ if(!shared&&!ActorFaceTagPoseCurrent(c))return 0;
++ if(c->current(c->context)!=1||!ActorFaceTagCurrent(c))return 0;
++ return shared?ActorFaceTagLookOwnsPose(c):ActorFaceTagPoseCurrent(c);
+ }
+ static void *ActorFaceTagRead(C1FActorTagCall *c,const char *path,size_t *size){
+  fileHandle_t f=0;void *p=NULL;int n=trap_FS_FOpenFile(path,&f,FS_READ);

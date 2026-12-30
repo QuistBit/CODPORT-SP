@@ -1,0 +1,60 @@
+{
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "qagamex86.dll": {
+      "bytes": 4079104,
+      "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "candidate": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "controls": {
+    "generated": {
+      "range_driver.py": "f723e39d9b414d8a312c07d77c58d46fbe00a52dd25a6bd4f7def9e5b62f0c84",
+      "send_route_step.py": "124ac8fcd1484f671dc9834656f4d35fa0e00f654d82e6ae4c20c9b25db26d05",
+      "walk_to_gate.py": "827904fc4dd91ac9e6934253c2ecf82d129e16ea7123028cd5d5bb6ebe4ea3af"
+    },
+    "source": "e0660-training-baseline",
+    "trial": "e0661-ordinary-baseline"
+  },
+  "experiment": "E0661",
+  "files": {
+    "WolfSP.exe": "build/native-game-runtime/iteration-0329/engine-pcm/bin/WolfSP.exe",
+    "cgamex86.dll": "build/native-game-runtime/iteration-0335/weapon-observer-cgame/bin/cgamex86.dll",
+    "qagamex86.dll": "build/native-game-runtime/iteration-0301/game/windows-x86/bin/qagamex86.dll",
+    "uix86.dll": "build/native-game-runtime/iteration-0335/pregame-ui/bin/uix86.dll"
+  },
+  "observer_abi": {
+    "output": {
+      "bytes": 126,
+      "sha256": "729a742948c68eb6cafe1e05834690cc5c437ee518ba29edc90b06c29a2a77ef"
+    },
+    "result": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+    "status": 0
+  },
+  "parent": "3783b4f67fa11f67f9269726a6442b6203378b70",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "question": {
+    "bytes": 2965,
+    "sha256": "3107c4778fb059d43b5d94a74a688ecd37cf7cfbb728fe17d2336065d5892a34"
+  },
+  "settings": {
+    "cg_e0330Route": "1",
+    "cl_anglespeedkey": "0.1",
+    "g_debugMove": "2",
+    "s_e0331Pcm": "1",
+    "ui_e0337ClickPregame": "1"
+  },
+  "side": "baseline",
+  "trial": "e0661-ordinary-baseline"
+}

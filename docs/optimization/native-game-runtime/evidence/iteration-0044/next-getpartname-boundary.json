@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "experiment": "E0046",
+  "status": "source-localized-next-task-only",
+  "production_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "observation": {
+    "independent_ENGINE_readback": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0044\\engine-readback.json",
+      "bytes": 34167,
+      "sha256": "640147517e9402a70431e6fcb833b0959d3d7c2e6b53e85e47134a36e183a1c3"
+    },
+    "control": {
+      "line": 96,
+      "call": "isAI",
+      "module": null
+    },
+    "candidate": {
+      "line": 479,
+      "call": "GetPartName",
+      "module": null
+    },
+    "candidate_report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\engine-candidate-provider\\report.json",
+      "bytes": 22027,
+      "sha256": "0512cf5091cee1f8c768ae1fec204584c6eb7b08f0060103d1ba80e05f8ace16"
+    },
+    "module": null,
+    "qualification": "Actual anchored unresolved native expression call at preflight. Line479 supplies no module identity or evidence of GetPartName/isAI invocation."
+  },
+  "existing_implementation": {
+    "Program": "gsc_program_select_model_part is already independent: names/scalar-switch syntax, before link. model_part_descriptor admits callable case-insensitive getPartName only when explicitly selected; local script binding priority stays unchanged.",
+    "Runtime": "gsc_runtime_select_model_part copies typed query host before start; existing names/scalar-switch/results required. Legacy expression/statement, resumed-result and stack host routes use the same model_part_call. All supplied arguments evaluate normally.",
+    "native_getter_contract": "Plain string arg0 required. Copied request carries model, exact admitted int32 index/index_valid and logical time. Preserve native ordering: model resolution precedes GetInt1 error. Host/current/mutation/reentrancy checks and owned copied nonempty128-byte string output already exist.",
+    "Session": "gsc_session_select_model_part already accepts an idle EMPTY named scalar Session with real query and no duplicate provider. It does not require or grant root-map, turret, namespace, RNG or Actor state. Session owns copied host; wrapper seals current Session id/time/provider/request and uses VM current callback around query. Unload retains provider selection.",
+    "GAME_current_callers": "Existing vehicle/map branch selects gscMapModelPartHost; turret/native-thread bundle selects GscTestTurretModelPart. General early mode43 Actor-prefix flow presently does not select this already-existing provider. No current E0046 code changed here."
+  },
+  "GAME_and_ENGINE_guards": {
+    "ready_and_clock": "ModelPartBase requires active ready CoD SP map, not spawning/restarted, captured map epoch/modelPartSerial, actual level.time/entity count and immutable request. q.now_ms must equal actual GAME time. Busy/reentry/map reset cancels acquisition.",
+    "resource_lifetime": "GAME calls trap_Cod1ModelPrecache, ActorModelQuery resource reference, then trap_Cod1ModelPartName; it revalidates currentness/resource before publishing. ActorModelQuery is a resource-reference helper and does not fabricate an Actor lease.",
+    "server_bank": "SV_Cod1ModelPrecache owns decoded model/LOD0 parts per server scene. Real VFS reads are fenced by serverId/mutation/SS_LOADING-or-SS_GAME/BSP59. Missing or invalid resources are refused; no retail default-model fallback is claimed. Map clear cancels in-flight acquisition and retires bank. Published resource references bind scene/serverId/slot/name.",
+    "part_query": "SV_Cod1ModelPartName validates the resource reference then copies ordered LOD0 skeleton boneName[index]. Negative/out-of-range index returns bounded range status; malformed/empty names fail. No resource pointer crosses a callback.",
+    "capacity_and_ABI": "Paired GAME/ENGINE ABI74, syscall G_COD1_MODEL_PART_NAME=1027; precache enforces decoded skeleton boneCount<128. Model name obeys existing MAX_QPATH/path policy. Old E0029 transport has not been runtime-qualified for this newly reached operation; fresh ENGINE compile alone is not that proof.",
+    "client_DObj_boundary": "This server resource getter uses owned serialized unposed LOD0 names. C1MR decoder explicitly creates neither renderer model nor DObj/animated pose. No change to client DObj, renderer, snapshots, prediction or client clocks is required to admit/query this existing server path."
+  },
+  "next_bounded_options": [
+    {
+      "option": "Preferred: bind existing general Session model-part selector and existing general map-owned clock facade in the explicit genuine early Actor-prefix flow, preserving current legacy paths.",
+      "scope": "No new VM API, broad root/turret bundle, namespace dependency, cvar or original GSC edit. Syntax admission may precede MapReady; actual query must retain genuine ready/time/resource guards."
+    },
+    {
+      "option": "Qualify invocation separately through genuine public GAME lifecycle and actual server resource producer.",
+      "scope": "Existing gscMapModelPartHost is RUNNING/ready-only (Session elapsed-to-GAME time relation, generic map collection/current config). Actor construction/INIT/resource-bootstrap phases may use different state/clock semantics; the unknown module/line479 does not establish a safe call phase. If invoked there, diagnose the actual lifecycle barrier before changing any clock/currentness guard."
+    }
+  ],
+  "acceptance_next": [
+    "Default unselected refusal preserved; explicit Session admission works independently of root/turret/namespace on authored diagnostics, both VM backends.",
+    "Preserve getter ordering, all argument side effects, int32/domain errors, host copy, mutation/reentry/currentness and unload/reload behavior.",
+    "Actual GAME query must use real ready map, actual Session/GAME clock relation and server-owned model resource references; retain map reset/stale scene/resource refusal.",
+    "Use comparable original-data ENGINE runs to observe the next preflight boundary. A compile advancement alone is not GetPartName execution, Actor/world, successful delta, startup/campaign or performance acceptance.",
+    "No renderer/client DObj or shared interface edits without separate integration justification."
+  ],
+  "source_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_model_part.inc",
+      "bytes": 2693,
+      "sha256": "bbd59f543956c4a228bb4c6a297646a3ee579c3817b10c73abb72b8e8705dc21",
+      "file": "src/game/cod1_gsc/gsc_vm_model_part.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_model_part.inc",
+      "bytes": 2208,
+      "sha256": "f5132edbbedbec29e7d98b74a1638b7b6d00f0acd9802fd7086880a2814bf691",
+      "file": "src/game/cod1_gsc/gsc_session_model_part.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_model_part.inc",
+      "bytes": 3779,
+      "sha256": "7808ea2f60fb7e4e7f7b9a7dc9141d9bf2ceb4f4247020a2b9dfb8d2152c62a8",
+      "file": "src/game/gsc_host/g_cod1_model_part.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_map_model_part.inc",
+      "bytes": 2126,
+      "sha256": "21f91296cfdd1944771fe7bc96f09658821c0d90040058dedc841833666ad50c",
+      "file": "src/game/gsc_host/g_cod1_map_model_part.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_model_part_clock.inc",
+      "bytes": 1127,
+      "sha256": "70cc0bcbe3d9c56839bf1cf64b9eb7beb2abe246293758206c34f808f58cc9ad",
+      "file": "src/game/gsc_host/g_cod1_model_part_clock.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_model_registry.inc",
+      "bytes": 9928,
+      "sha256": "704ee6d0f7b5b5c7b2d94b77b4624cc89bc8bedc48050c1a87ad6d3dfe878a69",
+      "file": "src/game/gsc_host/g_cod1_actor_model_registry.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\server\\sv_cod1_model_part.inc",
+      "bytes": 1895,
+      "sha256": "02d375797143baf7d83eaea601f6f2a08d0056131dca280f0cb1de8ab0f03def",
+      "file": "src/server/sv_cod1_model_part.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\server\\sv_cod1_precache.inc",
+      "bytes": 7128,
+      "sha256": "245b9b48c42f7fb47ea2ba3de3f8663d38c278879182b4caa1f08032da91d3a7",
+      "file": "src/server/sv_cod1_precache.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\cod1_model_resource.h",
+      "bytes": 8871,
+      "sha256": "f3e664947747bc3a1b808ab3b1fafb756d01a6238a3dae94754475553e3558bf",
+      "file": "src/qcommon/cod1_model_resource.h"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_precache.h",
+      "bytes": 3097,
+      "sha256": "6a636de95f843fd8aa8ee53ea7fc35de2e4ba29525ae584a53960590cec539e6",
+      "file": "src/game/cod1_precache.h"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 194452,
+      "sha256": "1336094b8d125ba26fad86a6d4044746ea580caaa5e1e522d3127617ee470e45",
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 215796,
+      "sha256": "553bf40282ee75e8ce353af02ca8479e794b244c394f31f4887556d1d0790ec8",
+      "file": "src/game/cod1_gsc/gsc_session.c"
+    }
+  ],
+  "current_E0046_implementation_changes": 0,
+  "native_jobs": 0,
+  "original_GSC_reads_or_parse": 0,
+  "original_resource_payloads_embedded": false,
+  "failing_module_inferred": false
+}

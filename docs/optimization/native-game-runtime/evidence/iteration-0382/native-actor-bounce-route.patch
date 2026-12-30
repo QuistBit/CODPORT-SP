@@ -1,0 +1,631 @@
+diff --git a/src/game/g_missile.c b/src/game/g_missile.c
+--- a/src/game/g_missile.c
++++ b/src/game/g_missile.c
+@@ -652,7 +652,7 @@
+          * callbacks, link, damage or timer, even after an incomplete turn. */
+         if (!G_Cod1NativeGrenadeNotifyObservers(source) ||
+             !G_Cod1NativeGrenadeTurnCurrent(turn) ||
+-            !G_Cod1NativeGrenadeFlightStep(source)) {
++            !G_Cod1NativeGrenadeFlightStep(turn)) {
+             if (G_Cod1NativeGrenadeTurnCurrent(turn))
+                 G_Printf("[CoD grenade] native physical turn refused for slot %u at %d\n",
+                          native.slot,level.time);
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -79,14 +79,26 @@
+     const GscEntityRef *target,const vec3_t start,qboolean markedHit);
+ /* Fuse returns 1 for an exact not-yet-due or fully dispatched grenade. */
+ int G_Cod1NativeGrenadeFuse(const GscEntityRef *ref);
+-/* Physical phase after the original pre-motion Actor event. */
+-int G_Cod1NativeGrenadeFlightStep(const GscEntityRef *ref);
+-
+ /* The native registry discriminates from legacy missiles by allocation. The
+  * opaque turn is created only by the real GAME entity dispatcher. */
+ typedef struct cod1NativeGrenadeTurn cod1NativeGrenadeTurn_t;
+ int G_Cod1NativeGrenadeFrameRef(const gentity_t *entity,GscEntityRef *out);
+ const cod1NativeGrenadeTurn_t *G_Cod1NativeGrenadeEnter(const GscEntityRef *ref);
+ const GscEntityRef *G_Cod1NativeGrenadeTurnCurrent(const cod1NativeGrenadeTurn_t *turn);
++int G_Cod1NativeGrenadeFlightStep(const cod1NativeGrenadeTurn_t *turn);
++
++/* Borrowed only between the committed body bounce and its surface/fuse work. */
++typedef struct cod1NativeGrenadeBounceTurn cod1NativeGrenadeBounceTurn_t;
++typedef struct {
++    GscEntityRef holder;
++    int deadline;
++} cod1NativeGrenadeSecondary_t;
++
++const GscEntityRef *G_Cod1NativeGrenadeBounceCurrent(const cod1NativeGrenadeBounceTurn_t *bounce);
++int G_Cod1NativeGrenadeBounceSecondary(const cod1NativeGrenadeBounceTurn_t *bounce,
++    cod1NativeGrenadeSecondary_t *out);
++int G_Cod1NativeGrenadeBounceClaim(const cod1NativeGrenadeBounceTurn_t *bounce,
++    const GscEntityRef *actor,const cod1NativeGrenadeSecondary_t *expected);
++void G_Cod1NativeGrenadeForgetSecondary(const GscEntityRef *missile,const GscEntityRef *actor);
+ 
+ #endif
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+--- a/src/game/g_cod1_native_grenade_forecast.inc
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -125,7 +125,7 @@
+ /* Keep the forecast with its missile allocation without changing the existing
+  * gentity_t size or the legacy save record. */
+ typedef struct {
+-    GscEntityRef ref,launcher;
++    GscEntityRef ref,launcher,secondary;
+     cod1NativeGrenadeForecast_t forecast;
+     int lastAiEvent;
+     qboolean calculating, moving, bouncing, terminal, stepping, noticing, noticeFailed, mayHaveObservers;
+@@ -134,6 +134,12 @@
+ 
+ static C1GrenadeForecastOwner nativeGrenadeForecasts[MAX_GENTITIES];
+ 
++struct cod1NativeGrenadeBounceTurn {
++    const cod1NativeGrenadeTurn_t *turn;
++};
++
++static const cod1NativeGrenadeBounceTurn_t *nativeGrenadeBounceTurn;
++
+ int G_Cod1NativeGrenadeStorageProtected(const void *pointer,size_t bytes) {
+     return bytes && NativeGrenadeOverlap(pointer,bytes,nativeGrenadeForecasts,sizeof(nativeGrenadeForecasts));
+ }
+@@ -147,6 +153,73 @@
+     if (owner->ref.epoch!=ref->epoch || owner->ref.generation!=ref->generation)
+         return NULL;
+     return owner;
++}
++
++static int NativeGrenadeRefEqual(const GscEntityRef *a,const GscEntityRef *b) {
++    return a->epoch==b->epoch && a->slot==b->slot && a->generation==b->generation;
++}
++
++static C1GrenadeForecastOwner *NativeGrenadeBounceTurnOwner(
++    const cod1NativeGrenadeBounceTurn_t *bounce,const GscEntityRef **source) {
++    C1GrenadeForecastOwner *record;
++    const GscEntityRef *ref;
++
++    if (!bounce || bounce!=nativeGrenadeBounceTurn)
++        return NULL;
++    ref=G_Cod1NativeGrenadeTurnCurrent(bounce->turn);
++    record=NativeGrenadeForecastOwner(ref);
++    if (!record || !record->stepping || record->moving || record->bouncing ||
++        record->calculating || record->terminal || !record->forecastPublished)
++        return NULL;
++    *source=ref;
++    return record;
++}
++
++const GscEntityRef *G_Cod1NativeGrenadeBounceCurrent(const cod1NativeGrenadeBounceTurn_t *bounce) {
++    const GscEntityRef *source;
++
++    return NativeGrenadeBounceTurnOwner(bounce,&source) ? source : NULL;
++}
++
++int G_Cod1NativeGrenadeBounceSecondary(const cod1NativeGrenadeBounceTurn_t *bounce,
++    cod1NativeGrenadeSecondary_t *out) {
++    const GscEntityRef *source;
++    const C1GrenadeForecastOwner *record=NativeGrenadeBounceTurnOwner(bounce,&source);
++
++    if (!record || !out ||
++        (record->secondary.epoch && !G_Cod1EntitySameAllocation(&record->secondary)))
++        return 0;
++    out->holder=record->secondary;
++    out->deadline=g_entities[source->slot].nextthink;
++    return 1;
++}
++
++int G_Cod1NativeGrenadeBounceClaim(const cod1NativeGrenadeBounceTurn_t *bounce,
++    const GscEntityRef *actor,const cod1NativeGrenadeSecondary_t *expected) {
++    const GscEntityRef *source;
++    C1GrenadeForecastOwner *record=NativeGrenadeBounceTurnOwner(bounce,&source);
++    gentity_t *missile;
++
++    if (!record || !expected || !G_Cod1EntitySameAllocation(actor) || actor->epoch!=source->epoch ||
++        !NativeGrenadeRefEqual(&record->secondary,&expected->holder))
++        return 0;
++    missile=g_entities+source->slot;
++    if (missile->nextthink!=expected->deadline)
++        return 0;
++    if (NativeGrenadeRefEqual(actor,&record->secondary))
++        return 1;
++    if (record->secondary.epoch || missile->nextthink>INT_MAX-1000)
++        return 0;
++    record->secondary=*actor;
++    missile->nextthink+=1000;
++    return 1;
++}
++
++void G_Cod1NativeGrenadeForgetSecondary(const GscEntityRef *missile,const GscEntityRef *actor) {
++    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(missile);
++
++    if (record && actor && NativeGrenadeRefEqual(actor,&record->secondary))
++        memset(&record->secondary,0,sizeof(record->secondary));
+ }
+ 
+ static int NativeGrenadeRegistered(const GscEntityRef *ref) {
+@@ -233,9 +306,11 @@
+ void G_Cod1NativeGrenadeBeforeFree(const GscEntityRef *ref) {
+     C1GrenadeForecastOwner *owner=NativeGrenadeForecastOwner(ref);
+ 
+-    if (owner && owner->mayHaveObservers && G_Cod1EntitySameAllocation(ref)) {
+-        G_Cod1ActorGrenadeForgetObservers(ref);
++    if (owner && G_Cod1EntitySameAllocation(ref)) {
++        if (owner->mayHaveObservers)
++            G_Cod1ActorGrenadeForgetObservers(ref);
+         owner->mayHaveObservers=qfalse;
++        memset(&owner->secondary,0,sizeof(owner->secondary));
+     }
+ }
+ 
+diff --git a/src/game/g_cod1_native_grenade_step.inc b/src/game/g_cod1_native_grenade_step.inc
+--- a/src/game/g_cod1_native_grenade_step.inc
++++ b/src/game/g_cod1_native_grenade_step.inc
+@@ -1,7 +1,8 @@
+ /* The native entity dispatcher supplies the pre-motion AI event before here.
+  * This physical path never runs the separate legacy RTCW missile owner. */
+-static int NativeGrenadeStepBounce(const cod1GrenadeTerminal_t *terminal,
+-    const cod1LocationTraceResult_t *contact,const GscEntityRef *target,qboolean notifySurface) {
++static int NativeGrenadeStepBounce(const cod1NativeGrenadeTurn_t *turn,
++    const cod1GrenadeTerminal_t *terminal,const cod1LocationTraceResult_t *contact,
++    const GscEntityRef *target,qboolean notifySurface) {
+     cod1NativeGrenadeBounce_t bounce;
+     gentity_t *missile=g_entities+terminal->ref.slot;
+ 
+@@ -9,10 +10,18 @@
+         level.time!=terminal->now || !G_Cod1EntitySameAllocation(&terminal->ref) ||
+         missile->s.eType!=ET_MISSILE)
+         return 0;
+-    /* The observer selection is real. Delivering its state-specific
+-     * callbacks is still required before admitting this body collision. */
+-    if (bounce.observersPending && G_Cod1ActorGrenadeHasBounceObservers(&terminal->ref))
+-        return 0;
++    if (bounce.observersPending) {
++        const cod1NativeGrenadeBounceTurn_t observerTurn={turn};
++        int accepted;
++
++        if (nativeGrenadeBounceTurn || !G_Cod1NativeGrenadeTurnCurrent(turn))
++            return 0;
++        nativeGrenadeBounceTurn=&observerTurn;
++        accepted=G_Cod1ActorGrenadeBounce(&observerTurn);
++        nativeGrenadeBounceTurn=NULL;
++        if (!accepted || !G_Cod1NativeGrenadeTurnCurrent(turn))
++            return 0;
++    }
+     if (notifySurface && bounce.audible && !contact->trace.startsolid) {
+         if (missile->classname && !strcmp(missile->classname,"flamebarrel"))
+             G_AddEvent(missile,EV_FLAMEBARREL_BOUNCE,0);
+@@ -22,7 +31,8 @@
+     return 1;
+ }
+ 
+-static int NativeGrenadeStepImpact(cod1GrenadeTerminal_t *terminal,const cod1NativeGrenadeMove_t *move) {
++static int NativeGrenadeStepImpact(const cod1NativeGrenadeTurn_t *turn,
++    cod1GrenadeTerminal_t *terminal,const cod1NativeGrenadeMove_t *move) {
+     gentity_t *missile=g_entities+terminal->ref.slot;
+     gentity_t *other;
+     const GscEntityRef *target=move->target.epoch ? &move->target : NULL;
+@@ -56,9 +66,9 @@
+                 return 0;
+         }
+         if (!impact)
+-            return NativeGrenadeStepBounce(terminal,&move->contact,target,qfalse);
++            return NativeGrenadeStepBounce(turn,terminal,&move->contact,target,qfalse);
+     } else if (missile->s.eFlags&(EF_BOUNCE|EF_BOUNCE_HALF)) {
+-        if (!NativeGrenadeStepBounce(terminal,&move->contact,target,qtrue))
++        if (!NativeGrenadeStepBounce(turn,terminal,&move->contact,target,qtrue))
+             return 0;
+         if (!impact)
+             return 1;
+@@ -68,7 +78,7 @@
+     return NativeGrenadeImpactFinish(&terminal->ref,&move->contact,target,move->start,markedHit);
+ }
+ 
+-static int NativeGrenadeStep(cod1GrenadeTerminal_t *terminal) {
++static int NativeGrenadeStep(const cod1NativeGrenadeTurn_t *turn,cod1GrenadeTerminal_t *terminal) {
+     cod1NativeGrenadeMove_t move;
+     gentity_t *missile=g_entities+terminal->ref.slot;
+     int motion=NativeGrenadeMove(&terminal->ref,G_Cod1NativeGrenadePublishWater,NULL,&move);
+@@ -87,7 +97,7 @@
+             G_FreeEntity(missile);
+             return !G_Cod1EntitySameAllocation(&terminal->ref);
+         }
+-        if (!NativeGrenadeStepImpact(terminal,&move))
++        if (!NativeGrenadeStepImpact(turn,terminal,&move))
+             return 0;
+         if (!G_Cod1EntitySameAllocation(&terminal->ref) || level.time!=terminal->now)
+             return 0;
+@@ -97,7 +107,8 @@
+     return NativeGrenadeFuse(&terminal->ref);
+ }
+ 
+-int G_Cod1NativeGrenadeFlightStep(const GscEntityRef *ref) {
++int G_Cod1NativeGrenadeFlightStep(const cod1NativeGrenadeTurn_t *turn) {
++    const GscEntityRef *ref=G_Cod1NativeGrenadeTurnCurrent(turn);
+     C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
+     cod1GrenadeTerminal_t terminal;
+     int result;
+@@ -112,7 +123,7 @@
+     if (!NativeGrenadeTerminalCurrent(&terminal,ET_MISSILE) || !NativeGrenadeLauncherCurrent(&terminal))
+         return 0;
+     record->stepping=qtrue;
+-    result=NativeGrenadeStep(&terminal);
++    result=NativeGrenadeStep(turn,&terminal);
+     record=NativeGrenadeForecastOwner(&terminal.ref);
+     if (record)
+         record->stepping=qfalse;
+diff --git a/src/game/g_cod1_native_grenade_terminal.inc b/src/game/g_cod1_native_grenade_terminal.inc
+--- a/src/game/g_cod1_native_grenade_terminal.inc
++++ b/src/game/g_cod1_native_grenade_terminal.inc
+@@ -120,6 +120,7 @@
+     if (!G_Cod1ActorGrenadeClearObserved(&terminal->ref) || !NativeGrenadeTerminalCurrent(terminal,ET_MISSILE))
+         return 0;
+     record->mayHaveObservers=qfalse;
++    memset(&record->secondary,0,sizeof(record->secondary));
+     NativeGrenadeTerminalState(terminal,point);
+     if (missile->classname && !strcmp(missile->classname,"flamebarrel"))
+         return NativeGrenadeTerminalLink(terminal,NULL,qtrue,qfalse);
+diff --git a/src/game/g_cod1_actor_grenade.h b/src/game/g_cod1_actor_grenade.h
+--- a/src/game/g_cod1_actor_grenade.h
++++ b/src/game/g_cod1_actor_grenade.h
+@@ -35,6 +35,7 @@
+ int G_Cod1ActorGrenadeBroadcast(const GscEntityRef *missile,int frameTime);
+ void G_Cod1ActorGrenadeForgetObservers(const GscEntityRef *missile);
+ int G_Cod1ActorGrenadeClearObserved(const GscEntityRef *missile);
+-int G_Cod1ActorGrenadeHasBounceObservers(const GscEntityRef *missile);
++struct cod1NativeGrenadeBounceTurn;
++int G_Cod1ActorGrenadeBounce(const struct cod1NativeGrenadeBounceTurn *turn);
+ 
+ #endif
+diff --git a/src/game/g_cod1_navigation_route.h b/src/game/g_cod1_navigation_route.h
+--- a/src/game/g_cod1_navigation_route.h
++++ b/src/game/g_cod1_navigation_route.h
+@@ -33,4 +33,7 @@
+ } cod1ActorRouteRequest_t;
+ int G_Cod1ActorRoutePublish(GscSession*,uint64_t,const cod1ActorRouteRequest_t*,
+  int(*current)(void*),void*,C1PNActorRouteResult*);
++struct cod1NativeGrenadeBounceTurn;
++int G_Cod1GscActorGrenadeRoute(const struct cod1NativeGrenadeBounceTurn*,
++ const cod1ActorRouteRequest_t*,int(*current)(void*),void*,C1PNActorRouteResult*);
+ #endif
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade.inc b/src/game/gsc_host/g_cod1_actor_grenade.inc
+--- a/src/game/gsc_host/g_cod1_actor_grenade.inc
++++ b/src/game/gsc_host/g_cod1_actor_grenade.inc
+@@ -2,6 +2,7 @@
+  * is the shared readiness cell. Missile ownership remains grenade1164. */
+ #include "../g_cod1_actor_grenade.h"
+ #include "../g_cod1_native_grenade.h"
++#include "../g_cod1_navigation_route.h"
+ #include "../bg_cod1_weapondef.h"
+ #include "../g_cod1_gsc_event_payload.h"
+ #include "g_cod1_actor_grenade_arc.h"
+@@ -429,13 +430,27 @@
+     GscEntityRef enemyRef;
+     vec3_t launcherOrigin,enemyOrigin;
+     unsigned launcherTeam;
++    const cod1NativeGrenadeBounceTurn_t *bounce;
++    cod1NativeGrenadeSecondary_t secondary;
+ } ActorGrenadeRetask;
++
++static int ActorGrenadeBounceRetaskCurrent(const ActorGrenadeRetask *call) {
++    const GscEntityRef *source=G_Cod1NativeGrenadeBounceCurrent(call->bounce);
++    cod1NativeGrenadeSecondary_t secondary;
++
++    return source && ActorRefEqual(source,&call->actor.held) &&
++        cod1Actors[call->actor.actor.actorIndex].critical.stack[0]==5 &&
++        G_Cod1NativeGrenadeBounceSecondary(call->bounce,&secondary) &&
++        ActorRefEqual(&secondary.holder,&call->secondary.holder) &&
++        secondary.deadline==call->secondary.deadline;
++}
+ 
+ static int ActorGrenadeRetaskCurrent(void *context) {
+     ActorGrenadeRetask *call=context;
+     cod1NativeGrenadeRetaskSource_t source;
+ 
+     if (!ActorGrenadeCurrent(&call->actor) || !ActorLeaseValid(&call->launcher) ||
++        (call->bounce && !ActorGrenadeBounceRetaskCurrent(call)) ||
+         !G_Cod1NativeGrenadeReadRetaskSource(&call->actor.held,&source) ||
+         !ActorRefEqual(&source.launcher,&call->missile.launcher) ||
+         !VectorCompare(source.forecast.origin,call->missile.forecast.origin) ||
+@@ -469,12 +484,11 @@
+     return 1;
+ }
+ 
+-/* 5D8C0 up to the path request. Keep the route target, release point and
+- * velocity together as a proposal; the Actor path has its own owner. */
+-cod1ActorGrenadeResult_t G_Cod1ActorGrenadePlanRetask(const GscEntityRef *actor,const GscEntityRef *missile,
+-    cod1ActorGrenadeRetaskPlan_t *out) {
++/* 5D8C0 resolves the throw; the live caller can keep the same Actor fence
++ * across its subsequent path transaction. */
++static cod1ActorGrenadeResult_t ActorGrenadePlanRetask(ActorGrenadeRetask *call,
++    const GscEntityRef *missile,cod1ActorGrenadeRetaskPlan_t *out) {
+     static const unsigned enemyTeams[5]={0,2,1,0,0};
+-    ActorGrenadeRetask call={0};
+     cod1ActorArcOwner_t owner={0};
+     cod1ActorArcPreparation_t arc;
+     cod1ActorGrenadeRetaskPlan_t plan;
+@@ -483,47 +497,42 @@
+     vec3_t aim;
+     int solved;
+ 
+-    if (!actor || !missile || !out ||
+-        ActorOverlap(actor,sizeof(*actor),out,sizeof(*out)) ||
+-        ActorOverlap(missile,sizeof(*missile),out,sizeof(*out)) ||
+-        G_Cod1EntityStorageProtected(out,sizeof(*out)) || !ActorGrenadeBegin(actor,&call.actor))
+-        return status;
+-    if (!ActorRefEqual(missile,&call.actor.held) ||
+-        !G_Cod1NativeGrenadeReadRetaskSource(&call.actor.held,&call.missile) ||
+-        !ActorGrenadeSentient(&call.missile.launcher,&call.launcher))
+-        goto done;
+-    call.launcherTeam=cod1Sentients[call.launcher.sentientIndex].defaults.team;
+-    if (call.launcherTeam!=enemyTeams[call.actor.team]) {
++    if (!ActorRefEqual(missile,&call->actor.held) ||
++        !G_Cod1NativeGrenadeReadRetaskSource(&call->actor.held,&call->missile) ||
++        !ActorGrenadeSentient(&call->missile.launcher,&call->launcher))
++        goto done;
++    call->launcherTeam=cod1Sentients[call->launcher.sentientIndex].defaults.team;
++    if (call->launcherTeam!=enemyTeams[call->actor.team]) {
+         status=COD1_ACTOR_GRENADE_UNDEFINED;
+         goto done;
+     }
+-    VectorCopy(g_entities[call.launcher.entity.slot].r.currentOrigin,call.launcherOrigin);
+-    sentient=cod1Sentients+call.actor.actor.sentientIndex;
+-    call.enemyRef=sentient->enemy;
+-    if (call.enemyRef.epoch) {
+-        if (!ActorGrenadeSentient(&call.enemyRef,&call.enemy))
++    VectorCopy(g_entities[call->launcher.entity.slot].r.currentOrigin,call->launcherOrigin);
++    sentient=cod1Sentients+call->actor.actor.sentientIndex;
++    call->enemyRef=sentient->enemy;
++    if (call->enemyRef.epoch) {
++        if (!ActorGrenadeSentient(&call->enemyRef,&call->enemy))
+             goto done;
+-        VectorCopy(g_entities[call.enemy.entity.slot].r.currentOrigin,call.enemyOrigin);
+-    }
+-    if (!isfinite(call.actor.gravity) || call.actor.gravity<=0 ||
+-        !C1AG_FiniteVector(call.actor.actorOrigin) || !C1AG_FiniteVector(call.launcherOrigin) ||
+-        !C1AG_FiniteVector(call.missile.forecast.origin) ||
+-        (call.enemy.serial && !C1AG_FiniteVector(call.enemyOrigin)))
+-        goto done;
+-    solved=ActorGrenadeRetaskPoints(&call,&plan,aim);
++        VectorCopy(g_entities[call->enemy.entity.slot].r.currentOrigin,call->enemyOrigin);
++    }
++    if (!isfinite(call->actor.gravity) || call->actor.gravity<=0 ||
++        !C1AG_FiniteVector(call->actor.actorOrigin) || !C1AG_FiniteVector(call->launcherOrigin) ||
++        !C1AG_FiniteVector(call->missile.forecast.origin) ||
++        (call->enemy.serial && !C1AG_FiniteVector(call->enemyOrigin)))
++        goto done;
++    solved=ActorGrenadeRetaskPoints(call,&plan,aim);
+     if (!solved) {
+         status=COD1_ACTOR_GRENADE_UNDEFINED;
+         goto done;
+     }
+     if (!C1AG_FiniteVector(plan.pickup) || !C1AG_FiniteVector(plan.launch) || !C1AG_FiniteVector(aim))
+         goto done;
+-    owner.shooterSlot=(int)call.actor.actor.entity.slot;
+-    owner.hostileTeam=(int)enemyTeams[call.actor.team];
++    owner.shooterSlot=(int)call->actor.actor.entity.slot;
++    owner.hostileTeam=(int)enemyTeams[call->actor.team];
+     owner.current=ActorGrenadeRetaskCurrent;
+     owner.worldTeam=ActorGrenadeWorldTeam;
+-    owner.context=&call;
+-    solved=C1AG_PrepareRetask(&owner,plan.launch,aim,call.actor.gravity,&arc);
+-    if (solved==COD1_ARC_UNAVAILABLE || !ActorGrenadeRetaskCurrent(&call))
++    owner.context=call;
++    solved=C1AG_PrepareRetask(&owner,plan.launch,aim,call->actor.gravity,&arc);
++    if (solved==COD1_ARC_UNAVAILABLE || !ActorGrenadeRetaskCurrent(call))
+         goto done;
+     if (solved==COD1_ARC_CLEAR && arc.hasVelocity) {
+         VectorCopy(arc.velocity,plan.velocity);
+@@ -534,6 +543,20 @@
+     }
+ 
+ done:
++    return status;
++}
++
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadePlanRetask(const GscEntityRef *actor,const GscEntityRef *missile,
++    cod1ActorGrenadeRetaskPlan_t *out) {
++    ActorGrenadeRetask call={0};
++    cod1ActorGrenadeResult_t status;
++
++    if (!actor || !missile || !out ||
++        ActorOverlap(actor,sizeof(*actor),out,sizeof(*out)) ||
++        ActorOverlap(missile,sizeof(*missile),out,sizeof(*out)) ||
++        G_Cod1EntityStorageProtected(out,sizeof(*out)) || !ActorGrenadeBegin(actor,&call.actor))
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    status=ActorGrenadePlanRetask(&call,missile,out);
+     ActorGrenadeEnd(&call.actor);
+     return status;
+ }
+@@ -666,13 +689,11 @@
+     return 1;
+ }
+ 
+-static int ActorGrenadeObserverCurrent(const cod1ActorRecord_t *actor,unsigned index,
+-    const GscEntityRef *missile) {
+-    cod1ActorLease_t lease;
+-
++static int ActorGrenadeObserverLease(const cod1ActorRecord_t *actor,unsigned index,
++    const GscEntityRef *missile,cod1ActorLease_t *lease) {
+     return actor->activation>=0 && ActorRefEqual(&actor->grenade1164,missile) &&
+-        ActorGrenadeSentient(&actor->owner,&lease) && lease.kind==COD1_ACTOR_LEASE_ACTOR &&
+-        lease.actorIndex==index && lease.serial==actor->serial;
++        ActorGrenadeSentient(&actor->owner,lease) && lease->kind==COD1_ACTOR_LEASE_ACTOR &&
++        lease->actorIndex==index && lease->serial==actor->serial;
+ }
+ 
+ /* 46380 compares the allocation being freed even after it changed type. */
+@@ -683,7 +704,8 @@
+         return;
+     for (i=0;i<COD1_ACTOR_CAPACITY;++i) {
+         cod1ActorRecord_t *actor=cod1Actors+i;
+-        if (ActorGrenadeObserverCurrent(actor,i,missile))
++        cod1ActorLease_t lease;
++        if (ActorGrenadeObserverLease(actor,i,missile,&lease))
+             memset(&actor->grenade1164,0,sizeof(actor->grenade1164));
+     }
+ }
+@@ -695,15 +717,88 @@
+     return 1;
+ }
+ 
+-int G_Cod1ActorGrenadeHasBounceObservers(const GscEntityRef *missile) {
++/* With the actual secondary assignment and signed path established, the
++ * ready state, mode, arc, association and deadlines publish without callbacks. */
++static int ActorGrenadePublishBounceRetask(ActorGrenadeRetask *call,
++    const cod1ActorGrenadeRetaskPlan_t *plan) {
++    static const vec3_t offset={0,0,60};
++    const GscEntityRef *actorRef=&call->actor.actor.entity;
++    cod1ActorRecord_t *actor=cod1Actors+call->actor.actor.actorIndex;
++    qboolean fresh=!call->secondary.holder.epoch;
++
++    if ((fresh && call->actor.now>INT_MAX-550) ||
++        !G_Cod1NativeGrenadeBounceClaim(call->bounce,actorRef,&call->secondary))
++        return 0;
++    actor->nativeInteraction1170=1;
++    actor->grenadePreparation.mode=COD1_ARC_MIN_TIME;
++    VectorCopy(plan->launch,actor->grenadePreparation.launch);
++    VectorCopy(offset,actor->grenadePreparation.offset);
++    VectorCopy(plan->velocity,actor->grenadePreparation.velocity);
++    if (fresh) {
++        actor->scriptedController.timer28=605;
++        actor->scriptedController.timer2c=call->actor.now+50;
++        actor->scriptedController.timer34=call->actor.now+550;
++    }
++    return 1;
++}
++
++static int ActorGrenadeBounceRetask(const cod1NativeGrenadeBounceTurn_t *turn,
++    const cod1ActorLease_t *lease,const GscEntityRef *missile) {
++    ActorGrenadeRetask call={0};
++    cod1ActorGrenadeRetaskPlan_t plan;
++    cod1ActorRouteRequest_t request={0};
++    C1PNActorRouteResult route;
++    cod1ActorGrenadeResult_t planned;
++    cod1ActorRecord_t *actor=cod1Actors+lease->actorIndex;
++    int accepted=0;
++
++    call.bounce=turn;
++    if (!G_Cod1NativeGrenadeBounceSecondary(turn,&call.secondary) ||
++        (!ActorRefEqual(&call.secondary.holder,&lease->entity) &&
++         (call.secondary.holder.epoch || actor->nativeInteraction1170)) ||
++        !ActorGrenadeBegin(&lease->entity,&call.actor))
++        return 0;
++    if (!ActorGrenadeCurrent(&call.actor) || !ActorGrenadeBounceRetaskCurrent(&call))
++        goto done;
++    planned=ActorGrenadePlanRetask(&call,missile,&plan);
++    if (planned==COD1_ACTOR_GRENADE_READY) {
++        request.actor=lease->entity;
++        request.time=call.actor.now;
++        request.allowTraverse=1;
++        VectorCopy(plan.pickup,request.goal);
++        if (!G_Cod1GscActorGrenadeRoute(turn,&request,ActorGrenadeRetaskCurrent,&call,&route))
++            goto done;
++        if (!ActorGrenadeRetaskCurrent(&call))
++            goto done;
++        if (C1PFShort((const unsigned char*)actor->defaults.pathWords,0x380)>0) {
++            accepted=ActorGrenadePublishBounceRetask(&call,&plan);
++            goto done;
++        }
++    }
++    if (planned!=COD1_ACTOR_GRENADE_UNAVAILABLE && ActorGrenadeCurrent(&call.actor) &&
++        ActorGrenadeBounceRetaskCurrent(&call))
++        G_Cod1NativeGrenadeForgetSecondary(missile,&lease->entity);
++    /* 5D4C0/5D5B0 still require the live pathnode claim and retreat owner. */
++done:
++    ActorGrenadeEnd(&call.actor);
++    return accepted;
++}
++
++int G_Cod1ActorGrenadeBounce(const cod1NativeGrenadeBounceTurn_t *turn) {
++    const GscEntityRef *source=G_Cod1NativeGrenadeBounceCurrent(turn);
+     unsigned i;
+ 
+-    if (!G_Cod1EntitySameAllocation(missile))
++    if (!source)
+         return 0;
+     for (i=0;i<COD1_ACTOR_CAPACITY;++i) {
+         const cod1ActorRecord_t *actor=cod1Actors+i;
+-        if (actor->critical.stack[0]==5 && ActorGrenadeObserverCurrent(actor,i,missile))
+-            return 1;
+-    }
+-    return 0;
+-}
++        cod1ActorLease_t lease;
++
++        if (actor->critical.stack[0]!=5 || !ActorGrenadeObserverLease(actor,i,source,&lease))
++            continue;
++        if (!ActorGrenadeBounceRetask(turn,&lease,source) ||
++            !G_Cod1NativeGrenadeBounceCurrent(turn))
++            return 0;
++    }
++    return 1;
++}
+diff --git a/src/game/gsc_host/g_cod1_actor_registry.inc b/src/game/gsc_host/g_cod1_actor_registry.inc
+--- a/src/game/gsc_host/g_cod1_actor_registry.inc
++++ b/src/game/gsc_host/g_cod1_actor_registry.inc
+@@ -321,6 +321,7 @@
+ }
+ static void ActorRetireActor( uint32_t index ) {
+     cod1ActorRecord_t *a = &cod1Actors[index];
++    G_Cod1NativeGrenadeForgetSecondary(&a->grenade1164,&a->owner);
+     ActorControllerRetire(index,&a->owner);
+     FreshAuxRetire(index,&a->owner);
+     ActorGenericRetire(index,&a->owner);
+diff --git a/src/game/gsc_host/g_cod1_gsc_test.c b/src/game/gsc_host/g_cod1_gsc_test.c
+--- a/src/game/gsc_host/g_cod1_gsc_test.c
++++ b/src/game/gsc_host/g_cod1_gsc_test.c
+@@ -75,6 +75,8 @@
+ #include "../g_cod1_actor.h"
+ #include "../g_cod1_gsc_event_payload.h"
+ #include "../g_cod1_trigger_queue.h"
++#include "../g_cod1_native_grenade.h"
++#include "../g_cod1_navigation_route.h"
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -2543,6 +2545,46 @@
+     return accepted;
+ }
+ 
++typedef struct {
++    GscSession *session;
++    uint64_t id;
++    const cod1NativeGrenadeBounceTurn_t *turn;
++    int (*current)(void*);
++    void *context;
++} GrenadeRouteSession;
++
++static int GscGrenadeRouteSessionCurrent(void *context) {
++    const GrenadeRouteSession *route=context;
++
++    if (gscTestSession!=route->session || gscTestId!=route->id || !gscTestBusy ||
++        gscTestStopRequested || gscTestCompleted || !G_Cod1NativeGrenadeBounceCurrent(route->turn) ||
++        route->current(route->context)!=1)
++        return 0;
++    return gscTestSession==route->session && gscTestId==route->id &&
++        !gscTestStopRequested && G_Cod1NativeGrenadeBounceCurrent(route->turn)!=NULL;
++}
++
++int G_Cod1GscActorGrenadeRoute(const cod1NativeGrenadeBounceTurn_t *turn,
++    const cod1ActorRouteRequest_t *request,int (*current)(void *),void *context,C1PNActorRouteResult *out) {
++    GrenadeRouteSession route={gscTestSession,gscTestId,turn,current,context};
++    const GscEntityRef *source=G_Cod1NativeGrenadeBounceCurrent(turn);
++    GscSessionSnapshot view;
++    int accepted;
++
++    if (!source || !request || !current || !out || !route.session || !route.id ||
++        gscTestBusy || gscTestStopRequested || gscTestCompleted || !G_Cod1GscNativeCampaignActive() ||
++        source->epoch!=gscTestActorPrefixEpoch || request->actor.epoch!=source->epoch ||
++        request->time!=level.time || !gsc_session_snapshot(route.session,&view) ||
++        view.busy || view.error[0] || view.session_id!=route.id || view.state!=GSC_SESSION_RUNNING ||
++        view.last_host_ms!=level.time || view.origin_host_ms<0 ||
++        view.last_host_ms-view.origin_host_ms!=view.logical_ms || !GscTestEnter())
++        return 0;
++    accepted=G_Cod1ActorRoutePublish(route.session,route.id,request,GscGrenadeRouteSessionCurrent,&route,out) &&
++        GscGrenadeRouteSessionCurrent(&route);
++    GscTestLeave();
++    return accepted;
++}
++
+ int G_Cod1GscTestEntityTouchEvent( struct gentity_s *owner, struct gentity_s *player ) {
+     return GscTestEntityEvent(owner, player, "trigger", 0);
+ }

@@ -1,0 +1,26 @@
+{
+  "purpose": "Private real FreeRDP headless diagnostic, no GAME/source-repo changes",
+  "changes": [
+    "Build Sample on Windows",
+    "Keep real GDI decoding enabled",
+    "Export genuine EndPaint XRGB32 primary framebuffer as BMP only with four neutral-fixture color markers",
+    "Disconnect normally after 180 seconds post-connect",
+    "Require child-only private CODPORT_RDP_CONFIG_DIR",
+    "Disable clipboard, drive/device and microphone forwarding",
+    "Default log level WARN; upstream stdin authentication unchanged",
+    "Explicit caller PID/session label; not a target-session identity claim",
+    "Request lossless 32-bit bitmap RDP transport for exact neutral marker check; does not change game GL",
+    "Convert actual FreeRDP XRGB32 memory byte positions to BMP BGRX32",
+    "Checked Windows Winsock2.2 process bootstrap before resolver; balanced guarded teardown"
+  ],
+  "limits": [
+    "180 seconds measured after successful connect; parent must bound authentication/connect",
+    "Capture directory, existing gate and four exact marker pixels required; otherwise no screenshots",
+    "Max180 frames; at most1 per second",
+    "No credentials in agent scope; use upstream stdin auth+certificate fingerprint"
+  ],
+  "hashes": {
+    "client/CMakeLists.txt": "46366118ae4327defd32c47c81641c75a1afad0750963a026ce9e1c075ab50ad",
+    "client/Sample/tf_freerdp.c": "3f1a0c8952e094efcb3e36f471632634ca8f64bc261ed9b13fe69a7a8ad554ef"
+  }
+}

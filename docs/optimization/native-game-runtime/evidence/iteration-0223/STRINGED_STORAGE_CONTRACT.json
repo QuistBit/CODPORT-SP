@@ -1,0 +1,181 @@
+{
+  "status": "ORIGINAL_STRINGED_STORAGE_DOMAIN_QUALIFIED_PORT_IMPLEMENTATION_PENDING",
+  "task": "P9M2A5E3B2A",
+  "native_functions": [
+    {
+      "name": "match",
+      "address": "0x4a0100",
+      "bytes": 77,
+      "sha256": "853b02109502e516dff6f57cf1f65b14c492f49a6248b3837e0569b3c6372399"
+    },
+    {
+      "name": "escape",
+      "address": "0x4a0150",
+      "bytes": 292,
+      "sha256": "7dfeaacf39882461b0843315a0af80fdab2965c037f178df2946b5f7707ba575"
+    },
+    {
+      "name": "comment",
+      "address": "0x4a0280",
+      "bytes": 144,
+      "sha256": "3a8fc8167be72fb270e2bc57b274bb2b5a471310e395bb88748acbb1fb4dd8c6"
+    },
+    {
+      "name": "line",
+      "address": "0x4a0310",
+      "bytes": 228,
+      "sha256": "2e928b14dedb111670edafc8d81c6148699c25ac806530574bb5baa42807c5dd"
+    },
+    {
+      "name": "value",
+      "address": "0x4a0400",
+      "bytes": 479,
+      "sha256": "ef5bca1ddc1d3abf28e8c366e865b169ab21bd6375b38bb9c0279139a0b23528"
+    },
+    {
+      "name": "grammar",
+      "address": "0x4a0880",
+      "bytes": 783,
+      "sha256": "8963bef134adeef96511073a93b10fab0140eb8b63d8ad344de0ac0176578840"
+    },
+    {
+      "name": "ref",
+      "address": "0x4a0ba0",
+      "bytes": 544,
+      "sha256": "18087d6db0a456e16cbee291e20b7e876c9651d2d4a4fdb6a7926c3366ae90ab"
+    },
+    {
+      "name": "store",
+      "address": "0x4a0e70",
+      "bytes": 472,
+      "sha256": "e91ff99052f949e23c813e0a38345ea1bb32b5b99757a5c25c4b88b7b5761516"
+    },
+    {
+      "name": "flagstore",
+      "address": "0x4a06a0",
+      "bytes": 466,
+      "sha256": "b4cb2eab7e37a96bb578f094b1fd785a17b0d050ae55b8ecadd01b0ceb8f4ef0"
+    },
+    {
+      "name": "flagfind",
+      "address": "0x4a05e0",
+      "bytes": 183,
+      "sha256": "b13f49b86c62b8212e5b85755065d9503306e6572d0e1b14e6b0f3594cf18812"
+    },
+    {
+      "name": "destroy",
+      "address": "0x4a0dc0",
+      "bytes": 124,
+      "sha256": "dd54bc5fb05d5c3d6aef7439fb441e9d9d59514d207dabde816a2d0f3d24e0e4"
+    },
+    {
+      "name": "get",
+      "address": "0x4a1300",
+      "bytes": 270,
+      "sha256": "4f0f13235b8ca26ab6c68b54ffaa5b786e45f4c365e95f20634957bf22d09fc8"
+    },
+    {
+      "name": "getflags",
+      "address": "0x4a1470",
+      "bytes": 170,
+      "sha256": "d08b57c86246c629ac0e350ac00d0aabb337ec1ee96e98bc0ea168e70390af3f"
+    },
+    {
+      "name": "reset",
+      "address": "0x49fe50",
+      "bytes": 221,
+      "sha256": "e156b82849fdc010b5599624866bdb6876149f7689c7e16f7728ffa86a1bcae8"
+    },
+    {
+      "name": "context",
+      "address": "0x4a0030",
+      "bytes": 200,
+      "sha256": "4e7a08e3ab227958d57ecabef28b883cc82d47afdcfb7f08600c5ed40340a126"
+    },
+    {
+      "name": "dir",
+      "address": "0x49ff30",
+      "bytes": 69,
+      "sha256": "24238dd0b793d6ebdcf6c401aa8fe5c8ecbe42b0991e03c61a9880da9d5bd487"
+    },
+    {
+      "name": "base",
+      "address": "0x49ff80",
+      "bytes": 96,
+      "sha256": "8c6b6605cc5dbffb6201e46df4ce59b9df95310c2b57770cf3cea78a0b3142af"
+    },
+    {
+      "name": "lastpart",
+      "address": "0x49ffe0",
+      "bytes": 54,
+      "sha256": "c39f56477afd4f904e22ebfa59eaabd439f9b3d243d9c420175d80a67f3ec055"
+    },
+    {
+      "name": "settext",
+      "address": "0x4a1d40",
+      "bytes": 30,
+      "sha256": "bdc60fd14defdf040f5d63d270924b80ee367fcec55d7f239163d92a666fa166"
+    },
+    {
+      "name": "appendtext",
+      "address": "0x4a1d60",
+      "bytes": 28,
+      "sha256": "a4de87a529411bab2f868c762690aed9a73616597952790366554ab33a1108b3"
+    }
+  ],
+  "entry": "Two independent owned string fields: effective value and secondary bracket form, plus32bit flags. NOT independent English-versus-selected translations.",
+  "context": "Native path helpers strip directory/extension and uppercase package namespace; reference text is retained. File-folder language sets English-file state. Context setup does not clear current reference or previous fallback text.",
+  "reference": "ensure namespace_reference entry exists with two empty strings/flags0; repeated key retains existing data and flags, update current reference; exact case-sensitive map lookup at qualified host boundary",
+  "value": "English-file values or LANG_ENGLISH fallback values update effective and context previous-fallback cache; mode1 additionally stores bracketed input in secondary. Non-English selected value overwrites effective only. Non-English selected #same (case-insensitive) copies context previous-fallback text and mode1 secondary becomes [#same]. English-file #same remains literal.",
+  "fallback_cache": "cache is context-wide and survives a new reference and new file context until reset or another English/fallback value; not an English-value lookup by current key",
+  "getter": "missing key returnsNULL. Primary returns effective. Requested secondary returns secondary only while owner mode is nonzero, otherwise effective; mode switch can reveal retained older secondary. Results address entry-owned strings, not the temporary key or format ring.",
+  "flags": "first-seen names append to ordered registry and acquire1<<(index mod32) bit; duplicate name reuses bit; entry ORs flags, including repeated references. Actual native shift law statically bound; >32 flag names not exercised.",
+  "reset": "both modes clear entry map/current-reference/previous-fallback/ENDMARKER. keep1 preserves flag-name vector/map; keep0 frees/clears them and restarts bit assignment. Namespace/file-folder language/mode are not reset here.",
+  "checks": {
+    "authored_groups": 19,
+    "original_resource_records": 57,
+    "catalog_entries": 2667,
+    "digest": "4d55ff8931cf880c",
+    "original_resource_scope": "same E0224 English source records/archived revisions, canonical logical package names and full native context/parser/store/getters under host containers; not native VFS enumeration/priority/overlay/startup"
+  },
+  "container_boundary": "Private host exact-key lookup/insert/clear and owned string/vector operations; native domain algorithms execute, native STL internals and allocation policy remain unqualified",
+  "lifetime": "owned copies and actual native borrowed getter routes qualified under host containers; original allocator/capacity reuse and retained pointers across mutation/reset NOT qualified",
+  "production_changed": false,
+  "review_changed": false,
+  "central_port_catalog_still_missing": true,
+  "game_run": false,
+  "performance_claim": false,
+  "field_offsets_x86": {
+    "context_endmarker": "0x00",
+    "current_reference": "0x04",
+    "previous_fallback": "0x20",
+    "namespace": "0x3c",
+    "folder_language": "0x58",
+    "is_english_folder": "0x74",
+    "entry_map": "0x78",
+    "secondary_mode": "0x84",
+    "flag_vector": "0x88",
+    "flag_map": "0x98",
+    "node_effective": "0x28",
+    "node_secondary": "0x44",
+    "node_flags": "0x60"
+  },
+  "case_comparison_static_provenance": [
+    {
+      "address": "0x4a1f40",
+      "bytes": 91,
+      "sha256": "e9af62e776ef53b9e3516d29997a80a6da2b5587ffce16726c14ae7b8ef6d90f"
+    },
+    {
+      "address": "0x4a3460",
+      "bytes": 159,
+      "sha256": "e37882b65ff0fe6081160344423ed675c9ea7eef2ddac9d2499a1a6a7b9d61a9"
+    },
+    {
+      "address": "0x48eb90",
+      "bytes": 111,
+      "sha256": "9545689d8e37fb683dba139e044d17226355f7cbc111646d0658504b2f3fbf6a"
+    }
+  ],
+  "case_comparison_rule": "lower_bound and final compare use raw byte repe cmps then length ordering, no case fold; host strcmp preserves this for NUL-terminated qualified keys"
+}

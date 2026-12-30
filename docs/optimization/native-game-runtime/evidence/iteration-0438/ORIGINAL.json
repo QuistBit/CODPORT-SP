@@ -1,0 +1,129 @@
+{
+  "inputs": {
+    "model": "41575081a8eb96963ee0a5f239443a21b6a451f117aeb80323c5eaf7aab646d2",
+    "parts": "bcd0c2638d4e6723b62799b43884bcaee07d4324be7aed0e437c801f34eecb58",
+    "clip": "55c797868beebb2e22cda8ecbb5d4df2283c0e6b45659c75ef66564387ee8c30",
+    "c471": "f59805041dfd7eb9b7ae23edac4312334b5a8b6d655b97fa6e3fb0f134e0bfbe",
+    "trace": "206b5aa33fe22ad3cb2e8002766b998fed04fff1401312ab9af38da2cc8109cf",
+    "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+  },
+  "one": [
+    {
+      "case": "all",
+      "bound": 30,
+      "missing": 0,
+      "sentinel_bit": 0,
+      "poses": 4,
+      "distinct": 4,
+      "equal_bind": 0
+    },
+    {
+      "case": "only_target",
+      "bound": 1,
+      "missing": 29,
+      "sentinel_bit": 0,
+      "poses": 4,
+      "distinct": 4,
+      "equal_bind": 0
+    },
+    {
+      "case": "all_except_target",
+      "bound": 29,
+      "missing": 1,
+      "sentinel_bit": 0,
+      "poses": 4,
+      "distinct": 1,
+      "equal_bind": 4
+    },
+    {
+      "case": "none",
+      "bound": 0,
+      "missing": 30,
+      "sentinel_bit": 0,
+      "poses": 4,
+      "distinct": 1,
+      "equal_bind": 4
+    },
+    {
+      "case": "restored",
+      "bound": 30,
+      "missing": 0,
+      "sentinel_bit": 0,
+      "poses": 4,
+      "distinct": 4,
+      "equal_bind": 0
+    }
+  ],
+  "two": [
+    {
+      "left": 0,
+      "right": 0,
+      "poses": 4,
+      "distinct": 4,
+      "equal_bind": 0
+    },
+    {
+      "left": 1,
+      "right": 3,
+      "poses": 4,
+      "distinct": 4,
+      "equal_bind": 0
+    },
+    {
+      "left": 3,
+      "right": 1,
+      "poses": 4,
+      "distinct": 4,
+      "equal_bind": 0
+    },
+    {
+      "left": 3,
+      "right": 3,
+      "poses": 4,
+      "distinct": 1,
+      "equal_bind": 4
+    },
+    {
+      "left": 2,
+      "right": 1,
+      "poses": 4,
+      "distinct": 4,
+      "equal_bind": 0
+    }
+  ],
+  "mapper": [
+    {
+      "case": "c47",
+      "physical": 10,
+      "bound": 0,
+      "missing": 30,
+      "sentinel_bit": 0
+    },
+    {
+      "case": "repeated physical",
+      "physical": 2,
+      "bound": 1,
+      "missing": 29,
+      "sentinel_bit": 0
+    },
+    {
+      "case": "repeated channel",
+      "physical": 1,
+      "bound": 1,
+      "missing": 29,
+      "sentinel_bit": 0
+    },
+    {
+      "case": "both",
+      "physical": 2,
+      "bound": 1,
+      "missing": 29,
+      "sentinel_bit": 0
+    }
+  ],
+  "mapper_calls": 19,
+  "explicit_expiry": 4,
+  "private_rows_sha256": "43eea64bc93779e839b00c6681641975300b2d7279b70d440f1a7be2dbcfd3be",
+  "private_bytes": 5760
+}

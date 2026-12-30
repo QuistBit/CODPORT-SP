@@ -1,0 +1,66 @@
+{
+  "status": "PURE_ALLOWLIST_AND_COMPARE_COMPONENT_MATCH",
+  "production_changes": "only generic mp_bin protection and main-root comparison policy",
+  "pure": "existing FS_PakIsPure unchanged; checksum membership for empty/single/multiple lists matches complete4218d0; metadata/localization admission remains independent",
+  "id_pak": "generic base/mp_bin plus base/{pak,mp_pak,sp_pak}0..8; ASCII case and slash/colon aliasing follow actual native filename comparator; names are extension-free reference basenames",
+  "compare": "complete433d30 verified; original main-root official-pack exclusion; any loaded checksum satisfies reference regardless of localized flag/name; missing empty names ignored; collision naming/human output/length limits/order/return/preserved-zero-count buffer match",
+  "counts": {
+    "pure_groups": 25,
+    "id_groups": 45,
+    "compare_groups": 100,
+    "control_id_mismatches": 2,
+    "control_compare_mismatches": 40,
+    "candidate_mismatches": 0,
+    "VFS_groups": 28
+  },
+  "provider_boundary": {
+    "controlled": "native432d20 local-exists leaf bound to recorded provider in exact comparison; actual production FS_SV_FileExists/metadata setters/real ZIP collision run separately in VFS",
+    "static_native": "432d20 reads14dfbc0;4259f9 registers fs_homepath and425a0a stores it. Empty game suffix and rb open/close are statically consistent with port. Full native OS/path provider execution is not claimed.",
+    "spans": [
+      {
+        "address": "0x432d20",
+        "bytes": 160,
+        "sha256": "6462834ca4b447a0bfb9d6aa02d29ac590c348f7221d60cb57fcebba090ddb7f"
+      },
+      {
+        "address": "0x4259f1",
+        "bytes": 30,
+        "sha256": "e5f2f2eb987078e31a2cc920fa96f4b4598810461a901a5ab013e48065f8bd0a"
+      }
+    ]
+  },
+  "consumers": [
+    {
+      "path": "src/qcommon/files.c",
+      "symbols": [
+        "FS_PakIsPure",
+        "FS_idPak",
+        "FS_ComparePaks"
+      ],
+      "sha256": "1365d93beb96de074185b9db8065800bde695758f4a10e3139a49860f295d603"
+    },
+    {
+      "path": "src/client/cl_main.c",
+      "role": "FS_ComparePaks used during connection/download diagnostics",
+      "sha256": "978e72b8093873642a8e44ef041598c969dd97984798332855b160e5e393bb34"
+    },
+    {
+      "path": "src/server/sv_client.c",
+      "role": "generic FS_idPak is also called with inherited missionpack/baseq3 roots; server transfer behavior is outside native compare qualification and retained",
+      "sha256": "32c5b94995fb92c844c2b7f5be7a27563300c3dbdc3bbb86505f713b35262c64"
+    }
+  ],
+  "native_call_evidence": {
+    "idpak": "433d8a calls433ca0 with main",
+    "purity": [
+      "4228ab",
+      "4334a6"
+    ],
+    "compare": "No direct call found in bounded captured engine text; port consumer is live. Do not infer native reachability from the body alone."
+  },
+  "peer_integration": "E0229 native module producers/current peer parser remain separate BLOCKED integration; no guards disabled/no activation",
+  "server_transfer": "Native server transfer counterpart not established; source/callers retained, no network transfer acceptance",
+  "no_public_declaration_increment": true,
+  "no_full_game_claim": true,
+  "no_performance_claim": true
+}

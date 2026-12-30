@@ -1,5 +1,6 @@
 /* R88 private VM state. No engine pointers, raw-slot identity or native tags.
- * Fixed records own inline values; stale records remain until runtime free. */
+ * Fixed records own inline values; proved entity deletion retires its fields.
+ * Other stale owners keep their existing Runtime lifetime. */
 static int state_ref_equal(const GscEntityRef *a,const GscEntityRef *b) {
     return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
@@ -146,6 +147,17 @@ static int state_field_index(GscRuntime *r,const Value *receiver,const char *nam
            (r->controls_enabled?control_field_equal(field->name,name):!strcmp(field->name,name)))return n;
     }
     return -1;
+}
+/* A committed deletion owns this callback-free retirement boundary. Keep
+ * indices/high-water storage stable: removing the exact old incarnation's
+ * fields also drops its array roots, without touching live aliases or Tasks. */
+static void state_fields_retire_entity(GscRuntime *r,const GscEntityRef *owner) {
+    int n,end=state_fields_scan_end(r);
+    for(n=0;n<end;n++) {
+        StateField *field=r->state_fields+n;
+        if(field->used&&field->owner_kind==V_ENTITY&&state_ref_equal(&field->owner,owner))
+            memset(field,0,sizeof(*field));
+    }
 }
 static int state_field_read(GscRuntime *r,const Value *receiver,const char *name,
                             int line,Value *out) {

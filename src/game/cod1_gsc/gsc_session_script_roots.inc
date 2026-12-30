@@ -61,7 +61,7 @@ static int session_script_roots_build(GscSession*s,char*error,size_t cap){
  s->script_init_function=init;s->script_map_function=map;s->script_roots_program=program;s->script_roots_ready=1;return 1;
 }
 static int session_script_roots_cache_current(const GscSession*s){
- unsigned n;char module[128];uint16_t name;
+ unsigned n;uint32_t functions[GSC_GLOBAL_SCRIPT_ROOT_COUNT];uint16_t name;
  if(!s)return 0;if(!s->script_roots_enabled)return 1;
  if(!s->script_roots_ready||!s->script_roots_program||s->script_roots_program!=gsc_program_identity(s->program)||
     s->script_name_count!=GSC_GLOBAL_SCRIPT_ROOT_COUNT||
@@ -69,9 +69,10 @@ static int session_script_roots_cache_current(const GscSession*s){
  for(n=0;n<GSC_GLOBAL_SCRIPT_ROOT_COUNT;n++){
   name=s->script_root_cache[n].name;
   if(!name||name>s->script_name_count||strcmp(s->script_name_pool[name-1],gsc_global_script_names[n]))return 0;
-  snprintf(module,sizeof(module),"animscripts/%s",gsc_global_script_names[n]);
-  if(!s->script_root_cache[n].function||s->script_root_cache[n].function!=gsc_program_script_function_handle(s->program,module,"main"))return 0;
+  functions[n]=s->script_root_cache[n].function;
+  if(!functions[n])return 0;
  }
+ if(!gsc_program_global_roots_match(s->program,functions,GSC_GLOBAL_SCRIPT_ROOT_COUNT))return 0;
  return s->script_init_function&&s->script_init_function==gsc_program_script_function_handle(s->program,"animscripts/scripted","init")&&
   s->script_map_function==(s->script_map_module[0]?gsc_program_script_function_handle(s->program,s->script_map_module,"main"):0);
 }

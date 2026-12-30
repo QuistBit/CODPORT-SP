@@ -1,0 +1,228 @@
+{
+  "effective_modules": 809,
+  "source_inputs": {
+    "animscripts/combat.gsc": {
+      "archive": "pak5.pk3",
+      "bytes": 28037,
+      "sha256": "0af12f2ccebba5eaa2b0e970c869b691cf54b06228ad8231e65e3dc2bd6fc60e"
+    },
+    "animscripts/look.gsc": {
+      "archive": "pak5.pk3",
+      "bytes": 17820,
+      "sha256": "46bc655a0a035d47fd57ade91f27e8ac0f7e910c896ad8c17ea99a89e9e6bead"
+    },
+    "animscripts/scripted/truckride_backoftruck.gsc": {
+      "archive": "pak5.pk3",
+      "bytes": 5654,
+      "sha256": "378b8236038b33fcc5b352d14d0fa44aa13def01c065abefb73f28fd5562378c"
+    },
+    "animscripts/shared.gsc": {
+      "archive": "pak5.pk3",
+      "bytes": 14796,
+      "sha256": "f44705b1df96f7697cf589bcd2b766819d694fe733453cde8fb95784115ac1ef"
+    },
+    "maps/_anim.gsc": {
+      "archive": "pak4.pk3",
+      "bytes": 26623,
+      "sha256": "47ff164b8e5e3f65100129fd904058434bca13ec10eabc2f0216f5de07e879b7"
+    },
+    "maps/training.gsc": {
+      "archive": "pak4.pk3",
+      "bytes": 61690,
+      "sha256": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315"
+    }
+  },
+  "events": [
+    {
+      "module": "animscripts/combat.gsc",
+      "function": "ShootVolley",
+      "line": 156,
+      "call": "setflaggedanimknobrestart",
+      "event": "shootdone"
+    },
+    {
+      "module": "animscripts/combat.gsc",
+      "function": "ShootVolley",
+      "line": 186,
+      "call": "setflaggedanimknobrestart",
+      "event": "shootdone"
+    },
+    {
+      "module": "animscripts/combat.gsc",
+      "function": "ShootVolley",
+      "line": 225,
+      "call": "setflaggedanimknobrestart",
+      "event": "shootdone"
+    },
+    {
+      "module": "animscripts/combat.gsc",
+      "function": "DoAutofire",
+      "line": 272,
+      "call": "waittillmatch",
+      "event": "shootdone"
+    },
+    {
+      "module": "animscripts/look.gsc",
+      "function": "lookThread",
+      "line": 35,
+      "call": "waittill",
+      "event": "look now"
+    },
+    {
+      "module": "animscripts/look.gsc",
+      "function": "WaitForEyesOnlyLook",
+      "line": 47,
+      "call": "waittill",
+      "event": "eyes look now"
+    },
+    {
+      "module": "animscripts/scripted/truckride_backoftruck.gsc",
+      "function": "ShootVolley",
+      "line": 104,
+      "call": "setflaggedanimknobrestart",
+      "event": "shootdone"
+    },
+    {
+      "module": "animscripts/scripted/truckride_backoftruck.gsc",
+      "function": "ShootVolley",
+      "line": 110,
+      "call": "waittillmatch",
+      "event": "shootdone"
+    },
+    {
+      "module": "animscripts/scripted/truckride_backoftruck.gsc",
+      "function": "ShootVolley",
+      "line": 143,
+      "call": "setflaggedanimknobrestart",
+      "event": "shootdone"
+    },
+    {
+      "module": "animscripts/scripted/truckride_backoftruck.gsc",
+      "function": "ShootVolley",
+      "line": 171,
+      "call": "setflaggedanimknobrestart",
+      "event": "shootdone"
+    },
+    {
+      "module": "animscripts/shared.gsc",
+      "function": "LookAtEntity",
+      "line": 106,
+      "call": "notify",
+      "event": "eyes look now"
+    },
+    {
+      "module": "animscripts/shared.gsc",
+      "function": "LookAtEntity",
+      "line": 110,
+      "call": "notify",
+      "event": "look now"
+    },
+    {
+      "module": "animscripts/shared.gsc",
+      "function": "LookAtPosition",
+      "line": 131,
+      "call": "notify",
+      "event": "eyes look now"
+    },
+    {
+      "module": "animscripts/shared.gsc",
+      "function": "LookAtPosition",
+      "line": 135,
+      "call": "notify",
+      "event": "look now"
+    }
+  ],
+  "look_calls": [
+    {
+      "module": "animscripts/look.gsc",
+      "function": "lookThread",
+      "callee": "lookAtTarget",
+      "line": 38
+    },
+    {
+      "module": "animscripts/look.gsc",
+      "function": "WaitForEyesOnlyLook",
+      "callee": "lookAtTarget",
+      "line": 50
+    }
+  ],
+  "look_eye_receivers": [
+    {
+      "line": 142,
+      "receiver": "targetEntity"
+    },
+    {
+      "line": 176,
+      "receiver": "targetEntity"
+    },
+    {
+      "line": 185,
+      "receiver": "self"
+    }
+  ],
+  "training_look_links": [
+    {
+      "module": "maps/_anim.gsc",
+      "function": "lookat",
+      "line": 951
+    },
+    {
+      "module": "maps/training.gsc",
+      "function": "go_gate",
+      "line": 304
+    },
+    {
+      "module": "maps/training.gsc",
+      "function": "go_gate",
+      "line": 316
+    },
+    {
+      "module": "maps/training.gsc",
+      "function": "foley",
+      "line": 1630
+    },
+    {
+      "module": "maps/training.gsc",
+      "function": "foley",
+      "line": 1640
+    },
+    {
+      "module": "maps/training.gsc",
+      "function": "foley",
+      "line": 1642
+    }
+  ],
+  "override_receivers": {
+    "animscripts/combat.gsc": {
+      "function": "DoAutofire",
+      "line": 261,
+      "eyes": [
+        {
+          "line": 277,
+          "receiver": "posOverrideEntity"
+        }
+      ],
+      "override_formal": false,
+      "override_assignments": []
+    },
+    "animscripts/scripted/truckride_backoftruck.gsc": {
+      "function": "ShootVolley",
+      "line": 71,
+      "eyes": [
+        {
+          "line": 115,
+          "receiver": "posOverrideEntity"
+        }
+      ],
+      "override_formal": true,
+      "override_assignments": [],
+      "local_shootvolley_sites": [
+        {
+          "line": 44,
+          "arguments": 1
+        }
+      ]
+    }
+  },
+  "scope": "lexical evidence only"
+}

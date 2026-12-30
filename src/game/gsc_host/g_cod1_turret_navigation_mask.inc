@@ -4,8 +4,10 @@
 int G_Cod1TurretNavigationMask(const GscEntityRef*ref,unsigned*out){
  C1TRecord*r;const gentity_t*e;uint64_t actor;
  if(!ref||!out||!cod1EntityReady||level.spawning||level.restarted||cod1TurretBusy||cod1TurretFrameBusyEpoch||
-  TurretStoragePrivate(out,sizeof(*out))||G_Cod1EntityStorageProtected(out,sizeof(*out))||
   !(r=TurretFind(ref))||r->nativeContents!=0x200004||cod1TurretResourceEpoch!=ref->epoch||!cod1TurretAnimatedSkeleton||
+  /* A failed lookup has no output. Validate the destination only for a
+   * current turret, before the presence check and the sole write. */
+  TurretStoragePrivate(out,sizeof(*out))||G_Cod1EntityStorageProtected(out,sizeof(*out))||
   !G_Cod1ActorPresenceRead(ref,&actor,NULL,0)||actor)return 0;
  e=g_entities+ref->slot;
  if(e->client||e->aiCharacter||e->r.bmodel||!e->r.linked||e->r.contents||e->s.eType!=ET_GENERAL||e->s.modelindex!=r->modelIndex||

@@ -1,0 +1,216 @@
+{
+  "status": "passed",
+  "asan": true,
+  "runner_sha256": "852b6ab4cfa5fe019a2b3754711ed3bbf2bedd5481cda5f16a8be27909fa3eef",
+  "fixture_sha256": "469a31ca93af2e6b2eefac85db569d68e7d2d961c97c1139781a2570fe15cbae",
+  "generated_source_sha256": "144ae6438e6eac1735a6cecc44118f2dc4068eb92e7844b92be236d0d2ecd78c",
+  "source_files": [
+    {
+      "path": "src/qcommon/files.c",
+      "sha256": "001b991bd0d6c4727c95a5e6c5f87596a7cee618798219fdea519f984eadf007"
+    },
+    {
+      "path": "src/qcommon/cod1_fs_language_availability.h",
+      "sha256": "bbcf0133f092e3f7ab13c479225950431d0dfe4d917c1f4dc7d264f9ba4b391a"
+    },
+    {
+      "path": "src/ui/ui_shared.c",
+      "sha256": "4a459a901c68c1ba83ceee274d81ef39b3c227a031ebb60421f8d8ee2f444f69"
+    },
+    {
+      "path": "src/qcommon/cod1_fs_localized_owner.inc",
+      "sha256": "d9bd67c3417019eef5fde6f6124d70c5f4db5243c775dc4202ff7a68faaa02fd"
+    },
+    {
+      "path": "src/win32/win_main.c",
+      "sha256": "6f95413e886fb9555dcdc41964a42a8487c262a573a46ea46d0d3f44ec019c0f"
+    },
+    {
+      "path": "src/qcommon/cod1_log_win.inc",
+      "sha256": "d6de8401bca3ddf45712225358e8bbcb05f908265aec98d633b026882049d4a8"
+    },
+    {
+      "path": "src/qcommon/cod1_user_config_owner.h",
+      "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e"
+    },
+    {
+      "path": "src/qcommon/cvar.c",
+      "sha256": "213c3df0777d92b73bff73a00eabf7f601162874ab9ef1f805b88ef13d7691a9"
+    },
+    {
+      "path": "src/qcommon/unzip.c",
+      "sha256": "bd3e5f868ba2c9f17434b8225c9c26d7d5388e81ccab6d05ecf263cb86dc6b49"
+    }
+  ],
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "/c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src\\qcommon\\cvar.c",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\cvar-asan.obj"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.530165399890393,
+      "user_cpu_seconds": 0.40625,
+      "kernel_cpu_seconds": 0.25,
+      "cpu_seconds": 0.65625,
+      "peak_working_set_bytes": 30363648,
+      "peak_pagefile_bytes": 22093824,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\compile-cvar.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\compile-cvar.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "/c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src\\qcommon\\md4.c",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\md4-asan.obj"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.3836334999650717,
+      "user_cpu_seconds": 0.15625,
+      "kernel_cpu_seconds": 0.203125,
+      "cpu_seconds": 0.359375,
+      "peak_working_set_bytes": 28377088,
+      "peak_pagefile_bytes": 21811200,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\compile-md4.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\compile-md4.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "/c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src\\qcommon\\unzip.c",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\unzip-asan.obj"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.177970000077039,
+      "user_cpu_seconds": 1.296875,
+      "kernel_cpu_seconds": 0.234375,
+      "cpu_seconds": 1.53125,
+      "peak_working_set_bytes": 38023168,
+      "peak_pagefile_bytes": 31150080,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\compile-unzip.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\compile-unzip.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\cvar-asan.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\cmd.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\md4-asan.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\unzip-asan.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 3.1716756999958307,
+      "user_cpu_seconds": 2.296875,
+      "kernel_cpu_seconds": 0.265625,
+      "cpu_seconds": 2.5625,
+      "peak_working_set_bytes": 37261312,
+      "peak_pagefile_bytes": 30990336,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\test.exe",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.8523840000852942,
+      "user_cpu_seconds": 0.640625,
+      "kernel_cpu_seconds": 0.140625,
+      "cpu_seconds": 0.78125,
+      "peak_working_set_bytes": 30617600,
+      "peak_pagefile_bytes": 312373248,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\vfs-v2-asan\\run.stderr.log"
+    }
+  ],
+  "scope": "Actual complete production files.c + native ZIP/CRT and exact OS list functions; authored mount initialization/temp-memory adapter, no whole Com_Init/Windows/original VFS equivalence",
+  "result": "PASS VFS groups=17 original_resources=3 real_files_ZIP_Cvar_cmd=1 empty_native_authoritative=1 legacy_read_only=1 home_game_writes=1 foreign_locale_filtered=1 localized_directories=PASS availability_count_and_UI_gate=PASS native_PK3_localization=PASS\n",
+  "native_PK3_localization_equivalent": true,
+  "scope_remaining": "full native mount/bootstrap/export/reference policy remain pending",
+  "legacy_unchanged": true
+}

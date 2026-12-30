@@ -1,0 +1,19 @@
+{
+  "status": "NATIVE_COMMAND_QUIT_BOUNDARY_CONFIRMED",
+  "entry": "0x42e970",
+  "registration": {
+    "address": "0x430188",
+    "bytes": 15,
+    "sha256": "c81f4dade0add1d3458412dabf417034cd4748bad5b05289f50cd08bbf44280a",
+    "command": "quit"
+  },
+  "order": [
+    "FS_Shutdown(true) at42ea0b",
+    "loaded clear425800 at42ea13",
+    "referenced clear425840 at42ea18",
+    "Sys_Quit451f20 at42ea1d"
+  ],
+  "port_consumer": "Com_Quit_f normal branch, not log-only Com_Shutdown",
+  "preserved": "recursive-error fast exit; existing client/server shutdown ordering; direct FS_Shutdown retention",
+  "internal_interface": "FS_ClearServerPakMetadata in qcommon.h; no module/syscall/export ABI change"
+}

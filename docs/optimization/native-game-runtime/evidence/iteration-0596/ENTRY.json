@@ -1,0 +1,3680 @@
+{
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "audio": {
+    "first": [
+      1669,
+      112651,
+      118478,
+      39668,
+      "e4ba9182071a98e3"
+    ],
+    "hardware_audibility": false,
+    "last": [
+      42449,
+      46120223,
+      46127316,
+      45585846,
+      "8881fe0e959f1613"
+    ],
+    "pcm_start": 114,
+    "per_stream_pcm_identity": false,
+    "reports": 414,
+    "test_output_only": true,
+    "training_rechecks": {
+      "training_foley_obstacle05": {
+        "client": [
+          10539,
+          215513,
+          2411,
+          "f"
+        ],
+        "drained": [
+          10536,
+          5753126
+        ],
+        "event": [
+          10518,
+          215300,
+          "sounddone",
+          1
+        ],
+        "game": [
+          10366,
+          212850,
+          "training_foley_obstacle05"
+        ],
+        "generation": 228,
+        "owner": 199,
+        "playing": [
+          10368,
+          53155,
+          22050,
+          2411,
+          5692957
+        ],
+        "received": [
+          10367,
+          212970,
+          1
+        ],
+        "sequence": 526
+      },
+      "training_foley_obstacle06": {
+        "client": [
+          10710,
+          219089,
+          2795,
+          "f"
+        ],
+        "drained": [
+          10708,
+          5858087
+        ],
+        "event": [
+          10709,
+          219100,
+          "sounddone",
+          1
+        ],
+        "game": [
+          10542,
+          216300,
+          "training_foley_obstacle06"
+        ],
+        "generation": 228,
+        "owner": 199,
+        "playing": [
+          10544,
+          61622,
+          22050,
+          2795,
+          5786298
+        ],
+        "received": [
+          10543,
+          216305,
+          1
+        ],
+        "sequence": 532
+      }
+    },
+    "training_totals": {
+      "client": 45,
+      "drained": 46,
+      "event": 41,
+      "game": 41,
+      "playing": 48,
+      "received": 48
+    },
+    "verified_training_samples": [
+      {
+        "client": [
+          1784,
+          9463,
+          5451,
+          "f"
+        ],
+        "drained": [
+          1782,
+          250079
+        ],
+        "event": [
+          1783,
+          9500,
+          "sounddone",
+          1
+        ],
+        "game": [
+          1671,
+          4000,
+          "training_foley_start1"
+        ],
+        "generation": 228,
+        "owner": 199,
+        "playing": [
+          1673,
+          120187,
+          22050,
+          5451,
+          117658
+        ],
+        "received": [
+          1672,
+          4094,
+          1
+        ],
+        "sequence": 4
+      },
+      {
+        "client": [
+          3710,
+          59745,
+          4412,
+          "f"
+        ],
+        "drained": [
+          3709,
+          1508075
+        ],
+        "event": [
+          3760,
+          60900,
+          "animscript facesound",
+          1
+        ],
+        "game": [
+          3575,
+          56450,
+          "training_elder1"
+        ],
+        "generation": 1,
+        "owner": 223,
+        "playing": [
+          3577,
+          97279,
+          22050,
+          4412,
+          1401996
+        ],
+        "received": [
+          3576,
+          56562,
+          1
+        ],
+        "sequence": 112
+      },
+      {
+        "client": [
+          3876,
+          62544,
+          1997,
+          "f"
+        ],
+        "drained": [
+          3872,
+          1602693
+        ],
+        "event": [
+          3884,
+          62900,
+          "animscript facesound",
+          1
+        ],
+        "game": [
+          3761,
+          60900,
+          "training_elder2"
+        ],
+        "generation": 1,
+        "owner": 223,
+        "playing": [
+          3763,
+          44031,
+          22050,
+          1997,
+          1547647
+        ],
+        "received": [
+          3762,
+          60945,
+          1
+        ],
+        "sequence": 128
+      }
+    ]
+  },
+  "briefing": {
+    "cues": [
+      {
+        "alias": 1,
+        "completed": 1859000,
+        "completion_line": 40205,
+        "sequence": 2,
+        "started": 1857000,
+        "voice_line": 40200,
+        "woken": 1
+      },
+      {
+        "alias": 2,
+        "completed": 1860900,
+        "completion_line": 40212,
+        "sequence": 3,
+        "started": 1859500,
+        "voice_line": 40206,
+        "woken": 1
+      },
+      {
+        "alias": 3,
+        "completed": 1865800,
+        "completion_line": 40219,
+        "sequence": 5,
+        "started": 1861400,
+        "voice_line": 40213,
+        "woken": 1
+      },
+      {
+        "alias": 4,
+        "completed": 1877450,
+        "completion_line": 40227,
+        "sequence": 7,
+        "started": 1866300,
+        "voice_line": 40220,
+        "woken": 1
+      },
+      {
+        "alias": 5,
+        "completed": 1882500,
+        "completion_line": 40234,
+        "sequence": 9,
+        "started": 1877950,
+        "voice_line": 40228,
+        "woken": 1
+      },
+      {
+        "alias": 6,
+        "completed": 1888750,
+        "completion_line": 40241,
+        "sequence": 11,
+        "started": 1883000,
+        "voice_line": 40235,
+        "woken": 1
+      },
+      {
+        "alias": 7,
+        "completed": 1894850,
+        "completion_line": 40249,
+        "sequence": 12,
+        "started": 1889250,
+        "voice_line": 40242,
+        "woken": 1
+      },
+      {
+        "alias": 10,
+        "completed": 1903800,
+        "completion_line": 40257,
+        "sequence": 14,
+        "started": 1895350,
+        "voice_line": 40250,
+        "woken": 1
+      },
+      {
+        "alias": 11,
+        "completed": 1908400,
+        "completion_line": 40264,
+        "sequence": 17,
+        "started": 1904300,
+        "voice_line": 40258,
+        "woken": 1
+      },
+      {
+        "alias": 12,
+        "completed": 1916350,
+        "completion_line": 40272,
+        "sequence": 18,
+        "started": 1908900,
+        "voice_line": 40265,
+        "woken": 1
+      },
+      {
+        "alias": 13,
+        "completed": 1921150,
+        "completion_line": 40279,
+        "sequence": 20,
+        "started": 1916850,
+        "voice_line": 40273,
+        "woken": 1
+      },
+      {
+        "alias": 14,
+        "completed": 1929800,
+        "completion_line": 40286,
+        "sequence": 22,
+        "started": 1921650,
+        "voice_line": 40280,
+        "woken": 1
+      },
+      {
+        "alias": 15,
+        "completed": 1933200,
+        "completion_line": 40293,
+        "sequence": 23,
+        "started": 1930300,
+        "voice_line": 40288,
+        "woken": 1
+      },
+      {
+        "alias": 16,
+        "completed": 1938400,
+        "completion_line": 40300,
+        "sequence": 25,
+        "started": 1933700,
+        "voice_line": 40294,
+        "woken": 1
+      },
+      {
+        "alias": 17,
+        "completed": 1945950,
+        "completion_line": 40308,
+        "sequence": 26,
+        "started": 1938900,
+        "voice_line": 40301,
+        "woken": 1
+      },
+      {
+        "alias": 18,
+        "completed": 1955600,
+        "completion_line": 40316,
+        "sequence": 28,
+        "started": 1946450,
+        "voice_line": 40309,
+        "woken": 1
+      },
+      {
+        "alias": 19,
+        "completed": 1960300,
+        "completion_line": 40323,
+        "sequence": 29,
+        "started": 1956100,
+        "voice_line": 40317,
+        "woken": 1
+      },
+      {
+        "alias": 20,
+        "completed": 1970150,
+        "completion_line": 40331,
+        "sequence": 31,
+        "started": 1960800,
+        "voice_line": 40324,
+        "woken": 1
+      },
+      {
+        "alias": 21,
+        "completed": 1972750,
+        "completion_line": 40337,
+        "sequence": 33,
+        "started": 1970650,
+        "voice_line": 40332,
+        "woken": 1
+      },
+      {
+        "alias": 22,
+        "completed": 1974250,
+        "completion_line": 40343,
+        "sequence": 34,
+        "started": 1973250,
+        "voice_line": 40338,
+        "woken": 1
+      }
+    ],
+    "deadline": 1975750,
+    "fade": 40344,
+    "fade_time": 1974750,
+    "mixer": [
+      {
+        "client": [
+          40204,
+          1858909,
+          1835,
+          "f"
+        ],
+        "drained": [
+          40203,
+          42345298
+        ],
+        "event": [
+          40205,
+          1859000,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40200,
+          1857000,
+          "us_introbrief_foley1"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40202,
+          40454,
+          22050,
+          1835,
+          42303041
+        ],
+        "received": [
+          40201,
+          1856952,
+          1
+        ],
+        "sequence": 2
+      },
+      {
+        "client": [
+          40211,
+          1860815,
+          1238,
+          "f"
+        ],
+        "drained": [
+          40210,
+          42387212
+        ],
+        "event": [
+          40212,
+          1860900,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40206,
+          1859500,
+          "us_introbrief_foley2"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40208,
+          27283,
+          22050,
+          1238,
+          42357790
+        ],
+        "received": [
+          40207,
+          1859473,
+          1
+        ],
+        "sequence": 3
+      },
+      {
+        "client": [
+          40218,
+          1865704,
+          4182,
+          "f"
+        ],
+        "drained": [
+          40217,
+          42495153
+        ],
+        "event": [
+          40219,
+          1865800,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40213,
+          1861400,
+          "us_introbrief_foley3"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40215,
+          92198,
+          22050,
+          4182,
+          42400168
+        ],
+        "received": [
+          40214,
+          1861400,
+          1
+        ],
+        "sequence": 5
+      },
+      {
+        "client": [
+          40226,
+          1877357,
+          10953,
+          "f"
+        ],
+        "drained": [
+          40225,
+          42751994
+        ],
+        "event": [
+          40227,
+          1877450,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40220,
+          1866300,
+          "us_introbrief_foley4"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40222,
+          241498,
+          22050,
+          10953,
+          42508247
+        ],
+        "received": [
+          40221,
+          1866300,
+          1
+        ],
+        "sequence": 7
+      },
+      {
+        "client": [
+          40233,
+          1882407,
+          4374,
+          "f"
+        ],
+        "drained": [
+          40232,
+          42863312
+        ],
+        "event": [
+          40234,
+          1882500,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40228,
+          1877950,
+          "us_introbrief_foley5"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40230,
+          96431,
+          22050,
+          4374,
+          42765024
+        ],
+        "received": [
+          40229,
+          1877946,
+          1
+        ],
+        "sequence": 9
+      },
+      {
+        "client": [
+          40240,
+          1888687,
+          5611,
+          "f"
+        ],
+        "drained": [
+          40239,
+          43001896
+        ],
+        "event": [
+          40241,
+          1888750,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40235,
+          1883000,
+          "us_introbrief_foley6"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40237,
+          123715,
+          22050,
+          5611,
+          42876265
+        ],
+        "received": [
+          40236,
+          1882995,
+          1
+        ],
+        "sequence": 11
+      },
+      {
+        "client": [
+          40248,
+          1894782,
+          5483,
+          "f"
+        ],
+        "drained": [
+          40247,
+          43136285
+        ],
+        "event": [
+          40249,
+          1894850,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40242,
+          1889250,
+          "us_introbrief_foley7"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40244,
+          120892,
+          22050,
+          5483,
+          43013489
+        ],
+        "received": [
+          40243,
+          1889213,
+          1
+        ],
+        "sequence": 12
+      },
+      {
+        "client": [
+          40256,
+          1903740,
+          8299,
+          "f"
+        ],
+        "drained": [
+          40255,
+          43333780
+        ],
+        "event": [
+          40257,
+          1903800,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40250,
+          1895350,
+          "us_introbrief_foley10"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40252,
+          182985,
+          22050,
+          8299,
+          43148914
+        ],
+        "received": [
+          40251,
+          1895356,
+          1
+        ],
+        "sequence": 14
+      },
+      {
+        "client": [
+          40263,
+          1908332,
+          3958,
+          "f"
+        ],
+        "drained": [
+          40262,
+          43435005
+        ],
+        "event": [
+          40264,
+          1908400,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40258,
+          1904300,
+          "us_introbrief_foley11"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40260,
+          87259,
+          22050,
+          3958,
+          43346064
+        ],
+        "received": [
+          40259,
+          1904294,
+          1
+        ],
+        "sequence": 17
+      },
+      {
+        "client": [
+          40271,
+          1916252,
+          7286,
+          "f"
+        ],
+        "drained": [
+          40270,
+          43609618
+        ],
+        "event": [
+          40272,
+          1916350,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40265,
+          1908900,
+          "us_introbrief_foley12"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40267,
+          160641,
+          22050,
+          7286,
+          43446932
+        ],
+        "received": [
+          40266,
+          1908875,
+          1
+        ],
+        "sequence": 18
+      },
+      {
+        "client": [
+          40278,
+          1921046,
+          4118,
+          "f"
+        ],
+        "drained": [
+          40277,
+          43715314
+        ],
+        "event": [
+          40279,
+          1921150,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40273,
+          1916850,
+          "us_introbrief_foley13"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40275,
+          90787,
+          22050,
+          4118,
+          43622666
+        ],
+        "received": [
+          40274,
+          1916843,
+          1
+        ],
+        "sequence": 20
+      },
+      {
+        "client": [
+          40285,
+          1929719,
+          7979,
+          "f"
+        ],
+        "drained": [
+          40284,
+          43906564
+        ],
+        "event": [
+          40286,
+          1929800,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40280,
+          1921650,
+          "us_introbrief_foley14"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40282,
+          175929,
+          22050,
+          7979,
+          43728606
+        ],
+        "received": [
+          40281,
+          1921649,
+          1
+        ],
+        "sequence": 22
+      },
+      {
+        "client": [
+          40292,
+          1933111,
+          2763,
+          "f"
+        ],
+        "drained": [
+          40291,
+          43981340
+        ],
+        "event": [
+          40293,
+          1933200,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40288,
+          1930300,
+          "us_introbrief_foley15"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40290,
+          60916,
+          22050,
+          2763,
+          43918655
+        ],
+        "received": [
+          40289,
+          1930263,
+          1
+        ],
+        "sequence": 23
+      },
+      {
+        "client": [
+          40299,
+          1938328,
+          4544,
+          "f"
+        ],
+        "drained": [
+          40298,
+          44096438
+        ],
+        "event": [
+          40300,
+          1938400,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40294,
+          1933700,
+          "us_introbrief_foley16"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40296,
+          100195,
+          22050,
+          4544,
+          43994252
+        ],
+        "received": [
+          40295,
+          1933689,
+          1
+        ],
+        "sequence": 25
+      },
+      {
+        "client": [
+          40307,
+          1945848,
+          6859,
+          "f"
+        ],
+        "drained": [
+          40306,
+          44262187
+        ],
+        "event": [
+          40308,
+          1945950,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40301,
+          1938900,
+          "us_introbrief_foley17"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40303,
+          151233,
+          22050,
+          6859,
+          44108602
+        ],
+        "received": [
+          40302,
+          1938878,
+          1
+        ],
+        "sequence": 26
+      },
+      {
+        "client": [
+          40315,
+          1955519,
+          8971,
+          "f"
+        ],
+        "drained": [
+          40314,
+          44475332
+        ],
+        "event": [
+          40316,
+          1955600,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40309,
+          1946450,
+          "us_introbrief_foley18"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40311,
+          197803,
+          22050,
+          8971,
+          44275363
+        ],
+        "received": [
+          40310,
+          1946444,
+          1
+        ],
+        "sequence": 28
+      },
+      {
+        "client": [
+          40322,
+          1960211,
+          4032,
+          "f"
+        ],
+        "drained": [
+          40321,
+          44578826
+        ],
+        "event": [
+          40323,
+          1960300,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40317,
+          1956100,
+          "us_introbrief_foley19"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40319,
+          88905,
+          22050,
+          4032,
+          44487562
+        ],
+        "received": [
+          40318,
+          1956072,
+          1
+        ],
+        "sequence": 29
+      },
+      {
+        "client": [
+          40330,
+          1970076,
+          9152,
+          "f"
+        ],
+        "drained": [
+          40329,
+          44796458
+        ],
+        "event": [
+          40331,
+          1970150,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40324,
+          1960800,
+          "us_introbrief_foley20"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40326,
+          201801,
+          22050,
+          9152,
+          44592151
+        ],
+        "received": [
+          40325,
+          1960808,
+          1
+        ],
+        "sequence": 31
+      },
+      {
+        "client": [
+          40336,
+          1972664,
+          1942,
+          "f"
+        ],
+        "drained": [
+          40335,
+          44853550
+        ],
+        "event": [
+          40337,
+          1972750,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40332,
+          1970650,
+          "us_introbrief_foley21"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40334,
+          42806,
+          22050,
+          1942,
+          44809110
+        ],
+        "received": [
+          40333,
+          1970649,
+          1
+        ],
+        "sequence": 33
+      },
+      {
+        "client": [
+          40342,
+          1974145,
+          832,
+          "f"
+        ],
+        "drained": [
+          40341,
+          44886194
+        ],
+        "event": [
+          40343,
+          1974250,
+          "sounddone",
+          1
+        ],
+        "game": [
+          40338,
+          1973250,
+          "us_introbrief_foley22"
+        ],
+        "generation": 1,
+        "owner": 0,
+        "playing": [
+          40340,
+          18345,
+          22050,
+          832,
+          44865943
+        ],
+        "received": [
+          40339,
+          1973223,
+          1
+        ],
+        "sequence": 34
+      }
+    ],
+    "prepared": 39836,
+    "queued": 40346,
+    "totals": {
+      "client": 20,
+      "drained": 20,
+      "event": 20,
+      "game": 20,
+      "playing": 20,
+      "received": 20
+    },
+    "transfer_time": 1975800
+  },
+  "candidate_build": "iteration-0594",
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "complete_trios": 5,
+  "completed_training": true,
+  "course_recovery": [
+    {
+      "events": 0,
+      "hint": 0,
+      "item": 0,
+      "line": 12473,
+      "pitch": -0.434,
+      "seq": 612,
+      "snap": 266650,
+      "value": 0,
+      "xyz": [
+        4657.87,
+        -5753.71,
+        -60.87
+      ],
+      "yaw": -0.593
+    },
+    {
+      "command_log": "course-exit",
+      "events": 0,
+      "hint": 0,
+      "item": 0,
+      "line": 12878,
+      "pitch": -0.434,
+      "seq": 635,
+      "snap": 295450,
+      "stopped": true,
+      "value": 0,
+      "xyz": [
+        4657.88,
+        -5789.36,
+        -60.87
+      ],
+      "yaw": -86.385
+    },
+    {
+      "command_log": "course-north",
+      "events": 0,
+      "hint": 0,
+      "item": 0,
+      "line": 13500,
+      "pitch": -0.434,
+      "seq": 671,
+      "snap": 334550,
+      "stopped": false,
+      "value": 0,
+      "xyz": [
+        4657.45,
+        -5738.83,
+        -60.87
+      ],
+      "yaw": -81.519
+    },
+    {
+      "command_log": "course-passage",
+      "events": 1,
+      "hint": 0,
+      "item": 0,
+      "line": 13736,
+      "pitch": -0.434,
+      "seq": 684,
+      "snap": 355700,
+      "stopped": false,
+      "value": 0,
+      "xyz": [
+        4725.23,
+        -5743.28,
+        -60.87
+      ],
+      "yaw": -3.757
+    },
+    {
+      "command_log": "course-last",
+      "events": 2,
+      "hint": 0,
+      "item": 0,
+      "line": 13981,
+      "pitch": -0.434,
+      "seq": 698,
+      "snap": 375950,
+      "stopped": false,
+      "value": 0,
+      "xyz": [
+        4776.77,
+        -5886.12,
+        -61.54
+      ],
+      "yaw": -70.164
+    }
+  ],
+  "down_ladder_event_actors": 7,
+  "driver_first": [
+    [
+      "gate",
+      0
+    ],
+    [
+      "course",
+      1
+    ]
+  ],
+  "driver_outputs": 56,
+  "driver_second": [
+    [
+      "carbine",
+      0
+    ],
+    [
+      "rifle",
+      0
+    ],
+    [
+      "smg",
+      0
+    ],
+    [
+      "grenade-entry",
+      0
+    ],
+    [
+      "grenade-rack",
+      0
+    ],
+    [
+      "grenade-two",
+      0
+    ],
+    [
+      "grenade-approach",
+      0
+    ],
+    [
+      "grenade-far",
+      0
+    ],
+    [
+      "charge",
+      1
+    ]
+  ],
+  "driver_third": [
+    [
+      "charge",
+      0
+    ],
+    [
+      "exit",
+      1
+    ]
+  ],
+  "exit_recovery": [
+    {
+      "events": 0,
+      "hint": 0,
+      "item": 12,
+      "line": 37069,
+      "pitch": -0.555,
+      "seq": 2063,
+      "snap": 1695150,
+      "value": 0,
+      "xyz": [
+        4977.1,
+        -6769.19,
+        -66.87
+      ],
+      "yaw": 84.172
+    },
+    {
+      "command_log": "exit-east-1",
+      "events": 0,
+      "hint": 0,
+      "item": 12,
+      "line": 37220,
+      "pitch": -0.555,
+      "seq": 2072,
+      "snap": 1718900,
+      "stopped": false,
+      "value": 0,
+      "xyz": [
+        4945.45,
+        -6800.64,
+        -69.8
+      ],
+      "yaw": -135.45
+    },
+    {
+      "command_log": "exit-east-2",
+      "events": 0,
+      "hint": 0,
+      "item": 12,
+      "line": 37468,
+      "pitch": -0.555,
+      "seq": 2087,
+      "snap": 1734150,
+      "stopped": true,
+      "value": 0,
+      "xyz": [
+        4939.12,
+        -6845.0,
+        -70.44
+      ],
+      "yaw": -168.206
+    },
+    {
+      "command_log": "exit-east-3",
+      "events": 0,
+      "hint": 0,
+      "item": 12,
+      "line": 38013,
+      "pitch": -0.555,
+      "seq": 2120,
+      "snap": 1760900,
+      "stopped": true,
+      "value": 0,
+      "xyz": [
+        4961.75,
+        -6846.91,
+        -68.01
+      ],
+      "yaw": -85.82
+    },
+    {
+      "command_log": "exit-west-1",
+      "events": 0,
+      "hint": 0,
+      "item": 12,
+      "line": 38246,
+      "pitch": -0.555,
+      "seq": 2134,
+      "snap": 1786700,
+      "stopped": false,
+      "value": 0,
+      "xyz": [
+        4939.12,
+        -6807.68,
+        -70.46
+      ],
+      "yaw": 128.051
+    },
+    {
+      "command_log": "exit-west-2",
+      "events": 0,
+      "hint": 0,
+      "item": 12,
+      "line": 38411,
+      "pitch": -0.555,
+      "seq": 2144,
+      "snap": 1799000,
+      "stopped": false,
+      "value": 0,
+      "xyz": [
+        4894.22,
+        -6814.5,
+        -76.61
+      ],
+      "yaw": -167.13
+    },
+    {
+      "command_log": "exit-west-3",
+      "events": 0,
+      "hint": 0,
+      "item": 12,
+      "line": 38577,
+      "pitch": -0.555,
+      "seq": 2154,
+      "snap": 1813250,
+      "stopped": false,
+      "value": 0,
+      "xyz": [
+        4877.67,
+        -6851.63,
+        -80.28
+      ],
+      "yaw": -115.076
+    }
+  ],
+  "experiment": "E0598",
+  "failed": {
+    "adjacent_client_snapshot": 1983150,
+    "field": "target",
+    "first_failure_ms_unknown": true,
+    "function": "preSpawnAlive",
+    "log_line": 42327,
+    "owner_error": 42329,
+    "script": "maps/pathfinder.gsc",
+    "script_line": 2519,
+    "server_shutdown": 42331,
+    "value_is_literal_string": true
+  },
+  "full_progression": false,
+  "landings": 21,
+  "last_sample_after_shutdown": "uix86.dll",
+  "maps": [
+    "training",
+    "us_intro",
+    "pathfinder"
+  ],
+  "module_observations": 6,
+  "natural_entry": true,
+  "natural_entry_only": true,
+  "ninth": {
+    "completed": [
+      31425,
+      1724
+    ],
+    "events": [
+      [
+        27844,
+        184,
+        1,
+        1
+      ],
+      [
+        30904,
+        185,
+        1,
+        0
+      ],
+      [
+        31409,
+        186,
+        1,
+        0
+      ]
+    ],
+    "recovered_at": [
+      {
+        "command_log": "nine-bridge-1",
+        "events": 0,
+        "hint": 27,
+        "item": 14,
+        "line": 29498,
+        "pitch": 0.527,
+        "seq": 1609,
+        "snap": 1418550,
+        "stopped": false,
+        "value": 29,
+        "xyz": [
+          5064.61,
+          -7930.6,
+          -66.14
+        ],
+        "yaw": -179.995
+      },
+      {
+        "command_log": "nine-bridge-2",
+        "events": 0,
+        "hint": 0,
+        "item": 14,
+        "line": 29992,
+        "pitch": 0.527,
+        "seq": 1639,
+        "snap": 1439550,
+        "stopped": false,
+        "value": 0,
+        "xyz": [
+          5075.21,
+          -7901.07,
+          -66.05
+        ],
+        "yaw": -109.655
+      },
+      {
+        "command_log": "nine-bridge-3",
+        "events": 0,
+        "hint": 27,
+        "item": 14,
+        "line": 30142,
+        "pitch": 0.527,
+        "seq": 1648,
+        "snap": 1452550,
+        "stopped": false,
+        "value": 29,
+        "xyz": [
+          5051.12,
+          -7895.85,
+          -66.61
+        ],
+        "yaw": 164.301
+      }
+    ],
+    "stopped_at": {
+      "command_log": "nine-return",
+      "events": 0,
+      "hint": 0,
+      "item": 14,
+      "line": 28459,
+      "pitch": 0.527,
+      "seq": 1546,
+      "snap": 1369800,
+      "stopped": true,
+      "value": 0,
+      "xyz": [
+        5049.61,
+        -7931.12,
+        -66.47
+      ],
+      "yaw": 88.797
+    }
+  },
+  "original_roots": {
+    "maps/pathfinder.gsc": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+    "maps/training.gsc": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+    "maps/us_intro.gsc": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894"
+  },
+  "parent": "17dbda62073b56958489f2115c84062816f0a82d",
+  "pathfinder": {
+    "ambience_refused": 42293,
+    "client_observer": {
+      "bytes": 73749,
+      "sha256": "4bae3e985dcf3cc7e6b79143472785205b56ae7d1e4c5bc370334175ce821333"
+    },
+    "comparison_with_retail": false,
+    "complete_pathfinder": false,
+    "fog": 42093,
+    "fx_refusals": 14,
+    "late_owners_line": 42062,
+    "level_script": 42078,
+    "loader": {
+      "bytes": 45878,
+      "sha256": "b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff"
+    },
+    "loader_first": 42063,
+    "loader_last": 42077,
+    "loader_star_size": 5,
+    "moving_commands": 28,
+    "objective": "PATHFINDER_OBJ0",
+    "ordered": [
+      40434,
+      40441,
+      41277,
+      41279,
+      41280,
+      41281,
+      41282,
+      41286,
+      42057,
+      42061
+    ],
+    "ordinals": 782,
+    "origin_present": true,
+    "owners_dynamic_links_traces_blocked_tick": [
+      536,
+      3,
+      5655,
+      16965,
+      20,
+      1976750
+    ],
+    "pixels_read_back": false,
+    "post_draw": [
+      {
+        "cmd": 1976650,
+        "flight": 0,
+        "fog": 1,
+        "frame": 1,
+        "key": 1,
+        "line": 42292,
+        "n": 1,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1977850,
+        "state": 4,
+        "time": 1977850,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1976900,
+        "flight": 0,
+        "fog": 1,
+        "frame": 2,
+        "key": 1,
+        "line": 42294,
+        "n": 2,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1978050,
+        "state": 4,
+        "time": 1978050,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1977850,
+        "flight": 0,
+        "fog": 1,
+        "frame": 3,
+        "key": 1,
+        "line": 42295,
+        "n": 3,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1978150,
+        "state": 4,
+        "time": 1978156,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1978050,
+        "flight": 0,
+        "fog": 1,
+        "frame": 4,
+        "key": 1,
+        "line": 42296,
+        "n": 4,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1978200,
+        "state": 4,
+        "time": 1978227,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1978156,
+        "flight": 0,
+        "fog": 1,
+        "frame": 5,
+        "key": 1,
+        "line": 42297,
+        "n": 5,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1978300,
+        "state": 4,
+        "time": 1978312,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1978312,
+        "flight": 0,
+        "fog": 1,
+        "frame": 7,
+        "key": 1,
+        "line": 42298,
+        "n": 6,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1978450,
+        "state": 4,
+        "time": 1978465,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1978382,
+        "flight": 0,
+        "fog": 1,
+        "frame": 8,
+        "key": 1,
+        "line": 42299,
+        "n": 7,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1978650,
+        "state": 4,
+        "time": 1978663,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1978465,
+        "flight": 0,
+        "fog": 1,
+        "frame": 9,
+        "key": 1,
+        "line": 42300,
+        "n": 8,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1978850,
+        "state": 4,
+        "time": 1978861,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1978861,
+        "flight": 0,
+        "fog": 1,
+        "frame": 11,
+        "key": 1,
+        "line": 42301,
+        "n": 9,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1978950,
+        "state": 4,
+        "time": 1978966,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1978921,
+        "flight": 0,
+        "fog": 1,
+        "frame": 12,
+        "key": 1,
+        "line": 42302,
+        "n": 10,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1979000,
+        "state": 4,
+        "time": 1979006,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1979006,
+        "flight": 0,
+        "fog": 1,
+        "frame": 14,
+        "key": 1,
+        "line": 42303,
+        "n": 11,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1979100,
+        "state": 4,
+        "time": 1979100,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1979049,
+        "flight": 0,
+        "fog": 1,
+        "frame": 16,
+        "key": 1,
+        "line": 42304,
+        "n": 12,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1979200,
+        "state": 4,
+        "time": 1979241,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1979175,
+        "flight": 0,
+        "fog": 1,
+        "frame": 17,
+        "key": 1,
+        "line": 42305,
+        "n": 13,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1979300,
+        "state": 4,
+        "time": 1979302,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1979241,
+        "flight": 0,
+        "fog": 1,
+        "frame": 19,
+        "key": 1,
+        "line": 42306,
+        "n": 14,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1979400,
+        "state": 4,
+        "time": 1979415,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1979302,
+        "flight": 0,
+        "fog": 1,
+        "frame": 20,
+        "key": 1,
+        "line": 42307,
+        "n": 15,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1979450,
+        "state": 4,
+        "time": 1979466,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1979367,
+        "flight": 0,
+        "fog": 1,
+        "frame": 21,
+        "key": 1,
+        "line": 42308,
+        "n": 16,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1979500,
+        "state": 4,
+        "time": 1979518,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1979568,
+        "flight": 0,
+        "fog": 1,
+        "frame": 25,
+        "key": 1,
+        "line": 42313,
+        "n": 17,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1979750,
+        "state": 4,
+        "time": 1979794,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1979871,
+        "flight": 0,
+        "fog": 1,
+        "frame": 28,
+        "key": 1,
+        "line": 42314,
+        "n": 18,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1980000,
+        "state": 4,
+        "time": 1980011,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1980081,
+        "flight": 0,
+        "fog": 1,
+        "frame": 31,
+        "key": 1,
+        "line": 42316,
+        "n": 19,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1980350,
+        "state": 4,
+        "time": 1980356,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1980487,
+        "flight": 0,
+        "fog": 1,
+        "frame": 36,
+        "key": 1,
+        "line": 42317,
+        "n": 20,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1980650,
+        "state": 4,
+        "time": 1980697,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1980783,
+        "flight": 0,
+        "fog": 1,
+        "frame": 39,
+        "key": 1,
+        "line": 42318,
+        "n": 21,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1981000,
+        "state": 4,
+        "time": 1981004,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1981085,
+        "flight": 0,
+        "fog": 1,
+        "frame": 43,
+        "key": 1,
+        "line": 42319,
+        "n": 22,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1981250,
+        "state": 4,
+        "time": 1981288,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1981349,
+        "flight": 0,
+        "fog": 1,
+        "frame": 47,
+        "key": 1,
+        "line": 42320,
+        "n": 23,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1981500,
+        "state": 4,
+        "time": 1981536,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1981596,
+        "flight": 0,
+        "fog": 1,
+        "frame": 51,
+        "key": 1,
+        "line": 42321,
+        "n": 24,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1981750,
+        "state": 4,
+        "time": 1981924,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1981924,
+        "flight": 0,
+        "fog": 1,
+        "frame": 53,
+        "key": 1,
+        "line": 42322,
+        "n": 25,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1982100,
+        "state": 4,
+        "time": 1982104,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1982240,
+        "flight": 0,
+        "fog": 1,
+        "frame": 57,
+        "key": 1,
+        "line": 42323,
+        "n": 26,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1982400,
+        "state": 4,
+        "time": 1982409,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1982490,
+        "flight": 0,
+        "fog": 1,
+        "frame": 61,
+        "key": 1,
+        "line": 42324,
+        "n": 27,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1982650,
+        "state": 4,
+        "time": 1982722,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1982722,
+        "flight": 0,
+        "fog": 1,
+        "frame": 63,
+        "key": 1,
+        "line": 42325,
+        "n": 28,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1982900,
+        "state": 4,
+        "time": 1982907,
+        "ui": 0,
+        "vehicles": 0
+      },
+      {
+        "cmd": 1982969,
+        "flight": 0,
+        "fog": 1,
+        "frame": 67,
+        "key": 1,
+        "line": 42326,
+        "n": 29,
+        "org": 1,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "slot": -1,
+        "snap": 1983150,
+        "state": 4,
+        "time": 1983224,
+        "ui": 0,
+        "vehicles": 0
+      }
+    ],
+    "save_refusals": 3,
+    "server_vehicle_unmeasured": true,
+    "snapshots": 29,
+    "stable_start": false,
+    "start_line": 42099,
+    "start_ms": 1976750,
+    "state": 4,
+    "stock_start": 42288,
+    "vehicle_catalog": 41270,
+    "vehicle_in_snapshot": false
+  },
+  "performance_measured": false,
+  "placed_course_actors": [
+    {
+      "dive_starts": [
+        4068,
+        4215,
+        4360
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4602,
+          73200
+        ],
+        "16": [
+          5063,
+          83700
+        ],
+        "17": [
+          5415,
+          92150
+        ],
+        "21": [
+          5948,
+          103900
+        ],
+        "24": [
+          6254,
+          109100
+        ]
+      },
+      "ladder_down": [
+        6018
+      ],
+      "landings": [
+        4165,
+        4291,
+        4424
+      ],
+      "placed": 1504,
+      "route_count": 19,
+      "slot": 141
+    },
+    {
+      "dive_starts": [
+        4202,
+        4349,
+        4493
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4721,
+          75500
+        ],
+        "16": [
+          5156,
+          86000
+        ],
+        "17": [
+          5516,
+          94450
+        ],
+        "21": [
+          6095,
+          106850
+        ],
+        "24": [
+          6444,
+          112200
+        ]
+      },
+      "ladder_down": [
+        6145
+      ],
+      "landings": [
+        4269,
+        4402,
+        4605
+      ],
+      "placed": 1508,
+      "route_count": 19,
+      "slot": 220
+    },
+    {
+      "dive_starts": [
+        4229,
+        4382,
+        4614
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4813,
+          77950
+        ],
+        "16": [
+          5246,
+          88450
+        ],
+        "17": [
+          5673,
+          96900
+        ],
+        "21": [
+          6256,
+          109150
+        ],
+        "24": [
+          6469,
+          113250
+        ]
+      },
+      "ladder_down": [
+        6330
+      ],
+      "landings": [
+        4350,
+        4518,
+        4666
+      ],
+      "placed": 1502,
+      "route_count": 19,
+      "slot": 221
+    },
+    {
+      "dive_starts": [
+        4195,
+        4356,
+        4542
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4730,
+          76350
+        ],
+        "16": [
+          5210,
+          86850
+        ],
+        "17": [
+          5586,
+          95300
+        ],
+        "21": [
+          6102,
+          106950
+        ],
+        "24": [
+          6372,
+          111050
+        ]
+      },
+      "ladder_down": [
+        6150
+      ],
+      "landings": [
+        4265,
+        4421,
+        4621
+      ],
+      "placed": 1512,
+      "route_count": 19,
+      "slot": 222
+    },
+    {
+      "dive_starts": [
+        4194,
+        4345,
+        4513
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4724,
+          75650
+        ],
+        "16": [
+          5158,
+          86150
+        ],
+        "17": [
+          5534,
+          94600
+        ],
+        "21": [
+          6060,
+          106500
+        ],
+        "24": [
+          6360,
+          110550
+        ]
+      },
+      "ladder_down": [
+        6138
+      ],
+      "landings": [
+        4263,
+        4399,
+        4608
+      ],
+      "placed": 1500,
+      "route_count": 19,
+      "slot": 223
+    },
+    {
+      "dive_starts": [
+        4207,
+        4364,
+        4560
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4728,
+          76300
+        ],
+        "16": [
+          5208,
+          86800
+        ],
+        "17": [
+          5585,
+          95300
+        ],
+        "21": [
+          6100,
+          106950
+        ],
+        "24": [
+          6443,
+          112200
+        ]
+      },
+      "ladder_down": [
+        6148
+      ],
+      "landings": [
+        4272,
+        4427,
+        4624
+      ],
+      "placed": 1506,
+      "route_count": 19,
+      "slot": 224
+    },
+    {
+      "dive_starts": [
+        4124,
+        4230,
+        4378
+      ],
+      "generation": 1,
+      "key_notifications": {
+        "15": [
+          4627,
+          73900
+        ],
+        "16": [
+          5115,
+          84400
+        ],
+        "17": [
+          5481,
+          92850
+        ],
+        "21": [
+          6000,
+          104450
+        ],
+        "24": [
+          6311,
+          109750
+        ]
+      },
+      "ladder_down": [
+        6038
+      ],
+      "landings": [
+        4203,
+        4340,
+        4485
+      ],
+      "placed": 1510,
+      "route_count": 19,
+      "slot": 225
+    }
+  ],
+  "previous_update_prone_refusal_repeated": false,
+  "private_hashes": {
+    "console.log": {
+      "bytes": 3318361,
+      "sha256": "bb05966b05d00ce7960bdfb3c38d0d7bc9d8c1db1fb4589cb41f931e3b875e8a"
+    },
+    "driver-course-exit.err": {
+      "bytes": 806,
+      "sha256": "c224619f771626531a5d310eb5ae1c488faf2331f4dd58ef0e9a48580617538f"
+    },
+    "driver-course-exit.txt": {
+      "bytes": 3833,
+      "sha256": "9939b759ee5566c907454619fa80fdd8867ec5223708d847ab655097043cc03a"
+    },
+    "driver-course-last.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-course-last.txt": {
+      "bytes": 2340,
+      "sha256": "b2404be818862bd77c547ede19561f642ec312abcd31bdbc1d00e9502f50b4b6"
+    },
+    "driver-course-north.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-course-north.txt": {
+      "bytes": 5945,
+      "sha256": "8bf08518e4f99141b969340b5848c7e378d7f1b0695e79fd584dd7b9c78d4f11"
+    },
+    "driver-course-passage.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-course-passage.txt": {
+      "bytes": 2120,
+      "sha256": "60254795f38b5144955f4d7b2a53185b95f47a49e297791626f737169532c378"
+    },
+    "driver-course-rest.err": {
+      "bytes": 537,
+      "sha256": "b0e72a415b094e033ff53ec6905a65fd9b00c531122b6c346527ea7c04817b67"
+    },
+    "driver-course-rest.txt": {
+      "bytes": 23376,
+      "sha256": "2dc38e5ba10e98656e8a3429c30c371f0b32f164cd13475859c8ae804b3007ed"
+    },
+    "driver-exit-east-1.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-exit-east-1.txt": {
+      "bytes": 1297,
+      "sha256": "834aca7c35ab87babfdd59b61042b7f9331aa791196cc125caacbe533471c6fa"
+    },
+    "driver-exit-east-2.err": {
+      "bytes": 805,
+      "sha256": "9032ce70775119a5585e8668d5b8fb7295e551f3fb17d4f83b0470fc6231f3b0"
+    },
+    "driver-exit-east-2.txt": {
+      "bytes": 2167,
+      "sha256": "9b253985da3ca7170ec8d1db7c3197ae895af9b3b1238207d0d553a357d5ba4f"
+    },
+    "driver-exit-east-3.err": {
+      "bytes": 806,
+      "sha256": "ed4c56aeeb3a1c200bbb8688fbe7cc6015df823cbd0cc30b2a3ad756c931ec8d"
+    },
+    "driver-exit-east-3.txt": {
+      "bytes": 4760,
+      "sha256": "4d870308b754db99b0e8d9ea08748a248c2abc1459bf337bd0767bba3cc48634"
+    },
+    "driver-exit-tower.err": {
+      "bytes": 936,
+      "sha256": "358060cff9a53625881a1fec9f56400ae759f35bda30df4ef48ad30d16946431"
+    },
+    "driver-exit-tower.txt": {
+      "bytes": 10584,
+      "sha256": "afb4adf9b29c265cf6269a703410e567a8040ff1fac3bb21b06c6bbd93da2fb0"
+    },
+    "driver-exit-west-1.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-exit-west-1.txt": {
+      "bytes": 2167,
+      "sha256": "a3f51f46d50edd24b55173035413b7d7a9e31027daa8512a6692974091fdfa01"
+    },
+    "driver-exit-west-2.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-exit-west-2.txt": {
+      "bytes": 1519,
+      "sha256": "041ac64a94f8a671c2f42778804da5ee5dde22086e313b6b0c994c5d4c9a2022"
+    },
+    "driver-exit-west-3.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-exit-west-3.txt": {
+      "bytes": 1519,
+      "sha256": "329703fda0a506b75437f6e91d01eb041cb14adb19a1675dc5543bbdbf54be01"
+    },
+    "driver-first.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-first.txt": {
+      "bytes": 138,
+      "sha256": "fa6404b5ce54694e8140d3cc428df7ac0240c7a49756699fe699147d5f9c61a5"
+    },
+    "driver-goal-nine.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-goal-nine.txt": {
+      "bytes": 216,
+      "sha256": "f8b3c8496d6e72e6ef33223d9223e6d8eaaea8c5a2bd8b7b7b3a7a0f5af0d3cf"
+    },
+    "driver-nine-bridge-1.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-nine-bridge-1.txt": {
+      "bytes": 8992,
+      "sha256": "11fe51798aebbed63ac1742090de81a12c48113fe408dc9413e5dfa45cb140d4"
+    },
+    "driver-nine-bridge-2.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-nine-bridge-2.txt": {
+      "bytes": 4293,
+      "sha256": "af92823c90a8fb6058d7ff00e52a4e3df5c3525e448c26bbf610b327cd2e749b"
+    },
+    "driver-nine-bridge-3.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-nine-bridge-3.txt": {
+      "bytes": 1293,
+      "sha256": "bfba55324b078dc695e6f85d31e5edbabb78f691dcc4c764fad8ca5a187c72c6"
+    },
+    "driver-nine-prompt.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-nine-prompt.txt": {
+      "bytes": 215,
+      "sha256": "a15a83f190f8547364e5b6b37eaaa0365fb3cd14bbcec79f50d4d0a14f121d3b"
+    },
+    "driver-nine-replay-a.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-nine-replay-a.txt": {
+      "bytes": 2400,
+      "sha256": "5fda9c22b7193b6eb96ee8fbb9837c29c9cc82f05e5b12fa11ac9d9bd58b80cd"
+    },
+    "driver-nine-replay-b.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-nine-replay-b.txt": {
+      "bytes": 6490,
+      "sha256": "34bbc5cb8e9209f267087c8516f2f19669b0ab6c503fb290877d5e9f847facd4"
+    },
+    "driver-nine-replay-c.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-nine-replay-c.txt": {
+      "bytes": 4791,
+      "sha256": "e0757ce0a779d64b05b2fdb56f6e64fd2a7c012d84a6773229f4bc9c25913e3b"
+    },
+    "driver-nine-return.err": {
+      "bytes": 806,
+      "sha256": "11119b6cbc995afd37d37ae76f07c28f5e0bf71c4d3512d9b944d51320f903d7"
+    },
+    "driver-nine-return.txt": {
+      "bytes": 5354,
+      "sha256": "c49dbc0291d1e7abe919a8385628f9eee76daed634731be10b20098edfd4bd42"
+    },
+    "driver-nine-step.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-nine-step.txt": {
+      "bytes": 433,
+      "sha256": "1a494d8f61f083aaf57dee06c7478b601c0e9796fcbd5e2d58135e1338ba2edb"
+    },
+    "driver-second.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-second.txt": {
+      "bytes": 699,
+      "sha256": "f73b9ac4388ddefcf9e323e587dd11a7e07992fbef06a75c35f46aabb004fc9c"
+    },
+    "driver-table-interact.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-table-interact.txt": {
+      "bytes": 210,
+      "sha256": "426287e98ce543b513a16a1506b2ea0b1ccea78024b4302fc5621c4c2f996496"
+    },
+    "driver-table-look-flat.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-table-look-flat.txt": {
+      "bytes": 849,
+      "sha256": "54540f2e5664af940452bd387608cfb3efa856e9e3335650909bb19e1bb3dc00"
+    },
+    "driver-table-look.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-table-look.txt": {
+      "bytes": 1069,
+      "sha256": "98e50e982fd2bd7641c961a2aace41b76419d0571176c16a55ee6c9d27c73da9"
+    },
+    "driver-third.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-third.txt": {
+      "bytes": 138,
+      "sha256": "874ee8c33cc3cbccfd6090bf66203d999a13e8b001fb6eecb4c1387787011bf3"
+    },
+    "e0598-natural-pcm-carbine.log": {
+      "bytes": 16867,
+      "sha256": "83f526a1adf2e609167c8c9d842c6abbe50e1b8e0ee5e2acaa7c4b947c72379a"
+    },
+    "e0598-natural-pcm-charge.log": {
+      "bytes": 41609,
+      "sha256": "a9ae0c03a8320839879d69ad16201d9dbbb998b253245c47eafb2fbfb98677d0"
+    },
+    "e0598-natural-pcm-course.log": {
+      "bytes": 83978,
+      "sha256": "9d9003c864c4544cf0921a48c899fc14ef843612c7538ff38f8e67d0e69172c3"
+    },
+    "e0598-natural-pcm-exit.log": {
+      "bytes": 10995,
+      "sha256": "61d1c27e463609a67b5db2cd69dc4ddcc7b37c45a1cc1678b7421170b3e0c6d6"
+    },
+    "e0598-natural-pcm-gate.log": {
+      "bytes": 17507,
+      "sha256": "3cdbabb2b8f0d2676c9b4c9e0a6ee36edf20899daf4698c0a8d244565ae813b6"
+    },
+    "e0598-natural-pcm-grenade-approach.log": {
+      "bytes": 2785,
+      "sha256": "5c42735ae01f304dcfe8a5b6502932c1dd594b91949ade2ad9758ebf8526fe89"
+    },
+    "e0598-natural-pcm-grenade-entry.log": {
+      "bytes": 9669,
+      "sha256": "0763659a452dc79414761d1d6033abb01b1cc1b44d15e8a4c9509642121c3dc4"
+    },
+    "e0598-natural-pcm-grenade-far.log": {
+      "bytes": 1831,
+      "sha256": "3dc3a4114ea8b51a996eb7d6f09892ad80530dc50c1cae14934387da4490db7b"
+    },
+    "e0598-natural-pcm-grenade-rack.log": {
+      "bytes": 3918,
+      "sha256": "6b88434749876927e28894f45aee9c805a23aad00391910afdbbefe4701880a2"
+    },
+    "e0598-natural-pcm-grenade-two.log": {
+      "bytes": 3233,
+      "sha256": "79c392c57518eef5833873284ce6381ad97dec4cc5940f9ae89d08854721b47c"
+    },
+    "e0598-natural-pcm-rifle.log": {
+      "bytes": 38563,
+      "sha256": "b4c98980c4f5712479458da7c03f74d63f4c6f2189712ffe80a82e63ce13d1bd"
+    },
+    "e0598-natural-pcm-smg.log": {
+      "bytes": 22621,
+      "sha256": "bf36e63c5623acddc67bb0b860f57aaba27c04ea9a02784046e5a5cbd6193825"
+    },
+    "exit_tower.py": {
+      "bytes": 434,
+      "sha256": "c6a1826dac14cab8bbfd0fb8cdd143da564b7b22a80a1e17b846c839038950bf"
+    },
+    "inputs.json": {
+      "bytes": 2606,
+      "sha256": "e0805d38859c21806aa6bd2dcebe72d0525e8a56b2d997afecdf00528164a541"
+    },
+    "plan.txt": {
+      "bytes": 11822,
+      "sha256": "8e650ea5b137ca711ad09812060b4ee0a9f382f306837e30a7acf2344bf06b0a"
+    },
+    "report.json": {
+      "bytes": 33830,
+      "sha256": "c26c42e606f37244aab6f0ca290bc73968edef20c5198f00b205af3725b03530"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "throw_precisely.py": {
+      "bytes": 597,
+      "sha256": "5607cd1e197297c1ba0cbef816e6c5b1f6b5839516dbfb5b1b35f2b20531276d"
+    }
+  },
+  "private_preview": {
+    "bytes": 5548676,
+    "name": "CODPORT-SP-E0596-Proton-Windows-x86.zip",
+    "sha256": "bf53eb9ef0c5e21faf160e42a0d9f68a7f2f9c99eb70fd34199e68f938b6e2ce"
+  },
+  "prone_clip_restarts_measured": false,
+  "reaped": true,
+  "route_after_last_goal": {
+    "driver_timed_out_waiting_for": 2225,
+    "last_training_seq": 2224,
+    "training_only": true
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2056192,
+      "sha256": "1efbb0cae1d65d26372e3114634cbc29ff1c6936ca108e5e8c6676d7e63a67cc"
+    },
+    "cgamex86.dll": {
+      "bytes": 1230848,
+      "sha256": "bb31411a98f4c3ff9fa32d067703944702e1b339c8652cb014d94e730cc7ce67"
+    },
+    "qagamex86.dll": {
+      "bytes": 4534272,
+      "sha256": "65c12b8aa298387785e4f952ac1683769d112d0e6e4f050868b3a2cd26670008"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "226b954f542a9e5aa9f5d9bc4725a5641fdb8d4a78c4e0159c75918c8fc04fb5"
+    }
+  },
+  "source_set": {
+    "bytes": 247062,
+    "sha256": "66d7d8f84208f508b52ba672c0aa5e038b9d8c2f660f68ee743e5d0ec51877b5"
+  },
+  "starts": [
+    [
+      1495,
+      950
+    ],
+    [
+      40195,
+      1856000
+    ],
+    [
+      42099,
+      1976750
+    ]
+  ],
+  "states": {
+    "1": [
+      [
+        1648,
+        1,
+        4
+      ],
+      [
+        2731,
+        61,
+        3
+      ]
+    ],
+    "10": [
+      [
+        1657,
+        1,
+        1
+      ],
+      [
+        31426,
+        1724,
+        4
+      ],
+      [
+        35918,
+        1993,
+        3
+      ]
+    ],
+    "11": [
+      [
+        1658,
+        1,
+        1
+      ],
+      [
+        35919,
+        1993,
+        4
+      ],
+      [
+        39739,
+        2224,
+        3
+      ]
+    ],
+    "2": [
+      [
+        1649,
+        1,
+        1
+      ],
+      [
+        2732,
+        61,
+        4
+      ],
+      [
+        3082,
+        81,
+        3
+      ]
+    ],
+    "3": [
+      [
+        1650,
+        1,
+        1
+      ],
+      [
+        3083,
+        81,
+        4
+      ],
+      [
+        3565,
+        106,
+        3
+      ]
+    ],
+    "4": [
+      [
+        1651,
+        1,
+        1
+      ],
+      [
+        3566,
+        106,
+        4
+      ],
+      [
+        11673,
+        565,
+        3
+      ]
+    ],
+    "5": [
+      [
+        1652,
+        1,
+        1
+      ],
+      [
+        11674,
+        565,
+        4
+      ],
+      [
+        18724,
+        967,
+        3
+      ]
+    ],
+    "6": [
+      [
+        1653,
+        1,
+        1
+      ],
+      [
+        18725,
+        967,
+        4
+      ],
+      [
+        22742,
+        1209,
+        3
+      ]
+    ],
+    "7": [
+      [
+        1654,
+        1,
+        1
+      ],
+      [
+        22743,
+        1209,
+        4
+      ],
+      [
+        24661,
+        1324,
+        3
+      ]
+    ],
+    "8": [
+      [
+        1655,
+        1,
+        1
+      ],
+      [
+        24662,
+        1324,
+        4
+      ],
+      [
+        25145,
+        1354,
+        3
+      ]
+    ],
+    "9": [
+      [
+        1656,
+        1,
+        1
+      ],
+      [
+        25146,
+        1354,
+        4
+      ],
+      [
+        31425,
+        1724,
+        3
+      ]
+    ]
+  },
+  "status": "NATURAL_PATHFINDER_OBJECTIVE_OBSERVED_THEN_TARGET_WRITE_REFUSED",
+  "stock_buttons": [
+    1628,
+    40196,
+    42288
+  ],
+  "table_interaction": {
+    "input_line": 16858,
+    "samples": [
+      {
+        "command_log": "course-rest",
+        "events": 0,
+        "hint": 0,
+        "item": 0,
+        "line": 16491,
+        "pitch": -10.063,
+        "seq": 847,
+        "snap": 439200,
+        "stopped": true,
+        "value": 0,
+        "xyz": [
+          5295.13,
+          -6025.84,
+          -66.87
+        ],
+        "yaw": -176.743
+      },
+      {
+        "command_log": "table-look",
+        "events": 0,
+        "hint": 0,
+        "item": 0,
+        "line": 16726,
+        "pitch": -10.063,
+        "seq": 853,
+        "snap": 578550,
+        "stopped": false,
+        "value": 0,
+        "xyz": [
+          5295.13,
+          -6025.84,
+          -66.87
+        ],
+        "yaw": 178.72
+      },
+      {
+        "command_log": "table-look-flat",
+        "events": 0,
+        "hint": 26,
+        "item": 0,
+        "line": 16837,
+        "pitch": 0.67,
+        "seq": 858,
+        "snap": 604500,
+        "stopped": false,
+        "value": 73,
+        "xyz": [
+          5295.13,
+          -6025.84,
+          -66.87
+        ],
+        "yaw": 178.72
+      },
+      {
+        "command_log": "table-interact",
+        "events": 1,
+        "hint": 0,
+        "item": 0,
+        "line": 16908,
+        "pitch": 0.67,
+        "seq": 860,
+        "snap": 612850,
+        "stopped": false,
+        "value": 0,
+        "xyz": [
+          5295.13,
+          -6025.84,
+          -66.87
+        ],
+        "yaw": 178.72
+      },
+      {
+        "events": 1,
+        "hint": 0,
+        "item": 36,
+        "line": 16937,
+        "pitch": 0.67,
+        "seq": 861,
+        "snap": 621500,
+        "value": 0,
+        "xyz": [
+          5295.13,
+          -6025.84,
+          -66.87
+        ],
+        "yaw": 178.72
+      }
+    ]
+  },
+  "termination": "owned supervisor request",
+  "timeline": {
+    "count": 1616,
+    "last": [
+      39728,
+      2224,
+      1854368,
+      1854250,
+      1854008,
+      [
+        4994.82,
+        -6523.11,
+        -66.87
+      ]
+    ],
+    "stance_changes": [
+      {
+        "line": 1647,
+        "seq": 1,
+        "snap": 2250,
+        "state": [
+          "stand",
+          false
+        ]
+      },
+      {
+        "line": 7427,
+        "seq": 312,
+        "snap": 137650,
+        "state": [
+          "crouch",
+          false
+        ]
+      },
+      {
+        "line": 8319,
+        "seq": 365,
+        "snap": 162500,
+        "state": [
+          "stand",
+          false
+        ]
+      },
+      {
+        "line": 9892,
+        "seq": 461,
+        "snap": 193300,
+        "state": [
+          "prone",
+          false
+        ]
+      },
+      {
+        "line": 11327,
+        "seq": 545,
+        "snap": 240500,
+        "state": [
+          "stand",
+          false
+        ]
+      },
+      {
+        "line": 11579,
+        "seq": 560,
+        "snap": 247650,
+        "state": [
+          "stand",
+          true
+        ]
+      },
+      {
+        "line": 11629,
+        "seq": 563,
+        "snap": 249300,
+        "state": [
+          "stand",
+          false
+        ]
+      }
+    ]
+  },
+  "training": {
+    "fade": 39724,
+    "objectives": {
+      "1": {
+        "active": 1648,
+        "completed": 2731
+      },
+      "10": {
+        "active": 31426,
+        "completed": 35918
+      },
+      "11": {
+        "active": 35919,
+        "completed": 39739
+      },
+      "2": {
+        "active": 2732,
+        "completed": 3082
+      },
+      "3": {
+        "active": 3083,
+        "completed": 3565
+      },
+      "4": {
+        "active": 3566,
+        "completed": 11673
+      },
+      "5": {
+        "active": 11674,
+        "completed": 18724
+      },
+      "6": {
+        "active": 18725,
+        "completed": 22742
+      },
+      "7": {
+        "active": 22743,
+        "completed": 24661
+      },
+      "8": {
+        "active": 24662,
+        "completed": 25145
+      },
+      "9": {
+        "active": 25146,
+        "completed": 31425
+      }
+    },
+    "prepared": 568,
+    "queued": 39743,
+    "victory_request": 39742
+  },
+  "update_prone_calls_measured": false,
+  "user_test": {
+    "ambience": 18673,
+    "briefing_aliases": [
+      1
+    ],
+    "briefing_skip_reported": true,
+    "course": [
+      {
+        "dive_starts": [
+          7040,
+          7216,
+          7434
+        ],
+        "generation": 1,
+        "key_notifications": {
+          "15": [
+            7702,
+            106300
+          ],
+          "16": [
+            8291,
+            116800
+          ],
+          "17": [
+            8767,
+            125250
+          ],
+          "21": [
+            9443,
+            136950
+          ],
+          "24": [
+            9794,
+            142150
+          ]
+        },
+        "ladder_down": [
+          9496
+        ],
+        "landings": [
+          7142,
+          7335,
+          7550
+        ],
+        "placed": 1343,
+        "route_count": 19,
+        "slot": 141
+      },
+      {
+        "dive_starts": [
+          7044,
+          7234,
+          7440
+        ],
+        "generation": 1,
+        "key_notifications": {
+          "15": [
+            7706,
+            106350
+          ],
+          "16": [
+            8293,
+            116850
+          ],
+          "17": [
+            8780,
+            125300
+          ],
+          "21": [
+            9434,
+            136800
+          ],
+          "24": [
+            9795,
+            142150
+          ]
+        },
+        "ladder_down": [
+          9479
+        ],
+        "landings": [
+          7145,
+          7352,
+          7555
+        ],
+        "placed": 1347,
+        "route_count": 19,
+        "slot": 220
+      },
+      {
+        "dive_starts": [
+          7119,
+          7330,
+          7549
+        ],
+        "generation": 1,
+        "key_notifications": {
+          "15": [
+            7835,
+            108450
+          ],
+          "16": [
+            8414,
+            118950
+          ],
+          "17": [
+            8890,
+            127400
+          ],
+          "21": [
+            9642,
+            139950
+          ],
+          "24": [
+            9937,
+            144050
+          ]
+        },
+        "ladder_down": [
+          9702
+        ],
+        "landings": [
+          7262,
+          7462,
+          7655
+        ],
+        "placed": 1341,
+        "route_count": 19,
+        "slot": 221
+      },
+      {
+        "dive_starts": [
+          7048,
+          7246,
+          7468
+        ],
+        "generation": 1,
+        "key_notifications": {
+          "15": [
+            7743,
+            106850
+          ],
+          "16": [
+            8320,
+            117350
+          ],
+          "17": [
+            8805,
+            125800
+          ],
+          "21": [
+            9476,
+            137300
+          ],
+          "24": [
+            9749,
+            141400
+          ]
+        },
+        "ladder_down": [
+          9513
+        ],
+        "landings": [
+          7153,
+          7355,
+          7572
+        ],
+        "placed": 1351,
+        "route_count": 19,
+        "slot": 222
+      },
+      {
+        "dive_starts": [
+          7192,
+          7396,
+          7615
+        ],
+        "generation": 1,
+        "key_notifications": {
+          "15": [
+            7851,
+            108550
+          ],
+          "16": [
+            8430,
+            119050
+          ],
+          "17": [
+            8892,
+            127500
+          ],
+          "21": [
+            9605,
+            139350
+          ],
+          "24": [
+            9887,
+            143400
+          ]
+        },
+        "ladder_down": [
+          9664
+        ],
+        "landings": [
+          7304,
+          7502,
+          7704
+        ],
+        "placed": 1339,
+        "route_count": 19,
+        "slot": 223
+      },
+      {
+        "dive_starts": [
+          7126,
+          7331,
+          7552
+        ],
+        "generation": 1,
+        "key_notifications": {
+          "15": [
+            7803,
+            107850
+          ],
+          "16": [
+            8382,
+            118350
+          ],
+          "17": [
+            8860,
+            126800
+          ],
+          "21": [
+            9608,
+            139500
+          ],
+          "24": [
+            9968,
+            144700
+          ]
+        },
+        "ladder_down": [
+          9667
+        ],
+        "landings": [
+          7235,
+          7441,
+          7648
+        ],
+        "placed": 1345,
+        "route_count": 19,
+        "slot": 224
+      },
+      {
+        "dive_starts": [
+          7127,
+          7332,
+          7553
+        ],
+        "generation": 1,
+        "key_notifications": {
+          "15": [
+            7805,
+            107900
+          ],
+          "16": [
+            8384,
+            118400
+          ],
+          "17": [
+            8862,
+            126850
+          ],
+          "21": [
+            9602,
+            139300
+          ],
+          "24": [
+            9969,
+            144700
+          ]
+        },
+        "ladder_down": [
+          9646
+        ],
+        "landings": [
+          7237,
+          7443,
+          7650
+        ],
+        "placed": 1349,
+        "route_count": 19,
+        "slot": 225
+      }
+    ],
+    "exact_failure_block_equal": true,
+    "fade": 16654,
+    "failure_time_unmeasured": true,
+    "final_voice": 16660,
+    "final_voice_wakes": 0,
+    "fog": 18450,
+    "fx_refusals": 14,
+    "landing_reported_by_user": true,
+    "last_complete_gsc_window": [
+      283700,
+      283900
+    ],
+    "lines": 18942,
+    "log": {
+      "bytes": 2862294,
+      "sha256": "9b16bad6a6d13205053ca678a38877a67e5cee20cce06c8f5755e9477a215869"
+    },
+    "maps": [
+      [
+        174,
+        "training"
+      ],
+      [
+        16119,
+        "us_intro"
+      ],
+      [
+        16688,
+        "pathfinder"
+      ]
+    ],
+    "marker": 18435,
+    "matching_locomotion_ordinals": 782,
+    "module_hashes_in_log": false,
+    "queue": 16685,
+    "record_error": 18818,
+    "refusal": 18816,
+    "save_refusals": 3,
+    "server_shutdown": 18820,
+    "starts": [
+      [
+        1329,
+        750
+      ],
+      [
+        16581,
+        272500
+      ],
+      [
+        18456,
+        277350
+      ]
+    ],
+    "victory_sequence": [
+      16058,
+      16103,
+      16116
+    ]
+  }
+}

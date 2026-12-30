@@ -1,0 +1,137 @@
+{
+  "status": "FIXED_FRAME_OWNER_OVERHEAD_MEASURED",
+  "production_changed": false,
+  "public_ABI_changed": false,
+  "layout_changed": false,
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "065e850d44948a47045feb10df27251224a415d63821f8f80e68f1dfbf00398f"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_runtime.h",
+      "sha256": "58dbda08e990952b615fc892fb92b65595205b67ab9a8c8bdc61e35c75362a76"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.h",
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_cache.inc",
+      "sha256": "67a6c20e9ca605ddb326c87ba2e849e358c4a4aae1cf31e9da47a757d9163b65"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_owned_wait_delivery.inc",
+      "sha256": "a96579977cad4fdb0612eee8c6bf0590980c6f8d0b62b3c3dc530953152abb99"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_owned_wait_delivery.inc",
+      "sha256": "9f5cd40acfd462422cd7d4e5cec15de61622c91a462ae2c908977f38ec573dc6"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "sha256": "15605c638bdca2ec463b7350f06e136b4aedeb4593c80bad2aceb1df17d6c07a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_time_root.inc",
+      "sha256": "2002ba0bb07fc994a4d0237093a9662934c69386c708729c4be37f4ac4f4eaf2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_collect.inc",
+      "sha256": "7fe61ffd10b4e94653d21f9f65a338c616b3b6e959cfbc2b44c2fe3f04d7bd0b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+      "sha256": "67f51b92f8d68522e8af49b8a80d03532abf21ae8fea2c150661067b3223fc05"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_placed_cohort.inc",
+      "sha256": "6f2e199cfd3dd3978ac3ec5de65057d295e05d7f84cf615cf148ec4c49c0a7c6"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "archive_cost_test.c",
+      "sha256": "1e7ab65bc43996577b3b5442321321a2d20f217e863a3ed38c6a5c70e6d500e5"
+    },
+    {
+      "path": "run_archive_cost.py",
+      "sha256": "9ae3fdd9d39b03c70029f20e95378438563d2c5fd925541f2f27fe28f63f88af"
+    }
+  ],
+  "prior_owner_proofs": [
+    {
+      "path": "../iteration-0275/OWNED_EVENT_OWNER_CONTRACT.json",
+      "sha256": "ac88dda05fa132194642f8d907e7b9beecd228e85d6bd45aa9a38a1d71a78dd5"
+    },
+    {
+      "path": "../iteration-0241/README.md",
+      "sha256": "a4fb7becc13d526af3d3c786a47e7d3eaa733caecdedb1f1ff86a8ec6134c76c"
+    }
+  ],
+  "producer": "Actual public Actor plan/declarations/function cache, compile, matched cohort/map admission, Runtime constructor and native thread-entity certificate. Authored host/map77/GSC, real VM/Session. Only ordinary event scenario0 timed here; previous OOM/matcher/lifecycle suites reused unchanged, not counted as new executions.",
+  "frame_owner_consumers": [
+    {
+      "path": "gsc_stack_wait_archive.inc",
+      "function": "stack_wait_capture/stack_event_capture shared capture",
+      "contract": "Validate Task membership/birth/live frames and all cells before allocation/retention. Copy actual depth frames and allocation/fn/compact-local owner seals, actual count cells; retain cells then link/pin archive. Current bytes=sizeof fixed header+count*sizeof(StackValue). Keep rollback clearing only held cells, one free."
+    },
+    {
+      "path": "gsc_stack_wait_archive.inc",
+      "function": "stack_archive_owners_current",
+      "contract": "Validate original Task/Program/birth/Frame sequence/depth/pin; each actual frame allocation/fn/compact-local pointer and actual cells. Task pin alone does not replace these checks."
+    },
+    {
+      "path": "gsc_stack_wait_archive.inc",
+      "function": "stack_wait_restore and event/timed READY restore",
+      "contract": "Stage fresh StackTask header/cells and all fallible work before replacing stack/consuming ledger. Copy actual frames/PC; mutable Frame locals remain in original allocation. Exact root/insertion/event receipt and same-continuation OOM retry remain."
+    },
+    {
+      "path": "gsc_stack_wait_archive.inc + gsc_vm_array_collect.inc + gsc_vm_array_cow_r238.inc",
+      "function": "stack_wait_archive_handles",
+      "contract": "Archive owns cells independently of Task liveness; one visit per held cell. Variable layout must use its recorded depth/count even after Task retirement, never derive cells from current Task.depth."
+    },
+    {
+      "path": "gsc_stack_wait_archive.inc",
+      "function": "stack_wait_release/free",
+      "contract": "Unlink ledger, clear Task wait pointer, clear actual held cells, drop archive pin and free same single allocation. Retired Task/current depth cannot redefine archive geometry."
+    },
+    {
+      "path": "gsc_stack_wait_archive.inc + gsc_vm_placed_cohort.inc",
+      "function": "stack_wait_archive_private",
+      "contract": "Overlap spans entire a..a+bytes including any aligned variable regions; raw SAVE/private alias refusal unchanged."
+    }
+  ],
+  "representation_decision": "Proceed to a separately verified variable-depth candidate: deterministic fixed metadata waste448 bytes at actual depth2, existing fixed archive776 exceeds live stack528. No candidate accepted or allocation-layout change in this diagnostic. Header/cell shape must use properly aligned checked multiplication/addition and independently validated archive-owned depth/count; preserve MAX_FRAMES16.",
+  "original_limit": "E0243 reconstructed native467A20 allocates12+5N bytes and retains independent local owners; not proof of port/native byte equality or native heap execution. Port Frame and seal sizes differ.",
+  "measurement_limits": [
+    "Authored map77/Actor/certificate/GSC exercising real public Actor-plan/VM/Session producer; not GAME/ENGINE Actor heap or full campaign distribution",
+    "Full Session costs dominate; no isolated capture/restore CPU attribution or statistically established speed improvement",
+    "VPS scheduling, processor accounting granularity and cache/allocation noise; process memory peaks not pairwise attributable",
+    "Depth14 chosen to leave a nested diagnostic report call inside unchanged MAX_FRAMES16; no lowered production limit"
+  ]
+}

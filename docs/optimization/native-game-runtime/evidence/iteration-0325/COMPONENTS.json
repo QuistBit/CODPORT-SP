@@ -1,0 +1,211 @@
+{
+  "experiment": "E0327",
+  "source_parent": "9b6f28440abb9eb2057f63bffa6cafff8a82eb3a",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "configs": {
+    "plain": {
+      "asan": false,
+      "exit_code": 0,
+      "cases": 64,
+      "world_routes": 32,
+      "actor_routes": 32,
+      "results": "SESSION_GAME_BRIDGE_RESULT cases=64 world_routes=32 actor_routes=32 no_notify_controls=16 deliberate_refusals=16 transport_successes=16 late_certificate_retirements=16",
+      "stdout": {
+        "bytes": 6800,
+        "sha256": "88c354ad1d880953d05c5e3c08c01a603051c1c482fb03a84d443aa3fe945b91"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "compiled_inputs": {
+        "tools/tests/actor_main_caller.inc": {
+          "bytes": 524,
+          "sha256": "29ab458cd7c87556330cff69af6ea3eda460156aa60384a46cf795576c302c81"
+        },
+        "tools/tests/actor_main_owned_session.c": {
+          "bytes": 3105,
+          "sha256": "5e2954a643361f7606a981b7a0944fe99c9e65fdf2e02373b1d47a666ea1c2c8"
+        },
+        "tools/tests/actor_main_owned_test.c": {
+          "bytes": 21100,
+          "sha256": "64aa20c6fc02b4be54be45cef68a5bb90d9d9dbdaa12cda2deebdafec8a844f8"
+        },
+        "tools/tests/bridge_component.c": {
+          "bytes": 56,
+          "sha256": "e9d4e5165681c271941b42c9a07d3b233a6083e151d61f4c230d9b9a39de3ee7"
+        },
+        "src/game/gsc_host/bridge_component.inc": {
+          "bytes": 3784,
+          "sha256": "09803fdf079f57638a363ecc47d9df53ac9aa7e3592678d64a912ab214607318"
+        },
+        "src/game/gsc_host/g_cod1_game_spatial.inc": {
+          "bytes": 7341,
+          "sha256": "6fa95a2488d7e25d9dd8d772e3cbf1745f65fe9184123f757d62064e4aa78740"
+        },
+        "src/game/g_cod1_spatial_borrow.h": {
+          "bytes": 1150,
+          "sha256": "fc6acf6697e48eb6ac364858e1aa1cc6ae170e7fecdb432269b7e468a80ed026"
+        },
+        "src/game/cod1_gsc/gsc_fixture.c": {
+          "bytes": 510414,
+          "sha256": "a6aeb23b3b3af6c0469e08c9bbc78192bf5bf300b308831d3fcc7aac20ab75bf"
+        },
+        "src/game/cod1_gsc/gsc_session.c": {
+          "bytes": 219318,
+          "sha256": "e3c210e7c7b47ffad973ea571e4fb59568c96af3662c14f7bc1af162bdf32369"
+        },
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc": {
+          "bytes": 19669,
+          "sha256": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152"
+        },
+        "src/game/cod1_gsc/gsc_spatial_borrow.h": {
+          "bytes": 2506,
+          "sha256": "dc087e83bbca7d3753de14d65852df621a36d70f972cb90e1412bc4c214cf382"
+        },
+        "src/game/cod1_gsc/gsc_vm_lifetime.inc": {
+          "bytes": 5016,
+          "sha256": "9966bac2bf331015eee2162eb032d1129fac452528106db62027c3df279c9fd8"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": {
+          "bytes": 8302,
+          "sha256": "ec1ae060d4858866d70cc142700798b505b54ad716111bbb43aaded2e6da0dbf"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": {
+          "bytes": 31219,
+          "sha256": "10b5542490ae8c87412b3520b3608db1c92418d9059a2267d4245053103f5055"
+        },
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": {
+          "bytes": 10591,
+          "sha256": "af0143dd229ead58c9b5012e06eed21f66f53977fd1eecff2cc70d86a5fcc7ca"
+        }
+      },
+      "exe": {
+        "bytes": 1085952,
+        "sha256": "79976a0294306524736d23292afa85a17a6ed71c3d1dbeede9fa4672a4f97772"
+      },
+      "scope": "Actual VM/Session and GAME clock adapter. Controlled certificates and clock. Exact receipt and wrong keys, nested refusal, expiry and separate VM/Session post-callback mutations.",
+      "typed_owner": "TYPED_OWNER_RESULT exact=48 wrong_key=288 recursive_refused=144 VM_post=48 Session_post=48 expired=48"
+    },
+    "asan": {
+      "asan": true,
+      "exit_code": 0,
+      "cases": 64,
+      "world_routes": 32,
+      "actor_routes": 32,
+      "results": "SESSION_GAME_BRIDGE_RESULT cases=64 world_routes=32 actor_routes=32 no_notify_controls=16 deliberate_refusals=16 transport_successes=16 late_certificate_retirements=16",
+      "stdout": {
+        "bytes": 6800,
+        "sha256": "88c354ad1d880953d05c5e3c08c01a603051c1c482fb03a84d443aa3fe945b91"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "compiled_inputs": {
+        "tools/tests/actor_main_caller.inc": {
+          "bytes": 524,
+          "sha256": "29ab458cd7c87556330cff69af6ea3eda460156aa60384a46cf795576c302c81"
+        },
+        "tools/tests/actor_main_owned_session.c": {
+          "bytes": 3105,
+          "sha256": "5e2954a643361f7606a981b7a0944fe99c9e65fdf2e02373b1d47a666ea1c2c8"
+        },
+        "tools/tests/actor_main_owned_test.c": {
+          "bytes": 21100,
+          "sha256": "64aa20c6fc02b4be54be45cef68a5bb90d9d9dbdaa12cda2deebdafec8a844f8"
+        },
+        "tools/tests/bridge_component.c": {
+          "bytes": 56,
+          "sha256": "e9d4e5165681c271941b42c9a07d3b233a6083e151d61f4c230d9b9a39de3ee7"
+        },
+        "src/game/gsc_host/bridge_component.inc": {
+          "bytes": 3784,
+          "sha256": "09803fdf079f57638a363ecc47d9df53ac9aa7e3592678d64a912ab214607318"
+        },
+        "src/game/gsc_host/g_cod1_game_spatial.inc": {
+          "bytes": 7341,
+          "sha256": "6fa95a2488d7e25d9dd8d772e3cbf1745f65fe9184123f757d62064e4aa78740"
+        },
+        "src/game/g_cod1_spatial_borrow.h": {
+          "bytes": 1150,
+          "sha256": "fc6acf6697e48eb6ac364858e1aa1cc6ae170e7fecdb432269b7e468a80ed026"
+        },
+        "src/game/cod1_gsc/gsc_fixture.c": {
+          "bytes": 510414,
+          "sha256": "a6aeb23b3b3af6c0469e08c9bbc78192bf5bf300b308831d3fcc7aac20ab75bf"
+        },
+        "src/game/cod1_gsc/gsc_session.c": {
+          "bytes": 219318,
+          "sha256": "e3c210e7c7b47ffad973ea571e4fb59568c96af3662c14f7bc1af162bdf32369"
+        },
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc": {
+          "bytes": 19669,
+          "sha256": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152"
+        },
+        "src/game/cod1_gsc/gsc_spatial_borrow.h": {
+          "bytes": 2506,
+          "sha256": "dc087e83bbca7d3753de14d65852df621a36d70f972cb90e1412bc4c214cf382"
+        },
+        "src/game/cod1_gsc/gsc_vm_lifetime.inc": {
+          "bytes": 5016,
+          "sha256": "9966bac2bf331015eee2162eb032d1129fac452528106db62027c3df279c9fd8"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": {
+          "bytes": 8302,
+          "sha256": "ec1ae060d4858866d70cc142700798b505b54ad716111bbb43aaded2e6da0dbf"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": {
+          "bytes": 31219,
+          "sha256": "10b5542490ae8c87412b3520b3608db1c92418d9059a2267d4245053103f5055"
+        },
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": {
+          "bytes": 10591,
+          "sha256": "af0143dd229ead58c9b5012e06eed21f66f53977fd1eecff2cc70d86a5fcc7ca"
+        }
+      },
+      "exe": {
+        "bytes": 2691584,
+        "sha256": "30107c436decc490acb65eaed205a2e7a7d15653dd7b9d05022e998c7ec413c7"
+      },
+      "scope": "Actual VM/Session and GAME clock adapter. Controlled certificates and clock. Exact receipt and wrong keys, nested refusal, expiry and separate VM/Session post-callback mutations.",
+      "typed_owner": "TYPED_OWNER_RESULT exact=48 wrong_key=288 recursive_refused=144 VM_post=48 Session_post=48 expired=48"
+    }
+  },
+  "production_bodies": {
+    "src/game/cod1_gsc/gsc_session.c": {
+      "bytes": 219318,
+      "sha256": "e3c210e7c7b47ffad973ea571e4fb59568c96af3662c14f7bc1af162bdf32369",
+      "translation_units": [
+        "gsc_session.c.json"
+      ]
+    },
+    "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": {
+      "bytes": 10591,
+      "sha256": "af0143dd229ead58c9b5012e06eed21f66f53977fd1eecff2cc70d86a5fcc7ca",
+      "translation_units": [
+        "gsc_fixture.c.json"
+      ]
+    },
+    "src/game/cod1_gsc/gsc_spatial_borrow.h": {
+      "bytes": 2506,
+      "sha256": "dc087e83bbca7d3753de14d65852df621a36d70f972cb90e1412bc4c214cf382",
+      "translation_units": [
+        "gsc_fixture.c.json",
+        "gsc_session.c.json",
+        "g_cod1_entity_host.c.json",
+        "g_cod1_gsc_test.c.json"
+      ]
+    },
+    "src/game/gsc_host/g_cod1_game_spatial.inc": {
+      "bytes": 7341,
+      "sha256": "6fa95a2488d7e25d9dd8d772e3cbf1745f65fe9184123f757d62064e4aa78740",
+      "translation_units": [
+        "g_cod1_gsc_test.c.json"
+      ]
+    }
+  },
+  "real_VM_and_Session": true,
+  "controlled_certificate_inputs": true,
+  "authored_transport_vector": true
+}

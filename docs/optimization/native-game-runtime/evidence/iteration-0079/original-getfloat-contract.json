@@ -1,0 +1,74 @@
+{
+  "experiment": "E0081",
+  "original_ENGINE_disk": {
+    "file": "CoDSP.exe",
+    "bytes": 610816,
+    "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b"
+  },
+  "original_GAME": {
+    "file": "gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "private_image": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+    "bytes": 21393408,
+    "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+  },
+  "decoder_PE": {
+    "file": "ENGINE-memory-fixed-pe.bin",
+    "bytes": 21393408,
+    "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+  },
+  "dumpbin": {
+    "file": "dumpbin.exe",
+    "bytes": 23424,
+    "sha256": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+  },
+  "actual_API": {
+    "table": "0x200e9938",
+    "index": 4,
+    "slot": "0x200e9948",
+    "target": "0x00469e10",
+    "table_sha256": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588"
+  },
+  "spans": [
+    {
+      "role": "GetFloat",
+      "start": "0x469e10",
+      "end_exclusive": "0x469ea3",
+      "bytes": 147,
+      "sha256": "4b04b5e39ffc2838bf8978dbec07a32d8ac9ecd070f84ffc9453dec8d7936869"
+    },
+    {
+      "role": "CastFloat",
+      "start": "0x463120",
+      "end_exclusive": "0x4631f9",
+      "bytes": 217,
+      "sha256": "682169e2a113582ace1eed5636137ed40fe3367722b6050e4cd3d701cc4cd1cb"
+    },
+    {
+      "role": "TypeErrorDispatch",
+      "start": "0x462ec0",
+      "end_exclusive": "0x462efa",
+      "bytes": 58,
+      "sha256": "dea7151eb6ec1ce0886f0557b11dac3cabcae58efea8971187b9087c5b093585"
+    }
+  ],
+  "static_review": {
+    "argument_stride_bytes": 8,
+    "argument_address": "top - index*8; index must be below current inparamcount",
+    "float_tag": 4,
+    "int_tag": 5,
+    "string_tag": 1,
+    "numeric_conversion": "Signed int32 -> exact x87 FILD -> binary32 FSTP at declared RC; temporary cell retagged float",
+    "float_passthrough": "Tag4 cell stays unchanged; wrapper reloads float payload and returns ST0",
+    "failure": "Missing/type failure calls ENGINE error service; no evidence authorizes zero/no-op success. Full nonlocal error/CRT strings remain separate contracts.",
+    "string_path": "Actual CastFloat has CRT/string management path; this implementation does not infer a blanket original string rejection",
+    "FP_authority": "PC/RC explicitly authored; no original ambient state observation or policy inferred",
+    "private_numeric_oracle_relocation": "Numeric tag4/5 paths are call-free and position independent with internal relative branches unchanged. String/error/external paths excluded. Wrapper checked statically only."
+  },
+  "oracle_calls": 12864,
+  "oracle_pass": true,
+  "raw_original_payload_published": false
+}

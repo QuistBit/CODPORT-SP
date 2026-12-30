@@ -1,0 +1,123 @@
+{
+  "experiment": "E0174",
+  "research_only": true,
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "executed_init": {
+    "start": "0x445e6b",
+    "end_exclusive": "0x445e90",
+    "bytes": 37,
+    "sha256": "417592b8ab6d6d48e120d02ca6a0874c295e28f8cc1b3a458298fa24a8ab608a"
+  },
+  "executed_setter": {
+    "start": "0x443f10",
+    "end_exclusive": "0x4440b7",
+    "bytes": 423,
+    "sha256": "38c16ce539f3fe9f9f3a3dd8df89afc156e62469962e58877118f67074f1b8ff"
+  },
+  "executed_ten_class_step_prefix": {
+    "start": "0x444660",
+    "end_exclusive": "0x4449f8",
+    "bytes": 920,
+    "sha256": "7db1698f7ef5bcbe210f85c68e29ebc66dceec6000d8821e3e7055e2a122fde9"
+  },
+  "relocations": {
+    "init": 3,
+    "setter": 40,
+    "step": 110,
+    "tail": "RET appended to init; original setter RET retained; step prefix appends FSTP ST0/RET to discard its retained delta instead of continuing into unrelated master-controller tail."
+  },
+  "table": {
+    "classes": 10,
+    "bytes": 120,
+    "stride": 12,
+    "current": 0,
+    "target": 4,
+    "per_millisecond_slope": 8,
+    "init": [
+      1,
+      1,
+      0
+    ]
+  },
+  "semantics": [
+    "Setter preserves current gain, copies each target and stores (target-current)/signed_duration_ms; duration0 stores the undivided difference, not an immediate current assignment.",
+    "Step uses signed raw sound-millisecond delta: current+delta*slope. Current float is stored but its extended x87 value is compared to target for strict crossing.",
+    "Exact equality does not clear a nonzero slope; strict overshoot clamps current to target and clears slope.",
+    "Raw-delta assignment and class-call order are static data-flow proof: classes run after pause transition handling but before paused playback skip; no timescale factor/new audio origin is introduced."
+  ],
+  "observations": {
+    "vector_cases": 11520,
+    "finite_bit_identical": 11091,
+    "nonfinite_outside_finite_qualification": 429,
+    "classes_per_vector": 10,
+    "initializations": 12,
+    "control_words": 12,
+    "digest": "4d789518f0dc8a5d",
+    "initial_patterns": 4,
+    "target_patterns": 5,
+    "durations": [
+      0,
+      1,
+      50,
+      1000,
+      2147483647,
+      -1
+    ],
+    "deltas": [
+      0,
+      1,
+      25,
+      50,
+      1000,
+      -1,
+      2147483647,
+      -2147483648
+    ]
+  },
+  "CG_route": {
+    "engine_dispatcher": "0x401a50",
+    "table": "0x403e10",
+    "original_syscall": 213,
+    "slot": "0x404164",
+    "case": "0x4022e1",
+    "setter": "0x443f10",
+    "arguments": [
+      "args[1]:pointer to ten target floats",
+      "args[2]:signed duration milliseconds"
+    ],
+    "wrapper": "0x30023c70",
+    "neutral_submitter": "0x30021820",
+    "dynamic_submitter": "0x300219d3",
+    "pins": {
+      "CG_image_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "neutral_target_va": "0x30052d28",
+      "neutral_targets": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "neutral_target_sha256": "00e1a993efd5074e1fc9c7ff6fc46a151ee4ed93935d05ee2ab229ded34975c1",
+      "native213_wrapper_sha256": "70623f6d25c8eff62a86492d5581e44316247fdd9337d35e0eda078d68de6d87"
+    },
+    "port_rule": "Original syscall213 is original ABI only; do not blindly reuse that number in the port. Genuine current CG producer and paired typed interface still need restoration."
+  },
+  "persistence": {
+    "export": "0x446f7d..0x446f87",
+    "import_": "0x4471d7..0x4471e1",
+    "role": "Static30-dword table copy at sound-record offset4; full save/restore function not executed."
+  },
+  "limits": [
+    "Reference model is authored x87 observer code, not production class runtime.429nonfinite vectors are outside finite-equivalence qualification, not a production refusal claim.",
+    "Original timer/pause/full S_Update/master controller/CG payload generation/lifecycle/save were not executed here.",
+    "Only the current-gain consumers and new class math/default initialization are qualified; actual port still uses unit class1.",
+    "Original CG neutral target data and wrapper are static witnesses; do not infer reset/shutdown/frame order or name the dynamic effect from these sites alone.",
+    "No original bytes/disassembly/DLL/resources published; local images remain private."
+  ]
+}

@@ -1,0 +1,5978 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "api": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+  "methods": {
+    "1": [
+      "setmode",
+      537080816
+    ],
+    "4": [
+      "settargetentity",
+      537081168
+    ],
+    "5": [
+      "useturret",
+      537299456
+    ],
+    "6": [
+      "getturret",
+      537301120
+    ],
+    "9": [
+      "cleartargetentity",
+      537081344
+    ],
+    "10": [
+      "stopuseturret",
+      537299648
+    ],
+    "2": [
+      "startfiring",
+      537080464
+    ],
+    "3": [
+      "stopfiring",
+      537080576
+    ],
+    "7": [
+      "isfiringturret",
+      537076224
+    ],
+    "11": [
+      "maketurretunusable",
+      537081792
+    ],
+    "12": [
+      "maketurretusable",
+      537081680
+    ]
+  },
+  "strings": [
+    "auto_ai",
+    "auto_nonai",
+    "manual",
+    "manual_ai",
+    "AUTO_AI",
+    "none"
+  ],
+  "summary": {
+    "methods": 176,
+    "errors": 15,
+    "stores": 124,
+    "effective": 50,
+    "reads": 37,
+    "chains": 12,
+    "consumers": 16
+  },
+  "rows": [
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          7
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          7
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 1,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        6,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          6
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        6,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          2
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          2
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4098
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4098
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 1,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 2,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        260,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          260
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        260,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          256
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          256
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4352
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4352
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 2,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 3,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1485,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          1485
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1485,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1481
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1481
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          5577
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          5577
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 3,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774717
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774717
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774719,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4294774719
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294774719,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774715
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774715
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778811
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 0,
+      "before": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778811
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          7
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          7
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 1,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        6,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          6
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        6,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          2
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          2
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4098
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4098
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 1,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 2,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        260,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          260
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        260,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          256
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          256
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4352
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4352
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 2,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 3,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1485,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          1485
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1485,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1481
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1481
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          5577
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 1,
+      "before": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          5577
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 3,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774717
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774717
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774719,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4294774719
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294774719,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774715
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774715
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778811
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 1,
+      "before": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778811
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          7
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          7
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 1,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        7,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        6,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          6
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        6,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          2
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          2
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        2,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4098
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4098,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4098
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        258,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 1,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          262
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 2,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        262,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        260,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          260
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        260,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          256
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          256
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        256,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4352
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4352,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4352
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 2,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1484
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 3,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1484,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1485,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          1485
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1485,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1481
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          1481
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        1481,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          5577
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 2,
+      "before": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        5577,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          5577
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 3,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4294778813
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294778813,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774717
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774717
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 1,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294774717,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774719,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "469EB0"
+      ],
+      "stores": [
+        [
+          1,
+          8,
+          4294774719
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294774719,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774715
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294774715
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        1
+      ]
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294774715,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778811
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": 144,
+      "state": 2,
+      "before": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4294778811,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 0,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4294778811
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 147,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "receiver",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "nonobject",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 65681,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "class",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "receiver"
+      ],
+      "result": []
+    },
+    {
+      "method": 2,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4103,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4103
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 147,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "receiver",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "nonobject",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 65681,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "class",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "receiver"
+      ],
+      "result": []
+    },
+    {
+      "method": 3,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4099
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 147,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "receiver",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "nonobject",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 65681,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "class",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "receiver"
+      ],
+      "result": []
+    },
+    {
+      "method": 7,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [
+        "46A560"
+      ],
+      "stores": [],
+      "errors": [],
+      "result": [
+        0
+      ]
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 147,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "receiver",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "nonobject",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 65681,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "class",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "receiver"
+      ],
+      "result": []
+    },
+    {
+      "method": 11,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        3,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          3
+        ]
+      ],
+      "errors": [],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 147,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "receiver",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "nonobject",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "method"
+      ],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 65681,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "class",
+      "extra": 0,
+      "calls": [],
+      "stores": [],
+      "errors": [
+        "receiver"
+      ],
+      "result": []
+    },
+    {
+      "method": 12,
+      "argument": 0,
+      "receiver": 145,
+      "occupied": -1,
+      "state": 0,
+      "before": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "after": [
+        -1,
+        4099,
+        146,
+        147,
+        1230
+      ],
+      "invalid": "",
+      "extra": 1,
+      "calls": [],
+      "stores": [
+        [
+          0,
+          8,
+          4099
+        ]
+      ],
+      "errors": [],
+      "result": []
+    }
+  ],
+  "chains": [
+    [
+      0,
+      13
+    ],
+    [
+      13,
+      26
+    ],
+    [
+      26,
+      39
+    ],
+    [
+      39,
+      52
+    ],
+    [
+      52,
+      65
+    ],
+    [
+      65,
+      78
+    ],
+    [
+      78,
+      91
+    ],
+    [
+      91,
+      104
+    ],
+    [
+      104,
+      117
+    ],
+    [
+      117,
+      130
+    ],
+    [
+      130,
+      143
+    ],
+    [
+      143,
+      156
+    ]
+  ],
+  "consumers": [
+    {
+      "initial": 3,
+      "method": 2,
+      "flags": 7,
+      "occupied": -1,
+      "request": 1,
+      "eligible": 0
+    },
+    {
+      "initial": 4103,
+      "method": 2,
+      "flags": 4103,
+      "occupied": -1,
+      "request": 1,
+      "eligible": 1
+    },
+    {
+      "initial": 3,
+      "method": 2,
+      "flags": 7,
+      "occupied": 144,
+      "request": 1,
+      "eligible": 0
+    },
+    {
+      "initial": 4103,
+      "method": 2,
+      "flags": 4103,
+      "occupied": 144,
+      "request": 1,
+      "eligible": 0
+    },
+    {
+      "initial": 3,
+      "method": 3,
+      "flags": 3,
+      "occupied": -1,
+      "request": 0,
+      "eligible": 0
+    },
+    {
+      "initial": 4103,
+      "method": 3,
+      "flags": 4099,
+      "occupied": -1,
+      "request": 0,
+      "eligible": 1
+    },
+    {
+      "initial": 3,
+      "method": 3,
+      "flags": 3,
+      "occupied": 144,
+      "request": 0,
+      "eligible": 0
+    },
+    {
+      "initial": 4103,
+      "method": 3,
+      "flags": 4099,
+      "occupied": 144,
+      "request": 0,
+      "eligible": 0
+    },
+    {
+      "initial": 3,
+      "method": 11,
+      "flags": 3,
+      "occupied": -1,
+      "request": 0,
+      "eligible": 0
+    },
+    {
+      "initial": 4103,
+      "method": 11,
+      "flags": 7,
+      "occupied": -1,
+      "request": 1,
+      "eligible": 0
+    },
+    {
+      "initial": 3,
+      "method": 11,
+      "flags": 3,
+      "occupied": 144,
+      "request": 0,
+      "eligible": 0
+    },
+    {
+      "initial": 4103,
+      "method": 11,
+      "flags": 7,
+      "occupied": 144,
+      "request": 1,
+      "eligible": 0
+    },
+    {
+      "initial": 3,
+      "method": 12,
+      "flags": 4099,
+      "occupied": -1,
+      "request": 0,
+      "eligible": 1
+    },
+    {
+      "initial": 4103,
+      "method": 12,
+      "flags": 4103,
+      "occupied": -1,
+      "request": 1,
+      "eligible": 1
+    },
+    {
+      "initial": 3,
+      "method": 12,
+      "flags": 4099,
+      "occupied": 144,
+      "request": 0,
+      "eligible": 0
+    },
+    {
+      "initial": 4103,
+      "method": 12,
+      "flags": 4103,
+      "occupied": 144,
+      "request": 1,
+      "eligible": 0
+    }
+  ],
+  "controlled": [
+    "object class, slot, state and occupancy, target and active owner",
+    "string IDs and VM parameters",
+    "later controller starts within branch at 200224DC through 20021940 entry only",
+    "player context and positive geometry at 20022F80 only for 20023190 predicate"
+  ]
+}

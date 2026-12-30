@@ -1,0 +1,993 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "original_weapon_sha256": "e6c9f4d39655dfa315c6caca022699816dba2e28efa0e41f4a0cff0f40bc5409",
+  "original_weapon_fields": {
+    "damage": 0,
+    "explosionInnerDamage": 250,
+    "explosionOuterDamage": 10,
+    "explosionRadius": 512,
+    "fuseTime": 4,
+    "projectileModel": "xmodel/projectile_USGrenade"
+  },
+  "cases": {
+    "factory_explicit_775": {
+      "calls": [
+        [
+          "factory",
+          775,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          1325,
+          42000529,
+          189972562
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 4,
+      "remaining_preparation": 1,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 1325,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "factory_zero_fuse": {
+      "calls": [
+        [
+          "factory",
+          0,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          550,
+          42000529,
+          189972562
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 4,
+      "remaining_preparation": 1,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 550,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "factory_client_timer": {
+      "calls": [
+        [
+          "factory",
+          2100,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          1901,
+          42000529,
+          189972562
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 4,
+      "remaining_preparation": 1,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 1901,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "factory_zero_client_timer": {
+      "calls": [
+        [
+          "factory",
+          2100,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          2650,
+          42000529,
+          189972562
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 4,
+      "remaining_preparation": 1,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 2650,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "factory_no_model": {
+      "calls": [
+        [
+          "factory",
+          2900,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "publish",
+          3450,
+          42000529,
+          189972562
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 4,
+      "remaining_preparation": 1,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 0,
+      "fuse_deadline": 3450,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "factory_registered_damage_fields": {
+      "calls": [
+        [
+          "factory",
+          775,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          1325,
+          42000529,
+          189972562
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 4,
+      "remaining_preparation": 1,
+      "damage": [
+        37,
+        183,
+        41,
+        297
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 1325,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "actor_new_cached_launch": {
+      "calls": [
+        [
+          "recompute",
+          false
+        ],
+        [
+          "factory",
+          5000,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          5550,
+          42000529,
+          189972562
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 3,
+      "remaining_preparation": 0,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 5550,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "actor_new_recalculated_launch": {
+      "calls": [
+        [
+          "recompute",
+          true
+        ],
+        [
+          "factory",
+          5000,
+          [
+            2.25,
+            8.5,
+            6.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          5550,
+          42000529,
+          189972562
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 3,
+      "remaining_preparation": 0,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 5550,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          2.25,
+          8.5,
+          6.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "actor_new_without_ammo_decrement": {
+      "calls": [
+        [
+          "recompute",
+          false
+        ],
+        [
+          "factory",
+          5000,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          5550,
+          42000529,
+          189972562
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 0,
+      "remaining_preparation": 0,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 5550,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          483.125
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          149.996337890625,
+          0.0,
+          0.0
+        ],
+        [
+          761.50634765625,
+          0.0,
+          318.97979736328125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1343760664,
+      "final_rng": 189972562
+    },
+    "actor_new_downward_second_seed": {
+      "calls": [
+        [
+          "recompute",
+          false
+        ],
+        [
+          "factory",
+          5000,
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            -315.625
+          ]
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "set_classname",
+          561
+        ],
+        [
+          "projectile_model"
+        ],
+        [
+          "publish",
+          5550,
+          42000529,
+          3357800067
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "actor_grenade_reference": false,
+      "remaining_ammo": 3,
+      "remaining_preparation": 0,
+      "damage": [
+        0,
+        250,
+        10,
+        512
+      ],
+      "owner_slot": 19,
+      "projectile_model_index": 43,
+      "fuse_deadline": 5550,
+      "think_selector": 8,
+      "linear_trajectory": [
+        5,
+        550,
+        [
+          14.25,
+          -3.5,
+          72.125
+        ],
+        [
+          0.0,
+          0.0,
+          -315.625
+        ]
+      ],
+      "angular_trajectory": [
+        2,
+        550,
+        [
+          330.0018310546875,
+          0.0,
+          0.0
+        ],
+        [
+          675.054931640625,
+          0.0,
+          385.35919189453125
+        ]
+      ],
+      "init_and_collision": [
+        50331648,
+        160,
+        42000529,
+        3,
+        4
+      ],
+      "initial_rng": 1,
+      "final_rng": 3357800067
+    },
+    "actor_held_cached_launch": {
+      "calls": [
+        [
+          "recompute",
+          false
+        ],
+        [
+          "release_same_allocation"
+        ],
+        [
+          "detach_model"
+        ],
+        [
+          "tag_index"
+        ],
+        [
+          "tag_matrix"
+        ],
+        [
+          "link_held",
+          [
+            14.25,
+            -3.5,
+            72.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "actor_grenade_reference": true,
+      "remaining_ammo": 4,
+      "fuse_deadline": 1279,
+      "legal_tag_origin": [
+        96.25,
+        32.5,
+        64.75
+      ],
+      "final_origin": [
+        14.25,
+        -3.5,
+        72.125
+      ],
+      "forecast_times": [
+        702,
+        703
+      ],
+      "rng_draws": 0
+    },
+    "actor_held_recalculated_launch": {
+      "calls": [
+        [
+          "recompute",
+          true
+        ],
+        [
+          "release_same_allocation"
+        ],
+        [
+          "detach_model"
+        ],
+        [
+          "tag_index"
+        ],
+        [
+          "tag_matrix"
+        ],
+        [
+          "link_held",
+          [
+            2.25,
+            8.5,
+            6.125
+          ],
+          [
+            0.0,
+            0.0,
+            483.125
+          ]
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "actor_grenade_reference": true,
+      "remaining_ammo": 4,
+      "fuse_deadline": 1279,
+      "legal_tag_origin": [
+        96.25,
+        32.5,
+        64.75
+      ],
+      "final_origin": [
+        2.25,
+        8.5,
+        6.125
+      ],
+      "forecast_times": [
+        702,
+        703
+      ],
+      "rng_draws": 0
+    }
+  }
+}

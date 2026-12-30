@@ -1,0 +1,108 @@
+{
+  "experiment": "E0513",
+  "status": "RUNTIME_PREPARATION_STOPPED_KNOB_RESTART_83",
+  "source_head": "8c9516fe1b735dbe25c1103a70291040864abda8",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_set": {
+    "bytes": 246500,
+    "sha256": "a2b8c4ac23d80d2910026ddb90ef680db7972c02a937d327006e584c93866ff0"
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2051584,
+      "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+    },
+    "qagamex86.dll": {
+      "bytes": 4372480,
+      "sha256": "afdf14d726b889ce72c8e98323980202e733952f1673f47905d6f5929eedfd45"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+    }
+  },
+  "game_module_observed_in_process": true,
+  "cgame_module_observed": false,
+  "markers": [
+    {
+      "line": 239,
+      "marker": "[Campaign R47E] native map profile=pathfinder epoch=1"
+    },
+    {
+      "line": 244,
+      "marker": "[Campaign] map Actor providers selected with loaded damage table"
+    },
+    {
+      "line": 247,
+      "marker": "[Actor catalog] selected prefix, direct start and explicit stop before link"
+    },
+    {
+      "line": 251,
+      "marker": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+    },
+    {
+      "line": 264,
+      "marker": "trigger_friendlychain doesn't have a spawn function"
+    },
+    {
+      "line": 269,
+      "marker": "trigger_friendlychain doesn't have a spawn function"
+    },
+    {
+      "line": 291,
+      "marker": "trigger_friendlychain doesn't have a spawn function"
+    },
+    {
+      "line": 292,
+      "marker": "[612 clip storage] sealed 5995648 bytes for current map"
+    },
+    {
+      "line": 300,
+      "marker": "trigger_friendlychain doesn't have a spawn function"
+    },
+    {
+      "line": 567,
+      "marker": "[Actor catalog] resources=1 peer=1 verified=1 mapProgram=1 legacy=0 clips=263"
+    },
+    {
+      "line": 568,
+      "marker": "[Actor catalog] prepared=0 epoch=1 id=1 early=1 program=1 source=6 declared=2077 runtime=0 namespace=0 definition=0 nodes=0 rows=0"
+    },
+    {
+      "line": 572,
+      "marker": "[GSC R203] prefix intake: placed=1 declarations=1; hidden pending originals, controller/publication held"
+    },
+    {
+      "line": 577,
+      "marker": "[GSC R70] runtime preparation failed: animscripts/corner line 83: unsupported receiver method/thread SetAnimKnobRestart other_unbound=enterCriticalSection@1111,leaveCriticalSection@1150,shellshock@943,setnormalhealth@98,allowedstances@303,useturret@968,setmode@969,settargetentity@976"
+    }
+  ],
+  "scope": "Isolated startup. No prepared Actor VM or root execution. No natural transition.",
+  "unchanged_and_reaped": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "stop": "owned supervisor request",
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 63536,
+      "sha256": "0ae016b90ac170c95fad496daf1aa925044e8df954a6af9ddad8c5b1ffea3b95"
+    },
+    "supervisor": {
+      "bytes": 33795,
+      "sha256": "ecbd1c890491e6f7839d51410b7d3ee8bc12203a124dc1b26ec10b6ee776e92d"
+    },
+    "inventory_output": {
+      "bytes": 2304,
+      "sha256": "c5d39937d572b69e70bf22f2add721354112a75591d09b51ccc184619a7baf8d"
+    }
+  }
+}

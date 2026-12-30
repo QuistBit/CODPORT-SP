@@ -1,0 +1,10 @@
+{
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\win32\\win_qgl.c",
+    "bytes": 194559,
+    "sha256": "df829610bde984d00ea44982ae473e516daa9afcbb510f143fdec1238b4a63f9"
+  },
+  "function": "QGL_Init:2906",
+  "fact": "Port builds a diagnostic libName containing systemDir but actual LoadLibrary argument at2933 is dllname. Printed LoadLibrary path alone is not actual module-load proof.",
+  "next_test": "Use actual module inventory/hash for isolated Mesa; retail loader full path/per-app behavior still needs actual observation. No renderer source patch in this iteration."
+}

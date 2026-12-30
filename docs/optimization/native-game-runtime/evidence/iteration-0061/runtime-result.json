@@ -1,0 +1,124 @@
+{
+  "iteration": 61,
+  "experiment": "E0063",
+  "legacy_launcher_experiment_preserved": true,
+  "parent": "7c63bec8131d7ef1ff4972c1dd33cfb0924f4664",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "port": {
+    "experiment": "E0060",
+    "status": "executed",
+    "case": "port",
+    "source_head": "7c63bec8131d7ef1ff4972c1dd33cfb0924f4664",
+    "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+    "owner": {
+      "pid": 15676,
+      "creation_filetime": 134408761989270219,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0063-port-look\\runtime\\WolfSP.exe"
+    },
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 801.6722700999817,
+      "user_cpu_seconds": 1087.703125,
+      "kernel_cpu_seconds": 178.25,
+      "cpu_seconds": 1265.953125,
+      "peak_working_set_bytes": 788299776,
+      "peak_pagefile_bytes": 1037283328
+    },
+    "termination_reason": "owned supervisor request",
+    "process_outcome": "owned_termination",
+    "owned_child_reaped": true,
+    "runtime_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true,
+    "GL_facts": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "runtime_input_pins": [
+      {
+        "name": "WolfSP.exe",
+        "bytes": 1988096,
+        "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+      },
+      {
+        "name": "qagamex86.dll",
+        "bytes": 3994624,
+        "sha256": "6a3f24a1d45892c1acf75e1f6c77d7811cbbf740fc3735392e2b2a0a7d928c2c"
+      },
+      {
+        "name": "cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263"
+      },
+      {
+        "name": "uix86.dll",
+        "bytes": 318976,
+        "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22"
+      }
+    ],
+    "full_private_report": {
+      "path": "build\\native-campaign-runtime\\e0063-port-look\\report.json",
+      "bytes": 1615565,
+      "sha256": "79d8229d95c0ff60df2b3a16d0c9b83a7dfeac9eb711436fee9ba4816bbf90f6"
+    }
+  },
+  "rdp": {
+    "experiment": "E0057",
+    "status": "finished",
+    "client_sha256": "1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185",
+    "session_lifetime": {
+      "requested_seconds": 1500,
+      "native_session_seconds": 1500,
+      "supervisor_timeout_seconds": 1545,
+      "guard_grace_seconds": 45,
+      "capability": "environment-v1",
+      "inherited_duration_ignored": true
+    },
+    "pre_credential_job_barrier": true,
+    "supervisor_session_before": {
+      "session_id": 2,
+      "connect_state": 4
+    },
+    "supervisor_session_before_spawn": {
+      "session_id": 2,
+      "connect_state": 4
+    },
+    "supervisor_session_before_credentials": {
+      "session_id": 2,
+      "connect_state": 4
+    },
+    "supervisor_session_after": {
+      "session_id": 2,
+      "connect_state": 0
+    },
+    "owned_pid": 16880,
+    "owned_timeout": false,
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "owned_job_closed": true,
+    "wall_seconds": 1500.7613406999735,
+    "user_session_logoff": false,
+    "system_policy_changed": false,
+    "capture_gate_initially_absent": true,
+    "target_session_verified": false,
+    "full_private_report": {
+      "path": "build\\native-campaign-runtime\\e0063-loopback\\report.json",
+      "bytes": 2168,
+      "sha256": "e833955116cafd7cdd8243125119a444e0c17de8b494c45061058599281bcbb2"
+    },
+    "later_session_query": {
+      "session_id": 2,
+      "connect_state": 4,
+      "note": "Independent later read after native client exit; supervisor report sampled state0 before this later disconnected sample. No logoff."
+    }
+  },
+  "A_B_comparison": false,
+  "performance_claim": false,
+  "full_training_accepted": false,
+  "original_gameplay_executed_this_iteration": false
+}

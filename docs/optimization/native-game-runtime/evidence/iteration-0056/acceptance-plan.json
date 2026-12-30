@@ -1,0 +1,19 @@
+{
+  "experiment": "E0058",
+  "iteration": "0056",
+  "parent": "2052fcdc24d9f3d55105cf6489ef866c43c01446",
+  "src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "task": "NCR-011",
+  "hypothesis": "Actual owned-window input receipts can distinguish missing or malformed mouse/key messages from focus/cursor timing and held-state assumptions before another game-menu attempt.",
+  "control": "E0057 real localRDP+Sky capture+CABLE+retail menu accepted; one quickNewGame click movedcursor/no transition. Own neutral AltF4 worked. Port source uses WM message buttonmask and scan codes; no menu hold threshold established. Original internal path not assumed.",
+  "candidate": "Authored neutral fixture gains bounded numeric own-window LButton/F8 receipts, monotonic timing, raw wParam/lParam/scan and foreground-only held-state samples. Production game/GSC/client/renderer remain unchanged.",
+  "acceptance": [
+    "Native x64 fixture compile/lifecycle/fresh-output guards pass; no global hooks, arbitrary text, unknown-app input capture or credentials recorded.",
+    "Use accepted pinned loopback client only while current session is disconnected, with existing stdin/job/NLA/certificate guards and finite deadlines. Refuse displacement of an active external user.",
+    "Bind fresh fixture PID/creation/image/session/foreground to actual captured window. Perform one observed Sky coordinate click and one F8 press with immediate refresh, then inspect actual messages, masks, scan codes and timing; do not infer them from cursor motion or tool success.",
+    "Capture actual neutral event effects and finite owner cleanup. Keep raw full-desktop decoder gate closed; no secret/commercial screenshots published.",
+    "Only evidence-supported next game action/configuration is allowed. No blind repeated quickclick, no game source modification or claim of original semantics from port source.",
+    "Record exact limits: own-window diagnostics do not establish DirectInput/retail/usercmd/campaign equivalence, nor software FPS or GAME performance.",
+    "Update state/experiments/tasks/evidence, publish own branch after consistency and in-memory credential scans; preserve original resources/protected branches and accepted optimizations."
+  ]
+}

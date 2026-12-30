@@ -1,4 +1,8 @@
 #include "gsc_session.h"
+#include "gsc_native_turret_events.h"
+#include "gsc_actor_presence.h"
+#include "gsc_declaration_namespace.h"
+#include "gsc_float32_randomfloat.h"
 #include "gsc_session_clock_r50.h"
 #include "gsc_script_roots.h"
 #include "stance-profile.h"
@@ -90,13 +94,13 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     GscNodeQueryHost node_queries;int node_queries_enabled;
     GscVehicleNodeHost vehicle_nodes;int vehicle_nodes_enabled;
     GscAiArrayHost ai_arrays;int ai_arrays_enabled;
-    GscEntityFieldHost grenade_item_fields;int grenade_items_enabled,carbine_items_enabled,composed_map_items_enabled;
+    GscEntityFieldHost grenade_item_fields;int grenade_items_enabled,carbine_items_enabled,composed_map_items_enabled,declaration_items_enabled;
     GscYawMotionHost yaw_motion;int yaw_motion_enabled;
     GscActorGoalHost actor_goal;int actor_goal_enabled,map_actor_goal_enabled;
     GscSessionTurretProgramPlan turret_program;
     unsigned char *turret_program_bytes[4];size_t turret_program_sizes[4];int training_rigs;GscMapExecutionCertificate training_rig_map;
     int turret_program_enabled,turret_program_busy,turret_program_admitted,turret_admission_attempted;
-    GscTurretAnimationHost turret_animations;int turret_animations_enabled;GscActorAnimationHost actor_animations;int actor_animations_enabled,map_actor_animations_enabled;GscActorAnimationHost source_actor_animations;int source_actor_animations_enabled;int flagged_all_restart_enabled,flagged_all_method_enabled,map_flagged_all_enabled;GscActorAnimationHost command_provider;GscActorCriticalHost critical_provider;int critical_selected;int actor_animation_end_enabled;uint64_t actor_animation_end_runtime,actor_animation_end_catalog;GscActorLookHost actor_look;int actor_look_enabled,map_actor_look_enabled;GscActorLookHost source_actor_look;int source_actor_look_enabled;GscActorPresenceHost actor_presence;int actor_presence_enabled,map_actor_presence_enabled;GscActorDropHost actor_drop;int actor_drop_enabled;GscAnimationLengthHost namespace_length;int namespace_length_enabled,map_animation_length_enabled;int random_range_enabled;int r232_source_float_enabled;int quoted_strings_enabled;int function_admission_selected;int developer_selected,map_developer_selected;GscDeveloperScriptSelection developer;
+    GscTurretAnimationHost turret_animations;int turret_animations_enabled;GscActorAnimationHost actor_animations;int actor_animations_enabled,map_actor_animations_enabled;GscActorAnimationHost source_actor_animations;int source_actor_animations_enabled;int flagged_all_restart_enabled,flagged_all_method_enabled,map_flagged_all_enabled;GscActorAnimationHost command_provider;GscActorCriticalHost critical_provider;int critical_selected;int actor_animation_end_enabled;uint64_t actor_animation_end_runtime,actor_animation_end_catalog;GscActorLookHost actor_look;int actor_look_enabled,map_actor_look_enabled;GscActorLookHost source_actor_look;int source_actor_look_enabled;GscActorPresenceHost actor_presence;int actor_presence_enabled,map_actor_presence_enabled;GscActorDropHost actor_drop;int actor_drop_enabled;GscAnimationLengthHost namespace_length;int namespace_length_enabled,map_animation_length_enabled;int random_range_enabled,float32_random_range_enabled;int r232_source_float_enabled;int quoted_strings_enabled;int function_admission_selected;int developer_selected,map_developer_selected;GscDeveloperScriptSelection developer;
     GscModelPartHost model_part;int model_part_enabled;
  GscVehicleSpawnHost vehicle_spawn;int vehicle_spawn_enabled;
  GscTurretPrecacheHost turret_precache;int turret_precache_enabled;
@@ -105,8 +109,8 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
  GscVehicleMethodHost vehicle_methods;int vehicle_methods_enabled;
  GscMapExecutionCertificate root_map;int root_map_enabled,map_source_float_enabled,map_moveto_enabled,map_actor_program_enabled;
     GscWeaponClassnameHost weapon_classname;int weapon_classname_enabled,weapon_classname_busy;
-    GscWeaponModelHost weapon_model;int weapon_model_enabled,map_weapon_model_enabled;
-    GscTurretHost turrets;int turrets_enabled;
+    GscWeaponModelHost weapon_model;int weapon_model_enabled,map_weapon_model_enabled,declaration_weapon_model_enabled;
+    GscTurretHost turrets;int turrets_enabled,native_turret_events_enabled;
     GscSessionActorProgramPlan actor_program;GscEntityAccessHost actor_program_base_access;
     GscSessionScriptRootsPlan script_roots;
     int script_roots_enabled,script_roots_busy,script_roots_ready;
@@ -142,6 +146,8 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     GscSessionSpawnerArrayHost spawner_arrays;int spawner_arrays_enabled;
     GscSessionRandomIntHost randomint;int randomint_enabled;
     GscSessionRandomFloatHost randomfloat;int randomfloat_enabled;
+    int float32_randomfloat_enabled;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
+    int declaration_length_enabled;GscModuleFloatArithmeticProfile declaration_length_profile;
     GscSessionKeyBindingHost keybinding;int keybinding_enabled;
     int computed_randomint_enabled;
     int dynamic_randomint_enabled;
@@ -156,10 +162,11 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     int start_origin_enabled,start_origin_map_busy;
     GscAnimationCatalog *animation_namespace_catalogs[GSC_MAP_ANIMATION_CATALOGS];GscMapAnimationNames map_animation_names;
     GscMapExecutionCertificate animation_namespace_map;
-    int animation_namespace_enabled,animation_namespace_map_busy;
+    int animation_namespace_enabled,animation_namespace_map_busy,declaration_namespace_enabled;
+    GscDeclarationNamespaceProvider required_declaration_provider;int required_declarations_enabled;
     GscStartOriginHost namespace_start_origin_host;
     uint32_t namespace_start_origin_ordinals[2];
-    int namespace_start_origin_enabled,map_start_pose_enabled;
+    int namespace_start_origin_enabled,map_start_pose_enabled,declaration_start_pose_enabled;
     GscRuntime *bsp_runtime;void *bsp_scope;int bsp_promoted;uint32_t bsp_count;GscEntityScriptEntry bsp_entries[GSC_AI_ARRAY_CAPACITY];
 };
 static void session_message(char *dst, size_t cap, const char *text) {
@@ -313,9 +320,12 @@ static int session_entity_validate(void *user,const GscEntityRef *entity) {
     ref=*entity;valid=s->entities.validate(s->entities.user,&ref);
     return valid==1&&!s->abort_requested;
 }
+static int session_declaration_items_current(GscSession *);
+static int session_entity_spawn_with_flags(void *,const char *,const float[3],int32_t,GscEntityRef *,char *,size_t);
 static int session_entity_spawn(void *user,const char *classname,const float origin[3],
     GscEntityRef *out,char *error,size_t size) {
     GscSession *s=user;GscEntityRef ref;float copy[3];int ok;
+    if(s&&s->declaration_items_enabled)return session_entity_spawn_with_flags(user,classname,origin,0,out,error,size);
     if(!s||!s->busy||s->abort_requested||!s->entities_enabled||!s->entities.spawn||
        s->view.state!=GSC_SESSION_RUNNING||!classname||!origin||!out)
         return session_reject(error,size,"entity creation outside running session");
@@ -342,11 +352,13 @@ static int session_entity_spawn_with_flags(void *user,const char *classname,cons
     memcpy(expected_name,name,sizeof(name));memcpy(position,origin,sizeof(position));
     memcpy(expected_position,position,sizeof(position));memset(&ref,0,sizeof(ref));
     id=s->view.session_id;runtime=s->runtime;now=s->view.logical_ms;
+    if(s->declaration_items_enabled&&!session_declaration_items_current(s))return 0;
     ok=s->entities.spawn_with_flags(s->entities.user,name,position,flags,&ref,error,size);
     if(!s->busy||s->abort_requested||s->view.error[0]||s->view.state!=GSC_SESSION_RUNNING||
        s->view.session_id!=id||s->runtime!=runtime||s->view.logical_ms!=now)return 0;
     if(memcmp(name,expected_name,sizeof(name))||memcmp(position,expected_position,sizeof(position)))
         return session_reject(error,size,"flagged spawn host mutated borrowed classname or origin");
+    if(s->declaration_items_enabled&&!session_declaration_items_current(s))return 0;
     if(ok!=1)return ok==0?0:session_reject(error,size,"flagged spawn host returned invalid success status");
     *out=ref;return 1;
 }
@@ -921,16 +933,19 @@ static int session_randomint_draw(void *user,int now,GscRandomIntRequest *query,
 }
 static int session_randomfloat_draw(void *user,int now,GscRandomFloatRequest *query,
     char *error,size_t size) {
-    GscSession *s=user;GscRandomFloatRequest before,copy;uint64_t id;int accepted,dynamic;
+    GscSession *s=user;GscRandomFloatRequest before,copy;uint64_t id;int accepted,dynamic,typed;GscModuleFloatArithmeticProfile profile;
     if(!s || !query || !s->busy || s->abort_requested || s->view.error[0] ||
        !s->randomfloat_enabled || s->view.state!=GSC_SESSION_RUNNING ||
        !s->view.session_id || s->view.logical_ms!=now || now<0 || !s->randomfloat.draw)
         return session_reject(error,size,"randomfloat outside current running session");
     before=*query;copy=before;id=s->view.session_id;dynamic=s->dynamic_randomfloat_enabled;
+    typed=s->float32_randomfloat_enabled;profile=s->float32_randomfloat_profile;
+    if(typed&&!gsc_float32_randomfloat_profile_valid(&profile))return session_reject(error,size,"invalid typed float32 randomfloat Session profile");
     if(!randomfloat_request_valid(&before))return session_reject(error,size,"invalid randomfloat draw request");
     accepted=s->randomfloat.draw(s->randomfloat.user,id,now,&copy,error,size);
     if(s->abort_requested || s->view.error[0] || s->view.state!=GSC_SESSION_RUNNING ||
-       s->view.session_id!=id || s->view.logical_ms!=now || !s->randomfloat_enabled||s->dynamic_randomfloat_enabled!=dynamic)
+       s->view.session_id!=id || s->view.logical_ms!=now || !s->randomfloat_enabled||s->dynamic_randomfloat_enabled!=dynamic||
+       s->float32_randomfloat_enabled!=typed||(typed&&(s->float32_randomfloat_profile.precision_bits!=profile.precision_bits||s->float32_randomfloat_profile.rounding!=profile.rounding)))
         return session_reject(error,size,"randomfloat callback cancelled or changed session");
     if(accepted!=1)return 0;
     if(!randomfloat_reply_valid(&before,&copy))return session_reject(error,size,"randomfloat callback changed intent or returned invalid draw");
@@ -1581,6 +1596,7 @@ static int session_after_vm(GscSession*,int,char*,size_t);
 #include "gsc_session_turret_spawn.inc"
 #include "gsc_session_bullet_trace.inc"
 #include "gsc_session_model_part.inc"
+#include "gsc_session_float32_randomfloat.inc"
 #include "gsc_session_r232_random_range.inc"
 #include "gsc_session_r232_source_float.inc"
 #include "gsc_session_r232_quoted_strings.inc"
@@ -1590,6 +1606,7 @@ static int session_after_vm(GscSession*,int,char*,size_t);
 static int session_actor_overlap(const void *,size_t,const void *,size_t);
 #include "gsc_session_actor_bootstrap.inc"
 #include "gsc_session_map_item_actor_fields.inc"
+#include "gsc_session_declaration_items.inc"
 #include "gsc_session_delete_transactions.inc"
 #include "gsc_session_loop_fx.inc"
 static int session_player_native(void *user,const GscPlayerNativeRequest *request,
@@ -1829,6 +1846,8 @@ int gsc_session_prepare_program(GscSession *s, const char *path, int ready,
     if(s->script_roots_enabled&&!session_script_roots_build(s,why,sizeof(why)))return session_failed(s,why,err,cap);
     if(s->actor_program_enabled&&!session_actor_cache_build(s,why,sizeof(why)))
         return session_failed(s,why,err,cap);
+    if(s->required_declarations_enabled&&!session_resolve_required_declarations(s,why,sizeof(why)))
+        return session_failed(s,why[0]?why:"required declaration intake failed",err,cap);
     /* Own only the fully linked program. No runtime, tasks, hooks or Actor
      * constructor exists here. The selected owners are rechecked on both sides
      * of the public boundary; no synchronous execution certificate is kept. */
@@ -2205,7 +2224,8 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
            !session_animation_resources_current(s))
             return session_failed(s,"R211 animation namespace runtime selection failed",err,cap);
     }
-    if(s->random_range_enabled&&(!session_animation_resources_current(s)||!gsc_runtime_select_r232_randomfloat_range(s->runtime)||!session_animation_resources_current(s)))return session_failed(s,"randomFloatRange runtime selection failed",err,cap);
+    if(s->float32_randomfloat_enabled&&!gsc_runtime_select_float32_randomfloat(s->runtime,&s->float32_randomfloat_profile))return session_failed(s,"typed float32 randomfloat Runtime profile refused",err,cap);
+    if(s->random_range_enabled&&(!session_animation_resources_current(s)||!(s->float32_random_range_enabled?gsc_runtime_select_float32_random_range(s->runtime):gsc_runtime_select_r232_randomfloat_range(s->runtime))||!session_animation_resources_current(s)))return session_failed(s,"randomFloatRange runtime selection failed",err,cap);
     if(s->map_source_float_enabled&&!gsc_runtime_select_map_source_float(s->runtime))return session_failed(s,"map arithmetic runtime selection failed",err,cap);
     if(s->r232_source_float_enabled&&(!session_animation_resources_current(s)||!gsc_runtime_select_r232_source_float_arithmetic(s->runtime)||!session_animation_resources_current(s)))return session_failed(s,"init/look arithmetic runtime selection failed",err,cap);
     if(s->bullet_trace_enabled){GscBulletTraceHost host={s,session_bullet_trace};if(!gsc_runtime_select_bullet_trace(s->runtime,&host))return session_failed(s,"bulletTrace runtime selection failed",err,cap);}
@@ -2214,10 +2234,14 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->turret_spawn_enabled){GscTurretSpawnHost host={s,session_turret_spawn_prepare,session_turret_spawn_finish};if(!gsc_runtime_select_turret_spawn(s->runtime,&host))return session_failed(s,"turret spawn runtime selection failed",err,cap);}
     if(s->model_part_enabled){GscModelPartHost host={s,session_model_part};if(!gsc_runtime_select_model_part(s->runtime,&host))return session_failed(s,"model part runtime selection failed",err,cap);}
     if(s->weapon_classname_enabled){GscWeaponClassnameHost host={s,session_weapon_classname};if(!gsc_runtime_select_weapon_classname(s->runtime,&host))return session_failed(s,"weapon classname runtime selection failed",err,cap);}
-    if(s->weapon_model_enabled){GscWeaponModelHost host={s,s->map_weapon_model_enabled?session_map_weapon_model_query:session_weapon_model_query};
+    if(s->weapon_model_enabled){GscWeaponModelHost host={s,s->declaration_weapon_model_enabled?session_declaration_weapon_model_query:s->map_weapon_model_enabled?session_map_weapon_model_query:session_weapon_model_query};
         if(!session_animation_resources_current(s)||!gsc_runtime_select_weapon_model(s->runtime,&host)||!session_animation_resources_current(s))return session_failed(s,"weapon model runtime selection failed",err,cap);
     }
-    if(s->namespace_length_enabled){GscAnimationLengthHost host={s,s->map_animation_length_enabled?session_map_animation_length_query:session_namespace_length_query};if(!session_animation_resources_current(s)||!(s->map_animation_length_enabled?gsc_runtime_select_map_animation_length(s->runtime,&host):gsc_runtime_select_r233_namespace_animation_length(s->runtime,&host))||!session_animation_resources_current(s))return session_failed(s,"namespace length runtime selection failed",err,cap);}
+    if(s->namespace_length_enabled){
+      GscAnimationLengthHost host={s,(s->map_animation_length_enabled||s->declaration_length_enabled)?session_map_animation_length_query:session_namespace_length_query};
+      GscDeclarationAnimationLengthSelection selection={host,s->declaration_length_profile};
+      if(!session_animation_resources_current(s)||!(s->declaration_length_enabled?gsc_runtime_select_declaration_animation_length(s->runtime,&selection):s->map_animation_length_enabled?gsc_runtime_select_map_animation_length(s->runtime,&host):gsc_runtime_select_r233_namespace_animation_length(s->runtime,&host))||!session_animation_resources_current(s))return session_failed(s,"namespace length runtime selection failed",err,cap);
+    }
     if(s->actor_drop_enabled){GscActorDropHost host={s,session_actor_drop_invoke};if(!session_animation_resources_current(s)||!gsc_runtime_select_r233_actor_drop(s->runtime,&host)||!session_animation_resources_current(s))return session_failed(s,"DropWeapon runtime selection failed",err,cap);}
     if(s->actor_presence_enabled){GscActorPresenceHost host={s,session_actor_presence_read,session_actor_presence_current};
         if(!session_animation_resources_current(s)||!gsc_runtime_select_actor_presence(s->runtime,&host)||!session_animation_resources_current(s))return session_failed(s,"actor presence runtime selection failed",err,cap);
@@ -2244,6 +2268,11 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
            !session_animation_resources_current(s))
             return session_failed(s,"R212 namespace query runtime selection failed",err,cap);
     }
+    if(s->declaration_items_enabled&&!s->actor_bootstrap_enabled) {
+        GscEntityFieldHost fields={s,session_declaration_item_classify,session_declaration_item_read,session_declaration_item_write};
+        if(!session_declaration_items_current(s)||!gsc_runtime_select_entity_fields(s->runtime,&fields)||!session_declaration_items_current(s))
+            return session_failed(s,"declaration item fields lost their owner",err,cap);
+    }
     if(s->grenade_items_enabled&&!s->composed_map_items_enabled) {
         GscEntityFieldHost fields={s,session_grenade_item_classify,
             session_grenade_item_read,session_grenade_item_write};
@@ -2258,6 +2287,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->actor_bootstrap_enabled){
         GscEntityFieldHost fields={s,session_actor_classify,session_actor_read,session_actor_write};
         if(s->composed_map_items_enabled){fields.classify=session_map_item_actor_classify;fields.read=session_map_item_actor_read;fields.write=session_map_item_actor_write;}
+        if(s->declaration_items_enabled){fields.classify=session_declaration_item_classify;fields.read=session_declaration_item_read;fields.write=session_declaration_item_write;}
         GscEntityMethodHost methods={s,session_actor_method};
         GscSpawnerTeamMethodHost teams={s,session_actor_team_validate,session_actor_team_set};
         GscAttachmentQueryHost attachments={s,session_actor_attachment};
@@ -2338,6 +2368,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->turrets_enabled){
         GscTurretHost host={s,session_turret_invoke};
         if(!gsc_runtime_select_r232_turrets(s->runtime,&host))return session_failed(s,"R232 turret runtime selection failed",err,cap);
+        if(s->native_turret_events_enabled&&!gsc_runtime_select_native_turret_events(s->runtime))return session_failed(s,"native turret events runtime selection failed",err,cap);
     }
     if(s->actor_goal_enabled){
         GscActorGoalHost goal={s,s->map_actor_goal_enabled?session_map_actor_goal_invoke:session_actor_goal_invoke};

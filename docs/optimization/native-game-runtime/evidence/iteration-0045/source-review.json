@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "experiment": "E0047",
+  "status": "source-clear-pending-native-validation",
+  "source_parent": "0238dee39591de0569b1cf0743cf3a360f5dc8ca",
+  "control_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "candidate_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "production_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "candidate_source_receipt": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\candidate-source.json",
+    "bytes": 677,
+    "sha256": "8481f05b4aedd00c98eefe83e65ad28f13a9e5d57ab7440d093dade0cdfb448b"
+  },
+  "production_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 195120,
+      "sha256": "28c59557c87ca1bf43c6c6c807e59c5f608337514dcbe92b5f4afce403ec5bfa",
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "git_blob": "1b890bf0bf20fc388ccd7b386eb1c7286cce8e6d"
+    }
+  ],
+  "independent_inverse_one_tracked_file": true,
+  "inverse_delete_insert_restores_entire_original_bytes": true,
+  "entire_NGR46_guard_selection_and_log_preserved": true,
+  "existing_modelpart_sources_unchanged": true,
+  "unchanged_whole_files": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 215796,
+      "sha256": "553bf40282ee75e8ce353af02ca8479e794b244c394f31f4887556d1d0790ec8",
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "parent_blob": "77ca54777d676540a49ff0f820289443edbbca6c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_model_part.inc",
+      "bytes": 2208,
+      "sha256": "f5132edbbedbec29e7d98b74a1638b7b6d00f0acd9802fd7086880a2814bf691",
+      "file": "src/game/cod1_gsc/gsc_session_model_part.inc",
+      "parent_blob": "74e7fc8617c52957884f20d372f3081b1b12a50e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_modules.inc",
+      "bytes": 23689,
+      "sha256": "f54af9922dfe37a9717b7d7c8bd8aac871a2dfc07607f74ed2c8a5ebd2b9e1f4",
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "parent_blob": "d59497ded07f215990aac91c5b2eeac760adab37"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_model_part.inc",
+      "bytes": 2693,
+      "sha256": "bbd59f543956c4a228bb4c6a297646a3ee579c3817b10c73abb72b8e8705dc21",
+      "file": "src/game/cod1_gsc/gsc_vm_model_part.inc",
+      "parent_blob": "f173cd6331fe802cb2d5e365c887dbdf459c0fe9"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+      "bytes": 515261,
+      "sha256": "25a129167265274bac68954ba88bb50458e386adbb21697c93b21777710b54ae",
+      "file": "src/game/cod1_gsc/gsc_fixture.c",
+      "parent_blob": "bb2746256e4eb25971830009625a9beefb8a0a4c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.h",
+      "bytes": 193350,
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd",
+      "file": "src/game/cod1_gsc/gsc_fixture.h",
+      "parent_blob": "9ca3a56420150f290e50b3290f4c9769f244f552"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.h",
+      "bytes": 72887,
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc",
+      "file": "src/game/cod1_gsc/gsc_session.h",
+      "parent_blob": "fb6b80fa0db10a63de7d36ad4e1da7d8f8fe9554"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_actor_bootstrap.inc",
+      "bytes": 38706,
+      "sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3",
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "parent_blob": "9a0b9521b117d92ab4166e1741d9c4067f83b2e0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_actor_presence.inc",
+      "bytes": 3296,
+      "sha256": "382c6a6c134a795c5f0c4b66bf7cef62eaded6e1700a2437f8f4f7f9029eac25",
+      "file": "src/game/cod1_gsc/gsc_vm_actor_presence.inc",
+      "parent_blob": "1f3dbbc50a7da5b5b0518267aeb36c14bf74ecca"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_map_model_part.inc",
+      "bytes": 2126,
+      "sha256": "21f91296cfdd1944771fe7bc96f09658821c0d90040058dedc841833666ad50c",
+      "file": "src/game/gsc_host/g_cod1_map_model_part.inc",
+      "parent_blob": "b55bd75bbb854a223ae1ee1e80091754dd895b36"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_model_part.inc",
+      "bytes": 3779,
+      "sha256": "7808ea2f60fb7e4e7f7b9a7dc9141d9bf2ceb4f4247020a2b9dfb8d2152c62a8",
+      "file": "src/game/gsc_host/g_cod1_model_part.inc",
+      "parent_blob": "34413d1f5b3ed12c4a653642fa0df76734cac3b9"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_model_part_clock.inc",
+      "bytes": 1127,
+      "sha256": "70cc0bcbe3d9c56839bf1cf64b9eb7beb2abe246293758206c34f808f58cc9ad",
+      "file": "src/game/gsc_host/g_cod1_model_part_clock.inc",
+      "parent_blob": "cd8a4d30bb1509b0960173fdf013615b71803cc4"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_declaration_namespace.inc",
+      "bytes": 5399,
+      "sha256": "bfe349d54d756b080f326bf9369085413434506e35ae18fab5fa155092bf6498",
+      "file": "src/game/gsc_host/g_cod1_declaration_namespace.inc",
+      "parent_blob": "4a1927b392f717035b06c953a214fc29450ad393"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_early_program_handoff.inc",
+      "bytes": 7519,
+      "sha256": "23a329bf62cce44ae9572c575461e8318da3a0a98e88af954f101deb9ae174eb",
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "parent_blob": "2a9aba1070e29063df64fcda3199e34f40e7ef63"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_campaign_config47.h",
+      "bytes": 1699,
+      "sha256": "fae2faf97a7b4b8fec2a67355a54fc4c295c43dc19bb89e7cd1fa4c59adaf8bb",
+      "file": "src/game/gsc_host/g_cod1_campaign_config47.h",
+      "parent_blob": "25e0ea3aebf41b3ce2886d2ebc65a72e8090191f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_presence.inc",
+      "bytes": 2915,
+      "sha256": "6402a9670d2d24edd675eec4f2e850863d722cba0265cf8c7af7cb9f1ee98a6c",
+      "file": "src/game/gsc_host/g_cod1_actor_presence.inc",
+      "parent_blob": "8cf82c8903641e0297e8f8448260be2152bba339"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\server\\sv_cod1_model_part.inc",
+      "bytes": 1895,
+      "sha256": "02d375797143baf7d83eaea601f6f2a08d0056131dca280f0cb1de8ab0f03def",
+      "file": "src/server/sv_cod1_model_part.inc",
+      "parent_blob": "da15011003352b9263ff319ae101666646e7ef68"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\server\\sv_cod1_precache.inc",
+      "bytes": 7128,
+      "sha256": "245b9b48c42f7fb47ea2ba3de3f8663d38c278879182b4caa1f08032da91d3a7",
+      "file": "src/server/sv_cod1_precache.inc",
+      "parent_blob": "c3c94427b48113cd0f6daa22adffcd43dbc7cf40"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\cod1_model_resource.h",
+      "bytes": 8871,
+      "sha256": "f3e664947747bc3a1b808ab3b1fafb756d01a6238a3dae94754475553e3558bf",
+      "file": "src/qcommon/cod1_model_resource.h",
+      "parent_blob": "90b6dd306e077236866f9a2d3248f1cdbe6c1a5d"
+    }
+  ],
+  "core_edit_proof": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0045\\model-part-edit-proof.json",
+    "bytes": 9946,
+    "sha256": "a550d78666bda187dead5bd8e07f7657228babf772cd00f33e2fe379d0d1176c"
+  },
+  "insert": {
+    "bytes": 668,
+    "sha256": "5b32e4e1e5d3e8dd4082ccf4fcb4681773d0d956cae0cb7f58ae1f2c45cab06f"
+  },
+  "checks": {
+    "scope": "Exactly nine new lines in existing GameTest.c early mode43+ActorPrefix1+preparingEarly&&!turret.selected&&!vehicleFramesSelected block. Existing captured presence seal reused; no new state/API/cvar/certificate/snapshot/epoch or namespace dependency.",
+    "fences": "Existing genuine declaration-selection Current checked before/after model-part selection and after success G_Printf. Failures drop Session. Epoch/receipt/id/current/user/time/entitycount/spawning/SP/early config owner checks remain unchanged.",
+    "syntax_only": "Existing gsc_session_select_model_part validates idle EMPTY names/scalar Session, immutable provider and duplicate bit, then copies the static descriptor. It does not invoke query. Existing Program selection and Runtime host binding also only select/copy, so ready/RUNNING-only facade is never invoked by early admission.",
+    "lifetime": "Static gscMapModelPartHost and its user=NULL/query function outlive Session/reload. Session/provider/request copy, alias/reentrancy/currentness and unload/reload behavior remain unchanged.",
+    "clock": "Existing map facade preserves caller logical now_ms and translates only copied request to actual level.time. It requires RUNNING Session/id/logical/origin-host relation, actual ready map/collection/current config and unchanged epoch/time; INIT/construction/bootstrap is not enabled.",
+    "resources": "Existing real GAME getter still requires cod1EntityReady/not spawning/not restarted, map epoch/modelPartSerial/time/entity count and current callbacks around precache/resource query/part syscall/resource validations. Server scene/serverId/slot/name leases, capacity/path/index/order checks and map-reset cancellation are unchanged.",
+    "legacy": "Whole-file inverse restores every original GameTest.c byte, including old vehicle/turret selection/caller branches. Nineteen Session/VM/API/clock/GAME/server/resource source files independently match parent canonical bytes. No client/renderer/DObj or Pathfinder changes.",
+    "transport": "Same E46/E0029 transport is sufficient for next-preflight comparison because selection invokes no ABI74 getter. E46 source-current ENGINE remains compile-only; actual getter or paired ABI74 execution needs separate genuine lifecycle/transport qualification.",
+    "measurement": "No handler speed/full tick claim. New work is the explicit early selection/current fences and one success log; 50ms/20Hz simulation unchanged."
+  },
+  "required_native_acceptance": [
+    "Fresh four-module build on exact one-file compiler readset, all sixty GAME objects pinned.",
+    "Original VM/Session regression bodies, both backends and available sanitizers, retain typed diagnostic versus genuine GAME acceptance distinction.",
+    "Four actual ENGINE observations with published E46 control and E47 GAME on the same proven old transport/data; control GetPartName479, candidate baseline/namespace GetMoveDelta752, three new candidate ModelPart markers, next provider boundary observed with module unspecified."
+  ],
+  "acceptance_limits": {
+    "native_jobs_performed_by_auditor": 0,
+    "production_edits_by_auditor": 0,
+    "original_GSC_reads_or_parse": 0,
+    "GetPartName_invocation_acceptance": false,
+    "paired_ABI74_execution_acceptance": false,
+    "genuine_Actor_world_construct_start_acceptance": false,
+    "successful_delta_acceptance": false,
+    "full_startup_campaign_tick_acceptance": false,
+    "production_speed_claim": false,
+    "whole_GAME_ASan_claim": false
+  }
+}

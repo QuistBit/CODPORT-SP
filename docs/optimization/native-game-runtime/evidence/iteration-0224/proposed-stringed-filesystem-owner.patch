@@ -1,0 +1,124 @@
+diff --git a/src/qcommon/cod1_stringed_catalog.h b/src/qcommon/cod1_stringed_catalog.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..c770346fbdd463cf55c145263b8e85c6e0553021
+--- /dev/null
++++ b/src/qcommon/cod1_stringed_catalog.h
+@@ -0,0 +1,8 @@
++#ifndef COD1_STRINGED_CATALOG_H
++#define COD1_STRINGED_CATALOG_H
++/* Private ENGINE owner. Borrowed text expires on mutation/reset; no DLL ABI. */
++const char *FS_StringEdGet(const char *key, int secondary);
++unsigned FS_StringEdFlags(const char *key);
++void FS_StringEdReset(int keepRegistry);
++int FS_RebuildStringEdCatalog(void);
++#endif
+diff --git a/src/qcommon/cod1_stringed_catalog.inc b/src/qcommon/cod1_stringed_catalog.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9c497cdacee8ee706fa51232246d332f779ee1d
+--- /dev/null
++++ b/src/qcommon/cod1_stringed_catalog.inc
+@@ -0,0 +1,74 @@
++/* Native StringEd domain, privately owned by ENGINE/files.c. */
++#include <ctype.h>
++#include <limits.h>
++#include "cod1_stringed_catalog.h"
++typedef struct { unsigned unused; union { char local[16]; char *heap; } data; unsigned size, capacity; } SEString;
++typedef struct SENode_s { struct SENode_s *left,*parent,*right; SEString key,effective,secondary; unsigned mask; unsigned char red,nil; } SENode;
++typedef struct { void *unused; SENode *head; unsigned size; } SEMap;
++typedef struct { void *unused; SEString *begin,*end,*limit; } SEVector;
++typedef struct { unsigned completed; SEString reference,previous,space,folder; int english; SEMap entries; int mode; SEVector names; SEMap flags; } SEContext;
++static SEContext se;
++static const char *se_error;
++static const char *SE_Text(const SEString *s) { return s->capacity>=16?s->data.heap:s->data.local; }
++static void SE_StringInit(SEString *s) { memset(s,0,sizeof(*s));s->capacity=15; }
++static void SE_StringClear(SEString *s) { if(s->capacity>=16)Z_Free(s->data.heap);SE_StringInit(s); }
++static void SE_StringSet(SEString *s,const char *p,size_t n) {
++ char *dst;unsigned cap;char *old=s->capacity>=16?s->data.heap:NULL;
++ if(n>INT_MAX-16)Com_Error(ERR_DROP,"StringEd value is too large");
++ if(!s->capacity)SE_StringInit(s);
++ if(n>s->capacity){cap=(unsigned)n|15u;dst=Z_Malloc((int)cap+1);memcpy(dst,p,n);dst[n]=0;s->data.heap=dst;s->capacity=cap;if(old)Z_Free(old);}
++ else {dst=s->capacity>=16?s->data.heap:s->data.local;memmove(dst,p,n);dst[n]=0;}
++ s->size=(unsigned)n;
++}
++static void SE_Set(SEString *s,const char *p) { SE_StringSet(s,p,strlen(p)); }
++static void SE_Append(SEString *s,const char *p) { size_t n=strlen(p),total=s->size+n;char *dst,*old=s->capacity>=16?s->data.heap:NULL;unsigned cap;if(total>INT_MAX-16)Com_Error(ERR_DROP,"StringEd value is too large");if(total>s->capacity){cap=(unsigned)total|15u;dst=Z_Malloc((int)cap+1);memcpy(dst,SE_Text(s),s->size);memcpy(dst+s->size,p,n+1);s->data.heap=dst;s->capacity=cap;if(old)Z_Free(old);}else{dst=s->capacity>=16?s->data.heap:s->data.local;memmove(dst+s->size,p,n+1);}s->size=(unsigned)total; }
++static void SE_MapInit(SEMap *m) { SENode *h;if(m->head)return;h=Z_Malloc(sizeof(*h));memset(h,0,sizeof(*h));h->left=h->parent=h->right=h;h->nil=1;SE_StringInit(&h->key);SE_StringInit(&h->effective);SE_StringInit(&h->secondary);m->head=h; }
++static SENode *SE_Find(SEMap *m,const char *key) { SENode *n;int c;if(!m->head)return NULL;n=m->head->parent;while(!n->nil){c=strcmp(key,SE_Text(&n->key));if(!c)return n;n=c<0?n->left:n->right;}return NULL; }
++static void SE_Left(SEMap *m,SENode *x) { SENode *y=x->right;x->right=y->left;if(!y->left->nil)y->left->parent=x;y->parent=x->parent;if(x->parent->nil)m->head->parent=y;else if(x==x->parent->left)x->parent->left=y;else x->parent->right=y;y->left=x;x->parent=y; }
++static void SE_Right(SEMap *m,SENode *x) { SENode *y=x->left;x->left=y->right;if(!y->right->nil)y->right->parent=x;y->parent=x->parent;if(x->parent->nil)m->head->parent=y;else if(x==x->parent->right)x->parent->right=y;else x->parent->left=y;y->right=x;x->parent=y; }
++static SENode *SE_Ensure(SEMap *m,const char *key) {
++ SENode *n,*p,*z,*u;int c=0;SE_MapInit(m);p=m->head;n=p->parent;
++ while(!n->nil){p=n;c=strcmp(key,SE_Text(&n->key));if(!c)return n;n=c<0?n->left:n->right;}
++ z=Z_Malloc(sizeof(*z));memset(z,0,sizeof(*z));z->left=z->right=m->head;z->parent=p;z->red=1;SE_StringInit(&z->key);SE_StringInit(&z->effective);SE_StringInit(&z->secondary);SE_Set(&z->key,key);
++ if(p->nil)m->head->parent=z;else if(c<0)p->left=z;else p->right=z;m->size++;n=z;
++ while(!n->parent->nil&&n->parent->red){p=n->parent;if(p==p->parent->left){u=p->parent->right;if(!u->nil&&u->red){p->red=u->red=0;p->parent->red=1;n=p->parent;}else{if(n==p->right){n=p;SE_Left(m,n);p=n->parent;}p->red=0;p->parent->red=1;SE_Right(m,p->parent);}}else{u=p->parent->left;if(!u->nil&&u->red){p->red=u->red=0;p->parent->red=1;n=p->parent;}else{if(n==p->left){n=p;SE_Right(m,n);p=n->parent;}p->red=0;p->parent->red=1;SE_Left(m,p->parent);}}}
++ m->head->parent->red=0;n=m->head->parent;while(!n->left->nil)n=n->left;m->head->left=n;n=m->head->parent;while(!n->right->nil)n=n->right;m->head->right=n;return z;
++}
++static void SE_FreeNodes(SENode *n) { if(n->nil)return;SE_FreeNodes(n->left);SE_FreeNodes(n->right);SE_StringClear(&n->key);SE_StringClear(&n->effective);SE_StringClear(&n->secondary);Z_Free(n); }
++static void SE_MapClear(SEMap *m) { if(m->head){SE_FreeNodes(m->head->parent);m->head->parent=m->head->left=m->head->right=m->head;}m->size=0; }
++void FS_StringEdReset(int keepRegistry) { SE_MapClear(&se.entries);se.completed=0;SE_Set(&se.reference,"");SE_Set(&se.previous,"");if(!keepRegistry){SEString *s;for(s=se.names.begin;s&&s<se.names.end;s++)SE_StringClear(s);if(se.names.begin)Z_Free(se.names.begin);memset(&se.names,0,sizeof(se.names));SE_MapClear(&se.flags);}se_error=NULL; }
++const char *FS_StringEdGet(const char *key,int secondary) { SENode *n=key?SE_Find(&se.entries,key):NULL;return n?SE_Text(secondary&&se.mode?&n->secondary:&n->effective):NULL; }
++unsigned FS_StringEdFlags(const char *key) { SENode *n=key?SE_Find(&se.entries,key):NULL;return n?n->mask:0; }
++static char *SE_Key(const char *reference) { size_t a=se.space.size,b=strlen(reference);char *p;if(a+b>INT_MAX-2)Com_Error(ERR_DROP,"StringEd key is too large");p=Z_Malloc((int)(a+b+2));memcpy(p,SE_Text(&se.space),a);p[a]='_';memcpy(p+a+1,reference,b+1);return p; }
++static void SE_Reference(const char *reference) { char *key=SE_Key(reference);SE_Ensure(&se.entries,key);Z_Free(key);SE_Set(&se.reference,reference); }
++static void SE_Bracket(SEString *dst,const char *s) { SE_Set(dst,"[");SE_Append(dst,s);SE_Append(dst,"]"); }
++static void SE_Store(const char *reference,const char *value,int fallback) { char *key=SE_Key(reference);SENode *n=SE_Find(&se.entries,key);Z_Free(key);if(!n)return;if(!fallback&&!se.english){if(!Q_stricmp(value,"#same")){SE_Set(&n->effective,SE_Text(&se.previous));if(se.mode)SE_Bracket(&n->secondary,"#same");}else SE_Set(&n->effective,value);}else{SE_Set(&n->effective,value);if(se.mode)SE_Bracket(&n->secondary,value);SE_Set(&se.previous,value);} }
++static void SE_Flag(const char *name,const char *reference) {
++ SENode *flag=SE_Find(&se.flags,name),*entry;char *key;unsigned count;
++ if(!flag){SEString *p;size_t old=se.names.begin?(size_t)(se.names.end-se.names.begin):0,cap=se.names.begin?(size_t)(se.names.limit-se.names.begin):0;if(old==cap){size_t nc=cap?cap*2:8;if(nc>INT_MAX/sizeof(*p))Com_Error(ERR_DROP,"Too many StringEd flags");p=Z_Malloc((int)(nc*sizeof(*p)));memset(p,0,nc*sizeof(*p));if(old)memcpy(p,se.names.begin,old*sizeof(*p));if(se.names.begin)Z_Free(se.names.begin);se.names.begin=p;se.names.end=p+old;se.names.limit=p+nc;}SE_StringInit(se.names.end);SE_Set(se.names.end++,name);count=(unsigned)(se.names.end-se.names.begin);flag=SE_Ensure(&se.flags,name);flag->mask=1u<<((count-1)&31);}
++ key=SE_Key(reference);entry=SE_Find(&se.entries,key);Z_Free(key);if(entry)entry->mask|=flag->mask;
++}
++static const char *SE_LastSeparator(const char *p) { const char *a=strrchr(p,'/'),*b=strrchr(p,'\\');if(!a)return b;if(!b)return a;return a>b?a:b; }
++static void SE_BeginFile(const char *path,int mode) { const char *slash=SE_LastSeparator(path),*base=slash?slash+1:path,*dot=strrchr(base,'.'),*p;size_t n=dot?(size_t)(dot-base):strlen(base);unsigned i;SE_StringSet(&se.space,base,n);for(i=0;i<se.space.size;i++)((char*)SE_Text(&se.space))[i]=(char)toupper((unsigned char)SE_Text(&se.space)[i]);if(slash){p=slash;while(p>path&&p[-1]!='/'&&p[-1]!='\\')p--;SE_StringSet(&se.folder,p,(size_t)(slash-p));}else SE_Set(&se.folder,path);se.english=!Q_stricmp(SE_Text(&se.folder),"english");se.mode=mode; }
++static int SE_Match(char **p,const char *keyword) { size_t n=strlen(keyword);if(Q_stricmpn(*p,keyword,(int)n))return 0;*p+=n;while(**p==' '||**p=='\t')++*p;return 1; }
++static char *SE_Value(char *p) { size_t n;while(*p==' '||*p=='\t')p++;if(*p=='"')p++;n=strlen(p);while(n&&(p[n-1]==' '||p[n-1]=='\t'))p[--n]=0;if(n&&p[n-1]=='"')p[--n]=0;return p; }
++static void SE_Unescape(char *p) { char *dst=p;while(*p){if(p[0]=='\\'&&p[1]=='n'){*dst++='\n';p+=2;}else *dst++=*p++;}*dst=0; }
++static void SE_Comment(char *p) { unsigned quotes=0;char *s=p;while(*s){if(*s=='"')quotes++;if(s[0]=='/'&&s[1]=='/'&&!(quotes&1)){*s=0;break;}s++;}s=p+strlen(p);while(s>p&&isspace((unsigned char)s[-1]))*--s=0; }
++static const char *SE_ParseLine(char *p) {
++ char *q=p,*v,*end;char lang[1024];size_t n;
++ if(SE_Match(&q,"VERSION"))return atoi(SE_Value(q))==1?NULL:"Invalid StringEd version";
++ q=p;if(SE_Match(&q,"CONFIG"))return NULL;q=p;if(SE_Match(&q,"FILENOTES"))return NULL;q=p;if(SE_Match(&q,"NOTES"))return NULL;
++ q=p;if(SE_Match(&q,"REFERENCE")){SE_Reference(SE_Value(q));return NULL;}
++ q=p;if(SE_Match(&q,"FLAGS")){if(!se.reference.size)return "StringEd FLAGS without REFERENCE";while(*q){while(*q==' '||*q=='\t')q++;if(!*q)break;v=q;while(*q&&*q!=' '&&*q!='\t'){*q=(char)toupper((unsigned char)*q);q++;}if(*q)*q++=0;SE_Flag(v,SE_Text(&se.reference));}return NULL;}
++ q=p;if(SE_Match(&q,"ENDMARKER")){se.completed=1;return NULL;}
++ if(Q_stricmpn(p,"LANG_",5))return "Unknown StringEd keyword";
++ if(!se.reference.size)return "StringEd LANG without REFERENCE";q=p+5;end=q;while(*end&&*end!=' '&&*end!='\t')end++;n=(size_t)(end-q);if(n>=sizeof(lang))return "StringEd language name is too long";memcpy(lang,q,n);lang[n]=0;v=SE_Value(end);SE_Unescape(v);
++ if(se.english)SE_Store(SE_Text(&se.reference),v,0);else if(!Q_stricmp(lang,"english"))SE_Store(SE_Text(&se.reference),v,1);else if(!Q_stricmp(lang,SE_Text(&se.folder)))SE_Store(SE_Text(&se.reference),v,0);else return "StringEd language does not match folder";return NULL;
++}
++static int SE_NextLine(char **cursor,char *line,size_t cap) { char *p=*cursor,*lf;size_t n;if(!*p)return 0;lf=strchr(p,'\n');n=lf?(size_t)(lf-p):strlen(p);if(n>=cap){se_error="StringEd line is too long";return -1;}memcpy(line,p,n);line[n]=0;p+=n;if(lf)while(*p=='\r'||*p=='\n')p++;*cursor=p;SE_Comment(line);return 1; }
++static const char *SE_LoadFile(const char *path,int mode,int optional) { char *data=NULL,*cursor,line[16384];const char *error=NULL;int length=FS_ReadFile(path,(void**)&data),r;if(length<=0||!data){if(data)FS_FreeFile(data);return optional?NULL:"Unable to read StringEd file";}SE_BeginFile(path,mode);cursor=data;while((r=SE_NextLine(&cursor,line,sizeof(line)))>0){if(line[0]&&(error=SE_ParseLine(line)))break;}if(r<0)error=se_error;FS_FreeFile(data);if(!error&&!se.completed)error="StringEd ENDMARKER missing";return error; }
++static const char *SE_LoadOverlay(const char *path,int mode) { char overlay[64],*dot;const char *error=SE_LoadFile(path,mode,0);if(error)return error;Q_strncpyz(overlay,path,sizeof(overlay));dot=strrchr(overlay,'.');if(dot&&strlen(dot)==4){strcpy(dot,".ste");return SE_LoadFile(overlay,mode,1);}return NULL; }
++typedef struct { char **items;unsigned size,capacity; } SEPaths;
++static void SE_PathPush(SEPaths *v,const char *path) { if(v->size==v->capacity){unsigned cap=v->capacity?v->capacity*2:32;char **p;if(cap>INT_MAX/sizeof(*p))Com_Error(ERR_DROP,"Too many StringEd paths");p=Z_Malloc(cap*sizeof(*p));if(v->size)memcpy(p,v->items,v->size*sizeof(*p));if(v->items)Z_Free(v->items);v->items=p;v->capacity=cap;}v->items[v->size++]=CopyString(path); }
++static void SE_Discover(const char *path,SEPaths *v) { char **dirs,**files,*child;int nd=0,nf=0,i;size_t len;dirs=FS_ListFiles(path,"/",&nd);for(i=0;i<nd;i++){if(!dirs[i][0]||dirs[i][0]=='.')continue;len=strlen(path)+strlen(dirs[i])+2;if(len>MAX_OSPATH){se_error="StringEd directory path is too long";break;}child=Z_Malloc((int)len);Com_sprintf(child,(int)len,"%s/%s",path,dirs[i]);SE_Discover(child,v);Z_Free(child);if(se_error)break;}files=FS_ListFiles(path,".str",&nf);for(i=0;!se_error&&i<nf;i++){len=strlen(path)+strlen(files[i])+2;if(len>MAX_OSPATH){se_error="StringEd file path is too long";break;}child=Z_Malloc((int)len);Com_sprintf(child,(int)len,"%s/%s",path,files[i]);SE_PathPush(v,child);Z_Free(child);}FS_FreeFileList(files);FS_FreeFileList(dirs); }
++int FS_RebuildStringEdCatalog(void) { SEPaths v={0};unsigned i;const char *language=fs_languageNames[(fs_language->integer>=0&&fs_language->integer<14)?fs_language->integer:0],*folder,*slash,*start;size_t n;FS_StringEdReset(1);SE_Discover("localizedstrings",&v);if(!se_error&&!v.size)se_error="No StringEd catalogs found";for(i=0;!se_error&&i<v.size;i++){slash=SE_LastSeparator(v.items[i]);if(!slash)continue;start=slash;while(start>v.items[i]&&start[-1]!='/'&&start[-1]!='\\')start--;folder=start;n=(size_t)(slash-folder);if(strlen(language)==n&&!Q_stricmpn(language,folder,(int)n))se_error=SE_LoadOverlay(v.items[i],1);}for(i=0;i<v.size;i++)Z_Free(v.items[i]);if(v.items)Z_Free(v.items);return se_error?0:1; }
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index da2ed634c7b95df02a4205a8f700fcc202669d42..f510e4f44ac8ba08f2fc663f113fe1c2684dd05b 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -273,7 +273,8 @@ static cvar_t      *fs_gamedirvar;
+ static cvar_t      *fs_restrict;
+ static searchpath_t    *fs_searchpaths;
+ #include "cod1_fs_localized_owner.inc"
+-/* Native49ed40 inventory publisher. Catalog admission/fallback is separate. */
++#include "cod1_stringed_catalog.inc"
++/* Native inventory plus selected catalog producer; outer fallback remains separate. */
+ void FS_PublishLanguageAvailability(void) {
+  int language,count=0;searchpath_t *search;
+  Cvar_Get("cl_languagesavailable","0",0);
+@@ -283,6 +284,7 @@ void FS_PublishLanguageAvailability(void) {
+  }
+  if(!count)Com_Printf("^1ERROR: No languages available because no localized assets were found\n");
+  Cvar_Set("cl_languagesavailable",va("%i",count));
++ if(!FS_RebuildStringEdCatalog())Com_DPrintf("StringEd: %s\n",se_error);
+ }
+ static int fs_readCount;                    // total bytes read
+ static int fs_loadCount;                    // total files read
+@@ -2902,6 +2904,7 @@ void FS_Shutdown( qboolean closemfp ) {
+ 	searchpath_t    *p, *next;
+ 	int i;
+ 
++	FS_StringEdReset(0);
+ 	for ( i = 0; i < MAX_FILE_HANDLES; i++ ) {
+ 		if ( fsh[i].fileSize ) {
+ 			FS_FCloseFile( i );

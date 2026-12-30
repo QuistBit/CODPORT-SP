@@ -1,0 +1,19 @@
+diff --git a/src/game/gsc_host/g_cod1_actor_float.inc b/src/game/gsc_host/g_cod1_actor_float.inc
+index c7f0289..6406353 100644
+--- a/src/game/gsc_host/g_cod1_actor_float.inc
++++ b/src/game/gsc_host/g_cod1_actor_float.inc
+@@ -157,7 +157,13 @@ static int r243_actor_float_game_query(void*u,const R243ActorFloatRequest*input,
+     !R243ActorFloatSessionHostTimeCurrent(&q,level.time)||
+     !R243ActorFloatExactCallCurrent(&q,current,context)||!ActorFloatLease(&q.entity,&lease))return 0;
+  if(q.method==R243_ACTOR_FLOAT_ENEMY){census=G_Cod1AiArrayHost();if(!census||!census->query||!census->validate)return 0;}
+- f=malloc(sizeof(*f));if(!f)return 0;memset(f,0,sizeof(*f));f->q=f->seal=q;f->source=input;f->lease=lease;
++ f=malloc(sizeof(*f));if(!f)return 0;
++ /* ENEMY fully copies these three arrays before publishing the frame.
++  * PATH and MOTION use ownSentient. Keep the remaining bytes, including
++  * padding used by exact comparisons, initialized as before. */
++ memset(f,0,offsetof(R243ActorFloatGameFrame,sentients));
++ memset(f->players,0,sizeof(*f)-offsetof(R243ActorFloatGameFrame,players));
++ f->q=f->seal=q;f->source=input;f->lease=lease;
+  f->actor=cod1Actors[lease.actorIndex];f->body=g_entities[q.entity.slot];
+  if(q.method==R243_ACTOR_FLOAT_ENEMY){memcpy(f->sentients,cod1Sentients,sizeof(f->sentients));memcpy(f->actorByEntity,cod1ActorByEntity,sizeof(f->actorByEntity));memcpy(f->sentientByEntity,cod1SentientByEntity,sizeof(f->sentientByEntity));}
+  else{f->ownSentient=cod1Sentients[lease.sentientIndex];f->ownActorRegistry=cod1ActorByEntity[q.entity.slot];f->ownSentientRegistry=cod1SentientByEntity[q.entity.slot];}

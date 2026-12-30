@@ -1,0 +1,186 @@
+{
+  "raw_bytes": 1464281,
+  "raw_sha256": "8e78bf8c6f4c4ebd21441ee9247643d5cf46798deda8d4f1d81eff41cb8bc7af",
+  "lines": 9806,
+  "gsc_start_ms": 750,
+  "failure_host_ms": 135400,
+  "failure_logical_ms": 134650,
+  "failure_phase": 6,
+  "first_pickup_marker": true,
+  "second_pickup_marker": false,
+  "full_server_or_client_frame_samples": false,
+  "scope": "complete logged stage windows before first refusal. Stages are nested elapsed-counter intervals, not additive or exclusive CPU, and separate maxima need not fall on the same tick.",
+  "actor_count_per_tick_available": false,
+  "loaded_GAME_binary_hash_available": false,
+  "renderer": "zink / Turnip / Adreno 840",
+  "stages": {
+    "game": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 13.616337,
+      "max_tick_ms": 187.258,
+      "peak_window_ms": [
+        112300,
+        112500
+      ]
+    },
+    "gsc": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 13.573062,
+      "max_tick_ms": 187.1468,
+      "peak_window_ms": [
+        112300,
+        112500
+      ]
+    },
+    "entities": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 0.018274,
+      "max_tick_ms": 0.491,
+      "peak_window_ms": [
+        57300,
+        57500
+      ]
+    },
+    "ai": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 0.001424,
+      "max_tick_ms": 0.0707,
+      "peak_window_ms": [
+        1800,
+        2000
+      ]
+    },
+    "game_post": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 0.002327,
+      "max_tick_ms": 0.0234,
+      "peak_window_ms": [
+        800,
+        1000
+      ]
+    },
+    "native": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 9.376866,
+      "max_tick_ms": 168.7792,
+      "peak_window_ms": [
+        112300,
+        112500
+      ]
+    },
+    "course": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 3.089388,
+      "max_tick_ms": 123.5493,
+      "peak_window_ms": [
+        112300,
+        112500
+      ]
+    },
+    "vm_current": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 0.191423,
+      "max_tick_ms": 22.1815,
+      "peak_window_ms": [
+        112300,
+        112500
+      ]
+    },
+    "vm_exclusive": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 0.222453,
+      "max_tick_ms": 50.8443,
+      "peak_window_ms": [
+        111800,
+        112000
+      ]
+    },
+    "native_other": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 18830,
+      "mean_ms": 5.838618,
+      "max_tick_ms": 89.7741,
+      "peak_window_ms": [
+        65800,
+        66000
+      ]
+    },
+    "actors": {
+      "windows": 538,
+      "ticks": 2690,
+      "calls": 2690,
+      "mean_ms": 3.345577,
+      "max_tick_ms": 40.8443,
+      "peak_window_ms": [
+        65800,
+        66000
+      ]
+    },
+    "bucket_admit": {
+      "windows": 465,
+      "ticks": 2325,
+      "calls": 1364,
+      "mean_ms": 0.000937,
+      "max_tick_ms": 0.061,
+      "peak_window_ms": [
+        2550,
+        2750
+      ]
+    },
+    "bucket_vm": {
+      "windows": 465,
+      "ticks": 2325,
+      "calls": 1364,
+      "mean_ms": 3.15789,
+      "max_tick_ms": 117.7822,
+      "peak_window_ms": [
+        112300,
+        112500
+      ]
+    },
+    "bucket_post": {
+      "windows": 465,
+      "ticks": 2325,
+      "calls": 1364,
+      "mean_ms": 0.001223,
+      "max_tick_ms": 0.0433,
+      "peak_window_ms": [
+        112300,
+        112500
+      ]
+    }
+  },
+  "worst_game_window": {
+    "window_ms": [
+      112300,
+      112500
+    ],
+    "per_stage_maxima_ms": {
+      "game": 187.258,
+      "gsc": 187.1468,
+      "native": 168.7792,
+      "course": 123.5493,
+      "actors": 14.4556,
+      "bucket_vm": 117.7822
+    }
+  }
+}

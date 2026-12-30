@@ -1,0 +1,113 @@
+vm=0 case=0 name=ordered rc=1 state=3 reason=
+observed name=ordered calls=5 same=5 copies=10 repeated=5 checks=38 planned=16 fault=0 injected=0
+vm=0 case=1 name=duplicate rc=0 state=5 reason=line 2: Actor critical method refused: enterCriticalSection called while already in a critical section [maps/session_probe::main/54]
+observed name=duplicate calls=2 same=2 copies=4 repeated=1 checks=18 planned=12 fault=0 injected=0
+vm=0 case=2 name=bad-label rc=0 state=5 reason=line 2: Actor critical method refused: cannot cast undefined to string [maps/session_probe::main/53]
+observed name=bad-label calls=1 same=1 copies=2 repeated=0 checks=9 planned=5 fault=0 injected=0
+vm=0 case=3 name=disabled rc=1 state=3 reason=
+observed name=disabled calls=3 same=3 copies=6 repeated=3 checks=18 planned=0 fault=0 injected=0
+vm=0 case=4 name=leave-warning rc=1 state=3 reason=
+observed name=leave-warning calls=2 same=2 copies=4 repeated=2 checks=12 planned=0 fault=0 injected=0
+vm=0 case=5 name=refused-push rc=1 state=3 reason=
+observed name=refused-push calls=3 same=3 copies=6 repeated=3 checks=26 planned=20 fault=0 injected=0
+vm=0 case=6 name=non-top rc=1 state=3 reason=
+observed name=non-top calls=3 same=3 copies=6 repeated=3 checks=18 planned=0 fault=0 injected=0
+vm=0 case=7 name=disabled-query rc=1 state=3 reason=
+observed name=disabled-query calls=3 same=3 copies=6 repeated=3 checks=18 planned=12 fault=0 injected=0
+vm=0 case=8 name=script-label rc=1 state=3 reason=
+observed name=script-label calls=3 same=3 copies=6 repeated=3 checks=18 planned=8 fault=0 injected=0
+vm=0 case=9 name=integer rc=1 state=3 reason=
+observed name=integer calls=2 same=2 copies=4 repeated=2 checks=20 planned=12 fault=0 injected=0
+vm=0 case=10 name=float rc=1 state=3 reason=
+observed name=float calls=2 same=2 copies=4 repeated=2 checks=20 planned=12 fault=0 injected=0
+vm=0 case=11 name=vector rc=1 state=3 reason=
+observed name=vector calls=2 same=2 copies=4 repeated=2 checks=20 planned=12 fault=0 injected=0
+vm=0 case=12 name=localized rc=0 state=5 reason=line 2: Actor critical method refused: cannot cast localized string to string [maps/session_probe::main/53]
+observed name=localized calls=1 same=1 copies=2 repeated=0 checks=9 planned=5 fault=0 injected=0
+vm=0 case=13 name=extra rc=1 state=3 reason=
+observed name=extra calls=3 same=3 copies=6 repeated=3 checks=26 planned=16 fault=0 injected=0
+vm=0 case=14 name=replace rc=1 state=3 reason=
+observed name=replace calls=3 same=3 copies=6 repeated=3 checks=34 planned=22 fault=0 injected=0
+vm=0 case=15 name=repeat rc=1 state=3 reason=
+observed name=repeat calls=7 same=7 copies=14 repeated=7 checks=58 planned=28 fault=0 injected=0
+vm=0 case=16 name=negative-disable rc=1 state=3 reason=
+observed name=negative-disable calls=3 same=3 copies=6 repeated=3 checks=26 planned=16 fault=0 injected=0
+vm=0 case=17 name=nested-duplicate rc=0 state=5 reason=line 2: Actor critical method refused: enterCriticalSection called while already in a critical section [maps/session_probe::main/53]
+observed name=nested-duplicate calls=1 same=1 copies=2 repeated=0 checks=4 planned=0 fault=0 injected=0
+vm=0 case=18 name=invalid-enter rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=invalid-enter calls=1 same=1 copies=2 repeated=0 checks=0 planned=0 fault=0 injected=0
+vm=0 case=19 name=invalid-leave rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=invalid-leave calls=1 same=1 copies=2 repeated=0 checks=0 planned=0 fault=0 injected=0
+vm=0 case=20 name=invalid-isin rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=invalid-isin calls=1 same=1 copies=2 repeated=0 checks=0 planned=0 fault=0 injected=0
+vm=0 case=21 name=host-before rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=host-before calls=1 same=0 copies=2 repeated=0 checks=0 planned=0 fault=1 injected=1
+vm=0 case=22 name=host-in-label rc=0 state=5 reason=line 2: Actor critical method refused: critical caller retired during label read [maps/session_probe::main/53]
+observed name=host-in-label calls=1 same=0 copies=2 repeated=0 checks=5 planned=1 fault=2 injected=1
+vm=0 case=23 name=plan-in-label rc=1 state=4 reason=
+observed name=plan-in-label calls=1 same=0 copies=2 repeated=0 checks=5 planned=1 fault=3 injected=1
+vm=0 case=24 name=generation rc=0 state=5 reason=line 2: Actor critical method refused: critical Actor retired during label read [maps/session_probe::main/53]
+observed name=generation calls=1 same=0 copies=2 repeated=0 checks=5 planned=1 fault=4 injected=1
+vm=0 case=25 name=script-absent rc=0 state=5 reason=line 2: Actor critical method refused: current-script critical label not supplied (HELD) [maps/session_probe::main/53]
+observed name=script-absent calls=1 same=0 copies=2 repeated=0 checks=4 planned=0 fault=5 injected=0
+vm=0 case=26 name=receiver-retired rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=receiver-retired calls=1 same=0 copies=2 repeated=0 checks=1 planned=0 fault=6 injected=1
+vm=0 case=27 name=wrong-epoch rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=wrong-epoch calls=1 same=0 copies=2 repeated=0 checks=0 planned=0 fault=7 injected=1
+vm=1 case=0 name=ordered rc=1 state=3 reason=
+observed name=ordered calls=5 same=5 copies=10 repeated=5 checks=38 planned=16 fault=0 injected=0
+vm=1 case=1 name=duplicate rc=0 state=5 reason=line 2: Actor critical method refused: enterCriticalSection called while already in a critical section [maps/session_probe::main/54]
+observed name=duplicate calls=2 same=2 copies=4 repeated=1 checks=18 planned=12 fault=0 injected=0
+vm=1 case=2 name=bad-label rc=0 state=5 reason=line 2: Actor critical method refused: cannot cast undefined to string [maps/session_probe::main/53]
+observed name=bad-label calls=1 same=1 copies=2 repeated=0 checks=9 planned=5 fault=0 injected=0
+vm=1 case=3 name=disabled rc=1 state=3 reason=
+observed name=disabled calls=3 same=3 copies=6 repeated=3 checks=18 planned=0 fault=0 injected=0
+vm=1 case=4 name=leave-warning rc=1 state=3 reason=
+observed name=leave-warning calls=2 same=2 copies=4 repeated=2 checks=12 planned=0 fault=0 injected=0
+vm=1 case=5 name=refused-push rc=1 state=3 reason=
+observed name=refused-push calls=3 same=3 copies=6 repeated=3 checks=26 planned=20 fault=0 injected=0
+vm=1 case=6 name=non-top rc=1 state=3 reason=
+observed name=non-top calls=3 same=3 copies=6 repeated=3 checks=18 planned=0 fault=0 injected=0
+vm=1 case=7 name=disabled-query rc=1 state=3 reason=
+observed name=disabled-query calls=3 same=3 copies=6 repeated=3 checks=18 planned=12 fault=0 injected=0
+vm=1 case=8 name=script-label rc=1 state=3 reason=
+observed name=script-label calls=3 same=3 copies=6 repeated=3 checks=18 planned=8 fault=0 injected=0
+vm=1 case=9 name=integer rc=1 state=3 reason=
+observed name=integer calls=2 same=2 copies=4 repeated=2 checks=20 planned=12 fault=0 injected=0
+vm=1 case=10 name=float rc=1 state=3 reason=
+observed name=float calls=2 same=2 copies=4 repeated=2 checks=20 planned=12 fault=0 injected=0
+vm=1 case=11 name=vector rc=1 state=3 reason=
+observed name=vector calls=2 same=2 copies=4 repeated=2 checks=20 planned=12 fault=0 injected=0
+vm=1 case=12 name=localized rc=0 state=5 reason=line 2: Actor critical method refused: cannot cast localized string to string [maps/session_probe::main/53]
+observed name=localized calls=1 same=1 copies=2 repeated=0 checks=9 planned=5 fault=0 injected=0
+vm=1 case=13 name=extra rc=1 state=3 reason=
+observed name=extra calls=3 same=3 copies=6 repeated=3 checks=26 planned=16 fault=0 injected=0
+vm=1 case=14 name=replace rc=1 state=3 reason=
+observed name=replace calls=3 same=3 copies=6 repeated=3 checks=34 planned=22 fault=0 injected=0
+vm=1 case=15 name=repeat rc=1 state=3 reason=
+observed name=repeat calls=7 same=7 copies=14 repeated=7 checks=58 planned=28 fault=0 injected=0
+vm=1 case=16 name=negative-disable rc=1 state=3 reason=
+observed name=negative-disable calls=3 same=3 copies=6 repeated=3 checks=26 planned=16 fault=0 injected=0
+vm=1 case=17 name=nested-duplicate rc=0 state=5 reason=line 2: Actor critical method refused: enterCriticalSection called while already in a critical section [maps/session_probe::main/53]
+observed name=nested-duplicate calls=1 same=1 copies=2 repeated=0 checks=4 planned=0 fault=0 injected=0
+vm=1 case=18 name=invalid-enter rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=invalid-enter calls=1 same=1 copies=2 repeated=0 checks=0 planned=0 fault=0 injected=0
+vm=1 case=19 name=invalid-leave rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=invalid-leave calls=1 same=1 copies=2 repeated=0 checks=0 planned=0 fault=0 injected=0
+vm=1 case=20 name=invalid-isin rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=invalid-isin calls=1 same=1 copies=2 repeated=0 checks=0 planned=0 fault=0 injected=0
+vm=1 case=21 name=host-before rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=host-before calls=1 same=0 copies=2 repeated=0 checks=0 planned=0 fault=1 injected=1
+vm=1 case=22 name=host-in-label rc=0 state=5 reason=line 2: Actor critical method refused: critical caller retired during label read [maps/session_probe::main/53]
+observed name=host-in-label calls=1 same=0 copies=2 repeated=0 checks=5 planned=1 fault=2 injected=1
+vm=1 case=23 name=plan-in-label rc=1 state=4 reason=
+observed name=plan-in-label calls=1 same=0 copies=2 repeated=0 checks=5 planned=1 fault=3 injected=1
+vm=1 case=24 name=generation rc=0 state=5 reason=line 2: Actor critical method refused: critical Actor retired during label read [maps/session_probe::main/53]
+observed name=generation calls=1 same=0 copies=2 repeated=0 checks=5 planned=1 fault=4 injected=1
+vm=1 case=25 name=script-absent rc=0 state=5 reason=line 2: Actor critical method refused: current-script critical label not supplied (HELD) [maps/session_probe::main/53]
+observed name=script-absent calls=1 same=0 copies=2 repeated=0 checks=4 planned=0 fault=5 injected=0
+vm=1 case=26 name=receiver-retired rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=receiver-retired calls=1 same=0 copies=2 repeated=0 checks=1 planned=0 fault=6 injected=1
+vm=1 case=27 name=wrong-epoch rc=0 state=5 reason=line 2: Actor critical method refused:  [maps/session_probe::main/53]
+observed name=wrong-epoch calls=1 same=0 copies=2 repeated=0 checks=0 planned=0 fault=7 injected=1
+PASS 56

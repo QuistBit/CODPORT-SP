@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "experiment": "E0053",
+  "task": "NCR-011",
+  "source_parent": "1d3e382ff5d08432ed2faf9982209052fba702a9",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "scope": "Read-only source/API audit and proposed observed-keyboard checkpoint. No UI action, process launch, source edit or runtime acceptance by this audit.",
+  "facts": [
+    {
+      "fact": "Sky input methods activate their target window automatically; explicit activate_window is an optional foreground escape hatch. The lack of a separate activate_window in prior trials does not establish their failure cause.",
+      "references": ["computer-use/26.1123.101703/docs/api.md:26", "computer-use/26.1123.101703/docs/guidance.md:45"]
+    },
+    {
+      "fact": "Window activation clears key states and updates active/minimized state. Inactive mouse processing is disabled; foreground activation may be separated from key injection by a fresh observation as a diagnostic, without assuming this is the fix.",
+      "references": ["src/win32/win_wndproc.c:90", "src/win32/win_input.c:465", "src/win32/win_input.c:481"]
+    },
+    {
+      "fact": "The Win32 mouse path captures/clips/hides/recenters the OS cursor, reads GetCursorPos and emits relative motion; UI consumes relative mouse deltas. Absolute desktop pointer position and the drawn UI cursor therefore need not agree.",
+      "references": ["src/win32/win_input.c:134", "src/win32/win_input.c:197", "src/client/cl_input.c:415"]
+    },
+    {
+      "fact": "WM_KEYDOWN/WM_SYSKEYDOWN queue SE_KEY, common event dispatch calls CL_KeyEvent, which routes by console/UI/CGAME/message/game catchers. Enter is not a universal accept action; camera mode and UIMENU_PREGAME have special routing.",
+      "references": ["src/win32/win_wndproc.c:472", "src/qcommon/common.c:1774", "src/client/cl_keys.c:1640", "src/client/cl_keys.c:1692", "src/client/cl_keys.c:1804"]
+    },
+    {
+      "fact": "The ordinary menu route supports directional/Tab selection and Enter action on the currently selected item. Escape in active gameplay opens UIMENU_INGAME; subsequent menu Escape depends on the active menu's onESC script. Each visible response must be observed.",
+      "references": ["src/client/cl_keys.c:1736", "src/ui/ui_main.c:6773", "src/ui/ui_shared.c:2985", "src/ui/ui_shared.c:3080", "src/ui/ui_shared.c:3148"]
+    },
+    {
+      "fact": "Original default.cfg metadata contains w/+forward. The port registers both button edges, records key/time, updates KB_FORWARD and converts its fraction into cmd.forwardmove in the real CL_CreateCmd pipeline. This is a genuine consumer path, not runtime equivalence proof.",
+      "references": ["evidence/iteration-0050/compatibility-default-cfg.json", "src/client/cl_keys.c:1770", "src/client/cl_keys.c:1844", "src/client/cl_input.c:70", "src/client/cl_input.c:199", "src/client/cl_input.c:345", "src/client/cl_input.c:623", "src/client/cl_input.c:959"]
+    },
+    {
+      "fact": "Alt+F4 is not explicitly disabled by this WndProc: system key processing falls through to DefWindowProc except Alt+Enter, and WM_CLOSE appends quit. Failure to close does not identify a keyboard implementation bug; foreground, delivery and message-loop progress remain unobserved.",
+      "references": ["src/win32/win_wndproc.c:389", "src/win32/win_wndproc.c:472", "src/win32/win_wndproc.c:495"]
+    },
+    {
+      "fact": "The supported Sky PressKeyInput exposes one key/chord press and no held-key duration or separate key-down/up surface. Do not invent a long-hold API or claim a short w press is a deterministic movement trace.",
+      "references": ["computer-use/26.1123.101703/docs/api.md:75", "src/client/cl_input.c:689"]
+    }
+  ],
+  "proposed_first_checkpoint": [
+    "Launch the unchanged port with the accepted software-GL settings, an isolated profile, direct +spmap training and a generous bounded loading interval. Capture actual loaded driver/module identities and the supervisor-owned process identity.",
+    "Select exactly one real returned game window, excluding a DWM ghost. Obtain a fresh visible Training scene before input; loading or screenshot timeout is not readiness.",
+    "Optionally activate_window on that returned window, then immediately refresh state and inspect it in a separate call before sending a key. This is a controlled diagnostic separation, not a proven foreground fix.",
+    "Send exactly one Escape through sky.press_key to the freshly selected window, immediately refresh, and accept input only if the expected pause/menu is actually visible. If no response or timeout, outcome is unknown: re-observe and do not repeat blindly.",
+    "After observing the menu, send one Escape and refresh; verify scene return rather than presuming onESC behavior. Record ordered observations and any user assistance.",
+    "An alternative main-menu checkpoint is one Down followed by visible selection change, then Return only after identifying the selected item. Avoid absolute clicks while desktop/game cursor correspondence is unknown.",
+    "Stop only the owned child with the existing supervisor and verify reap/resource hashes. This proves a bounded key/UI response only, not movement replay, UserCmd equality, Training objectives or mission completion."
+  ],
+  "runtime_acceptance": false,
+  "remaining": [
+    "Observed live key response and checkpoint captures",
+    "Deterministic held movement/button replay via a supported input surface or a separately scoped client-branch diagnostic contract",
+    "Real UserCmd/time/position sequences and matched original control",
+    "Full Training and Training-to-us_intro transition"
+  ],
+  "privacy": "Only source references and derived input metadata; no original GSC, config or binding payload bytes."
+}

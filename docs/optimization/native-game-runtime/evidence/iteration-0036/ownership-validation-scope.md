@@ -1,0 +1,4 @@
+# E0038 - explicit component acceptance boundary
+
+
+The standalone fixture may execute the actual pure raw-class comparator and actual public types, with clearly declared raw-name/history inputs. Such a comparator deliberately does not validate owner, intake or serial; identical text in a replaced history is not a valid certificate test. Bind the complete actual Current/Phase/binding bodies by source proof instead: retain every old owner/intake/resource/epoch condition, prove the serial assignment dominates the first external hook call, and prove Phase consumes its captured serial rather than a live replacement. Do not label this source proof as runtime lifecycle execution. Full callback cancellation, entity deletion/reuse and complete hook-certificate gameplay checks remain explicit handoff requirements unless a genuine production run establishes them. This narrows the reported runtime claim without weakening the required production guard.

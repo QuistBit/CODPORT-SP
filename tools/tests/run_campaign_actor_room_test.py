@@ -1,0 +1,153 @@
+"""Exercise the GAME full-pool decision before the VM performs a real deletion."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+enum { COD1_ACTOR_CAPACITY=32, COD1_SPATIAL_VERSION=33, COD1_ACTOR_LEASE_ACTOR=1 };
+typedef float vec3_t[3];
+#define VectorCopy(a,b) memcpy((b),(a),sizeof(vec3_t))
+typedef struct { uint64_t epoch; unsigned slot,generation; } GscEntityRef;
+typedef struct { GscEntityRef source,destination; } GscEntityFieldInheritance;
+typedef struct { float squared; } cod1DirectFogVisibility_t;
+typedef struct { GscEntityRef entity; uint64_t serial; unsigned kind,actorIndex,sentientIndex; } cod1ActorLease_t;
+typedef struct { GscEntityRef owner; uint64_t serial; unsigned sentientIndex; } cod1ActorRecord_t;
+typedef struct { int version,bytes,contentsMask,passEntity[2]; vec3_t start,end; } cod1SpatialTraceQuery_t;
+typedef struct { struct { vec3_t viewangles; } ps; } Client;
+typedef struct { int spawnflags,count; Client *client; struct { vec3_t currentOrigin; } r; } gentity_t;
+typedef struct { int *session; uint64_t session_id; } ActorProjectedEntryContext;
+typedef struct {
+    int busy,phase,cancelled;
+    uint64_t program,operation,intake,id;
+    int *session;
+    struct { GscEntityRef spawner; } request;
+    cod1ActorLease_t lease;
+} C1ActorFactory;
+static struct { int time,previousTime,framenum,spawning,restarted; } level={200,150,4};
+static cod1ActorRecord_t cod1Actors[32];
+static gentity_t g_entities[40];
+static Client viewer;
+static C1ActorFactory cod1ActorFactory;
+static uint64_t cod1ActorFactorySerial=98;
+static int cod1EntityReady=1,token;
+static GscEntityFieldInheritance q={{4,37,8},{4,38,1}};
+static ActorProjectedEntryContext context={&token,23};
+static int f,loading,deleted,freeIndex,queries;
+enum { NORMAL, LOADING, PROTECTED, RAY_ERROR, FOG, VIEW, SOURCE, DEST, STALE, MOVE, TIME,
+       NO_DELETE, NOT_RETIRED, WRONGLY_FREED, STALE_AFTER, BROKEN_PEER, NO_VIEW, FIRST_VISIBLE };
+
+static void EntityError(char *p,size_t n,const char*s){snprintf(p,n,"%s",s);}
+static int ActorMapAvailable(void){return 1;}
+static int ActorRefEqual(const GscEntityRef*x,const GscEntityRef*y){
+    return x->slot==y->slot&&x->generation==y->generation&&x->epoch==y->epoch;
+}
+static int ActorProjectedCopyGuard(ActorProjectedEntryContext *c,const GscEntityFieldInheritance *x){
+    return x==&q&&c==&context;
+}
+static int G_Cod1SpawnerIntakeIdentity(const GscEntityRef *ref){return ActorRefEqual(ref,&q.source)?96:0;}
+static int gsc_session_spawn_unissued_current(int *s,uint64_t id,const GscEntityRef *ref,int now,int preparing){
+    return s==&token&&id==23&&ActorRefEqual(ref,&q.source)&&now==200&&preparing==1;
+}
+static int gsc_session_model_starting(int *s,uint64_t id,int now){return loading;}
+static gentity_t *G_Cod1CompletedLocalPlayer(void){return f==NO_VIEW?NULL:g_entities;}
+static int G_Cod1EntityCapture(const gentity_t *p,GscEntityRef *ref){
+    assert(p==g_entities);ref->epoch=4;ref->slot=0;ref->generation=2;return 1;
+}
+static int ActorPlayerEye(const GscEntityRef*v,vec3_t eye){
+    assert(v->slot==0&&v->generation==2);eye[0]=eye[1]=0;eye[2]=64;return 1;
+}
+static int G_Cod1DirectFogVisibility(cod1DirectFogVisibility_t *fog){
+    fog->squared=(queries&&f==FOG)?1:1000000;return 1;
+}
+static int ActorLeaseValid(const cod1ActorLease_t *l){
+    unsigned i=l->actorIndex;
+    assert(i<32&&l->kind==COD1_ACTOR_LEASE_ACTOR&&l->sentientIndex==i+1);
+    return (int)i!=freeIndex&&ActorRefEqual(&l->entity,&cod1Actors[i].owner)&&l->serial==cod1Actors[i].serial;
+}
+static int ActorPointBlocked(const cod1SpatialTraceQuery_t *t,int *blocked){
+    assert(t->contentsMask==1&&t->passEntity[0]==0&&t->start[2]==64);
+    assert(t->passEntity[1]==2||t->passEntity[1]==32);
+    if(!queries){
+        assert(t->passEntity[1]==2);
+        if(f==SOURCE)g_entities[37].count++;
+        if(f==DEST)g_entities[38].spawnflags=0;
+        if(f==STALE)cod1Actors[1].owner.generation++;
+        if(f==MOVE)g_entities[4].r.currentOrigin[0]++;
+        if(f==TIME)level.time+=50;
+        if(f==VIEW)viewer.ps.viewangles[1]++;
+    }
+    ++queries;
+    *blocked=!(f==FIRST_VISIBLE&&t->passEntity[1]==32);
+    return f!=RAY_ERROR;
+}
+static int gsc_session_spawn_retire(int *s,uint64_t id,const GscEntityFieldInheritance *x,
+                                     const GscEntityRef *r,int now){
+    assert(s==&token&&id==23&&x==&q&&now==200&&queries&&!deleted);
+    assert(r->slot==(f==FIRST_VISIBLE?2u:32u)&&r->generation==1&&r->epoch==4);
+    ++deleted;
+    if(f==NO_DELETE)return 0;
+    if(f==STALE_AFTER)++cod1ActorFactory.operation;
+    if(f==BROKEN_PEER)++cod1Actors[15].serial;
+    freeIndex=f==WRONGLY_FREED?3:(int)r->slot-1;
+    return 1;
+}
+static int G_Cod1EntityDeleteRetiredIdentity(const GscEntityRef *r,const cod1ActorLease_t*l){
+    return f!=NOT_RETIRED&&ActorRefEqual(r,&l->entity)&&deleted;
+}
+static int ActorPickActor(void){return freeIndex;}
+#include "gsc_host/g_cod1_actor_eviction.inc"
+
+int main(void){
+    for(f=0;f<=FIRST_VISIBLE;++f){
+        char msg[256]={0};
+        unsigned i;
+        int ok;
+        C1ActorFactory *a=&cod1ActorFactory;
+        memset(g_entities,0,sizeof(g_entities));memset(&viewer,0,sizeof(viewer));
+        level.time=200;loading=f==LOADING;deleted=queries=0;freeIndex=-1;
+        a->busy=a->phase=1;a->program=11;a->operation=98;a->intake=96;
+        a->id=23;a->session=&token;a->request.spawner=q.source;
+        g_entities[0].client=&viewer;g_entities[37].count=2;g_entities[38].spawnflags=2;
+        for(i=0;i<32;++i){
+            gentity_t *e=&g_entities[i+1];
+            cod1ActorRecord_t *actor=&cod1Actors[i];
+            actor->owner.epoch=4;actor->owner.slot=i+1;actor->owner.generation=1;
+            actor->sentientIndex=i+1;actor->serial=i+30;
+            e->spawnflags=f==PROTECTED||(i!=1&&i!=31)?4:0;
+            e->r.currentOrigin[0]=i==31?300:i==1?150:700;
+        }
+        ok=ActorProjectedRoom(&context,&q,msg,sizeof(msg));
+        assert(ok==(f==NORMAL||f==FIRST_VISIBLE));
+        assert((!ok)==(msg[0]!=0));
+        assert(deleted==(ok||(f>=NO_DELETE&&f<=BROKEN_PEER)));
+        if(f==LOADING||f==PROTECTED||f==NO_VIEW)assert(!queries);
+    }
+    puts("PASS GAME forced spawn visibility, disabled slots, stale inputs, invalid retirement and changed peers");
+    return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    flags = ["/Zi", "/fsanitize=address", "/Od"] if parser.parse_args().asan else ["/O2"]
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "room.c").write_text(CHECK, encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise",
+                        "/I" + str(GAME), "/I" + str(ROOT / "src/game/gsc_host"), *flags,
+                        "room.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "room.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,48 @@
+{
+  "WinMain_before_common": true,
+  "Sys_Quit_after_console_before_exit": true,
+  "Sys_Error_and_Com_Quit_unchanged": true,
+  "frame_loop_unchanged": true,
+  "unchanged_functions": [
+    {
+      "function": "void Com_WriteConfigToFile(",
+      "unchanged": true,
+      "body_sha256": "35b73a14fff1f37dbfcedf92be1e431411ae14e0c2241211d65935ca14796050"
+    },
+    {
+      "function": "void Com_WriteConfiguration(",
+      "unchanged": true,
+      "body_sha256": "84bb18c888035efe494a343b2a1dc95aedb30b97caa3123c689cbbd11cf1f11c"
+    },
+    {
+      "function": "void Com_WriteConfig_f(",
+      "unchanged": true,
+      "body_sha256": "c3fe5f7580ac777b020e7b9ca812172b8f43c81603377a6afcbc5fd4a181cf9b"
+    },
+    {
+      "function": "void Com_ParseCommandLine(",
+      "unchanged": true,
+      "body_sha256": "fd10b74d65ef8b7c9688f6f87fb94185a1b85c32e1c6341002c646af7a67927a"
+    },
+    {
+      "function": "void Com_StartupVariable(",
+      "unchanged": true,
+      "body_sha256": "cc9cf198c0d5fea574fcfad547736d5ce063077c8186b661c5fd313f45737c22"
+    },
+    {
+      "function": "qboolean Com_AddStartupCommands(",
+      "unchanged": true,
+      "body_sha256": "1e441aed76be754a8eeac2de312082b8824b8b9189151a9e9e3dcb0d7b649bc8"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "src/win32/win_main.c",
+      "sha256": "adeeb3e031d2be84fedac4d9c8d64624e4c483d69966b9281b2ce276289dc333"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "a4473a3b4cfc8816e1b702f717c8020b3581c6ac90b2da0a8a9cc9469b22de8a"
+    }
+  ]
+}

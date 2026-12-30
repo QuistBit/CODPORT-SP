@@ -1,0 +1,567 @@
+diff --git a/src/game/cod1_dobj_physical_pose.h b/src/game/cod1_dobj_physical_pose.h
+new file mode 100644
+--- /dev/null
++++ b/src/game/cod1_dobj_physical_pose.h
+@@ -0,0 +1,25 @@
++/* Paired native ENGINE/GAME request. Matrices stay with GAME and can only
++ * be visited synchronously while the exact pending request is current. */
++#ifndef COD1_DOBJ_PHYSICAL_POSE_H
++#define COD1_DOBJ_PHYSICAL_POSE_H
++
++#include "cod1_spatial.h"
++
++#define COD1_DOBJ_POSE_VERSION 1u
++#define COD1_DOBJ_POSE_API 0x44500101
++#define COD1_DOBJ_POSE_MAX_BONES 128u
++
++/* Optional native extension, independent of the historical import enum. */
++enum { G_COD1_DOBJ_PHYSICAL_POSE = 1040, GAME_COD1_DOBJ_PHYSICAL_POSE = 40 };
++
++typedef struct {
++    uint32_t version, bytes;
++    cod1SpatialActorKey_t key;
++    uint64_t topology, frame, serial;
++    uint32_t modelCount, boneCount;
++    int32_t serverId, gameTime;
++} cod1DObjPoseRequest_t;
++
++_Static_assert(sizeof(cod1DObjPoseRequest_t)==72, "native DObj pose request size");
++
++#endif
+diff --git a/src/game/g_local.h b/src/game/g_local.h
+--- a/src/game/g_local.h
++++ b/src/game/g_local.h
+@@ -1310,6 +1310,10 @@
+ int trap_Cod1DObjFree(const cod1DObjFree_t *request);
+ int trap_Cod1DObjSceneReset(const cod1DObjSceneReset_t *request);
+ int trap_Cod1DObjQuery(const cod1DObjQuery_t *request, cod1DObjQueryResult_t *out);
++#include "cod1_dobj_physical_pose.h"
++int trap_Cod1DObjPhysicalPose(const cod1DObjPoseRequest_t *borrowed,
++    const cod1DObjPoseRequest_t *snapshot,const float (*rows)[16]);
++int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed);
+ int trap_Cod1ModelBounds(const cod1ModelResourceReference_t*,cod1ModelBounds_t*);
+ int trap_Cod1ModelPartName(const cod1ModelResourceReference_t*,int32_t,cod1ModelPartNameResult_t*);
+ int trap_Cod1ModelPrecache(const cod1ModelPrecache_t *request);
+diff --git a/src/game/g_main.c b/src/game/g_main.c
+--- a/src/game/g_main.c
++++ b/src/game/g_main.c
+@@ -314,6 +314,17 @@
+ 	switch ( command ) {
+ 	case GAME_COD1_STATE_ABI:
+ 		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? COD1_STATE_ABI : -1;
++	case GAME_COD1_DOBJ_PHYSICAL_POSE:
++#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
++        {
++            uint64_t address = (uint32_t)arg0 | ((uint64_t)(uint32_t)arg1 << 32);
++            if (!address) return COD1_DOBJ_POSE_API;
++            if ((uint64_t)(uintptr_t)address != address) return 0;
++            return G_Cod1ActorPhysicalDObjPose((const cod1DObjPoseRequest_t *)(uintptr_t)address);
++        }
++#else
++        return -1;
++#endif
+ 	case GAME_COD1_NAV_RESOURCE_RETIRED:
+ #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ 		G_Cod1NodeResourceRetire((uint64_t)(uint32_t)arg0|((uint64_t)(uint32_t)arg1<<32));
+diff --git a/src/game/g_syscalls.c b/src/game/g_syscalls.c
+--- a/src/game/g_syscalls.c
++++ b/src/game/g_syscalls.c
+@@ -331,6 +331,11 @@
+ 	return syscall(G_COD1_DOBJ_SCENE_RESET, request);
+ }
+ 
++int trap_Cod1DObjPhysicalPose(const cod1DObjPoseRequest_t *borrowed,
++    const cod1DObjPoseRequest_t *snapshot,const float (*rows)[16]) {
++    return syscall(G_COD1_DOBJ_PHYSICAL_POSE,borrowed,snapshot,rows);
++}
++
+ int trap_Cod1DObjQuery(const cod1DObjQuery_t *request, cod1DObjQueryResult_t *out) {
+ 	return syscall(G_COD1_DOBJ_QUERY, request, out);
+ }
+diff --git a/src/game/gsc_host/g_cod1_actor_dobj_bones.h b/src/game/gsc_host/g_cod1_actor_dobj_bones.h
+--- a/src/game/gsc_host/g_cod1_actor_dobj_bones.h
++++ b/src/game/gsc_host/g_cod1_actor_dobj_bones.h
+@@ -5,7 +5,7 @@
+ /* Per actor, local to the server. World origin/yaw are applied after the
+  * cache lookup. The shared resource describes one immutable composition. */
+ typedef struct {
+- uint64_t epoch,treeOwner,topology,pose,face,scripted,source,jumper,look;
++ uint64_t epoch,treeOwner,topology,pose,face,scripted,source,jumper,look,physicalFrame;
+  uint32_t entityGeneration;
+  unsigned provider;
+  float controller[6];
+diff --git a/src/game/gsc_host/g_cod1_actor_group_bones.inc b/src/game/gsc_host/g_cod1_actor_group_bones.inc
+--- a/src/game/gsc_host/g_cod1_actor_group_bones.inc
++++ b/src/game/gsc_host/g_cod1_actor_group_bones.inc
+@@ -45,10 +45,10 @@
+     return &binding->bank;
+ }
+ 
+-static int ActorGroupQueryBones(const cod1ActorLease_t *lease,uint64_t topology,
++static c1DObjBones_t *ActorGroupPrepareBones(const cod1ActorLease_t *lease,uint64_t topology,
+     const c1ad14Resource_t *full,C1GroupTagBinding **slot,unsigned provider,const c1al14Bank_t *look,
+     const float weights[98],const float phases[2][21],const GscEntityRef *gun,uint64_t gunTree,
+-    unsigned bone,const float origin[3],const float angles[3],float out[16]){
++    unsigned bone,uint64_t physicalFrame){
+     c1DObjBones_t *bones;
+     C1GroupTagInputs *previous=cod1GroupTagInputs+lease->actorIndex;
+     C1ActorBoneKey key={0};GscEntityRef noGun={0};
+@@ -56,14 +56,14 @@
+     c1DObjBonePlan_t plan;
+     const c1ast14Bank_t *bank;
+     C1GroupTagBinding *binding;
+-    if(!look || !record->used || !record->notify)return 0;
++    if(!look || !record->used || !record->notify)return NULL;
+     if(!gun)gun=&noGun;
+     bank=ActorGroupTagBank(slot,full,provider,look);
+-    if(!bank)return 0;
++    if(!bank)return NULL;
+     binding=*slot;
+     key.epoch=lease->entity.epoch;key.entityGeneration=lease->entity.generation;
+     key.topology=topology;key.treeOwner=record->notify->ownerIdentity;
+-    key.provider=provider;key.look=cod1GenericLookRevision;
++    key.provider=provider;key.look=cod1GenericLookRevision;key.physicalFrame=physicalFrame;
+     /* These providers use precisely these input weights and both clock
+      * groups. A same-tick gun command can change the phase independently of
+      * the generic actor's tree revision. World placement is applied later. */
+@@ -73,7 +73,7 @@
+        previous->gunTree!=gunTree || memcmp(&previous->gun,gun,sizeof(*gun)) ||
+        memcmp(previous->weights,weights,sizeof(previous->weights)) ||
+        memcmp(previous->phases,phases,sizeof(previous->phases))){
+-        if(previous->revision==UINT64_MAX)return 0;
++        if(previous->revision==UINT64_MAX)return NULL;
+         ++previous->revision;
+         memcpy(previous->weights,weights,sizeof(previous->weights));
+         memcpy(previous->phases,phases,sizeof(previous->phases));
+@@ -82,20 +82,30 @@
+     }
+     key.pose=previous->revision;
+     bones=ActorServerBonesFor(lease->actorIndex,full,&key);
+-    if(!bones||!C1DObjPlanBone(bones,bone,&plan))return 0;
++    if(!bones || !(bone==C1DOBJ_PLAN_ALL?C1DObjPlanAll(bones,&plan):
++                   C1DObjPlanBone(bones,bone,&plan)))return NULL;
+     if(plan.count){
+         c1ast14Node_t nodes[C1ALT14_NODES];
+         c1ab14Accumulator_t compact[128];
+         unsigned count;
+         if(provider==C1BONE_UNMOUNTED){
+-            if(!C1AUT14_Nodes(weights,phases,nodes))return 0;
++            if(!C1AUT14_Nodes(weights,phases,nodes))return NULL;
+             count=C1AUT14_NODES;
+         }else{
+-            if(!C1ALT14_Nodes(weights,phases,nodes))return 0;
++            if(!C1ALT14_Nodes(weights,phases,nodes))return NULL;
+             count=C1ALT14_NODES;
+         }
+         if(!C1AST14_SampleBones(bank,nodes,count,plan.lane,plan.count,compact,128)||
+-           !C1DObjBuildBones(bones,&plan,compact))return 0;
++           !C1DObjBuildBones(bones,&plan,compact))return NULL;
+     }
+-    return C1DObjWorldTag(bones,bone,origin,angles,out);
++    return bones;
+ }
++
++static int ActorGroupQueryBones(const cod1ActorLease_t *lease,uint64_t topology,
++    const c1ad14Resource_t *full,C1GroupTagBinding **slot,unsigned provider,const c1al14Bank_t *look,
++    const float weights[98],const float phases[2][21],const GscEntityRef *gun,uint64_t gunTree,
++    unsigned bone,const float origin[3],const float angles[3],float out[16]){
++    c1DObjBones_t *bones=ActorGroupPrepareBones(lease,topology,full,slot,provider,look,
++        weights,phases,gun,gunTree,bone,0);
++    return bones && C1DObjWorldTag(bones,bone,origin,angles,out);
++}
+diff --git a/src/game/gsc_host/g_cod1_actor_physical_dobj_pose.inc b/src/game/gsc_host/g_cod1_actor_physical_dobj_pose.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_actor_physical_dobj_pose.inc
+@@ -0,0 +1,92 @@
++/* The first native provider borrows the committed unmounted or dismount tree.
++ * Its ordinary tag and physical pose use the same local skeletal builder. */
++#include "../cod1_dobj_physical_pose.h"
++
++typedef struct {
++    const cod1DObjPoseRequest_t *borrowed;
++    cod1DObjPoseRequest_t request;
++} C1PhysicalDObjPose;
++
++static int ActorPhysicalPoseRequestCurrent(void *context) {
++    const C1PhysicalDObjPose *call = context;
++    return trap_Cod1DObjPhysicalPose(call->borrowed,&call->request,NULL)==1;
++}
++
++int G_Cod1ActorPhysicalDObjPose(const cod1DObjPoseRequest_t *borrowed) {
++    static const char noTag[] = "";
++    C1PhysicalDObjPose call;
++    C1UActorTagCall tagCall;
++    C1UActorTagResource *resource;
++    C1GARecord *row, saved;
++    C1ActorXAnim *tree;
++    c1DObjBones_t *cache;
++    GscEntityRef actor;
++    cod1ActorLease_t lease;
++    cod1SpatialActorKey_t key;
++    uint64_t identity, revision, cacheGeneration, cacheRevision;
++    int detached, accepted = 0;
++
++    if (!borrowed || cod1UnmountedTagBusy || !cod1NativeDObjEnabled ||
++        !ActorGoalBuffers(borrowed,sizeof(*borrowed),NULL,0,NULL,0) ||
++        ActorUnmountedTagPrivate(borrowed,sizeof(*borrowed)))
++        return 0;
++    call.borrowed = borrowed;
++    call.request = *borrowed;
++    if (call.request.version != COD1_DOBJ_POSE_VERSION ||
++        call.request.bytes != sizeof(call.request) || !call.request.frame ||
++        !call.request.serial || !call.request.topology || !call.request.boneCount ||
++        call.request.boneCount >= COD1_DOBJ_POSE_MAX_BONES ||
++        call.request.gameTime != level.time || call.request.key.slot >= MAX_GENTITIES ||
++        !ActorPhysicalPoseRequestCurrent(&call) ||
++        !G_Cod1EntityCapture(g_entities+call.request.key.slot,&actor) ||
++        !ActorGoalLease(&actor,&lease) || ActorFaceClockSelected(lease.actorIndex))
++        return 0;
++    key = ActorSpatialKey(&lease);
++    if (memcmp(&key,&call.request.key,sizeof(key)))
++        return 0;
++    if (!ActorUnmountedTagBegin(&tagCall,&actor,noTag,call.request.gameTime,
++        ActorPhysicalPoseRequestCurrent,&call))
++        return 0;
++    if (!tagCall.actorBefore.dobj.present ||
++        tagCall.actorBefore.dobj.summary.topologySerial != call.request.topology ||
++        tagCall.actorBefore.dobj.summary.modelCount != call.request.modelCount ||
++        tagCall.actorBefore.dobj.summary.boneCount != call.request.boneCount ||
++        !G_Cod1ActorUnmountedSample(&actor,tagCall.now,tagCall.weights,tagCall.phases,
++            ActorPhysicalPoseRequestCurrent,&call) || !ActorUnmountedTagFence(&tagCall))
++        goto done;
++    resource = ActorUnmountedTagResource(&tagCall);
++    if (!resource || !ActorUnmountedTagFence(&tagCall) ||
++        resource->full->assembly->topology.modelCount != call.request.modelCount ||
++        resource->full->assembly->topology.boneCount != call.request.boneCount)
++        goto done;
++    row = cod1GenericActors+lease.actorIndex;
++    saved = *row;
++    if (!saved.notify)
++        goto done;
++    identity = saved.notify->ownerIdentity;
++    tree = ActorXAnimAcquire(&saved);
++    if (!tree || !(revision = tree->tree.serverPoseRevision))
++        goto done;
++    detached = !!saved.detachedMG;
++    cache = ActorGroupPrepareBones(&lease,call.request.topology,resource->full,
++        &resource->binding[detached],detached ? C1BONE_DISMOUNT : C1BONE_UNMOUNTED,
++        &cod1GenericLookBank,tagCall.weights,tagCall.phases,NULL,0,
++        C1DOBJ_PLAN_ALL,call.request.frame);
++    if (!cache || !C1DObjAllReady(cache))
++        goto done;
++    cacheGeneration = cache->generation;
++    cacheRevision = cache->revision;
++    if (!ActorUnmountedTagFence(&tagCall) ||
++        cache->generation != cacheGeneration || cache->revision != cacheRevision ||
++        !ActorGenericReadOwnerCurrent(row,&saved,identity) ||
++        (tree = ActorXAnimAcquire(row)) == NULL || tree->tree.serverPoseRevision != revision)
++        goto done;
++    accepted = trap_Cod1DObjPhysicalPose(borrowed,&call.request,cache->pose.matrix)==1 &&
++        ActorUnmountedTagFence(&tagCall) && ActorGenericReadOwnerCurrent(row,&saved,identity) &&
++        (tree = ActorXAnimAcquire(row)) != NULL && tree->tree.serverPoseRevision == revision &&
++        cache->generation == cacheGeneration && cache->revision == cacheRevision;
++
++done:
++    ActorUnmountedTagEnd(&tagCall);
++    return accepted;
++}
+diff --git a/src/game/gsc_host/g_cod1_actor_unmounted_tags.inc b/src/game/gsc_host/g_cod1_actor_unmounted_tags.inc
+--- a/src/game/gsc_host/g_cod1_actor_unmounted_tags.inc
++++ b/src/game/gsc_host/g_cod1_actor_unmounted_tags.inc
+@@ -39,8 +39,24 @@
+     return C1AST14_Sample(&bank,nodes,count,accumulated,128) &&
+            C1AD14_Build(resource,accumulated,bank.bones,pose);
+ }
++static int ActorUnmountedTagBegin(C1UActorTagCall *c,const GscEntityRef *actor,
++    const char *name,int now,int(*current)(void*),void *context){
++    memset(c,0,sizeof(*c));
++    c->serial=cod1UnmountedTagSerial;
++    c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);
++    c->now=now;c->current=current;c->context=context;
++    if(!ActorGoalLease(actor,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)return 0;
++    c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];
++    c->composition=c->actorBefore.modelComposition;
++    memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
++    cod1UnmountedTagBusy=c->actor.epoch;
++    return 1;
++}
++static void ActorUnmountedTagEnd(const C1UActorTagCall *c){
++    if(cod1UnmountedTagBusy==c->actor.epoch)cod1UnmountedTagBusy=0;
++}
+ int G_Cod1ActorUnmountedTagMatrix(const GscEntityRef*actor,const char*name,int now,float out[16],int(*current)(void*),void*context){C1UActorTagCall c;C1UActorTagResource*r;c1aw14Pose_t pose;float matrix[16];int bone,ok=0;
+- if(!actor||!name||!out||!current||cod1UnmountedTagBusy||now!=level.time||!C1DT_String(name)||!name[0]||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||!ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorUnmountedTagPrivate(out,64))return 0;{cod1ActorLease_t faceLease;if(ActorGoalLease(actor,&faceLease)&&ActorFaceClockSelected(faceLease.actorIndex))return G_Cod1ActorFaceTagMatrix(actor,name,now,out,current,context);}memset(&c,0,sizeof(c));c.serial=cod1UnmountedTagSerial;c.borrowed=actor;c.actor=*actor;c.name=name;strcpy(c.copiedName,name);c.now=now;c.current=current;c.context=context;if(!ActorGoalLease(actor,&c.lease)||cod1Actors[c.lease.actorIndex].turretMount.mounted)return 0;c.actorBefore=cod1Actors[c.lease.actorIndex];c.entityBefore=g_entities[actor->slot];c.composition=c.actorBefore.modelComposition;memcpy(c.origin,c.entityBefore.r.currentOrigin,12);memcpy(c.angles,c.entityBefore.r.currentAngles,12);cod1UnmountedTagBusy=c.actor.epoch;if(!G_Cod1ActorUnmountedSample(actor,now,c.weights,c.phases,ActorUnmountedTagUninterrupted,NULL)||!ActorUnmountedTagFence(&c))goto done;
++ if(!actor||!name||!out||!current||cod1UnmountedTagBusy||now!=level.time||!C1DT_String(name)||!name[0]||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||!ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorUnmountedTagPrivate(out,64))return 0;{cod1ActorLease_t faceLease;if(ActorGoalLease(actor,&faceLease)&&ActorFaceClockSelected(faceLease.actorIndex))return G_Cod1ActorFaceTagMatrix(actor,name,now,out,current,context);}if(!ActorUnmountedTagBegin(&c,actor,name,now,current,context))return 0;if(!G_Cod1ActorUnmountedSample(actor,now,c.weights,c.phases,ActorUnmountedTagUninterrupted,NULL)||!ActorUnmountedTagFence(&c))goto done;
+  r=ActorUnmountedTagResource(&c);
+  if(!r||!ActorUnmountedTagFence(&c)||(bone=C1AT14_Find(r->full->assembly,c.copiedName))<0)goto done;
+  if(cod1NativeDObjEnabled){
+@@ -50,6 +66,6 @@
+       (unsigned)bone,c.origin,c.angles,matrix))goto done;
+  }else if(!ActorUnmountedPose(&c,r->full,&pose)||!C1AW584_TagMatrix(&pose,c.origin,c.angles,(unsigned)bone,matrix))goto done;
+  if(!ActorUnmountedTagFence(&c)||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||!ActorGoalBuffers(name,strlen(c.copiedName)+1,out,64,NULL,0)||ActorUnmountedTagPrivate(out,64))goto done;memcpy(out,matrix,64);ok=1;
+- done:if(cod1UnmountedTagBusy==c.actor.epoch)cod1UnmountedTagBusy=0;return ok;
++ done:ActorUnmountedTagEnd(&c);return ok;
+ }
+ int G_Cod1ActorUnmountedTagWorld(const GscEntityRef*actor,const char*name,int now,float origin[3],float angles[3],int(*current)(void*),void*context){float matrix[16],a[3];size_t n;if(!actor||!name||!origin||!angles||!C1DT_String(name))return 0;n=strlen(name)+1;if(!ActorGoalBuffers(actor,sizeof(*actor),origin,12,NULL,0)||!ActorGoalBuffers(actor,sizeof(*actor),angles,12,NULL,0)||!ActorGoalBuffers(name,n,origin,12,NULL,0)||!ActorGoalBuffers(name,n,angles,12,NULL,0)||ActorOverlap(origin,12,angles,12)||ActorUnmountedTagPrivate(origin,12)||ActorUnmountedTagPrivate(angles,12))return 0;if(!G_Cod1ActorUnmountedTagMatrix(actor,name,now,matrix,current,context)||!C1AT14_MatrixAngles(matrix,a))return 0;memcpy(origin,matrix+12,12);memcpy(angles,a,12);return 1;}
+diff --git a/src/game/gsc_host/g_cod1_turret_host.inc b/src/game/gsc_host/g_cod1_turret_host.inc
+--- a/src/game/gsc_host/g_cod1_turret_host.inc
++++ b/src/game/gsc_host/g_cod1_turret_host.inc
+@@ -149,6 +149,7 @@
+ #include "g_cod1_shared_mg_body.inc"
+ #include "g_cod1_shared_dobj.inc"
+ #include "g_cod1_actor_unmounted_tags.inc"
++#include "g_cod1_actor_physical_dobj_pose.inc"
+ #include "g_cod1_turret_shot_host.inc"
+ int G_Cod1TurretSpawn(gentity_t *ent) {
+  GscEntityRef ref;C1TRecord record;char *value;int i,j,model;float arcs[4];
+diff --git a/src/server/server.h b/src/server/server.h
+--- a/src/server/server.h
++++ b/src/server/server.h
+@@ -485,9 +485,8 @@
+                                 cod1ModelResourceReference_t *out);
+ int SV_Cod1ModelBounds(const cod1ModelResourceReference_t*,cod1ModelBounds_t*);
+ int SV_Cod1ModelPartName(const cod1ModelResourceReference_t*,int32_t,cod1ModelPartNameResult_t*);
+-struct svC1ModelCollision_s;
+ int SV_Cod1CopyRegisteredModel(const cod1ModelResourceReference_t *reference,
+-    c1mrResource_t *out, struct svC1ModelCollision_s **collision);
++    c1mrResource_t *out);
+ int SV_Cod1ActorModelApply(const cod1ActorModelApply_t *request,
+     cod1ActorModelApplyResult_t *out);
+ int SV_Cod1ActorRegisteredModelsApply(const cod1ActorRegisteredModelsApply_t *request,
+diff --git a/src/server/sv_cod1_actor_model_apply.inc b/src/server/sv_cod1_actor_model_apply.inc
+--- a/src/server/sv_cod1_actor_model_apply.inc
++++ b/src/server/sv_cod1_actor_model_apply.inc
+@@ -51,7 +51,7 @@
+     resource=(c1mrResource_t *)Z_Malloc((int)sizeof(*resource));
+     if (!resource) return COD1_DOBJ_UNAVAILABLE;
+     if (!CD_TransactionValid(key,entity,mutation) ||
+-        SV_Cod1CopyRegisteredModel(reference,resource,&collision)!=1 ||
++        CP_CopyRegisteredModel(reference,resource,&collision)!=1 ||
+         !CAM_Reference(reference,index,name,path) ||
+         !CD_TransactionValid(key,entity,mutation)) {
+         SV_C1CollisionRelease(collision);
+diff --git a/src/server/sv_cod1_dobj_pose.h b/src/server/sv_cod1_dobj_pose.h
+new file mode 100644
+--- /dev/null
++++ b/src/server/sv_cod1_dobj_pose.h
+@@ -0,0 +1,10 @@
++#ifndef SV_COD1_DOBJ_POSE_H
++#define SV_COD1_DOBJ_POSE_H
++
++#include "../game/cod1_dobj_physical_pose.h"
++
++void SV_Cod1SetDObjPoseSupport(int supported);
++int SV_Cod1DObjPoseBridge(const cod1DObjPoseRequest_t *borrowed,
++    const cod1DObjPoseRequest_t *snapshot,const float (*rows)[16]);
++
++#endif
+diff --git a/src/server/sv_cod1_dobj_pose.inc b/src/server/sv_cod1_dobj_pose.inc
+new file mode 100644
+--- /dev/null
++++ b/src/server/sv_cod1_dobj_pose.inc
+@@ -0,0 +1,131 @@
++/* Included after the model-lane owner in sv_world.c. A visitor may stage a
++ * local hit, but its caller commits it only after the outer visit succeeds.
++ * The visitor cannot call GAME or retain a pointer into GAME's cache. */
++#include "sv_cod1_dobj_pose.h"
++#include "sv_cod1_dobj_frame_work.h"
++
++typedef int (*svCod1DObjPoseVisitor_t)(const cod1DObjInstance_t *object,
++    const float (*rows)[16],unsigned int bones,void *context);
++
++static struct {
++    const cod1DObjPoseRequest_t *borrowed;
++    const cod1DObjInstance_t *object;
++    cod1DObjPoseRequest_t request;
++    svCod1DObjPoseVisitor_t visit;
++    void *context;
++    int entered, consumed;
++} svDObjPhysicalPose;
++static uint64_t svDObjPoseSerial;
++static int svDObjPoseSupport;
++
++void SV_Cod1SetDObjPoseSupport(int supported) {
++    svDObjPoseSupport = supported;
++    memset(&svDObjPhysicalPose,0,sizeof(svDObjPhysicalPose));
++}
++
++static int CD_PoseFrameMatches(svCod1DObjFrameWork_t frame,
++    const cod1DObjPoseRequest_t *request) {
++    return frame.generation && frame.generation == request->frame &&
++        frame.serverId == request->serverId && frame.gameTime == request->gameTime;
++}
++
++static const cod1DObjInstance_t *CD_PoseObject(const cod1SpatialActorKey_t *key) {
++    const cod1DObjInstance_t *object;
++    unsigned int slot;
++    if (!CS_TableReady() || !CS_KeyValid(key) || cod1DObjBuildBusy)
++        return NULL;
++    slot = key->slot;
++    if (slot < MAX_CLIENTS || slot >= (unsigned int)sv.num_entities)
++        return NULL;
++    object = cod1DObjInstances[slot];
++    if (!object || !CS_KeyEqual(&object->key,key) || !CS_ModelLaneCurrent((int)slot) ||
++        !object->entity->r.linked || !CS_StateValid((int)slot,object->entity))
++        return NULL;
++    return object;
++}
++
++static int CD_PoseLive(const cod1DObjPoseRequest_t *borrowed) {
++    const cod1DObjInstance_t *object;
++    const cod1DObjPoseRequest_t *request = &svDObjPhysicalPose.request;
++    if (!svDObjPoseSupport || !borrowed || borrowed != svDObjPhysicalPose.borrowed ||
++        !CD_PoseFrameMatches(SV_Cod1DObjFrameWorkCurrent(),request) ||
++        memcmp(borrowed,request,sizeof(*request)))
++        return 0;
++    object = CD_PoseObject(&request->key);
++    return object && object == svDObjPhysicalPose.object && object->serial == request->topology &&
++        object->topology.modelCount == request->modelCount &&
++        object->topology.boneCount == request->boneCount;
++}
++
++/* Called from the selected native GAME. A null row pointer is a provenance
++ * check. Row publication is single-use, with no pointer surviving this call. */
++int SV_Cod1DObjPoseBridge(const cod1DObjPoseRequest_t *borrowed,
++    const cod1DObjPoseRequest_t *snapshot,const float (*rows)[16]) {
++    const cod1DObjPoseRequest_t *request = &svDObjPhysicalPose.request;
++    size_t bytes;
++    if (!CD_PoseLive(borrowed) || !snapshot ||
++        CD_ExportOverlap(snapshot,sizeof(*snapshot),borrowed,sizeof(*borrowed)) ||
++        memcmp(snapshot,request,sizeof(*request)))
++        return 0;
++    if (!rows)
++        return 1;
++    bytes = request->boneCount * sizeof(*rows);
++    if (svDObjPhysicalPose.entered ||
++        (uintptr_t)rows % _Alignof(float) ||
++        bytes > UINTPTR_MAX - (uintptr_t)rows ||
++        CD_ExportOverlap(rows,bytes,borrowed,sizeof(*borrowed)) ||
++        CD_ExportOverlap(rows,bytes,snapshot,sizeof(*snapshot)))
++        return 0;
++    svDObjPhysicalPose.entered = 1;
++    if (svDObjPhysicalPose.visit(svDObjPhysicalPose.object,rows,
++        request->boneCount,svDObjPhysicalPose.context) != 1 || !CD_PoseLive(borrowed))
++        return 0;
++    svDObjPhysicalPose.consumed = 1;
++    return 1;
++}
++
++/* Invoke only after the outer collision admission. No resource/entity pointer
++ * captured here is dereferenced after GAME until its current slot is checked. */
++static int CD_VisitCollisionPose(const cod1SpatialActorKey_t *key,uint64_t topology,
++    svCod1DObjPoseVisitor_t visit,void *context) {
++    svCod1DObjFrameWork_t frame = SV_Cod1DObjFrameWorkCurrent();
++    const cod1DObjInstance_t *object;
++    cod1DObjPoseRequest_t request = {0};
++    uint64_t address;
++    int result;
++
++    if (!svDObjPoseSupport || !frame.generation || !visit || !topology ||
++        svDObjPoseSerial == UINT64_MAX)
++        return 0;
++    if (svDObjPhysicalPose.borrowed) {
++        if (CD_PoseFrameMatches(frame,&svDObjPhysicalPose.request))
++            return 0;
++        /* Frame retirement can precede a non-local GAME unwind. */
++        memset(&svDObjPhysicalPose,0,sizeof(svDObjPhysicalPose));
++    }
++    object = CD_PoseObject(key);
++    if (!object || object->serial != topology || !object->topology.boneCount ||
++        object->topology.boneCount >= COD1_DOBJ_POSE_MAX_BONES)
++        return 0;
++    request.version = COD1_DOBJ_POSE_VERSION;
++    request.bytes = sizeof(request);
++    request.key = *key;
++    request.topology = topology;
++    request.frame = frame.generation;
++    request.serial = ++svDObjPoseSerial;
++    request.serverId = frame.serverId;
++    request.gameTime = frame.gameTime;
++    request.modelCount = object->topology.modelCount;
++    request.boneCount = object->topology.boneCount;
++    svDObjPhysicalPose.borrowed = &request;
++    svDObjPhysicalPose.object = object;
++    svDObjPhysicalPose.request = request;
++    svDObjPhysicalPose.visit = visit;
++    svDObjPhysicalPose.context = context;
++    address = (uintptr_t)&request;
++    result = VM_Call(gvm,GAME_COD1_DOBJ_PHYSICAL_POSE,(int)(uint32_t)address,
++                    (int)(uint32_t)(address >> 32));
++    result = result == 1 && svDObjPhysicalPose.consumed && CD_PoseLive(&request);
++    memset(&svDObjPhysicalPose,0,sizeof(svDObjPhysicalPose));
++    return result;
++}
+diff --git a/src/server/sv_cod1_precache.inc b/src/server/sv_cod1_precache.inc
+--- a/src/server/sv_cod1_precache.inc
++++ b/src/server/sv_cod1_precache.inc
+@@ -139,19 +139,24 @@
+ 
+ /* The metadata copy remains independently owned by DObj. The immutable
+  * collision storage is retained under the same registration check. */
+-int SV_Cod1CopyRegisteredModel(const cod1ModelResourceReference_t *input,
++static int CP_CopyRegisteredModel(const cod1ModelResourceReference_t *input,
+     c1mrResource_t *out, svC1ModelCollision_t **collision) {
+     cod1ModelResourceReference_t request, result;
+     cod1PrecacheEntry_t *entry;
+-    if (!input || !out || !collision) return COD1_PRECACHE_INVALID;
++    if (!input || !out) return COD1_PRECACHE_INVALID;
+     request = *input; request.operation = COD1_MODEL_RESOURCE_VALIDATE;
+     if (SV_Cod1ModelResourceReference(&request, &result) != 1 ||
+         memcmp(&request, &result, sizeof(request))) return COD1_PRECACHE_STALE;
+     entry = &cod1PrecacheBank[result.slot-1];
+-    if (!SV_C1CollisionRetain(entry->collision)) return COD1_PRECACHE_UNAVAILABLE;
++    if (collision && !SV_C1CollisionRetain(entry->collision)) return COD1_PRECACHE_UNAVAILABLE;
+     *out = *entry->resource;
+-    *collision = entry->collision;
++    if (collision) *collision = entry->collision;
+     return 1;
++}
++
++int SV_Cod1CopyRegisteredModel(const cod1ModelResourceReference_t *input,
++    c1mrResource_t *out) {
++    return CP_CopyRegisteredModel(input,out,NULL);
+ }
+ 
+ #include "sv_cod1_model_part.inc"
+diff --git a/src/server/sv_game.c b/src/server/sv_game.c
+--- a/src/server/sv_game.c
++++ b/src/server/sv_game.c
+@@ -30,6 +30,7 @@
+ 
+ #include "server.h"
+ #include "sv_cod1_shared_api.h"
++#include "sv_cod1_dobj_pose.h"
+ #include "../qcommon/cod1_shared_dobj.h"
+ #include "sv_cod1_model_configstring_r50.h"
+ 
+@@ -479,6 +480,9 @@
+ 		return SV_Cod1DObjFree(VMA(1));
+ 	case G_COD1_DOBJ_SCENE_RESET:
+ 		return SV_Cod1DObjSceneReset(VMA(1));
++    case G_COD1_DOBJ_PHYSICAL_POSE:
++        if (!gvm || currentVM != gvm || !gvm->dllHandle || !gvm->entryPoint) return 0;
++        return SV_Cod1DObjPoseBridge(VMA(1),VMA(2),VMA(3));
+ 	case G_COD1_DOBJ_QUERY:
+ 		return SV_Cod1DObjQuery(VMA(1), VMA(2));
+ 	case G_COD1_RESOURCE_MODEL_PRECACHE:
+@@ -1103,6 +1107,9 @@
+ 	SV_SetFrameSliceSupport( gvm->dllHandle && gvm->entryPoint &&
+ 		VM_Call( gvm, GAME_FRAME_SLICE_API ) == COD1_FRAME_SLICE_API );
+ 
++    SV_Cod1SetDObjPoseSupport(gvm->dllHandle && gvm->entryPoint &&
++        VM_Call(gvm,GAME_COD1_DOBJ_PHYSICAL_POSE,0,0)==COD1_DOBJ_POSE_API);
++
+ 	// Keep the existing post-init reset. Reconnecting clients receive their
+ 	// current game entities later, after this initialization has completed.
+ 	SV_ClearGameEntityReferences();
+diff --git a/src/server/sv_world.c b/src/server/sv_world.c
+--- a/src/server/sv_world.c
++++ b/src/server/sv_world.c
+@@ -786,6 +786,7 @@
+ 
+ #include "sv_cod1_precache.inc"
+ #include "sv_cod1_actor_model_apply.inc"
++#include "sv_cod1_dobj_pose.inc"
+ 
+ /* R243: snapshot-only admission. Physical queries retain the original checked
+  * model lane and its exact key; this never grants link/DObj mutation authority. */

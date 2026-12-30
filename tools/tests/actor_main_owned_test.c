@@ -10,6 +10,7 @@ GscSession *actor_main_test_session(GscProgram*,GscRuntime*,GscMapExecutionCerti
 void actor_main_test_change_map(GscSession*);
 int actor_main_session_state(GscSession*);
 int actor_main_live(GscSession*);
+int actor_map_controller_scope_test(GscRuntime*,GscMapExecutionCertificate);
 unsigned test_ranges,test_functions,test_tasks;
 void G_Printf(const char *fmt,...){(void)fmt;}
 #define CHECK(condition) do{if(!(condition)){fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#condition);exit(1);}}while(0)
@@ -132,6 +133,15 @@ static Observation run(int stack,int own,enum Scenario action){
    "main(){ wait 0.05; } extra(arg){ label = \"example\"; }",why,sizeof(why)));
  CHECK(gsc_program_link(p,"animscripts/stop",why,sizeof(why)));
  r=gsc_runtime_new(p,NULL,NULL,why,sizeof(why));if(!r)fprintf(stderr,"runtime: %s\n",why);CHECK(r);runtime=r;
+#ifndef TEST_FROZEN
+ /* The minimal stop fixture does not enable arrays. A composed Actor
+  * program owns a runtime identity even before its first command. */
+ {GscRuntime*bound=gsc_runtime_new(p,NULL,NULL,why,sizeof(why));
+  CHECK(bound&&!bound->array_token&&array_token_new(&bound->array_token));
+  CHECK(actor_map_controller_scope_test(bound,map));
+  gsc_runtime_free(bound);
+ }
+#endif
  if(stack)CHECK(gsc_runtime_select_stack_vm(r,why,sizeof(why)));
  r->entities.validate=alive;r->r243_select_with_cleanup=select_main;
  r->r243_controller_enabled=r->r237_frame_buckets_enabled=1;

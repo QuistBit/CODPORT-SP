@@ -1,0 +1,80 @@
+17000 mode=0 model=1 tree=0 links=2 requests=1
+17050 before-transfer mode=0 client=1 server=1 trees=0/1 requests=1
+physical=5 links=2 unlinks=1 drops=1 resets=1 alloc=4 free=4
+backend=0 case=0 calls=1 births=1 visits=4
+17000 mode=1 model=2 tree=0 links=2 requests=1
+17050 before-transfer mode=1 client=2 server=3 trees=0/0 requests=2
+physical=5 links=3 unlinks=1 drops=1 resets=1 alloc=10 free=10
+backend=0 case=1 calls=0 births=1 visits=4
+17000 mode=2 model=4 tree=0 links=2 requests=1
+17050 before-transfer mode=2 client=4 server=0 trees=0/0 requests=2
+physical=5 links=3 unlinks=1 drops=1 resets=1 alloc=13 free=13
+backend=0 case=2 calls=0 births=1 visits=4
+17000 mode=3 model=5 tree=0 links=2 requests=1
+17050 before-transfer mode=3 client=5 server=6 trees=0/0 requests=2
+physical=5 links=4 unlinks=2 drops=2 resets=1 alloc=19 free=19
+backend=0 case=3 calls=0 births=2 visits=4
+refusal 0 4 line 2: setmodel native dispatch: script model owner refused model refresh [diagnostic/tree::main/2]
+physical=3 links=1 unlinks=1 drops=1 resets=1 alloc=21 free=21
+backend=0 case=4 calls=0 births=1 visits=2
+refusal 0 5 line 2: setmodel native dispatch: script model owner refused model refresh [diagnostic/tree::main/2]
+physical=3 links=1 unlinks=0 drops=0 resets=0 alloc=21 free=21
+backend=0 case=5 calls=0 births=1 visits=2
+17000 mode=6 model=7 tree=0 links=2 requests=1
+physical=3 links=2 unlinks=0 drops=0 resets=1 alloc=24 free=24
+backend=0 case=6 calls=0 births=1 visits=2
+17000 mode=7 model=8 tree=1 links=2 requests=2
+17050 before-transfer mode=7 client=8 server=9 trees=1/1 requests=3
+physical=5 links=3 unlinks=1 drops=1 resets=1 alloc=31 free=31
+backend=0 case=7 calls=1 births=1 visits=4
+refusal 0 8 line 2: setmodel native dispatch: script model owner refused model refresh [diagnostic/tree::main/2]
+physical=3 links=1 unlinks=0 drops=0 resets=0 alloc=31 free=31
+backend=0 case=8 calls=0 births=1 visits=2
+17000 mode=9 model=10 tree=1 links=2 requests=2
+17050 before-transfer mode=9 client=10 server=10 trees=1/0 requests=2
+physical=5 links=2 unlinks=1 drops=1 resets=1 alloc=35 free=35
+backend=0 case=9 calls=2 births=1 visits=4
+17000 mode=10 model=11 tree=0 links=2 requests=1
+late-refusal 0 10 line 2: setmodel native dispatch: script model owner refused model refresh [diagnostic/tree::main/7]
+physical=4 links=2 unlinks=1 drops=1 resets=1 alloc=40 free=40
+backend=0 case=10 calls=0 births=1 visits=3
+17000 mode=0 model=12 tree=0 links=2 requests=1
+17050 before-transfer mode=0 client=12 server=12 trees=0/1 requests=1
+physical=5 links=2 unlinks=1 drops=1 resets=1 alloc=44 free=44
+backend=1 case=0 calls=1 births=1 visits=4
+17000 mode=1 model=13 tree=0 links=2 requests=1
+17050 before-transfer mode=1 client=13 server=14 trees=0/0 requests=2
+physical=5 links=3 unlinks=1 drops=1 resets=1 alloc=50 free=50
+backend=1 case=1 calls=0 births=1 visits=4
+17000 mode=2 model=15 tree=0 links=2 requests=1
+17050 before-transfer mode=2 client=15 server=0 trees=0/0 requests=2
+physical=5 links=3 unlinks=1 drops=1 resets=1 alloc=53 free=53
+backend=1 case=2 calls=0 births=1 visits=4
+17000 mode=3 model=16 tree=0 links=2 requests=1
+17050 before-transfer mode=3 client=16 server=17 trees=0/0 requests=2
+physical=5 links=4 unlinks=2 drops=2 resets=1 alloc=59 free=59
+backend=1 case=3 calls=0 births=2 visits=4
+refusal 1 4 line 2: setmodel native dispatch: script model owner refused model refresh [diagnostic/tree::main/2]
+physical=3 links=1 unlinks=1 drops=1 resets=1 alloc=61 free=61
+backend=1 case=4 calls=0 births=1 visits=2
+refusal 1 5 line 2: setmodel native dispatch: script model owner refused model refresh [diagnostic/tree::main/2]
+physical=3 links=1 unlinks=0 drops=0 resets=0 alloc=61 free=61
+backend=1 case=5 calls=0 births=1 visits=2
+17000 mode=6 model=18 tree=0 links=2 requests=1
+physical=3 links=2 unlinks=0 drops=0 resets=1 alloc=64 free=64
+backend=1 case=6 calls=0 births=1 visits=2
+17000 mode=7 model=19 tree=1 links=2 requests=2
+17050 before-transfer mode=7 client=19 server=20 trees=1/1 requests=3
+physical=5 links=3 unlinks=1 drops=1 resets=1 alloc=71 free=71
+backend=1 case=7 calls=1 births=1 visits=4
+refusal 1 8 line 2: setmodel native dispatch: script model owner refused model refresh [diagnostic/tree::main/2]
+physical=3 links=1 unlinks=0 drops=0 resets=0 alloc=71 free=71
+backend=1 case=8 calls=0 births=1 visits=2
+17000 mode=9 model=21 tree=1 links=2 requests=2
+17050 before-transfer mode=9 client=21 server=21 trees=1/0 requests=2
+physical=5 links=2 unlinks=1 drops=1 resets=1 alloc=75 free=75
+backend=1 case=9 calls=2 births=1 visits=4
+17000 mode=10 model=22 tree=0 links=2 requests=1
+late-refusal 1 10 line 2: setmodel native dispatch: script model owner refused model refresh [diagnostic/tree::main/7]
+physical=4 links=2 unlinks=1 drops=1 resets=1 alloc=80 free=80
+backend=1 case=10 calls=0 births=1 visits=3

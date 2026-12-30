@@ -1,0 +1,118 @@
+--- a/src/game/gsc_host/g_cod1_actor_face_frame.inc
++++ b/src/game/gsc_host/g_cod1_actor_face_frame.inc
+@@ -18,6 +18,24 @@
+  unsigned scriptedCount,scriptedSource[32],scriptedNative[32];int scriptedParent[32];
+  cod1ActorFaceNote_t notes[C1ANC14_MAX_NOTES];
+ } C1FaceFrame;
++
++_Static_assert(offsetof(C1FaceFrame,notes)+sizeof(((C1FaceFrame*)0)->notes)==sizeof(C1FaceFrame),
++ "FrameRead metadata must precede the entire queue payload");
++
++static size_t ActorFaceFrameSnapshotBytes(int poseOnly){
++ return poseOnly?offsetof(C1FaceFrame,notes):sizeof(C1FaceFrame);
++}
++
++static int ActorFaceFrameSnapshotTake(C1FaceFrame*saved,const C1FaceFrame*live,int poseOnly){
++ if(poseOnly&&(live->count||live->nextNote))return 0;
++ memcpy(saved,live,ActorFaceFrameSnapshotBytes(poseOnly));
++ return 1;
++}
++
++static int ActorFaceFrameSnapshotCurrent(const C1FaceFrame*saved,const C1FaceFrame*live,int poseOnly){
++ return R242ExactATRBytesEqual(live,saved,ActorFaceFrameSnapshotBytes(poseOnly));
++}
++
+ static int ActorLocomotionFrameAdvance(const C1GARecord*,C1FaceFrame*,float,c1ClockChanges_t*);
+ static int ActorXAnimFrameAdvance(const C1GARecord*,C1FaceFrame*,float,c1XAnimTxn_t*);
+ static int ActorFaceFrameClosureNative(const C1GARecord*,const c1XAnimTxn_t*);
+@@ -309,9 +327,12 @@
+  GscEntityRef owner;cod1ActorLease_t lease;C1GARecord saved,stage;
+  const C1GARecord *tree; uint64_t treeIdentity;
+  c1XAnimTxn_t *xanim;
+- C1FaceFrame frame;cod1ActorRecord_t*actor;gentity_t*entity;
+- uint64_t epoch,faceRevision,scriptedRevision;int now;const GscEntityRef*borrowed;int(*current)(void*);void*ctx;
++ cod1ActorRecord_t*actor;gentity_t*entity;
++ uint64_t epoch,faceRevision,scriptedRevision;int now,poseOnly;const GscEntityRef*borrowed;int(*current)(void*);void*ctx;
++ C1FaceFrame frame;
+ } C1FaceFrameCall;
++_Static_assert(offsetof(C1FaceFrameCall,frame)+sizeof(C1FaceFrame)==sizeof(C1FaceFrameCall),
++ "The frame must end the private workspace");
+ #include "g_cod1_face_frame_workspace45.h"
+ static C1FaceFrameCall*cod1FaceFrameOperation;
+ /* Only cod1GenericActors owns the published tree. A synchronous reader borrows
+@@ -343,7 +364,7 @@
+  /* The header holds the revision, allocation, runtime, catalog and pointers.
+   * Only inspect the pointed-to identity after checking cancellation and header. */
+  return !memcmp(r,&c->saved,sizeof(c->saved)) && r->notify->ownerIdentity==c->treeIdentity &&
+-        R242ExactATRBytesEqual(cod1FaceFrames+c->lease.actorIndex,&c->frame,sizeof(c->frame)) &&
++        ActorFaceFrameSnapshotCurrent(&c->frame,cod1FaceFrames+c->lease.actorIndex,c->poseOnly) &&
+         R242ExactATRBytesEqual(cod1Actors+c->lease.actorIndex,c->actor,sizeof(*c->actor)) &&
+         R242ExactATRBytesEqual(g_entities+c->owner.slot,c->entity,sizeof(*c->entity));
+ }
+@@ -359,12 +380,12 @@
+  cod1GenericOperation.busy=0;
+  ActorFaceFrameFree(c);
+ }
+-static C1FaceFrameCall *ActorFaceFrameBorrow(const GscEntityRef *input,int now,int(*current)(void*),void *ctx){
++static C1FaceFrameCall *ActorFaceFrameBorrow(const GscEntityRef *input,int now,int(*current)(void*),void *ctx,int poseOnly){
+  C1FaceFrameCall *c;
+  const C1GARecord *r;
+  if(!input||!current||now<0||now!=level.time||cod1GenericOperation.busy||
+     !ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorGenericPrivate(input,sizeof(*input)))return NULL;
+- c=ActorFaceFrameAllocate();
++ c=ActorFaceFrameAllocate(poseOnly);
+  if(!c)return NULL;
+  c->owner=*input;c->borrowed=input;c->now=now;c->current=current;c->ctx=ctx;
+  c->epoch=cod1EntityEpoch;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
+@@ -374,7 +395,7 @@
+     r->notify->nameCount>C1GA_COUNT||memcmp(&r->lease,&c->lease,sizeof(c->lease))||
+     r->revision==UINT64_MAX||!ActorFaceFrameClosure(r))goto refused;
+  c->tree=r;c->saved=*r;c->treeIdentity=r->notify->ownerIdentity;
+- c->frame=cod1FaceFrames[c->lease.actorIndex];
++ if(!ActorFaceFrameSnapshotTake(&c->frame,cod1FaceFrames+c->lease.actorIndex,poseOnly))goto refused;
+  if(c->frame.poisoned||(c->frame.selected&&(memcmp(&c->frame.lease,&c->lease,sizeof(c->lease))||
+     c->frame.runtime!=r->runtime||c->frame.catalog!=r->catalog||c->frame.identity!=c->treeIdentity)))goto refused;
+  memcpy(c->actor,cod1Actors+c->lease.actorIndex,sizeof(*c->actor));
+@@ -389,10 +410,11 @@
+ }
+ static C1FaceFrameCall *ActorFaceFrameRead(const GscEntityRef *input,int now,int(*current)(void*),void *ctx){
+  if(!ActorControllerProviderEnter(C1CP_FRAME_ENTER,input,now,current,ctx))return NULL;
+- return ActorFaceFrameBorrow(input,now,current,ctx);
+-}
+-/* Only a typed synchronous ASB read enters here. The workspace and fences
+- * are shared with the clock path. This entry cannot consume a frame permit. */
++ return ActorFaceFrameBorrow(input,now,current,ctx,0);
++}
++/* The typed ASB borrow keeps the complete metadata and requires an
++ * empty notification queue. The clock entry keeps its full payload snapshot
++ * and is the only one with frame-permit authority. */
+ static C1FaceFrameCall *ActorFaceFrameReadPose(const GscEntityRef*input,int now,
+  int(*current)(void*),void*ctx,const C1ActorPoseRead*read){
+  const C1GARecord*r;C1FaceFrameCall*c;cod1ActorLease_t lease;
+@@ -400,7 +422,7 @@
+     memcmp(&lease,&read->header.lease,sizeof(lease)))return NULL;
+  r=cod1GenericActors+lease.actorIndex;
+  if(!ActorPoseReadAllowed(r,now,read))return NULL;
+- c=ActorFaceFrameBorrow(input,now,current,ctx);
++ c=ActorFaceFrameBorrow(input,now,current,ctx,1);
+  if(!c||ActorPoseReadAllowed(r,now,read))return c;
+  ActorFaceFrameLeave(c);
+  return NULL;
+--- a/src/game/gsc_host/g_cod1_face_frame_workspace45.h
++++ b/src/game/gsc_host/g_cod1_face_frame_workspace45.h
+@@ -10,12 +10,13 @@
+  struct C1FaceFrameAllocation *next;
+ } C1FaceFrameAllocation;
+ static C1FaceFrameAllocation *actorFaceIdle45,*actorFaceActive45;
+-static C1FaceFrameCall *ActorFaceFrameAllocate(void){
++static C1FaceFrameCall *ActorFaceFrameAllocate(int poseOnly){
+  C1FaceFrameAllocation *a=actorFaceIdle45;
+  if(a)actorFaceIdle45=NULL;
+  else a=malloc(sizeof(*a));
+  if(!a)return NULL;
+- memset(&a->call,0,sizeof(a->call));
++ memset(&a->call,0,offsetof(C1FaceFrameCall,frame)+ActorFaceFrameSnapshotBytes(poseOnly));
++ a->call.poseOnly=poseOnly;
+  a->call.actor=&a->actor;
+  a->call.entity=&a->entity;
+  a->next=actorFaceActive45;actorFaceActive45=a;

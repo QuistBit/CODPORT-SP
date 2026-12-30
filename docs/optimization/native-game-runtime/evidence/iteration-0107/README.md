@@ -1,0 +1,28 @@
+# E0109 — turret precache uses the shared map registration owner
+
+Iteration107, parent `b04e36899d50adc9a48fa3e2f9fbab62c79d1ff7`. Active source `c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef` remains unchanged. Current [13-file NOT_APPLIED patch](proposed-registration-owner.patch), proposed source tree `0c37e02aa71257cf5a72f422cac0a114ff7eb1cc`, supersedes E0108 for continuation. [Validation](validation-summary.json) · [source proof](source-readback.json) · [source/patch pins](proposal-inputs.json).
+
+Actual precacheTurret still used the legacy gscTestItemInitialization flag in its Direct fence. Control1 confirms the actual bound map initial owner/Time predicate is valid with that flag0, but old precache refuses before calling the user current callback or resource producer. The candidate uses the existing common InitialFlag and copied owner identity (actual kind/binding serial), captures the exact map startup phase and refuses a phase switch across callbacks. Direct remains callback-free; existing Current calls real Time before and after the caller callback and ends in a pure Direct fence. Same real journal/publisher/registered+complete bits; no second completion table or fabricated permission.
+
+PrecachePrivate now includes the actual common map/model/binding storage guard before borrowed input copy or diagnostic output. Binding input and diagnostic aliases into binding/model scope refuse without mutation. FactoryPrivate already had this same guard in its outer disjunction; that consumer's admitted private set therefore stays the same. Only g_cod1_turret_precache.inc differs from E0108. Factory rows/Prepare/finish/frame and E0108 final model fence are unchanged; their remaining journal migration is next. Public/module/syscall/resource/receipt ABI and constructor selector remain unchanged/off.
+
+**Final51cases/config plain+MSVC-x86-ASan =102candidate PASS**, plus control1. The component executes the whole actual turret precache, common identity/initial/Time/map binding and actual Reset/Begin/Publish/model-resource prefix, plus actual CW name validation/lower/find over one authored weapon. It verifies map initialization with legacy flag0; repeated completed reuse without reload; original unknown/none semantics; case aliases; registered-before-resource failure prefix/poison; legacy gate; PREPARED/closed refusal; caller and final owner callback cancellation/identity/phase/clock/module/map/request faults; exact VM→HOST transition refusal for an already pinned operation; private input/diagnostic overlap; invalid operation IDs. Callback request mutations are preserved, not rolled back. The authored current callback returning1 cannot bypass real owner refusal.
+
+Session/map/module/CAR metadata/resource traps and vehicle public-buffer privacy boundary are authored. This is not genuine VM execution, original loaded weapon/resource, linked-domain or campaign acceptance. Existing native before-wait VM gate and Session busyRUNNING wrapper are untouched; testing direct common journal phases does not grant a new VM HOST call. E0108 existing factory call-graph/460model cases, unchanged122map adapter, original turret13/math and E0107 legacy compatibility are reused. First fixture extraction stopped before compile because CW_Find's header declaration and implementation both matched the old int-only extractor; the exact implementation after CW_LowerName was selected. No production guard or test criterion was relaxed.
+
+Final standard MSVC x86 GAME **PASS**, 58.633s wall,60actual dependency records/13source snapshots/48affected TUs/exports dllEntry+vmMain/noC4013. Prototype4069376B SHA`3ca6200f3c0bf4036836421fc564017f4ff40e477e01219cc02d3c89bb1d15a9`. Whole GAME notASan; ENGINE/CGAME/UI not rebuilt. No new game run: this intermediate native owner boundary has sufficient components, and unchanged legacy Training does not exercise the independent path. FullTraining/us_intro/Proton/current pose/independent factory remain unaccepted. No performance A/B or speed claim; CPU/wall/memory records are functional compile/test bookkeeping, supervisor CPU excludes compiler descendants.
+
+Reproduce on a separate fresh current checkout/copy; initialize MSVC x86. Components need no commercial resources:
+
+```powershell
+git apply --check docs/optimization/native-game-runtime/evidence/iteration-0107/proposed-registration-owner.patch
+git apply docs/optimization/native-game-runtime/evidence/iteration-0107/proposed-registration-owner.patch
+python docs/optimization/native-game-runtime/evidence/iteration-0107/run_precache_owner.py --proposal-root C:\path\proposal-copy --build-dir build/native-game-runtime/repro-e109-plain
+python docs/optimization/native-game-runtime/evidence/iteration-0107/run_precache_owner.py --proposal-root C:\path\proposal-copy --build-dir build/native-game-runtime/repro-e109-asan --asan
+$env:CODPORT_PROPOSAL_ROOT='C:\path\proposal-copy'
+python docs/optimization/native-game-runtime/evidence/iteration-0101/build_proposal_game.py --output C:\private\e109-game
+```
+
+Optional original-code control: reconstruct E0108 in another copy and add `--control-source C:\path\e108\src\game\gsc_host\g_cod1_turret_precache.inc` with a fresh build directory. It expects one reproduced old refusal, not candidate success.
+
+Original GSC/resources/Master/Pathfinder/client/renderer and50ms/20Hz unchanged. User archive/downloads unchanged. Technical107/count43/fullattempt69/passnull/frontier86. Next `NGR-0117B4T2B2B2B2RF`: capture real journal identity in factory rows/Prepare and thread/frame fences, preserving partial reservation cancellation and keyed DObj cleanup.

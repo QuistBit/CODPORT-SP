@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "experiment": "E0068",
+  "status": "passed",
+  "runner_sha256": "53d8bb5c6591d9c122ff644c6fe624c42e7540d25358ade0b2bcc52dd27b6c91",
+  "default_corner_header_byte_identity_with_parent": [
+    "plain",
+    "asan"
+  ],
+  "corner_import": "passed",
+  "profile_restore": "passed",
+  "cross_profile_reuse": {
+    "exit_code": 1,
+    "status": "refused",
+    "at": "Frozen unchanged production source identity",
+    "native_steps": 0,
+    "resource_access": false,
+    "report_sha256": "3d1f4621b9254d1bfe05fb3b93f04ea9523c927cc31536faf585edccc2f52eb0"
+  },
+  "production_changes": false
+}

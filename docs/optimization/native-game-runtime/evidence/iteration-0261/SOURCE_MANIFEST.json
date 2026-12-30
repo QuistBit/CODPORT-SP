@@ -1,0 +1,31 @@
+{
+  "parent": "0d1f12e613e2e8d2f5e262e55ce9a5c51e80f7ce",
+  "source_before": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
+  "source_after": "054765503a4a75cd067dc7978d90470ceb115727",
+  "source_tree": "be0f0c77b51c787a279d0bcb27ba07d1896761fc",
+  "game_after": "d903f82e176302c109e9ac1b2ea812e802c2e881",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_struct.inc",
+      "sha256": "90cab9156a42a34ce9f8ca3d100c1b0a4b58dbdfb225e464075f3f28cbf6d41c",
+      "before_sha256": "3888b029edcb49e041d3651cbbb04899f61921c0e84646758223590af4eeea66"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "f8a8f294107c691af3f52ca671a9c69a5cefddb93a7b09ec13cca4fde10654c1",
+      "before_sha256": "f4a7b9e97ee2222691374fd342adfed00a13a01184ebbd5abaf4272890da560b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_results.inc",
+      "sha256": "8062aad5283ffd15afe8642f414aeadc17380f63eddbac3b10b229e1434fdb24",
+      "before_sha256": "75f4d5aa1a5ccd21baabea9e0b9364646637df1f45e9b98793e74799f4415055"
+    }
+  ],
+  "patch": {
+    "path": "owned-array-reference-compare.patch",
+    "sha256": "3be05fac3575c2d3eed6b44989a92a3b34d418adfd986e084b3d1e6b4e34396e"
+  },
+  "shared_interface_changed": false,
+  "layout_changed": false
+}

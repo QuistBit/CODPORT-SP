@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "status": "SOURCE_CONTROL_FLOW_BINDING_PASS",
+  "source_parent": "6b1260f143ccb06b11f480124fbde7e5b94a4ed9",
+  "candidate_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "source": "src/game/gsc_host/g_cod1_actor_entity_hooks.inc",
+  "raw_sha256": "154fbbeb1f3dfb9e9b2efac47a8e39c9149f1b6e8c9c710970ca15fe1c370d78",
+  "native_jobs_invoked": 0,
+  "reversed_body_checks": [
+    {
+      "name": "ActorSpawnerHookCurrent",
+      "candidate_raw_sha256": "c71594d9e028c3f1db0827d62cb2e5c581c045d29e31522083c6645fbe68125e",
+      "candidate_LF_sha256": "c5af0ecbca9b15bc882e8cb25665c5b90d5f4f570802f458db42b0f782c23bbd",
+      "parent_LF_sha256": "ad7c7572bfc6a3f8f5d4c992a3465793a213481361db18d6a18e995e70001579",
+      "parent_exact_after_removing_only_new_guard_capture": true,
+      "new_fragments": [
+        [
+          "&&\n        ActorSpawnerHookClassMatches(history,g_entities[ref->slot].classname)",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "ActorEntityPhaseCurrent",
+      "candidate_raw_sha256": "fdc3bcd8623fdb210adb2b301c13ba871dbfdc76368e60449c8daa0cb2d0dd1b",
+      "candidate_LF_sha256": "b5270b3d280cafc0835d41133982d47f1fa22117970114dfcfce1e3d6fe5218e",
+      "parent_LF_sha256": "c974c6a4383acb1d096baf76dfac0605fa2669b0c7b9e9c8c579cc15663847f4",
+      "parent_exact_after_removing_only_new_guard_capture": true,
+      "new_fragments": [
+        [
+          "||\n               !ActorSpawnerHookCurrent(ref,context->hookSerial[i])",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "G_Cod1ActorRunEntityHookPhaseViaServices",
+      "candidate_raw_sha256": "24605282e94c6551fb15fc706d02b652d874dde7a4540bbd35168d1250a72a6c",
+      "candidate_LF_sha256": "63512aa4c69eacec423ae5e921639360f3e86e72d5724e75370ede5654424eb4",
+      "parent_LF_sha256": "4349c1885699100787e53933aa404e06f39c2a94ea408e4aa02d78d7b5f8c21c",
+      "parent_exact_after_removing_only_new_guard_capture": true,
+      "new_fragments": [
+        [
+          "ActorSpawnerHookHistory *history=&cod1SpawnerHooks[ref->slot];cod1NativeStaticText_t classname;",
+          "ActorSpawnerHookHistory *history=&cod1SpawnerHooks[ref->slot];"
+        ],
+        [
+          "            if(!NativeStaticTextCapture(g_entities[ref->slot].classname,&classname)||!classname.present)goto refused;\n",
+          ""
+        ],
+        [
+          "            memset(history->classname,0,sizeof(history->classname));strcpy(history->classname,classname.text);\n",
+          ""
+        ],
+        [
+          "            context.hookSerial[i]=history->serial;\n",
+          ""
+        ]
+      ]
+    }
+  ],
+  "binding_offsets_within_function": {
+    "context_intake_assignment": 1974,
+    "history_raw_capture": 2177,
+    "history_serial_assignment": 2461,
+    "saved_serial_assignment": 2727,
+    "first_phase_check": 3966,
+    "external_start_entity_hooks": 4153
+  },
+  "binding_scope": "For every successful spawner plan branch, context.intake and history raw class/serial are captured before first PhaseCurrent and external start_entity_hooks; early failure never reaches start",
+  "phase_uses_captured_original_serial": true,
+  "phase_reads_replacement_history_serial": false,
+  "old_serial_owner_intake_resource_checks_retained_exactly": true,
+  "epoch_via_unchanged_ActorAitypeResourceCurrent": true,
+  "runtime_scope": {
+    "full_Current_Phase_runtime_exercised_by_this_proof": false,
+    "reset_reuse_runtime_certificate_claim": false,
+    "real_Game_bootstrap_claim": false,
+    "actual_pure_raw_comparator_execution_is_planned": true,
+    "component_execution_observed_by_this_source_proof": false
+  },
+  "limits": [
+    "Source proof assumes existing private-context/provider immutability contract; no callbacks may arbitrarily rewrite private frame",
+    "Fresh case-equivalent admission before hook binding is intentional, not an original-BSP-class certificate",
+    "Full actual Current/Phase callback and reset/reuse branches remain gameplay/integration handoff"
+  ]
+}

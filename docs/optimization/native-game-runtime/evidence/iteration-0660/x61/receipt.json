@@ -1,0 +1,46 @@
+{
+  "delta": "e42b054e284b4075241aeaa1b701eb352200d921169d82c5146eb1a69cd88be9",
+  "inputs": {
+    "3783b4f6:docs/optimization/native-game-runtime/evidence/iteration-0331/build_prone_command.py": "48b200cbef2c2f353600a9b9503d8033911e4e5878e9d86299491c06030d2af0",
+    "3783b4f6:docs/optimization/native-game-runtime/evidence/iteration-0331/prone-command.patch": "69b639ea93c24e4aa37578bfc6bf6676a6f3617503bf5c652b8e29ccb790c92e",
+    "3783b4f6:docs/optimization/native-game-runtime/evidence/iteration-0331/run_prone_test.py": "afa11af48f6ed23e5d9355afbe54542c44a104e495259ba1ad5d054126bf077a",
+    "3783b4f6:src/game/gsc_host/g_cod1_actor_active_prone.inc": "b1358e4d988e6fdd1af20a00e1686d8f486211c4a0b5cb56a91896006a86d20e",
+    "3783b4f6:src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": "57b9b390daace733037b6d9d260e2eb22b7a57b788a15a1cbdf30e1a002c355d",
+    "3783b4f6:src/game/gsc_host/g_cod1_actor_face_frame.inc": "b144d2b6cca6a91ed57656214d01498672b90de9f1478aaace658461b80266c9",
+    "3783b4f6:src/game/gsc_host/g_cod1_actor_generic_host.inc": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+    "3783b4f6:src/game/gsc_host/g_cod1_actor_immediate_host.inc": "b6e8951e768566eb32aa6279cc1105e0620e8315b7ef5e307578bdfdd8e02e5c",
+    "3783b4f6:src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": "1e351fcd5e6a32838061d90d9a36077acc9e2658589cd6d33c3a9ead615500ef",
+    "3783b4f6:src/game/gsc_host/g_cod1_actor_look_host.inc": "139532e9a00a5e581bf0cf5bf02b058f9b45c30099e691db739c56f9e37835f0",
+    "3783b4f6:tools/tests/actor_setanim_transaction_test.c": "c81ecffc9a7cf57227b5da7c82af8df0349f898274d117c7f2bff37c51106715",
+    "3783b4f6:tools/tests/compare_actor_look_proposals.py": "413c3d401ce81ae1758e0ae13c56d7041b5624a73ae2cab4fc821638a6ce5f6a",
+    "3783b4f6:tools/tests/prepare_actor_audit.py": "cdf983f1af3ceac4082612be4fa8afbf49abca014b6df8cd88f7f32b0dc427ec",
+    "3783b4f6:tools/tests/run_actor_eye_face_benchmark_test.py": "b6321e35861a22256ab585a097501ce80ad7a477db44695dbf476206f259b476",
+    "3783b4f6:tools/tests/run_actor_eye_face_test.py": "4dbcb2a2e5b5001b7dc7e80613e441e83cf8cc39b5796764adfd8eac3fc71970",
+    "3783b4f6:tools/tests/run_actor_eye_query_test.py": "e7c5c2b217ba9ed87b9abaf126956747225cb9fc7b03800b194c30ea759d0d91",
+    "3783b4f6:tools/tests/run_actor_face_sampling_test.py": "6f6fe3b9e2e2e31f240478978972c687bae03d841cc4d3f48df171b5043ad803",
+    "3783b4f6:tools/tests/run_actor_look_candidate_test.py": "bbe1e493cd391905f390c0b1d35b9bc23571ab85c645c6ba92d9f7ac7fd6759e",
+    "3783b4f6:tools/tests/run_actor_look_core_metadata_test.py": "3597a2f1306f4cd00b850ff1c0973a4d976b36a60e3c2e9bd237eb6ad55c1d0b",
+    "3783b4f6:tools/tests/run_actor_look_metadata_edges_test.py": "3db79729d804d5fc32679bb9c84d96fb0b0550cd731041969431ca0085dbd781",
+    "3783b4f6:tools/tests/run_actor_look_metadata_test.py": "68533ac68c9b96a0ad93daddbd6ccf617428caba0e969480fc5e7cda7f703451",
+    "3783b4f6:tools/tests/run_actor_look_phase_test.py": "001fd02688ddaa005118a1e2e9a42c9803993d15f980054844b634c6d2230e63",
+    "3783b4f6:tools/tests/run_actor_look_proposal_test.py": "293963cb05fa23399d432edebfb5efe21c9b4dec006a1284b54c833dd64edb0a",
+    "3783b4f6:tools/tests/run_actor_look_state_test.py": "9448bdef8268acbfa0ab11a9bfd38cc8567d7cb9c4a8ad529dd9eb7db15c86df",
+    "3783b4f6:tools/tests/run_actor_setanim_transaction_test.py": "4d26e5f5015b98dcb52f6c0d823de8c4fd1a3766fabfaa825d548d4bb1ed112d",
+    "72b13af9:src/game/gsc_host/g_cod1_actor_generic_host.inc": "90fe0c142876c8274a7eda7e7e0bfc71d1097b2019a5e55822268da156353f56",
+    "72b13af9:src/game/gsc_host/g_cod1_actor_look_host.inc": "0366f69a29820a4cb10c8d8e618202aff28d2ed14cb37ca4f7e62ea6645fdbe6",
+    "ordinary:src/game/gsc_host/g_cod1_actor_active_prone.inc": "b1358e4d988e6fdd1af20a00e1686d8f486211c4a0b5cb56a91896006a86d20e",
+    "ordinary:src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": "40f8a150f74025120f51dcc4bd5c93cf11ea0ff466238422275cdf9b06597111",
+    "ordinary:src/game/gsc_host/g_cod1_actor_generic_host.inc": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+    "ordinary:src/game/gsc_host/g_cod1_actor_immediate_host.inc": "b6e8951e768566eb32aa6279cc1105e0620e8315b7ef5e307578bdfdd8e02e5c"
+  },
+  "ordinary": {
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": "d2bf066db5e1393a160722921ee11b3b26676dba0fdd6f85675d094af3b2f38d",
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": "22b80e7282faae7480b5daa7a64c6332053d973d98132a395658d174196f6954",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": "8892e1fc74edac426b569b654fce56692b357e543fa48a8706670a1a04ea49ec",
+    "src/game/gsc_host/g_cod1_actor_immediate_host.inc": "8771824dd4f5d124b885e857a424e23da2e1518b9ffbb175a5bde6ed726af8ff"
+  },
+  "result": {
+    "tools/tests/actor_setanim_transaction_test.c": "4debb275c2b429af4f2f7567688fc535428e2cc67f4a7b132c41722d7d1c3fba",
+    "tools/tests/run_actor_look_phase_test.py": "44f60bb6882a14cb3d8f76476dafbb15f60ca228b65d7a9106009edb2b905b25"
+  }
+}

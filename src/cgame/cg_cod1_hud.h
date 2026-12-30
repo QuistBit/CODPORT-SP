@@ -1,5 +1,7 @@
 #include "../game/bg_cod1_combat.h"
+#include "../game/bg_cod1_friendly14.h"
 #include "cg_cod1_compass.h"
+#include "../game/bg_cod1_vehicle_compass14.h"
 #include "cg_cod1_damage.h"
 #include "cg_cod1_scope.h"
 #include "cg_cod1_scope_reticle.h"
@@ -16,12 +18,15 @@ typedef struct {
     qhandle_t scopeSoftLine, scopeSoftLineH, scopeCenter[CW_MAX_DEFS];
     qhandle_t hipCenter[CW_MAX_DEFS], hipSide[CW_MAX_DEFS];
     qhandle_t compassBack, compassFace, compassHighlight, compassArrow;
-    qhandle_t compassFriendly;
+    qhandle_t compassFriendly,compassTank;
+    C1VCM14_Marker tanks[C1VCM14_COUNT];
+    int tankServerCount,tankTime;
     qhandle_t compassObjective, compassObjectiveUp, compassObjectiveDown, compassObjectiveRing;
-    qhandle_t friendlyHint, noWeaponIcon, hitDirection;
+    qhandle_t friendlyHint, friendlyFire, noWeaponIcon, hitDirection;
     fontInfo_t font;
     codCompass_t compassMotion;
     codCompass_t compassPointerMotion;
+    int compassShot,compassFixed;
     float selectionExpand[CW_SLOT_COUNT];
     int selectionBlendTime;
     int stanceLast, stanceTime, stanceInitialized;
@@ -117,12 +122,18 @@ static int CodHud_Init(void) {
     codHud.compassFace=trap_R_RegisterShaderNoMip("gfx/hud/hud@compassface.tga");
     codHud.compassHighlight=trap_R_RegisterShaderNoMip("gfx/hud/hud@compasshighlight.tga");
     codHud.compassArrow=trap_R_RegisterShaderNoMip("gfx/hud/hud@compass_arrow.tga");
+    if(!codHud.compassBack || !codHud.compassFace ||
+       !codHud.compassHighlight || !codHud.compassArrow)
+        CG_Printf("CoD1 HUD: missing compass layers, handles back=%d face=%d highlight=%d arrow=%d\n",
+                  codHud.compassBack,codHud.compassFace,codHud.compassHighlight,codHud.compassArrow);
+    codHud.compassTank=trap_R_RegisterShaderNoMip("gfx/hud/hud@objective_tank.tga");
     codHud.compassFriendly=trap_R_RegisterShaderNoMip("gfx/hud/hud@objective_friendly.tga");
     codHud.compassObjective=trap_R_RegisterShaderNoMip("hudObjective");
     codHud.compassObjectiveUp=trap_R_RegisterShaderNoMip("hudObjectiveUp");
     codHud.compassObjectiveDown=trap_R_RegisterShaderNoMip("hudObjectiveDown");
     codHud.compassObjectiveRing=trap_R_RegisterShaderNoMip("hudObjectiveRing");
     codHud.friendlyHint=trap_R_RegisterShaderNoMip("hintFriendly");
+    codHud.friendlyFire=trap_R_RegisterShaderNoMip("hudFriendlyFire");
     codHud.noWeaponIcon=trap_R_RegisterShaderNoMip("hudNoWeaponIcon");
     codHud.hitDirection=trap_R_RegisterShaderNoMip("hudHitDirection");
     if(bytes==20552 || bytes==(int)sizeof(fontInfo_t))
@@ -210,7 +221,7 @@ static void CodHud_CompassPointerScene(refdef_t *rd) {
     rd->height=cgs.glconfig.vidHeight;
     rd->fov_x=rd->fov_y=90;
     rd->time=cg.time;
-    rd->rdflags=RDF_NOWORLDMODEL;
+    rd->rdflags=RDF_NOWORLDMODEL|(cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
     AxisClear(rd->viewaxis);
 }
 /* Retail 0x300109a0 renders this before the regular status HUD. Its local
@@ -295,10 +306,8 @@ static void CodHud_CompassPointerQuad(qhandle_t shader,float centerX,float cente
     }
     trap_R_AddPolyToScene(shader,4,v);
 }
-/* RTCW snapshot fields give a deliberately limited ally approximation:
- * native CoD1 uses engine cache slots (syscall 0xe0), packed position, and an
- * explicit server-side drawcompassfriendlies switch, whose protocol is not
- * yet available here. Geometric placement and sprite heading are native. */
+/* Infantry uses the snapshot ally flags. Its off-screen cache is separate
+ * from the tank cache below. */
 /* Typed CoD actor bodies are ET_GENERAL. Only their live publication
  * may supply the native friend/compass flags; ordinary map models cannot. */
 static int CodHud_ActorAlly(const entityState_t *e){
@@ -337,6 +346,55 @@ static void CodHud_Allies(float pointerYaw,float size,float centerX,float center
         count++;
     }
     if(count)trap_R_RenderScene(&rd);
+}
+/* CGAME D9A0..DF78 and ui/hud.menu ownerdraw 89. Full snapshot poses
+ * arrive first. The packed word is relative to that snapshot's player,
+ * not the predicted player at the time the marker is drawn. */
+static void CodHud_Tanks(float pointerYaw,float size,float centerX,float centerY) {
+    const playerState_t *ps=&cg.predictedPlayerState;
+    refdef_t rd;
+    int i,rendered=0,serverCount;
+    if(!cg.snap||!cgs.cod1MapEntities||cgs.gametype!=GT_SINGLE_PLAYER||!codHud.compassTank)return;
+    serverCount=cg.snap->snapFlags&SNAPFLAG_SERVERCOUNT;
+    if(codHud.tankServerCount!=serverCount||cg.time<codHud.tankTime)
+        memset(codHud.tanks,0,sizeof(codHud.tanks));
+    codHud.tankServerCount=serverCount;codHud.tankTime=cg.time;
+    for(i=0;i<cg.snap->numEntities;i++){
+        const entityState_t *s=cg.snap->entities+i;
+        const centity_t *cent;
+        int k=C1VCM14_Slot(s);
+        if(k<0||(unsigned)s->number>=MAX_GENTITIES||(s->eFlags&(EF_NODRAW|EF_DEAD)))continue;
+        cent=cg_entities+s->number;
+        if(!cent->currentValid||C1VCM14_Slot(&cent->currentState)!=k||
+           cent->currentState.effect1Time!=s->effect1Time||
+           cent->currentState.effect2Time!=s->effect2Time||
+           cent->currentState.effect3Time!=s->effect3Time)continue;
+        C1VCM14_Position(codHud.tanks+k,cg.time,cent->lerpOrigin[0],cent->lerpOrigin[1],cent->lerpAngles[YAW],0);
+    }
+    C1VCM14_Unpack(codHud.tanks,cg.time,cg.snap->ps.origin,C1VCM14_Read(&cg.snap->ps));
+    for(i=0;i<C1VCM14_COUNT;i++){
+        C1VCM14_Marker *m=codHud.tanks+i;
+        float dx,dy,distance,alpha,yaw,angle,radius,rotation;
+        if(!C1VCM14_Current(m,cg.time))continue;
+        if(m->direction){
+            dx=m->x;dy=m->y;distance=cg_hudCompassMaxRange.value;
+            alpha=(1.0f+cg_hudObjectiveMinAlpha.value)*0.5f;
+        }else{
+            dx=m->x-ps->origin[0];dy=m->y-ps->origin[1];
+            distance=(float)sqrt(dx*dx+dy*dy);
+            alpha=CodHud_CompassMarkerAlpha(distance);
+        }
+        yaw=(dx==0&&dy==0)?0:(float)(atan2(dy,dx)*(180.0/M_PI));
+        if(yaw<0)yaw+=360;
+        angle=CodCompass_Short360(yaw-pointerYaw)*(float)(M_PI/180.0);
+        rotation=CodCompass_Short360(cg.refdefViewAngles[YAW]-m->yaw);
+        radius=CodHud_CompassRadius(distance,size);
+        if(!rendered){trap_R_ClearScene();CodHud_CompassPointerScene(&rd);rendered=1;}
+        CodHud_CompassPointerQuad(codHud.compassTank,
+            centerX-(float)sin(angle)*radius,centerY-(float)cos(angle)*radius,
+            size*16.0f,rotation,alpha);
+    }
+    if(rendered)trap_R_RenderScene(&rd);
 }
 /* Native state 4 with a nonzero world position is the sole source of these
  * glyphs. A state transition into 4 starts one ten-second pulse sequence. */
@@ -393,29 +451,22 @@ static void CodHud_ObjectiveMarkers(float pointerYaw,float size,
 }
 /* An isolated NOWORLDMODEL scene supplies a rotated textured quad without
  * changing renderer ABI. Same mechanism as RTCW's HUD model previews. */
-static void CodHud_Compass(void) {
+static void CodHud_CompassLayers(float left,float bottom,float size,float yaw) {
     refdef_t rd;
     polyVert_t v[4];
     static const float corners[4][2]={{-1,-1},{1,-1},{1,1},{-1,1}};
-    float s=CodHud_Scale(),size=CodHud_CompassSize();
-    float pointerYaw=CodCompass_UpdatePointer(&codHud.compassPointerMotion,
-        cg.refdefViewAngles[YAW],cg.time,cg_hudCompassSpringyPointers.integer);
-    /* The original subtracts engine configstring 11 as a map-specific north
-     * offset. RTCW's configstring 11 is CS_VOTE_NO, so the offset cannot be
-     * read until that server-to-client field is explicitly bridged. */
-    float yaw=CodCompass_Update(&codHud.compassMotion,cg.refdefViewAngles[YAW],cg.time);
+    float s=CodHud_Scale();
     float a=(yaw-90)*M_PI/180.0f;
     float co=cos(a), si=sin(a);
-    float centerX=-25+80*size,centerY=505-80*size;
     int i;
     /* A zero native scale produces no visible layers; avoid a zero viewport. */
     if(size==0.0f)return;
     trap_R_SetColor(NULL);
     memset(&rd,0,sizeof(rd));
-    rd.x=(int)(-25*s); rd.y=(int)((505-160*size)*s);
+    rd.x=(int)(left*s); rd.y=(int)((bottom-160*size)*s);
     rd.width=rd.height=(int)(160*size*s);
     rd.fov_x=rd.fov_y=90; rd.time=cg.time;
-    rd.rdflags=RDF_NOWORLDMODEL;
+    rd.rdflags=RDF_NOWORLDMODEL|(cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
     AxisClear(rd.viewaxis);
     memset(v,0,sizeof(v));
     for(i=0;i<4;i++) {
@@ -428,21 +479,59 @@ static void CodHud_Compass(void) {
     }
     /* Retail hud.menu paints both the back and the face with rotating
      * ownerdraw 84, with the fixed highlight between them. */
-    trap_R_ClearScene();
-    trap_R_AddPolyToScene(codHud.compassBack,4,v);
-    trap_R_RenderScene(&rd);
-    CodHud_Pic(-25,505-160*size,160*size,160*size,
-               codHud.compassHighlight);
-    trap_R_ClearScene();
-    trap_R_AddPolyToScene(codHud.compassFace,4,v);
-    trap_R_RenderScene(&rd);
-    CodHud_Pic((35+25)*size-25,(395-345)*size+505-160*size,
-               40*size,40*size,codHud.compassArrow);
+    /* A failed 2D registration would draw the renderer default at handle 0.
+     * Omit only the failed pass; the other layers and markers stay live. */
+    if(codHud.compassBack) {
+        trap_R_ClearScene();
+        trap_R_AddPolyToScene(codHud.compassBack,4,v);
+        trap_R_RenderScene(&rd);
+    }
+    if(codHud.compassHighlight)
+        CodHud_Pic(left,bottom-160*size,160*size,160*size,codHud.compassHighlight);
+    if(codHud.compassFace) {
+        trap_R_ClearScene();
+        trap_R_AddPolyToScene(codHud.compassFace,4,v);
+        trap_R_RenderScene(&rd);
+    }
+    if(codHud.compassArrow)
+        CodHud_Pic((35+25)*size+left,(395-345)*size+bottom-160*size,
+                   40*size,40*size,codHud.compassArrow);
+}
+static void CodHud_Compass(void) {
+    float size=CodHud_CompassSize();
+    int now=cg.time,shot=0;
+    int fixed=cg_renderTestActive && CG_RenderTestClock(&now,&shot);
+    float pointerYaw,yaw;
+    if(shot && shot!=codHud.compassShot) {
+        /* No preceding camera history belongs to an independent capture. */
+        codHud.compassMotion.valid=codHud.compassPointerMotion.valid=0;
+    } else if(fixed!=codHud.compassFixed) {
+        /* Pause/resume changes clock domains. Keep both positions and velocities. */
+        codHud.compassMotion.time=codHud.compassPointerMotion.time=now;
+    }
+    codHud.compassShot=shot;
+    codHud.compassFixed=fixed;
+    pointerYaw=CodCompass_UpdatePointer(&codHud.compassPointerMotion,
+        cg.refdefViewAngles[YAW],now,cg_hudCompassSpringyPointers.integer);
+    /* The original subtracts engine configstring 11 as a map-specific north
+     * offset. RTCW's configstring 11 is CS_VOTE_NO, so the offset cannot be
+     * read until that server-to-client field is explicitly bridged. */
+    yaw=CodCompass_Update(&codHud.compassMotion,cg.refdefViewAngles[YAW],now);
+    float centerX=-25+80*size,centerY=505-80*size;
+    if(size==0.0f)return;
+    CodHud_CompassLayers(-25,505,size,yaw);
     CodHud_Allies(pointerYaw,size,centerX,centerY);
-    /* Tank markers depend on a native vehicle bit/syscall which RTCW does
-     * not transmit. Objective records are delivered by CoD configstrings. */
+    CodHud_Tanks(pointerYaw,size,centerX,centerY);
     CodHud_ObjectiveMarkers(pointerYaw,size,centerX,centerY);
 }
+/* The optic uses authored 640x480 units on both axes. Preserve the
+ * WeaponDef width/height ratio around the projected aim point and let
+ * the existing edge texels cover the remainder of the viewport. */
+static float CodHud_OpticScale(void) {
+    float sx=cgs.glconfig.vidWidth/640.0f,sy=cgs.glconfig.vidHeight/480.0f;
+    return sx<sy?sx:sy;
+}
+
 /* The scope mask does not contain the crosshair. Native soft-line materials
  * and the selected WeaponDef enum supply the separate second pass. */
 static void CodHud_ScopeReticle(const cwDef_t *d, float x, float y,
@@ -458,15 +547,8 @@ static void CodHud_ScopeReticle(const cwDef_t *d, float x, float y,
     materials[COD1_SCOPE_LINE_V]=codHud.scopeSoftLine;
     materials[COD1_SCOPE_LINE_H]=codHud.scopeSoftLineH;
     materials[COD1_SCOPE_CENTER]=(root>=0 && root<CW_MAX_DEFS)?codHud.scopeCenter[root]:0;
-    /* The reticle-center material must stay square. The mask and its soft
-     * lines still span the physical viewport; only the center art uses the
-     * 4:3 height-based scale on wider displays. */
-    {
-        float sx=cgs.glconfig.vidWidth/640.0f;
-        float sy=cgs.glconfig.vidHeight/480.0f;
-        if(sx>sy)sx=sy;
-        count=CG_Cod1ReticleStrokes(kind,x,y,w,h,size*sx,size*sx,strokes);
-    }
+    size*=CodHud_OpticScale();
+    count=CG_Cod1ReticleStrokes(kind,x,y,w,h,size,size,strokes);
     if(kind==COD1_RETICLE_CROSSHAIR) color[0]=color[1]=color[2]=1;
     color[3]=alpha;
     trap_R_SetColor(color);
@@ -477,16 +559,11 @@ static void CodHud_ScopeReticle(const cwDef_t *d, float x, float y,
     }
     trap_R_SetColor(NULL);
 }
-static void CodHud_Scope(void) {
-    const playerState_t *ps=&cg.predictedPlayerState;const cwDef_t *d=CW_PSDef(ps);
-    float alpha=CG_Cod1ScopeAlpha(ps),x,y,w,h,sx=cgs.glconfig.vidWidth/640.0f,sy=cgs.glconfig.vidHeight/480.0f;
+static void CodHud_ScopeLayers(const cwDef_t *d,int reticleKind,qhandle_t shader,
+                               float alpha,float x,float y) {
+    float w,h,scale=CodHud_OpticScale();
     float sw=cgs.glconfig.vidWidth,sh=cgs.glconfig.vidHeight;vec4_t color={1,1,1,1};
-    qhandle_t shader;
-    int reticleKind=CG_Cod1ReticleKind(CW_String(d,"adsOverlayReticle"));
-    if(alpha<=0 || cg.renderingThirdPerson || ps->stats[STAT_HEALTH]<=0 || (ps->stats[STAT_COD1_EDGES]&CW_LADDER_HIDDEN))return;
-    shader=CG_Cod1ScopeShader();
-    if(!shader && reticleKind==COD1_RETICLE_NONE)return;
-    CG_Cod1ScopeCenter(&x,&y);w=CW_Number(d,"adsOverlayWidth")*sx;h=CW_Number(d,"adsOverlayHeight")*sy;
+    w=CW_Number(d,"adsOverlayWidth")*scale;h=CW_Number(d,"adsOverlayHeight")*scale;
     if(w<=0 || h<=0)return;
     if(shader) {
         color[3]=alpha;trap_R_SetColor(color);
@@ -501,6 +578,17 @@ static void CodHud_Scope(void) {
     }
     if(reticleKind!=COD1_RETICLE_NONE)CodHud_ScopeReticle(d,x,y,w,h,alpha);
     trap_R_SetColor(NULL);
+}
+static void CodHud_Scope(void) {
+    const playerState_t *ps=&cg.predictedPlayerState;const cwDef_t *d=CW_PSDef(ps);
+    float alpha=CG_Cod1ScopeAlpha(ps),x,y;
+    qhandle_t shader;
+    int reticleKind=CG_Cod1ReticleKind(CW_String(d,"adsOverlayReticle"));
+    if(alpha<=0 || cg.renderingThirdPerson || ps->stats[STAT_HEALTH]<=0 || (ps->stats[STAT_COD1_EDGES]&CW_LADDER_HIDDEN))return;
+    shader=CG_Cod1ScopeShader();
+    if(!shader && reticleKind==COD1_RETICLE_NONE)return;
+    CG_Cod1ScopeCenter(&x,&y);
+    CodHud_ScopeLayers(d,reticleKind,shader,alpha,x,y);
 }
 /* Retail cgame (0x3002b520) visits grenade, pistol, primaryb, primary and
  * an unused zero slot, right to left from (632,10). The zero slot advances
@@ -551,9 +639,8 @@ static void CodHud_WeaponSelect(void) {
             continue;
         }
         selected=w!=WP_NONE && w==cg.weaponSelect;
-        d=w!=WP_NONE?CW_WeaponDef(w):NULL;
+        d=CW_WeaponModeDef(&ps,w);
         baseRoot=d?CW_WeaponRoot(w):-1;
-        if(selected && ps.weapon==w && CW_PSDef(&ps))d=CW_PSDef(&ps);
         root=d?CW_Find(d->name):-1;
         icon=(root>=0 && root<CW_MAX_DEFS)?codHud.weaponIcons[root]:0;
         if(!icon && baseRoot>=0 && baseRoot<CW_MAX_DEFS)icon=codHud.weaponIcons[baseRoot];
@@ -628,28 +715,43 @@ static void CodHud_WeaponSelect(void) {
         x-=2;
     }
 }
-static void CodHud_Crosshair(const playerState_t *ps) {
+/* CGAME 10670 draws the friendly material independently of the hip
+ * reticle and ADS fade. The reference size is in 640x480 HUD units. */
+static void CodHud_FriendlyFire(const playerState_t *ps){
+    float w,h,x,y;
+    if(!C1FF14Icon(C1FF14Flags(ps->stats[STAT_COD1_EDGES]))||!codHud.friendlyFire||
+       cg.renderingThirdPerson||ps->stats[STAT_HEALTH]<=0)return;
+    w=40.0f*(cgs.glconfig.vidWidth/640.0f);
+    h=40.0f*(cgs.glconfig.vidHeight/480.0f);
+    x=cg.refdef.x+(cg.refdef.width-w)*.5f;
+    y=cg.refdef.y+(cg.refdef.height-h)*.5f;
+    trap_R_SetColor(NULL);
+    trap_R_DrawStretchPic(x,y,w,h,0,0,1,1,codHud.friendlyFire);
+}
+enum { CODHUD_CENTER=1, CODHUD_SIDE=2 };
+static int CodHud_Crosshair(const playerState_t *ps) {
     const cwDef_t *d=CW_PSDef(ps);
     float x,y,ads,frac,phase=0,adsScale=1,spread,scaleX,scaleY;
     float bloom,minimum,gapX,gapY,centerSize,alpha,sideAlpha;
     const char *stanceMin;
-    int definition;
+    int definition,drawn=0;
     qhandle_t shader;
     vec4_t color={1,1,1,1};
     if(!cg_drawCrosshair.integer || cg_paused.integer || cg.renderingThirdPerson ||
        ps->weapon==WP_NONE || ps->stats[STAT_COD1_EDGES]&CW_LADDER_HIDDEN ||
        ps->serverCursorHint==HINT_EXIT || !d ||
-       cg.refdef.fov_x<=0 || cg.refdef.fov_y<=0)return;
+       cg.refdef.fov_x<=0 || cg.refdef.fov_y<=0)return drawn;
+    if(C1FF14Flags(ps->stats[STAT_COD1_EDGES])&C1FF14_BLOCK)color[1]=color[2]=.25f;
     definition=CW_Find(d->name);
-    if(definition<0 || definition>=CW_MAX_DEFS)return;
+    if(definition<0 || definition>=CW_MAX_DEFS)return drawn;
     /* Retail 0x3001001e: fade hip art during the scope-overlay transition.
      * cg_crosshairAlpha now defaults to retail 1.0; cvar overrides apply. */
     alpha=(1-CG_Cod1ScopeAlpha(ps))*cg_crosshairAlpha.value;
-    if(alpha<=.01f)return;
+    if(alpha<=.01f)return drawn;
     ads=CW_ADS(ps);
     /* Retail 0x3001006e..8c hides a fully aimed regular reticle while the
      * weapon model is enabled, including iron sights without scope art. */
-    if(ads>=1 && cg_drawGun.integer)return;
+    if(ads>=1 && cg_drawGun.integer)return drawn;
     frac=(float)CW_Number(d,(ps->stats[STAT_COD1_EDGES]&CW_ADS_RISING)?
                           "adsCrosshairInFrac":"adsCrosshairOutFrac");
     if(frac>0 && ads>1-frac) {
@@ -684,16 +786,17 @@ static void CodHud_Crosshair(const playerState_t *ps) {
             trap_R_SetColor(NULL);
         }
     }
-    if(!codHud.hipCenter[definition] && !codHud.hipSide[definition])return;
+    if(!codHud.hipCenter[definition] && !codHud.hipSide[definition])return drawn;
     if(codHud.hipCenter[definition] && centerSize>0) {
         color[3]=alpha;
         trap_R_SetColor(color);
         trap_R_DrawStretchPic(x-centerSize*.5f,y-centerSize*.5f,
                               centerSize,centerSize,0,0,1,1,
                               codHud.hipCenter[definition]);
+        drawn|=CODHUD_CENTER;
         trap_R_SetColor(NULL);
     }
-    if(!codHud.hipSide[definition])return;
+    if(!codHud.hipSide[definition])return drawn;
     /* Native 0x30010415..86: spread is an interpolated 0..255 player field,
      * and gap is in degrees via the render FOV, not pixels per degree. */
     bloom=ps->aimSpreadScaleFloat;
@@ -740,7 +843,7 @@ static void CodHud_Crosshair(const playerState_t *ps) {
         float rx[4],ry[4];
         float vw=(float)cgs.glconfig.vidWidth,vh=(float)cgs.glconfig.vidHeight;
         int i,j,opacity;
-        if(size<=0 || vw<=0 || vh<=0)return;
+        if(size<=0 || vw<=0 || vh<=0)return drawn;
         rx[0]=x-size*.5f;            ry[0]=y-gapY-size*(1-pos)-1;
         rx[1]=x+gapX-size*pos;        ry[1]=y-size*.5f;
         rx[2]=x-size*.5f;            ry[2]=y+gapY-size*pos;
@@ -749,7 +852,7 @@ static void CodHud_Crosshair(const playerState_t *ps) {
         rd.width=cgs.glconfig.vidWidth;
         rd.height=cgs.glconfig.vidHeight;
         rd.fov_x=rd.fov_y=90;
-        rd.rdflags=RDF_NOWORLDMODEL;
+        rd.rdflags=RDF_NOWORLDMODEL|(cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
         rd.time=cg.time;
         AxisClear(rd.viewaxis);
         opacity=(int)(sideAlpha*255+.5f);
@@ -773,7 +876,9 @@ static void CodHud_Crosshair(const playerState_t *ps) {
             trap_R_AddPolyToScene(codHud.hipSide[definition],4,vertices);
         }
         trap_R_RenderScene(&rd);
+        drawn|=CODHUD_SIDE;
     }
+    return drawn;
 }
 static void CodHud_Draw(void) {
     playerState_t *ps=&cg.predictedPlayerState;
@@ -950,7 +1055,7 @@ static void CodHud_Draw(void) {
            !COM_BitCheck(ps->weapons,nameWeapon))nameWeapon=weapon;
         if(ps->eFlags & EF_MG42_ACTIVE) weaponName="MG42";
         else {
-            const cwDef_t *definition=nameWeapon==weapon?CW_PSDef(ps):CW_WeaponDef(nameWeapon);
+            const cwDef_t *definition=CW_WeaponModeDef(ps,nameWeapon);
             const char *mode=CodHud_WeaponPart(CW_String(definition,"modeName"));
             weaponName=CodHud_WeaponPart(CW_String(definition,"displayName"));
             if(!weaponName)for(i=1;i<bg_numItems;i++) {
@@ -976,7 +1081,7 @@ static void CodHud_Draw(void) {
         ammoWeapon=nameWeapon; /* ID 5/6 use owned selection before active weapon. */
         if(ammoWeapon>WP_KNIFE && ammoWeapon<WP_NUM_WEAPONS &&
            !(ps->eFlags & EF_MG42_ACTIVE)) {
-            const cwDef_t *ammoDef=ammoWeapon==weapon?CW_PSDef(ps):CW_WeaponDef(ammoWeapon);
+            const cwDef_t *ammoDef=CW_WeaponModeDef(ps,ammoWeapon);
             int clipIndex=BG_FindClipForWeapon(ammoWeapon);
             int reserveIndex=BG_PlayerAmmoIndex(ps,ammoWeapon);
             int clipValid=clipIndex>0 && (!ammoDef || CW_Number(ammoDef,"clipSize")>0);
@@ -1009,7 +1114,7 @@ static void CodHud_Draw(void) {
         }
     }
     if(cg_drawStatus.integer && !(ps->eFlags&EF_MG42_ACTIVE)) {
-        const cwDef_t *modeDef=nameWeapon==weapon?CW_PSDef(ps):CW_WeaponDef(nameWeapon);
+        const cwDef_t *modeDef=CW_WeaponModeDef(ps,nameWeapon);
         int mode=modeDef?CW_Find(modeDef->name):-1;
         qhandle_t icon=mode>=0 && mode<CW_MAX_DEFS?codHud.modeIcons[mode]:0;
         int age=cg.time-codHud.modeFadeTime;
@@ -1047,4 +1152,5 @@ static void CodHud_Draw(void) {
     }
     if(cg_drawStatus.integer)CodHud_WeaponSelect();
     CodHud_Crosshair(ps);
+    CodHud_FriendlyFire(ps);
 }

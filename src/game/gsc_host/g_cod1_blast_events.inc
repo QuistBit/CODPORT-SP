@@ -75,6 +75,9 @@ static int GscTestBlastEventsLeaseCurrent(GscSession *session,
 static int GscTestBlastEventsRefsCurrent(const GscTestBlastPendingEvent *entry) {
     if (!entry || !entry->ticket.tracked ||
         !G_Cod1EntitySameAllocation(&entry->ticket.owner)) return 0;
+    /* The selected typed source already validates the exact allocation and
+     * payload identity. No callback occurs here; do not validate it twice. */
+    if (entry->ticket.sourceTracked) return GscTestCombatSourceCurrent(&entry->ticket);
     if (entry->ticket.attacker.kind == GSC_EVENT_ENTITY)
         return G_Cod1EntitySameAllocation(&entry->ticket.attacker.entity);
     /* Reserved world/null attackers remain explicitly undefined in the

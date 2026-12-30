@@ -46,6 +46,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "../qcommon/qcommon.h"
 #include "../qcommon/cod1_client_trace_r241.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+#include "../qcommon/cod1_actor_timings.h"
+#endif
 #include "resource.h"
 #include "glw_win.h"
 #include "win_local.h"
@@ -524,6 +527,25 @@ static qboolean GLW_InitDriver( const char *drivername, int colorbits ) {
 ** Responsible for creating the Win32 window and initializing the OpenGL driver.
 */
 #define WINDOW_STYLE    ( WS_OVERLAPPED | WS_BORDER | WS_CAPTION | WS_VISIBLE )
+/* WM_GETMINMAXINFO can cap an overlapped window to the desktop while
+ * the renderer still allocates a viewport for the requested video mode.
+ * Only raise the tracking limit during creation of a fixed-size window.
+ * Keep the original application procedure for all other messages. */
+static POINT glwRequestedFrame;
+static LRESULT CALLBACK GLW_ModeWindowProc( HWND wnd, UINT msg, WPARAM w, LPARAM l ) {
+	LRESULT result = CallWindowProc( glw_state.wndproc, wnd, msg, w, l );
+	if ( msg == WM_GETMINMAXINFO && l && glwRequestedFrame.x > 0 ) {
+		MINMAXINFO *limits = (MINMAXINFO *)l;
+		if ( limits->ptMaxTrackSize.x < glwRequestedFrame.x ) {
+			limits->ptMaxTrackSize.x = glwRequestedFrame.x;
+		}
+		if ( limits->ptMaxTrackSize.y < glwRequestedFrame.y ) {
+			limits->ptMaxTrackSize.y = glwRequestedFrame.y;
+		}
+		return 0;
+	}
+	return result;
+}
 static qboolean GLW_CreateWindow( const char *drivername, int width, int height, int colorbits, qboolean cdsFullscreen ) {
 	RECT r;
 	cvar_t          *vid_xpos, *vid_ypos;
@@ -540,7 +562,7 @@ static qboolean GLW_CreateWindow( const char *drivername, int width, int height,
 		memset( &wc, 0, sizeof( wc ) );
 
 		wc.style         = 0;
-		wc.lpfnWndProc   = (WNDPROC) glw_state.wndproc;
+		wc.lpfnWndProc   = GLW_ModeWindowProc;
 		wc.cbClsExtra    = 0;
 		wc.cbWndExtra    = 0;
 		wc.hInstance     = g_wv.hInstance;
@@ -612,6 +634,10 @@ static qboolean GLW_CreateWindow( const char *drivername, int width, int height,
 			}
 		}
 
+		if ( !(stylebits & WS_POPUP) ) {
+			glwRequestedFrame.x = w;
+			glwRequestedFrame.y = h;
+		}
 		g_wv.hWnd = CreateWindowEx(
 			exstyle,
 			WINDOW_CLASS_NAME,
@@ -622,6 +648,7 @@ static qboolean GLW_CreateWindow( const char *drivername, int width, int height,
 			NULL,
 			g_wv.hInstance,
 			NULL );
+		glwRequestedFrame.x = glwRequestedFrame.y = 0;
 
 		if ( !g_wv.hWnd ) {
 			ri.Error( ERR_FATAL, "GLW_CreateWindow() - Couldn't create window" );
@@ -629,6 +656,11 @@ static qboolean GLW_CreateWindow( const char *drivername, int width, int height,
 
 		ShowWindow( g_wv.hWnd, SW_SHOW );
 		UpdateWindow( g_wv.hWnd );
+		if ( GetClientRect( g_wv.hWnd, &r ) ) {
+			ri.Printf( PRINT_ALL, "...drawable=%ldx%ld requested=%dx%d desktop=%dx%d\n",
+			           r.right - r.left, r.bottom - r.top, width, height,
+			           glw_state.desktopWidth, glw_state.desktopHeight );
+		}
 		ri.Printf( PRINT_ALL, "...created window@%d,%d (%dx%d)\n", x, y, w, h );
 	} else
 	{
@@ -1260,14 +1292,25 @@ void GLimp_EndFrame( void ) {
             CL_R241TraceMark(CT241_SWAP_ENTER);
             trace = CL_FrameTraceEnter(FRAME_PHASE_SWAP);
         }
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        c1atFlip_t stamp=C1AT_FlipBegin();
+        int swapOk=1;
+#endif
 		if ( glConfig.driverType > GLDRV_ICD ) {
 			if ( !qwglSwapBuffers( glw_state.hDC ) ) {
 				ri.Error( ERR_FATAL, "GLimp_EndFrame() - SwapBuffers() failed!\n" );
 			}
 		} else
 		{
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+            swapOk=SwapBuffers(glw_state.hDC)!=0;
+#else
 			SwapBuffers( glw_state.hDC );
+#endif
 		}
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_FlipEnd(stamp,swapOk);
+#endif
         if ( !glConfig.smpActive ) {
             CL_FrameTraceLeave(trace, FRAME_PHASE_SWAP);
             CL_R241TraceMark(CT241_SWAP_EXIT);

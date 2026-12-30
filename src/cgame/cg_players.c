@@ -4142,6 +4142,11 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, int powerups, int team, enti
 	refEntity_t backupRefEnt; //, parentEnt;
 	qboolean onFire = qfalse;
 	float alpha = 0.0;
+	/* CG_LoadClientMedia deliberately leaves the RTCW player body empty
+	 * on CoD maps. Retain the part record and any sound side effects, but
+	 * do not submit MOD_BAD axes for the absent body or its overlays. */
+	qboolean skipNullModel = cgs.cod1MapEntities && es->eType == ET_PLAYER &&
+		ent->reType == RT_MODEL && !ent->hModel;
 
 	cent = &cg_entities[es->number];
 
@@ -4167,7 +4172,7 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, int powerups, int team, enti
 
 	if ( powerups & ( 1 << PW_INVIS ) ) {
 		ent->customShader = cgs.media.invisShader;
-		trap_R_AddRefEntityToScene( ent );
+		if ( !skipNullModel ) trap_R_AddRefEntityToScene( ent );
 #if 0
 		// -------------------------------
 		// Zombie effects
@@ -4329,7 +4334,7 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, int powerups, int team, enti
 			ent->reFlags |= REFLAG_FORCE_LOD;
 		}
 
-		trap_R_AddRefEntityToScene( ent );
+		if ( !skipNullModel ) trap_R_AddRefEntityToScene( ent );
 
 		if ( powerups & ( 1 << PW_QUAD ) ) {
 			if ( team == TEAM_RED ) {
@@ -4337,17 +4342,17 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, int powerups, int team, enti
 			} else {
 				ent->customShader = cgs.media.quadShader;
 			}
-			trap_R_AddRefEntityToScene( ent );
+			if ( !skipNullModel ) trap_R_AddRefEntityToScene( ent );
 		}
 		if ( powerups & ( 1 << PW_REGEN ) ) {
 			if ( ( ( cg.time / 100 ) % 10 ) == 1 ) {
 				ent->customShader = cgs.media.regenShader;
-				trap_R_AddRefEntityToScene( ent );
+				if ( !skipNullModel ) trap_R_AddRefEntityToScene( ent );
 			}
 		}
 		if ( powerups & ( 1 << PW_BATTLESUIT ) ) {
 			ent->customShader = cgs.media.battleSuitShader;
-			trap_R_AddRefEntityToScene( ent );
+			if ( !skipNullModel ) trap_R_AddRefEntityToScene( ent );
 		}
 	}
 
@@ -4391,10 +4396,10 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, int powerups, int team, enti
 		VectorCopy( fireRiseDir, ent->fireRiseDir );
 */
 		ent->customShader = cgs.media.onFireShader;
-		trap_R_AddRefEntityToScene( ent );
+		if ( !skipNullModel ) trap_R_AddRefEntityToScene( ent );
 
 		ent->customShader = cgs.media.onFireShader2;
-		trap_R_AddRefEntityToScene( ent );
+		if ( !skipNullModel ) trap_R_AddRefEntityToScene( ent );
 
 		if ( ent->hModel == cent->pe.legsRefEnt.hModel ) {
 			trap_S_AddLoopingSound( es->number, ent->origin, vec3_origin, cgs.media.flameCrackSound, (int)( 40.0 * alpha ) );
@@ -4416,7 +4421,7 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, int powerups, int team, enti
 		} else {
 			ent->customShader = cgs.media.teslaDamageEffectShader;
 		}
-		trap_R_AddRefEntityToScene( ent );
+		if ( !skipNullModel ) trap_R_AddRefEntityToScene( ent );
 	}
 
 	*ent = backupRefEnt;

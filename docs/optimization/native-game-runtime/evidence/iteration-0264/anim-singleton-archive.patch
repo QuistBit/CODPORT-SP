@@ -1,0 +1,34 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index 2d0c2ee..9ef9e24 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -52,6 +52,12 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
+        * Preserve the complete issued identity without provider/refcount work. */
+       case V_STRUCT:
+         return struct_identity_valid(r,v->u.reference.id,v->u.reference.token);
++      /* A supported field mutation can hold the Runtime-owned anim singleton
++       * as its destination across a script wait. Preserve its ID/token, not a
++       * snapshot of its mutable fields. Those fields already own their array
++       * roots; whole-anim binding/export restrictions remain independent. */
++      case V_ANIM:
++        return anim_data_identity_valid(r,v->u.reference.id,v->u.reference.token);
+       /* These are immutable declarations copied into this Runtime, not a
+        * borrowed loaded clip or actor state. Keep the same namespace token,
+        * Program/Runtime scope and typed bounds as ordinary Value validation;
+diff --git a/src/game/cod1_gsc/gsc_vm_anim_owner.inc b/src/game/cod1_gsc/gsc_vm_anim_owner.inc
+index 91fd790..f1aca1f 100644
+--- a/src/game/cod1_gsc/gsc_vm_anim_owner.inc
++++ b/src/game/cod1_gsc/gsc_vm_anim_owner.inc
+@@ -67,8 +67,11 @@ int gsc_runtime_select_anim_data(GscRuntime *r,const GscMapExecutionCertificate
+     if(current!=1||r->error[0]||r->started||r->anim_data_enabled)return 0;
+     r->anim_data=copy;r->anim_data_enabled=1;return 1;
+ }
++static int anim_data_identity_valid(const GscRuntime *r,uint32_t object,uint64_t token){
++    return r&&r->anim_data_enabled&&object==1&&token==r->array_token;
++}
+ static int anim_data_value_valid(const GscRuntime *r,const Value *value){
+-    return r&&r->anim_data_enabled&&value&&value->kind==V_ANIM&&value->object==1&&value->object_token==r->array_token;
++    return value&&value->kind==V_ANIM&&anim_data_identity_valid(r,value->object,value->object_token);
+ }
+ static int anim_data_current(GscRuntime *r,Task *task){
+     GscMapExecutionCertificate copy;int current;uint64_t namespace_identity=0,runtime_identity=0,time_root=0;

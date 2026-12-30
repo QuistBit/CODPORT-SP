@@ -1,0 +1,424 @@
+{
+  "schema": 1,
+  "status": "BASELINE_SOURCE_READBACK_PASS_BEFORE_CANDIDATE",
+  "source_parent": "6b1260f143ccb06b11f480124fbde7e5b94a4ed9",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "native_jobs_invoked": 0,
+  "files": [
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "raw_bytes": 58007,
+      "raw_sha256": "200e8bdd67e423e71fcef4030a08d4968cc5a769082b0c6b30b7b4942652eb16",
+      "parent_Git_LF_sha256": "b4e78e5498df503092c6871c8619afc027b5b338e6ff8d818c8924667e3fbf55",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "Cod1ActorPrefixAddModuleName",
+          "byte_offset": 27573,
+          "bytes": 606,
+          "raw_sha256": "2e384d455d0f2c75587ca381775f3c5c8ed7b67d801df24a42fba66d0c4fda61",
+          "start_line": 374,
+          "end_line": 381,
+          "readback_exact": true
+        },
+        {
+          "name": "Cod1ActorPrefixPrepassClassname",
+          "byte_offset": 28658,
+          "bytes": 746,
+          "raw_sha256": "51eb4c3f3e1a5af1d6c3879ca37aa00d77c49f72ad426ad3097d1a02dcc65026",
+          "start_line": 389,
+          "end_line": 397,
+          "readback_exact": true
+        },
+        {
+          "name": "Cod1ActorPrefixCurrent",
+          "byte_offset": 6175,
+          "bytes": 594,
+          "raw_sha256": "4dd192e5a71cff53b4315808eebb058e42ffdddb5fd77e267aef7fe36efb7639",
+          "start_line": 89,
+          "end_line": 99,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_aitype_resources.inc",
+      "raw_bytes": 15428,
+      "raw_sha256": "c169c77974fa1ccd336a1227de0e88854ece6f21b3a709498cdf2b0bdd61b9e4",
+      "parent_Git_LF_sha256": "a93bd6e8c4997906303276517528420e288aecb21984b088dd73d47e89bbacd9",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "ActorAitypeResourceCurrent",
+          "byte_offset": 842,
+          "bytes": 281,
+          "raw_sha256": "1a751cdd27f8ef308f62b05e15ace869806e785c50aa0ec189a3e76e51a4ff5d",
+          "start_line": 17,
+          "end_line": 22,
+          "readback_exact": true
+        },
+        {
+          "name": "ActorSelectAitypeResources",
+          "byte_offset": 1125,
+          "bytes": 2272,
+          "raw_sha256": "ccb1b2db13fd22efe6ffa12d7a52dfe87723ca8b13c09a35baec7264b1015e9c",
+          "start_line": 23,
+          "end_line": 46,
+          "readback_exact": true
+        },
+        {
+          "name": "G_Cod1ActorRunPlacedAitypeEntryStageViaServices",
+          "byte_offset": 6134,
+          "bytes": 1838,
+          "raw_sha256": "2bd0511ef43243b1e10700021a22f3e78767de82090e449fa03e77cb2643744f",
+          "start_line": 77,
+          "end_line": 95,
+          "readback_exact": true
+        },
+        {
+          "name": "G_Cod1ActorConstructPlacedAitype",
+          "byte_offset": 8601,
+          "bytes": 1567,
+          "raw_sha256": "b7446b5dff88f4e942107d284377eded8d950fd8dff4b77f2f36933b4f85f43b",
+          "start_line": 108,
+          "end_line": 120,
+          "readback_exact": true
+        },
+        {
+          "name": "G_Cod1ActorEnterConstructedAitype",
+          "byte_offset": 10170,
+          "bytes": 2466,
+          "raw_sha256": "e76d0e76685c4c181cbd34379f41cc4d0bd643923e7bd0d63cc9b9a47e9d0a22",
+          "start_line": 121,
+          "end_line": 139,
+          "readback_exact": true
+        },
+        {
+          "name": "G_Cod1ActorResolveSpawnAitypeSession",
+          "byte_offset": 12640,
+          "bytes": 1613,
+          "raw_sha256": "29c3851f164ab578ea492163a6f68db8707c0997a8dead8d5b1c4c2ea65cc1bc",
+          "start_line": 141,
+          "end_line": 158,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_entity_hooks.inc",
+      "raw_bytes": 9148,
+      "raw_sha256": "79a2eedf83306916eec48368f5d83564503736a767f435694683a0bb7dce094b",
+      "parent_Git_LF_sha256": "3638647ada7f8f2edf9af3d03e2335add25d109ddf8112d3204eb456579741e9",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "ActorHookResource",
+          "byte_offset": 1339,
+          "bytes": 424,
+          "raw_sha256": "4ef85fe769500707303bba883c65fd8b753ebb330aff7d9bb9e3ef4c44a62b59",
+          "start_line": 21,
+          "end_line": 27,
+          "readback_exact": true
+        },
+        {
+          "name": "ActorSpawnerHookCurrent",
+          "byte_offset": 1765,
+          "bytes": 544,
+          "raw_sha256": "9f443e69fd991528a96d896df40f2780f7bdda9e9db3fade0358582d8d952304",
+          "start_line": 28,
+          "end_line": 35,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_bsp_construction.inc",
+      "raw_bytes": 7375,
+      "raw_sha256": "ecd18cc5c109d8a39838dd67cfc02ea3abbb22987c2de2988423e533b4db34f9",
+      "parent_Git_LF_sha256": "b8f24cee480ea8f3a2e62c2a0b267c87977f760b36f3d53c35fe29bfaffb25de",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "G_Cod1ActorConstructBspPlaced",
+          "byte_offset": 3486,
+          "bytes": 2556,
+          "raw_sha256": "16bb8e7b58100cebb0a02c04e6e3faf97d262d5e33d84422c6e0090fd0498685",
+          "start_line": 48,
+          "end_line": 79,
+          "readback_exact": true
+        },
+        {
+          "name": "G_Cod1ActorAdoptBspPlaced",
+          "byte_offset": 6046,
+          "bytes": 1327,
+          "raw_sha256": "2cca1761358539489109a7acb90492a2e2948d59fd6a7688662e0829aec01cc6",
+          "start_line": 81,
+          "end_line": 93,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_module_identity.inc",
+      "raw_bytes": 1441,
+      "raw_sha256": "836a1b963f3fd31981d5ec3a823eb0f1abe4083e38b0a5db1a0727ba45a1f29c",
+      "parent_Git_LF_sha256": "4a1023764816d6bf13a45e2b372ece0155dd3ab19e1fb6c9bd2ec896151cd622",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "gsc_module_identity_canonical",
+          "byte_offset": 231,
+          "bytes": 672,
+          "raw_sha256": "7cef607903e8c7cfbecc7454759136132be69308d3604ea2514bd7661c364f1c",
+          "start_line": 4,
+          "end_line": 23,
+          "readback_exact": true
+        },
+        {
+          "name": "gsc_module_identity_equal",
+          "byte_offset": 949,
+          "bytes": 480,
+          "raw_sha256": "fed59ee247b7af7ca2a4ac19502ee8a6a94ca451b65004a74d5d16c34d9d9f0a",
+          "start_line": 25,
+          "end_line": 38,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_cache.inc",
+      "raw_bytes": 2651,
+      "raw_sha256": "67a6c20e9ca605ddb326c87ba2e849e358c4a4aae1cf31e9da47a757d9163b65",
+      "parent_Git_LF_sha256": "dfff42120fea63db862c51baf8e97951753d9441bcc57b1dd50558cae98a8f2f",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "session_actor_cache_build",
+          "byte_offset": 324,
+          "bytes": 1017,
+          "raw_sha256": "8dca05c712d92766b22e612d3fdc348329fe830a32db6503547abd7aaaa93421",
+          "start_line": 5,
+          "end_line": 18,
+          "readback_exact": true
+        },
+        {
+          "name": "session_actor_cache_current",
+          "byte_offset": 1343,
+          "bytes": 739,
+          "raw_sha256": "73311b4487190ea1eb391fb38210e7c85f484cd2ba5b27cfae1296ac7d7da313",
+          "start_line": 19,
+          "end_line": 31,
+          "readback_exact": true
+        },
+        {
+          "name": "session_actor_cached_function",
+          "byte_offset": 2084,
+          "bytes": 565,
+          "raw_sha256": "ef391ebcc05ab3947c1a26a0194d06ad32cbe602a26e287b20d1a5f1caf85dab",
+          "start_line": 32,
+          "end_line": 42,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "raw_bytes": 38706,
+      "raw_sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3",
+      "parent_Git_LF_sha256": "0c8b02919de07da431b1e3bbecc8e79ef2f40ded861627d0876bd15fcd937767",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "session_actor_host_copy",
+          "byte_offset": 3840,
+          "bytes": 2665,
+          "raw_sha256": "9e85f1f59b9d2ed11f15fef822b3ca4bce9170023064a836adecfcb545e59730",
+          "start_line": 46,
+          "end_line": 75,
+          "readback_exact": true
+        },
+        {
+          "name": "gsc_session_select_actor_program",
+          "byte_offset": 7853,
+          "bytes": 2187,
+          "raw_sha256": "c21d280e954e9ebe828dedd363b083898bffaa16e6b79b95be2a2141f87209ef",
+          "start_line": 93,
+          "end_line": 115,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "raw_bytes": 23474,
+      "raw_sha256": "85c63b3516e072f199aadcb45fa560640b7278c1fb39373086d3d270d50085ac",
+      "parent_Git_LF_sha256": "f7a9de3b642d7b5a0829d3dead537c9b8198fc538577f728c04cd3b30d582110",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "session_module_source_path",
+          "byte_offset": 523,
+          "bytes": 582,
+          "raw_sha256": "e764b87d8376333935aa2cff70f74ff95bcabbedb59f8618cc66cc382d52f9a2",
+          "start_line": 15,
+          "end_line": 26,
+          "readback_exact": true
+        },
+        {
+          "name": "session_graph_add",
+          "byte_offset": 1107,
+          "bytes": 856,
+          "raw_sha256": "bfbed63dc333005a1568630b805f180a784b4eeaf67a33598bf6fbbf18666967",
+          "start_line": 27,
+          "end_line": 42,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.c",
+      "raw_bytes": 513557,
+      "raw_sha256": "313e0da8cb1e79698b5fc410d0de48d1fea5b208137f6ab7b1acbc8e95bc3ca1",
+      "parent_Git_LF_sha256": "33cbf755be3f3a8d8cb88e37f5e9601e9a6a030bdde7ceadc0b1faf2c4f303f3",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "find_module",
+          "byte_offset": 145939,
+          "bytes": 780,
+          "raw_sha256": "c91dca9972f1357c13ea48a441239b24a3e2dea95d643de9c5989db1d5ba9258",
+          "start_line": 2396,
+          "end_line": 2413,
+          "readback_exact": true
+        },
+        {
+          "name": "gsc_module_compile",
+          "byte_offset": 162462,
+          "bytes": 1850,
+          "raw_sha256": "67d8550cfdd6f432e84e69dcfa3a0ab3cc3fccdc9c936bec6a15815295589dcc",
+          "start_line": 2802,
+          "end_line": 2840,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_program_function_cache.inc",
+      "raw_bytes": 1483,
+      "raw_sha256": "869d126adbf9559a9b8c0305e87ae48fbdff1686154ae9a80b2b8bb38438d362",
+      "parent_Git_LF_sha256": "49e42c4eb818cc24db71f6492ecedae190427bc5bc7520a548978d9c1ef98421",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "gsc_program_identity",
+          "byte_offset": 234,
+          "bytes": 117,
+          "raw_sha256": "fafbae8f3a67e42e1b5f9c945957a0bf6f77af4574cf5c7cf8a3763f60f5562c",
+          "start_line": 4,
+          "end_line": 6,
+          "readback_exact": true
+        },
+        {
+          "name": "gsc_program_script_function_handles",
+          "byte_offset": 934,
+          "bytes": 547,
+          "raw_sha256": "d4f0c6e3d28ce3b38be57c13f7a54348c1842c0762ad7f909be54e4110988a85",
+          "start_line": 18,
+          "end_line": 33,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "raw_bytes": 188923,
+      "raw_sha256": "e63f50ae92ceff0c905e3cf726bb065b0d7d3b431e51602d7a4c2e3a41ad9fcf",
+      "parent_Git_LF_sha256": "26c8fd821da16a0f1d54a7abeeb7396068114e4921c18f8fe1491b71f43c041c",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": [
+        {
+          "name": "GscTestModuleReadCurrent",
+          "byte_offset": 14643,
+          "bytes": 741,
+          "raw_sha256": "ae4b585ce47c85032775ba2d2847e6e7cdc32c91df597bf97cb47ece1c990c97",
+          "start_line": 263,
+          "end_line": 279,
+          "readback_exact": true
+        },
+        {
+          "name": "GscTestR198SourcePath",
+          "byte_offset": 58453,
+          "bytes": 592,
+          "raw_sha256": "f46f298173040ceb3f888983c8ac2380dc1eb0bd4866039390ecfcdff9e2fe97",
+          "start_line": 865,
+          "end_line": 874,
+          "readback_exact": true
+        },
+        {
+          "name": "GscTestRead",
+          "byte_offset": 59047,
+          "bytes": 4477,
+          "raw_sha256": "89668fbe12ad1f951afb37eadcbb11f441d1b7b4742ec0f9c8b46948fbfdf926",
+          "start_line": 875,
+          "end_line": 946,
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/g_spawn.c",
+      "raw_bytes": 47877,
+      "raw_sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046",
+      "parent_Git_LF_sha256": "ac56daf45159233ffa9483a315ceebd81b3e8131b6683dcc984f1378b6468ad3",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": []
+    },
+    {
+      "file": "src/game/g_cod1_spawner_registry.inc",
+      "raw_bytes": 16353,
+      "raw_sha256": "fb1bcd35fae873d6915743a6015c5cc7f874659e08bf4d0f0f280c5a1831cdb1",
+      "parent_Git_LF_sha256": "11c7fc62f4c0d1be4fac7873dfebfcea2d59ac3e2508ff6854c9d35e2f9cf730",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": []
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_placed_actor_intake.inc",
+      "raw_bytes": 17450,
+      "raw_sha256": "ada7ea7f3ef8d0deec8b606dd6add2876c2d03e57d912345782820aa64646906",
+      "parent_Git_LF_sha256": "f0e7a290ee6c1c8a37917f9ac185184edd27b745f3741181810d3fdd5f260d2e",
+      "normalization": "CRLF->LF only, exact parent equality",
+      "function_spans": []
+    }
+  ],
+  "source_file_count": 14,
+  "function_span_count": 29,
+  "scope": "Actor module declaration/lookup, canonical VM graph/cache and unchanged owner fences; not runtime/gameplay proof",
+  "FS_reuse": {
+    "file": "../iteration-0035/source-pins.json",
+    "sha256": "167ba622b6803b1afcb46293ca13b66ace2119a4e67eb6b2845cf7251f85a369",
+    "contract": "Actual FS pak names lowercase and filename lookup folds ASCII case/separators; no repeated weapon-bank analysis"
+  },
+  "confirmed_stock_blocker": {
+    "raw_classname": "actor_ally_airborne_BAR_82nd",
+    "canonical_module": "aitype/ally_airborne_bar_82nd",
+    "original_member": "pak5.pk3/aitype/ally_airborne_BAR_82nd.gsc",
+    "bytes": 2101,
+    "sha256": "014f371bd117b38feef229604aa14ec6a6826e19683c4c85de111b976a2bb9d7",
+    "evidence": "../iteration-0033/bootstrap-blockers.md",
+    "classification": "source/asset localization from prior checkpoint, not a new native trace"
+  },
+  "proposed_private_policy": {
+    "exact_prefix": "actor_",
+    "suffix_max": 120,
+    "suffix_alphabet": "ASCII A-Z/a-z/0-9/_ only",
+    "canonicalization": "ASCII uppercase suffix to lowercase full aitype/ module",
+    "atomic_output_on_refusal": true,
+    "VM_first_component_and_function_symbol_rules": "unchanged; digits-first remains subject to stricter downstream module grammar"
+  },
+  "limitations": [
+    "all-campaign census delegated separately",
+    "no stock full graph link/execution claim",
+    "same canonical classname alias does not excuse raw entity/declaration mutation across callbacks",
+    "no client/shared/PF interface change authorized"
+  ]
+}

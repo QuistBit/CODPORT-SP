@@ -42,6 +42,15 @@ If you have questions concerning this license or the applicable additional terms
 #include "bg_cod1_impact.h"
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
 #include "g_cod1_entity_host.h"
+#ifdef COD1_LOCATION_TRACE_H
+#include "gsc_host/g_cod1_actor_bullet.h"
+#include "bg_cod1_bullet_priority14.h"
+#define COD1_PLAYER_LOCATION_SHOTS 1
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#include "g_cod1_native_grenade.h"
+#include "g_cod1_rocket_navigation.h"
+#endif
+#endif
 #endif
 
 static float s_quadFactor;
@@ -852,12 +861,64 @@ void Bullet_Fire( gentity_t *ent, float spread, int damage ) {
 	vec3_t end;
 
 	Bullet_Endpos( ent, spread, &end );
-	/* PATCH62: base damage is metadata; armor, hit locations and falloff still
-     * use the existing RTCW damage backend. */
+	/* The typed player trace applies the Actor location coefficient after contact. */
     if(ent->client && CW_Active(&ent->client->ps))damage=(int)CW_Number(CW_PSDef(&ent->client->ps),"damage");
     Bullet_Fire_Extended( ent, ent, muzzleTrace, end, spread, damage, 0 );
 }
 
+
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+extern int G_Cod1PlayerDamageTriggers(const GscEntityRef*,const vec3_t,const vec3_t,int,int);
+/* 48BD0 takes its direction from the fire parameters and uses the spread
+ * endpoint for the ray. A penetrating rifle keeps both for the next trace. */
+static int G_Cod1PlayerLocationShot(gentity_t*attacker,const vec3_t start,const vec3_t end,
+                                   int rifle,int*damage,vec3_t segment,trace_t*terminal){
+    cod1LocationTraceRequest_t q;
+    cod1LocationTraceResult_t hit;
+    GscEntityRef player;
+    vec3_t direction;
+    int depth,now=level.time,weapon=attacker->client->ps.weapon;
+    if(!G_Cod1EntityCapture(attacker,&player))return -1;
+    C1B14TraceRequest(&q,attacker->s.number,rifle,start,end);
+    VectorCopy(forward,direction);
+    for(depth=0;depth<=12;depth++){
+        int rc=trap_Cod1LocationTrace(&q,&hit);
+        if(rc!=COD1_SPATIAL_OK||hit.version!=COD1_LOCATION_TRACE_VERSION||hit.bytes!=sizeof(hit)||
+           hit.trace.entityNum<0||hit.trace.entityNum>=MAX_GENTITIES||
+           !G_Cod1EntitySameAllocation(&player)||level.time!=now){
+            G_Printf("[player ray] refused tick=%d depth=%d status=%d\n",now,depth,rc);
+            return -1;
+        }
+        if(!G_Cod1PlayerDamageTriggers(&player,q.start,hit.trace.endpos,*damage,rifle))return -1;
+        if(!G_Cod1EntitySameAllocation(&player)||level.time!=now||!G_Cod1ActorShotActive())return -1;
+        if(g_debugMove.integer>1)
+            G_Printf("[player ray] tick=%d depth=%d rifle=%d hit=%d model=%u bone=%u loc=%u damage=%d\n",
+                now,depth,rifle,hit.trace.entityNum,hit.part.model,hit.part.bone,hit.part.hitGroup,*damage);
+        if(!hit.part.kind){
+            VectorCopy(q.start,segment);*terminal=hit.trace;return 1;
+        }
+        /* 48ECE selects flesh for the Sentient box with no material.
+         * Dynamic contacts use the ordinary material event without a decal. */
+        if(!(hit.trace.surfaceFlags&SURF_NOIMPACT)){
+            trace_t material=hit.trace;
+            gentity_t*impact;
+            if(!material.surfaceFlags)material.surfaceFlags=0x700000;
+            CI_TraceSurface(&material,(unsigned)material.surfaceFlags);
+            impact=G_TempEntity(material.endpos,EV_BULLET_HIT_WALL);
+            if(!impact||level.time!=now||!G_Cod1EntitySameAllocation(&player))return -1;
+            CI_WriteEvent(&impact->s,&material,material.endpos,q.start,q.end,weapon,rifle);
+            impact->s.otherEntityNum=attacker->s.number;
+            impact->s.otherEntityNum2=hit.trace.entityNum;
+            impact->s.time2|=CI_NOMARKS;
+        }
+        if(!G_Cod1ActorShotDamage(&player,&hit,direction,*damage))return -1;
+        if(!rifle||(*damage/=2)<=0)return 2;
+        q.owner=hit.trace.entityNum;VectorCopy(hit.trace.endpos,q.start);
+    }
+    G_Printf("[player ray] recursion limit tick=%d\n",now);
+    return 2;
+}
+#endif
 
 /*
 ==============
@@ -870,6 +931,10 @@ Bullet_Fire_Extended
 */
 void Bullet_Fire_Extended( gentity_t *source, gentity_t *attacker, vec3_t start, vec3_t end, float spread, int damage, int recursion ) {
 	trace_t tr;
+    int location=0;
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+    vec3_t segment;
+#endif
     vec3_t cod1Contact;
 	gentity_t   *tent;
 	gentity_t   *traceEnt;
@@ -890,10 +955,23 @@ void Bullet_Fire_Extended( gentity_t *source, gentity_t *attacker, vec3_t start,
 
 	// (SA) changed so player could shoot his own dynamite.
 	// (SA) whoops, but that broke bullets going through explosives...
-	trap_Trace( &tr, start, NULL, NULL, end, source->s.number, MASK_SHOT );
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+    if(!recursion&&source==attacker&&attacker==g_entities&&attacker->client&&
+       CW_Active(&attacker->client->ps)&&G_Cod1ActorShotActive()){
+        const cwDef_t*d=CW_PSDef(&attacker->client->ps);
+        if(d&&!strcmp(CW_String(d,"weaponType"),"bullet")){
+            location=G_Cod1PlayerLocationShot(attacker,start,end,CW_Number(d,"rifleBullet")!=0,
+                                              &damage,segment,&tr);
+            if(location<0){G_Error("Player shot could not resolve the current physical contact");return;}
+            if(location==2)return;
+            start=segment;
+        }
+    }
+#endif
+    if(!location)trap_Trace( &tr, start, NULL, NULL, end, source->s.number, MASK_SHOT );
     VectorCopy(tr.endpos,cod1Contact); /* before legacy SnapVectorTowards */
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
-    if(!recursion&&attacker&&attacker->client&&CW_Active(&attacker->client->ps)&&G_Cod1GscTestCarbineActive()) {
+    if(!location&&!recursion&&attacker&&attacker->client&&CW_Active(&attacker->client->ps)&&G_Cod1GscTestCarbineActive()) {
         GscEntityRef owner,sourceOwner;int serverTime=level.time;
         if(!G_Cod1EntityCapture(attacker,&owner)||!G_Cod1EntityCapture(source,&sourceOwner))return;
         G_Cod1BulletDamageTriggers(start,tr.endpos,attacker,damage);
@@ -1529,9 +1607,7 @@ void CalcMuzzlePointForActivate( gentity_t *ent, vec3_t forward, vec3_t right, v
 // done.
 
 // Ridah
-void CalcMuzzlePoints( gentity_t *ent, int weapon ) {
-	vec3_t viewang;
-
+static void G_Cod1WeaponAngles(gentity_t *ent,int weapon,vec3_t viewang){
 	VectorCopy( ent->client->ps.viewangles, viewang );
     /* PATCH56: native game 0x20049646 uses command weapon pitch/yaw,
      * while roll still comes from playerState. Never alter movement angles. */
@@ -1542,6 +1618,31 @@ void CalcMuzzlePoints( gentity_t *ent, int weapon ) {
         float y=ent->client->pers.cmd.cod1WeaponAngles[1];
         if(p>=-360 && p<=360 && y>=-360 && y<=360) {viewang[PITCH]=p;viewang[YAW]=y;}
     }
+}
+
+#ifdef COD1_PLAYER_LOCATION_SHOTS
+/* GAME 495B0, 49520. Use the command's weapon angles and the current
+ * eye including lean, before weapon spread and actor hit priorities. */
+int G_Cod1FriendlyRay(gentity_t *ent,cod1LocationTraceRequest_t *request){
+    const playerState_t *ps=&ent->client->ps;
+    const cwDef_t *d=ps->weapon?CW_PSDef(ps):NULL;
+    vec3_t angles,start,dir,end;
+    G_Cod1WeaponAngles(ent,ps->weapon,angles);
+    AngleVectors(angles,dir,NULL,NULL);
+    VectorCopy(ent->r.currentOrigin,start);
+    start[2]+=BG_Cod1LeanEyeHeight(ps);
+    AddLean(ent,start);
+    VectorMA(start,8192.0f,dir,end);
+    C1B14TraceRequest(request,ent->s.number,d&&CW_Number(d,"rifleBullet")!=0,start,end);
+    request->mask=UINT32_C(0x2280e001);
+    return 1;
+}
+#endif
+
+void CalcMuzzlePoints( gentity_t *ent, int weapon ) {
+	vec3_t viewang;
+
+	G_Cod1WeaponAngles(ent,weapon,viewang);
 
 	if ( !( ent->r.svFlags & SVF_CASTAI ) ) {   // non ai's take into account scoped weapon 'sway' (just another way aimspread is visualized/utilized)
 		float spreadfrac, phase;
@@ -1570,6 +1671,63 @@ void CalcMuzzlePoints( gentity_t *ent, int weapon ) {
 	CalcMuzzlePoint( ent, weapon, forward, right, up, muzzleEffect );
 }
 
+#ifdef G_COD1_NATIVE_GRENADE_H
+/* A fire event survives a weapon switch. Keep the emitted definition and
+ * the firing allocation stable while the factory publishes the missile.
+ * The factory also pins client spawn, registry, fuse and model ownership. */
+typedef struct {
+    GscEntityRef owner;
+    gclient_t *client;
+    int now, weapon, definition;
+    unsigned hash;
+} cod1PlayerThrow_t;
+
+static int Cod1PlayerThrowCurrent(void *context) {
+    const cod1PlayerThrow_t *shot = context;
+    const gentity_t *ent;
+    const cwDef_t *weapon;
+    if (level.time != shot->now || level.restarted ||
+        !G_Cod1EntitySameAllocation(&shot->owner)) return 0;
+    ent = &g_entities[shot->owner.slot];
+    weapon = CW_Get(shot->definition);
+    return ent->s.number == (int)shot->owner.slot && ent->client == shot->client &&
+        !shot->client->ps.aiChar && !(ent->r.svFlags & SVF_CASTAI) &&
+        weapon && weapon->hash == shot->hash &&
+        CW_FamilyRoot(shot->definition) == CW_WeaponRoot(shot->weapon);
+}
+
+static int Cod1PlayerThrow(gentity_t *ent, int weapon, int definition,
+                           const cwDef_t *d, const vec3_t start, const vec3_t velocity) {
+    cod1NativeGrenadeRequest_t request = {0};
+    cod1PlayerThrow_t shot = {0};
+    GscEntityRef missile;
+    double fuse = CW_Number(d, "fuseTime");
+    if (!(fuse > 0 && fuse <= 2147483647.0) || fuse != (int)fuse ||
+        !G_Cod1EntityCapture(ent, &shot.owner) || !ent->client ||
+        CW_Get(definition) != d) return 0;
+    shot.client = ent->client;
+    shot.now = level.time;
+    shot.weapon = weapon;
+    shot.definition = definition;
+    shot.hash = d->hash;
+    request.owner = shot.owner;
+    request.definition = definition;
+    request.revision = CW_RegistryRevision();
+    request.resourceHash = shot.hash;
+    request.fuseMsec = (int)fuse;
+    VectorCopy(start, request.origin);
+    VectorCopy(velocity, request.velocity);
+    if (!Cod1PlayerThrowCurrent(&shot) ||
+        !G_Cod1NativeGrenadeCreate(&request, &missile, Cod1PlayerThrowCurrent, &shot))
+        return 0;
+    if (g_debugMove.integer > 1)
+        G_Printf("[player grenade] owner=%u tick=%d weapon=%d slot=%u generation=%u deadline=%d\n",
+                 shot.owner.slot, shot.now, weapon, missile.slot, missile.generation,
+                 g_entities[missile.slot].nextthink);
+    return 1;
+}
+#endif
+
 /*
 ====================
 G_Cod1FireWeapon
@@ -1581,7 +1739,7 @@ Bullet_Fire() consumes WeaponDef damage, making the old per-weapon RTCW
 spread/damage cases redundant for the player path.
 ====================
 */
-static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon ) {
+static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon, int emitted ) {
     const cwDef_t *d;
     const char *type;
 
@@ -1590,6 +1748,13 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon ) {
     }
 
     d = shotWeapon==ent->client->ps.weapon ? CW_PSDef( &ent->client->ps ) : CW_WeaponDef(shotWeapon);
+#ifdef G_COD1_NATIVE_GRENADE_H
+    if (emitted >= 0 && G_Cod1MapEntities()) {
+        const cwDef_t *eventDef = CW_Get(emitted);
+        if (eventDef && !strcmp(CW_String(eventDef, "weaponType"), "grenade"))
+            d = eventDef;
+    }
+#endif
     if ( !d ) {
         return qfalse;
     }
@@ -1600,6 +1765,9 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon ) {
         vec3_t velocity, start, end;
         trace_t launchTrace;
         int grenade = !strcmp( type, "grenade" );
+#ifdef G_COD1_NATIVE_GRENADE_H
+        GscEntityRef rocketOwner = {0};
+#endif
 
         VectorCopy( muzzleTrace, start );
         if ( !grenade ) {
@@ -1616,9 +1784,22 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon ) {
             VectorNormalize( throwDirection );
             inherited = DotProduct( ent->client->ps.velocity, throwDirection );
             VectorMA( velocity, inherited, throwDirection, velocity );
+#ifdef G_COD1_NATIVE_GRENADE_H
+            if (G_Cod1MapEntities()) {
+                int definition = emitted >= 0 ? emitted : CW_Find(d->name);
+                if (!Cod1PlayerThrow(ent, shotWeapon, definition, d, start, velocity))
+                    G_Error("CoD player grenade launch lost its firing allocation or resources");
+                /* Never replay a consumed event through the legacy launcher. */
+                return qtrue;
+            }
+#endif
             ent->client->ps.grenadeTimeLeft = (int)CW_Number( d, "fuseTime" );
             m = fire_grenade( ent, start, velocity, WP_GRENADE_PINEAPPLE );
         } else {
+#ifdef G_COD1_NATIVE_GRENADE_H
+            if (ent == g_entities && shotWeapon == WP_PANZERFAUST && G_Cod1MapEntities())
+                G_Cod1EntityCapture(ent, &rocketOwner);
+#endif
             m = fire_rocket( ent, start, forward );
         }
         m->s.weapon = shotWeapon;
@@ -1633,6 +1814,10 @@ static qboolean G_Cod1FireWeapon( gentity_t *ent, int shotWeapon ) {
         if ( grenade ) {
             m->s.pos.trTime = level.time;
         }
+#ifdef G_COD1_NATIVE_GRENADE_H
+        if (rocketOwner.epoch)
+            G_Cod1PlayerRocketBorn(&rocketOwner, m, CW_Find(d->name));
+#endif
         trap_LinkEntity( m );
         if ( !grenade ) {
             AICast_RecordWeaponFire( ent );
@@ -1667,7 +1852,7 @@ qboolean G_Cod1FireWeaponEvent(gentity_t *ent,int event,int parameter) {
     if(ent->client->ps.persistant[PERS_HWEAPON_USE] && ent->active)return qtrue;
     s_quadFactor=ent->client->ps.powerups[PW_QUAD]?g_quadfactor.value:1;
     CalcMuzzlePoints(ent,shotWeapon);
-    return G_Cod1FireWeapon(ent,shotWeapon);
+    return G_Cod1FireWeapon(ent,shotWeapon,parameter-1);
 }
 
 /*
@@ -1702,7 +1887,7 @@ void FireWeapon( gentity_t *ent ) {
 	CalcMuzzlePoints( ent, ent->s.weapon );
 
 	/* CoD player weapons no longer enter the RTCW weapon switch below. */
-	if ( G_Cod1FireWeapon( ent, ent->client->ps.weapon ) ) {
+	if ( G_Cod1FireWeapon( ent, ent->client->ps.weapon, -1 ) ) {
 		return;
 	}
 

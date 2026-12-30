@@ -1,0 +1,12 @@
+{
+  "status": "FIXTURE_CONFIGURATION_CORRECTED",
+  "first_attempt": "baseline-plain",
+  "production_changed_for_clock": false,
+  "failed_assertion": "normal control resume at host1100: node validation refused: host callback failed",
+  "cause": "Fixture used previous Runtime now_ms for GAME level.time before Session frame_begin advanced now_ms to the new logical host delta. Actual VehicleCallBegin requires now == level.time.",
+  "correction": "Component caller supplies GAME level.time = host - origin_host1000 at each isolated frame entry, before Session frame_begin. Original origin0 at start; later50/100. No provider/clock correctness guard removed.",
+  "result": "baseline-plain-v2 control/resume and selected preallocation refusal PASS; candidate same fixture source hash",
+  "failed_receipt_sha256": "9b7a6d51e98d9bef9485c6192ab4580aa8c8cc3548c8d2cc58c502b134742f3b",
+  "successful_receipt_sha256": "00bad5ed68e3f0da4dc8942f0f093568a55e74a958e9b7371d9e599d5afefffd",
+  "scope": "Isolated caller phase only, not full ENGINE physical clock/frame integration"
+}

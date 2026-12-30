@@ -1,0 +1,47 @@
+{
+  "parent": "87f22def525a297427bed94420272b67f43607ec",
+  "base_candidate_tree": "5cc911e9bd0240b8c30d56858f824116ba3d9e4b",
+  "base_candidate_src_tree": "20699f644d9f3d2b93466a1d3d7dba2ae362de81",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "d7290546d864e19e153072f162b56be338c50288d1e837ed13d8f9b7de958cb9"
+    },
+    {
+      "path": "src/client/snd_cod1_native_2d.h",
+      "sha256": null
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Original loaded native2D sample raw source-volume argument in real native AL Fresh/refresh/output. Original441FE0 helper is stream-only, not loaded2D. Unit class mix/current master retained; base/provider PCM/ducking separate. OFF ENGINE review patch.",
+  "candidate_tree": "81086d26d73c85380746e27e21fb1d775c0ed2bd",
+  "candidate_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "388fb89dff660fd2043c8532dbf7f7d89d8f5813d2deec543c40d14cab6ce5b9",
+      "proposal_git_blob_sha256": "90f18d7e1964ff7752929bbfc67bde5e075f524fa4f99944e3a03958040a140a",
+      "normalized_sha256": "90f18d7e1964ff7752929bbfc67bde5e075f524fa4f99944e3a03958040a140a"
+    },
+    {
+      "path": "src/client/snd_cod1_native_2d.h",
+      "proposal_sha256": "3fc8a92f9dc75516e2482bef301684dd152cedc532769230e62480969dcf07e5",
+      "proposal_git_blob_sha256": "3fc8a92f9dc75516e2482bef301684dd152cedc532769230e62480969dcf07e5",
+      "normalized_sha256": "3fc8a92f9dc75516e2482bef301684dd152cedc532769230e62480969dcf07e5"
+    }
+  ],
+  "patch_sha256": "3f4667fae6c33d6aa6fe62376e12d252c6735f05f3172d4694e18bcf26d34067",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

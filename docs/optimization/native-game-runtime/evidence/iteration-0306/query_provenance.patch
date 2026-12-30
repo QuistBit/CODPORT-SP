@@ -1,0 +1,159 @@
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -335,6 +335,7 @@
+                     GscEntityOriginMethodHost origin_method;int origin_method_enabled,origin_method_busy;
+     GscEntityLinkHost entity_links;int entity_links_enabled;
+                     GscSpatialNativeHost spatial_natives;int spatial_natives_enabled,entity_coordinates_enabled;
++                    struct GscSpatialDispatch*spatial_dispatch;uint64_t spatial_next_dispatch;
+                     GscEntityMethodHost entity_methods; int entity_methods_enabled,entity_method_busy;
+                     GscSpawnerTeamMethodHost spawner_team;int spawner_team_enabled;
+                     GscActorCriticalHost actor_critical;int actor_critical_enabled;GscActorScriptStateHost r243_script_state;int r243_script_state_enabled;
+@@ -473,10 +474,11 @@
+ static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
+ static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
+ static int prepared_entry_script_scope_private(const GscRuntime*,const void*,size_t);
++static int spatial_dispatch_private(const GscRuntime*,const void*,size_t);
+ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
+  if(!r||!bytes)return 0;
+  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
+- return prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
++ return spatial_dispatch_private(r,p,bytes)||prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
+   (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
+   (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
+   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||
+--- a/src/game/cod1_gsc/gsc_vm_spatial_natives.inc
++++ b/src/game/cod1_gsc/gsc_vm_spatial_natives.inc
+@@ -1,3 +1,50 @@
++#include "gsc_spatial_borrow.h"
++typedef struct GscSpatialDispatch {
++ GscRuntime*r;Task*task;void*budget;const GscSpatialNativeRequest*input;
++ GscSpatialNativeReceipt receipt;GscEntityExecutionCertificate actor;
++ GscMapExecutionCertificate map;GscSpatialNativeHost host;int checking;
++} GscSpatialDispatch;
++static int spatial_dispatch_private(const GscRuntime*r,const void*p,size_t n){
++ const GscSpatialDispatch*d=r?r->spatial_dispatch:NULL;
++ return d&&(Cod1ModelStringOverlap(p,n,d,sizeof(*d))||
++  Cod1ModelStringOverlap(p,n,d->input,sizeof(*d->input)));
++}
++static int spatial_dispatch_scope(const GscSpatialDispatch*d){
++ GscRuntime*r=d?d->r:NULL;Task*t=d?d->task:NULL;
++ return r&&t&&r->spatial_dispatch==d&&!d->checking&&!r->error[0]&&
++  r->entity_method_busy&&!r->entity_field_busy&&!r->entity_prepare_busy&&
++  !r->entity_certificate_busy&&!r->entity_inheritance_busy&&!r->state_arena_busy&&
++  r->executing_task==t&&task_member(r,t)&&t->status!=TASK_DEAD&&
++  t->serial==d->receipt.task_serial&&r->array_token==d->receipt.runtime_identity&&
++  r->execution_budget==d->budget&&r->now_ms==d->receipt.request.now_ms&&
++  !memcmp(&t->certificate,&d->actor,sizeof(d->actor))&&
++  !memcmp(&t->map_certificate,&d->map,sizeof(d->map))&&
++  !memcmp(&r->spatial_natives,&d->host,sizeof(d->host))&&
++  d->input&&!memcmp(d->input,&d->receipt.request,sizeof(*d->input));
++}
++static int spatial_dispatch_current(void*context){
++ GscSpatialDispatch*d=context;int ok;
++ if(!spatial_dispatch_scope(d))return 0;
++ d->checking=1;ok=player_native_current(d->r);d->checking=0;
++ return ok&&spatial_dispatch_scope(d);
++}
++static int spatial_dispatch_input(const GscRuntime*r,const GscSpatialNativeRequest*q,
++ int(*current)(void*),void*context){
++ const GscSpatialDispatch*d=r?r->spatial_dispatch:NULL;
++ return d&&q==d->input&&current==spatial_dispatch_current&&context==d&&spatial_dispatch_scope(d);
++}
++int gsc_runtime_spatial_request_receipt(const GscRuntime*r,const GscSpatialNativeRequest*q,size_t n,
++ int(*current)(void*),void*context,GscSpatialNativeReceipt*out){
++ if(n!=sizeof(*q)||!out||!spatial_dispatch_input(r,q,current,context)||
++    !gsc_runtime_storage_separate(r,out,sizeof(*out))||
++    Cod1ModelStringOverlap(q,sizeof(*q),out,sizeof(*out)))return 0;
++ *out=r->spatial_dispatch->receipt;return 1;
++}
++int gsc_runtime_spatial_request_current(const GscRuntime*r,const GscSpatialNativeReceipt*receipt,
++ const GscSpatialNativeRequest*q,int(*current)(void*),void*context){
++ return receipt&&spatial_dispatch_input(r,q,current,context)&&
++  !memcmp(receipt,&r->spatial_dispatch->receipt,sizeof(*receipt));
++}
+ static int node_ref_live(GscRuntime *,const GscNodeRef *,int,int *);
+ /* Read-only typed engine queries. No native pointer escapes the callback and
+  * no result is published after cancellation or retirement of either entity. */
+@@ -14,14 +61,14 @@
+ }
+ static int spatial_native_invoke(GscRuntime *r,const Value *receiver,int descriptor,
+                                  const Value *args,int argc,int line,Value *out) {
+-    GscSpatialNativeRequest request,expected;
++    GscSpatialNativeRequest request,expected;GscSpatialDispatch dispatch;
+     GscSpatialNativeResult result;Value staged;char error[384];int kind,finished,ok,j;
+     kind=spatial_method_kind(descriptor);
+     if(!r->spatial_natives_enabled||!kind||!receiver||receiver->kind!=V_ENTITY||
+        argc!=(kind==GSC_SPATIAL_IS_TOUCHING?1:0)||(argc&&!args))
+         return rfail(r,line,"spatial native capability, receiver or arity unavailable");
+     if(argc&&args[0].kind!=V_ENTITY)return rfail(r,line,"istouching requires an entity argument");
+-    if(r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||
++    if(r->spatial_dispatch||r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||
+        r->entity_prepare_busy||r->entity_certificate_busy)return rfail(r,line,"spatial native callback reentered");
+     memset(&request,0,sizeof(request));memset(&result,0,sizeof(result));memset(&staged,0,sizeof(staged));
+     request.receiver=receiver->entity;request.kind=kind;request.now_ms=r->now_ms;
+@@ -30,8 +77,17 @@
+     finished=entity_method_finish(r,&expected.receiver,line);
+     if(finished>=0&&argc)finished=entity_method_finish(r,&expected.other,line);
+     if(finished<0){r->entity_method_busy=0;return finished==-2;}
++    if(!r->executing_task||!r->executing_task->serial||r->spatial_next_dispatch==UINT64_MAX){
++        r->entity_method_busy=0;return rfail(r,line,"spatial dispatch lacks a live task or sequence");}
++    memset(&dispatch,0,sizeof(dispatch));dispatch.r=r;dispatch.task=r->executing_task;
++    dispatch.budget=r->execution_budget;dispatch.input=&request;dispatch.host=r->spatial_natives;
++    dispatch.actor=dispatch.task->certificate;dispatch.map=dispatch.task->map_certificate;
++    dispatch.receipt.dispatch=++r->spatial_next_dispatch;
++    dispatch.receipt.runtime_identity=r->array_token;dispatch.receipt.task_serial=dispatch.task->serial;
++    dispatch.receipt.request=request;r->spatial_dispatch=&dispatch;
+     error[0]=0;ok=r->spatial_natives.invoke(r->spatial_natives.user,&request,&result,
+-        error,sizeof(error),player_native_current,r);error[sizeof(error)-1]=0;
++        error,sizeof(error),spatial_dispatch_current,&dispatch);
++    r->spatial_dispatch=NULL;error[sizeof(error)-1]=0;
+     if(r->error[0]){r->entity_method_busy=0;return 0;}
+     if(!entity_task_current(r)){r->entity_method_busy=0;return !r->error[0];}
+     if(ok!=1){r->entity_method_busy=0;return rfail(r,line,"spatial native refused: %s",error[0]?error:"host callback failed");}
+--- a/src/game/cod1_gsc/gsc_session.c
++++ b/src/game/cod1_gsc/gsc_session.c
+@@ -1,4 +1,5 @@
+ #include "gsc_session.h"
++#include "gsc_spatial_borrow.h"
+ #include "gsc_native_turret_events.h"
+ #include "gsc_actor_presence.h"
+ #include "gsc_declaration_namespace.h"
+@@ -1624,14 +1625,17 @@
+ }
+ static int session_spatial_native(void *user,const GscSpatialNativeRequest *request,
+  GscSpatialNativeResult *out,char *error,size_t cap,int (*current)(void *),void *context) {
+- GscSession *s=user;GscSpatialNativeRequest copy,expected;GscSpatialNativeResult result;SessionPlayerLease lease;int ok;
++ GscSession *s=user;GscSpatialNativeRequest copy,expected;GscSpatialNativeResult result;SessionPlayerLease lease;GscSpatialNativeReceipt receipt;int ok;
+  if(!s||!request||!out||!s->spatial_natives_enabled||!s->spatial_natives.invoke)
+   return session_reject(error,cap,"spatial native outside selected session");
++ if(!gsc_runtime_spatial_request_receipt(s->runtime,request,sizeof(*request),current,context,&receipt))
++  return session_reject(error,cap,"spatial native lacks exact VM dispatch");
+  lease.session=s;lease.id=s->view.session_id;lease.current=current;lease.context=context;
+  if(!session_player_current(&lease))return session_reject(error,cap,"spatial native session lease expired");
+  copy=*request;memcpy(&expected,&copy,sizeof(copy));memset(&result,0,sizeof(result));
+  ok=s->spatial_natives.invoke(s->spatial_natives.user,&copy,&result,error,cap,session_player_current,&lease);
+- if(ok!=1||!session_player_current(&lease))return 0;
++ if(ok!=1||!session_player_current(&lease)||
++    !gsc_runtime_spatial_request_current(s->runtime,&receipt,request,current,context))return 0;
+  if(memcmp(&copy,&expected,sizeof(copy)))return session_reject(error,cap,"spatial host mutated its borrowed request");
+  *out=result;return 1;
+ }
+--- /dev/null
++++ b/src/game/cod1_gsc/gsc_spatial_borrow.h
+@@ -0,0 +1,16 @@
++/* Private GAME VM/Session interface. A receipt proves an active spatial
++ * dispatch, not Actor ownership, resource readiness or clock permission. */
++#ifndef COD1_GSC_SPATIAL_BORROW_H
++#define COD1_GSC_SPATIAL_BORROW_H
++#include "gsc_fixture.h"
++typedef struct {
++ uint64_t dispatch,runtime_identity,task_serial;
++ GscSpatialNativeRequest request;
++} GscSpatialNativeReceipt;
++/* Pure checks. Exact original VM request/current/context, synchronous lifetime.
++ * Foreign current/certificate callbacks cannot issue or validate a receipt. */
++int gsc_runtime_spatial_request_receipt(const GscRuntime*,const GscSpatialNativeRequest*,size_t,
++ int(*)(void*),void*,GscSpatialNativeReceipt*);
++int gsc_runtime_spatial_request_current(const GscRuntime*,const GscSpatialNativeReceipt*,
++ const GscSpatialNativeRequest*,int(*)(void*),void*);
++#endif

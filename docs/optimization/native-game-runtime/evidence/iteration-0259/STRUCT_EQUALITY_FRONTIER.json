@@ -1,0 +1,11 @@
+{
+  "task": "NCR-100A4S_EQ",
+  "status": "TODO_ORIGINAL_OBJECT_EQUALITY",
+  "source_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
+  "control": "Genuine non-archiving Session reaches valid V_STRUCT aliases in consume after timed wait",
+  "error": "line 4: vector/entity comparison semantics are unsupported [maps/session_probe::consume/37] [maps/session_probe::main/28]",
+  "diagnostic_exe_sha256": "112c93b0a5207dbc5d9a7630fd6e91ed78022e48fa031ac38cf398768165e714",
+  "diagnostic_stderr_sha256": "5cd9eb3c840f16ea40fbf2c792dac0bbe880306c729edbb08022062688ffa396",
+  "source": "Authored ownership probe initially used if(a==b). Current probe verifies aliasing by shared field mutation and exact typed ID/token; it does not claim GSC struct equality restored.",
+  "implementation_changed": false
+}

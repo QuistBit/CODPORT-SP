@@ -1,0 +1,2044 @@
+diff --git a/src/game/cod1_dobj.h b/src/game/cod1_dobj.h
+--- a/src/game/cod1_dobj.h
++++ b/src/game/cod1_dobj.h
+@@ -8,6 +8,12 @@
+ #include "../qcommon/cod1_model_metadata.h"
+ 
+ #define COD1_DOBJ_VERSION 1u
++/* Proposal: DObj of a GAME-authenticated native factory allocation with no
++ * currently published topology (initially or after an owned reset).
++ * Same record layout/return version and syscall; old ENGINE refuses version2.
++ * No Actor/spatial grant, replacement, hidden-hull switch or current pose.
++ * GAME must fence its private allocation/row before and after the trap. */
++#define COD1_DOBJ_FACTORY_BUILD_VERSION 2u
+ #define COD1_DOBJ_MODELS_MAX 8u
+ #define COD1_DOBJ_NAME_MAX 128u
+ 
+@@ -71,6 +77,25 @@
+     int32_t boneIndex;
+     char model[COD1_DOBJ_NAME_MAX]; /* copied first accepted XModel resource */
+ } cod1DObjQueryResult_t;
++/* Optional native pose request through the existing query syscall. Old
++ * ENGINE copies the v1 prefix and refuses version2 before touching output.
++ * Separate records preserve the exact v1 topology ABI. GAME must still fence
++ * its private allocation before/after the trap; ENGINE cannot inspect it. */
++#define COD1_DOBJ_POSE_QUERY_VERSION 2u
++#define COD1_DOBJ_QUERY_POSE 3u
++typedef struct {
++    cod1DObjQuery_t query; /* Must be first, complete legacy-size prefix. */
++    int32_t target; /* Actual physical VM frame argument, not cache epoch. */
++    float controls[3]; /* Original turret entity70/74/78, not placement. */
++    uint32_t reserved;
++} cod1DObjPoseRequest_t;
++typedef struct {
++    uint32_t version, bytes;
++    uint64_t topologySerial, context, serial, invocation;
++    int32_t target, boneIndex;
++    uint32_t hasMatrix;
++    float matrix[16]; /* Model-space; missing tag has index-1, no matrix. */
++} cod1DObjPoseResult_t;
+ /* Query checks the exact key, serial, current entity-table association and
+  * resource-bank leases. Failure leaves output unchanged. Ordinary unlink
+  * keeps the independent topology queryable; free/reset/rebuild invalidate its
+diff --git a/src/game/g_cod1_entity_host.h b/src/game/g_cod1_entity_host.h
+--- a/src/game/g_cod1_entity_host.h
++++ b/src/game/g_cod1_entity_host.h
+@@ -233,6 +233,9 @@
+ /* Shared bounded model registration implemented with the BSP spawn path.
+  * stablePath refers to a map-scoped cache entry, never a transient buffer. */
+ int G_Cod1ScriptModelResolve( const char *path, const char **stablePath );
++/* Read-only native model-table lookup: -1 invalid/retired, 0 absent, >0 slot.
++ * Case-insensitive within the supported ASCII xmodel path domain. */
++int G_Cod1ScriptModelFind( const char *path, const char **stablePath );
+ #else
+ #define G_Cod1EntityMapBegin() ((void)0)
+ #define G_Cod1EntityMapReady() ((void)0)
+diff --git a/src/game/g_cod1_mapspawn.h b/src/game/g_cod1_mapspawn.h
+--- a/src/game/g_cod1_mapspawn.h
++++ b/src/game/g_cod1_mapspawn.h
+@@ -180,6 +180,35 @@
+     return 0;
+ }
+ 
++/* Original44600 searches slots1..255 case-insensitively and stops at the
++ * first gap. Finding a registered name never opens the registration phase.
++ * A canonical map-owned name keeps native aliases from duplicating resources.
++ * No configstring write or resource allocation is permitted in this lookup. */
++int G_Cod1ScriptModelFind(const char *name,const char **stablePath) {
++    char copy[MAX_QPATH],registered[MAX_STRING_CHARS];size_t n,j;
++    unsigned int epoch=g_cod1ScriptModelCacheEpoch;int i;
++    if(!stablePath)return -1;*stablePath=NULL;
++    if(!name||g_cod1ScriptModelCacheRetired)return -1;
++    for(n=0;n<MAX_QPATH&&name[n];n++){}
++    if(!n||n==MAX_QPATH||Q_stricmpn(name,"xmodel/",7)||!name[7]||
++       name[7]=='/'||strstr(name,"..")||strchr(name,92)||strchr(name,':'))return -1;
++    for(j=0;j<n;j++)if((unsigned char)name[j]<33||(unsigned char)name[j]>126||name[j]=='"')return -1;
++    memcpy(copy,name,n+1);
++    for(i=1;i<MAX_MODELS&&i<256;i++) {
++        memset(registered,0,sizeof(registered));
++        trap_GetConfigstring(CS_MODELS+i,registered,sizeof(registered));
++        if(g_cod1ScriptModelCacheRetired||epoch!=g_cod1ScriptModelCacheEpoch||
++           !memchr(registered,0,sizeof(registered)))return -1;
++        if(!registered[0])return 0;
++        if(!Q_stricmpn(registered,copy,MAX_QPATH)) {
++            n=strlen(registered);if(n>=MAX_QPATH)return -1;
++            memcpy(g_cod1ScriptModelPaths[i],registered,n+1);
++            *stablePath=g_cod1ScriptModelPaths[i];return i;
++        }
++    }
++    return 0;
++}
++
+ /* Keep the spawn-time empty/unassigned behavior and counters. The runtime
+  * host owns entity validation and commits the returned stable path itself. */
+ static int G_Cod1ScriptModelIndex( const char *name ) {
+diff --git a/src/game/gsc_host/g_cod1_gsc_test.c b/src/game/gsc_host/g_cod1_gsc_test.c
+--- a/src/game/gsc_host/g_cod1_gsc_test.c
++++ b/src/game/gsc_host/g_cod1_gsc_test.c
+@@ -1003,6 +1003,9 @@
+     uint64_t generation,sessionId;
+ } gscFrameCursor;
+ static void GscTestDrop( void ) {
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    GscItemMapBindingCancel();GscModelRegistrationCancel();
++#endif
+     C1TQ_Clear(&gscTriggerQueue);
+     memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
+     GscMapPoseReset();GscMapLengthReset();GscBulletTraceReset();GscMapDeveloperReset();
+@@ -2023,7 +2026,7 @@
+     GscTestStartPrepared(levelTime);
+ }
+ static void GscTestStartPrepared(int levelTime){
+-    char error[GSC_SESSION_ERROR_CAP]={0};int started;
++    char error[GSC_SESSION_ERROR_CAP]={0};int started;uint64_t itemStartupOwner=0;
+     cod1LoadProfile_t startupProfile;
+     char profileMap[MAX_QPATH];
+ 
+@@ -2086,14 +2089,20 @@
+     {cod1LocalizedStartup_t scope;int scoped=gscTestClientStartup.phase==2,ended=1;uint64_t serial=gscTestClientStartup.serial;
+     if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");GscTestDrop();GscTestLeave();return;}
+     Cod1LoadProfileMark( &startupProfile, "scene_setup" );
+-    started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error));
++    started = GscMapItemBegin(error,sizeof(error)) && GscItemMapStartupToken(&itemStartupOwner) && GscModelRegistrationBegin() && GscTestGraphExecuteItems(error,sizeof(error));
+     Cod1LoadProfileMark( &startupProfile, "prepared_items" );
+     if ( started ) {
+-        started = gsc_session_start(gscTestSession, gscTestId, (int64_t)levelTime, error, sizeof(error));
++        if(!GscItemMapStartupEnterVm(itemStartupOwner)){GscTestError(error,sizeof(error),"item VM startup owner refused");started=0;}
++        else started = gsc_session_start(gscTestSession, gscTestId, (int64_t)levelTime, error, sizeof(error));
+         Cod1LoadProfileMark( &startupProfile, "session_start" );
+     }
+-    if(started && gscTestCarbine.selected)
++    {int registrationEnded=GscModelRegistrationEnd();if(!registrationEnded)started=0;}
++    if(started&&!GscItemMapStartupHost(itemStartupOwner)){GscTestError(error,sizeof(error),"item host startup owner refused");started=0;}
++    if(started&&gscTestItem.owner_kind==C1_ITEM_OWNER_MAP)
+         started=GscTestRegisterPlacedWeapons(error,sizeof(error));
++    else if(started && gscTestCarbine.selected)
++        started=GscTestRegisterPlacedWeapons(error,sizeof(error));
++    {int itemsClosed=GscItemMapStartupClose(itemStartupOwner,started);if(!itemsClosed){if(started)GscTestError(error,sizeof(error),"item startup close lost its owner");started=0;}}
+     if(scoped){scope.operation=COD1_LOCALIZED_STARTUP_END;ended=trap_Cod1LocalizedStartup(&scope);
+       if(ended&&started&&gscTestClientStartup.serial==serial&&gscTestClientStartup.phase==2&&!gscTestClientStartup.cancelled)gscTestClientStartup.phase=3;else started=0;
+       if(!ended)GscTestError(error,sizeof(error),"localized startup scope lost its owner");}
+diff --git a/src/game/gsc_host/g_cod1_item_precache_host.inc b/src/game/gsc_host/g_cod1_item_precache_host.inc
+--- a/src/game/gsc_host/g_cod1_item_precache_host.inc
++++ b/src/game/gsc_host/g_cod1_item_precache_host.inc
+@@ -7,6 +7,7 @@
+ typedef struct {
+     GscSession *session;
+     uint64_t id,map_epoch,epoch,incarnation,operation_id;
++    uint64_t owner_serial;int owner_kind;
+     uint32_t module_id,fingerprint,registry_revision;
+     int owned,marker_ready,failed,mode,module_ready;
+     unsigned char registered[COD1_ITEM_COUNT],complete[COD1_ITEM_COUNT];
+@@ -14,6 +15,7 @@
+ } GscTestItemScene;
+ static GscTestItemScene gscTestItem;
+ static int gscTestItemBusy,gscTestItemInitialization;
++#include "g_cod1_item_registration_owner.inc"
+ /* A caller with an immediately proved CAR receipt can reuse its descriptor
+  * fingerprint. Other callers retain the original independent full hash. */
+ static int GscTestItemIdentityChecked(const GscTestItemScene *lease,int validated,uint32_t fingerprint) {
+@@ -26,20 +28,28 @@
+         lease->map_epoch && lease->map_epoch==gscTestItem.map_epoch && lease->map_epoch==G_Cod1EntityMapEpoch() &&
+         lease->session && lease->session==gscTestItem.session && lease->session==gscTestSession &&
+         lease->id && lease->id==gscTestItem.id && lease->id==gscTestId &&
+-        lease->fingerprint==gscTestItem.fingerprint && lease->fingerprint==(validated?fingerprint:CI_Fingerprint());
++        lease->fingerprint==gscTestItem.fingerprint && lease->fingerprint==(validated?fingerprint:CI_Fingerprint()) && GscItemRegistrationOwnerIdentity(lease);
+ }
+ static int GscTestItemIdentity(const GscTestItemScene *lease) {
+     return GscTestItemIdentityChecked(lease,0,0);
+ }
+ static int GscTestItemCurrentClockChecked(const GscTestItemScene *lease,int validated,uint32_t fingerprint,GscSessionClockR50 *out) {
+     GscSessionClockR50 clock;
+-    if(!(GscTestItemIdentityChecked(lease,validated,fingerprint) && !gscTestItem.failed && (lease->mode==28 || (lease->mode==29 || (lease->mode==30 || (lease->mode==31 || (lease->mode==32 || (lease->mode==33 || (lease->mode==34 || lease->mode==35 || lease->mode==36 || lease->mode==37 || lease->mode==38 || lease->mode==39 || (lease->mode==40||(lease->mode==41||(lease->mode==42||lease->mode==43)))))))))) &&
+-        gscTestEntityMode==lease->mode && !gscTestCompleted && !gscTestStopRequested &&
+-        !level.restarted && G_Cod1MapEntities() && g_gametype.integer==GT_SINGLE_PLAYER))return 0;
++    if(!GscTestItemIdentityChecked(lease,validated,fingerprint)||gscTestItem.failed||gscTestCompleted||gscTestStopRequested||
++       level.restarted||!G_Cod1MapEntities()||g_gametype.integer!=GT_SINGLE_PLAYER)return 0;
++    if(lease->owner_kind==C1_ITEM_OWNER_LEGACY){if(!(lease->mode==28 || (lease->mode==29 || (lease->mode==30 || (lease->mode==31 || (lease->mode==32 || (lease->mode==33 || (lease->mode==34 || lease->mode==35 || lease->mode==36 || lease->mode==37 || lease->mode==38 || lease->mode==39 || (lease->mode==40||(lease->mode==41||(lease->mode==42||lease->mode==43))))))))))||gscTestEntityMode!=lease->mode)return 0;}
+     clock=gsc_session_clock_r50(lease->session,lease->id);
+-    if(!clock.valid || (clock.state!=GSC_SESSION_PREPARED && clock.state!=GSC_SESSION_RUNNING))return 0;
+-    if(out)*out=clock;
+-    return 1;
++    if(!clock.valid||(clock.state!=GSC_SESSION_PREPARED&&clock.state!=GSC_SESSION_RUNNING))return 0;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    if(lease->owner_kind==C1_ITEM_OWNER_MAP){GscSessionClockR50 fresh;
++        if(!GscItemMapBindingCurrent(lease,clock.state))return 0;
++        fresh=gsc_session_clock_r50(lease->session,lease->id);
++        if(!fresh.valid||fresh.state!=clock.state||fresh.logical_ms!=clock.logical_ms||
++           !GscTestItemIdentityChecked(lease,validated,fingerprint)||gscTestItem.failed||gscTestCompleted||gscTestStopRequested||
++           level.restarted||g_gametype.integer!=GT_SINGLE_PLAYER)return 0;
++    }
++#endif
++    if(out)*out=clock;return 1;
+ }
+ static int GscTestItemCurrentChecked(const GscTestItemScene *lease,int validated,uint32_t fingerprint) {
+     return GscTestItemCurrentClockChecked(lease,validated,fingerprint,NULL);
+@@ -49,6 +59,13 @@
+ }
+ static int GscTestItemTime(const GscTestItemScene *lease,int logical_ms) {
+     GscSessionClockR50 clock;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    if(lease&&lease->owner_kind==C1_ITEM_OWNER_MAP){GscItemMapBinding before=gscItemMapBinding;
++        return logical_ms>=0&&GscTestItemCurrentClockChecked(lease,0,0,&clock)&&
++            clock.state==GSC_SESSION_RUNNING&&clock.logical_ms==logical_ms&&GscItemMapStartupInitial(lease)&&
++            !memcmp(&before,&gscItemMapBinding,sizeof(before));
++    }
++#endif
+     return logical_ms>=0 && gscTestItemInitialization && GscTestItemCurrentClockChecked(lease,0,0,&clock) &&
+         clock.state==GSC_SESSION_RUNNING && clock.logical_ms==logical_ms;
+ }
+@@ -56,6 +73,14 @@
+     static const unsigned keys[6]={C1CP47_F_ENABLE,C1CP47_F_MODE,C1CP47_K_SAVE,
+         C1CP47_F_ENABLE,C1CP47_K_SAVE,C1CP47_F_MODE};
+     int values[6]={1,lease->mode,0,1,0,lease->mode};int i,value;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    if(lease->owner_kind==C1_ITEM_OWNER_MAP){
++        if(!(running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease)))return 0;
++        value=trap_Cvar_VariableIntegerValue(COD1_AMBIENT_MODULE_CVAR);
++        return lease->module_ready&&(uint32_t)value==lease->module_id&&
++            (running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease));
++    }
++#endif
+     for(i=0;i<6;++i) {
+         if(!(running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease)))return 0;
+         value=GscConfigInteger47(keys[i]);
+@@ -84,6 +109,9 @@
+         map_epoch && map_epoch==G_Cod1EntityMapEpoch();
+ }
+ static void GscTestItemReset(void) {
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    GscItemMapBindingCancel();
++#endif
+     GscTestItemScene old=gscTestItem;uint32_t generation=CI_Generation(old.epoch);
+     uint64_t epoch=generation==UINT32_MAX?UINT32_MAX:(uint64_t)generation+1;
+     uint64_t incarnation=old.incarnation==UINT64_MAX?UINT64_MAX:old.incarnation+1;
+@@ -171,7 +199,7 @@
+     cod1ItemState_t state;unsigned char seen[COD1_ITEM_COUNT];char publication[COD1_ITEM_STATE_CAPACITY];int original,i,j,accepted=0;
+     (void)user;
+     if(gscTestItemBusy) {gscTestStopRequested=1;gscTestItem.failed=1;goto refuse;}
+-    if(!event || !gscTestItemInitialization)goto refuse;
++    if(!event || !GscItemRegistrationInitialFlag())goto refuse;
+     copy=*event;memset(&transaction,0,sizeof(transaction));transaction.lease=gscTestItem;
+     transaction.logical_ms=logical_ms;transaction.server_time=level.time;
+     if(!memchr(copy.name,0,sizeof(copy.name)) || !copy.operation_id || copy.operation_id==UINT64_MAX ||
+diff --git a/src/game/gsc_host/g_cod1_map_items.inc b/src/game/gsc_host/g_cod1_map_items.inc
+--- a/src/game/gsc_host/g_cod1_map_items.inc
++++ b/src/game/gsc_host/g_cod1_map_items.inc
+@@ -2,7 +2,16 @@
+  * Training source selection, assumed BSP grenade count, or fabricated event. */
+ #include "../cod1_gsc/gsc_declaration_namespace.h"
+ static struct {int selected,ready,constructing;GscSession*session;uint64_t epoch,id;cod1AmmoRegistryReceipt_t registry;int itemIndex[WP_NUM_WEAPONS];uintptr_t itemRow[WP_NUM_WEAPONS];}gscMapItems;
+-static int GscMapItemStorageProtected(const void*p,size_t n){return CAR_Overlap(p,n,&gscMapItems,sizeof(gscMapItems));}
++/* Initial registration belongs to one synchronous Session start, not a
++ * legacy scene mode or the whole map lifetime. Close on success and failure;
++ * serials never reset, so a saved operation cannot gain a later window. */
++typedef struct {
++ GscSession*session;uint64_t id,epoch,serial;int now,active;
++ uint32_t revision,descriptor,metadata;
++} GscModelRegistrationScope;
++static GscModelRegistrationScope gscModelRegistration;
++static uint64_t gscModelRegistrationSerial;
++static int GscMapItemStorageProtected(const void*p,size_t n){return CAR_Overlap(p,n,&gscMapItems,sizeof(gscMapItems))||CAR_Overlap(p,n,&gscModelRegistration,sizeof(gscModelRegistration))||CAR_Overlap(p,n,&gscModelRegistrationSerial,sizeof(gscModelRegistrationSerial))||CAR_Overlap(p,n,&gscItemMapBinding,sizeof(gscItemMapBinding))||CAR_Overlap(p,n,&gscItemMapBindingSerial,sizeof(gscItemMapBindingSerial))||CAR_Overlap(p,n,&gscItemMapBindingBusy,sizeof(gscItemMapBindingBusy))||CAR_Overlap(p,n,&gscItemMapBindingCancelled,sizeof(gscItemMapBindingCancelled));}
+ static int GscMapItemOwner(int preparing){
+  GscSessionSnapshot view;GscSession*owner=gscMapItems.session;uint64_t epoch=gscMapItems.epoch,id=gscMapItems.id;
+  return gscMapItems.selected&&owner&&owner==gscTestSession&&epoch&&id&&epoch==gscTestMapEpoch&&epoch==G_Cod1EntityMapEpoch()&&id==gscTestId&&!gscTestStopRequested&&GscVehicleMapCurrent(epoch)&&GscTestModuleReadCurrent()&&
+@@ -143,6 +152,173 @@
+  gscMapItems.registry=registry;memset(&services,0,sizeof(services));services.current=GscMapItemConstructionCurrent;services.interaction_item=GscMapItemInteraction;services.floor_trace=GscMapItemFloorTrace;services.read_registration=GscMapItemRegistration;services.acquire=GscMapItemAcquire;services.pickup_notify=GscMapItemPickupNotify;
+  if(!G_Cod1ItemLifecycleSelect(&registry,&services,error,cap)||!GscMapItemConstructionCurrent(NULL))goto done;
+  gscMapItems.ready=1;ok=1;
+-done:gscMapItems.constructing=0;return ok;
+-}
+-static void GscMapItemReset(void){memset(&gscMapItems,0,sizeof(gscMapItems));}
++done:gscMapItems.constructing=0;if(ok&&!GscItemMapBindingAdopt())ok=0;return ok;
++}
++static void GscMapItemReset(void){GscItemMapBindingCancel();memset(&gscMapItems,0,sizeof(gscMapItems));}
++
++static int GscModelRegistrationIdentity(const GscModelRegistrationScope*s){
++ return s&&s->active&&s->serial&&gscModelRegistration.active&&
++  !memcmp(s,&gscModelRegistration,sizeof(*s))&&gscTestBusy&&!gscTestStopRequested&&!gscTestCompleted&&
++  !level.spawning&&!level.restarted&&level.time==s->now&&s->session==gscTestSession&&s->id==gscTestId&&
++  s->epoch&&s->epoch==gscTestMapEpoch&&s->epoch==G_Cod1EntityMapEpoch()&&
++  gscMapItems.selected&&gscMapItems.ready&&!gscMapItems.constructing&&
++  gscMapItems.session==s->session&&gscMapItems.id==s->id&&gscMapItems.epoch==s->epoch&&
++  s->revision==gscMapItems.registry.registryRevision&&s->descriptor==gscMapItems.registry.descriptorFingerprint&&
++  s->metadata==gscMapItems.registry.metadataFingerprint;
++}
++/* Pure phase predicate shared by admission and the final post-callback fence. */
++static int GscModelRegistrationViewCurrent(const GscModelRegistrationScope*s,const GscSessionSnapshot*view,int ending){
++ if(!view||view->session_id!=s->id||!view->has_runtime||view->error[0])return 0;
++ if(ending){
++  if(view->busy||(view->state!=GSC_SESSION_RUNNING&&view->state!=GSC_SESSION_COMPLETED))return 0;
++ }else if(view->state==GSC_SESSION_PREPARED){
++  if(view->busy||view->active_threads)return 0;
++  return GscModelRegistrationIdentity(s);
++ }else if(view->state!=GSC_SESSION_RUNNING||!view->busy)return 0;
++ return view->origin_host_ms==s->now&&view->last_host_ms==s->now&&view->logical_ms==0&&GscModelRegistrationIdentity(s);
++}
++static int GscModelRegistrationCurrent(const GscModelRegistrationScope*s,int ending){
++ GscSessionSnapshot view;
++ return GscModelRegistrationIdentity(s)&&GscVehicleMapCurrent(s->epoch)&&GscTestModuleReadCurrent()&&
++  GscModelRegistrationIdentity(s)&&gsc_session_snapshot(s->session,&view)&&GscModelRegistrationViewCurrent(s,&view,ending);
++}
++static int GscModelRegistrationBegin(void){
++ GscModelRegistrationScope s;
++ if(!gscMapItems.selected)return 1;
++ if(gscModelRegistration.active||gscModelRegistrationSerial==UINT64_MAX||
++    (gscModelRegistration.session==gscTestSession&&gscModelRegistration.id==gscTestId&&gscModelRegistration.epoch==gscTestMapEpoch)||
++    !gscMapItems.ready||!GscMapItemOwner(1))return 0;
++ memset(&s,0,sizeof(s));s.session=gscTestSession;s.id=gscTestId;s.epoch=gscTestMapEpoch;
++ s.serial=++gscModelRegistrationSerial;s.now=level.time;s.active=1;
++ s.revision=gscMapItems.registry.registryRevision;s.descriptor=gscMapItems.registry.descriptorFingerprint;s.metadata=gscMapItems.registry.metadataFingerprint;
++ gscModelRegistration=s;
++ if(GscModelRegistrationCurrent(&s,0))return 1;
++ gscModelRegistration.active=0;return 0;
++}
++static int GscModelRegistrationEnd(void){
++ GscModelRegistrationScope s=gscModelRegistration;int ok;
++ if(!gscMapItems.selected&&!s.active)return 1;
++ ok=GscModelRegistrationCurrent(&s,1);
++ if(gscModelRegistration.serial==s.serial)gscModelRegistration.active=0;
++ return ok;
++}
++static void GscModelRegistrationCancel(void){gscModelRegistration.active=0;}
++static int GscModelRegistrationRead(uint64_t*serial,int*initial){
++ GscModelRegistrationScope s=gscModelRegistration;
++ if(!gscMapItems.selected){
++  if(s.active)return 0;*serial=0;*initial=gscTestItemInitialization;return 1;
++ }
++ if(s.active){if(!GscModelRegistrationCurrent(&s,0))return 0;*serial=s.serial;*initial=1;return 1;}
++ if(!gscMapItems.ready||!GscMapItemOwner(0))return 0;
++ *serial=0;*initial=0;return 1;
++}
++
++/* The immutable ready CAR registry is metadata. Adopt only the existing
++ * initialized empty journal and its exact CS marker; never create complete bits.
++ * Existing R121 profile/initial permission remains required in this stage. */
++static int GscItemMapBindingCurrent(const GscTestItemScene*l,int state){
++ GscItemMapBinding before=gscItemMapBinding;int now=level.time,busy=gscTestItemBusy,guard=weaponRegistrationGuard.active;
++ uint64_t operation=gscTestItem.operation_id,guardSerial=weaponRegistrationGuard.serial;
++ if(!GscItemMapBindingMatches(l)||(state!=GSC_SESSION_PREPARED&&state!=GSC_SESSION_RUNNING)||
++    !GscMapItemOwner(state==GSC_SESSION_PREPARED)||!GscItemMapBindingMatches(l)||
++    before.revision!=gscMapItems.registry.registryRevision||before.fingerprint!=gscMapItems.registry.descriptorFingerprint||
++    before.metadata!=gscMapItems.registry.metadataFingerprint||
++    !GscMapItemOwner(state==GSC_SESSION_PREPARED)||!CAR_Current(&gscMapItems.registry)||level.time!=now||
++    memcmp(&before,&gscItemMapBinding,sizeof(before)))return 0;
++ return GscItemMapBindingMatches(l)&&gscTestItem.owner_serial==l->owner_serial&&gscTestItem.owner_kind==l->owner_kind&&
++  !gscTestItem.failed&&!gscTestStopRequested&&!gscTestCompleted&&!level.restarted&&!level.spawning&&
++  gscTestItem.operation_id==operation&&gscTestItemBusy==busy&&weaponRegistrationGuard.active==guard&&
++  weaponRegistrationGuard.serial==guardSerial&&!weaponRegistrationGuard.cancelled;
++}
++static int GscItemMapBindingAdopt(void){
++ GscTestItemScene old=gscTestItem;GscItemMapBinding staged;int i,ok=0,now=level.time;
++ if(gscItemMapBindingBusy){gscItemMapBindingCancelled=1;return 0;}
++ if(gscItemMapBinding.active||gscItemMapBindingSerial==UINT64_MAX||gscTestItemBusy||weaponRegistrationGuard.active||
++    old.owner_kind!=C1_ITEM_OWNER_LEGACY||old.owner_serial||!old.marker_ready||old.failed||old.operation_id||
++    !gscMapItems.ready||gscMapItems.constructing||!GscMapItemOwner(1)||!GscTestItemCurrent(&old))return 0;
++ for(i=0;i<COD1_ITEM_COUNT;i++)if(old.registered[i]||old.complete[i])return 0;
++ gscItemMapBindingBusy=1;gscItemMapBindingCancelled=0;
++ memset(&staged,0,sizeof(staged));staged.session=old.session;staged.id=old.id;staged.mapEpoch=old.map_epoch;
++ staged.journalEpoch=old.epoch;staged.incarnation=old.incarnation;staged.moduleId=old.module_id;
++ staged.fingerprint=old.fingerprint;staged.revision=old.registry_revision;staged.metadata=gscMapItems.registry.metadataFingerprint;
++ if(!CAR_Current(&gscMapItems.registry)||staged.revision!=gscMapItems.registry.registryRevision||
++    staged.fingerprint!=gscMapItems.registry.descriptorFingerprint||!GscTestItemMarker(&old,0,0)||
++    !GscMapItemOwner(1)||gscMapItems.constructing||!gscMapItems.ready||
++    staged.metadata!=gscMapItems.registry.metadataFingerprint||
++    gscItemMapBindingCancelled||gscTestItemBusy||weaponRegistrationGuard.active||
++    memcmp(&old,&gscTestItem,sizeof(old))||!GscTestItemCurrent(&old)||
++    staged.revision!=gscMapItems.registry.registryRevision||staged.fingerprint!=gscMapItems.registry.descriptorFingerprint||
++    !GscMapItemOwner(1)||!CAR_Current(&gscMapItems.registry))goto done;
++ if(gscItemMapBindingCancelled||gscItemMapBinding.active||gscTestItemBusy||weaponRegistrationGuard.active||
++    level.time!=now||gscMapItems.constructing||!gscMapItems.ready||
++    staged.revision!=gscMapItems.registry.registryRevision||staged.fingerprint!=gscMapItems.registry.descriptorFingerprint||
++    staged.metadata!=gscMapItems.registry.metadataFingerprint||memcmp(&old,&gscTestItem,sizeof(old)))goto done;
++ /* No callback follows publication. There cannot be a valid prior public
++  * registration receipt: that reader requires RUNNING, adoption PREPARED. */
++ staged.serial=++gscItemMapBindingSerial;staged.active=1;staged.initialPhase=C1_ITEM_STARTUP_PREPARED;staged.startNow=now;gscItemMapBinding=staged;
++ gscTestItem.owner_kind=C1_ITEM_OWNER_MAP;gscTestItem.owner_serial=staged.serial;ok=1;
++done:gscItemMapBindingBusy=0;return ok;
++}
++
++
++/* Item initialization includes original script execution AND placed-weapon
++ * host registration after SessionStart. It is not the VM-only model window. */
++static int GscItemMapStartupSame(const GscItemMapBinding*b){
++ return b&&b->active&&b->initialPhase>=C1_ITEM_STARTUP_PREPARED&&b->initialPhase<=C1_ITEM_STARTUP_HOST&&
++  !memcmp(b,&gscItemMapBinding,sizeof(*b))&&GscItemMapBindingMatches(&gscTestItem)&&
++  gscTestBusy&&!gscTestStopRequested&&!gscTestCompleted&&!gscTestItem.failed&&!level.spawning&&!level.restarted&&
++  level.time==b->startNow&&b->mapEpoch==G_Cod1EntityMapEpoch()&&gscTestSession==b->session&&gscTestId==b->id&&gscTestMapEpoch==b->mapEpoch&&
++  gscMapItems.selected&&gscMapItems.ready&&!gscMapItems.constructing&&gscMapItems.session==b->session&&
++  gscMapItems.id==b->id&&gscMapItems.epoch==b->mapEpoch&&b->revision==gscMapItems.registry.registryRevision&&
++  b->fingerprint==gscMapItems.registry.descriptorFingerprint&&b->metadata==gscMapItems.registry.metadataFingerprint;
++}
++static int GscItemMapStartupState(const GscItemMapBinding*b,GscSessionSnapshot*out){
++ GscSessionSnapshot view;uint64_t op=gscTestItem.operation_id,serial=weaponRegistrationGuard.serial;
++ int busy=gscTestItemBusy,guard=weaponRegistrationGuard.active;
++ if(!GscItemMapStartupSame(b)||!GscVehicleMapCurrent(b->mapEpoch)||!GscTestModuleReadCurrent()||
++    !CAR_Current(&gscMapItems.registry)||!gsc_session_snapshot(b->session,&view)||view.session_id!=b->id||
++    !view.has_runtime||view.error[0]||!GscItemMapStartupSame(b)||gscTestItem.operation_id!=op||
++    gscTestItemBusy!=busy||weaponRegistrationGuard.active!=guard||weaponRegistrationGuard.serial!=serial||
++    weaponRegistrationGuard.cancelled)return 0;
++ *out=view;return 1;
++}
++static int GscItemMapStartupToken(uint64_t*out){
++ if(gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY){if(gscMapItems.selected||gscItemMapBinding.active)return 0;*out=0;return 1;}
++ if(!GscItemMapStartupSame(&gscItemMapBinding)||gscItemMapBinding.initialPhase!=C1_ITEM_STARTUP_PREPARED)return 0;
++ *out=gscItemMapBinding.serial;return 1;
++}
++static int GscItemMapStartupEnterVm(uint64_t token){
++ GscItemMapBinding b=gscItemMapBinding;GscSessionSnapshot s;
++ if(!token)return gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY&&!gscMapItems.selected&&!gscItemMapBinding.active;
++ if(gscTestItem.owner_kind!=C1_ITEM_OWNER_MAP||gscTestItem.owner_serial!=token||b.serial!=token)return 0;
++ if(b.initialPhase!=C1_ITEM_STARTUP_PREPARED||!GscItemMapStartupState(&b,&s)||
++    s.state!=GSC_SESSION_PREPARED||s.busy||s.active_threads)return 0;
++ gscItemMapBinding.initialPhase=C1_ITEM_STARTUP_VM;return 1;
++}
++static int GscItemMapStartupHost(uint64_t token){
++ GscItemMapBinding b=gscItemMapBinding;GscSessionSnapshot s;
++ if(!token)return gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY&&!gscMapItems.selected&&!gscItemMapBinding.active;
++ if(gscTestItem.owner_kind!=C1_ITEM_OWNER_MAP||gscTestItem.owner_serial!=token||b.serial!=token)return 0;
++ if(b.initialPhase!=C1_ITEM_STARTUP_VM||!GscItemMapStartupState(&b,&s)||s.busy||
++    (s.state!=GSC_SESSION_RUNNING&&s.state!=GSC_SESSION_COMPLETED)||
++    s.origin_host_ms!=b.startNow||s.last_host_ms!=b.startNow||s.logical_ms)return 0;
++ gscItemMapBinding.initialPhase=C1_ITEM_STARTUP_HOST;return 1;
++}
++static int GscItemMapStartupInitial(const GscTestItemScene*l){
++ GscItemMapBinding b=gscItemMapBinding;GscSessionSnapshot s;
++ if(!GscItemMapBindingMatches(l)||(b.initialPhase!=C1_ITEM_STARTUP_VM&&b.initialPhase!=C1_ITEM_STARTUP_HOST)||
++    !GscItemMapStartupState(&b,&s)||s.state!=GSC_SESSION_RUNNING||
++    s.busy!=(b.initialPhase==C1_ITEM_STARTUP_VM)||s.origin_host_ms!=b.startNow||
++    s.last_host_ms!=b.startNow||s.logical_ms)return 0;
++ return GscItemMapBindingMatches(l);
++}
++static int GscItemMapStartupClose(uint64_t token,int completed){
++ GscItemMapBinding b=gscItemMapBinding;GscSessionSnapshot s;int ok=1;
++ if(!token)return gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY&&!gscMapItems.selected&&!gscItemMapBinding.active;
++ if(gscTestItem.owner_kind!=C1_ITEM_OWNER_MAP||gscTestItem.owner_serial!=token||b.serial!=token)return 0;
++ if(completed)ok=b.initialPhase==C1_ITEM_STARTUP_HOST&&GscItemMapStartupState(&b,&s)&&!s.busy&&
++  (s.state==GSC_SESSION_RUNNING||s.state==GSC_SESSION_COMPLETED)&&s.origin_host_ms==b.startNow&&
++  s.last_host_ms==b.startNow&&!s.logical_ms;
++ if(gscItemMapBinding.serial!=b.serial||gscTestItem.owner_serial!=b.serial)return 0;
++ gscItemMapBinding.initialPhase=C1_ITEM_STARTUP_CLOSED;return ok;
++}
+diff --git a/src/game/gsc_host/g_cod1_turret_factory.inc b/src/game/gsc_host/g_cod1_turret_factory.inc
+--- a/src/game/gsc_host/g_cod1_turret_factory.inc
++++ b/src/game/gsc_host/g_cod1_turret_factory.inc
+@@ -10,60 +10,100 @@
+ #include "../cod1_precache.h"
+ typedef struct {
+  int present,committed,broken,definition,handler,due;
+- uint64_t serial,program,sessionId,itemEpoch,itemIncarnation;GscSession*session;GscEntityRef owner;
++ int frameStamped,frameNumber,frameTime,frameResult;
++ uint64_t serial,program,sessionId,itemEpoch,itemIncarnation,itemOwnerSerial;int itemOwnerKind;GscSession*session;GscEntityRef owner;
+  unsigned registry;const cwDef_t*resource;cwDef_t definitionBytes;
+  C1TS14Record record;C1TS14EntityProjection spawn;float controls[3];
+  /* Zero is the original constructor's no-model phase. A positive index
+   * owns registered resource + fields only; firstthink still needs a DObj. */
+- int modelIndex;const char*modelPath;char model[MAX_QPATH];
++ int modelIndex,dobj,freeing,modelChanging;const char*modelPath;char model[MAX_QPATH];
++ cod1DObjSummary_t topology;
+  cod1ModelResourceReference_t modelResource;
+ } GscTurretFactoryRow;
+ static GscTurretFactoryRow gscFactoryTurrets[C1TS14_CAPACITY];
+ static GscTurretFactoryRow gscFactoryTurretBefore[C1TS14_CAPACITY];
+ static gentity_t gscFactoryTurretBodies[C1TS14_CAPACITY];
+ static char gscFactoryTurretSounds[256][128];
+-static uint64_t gscFactoryTurretSerial;
++static uint64_t gscFactoryTurretSerial, gscFactoryTurretFrameFenceSerial;
+ static int gscFactoryTurretBusy,gscFactoryTurretCancelled;
+-int G_Cod1TurretFactoryPrivate(const void*p,size_t n){return C1TS14_Overlap(p,n,gscFactoryTurrets,sizeof(gscFactoryTurrets))||C1TS14_Overlap(p,n,gscFactoryTurretBefore,sizeof(gscFactoryTurretBefore))||C1TS14_Overlap(p,n,gscFactoryTurretBodies,sizeof(gscFactoryTurretBodies))||C1TS14_Overlap(p,n,gscFactoryTurretSounds,sizeof(gscFactoryTurretSounds))||C1TS14_Overlap(p,n,&gscFactoryTurretSerial,sizeof(gscFactoryTurretSerial))||C1TS14_Overlap(p,n,&gscFactoryTurretBusy,sizeof(gscFactoryTurretBusy))||C1TS14_Overlap(p,n,&gscFactoryTurretCancelled,sizeof(gscFactoryTurretCancelled));}
+-static int GscTurretFactoryPrivate(const void*p,size_t n){return G_Cod1TurretFactoryPrivate(p,n)||GscTurretPrecachePrivate(p,n);}
++int G_Cod1TurretFactoryPrivate(const void*p,size_t n){return C1TS14_Overlap(p,n,gscFactoryTurrets,sizeof(gscFactoryTurrets))||C1TS14_Overlap(p,n,gscFactoryTurretBefore,sizeof(gscFactoryTurretBefore))||C1TS14_Overlap(p,n,gscFactoryTurretBodies,sizeof(gscFactoryTurretBodies))||C1TS14_Overlap(p,n,gscFactoryTurretSounds,sizeof(gscFactoryTurretSounds))||C1TS14_Overlap(p,n,&gscFactoryTurretSerial,sizeof(gscFactoryTurretSerial))||C1TS14_Overlap(p,n,&gscFactoryTurretFrameFenceSerial,sizeof(gscFactoryTurretFrameFenceSerial))||C1TS14_Overlap(p,n,&gscFactoryTurretBusy,sizeof(gscFactoryTurretBusy))||C1TS14_Overlap(p,n,&gscFactoryTurretCancelled,sizeof(gscFactoryTurretCancelled));}
++static int GscTurretFactoryPrivate(const void*p,size_t n){return G_Cod1TurretFactoryPrivate(p,n)||GscTurretPrecachePrivate(p,n)||GscMapItemStorageProtected(p,n);}
+ static GscTurretFactoryRow*GscTurretFactoryFind(const GscEntityRef*ref){unsigned i;if(!ref)return NULL;for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present&&GscVehicleRef(ref,&gscFactoryTurrets[i].owner))return gscFactoryTurrets+i;return NULL;}
+ static int GscTurretFactoryModelBody(const GscTurretFactoryRow*r,const gentity_t*e){
+- if(!r->modelIndex)return !r->modelPath&&!r->model[0]&&!r->modelResource.scene&&!e->model&&!e->s.modelindex;
++ if(r->dobj&&(r->topology.version!=COD1_DOBJ_VERSION||r->topology.bytes!=sizeof(r->topology)||!r->topology.topologySerial||r->topology.modelCount!=1||!r->topology.boneCount||r->topology.boneCount>=128||r->topology.duplicateCount>=r->topology.boneCount||r->topology.skippedCount||(r->topology.classificationModelsMask&~1u)))return 0;
++ if(!r->modelIndex)return !r->dobj&&!r->modelPath&&!r->model[0]&&!r->modelResource.scene&&!e->model&&!e->s.modelindex;
+  return r->modelIndex>0&&r->modelIndex<MAX_MODELS&&r->modelPath&&e->model==r->modelPath&&e->s.modelindex==r->modelIndex&&
+   memchr(r->model,0,sizeof(r->model))&&!strcmp(e->model,r->model)&&r->modelResource.version==COD1_MODEL_RESOURCE_REFERENCE_VERSION&&
+   r->modelResource.bytes==sizeof(r->modelResource)&&r->modelResource.operation==COD1_MODEL_RESOURCE_QUERY&&!r->modelResource.reserved&&
+   r->modelResource.scene&&r->modelResource.slot>0&&r->modelResource.slot<=COD1_PRECACHE_MODELS&&
+   memchr(r->modelResource.name,0,sizeof(r->modelResource.name))&&!strcmp(r->modelResource.name,r->model);
+ }
+-static int GscTurretFactoryBody(const GscTurretFactoryRow*r){const gentity_t*e;
+- if(!r||!r->present||r->broken||!r->registry||r->registry!=CW_RegistryRevision()||CW_Get(r->definition)!=r->resource||memcmp(r->resource,&r->definitionBytes,sizeof(*r->resource))||!G_Cod1EntitySameAllocation(&r->owner)||r->itemEpoch!=gscTestItem.epoch||r->itemIncarnation!=gscTestItem.incarnation||r->session!=gscTestItem.session||r->sessionId!=gscTestItem.id||gscTestItem.failed||!gscTestItem.registered[r->definition+1]||!gscTestItem.complete[r->definition+1])return 0;
++/* Pure journal binding identity. Full callback-capable owner admission is
++ * performed by the operation before its final copied row/entity fences. */
++static int GscTurretFactoryJournalBody(const GscTurretFactoryRow*r){
++ return r&&r->itemOwnerKind==gscTestItem.owner_kind&&r->itemOwnerSerial==gscTestItem.owner_serial&&
++  r->owner.epoch==gscTestItem.map_epoch&&GscItemRegistrationOwnerIdentity(&gscTestItem);
++}
++static int GscTurretFactoryOperationBody(const GscTurretFactoryRow*r){const gentity_t*e;
++ if(!GscTurretFactoryJournalBody(r))return 0;
++ if(!r||!r->present||r->broken||r->freeing||!r->registry||r->registry!=CW_RegistryRevision()||CW_Get(r->definition)!=r->resource||memcmp(r->resource,&r->definitionBytes,sizeof(*r->resource))||!G_Cod1EntitySameAllocation(&r->owner)||r->itemEpoch!=gscTestItem.epoch||r->itemIncarnation!=gscTestItem.incarnation||r->session!=gscTestItem.session||r->sessionId!=gscTestItem.id||gscTestItem.failed||!gscTestItem.registered[r->definition+1]||!gscTestItem.complete[r->definition+1])return 0;
+  e=g_entities+r->owner.slot;
+  return e->classname&&!strcmp(e->classname,"misc_turret")&&!e->client&&!e->aiCharacter&&!e->item&&GscTurretFactoryModelBody(r,e)&&!e->r.bmodel&&!e->neverFree&&!e->touch&&!e->use&&!e->die&&!e->think&&!e->nextthink&&
+   e->s.eType==ET_GENERAL&&e->r.linked&&e->r.contents==r->spawn.contents&&(e->r.svFlags&SVF_USE_CURRENT_ORIGIN)&&!(e->r.svFlags&SVF_NOCLIENT)&&e->takedamage&&e->health==r->spawn.health&&e->damage==r->spawn.damage&&
+   e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_INTERPOLATE&&!e->s.loopSound&&
+   !memcmp(e->r.mins,r->spawn.mins,12)&&!memcmp(e->r.maxs,r->spawn.maxs,12)&&!memcmp(e->r.currentOrigin,r->spawn.origin,12)&&!memcmp(e->r.currentAngles,r->spawn.angles,12);
+ }
+-static int GscTurretFactoryThreadCurrent(const GscEntityRef*ref,uint64_t serial){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);return r&&r->committed&&r->serial==serial&&r->session==gscTestSession&&r->sessionId==gscTestId&&GscTurretFactoryBody(r);}
++/* A transitional body is usable only by its pinned model operation.
++ * Native threads/frames cannot acquire a certificate for that prefix. */
++static int GscTurretFactoryBody(const GscTurretFactoryRow*r){return r&&!r->modelChanging&&GscTurretFactoryOperationBody(r);}
++static int GscTurretFactoryThreadCurrent(const GscEntityRef*ref,uint64_t serial){
++ GscTurretFactoryRow*r=GscTurretFactoryFind(ref),saved;GscEntityRef wanted;gentity_t body;GscTestItemScene items;int now=level.time;
++ if(!r||!r->committed||r->serial!=serial||r->session!=gscTestSession||r->sessionId!=gscTestId||!GscTurretFactoryBody(r))return 0;
++ wanted=*ref;saved=*r;body=g_entities[saved.owner.slot];items=gscTestItem;
++ if(!GscTestItemCurrent(&items))return 0;
++ /* The owner call above may reenter. No external callbacks follow these
++  * intent, owner, copied row/entity and pure allocation/body checks. */
++ return level.time==now&&!memcmp(ref,&wanted,sizeof(wanted))&&
++  !memcmp(r,&saved,sizeof(saved))&&!memcmp(&gscTestItem,&items,sizeof(items))&&
++  r->session==gscTestSession&&r->sessionId==gscTestId&&GscTurretFactoryBody(r)&&
++  !memcmp(g_entities+saved.owner.slot,&body,sizeof(body));
++}
+ int G_Cod1TurretFactoryThreadRead(const GscEntityRef*ref,GscEntityExecutionCertificate*out){GscTurretFactoryRow*r;GscEntityExecutionCertificate c;
+  if(!ref||!out||GscTurretFactoryPrivate(ref,sizeof(*ref))||GscTurretFactoryPrivate(out,sizeof(*out))||C1TS14_Overlap(ref,sizeof(*ref),out,sizeof(*out)))return 0;
+  r=GscTurretFactoryFind(ref);if(!r||!GscTurretFactoryThreadCurrent(ref,r->serial))return 0;memset(&c,0,sizeof(c));c.owner=*ref;c.serial=r->serial;c.current=GscTurretFactoryThreadCurrent;*out=c;return 1;
+ }
+-int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*ref){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);if(r)memset(r,0,sizeof(*r));return 1;}
++static cod1SpatialActorKey_t GscTurretFactoryKey(const GscTurretFactoryRow*r){cod1SpatialActorKey_t k;memset(&k,0,sizeof(k));k.epoch=r->owner.epoch;k.slot=r->owner.slot;k.generation=r->owner.generation;k.lease=r->serial;return k;}
++static int GscTurretFactorySame(const GscTurretFactoryRow*r,const GscTurretFactoryRow*c){return r->present&&r->serial==c->serial&&GscVehicleRef(&r->owner,&c->owner);}
++static int GscTurretFactoryDObjCancel(const GscTurretFactoryRow*c){cod1DObjFree_t q;memset(&q,0,sizeof(q));q.version=COD1_DOBJ_VERSION;q.bytes=sizeof(q);q.key=GscTurretFactoryKey(c);return trap_Cod1DObjFree(&q);}
++static int GscTurretFactoryRelease(GscTurretFactoryRow*r){GscTurretFactoryRow c;int status;
++ if(!r||!r->present)return 1;if(r->freeing)return 0;c=*r;r->freeing=1;
++ if(c.dobj){status=GscTurretFactoryDObjCancel(&c);
++  if(!GscTurretFactorySame(r,&c))return status==COD1_DOBJ_OK||status==COD1_DOBJ_STALE;
++  if(status!=COD1_DOBJ_OK){r->freeing=0;r->broken=1;return 0;}}
++ memset(r,0,sizeof(*r));return 1;
++}
++int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*ref){return GscTurretFactoryRelease(GscTurretFactoryFind(ref));}
+ #include "g_cod1_turret_factory_model.inc"
+-static int GscTurretFactoryDestroy(GscTurretFactoryRow*r){GscEntityRef ref;if(!r||!r->present)return 1;ref=r->owner;memset(r,0,sizeof(*r));if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(g_entities+ref.slot);return !G_Cod1EntitySameAllocation(&ref);}
++static int GscTurretFactoryDestroy(GscTurretFactoryRow*r){GscEntityRef ref;if(!r||!r->present)return 1;ref=r->owner;if(!GscTurretFactoryRelease(r))return 0;if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(g_entities+ref.slot);return !G_Cod1EntitySameAllocation(&ref);}
+ int G_Cod1TurretFactoryMapCleanup(void){unsigned i;int ok=1;if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}for(i=0;i<C1TS14_CAPACITY;i++)if(!GscTurretFactoryDestroy(gscFactoryTurrets+i))ok=0;return ok;}
+ typedef struct {
+  GscTurretSpawnRequest q;const GscTurretSpawnRequest*borrowed;GscTestItemScene items;
+- GscTurretFactoryRow*row;GscEntityRef owner;uint64_t serial;int time,initialization;unsigned revision;
++ GscTurretFactoryRow*row;GscEntityRef owner;uint64_t serial;int time,initialization,initialPhase;unsigned revision;
+  const cwDef_t*definition;cwDef_t expectedDefinition;
+  char sounds[256][128];int(*current)(void*);void*context;
+ } GscTurretFactoryLease;
+ static int GscTurretFactoryDirect(const GscTurretFactoryLease*l){return gscFactoryTurretBusy&&!gscFactoryTurretCancelled&&!gscTestStopRequested&&!gscTestCompleted&&!level.spawning&&!level.restarted&&level.time==l->time&&
+- l->initialization==gscTestItemInitialization&&l->revision&&l->revision==CW_RegistryRevision()&&(!l->definition||!memcmp(l->definition,&l->expectedDefinition,sizeof(l->expectedDefinition)))&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&GscTestItemCurrent(&l->items)&&gscSoundEpoch==l->items.map_epoch&&!memcmp(l->sounds,gscSoundIndices,sizeof(l->sounds))&&
+- (!l->row||(l->row->present&&l->row->serial==l->serial&&GscVehicleRef(&l->row->owner,&l->owner)&&G_Cod1EntitySameAllocation(&l->owner)));}
++ l->initialization==GscItemRegistrationInitialFlag()&&(l->items.owner_kind!=C1_ITEM_OWNER_MAP||l->initialPhase==gscItemMapBinding.initialPhase)&&l->revision&&l->revision==CW_RegistryRevision()&&(!l->definition||!memcmp(l->definition,&l->expectedDefinition,sizeof(l->expectedDefinition)))&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&GscTestItemIdentity(&l->items)&&gscSoundEpoch==l->items.map_epoch&&!memcmp(l->sounds,gscSoundIndices,sizeof(l->sounds))&&
++ (!l->row||(l->row->present&&l->row->serial==l->serial&&GscVehicleRef(&l->row->owner,&l->owner)&&G_Cod1EntitySameAllocation(&l->owner)&&GscTurretFactoryJournalBody(l->row)&&l->row->itemEpoch==l->items.epoch&&l->row->itemIncarnation==l->items.incarnation&&l->row->session==l->items.session&&l->row->sessionId==l->items.id));}
++/* Callback-capable admission is separate from Direct and never follows the
++ * final copied row/entity fences. Late calls cannot open initialization. */
++static int GscTurretFactoryOwnerCurrent(const GscTurretFactoryLease*l){GscSessionClockR50 clock;
++ if(l->initialization)return GscTestItemTime(&l->items,l->q.now_ms)&&GscTurretFactoryDirect(l);
++ return GscTestItemCurrentClockChecked(&l->items,0,0,&clock)&&clock.state==GSC_SESSION_RUNNING&&clock.logical_ms==l->q.now_ms&&GscTurretFactoryDirect(l);
++}
+ static int GscTurretFactoryCurrent(GscTurretFactoryLease*l){GscTurretFactoryRow saved;gentity_t body;int row;
+  if(!GscTurretFactoryDirect(l))return 0;row=l->row!=NULL;if(row){saved=*l->row;body=g_entities[l->owner.slot];}
+- if(l->current(l->context)!=1||!GscTurretFactoryDirect(l))return 0;
++ if(!GscTurretFactoryOwnerCurrent(l)||l->current(l->context)!=1||!GscTurretFactoryOwnerCurrent(l)||!GscTurretFactoryDirect(l))return 0;
+  return !row||(!memcmp(&saved,l->row,sizeof(saved))&&!memcmp(&body,g_entities+l->owner.slot,sizeof(body)));
+ }
+ static int GscTurretFactorySoundGet(void*u,unsigned index,char*out,size_t cap){GscTurretFactoryLease*l=u;if(index<1||index>255||cap<128||!GscTurretFactoryCurrent(l))return 0;memcpy(out,gscSoundIndices[index],128);return 1;}
+@@ -72,7 +112,7 @@
+  GscTurretFactoryLease l;GscTurretFactoryRow*r=NULL,saved;GscEntityRef ref;gentity_t*e,savedBody;const cwDef_t*d;C1TS14Weapon weapon;C1TS14EntityInput initial;Cod1ScriptSoundOps sounds;GscPrecacheItemEvent registration;unsigned loop,stop;int index,i,ok=0;(void)u;
+  if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}
+  if(!input||!out||!current||(cap&&!error)||GscTurretFactoryPrivate(input,sizeof(*input))||GscTurretFactoryPrivate(out,sizeof(*out))||GscTurretFactoryPrivate(error,cap)||C1TS14_Overlap(input,sizeof(*input),out,sizeof(*out))||C1TS14_Overlap(input,sizeof(*input),error,cap)||C1TS14_Overlap(out,sizeof(*out),error,cap)||!input->program||!input->precache_operation||input->precache_operation==UINT64_MAX||!memchr(input->classname,0,128)||!memchr(input->weapon,0,128)||strcmp(input->classname,"misc_turret")||gscFactoryTurretSerial==UINT64_MAX)return 0;
+- memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;l.items=gscTestItem;l.time=level.time;l.initialization=gscTestItemInitialization;l.revision=CW_RegistryRevision();l.current=current;l.context=context;memcpy(l.sounds,gscSoundIndices,sizeof(l.sounds));
++ memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;l.items=gscTestItem;l.time=level.time;l.initialization=GscItemRegistrationInitialFlag();l.initialPhase=l.items.owner_kind==C1_ITEM_OWNER_MAP?gscItemMapBinding.initialPhase:0;l.revision=CW_RegistryRevision();l.current=current;l.context=context;memcpy(l.sounds,gscSoundIndices,sizeof(l.sounds));
+  l.definition=CW_Get(CW_Find(l.q.weapon));if(l.definition)l.expectedDefinition=*l.definition;
+  gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
+  if(!GscTurretFactoryCurrent(&l))goto done;
+@@ -80,18 +120,18 @@
+   * The VM cancellation ticket owns this exact allocation on later refusal. */
+  for(i=0;i<C1TS14_CAPACITY;i++)if(!gscFactoryTurrets[i].present){r=gscFactoryTurrets+i;break;}if(!r||!GscVehicleCreateEntity(&ref))goto done;
+  if(ref.epoch!=l.items.map_epoch||!G_Cod1EntitySameAllocation(&ref))goto done;
+- memset(r,0,sizeof(*r));r->present=1;r->owner=ref;r->serial=++gscFactoryTurretSerial;r->program=l.q.program;r->session=gscTestSession;r->sessionId=gscTestId;l.row=r;l.owner=ref;l.serial=r->serial;
++ memset(r,0,sizeof(*r));r->present=1;r->owner=ref;r->serial=++gscFactoryTurretSerial;r->program=l.q.program;r->session=l.items.session;r->sessionId=l.items.id;r->itemEpoch=l.items.epoch;r->itemIncarnation=l.items.incarnation;r->itemOwnerKind=l.items.owner_kind;r->itemOwnerSerial=l.items.owner_serial;l.row=r;l.owner=ref;l.serial=r->serial;
+  memset(out,0,sizeof(*out));out->operation=r->serial;out->program=r->program;out->entity=ref;
+  if(!GscTurretFactoryCurrent(&l))goto done;
+  index=CW_Find(l.q.weapon);d=CW_Get(index);if(!d||d!=l.definition||!*l.q.weapon||*CW_String(d,"script"))goto done;
+- if(!gscTestItemInitialization&&(!gscTestItem.registered[index+1]||!gscTestItem.complete[index+1]))goto done;
+- if(gscTestItemInitialization){saved=*r;savedBody=g_entities[ref.slot];memset(&registration,0,sizeof(registration));strcpy(registration.name,l.q.weapon);registration.operation_id=l.q.precache_operation;if(!GscTestItemPublish(NULL,gscTestId,l.q.now_ms,&registration,error,cap)||memcmp(&saved,r,sizeof(saved))||memcmp(&savedBody,g_entities+ref.slot,sizeof(savedBody))||!GscTurretFactoryCurrent(&l))goto done;}
++ if(!l.initialization&&(!gscTestItem.registered[index+1]||!gscTestItem.complete[index+1]))goto done;
++ if(l.initialization){saved=*r;savedBody=g_entities[ref.slot];memset(&registration,0,sizeof(registration));strcpy(registration.name,l.q.weapon);registration.operation_id=l.q.precache_operation;if(!GscTestItemPublish(NULL,l.items.id,l.q.now_ms,&registration,error,cap)||memcmp(&saved,r,sizeof(saved))||memcmp(&savedBody,g_entities+ref.slot,sizeof(savedBody))||!GscTurretFactoryCurrent(&l))goto done;}
+  if(!gscTestItem.registered[index+1]||!gscTestItem.complete[index+1])goto done;
+  memset(&sounds,0,sizeof(sounds));sounds.user=&l;sounds.get_index=GscTurretFactorySoundGet;sounds.set_index=GscTurretFactorySoundSet;
+  if(Cod1ScriptSoundIndex(&sounds,CW_String(d,"loopFireSound"),&loop)!=COD1_SS_OK||Cod1ScriptSoundIndex(&sounds,CW_String(d,"stopFireSound"),&stop)!=COD1_SS_OK||!GscTurretFactoryCurrent(&l)||!C1TSR14_Defaults(d,(unsigned)index+1,loop,stop,&weapon))goto done;
+  memset(&initial,0,sizeof(initial));initial.time=level.time;memcpy(initial.origin,l.q.origin,12);
+  if(!C1TS14_Construct(&weapon,&initial,&r->record,&r->spawn)||!GscTurretFactoryCurrent(&l))goto done;
+- r->definition=index;r->resource=d;r->definitionBytes=*d;r->registry=l.revision;r->itemEpoch=gscTestItem.epoch;r->itemIncarnation=gscTestItem.incarnation;r->handler=r->spawn.handler;r->due=r->spawn.nextThink;
++ r->definition=index;r->resource=d;r->definitionBytes=*d;r->registry=l.revision;r->handler=r->spawn.handler;r->due=r->spawn.nextThink;
+  e=g_entities+ref.slot;e->classname=G_NewString(l.q.classname);if(!GscTurretFactoryCurrent(&l))goto done;
+  e->s.eType=ET_GENERAL;e->s.groundEntityNum=ENTITYNUM_NONE;e->takedamage=qtrue;e->health=r->spawn.health;e->damage=r->spawn.damage;
+  e->r.contents=r->spawn.contents;e->r.svFlags|=SVF_USE_CURRENT_ORIGIN;e->r.svFlags&=~SVF_NOCLIENT;VectorCopy(r->spawn.mins,e->r.mins);VectorCopy(r->spawn.maxs,e->r.maxs);
+@@ -101,14 +141,23 @@
+ }
+ /* A currentness callback cannot silently alter another row of this pool.
+  * Scratch belongs to the same nonreentrant scope and never to a stack frame. */
+-static int GscTurretFactoryFrameFence(int now,int(*current)(void*),void*context){unsigned i;uint64_t epoch=G_Cod1EntityMapEpoch(),id=gscTestId;GscSession*session=gscTestSession;int initial=gscTestItemInitialization;
+- if(!gscFactoryTurretBusy||gscFactoryTurretCancelled||!current||!epoch||now!=level.time||level.spawning||level.restarted||gscTestStopRequested||gscTestCompleted||gscSoundEpoch!=epoch)return 0;
++static int GscTurretFactoryFrameCopiesCurrent(uint64_t serial){unsigned i;
++ if(!serial||serial!=gscFactoryTurretFrameFenceSerial||memcmp(gscFactoryTurretBefore,gscFactoryTurrets,sizeof(gscFactoryTurrets))||memcmp(gscFactoryTurretSounds,gscSoundIndices,sizeof(gscSoundIndices)))return 0;
++ for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present&&(!GscTurretFactoryBody(gscFactoryTurrets+i)||memcmp(gscFactoryTurretBodies+i,g_entities+gscFactoryTurrets[i].owner.slot,sizeof(gentity_t))))return 0;
++ return 1;
++}
++static int GscTurretFactoryFrameFence(int now,int(*current)(void*),void*context){unsigned i;uint64_t epoch=G_Cod1EntityMapEpoch(),id=gscTestId;GscSession*session=gscTestSession;GscTestItemScene items=gscTestItem;GscSessionClockR50 firstClock,lastClock;uint64_t frameSerial;int initial=GscItemRegistrationInitialFlag(),phase=items.owner_kind==C1_ITEM_OWNER_MAP?gscItemMapBinding.initialPhase:0;
++ if(!gscFactoryTurretBusy||gscFactoryTurretCancelled||!current||!epoch||now!=level.time||level.spawning||level.restarted||gscTestStopRequested||gscTestCompleted||gscSoundEpoch!=epoch||!GscTestItemIdentity(&items))return 0;
++ if(gscFactoryTurretFrameFenceSerial==UINT64_MAX)return 0;
++ frameSerial=++gscFactoryTurretFrameFenceSerial;
+  for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present){if(!GscTurretFactoryBody(gscFactoryTurrets+i))return 0;gscFactoryTurretBodies[i]=g_entities[gscFactoryTurrets[i].owner.slot];}
+  memcpy(gscFactoryTurretBefore,gscFactoryTurrets,sizeof(gscFactoryTurrets));memcpy(gscFactoryTurretSounds,gscSoundIndices,sizeof(gscSoundIndices));
+- if(current(context)!=1||!gscFactoryTurretBusy||gscFactoryTurretCancelled||G_Cod1EntityMapEpoch()!=epoch||now!=level.time||level.spawning||level.restarted||gscTestStopRequested||gscTestCompleted||gscTestId!=id||gscTestSession!=session||gscTestItemInitialization!=initial||gscSoundEpoch!=epoch||memcmp(gscFactoryTurretBefore,gscFactoryTurrets,sizeof(gscFactoryTurrets))||memcmp(gscFactoryTurretSounds,gscSoundIndices,sizeof(gscSoundIndices)))return 0;
+- for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present&&(!GscTurretFactoryBody(gscFactoryTurrets+i)||memcmp(gscFactoryTurretBodies+i,g_entities+gscFactoryTurrets[i].owner.slot,sizeof(gentity_t))))return 0;
+- return 1;
+-}
++ if(!GscTestItemCurrentClockChecked(&items,0,0,&firstClock)||firstClock.state!=GSC_SESSION_RUNNING||current(context)!=1||!GscTestItemCurrentClockChecked(&items,0,0,&lastClock)||lastClock.state!=GSC_SESSION_RUNNING||lastClock.logical_ms!=firstClock.logical_ms||
++  !gscFactoryTurretBusy||gscFactoryTurretCancelled||G_Cod1EntityMapEpoch()!=epoch||now!=level.time||level.spawning||level.restarted||gscTestStopRequested||gscTestCompleted||gscTestId!=id||gscTestSession!=session||GscItemRegistrationInitialFlag()!=initial||(items.owner_kind==C1_ITEM_OWNER_MAP&&gscItemMapBinding.initialPhase!=phase)||!GscTestItemIdentity(&items)||gscSoundEpoch!=epoch)return 0;
++ return GscTurretFactoryFrameCopiesCurrent(frameSerial);
++}
++#include "g_cod1_turret_factory_pose.inc"
++
+ static int GscTurretFactoryFinish(void*u,const GscTurretSpawnTicket*input,int commit,char*error,size_t cap,int(*current)(void*),void*context){GscTurretFactoryRow*r;GscTurretSpawnTicket ticket;int ok;(void)u;(void)error;(void)cap;
+  if(!input||(commit!=0&&commit!=1)||!input->operation||gscFactoryTurretBusy||GscTurretFactoryPrivate(input,sizeof(*input))||GscTurretFactoryPrivate(error,cap)||C1TS14_Overlap(input,sizeof(*input),error,cap))return 0;ticket=*input;r=GscTurretFactoryFind(&ticket.entity);
+  if(!r)return !commit;if(r->serial!=ticket.operation||r->program!=ticket.program)return 0;
+@@ -118,19 +167,36 @@
+  r->committed=1;G_Printf("[turret factory] committed slot=%u weapon=%s due=%d model=none\n",r->owner.slot,r->resource->name,r->due);return 1;
+ }
+ static const GscTurretSpawnHost gscTurretFactoryHost={NULL,GscTurretFactoryPrepare,GscTurretFactoryFinish};
+-static int GscTurretFactoryFrames(int now,int(*current)(void*),void*context){unsigned i;int next,handler,status,ok=0;C1TS14Record record;C1TU14Projection projection;
++/* Native22960 ->20CA0 has no model/pose/resource call in the ordinary
++ * no-client/no-Actor/no-target path. C1TU owns the already qualified math.
++ * Audio/state-notify effects still require their real consumer: strict HOLD.
++ * The row and model are validated by FrameRow and enclosing frame fences. */
++static int GscTurretFactoryQuietModelSteady(GscTurretFactoryRow*r,int now){
++ const gentity_t*entity=g_entities+r->owner.slot;C1TS14Record record;C1TU14Projection projection;
++ if(r->handler!=12||!r->modelIndex||!r->dobj||entity->tagParent||entity->physicsObject||
++    !C1TU14_Update(&r->record,r->controls,now,&record,&projection)||
++    projection.loopSound||projection.stopEventSound||projection.notifyStateChange)return 0;
++ r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;return 1;
++}
++static int GscTurretFactoryFrameRow(GscTurretFactoryRow*r,int now,int(*current)(void*),void*context){
++ int next,handler,status;C1TS14Record record;C1TU14Projection projection;
++ if(!r->present)return 1;
++ if(!r->committed||r->session!=gscTestSession||r->sessionId!=gscTestId||!GscTurretFactoryBody(r))return 0;
++ status=C1TI14_Schedule(now,r->due,r->handler,&next,&handler);if(status<0)return 0;if(!status)return 1;
++ if(r->modelIndex){
++  if(!r->dobj)return 0;
++  if(r->handler==13)return GscTurretFactoryFirstThink(r,now,current,context);
++  return GscTurretFactoryQuietModelSteady(r,now);
++ }
++ if(r->handler==13){r->due=next;r->handler=handler;G_Printf("[turret factory] firstthink slot=%u tick=%d missing_model_tags=1 next=%d\n",r->owner.slot,now,next);return 1;}
++ if(!C1TU14_Update(&r->record,r->controls,now,&record,&projection)||projection.stopEventSound||projection.notifyStateChange||projection.loopSound)return 0;
++ r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;r->handler=handler;return 1;
++}
++static int GscTurretFactoryFrames(int now,int(*current)(void*),void*context){unsigned i;int ok=0;
+  if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}if(!current)return 0;gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
+  if(!GscTurretFactoryFrameFence(now,current,context))goto done;
+- for(i=0;i<C1TS14_CAPACITY;i++){GscTurretFactoryRow*r=gscFactoryTurrets+i;if(!r->present)continue;
+-  if(!r->committed||r->session!=gscTestSession||r->sessionId!=gscTestId||!GscTurretFactoryBody(r))goto done;
+-  status=C1TI14_Schedule(now,r->due,r->handler,&next,&handler);if(status<0)goto done;if(!status)continue;
+-  /* A registered model is not evidence that native tag/pose work ran. Do
+-   * not silently take the missing-model branch or advance its schedule. */
+-  if(r->modelIndex)goto done;
+-  if(r->handler==13){/* No DObj/model: both native tag lookups are absent. */r->due=next;r->handler=handler;G_Printf("[turret factory] firstthink slot=%u tick=%d missing_model_tags=1 next=%d\n",r->owner.slot,now,next);continue;}
+-  if(!C1TU14_Update(&r->record,r->controls,now,&record,&projection)||projection.stopEventSound||projection.notifyStateChange||projection.loopSound)goto done;
+-  r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;r->handler=handler;
+- }
++ for(i=0;i<C1TS14_CAPACITY;i++)if(!GscTurretFactoryFrameRow(gscFactoryTurrets+i,now,current,context))goto done;
+  ok=GscTurretFactoryFrameFence(now,current,context);
+ done:gscFactoryTurretBusy=0;return ok;
+ }
++#include "g_cod1_turret_factory_entity.inc"
+diff --git a/src/game/gsc_host/g_cod1_turret_factory_model.inc b/src/game/gsc_host/g_cod1_turret_factory_model.inc
+--- a/src/game/gsc_host/g_cod1_turret_factory_model.inc
++++ b/src/game/gsc_host/g_cod1_turret_factory_model.inc
+@@ -4,57 +4,118 @@
+  * adopts its name/index; a configstring alone is never resource authority. */
+ typedef struct {
+  GscTurretFactoryRow*row;GscTurretFactoryRow before;gentity_t body;
+- GscTestItemScene items;int time,initialization;
++ GscTestItemScene items;int time,initialization,independent;uint64_t registrationSerial;
+ } GscTurretFactoryModelLease;
+ static int GscTurretFactoryModelCurrent(const GscTurretFactoryModelLease*l){
+- return gscFactoryTurretBusy&&!gscFactoryTurretCancelled&&!gscTestStopRequested&&!gscTestCompleted&&
+-  !level.spawning&&!level.restarted&&level.time==l->time&&gscTestItemInitialization==l->initialization&&
++ GscModelRegistrationScope registration;GscSessionSnapshot view;uint64_t serial;int initial;
++ if(!l)return 0;registration=gscModelRegistration;
++ /* Both reads can call map/module/resource owners. Their callbacks precede
++  * the final copied row/entity and model-window fences, never follow them. */
++ if(l->independent!=!!gscMapItems.selected||!GscModelRegistrationRead(&serial,&initial)||
++  serial!=l->registrationSerial||initial!=l->initialization||!GscTestItemCurrent(&l->items))return 0;
++ /* The Session snapshot and this shared view predicate only read memory;
++  * no map/module/resource callback can run after this phase check. */
++ if(l->independent&&l->registrationSerial&&(!gsc_session_snapshot(registration.session,&view)||
++  !GscModelRegistrationViewCurrent(&registration,&view,0)))return 0;
++ return l->independent==!!gscMapItems.selected&&!memcmp(&registration,&gscModelRegistration,sizeof(registration))&&
++  (l->independent?(!l->registrationSerial||GscModelRegistrationIdentity(&registration)):l->initialization==gscTestItemInitialization)&&
++  gscFactoryTurretBusy&&!gscFactoryTurretCancelled&&!gscTestStopRequested&&!gscTestCompleted&&
++  !level.spawning&&!level.restarted&&level.time==l->time&&
+   l->before.session==gscTestSession&&l->before.sessionId==gscTestId&&
+   G_Cod1EntitySameAllocation(&l->before.owner)&&!memcmp(l->row,&l->before,sizeof(l->before))&&
+   !memcmp(g_entities+l->before.owner.slot,&l->body,sizeof(l->body))&&
+-  !memcmp(&gscTestItem,&l->items,sizeof(l->items))&&GscTestItemCurrent(&l->items)&&GscTurretFactoryBody(l->row);
++  !memcmp(&gscTestItem,&l->items,sizeof(l->items))&&GscTurretFactoryOperationBody(l->row);
+ }
+ static int GscTurretFactoryModelReference(const cod1ModelResourceReference_t*r,const char*name,int slot){
+  return r->version==COD1_MODEL_RESOURCE_REFERENCE_VERSION&&r->bytes==sizeof(*r)&&r->operation==COD1_MODEL_RESOURCE_QUERY&&
+   !r->reserved&&r->scene&&r->slot>0&&r->slot<=COD1_PRECACHE_MODELS&&(!slot||r->slot==(unsigned)slot)&&
+   memchr(r->name,0,sizeof(r->name))&&!strcmp(r->name,name);
+ }
++
++/* GAME32C70/448F0: resolve -> publish model byte -> safe old DObj free ->
++ * construct (even the same model), then link. Empty string clears the model.
++ * Early resolution errors retain the old object; a later strict port error
++ * retains the native committed field prefix and latches a broken owner.
++ * This is not a rollback transaction or a current-pose receipt. */
++static void GscTurretFactoryModelPrefix(GscTurretFactoryModelLease*l,int index,const char*path,const char*name,const cod1ModelResourceReference_t*resource){
++ GscTurretFactoryRow*r=l->row;gentity_t*e=g_entities+l->before.owner.slot;
++ r->modelChanging=l->before.modelChanging=1;
++ r->modelIndex=l->before.modelIndex=index;r->modelPath=l->before.modelPath=path;
++ memset(r->model,0,sizeof(r->model));memset(l->before.model,0,sizeof(l->before.model));if(index){strcpy(r->model,name);strcpy(l->before.model,name);}
++ r->modelResource=l->before.modelResource=*resource;
++ r->dobj=l->before.dobj=0;memset(&r->topology,0,sizeof(r->topology));memset(&l->before.topology,0,sizeof(l->before.topology));
++ e->model=l->body.model=(char*)path;e->s.modelindex=l->body.s.modelindex=index;
++}
+ int G_Cod1TurretFactorySetModel(const GscEntityRef*ref,const char*input,char*error,size_t cap){
+  GscTurretFactoryRow*r;GscTurretFactoryModelLease l;cod1ModelPrecache_t load;
+- cod1ModelResourceReference_t query,resource,validate,expected,result;const char*path=NULL;char name[MAX_QPATH];int status,index,slot=0,ok=0;
+- if(!ref||GscTurretFactoryPrivate(ref,sizeof(*ref)))return 0;
+- r=GscTurretFactoryFind(ref);if(!r)return -1;
++ cod1ModelResourceReference_t query,resource,validate,expected,result;const char*path=NULL;char name[MAX_QPATH];
++ int status,index=0,slot=0,ok=0,attempted=0,prefix=0,oldHeld=0;cod1DObjSummary_t oldTopology;
++ cod1DObjBuild_t build,original;cod1DObjSummary_t topology;cod1DObjQuery_t read,readOriginal;cod1DObjQueryResult_t queried;
++ if(!ref||GscTurretFactoryPrivate(ref,sizeof(*ref)))return 0;r=GscTurretFactoryFind(ref);if(!r)return -1;
+  if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}
+  if(!input||(cap&&!error)||GscTurretFactoryPrivate(input,MAX_QPATH)||GscTurretFactoryPrivate(error,cap)||
+   C1TS14_Overlap(input,MAX_QPATH,error,cap)||C1TS14_Overlap(ref,sizeof(*ref),error,cap)||
+-  !Cod1PrecacheName(input,1)||strncmp(input,"xmodel/",7)||strchr(input,'\\')||
+-  !r->committed||!GscTurretFactoryBody(r))return 0;
+- memset(name,0,sizeof(name));strcpy(name,input);
+- memset(&l,0,sizeof(l));l.row=r;l.before=*r;l.body=g_entities[ref->slot];l.items=gscTestItem;l.time=level.time;l.initialization=gscTestItemInitialization;
+- gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
++  (*input&&(!Cod1PrecacheName(input,1)||Q_stricmpn(input,"xmodel/",7)||strchr(input,92)))||
++  !r->committed||!GscTurretFactoryBody(r)||g_entities[ref->slot].r.linkcount==2147483647)return 0;
++ memset(name,0,sizeof(name));strcpy(name,input);memset(&resource,0,sizeof(resource));memset(&topology,0,sizeof(topology));
++ memset(&l,0,sizeof(l));l.row=r;l.before=*r;l.body=g_entities[ref->slot];l.items=gscTestItem;l.time=level.time;l.independent=!!gscMapItems.selected;if(!GscModelRegistrationRead(&l.registrationSerial,&l.initialization))return 0;
++ oldHeld=r->dobj;oldTopology=r->topology;gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
+  if(!GscTurretFactoryModelCurrent(&l))goto done;
+- memset(&query,0,sizeof(query));query.version=COD1_MODEL_RESOURCE_REFERENCE_VERSION;query.bytes=sizeof(query);query.operation=COD1_MODEL_RESOURCE_QUERY;strcpy(query.name,name);
+- memset(&resource,0,sizeof(resource));status=trap_Cod1ModelResourceReference(&query,&resource);
++ if(*name){
++  /* Registration is an owned startup capability, never implied by a resource
++   * miss. Late calls may only use the first-gap native registered namespace. */
++  index=G_Cod1ScriptModelFind(name,&path);
++  if(!GscTurretFactoryModelCurrent(&l)||index<0||index>=MAX_MODELS)goto done;
++  if(index){if(!path||Q_stricmpn(name,path,MAX_QPATH))goto done;strcpy(name,path);}
++  else if(!l.initialization||strncmp(name,"xmodel/",7))goto done;
++  memset(&query,0,sizeof(query));query.version=COD1_MODEL_RESOURCE_REFERENCE_VERSION;query.bytes=sizeof(query);query.operation=COD1_MODEL_RESOURCE_QUERY;strcpy(query.name,name);
++  memset(&resource,0,sizeof(resource));status=trap_Cod1ModelResourceReference(&query,&resource);if(!GscTurretFactoryModelCurrent(&l))goto done;
++  if(status==COD1_PRECACHE_UNAVAILABLE){
++   if(!l.initialization||index)goto done;
++   memset(&load,0,sizeof(load));load.version=COD1_PRECACHE_VERSION;load.bytes=sizeof(load);strcpy(load.name,name);
++   slot=trap_Cod1ModelPrecache(&load);if(!GscTurretFactoryModelCurrent(&l)||slot<=0||slot>COD1_PRECACHE_MODELS)goto done;
++   query.slot=(unsigned)slot;memset(&resource,0,sizeof(resource));status=trap_Cod1ModelResourceReference(&query,&resource);if(!GscTurretFactoryModelCurrent(&l))goto done;
++  }
++  if(status!=1||!GscTurretFactoryModelReference(&resource,name,slot))goto done;
++  if(index){int found=G_Cod1ScriptModelFind(name,&path);if(found!=index)goto done;}
++  else index=G_Cod1ScriptModelResolve(name,&path);
++  if(!GscTurretFactoryModelCurrent(&l)||index<=0||index>=MAX_MODELS||!path||strcmp(path,name))goto done;
++  validate=resource;validate.operation=COD1_MODEL_RESOURCE_VALIDATE;expected=validate;memset(&result,0,sizeof(result));
++  if(trap_Cod1ModelResourceReference(&validate,&result)!=1||memcmp(&validate,&result,sizeof(result))||memcmp(&validate,&expected,sizeof(expected))||!GscTurretFactoryModelCurrent(&l)||strcmp(path,name))goto done;
++ }
++ /* Transfer any old cleanup receipt to this pinned operation. Deletion in a
++  * free callback may retire the row without recursively freeing that receipt. */
++ GscTurretFactoryModelPrefix(&l,index,path,name,&resource);prefix=1;
++ if(oldHeld){
++  status=GscTurretFactoryDObjCancel(&l.before);
++  if(status==COD1_DOBJ_OK||status==COD1_DOBJ_STALE)oldHeld=0;
++  if(status!=COD1_DOBJ_OK||!GscTurretFactoryModelCurrent(&l))goto done;
++ }
++ if(*name){
++  memset(&build,0,sizeof(build));build.version=COD1_DOBJ_FACTORY_BUILD_VERSION;build.bytes=sizeof(build);build.key=GscTurretFactoryKey(&l.before);build.modelCount=1;strcpy(build.models[0].model,name);original=build;
++  status=trap_Cod1DObjBuild(&build,&topology);attempted=status==COD1_DOBJ_OK;
++  if(status!=COD1_DOBJ_OK||memcmp(&build,&original,sizeof(build))||!GscTurretFactoryModelCurrent(&l)||
++   topology.version!=COD1_DOBJ_VERSION||topology.bytes!=sizeof(topology)||!topology.topologySerial||topology.modelCount!=1||
++   !topology.boneCount||topology.boneCount>=128||topology.duplicateCount>=topology.boneCount||topology.skippedCount||(topology.classificationModelsMask&~1u))goto done;
++  memset(&read,0,sizeof(read));read.version=COD1_DOBJ_QUERY_VERSION;read.bytes=sizeof(read);read.key=original.key;read.topologySerial=topology.topologySerial;read.phase=COD1_DOBJ_QUERY_MODEL;readOriginal=read;memset(&queried,0,sizeof(queried));
++  status=trap_Cod1DObjQuery(&read,&queried);
++  if(status!=COD1_DOBJ_OK||memcmp(&read,&readOriginal,sizeof(read))||!GscTurretFactoryModelCurrent(&l)||
++   queried.version!=COD1_DOBJ_QUERY_VERSION||queried.bytes!=sizeof(queried)||queried.topologySerial!=topology.topologySerial||queried.modelCount!=1||queried.boneCount!=topology.boneCount||queried.boneIndex!=-1||!memchr(queried.model,0,sizeof(queried.model))||strcmp(queried.model,name))goto done;
++  result=expected;status=trap_Cod1ModelResourceReference(&validate,&result);
++  if(status!=1||memcmp(&validate,&expected,sizeof(expected))||memcmp(&result,&expected,sizeof(expected))||!GscTurretFactoryModelCurrent(&l)||strcmp(path,name))goto done;
++  r->dobj=l.before.dobj=1;r->topology=l.before.topology=topology;
++ }
++ l.body.r.linkcount++;trap_LinkEntity(g_entities+l.before.owner.slot);
+  if(!GscTurretFactoryModelCurrent(&l))goto done;
+- if(status==COD1_PRECACHE_UNAVAILABLE){
+-  memset(&load,0,sizeof(load));load.version=COD1_PRECACHE_VERSION;load.bytes=sizeof(load);strcpy(load.name,name);
+-  slot=trap_Cod1ModelPrecache(&load);if(!GscTurretFactoryModelCurrent(&l)||slot<=0||slot>COD1_PRECACHE_MODELS)goto done;
+-  query.slot=(unsigned)slot;memset(&resource,0,sizeof(resource));status=trap_Cod1ModelResourceReference(&query,&resource);
+-  if(!GscTurretFactoryModelCurrent(&l))goto done;
+- }
+- if(status!=1||!GscTurretFactoryModelReference(&resource,name,slot))goto done;
+- index=G_Cod1ScriptModelResolve(name,&path);
+- if(!GscTurretFactoryModelCurrent(&l)||index<=0||index>=MAX_MODELS||!path||strcmp(path,name))goto done;
+- validate=resource;validate.operation=COD1_MODEL_RESOURCE_VALIDATE;expected=validate;memset(&result,0,sizeof(result));
+- if(trap_Cod1ModelResourceReference(&validate,&result)!=1||memcmp(&validate,&result,sizeof(result))||
+-  memcmp(&validate,&expected,sizeof(expected))||
+-  !GscTurretFactoryModelCurrent(&l)||strcmp(path,name))goto done;
+- /* No external work after this point. Resource and entity publication use
+-  * copied values; retirement can never redirect this write to a new slot. */
+- r->modelIndex=index;r->modelPath=path;strcpy(r->model,name);r->modelResource=resource;
+- g_entities[ref->slot].model=(char*)path;g_entities[ref->slot].s.modelindex=index;ok=1;
++ r->modelChanging=0;ok=GscTurretFactoryBody(r);
+ done:
++ if(!ok&&attempted){status=GscTurretFactoryDObjCancel(&l.before);if(status!=COD1_DOBJ_OK&&status!=COD1_DOBJ_STALE){
++  if(GscTurretFactorySame(r,&l.before)){r->broken=1;r->dobj=1;memset(&r->topology,0,sizeof(r->topology));}
++  else G_Error("turret new DObj cleanup could not be certified");
++ }else if(GscTurretFactorySame(r,&l.before)){r->dobj=0;memset(&r->topology,0,sizeof(r->topology));}}
++ if(!ok&&prefix&&GscTurretFactorySame(r,&l.before)){r->modelChanging=0;r->broken=1;if(oldHeld){r->dobj=1;r->topology=oldTopology;}}
++ else if(!ok&&prefix&&oldHeld)G_Error("turret old DObj cleanup could not be certified");
+  gscFactoryTurretBusy=0;
+- if(!ok)GscTestError(error,cap,"turret model registration resource/owner/phase boundary refused");
++ if(!ok)GscTestError(error,cap,prefix?"turret model prefix committed; reset/rebuild/link ownership failed":"turret model lookup/resource/owner refused before publication");
+  return ok;
+ }
+diff --git a/src/game/gsc_host/g_cod1_weapon_registration.inc b/src/game/gsc_host/g_cod1_weapon_registration.inc
+--- a/src/game/gsc_host/g_cod1_weapon_registration.inc
++++ b/src/game/gsc_host/g_cod1_weapon_registration.inc
+@@ -80,6 +80,10 @@
+ static int WeaponRegistrationMarker(const WeaponRegistrationLease *lease) {
+     static const unsigned keys[6]={C1CP47_F_ENABLE,C1CP47_F_MODE,C1CP47_K_SAVE,C1CP47_F_ENABLE,C1CP47_K_SAVE,C1CP47_F_MODE};
+     int values[6]={1,lease->scene.mode,0,1,0,lease->scene.mode},i,value;char text[MAX_STRING_CHARS];
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    if(lease->scene.owner_kind==C1_ITEM_OWNER_MAP)return WeaponRegistrationScope(lease)&&
++        GscTestItemMarker(&lease->scene,lease->logical_ms,0)&&WeaponRegistrationScope(lease);
++#endif
+     for(i=0;i<6;++i) {
+         if(!WeaponRegistrationScope(lease))return 0;
+         value=GscConfigInteger47(keys[i]);
+diff --git a/src/server/sv_cod1_dobj.inc b/src/server/sv_cod1_dobj.inc
+--- a/src/server/sv_cod1_dobj.inc
++++ b/src/server/sv_cod1_dobj.inc
+@@ -9,6 +9,8 @@
+ static uint64_t cod1DObjTopologySerial;
+ static int cod1DObjBuildBusy, cod1DObjBuildCancelled;
+ static cod1SpatialActorKey_t cod1DObjPendingKey;
++static int cod1DObjFactoryBuild;
++static sharedEntity_t cod1DObjFactoryBody;
+ 
+ static void CD_Mutated(void) {
+     if (cod1DObjMutation != UINT64_MAX) ++cod1DObjMutation;
+@@ -88,12 +90,37 @@
+     return COD1_DOBJ_OK;
+ }
+ 
++/* Constructed native turret projection, not a class/Actor admission. The
++ * trusted GAME caller authenticates its private factory row; ENGINE verifies
++ * this exact visible/linked physical subset and keeps every body byte stable
++ * across resource callbacks. It never rewrites collision/visibility/linkage. */
++static int CD_FactoryBody(const sharedEntity_t*e){
++ static const float mins[3]={-32,-32,0},maxs[3]={32,32,56};unsigned i;uint32_t bits;
++ if(!e||e->r.bmodel||!e->r.linked||e->r.contents!=0x200004||e->s.solid||e->s.eType!=0||e->s.density||e->s.loopSound||
++  !(e->r.svFlags&SVF_USE_CURRENT_ORIGIN)||(e->r.svFlags&(SVF_NOCLIENT|SVF_BOT|SVF_CASTAI))||
++  e->s.pos.trType!=TR_STATIONARY||e->s.apos.trType!=TR_INTERPOLATE||
++  memcmp(e->r.mins,mins,12)||memcmp(e->r.maxs,maxs,12))return 0;
++ for(i=0;i<3;i++){memcpy(&bits,e->r.currentOrigin+i,4);if((bits&0x7fffffffu)>0x49742400u)return 0;memcpy(&bits,e->r.currentAngles+i,4);if((bits&0x7fffffffu)>0x49742400u)return 0;}
++ return 1;
++}
++static int CD_FactoryEligible(const cod1SpatialActorKey_t*key,sharedEntity_t**out){
++ sharedEntity_t*e;
++ if(!CS_TableReady())return COD1_DOBJ_UNAVAILABLE;
++ if(!CS_KeyValid(key)||key->slot<MAX_CLIENTS)return COD1_DOBJ_INVALID;
++ if((cod1DObjEpoch&&cod1DObjEpoch!=key->epoch)||(cod1SpatialEpoch&&cod1SpatialEpoch!=key->epoch)||
++  cod1DObjInstances[key->slot]||cod1SpatialActors[key->slot].active)return COD1_DOBJ_STALE;
++ if(key->slot>=(uint32_t)sv.num_entities)return COD1_DOBJ_INVALID;
++ e=SV_GentityNum(key->slot);if(e->s.number!=(int)key->slot||!CD_FactoryBody(e))return COD1_DOBJ_INVALID;
++ *out=e;return COD1_DOBJ_OK;
++}
++
+ static int CD_TransactionValid(const cod1SpatialActorKey_t *key,
+                               sharedEntity_t *entity, uint64_t mutation) {
+     sharedEntity_t *current;
+     return cod1DObjBuildBusy && !cod1DObjBuildCancelled &&
+         cod1DObjMutation == mutation && CS_KeyEqual(&cod1DObjPendingKey, key) &&
+-        CD_Eligible(key, &current) == COD1_DOBJ_OK && current == entity;
++        (cod1DObjFactoryBuild?CD_FactoryEligible(key,&current):CD_Eligible(key,&current))==COD1_DOBJ_OK&&current==entity&&
++        (!cod1DObjFactoryBuild||!memcmp(entity,&cod1DObjFactoryBody,sizeof(*entity)));
+ }
+ 
+ static int CD_AcquireResource(const char *path, const cod1SpatialActorKey_t *key,
+@@ -192,7 +219,7 @@
+     int status, topologyStatus;
+     if (!request || !summary) return COD1_DOBJ_INVALID;
+     input = *request;
+-    if (input.version != COD1_DOBJ_VERSION || input.bytes != sizeof(input) ||
++    if ((input.version != COD1_DOBJ_VERSION && input.version != COD1_DOBJ_FACTORY_BUILD_VERSION) || input.bytes != sizeof(input) ||
+         !input.modelCount ||
+         !CS_KeyValid(&input.key)) return COD1_DOBJ_INVALID;
+     if (input.modelCount > COD1_DOBJ_MODELS_MAX) return COD1_DOBJ_OVERFLOW;
+@@ -202,17 +229,21 @@
+     if (input.animationTree || cod1DObjBuildBusy) return COD1_DOBJ_UNAVAILABLE;
+     if (cod1DObjMutation == UINT64_MAX || cod1DObjTopologySerial == UINT64_MAX)
+         return COD1_DOBJ_OVERFLOW;
+-    status = CD_Eligible(&input.key, &entity);
++    if(input.version==COD1_DOBJ_FACTORY_BUILD_VERSION&&(input.modelCount!=1||input.models[0].tag[0]))return COD1_DOBJ_INVALID;
++    status = input.version==COD1_DOBJ_FACTORY_BUILD_VERSION?CD_FactoryEligible(&input.key,&entity):CD_Eligible(&input.key,&entity);
+     if (status != COD1_DOBJ_OK) return status;
+     memset(acquired, 0, sizeof(acquired));
+     memset(models, 0, sizeof(models));
+     candidate = NULL;
+     cod1DObjBuildBusy = 1; cod1DObjBuildCancelled = 0;
+     cod1DObjPendingKey = input.key;
++    cod1DObjFactoryBuild=input.version==COD1_DOBJ_FACTORY_BUILD_VERSION;
++    if(cod1DObjFactoryBuild)cod1DObjFactoryBody=*entity;
+     mutation = cod1DObjMutation;
+     candidate = CD_NewInstance();
+     if (!candidate) { status = COD1_DOBJ_UNAVAILABLE; goto finished; }
+     candidate->key = input.key; candidate->entity = entity;
++    candidate->creationTree = input.animationTree;
+     candidate->authoredCount = input.modelCount;
+     memcpy(candidate->authored, input.models, input.modelCount * sizeof(input.models[0]));
+     for (i = 0; i < input.modelCount; ++i) {
+@@ -260,6 +291,7 @@
+     CD_DisposeInstance(candidate);
+     cod1DObjBuildBusy = 0; cod1DObjBuildCancelled = 0;
+     memset(&cod1DObjPendingKey, 0, sizeof(cod1DObjPendingKey));
++    cod1DObjFactoryBuild=0;memset(&cod1DObjFactoryBody,0,sizeof(cod1DObjFactoryBody));
+     return status;
+ }
+ 
+diff --git a/src/server/sv_cod1_dobj_query.inc b/src/server/sv_cod1_dobj_query.inc
+--- a/src/server/sv_cod1_dobj_query.inc
++++ b/src/server/sv_cod1_dobj_query.inc
+@@ -24,12 +24,19 @@
+     return first == object->topology.boneCount;
+ }
+ 
++#include "sv_cod1_dobj_pose.inc"
++
+ int SV_Cod1DObjQuery(const cod1DObjQuery_t *request, cod1DObjQueryResult_t *out) {
+     cod1DObjQuery_t input;
+     cod1DObjQueryResult_t result;
+     const cod1DObjInstance_t *object;
+     const cod1DObjResourceEntry_t *first;
+     if (!request || !out) return COD1_DOBJ_INVALID;
++    if (request->version == COD1_DOBJ_POSE_QUERY_VERSION) {
++        if (request->bytes != sizeof(cod1DObjPoseRequest_t)) return COD1_DOBJ_INVALID;
++        return CD_PoseQuery((const cod1DObjPoseRequest_t *)request,
++                            (cod1DObjPoseResult_t *)out);
++    }
+     input = *request;
+     if (input.version != COD1_DOBJ_QUERY_VERSION || input.bytes != sizeof(input) ||
+         !CS_KeyValid(&input.key) || input.key.slot < MAX_CLIENTS ||
+@@ -76,7 +83,9 @@
+         CD_ExportOverlap(out, bytes, &cod1DObjTopologySerial, sizeof(cod1DObjTopologySerial)) ||
+         CD_ExportOverlap(out, bytes, &cod1DObjBuildBusy, sizeof(cod1DObjBuildBusy)) ||
+         CD_ExportOverlap(out, bytes, &cod1DObjBuildCancelled, sizeof(cod1DObjBuildCancelled)) ||
+-        CD_ExportOverlap(out, bytes, &cod1DObjPendingKey, sizeof(cod1DObjPendingKey))) return 1;
++        CD_ExportOverlap(out, bytes, &cod1DObjPendingKey, sizeof(cod1DObjPendingKey)) ||
++        CD_ExportOverlap(out, bytes, &cod1DObjFactoryBuild, sizeof(cod1DObjFactoryBuild)) ||
++        CD_ExportOverlap(out, bytes, &cod1DObjFactoryBody, sizeof(cod1DObjFactoryBody))) return 1;
+     for (i = 0; i < MAX_GENTITIES; ++i) if (cod1DObjInstances[i]) {
+         if (CD_ExportOverlap(out, bytes, cod1DObjInstances[i], sizeof(*cod1DObjInstances[i])) ||
+             CD_ExportOverlap(out, bytes, cod1DObjInstances[i]->entity,
+diff --git a/src/game/gsc_host/g_cod1_item_registration_owner.inc b/src/game/gsc_host/g_cod1_item_registration_owner.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_item_registration_owner.inc
+@@ -0,0 +1,45 @@
++/* Private owner of one actual R121 journal. Binding adds lifetime checks;
++ * it does not manufacture registration/completion or remove profile admission.
++ * Kind may change only once, PREPARED before any valid public Read receipt. */
++enum { C1_ITEM_OWNER_LEGACY=0,C1_ITEM_OWNER_MAP=1 };
++enum { C1_ITEM_STARTUP_CLOSED,C1_ITEM_STARTUP_PREPARED,C1_ITEM_STARTUP_VM,C1_ITEM_STARTUP_HOST };
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++typedef struct {
++ GscSession*session;uint64_t id,mapEpoch,journalEpoch,incarnation,serial;
++ uint32_t moduleId,fingerprint,revision,metadata;int active,initialPhase,startNow;
++} GscItemMapBinding;
++static GscItemMapBinding gscItemMapBinding;
++static uint64_t gscItemMapBindingSerial;
++static int gscItemMapBindingBusy,gscItemMapBindingCancelled;
++static int GscItemMapBindingMatches(const GscTestItemScene*l){
++ const GscItemMapBinding*b=&gscItemMapBinding;
++ return l&&l->owner_kind==C1_ITEM_OWNER_MAP&&l->owner_serial&&b->active&&l->owner_serial==b->serial&&
++  l->session==b->session&&l->id==b->id&&l->map_epoch==b->mapEpoch&&
++  l->epoch==b->journalEpoch&&l->incarnation==b->incarnation&&l->module_id==b->moduleId&&
++  l->fingerprint==b->fingerprint&&l->registry_revision==b->revision;
++}
++static void GscItemMapBindingCancel(void){
++ gscItemMapBinding.active=0;gscItemMapBinding.initialPhase=C1_ITEM_STARTUP_CLOSED;if(gscItemMapBindingBusy)gscItemMapBindingCancelled=1;
++}
++static int GscItemMapBindingCurrent(const GscTestItemScene*,int);
++static int GscItemMapBindingAdopt(void);
++static int GscItemMapStartupInitial(const GscTestItemScene*);
++#endif
++static int GscItemRegistrationOwnerIdentity(const GscTestItemScene*l){
++ if(!l||l->owner_kind!=gscTestItem.owner_kind||l->owner_serial!=gscTestItem.owner_serial)return 0;
++ if(l->owner_kind==C1_ITEM_OWNER_LEGACY)return !l->owner_serial;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++ if(l->owner_kind==C1_ITEM_OWNER_MAP)return GscItemMapBindingMatches(l);
++#endif
++ return 0;
++}
++
++/* Callback-free early gate, before the publisher copies borrowed intent. */
++static int GscItemRegistrationInitialFlag(void){
++ if(gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY)return gscTestItemInitialization;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++ if(gscTestItem.owner_kind==C1_ITEM_OWNER_MAP)return GscItemMapBindingMatches(&gscTestItem)&&
++  (gscItemMapBinding.initialPhase==C1_ITEM_STARTUP_VM||gscItemMapBinding.initialPhase==C1_ITEM_STARTUP_HOST);
++#endif
++ return 0;
++}
+diff --git a/src/game/gsc_host/g_cod1_turret_precache.inc b/src/game/gsc_host/g_cod1_turret_precache.inc
+--- a/src/game/gsc_host/g_cod1_turret_precache.inc
++++ b/src/game/gsc_host/g_cod1_turret_precache.inc
+@@ -3,13 +3,16 @@
+  * Only the actual loaded CW definitions are searchable, as for weapon queries.
+  * Expanding the initial CW resource table remains a separate dependency. */
+ static int gscTurretPrecacheBusy,gscTurretPrecacheCancelled;
+-typedef struct {GscTurretPrecacheRequest q;const GscTurretPrecacheRequest*borrowed;GscTestItemScene owner;int time;unsigned registry;int(*current)(void*);void*context;} GscTurretPrecacheLease;
++typedef struct {GscTurretPrecacheRequest q;const GscTurretPrecacheRequest*borrowed;GscTestItemScene owner;int time,initialPhase;unsigned registry;int(*current)(void*);void*context;} GscTurretPrecacheLease;
+ static int GscTurretPrecachePrivate(const void*p,size_t n){int i,count=CW_Count();
+- if(GscVehiclePrivate(p,n)||C1V14_Overlap(p,n,&gscTestItem,sizeof(gscTestItem))||C1V14_Overlap(p,n,&gscTestSession,sizeof(gscTestSession))||C1V14_Overlap(p,n,&gscTestId,sizeof(gscTestId))||C1V14_Overlap(p,n,&gscTurretPrecacheBusy,sizeof(gscTurretPrecacheBusy))||C1V14_Overlap(p,n,&gscTurretPrecacheCancelled,sizeof(gscTurretPrecacheCancelled)))return 1;
++ if(GscVehiclePrivate(p,n)||GscMapItemStorageProtected(p,n)||C1V14_Overlap(p,n,&gscTestItem,sizeof(gscTestItem))||C1V14_Overlap(p,n,&gscTestSession,sizeof(gscTestSession))||C1V14_Overlap(p,n,&gscTestId,sizeof(gscTestId))||C1V14_Overlap(p,n,&gscTurretPrecacheBusy,sizeof(gscTurretPrecacheBusy))||C1V14_Overlap(p,n,&gscTurretPrecacheCancelled,sizeof(gscTurretPrecacheCancelled)))return 1;
+  if(count<0||count>CW_MAX_DEFS)return n!=0;for(i=0;i<count;i++)if(C1V14_Overlap(p,n,CW_Get(i),sizeof(cwDef_t)))return 1;return 0;
+ }
+ static int GscTurretPrecacheDirect(const GscTurretPrecacheLease*l){
+- return gscTurretPrecacheBusy&&!gscTurretPrecacheCancelled&&!gscTestStopRequested&&!gscTestCompleted&&gscTestItemInitialization&&!gscTestItem.failed&&
++ /* Identity/phase are pure. Full map/Session/clock callbacks remain in
++  * Current, before its final Direct fence; no second completion journal. */
++ return gscTurretPrecacheBusy&&!gscTurretPrecacheCancelled&&!gscTestStopRequested&&!gscTestCompleted&&GscItemRegistrationInitialFlag()&&!gscTestItem.failed&&
++  GscItemRegistrationOwnerIdentity(&l->owner)&&(l->owner.owner_kind!=C1_ITEM_OWNER_MAP||l->initialPhase==gscItemMapBinding.initialPhase)&&
+   gscTestSession==l->owner.session&&gscTestId==l->owner.id&&gscTestItem.id==l->owner.id&&gscTestItem.incarnation==l->owner.incarnation&&gscTestItem.epoch==l->owner.epoch&&
+   G_Cod1EntityMapEpoch()==l->owner.map_epoch&&level.time==l->time&&!level.restarted&&!level.spawning&&l->registry&&l->registry==CW_RegistryRevision()&&!memcmp(l->borrowed,&l->q,sizeof(l->q));
+ }
+@@ -21,7 +24,7 @@
+  GscTurretPrecacheLease l;GscPrecacheItemEvent event;cod1ItemDescriptor_t descriptor;int index,ok=0;(void)u;
+  if(gscTurretPrecacheBusy){gscTurretPrecacheCancelled=1;return 0;}
+  if(!input||!current||(cap&&!error)||GscTurretPrecachePrivate(input,sizeof(*input))||GscTurretPrecachePrivate(error,cap)||C1V14_Overlap(input,sizeof(*input),error,cap)||!input->program||!input->operation||input->operation==UINT64_MAX||!memchr(input->name,0,128))return 0;
+- memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;l.owner=gscTestItem;l.time=level.time;l.registry=CW_RegistryRevision();l.current=current;l.context=context;
++ memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;l.owner=gscTestItem;l.time=level.time;l.initialPhase=l.owner.owner_kind==C1_ITEM_OWNER_MAP?gscItemMapBinding.initialPhase:0;l.registry=CW_RegistryRevision();l.current=current;l.context=context;
+  gscTurretPrecacheBusy=1;gscTurretPrecacheCancelled=0;
+  if(!GscTurretPrecacheCurrent(&l))goto done;
+  index=!Q_stricmp(l.q.name,"none")?-2:CW_Find(l.q.name);
+diff --git a/src/qcommon/cod1_model_resource.h b/src/qcommon/cod1_model_resource.h
+--- a/src/qcommon/cod1_model_resource.h
++++ b/src/qcommon/cod1_model_resource.h
+@@ -5,6 +5,7 @@
+ #ifndef COD1_MODEL_RESOURCE_H
+ #define COD1_MODEL_RESOURCE_H
+ #include <stddef.h>
++#include <stdint.h>
+ #include <string.h>
+ #include <float.h>
+ #include <math.h>
+@@ -27,6 +28,9 @@
+     int parent[C1MR_BONES_MAX];
+     char boneName[C1MR_BONES_MAX][C1MR_NAME_MAX];
+     c1mrTransform_t local[C1MR_BONES_MAX];
++    /* Original short-domain quaternion, before metadata normalization.
++     * Immutable source only; never a current pose. */
++    int16_t sourceQ[C1MR_BONES_MAX][4];
+     c1mBoneMetadata_t metadata[C1MR_BONES_MAX];
+     int hasClassification;
+ } c1mrSkeleton_t;
+@@ -107,7 +111,7 @@
+     }
+     return 0;
+ }
+-static void C1MR_ReadQuaternion(c1mrReader_t *r, float out[4]) {
++static void C1MR_ReadQuaternionSource(c1mrReader_t *r, float out[4], int16_t source[4]) {
+     double sum, length;
+     int k, value;
+     sum = 0;
+@@ -123,9 +127,14 @@
+     }
+     out[3] = (float)floor(sqrt(sum < 32767.0 * 32767.0 ?
+                         32767.0 * 32767.0 - sum : 0) + .5);
++    if (source) for (k = 0; k < 4; ++k) source[k] = (int16_t)out[k];
+     length = sqrt(sum + (double)out[3] * out[3]);
+     if (length < 1) { r->ok = 0; return; }
+     for (k = 0; k < 4; ++k) out[k] = (float)(out[k] / length);
++}
++
++static void C1MR_ReadQuaternion(c1mrReader_t *r, float out[4]) {
++    C1MR_ReadQuaternionSource(r, out, NULL);
+ }
+ 
+ /* Exact complete model stream. Failure never changes caller's output.
+@@ -197,11 +206,12 @@
+     result.rootCount = roots; result.boneCount = children + roots;
+     for (i = 0; i < result.boneCount; ++i) {
+         result.parent[i] = -1; result.local[i].q[3] = 1;
++        result.sourceQ[i][3] = 32767;
+         if (i >= roots) {
+             result.parent[i] = (int)C1MR_U8(&r);
+             if (!r.ok || result.parent[i] >= (int)i) return 0;
+             for (k = 0; k < 3; ++k) result.local[i].p[k] = C1MR_F32(&r);
+-            C1MR_ReadQuaternion(&r, result.local[i].q);
++            C1MR_ReadQuaternionSource(&r, result.local[i].q, result.sourceQ[i]);
+             if (!r.ok) return 0;
+         }
+     }
+diff --git a/src/qcommon/cod1_dobj_pose_cache.h b/src/qcommon/cod1_dobj_pose_cache.h
+new file mode 100644
+--- /dev/null
++++ b/src/qcommon/cod1_dobj_pose_cache.h
+@@ -0,0 +1,191 @@
++/* Lazy model-space null-tree preparation. This is a math/cache component,
++ * not a GAME/ENGINE ownership receipt. The caller retains the immutable
++ * topology/resources and proves the real creation tree is NULL, plus the
++ * allocation/topology/resource and evaluation-epoch lifetime around use.
++ * No resource load, tree clock step, callback, or world placement occurs here.
++ */
++#ifndef COD1_DOBJ_POSE_CACHE_H
++#define COD1_DOBJ_POSE_CACHE_H
++#include "cod1_actor_world14.h"
++#include "cod1_dobj_topology.h"
++#include "cod1_native_turret_control.h"
++
++typedef struct {
++    const c1dtTopology_t *topology;
++    uint64_t topologySerial, epoch;
++    uint32_t sampled[4], controller[4], ready[4];
++    int failed;
++    /* q is local until its ready bit is set, then model-space, as in retail.
++     * Only dependency rows are visited; no dense intermediate pose is copied. */
++    c1aw14Pose_t pose;
++    float translation[128][3];
++} c1DObjPoseCache_t;
++
++static int C1DPC_Bit(const uint32_t bits[4],unsigned n) {
++    return (bits[n>>5] & (UINT32_C(1)<<(n&31))) != 0;
++}
++static void C1DPC_Set(uint32_t bits[4],unsigned n) {
++    bits[n>>5] |= UINT32_C(1)<<(n&31);
++}
++static int C1DPC_Bind(c1DObjPoseCache_t *c,const c1dtTopology_t *top,
++                     uint64_t serial,uint64_t epoch,uintptr_t creationTree) {
++    if(!c||!top||!serial||!epoch||creationTree||!top->modelCount||
++       top->modelCount>C1DT_MAX_MODELS||!top->boneCount||top->boneCount>=128||
++       C1AB14_Overlap(c,sizeof(*c),top,sizeof(*top))) return 0;
++    if(c->topology==top&&c->topologySerial==serial&&c->epoch==epoch)
++        return !c->failed;
++    c->topology=top;c->topologySerial=serial;c->epoch=epoch;c->failed=0;
++    c->pose.bones=top->boneCount;
++    memset(c->sampled,0,sizeof(c->sampled));
++    memset(c->controller,0,sizeof(c->controller));
++    memset(c->ready,0,sizeof(c->ready));
++    return 1;
++}
++static int C1DPC_Dependency(const c1dtBone_t *b) {
++    return b->duplicateBone>=0?b->duplicateBone:b->parentBone;
++}
++static int C1DPC_Finite(float v) { return v>=-1000000&&v<=1000000; }
++/* ENGINE476100 operand and evaluation order differs from both476070 and
++ * the GAME Euler writer product. Preserve that order before float stores. */
++static C1AB14_NOINLINE void C1DPC_ControllerProduct(const float local[4],const float parent[4],float out[4]) {
++    out[0]=(float)((double)parent[3]*local[0]+(double)local[1]*parent[2]+(double)local[3]*parent[0]-(double)local[2]*parent[1]);
++    out[1]=(float)((double)local[3]*parent[1]-(double)local[0]*parent[2]+(double)parent[3]*local[1]+(double)local[2]*parent[0]);
++    out[2]=(float)((double)local[3]*parent[2]+(double)parent[1]*local[0]-(double)local[1]*parent[0]+(double)parent[3]*local[2]);
++    out[3]=(float)((double)local[3]*parent[3]-(double)parent[0]*local[0]-(double)parent[1]*local[1]-(double)local[2]*parent[2]);
++}
++/* ENGINE475d80 keeps xy/zw in PC53 registers, but materializes xz/xw/yz/yw
++ * as binary32 before the final additions. The older shared axis formula
++ * groups these terms differently; that loses bit equivalence here. */
++static C1AB14_NOINLINE void C1DPC_Axis(const float q[4],float m[16]) {
++    float xx=(float)((double)q[0]*q[0]),yy=(float)((double)q[1]*q[1]),zz=(float)((double)q[2]*q[2]);
++    double n=(double)q[3]*q[3]+zz+yy+xx,s,tx,ty,xy,zw,sxx,syy,szz;
++    float xz,xw,yz,yw;
++    memset(m,0,64);
++    if(n==0){m[0]=m[5]=m[10]=1;return;}
++    s=2/n;sxx=s*xx;syy=s*yy;szz=s*zz;
++    tx=s*q[0];xy=tx*q[1];xz=(float)(tx*q[2]);xw=(float)(tx*q[3]);
++    ty=s*q[1];yz=(float)(ty*q[2]);yw=(float)(ty*q[3]);
++    zw=(double)q[3]*q[2]*s;
++    m[0]=(float)(1-(syy+szz));m[1]=(float)(zw+xy);m[2]=(float)((double)xz-yw);
++    m[4]=(float)(xy-zw);m[5]=(float)(1-(sxx+szz));m[6]=(float)((double)yz+xw);
++    m[8]=(float)((double)yw+xz);m[9]=(float)((double)yz-xw);m[10]=(float)(1-(sxx+syy));
++}
++static C1AB14_NOINLINE int C1DPC_PrepareInner(c1DObjPoseCache_t *c,unsigned target,
++                                           const float angles[3]) {
++    const c1dtTopology_t *top;
++    unsigned char plan[128];unsigned count=0,i,j,k;
++    uint32_t required[4]={0};
++    int node,dep,control[3],aimDone=0;c1ntcTurretControl_t controls;
++    static const char *names[3]={"tag_aim","tag_aim_animated","tag_flash"};
++    if(!c||!c->topology||!c->epoch||!c->topologySerial||c->failed||
++       target>=c->pose.bones) return 0;
++    if(C1DPC_Bit(c->ready,target)) return 1;
++    top=c->topology;
++    for(node=(int)target;node>=0&&!C1DPC_Bit(c->ready,(unsigned)node);node=dep) {
++        const c1dtBone_t *b;const c1mrSkeleton_t *s;
++        if((unsigned)node>=top->boneCount||count==128) return 0;
++        b=top->bones+node;
++        if(b->modelIndex>=top->modelCount||!top->models[b->modelIndex].resource)
++            return 0;
++        s=&top->models[b->modelIndex].resource->skeleton;
++        if(b->localBone>=s->boneCount||!s->rootCount||s->rootCount>s->boneCount||
++           C1AB14_Overlap(c,sizeof(*c),top->models[b->modelIndex].resource,
++                         sizeof(*top->models[b->modelIndex].resource))) return 0;
++        dep=C1DPC_Dependency(b);
++        if(dep< -1||dep>=node||b->parentBone< -1||b->parentBone>=node) return 0;
++        for(k=0;k<3;k++)if(!C1DPC_Finite(s->local[b->localBone].p[k])) return 0;
++        if(b->localBone>=s->rootCount) {
++            for(k=0;k<4;k++)if(s->sourceQ[b->localBone][k]==-32768) return 0;
++            if(s->sourceQ[b->localBone][3]<0) return 0;
++        }
++        plan[count++]=(unsigned char)node;C1DPC_Set(required,(unsigned)node);
++    }
++    for(j=0;j<3;j++) {
++        control[j]=C1DT_FindBone(top,names[j]);
++        /* Named controller lookup must resolve a canonical row, not a
++         * malformed same-model duplicate cycle or an unproven override. */
++        if(control[j]>=0&&C1DPC_Bit(required,(unsigned)control[j])&&
++           top->bones[control[j]].duplicateBone>=0) return 0;
++    }
++    /* Retail looks up and gates each controller before reading its Euler
++     * inputs. Unrequested/final controls must not validate unused angles. */
++    memset(&controls,0,sizeof(controls));
++    for(j=0;j<3;j++)if(control[j]>=0&&C1DPC_Bit(required,(unsigned)control[j])&&
++                      !C1DPC_Bit(c->ready,(unsigned)control[j])) {
++        const float zero[3]={0,0,0};float euler[3];
++        if(!angles||C1AB14_Overlap(c,sizeof(*c),angles,12)) return 0;
++        if(j<2&&aimDone) continue;
++        euler[0]=j==2?angles[2]:angles[0];euler[1]=j==2?0:angles[1];euler[2]=0;
++        if(!C1NTC_Compute(euler,zero,j==2?controls.flash:controls.aim)) return 0;
++        if(j<2) aimDone=1;
++    }
++    for(i=count;i;i--) {
++        unsigned n=plan[i-1];const c1dtBone_t *b=top->bones+n;
++        const c1mrSkeleton_t *s=&top->models[b->modelIndex].resource->skeleton;
++        float scale;const uint32_t scaleBits=0x38000100u;
++        if(C1DPC_Bit(c->sampled,n)) continue;
++        if(b->localBone<s->rootCount) {
++            memset(c->pose.q[n],0,16);c->pose.q[n][3]=1;
++        }else {
++            memcpy(&scale,&scaleBits,4);
++            for(k=0;k<4;k++)c->pose.q[n][k]=(float)s->sourceQ[b->localBone][k]*scale;
++        }
++        memset(c->translation[n],0,12);C1DPC_Set(c->sampled,n);
++    }
++    for(j=0;j<3;j++)if(control[j]>=0&&C1DPC_Bit(required,(unsigned)control[j])&&
++                      !C1DPC_Bit(c->ready,(unsigned)control[j])) {
++        unsigned n=(unsigned)control[j];const float *value=j==2?controls.flash:controls.aim;
++        memcpy(c->pose.q[n],value,16);memcpy(c->translation[n],value+5,12);
++        C1DPC_Set(c->sampled,n);C1DPC_Set(c->controller,n);
++    }
++    for(i=count;i;i--) {
++        unsigned n=plan[i-1];const c1dtBone_t *b=top->bones+n;
++        const c1mrSkeleton_t *s=&top->models[b->modelIndex].resource->skeleton;
++        int parent=b->parentBone;float q[4],t[3];
++        if(b->duplicateBone>=0) {
++            unsigned from=(unsigned)b->duplicateBone;
++            if(!C1DPC_Bit(c->ready,from)) goto broken;
++            memcpy(c->pose.q[n],c->pose.q[from],16);
++            memcpy(c->pose.matrix[n],c->pose.matrix[from],64);
++            memcpy(c->translation[n],c->translation[from],12);
++        }else {
++            if(parent>=0&&!C1DPC_Bit(c->ready,(unsigned)parent)) goto broken;
++            if(parent<0)memcpy(q,c->pose.q[n],16);
++            else if(C1DPC_Bit(c->controller,n))C1DPC_ControllerProduct(c->pose.q[n],c->pose.q[parent],q);
++            else C1AW14_Product(c->pose.q[parent],c->pose.q[n],q);
++            memcpy(t,c->translation[n],12);
++            if(b->localBone>=s->rootCount)for(k=0;k<3;k++)
++                t[k]=(float)((double)s->local[b->localBone].p[k]+t[k]);
++            C1DPC_Axis(q,c->pose.matrix[n]);
++            for(k=0;k<3;k++) {
++                float value=parent<0?t[k]:(float)((double)c->pose.matrix[parent][8+k]*t[2]+
++                    (double)c->pose.matrix[parent][4+k]*t[1]+
++                    (double)c->pose.matrix[parent][k]*t[0]+c->pose.matrix[parent][12+k]);
++                if(!C1DPC_Finite(value)) goto broken;
++                c->pose.matrix[n][12+k]=c->translation[n][k]=value;
++            }
++            memcpy(c->pose.q[n],q,16);
++        }
++        C1DPC_Set(c->ready,n);
++    }
++    return C1DPC_Bit(c->ready,target);
++broken:
++    c->failed=1;return 0;
++}
++static int C1DPC_Prepare(c1DObjPoseCache_t *c,unsigned target,const float angles[3]) {
++    int ok;
++#if defined(_MSC_VER)&&defined(_M_IX86)
++    unsigned char saved[108];uint32_t mx,nearestMx=0x1f80u;const unsigned short cw=0x027f;
++    __asm fnsave saved
++    __asm stmxcsr mx
++    __asm fldcw cw
++    __asm ldmxcsr nearestMx
++    ok=C1DPC_PrepareInner(c,target,angles);
++    __asm ldmxcsr mx
++    __asm frstor saved
++#else
++    (void)c;(void)target;(void)angles;ok=0;
++#endif
++    return ok;
++}
++#endif
+diff --git a/src/server/sv_cod1_dobj_pool.h b/src/server/sv_cod1_dobj_pool.h
+--- a/src/server/sv_cod1_dobj_pool.h
++++ b/src/server/sv_cod1_dobj_pool.h
+@@ -2,6 +2,7 @@
+ #define SV_COD1_DOBJ_POOL_H
+ 
+ #include "../qcommon/cod1_dobj_topology.h"
++#include "../qcommon/cod1_dobj_pose_cache.h"
+ 
+ #define CD_RESOURCE_MAX 255
+ 
+@@ -22,6 +23,8 @@
+     cod1SpatialActorKey_t key;
+     sharedEntity_t *entity;
+     uint64_t serial;
++    uint32_t creationTree; /* Exact accepted Build input, not a pose grant. */
++    c1DObjPoseCache_t *pose; /* Lazy private sidecar, no wire/snapshot pointers. */
+     unsigned references; /* Published server slot and retained snapshot associations. */
+     c1dtTopology_t topology;
+     cod1DObjResourceRef_t resources[COD1_DOBJ_MODELS_MAX];
+@@ -67,6 +70,7 @@
+ static void CD_DisposeInstance(cod1DObjInstance_t *object) {
+     unsigned int i;
+     if (!object || --object->references) return;
++    if (object->pose) { Z_Free(object->pose); object->pose = NULL; }
+     for (i = 0; i < COD1_DOBJ_MODELS_MAX; ++i) CD_ReleaseResource(&object->resources[i]);
+     Z_Free(object);
+ }
+diff --git a/src/qcommon/vm.c b/src/qcommon/vm.c
+--- a/src/qcommon/vm.c
++++ b/src/qcommon/vm.c
+@@ -44,6 +44,7 @@
+ 
+ 
+ vm_t    *currentVM = NULL; // bk001212
++#include "vm_invocation.inc"
+ vm_t    *lastVM    = NULL; // bk001212
+ int vm_debugLevel;
+ 
+@@ -380,6 +381,8 @@
+ 		return vm;
+ 	}
+ 
++	VM_Cod1InvocationAssign(vm);
++
+ 	// load the image
+ 	Com_Printf( "VM_Restart()\n", filename );
+ 	Com_sprintf( filename, sizeof( filename ), "vm/%s.qvm", vm->name );
+@@ -477,6 +480,7 @@
+ 
+ 	Q_strncpyz( vm->name, module, sizeof( vm->name ) );
+ 	vm->systemCall = systemCalls;
++	VM_Cod1InvocationAssign(vm);
+ 
+ 	// never allow dll loading with a demo
+ /*	if ( interpret == VMI_NATIVE ) {
+@@ -587,6 +591,7 @@
+ */
+ static void VM_BeforeFree( vm_t *vm ) {
+ 	void (*release)(vm_t *) = vm->beforeFree;
++	VM_Cod1InvocationForget(vm);
+ 	vm->beforeFree = NULL;
+ 	if (release) release(vm);
+ }
+@@ -691,6 +696,8 @@
+ 
+ int QDECL VM_Call( vm_t *vm, int callnum, ... ) {
+ 	vm_t    *oldVM;
++	vmInvocation_t previousInvocation;
++	uint64_t invocation;
+ 	int r;
+ 	//rcg010207 see dissertation at top of VM_DllSyscall() in this file.
+ #if ( ( defined __linux__ ) && ( defined __powerpc__ ) )
+@@ -711,6 +718,9 @@
+ 	if ( vm_debugLevel ) {
+ 		Com_Printf( "VM_Call( %i )\n", callnum );
+ 	}
++
++	previousInvocation = vmCurrentInvocation;
++	invocation = VM_Cod1InvocationEnter(vm, &callnum);
+ 
+ 	// if we have a dll loaded, call it directly
+ 	if ( vm->entryPoint ) {
+@@ -736,6 +746,8 @@
+ 		r = VM_CallInterpreted( vm, &callnum );
+ 	}
+ 
++	VM_Cod1InvocationLeave(&previousInvocation, invocation);
++
+ 	if ( oldVM != NULL ) { // bk001220 - assert(currentVM!=NULL) for oldVM==NULL
+ 		currentVM = oldVM;
+ 	}
+diff --git a/src/qcommon/vm_local.h b/src/qcommon/vm_local.h
+--- a/src/qcommon/vm_local.h
++++ b/src/qcommon/vm_local.h
+@@ -167,7 +167,23 @@
+ 	int breakCount;
+ 	/* ENGINE-resident owner cleanup, called before DLL unload on every path. */
+ 	void (*beforeFree)(struct vm_s *);
++	/* ENGINE-private lifetime token; all existing VM/assembly offsets stay. */
++	uint64_t invocationIdentity;
+ };
++
++
++typedef struct {
++    vm_t *vm;
++    uint64_t instance, serial, invocation;
++    uintptr_t dll, entry;
++    int command;
++    const int *arguments; /* Active VM_Call stack only; copy before callbacks. */
++} vmInvocation_t;
++int VM_Cod1InvocationRead(vm_t *vm, vmInvocation_t *out);
++/* Resident ENGINE cleanup only, no DLL code/stack/caller output references.
++ * One slot; zero refuses without replacing an owner. Exact cookie clears
++ * without invoking cleanup, including after a nested call or retirement. */
++#include "vm_invocation_cleanup.h"
+ 
+ 
+ extern vm_t    *currentVM;
+diff --git a/src/qcommon/vm_invocation.inc b/src/qcommon/vm_invocation.inc
+new file mode 100644
+--- /dev/null
++++ b/src/qcommon/vm_invocation.inc
+@@ -0,0 +1,88 @@
++/* Private ENGINE metadata at the actual VM dispatch boundary. Automatic
++ * parent snapshots follow the existing C call stack; there is no depth cap,
++ * scheduler, extra VM call or change to argument/return marshalling. */
++static vmInvocation_t vmCurrentInvocation;
++static uint64_t vmInvocationSerial,vmInvocationIdentity;
++/* One resident ENGINE operation may retain resources across callbacks. Never
++ * store a DLL function, caller stack address or caller output in this slot.
++ * Owner invocation and independent cookie survive ordinary nested VM calls. */
++static struct {
++    void (*cleanup)(void *);
++    void *context;
++    uint64_t invocation, cookie;
++} vmInvocationAbort;
++static uint64_t vmInvocationAbortSerial;
++
++static void VM_Cod1InvocationForget(vm_t *vm) {
++    if(vm)vm->invocationIdentity=0;
++    if(!vm||vmCurrentInvocation.vm==vm)memset(&vmCurrentInvocation,0,sizeof(vmCurrentInvocation));
++    if(vmInvocationSerial!=UINT64_MAX)++vmInvocationSerial;
++    if(vmCurrentInvocation.invocation)vmCurrentInvocation.serial=vmInvocationSerial;
++}
++static void VM_Cod1InvocationAssign(vm_t *vm) {
++    VM_Cod1InvocationForget(vm);
++    if(vm&&vmInvocationIdentity!=UINT64_MAX)vm->invocationIdentity=++vmInvocationIdentity;
++}
++/* Com_Error can abandon VM_Call without returning or unloading its DLL. */
++void VM_Cod1InvocationAbort(void) {
++    void (*cleanup)(void *);
++    void *context;
++    VM_Cod1InvocationForget(NULL);
++    cleanup=vmInvocationAbort.cleanup;context=vmInvocationAbort.context;
++    /* Clear before any callback, including recursive error or VM dispatch. */
++    memset(&vmInvocationAbort,0,sizeof(vmInvocationAbort));
++    if(cleanup)cleanup(context);
++}
++static int VM_Cod1InvocationMatches(const vmInvocation_t *r) {
++    return r->vm&&r->instance&&r->vm->invocationIdentity==r->instance&&
++        (uintptr_t)r->vm->dllHandle==r->dll&&(uintptr_t)r->vm->entryPoint==r->entry;
++}
++int VM_Cod1InvocationRead(vm_t *vm,vmInvocation_t *out) {
++    vmInvocation_t copy=vmCurrentInvocation;
++    if(!out||!vm||copy.vm!=vm||currentVM!=vm||!copy.invocation||!copy.arguments||
++       !copy.serial||copy.serial!=vmInvocationSerial||vmInvocationSerial==UINT64_MAX||
++       !VM_Cod1InvocationMatches(&copy))return 0;
++    *out=copy;return 1;
++}
++uint64_t VM_Cod1InvocationArmAbort(void (*cleanup)(void *),void *context) {
++    vmInvocation_t owner;
++    if(!cleanup||vmInvocationAbort.cookie||vmInvocationAbortSerial==UINT64_MAX||
++       !VM_Cod1InvocationRead(currentVM,&owner))return 0;
++    vmInvocationAbort.cleanup=cleanup;vmInvocationAbort.context=context;
++    vmInvocationAbort.invocation=owner.invocation;
++    vmInvocationAbort.cookie=++vmInvocationAbortSerial;
++    return vmInvocationAbort.cookie;
++}
++int VM_Cod1InvocationClearAbort(uint64_t cookie) {
++    /* Retired metadata must not prevent a returning operation releasing its
++     * own slot. A stale/foreign cookie cannot cancel a later operation. */
++    if(!cookie||cookie!=vmInvocationAbort.cookie)return 0;
++    memset(&vmInvocationAbort,0,sizeof(vmInvocationAbort));return 1;
++}
++static uint64_t VM_Cod1InvocationEnter(vm_t *vm,const int *arguments) {
++    vmInvocation_t next;
++    memset(&vmCurrentInvocation,0,sizeof(vmCurrentInvocation));
++    if(vmInvocationSerial==UINT64_MAX)return 0;
++    ++vmInvocationSerial;
++    if(!vm||!vm->invocationIdentity||!arguments)return 0;
++    memset(&next,0,sizeof(next));next.vm=vm;next.instance=vm->invocationIdentity;
++    next.serial=next.invocation=vmInvocationSerial;next.arguments=arguments;
++    next.dll=(uintptr_t)vm->dllHandle;next.entry=(uintptr_t)vm->entryPoint;
++    next.command=arguments[0];vmCurrentInvocation=next;return next.invocation;
++}
++static void VM_Cod1InvocationLeave(const vmInvocation_t *parent,uint64_t invocation) {
++    /* A returning owner must have completed or cancelled its operation. An
++     * abandoned slot is released even after module retirement cleared the
++     * active record. Never restore parent authority across this abort. */
++    if(invocation&&vmInvocationAbort.cookie&&vmInvocationAbort.invocation==invocation) {
++        VM_Cod1InvocationAbort();return;
++    }
++
++    if(!invocation||vmCurrentInvocation.invocation!=invocation)return;
++    memset(&vmCurrentInvocation,0,sizeof(vmCurrentInvocation));
++    if(vmInvocationSerial==UINT64_MAX)return;
++    ++vmInvocationSerial;
++    if(parent->invocation&&VM_Cod1InvocationMatches(parent)) {
++        vmCurrentInvocation=*parent;vmCurrentInvocation.serial=vmInvocationSerial;
++    }
++}
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -30,6 +30,8 @@
+ 
+ #include "../game/q_shared.h"
+ #include "qcommon.h"
++/* Internal VM scope cleanup before any error path can abandon its stack. */
++void VM_Cod1InvocationAbort(void);
+ #include "cod1_client_trace_r241.h"
+ #include "cod1_client_frame_scopes.h"
+ #include <setjmp.h>
+@@ -331,6 +333,7 @@
+ 		Sys_Error( "recursive error after: %s", com_errorMessage );
+ 	}
+ 	com_errorEntered = qtrue;
++	VM_Cod1InvocationAbort();
+ 	Com_FlushLog();
+ 
+ 	va_start( argptr,fmt );
+diff --git a/src/server/server.h b/src/server/server.h
+--- a/src/server/server.h
++++ b/src/server/server.h
+@@ -450,6 +450,7 @@
+ int SV_Cod1DObjFree(const cod1DObjFree_t *request);
+ int SV_Cod1DObjSceneReset(const cod1DObjSceneReset_t *request);
+ int SV_Cod1DObjQuery(const cod1DObjQuery_t *request, cod1DObjQueryResult_t *out);
++#include "sv_cod1_dobj_evaluation.h"
+ int SV_Cod1DObjExport(const cod1DObjExportRequest_t *request,
+     cod1DObjExportResult_t *out, size_t outBytes);
+ 
+diff --git a/src/server/sv_game.c b/src/server/sv_game.c
+--- a/src/server/sv_game.c
++++ b/src/server/sv_game.c
+@@ -35,6 +35,7 @@
+ 
+ #include "../qcommon/vm_local.h"
+ #include "sv_cod1_navigation_owner.inc"
++#include "sv_cod1_dobj_evaluation.inc"
+ #include "../game/bg_cod1_keybinding.h"
+ extern qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *);
+ static qboolean SV_Cod1KeyBindingQuery(int low,int high) {
+diff --git a/src/server/sv_cod1_dobj_evaluation.h b/src/server/sv_cod1_dobj_evaluation.h
+new file mode 100644
+--- /dev/null
++++ b/src/server/sv_cod1_dobj_evaluation.h
+@@ -0,0 +1,12 @@
++/* ENGINE-internal copied lifetime of an actual native GAME frame call.
++ * No wire layout, pointer borrow or caller-supplied current-pose flag. */
++#ifndef SV_COD1_DOBJ_EVALUATION_H
++#define SV_COD1_DOBJ_EVALUATION_H
++#include <stdint.h>
++typedef struct {
++    uint64_t context, serial, invocation;
++    uintptr_t vm, dll, entry;
++    int serverId, command, target;
++} cod1DObjEvaluation_t;
++int SV_Cod1DObjEvaluationRead(cod1DObjEvaluation_t *out);
++#endif
+diff --git a/src/server/sv_cod1_dobj_evaluation.inc b/src/server/sv_cod1_dobj_evaluation.inc
+new file mode 100644
+--- /dev/null
++++ b/src/server/sv_cod1_dobj_evaluation.inc
+@@ -0,0 +1,16 @@
++/* Actual VM_Call metadata owns this view. A same-GAME nested nonframe
++ * invocation cannot inherit frame permission. Copy the native ABI's first
++ * argument only for the two known frame commands; no stack borrow escapes. */
++int SV_Cod1DObjEvaluationRead(cod1DObjEvaluation_t *out) {
++    vmInvocation_t call;cod1DObjEvaluation_t view;
++    if(!out||!gvm||!gvm->dllHandle||!gvm->entryPoint||com_errorEntered||
++       (sv.state!=SS_LOADING&&sv.state!=SS_GAME)||!CM_HasV59()||
++       !sv_gametype||sv_gametype->integer!=GT_SINGLE_PLAYER||
++       !VM_Cod1InvocationRead(gvm,&call)||
++       (call.command!=GAME_RUN_FRAME&&call.command!=GAME_RUN_FRAME_SLICE))return 0;
++    memset(&view,0,sizeof(view));view.context=call.instance;
++    view.serial=call.serial;view.invocation=call.invocation;
++    view.vm=(uintptr_t)call.vm;view.dll=call.dll;view.entry=call.entry;
++    view.serverId=sv.serverId;view.command=call.command;view.target=call.arguments[1];
++    *out=view;return 1;
++}
+diff --git a/src/game/g_local.h b/src/game/g_local.h
+--- a/src/game/g_local.h
++++ b/src/game/g_local.h
+@@ -1310,6 +1310,7 @@
+ int trap_Cod1DObjFree(const cod1DObjFree_t *request);
+ int trap_Cod1DObjSceneReset(const cod1DObjSceneReset_t *request);
+ int trap_Cod1DObjQuery(const cod1DObjQuery_t *request, cod1DObjQueryResult_t *out);
++int trap_Cod1DObjPose(const cod1DObjPoseRequest_t *request, cod1DObjPoseResult_t *out);
+ int trap_Cod1ModelBounds(const cod1ModelResourceReference_t*,cod1ModelBounds_t*);
+ int trap_Cod1ModelPartName(const cod1ModelResourceReference_t*,int32_t,cod1ModelPartNameResult_t*);
+ int trap_Cod1ModelPrecache(const cod1ModelPrecache_t *request);
+diff --git a/src/game/g_syscalls.c b/src/game/g_syscalls.c
+--- a/src/game/g_syscalls.c
++++ b/src/game/g_syscalls.c
+@@ -334,6 +334,10 @@
+ int trap_Cod1DObjQuery(const cod1DObjQuery_t *request, cod1DObjQueryResult_t *out) {
+ 	return syscall(G_COD1_DOBJ_QUERY, request, out);
+ }
++int trap_Cod1DObjPose(const cod1DObjPoseRequest_t *request, cod1DObjPoseResult_t *out) {
++    return syscall(G_COD1_DOBJ_QUERY, request, out);
++}
++
+ 
+ void trap_TraceCapsule( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask ) {
+ 	syscall( G_TRACECAPSULE, results, start, mins, maxs, end, passEntityNum, contentmask );
+diff --git a/src/server/sv_cod1_dobj_pose.inc b/src/server/sv_cod1_dobj_pose.inc
+new file mode 100644
+--- /dev/null
++++ b/src/server/sv_cod1_dobj_pose.inc
+@@ -0,0 +1,152 @@
++/* Optional model-space pose query. Only resident ENGINE pointers enter the
++ * abort slot. GAME allocation authority remains the caller's pre/post fence. */
++#include "../qcommon/vm_invocation_cleanup.h"
++#include "sv_cod1_dobj_evaluation.h"
++static struct {
++    cod1DObjInstance_t *object;
++    c1DObjPoseCache_t *expectedPose, *candidate;
++    cod1DObjEvaluation_t evaluation;
++    cod1SpatialActorKey_t key;
++    uint64_t topologySerial, mutation, cookie;
++} cod1DObjPosePending;
++
++static void CD_PoseRelease(void *context) {
++    cod1DObjInstance_t *object;
++    c1DObjPoseCache_t *candidate;
++    if (context != &cod1DObjPosePending) return;
++    object = cod1DObjPosePending.object;
++    candidate = cod1DObjPosePending.candidate;
++    /* A free/error callback must never observe the former operation as live. */
++    memset(&cod1DObjPosePending, 0, sizeof(cod1DObjPosePending));
++    if (candidate) Z_Free(candidate);
++    if (object) CD_DisposeInstance(object);
++}
++static void CD_PoseFinish(uint64_t cookie) {
++    if (cookie && cod1DObjPosePending.cookie == cookie &&
++        VM_Cod1InvocationClearAbort(cookie)) CD_PoseRelease(&cod1DObjPosePending);
++}
++static int CD_PoseCurrent(uint64_t cookie) {
++    cod1DObjEvaluation_t now;
++    cod1DObjInstance_t *object;
++    /* Check resident state FIRST: Abort may have freed every old local ptr. */
++    if (!cookie || cod1DObjPosePending.cookie != cookie ||
++        !(object = cod1DObjPosePending.object)) return 0;
++    return !cod1DObjBuildBusy && object->references >= 2 &&
++        cod1DObjInstances[cod1DObjPosePending.key.slot] == object &&
++        cod1DObjEpoch == cod1DObjPosePending.key.epoch &&
++        (!cod1SpatialEpoch || cod1SpatialEpoch == cod1DObjPosePending.key.epoch) &&
++        cod1DObjMutation == cod1DObjPosePending.mutation &&
++        CS_KeyEqual(&object->key, &cod1DObjPosePending.key) &&
++        object->serial == cod1DObjPosePending.topologySerial &&
++        !object->creationTree && object->pose == cod1DObjPosePending.expectedPose &&
++        CD_Associated(object) && CD_QueryResourcesValid(object) &&
++        SV_Cod1DObjEvaluationRead(&now) &&
++        !memcmp(&now, &cod1DObjPosePending.evaluation, sizeof(now));
++}
++static int CD_PoseAliased(const void *p, size_t bytes) {
++    unsigned i;
++#define CD_POSE_PRIVATE(v) if (CD_ExportOverlap(p, bytes, &(v), sizeof(v))) return 1
++    CD_POSE_PRIVATE(cod1DObjPosePending);
++    CD_POSE_PRIVATE(cod1DObjResources); CD_POSE_PRIVATE(cod1DObjInstances);
++    CD_POSE_PRIVATE(cod1SpatialActors); CD_POSE_PRIVATE(sv);
++    CD_POSE_PRIVATE(cod1DObjEpoch); CD_POSE_PRIVATE(cod1SpatialEpoch);
++    CD_POSE_PRIVATE(cod1DObjMutation); CD_POSE_PRIVATE(cod1DObjResourceIdentity);
++    CD_POSE_PRIVATE(cod1DObjTopologySerial); CD_POSE_PRIVATE(cod1DObjBuildBusy);
++    CD_POSE_PRIVATE(cod1DObjBuildCancelled); CD_POSE_PRIVATE(cod1DObjPendingKey);
++    CD_POSE_PRIVATE(cod1DObjFactoryBuild); CD_POSE_PRIVATE(cod1DObjFactoryBody);
++#undef CD_POSE_PRIVATE
++    for (i = 0; i < MAX_GENTITIES; ++i) if (cod1DObjInstances[i]) {
++        const cod1DObjInstance_t *object = cod1DObjInstances[i];
++        if (CD_ExportOverlap(p, bytes, object, sizeof(*object)) ||
++            CD_ExportOverlap(p, bytes, object->entity, sizeof(*object->entity)) ||
++            CD_ExportOverlap(p, bytes, object->pose, sizeof(*object->pose))) return 1;
++    }
++    for (i = 0; i < CD_RESOURCE_MAX; ++i)
++        if (CD_ExportOverlap(p, bytes, cod1DObjResources[i].resource,
++                            sizeof(*cod1DObjResources[i].resource))) return 1;
++    return 0;
++}
++static int CD_PoseQuery(const cod1DObjPoseRequest_t *request,
++                        cod1DObjPoseResult_t *out) {
++    cod1DObjPoseRequest_t input;
++    cod1DObjPoseResult_t result;
++    cod1DObjEvaluation_t evaluation;
++    cod1DObjInstance_t *object;
++    c1DObjPoseCache_t *candidate;
++    uint64_t cookie;
++    int bone;
++    if (!request || !out || request->query.version != COD1_DOBJ_POSE_QUERY_VERSION ||
++        request->query.bytes != sizeof(input) ||
++        CD_ExportOverlap(request, sizeof(input), out, sizeof(*out)) ||
++        CD_PoseAliased(request, sizeof(input)) || CD_PoseAliased(out, sizeof(*out)))
++        return COD1_DOBJ_INVALID;
++    input = *request;
++    if (input.query.phase != COD1_DOBJ_QUERY_POSE || input.reserved ||
++        !CS_KeyValid(&input.query.key) || input.query.key.slot < MAX_CLIENTS ||
++        !input.query.topologySerial || !CD_String(input.query.tag, sizeof(input.query.tag)))
++        return COD1_DOBJ_INVALID;
++    if (cod1DObjBuildBusy || cod1DObjPosePending.object) return COD1_DOBJ_UNAVAILABLE;
++    if (!SV_Cod1DObjEvaluationRead(&evaluation) || evaluation.target != input.target)
++        return COD1_DOBJ_UNAVAILABLE;
++    object = cod1DObjInstances[input.query.key.slot];
++    if (!object) return COD1_DOBJ_UNAVAILABLE;
++    if (cod1DObjEpoch != input.query.key.epoch ||
++        (cod1SpatialEpoch && cod1SpatialEpoch != input.query.key.epoch) ||
++        !CS_KeyEqual(&object->key, &input.query.key) ||
++        object->serial != input.query.topologySerial ||
++        !CD_Associated(object) || !CD_QueryResourcesValid(object)) return COD1_DOBJ_STALE;
++    if (object->creationTree) return COD1_DOBJ_UNAVAILABLE;
++    if (!object->references || object->references == ~0u) return COD1_DOBJ_OVERFLOW;
++    ++object->references;
++    cod1DObjPosePending.object = object;
++    cod1DObjPosePending.expectedPose = object->pose;
++    cod1DObjPosePending.evaluation = evaluation;
++    cod1DObjPosePending.key = input.query.key;
++    cod1DObjPosePending.topologySerial = object->serial;
++    cod1DObjPosePending.mutation = cod1DObjMutation;
++    cookie = VM_Cod1InvocationArmAbort(CD_PoseRelease, &cod1DObjPosePending);
++    if (!cookie) { CD_PoseRelease(&cod1DObjPosePending); return COD1_DOBJ_UNAVAILABLE; }
++    cod1DObjPosePending.cookie = cookie;
++    bone = C1DT_FindBone(&object->topology, input.query.tag);
++    if (bone >= 0 && !object->pose) {
++        candidate = (c1DObjPoseCache_t *)Z_Malloc((int)sizeof(*candidate));
++        /* Even a hostile Abort-then-return allocator cannot revive the old
++         * owner. A returned unadopted allocation remains ours to release. */
++        if (!CD_PoseCurrent(cookie) || memcmp(request, &input, sizeof(input))) {
++            if (candidate) Z_Free(candidate);
++            CD_PoseFinish(cookie); return COD1_DOBJ_STALE;
++        }
++        cod1DObjPosePending.candidate = candidate;
++        if (!candidate) { CD_PoseFinish(cookie); return COD1_DOBJ_UNAVAILABLE; }
++        memset(candidate, 0, sizeof(*candidate));
++        object->pose = candidate;
++        cod1DObjPosePending.expectedPose = candidate;
++        cod1DObjPosePending.candidate = NULL;
++    }
++    memset(&result, 0, sizeof(result));
++    result.version = COD1_DOBJ_POSE_QUERY_VERSION; result.bytes = sizeof(result);
++    result.topologySerial = input.query.topologySerial;
++    result.context = evaluation.context; result.serial = evaluation.serial;
++    result.invocation = evaluation.invocation; result.target = evaluation.target;
++    result.boneIndex = bone;
++    if (bone >= 0) {
++        if (!C1DPC_Bind(object->pose, &object->topology, object->serial,
++                        evaluation.serial, object->creationTree) ||
++            !C1DPC_Prepare(object->pose, (unsigned)bone, input.controls)) {
++            CD_PoseFinish(cookie); return COD1_DOBJ_UNAVAILABLE;
++        }
++        result.hasMatrix = 1;
++        memcpy(result.matrix, object->pose->pose.matrix[bone], sizeof(result.matrix));
++    }
++    if (!CD_PoseCurrent(cookie) || memcmp(request, &input, sizeof(input))) {
++        CD_PoseFinish(cookie); return COD1_DOBJ_STALE;
++    }
++    /* Pure exact disarm then the sole output commit. Current slot retains
++     * the object, so releasing our extra reference cannot free it here. */
++    if (!VM_Cod1InvocationClearAbort(cookie)) {
++        CD_PoseFinish(cookie); return COD1_DOBJ_STALE;
++    }
++    *out = result;
++    CD_PoseRelease(&cod1DObjPosePending);
++    return COD1_DOBJ_OK;
++}
+diff --git a/src/qcommon/vm_invocation_cleanup.h b/src/qcommon/vm_invocation_cleanup.h
+new file mode 100644
+--- /dev/null
++++ b/src/qcommon/vm_invocation_cleanup.h
+@@ -0,0 +1,8 @@
++/* Resident ENGINE operation cleanup; no module/export or QVM ABI. */
++#ifndef VM_INVOCATION_CLEANUP_H
++#define VM_INVOCATION_CLEANUP_H
++#include <stdint.h>
++/* No DLL code, caller stack or output pointers may survive in context. */
++uint64_t VM_Cod1InvocationArmAbort(void (*cleanup)(void *), void *context);
++int VM_Cod1InvocationClearAbort(uint64_t cookie);
++#endif
+diff --git a/src/game/gsc_host/g_cod1_turret_factory_pose.inc b/src/game/gsc_host/g_cod1_turret_factory_pose.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_turret_factory_pose.inc
+@@ -0,0 +1,138 @@
++/* GAME firstthink tag/geometry admission. Registered-model frame refusal and
++ * factory selector remain until the subsequent trace/native-prefix owner.
++ * Owner callbacks precede each trap; all checks after it are pure reads. */
++typedef struct {
++    GscTurretFactoryRow *row;
++    GscTurretFactoryRow before;
++    gentity_t body;
++    GscTestItemScene items;
++    GscSessionClockR50 phase;
++    int now;
++    int (*current)(void *);
++    void *context;
++} GscTurretFactoryPoseLease;
++
++static int GscTurretFactoryPosePure(const GscTurretFactoryPoseLease *l) {
++    GscSessionClockR50 phase;
++    if (!l || !gscFactoryTurretBusy || gscFactoryTurretCancelled ||
++        gscTestStopRequested || gscTestCompleted || level.spawning || level.restarted ||
++        level.time != l->now || l->before.session != gscTestSession ||
++        l->before.sessionId != gscTestId || !l->before.committed ||
++        !G_Cod1EntitySameAllocation(&l->before.owner) ||
++        memcmp(l->row, &l->before, sizeof(l->before)) ||
++        memcmp(g_entities + l->before.owner.slot, &l->body, sizeof(l->body)) ||
++        memcmp(&gscTestItem, &l->items, sizeof(l->items)) ||
++        !GscTurretFactoryBody(l->row)) return 0;
++    phase = gsc_session_clock_r50(l->before.session, l->before.sessionId);
++    return phase.valid && phase.state == GSC_SESSION_RUNNING &&
++        !memcmp(&phase, &l->phase, sizeof(phase));
++}
++static int GscTurretFactoryPoseCurrent(const GscTurretFactoryPoseLease *l) {
++    return GscTurretFactoryPosePure(l) &&
++        GscTurretFactoryFrameFence(l->now, l->current, l->context) &&
++        GscTurretFactoryPosePure(l);
++}
++static int GscTurretFactoryPoseTag(const GscTurretFactoryPoseLease *l,
++                                  const char *tag, cod1DObjPoseResult_t *out) {
++    cod1DObjPoseRequest_t q, original;
++    cod1DObjPoseResult_t result;
++    unsigned i; uint32_t bits; int status; uint64_t frameSerial;
++    if (!GscTurretFactoryPoseCurrent(l)) return -1;
++    frameSerial = gscFactoryTurretFrameFenceSerial;
++    memset(&q, 0, sizeof(q));
++    q.query.version = COD1_DOBJ_POSE_QUERY_VERSION; q.query.bytes = sizeof(q);
++    q.query.key = GscTurretFactoryKey(&l->before);
++    q.query.topologySerial = l->before.topology.topologySerial;
++    q.query.phase = COD1_DOBJ_QUERY_POSE; strcpy(q.query.tag, tag);
++    q.target = l->now; memcpy(q.controls, l->before.controls, sizeof(q.controls));
++    original = q; memset(&result, 0, sizeof(result));
++    status = trap_Cod1DObjPose(&q, &result);
++    /* No owner callback here: one could change ENGINE evaluation serial
++     * after the trap's fresh receipt while leaving the GAME row unchanged. */
++    if (!GscTurretFactoryPosePure(l) || !GscTurretFactoryFrameCopiesCurrent(frameSerial) ||
++        memcmp(&q, &original, sizeof(q)) ||
++        status != COD1_DOBJ_OK || result.version != COD1_DOBJ_POSE_QUERY_VERSION ||
++        result.bytes != sizeof(result) || !result.context || !result.serial ||
++        !result.invocation || result.target != l->now ||
++        result.topologySerial != l->before.topology.topologySerial ||
++        result.boneIndex < -1 || result.boneIndex >= (int)l->before.topology.boneCount ||
++        result.hasMatrix != (unsigned)(result.boneIndex >= 0)) return -1;
++    for (i = 0; i < 16; ++i) {
++        memcpy(&bits, result.matrix + i, sizeof(bits));
++        if ((bits & 0x7f800000u) == 0x7f800000u ||
++            (!result.hasMatrix && bits)) return -1;
++    }
++    *out = result;
++    return result.hasMatrix ? 1 : 0;
++}
++
++static int GscTurretFactoryPoseLeaseRead(GscTurretFactoryRow *row,int now,
++    int (*current)(void *),void *context,GscTurretFactoryPoseLease *lease) {
++    if (!row || !current || !row->present || !row->committed ||
++        !row->modelIndex || !row->dobj || !GscTurretFactoryBody(row)) return 0;
++    memset(lease,0,sizeof(*lease));lease->row=row;lease->before=*row;
++    lease->body=g_entities[row->owner.slot];lease->items=gscTestItem;
++    lease->now=now;lease->current=current;lease->context=context;
++    lease->phase=gsc_session_clock_r50(row->session,row->sessionId);
++    return lease->phase.valid && lease->phase.state==GSC_SESSION_RUNNING &&
++        GscTurretFactoryPosePure(lease);
++}
++/* -1 refuses, 0 is an actual missing tag, 1 supplies geometry. */
++static int GscTurretFactoryFirstThinkPlan(const GscTurretFactoryPoseLease *lease,
++                                         C1TI14Plan *out) {
++    cod1DObjPoseResult_t aim,butt;C1TI14Plan plan;int status;
++    status=GscTurretFactoryPoseTag(lease,"tag_aim",&aim);
++    if(status<=0)return status;
++    status=GscTurretFactoryPoseTag(lease,"tag_butt",&butt);
++    if(status<0||aim.context!=butt.context||aim.serial!=butt.serial||
++       aim.invocation!=butt.invocation)return -1;
++    if(!status)return 0;
++    if(!C1TI14_Prepare(lease->body.r.currentOrigin,lease->body.r.currentAngles,
++                      aim.matrix+12,butt.matrix+12,&plan)||
++       !GscTurretFactoryPosePure(lease))return -1;
++    *out=plan;return 1;
++}
++static int GscTurretFactoryFirstThinkTags(GscTurretFactoryRow *row,int now,
++    int (*current)(void *),void *context,C1TI14Plan *out) {
++    GscTurretFactoryPoseLease lease;
++    if(!out||GscTurretFactoryPrivate(out,sizeof(*out))||
++       !GscTurretFactoryPoseLeaseRead(row,now,current,context,&lease))return -1;
++    return GscTurretFactoryFirstThinkPlan(&lease,out);
++}
++/* Original22630: publish scheduling first; after the current tag pair the
++ * supported point-trace closure has no GAME callbacks/VM dispatch. Preserve
++ * that boundary: pure fences only, never reacquire external owner callbacks
++ * after a pose receipt. DObj narrowphase remains a strict ENGINE refusal. */
++static int GscTurretFactoryFirstThink(GscTurretFactoryRow *row,int now,
++    int (*current)(void *),void *context) {
++    GscTurretFactoryPoseLease lease;C1TI14Plan plan;
++    cod1SpatialTraceQuery_t q,original;trace_t trace;
++    int next,handler,status;unsigned i;uint64_t frameSerial;
++    if(!row||row->handler!=13||
++       C1TI14_Schedule(now,row->due,row->handler,&next,&handler)!=1||
++       !GscTurretFactoryPoseLeaseRead(row,now,current,context,&lease)||
++       !GscTurretFactoryPoseCurrent(&lease))return 0;
++    row->due=lease.before.due=next;row->handler=lease.before.handler=handler;
++    status=GscTurretFactoryFirstThinkPlan(&lease,&plan);
++    if(status<0)return 0;
++    if(!status)return 1; /* Native missing tag returns after scheduling. */
++    frameSerial=gscFactoryTurretFrameFenceSerial;
++    memset(&q,0,sizeof(q));q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
++    memcpy(q.start,plan.start,12);q.passEntity[0]=(int)lease.before.owner.slot;
++    q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=0x11;
++    for(i=0;i<31;i++) {
++        if(!GscTurretFactoryPosePure(&lease)||
++           !GscTurretFactoryFrameCopiesCurrent(frameSerial))return 0;
++        memcpy(q.end,plan.end[i],12);original=q;memset(&trace,0,sizeof(trace));
++        status=trap_Cod1SpatialPointTrace(&q,&trace);
++        if(!GscTurretFactoryPosePure(&lease)||
++           !GscTurretFactoryFrameCopiesCurrent(frameSerial)||
++           memcmp(&q,&original,sizeof(q))||status!=COD1_SPATIAL_OK||
++           !(trace.fraction>=0&&trace.fraction<=1))return 0;
++        if(trace.fraction<1) {
++            /* GAME22943 writes only native turret record+4c. */
++            row->record.restPitch=plan.pitch[i];return 1;
++        }
++    }
++    return 1; /* All clear: keep the previous restPitch. */
++}
+diff --git a/src/game/g_main.c b/src/game/g_main.c
+--- a/src/game/g_main.c
++++ b/src/game/g_main.c
+@@ -37,6 +37,7 @@
+ #include "g_cod1_gsc_test.h"
+ #include "g_cod1_author_fog.h"
+ #include "g_cod1_entity_host.h"
++#include "g_cod1_turret_factory.h"
+ #include "../qcommon/cod1_shared_dobj.h"
+ #include "g_cod1_player_lifetime.h"
+ #include "g_cod1_load_profile.h"
+@@ -2629,6 +2630,18 @@
+     return 1;
+ }
+ 
++int G_Cod1EntityFrameRead(const GscEntityRef*owner,GscEntityFramePhase*out) {
++    GscEntityFramePhase value;
++    if(!owner||!out||g_frameSliceStage!=G_FRAME_ENTITIES||level.restarted||
++       level.spawning||g_frameSliceTime!=level.time||level.time<0||
++       level.previousTime>level.time||level.framenum<=0||
++       owner->slot>=MAX_GENTITIES||owner->slot!=(unsigned)g_frameSliceEntity||
++       owner->slot>=(unsigned)level.num_entities||!G_Cod1EntitySameAllocation(owner))return 0;
++    value.time=level.time;value.previousTime=level.previousTime;
++    value.frameNumber=level.framenum;value.slot=g_frameSliceEntity;
++    *out=value;return 1;
++}
++
+ /* A slot and its parent placement, event retirement, link and think form one
+  * synchronous operation. The cursor advances only after the slot returns. */
+ static void G_RunFrameEntity(int i, gentity_t *ent) {
+@@ -2738,6 +2751,8 @@
+ #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ 	if(G_Cod1ScriptMotionFrame(ent)==2)return;
+ 	if(!G_Cod1EntityLinkRunEntity(ent)){G_Error("CoD structural link frame lost its current owner");return;}
++    {int result=G_Cod1TurretFactoryEntityFrame(ent);
++     if(result>=0){if(!result)G_Error("CoD turret entity frame lost its current owner");return;}}
+ #endif
+ 	G_RunThink( ent );
+ }
+diff --git a/src/game/g_cod1_turret_factory.h b/src/game/g_cod1_turret_factory.h
+--- a/src/game/g_cod1_turret_factory.h
++++ b/src/game/g_cod1_turret_factory.h
+@@ -1,6 +1,12 @@
+ #ifndef G_COD1_TURRET_FACTORY_H
+ #define G_COD1_TURRET_FACTORY_H
+ #include "cod1_gsc/gsc_fixture.h"
++/* GAME-internal synchronous scheduler readback, not a VM execution grant. */
++typedef struct {int time,previousTime,frameNumber,slot;} GscEntityFramePhase;
++int G_Cod1EntityFrameRead(const GscEntityRef*,GscEntityFramePhase*);
++struct gentity_s;
++/* -1: not independent factory; 0: owned refusal; 1: handled (including duplicate). */
++int G_Cod1TurretFactoryEntityFrame(struct gentity_s*);
+ int G_Cod1TurretFactoryMapCleanup(void);
+ int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*);
+ int G_Cod1TurretFactoryThreadRead(const GscEntityRef*,GscEntityExecutionCertificate*);
+diff --git a/src/game/gsc_host/g_cod1_turret_factory_entity.inc b/src/game/gsc_host/g_cod1_turret_factory_entity.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_turret_factory_entity.inc
+@@ -0,0 +1,54 @@
++/* Ordinary entity-cursor owner. The vehicle diagnostic keeps its bulk route.
++ * This entry does not select or widen a Program/Session capability. */
++static int GscTestEnter(void);
++static void GscTestLeave(void);
++typedef struct {
++ GscEntityFramePhase phase;GscEntityRef owner;GscTurretFactoryRow*row;
++ GscSession*session;uint64_t id,serial;int origin,logical;
++} GscTurretEntityLease;
++static int GscTurretEntityPure(const GscTurretEntityLease*l){
++ GscEntityFramePhase phase;GscSessionSnapshot view;GscTurretFactoryRow*r=l->row;
++ return gscTestBusy&&!gscVehicleFramesSelected&&!gscTestStopRequested&&!gscTestCompleted&&
++  l->session==gscTestSession&&l->id==gscTestId&&
++  gscMapItems.selected&&gscMapItems.ready&&!gscMapItems.constructing&&
++  r->present&&r->committed&&r->serial==l->serial&&GscVehicleRef(&r->owner,&l->owner)&&
++  r->session==l->session&&r->sessionId==l->id&&r->itemOwnerKind==C1_ITEM_OWNER_MAP&&
++  G_Cod1EntityFrameRead(&l->owner,&phase)&&!memcmp(&phase,&l->phase,sizeof(phase))&&
++  gsc_session_snapshot(l->session,&view)&&view.session_id==l->id&&view.has_runtime&&
++  view.state==GSC_SESSION_RUNNING&&!view.busy&&!view.error[0]&&
++  view.origin_host_ms==l->origin&&view.origin_host_ms>=0&&view.logical_ms==l->logical&&
++  view.last_host_ms==l->phase.time&&(int64_t)l->phase.time-l->origin==l->logical&&
++  GscTurretFactoryBody(r);
++}
++static int GscTurretEntityCurrent(void*context){GscTurretEntityLease*l=context;
++ return GscTurretEntityPure(l)&&GscMapItemCurrent(NULL)&&GscTurretEntityPure(l);
++}
++int G_Cod1TurretFactoryEntityFrame(gentity_t*entity){
++ GscTurretEntityLease l;GscEntityRef ref;GscSessionSnapshot view;
++ GscTurretFactoryRow*r;int ok=0,stamped=0;
++ /* Preserve the legacy route and its donor fallthrough exactly. */
++ if(gscVehicleFramesSelected)return -1;
++ if(!entity||!G_Cod1EntityCapture(entity,&ref)||(r=GscTurretFactoryFind(&ref))==NULL)return -1;
++ if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}
++ if(gscTestStopRequested||gscTestCompleted||!GscTestEnter())return 0;
++ memset(&l,0,sizeof(l));l.owner=ref;l.row=r;l.serial=r->serial;
++ l.session=gscTestSession;l.id=gscTestId;
++ gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
++ if(!G_Cod1EntityFrameRead(&ref,&l.phase)||!gsc_session_snapshot(l.session,&view))goto done;
++ l.origin=view.origin_host_ms;l.logical=view.logical_ms;
++ if(!GscTurretEntityPure(&l))goto done;
++ if(r->frameStamped){
++  if(r->frameNumber==l.phase.frameNumber){ok=r->frameTime==l.phase.time&&r->frameResult==1;goto done;}
++  if(r->frameNumber>l.phase.frameNumber||r->frameTime>l.phase.time)goto done;
++ }
++ /* Native per-entity stamp precedes callback-capable work. A failed/pending
++  * attempt cannot become a successful duplicate in this same frame. */
++ r->frameStamped=1;r->frameNumber=l.phase.frameNumber;r->frameTime=l.phase.time;r->frameResult=0;stamped=1;
++ if(!GscTurretFactoryFrameFence(l.phase.time,GscTurretEntityCurrent,&l)||
++    !GscTurretFactoryFrameRow(r,l.phase.time,GscTurretEntityCurrent,&l)||
++    !GscTurretFactoryFrameFence(l.phase.time,GscTurretEntityCurrent,&l))goto done;
++ ok=1;
++done:
++ if(stamped&&r->present&&r->serial==l.serial&&GscVehicleRef(&r->owner,&ref))r->frameResult=ok?1:-1;
++ gscFactoryTurretBusy=0;GscTestLeave();return ok;
++}

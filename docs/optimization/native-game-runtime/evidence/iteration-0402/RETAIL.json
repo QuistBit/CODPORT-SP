@@ -1,0 +1,198 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "resource": "e6c9f4d39655dfa315c6caca022699816dba2e28efa0e41f4a0cff0f40bc5409",
+  "uses": [
+    [
+      "animscripts/death.gsc",
+      530,
+      "585d2f28e7f0d47e416e3866f49948a6e380cebc3dbf705b195d941c6f69a1e5"
+    ]
+  ],
+  "table": [
+    [
+      "0x2008aaa0",
+      "magicgrenade",
+      "0x20031d70"
+    ],
+    [
+      "0x2008aaa8",
+      "magicgrenademanual",
+      "0x20031f30"
+    ]
+  ],
+  "actor_unchanged": true,
+  "health": 0,
+  "cases": [
+    {
+      "argc": 2,
+      "actor": true,
+      "valid": true,
+      "held": false,
+      "seconds": null,
+      "reads": [
+        "argc",
+        "vector0",
+        "vector1",
+        "argc"
+      ],
+      "error": null,
+      "ticks": 5000,
+      "deadline": 5550,
+      "events": [
+        "factory",
+        "allocate",
+        "set_classname",
+        "projectile_model",
+        "publish"
+      ]
+    },
+    {
+      "argc": 3,
+      "actor": true,
+      "valid": true,
+      "held": true,
+      "seconds": 3,
+      "reads": [
+        "argc",
+        "argc",
+        "vector0",
+        "vector1",
+        "argc",
+        "scalar2"
+      ],
+      "error": null,
+      "ticks": 3000,
+      "deadline": 3550,
+      "events": [
+        "factory",
+        "allocate",
+        "set_classname",
+        "projectile_model",
+        "publish"
+      ]
+    },
+    {
+      "argc": 3,
+      "actor": true,
+      "valid": true,
+      "held": false,
+      "seconds": 0.7,
+      "reads": [
+        "argc",
+        "argc",
+        "vector0",
+        "vector1",
+        "argc",
+        "scalar2"
+      ],
+      "error": null,
+      "ticks": 699,
+      "deadline": 1249,
+      "events": [
+        "factory",
+        "allocate",
+        "set_classname",
+        "projectile_model",
+        "publish"
+      ]
+    },
+    {
+      "argc": 3,
+      "actor": true,
+      "valid": true,
+      "held": false,
+      "seconds": 0,
+      "reads": [
+        "argc",
+        "argc",
+        "vector0",
+        "vector1",
+        "argc",
+        "scalar2"
+      ],
+      "error": null,
+      "ticks": 0,
+      "deadline": 550,
+      "events": [
+        "factory",
+        "allocate",
+        "set_classname",
+        "projectile_model",
+        "publish"
+      ]
+    },
+    {
+      "argc": 3,
+      "actor": true,
+      "valid": true,
+      "held": false,
+      "seconds": -0.0625,
+      "reads": [
+        "argc",
+        "argc",
+        "vector0",
+        "vector1",
+        "argc",
+        "scalar2"
+      ],
+      "error": null,
+      "ticks": -62,
+      "deadline": 488,
+      "events": [
+        "factory",
+        "allocate",
+        "set_classname",
+        "projectile_model",
+        "publish"
+      ]
+    },
+    {
+      "argc": 1,
+      "actor": true,
+      "valid": true,
+      "held": false,
+      "seconds": null,
+      "reads": [
+        "argc",
+        "argc",
+        "script_error"
+      ],
+      "error": "0x200933e8"
+    },
+    {
+      "argc": 4,
+      "actor": true,
+      "valid": true,
+      "held": false,
+      "seconds": null,
+      "reads": [
+        "argc",
+        "argc",
+        "script_error"
+      ],
+      "error": "0x200933e8"
+    },
+    {
+      "argc": 1,
+      "actor": false,
+      "valid": true,
+      "held": false,
+      "seconds": null,
+      "reads": [
+        "script_error"
+      ],
+      "error": "0x200933b8"
+    },
+    {
+      "argc": 2,
+      "actor": true,
+      "valid": false,
+      "held": false,
+      "seconds": null,
+      "reads": [
+        "object_error"
+      ],
+      "error": "0x20093ce0"
+    }
+  ]
+}

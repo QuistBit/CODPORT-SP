@@ -1,0 +1,13 @@
+ACTOR_GRENADE_TRANSPORT backend=0 case=0 calls=4 writes=4 retired=0
+ACTOR_GRENADE_TRANSPORT backend=0 case=1 calls=1 writes=0 retired=0
+ACTOR_GRENADE_TRANSPORT backend=0 case=2 calls=1 writes=0 retired=1
+ACTOR_GRENADE_TRANSPORT backend=0 case=3 calls=0 writes=0 retired=0
+ACTOR_GRENADE_TRANSPORT backend=0 case=4 calls=1 writes=0 retired=1
+ACTOR_GRENADE_TRANSPORT backend=0 case=5 calls=0 writes=0 retired=0
+ACTOR_GRENADE_TRANSPORT backend=1 case=0 calls=4 writes=4 retired=0
+ACTOR_GRENADE_TRANSPORT backend=1 case=1 calls=1 writes=0 retired=0
+ACTOR_GRENADE_TRANSPORT backend=1 case=2 calls=1 writes=0 retired=1
+ACTOR_GRENADE_TRANSPORT backend=1 case=3 calls=0 writes=0 retired=0
+ACTOR_GRENADE_TRANSPORT backend=1 case=4 calls=1 writes=0 retired=1
+ACTOR_GRENADE_TRANSPORT backend=1 case=5 calls=0 writes=0 retired=0
+PASS Actor grenade typed transport cases=12

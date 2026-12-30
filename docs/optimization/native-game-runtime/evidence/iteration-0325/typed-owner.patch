@@ -1,0 +1,84 @@
+--- a/src/game/cod1_gsc/gsc_vm_spatial_natives.inc
++++ b/src/game/cod1_gsc/gsc_vm_spatial_natives.inc
+@@ -32,11 +32,14 @@
+   (!d->receipt.controller.actor_serial||
+    (r243_spatial_controller_read(r,&controller)&&!memcmp(&controller,&d->receipt.controller,sizeof(controller))));
+ }
++static int spatial_dispatch_check_owner(GscSpatialDispatch*d){
++ int ok;
++ d->checking=1;ok=player_native_current(d->r);d->checking=0;
++ return ok;
++}
+ static int spatial_dispatch_current(void*context){
+- GscSpatialDispatch*d=context;int ok;
+- if(!spatial_dispatch_scope(d))return 0;
+- d->checking=1;ok=player_native_current(d->r);d->checking=0;
+- return ok&&spatial_dispatch_scope(d);
++ GscSpatialDispatch*d=context;
++ return spatial_dispatch_scope(d)&&spatial_dispatch_check_owner(d)&&spatial_dispatch_scope(d);
+ }
+ static int spatial_dispatch_input(const GscRuntime*r,const GscSpatialNativeRequest*q,
+  int(*current)(void*),void*context){
+@@ -54,6 +57,12 @@
+  const GscSpatialNativeRequest*q,int(*current)(void*),void*context){
+  return receipt&&spatial_dispatch_input(r,q,current,context)&&
+   !memcmp(receipt,&r->spatial_dispatch->receipt,sizeof(*receipt));
++}
++int gsc_runtime_spatial_request_check_owner(const GscRuntime*r,const GscSpatialNativeReceipt*receipt,
++ const GscSpatialNativeRequest*q,int(*current)(void*),void*context){
++ return gsc_runtime_spatial_request_current(r,receipt,q,current,context)&&
++  spatial_dispatch_check_owner(r->spatial_dispatch)&&
++  gsc_runtime_spatial_request_current(r,receipt,q,current,context);
+ }
+ int gsc_runtime_spatial_stage_completion(GscRuntime*r,const GscSpatialNativeReceipt*receipt,
+  const GscSpatialNativeRequest*q,int(*f)(void*),void*x,GscSpatialComplete complete,void*payload,size_t bytes){
+--- a/src/game/cod1_gsc/gsc_session.c
++++ b/src/game/cod1_gsc/gsc_session.c
+@@ -1635,7 +1635,7 @@
+   session_animation_namespace_overlap(p,n,l->input,sizeof(*l->input))||
+   session_animation_namespace_overlap(p,n,l->forwarded,sizeof(*l->forwarded)));
+ }
+-static int session_spatial_scope(const SessionSpatialLease*l){
++static int session_spatial_local_scope(const SessionSpatialLease*l){
+  const GscSession*s=l?l->base.session:NULL;int host;
+  return s&&s->spatial_dispatch==l&&!l->checking&&s->busy&&!s->abort_requested&&
+   s->view.state==GSC_SESSION_RUNNING&&!s->view.error[0]&&s->runtime==l->runtime&&
+@@ -1643,13 +1643,21 @@
+   !memcmp(&s->spatial_natives,&l->host,sizeof(l->host))&&
+   r243_command_host_time((GscSession*)s,l->expected.now_ms,&host)&&host==l->receipt.host_ms&&
+   !memcmp(&l->expected,&l->receipt.vm.request,sizeof(l->expected))&&
+-  l->forwarded&&!memcmp(l->forwarded,&l->expected,sizeof(l->expected))&&
++  l->forwarded&&!memcmp(l->forwarded,&l->expected,sizeof(l->expected));
++}
++static int session_spatial_scope(const SessionSpatialLease*l){
++ return session_spatial_local_scope(l)&&
+   gsc_runtime_spatial_request_current(l->runtime,&l->receipt.vm,l->input,l->base.current,l->base.context);
+ }
+ static int session_spatial_current(void*context){
+- SessionSpatialLease*l=context;int ok;if(!session_spatial_scope(l))return 0;
+- l->checking=1;ok=session_player_current(&l->base);l->checking=0;
+- return ok&&session_spatial_scope(l);
++ SessionSpatialLease*l=context;int ok;
++ if(!session_spatial_local_scope(l))return 0;
++ /* The typed VM call owns both VM fences around its callback. The Session
++  * fences still bracket it, including reentry, logical request and host time. */
++ l->checking=1;
++ ok=gsc_runtime_spatial_request_check_owner(l->runtime,&l->receipt.vm,l->input,l->base.current,l->base.context);
++ l->checking=0;
++ return ok&&session_spatial_local_scope(l);
+ }
+ static int session_spatial_input(const GscSession*s,const GscSpatialNativeRequest*q,int(*f)(void*),void*x){
+  const SessionSpatialLease*l=s?s->spatial_dispatch:NULL;
+--- a/src/game/cod1_gsc/gsc_spatial_borrow.h
++++ b/src/game/cod1_gsc/gsc_spatial_borrow.h
+@@ -23,6 +23,10 @@
+  int(*)(void*),void*,GscSpatialNativeReceipt*);
+ int gsc_runtime_spatial_request_current(const GscRuntime*,const GscSpatialNativeReceipt*,
+  const GscSpatialNativeRequest*,int(*)(void*),void*);
++/* Session's active owner check invokes the usual VM task/certificate callbacks.
++ * The exact request and receipt must survive both sides of that call. */
++int gsc_runtime_spatial_request_check_owner(const GscRuntime*,const GscSpatialNativeReceipt*,
++ const GscSpatialNativeRequest*,int(*)(void*),void*);
+ 
+ struct GscSession;
+ typedef struct {

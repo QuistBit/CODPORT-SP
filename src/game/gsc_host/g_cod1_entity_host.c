@@ -8,6 +8,8 @@
 #include "../g_local.h"
 #include "../g_cod1_entity_host.h"
 #include "../g_cod1_gsc_test.h"
+#include "../g_cod1_damage_source.h"
+#include "../g_cod1_native_turret_events.h"
 #include "../g_cod1_vehicle.h"
 #include "../g_cod1_turret_factory.h"
 #include "../g_cod1_player_lifetime.h"
@@ -369,6 +371,8 @@ int G_Cod1EntityCapture( const gentity_t *ent, GscEntityRef *out ) {
     *out = ref;
     return 1;
 }
+
+#include "g_cod1_damage_source.inc"
 
 
 /* Pure admission for the separately selected R113 blast helper. This is an
@@ -857,6 +861,8 @@ static int EntitySetModel( void *user, const GscEntityRef *ref,
         EntityError( error, size, "setmodel received a stale entity reference" );
         return 0;
     }
+    index = G_Cod1TurretFactorySetModel( ref, model, error, size );
+    if ( index >= 0 ) return index;
     ent = &g_entities[ref->slot];
     if ( !model || !ent->classname || strcmp( ent->classname, "script_model" ) ||
          ent->r.contents || ent->r.bmodel || ent->s.eType != ET_GENERAL ||

@@ -1,0 +1,760 @@
+{
+  "schema": 1,
+  "experiment": "E0068",
+  "iteration": "0066",
+  "profile": "exposedcombat",
+  "status": "passed_standalone_component_builds",
+  "source_parent": "af7ab6ed93c556b453069de592baf6191fa05d18",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "configuration_count": 2,
+  "configurations": {
+    "plain": {
+      "build_id": "9cad169881c016cd8302ac7c08ed903dd304eef04c6b21c50d1ab7be4a29b38d",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426498,
+        "sha256": "7d79dee980a8045aece4c2a0eedf31610ba383a6b171c75f8a8de72d033775d7"
+      },
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\report.json",
+        "bytes": 523631,
+        "sha256": "a7b0c505e525372d4842cd2732d7a9191359cc90f06700c05d8e7f5ece5de755"
+      },
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc-move-delta-resource.exe",
+        "bytes": 37888,
+        "sha256": "151103f197d2ca6eaded464686275c42d95408195f928828fb8d0f3bd146c654"
+      },
+      "map": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc-move-delta-resource.map",
+        "bytes": 77448,
+        "sha256": "d2929e557f3a6f606648b051ed2381858fabe0f7b8e6a08f10f3e16292a0944d"
+      },
+      "objects": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_move_delta_resource_test.obj",
+          "bytes": 196111,
+          "sha256": "50c1af44f715ac994366c72bc700974eb62b992ccd572d45ccba88bd40104c33"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_fixture.obj",
+          "bytes": 3759597,
+          "sha256": "e348da05f5c61067be88153309f7655642de85af8f0d51d39d7ae4a7f64ec496"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_session.obj",
+          "bytes": 1406499,
+          "sha256": "f0927272e1dcd18a38e41b275bc635605cc039efa4438862439abf5dcacd5bef"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_native_imports.obj",
+          "bytes": 178808,
+          "sha256": "8f71e9f225fb675ccf9c72319e0d6ef57111e1d270141ecd4a414b61f5bf5568"
+        }
+      ],
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "linker": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "explicit_library": {
+        "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x86\\kernel32.Lib",
+        "bytes": 329914,
+        "sha256": "262dceec3f47a036887c3c9934452d1fc529514619f9148ce212e5264df0f310"
+      },
+      "implicit_libraries": "MSVC/SDK CRT context, not exhaustively byte-pinned",
+      "architecture": "Windows x86 / native pointer_bytes4",
+      "language_and_FP": "C11 / /TC / /O2 / /Ob1 / /Oy- / /MD / /GS / /Gy / /W3 / /fp:precise / /arch:SSE2 / DNDEBUG",
+      "compile_commands": [
+        [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MD",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/arch:SSE2",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain",
+          "/GL",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_move_delta_resource_test.c",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_move_delta_resource_test.obj",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\dependencies"
+        ],
+        [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MD",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/arch:SSE2",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain",
+          "/GL",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_fixture.obj",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\dependencies"
+        ],
+        [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MD",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/arch:SSE2",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain",
+          "/GL",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_session.obj",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\dependencies"
+        ],
+        [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MD",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/arch:SSE2",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain",
+          "/GL",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_native_imports.obj",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\dependencies"
+        ]
+      ],
+      "link_command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "/NOLOGO",
+        "/MACHINE:X86",
+        "/SUBSYSTEM:CONSOLE",
+        "/DYNAMICBASE:NO",
+        "/INCREMENTAL:NO",
+        "/OPT:REF",
+        "/STACK:8388608",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_move_delta_resource_test.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_fixture.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_session.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc_native_imports.obj",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x86\\kernel32.Lib",
+        "/OUT:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc-move-delta-resource.exe",
+        "/MAP:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc-move-delta-resource.map",
+        "/LTCG"
+      ],
+      "selected_build_environment": {
+        "VCToolsInstallDir": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\",
+        "WindowsSdkDir": "C:\\Program Files (x86)\\Windows Kits\\10\\",
+        "INCLUDE": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include;C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\ATLMFC\\include;C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\VS\\include;C:\\Program Files (x86)\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\um;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\shared;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\winrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\cppwinrt",
+        "LIB": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\ATLMFC\\lib\\x86;C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\lib\\x86;C:\\Program Files (x86)\\Windows Kits\\10\\lib\\10.0.26100.0\\ucrt\\x86;C:\\Program Files (x86)\\Windows Kits\\10\\\\lib\\10.0.26100.0\\\\um\\x86",
+        "VSCMD_ARG_TGT_ARCH": "x86"
+      },
+      "ASan_enabled": false,
+      "ASan_scope": "Not enabled for plain control",
+      "ASan_runtime": null,
+      "actual_four_translation_units": [
+        {
+          "source": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+            "bytes": 515372,
+            "sha256": "9804e97f116ba1a97ced1ca97b75976b010b123516920ecb2a140f3201c004e7"
+          },
+          "compiler_dependency_record": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\dependencies\\gsc_fixture.c.json",
+            "bytes": 38096,
+            "sha256": "959bf130f12884699f2af5dc7647f747ac3594709113e676b0c56f57749077cb"
+          },
+          "actual_source_and_include_count": 283,
+          "repo_src_input_count": 239
+        },
+        {
+          "source": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_move_delta_resource_test.c",
+            "bytes": 9206,
+            "sha256": "e0d1106100eb2d7d79b41d3d9d9299db6c951d8f2376de94bcf7e3474ff7b78e"
+          },
+          "compiler_dependency_record": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\dependencies\\gsc_move_delta_resource_test.c.json",
+            "bytes": 4538,
+            "sha256": "b2aea249f136c1f5e8ca75dc6e425ae03d6497cd48b6eefb0dafec5af0b82326"
+          },
+          "actual_source_and_include_count": 38,
+          "repo_src_input_count": 10
+        },
+        {
+          "source": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+            "bytes": 17156,
+            "sha256": "21c9e8f447a0aed223807450ae53251ac32f690b705a9ec2ac3a387e78c6e0d7"
+          },
+          "compiler_dependency_record": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\dependencies\\gsc_native_imports.c.json",
+            "bytes": 3979,
+            "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+          },
+          "actual_source_and_include_count": 34,
+          "repo_src_input_count": 9
+        },
+        {
+          "source": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+            "bytes": 215796,
+            "sha256": "553bf40282ee75e8ce353af02ca8479e794b244c394f31f4887556d1d0790ec8"
+          },
+          "compiler_dependency_record": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\dependencies\\gsc_session.c.json",
+            "bytes": 19466,
+            "sha256": "56374cf72356d3467456f6d336fa80658c6a7c2cf54b9c10bfcd0a324204972b"
+          },
+          "actual_source_and_include_count": 143,
+          "repo_src_input_count": 118
+        }
+      ],
+      "parent_source_equivalence": {
+        "receipt": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\parent-source-equivalence.json",
+          "bytes": 200849,
+          "sha256": "ccd30c2cc1fad2711e3affe772ba46d5aea4bfa01fb06871518a1213baeccd9d"
+        },
+        "unique_repo_src_inputs": 321,
+        "match_counts": {
+          "CRLF_transport_only": 315,
+          "exact_raw": 6
+        },
+        "all_current_file_pins_rechecked": true,
+        "all_parent_blob_bytes_independently_verified": true,
+        "whole_actual_repo_src_readset": true,
+        "production_body_overlays": false,
+        "GAME_binding_TU_compiled": false
+      },
+      "child_step_metrics": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 3.7789832999696955,
+          "user_cpu_seconds": 0.25,
+          "kernel_cpu_seconds": 0.15625,
+          "cpu_seconds": 0.40625,
+          "peak_working_set_bytes": 19812352,
+          "peak_pagefile_bytes": 14381056,
+          "phase": "compile"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.581166599993594,
+          "user_cpu_seconds": 0.953125,
+          "kernel_cpu_seconds": 0.3125,
+          "cpu_seconds": 1.265625,
+          "peak_working_set_bytes": 24645632,
+          "peak_pagefile_bytes": 18886656,
+          "phase": "compile"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.9712421000003815,
+          "user_cpu_seconds": 0.390625,
+          "kernel_cpu_seconds": 0.140625,
+          "cpu_seconds": 0.53125,
+          "peak_working_set_bytes": 21614592,
+          "peak_pagefile_bytes": 14712832,
+          "phase": "compile"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.49927439994644374,
+          "user_cpu_seconds": 0.140625,
+          "kernel_cpu_seconds": 0.1875,
+          "cpu_seconds": 0.328125,
+          "peak_working_set_bytes": 19517440,
+          "peak_pagefile_bytes": 14241792,
+          "phase": "compile"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 14.67426160001196,
+          "user_cpu_seconds": 21.5,
+          "kernel_cpu_seconds": 0.640625,
+          "cpu_seconds": 22.140625,
+          "peak_working_set_bytes": 93720576,
+          "peak_pagefile_bytes": 88104960,
+          "phase": "link"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 60,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.14899390004575253,
+          "user_cpu_seconds": 0.015625,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.046875,
+          "peak_working_set_bytes": 7045120,
+          "peak_pagefile_bytes": 1921024,
+          "phase": "native"
+        }
+      ],
+      "all_six_children_exit0_reaped_no_timeout": true,
+      "all_compile_link_native_stderr_empty": true
+    },
+    "asan": {
+      "build_id": "6dd649fa56f4bbfd38fecb2e83bf5232ed4cd45a3079b298ca1c7aa7620974e2",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426845,
+        "sha256": "5df1e73e23ef80f39797425c7bbc5a1929c89c225c69455b761b9d4a4bebe241"
+      },
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\report.json",
+        "bytes": 524091,
+        "sha256": "470b77cf1f401001c9034beacfb91503aa845b977861307907ab98d0cf344d13"
+      },
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc-move-delta-resource.exe",
+        "bytes": 127488,
+        "sha256": "e2dac9ae086a8544c94293c7a9dc0d8c230275fe1f70bcdd19f94118bbc2dc5a"
+      },
+      "map": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc-move-delta-resource.map",
+        "bytes": 316465,
+        "sha256": "e0c3058e25b45222c196d249d600a6ff63b704d3ef24973af9e07161b353a620"
+      },
+      "objects": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_move_delta_resource_test.obj",
+          "bytes": 143237,
+          "sha256": "c387a66f1d706be7cff035b255a841691a240643d2ef082dcc4d2c4239075553"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_fixture.obj",
+          "bytes": 6311644,
+          "sha256": "a1db33f4a702b8f87b81723bf1133022ba2ff84e26280d8f79ff0662e6ab39be"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_session.obj",
+          "bytes": 2426533,
+          "sha256": "6596224ca79c9872d6f4560a5e07e334bc90bc8dbac9b37179a0f3b837672e29"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_native_imports.obj",
+          "bytes": 80941,
+          "sha256": "601146e0f99fc97f16ae237c70c49b10f35ac7a68962695f47a549a1320c5c69"
+        }
+      ],
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "linker": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "explicit_library": {
+        "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x86\\kernel32.Lib",
+        "bytes": 329914,
+        "sha256": "262dceec3f47a036887c3c9934452d1fc529514619f9148ce212e5264df0f310"
+      },
+      "implicit_libraries": "MSVC/SDK CRT context, not exhaustively byte-pinned",
+      "architecture": "Windows x86 / native pointer_bytes4",
+      "language_and_FP": "C11 / /TC / /O2 / /Ob1 / /Oy- / /MD / /GS / /Gy / /W3 / /fp:precise / /arch:SSE2 / DNDEBUG",
+      "compile_commands": [
+        [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MD",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/arch:SSE2",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan",
+          "/fsanitize=address",
+          "/Zi",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_move_delta_resource_test.c",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_move_delta_resource_test.obj",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\dependencies"
+        ],
+        [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MD",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/arch:SSE2",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan",
+          "/fsanitize=address",
+          "/Zi",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_fixture.obj",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\dependencies"
+        ],
+        [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MD",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/arch:SSE2",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan",
+          "/fsanitize=address",
+          "/Zi",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_session.obj",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\dependencies"
+        ],
+        [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MD",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/arch:SSE2",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan",
+          "/fsanitize=address",
+          "/Zi",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_native_imports.obj",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\dependencies"
+        ]
+      ],
+      "link_command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "/NOLOGO",
+        "/MACHINE:X86",
+        "/SUBSYSTEM:CONSOLE",
+        "/DYNAMICBASE:NO",
+        "/INCREMENTAL:NO",
+        "/OPT:REF",
+        "/STACK:8388608",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_move_delta_resource_test.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_fixture.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_session.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc_native_imports.obj",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x86\\kernel32.Lib",
+        "/OUT:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc-move-delta-resource.exe",
+        "/MAP:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc-move-delta-resource.map",
+        "/DEBUG"
+      ],
+      "selected_build_environment": {
+        "VCToolsInstallDir": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\",
+        "WindowsSdkDir": "C:\\Program Files (x86)\\Windows Kits\\10\\",
+        "INCLUDE": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include;C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\ATLMFC\\include;C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\VS\\include;C:\\Program Files (x86)\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\um;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\shared;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\winrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\cppwinrt",
+        "LIB": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\ATLMFC\\lib\\x86;C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\lib\\x86;C:\\Program Files (x86)\\Windows Kits\\10\\lib\\10.0.26100.0\\ucrt\\x86;C:\\Program Files (x86)\\Windows Kits\\10\\\\lib\\10.0.26100.0\\\\um\\x86",
+        "VSCMD_ARG_TGT_ARCH": "x86"
+      },
+      "ASan_enabled": true,
+      "ASan_scope": "Fresh test main and all three whole production GSC TUs; only catalog/decoder/DATA executes, no GAME host/ENGINE instrumentation claim",
+      "ASan_runtime": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\clang_rt.asan_dynamic-i386.dll",
+        "bytes": 1427320,
+        "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+      },
+      "actual_four_translation_units": [
+        {
+          "source": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+            "bytes": 515372,
+            "sha256": "9804e97f116ba1a97ced1ca97b75976b010b123516920ecb2a140f3201c004e7"
+          },
+          "compiler_dependency_record": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\dependencies\\gsc_fixture.c.json",
+            "bytes": 38096,
+            "sha256": "959bf130f12884699f2af5dc7647f747ac3594709113e676b0c56f57749077cb"
+          },
+          "actual_source_and_include_count": 283,
+          "repo_src_input_count": 239
+        },
+        {
+          "source": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_move_delta_resource_test.c",
+            "bytes": 9206,
+            "sha256": "e0d1106100eb2d7d79b41d3d9d9299db6c951d8f2376de94bcf7e3474ff7b78e"
+          },
+          "compiler_dependency_record": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\dependencies\\gsc_move_delta_resource_test.c.json",
+            "bytes": 4537,
+            "sha256": "f17c68c85cb4223b2e36fffc3cea27acc119bc71d047f740fc666d6cd404af5a"
+          },
+          "actual_source_and_include_count": 38,
+          "repo_src_input_count": 10
+        },
+        {
+          "source": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+            "bytes": 17156,
+            "sha256": "21c9e8f447a0aed223807450ae53251ac32f690b705a9ec2ac3a387e78c6e0d7"
+          },
+          "compiler_dependency_record": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\dependencies\\gsc_native_imports.c.json",
+            "bytes": 3979,
+            "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+          },
+          "actual_source_and_include_count": 34,
+          "repo_src_input_count": 9
+        },
+        {
+          "source": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+            "bytes": 215796,
+            "sha256": "553bf40282ee75e8ce353af02ca8479e794b244c394f31f4887556d1d0790ec8"
+          },
+          "compiler_dependency_record": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\dependencies\\gsc_session.c.json",
+            "bytes": 19466,
+            "sha256": "56374cf72356d3467456f6d336fa80658c6a7c2cf54b9c10bfcd0a324204972b"
+          },
+          "actual_source_and_include_count": 143,
+          "repo_src_input_count": 118
+        }
+      ],
+      "parent_source_equivalence": {
+        "receipt": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\parent-source-equivalence.json",
+          "bytes": 200849,
+          "sha256": "ccd30c2cc1fad2711e3affe772ba46d5aea4bfa01fb06871518a1213baeccd9d"
+        },
+        "unique_repo_src_inputs": 321,
+        "match_counts": {
+          "CRLF_transport_only": 315,
+          "exact_raw": 6
+        },
+        "all_current_file_pins_rechecked": true,
+        "all_parent_blob_bytes_independently_verified": true,
+        "whole_actual_repo_src_readset": true,
+        "production_body_overlays": false,
+        "GAME_binding_TU_compiled": false
+      },
+      "child_step_metrics": [
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 3.800013200030662,
+          "user_cpu_seconds": 0.734375,
+          "kernel_cpu_seconds": 0.328125,
+          "cpu_seconds": 1.0625,
+          "peak_working_set_bytes": 33447936,
+          "peak_pagefile_bytes": 27381760,
+          "phase": "compile"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 19.67002560000401,
+          "user_cpu_seconds": 32.171875,
+          "kernel_cpu_seconds": 0.859375,
+          "cpu_seconds": 33.03125,
+          "peak_working_set_bytes": 105029632,
+          "peak_pagefile_bytes": 108867584,
+          "phase": "compile"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 5.135022100061178,
+          "user_cpu_seconds": 9.71875,
+          "kernel_cpu_seconds": 0.40625,
+          "cpu_seconds": 10.125,
+          "peak_working_set_bytes": 101888000,
+          "peak_pagefile_bytes": 110923776,
+          "phase": "compile"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.5497661998961121,
+          "user_cpu_seconds": 0.453125,
+          "kernel_cpu_seconds": 0.203125,
+          "cpu_seconds": 0.65625,
+          "peak_working_set_bytes": 34611200,
+          "peak_pagefile_bytes": 35205120,
+          "phase": "compile"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 180,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.0915537000400946,
+          "user_cpu_seconds": 0.171875,
+          "kernel_cpu_seconds": 0.234375,
+          "cpu_seconds": 0.40625,
+          "peak_working_set_bytes": 35860480,
+          "peak_pagefile_bytes": 32292864,
+          "phase": "link"
+        },
+        {
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 60,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.27286299993284047,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.09375,
+          "cpu_seconds": 0.15625,
+          "peak_working_set_bytes": 27598848,
+          "peak_pagefile_bytes": 302809088,
+          "phase": "native"
+        }
+      ],
+      "all_six_children_exit0_reaped_no_timeout": true,
+      "all_compile_link_native_stderr_empty": true
+    }
+  },
+  "source_mode": "whole-current-three-GSC-TUs-and-production-DATA-headers-no-overlay-or-seam",
+  "four_actual_TUs": [
+    "tools/tests/gsc_move_delta_resource_test.c",
+    "src/game/cod1_gsc/gsc_fixture.c",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod1_gsc/gsc_native_imports.c"
+  ],
+  "readset_summary": {
+    "translation_units_per_configuration": 4,
+    "captured_source_and_include_counts": [
+      283,
+      38,
+      34,
+      143
+    ],
+    "unique_production_src_inputs_per_configuration": 321,
+    "exact_raw": 6,
+    "CRLF_transport_only": 315,
+    "source_readset_parent_equivalence_verified": true,
+    "SDK_generated_main_inputs_have_independent_raw_pins": true
+  },
+  "production_GAME_or_ENGINE_rebuild": false,
+  "production_binary_execution_claim": false,
+  "VM_execution_claim": false,
+  "Session_execution_claim": false,
+  "GAME_execution_claim": false,
+  "new_ENGINE_runs": 0,
+  "gameplay_or_performance_acceptance": false,
+  "metrics_scope": "Compile/link/native whole child diagnostics, one run per configuration. Native CPU/wall/memory are not A/B performance comparisons.",
+  "commercial_payloads_published": false,
+  "raw_stdout_or_error_payload_published": false
+}

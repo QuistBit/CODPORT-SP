@@ -1,0 +1,81 @@
+{
+  "purpose": "Offline standalone native tests compiling the actual shared Sample parser/environment headers; no RDP, GAME, auth or network",
+  "created_utc": "2026-12-04T15:32:33.6617730Z",
+  "build": {
+    "working_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\tests",
+    "exact_shell_command": "cmd /d /s /c '\"C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat\" >nul && cl /nologo /W4 /O2 /EHsc /std:c++17 /DUNICODE /D_UNICODE session_limit_test.cpp /Fe:session_limit_test.exe /link /SUBSYSTEM:CONSOLE'",
+    "exit_code": 0,
+    "warnings_observed": 0,
+    "architecture": "x64",
+    "compile_arguments": [
+      "/nologo",
+      "/W4",
+      "/O2",
+      "/EHsc",
+      "/std:c++17",
+      "/DUNICODE",
+      "/D_UNICODE",
+      "session_limit_test.cpp",
+      "/Fe:session_limit_test.exe"
+    ],
+    "link_arguments": [
+      "/SUBSYSTEM:CONSOLE"
+    ]
+  },
+  "compiler": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+    "sha256": "87b094e4fb3c646247b8eb515b5daa4fd73f991fe7cc42e98c0c9e3d3805d6fb",
+    "file_version": "19.52.37029.0",
+    "resolution": "Read-only same-vcvars64 where.exe cl after original successful build"
+  },
+  "linker": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe",
+    "sha256": "6089fbb8ca5d7beb5a69e625bf614ef23ebe07100a987c8a32b121f906e3fb51",
+    "file_version": "14.52.37029.0"
+  },
+  "vcvars64": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat",
+    "sha256": "6b516d8fcf543c14b2d861e1f45661e0029230fe0dc48e86ce78522801822209",
+    "bytes": 39
+  },
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\tests\\session_limit_test.cpp",
+    "sha256": "e0cadd66cb9ffe7059a0e2b77d2612a368ee6261c808ed5b71827c49e6483b4a",
+    "bytes": 8889
+  },
+  "output": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\tests\\session_limit_test.exe",
+    "sha256": "6bab11ce5f11e90b8b31789563e87afaef4747b88f509bc9def0ba93f3415fe1",
+    "bytes": 300544
+  },
+  "actual_shared_headers": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\sample\\codport_session_limit.h",
+      "sha256": "387679628ae3fb0b44d1434bad4c2e37d21327736519dc49ebae52544d86c2a7",
+      "bytes": 1046
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\sample\\codport_session_limit_env.h",
+      "sha256": "c08aa69bcf7b8b09b1ad85d2363298315c2f6f4266322cfa7283072daf38050a",
+      "bytes": 813
+    }
+  ],
+  "run": {
+    "command": ".\\session_limit_test.exe --out 'C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\tests\\parser-environment-results.json'",
+    "exit_code": 0,
+    "stdout": "cases=82 exhaustive=10000 failures=0 empty_semantics=present_empty restored=1",
+    "explicit_cases": 82,
+    "exhaustive_cases": 10000,
+    "failures": 0,
+    "empty_set_environment_semantics": "present_empty",
+    "environment_restored": true,
+    "environment_mutations_process_local": true,
+    "seconds_sentinel_unchanged_on_invalid": true
+  },
+  "results": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\session-lifetime-1\\tests\\parser-environment-results.json",
+    "sha256": "5b35631f5c4fc8c2747db0eabdd25562f1c3fab09ddc80f80407441b62a9ac60",
+    "bytes": 10131
+  },
+  "shared_headers_or_sample_modified_by_harness_author": false
+}

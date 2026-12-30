@@ -1,0 +1,1662 @@
+{
+  "schema": "draw-receipt-v1",
+  "summary": {
+    "schema": "actor-draw-v1",
+    "threshold_ms": 2.0,
+    "foreign_frames": 0,
+    "peaks": 4,
+    "changes": 15,
+    "peak_materials": [
+      {
+        "material": "skins/flesh_masked@eyesteeth",
+        "stage": 0,
+        "iterator": "generic",
+        "peak_calls": 1,
+        "peak_ms": 182.0019
+      },
+      {
+        "material": "skins/viewhands@hand",
+        "stage": 0,
+        "iterator": "generic",
+        "peak_calls": 1,
+        "peak_ms": 12.5195
+      },
+      {
+        "material": "skins/cloth@US_shovel",
+        "stage": 0,
+        "iterator": "generic",
+        "peak_calls": 1,
+        "peak_ms": 7.8942
+      },
+      {
+        "material": "skins/metal@bayonet",
+        "stage": 0,
+        "iterator": "generic",
+        "peak_calls": 1,
+        "peak_ms": 6.0905
+      }
+    ],
+    "heaviest": [
+      {
+        "kind": "draw",
+        "frame": 42,
+        "time_ms": 124600,
+        "view_ms": 124595,
+        "ordinal": 314,
+        "ticks": 1820019,
+        "peak": 1,
+        "change": 0,
+        "scene": 1,
+        "hud": 0,
+        "portal": 0,
+        "stage": 0,
+        "pass": "generic",
+        "shader": 486,
+        "material": "skins/flesh_masked@eyesteeth",
+        "passes": 1,
+        "state": 268435813,
+        "fog": 0,
+        "primitives": 2,
+        "verts": 127,
+        "indexes": 384,
+        "batch_indexes": 384,
+        "subset": 0,
+        "context_handle": 133,
+        "context_model": "@cod1_turret_actor_133",
+        "tex_cache": [
+          1188,
+          1093
+        ],
+        "images": [
+          "skins/flesh_masked@eyesteeth",
+          "*lightmap0"
+        ],
+        "omitted": 0,
+        "batch_actors": [
+          {
+            "entity": 209,
+            "epoch": [
+              1,
+              0
+            ],
+            "generation": 1,
+            "sample": 124400,
+            "handle": 133,
+            "part": 1,
+            "lod": 0,
+            "prior_handle": -1,
+            "prior_lod": -1,
+            "surface": 1,
+            "shader": 486,
+            "indexes": 48,
+            "model": "basehead5_05"
+          },
+          {
+            "entity": 209,
+            "epoch": [
+              1,
+              0
+            ],
+            "generation": 1,
+            "sample": 124400,
+            "handle": 133,
+            "part": 1,
+            "lod": 0,
+            "prior_handle": -1,
+            "prior_lod": -1,
+            "surface": 0,
+            "shader": 486,
+            "indexes": 336,
+            "model": "basehead5_05"
+          }
+        ],
+        "coverage": "actor",
+        "ms": 182.0019
+      },
+      {
+        "kind": "draw",
+        "frame": 23,
+        "time_ms": 120800,
+        "view_ms": 120794,
+        "ordinal": 304,
+        "ticks": 125195,
+        "peak": 1,
+        "change": 0,
+        "scene": 1,
+        "hud": 0,
+        "portal": 0,
+        "stage": 0,
+        "pass": "generic",
+        "shader": 556,
+        "material": "skins/viewhands@hand",
+        "passes": 1,
+        "state": 256,
+        "fog": 0,
+        "primitives": 2,
+        "verts": 1674,
+        "indexes": 7824,
+        "batch_indexes": 7824,
+        "subset": 0,
+        "context_handle": 126,
+        "context_model": "cod1native2/fg42@viewmodel_hands_us",
+        "tex_cache": [
+          1258,
+          1093
+        ],
+        "images": [
+          "skins/viewhands@hand",
+          "*lightmap0"
+        ],
+        "omitted": 0,
+        "batch_actors": [],
+        "coverage": "no_actor_source",
+        "ms": 12.5195
+      },
+      {
+        "kind": "draw",
+        "frame": 23,
+        "time_ms": 120800,
+        "view_ms": 120794,
+        "ordinal": 199,
+        "ticks": 78942,
+        "peak": 1,
+        "change": 0,
+        "scene": 1,
+        "hud": 0,
+        "portal": 0,
+        "stage": 0,
+        "pass": "generic",
+        "shader": 504,
+        "material": "skins/cloth@US_shovel",
+        "passes": 1,
+        "state": 256,
+        "fog": 0,
+        "primitives": 2,
+        "verts": 64,
+        "indexes": 144,
+        "batch_indexes": 144,
+        "subset": 0,
+        "context_handle": 135,
+        "context_model": "@cod1_turret_actor_135",
+        "tex_cache": [
+          1206,
+          1093
+        ],
+        "images": [
+          "skins/cloth@US_shovel",
+          "*lightmap0"
+        ],
+        "omitted": 0,
+        "batch_actors": [
+          {
+            "entity": 211,
+            "epoch": [
+              1,
+              0
+            ],
+            "generation": 1,
+            "sample": 120600,
+            "handle": 135,
+            "part": 3,
+            "lod": 0,
+            "prior_handle": -1,
+            "prior_lod": -1,
+            "surface": 2,
+            "shader": 504,
+            "indexes": 144,
+            "model": "gear_US_load3"
+          }
+        ],
+        "coverage": "actor",
+        "ms": 7.8942
+      },
+      {
+        "kind": "draw",
+        "frame": 45,
+        "time_ms": 125200,
+        "view_ms": 125195,
+        "ordinal": 301,
+        "ticks": 60905,
+        "peak": 1,
+        "change": 0,
+        "scene": 1,
+        "hud": 0,
+        "portal": 0,
+        "stage": 0,
+        "pass": "generic",
+        "shader": 515,
+        "material": "skins/metal@bayonet",
+        "passes": 1,
+        "state": 256,
+        "fog": 0,
+        "primitives": 2,
+        "verts": 78,
+        "indexes": 228,
+        "batch_indexes": 228,
+        "subset": 0,
+        "context_handle": 134,
+        "context_model": "@cod1_turret_actor_134",
+        "tex_cache": [
+          1217,
+          1093
+        ],
+        "images": [
+          "skins/metal@bayonet",
+          "*lightmap0"
+        ],
+        "omitted": 0,
+        "batch_actors": [
+          {
+            "entity": 210,
+            "epoch": [
+              1,
+              0
+            ],
+            "generation": 1,
+            "sample": 125000,
+            "handle": 134,
+            "part": 3,
+            "lod": 0,
+            "prior_handle": -1,
+            "prior_lod": -1,
+            "surface": 7,
+            "shader": 515,
+            "indexes": 228,
+            "model": "gear_US_load2"
+          }
+        ],
+        "coverage": "actor",
+        "ms": 6.0905
+      }
+    ],
+    "same_frame_changes": [
+      {
+        "kind": "draw",
+        "frame": 42,
+        "time_ms": 124600,
+        "view_ms": 124595,
+        "ordinal": 13,
+        "ticks": 578,
+        "peak": 0,
+        "change": 1,
+        "scene": 1,
+        "hud": 0,
+        "portal": 0,
+        "stage": 0,
+        "pass": "generic",
+        "shader": 475,
+        "material": "skins/body@air_chest",
+        "passes": 1,
+        "state": 256,
+        "fog": 0,
+        "primitives": 2,
+        "verts": 251,
+        "indexes": 1152,
+        "batch_indexes": 1152,
+        "subset": 0,
+        "context_handle": 137,
+        "context_model": "@cod1_turret_actor_137",
+        "tex_cache": [
+          1177,
+          1093
+        ],
+        "images": [
+          "skins/body@air_chest",
+          "*lightmap0"
+        ],
+        "omitted": 0,
+        "batch_actors": [
+          {
+            "entity": 213,
+            "epoch": [
+              1,
+              0
+            ],
+            "generation": 1,
+            "sample": 124400,
+            "handle": 137,
+            "part": 0,
+            "lod": 0,
+            "prior_handle": 137,
+            "prior_lod": 1,
+            "surface": 0,
+            "shader": 475,
+            "indexes": 1026,
+            "model": "character_airborne_82"
+          },
+          {
+            "entity": 213,
+            "epoch": [
+              1,
+              0
+            ],
+            "generation": 1,
+            "sample": 124400,
+            "handle": 137,
+            "part": 0,
+            "lod": 0,
+            "prior_handle": -1,
+            "prior_lod": -1,
+            "surface": 1,
+            "shader": 475,
+            "indexes": 126,
+            "model": "character_airborne_82"
+          }
+        ],
+        "coverage": "actor",
+        "ms": 0.0578
+      },
+      {
+        "kind": "draw",
+        "frame": 42,
+        "time_ms": 124600,
+        "view_ms": 124595,
+        "ordinal": 132,
+        "ticks": 246,
+        "peak": 0,
+        "change": 1,
+        "scene": 1,
+        "hud": 0,
+        "portal": 0,
+        "stage": 0,
+        "pass": "generic",
+        "shader": 488,
+        "material": "skins/flesh@testhead_lopoly",
+        "passes": 1,
+        "state": 256,
+        "fog": 0,
+        "primitives": 2,
+        "verts": 136,
+        "indexes": 654,
+        "batch_indexes": 654,
+        "subset": 0,
+        "context_handle": 137,
+        "context_model": "@cod1_turret_actor_137",
+        "tex_cache": [
+          1190,
+          1093
+        ],
+        "images": [
+          "skins/flesh@testhead_lopoly",
+          "*lightmap0"
+        ],
+        "omitted": 0,
+        "batch_actors": [
+          {
+            "entity": 213,
+            "epoch": [
+              1,
+              0
+            ],
+            "generation": 1,
+            "sample": 124400,
+            "handle": 137,
+            "part": 1,
+            "lod": 1,
+            "prior_handle": 137,
+            "prior_lod": 2,
+            "surface": 0,
+            "shader": 488,
+            "indexes": 654,
+            "model": "basehead3_a_04"
+          }
+        ],
+        "coverage": "actor",
+        "ms": 0.0246
+      },
+      {
+        "kind": "draw",
+        "frame": 42,
+        "time_ms": 124600,
+        "view_ms": 124595,
+        "ordinal": 145,
+        "ticks": 1124,
+        "peak": 0,
+        "change": 1,
+        "scene": 1,
+        "hud": 0,
+        "portal": 0,
+        "stage": 0,
+        "pass": "generic",
+        "shader": 492,
+        "material": "skins/flesh@testhead05",
+        "passes": 1,
+        "state": 256,
+        "fog": 0,
+        "primitives": 2,
+        "verts": 412,
+        "indexes": 2220,
+        "batch_indexes": 2220,
+        "subset": 0,
+        "context_handle": 133,
+        "context_model": "@cod1_turret_actor_133",
+        "tex_cache": [
+          1194,
+          1093
+        ],
+        "images": [
+          "skins/flesh@testhead05",
+          "*lightmap0"
+        ],
+        "omitted": 0,
+        "batch_actors": [
+          {
+            "entity": 209,
+            "epoch": [
+              1,
+              0
+            ],
+            "generation": 1,
+            "sample": 124400,
+            "handle": 133,
+            "part": 1,
+            "lod": 0,
+            "prior_handle": 133,
+            "prior_lod": 1,
+            "surface": 2,
+            "shader": 492,
+            "indexes": 2220,
+            "model": "basehead5_05"
+          }
+        ],
+        "coverage": "actor",
+        "ms": 0.1124
+      }
+    ]
+  },
+  "raw": [
+    {
+      "kind": "begin",
+      "version": 1,
+      "hz": 10000000,
+      "threshold": 20000
+    },
+    {
+      "kind": "draw",
+      "frame": 18,
+      "time_ms": 119800,
+      "view_ms": 119809,
+      "ordinal": 17,
+      "ticks": 169,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 475,
+      "material": "skins/body@air_chest",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 94,
+      "indexes": 378,
+      "batch_indexes": 378,
+      "subset": 0,
+      "context_handle": 141,
+      "context_model": "@cod1_turret_actor_141",
+      "tex_cache": [
+        1177,
+        1093
+      ],
+      "images": [
+        "skins/body@air_chest",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 217,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 119800,
+          "handle": 141,
+          "part": 0,
+          "lod": 1,
+          "prior_handle": 141,
+          "prior_lod": 2,
+          "surface": 0,
+          "shader": 475,
+          "indexes": 378,
+          "model": "character_airborne_82slvup"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 19,
+      "time_ms": 120000,
+      "view_ms": 120002,
+      "ordinal": 15,
+      "ticks": 210,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 475,
+      "material": "skins/body@air_chest",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 92,
+      "indexes": 372,
+      "batch_indexes": 372,
+      "subset": 0,
+      "context_handle": 139,
+      "context_model": "@cod1_turret_actor_139",
+      "tex_cache": [
+        1177,
+        1093
+      ],
+      "images": [
+        "skins/body@air_chest",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 215,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 120000,
+          "handle": 139,
+          "part": 0,
+          "lod": 1,
+          "prior_handle": 139,
+          "prior_lod": 2,
+          "surface": 1,
+          "shader": 475,
+          "indexes": 42,
+          "model": "character_airborne_82"
+        },
+        {
+          "entity": 215,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 120000,
+          "handle": 139,
+          "part": 0,
+          "lod": 1,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 0,
+          "shader": 475,
+          "indexes": 330,
+          "model": "character_airborne_82"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 23,
+      "time_ms": 120800,
+      "view_ms": 120794,
+      "ordinal": 199,
+      "ticks": 78942,
+      "peak": 1,
+      "change": 0,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 504,
+      "material": "skins/cloth@US_shovel",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 64,
+      "indexes": 144,
+      "batch_indexes": 144,
+      "subset": 0,
+      "context_handle": 135,
+      "context_model": "@cod1_turret_actor_135",
+      "tex_cache": [
+        1206,
+        1093
+      ],
+      "images": [
+        "skins/cloth@US_shovel",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 211,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 120600,
+          "handle": 135,
+          "part": 3,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 2,
+          "shader": 504,
+          "indexes": 144,
+          "model": "gear_US_load3"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 23,
+      "time_ms": 120800,
+      "view_ms": 120794,
+      "ordinal": 304,
+      "ticks": 125195,
+      "peak": 1,
+      "change": 0,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 556,
+      "material": "skins/viewhands@hand",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 1674,
+      "indexes": 7824,
+      "batch_indexes": 7824,
+      "subset": 0,
+      "context_handle": 126,
+      "context_model": "cod1native2/fg42@viewmodel_hands_us",
+      "tex_cache": [
+        1258,
+        1093
+      ],
+      "images": [
+        "skins/viewhands@hand",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": []
+    },
+    {
+      "kind": "draw",
+      "frame": 25,
+      "time_ms": 121200,
+      "view_ms": 121193,
+      "ordinal": 5,
+      "ticks": 493,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 475,
+      "material": "skins/body@air_chest",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 251,
+      "indexes": 1152,
+      "batch_indexes": 1152,
+      "subset": 0,
+      "context_handle": 129,
+      "context_model": "@cod1_turret_actor_129",
+      "tex_cache": [
+        1177,
+        1093
+      ],
+      "images": [
+        "skins/body@air_chest",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 205,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 121000,
+          "handle": 129,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": 129,
+          "prior_lod": 1,
+          "surface": 0,
+          "shader": 475,
+          "indexes": 1026,
+          "model": "character_airborne_82slvup"
+        },
+        {
+          "entity": 205,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 121000,
+          "handle": 129,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 1,
+          "shader": 475,
+          "indexes": 126,
+          "model": "character_airborne_82slvup"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 25,
+      "time_ms": 121200,
+      "view_ms": 121193,
+      "ordinal": 127,
+      "ticks": 561,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 488,
+      "material": "skins/flesh@testhead_lopoly",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 136,
+      "indexes": 654,
+      "batch_indexes": 654,
+      "subset": 0,
+      "context_handle": 129,
+      "context_model": "@cod1_turret_actor_129",
+      "tex_cache": [
+        1190,
+        1093
+      ],
+      "images": [
+        "skins/flesh@testhead_lopoly",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 205,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 121000,
+          "handle": 129,
+          "part": 1,
+          "lod": 1,
+          "prior_handle": 129,
+          "prior_lod": 2,
+          "surface": 0,
+          "shader": 488,
+          "indexes": 654,
+          "model": "basehead3_a_10"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 27,
+      "time_ms": 121600,
+      "view_ms": 121595,
+      "ordinal": 9,
+      "ticks": 488,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 475,
+      "material": "skins/body@air_chest",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 251,
+      "indexes": 1152,
+      "batch_indexes": 1152,
+      "subset": 0,
+      "context_handle": 133,
+      "context_model": "@cod1_turret_actor_133",
+      "tex_cache": [
+        1177,
+        1093
+      ],
+      "images": [
+        "skins/body@air_chest",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 209,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 121400,
+          "handle": 133,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": 133,
+          "prior_lod": 1,
+          "surface": 1,
+          "shader": 475,
+          "indexes": 126,
+          "model": "character_airborne_82"
+        },
+        {
+          "entity": 209,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 121400,
+          "handle": 133,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 0,
+          "shader": 475,
+          "indexes": 1026,
+          "model": "character_airborne_82"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 27,
+      "time_ms": 121600,
+      "view_ms": 121595,
+      "ordinal": 129,
+      "ticks": 540,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 488,
+      "material": "skins/flesh@testhead_lopoly",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 136,
+      "indexes": 654,
+      "batch_indexes": 654,
+      "subset": 0,
+      "context_handle": 133,
+      "context_model": "@cod1_turret_actor_133",
+      "tex_cache": [
+        1190,
+        1093
+      ],
+      "images": [
+        "skins/flesh@testhead_lopoly",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 209,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 121400,
+          "handle": 133,
+          "part": 1,
+          "lod": 1,
+          "prior_handle": 133,
+          "prior_lod": 2,
+          "surface": 0,
+          "shader": 488,
+          "indexes": 654,
+          "model": "basehead5_05"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 33,
+      "time_ms": 122800,
+      "view_ms": 122793,
+      "ordinal": 11,
+      "ticks": 817,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 475,
+      "material": "skins/body@air_chest",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 251,
+      "indexes": 1152,
+      "batch_indexes": 1152,
+      "subset": 0,
+      "context_handle": 135,
+      "context_model": "@cod1_turret_actor_135",
+      "tex_cache": [
+        1177,
+        1093
+      ],
+      "images": [
+        "skins/body@air_chest",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 211,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 122600,
+          "handle": 135,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": 135,
+          "prior_lod": 1,
+          "surface": 1,
+          "shader": 475,
+          "indexes": 126,
+          "model": "character_airborne_82slvup"
+        },
+        {
+          "entity": 211,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 122600,
+          "handle": 135,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 0,
+          "shader": 475,
+          "indexes": 1026,
+          "model": "character_airborne_82slvup"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 33,
+      "time_ms": 122800,
+      "view_ms": 122793,
+      "ordinal": 130,
+      "ticks": 406,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 488,
+      "material": "skins/flesh@testhead_lopoly",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 136,
+      "indexes": 654,
+      "batch_indexes": 654,
+      "subset": 0,
+      "context_handle": 135,
+      "context_model": "@cod1_turret_actor_135",
+      "tex_cache": [
+        1190,
+        1093
+      ],
+      "images": [
+        "skins/flesh@testhead_lopoly",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 211,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 122600,
+          "handle": 135,
+          "part": 1,
+          "lod": 1,
+          "prior_handle": 135,
+          "prior_lod": 2,
+          "surface": 0,
+          "shader": 488,
+          "indexes": 654,
+          "model": "basehead_07"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 34,
+      "time_ms": 123000,
+      "view_ms": 122994,
+      "ordinal": 303,
+      "ticks": 403,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 519,
+      "material": "skins/metal@garand_wm",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 212,
+      "indexes": 444,
+      "batch_indexes": 444,
+      "subset": 0,
+      "context_handle": 129,
+      "context_model": "@cod1_turret_actor_129",
+      "tex_cache": [
+        1221,
+        1093
+      ],
+      "images": [
+        "skins/metal@garand_wm",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 205,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 122800,
+          "handle": 129,
+          "part": 6,
+          "lod": 1,
+          "prior_handle": 129,
+          "prior_lod": 2,
+          "surface": 0,
+          "shader": 519,
+          "indexes": 444,
+          "model": "weapon_M1Garand"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 37,
+      "time_ms": 123600,
+      "view_ms": 123593,
+      "ordinal": 304,
+      "ticks": 173,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 519,
+      "material": "skins/metal@garand_wm",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 212,
+      "indexes": 444,
+      "batch_indexes": 444,
+      "subset": 0,
+      "context_handle": 133,
+      "context_model": "@cod1_turret_actor_133",
+      "tex_cache": [
+        1221,
+        1093
+      ],
+      "images": [
+        "skins/metal@garand_wm",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 209,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 123400,
+          "handle": 133,
+          "part": 6,
+          "lod": 1,
+          "prior_handle": 133,
+          "prior_lod": 2,
+          "surface": 0,
+          "shader": 519,
+          "indexes": 444,
+          "model": "weapon_M1Garand"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 39,
+      "time_ms": 124000,
+      "view_ms": 123995,
+      "ordinal": 15,
+      "ticks": 448,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 475,
+      "material": "skins/body@air_chest",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 251,
+      "indexes": 1152,
+      "batch_indexes": 1152,
+      "subset": 0,
+      "context_handle": 139,
+      "context_model": "@cod1_turret_actor_139",
+      "tex_cache": [
+        1177,
+        1093
+      ],
+      "images": [
+        "skins/body@air_chest",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 215,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 123800,
+          "handle": 139,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": 139,
+          "prior_lod": 1,
+          "surface": 1,
+          "shader": 475,
+          "indexes": 126,
+          "model": "character_airborne_82"
+        },
+        {
+          "entity": 215,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 123800,
+          "handle": 139,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 0,
+          "shader": 475,
+          "indexes": 1026,
+          "model": "character_airborne_82"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 39,
+      "time_ms": 124000,
+      "view_ms": 123995,
+      "ordinal": 132,
+      "ticks": 531,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 488,
+      "material": "skins/flesh@testhead_lopoly",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 136,
+      "indexes": 654,
+      "batch_indexes": 654,
+      "subset": 0,
+      "context_handle": 139,
+      "context_model": "@cod1_turret_actor_139",
+      "tex_cache": [
+        1190,
+        1093
+      ],
+      "images": [
+        "skins/flesh@testhead_lopoly",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 215,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 123800,
+          "handle": 139,
+          "part": 1,
+          "lod": 1,
+          "prior_handle": 139,
+          "prior_lod": 2,
+          "surface": 0,
+          "shader": 488,
+          "indexes": 654,
+          "model": "basehead2_a_09"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 42,
+      "time_ms": 124600,
+      "view_ms": 124595,
+      "ordinal": 13,
+      "ticks": 578,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 475,
+      "material": "skins/body@air_chest",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 251,
+      "indexes": 1152,
+      "batch_indexes": 1152,
+      "subset": 0,
+      "context_handle": 137,
+      "context_model": "@cod1_turret_actor_137",
+      "tex_cache": [
+        1177,
+        1093
+      ],
+      "images": [
+        "skins/body@air_chest",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 213,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 124400,
+          "handle": 137,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": 137,
+          "prior_lod": 1,
+          "surface": 0,
+          "shader": 475,
+          "indexes": 1026,
+          "model": "character_airborne_82"
+        },
+        {
+          "entity": 213,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 124400,
+          "handle": 137,
+          "part": 0,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 1,
+          "shader": 475,
+          "indexes": 126,
+          "model": "character_airborne_82"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 42,
+      "time_ms": 124600,
+      "view_ms": 124595,
+      "ordinal": 132,
+      "ticks": 246,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 488,
+      "material": "skins/flesh@testhead_lopoly",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 136,
+      "indexes": 654,
+      "batch_indexes": 654,
+      "subset": 0,
+      "context_handle": 137,
+      "context_model": "@cod1_turret_actor_137",
+      "tex_cache": [
+        1190,
+        1093
+      ],
+      "images": [
+        "skins/flesh@testhead_lopoly",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 213,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 124400,
+          "handle": 137,
+          "part": 1,
+          "lod": 1,
+          "prior_handle": 137,
+          "prior_lod": 2,
+          "surface": 0,
+          "shader": 488,
+          "indexes": 654,
+          "model": "basehead3_a_04"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 42,
+      "time_ms": 124600,
+      "view_ms": 124595,
+      "ordinal": 145,
+      "ticks": 1124,
+      "peak": 0,
+      "change": 1,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 492,
+      "material": "skins/flesh@testhead05",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 412,
+      "indexes": 2220,
+      "batch_indexes": 2220,
+      "subset": 0,
+      "context_handle": 133,
+      "context_model": "@cod1_turret_actor_133",
+      "tex_cache": [
+        1194,
+        1093
+      ],
+      "images": [
+        "skins/flesh@testhead05",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 209,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 124400,
+          "handle": 133,
+          "part": 1,
+          "lod": 0,
+          "prior_handle": 133,
+          "prior_lod": 1,
+          "surface": 2,
+          "shader": 492,
+          "indexes": 2220,
+          "model": "basehead5_05"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 42,
+      "time_ms": 124600,
+      "view_ms": 124595,
+      "ordinal": 314,
+      "ticks": 1820019,
+      "peak": 1,
+      "change": 0,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 486,
+      "material": "skins/flesh_masked@eyesteeth",
+      "passes": 1,
+      "state": 268435813,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 127,
+      "indexes": 384,
+      "batch_indexes": 384,
+      "subset": 0,
+      "context_handle": 133,
+      "context_model": "@cod1_turret_actor_133",
+      "tex_cache": [
+        1188,
+        1093
+      ],
+      "images": [
+        "skins/flesh_masked@eyesteeth",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 209,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 124400,
+          "handle": 133,
+          "part": 1,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 1,
+          "shader": 486,
+          "indexes": 48,
+          "model": "basehead5_05"
+        },
+        {
+          "entity": 209,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 124400,
+          "handle": 133,
+          "part": 1,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 0,
+          "shader": 486,
+          "indexes": 336,
+          "model": "basehead5_05"
+        }
+      ]
+    },
+    {
+      "kind": "draw",
+      "frame": 45,
+      "time_ms": 125200,
+      "view_ms": 125195,
+      "ordinal": 301,
+      "ticks": 60905,
+      "peak": 1,
+      "change": 0,
+      "scene": 1,
+      "hud": 0,
+      "portal": 0,
+      "stage": 0,
+      "pass": "generic",
+      "shader": 515,
+      "material": "skins/metal@bayonet",
+      "passes": 1,
+      "state": 256,
+      "fog": 0,
+      "primitives": 2,
+      "verts": 78,
+      "indexes": 228,
+      "batch_indexes": 228,
+      "subset": 0,
+      "context_handle": 134,
+      "context_model": "@cod1_turret_actor_134",
+      "tex_cache": [
+        1217,
+        1093
+      ],
+      "images": [
+        "skins/metal@bayonet",
+        "*lightmap0"
+      ],
+      "omitted": 0,
+      "batch_actors": [
+        {
+          "entity": 210,
+          "epoch": [
+            1,
+            0
+          ],
+          "generation": 1,
+          "sample": 125000,
+          "handle": 134,
+          "part": 3,
+          "lod": 0,
+          "prior_handle": -1,
+          "prior_lod": -1,
+          "surface": 7,
+          "shader": 515,
+          "indexes": 228,
+          "model": "gear_US_load2"
+        }
+      ]
+    },
+    {
+      "kind": "end",
+      "dropped": 0,
+      "unmapped": 0,
+      "omitted": 0
+    }
+  ],
+  "start_ms": 119400,
+  "stop_ms": 125350,
+  "trace": {
+    "bytes": 8609705,
+    "sha256": "645f042f944eec59a798c916f78259cde642f0450b5fdd64d6f2978b95f6b4de"
+  },
+  "draw": {
+    "bytes": 14050,
+    "sha256": "930ac09c353ebcc160be3af06ce8d236751632f44f330de6b695e8290abc1e4b"
+  }
+}

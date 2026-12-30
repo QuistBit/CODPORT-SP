@@ -27,6 +27,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "client.h"
+#include "cl_cod1_mode.h"
 
 /*
 
@@ -1774,7 +1775,7 @@ void CL_KeyEvent( int key, qboolean down, unsigned time ) {
 	//
 	if ( !down ) {
 		kb = keys[key].binding;
-		if ( kb && kb[0] == '+' ) {
+		if ( !CL_Cod1ModeButton(key,qfalse,time,kb) && kb && kb[0] == '+' ) {
 			// button commands add keynum and time as parms so that multiple
 			// sources can be discriminated and subframe corrected
 			Com_sprintf( cmd, sizeof( cmd ), "-%s %i %i\n", kb + 1, key, time );
@@ -1839,6 +1840,7 @@ void CL_KeyEvent( int key, qboolean down, unsigned time ) {
 	} else {
 		// send the bound action
 		kb = keys[key].binding;
+		if ( CL_Cod1ModeButton(key,qtrue,time,kb) ) return;
 		if ( !kb ) {
 			if ( key >= 200 ) {
 				Com_Printf( "%s is unbound, use controls menu to set.\n"
@@ -1891,6 +1893,8 @@ Key_ClearStates
 */
 void Key_ClearStates( void ) {
 	int i;
+
+	CL_Cod1ModeStop();
 
 	anykeydown = qfalse;
 

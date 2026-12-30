@@ -21,10 +21,12 @@ static void CG_Cod1UpdateADSZoom(void) {
     } else COD1_ADSZoomUpdate(&cg_cod1AdsZoom.curve,ads);
     cg_cod1AdsZoom.time=cg.time;
 }
-static float CG_Cod1ADSFov(const playerState_t *ps,float base) {
-    const cwDef_t *d=CW_PSDef(ps);
-    return COD1_ADSZoomFov(&cg_cod1AdsZoom.curve,CW_ADS(ps),base,
+static float CG_Cod1DefinitionFov(const cwDef_t *d,const CodADSZoom *curve,float ads,float base) {
+    return COD1_ADSZoomFov(curve,ads,base,
         (float)CW_Number(d,"adsZoomFov"),(float)CW_Number(d,"adsZoomInFrac"),
         (float)CW_Number(d,"adsZoomOutFrac"));
+}
+static float CG_Cod1ADSFov(const playerState_t *ps,float base) {
+    return CG_Cod1DefinitionFov(CW_PSDef(ps),&cg_cod1AdsZoom.curve,CW_ADS(ps),base);
 }
 #endif

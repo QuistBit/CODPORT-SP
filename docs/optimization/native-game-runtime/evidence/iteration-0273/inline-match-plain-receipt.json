@@ -1,0 +1,674 @@
+{
+  "status": "PASS",
+  "asan": false,
+  "runner_sha256": "e67b8b9f4b6e9b8c649d79e88a5b722eb7c75d5a1776905f41e9d462999963f9",
+  "fixture_sha256": "fd19093fc770e5ec9260b9503a292e61eee2facec55106083125df404f86cdd6",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "6bece4c2fcbdf07dc04975e5d87a71f285a21da0e0c94c5ca9d9aa9561696d01",
+  "factory_sha256": "048e448f655affbf225b30d7cc2ae557ec4c649473d9bdb8cc4b7bbf8b539fd6",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\g_spawn.obj",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\dependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\g_spawn_bridge.c"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.6177868000231683,
+      "user_cpu_seconds": 0.46875,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.546875,
+      "peak_working_set_bytes": 22831104,
+      "peak_pagefile_bytes": 18472960,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\compile-g_spawn.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\compile-g_spawn.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\game_event_adapter.obj",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\dependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0271\\game_event_adapter.c"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.36556200007908046,
+      "user_cpu_seconds": 0.25,
+      "kernel_cpu_seconds": 0.109375,
+      "cpu_seconds": 0.359375,
+      "peak_working_set_bytes": 20267008,
+      "peak_pagefile_bytes": 14532608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\compile-game_event_adapter.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\compile-game_event_adapter.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain/",
+        "/DTEST_MATCH_EVENT_ARCHIVE",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0271\\match_event_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\session_bridge.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_characters.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_debug.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_events.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_fight.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_funcs.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_func_attack.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_func_boss1.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_script.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_script_actions.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_script_ents.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_sight.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_think.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_chat.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cmd.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_dmnet.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_dmq3.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_main.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_team.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\bg_animation.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\bg_misc.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\bg_pmove.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\bg_slidemove.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\cod1_author_fog.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\cod_jump_land.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\cod_step.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_active.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_alarm.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_bot.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_client.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_cmds.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_cod1_author_fog.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_cod1_entity_host.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_cod1_gsc_test.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_combat.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_items.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_main.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_mem.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_misc.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_missile.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_mover.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_props.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_save.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_script.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_script_actions.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_session.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_svcmds.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_syscalls.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_target.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_team.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_tramcar.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_trigger.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_utils.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_weapon.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\q_math.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\q_shared.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\g_spawn.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\game_event_adapter.obj",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "/link",
+        "/LTCG",
+        "winmm.lib",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 40.115899600088596,
+      "user_cpu_seconds": 40.25,
+      "kernel_cpu_seconds": 0.515625,
+      "cpu_seconds": 40.765625,
+      "peak_working_set_bytes": 97239040,
+      "peak_pagefile_bytes": 87887872,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "0",
+        "0"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.15892860013991594,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 48418816,
+      "peak_pagefile_bytes": 94752768,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-0-0.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-0-0.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "0"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.12766340002417564,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 47976448,
+      "peak_pagefile_bytes": 94711808,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-0.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-0.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "-1",
+        "0"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.15306040016002953,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 47992832,
+      "peak_pagefile_bytes": 96112640,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run--1-0.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run--1-0.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.15231180004775524,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 47972352,
+      "peak_pagefile_bytes": 94711808,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-1.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-1.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "2"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.1317469000350684,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 47960064,
+      "peak_pagefile_bytes": 94732288,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-2.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-2.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "3"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.16564469994045794,
+      "user_cpu_seconds": 0.109375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.140625,
+      "peak_working_set_bytes": 47947776,
+      "peak_pagefile_bytes": 94724096,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-3.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-3.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "4"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.13524279999546707,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 47951872,
+      "peak_pagefile_bytes": 94695424,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-4.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-4.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "5"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.15840139985084534,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 47931392,
+      "peak_pagefile_bytes": 94679040,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-5.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-5.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "6"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.1290541000198573,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 48283648,
+      "peak_pagefile_bytes": 94707712,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-6.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-6.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "7"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.11913180002011359,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 47976448,
+      "peak_pagefile_bytes": 94679040,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-7.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-7.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "8"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.12010749988257885,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 48001024,
+      "peak_pagefile_bytes": 94593024,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-8.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-8.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "9"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.12459090002812445,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 47976448,
+      "peak_pagefile_bytes": 94736384,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-9.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-9.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "10"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.1435859000775963,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 47980544,
+      "peak_pagefile_bytes": 94703616,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-10.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-10.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "11"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.13862430001609027,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 47980544,
+      "peak_pagefile_bytes": 94732288,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-11.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-11.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "12"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.13071929989382625,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 47976448,
+      "peak_pagefile_bytes": 94695424,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-12.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-12.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\archive.exe",
+        "1",
+        "13"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-fhaz4jp_",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.12800239981152117,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 47968256,
+      "peak_pagefile_bytes": 94691328,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-13.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\run-1-13.stderr.log"
+    }
+  ],
+  "resources": [
+    {
+      "path": "animtrees/generic_human.atr",
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "animtrees/mg42.atr",
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "maps/training.bsp",
+      "bytes": 8,
+      "sha256": "6c04a72f578f806e9b93509ebc69cfc275fc3251a5a6570268a610f927f471e7",
+      "archive": "pak4.pk3",
+      "archive_bytes": 167607183,
+      "archive_sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b",
+      "archive_mtime_ns": 1795688411643030400
+    }
+  ],
+  "commercial_bytes_published": false,
+  "results": [
+    {
+      "selected": 0,
+      "scenario": 0,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=1 archive=0 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=1 archive=0 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nEVENT selected=0 scenario=0 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 0,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nEVENT selected=1 scenario=0 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": -1,
+      "scenario": 0,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=0 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=0 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nEVENT selected=-1 scenario=0 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 1,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=3 time_root=0 retained_registration=legacy\nEVENT selected=1 scenario=1 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 2,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT selected=1 scenario=2 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 3,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT selected=1 scenario=3 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 4,
+      "output": "PASS match_event parent_source_reentry_after_capture_terminal_cleanup\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 5,
+      "output": "PASS match_event capture_OOM unchanged_child_and_borrowed_parent_before_terminal_cleanup\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 6,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT selected=1 scenario=6 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 7,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=3 time_root=0 retained_registration=legacy\nEVENT selected=1 scenario=7 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 8,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nEVENT selected=1 scenario=8 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 9,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nEVENT selected=1 scenario=9 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 10,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nMATCH_EVENT resume_OOM exact_receipt_filters_parent_queue retry=PASS\nEVENT selected=1 scenario=10 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 11,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=4 time_root=0 retained_registration=legacy\nMATCH_EVENT resume_OOM exact_receipt_filters_parent_queue retry=PASS\nEVENT selected=1 scenario=11 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 12,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=0 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=0 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nMATCH delivered locals=17/old/19 filters=consumed frame_owner=unchanged no_execution=PASS insertion=3 time_root=0 retained_registration=legacy\nEVENT selected=1 scenario=12 real_waittill_owner_payload_COW_lifetime=PASS\nPASS match_event\n"
+    },
+    {
+      "selected": 1,
+      "scenario": 13,
+      "output": "EVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nEVENT pending scope=0 count=0 enqueued=0 insertion=0 time_root=0 live_stack=0 archive=1 frame_map_receipt=1 root=0\nMATCH unmatched short/extra/type/value retain actual registration/archive/pin/queue=PASS\nPASS match_event actual_filter_entity_slot_reuse_no_retarget\nPASS match_event\n"
+    }
+  ],
+  "temporary_assets_removed": true,
+  "exe_sha256": "2b44fc3ffb2c99e1997f5c701b5dd128c38d34602e4fe7fd6f9c015c90c65410",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\dependencies\\game_event_adapter.c.json",
+      "sha256": "2ee44a1c5496bf8cbe650c1b50547c55668fe0b9aa8d662ea58e6fb6ffe26f72"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\dependencies\\g_spawn_bridge.c.json",
+      "sha256": "c38b92fdae9530c0bde54616af982f60022c257d3e794b7ec1fc6783eea703a3"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\dependencies\\match_event_test.c.json",
+      "sha256": "1ba23a3e62315fceef7cda6ca952f37a572efefb8abe31010082ba4845f403fb"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\inline-match-plain\\dependencies\\session_bridge.c.json",
+      "sha256": "64b81cc0366561a33167af89266c85956671f5377dff1ef1fa3ceb8858c3c2de"
+    }
+  ],
+  "game_build_sha256": "47f5988ddbc7320026ef4ead54664e05f5dbdea3c030bad861ebe1e24ba01e09",
+  "game_source_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
+  "GAME_IR_instrumented": false
+}

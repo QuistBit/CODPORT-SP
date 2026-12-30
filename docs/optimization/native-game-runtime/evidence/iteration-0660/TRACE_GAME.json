@@ -1,0 +1,140 @@
+{
+  "changed_headers_warnings": 0,
+  "command_inputs": {
+    "bytes": 134521,
+    "sha256": "a4eb168be890892116b0bc4075287bfb6d84be4e7b604ebb33a9da789d58a986"
+  },
+  "compile": {
+    "exit_code": 0,
+    "inputs": {
+      "argv": {
+        "bytes": 1044,
+        "sha256": "abb5879980bd1618ec54d24961855a4f76224411bb6a098dbab1594dc9a281b4"
+      },
+      "data": {
+        "external": {
+          "bytes": 22375,
+          "sha256": "0db1ddbe6211244df9356dcdef4f54c48a62f0ecc30236183e4b8cfca8f227f2"
+        },
+        "source": {
+          "bytes": 134521,
+          "sha256": "a4eb168be890892116b0bc4075287bfb6d84be4e7b604ebb33a9da789d58a986"
+        }
+      },
+      "tool": "cl.exe",
+      "toolchain": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "outputs": {
+      "g_cod1_entity_host.c.json": {
+        "bytes": 99542,
+        "sha256": "9332966d2a429500ae07e2be9f96080ed13a631f8f08e408e2bbfac88bac85d0"
+      },
+      "g_cod1_entity_host.obj": {
+        "bytes": 4767228,
+        "sha256": "0e0d5013b5f242c1087a8261b839018980c2bae1f2542e0efea4374ac6c3321a"
+      },
+      "host.log": {
+        "bytes": 520044,
+        "sha256": "4b5817562029a29063a35091d94580e524a3eeb340e59e7e7bbdd314e105be00"
+      },
+      "host.rsp": {
+        "bytes": 1878,
+        "sha256": "b53c8a2e7cd092e9f6d52ae11a2a16105a4397a1a4fc4d105e8553c15376dce8"
+      }
+    }
+  },
+  "consumed": {
+    "bytes": 51569,
+    "sha256": "68365ad6678eb89180d00b03960e841a6ba6afe26386aa25d24b6601f235934f"
+  },
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "dll": {
+    "bytes": 4080128,
+    "sha256": "569fe3cf2822aca9018d732215ea6633fe673c1ee18e02fbf5df77fcbc3ea081"
+  },
+  "experiment": "E0662",
+  "exports": [
+    "dllEntry",
+    "vmMain"
+  ],
+  "external": {
+    "bytes": 22210,
+    "sha256": "fd50a358b73ea53a71813f57c6dfc0b7522171ba564a5e9be973e51b97f0ad7b"
+  },
+  "files": 387,
+  "link": {
+    "exit_code": 0,
+    "inputs": {
+      "argv": {
+        "bytes": 10373,
+        "sha256": "c401fb35075dd344fec84f057d4564b9ab95d68808a71cdb6e17f1e5d58fb5dd"
+      },
+      "data": {
+        "definition": {
+          "bytes": 29,
+          "sha256": "ac1e6d04733a3ae77d8591c7b947da2205f2d31c15194f0318954467458fae5b"
+        },
+        "objects": {
+          "bytes": 7110,
+          "sha256": "3c153feb56ca3e1b1e7b72d1985c1d68cc479faffdd2354ce1c095cad67e53ed"
+        }
+      },
+      "tool": "link.exe",
+      "toolchain": {
+        "bytes": 1228,
+        "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+      }
+    },
+    "outputs": {
+      "link.log": {
+        "bytes": 403,
+        "sha256": "966db38a9478f1fabd5e5c0e47bb84d462f06a6075c017500b9a9c46c4a8b1d6"
+      },
+      "link.rsp": {
+        "bytes": 18872,
+        "sha256": "d0244edaf12b22fbc5b34679ea435c373afe2a1e0bcfbf67a9110b44f1623350"
+      },
+      "qagamex86.dll": {
+        "bytes": 4080128,
+        "sha256": "569fe3cf2822aca9018d732215ea6633fe673c1ee18e02fbf5df77fcbc3ea081"
+      },
+      "qagamex86.exp": {
+        "bytes": 1125,
+        "sha256": "18b53eec1a6953f71bdbd5f9784adc6235912e8f93984a50c3f0b1882a0c88e4"
+      },
+      "qagamex86.lib": {
+        "bytes": 1884,
+        "sha256": "9feff71ea63806aab0ce18a43e4441936e4ae0dcf0cbe0e5c3dc839da9c12786"
+      }
+    }
+  },
+  "machine": "x86",
+  "normalized": {
+    "bytes": 4080128,
+    "sha256": "5de672a3fa25b7cdebfe1e06acc7ba891f91b6be3a7725ea6ff81746db641594"
+  },
+  "parent": "21261380a0a5f9ffd073d6816bad47887ae8cafd",
+  "reused": {
+    "bytes": 6975,
+    "sha256": "43bafdb1664463c2eca28478aefda2239a2d8d0789670b9bfd6d8954ec63faff"
+  },
+  "reused_count": 59,
+  "src_tree": "9d66bea94e061e91efea75827a624a7f76b5706e",
+  "toolchain": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "tools_tree": "e2aeb4adb7c33cf432dc95191586918807836693",
+  "warning_sites_subset_of_prior_group": true,
+  "warnings": {
+    "C4005": 1,
+    "C4090": 2,
+    "C4101": 2,
+    "C4102": 2070,
+    "C4405": 1,
+    "C5287": 1
+  }
+}

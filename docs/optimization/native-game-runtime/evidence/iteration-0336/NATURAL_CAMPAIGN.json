@@ -1,0 +1,791 @@
+{
+  "e0330-full-safe": {
+    "authored_sounds": [],
+    "experiment": "E0338",
+    "head": "883089f3a5a9bc43663dc7e43e9f5920798de71d",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "status": "executed",
+    "cleanup": {
+      "owned_child_reaped": true,
+      "mesa_inputs_unchanged": true,
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true
+    },
+    "modules": {
+      "WolfSP.exe": {
+        "bytes": 1987584,
+        "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+      },
+      "qagamex86.dll": {
+        "bytes": 4086272,
+        "sha256": "da9cebb05c56ede91f19a080cdbf7f062fcf0c55a96898664ab770c156b2607e"
+      },
+      "cgamex86.dll": {
+        "bytes": 1224704,
+        "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+      }
+    },
+    "maps": [
+      "training"
+    ],
+    "logs": {
+      "supervisor": {
+        "bytes": 34481,
+        "sha256": "4fe88589fcc78d7d3fb934559c69b9426b6a8720a3392bc38ea870e8d3a8d005"
+      },
+      "console": {
+        "bytes": 2045627,
+        "sha256": "cf1ce0dcb34477f87ad5f4f3904ba2e89f1098ad87d887924bc9e0d4447e2d60"
+      }
+    },
+    "driver": {
+      "carbine.log": {
+        "raw": {
+          "bytes": 15401,
+          "sha256": "a45ae45c19d34d167ff3d2e3147cf7747b74a2a6a0a15db58bc4385ca3aab2d3"
+        },
+        "receipts": [
+          "CARBINE RANGE PASSED after 12 confirmed rounds"
+        ]
+      },
+      "charge.log": {
+        "raw": {
+          "bytes": 37246,
+          "sha256": "adc3d0cb2185b4423a16a175e0dde70c55ea0c92302af02bb6722b67e482ef43"
+        },
+        "receipts": [
+          "PLANT INPUT confirmed by snapshot=724950 hint=3",
+          "FIRST RETREAT at 728400 x=4635.42 y=-6925.09"
+        ]
+      },
+      "course.log": {
+        "raw": {
+          "bytes": 78458,
+          "sha256": "176857741e20ea8df3e60bb51e4efbed511ddc80a70285d9ffabc05b44fe56d4"
+        },
+        "receipts": []
+      },
+      "gate.log": {
+        "raw": {
+          "bytes": 13949,
+          "sha256": "51cf0f175c139735a835390be914eeb120f94dd707a6b5709e1034dc0b44d754"
+        },
+        "receipts": []
+      },
+      "grenade-approach.log": {
+        "raw": {
+          "bytes": 3013,
+          "sha256": "dbb19fe273f35a0fb3c093ae52ba93dfdabba4ef5c2c5b7bd4b08c4558da4c60"
+        },
+        "receipts": []
+      },
+      "grenade-entry.log": {
+        "raw": {
+          "bytes": 9076,
+          "sha256": "e3e1ca290a0fb4388a03b2b267262b91d9736fa7a9bf7964e4b37d919d14cbac"
+        },
+        "receipts": []
+      },
+      "grenade-far.log": {
+        "raw": {
+          "bytes": 2916,
+          "sha256": "679c31e4610cfe93deffb45ba9d63f12d2327bed766a989b7df50ff3266c14fa"
+        },
+        "receipts": [
+          "STOCK GRENADE THROWN target=1 snap=621600 remaining=2"
+        ]
+      },
+      "grenade-rack.log": {
+        "raw": {
+          "bytes": 4164,
+          "sha256": "382f939490f4f6e1d65298c112b7fd56d14006a25924fed64b73e3a8978a6691"
+        },
+        "receipts": []
+      },
+      "grenade-two.log": {
+        "raw": {
+          "bytes": 3034,
+          "sha256": "800fd6321881a4a0164d0b1e935662385888a7ffa1af0b59d9837dc336b26b98"
+        },
+        "receipts": [
+          "STOCK GRENADE THROWN target=2 snap=595550 remaining=4",
+          "STOCK GRENADE THROWN target=3 snap=602300 remaining=3"
+        ]
+      },
+      "rifle-finish.log": {
+        "raw": {
+          "bytes": 3020,
+          "sha256": "6ec32e8cb492ae3fb23e9c1a39c4a22265e06224e8fcf53bd2583e733dbb30c4"
+        },
+        "receipts": [
+          "RIFLE RANGE PASSED after 3 confirmed rounds"
+        ]
+      },
+      "rifle-recovery.log": {
+        "raw": {
+          "bytes": 17796,
+          "sha256": "0bd9f5e4dbff3d439f704c1e5b18d6e9e60e194bea4afa9ad91e65cb625a6625"
+        },
+        "receipts": []
+      },
+      "rifle.log": {
+        "raw": {
+          "bytes": 23011,
+          "sha256": "f480804ca3ecf0a6fb68890969550260723a5097115a0cbaacb9f5c53d27ba44"
+        },
+        "receipts": []
+      },
+      "smg-recovery.log": {
+        "raw": {
+          "bytes": 693,
+          "sha256": "dc28b89e201a819e079ba289d0bc5dc6ff1fb0eab2209cb49e6eeeabf0ba191a"
+        },
+        "receipts": [
+          "THOMPSON AND SWITCHED RIFLE TARGETS PASSED at 558650"
+        ]
+      },
+      "smg.log": {
+        "raw": {
+          "bytes": 22993,
+          "sha256": "e28959bc7f782f0dc735929c204d06f7577a8842757b65a4da9da6e228a92e19"
+        },
+        "receipts": []
+      }
+    },
+    "milestones": [
+      {
+        "line": 167,
+        "text": "Server: training"
+      },
+      {
+        "line": 568,
+        "text": "[GSC R77] prepared maps/training.gsc (no effects during load)"
+      },
+      {
+        "line": 1496,
+        "text": "[GSC R77] started at game time 950ms"
+      },
+      {
+        "line": 1629,
+        "text": "[E0337 UI] stock pregame click start=1 pause=0 catcher=0"
+      },
+      {
+        "line": 12082,
+        "text": "z:        got1carbine"
+      },
+      {
+        "line": 12649,
+        "text": "z:        got2carbine"
+      },
+      {
+        "line": 13403,
+        "text": "z:       carbine1"
+      },
+      {
+        "line": 13829,
+        "text": "z:        carbine2"
+      },
+      {
+        "line": 16225,
+        "text": "z:        gotsniper"
+      },
+      {
+        "line": 17612,
+        "text": "z:        sniper1"
+      },
+      {
+        "line": 18243,
+        "text": "z:        sniper2"
+      },
+      {
+        "line": 22319,
+        "text": "[R226] GRENADE_TARGET source=blast entity=185 generation=1 damage=247 awakened=0"
+      },
+      {
+        "line": 22468,
+        "text": "[R226] GRENADE_TARGET source=blast entity=186 generation=1 damage=164 awakened=0"
+      },
+      {
+        "line": 23126,
+        "text": "[R226] GRENADE_TARGET source=blast entity=184 generation=1 damage=201 awakened=1"
+      }
+    ]
+  },
+  "e0330-full-continuous": {
+    "authored_sounds": [
+      {
+        "alias": 1,
+        "sequence": 2,
+        "started": 1001650,
+        "completed": [
+          1003650,
+          1
+        ]
+      },
+      {
+        "alias": 2,
+        "sequence": 3,
+        "started": 1004150,
+        "completed": [
+          1005550,
+          1
+        ]
+      },
+      {
+        "alias": 3,
+        "sequence": 5,
+        "started": 1006050,
+        "completed": [
+          1010400,
+          1
+        ]
+      },
+      {
+        "alias": 4,
+        "sequence": 7,
+        "started": 1010900,
+        "completed": [
+          1022050,
+          1
+        ]
+      },
+      {
+        "alias": 5,
+        "sequence": 9,
+        "started": 1022550,
+        "completed": [
+          1027100,
+          1
+        ]
+      },
+      {
+        "alias": 6,
+        "sequence": 11,
+        "started": 1027600,
+        "completed": [
+          1033400,
+          1
+        ]
+      },
+      {
+        "alias": 7,
+        "sequence": 12,
+        "started": 1033900,
+        "completed": [
+          1039500,
+          1
+        ]
+      },
+      {
+        "alias": 10,
+        "sequence": 14,
+        "started": 1040000,
+        "completed": [
+          1048450,
+          1
+        ]
+      },
+      {
+        "alias": 11,
+        "sequence": 17,
+        "started": 1048950,
+        "completed": [
+          1053050,
+          1
+        ]
+      },
+      {
+        "alias": 12,
+        "sequence": 18,
+        "started": 1053550,
+        "completed": [
+          1061000,
+          1
+        ]
+      },
+      {
+        "alias": 13,
+        "sequence": 20,
+        "started": 1061500,
+        "completed": [
+          1065800,
+          1
+        ]
+      },
+      {
+        "alias": 14,
+        "sequence": 22,
+        "started": 1066300,
+        "completed": [
+          1074450,
+          1
+        ]
+      },
+      {
+        "alias": 15,
+        "sequence": 23,
+        "started": 1074950,
+        "completed": [
+          1077900,
+          1
+        ]
+      },
+      {
+        "alias": 16,
+        "sequence": 25,
+        "started": 1078400,
+        "completed": [
+          1083150,
+          1
+        ]
+      },
+      {
+        "alias": 17,
+        "sequence": 26,
+        "started": 1083650,
+        "completed": [
+          1090650,
+          1
+        ]
+      },
+      {
+        "alias": 18,
+        "sequence": 28,
+        "started": 1091150,
+        "completed": [
+          1100300,
+          1
+        ]
+      },
+      {
+        "alias": 19,
+        "sequence": 29,
+        "started": 1100800,
+        "completed": [
+          1104950,
+          1
+        ]
+      },
+      {
+        "alias": 20,
+        "sequence": 31,
+        "started": 1105450,
+        "completed": [
+          1114800,
+          1
+        ]
+      },
+      {
+        "alias": 21,
+        "sequence": 33,
+        "started": 1115300,
+        "completed": [
+          1117400,
+          1
+        ]
+      },
+      {
+        "alias": 22,
+        "sequence": 34,
+        "started": 1117900,
+        "completed": [
+          1118900,
+          1
+        ]
+      }
+    ],
+    "experiment": "E0338",
+    "head": "22ec704df2c248ab75f763efea0c6bb522fb714d",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "status": "executed",
+    "cleanup": {
+      "owned_child_reaped": true,
+      "mesa_inputs_unchanged": true,
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true
+    },
+    "modules": {
+      "WolfSP.exe": {
+        "bytes": 1987584,
+        "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+      },
+      "qagamex86.dll": {
+        "bytes": 4086272,
+        "sha256": "da9cebb05c56ede91f19a080cdbf7f062fcf0c55a96898664ab770c156b2607e"
+      },
+      "cgamex86.dll": {
+        "bytes": 1224704,
+        "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+      }
+    },
+    "maps": [
+      "training",
+      "us_intro",
+      "pathfinder"
+    ],
+    "logs": {
+      "supervisor": {
+        "bytes": 34665,
+        "sha256": "4750e03589437ad6dea28a9b4832516080d32db86ce75f7e27e20bb4fc564eef"
+      },
+      "console": {
+        "bytes": 2777154,
+        "sha256": "b37fc71d831e33b4b2b4e3ffef8f2393ca3d03c983a1ca9e3e136e410d6e915e"
+      }
+    },
+    "driver": {
+      "carbine.log": {
+        "raw": {
+          "bytes": 13020,
+          "sha256": "d65857580f21d1a9bed824a610c45fce6a225b96f6e942657155aabfd33afbea"
+        },
+        "receipts": [
+          "CARBINE RANGE PASSED after 12 confirmed rounds"
+        ]
+      },
+      "charge.log": {
+        "raw": {
+          "bytes": 31342,
+          "sha256": "a3359ef1bf0d59a3e1bb7398c823bd2a6aa64f1a9f0045cd447588e5fe30ec26"
+        },
+        "receipts": [
+          "PLANT AND BACKWARD RETREAT at 701600 x=4693.87 y=-6919.42 hint=3",
+          "CHARGE OBJECTIVE PASSED at 706150"
+        ]
+      },
+      "course.log": {
+        "raw": {
+          "bytes": 81308,
+          "sha256": "bd0b451c39d2539f4597f43ebbc053f10d19579cf649479a0551d4607bfbcbf1"
+        },
+        "receipts": []
+      },
+      "exit-recovery.log": {
+        "raw": {
+          "bytes": 3157,
+          "sha256": "44d8b9086f01b2e2f70ac6594c1310f39ec3f9f2a2aba871dd6f3fc585aaf9c8"
+        },
+        "receipts": []
+      },
+      "exit-sandbags-runup.log": {
+        "raw": {
+          "bytes": 5528,
+          "sha256": "f90a7fd7c9ef49be42d7e65df5ca593d7ff17e427173956476272e91b95db867"
+        },
+        "receipts": []
+      },
+      "exit-sandbags.log": {
+        "raw": {
+          "bytes": 1206,
+          "sha256": "e091968ad102b73834cf9c0f17938b20e350c8ce41960a5d5a7718621edfcbc6"
+        },
+        "receipts": []
+      },
+      "exit-south-tower.log": {
+        "raw": {
+          "bytes": 12967,
+          "sha256": "faeaea898a0e6d1403064e9b27b4bcdaa9107d49faae480ea14da4fbe70c03ae"
+        },
+        "receipts": []
+      },
+      "exit-west.log": {
+        "raw": {
+          "bytes": 11136,
+          "sha256": "503a9cab473d46795959ed98e53021f4a97467c4327938330ca589b01bf8815d"
+        },
+        "receipts": []
+      },
+      "exit.log": {
+        "raw": {
+          "bytes": 11787,
+          "sha256": "ed04fd0710c82f0be471a1d7cbb58d68255055d91f2370b3106944fdff890845"
+        },
+        "receipts": []
+      },
+      "gate.log": {
+        "raw": {
+          "bytes": 16463,
+          "sha256": "211b2ced3bcae96beb012d1e42b74a1553db6c794856d11b9027a66dad09894b"
+        },
+        "receipts": []
+      },
+      "grenade-approach.log": {
+        "raw": {
+          "bytes": 2578,
+          "sha256": "6d39dbbc1a797dae50aa2547dece5094f4f23d1842928f71df28a1f3a2727861"
+        },
+        "receipts": []
+      },
+      "grenade-entry.log": {
+        "raw": {
+          "bytes": 9328,
+          "sha256": "3981ae5bd5fb709e04363f2f9b2c326729ce0fe3f4de555f7766e997bb89c0d8"
+        },
+        "receipts": []
+      },
+      "grenade-far-recovery.log": {
+        "raw": {
+          "bytes": 1968,
+          "sha256": "09b86acf7876d15d6be72f09769372e236f1136cf4f666c7cb5968124f37689f"
+        },
+        "receipts": []
+      },
+      "grenade-far.log": {
+        "raw": {
+          "bytes": 2468,
+          "sha256": "f9ca470472009aae4e69eaff0901d242423bb18248ec80671edc4649fe019269"
+        },
+        "receipts": [
+          "STOCK GRENADE THROWN target=1 snap=468150 remaining=2"
+        ]
+      },
+      "grenade-rack.log": {
+        "raw": {
+          "bytes": 4170,
+          "sha256": "23b23245e84555eadf62dee0f2adf9ecaf5e3b447ae8f45a067342782f1b82cd"
+        },
+        "receipts": []
+      },
+      "grenade-two-recovery.log": {
+        "raw": {
+          "bytes": 15009,
+          "sha256": "928e2d9253f30f0ad3e42b4fedc96d772cbc6a8aa3fb1416ccb03edecb8b54e7"
+        },
+        "receipts": []
+      },
+      "grenade-two.log": {
+        "raw": {
+          "bytes": 3658,
+          "sha256": "3f869dbd9c27dc51f759ef1570c5ff0520c54f57e144e41a5e8f66143e887d6d"
+        },
+        "receipts": [
+          "STOCK GRENADE THROWN target=2 snap=442600 remaining=4",
+          "STOCK GRENADE THROWN target=3 snap=451050 remaining=3"
+        ]
+      },
+      "rifle.log": {
+        "raw": {
+          "bytes": 39605,
+          "sha256": "9913e11d31fcf47f60649128b3ba2b1b5da9bba3174976814bf85004a7fdb0c0"
+        },
+        "receipts": [
+          "RIFLE RANGE PASSED after 7 confirmed rounds"
+        ]
+      },
+      "smg.log": {
+        "raw": {
+          "bytes": 23183,
+          "sha256": "4acbdf70fe14f9ecb6bbc166ff7e0b4f6fdd29e6e0a1d817b344fd10efbdca3b"
+        },
+        "receipts": [
+          "THOMPSON AND SWITCHED RIFLE TARGETS PASSED at 406800"
+        ]
+      }
+    },
+    "milestones": [
+      {
+        "line": 167,
+        "text": "Server: training"
+      },
+      {
+        "line": 568,
+        "text": "[GSC R77] prepared maps/training.gsc (no effects during load)"
+      },
+      {
+        "line": 1494,
+        "text": "[GSC R77] started at game time 950ms"
+      },
+      {
+        "line": 1627,
+        "text": "[E0337 UI] stock pregame click start=1 pause=0 catcher=0"
+      },
+      {
+        "line": 12537,
+        "text": "z:        got1carbine"
+      },
+      {
+        "line": 12939,
+        "text": "z:        got2carbine"
+      },
+      {
+        "line": 13573,
+        "text": "z:       carbine1"
+      },
+      {
+        "line": 14011,
+        "text": "z:        carbine2"
+      },
+      {
+        "line": 16557,
+        "text": "z:        gotsniper"
+      },
+      {
+        "line": 17518,
+        "text": "z:        sniper1"
+      },
+      {
+        "line": 18193,
+        "text": "z:        sniper2"
+      },
+      {
+        "line": 22487,
+        "text": "[R226] GRENADE_TARGET source=blast entity=186 generation=1 damage=190 awakened=1"
+      },
+      {
+        "line": 23224,
+        "text": "[R226] GRENADE_TARGET source=blast entity=184 generation=1 damage=201 awakened=1"
+      },
+      {
+        "line": 24799,
+        "text": "[R226] GRENADE_TARGET source=blast entity=185 generation=1 damage=247 awakened=0"
+      },
+      {
+        "line": 33053,
+        "text": "[R229] ORIGINAL_MISSION_FADE_STARTED"
+      },
+      {
+        "line": 33070,
+        "text": "[R229] ORIGINAL_VICTORY_SCREEN_REQUESTED"
+      },
+      {
+        "line": 33073,
+        "text": "[R229] ORIGINAL_NEXT_MAP_QUEUED us_intro"
+      },
+      {
+        "line": 33076,
+        "text": "Server: us_intro"
+      },
+      {
+        "line": 33166,
+        "text": "[GSC R77] prepared maps/us_intro.gsc (no effects during load)"
+      },
+      {
+        "line": 33524,
+        "text": "[GSC R77] started at game time 1000650ms"
+      },
+      {
+        "line": 33525,
+        "text": "[E0337 UI] stock pregame click start=1 pause=0 catcher=0"
+      },
+      {
+        "line": 33561,
+        "text": "[voice start] owner=0 tick=1001650 seq=2 alias=us_introbrief_foley1"
+      },
+      {
+        "line": 33715,
+        "text": "[voice start] owner=0 tick=1004150 seq=3 alias=us_introbrief_foley2"
+      },
+      {
+        "line": 33804,
+        "text": "[voice start] owner=0 tick=1006050 seq=5 alias=us_introbrief_foley3"
+      },
+      {
+        "line": 34089,
+        "text": "[voice start] owner=0 tick=1010900 seq=7 alias=us_introbrief_foley4"
+      },
+      {
+        "line": 34245,
+        "text": "[voice start] owner=0 tick=1022550 seq=9 alias=us_introbrief_foley5"
+      },
+      {
+        "line": 34254,
+        "text": "[voice start] owner=0 tick=1027600 seq=11 alias=us_introbrief_foley6"
+      },
+      {
+        "line": 34264,
+        "text": "[voice start] owner=0 tick=1033900 seq=12 alias=us_introbrief_foley7"
+      },
+      {
+        "line": 34273,
+        "text": "[voice start] owner=0 tick=1040000 seq=14 alias=us_introbrief_foley10"
+      },
+      {
+        "line": 34284,
+        "text": "[voice start] owner=0 tick=1048950 seq=17 alias=us_introbrief_foley11"
+      },
+      {
+        "line": 34293,
+        "text": "[voice start] owner=0 tick=1053550 seq=18 alias=us_introbrief_foley12"
+      },
+      {
+        "line": 34302,
+        "text": "[voice start] owner=0 tick=1061500 seq=20 alias=us_introbrief_foley13"
+      },
+      {
+        "line": 34311,
+        "text": "[voice start] owner=0 tick=1066300 seq=22 alias=us_introbrief_foley14"
+      },
+      {
+        "line": 34321,
+        "text": "[voice start] owner=0 tick=1074950 seq=23 alias=us_introbrief_foley15"
+      },
+      {
+        "line": 34329,
+        "text": "[voice start] owner=0 tick=1078400 seq=25 alias=us_introbrief_foley16"
+      },
+      {
+        "line": 34339,
+        "text": "[voice start] owner=0 tick=1083650 seq=26 alias=us_introbrief_foley17"
+      },
+      {
+        "line": 34348,
+        "text": "[voice start] owner=0 tick=1091150 seq=28 alias=us_introbrief_foley18"
+      },
+      {
+        "line": 34358,
+        "text": "[voice start] owner=0 tick=1100800 seq=29 alias=us_introbrief_foley19"
+      },
+      {
+        "line": 34367,
+        "text": "[voice start] owner=0 tick=1105450 seq=31 alias=us_introbrief_foley20"
+      },
+      {
+        "line": 34377,
+        "text": "[voice start] owner=0 tick=1115300 seq=33 alias=us_introbrief_foley21"
+      },
+      {
+        "line": 34385,
+        "text": "[voice start] owner=0 tick=1117900 seq=34 alias=us_introbrief_foley22"
+      },
+      {
+        "line": 34394,
+        "text": "[Campaign] CHANGELEVEL_FADE target=pathfinder tick=1119400 deadline=1120400"
+      },
+      {
+        "line": 34395,
+        "text": "[Campaign] CHANGELEVEL_QUEUED target=pathfinder tick=1120450"
+      },
+      {
+        "line": 34398,
+        "text": "Server: pathfinder"
+      },
+      {
+        "line": 36611,
+        "text": "[E0337 UI] stock pregame click start=1 pause=0 catcher=0"
+      }
+    ],
+    "completion": {
+      "training": "All original objectives and stock victory button",
+      "briefing": "All 20 authored clips completed with actual sounddone",
+      "final_map": "Pathfinder GAME/CGAME loaded; mission GSC not prepared or started"
+    },
+    "ordinary_input_boundary": "Buffered Training look steps initially replayed on us_intro. The old queue was moved out of the private game's input path; no skip or level commands were sent. All authored briefing clips completed.",
+    "original_roots": {
+      "maps/training.gsc": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+      "maps/us_intro.gsc": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894",
+      "maps/pathfinder.gsc": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984"
+    }
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "iteration": 198,
+  "experiment": "E0200",
+  "parent": "1bd5812c47bcf10430300e3d646f60ab71b2ec63",
+  "status": "COUPLED_ORIGINAL_BITS_CONTRACT_QUALIFIED_FORCED8_REJECTED",
+  "active_code": "34f3d38d7a46fb948ba5db35820b27e065f53186",
+  "active_src_unchanged": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "proposal_unchanged": {
+    "tree": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "composition": "evidence/iteration-0197/proposal-inputs.json"
+  },
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "source_sha256": "6e80a2575e2d075e0f63b92220e4deba8dc5319ee9cc07f2850de61538e2b1c6",
+      "bootstrap_sha256": "9db156c02e0cfb1de63bf8e99cff44211b39a977172f17bc5bb71392ef6df6ca",
+      "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+      "production_inputs": [
+        {
+          "path": "src/client/snd_cod1_native_voice.inc",
+          "sha256": "48f63774786e022f0bfb7941f703f1ccbf0deb7bde74c68ab4c9df994168faf9"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/MT",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0198\\bits_contract.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain\\test.obj"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 60,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.0329909999854863,
+          "user_cpu_seconds": 0.640625,
+          "kernel_cpu_seconds": 0.21875,
+          "cpu_seconds": 0.859375,
+          "peak_working_set_bytes": 29474816,
+          "peak_pagefile_bytes": 24924160,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 60,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.12896300002466887,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 28868608,
+          "peak_pagefile_bytes": 22937600,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-plain\\run.stderr.log"
+        }
+      ],
+      "result": "ENGINE request_bits=8 stereo=0 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nENGINE request_bits=8 stereo=1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=8 stereo=-1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=16 stereo=0 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nENGINE request_bits=16 stereo=1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=16 stereo=-1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=24 stereo=0 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nENGINE request_bits=24 stereo=1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=24 stereo=-1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nMSS direct_bits=1 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nMSS direct_bits=1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nMSS direct_bits=2 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nMSS direct_bits=2 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nMSS direct_bits=8 effective_WFX_bits=8 channels=1 intercepted_wave_calls=2\nMSS direct_bits=8 effective_WFX_bits=8 channels=2 intercepted_wave_calls=2\nMSS direct_bits=16 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nMSS direct_bits=16 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nPASS BITS_CONTRACT engine_cases=9 direct_MSS_cases=8 intercepted_wave_calls=34 actual_device_calls=0 copy_cases=1280 copy_scalars=98880 current_native16_wire_checks=98528 forced8_distinctions=51616 digest=c5fc308ed08c5123\n"
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "source_sha256": "6e80a2575e2d075e0f63b92220e4deba8dc5319ee9cc07f2850de61538e2b1c6",
+      "bootstrap_sha256": "9db156c02e0cfb1de63bf8e99cff44211b39a977172f17bc5bb71392ef6df6ca",
+      "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+      "production_inputs": [
+        {
+          "path": "src/client/snd_cod1_native_voice.inc",
+          "sha256": "48f63774786e022f0bfb7941f703f1ccbf0deb7bde74c68ab4c9df994168faf9"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/MT",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0198\\bits_contract.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan\\test.obj"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 60,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.226587999961339,
+          "user_cpu_seconds": 0.625,
+          "kernel_cpu_seconds": 0.1875,
+          "cpu_seconds": 0.8125,
+          "peak_working_set_bytes": 31731712,
+          "peak_pagefile_bytes": 34951168,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 60,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.1966805000556633,
+          "user_cpu_seconds": 0.046875,
+          "kernel_cpu_seconds": 0.109375,
+          "cpu_seconds": 0.15625,
+          "peak_working_set_bytes": 49635328,
+          "peak_pagefile_bytes": 326598656,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0198\\bits-verified-asan\\run.stderr.log"
+        }
+      ],
+      "result": "ENGINE request_bits=8 stereo=0 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nENGINE request_bits=8 stereo=1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=8 stereo=-1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=16 stereo=0 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nENGINE request_bits=16 stereo=1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=16 stereo=-1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=24 stereo=0 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nENGINE request_bits=24 stereo=1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nENGINE request_bits=24 stereo=-1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nMSS direct_bits=1 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nMSS direct_bits=1 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nMSS direct_bits=2 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nMSS direct_bits=2 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nMSS direct_bits=8 effective_WFX_bits=8 channels=1 intercepted_wave_calls=2\nMSS direct_bits=8 effective_WFX_bits=8 channels=2 intercepted_wave_calls=2\nMSS direct_bits=16 effective_WFX_bits=16 channels=1 intercepted_wave_calls=2\nMSS direct_bits=16 effective_WFX_bits=16 channels=2 intercepted_wave_calls=2\nPASS BITS_CONTRACT engine_cases=9 direct_MSS_cases=8 intercepted_wave_calls=34 actual_device_calls=0 copy_cases=1280 copy_scalars=98880 current_native16_wire_checks=98528 forced8_distinctions=51616 digest=c5fc308ed08c5123\n"
+    }
+  },
+  "trace": {
+    "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+    "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+    "original_bootstrap": "0x4416b0",
+    "ENGINE_open_import_slot": "0x53343c",
+    "MSS_open": "_AIL_open_digital_driver@16 RVA0x13550",
+    "wave_boundary": "_AIL_waveOutOpen@16 RVA0x13810, intercepted before backend/device",
+    "original_bits_Cvar_global": "0x14f47c4",
+    "raw_pointer_references": [
+      "0x4416ee",
+      "0x445d58"
+    ],
+    "engine_request_law": "8->raw1, all other observed values->raw2; coupled current installed MSS maps both raw1/raw2 to WAVEFORMAT16",
+    "MSS_request_law": "literal8->WAVEFORMAT8, other observed1/2/16->WAVEFORMAT16",
+    "copy_law": "8bit formats0/2 equal high signed byte of saturated16bit formats1/3, biased by128; scalar/MMX and mono/stereo agree",
+    "port_native_leaf": "Actual unchanged SNV_AddSoftware, Q11->Q8 then authored terminal16bit clipping; not full physical transfer/backend",
+    "scope": "Pinned ENGINE-image/MSS pair only. No statement about all releases, no real driver opened, no requested8-bit live-device acceptance."
+  },
+  "prior_modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\modules-final\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 2138624,
+      "sha256": "88ffac18c7397c16743bca398f04f4a14bdba076eb5642bce35c9ac0e8286075"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\modules-final\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4084224,
+      "sha256": "aa219a17de98f3d0b4fa2f5b9c7482c6d516412646457ffbc57468b99c6d4659"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\modules-final\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1243648,
+      "sha256": "aafe1201d91214cef11d1cd159f2de5f0728616edebb927bf0f88c20f34a568e"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\modules-final\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "dd4d2febee6341d1ec1cfbdd5f1e5dba3fd64d0207f610594a51453f20ae7dda"
+    }
+  },
+  "prior_build_evidence": "evidence/iteration-0197/validation-summary.json",
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "environment": {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "compiler": "MSVC14.52 HostX86/x86 /O2 /MT /W4 /Oy- /std:c11, host ASan in second configuration",
+    "device": "No device calls: original public digital-open prefix stopped at authored wave-open failure. Existing hardware0/6 block not retried."
+  },
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "production_changed": false,
+  "forced8_feature": "REJECTED for this pinned reference pair; do not infer8bit selection from raw width1/2 or register unused bits selector",
+  "next_task": "P9C1 canonical console.log actual owner and consumer/tool migration, independent of OFF sound composition"
+}

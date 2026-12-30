@@ -1,0 +1,38 @@
+{
+  "base": "a00b3465f9dcedb377c1be44769faafba3cedfd8",
+  "base_game": {
+    "bytes": 4544512,
+    "sha256": "e0c3192cfc457431061f74fba4146c5d208cd15ca1cc12fbcc6251205806faa1"
+  },
+  "src_tree": "f2590505d7d86f5f2361e5ae9f2df4cf32ce04da",
+  "abi": [
+    85,
+    61
+  ],
+  "tests": {
+    "GAME": "PASS configured GAME ABI=85 paired location request=64 result=112 point=28 calls=0",
+    "PAIR": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+    "OBSERVER": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+  },
+  "inputs": {
+    "bytes": 35601,
+    "sha256": "f7fc98f8d7d6e16b94a041453f503a657d11e7f8d669643eff038f51c332c45f"
+  },
+  "compiled": "src/game/gsc_host/g_cod1_gsc_test.c",
+  "active": "e41dd9834c9efe0cbaf3bdb6cd37fefee535b6eaf27f7ccd038ac0db7bb95e3b",
+  "source": {
+    "bytes": 218225,
+    "sha256": "d370f13b523c47b881db30f67d5df583931c8db4095c72abfc8b6a74692be4f8"
+  },
+  "retained": 59,
+  "objects": {
+    "bytes": 6621,
+    "sha256": "4caa910ae66fbdb7612ddd837fb1e8dc53542c03383554ac84a21bc26b2d162c"
+  },
+  "result": {
+    "bytes": 4544512,
+    "sha256": "ab98b88091fff3dfcf407e3266da3fff8251be1ffeb33b863d38ce87ba94aee0"
+  },
+  "warnings": 1,
+  "shared": "f64c4d4fb6342acd2faed67d02ab39b16cbf7199b872c309a235b27ea016a1d3"
+}

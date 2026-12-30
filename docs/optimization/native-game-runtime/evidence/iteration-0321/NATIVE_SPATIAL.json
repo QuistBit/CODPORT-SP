@@ -1,0 +1,484 @@
+{
+  "experiment": "E0323",
+  "source_parent": "d7c492f9576fbf0bfae8f27b2e9d2cefa1ae5747",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "cases": {
+    "training_actor": {
+      "experiment": "E0323",
+      "source_head": "d7c492f9576fbf0bfae8f27b2e9d2cefa1ae5747",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "map": "training",
+      "scope": {
+        "question": "Does the common adapter preserve actual Actor GetEye in the issued Training partial step?",
+        "expected": "At 1050 ms actual Step and Drain wake the scripted waiter. The cold ASB receiver publishes a vector, reuses the same-tick cache and the controller resumes.",
+        "outside_scope": "The diagnostic GSC causes the original animation controller's notetrack. The E0321 input and receiver are reused; the adapter at the installed host has changed.",
+        "branch": "actor"
+      },
+      "private_report": {
+        "bytes": 33612,
+        "sha256": "1f1d917109c540d398f5a30cb1ad2be01a50445122038aeaabd8e77e7a0939c4"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 219252,
+          "sha256": "70ecd35f1beb780a6dc4d3aad2153727581b0a4389dda590a1ebd6a3c4b0381f"
+        },
+        "stderr.log": {
+          "bytes": 138,
+          "sha256": "41a41f064430c65c2edcaa7a6eada983742027c6a34d4dc5fe290ee72c1deeff"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "dd5bd4e1351e2588a23ce5eee6abacd2c5994c9c33ca0297e4b4ad1357abb38b",
+          "bytes": 4108800
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "dd5bd4e1351e2588a23ce5eee6abacd2c5994c9c33ca0297e4b4ad1357abb38b",
+          "bytes": 4108800
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1465,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "spatial_results": [
+        {
+          "line": 1466,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=50 host=1000 frame=16 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1467,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=50 host=1000 frame=16 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1468,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=50 host=1000 frame=16 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1489,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=100 host=1050 frame=17 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1490,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=100 host=1050 frame=17 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1498,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=223 logical=100 host=1050 frame=17 vm_open=0 controller=1 result=2 task=251"
+        },
+        {
+          "line": 1503,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=141 logical=100 host=1050 frame=17 vm_open=0 controller=1 result=2 task=251"
+        },
+        {
+          "line": 1507,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=141 logical=100 host=1050 frame=17 vm_open=0 controller=1 result=2 task=251"
+        },
+        {
+          "line": 1523,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=150 host=1100 frame=18 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1524,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=150 host=1100 frame=18 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1527,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=200 host=1150 frame=19 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1528,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=200 host=1150 frame=19 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1530,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=250 host=1200 frame=20 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1531,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=250 host=1200 frame=20 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1532,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=300 host=1250 frame=21 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1533,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=300 host=1250 frame=21 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1534,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=350 host=1300 frame=22 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1535,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=350 host=1300 frame=22 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1536,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=400 host=1350 frame=23 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1537,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=400 host=1350 frame=23 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1538,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=450 host=1400 frame=24 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1539,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=450 host=1400 frame=24 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1540,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=500 host=1450 frame=25 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1541,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=500 host=1450 frame=25 vm_open=1 controller=0 result=2 task=239"
+        }
+      ],
+      "errors": [],
+      "full_training_attempt": false,
+      "measured_performance": false,
+      "actual_issued_actor_window": true,
+      "partial_trace": [
+        {
+          "line": 1466,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=50 host=1000 frame=16 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1467,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=50 host=1000 frame=16 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1468,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=50 host=1000 frame=16 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1489,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=100 host=1050 frame=17 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1490,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=100 host=1050 frame=17 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1493,
+          "text": "[E0321 ARM] owner=223 frame=2 tick=100 bucket=50 accepted=1 task=250 status=3"
+        },
+        {
+          "line": 1494,
+          "text": "[E0317 PARTIAL] owner=223 frame=2 tick=1050 iteration=1"
+        },
+        {
+          "line": 1496,
+          "text": "[E0320 TARGET] owner=223 frame=2 tick=1050 rows=10 ordinary=1 general=0 body=1 invalid=0 asb=8 cold=7 facial=0 asb_facial=0 target=141"
+        },
+        {
+          "line": 1497,
+          "text": "[E0317 EYE] receiver=223 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1498,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=223 logical=100 host=1050 frame=17 vm_open=0 controller=1 result=2 task=251"
+        },
+        {
+          "line": 1499,
+          "text": "[E0317 COMMIT] receiver=223 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1501,
+          "text": "[E0317 EYE] receiver=141 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1502,
+          "text": "[E0320 SAMPLE] receiver=141 owner=223 frame=2 tick=1050 facial1647=0"
+        },
+        {
+          "line": 1503,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=141 logical=100 host=1050 frame=17 vm_open=0 controller=1 result=2 task=251"
+        },
+        {
+          "line": 1504,
+          "text": "[E0317 COMMIT] receiver=141 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1505,
+          "text": "[E0320 COMMIT] receiver=141 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1506,
+          "text": "[E0317 EYE] receiver=141 owner=223 frame=2 tick=1050 hit=1"
+        },
+        {
+          "line": 1507,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=141 logical=100 host=1050 frame=17 vm_open=0 controller=1 result=2 task=251"
+        },
+        {
+          "line": 1508,
+          "text": "[E0317 RESUME] owner=223 frame=2 tick=1050 iteration=1"
+        },
+        {
+          "line": 1523,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=150 host=1100 frame=18 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1524,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=150 host=1100 frame=18 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1527,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=200 host=1150 frame=19 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1528,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=200 host=1150 frame=19 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1530,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=250 host=1200 frame=20 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1531,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=250 host=1200 frame=20 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1532,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=300 host=1250 frame=21 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1533,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=300 host=1250 frame=21 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1534,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=350 host=1300 frame=22 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1535,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=350 host=1300 frame=22 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1536,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=400 host=1350 frame=23 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1537,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=400 host=1350 frame=23 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1538,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=450 host=1400 frame=24 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1539,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=450 host=1400 frame=24 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1540,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=0 logical=500 host=1450 frame=25 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1541,
+          "text": "[E0323 BRIDGE] actor_backend=1 receiver=199 logical=500 host=1450 frame=25 vm_open=1 controller=0 result=2 task=239"
+        },
+        {
+          "line": 1649,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1651,
+          "text": "[E0317 RESUME] owner=199 frame=61 tick=4000 iteration=1"
+        }
+      ],
+      "vm": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=250 owner=223 target=141 frame=2 tick=100 bucket=50 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0317 RETURN] parent=250 owner=223 target=141 result=3"
+        }
+      ],
+      "cold_ASB_sample": true,
+      "same_tick_cache_hit": true,
+      "controller_resumed": true
+    },
+    "us_intro_world": {
+      "experiment": "E0323",
+      "source_head": "d7c492f9576fbf0bfae8f27b2e9d2cefa1ae5747",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "map": "us_intro",
+      "scope": {
+        "question": "Does the common adapter preserve real World player GetEye in an ordinary Session on us_intro?",
+        "expected": "The controlled root finds the real connected player. World GetEye returns vectors at two consecutive physical frames.",
+        "outside_scope": "The map is loaded directly with a diagnostic GSC root in an ordinary mode. The natural campaign transition is still outside this run.",
+        "branch": "world"
+      },
+      "private_report": {
+        "bytes": 33871,
+        "sha256": "838bb782b6b4b27fb89811ac6dab95fcb604b3bd542adf79fda0736ad7700231"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 65887,
+          "sha256": "5a588a2421a0e3be4bbf6f5fdd5c770a48abe9ed1cc256cc4beadd37ea2aa34a"
+        },
+        "stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "dd5bd4e1351e2588a23ce5eee6abacd2c5994c9c33ca0297e4b4ad1357abb38b",
+          "bytes": 4108800
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "dd5bd4e1351e2588a23ce5eee6abacd2c5994c9c33ca0297e4b4ad1357abb38b",
+          "bytes": 4108800
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 254,
+          "text": "[GSC R77] started at game time 0ms"
+        }
+      ],
+      "spatial_results": [
+        {
+          "line": 727,
+          "text": "[E0323 BRIDGE] actor_backend=0 receiver=0 logical=850 host=850 frame=13 vm_open=0 controller=0 result=2 task=0"
+        },
+        {
+          "line": 728,
+          "text": "[E0323 BRIDGE] actor_backend=0 receiver=0 logical=900 host=900 frame=14 vm_open=0 controller=0 result=2 task=0"
+        }
+      ],
+      "errors": [],
+      "full_training_attempt": false,
+      "measured_performance": false,
+      "actual_world_player_vectors": 2,
+      "profile_mode": 41,
+      "original_briefing_root_executed": false,
+      "script": "scripts/gsc_tests/codport_spatial_probe.gsc",
+      "actual_issued_actor_window": false,
+      "script_completed": [
+        {
+          "line": 729,
+          "text": "[GSC R77] completed: active=0 isdefined=0 exp=0 cull=0"
+        }
+      ]
+    },
+    "before_zero_serial_correction": {
+      "map": "us_intro",
+      "source_head": "d7c492f9576fbf0bfae8f27b2e9d2cefa1ae5747",
+      "scope": "pre-correction bridge carried old nonzero serial gate",
+      "module": {
+        "bytes": 4108800,
+        "sha256": "54216169d7b4b656ef19ecec095a9e347ff320d4286cae6b3ab8ecb5bcab8fc1"
+      },
+      "private_report": {
+        "bytes": 33688,
+        "sha256": "d65582e4571c8d1091643eb7ec17acef2f9bee17290ab1a87fbc903ea70b6c6e"
+      },
+      "console": {
+        "bytes": 65697,
+        "sha256": "251e1883dcbeda9b4f9ba6de1707944c0beedfb0ed348d0c9b6a8b9d045fc150"
+      },
+      "refusal": [
+        {
+          "line": 727,
+          "text": "[GSC R77] frame failed: line 1: spatial dispatch lacks a live task or sequence [scripts/gsc_tests/codport_spatial_probe::main/6]"
+        }
+      ],
+      "accepted_results": 0,
+      "owned_child_reaped": true
+    }
+  },
+  "active_patch_applied": false,
+  "full_training_attempt": false,
+  "natural_us_intro_transition": false,
+  "stock_post_objective_Look": false,
+  "measured_performance": false
+}

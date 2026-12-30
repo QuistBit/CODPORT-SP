@@ -1,0 +1,157 @@
+diff --git a/src/client/snd_cod1_native_source.h b/src/client/snd_cod1_native_source.h
+index 71565da9933ac660623468dea13bc2daf0207d7c..5d3bfcb9c8517f9b97a004de375752ce3058a8ec 100644
+--- a/src/client/snd_cod1_native_source.h
++++ b/src/client/snd_cod1_native_source.h
+@@ -18,70 +18,66 @@ static int32_t C1PCMNativeRead(const C1PCMOriginal*s,uint32_t at){
+  if(s->source.bits==8)return(int)s->data[at]-128;
+  return(int16_t)((uint32_t)s->data[at*2]|((uint32_t)s->data[at*2+1]<<8));
+ }
+-static int C1PCMNativeTake(const C1PCMOriginal*s,C1PCMNativeCursor*c,int loop,int32_t*out){
+- if(c->position>=s->source.samples){if(!loop)return 0;c->position=0;}
++static int C1PCMNativeTake(const C1PCMOriginal*s,C1PCMNativeCursor*c,int loop,uint32_t end,int32_t*out){
++ if(c->position>=end){if(!loop)return 0;c->position=0;}
+  *out=C1PCMNativeRead(s,c->position++);return 1;
+ }
+ static int C1PCMNativeWorker(int*pairs,unsigned width,const C1PCMOriginal*s,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right,unsigned*produced,unsigned outputLimit){
+- C1PCMNativeCursor c;uint32_t step,widthscale,i,scaleLeft,scaleRight;int32_t value,current;
++ C1PCMNativeCursor c;uint32_t step,widthscale,i,scaleLeft,scaleRight,end,consumed;int32_t value,current;
+  if((width!=1&&width!=2)||left<0||left>2048||right<0||right>2048||!pairs||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||s->bytes!=s->source.data_bytes||!s->serial||(loop!=0&&loop!=1))return 0;
+- if(produced)*produced=0;
+- c=*cursor;if(c.position>s->source.samples||c.fraction>65535)return 0;
++ if(produced)*produced=0;c=*cursor;if(c.position>s->source.samples||(!(c.fraction&0xc0000000u)&&c.fraction>65535))return 0;
+  step=C1PCMNativeStep(rate,output);if(!step)return 0;
+- /* Actual local ENGINE only changes preference1. MSS default0 tolerance131
+-  * and preference31 filter1 therefore select these paths. */
+  if(step>=65536-131&&step<=65536+131){step=65536;c.fraction=0;}
+- /* The original worker bounds source bytes from the requested block, then
+-  * bounds destination frames from that prefix. Rounding can leave a zero
+-  * suffix in a block even while the whole resource has more bytes. */
+- {uint64_t available=((uint64_t)(unsigned)count*step+c.fraction)>>16,advance=available,frames;
++ /* The source worker budgets bytes with LOW16 phase; MIXER_merge separately
++  * receives the FULL phase/control word. A short source prefix is a boundary,
++  * not permission to read the remainder of the canonical allocation. */
++ {uint64_t available=((uint64_t)(unsigned)count*step+(c.fraction&65535))>>16,advance=available,frames;
+   if(!available)available=1;
+   if(!loop&&available>s->source.samples-c.position)available=s->source.samples-c.position;
+-  if(!available)return 1;
+-  /* With no dry gains the original unfiltered worker consumes its source
+-   * prefix, resets fraction/history, and reports the full output budget. */
++  if(!available)return 1;end=loop?s->source.samples:c.position+(uint32_t)available;
++  if(!loop&&advance>s->source.samples-c.position)advance=s->source.samples-c.position;
++  consumed=c.position+(uint32_t)advance;
++  frames=((available<<16)+step-1-(c.fraction&65535))/step;if(!frames)frames=1;
+   if(!left&&!right){uint64_t position;
+    if(!loop&&advance>s->source.samples-c.position)advance=s->source.samples-c.position;
+-   position=(uint64_t)c.position+advance;
+-   c.position=(uint32_t)(loop&&position>s->source.samples?position%s->source.samples:position);c.fraction=0;c.history=0;*cursor=c;if(produced)*produced=(unsigned)count;return 1;
++   position=(uint64_t)c.position+advance;c.position=(uint32_t)(loop&&position>s->source.samples?position%s->source.samples:position);c.fraction=0;c.history=0;*cursor=c;if(frames<(uint64_t)(unsigned)count)count=(int)frames;if(produced)*produced=(unsigned)count;return 1;
+   }
+-  frames=((available<<16)+step-1-c.fraction)/step;if(!frames)frames=1;
+-  if(frames<(uint64_t)(unsigned)count)count=(int)frames;
++  /* Keep the old standalone loop-kernel budget for its retained callers;
++   * the real ready service below always supplies single-buffer pieces. */
++  if(loop&&frames<(uint64_t)(unsigned)count)count=(int)frames;
+  }
+  if((unsigned)count>outputLimit)count=(int)outputLimit;
+- widthscale=s->source.bits==8?256:1;
+- scaleLeft=(uint32_t)left*widthscale;scaleRight=(uint32_t)right*widthscale;
++ widthscale=s->source.bits==8?256:1;scaleLeft=(uint32_t)left*widthscale;scaleRight=(uint32_t)right*widthscale;
+  if(width==2&&step>65536){scaleLeft=(uint32_t)(((uint64_t)scaleLeft<<16)/step);scaleRight=(uint32_t)(((uint64_t)scaleRight<<16)/step);}
++ if(width==1||step<=65536)c.fraction&=65535;
+  for(i=0;i<(uint32_t)count;i++){
+-  if(c.position>=s->source.samples){if(!loop)break;c.position=0;}
+-  if(step==65536){value=C1PCMNativeRead(s,c.position++);}
+-  else if(width==1){
+-   /* The mono wet merger does not receive preference31 filter bit4. It
+-    * samples the current input directly; speculative phase is discarded
+-    * before the separate dry merge by the source worker. */
+-   uint32_t next=c.fraction+step;value=C1PCMNativeRead(s,c.position);c.position+=next>>16;c.fraction=next&65535;
+-   if(c.position>s->source.samples)c.position=s->source.samples;
+-  }else if(step<65536){
+-   uint32_t next;current=C1PCMNativeRead(s,c.position);
+-   value=(C1PCMNativeMul(current-c.history,c.fraction)>>16)+c.history;
+-   next=c.fraction+step;
+-   c.fraction=next&65535;if(next>=65536){c.history=current;c.position++;}
+-  }else{
+-   value=C1PCMNativeMul(c.history,65536-c.fraction)>>16;c.fraction+=step;
+-   while(c.fraction>=131072){if(!C1PCMNativeTake(s,&c,loop,&current))goto exhausted;value=(int32_t)((uint32_t)value+(uint32_t)current);c.fraction-=65536;}
+-   c.fraction&=65535;if(!C1PCMNativeTake(s,&c,loop,&current))goto exhausted;
+-   value=(int32_t)((uint32_t)value+(uint32_t)(C1PCMNativeMul(current,c.fraction)>>16));c.history=current;
++  if(c.position>=end){if(loop)c.position=0;else if(!(width==2&&step>65536))break;}
++  if(step==65536)value=C1PCMNativeRead(s,c.position++);
++  else if(width==1){uint32_t next=c.fraction+step;value=C1PCMNativeRead(s,c.position);c.position+=next>>16;c.fraction=next&65535;if(!loop&&c.position>end)c.position=end;}
++  else if(step<65536){uint32_t next;current=C1PCMNativeRead(s,c.position);value=(C1PCMNativeMul(current-c.history,c.fraction)>>16)+c.history;next=c.fraction+step;c.fraction=next&65535;if(next>=65536){c.history=current;c.position++;}}
++  else{uint32_t phase=c.fraction&0x3fffffffu,flags=c.fraction&0xc0000000u;value=c.history;
++   /* Original bit31 resumes whole input accumulation; bit30 resumes the
++    * final fractional input. The unfinished sum lives in history. Neither
++    * path repeats the previous history weighting or rate increment. */
++   if(flags&0x80000000u)goto whole;
++   if(flags&0x40000000u)goto tail;
++   value=C1PCMNativeMul(c.history,65536-phase)>>16;phase+=step;
++whole:
++   while(phase>=131072){if(!C1PCMNativeTake(s,&c,loop,end,&current)){c.fraction=phase|0xc0000000u;goto partial;}value=(int32_t)((uint32_t)value+(uint32_t)current);phase-=65536;}
++   phase&=65535;
++tail:
++   if(!C1PCMNativeTake(s,&c,loop,end,&current)){c.fraction=phase|0x40000000u;goto partial;}
++   value=(int32_t)((uint32_t)value+(uint32_t)(C1PCMNativeMul(current,phase)>>16));c.history=current;c.fraction=phase;goto ready;
++partial:
++   c.history=value;if(!loop)c.position=consumed;*cursor=c;if(produced)*produced=i;return 1;
++ready:;
+   }
+-  /* The original shared build buffer accumulates Q11 low32 products.
+-   * Convert once after all dry sources, never normalize before coefficient
+-   * application or discard low bits separately for each source. */
+   pairs[i*width]=(int32_t)((uint32_t)pairs[i*width]+(uint32_t)C1PCMNativeMul(value,scaleLeft));
+   if(width==2)pairs[i*width+1]=(int32_t)((uint32_t)pairs[i*width+1]+(uint32_t)C1PCMNativeMul(value,scaleRight));
+  }
+- *cursor=c;if(produced)*produced=i;return 1;
+-/* Original merger retains the unfinished downsample window at EOF. */
+-exhausted:c.history=value;c.position=s->source.samples;c.fraction=0;*cursor=c;if(produced)*produced=i;return 1;
++ if(!loop)c.position=consumed;*cursor=c;if(produced)*produced=i;return 1;
+ }
++
+ static int C1PCMNativeMix(int*p,const C1PCMOriginal*s,int n,C1PCMNativeCursor*c,uint32_t r,uint32_t o,int loop,int l,int right){return C1PCMNativeWorker(p,2,s,n,c,r,o,loop,l,right,NULL,(unsigned)n);}
+ static int C1PCMNativeWetMix(int*p,const C1PCMOriginal*s,int n,C1PCMNativeCursor*c,uint32_t r,uint32_t o,int loop,int wet){return C1PCMNativeWorker(p,1,s,n,c,r,o,loop,wet,wet,NULL,(unsigned)n);}
+ 
+@@ -92,15 +88,8 @@ static int C1PCMNativeWetMix(int*p,const C1PCMOriginal*s,int n,C1PCMNativeCursor
+  * piece's old dry phase, and only dry commits the shared source phase. */
+ static int C1PCMNativeService(int*dry,int*wet,const C1PCMOriginal*s,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right,int coefficient){
+  C1PCMNativeCursor current;unsigned offset=0,made;int remaining;
+- if(!dry||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||!s->serial||s->bytes!=s->source.data_bytes||cursor->position>s->source.samples||cursor->fraction>65535||coefficient<0||coefficient>2048||(loop!=0&&loop!=1))return 0;current=*cursor;
+- /* Preserve the previous admitted loop consumer until its real original
+-  * buffer-boundary/filter carry is reconstructed. No finite-service loop
+-  * may discard partial downsample state or spin on a one-sample clip. */
+- if(loop){C1PCMNativeCursor pendingWet=current;
+-  if(wet&&coefficient&&!C1PCMNativeWetMix(wet,s,count,&pendingWet,rate,output,1,coefficient))return 0;
+-  return C1PCMNativeMix(dry,s,count,cursor,rate,output,1,left,right);
+- }
+- while(offset<(unsigned)count){C1PCMNativeCursor pendingWet=current;
++ if(!dry||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||!s->serial||s->bytes!=s->source.data_bytes||cursor->position>s->source.samples||(!(cursor->fraction&0xc0000000u)&&cursor->fraction>65535)||coefficient<0||coefficient>2048||(loop!=0&&loop!=1))return 0;current=*cursor;
++ while(offset<(unsigned)count){C1PCMNativeCursor previous=current,pendingWet=current;
+   if(current.position>=s->source.samples){if(!loop)break;current.position=0;pendingWet=current;}
+   remaining=count-(int)offset;
+   /* The original worker adds its dry BYTE offset directly to the mono
+@@ -109,7 +98,7 @@ static int C1PCMNativeService(int*dry,int*wet,const C1PCMOriginal*s,int count,C1
+   if(wet&&coefficient&&offset*2<(unsigned)count&&!C1PCMNativeWorker(wet+offset*2,1,s,remaining,&pendingWet,rate,output,0,coefficient,coefficient,NULL,(unsigned)count-offset*2))return 0;
+   if(!C1PCMNativeWorker(dry+offset*2,2,s,remaining,&current,rate,output,0,left,right,&made,(unsigned)remaining))return 0;
+   if(made>(unsigned)remaining)return 0;offset+=made;
+-  if(!made&&current.position<s->source.samples)return 0;
++  if(!made&&current.position==previous.position&&current.fraction==previous.fraction&&current.history==previous.history)return 0;
+  }
+  *cursor=current;return 1;
+ }
+diff --git a/src/client/snd_cod1_source_pcm.h b/src/client/snd_cod1_source_pcm.h
+index a04f48d2180e8f8286d299e7da1765f370dcfd56..35b845177f685faa1d80e59387f3f83de16ebe07 100644
+--- a/src/client/snd_cod1_source_pcm.h
++++ b/src/client/snd_cod1_source_pcm.h
+@@ -16,7 +16,9 @@ typedef struct {
+  uint32_t bytes;
+  unsigned char data[1];
+ } C1PCMOriginal;
+-/* Private source-domain phase, never a device-rate cursor or VM ABI. */
++/* Private source-domain phase, never a device-rate cursor or VM ABI.
++ * fraction is the complete original word, including downsample resume bits
++ * 31/30; history may own an unfinished input accumulator at a boundary. */
+ typedef struct {uint32_t position,fraction;int32_t history;} C1PCMNativeCursor;
+ static int C1PCM_Valid(const C1PCMSource*s){
+  uint32_t width;

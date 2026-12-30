@@ -1,0 +1,57 @@
+[
+  {
+    "path": "game/g_cod1_navigation_world.inc",
+    "name": "Cod1NavigationObserveRun",
+    "group": "PathNodes",
+    "actor": "(int)slot",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "C1NWAmmoRead ammo={0};",
+        "after": "unsigned c1nwStatic=0,c1nwProjected=0;unsigned c1nwFx=0,c1nwRuns=0,c1nwLast=MAX_GENTITIES;unsigned c1nwSpanLive=0,c1nwSpanScan=0,c1nwSpanNonzero=0;"
+      },
+      {
+        "anchor": "if(!v.loopOperation||C1NW_PrivateFxChild(first,slot,(unsigned)level.num_entities))return 0;",
+        "before": "if(v.loopOperation){C1PERF_WORK(\"nav_edge_lookup\",1);if(!first->childrenReady){C1PERF_WORK(\"nav_edge_build\",1);C1PERF_WORK(\"nav_edge_slots\",level.num_entities);}if(action==C1NW_CURRENT)C1PERF_WORK(\"nav_edge_replay\",1);}"
+      },
+      {
+        "anchor": "projectionChecked=1;",
+        "after": "++c1nwStatic;"
+      },
+      {
+        "anchor": "if((!projectionChecked&&!Cod1PathProjectionRecord(&v.ref))||",
+        "before": "if(projectionChecked)++c1nwProjected;"
+      },
+      {
+        "anchor": "if((int)slot>=cod1NavigationWorld.count)return 1;",
+        "before": "if((int)slot>=cod1NavigationWorld.count){C1PERF_WORK(\"nav_idle_rows\",c1nwStatic);C1PERF_WORK(\"nav_projected_once\",c1nwProjected);if(c1nwFx){C1PERF_WORK(\"nav_loop_rows\",c1nwFx);C1PERF_WORK(\"nav_loop_runs\",c1nwRuns);}C1PERF_WORK(\"nav_span_active\",c1nwSpanLive);C1PERF_WORK(\"nav_span_scanned\",c1nwSpanScan);if(action==C1NW_CURRENT){C1PERF_WORK(\"nav_span_reused\",c1nwSpanLive-c1nwSpanScan);C1PERF_WORK(\"nav_span_reused_full\",c1nwSpanNonzero);}}"
+      },
+      {
+        "anchor": "v.player=G_Cod1PlayerLifetimeValue(&v.ref);\n  if(!v.player.completion||!G_Cod1PlayerLifetimeSameCompleted(&v.player)",
+        "before": "(action==C1NW_CURRENT?C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerCurrent\",(int)slot):action==C1NW_CAPTURE?C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerCapture\",(int)slot):C1PERF_BEGIN(\"PathNodes\",\"C1NW_PlayerRow\",(int)slot));",
+        "after": "?(C1PERF_END(),1):(C1PERF_END(),0)",
+        "hot": true
+      },
+      {
+        "anchor": "v.kind=C1NW_LOOP_FX;",
+        "after": "{++c1nwFx;if(slot!=c1nwLast)++c1nwRuns;c1nwLast=slot+1;}"
+      },
+      {
+        "anchor": "if(first&&(r->kind==9||(r->kind==8&&!G_Cod1ModelReadsActive()))){",
+        "after": "{if(r->kind==9){C1PERF_WORK(\"nav_defs_weapon_stop\",1);}else{C1PERF_WORK(\"nav_defs_health_stop\",1);}}"
+      },
+      {
+        "anchor": "if(first){first->phase=C1NW_ROW;first=NULL;}",
+        "before": "{if(first){C1PERF_WORK(\"nav_defs_fx_stop\",1);}}"
+      },
+      {
+        "anchor": "const unsigned char*span=head+C1NW_HEAD;",
+        "after": "++c1nwSpanLive;if(action==C1NW_CURRENT)c1nwSpanNonzero+=view->full==1u;"
+      },
+      {
+        "anchor": "const unsigned full=",
+        "before": "++c1nwSpanScan;if(action==C1NW_CURRENT)c1nwSpanNonzero-=view->full==1u;"
+      }
+    ]
+  }
+]

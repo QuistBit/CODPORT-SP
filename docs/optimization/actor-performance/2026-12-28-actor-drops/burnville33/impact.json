@@ -1,0 +1,198 @@
+{
+  "schema": "cod1-first-impact-frame-v1",
+  "map": "burnville",
+  "trace": {
+    "bytes": 66443923,
+    "sha256": "4748676d16c6e820973882867182cc7d3cd5c3391e315062b6899323508b1efc"
+  },
+  "console": {
+    "bytes": 1365152,
+    "sha256": "f6be397d1d1f4700e487efa5dcbb18fd0331256616311818c5589d8e95b38673"
+  },
+  "profile": "rtpr40",
+  "source": "d20300bd5563bf4675f544311469520d6e1c3b53",
+  "sound_frames_before": 90,
+  "prior_gsc_ms": 40950,
+  "impact_lines": 6,
+  "window": [
+    5000,
+    66000
+  ],
+  "samples": 384,
+  "snapshot_inclusive_ms": {
+    "n": 384,
+    "mean": 0.5186919270833333,
+    "max": 134.1268,
+    "sum": 199.17770000000002,
+    "p50": 0.15330000000000002,
+    "p95": 0.2619,
+    "p99": 0.41090000000000004,
+    "p999": 134.1268
+  },
+  "busiest_registration": {
+    "frame": 336,
+    "time": 40950,
+    "wall_ms": 530.4001,
+    "main_ms": 453.125,
+    "cycles": 1001503081,
+    "steps": 4,
+    "charged_ms": 313.2336,
+    "groups": {
+      "SV_Tick": {
+        "calls": 4,
+        "incl_ms": 313.2192,
+        "self_ms": 0.0067,
+        "max_call_ms": 124.7623,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "CG_AddPacketEntities": {
+        "calls": 1,
+        "incl_ms": 5.8995,
+        "self_ms": 1.117,
+        "max_call_ms": 5.8995,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "CG_PredictPlayerState": {
+        "calls": 1,
+        "incl_ms": 2.4754,
+        "self_ms": 0.902,
+        "max_call_ms": 2.4754,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "CG_TransitionSnapshot": {
+        "calls": 1,
+        "incl_ms": 134.1268,
+        "self_ms": 43.7663,
+        "max_call_ms": 134.1268,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "CG_DrawActiveFrame": {
+        "calls": 1,
+        "incl_ms": 149.2921,
+        "self_ms": 0.3316,
+        "max_call_ms": 149.2921,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "S_RegisterSound": {
+        "calls": 381,
+        "incl_ms": 0.0748,
+        "self_ms": 0.0748,
+        "max_call_ms": 0.0056,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "VfsDirTry": {
+        "calls": 535,
+        "incl_ms": 35.3371,
+        "self_ms": 35.3371,
+        "max_call_ms": 0.7308,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "RB_RenderDrawSurfList": {
+        "calls": 5,
+        "incl_ms": 46.0901,
+        "self_ms": 42.1118,
+        "max_call_ms": 45.9479,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      }
+    }
+  },
+  "slowest_transition": {
+    "frame": 336,
+    "time": 40950,
+    "wall_ms": 530.4001,
+    "main_ms": 453.125,
+    "cycles": 1001503081,
+    "steps": 4,
+    "charged_ms": 313.2336,
+    "groups": {
+      "SV_Tick": {
+        "calls": 4,
+        "incl_ms": 313.2192,
+        "self_ms": 0.0067,
+        "max_call_ms": 124.7623,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "CG_AddPacketEntities": {
+        "calls": 1,
+        "incl_ms": 5.8995,
+        "self_ms": 1.117,
+        "max_call_ms": 5.8995,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "CG_PredictPlayerState": {
+        "calls": 1,
+        "incl_ms": 2.4754,
+        "self_ms": 0.902,
+        "max_call_ms": 2.4754,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "CG_TransitionSnapshot": {
+        "calls": 1,
+        "incl_ms": 134.1268,
+        "self_ms": 43.7663,
+        "max_call_ms": 134.1268,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "CG_DrawActiveFrame": {
+        "calls": 1,
+        "incl_ms": 149.2921,
+        "self_ms": 0.3316,
+        "max_call_ms": 149.2921,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "S_RegisterSound": {
+        "calls": 381,
+        "incl_ms": 0.0748,
+        "self_ms": 0.0748,
+        "max_call_ms": 0.0056,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "VfsDirTry": {
+        "calls": 535,
+        "incl_ms": 35.3371,
+        "self_ms": 35.3371,
+        "max_call_ms": 0.7308,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      },
+      "RB_RenderDrawSurfList": {
+        "calls": 5,
+        "incl_ms": 46.0901,
+        "self_ms": 42.1118,
+        "max_call_ms": 45.9479,
+        "self_cycles": 0,
+        "compared": 0,
+        "cleared": 0
+      }
+    }
+  }
+}

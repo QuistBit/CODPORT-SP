@@ -1,0 +1,16 @@
+{
+  "scope": "offline oracle checks, not GAME or full campaign regression",
+  "passed": [
+    "no_epoch_has_no_states",
+    "unobserved_is_none",
+    "latest_nontraining_refused",
+    "repeated_epoch_number_discards_old_segment",
+    "partial_final_line_not_completion",
+    "invalid_numeric_state_refused",
+    "nonmonotonic_commands_refused",
+    "missing_compiled_session_refused",
+    "actual_final_done_then_current"
+  ],
+  "count": 9,
+  "failed": 0
+}

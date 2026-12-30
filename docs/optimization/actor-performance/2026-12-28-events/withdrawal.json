@@ -1,0 +1,205 @@
+{
+  "schema": "actor-rejected-reset-v1",
+  "reason": "REGRESSION",
+  "baseline": "bfa56b285123188e70036de7460e2c0bfaf18e5b",
+  "candidate": "adae8d03fca1407587ad07ccd09d4590858959e7",
+  "withdrawal": "c64458c251c5eb3837e9552b94d19934fae2e3c2",
+  "files": {
+    "tools/actor_benchmark/points/storage.json": {
+      "bytes": 11539,
+      "sha256": "2ebdef1151820eb239b4d1c95879ed29eb0017f5c09ec43a5456c6fa972bdf30"
+    },
+    "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_endon.inc": {
+      "bytes": 8748,
+      "sha256": "d67adaf2c3ef54c8a7ab90be6a2ceed65b0735d2c7d886026ad135d00b8b1860"
+    },
+    "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_results.inc": {
+      "bytes": 112468,
+      "sha256": "7dfb039486fa9099506a49eeee45a852fb28a9c7ac95397391fcd5c85be200d4"
+    },
+    "tools/tests/run_campaign_vm_reset_timing_test.py": {
+      "bytes": 7572,
+      "sha256": "49389d24b3afac515410a3c9178d159904330d251e36c7400cd508d4423c9773"
+    },
+    "tools/tests/run_campaign_vm_local_read_test.py": {
+      "bytes": 68256,
+      "sha256": "393d1cc921c13cdae1a910d40a8817944d88fa1b0aef6f37d8515b92a7bbfd6e"
+    }
+  },
+  "checks": [
+    {
+      "case": "bare",
+      "argv": [
+        "tools/actor_benchmark/instrument.py",
+        "--no-memory"
+      ],
+      "log": {
+        "bytes": 44,
+        "sha256": "9210503e2e348f7fbed867d3c26828ee6ec11271bc5e57be354f12f71c2e2969"
+      },
+      "exit": 0
+    },
+    {
+      "case": "hot",
+      "argv": [
+        "tools/actor_benchmark/instrument.py",
+        "--hot"
+      ],
+      "log": {
+        "bytes": 44,
+        "sha256": "2ac01949d7eafc4a530a533a224c198ce8d43b4ad89ea6412f548c7201cde87b"
+      },
+      "exit": 0
+    },
+    {
+      "case": "hotbare",
+      "argv": [
+        "tools/actor_benchmark/instrument.py",
+        "--hot",
+        "--no-memory"
+      ],
+      "log": {
+        "bytes": 44,
+        "sha256": "2ac01949d7eafc4a530a533a224c198ce8d43b4ad89ea6412f548c7201cde87b"
+      },
+      "exit": 0
+    },
+    {
+      "case": "normal",
+      "argv": [
+        "tools/actor_benchmark/instrument.py"
+      ],
+      "log": {
+        "bytes": 44,
+        "sha256": "9210503e2e348f7fbed867d3c26828ee6ec11271bc5e57be354f12f71c2e2969"
+      },
+      "exit": 0
+    },
+    {
+      "case": "results_reuse_asan",
+      "argv": [
+        "tools/tests/run_campaign_results_reuse_test.py",
+        "--asan"
+      ],
+      "log": {
+        "bytes": 733,
+        "sha256": "f17854d3854a00b088b4daac7ce629dbe1c0acd2176ebafa7972719ff463dda2"
+      },
+      "exit": 0
+    },
+    {
+      "case": "results_reuse_plain",
+      "argv": [
+        "tools/tests/run_campaign_results_reuse_test.py"
+      ],
+      "log": {
+        "bytes": 1350,
+        "sha256": "6c8e9ce3b4ad30a221069d683a0005fcfb053f981166856c1fb79b8492dc6f21"
+      },
+      "exit": 0
+    },
+    {
+      "case": "thread_asan",
+      "argv": [
+        "tools/tests/run_campaign_thread_test.py",
+        "--asan"
+      ],
+      "log": {
+        "bytes": 1047,
+        "sha256": "9a7bd45d122cfac2daf79b34364150eb5668d48d7fcd78177dd0ce9f7c9e66a3"
+      },
+      "exit": 0
+    },
+    {
+      "case": "thread_plain",
+      "argv": [
+        "tools/tests/run_campaign_thread_test.py"
+      ],
+      "log": {
+        "bytes": 1047,
+        "sha256": "9a7bd45d122cfac2daf79b34364150eb5668d48d7fcd78177dd0ce9f7c9e66a3"
+      },
+      "exit": 0
+    },
+    {
+      "case": "thread_receiver_asan",
+      "argv": [
+        "tools/tests/run_campaign_thread_receiver_test.py",
+        "--asan"
+      ],
+      "log": {
+        "bytes": 124,
+        "sha256": "b3f5f177ca6c2d940414e8f77fa2c96053249efa44c45426cd70aae8f318f01c"
+      },
+      "exit": 0
+    },
+    {
+      "case": "thread_receiver_plain",
+      "argv": [
+        "tools/tests/run_campaign_thread_receiver_test.py"
+      ],
+      "log": {
+        "bytes": 124,
+        "sha256": "b3f5f177ca6c2d940414e8f77fa2c96053249efa44c45426cd70aae8f318f01c"
+      },
+      "exit": 0
+    },
+    {
+      "case": "tools",
+      "argv": [
+        "tools/actor_benchmark/test_benchmark.py"
+      ],
+      "log": {
+        "bytes": 120,
+        "sha256": "8ae664837dae8a9fea64568e32c3623eb43b8310963b76032457b666e5629dd9"
+      },
+      "exit": 0
+    },
+    {
+      "case": "vm_array_identity_asan",
+      "argv": [
+        "tools/tests/run_campaign_vm_array_identity_test.py",
+        "--asan"
+      ],
+      "log": {
+        "bytes": 636,
+        "sha256": "4f7dfa977bdd03d1b79779083a670aa492688d396279815fed71c52fdaae6c4f"
+      },
+      "exit": 0
+    },
+    {
+      "case": "vm_array_identity_plain",
+      "argv": [
+        "tools/tests/run_campaign_vm_array_identity_test.py"
+      ],
+      "log": {
+        "bytes": 636,
+        "sha256": "0e1bf7c1158b28aad5458cda9e8d054879d28d37d246817b2ac0c449e59f9150"
+      },
+      "exit": 0
+    },
+    {
+      "case": "vm_local_read_asan",
+      "argv": [
+        "tools/tests/run_campaign_vm_local_read_test.py",
+        "--asan"
+      ],
+      "log": {
+        "bytes": 2989,
+        "sha256": "20a95e44ccfa83551a9fedbd3f123118004d94142787b5adadf71384ce84f3a4"
+      },
+      "exit": 0
+    },
+    {
+      "case": "vm_local_read_plain",
+      "argv": [
+        "tools/tests/run_campaign_vm_local_read_test.py"
+      ],
+      "log": {
+        "bytes": 2989,
+        "sha256": "6978877895f0ad259afb58cc606fc265a4cd79f36afe1d80afaf7685590094c0"
+      },
+      "exit": 0
+    }
+  ]
+}

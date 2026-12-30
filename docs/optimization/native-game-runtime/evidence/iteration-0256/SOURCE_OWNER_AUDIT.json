@@ -1,0 +1,1637 @@
+{
+  "schema": 1,
+  "source_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
+  "status": "SOURCE_OWNER_MAP_PASS",
+  "scope": "Syntactic source inventory and reviewed owner/order anchors, not dynamic reachability or gameplay acceptance",
+  "active_production_changed": false,
+  "executable_tests_run": 0,
+  "game_runs": 0,
+  "performance_claim": false,
+  "counts": {
+    "direct_call": 112,
+    "indirect_reference": 36,
+    "declaration": 2,
+    "definition": 1
+  },
+  "source_files_with_G_FreeEntity": 44,
+  "inventory": [
+    {
+      "path": "src/game/ai_cast_characters.c",
+      "line": 1379,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/ai_cast_characters.c",
+      "line": 1399,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/ai_cast_events.c",
+      "line": 581,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( &g_entities[cs->followEntity] );"
+    },
+    {
+      "path": "src/game/ai_cast_fight.c",
+      "line": 949,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( grenade );"
+    },
+    {
+      "path": "src/game/ai_cast_funcs.c",
+      "line": 1249,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( gent );"
+    },
+    {
+      "path": "src/game/ai_cast_funcs.c",
+      "line": 3741,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( grenade );"
+    },
+    {
+      "path": "src/game/ai_cast_funcs.c",
+      "line": 3942,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( grenade );"
+    },
+    {
+      "path": "src/game/ai_cast_script_ents.c",
+      "line": 69,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/ai_cast_script_ents.c",
+      "line": 132,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/ai_cast_script_ents.c",
+      "line": 170,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/ai_cast_script_ents.c",
+      "line": 209,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_cmds.c",
+      "line": 420,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( it_ent );"
+    },
+    {
+      "path": "src/game/g_cod1_actor_scene.inc",
+      "line": 18,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( actor );"
+    },
+    {
+      "path": "src/game/g_cod1_actor_scene.inc",
+      "line": 68,
+      "kind": "direct_call",
+      "source_line": "if(!actor->s.modelindex){G_FreeEntity(actor);return;}"
+    },
+    {
+      "path": "src/game/g_cod1_trigger_damage.inc",
+      "line": 45,
+      "kind": "direct_call",
+      "source_line": "(e->spawnflags!=0&&(e->spawnflags!=3||G_Cod1GscFeature47(C1CP47_F_GRENADES)!=1))){G_Printf(\"R222 trigger_damage unsupported profile/flags; entity retired\\n\");G_FreeEntity(e);return;}"
+    },
+    {
+      "path": "src/game/g_cod1_trigger_damage.inc",
+      "line": 47,
+      "kind": "direct_call",
+      "source_line": "if(!isfinite(e->wait)||e->wait<0.f||e->wait>3600.f){G_FreeEntity(e);return;}"
+    },
+    {
+      "path": "src/game/g_cod1_trigger_lookat.inc",
+      "line": 20,
+      "kind": "direct_call",
+      "source_line": "if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(e);return;"
+    },
+    {
+      "path": "src/game/g_combat.c",
+      "line": 803,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( head );"
+    },
+    {
+      "path": "src/game/g_func_decs.h",
+      "line": 169,
+      "kind": "declaration",
+      "source_line": "extern void G_FreeEntity ( gentity_t * ed ) ;"
+    },
+    {
+      "path": "src/game/g_funcs.h",
+      "line": 169,
+      "kind": "indirect_reference",
+      "source_line": "{\"G_FreeEntity\", (byte *)G_FreeEntity},"
+    },
+    {
+      "path": "src/game/g_items.c",
+      "line": 1298,
+      "kind": "direct_call",
+      "source_line": "if (G_Cod1EntitySameAllocation(&placedWeapon)) G_FreeEntity(ent);"
+    },
+    {
+      "path": "src/game/g_items.c",
+      "line": 1304,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(ent);return;"
+    },
+    {
+      "path": "src/game/g_items.c",
+      "line": 1423,
+      "kind": "indirect_reference",
+      "source_line": "dropped->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_items.c",
+      "line": 1570,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_items.c",
+      "line": 1752,
+      "kind": "direct_call",
+      "source_line": "if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(&g_entities[ref.slot]);"
+    },
+    {
+      "path": "src/game/g_items.c",
+      "line": 1955,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_local.h",
+      "line": 866,
+      "kind": "declaration",
+      "source_line": "void    G_FreeEntity( gentity_t *e );"
+    },
+    {
+      "path": "src/game/g_main.c",
+      "line": 1211,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( g_camEnt );"
+    },
+    {
+      "path": "src/game/g_main.c",
+      "line": 2673,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 62,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 95,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 108,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 262,
+      "kind": "indirect_reference",
+      "source_line": "ent->enemy->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 269,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 576,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 666,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 689,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 708,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 723,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 1643,
+      "kind": "indirect_reference",
+      "source_line": "flash->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 2406,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 2589,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "line": 2610,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 314,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 415,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 684,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 884,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 974,
+      "kind": "direct_call",
+      "source_line": "G_Cod1EntitySameAllocation(&cod1LaunchRef))G_FreeEntity(bolt);"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 1067,
+      "kind": "direct_call",
+      "source_line": "if(cod1LaunchCaptured && G_Cod1EntitySameAllocation(&cod1LaunchRef))G_FreeEntity(bolt);"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 1081,
+      "kind": "direct_call",
+      "source_line": "if(cod1LaunchCaptured && G_Cod1EntitySameAllocation(&cod1LaunchRef))G_FreeEntity(bolt);"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 1107,
+      "kind": "direct_call",
+      "source_line": "if(cod1LaunchCaptured && G_Cod1EntitySameAllocation(&cod1LaunchRef))G_FreeEntity(bolt);"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 1171,
+      "kind": "direct_call",
+      "source_line": "if(cod1LaunchCaptured && G_Cod1EntitySameAllocation(&cod1LaunchRef))G_FreeEntity(bolt);"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 1179,
+      "kind": "direct_call",
+      "source_line": "if(cod1LaunchCaptured && G_Cod1EntitySameAllocation(&cod1LaunchRef))G_FreeEntity(bolt);"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "line": 1182,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(bolt);"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 1814,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( other );"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 1890,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( other );"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 2955,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 2997,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 3151,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( bat );"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 3159,
+      "kind": "indirect_reference",
+      "source_line": "self->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 3535,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 4199,
+      "kind": "indirect_reference",
+      "source_line": "self->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "line": 4202,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 234,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 340,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 670,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 720,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1101,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1338,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1356,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1372,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1429,
+      "kind": "indirect_reference",
+      "source_line": "sfx->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1536,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1730,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1771,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1877,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1883,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1925,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 1974,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 2318,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 2547,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 2604,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( other );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 3215,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 3622,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "line": 3807,
+      "kind": "indirect_reference",
+      "source_line": "sfx->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_save.c",
+      "line": 1735,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( &g_entities[last] );"
+    },
+    {
+      "path": "src/game/g_save.c",
+      "line": 2018,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_script.c",
+      "line": 671,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_script.c",
+      "line": 706,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( other );"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "line": 940,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "line": 950,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "line": 959,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "line": 977,
+      "kind": "direct_call",
+      "source_line": "if(!spawned&&captured&&G_Cod1EntitySameAllocation(&owner))G_FreeEntity(ent);}"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "line": 981,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_target.c",
+      "line": 578,
+      "kind": "indirect_reference",
+      "source_line": "targ->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_target.c",
+      "line": 825,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_target.c",
+      "line": 885,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_team.c",
+      "line": 299,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "line": 648,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( other );"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "line": 712,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "line": 815,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "line": 852,
+      "kind": "indirect_reference",
+      "source_line": "temp->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "line": 934,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "line": 1071,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self->melee );"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "line": 1072,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "line": 1299,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 445,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 602,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 613,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 618,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 634,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 683,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 706,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 714,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( self );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 945,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 1227,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 1307,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "line": 1315,
+      "kind": "indirect_reference",
+      "source_line": "ent->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/g_utils.c",
+      "line": 429,
+      "kind": "direct_call",
+      "source_line": "if(e && ref && G_Cod1EntitySameAllocation(ref))G_FreeEntity(e);"
+    },
+    {
+      "path": "src/game/g_utils.c",
+      "line": 578,
+      "kind": "definition",
+      "source_line": "void G_FreeEntity( gentity_t *ed ) {"
+    },
+    {
+      "path": "src/game/g_weapon.c",
+      "line": 306,
+      "kind": "indirect_reference",
+      "source_line": "traceEnt->think = G_FreeEntity;"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "line": 793,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(&g_entities[row->entity.slot]);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_drop_factory.inc",
+      "line": 80,
+      "kind": "direct_call",
+      "source_line": "done:if(!ok&&ref.epoch&&G_Cod1EntitySameAllocation(&ref)&&LiveItemRefEqual(&ref,&cod1Drops.rows[ref.slot].ref)){gentity_t*e=g_entities+ref.slot;if(!e->client&&!e->r.bmodel&&!e->neverFree&&e->s.eType==ET_ITEM&&e->classname==cod1Drops.rows[ref.slot].classname){G_FreeEntity(e);if(!G_Cod1EntitySameAllocation(&ref))memset(cod1Drops.rows+ref.slot,0,sizeof(C1DroppedRow));}}"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_spawn_allocation.inc",
+      "line": 60,
+      "kind": "direct_call",
+      "source_line": "if(G_Cod1EntitySameAllocation(&result.allocation))G_FreeEntity(&g_entities[result.allocation.slot]);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
+      "line": 90,
+      "kind": "direct_call",
+      "source_line": "if(born.allocated&&G_Cod1EntitySameAllocation(&born.allocation))G_FreeEntity(g_entities+born.allocation.slot);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
+      "line": 133,
+      "kind": "direct_call",
+      "source_line": "if(G_Cod1EntitySameAllocation(&f->allocation))G_FreeEntity(g_entities+f->allocation.slot);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "line": 32,
+      "kind": "indirect_reference",
+      "source_line": "static int DropBody(const C1DroppedRow*r){const gentity_t*e;if(!r||r->broken||!r->ref.epoch||!G_Cod1EntitySameAllocation(&r->ref))return 0;e=g_entities+r->ref.slot;if(!CW_Get(r->cwIndex)||CW_Get(r->cwIndex)->hash!=r->definitionHash||CW_WeaponRoot(r->wp)!=CW_FamilyRoot(r->cwIndex))return 0;return !e->client&&!e->aiCharacter&&!cod1ActorByEntity[r->ref.slot]&&!e->r.bmodel&&!e->neverFree&&!e->physicsObject&&e->s.eType==ET_ITEM&&e->s.modelindex==r->itemIndex&&e->s.modelindex2==r->modelSlot&&e->item==bg_itemlist+r->itemIndex&&e->item->giType==IT_WEAPON&&e->item->giTag==r->wp&&e->classname==r->classname&&!strcmp(e->classname,r->classname)&&e->touch==Touch_Item_Auto&&!e->use&&e->cod1DroppedAmmo&&e->count==r->reserve&&e->cod1DropClip==(r->clip<0?0:r->clip)&&e->cod1DropReserve==(r->reserve<0?0:r->reserve)&&!e->wait&&!e->random&&!e->spawnflags&&!e->target&&!e->targetname&&e->r.contents==(CONTENTS_TRIGGER|CONTENTS_ITEM)&&e->r.svFlags==SVF_USE_CURRENT_ORIGIN&&(e->flags&FL_DROPPED_ITEM)&&!(e->flags&FL_NODRAW)&&!(e->s.eFlags&(EF_NODRAW|EF_SPINNING))&&e->r.ownerNum==ENTITYNUM_NONE&&e->s.pos.trType==DropKind(r->state.kind)&&e->s.pos.trTime==r->state.time&&!e->s.pos.trDuration&&!memcmp(e->s.pos.trBase,r->state.base,12)&&!memcmp(e->s.pos.trDelta,r->state.delta,12)&&!memcmp(e->r.currentOrigin,r->state.origin,12)&&!memcmp(e->s.origin,r->state.origin,12)&&e->s.apos.trType==DropKind(r->state.angularKind)&&e->s.apos.trTime==r->state.angularTime&&!e->s.apos.trDuration&&!memcmp(e->s.apos.trBase,r->state.angularBase,12)&&!memcmp(e->s.apos.trDelta,r->state.angularDelta,12)&&!memcmp(e->r.currentAngles,r->state.angles,12)&&!memcmp(e->s.angles,r->state.angles,12)&&!memcmp(e->r.mins,r->state.mins,12)&&!memcmp(e->r.maxs,r->state.maxs,12)&&e->s.groundEntityNum==DropPortId(r->state.ground)&&e->physicsBounce==0&&(!e->think||e->think==G_FreeEntity);}"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "line": 38,
+      "kind": "direct_call",
+      "source_line": "static int DropRemove(void*u,c1dfState*s){C1DroppedRow*r=u;GscEntityRef ref=r->ref;if(!DropFence(NULL)||!DropBody(r))return 0;cod1DropCall.hasItem=0;G_FreeEntity(g_entities+ref.slot);if(G_Cod1EntitySameAllocation(&ref))return 0;memset(r,0,sizeof(*r));s->alive=0;return DropFence(NULL);}"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "line": 39,
+      "kind": "indirect_reference",
+      "source_line": "static int DropThink(void*u,c1dfState*s){C1DroppedRow*r=u;gentity_t*e;if(!DropFence(NULL)||!DropBody(r))return 0;e=g_entities+r->ref.slot;if(e->nextthink>0&&e->nextthink<=level.time){if(e->think!=G_FreeEntity)return 0;return DropRemove(u,s);}return 1;}"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "line": 55,
+      "kind": "indirect_reference",
+      "source_line": "if(plan.evictEntity){GscEntityRef old=cod1Drops.queue[plan.slot];if(!G_Cod1EntitySameAllocation(&old)||!DropBody(cod1Drops.rows+old.slot))goto done;g_entities[old.slot].think=G_FreeEntity;g_entities[old.slot].nextthink=plan.nextThink;}"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "line": 59,
+      "kind": "direct_call",
+      "source_line": "done:if(!ok&&ref.epoch&&G_Cod1EntitySameAllocation(&ref)){cod1DropCall.hasItem=0;G_FreeEntity(g_entities+ref.slot);if(row&&LiveItemRefEqual(&row->ref,&ref))memset(row,0,sizeof(*row));}DropEnd();return ok;"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "line": 74,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(e);if(G_Cod1EntitySameAllocation(&ref)){DropQuarantine(r);return 1;}if(LiveItemRefEqual(&ref,&r->ref))memset(r,0,sizeof(*r));return 1;"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "line": 84,
+      "kind": "direct_call",
+      "source_line": "if(!e->client&&!e->r.bmodel&&!e->neverFree&&!cod1ActorByEntity[ref.slot]&&e->s.eType==ET_ITEM&&e->classname==r->classname){G_FreeEntity(e);if(cod1Drops.epoch!=epoch){ok=0;break;}if(!G_Cod1EntitySameAllocation(&ref)){if(LiveItemRefEqual(&ref,&r->ref))memset(r,0,sizeof(*r));continue;}if(LiveItemRefEqual(&ref,&r->ref))DropQuarantine(r);}"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_delete.inc",
+      "line": 63,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(&g_entities[ref.slot]);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+      "line": 208,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(&g_entities[request.entity.slot]);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "line": 596,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( &g_entities[entity.slot] );"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "line": 718,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity( ent );"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_item_lifecycle.inc",
+      "line": 429,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(&g_entities[ref.slot]);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_item_lifecycle.inc",
+      "line": 566,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(&g_entities[item.slot]);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_item_prepared.inc",
+      "line": 126,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(g_entities+ref.slot);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_loop_fx_host.inc",
+      "line": 129,
+      "kind": "direct_call",
+      "source_line": "ref=r->entity;gscTestLoopFreeAllowed=ref;G_FreeEntity(g_entities+ref.slot);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_script_launch.inc",
+      "line": 15,
+      "kind": "indirect_reference",
+      "source_line": "(!e->think||e->think==G_FreeEntity)&&!memcmp(e->r.mins,vec3_origin,12)&&!memcmp(e->r.maxs,vec3_origin,12)&&"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_script_launch.inc",
+      "line": 76,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(g_entities+owner.slot);if(G_Cod1EntitySameAllocation(&owner))return 0;"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_script_launch.inc",
+      "line": 81,
+      "kind": "indirect_reference",
+      "source_line": "if(e->nextthink>0&&e->nextthink<=level.time)return e->think==G_FreeEntity&&ScriptLaunchRemove(u,s);return 1;"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "line": 53,
+      "kind": "direct_call",
+      "source_line": "static int GscTurretFactoryDestroy(GscTurretFactoryRow*r){GscEntityRef ref;if(!r||!r->present)return 1;ref=r->owner;memset(r,0,sizeof(*r));if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(g_entities+ref.slot);return !G_Cod1EntitySameAllocation(&ref);}"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_shot_host.inc",
+      "line": 50,
+      "kind": "direct_call",
+      "source_line": "static void TurretShotDrop(const GscEntityRef*ref){if(ref->epoch&&G_Cod1EntitySameAllocation(ref))G_FreeEntity(&g_entities[ref->slot]);}"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_delete.inc",
+      "line": 78,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(g_entities+l->refs[i].slot);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_delete.inc",
+      "line": 109,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(g_entities+q.entity.slot);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_host.inc",
+      "line": 91,
+      "kind": "direct_call",
+      "source_line": "G_FreeEntity(g_entities+copy.children[i].slot);if(!GscVehicleSameRow(r,&copy))return 0;"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_host.inc",
+      "line": 96,
+      "kind": "direct_call",
+      "source_line": "memset(r,0,sizeof(*r));G_FreeEntity(g_entities+copy.owner.slot);"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_host.inc",
+      "line": 164,
+      "kind": "direct_call",
+      "source_line": "if(G_Cod1EntitySameAllocation(&childRef))G_FreeEntity(g_entities+childRef.slot);goto done;"
+    }
+  ],
+  "field_retirement_mentions": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_delete_transactions.inc",
+      "line": 149
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_state.inc",
+      "line": 154
+    }
+  ],
+  "proofs": [
+    {
+      "id": "sole-field-retirement-caller",
+      "path": "src/game/cod1_gsc/gsc_vm_delete_transactions.inc",
+      "anchors": [
+        {
+          "text": "accepted=r->delete_transactions.invoke(",
+          "line": 133
+        },
+        {
+          "text": "if(!lease.notified)",
+          "line": 142
+        },
+        {
+          "text": "alive=delete_transaction_owner_live(&lease);",
+          "line": 143
+        },
+        {
+          "text": "ok=delete_transaction_release_main(r,&lease.owner,line);",
+          "line": 146
+        },
+        {
+          "text": "if(ok)state_fields_retire_entity(r,&lease.owner);",
+          "line": 149
+        },
+        {
+          "text": "lease.active=0;r->delete_transaction_scope=NULL;r->entity_method_busy=0;",
+          "line": 151
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "R198-dispatch-and-legacy-free-return",
+      "path": "src/game/cod1_gsc/gsc_vm_entity_operations.inc",
+      "anchors": [
+        {
+          "text": "if(r->program->delete_transactions_selected)",
+          "line": 29
+        },
+        {
+          "text": "r->entity_delete.invoke(",
+          "line": 36
+        },
+        {
+          "text": "entity_validate(r,&owner);",
+          "line": 42
+        }
+      ],
+      "absent": [
+        "state_fields_retire_entity(",
+        "delete_transaction_release_main(",
+        "entity_notify_internal("
+      ]
+    },
+    {
+      "id": "legacy-Session-borrow-only",
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "anchors": [
+        {
+          "text": "static int session_entity_delete(",
+          "line": 1638
+        },
+        {
+          "text": "ok=s->entity_delete.invoke(s->entity_delete.user,&copy,now,error,cap,session_player_current,&lease);",
+          "line": 1645
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "generic-free-before-clear",
+      "path": "src/game/g_utils.c",
+      "anchors": [
+        {
+          "text": "void G_FreeEntity( gentity_t *ed ) {",
+          "line": 578
+        },
+        {
+          "text": "int cod1HadRef = G_Cod1EntityCapture( ed, &cod1FreeRef );",
+          "line": 581
+        },
+        {
+          "text": "trap_UnlinkEntity( ed );",
+          "line": 587
+        },
+        {
+          "text": "if ( cod1HadRef && !G_Cod1EntityFree( &cod1FreeRef ) ) return;",
+          "line": 599
+        },
+        {
+          "text": "if(cod1HadRef && (!G_Cod1LoopSoundBeforeFree(",
+          "line": 605
+        },
+        {
+          "text": "memset( ed, 0, sizeof( *ed ) );",
+          "line": 611
+        },
+        {
+          "text": "ed->inuse = qfalse;",
+          "line": 614
+        }
+      ],
+      "absent": [
+        "gsc_session_",
+        "state_fields_retire_entity("
+      ]
+    },
+    {
+      "id": "R198-actual-free",
+      "path": "src/game/gsc_host/g_cod1_entity_delete.inc",
+      "anchors": [
+        {
+          "text": "static int EntityDeleteInvoke(",
+          "line": 46
+        },
+        {
+          "text": "G_FreeEntity(&g_entities[ref.slot]);",
+          "line": 63
+        }
+      ],
+      "absent": [
+        "notify_death",
+        "gsc_session_",
+        "state_fields_retire_entity("
+      ]
+    },
+    {
+      "id": "R204-GAME-death-actual-free-commit",
+      "path": "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+      "anchors": [
+        {
+          "text": "if(api.notify_death(api.context,error,size)!=1",
+          "line": 183
+        },
+        {
+          "text": "G_FreeEntity(&g_entities[request.entity.slot]);",
+          "line": 208
+        },
+        {
+          "text": "if(isActor&&(!DeleteTransactionOwnerCurrent(request.entity.epoch,&owner)||!owner.commit(&receipt)))",
+          "line": 212
+        },
+        {
+          "text": "attempt->retired=1;",
+          "line": 213
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "R204-loop-dispatch",
+      "path": "src/game/gsc_host/g_cod1_loop_fx_host.inc",
+      "anchors": [
+        {
+          "text": "static int GscTestLoopFxDelete(",
+          "line": 226
+        },
+        {
+          "text": "if(!r)return GscVehicleDelete(NULL,input,api,error,cap);",
+          "line": 230
+        },
+        {
+          "text": "if(api->notify_death(api->context,error,cap)!=1",
+          "line": 240
+        },
+        {
+          "text": "ok=GscTestLoopRemove(r)&&!gscTestLoopCancelled&&level.time==time&&GscTestLoopScene(&scene)&&",
+          "line": 244
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "vehicle-helper-versus-primary",
+      "path": "src/game/gsc_host/g_cod1_vehicle_delete.inc",
+      "anchors": [
+        {
+          "text": "for(i=1;i<3;i++)if(l->refs[i].epoch){\n  G_FreeEntity(g_entities+l->refs[i].slot);",
+          "line": 77
+        },
+        {
+          "text": "static int GscVehicleDelete(void*u,",
+          "line": 95
+        },
+        {
+          "text": "if(!r)return G_Cod1EntityDeleteTransactionHost()->invoke(",
+          "line": 98
+        },
+        {
+          "text": "if(services.notify_death(services.context,error,cap)!=1",
+          "line": 108
+        },
+        {
+          "text": "G_FreeEntity(g_entities+q.entity.slot);",
+          "line": 109
+        }
+      ],
+      "absent": [
+        "state_fields_retire_entity("
+      ]
+    },
+    {
+      "id": "vehicle-helper-has-public-classname",
+      "path": "src/game/gsc_host/g_cod1_vehicle_host.inc",
+      "anchors": [
+        {
+          "text": "r->children[i]=childRef;",
+          "line": 166
+        },
+        {
+          "text": "child->classname=G_NewString(\"sound_blend\");",
+          "line": 167
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "ready-entity-validation-is-allocation-not-class-filter",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "anchors": [
+        {
+          "text": "static int EntityValidate( void *user, const GscEntityRef *ref )",
+          "line": 390
+        },
+        {
+          "text": "return cod1EntityReady && G_Cod1EntitySameAllocation( ref );",
+          "line": 392
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "existing-collection-captures-matching-helper-identities",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "anchors": [
+        {
+          "text": "static int EntityLookupArray(",
+          "line": 1226
+        },
+        {
+          "text": "snapshot[matches].epoch = epoch;",
+          "line": 1289
+        },
+        {
+          "text": "snapshot[matches].slot = (uint32_t)i;",
+          "line": 1290
+        },
+        {
+          "text": "snapshot[matches].generation = cod1EntityGeneration[i];",
+          "line": 1291
+        },
+        {
+          "text": "if ( matches ) memcpy( out, snapshot, matches * sizeof( *out ) );",
+          "line": 1318
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "Actor-component-release-is-not-entity-free",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "anchors": [
+        {
+          "text": "int G_Cod1ActorRelease(",
+          "line": 714
+        },
+        {
+          "text": "ActorRetireEntity( &lease.entity );",
+          "line": 728
+        }
+      ],
+      "absent": [
+        "G_FreeEntity(",
+        "state_fields_retire_entity(",
+        "gsc_session_"
+      ]
+    },
+    {
+      "id": "Actor-prefix-release-then-entity-free",
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "anchors": [
+        {
+          "text": "released=G_Cod1ActorRelease(&row->lease,error,size);",
+          "line": 780
+        },
+        {
+          "text": "G_FreeEntity(&g_entities[row->entity.slot]);",
+          "line": 793
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "sidecar-free-keeps-VM-independent",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "anchors": [
+        {
+          "text": "int G_Cod1EntityFree( const GscEntityRef *input )",
+          "line": 322
+        },
+        {
+          "text": "ActorRetireEntity( &entity );",
+          "line": 338
+        },
+        {
+          "text": "AmmoCandidateRetire( &entity );",
+          "line": 339
+        }
+      ],
+      "absent": [
+        "state_fields_retire_entity(",
+        "gsc_session_"
+      ]
+    },
+    {
+      "id": "birth-retires-previous-component-before-generation-increment",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "anchors": [
+        {
+          "text": "void G_Cod1EntityBorn( gentity_t *ent )",
+          "line": 283
+        },
+        {
+          "text": "previous.generation = cod1EntityGeneration[slot];",
+          "line": 291
+        },
+        {
+          "text": "ActorRetireEntity( &previous );",
+          "line": 310
+        },
+        {
+          "text": "++cod1EntityGeneration[slot];",
+          "line": 318
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "GAME-drop-can-free-before-Session-destruction",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "anchors": [
+        {
+          "text": "static void GscTestDrop( void )",
+          "line": 1005
+        },
+        {
+          "text": "if(!G_Cod1ActorBootstrapRetire(gscTestActorPrefixEpoch,error,sizeof(error)))",
+          "line": 1039
+        },
+        {
+          "text": "if (!gsc_session_destroy(gscTestSession, error, sizeof(error)))",
+          "line": 1055
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "actual-world-launch-retirement",
+      "path": "src/game/gsc_host/g_cod1_script_launch.inc",
+      "anchors": [
+        {
+          "text": "static int ScriptLaunchRemove(",
+          "line": 74
+        },
+        {
+          "text": "G_FreeEntity(g_entities+owner.slot);",
+          "line": 76
+        }
+      ],
+      "absent": [
+        "gsc_session_",
+        "state_fields_retire_entity("
+      ]
+    },
+    {
+      "id": "native-frame-idle-Session-open-VM-frame",
+      "path": "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+      "anchors": [
+        {
+          "text": "static int GscVehicleSessionCurrent(",
+          "line": 44
+        },
+        {
+          "text": "!s.busy&&!s.error[0]",
+          "line": 46
+        },
+        {
+          "text": "v.frame_open&&v.frame_generation==c->generation",
+          "line": 47
+        },
+        {
+          "text": "static int GscVehicleSessionAdvance(",
+          "line": 55
+        },
+        {
+          "text": "gsc_session_r237_frame_begin(c.session,c.id,now,&c.generation,error,cap)",
+          "line": 63
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "busy-public-Session-reentry-is-terminal",
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "anchors": [
+        {
+          "text": "static int session_enter(",
+          "line": 181
+        },
+        {
+          "text": "if (s->busy) {",
+          "line": 184
+        },
+        {
+          "text": "s->abort_requested = 1;",
+          "line": 185
+        },
+        {
+          "text": "session_terminal(s, \"reentrant adapter operation\");",
+          "line": 186
+        }
+      ],
+      "absent": []
+    },
+    {
+      "id": "mode-gates",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "anchors": [
+        {
+          "text": "!gsc_session_select_r198_entity_operations(gscTestSession,G_Cod1EntityDeleteHost(),error,sizeof(error))",
+          "line": 1474
+        },
+        {
+          "text": "if(gscTestEntityMode==43 && gscTestSession &&\n           G_Cod1GscFeature47(C1CP47_F_DELETE)==1)",
+          "line": 1589
+        },
+        {
+          "text": "gsc_session_select_r204_delete_transactions(gscTestSession,\n                GscTestLoopFxDeleteHost()",
+          "line": 1591
+        }
+      ],
+      "absent": []
+    }
+  ],
+  "inputs": [
+    {
+      "path": "src/game/ai_cast_characters.c",
+      "sha256": "e3ab666d8fdb2a519f7aba0b0ba7510b5e4935eafae2d695aa68d1c44eacf136",
+      "git_blob": "ec414de6f92a6739d84f5908c55220d526bebbc0"
+    },
+    {
+      "path": "src/game/ai_cast_events.c",
+      "sha256": "148a5ae65ed2d5d044c9e398f63490c6f24d0aa83e073adfe138fe68ec1648c9",
+      "git_blob": "bab42d49e5423b5043e4ef00b3b577acf3a1da90"
+    },
+    {
+      "path": "src/game/ai_cast_fight.c",
+      "sha256": "2d063fa21e539d81c586178e90491fdc5ceb7230c4885901626cde0d6cb3dc35",
+      "git_blob": "557f2a45b89c67370fd32898636a432fa4401f50"
+    },
+    {
+      "path": "src/game/ai_cast_funcs.c",
+      "sha256": "c36e016af9208fd45a6576a7e9a0ac9c657cff43625f1d2837f0b580aee3c037",
+      "git_blob": "c581f2249f5390d653f6f70777765aa0ab0810e0"
+    },
+    {
+      "path": "src/game/ai_cast_script_ents.c",
+      "sha256": "edb247e740a1b9392274d97a118fdc9fb0e7d9fed371bcced1bbaf51bf116e9d",
+      "git_blob": "310bfcde54db33ae8722503f7c5f3ea9de6654a7"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16",
+      "git_blob": "4d1ae730c885b3412afa93337f6ecd7c799ae974"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_delete_transactions.inc",
+      "sha256": "dd9f409212ae529cf1b85d5453277aeace1c775e11dcaeb2a600af83cbea82c6",
+      "git_blob": "7bcaff33aa355762d5fe268786ac4b7929e28ad1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_entity_operations.inc",
+      "sha256": "f1a95f8b453b97299245709d8fd3fc8b53d3e29a17f6c86e6bc5520a4643d026",
+      "git_blob": "5bc4ffea5a376262468e291d29214fdc18d638a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_state.inc",
+      "sha256": "335f86c315db7c835c815ffea85cf42fbaec6e89ec79a3fddea9e44a32474aa8",
+      "git_blob": "fc886cf1a7e86a51f6920af4fa0958e29f299ede"
+    },
+    {
+      "path": "src/game/g_cmds.c",
+      "sha256": "a2f2d41f009fa3fdf545596735343cbff4b32516daf193949621e427ae4bfc1f",
+      "git_blob": "63120685a120c8cc1610e11a44cc521af76e5a39"
+    },
+    {
+      "path": "src/game/g_cod1_actor_scene.inc",
+      "sha256": "ce2209f7115b235357773c5e74ce70fd2ae910c86e5d292a8bc6dbd309dbef52",
+      "git_blob": "0c2956b8d0402d2c5af8ecf2bb924b02c49187c1"
+    },
+    {
+      "path": "src/game/g_cod1_trigger_damage.inc",
+      "sha256": "f4b6acc4a01077cb126978e3dbd9e19348173b66b9dc8d158543a6310e5edfc7",
+      "git_blob": "05e357ed350c606b6c1b1916ef22c36f285f45cb"
+    },
+    {
+      "path": "src/game/g_cod1_trigger_lookat.inc",
+      "sha256": "06635214765e063455a408861b133067d6dce609d834d6ae02c8d369fe47b642",
+      "git_blob": "f828bc6330c3e6f28cce4ce6628448316ffc1778"
+    },
+    {
+      "path": "src/game/g_combat.c",
+      "sha256": "371b9f8470a38a606c90e3601cee748f94f730ac2710791514018ed2e17ed78b",
+      "git_blob": "5d6ec5a22168e3ba72e0654371d072ea582e5a6c"
+    },
+    {
+      "path": "src/game/g_func_decs.h",
+      "sha256": "221315e50856a46792eb00534b4bcc9ccbec6a5955fa08f48ae2f43be01a1938",
+      "git_blob": "af282305e450b131c9e8e0d7ff50fb2dbaacf208"
+    },
+    {
+      "path": "src/game/g_funcs.h",
+      "sha256": "f6b6987725b1e8ee5a21dee3e83bb6ab7ceb0f84b49b084f3b06468c60104b13",
+      "git_blob": "c3fa7eaff5800e0b18d285d830d8d4a1194229fb"
+    },
+    {
+      "path": "src/game/g_items.c",
+      "sha256": "cecaa7e76d9a8c0de432837fe9e6817cc63ed51e49e0d2f51a13138257bc1945",
+      "git_blob": "b5c081b61ab11b01dd847f75e48245b1b4f41efd"
+    },
+    {
+      "path": "src/game/g_local.h",
+      "sha256": "207729f1db0c190c0fabfc2fac625e2364cf0c67a1030e6acd1b5c2345ca718c",
+      "git_blob": "b7e72a056380c949d4238bc8bc4dfa0331bf12ad"
+    },
+    {
+      "path": "src/game/g_main.c",
+      "sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b",
+      "git_blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8"
+    },
+    {
+      "path": "src/game/g_misc.c",
+      "sha256": "474dd3d9b215ced828ca9cc8756c46abd87bec5df9876549358d5b6320ef933d",
+      "git_blob": "1124034b314191472bed4cdcb51cfb00e307c675"
+    },
+    {
+      "path": "src/game/g_missile.c",
+      "sha256": "9cb7e0278a23e7fe3b0dcac2d54000c60b8b622186b5a21cc13d38d0ca457041",
+      "git_blob": "3fd45b529c2f4a567ec2cee79293885854e71636"
+    },
+    {
+      "path": "src/game/g_mover.c",
+      "sha256": "2de98132f67a2325407b2e6aea6e8be421ee2284143bb2e093c94c82035bab23",
+      "git_blob": "11ff0bdee6d34c541352bf2b01b395e699a8bb03"
+    },
+    {
+      "path": "src/game/g_props.c",
+      "sha256": "191429f784527ce48ca2431c25925c56911a05583186ea3ea42587cce8b8e524",
+      "git_blob": "8e6f7a93b1cee2b4134c516fd97915d75af1517e"
+    },
+    {
+      "path": "src/game/g_save.c",
+      "sha256": "65674329e56dcc344880650aa6b28fd5737ea9d5a8f9ac52d76e6855d1bf513c",
+      "git_blob": "545bae277ecadf0cff6ef752e46d210150eec1ef"
+    },
+    {
+      "path": "src/game/g_script.c",
+      "sha256": "5617deed34ea1f27d47950149d82cc3ee47ecf4eb67e25a7f0ccb7614cd1631c",
+      "git_blob": "24504def86b86a26c44a33c83945394fe686b0d3"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046",
+      "git_blob": "d3cb02509831e7cee72190e9cf82d279fefc4fd5"
+    },
+    {
+      "path": "src/game/g_target.c",
+      "sha256": "78387fefa4eec9c2eba95b43fce684c856209015e61299a751fd80a9aed2c37a",
+      "git_blob": "16baa1bf71d1458f92344e7e918c69c9fd7af810"
+    },
+    {
+      "path": "src/game/g_team.c",
+      "sha256": "60081050dcd056f6fe1fe3b790fbddea70ef64a66c790a2b4e41b4eba89d67f7",
+      "git_blob": "102c38ccbc316b9fa831f8001f4ff69124eb5d79"
+    },
+    {
+      "path": "src/game/g_tramcar.c",
+      "sha256": "b6a81b7f844fbcc19e016ccc18f22075194ef217b7673d4f35fce9cf077300d1",
+      "git_blob": "0c5f7c3641923425841c6d6803b26c08264f033e"
+    },
+    {
+      "path": "src/game/g_trigger.c",
+      "sha256": "62e9c1c28ec3d98a425e57b2282ff27631fdada9a2e69bfe7b68f0db28ee88b8",
+      "git_blob": "0d17190ae929076d4883e1d28e5478444b40d85f"
+    },
+    {
+      "path": "src/game/g_utils.c",
+      "sha256": "982c7fbaf1c98efce3da6238653aeb3a1565c0b5025482134d0a79d237c8fa59",
+      "git_blob": "43d108dc83d14a386d3f97c43d439540bd190956"
+    },
+    {
+      "path": "src/game/g_weapon.c",
+      "sha256": "9d6311b29603540c190a8c315f76825b43e21f8bb093f9398035bf55441f7515",
+      "git_blob": "be8ab2b4326d44505f46c1ce59d30beee0f17239"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "git_blob": "4d60c532f7f6f07c07a491322e7f813d80c4d2c4"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_drop_factory.inc",
+      "sha256": "eccfb283b49a73c42f268da7355c904d8566d251c8981d60a2edabd025acfd32",
+      "git_blob": "e3045e5dbbbeacf47610504dda2ab8e811b6f6c9"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "git_blob": "fd54ecc2a50e7ee8e4794fdb9dc9d23febd92472"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_spawn_allocation.inc",
+      "sha256": "7613211350a872399098433b569a7877d3833aef42b77ed66ce674aba0664bf5",
+      "git_blob": "c2e8bf59a19a2badadd260cad8bdd6815cd781f6"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
+      "sha256": "d2b99bcf4c48b77c284c4b569b50b4a095971de5788f090502da35714cdcfc7a",
+      "git_blob": "d97df26fe0803f8a18195f4ad0fc460ac6786db5"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "sha256": "9f6e1bfb448da67959b6cd55f3072a4919e27c3fa992a403e31574d7198deec6",
+      "git_blob": "6c839de603049b3b4011605866c106a3aebd206c"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_delete.inc",
+      "sha256": "92074ba580a216faae2490f6afb76e3699b01178e3984fd63b089272b9a28123",
+      "git_blob": "246541e0f4e4f9d40f96670735a53d561247e707"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+      "sha256": "11f3eff15b65c89835fd68568ddc24c1a433e51c17c4be8f793f4dd75ef6b066",
+      "git_blob": "8636dfe829025a8a079aedfe4a3ec0c56eca266d"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "sha256": "6f46a40aa7ffaee6bb65d791d05e47296141200704ad75be2e03f5deecf24e03",
+      "git_blob": "55e67b4a1373a10c817a12613fc3e17bdf6403ed"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c",
+      "git_blob": "68ec4dd02aca5180fb0a26be95c8b3f805aaf663"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_item_lifecycle.inc",
+      "sha256": "d3eabf0532f095f0ffb05ff748bb712924f9cb3baef3b14b93d00d743dd7fb75",
+      "git_blob": "b8aac6f089d0728e4556c935d3a5f22c6c592873"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_item_prepared.inc",
+      "sha256": "6102d9a98c8d3ba6a25c35467abfa425005dafd8a15a0dc1092ea505f426f5a1",
+      "git_blob": "9baf8d321bc4303d077ecc0b1c8e9630fa45afc6"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_loop_fx_host.inc",
+      "sha256": "9ef2f0cf433f5183be44b7bde507fcee79d963d54c26a9e3891f3da4f321408e",
+      "git_blob": "cdb41f5879ea69bf6f483d116fc1d3ddfe164f27"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+      "sha256": "652aebaa93ad74ceb67bc489b4a39e2348ca475aa20cdc7122cb6241da6a16b2",
+      "git_blob": "6085aee323cd331167c6218cd6942b0d3c6def08"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_script_launch.inc",
+      "sha256": "b90e5d5aa482dc67565d1a7daf94a5378bbe025566d84872b19e6b9687c0b721",
+      "git_blob": "21e008d17319b1f9a190d603f170f73fa67ba9dc"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "sha256": "61893c45bbd78809701bf0e4899829b97e0147258b882e1fce724f11123344bf",
+      "git_blob": "fee8af67abdf16dc2abbcb468bfa2fe12d6211fc"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_shot_host.inc",
+      "sha256": "58048abad83c2ac04de30b5f62c5c3ded1422b56f2b7b22df651a22844b7ef31",
+      "git_blob": "770ec921ae6235ee787b5f8311f626631838a79c"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_delete.inc",
+      "sha256": "7e9c3e386bbc2aaa36d988694edf006b10dc91ce262d5d3ec859c76f0d32e542",
+      "git_blob": "0c734e533a6f3ab0085a48ddeac10165abc4ca0f"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_host.inc",
+      "sha256": "159379447d220b8b94b3e55efca2775af4dc035d58c98495d3a45eac9c8fa035",
+      "git_blob": "deb34aee7cfeedc0f8d295abb71a8ca8f3b49f5a"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_pause_event_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    if(t->status!=TASK_EVENT||t->r237_enqueued||!t->event[0]||",
+        "before": "    C1PERF_WORK(\"rs_call_checked\",t->status==TASK_EVENT);\n"
+      },
+      {
+        "anchor": "    frame=t->depth-2;p=s->pending+frame;node=s->nodes;",
+        "before": "    C1PERF_WORK(\"rs_call_single\",s->written_nodes);\n"
+      },
+      {
+        "anchor": "    if(node->frame!=frame||node->destination||node->phase!=RESULTS_CALL_WAIT||",
+        "before": "    C1PERF_WORK(\"rs_call_parent\",s->written_frames);\n"
+      },
+      {
+        "anchor": "    bytes=(size_t)node->argument*sizeof(Value);",
+        "before": "    C1PERF_WORK(\"rs_call_direct\",node->argument);\n"
+      },
+      {
+        "anchor": "    for(k=0;k<node->argument;k++)if(node->args[k].kind==V_ARRAY)return 0;",
+        "before": "    C1PERF_WORK(\"rs_call_closed\",bytes);\n"
+      },
+      {
+        "anchor": "    w->serial=t->serial;",
+        "before": "    C1PERF_WORK(\"rs_call_park\",sizeof(*w));\n    C1PERF_WORK(\"rs_call_prefix\",offsetof(ResultsTask,nodes)+(size_t)s->written_nodes*sizeof(*s->nodes)+(size_t)s->written_frames*sizeof(*s->pending));\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_resume_event_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    memset(w,0,sizeof(*w));",
+        "before": "    C1PERF_WORK(\"rs_call_restore\",sizeof(*w));\n"
+      }
+    ]
+  }
+]

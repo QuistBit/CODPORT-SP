@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "asan": true,
+  "runner_sha256": "b890bfb4d3e6158b8c6ba61c3f402edceaa24597b298349479f2862ac75cf23b",
+  "fixture_sha256": "fe64306a785becbf13bab8692322505ff4a1d839b6ac6ebfc26fa97d545fa6fb",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "1f0f954b0a44e8b834cd339453c5be25a0214768bfdfbdf55dcd0f953b46c26f",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan/",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0242\\stack_wait_archive_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\archive.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 30.772990300087258,
+      "user_cpu_seconds": 50.140625,
+      "kernel_cpu_seconds": 0.796875,
+      "cpu_seconds": 50.9375,
+      "peak_working_set_bytes": 119664640,
+      "peak_pagefile_bytes": 107298816,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\archive.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.24732279987074435,
+      "user_cpu_seconds": 0.125,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.203125,
+      "peak_working_set_bytes": 37392384,
+      "peak_pagefile_bytes": 327655424,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\run.stderr.log"
+    }
+  ],
+  "result": "PASS archive_array profiles=2 natural_COW_remap=2 cancelled_sole_owner=2 invalid_token_atomic=2 capture_refusal=2 COW_invalid_refusal=4 dual_archive=2 restore_OOM=4\n",
+  "exe_sha256": "947099f2f475d886d5a3aea15f337497bb89838489b69fb89c30f03edaaa5522",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\dependencies\\gsc_session.c.json",
+      "sha256": "817f53b11fa8cd7839975260bdd8aade3cbc88668107bd9d4e165becbdf97c0e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\array-v3-asan\\dependencies\\stack_wait_archive_test.c.json",
+      "sha256": "ddc12c2849ac1d0d40d54ad6f3a540df3cc10d33a971ec3c2e138ac5368fa1d8"
+    }
+  ]
+}

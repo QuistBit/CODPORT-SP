@@ -1,0 +1,36 @@
+{
+  "parent": "84182b5124a1bf79a1392df190e90593a0539bce",
+  "base_candidate_src": "d7900f79e3e76ed4a3384b257e437baf544dd476",
+  "base_candidate_tree": "184e67c47703fc1653eaf79f90b1fbcefe7e2494",
+  "before": [
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "sha256": "a5feca7e3398d0bccf6b7cab8fa46e7e96322585cd739ecf4d2bbe62a1984e62"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "candidate_tree": "d42ec4f564fbebfef340b9661dd6418a909ac8e9",
+  "candidate_src_tree": "3693b608c03ba5414c7b46c609015ed752076308",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "proposal_sha256": "c0c2873613999f69774f84b9a480fed26b0963bdaf90b6a9c42b057b06238d21",
+      "proposal_git_blob_sha256": "c0c2873613999f69774f84b9a480fed26b0963bdaf90b6a9c42b057b06238d21",
+      "normalized_sha256": "33ecc9f4db7e5c3ca31545fa259be276e5ed8e4f1487f2dc4a7ce5ecdf663cb5"
+    }
+  ],
+  "patch_sha256": "31cce53fa2509a6e2d0f139563e6cee3118a5ae5f6f2df4baed4395c153de704",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

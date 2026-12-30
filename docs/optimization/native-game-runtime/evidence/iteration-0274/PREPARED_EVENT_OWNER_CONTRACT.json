@@ -1,0 +1,84 @@
+{
+  "status": "PRIVATE_TYPED_PREPARED_EVENT_RELEASE_PASS",
+  "prior_owner_proofs": [
+    {
+      "path": "../iteration-0251/README.md",
+      "sha256": "a9df10645fb85968d826b38a43acd5d8e67c2c6e7ff7b9fd8eeb5c6945a3c82e"
+    },
+    {
+      "path": "../iteration-0273/PHYSICAL_EVENT_ARCHIVE_CONTRACT.json",
+      "sha256": "12df281d9bd3453b49471e9e67ec370d254d7b752a2f1365f0949951d3dbdf76"
+    }
+  ],
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "d69bd8846d3c4af5eaf24ed478c2f65d175b6a1bc6758033f65d460b504a2dac"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "sha256": "15605c638bdca2ec463b7350f06e136b4aedeb4593c80bad2aceb1df17d6c07a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_prepared_entry.inc",
+      "sha256": "ceb6df14fb88db77883841ef8861ab3a08d4579b9d3b698a176e8cf78e92bf2e"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_waittillmatch.inc",
+      "sha256": "44c9b2c37707a7bc407614377ebcefc22034ac2967c193f18eefdf85647b8346"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_time_root.inc",
+      "sha256": "2002ba0bb07fc994a4d0237093a9662934c69386c708729c4be37f4ac4f4eaf2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_queue_admission.inc",
+      "sha256": "e6bf6c6b2a7c473f04f4d7c74157b2e492bace37f474db3849c251d1cc21f3db"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.h",
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "prepared_event_test.c",
+      "sha256": "c16ad2904a9b4118c2dc488c9d363b81f0a41efc590f7a8992896be6f81531e2"
+    },
+    {
+      "path": "run_prepared_event.py",
+      "sha256": "7ed678a5818d534de6ae0b2c6563bd2ef9be1360df4e40357e26d92646e833ad"
+    }
+  ],
+  "caller": "E0253 actual prepare_entity_entry_phase mints lexical PreparedEntryScriptScope around construct_only0 script after native commit/prepare returns. C request/certificate storage and sealed copies stay private/live; they do not borrow child execution storage. Existing first-level root/self/function/certificate/entry-pin/depth/time-root predicate is reused unchanged.",
+  "change": "One private source validates actual parent physical membership/birth before invoking typed predicate. Sequence/entry-depth event release is allowed only when that complete predicate is current; otherwise existing live event path remains. Deeper prepared/other sequence/Actor/placed/cohort callers retain existing storage. All other child/Frame/map/borrow/root guards and common transaction are unchanged.",
+  "actual_roles": "Real public R198/R203/R232/R243 Session constructor/prepare/bootstrap role, actual VM physical root and authored map77/actor/certificates/source. Original ATR metadata private/pinned. Not real GAME/ENGINE Actor/native heap proof, no idle Session VM bypass or fabricated Task/busy/root/certificate rows.",
+  "lifetime": "Child has released host/interpreter/C-result borrows; actual prepared parent retains its StackTask/C result/entry pin under live lexical scope. Scope/request/certificate privacy stays valid at source callbacks and clears normally before sequence release. Real source cancels children before parent return, preserving R203 convergence facade.",
+  "notify": "Actual parent source can notify the archived child while retaining its own borrow: exact READY row/root and Frame payload/filter commit, no child execution. Then real endon cancels and retires archive. Nested prepared grandchild stays live/unarchived, both children cancel normally. Actor-return-with-surviving-child remains refused in both control/selected modes.",
+  "faults": "Per simple/matcher capture OOM preserves original child and actual borrowed parent/live typed scope before Session terminal cleanup. Map lease retirement and real reentrant prepared-call/privacy refusals retain owner contracts. Existing E0253 corrupt C-descriptor/certificate negatives and ordinary E0275 parent lifetime/root/fault cases freshly pass.",
+  "layout_changed": false,
+  "public_ABI_changed": false,
+  "first_level_only": true,
+  "R203_surviving_children_admitted": false,
+  "owned_delivery_cadence_full_Actor_qualified": false
+}

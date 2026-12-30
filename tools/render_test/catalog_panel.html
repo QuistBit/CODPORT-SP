@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ресурсы · CODPORT-SP</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--text:#172d32;--sub:#51656a;--quiet:#dee5e5;--green:#00675e;--fill:#e2f3ed;--mono:Consolas,ui-monospace,monospace}
+body{margin:0;color:var(--text);background:#f3f5f4;font:15px/1.5 "Segoe UI",sans-serif}
+header{background:#152e32;color:white;padding:22px max(4%,(100vw - 1430px)/2)}
+aside,section,header,nav,div{min-width:0}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.2;font-weight:600;letter-spacing:-.7px;margin:6px 0}
+h2{font:600 19px/1.32 var(--mono);letter-spacing:-.4px;margin:10px 0}
+h3{font-size:15px;margin-top:17px}
+#about{color:#d4e4e6}small,.dim{font-size:13px;color:var(--sub)}
+.brand{font:600 13px var(--mono);letter-spacing:1px;color:#84e1bc}
+main{width:min(92%,1430px);margin:20px auto}
+.wrap,.filters,.line,.group,.zone{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1.1fr auto;align-items:end}
+input,select,button{background:white;color:var(--text);border:1px solid #b7c8c8;font:inherit;border-radius:6px;min-height:38px;padding:7px 11px;max-width:100%}
+button{cursor:pointer;line-height:1.35;overflow-wrap:anywhere}
+button:hover{background:#eff7f5;border-color:var(--green)}
+button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+:focus-visible{outline:3px solid #ae6915;outline-offset:2px}
+label{color:var(--sub);font-size:13px}
+input,select{width:100%;margin-top:4px;font-size:15px;min-height:40px}
+.zone{margin:13px 0 16px;gap:6px}.zone button,.pill{min-height:30px;font-size:13px;padding:5px 10px}
+.columns{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:start}
+.card{background:white;border:1px solid var(--quiet);box-shadow:0 2px 6px #14393505;border-radius:10px;overflow-wrap:anywhere}
+#results,aside{overflow:auto;max-height:calc(100vh - 322px);min-height:min(350px,60vh);scrollbar-color:#9bb2b4 transparent;scrollbar-width:thin}
+aside{padding:21px 24px}
+.line{justify-content:space-between;padding:11px 14px}
+.line button,.copy{font-size:13px;min-height:30px;padding:5px 9px}
+.row{width:100%;display:block;text-align:left;border:0;border-top:1px solid var(--quiet);padding:10px 14px;border-radius:0;font:15px/1.36 var(--mono)}
+.row small{display:block;font:13px/1.45 "Segoe UI",sans-serif;margin-top:3px}
+.row[aria-current=true]{background:var(--fill);box-shadow:inset 4px 0 0 var(--green)}
+.tag{padding:3px 8px;display:inline-block;font:13px/1.45 var(--mono);border-radius:4px;background:#edf2f2;color:#234447}
+.green{color:var(--green);background:var(--fill)}.amber{color:#8b4517;background:#fdf0dd}
+.red{color:#942f26;background:#fbe9e6}
+hr{border:none;border-top:1px solid var(--quiet);margin:16px 0}
+pre{font:14px/1.45 var(--mono);color:#e0f9f0;background:#183338;border-radius:6px;white-space:pre-wrap;word-break:break-word;margin:7px 0;padding:13px;user-select:all}
+details{margin-top:11px}summary{cursor:pointer;color:var(--green)}
+.group{margin:7px 0;gap:6px}.group button{font:13px/1.4 var(--mono);text-align:left}
+#back{margin-top:0;margin-bottom:12px}
+footer{color:var(--sub);font-size:13px;margin:14px 0}
+.empty{text-align:center;padding:36px 12px;color:var(--sub)}
+@media(max-width:1050px){
+ .filters{grid-template-columns:1fr 1fr 1fr auto}.query{grid-column:1/-1}
+ #results,aside{max-height:66vh}}
+@media(max-width:740px){
+ .filters,.columns{grid-template-columns:1fr 1fr}.columns{display:block}
+ aside{padding:15px;margin-top:12px;max-height:none}.zone button{font-size:12px}
+ #results{min-height:120px;max-height:34vh}.row{font-size:14px}input,select{font-size:16px}}
+</style>
+<header>
+<div class="brand">CODPORT-SP &nbsp; / &nbsp; render_test</div>
+<h1>Каталог ресурсов</h1>
+<p id="about"></p>
+</header>
+<main>
+<div class="filters">
+<label class="query">Ресурс, режим или место на стенде
+<input type="search" id="search" autocomplete="off" placeholder="Например, xmodel/c47, *378 или E/0/1"></label>
+<label>Тип<select id="type"><option value="">Все типы</option></select></label>
+<label>Карта<select id="map"><option value="">Все карты</option></select></label>
+<label>Покрытие<select id="scope">
+<option value="">Все записи</option><option value="planned">Есть сценарий</option>
+<option value="unplanned">Нет сценария</option><option value="absent">Нет файла в PK3</option>
+<option value="seen">Есть снимки</option><option value="event">Есть записи в журнале</option>
+<optgroup label="Результат по снимку"><option>NOT_TESTED</option><option>MISSING</option>
+<option>BROKEN</option><option>PARTIAL</option><option>PASS</option><option>VERIFIED</option></optgroup>
+</select></label>
+<button id="clear" type="button">Сбросить</button>
+</div>
+<nav id="zones" class="zone" aria-label="Зона полигона"></nav>
+<div class="columns">
+<section class="card" aria-label="Результаты поиска">
+<div class="line"><strong id="total" aria-live="polite"></strong><div class="wrap">
+<button id="prev" aria-label="Предыдущая страница">←</button><span id="index" class="dim"></span>
+<button id="next" aria-label="Следующая страница">→</button></div></div>
+<div id="results"></div>
+</section>
+<aside id="info" class="card" aria-label="Выбранный ресурс" tabindex="-1"></aside>
+</div>
+<footer>Локальный отчёт. Карты включают ссылки из файлов и события из журналов. Регистрация и отправка объекта в Renderer не подтверждают правильность изображения. Статус относится к конкретному снимку.</footer>
+</main>
+<script type="application/json" id="assets"><!--LOCAL_ASSETS--></script>
+<script>
+"use strict";
+const by=id=>document.getElementById(id);
+const {rows,maps,counts,observations}=JSON.parse(by("assets").textContent);
+const num=n=>n.toLocaleString("ru-RU"), prettyMap=m=>m.replace(/^maps\//,"").replace(/\.bsp$/,"");
+const fields=["search","type","map","scope"].map(by);
+const targetNames=["Все зоны","A Статика","B Движение","C Персонажи","D Оружие","E Транспорт","F Связи","G Эффекты","H Интерфейс","I Свет и LOD"];
+const limit=40, historyStack=[];
+let matches=[], position=0, zone="", selected=-1;
+const samples=ref=>observations[ref]||[];
+const dataset=rows.map((r,i)=>{
+ const ids=r.targets.map(a=>a[0]);
+ const words=[r.path,r.family,r.kind,r.source,r.pack,...r.maps.map(j=>maps[j]),...r.targets.flat()].join(" ").toLowerCase();
+ return {i,ids,words,results:new Set(ids.flatMap(ref=>samples(ref).map(s=>s[2])))};
+});
+function add(root,tag,text="",style=""){
+ const obj=document.createElement(tag);
+ obj.textContent=text;
+ if(style)obj.className=style;
+ root.append(obj);
+ return obj;
+}
+function button(root,text,action,style="pill"){
+ const b=add(root,"button",text,style);
+ b.type="button";b.onclick=action;return b;
+}
+function chip(box,text,tone=""){add(box,"span",text,"tag "+tone)}
+function selection(){return {values:fields.map(el=>el.value),zone,position,selected}}
+function restore(old){
+ fields.forEach((el,i)=>el.value=old?old.values[i]:"");
+ zone=old?old.zone:"";
+ if(!old)historyStack.length=0;
+ filter(old?.position||0,old?.selected);
+}
+function visit(i){
+ if(historyStack.length>=16)historyStack.shift();
+ historyStack.push(selection());
+ fields.forEach(el=>el.value="");
+ zone="";by("search").value=rows[i].path;
+ filter(0,i);
+}
+function filter(start=0,wanted){
+ const [q,kind,map,scope]=fields.map(el=>el.value);
+ const terms=q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ matches=[];
+ for(const a of dataset){
+  const r=rows[a.i];
+  if(kind&&kind!==r.kind||map&&!r.maps.includes(Number(map)))continue;
+  const ids=a.ids.filter(k=>!zone||k[0]===zone);
+  if(zone&&!ids.length)continue;
+  if(!terms.every(t=>/^[a-i]\/[0-9]+\/[0-9]+$/.test(t)?ids.includes(t.toUpperCase()):a.words.includes(t)))continue;
+  if(scope==="planned"&&!ids.length||scope==="unplanned"&&ids.length||
+     scope==="absent"&&!r.missing||scope==="event"&&!r.events.length)continue;
+  if(scope==="seen"||/^[A-Z]/.test(scope)){
+   if(!a.results.size||!ids.some(k=>samples(k).some(s=>scope==="seen"||s[2]===scope)))continue;
+  }
+  matches.push(a.i);
+ }
+ let chosen=matches.indexOf(wanted);
+ if(chosen<0&&q.trim()&&start===0)chosen=matches.findIndex(i=>rows[i].path===q.trim().toLowerCase());
+ position=chosen>=0?Math.floor(chosen/limit)*limit:Math.min(start,Math.max(0,Math.floor((matches.length-1)/limit)*limit));
+ selected=matches[chosen>=0?chosen:position]??-1;
+ for(const el of by("zones").children)el.setAttribute("aria-pressed",String(el.dataset.zone===zone));
+ by("total").textContent="Найдено "+num(matches.length);
+ render();
+}
+function render(){
+ const list=by("results");
+ list.replaceChildren();list.scrollTop=0;
+ by("prev").disabled=position===0;
+ by("next").disabled=position+limit>=matches.length;
+ by("index").textContent=(matches.length?1+position/limit:0)+" / "+Math.ceil(matches.length/limit);
+ if(!matches.length)add(list,"p","Уточните запрос или сбросьте фильтры.","empty");
+ for(const i of matches.slice(position,position+limit)){
+  const r=rows[i],tag=r.missing?"нет файла":r.targets.length?r.targets.map(a=>a[0]).join(" · "):"вне сцен";
+  const item=button(list,r.path,()=>{selected=i;inspect();if(matchMedia("(max-width:740px)").matches)by("info").focus()},"row");
+  item.dataset.index=i;
+  add(item,"small",[r.kind,tag,...dataset[i].results,r.events.length?"есть журнал":""].filter(Boolean).join("  ·  "));
+ }
+ inspect();
+}
+function copyLines(box,lines){
+ const pre=add(box,"pre",lines);
+ const b=button(box,"Копировать",async()=>{
+  try{await navigator.clipboard.writeText(lines);b.textContent="Скопировано"}
+  catch{
+   const range=document.createRange(),sel=window.getSelection();
+   range.selectNodeContents(pre);sel.removeAllRanges();sel.addRange(range);
+   b.textContent="Текст выделен · Ctrl+C";
+  }
+ },"copy");
+}
+function inspect(){
+ const box=by("info");
+ for(const el of by("results").querySelectorAll(".row"))el.setAttribute("aria-current",String(Number(el.dataset.index)===selected));
+ box.replaceChildren();box.scrollTop=0;
+ if(historyStack.length)button(box,"← Назад к выборке",()=>restore(historyStack.pop())).id="back";
+ if(selected<0){add(box,"p","Нет выбранного ресурса.","empty");return}
+ const r=rows[selected];
+ const meta=add(box,"div","","wrap");
+ chip(meta,r.kind,"green");if(r.family&&r.family!==r.kind)chip(meta,r.family);
+ if(r.missing)chip(meta,"MISSING","red");
+ add(box,"h2",r.path);
+ add(box,"p",[r.pack,r.source].filter(Boolean).join("  /  ")||"Виртуальная запись","dim");
+ if(r.maps.length){
+  add(box,"h3","Карты · "+r.maps.length);
+  const links=add(box,"div","","group");
+  for(const key of r.maps)button(links,prettyMap(maps[key]),()=>{
+   historyStack.push(selection());
+   fields.forEach(el=>el.value="");zone="";by("map").value=key;filter(0,selected);
+  });
+ }
+ if(r.events.length){
+  add(box,"h3","События в журналах");
+  for(const [map,stage,mode,count] of r.events)add(box,"div",[prettyMap(map),stage,mode,"×"+num(count)].filter(Boolean).join(" · "),"dim");
+ }
+ if(r.refs.length){
+  const fold=add(box,"details");
+  add(fold,"summary","Зависимости · "+r.refs.length);
+  fold.ontoggle=()=>{
+   if(!fold.open||fold.children.length>1)return;
+   const links=add(fold,"div","","group");
+   for(const i of r.refs)button(links,rows[i].path,()=>visit(i));
+  };
+ }
+ add(box,"hr");
+ if(!r.targets.length){
+  add(box,"p","Сценария на полигоне пока нет.");
+  if(r.reason)add(box,"p",r.reason,"dim");
+  return;
+ }
+ if(r.kind==="inline"||r.kind==="bsp"){
+  add(box,"p","Открывайте встроенную геометрию в её родной карте. В PowerShell укажите каталоги сборки ($Port), игры ($Game) и нового отчёта ($Out).","dim");
+ }else{
+  add(box,"p","Сначала откройте spmap render_test. Затем введите команды по одной в консоли игры.","dim");
+ }
+ const targetList=r.targets.slice().sort((a,b)=>Number(b[0][0]===zone)-Number(a[0][0]===zone));
+ for(const [ref,mode,commands,link,model,clip] of targetList){
+  const title=add(box,"h3","","wrap");chip(title,ref,(!zone||zone===ref[0])?"green":"");add(title,"span",mode);
+  const binding=[link,model,clip].filter(Boolean);
+  if(binding.length)add(box,"p",binding.join(" · "),"dim");
+  if(commands)copyLines(box,commands);
+  else add(box,"p","Этот объект нельзя открыть в доступной SP-карте.","dim");
+  const shots=samples(ref);
+  if(!shots.length){add(box,"p","Снимков в подключённых сериях нет.","dim");continue}
+  for(const [run,code,status,flags] of shots){
+   const line=add(box,"div","","group");
+   chip(line,status,["PASS","VERIFIED"].includes(status)?"green":["MISSING","BROKEN"].includes(status)?"red":"amber");
+   add(line,"span",run+" · "+code,"dim");
+   if(flags.length)add(box,"p",flags.join(" · "),"dim");
+  }
+ }
+}
+by("about").textContent=[num(rows.length)+" ресурсов",counts.packs+" PK3",num(counts.cases)+" сценариев",
+ num(counts.pages)+" страниц","снимки для "+num(counts.observed)+" мест","без файла в PK3 · "+counts.missing].join("   /   ");
+for(const value of [...new Set(rows.map(r=>r.kind))].sort())add(by("type"),"option",value).value=value;
+maps.forEach((value,i)=>add(by("map"),"option",prettyMap(value)).value=i);
+for(const [i,name] of targetNames.entries()){
+ const key=i?name[0]:"";
+ const el=button(by("zones"),name,()=>{zone=zone===key?"":key;filter()});
+ el.dataset.zone=key;
+}
+fields.forEach(el=>el.addEventListener("input",()=>filter()));
+by("clear").onclick=()=>restore(null);
+by("prev").onclick=()=>{position=Math.max(0,position-limit);selected=matches[position];render()};
+by("next").onclick=()=>{position+=limit;selected=matches[position];render()};
+filter();
+</script>
+</html>

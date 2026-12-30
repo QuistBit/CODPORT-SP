@@ -1,0 +1,1916 @@
+[
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_compare.c\r\ngsc_fixture.c\r\ngsc_session.c\r\ngsc_native_imports.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_value_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_storage_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_frame_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "xanim_clock_test.c\r\nC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\cod1_actor_clock_ranges46.h(22): warning C4090: \"\u0444\u0443\u043d\u043a\u0446\u0438\u044f\": \u0440\u0430\u0437\u043d\u044b\u0435 \u043a\u0432\u0430\u043b\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u044b \"const\"\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "xanim_pose_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_float_query_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_eye_query_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "dobj_bone_query_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.6506 p95_ms=0.9290 max_ms=4.2886\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0676 p95_ms=0.1078 max_ms=0.3717\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0872 p95_ms=0.1200 max_ms=0.3998\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.5398 p95_ms=0.7311 max_ms=0.8981\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.5576 p95_ms=1.1825 max_ms=2.2303\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0779 p95_ms=0.1130 max_ms=0.1611\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0755 p95_ms=0.1398 max_ms=0.4294\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.6631 p95_ms=0.8316 max_ms=1.3338\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12524,\"query_memset_bytes\":10888648,\"frame_zero_bytes\":10401168,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12524,\"query_memset_bytes\":10888648,\"frame_zero_bytes\":10401168,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12524,\"query_memset_bytes\":10888648,\"frame_zero_bytes\":10401168,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12524,\"query_memset_bytes\":10888648,\"frame_zero_bytes\":10401168,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\r\nTRACE route=0 callbacks=6 sequence=FCFCFCSFCFCrFC\r\nTRACE route=1 callbacks=5 sequence=FCFCTFCFCrFC\r\nTRACE route=2 callbacks=6 sequence=FCFCFCUFCFCrFC\r\nPASS actor eye query functional_cases=834 retained_allocations=0\r\nEYE_COUNTERS {\"allocations\":822,\"frees\":819,\"allocated_bytes\":13516776,\"live\":0,\"memcpy_bytes\":13550756,\"scope_checks\":8693,\"fences\":3764,\"buffer_checks\":11100,\"lease_checks\":10154,\"current_callbacks\":3707,\"face_matrix\":239,\"turret_matrix\":239,\"unmounted_matrix\":238,\"angle_conversions\":0,\"prepare_calls\":4,\"fallback_calls\":2}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\r\nTRACE route=0 callbacks=6 sequence=FCFCFCSFCFCrFC\r\nTRACE route=1 callbacks=5 sequence=FCFCTFCFCrFC\r\nTRACE route=2 callbacks=6 sequence=FCFCFCUFCFCrFC\r\nPASS actor eye query functional_cases=834 retained_allocations=0\r\nEYE_COUNTERS {\"allocations\":822,\"frees\":819,\"allocated_bytes\":13516776,\"live\":0,\"memcpy_bytes\":13550756,\"scope_checks\":8693,\"fences\":3764,\"buffer_checks\":11100,\"lease_checks\":10154,\"current_callbacks\":3707,\"face_matrix\":239,\"turret_matrix\":239,\"unmounted_matrix\":238,\"angle_conversions\":0,\"prepare_calls\":4,\"fallback_calls\":2}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\r\nTRACE route=0 callbacks=6 sequence=FCFCFCSFCFCrFC\r\nTRACE route=1 callbacks=5 sequence=FCFCTFCFCrFC\r\nTRACE route=2 callbacks=6 sequence=FCFCFCUFCFCrFC\r\nPASS actor eye query functional_cases=834 retained_allocations=0\r\nEYE_COUNTERS {\"allocations\":822,\"frees\":819,\"allocated_bytes\":13516776,\"live\":0,\"memcpy_bytes\":13550756,\"scope_checks\":8693,\"fences\":3764,\"buffer_checks\":11100,\"lease_checks\":10154,\"current_callbacks\":3707,\"face_matrix\":239,\"turret_matrix\":239,\"unmounted_matrix\":238,\"angle_conversions\":0,\"prepare_calls\":4,\"fallback_calls\":2}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\r\nTRACE route=0 callbacks=6 sequence=FCFCFCSFCFCrFC\r\nTRACE route=1 callbacks=5 sequence=FCFCTFCFCrFC\r\nTRACE route=2 callbacks=6 sequence=FCFCFCUFCFCrFC\r\nPASS actor eye query functional_cases=834 retained_allocations=0\r\nEYE_COUNTERS {\"allocations\":822,\"frees\":819,\"allocated_bytes\":13516776,\"live\":0,\"memcpy_bytes\":13550756,\"scope_checks\":8693,\"fences\":3764,\"buffer_checks\":11100,\"lease_checks\":10154,\"current_callbacks\":3707,\"face_matrix\":239,\"turret_matrix\":239,\"unmounted_matrix\":238,\"angle_conversions\":0,\"prepare_calls\":4,\"fallback_calls\":2}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "provider-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_bone_provider_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "provider-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=225 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":210,\"cache_lookups\":206,\"cache_resets\":37,\"plans\":206,\"planned_rows\":375,\"samples\":136,\"sampled_rows\":369,\"builds\":135,\"built_rows\":363,\"binding_allocations\":6,\"allocation_failures\":1,\"group_input_memcpy_bytes\":15120,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "provider-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=225 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":210,\"cache_lookups\":206,\"cache_resets\":37,\"plans\":206,\"planned_rows\":375,\"samples\":136,\"sampled_rows\":369,\"builds\":135,\"built_rows\":363,\"binding_allocations\":6,\"allocation_failures\":1,\"group_input_memcpy_bytes\":15120,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "provider-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=225 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":210,\"cache_lookups\":206,\"cache_resets\":37,\"plans\":206,\"planned_rows\":375,\"samples\":136,\"sampled_rows\":369,\"builds\":135,\"built_rows\":363,\"binding_allocations\":6,\"allocation_failures\":1,\"group_input_memcpy_bytes\":15120,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "provider-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=225 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":210,\"cache_lookups\":206,\"cache_resets\":37,\"plans\":206,\"planned_rows\":375,\"samples\":136,\"sampled_rows\":369,\"builds\":135,\"built_rows\":363,\"binding_allocations\":6,\"allocation_failures\":1,\"group_input_memcpy_bytes\":15120,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "asan.json",
+    "phase": "compile",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_bone_provider_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "asan.json",
+    "phase": "run",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=225 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":210,\"cache_lookups\":206,\"cache_resets\":37,\"plans\":206,\"planned_rows\":375,\"samples\":136,\"sampled_rows\":369,\"builds\":135,\"built_rows\":363,\"binding_allocations\":6,\"allocation_failures\":1,\"group_input_memcpy_bytes\":15120,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":3,\"mode\":0,\"checksum\":656023456173494816}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":1,\"checksum\":2791609554609945664}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":2,\"checksum\":3731696628391169088}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":4,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":5,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":5,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":4,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":2,\"checksum\":3731696628391169088}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":1,\"checksum\":2791609554609945664}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":3,\"mode\":0,\"checksum\":656023456173494816}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":3,\"mode\":0,\"checksum\":656023456173494816}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":1,\"checksum\":2791609554609945664}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":2,\"checksum\":3731696628391169088}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":4,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":5,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":5,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":4,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":2,\"checksum\":3731696628391169088}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":1,\"checksum\":2791609554609945664}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":3,\"mode\":0,\"checksum\":656023456173494816}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":3,\"mode\":0,\"checksum\":656023456173494816}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":1,\"checksum\":2791609554609945664}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":2,\"checksum\":3731696628391169088}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":4,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":5,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":5,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":4,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":2,\"checksum\":3731696628391169088}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":1,\"checksum\":2791609554609945664}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":3,\"mode\":0,\"checksum\":656023456173494816}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":3,\"mode\":0,\"checksum\":656023456173494816}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":1,\"checksum\":2791609554609945664}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":2,\"checksum\":3731696628391169088}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":4,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":5,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":5,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":5,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":2,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":4,\"mode\":1,\"checksum\":9811413721142499968}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":4,\"mode\":0,\"checksum\":5127313302964771392}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":2,\"checksum\":3731696628391169088}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":8000,\"provider\":3,\"mode\":1,\"checksum\":2791609554609945664}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":500000,\"provider\":3,\"mode\":0,\"checksum\":656023456173494816}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":0,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "unmounted",
+    "mode": "warm",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":3,\"mode\":0,\"checksum\":2423846654789568506}\r\nBONE_COUNTERS {\"queries\":10,\"cache_lookups\":10,\"cache_resets\":1,\"plans\":10,\"planned_rows\":6,\"samples\":1,\"sampled_rows\":6,\"builds\":1,\"built_rows\":6,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":560,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "unmounted",
+    "mode": "cold",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":3,\"mode\":1,\"checksum\":11208660200293342198}\r\nBONE_COUNTERS {\"queries\":10,\"cache_lookups\":10,\"cache_resets\":10,\"plans\":10,\"planned_rows\":60,\"samples\":10,\"sampled_rows\":60,\"builds\":10,\"built_rows\":60,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":5600,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "unmounted",
+    "mode": "dense",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":3,\"mode\":2,\"checksum\":2423846654789568506}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "dismount",
+    "mode": "warm",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":4,\"mode\":0,\"checksum\":11236032829224239604}\r\nBONE_COUNTERS {\"queries\":10,\"cache_lookups\":10,\"cache_resets\":1,\"plans\":10,\"planned_rows\":6,\"samples\":1,\"sampled_rows\":6,\"builds\":1,\"built_rows\":6,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":560,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "dismount",
+    "mode": "cold",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":4,\"mode\":1,\"checksum\":11236032829224239604}\r\nBONE_COUNTERS {\"queries\":10,\"cache_lookups\":10,\"cache_resets\":10,\"plans\":10,\"planned_rows\":60,\"samples\":10,\"sampled_rows\":60,\"builds\":10,\"built_rows\":60,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":5600,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "dismount",
+    "mode": "dense",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":4,\"mode\":2,\"checksum\":11236032829224239604}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "mounted",
+    "mode": "warm",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":5,\"mode\":0,\"checksum\":11236032829224239604}\r\nBONE_COUNTERS {\"queries\":10,\"cache_lookups\":10,\"cache_resets\":1,\"plans\":10,\"planned_rows\":6,\"samples\":1,\"sampled_rows\":6,\"builds\":1,\"built_rows\":6,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":560,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "mounted",
+    "mode": "cold",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":5,\"mode\":1,\"checksum\":11236032829224239604}\r\nBONE_COUNTERS {\"queries\":10,\"cache_lookups\":10,\"cache_resets\":10,\"plans\":10,\"planned_rows\":60,\"samples\":10,\"sampled_rows\":60,\"builds\":10,\"built_rows\":60,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":5600,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "query-counts.json",
+    "provider": "mounted",
+    "mode": "dense",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nBONE_BENCHMARK {\"iterations\":10,\"provider\":5,\"mode\":2,\"checksum\":11236032829224239604}\r\nBONE_COUNTERS {\"queries\":0,\"cache_lookups\":0,\"cache_resets\":0,\"plans\":0,\"planned_rows\":0,\"samples\":0,\"sampled_rows\":0,\"builds\":0,\"built_rows\":0,\"binding_allocations\":1,\"allocation_failures\":0,\"group_input_memcpy_bytes\":0,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  }
+]

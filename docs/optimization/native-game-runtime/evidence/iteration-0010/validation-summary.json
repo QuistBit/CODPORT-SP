@@ -1,0 +1,109 @@
+{
+  "status": "passed",
+  "positive_functional_runs": 80,
+  "suite_sets": {
+    "components": [
+      15,
+      64
+    ],
+    "without-assets": [
+      13,
+      14
+    ],
+    "optimized-python": [
+      2,
+      2
+    ]
+  },
+  "compiled_binary_records": 32,
+  "dependency_manifests": 20,
+  "asset_dependency_manifests": 6,
+  "generator_manifests": 26,
+  "raw_log_pairs": 126,
+  "negative_cases": 8,
+  "private_directories_removed": 6,
+  "performance_candidate": false,
+  "full_game_acceptance": false,
+  "original_suite_diagnostics": [
+    {
+      "report": "components",
+      "suite": "dobj-bone-witness",
+      "round": 1,
+      "cpu_seconds": 0.046875,
+      "wall_seconds": 0.06569179997313768,
+      "peak_working_set_bytes": 5918720
+    },
+    {
+      "report": "components",
+      "suite": "dobj-bone-witness",
+      "round": 2,
+      "cpu_seconds": 0.03125,
+      "wall_seconds": 0.03320840001106262,
+      "peak_working_set_bytes": 5472256
+    },
+    {
+      "report": "components",
+      "suite": "dobj-bone-witness",
+      "round": 3,
+      "cpu_seconds": 0.015625,
+      "wall_seconds": 0.03878539998549968,
+      "peak_working_set_bytes": 5468160
+    },
+    {
+      "report": "components",
+      "suite": "dobj-bone-witness",
+      "round": 4,
+      "cpu_seconds": 0.015625,
+      "wall_seconds": 0.0347733999369666,
+      "peak_working_set_bytes": 5472256
+    },
+    {
+      "report": "components",
+      "suite": "dobj-group-provider",
+      "round": 1,
+      "cpu_seconds": 0.125,
+      "wall_seconds": 0.1409276999766007,
+      "peak_working_set_bytes": 12152832
+    },
+    {
+      "report": "components",
+      "suite": "dobj-group-provider",
+      "round": 2,
+      "cpu_seconds": 0.09375,
+      "wall_seconds": 0.11081689991988242,
+      "peak_working_set_bytes": 12156928
+    },
+    {
+      "report": "components",
+      "suite": "dobj-group-provider",
+      "round": 3,
+      "cpu_seconds": 0.109375,
+      "wall_seconds": 0.1180798999266699,
+      "peak_working_set_bytes": 12156928
+    },
+    {
+      "report": "components",
+      "suite": "dobj-group-provider",
+      "round": 4,
+      "cpu_seconds": 0.15625,
+      "wall_seconds": 0.16219220007769763,
+      "peak_working_set_bytes": 12152832
+    },
+    {
+      "report": "optimized-python",
+      "suite": "dobj-bone-witness",
+      "round": 1,
+      "cpu_seconds": 0.03125,
+      "wall_seconds": 0.056154999998398125,
+      "peak_working_set_bytes": 5922816
+    },
+    {
+      "report": "optimized-python",
+      "suite": "dobj-group-provider",
+      "round": 1,
+      "cpu_seconds": 0.125,
+      "wall_seconds": 0.13776870002038777,
+      "peak_working_set_bytes": 12156928
+    }
+  ]
+}

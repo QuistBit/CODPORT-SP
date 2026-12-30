@@ -73,6 +73,26 @@ void G_Cod1ActorBootstrapDeleteFail(const cod1ActorDeleteReceipt_t *input) {
     Cod1ActorDeleteRecord *record=Cod1ActorDeleteFind(input);
     if(record&&record->state!=COD1_ACTOR_DELETE_RETIRED)record->state=COD1_ACTOR_DELETE_FAILED;
 }
+/* A caller can close responsibility for the original actor, never acquire a
+ * replacement lease. Check the original free state until the caller consumes
+ * the tombstone. The catalog retains the committed row across later reuse. */
+int G_Cod1ActorBootstrapReadCommittedDelete(const GscEntityRef *ref,uint64_t mapReceipt,
+                                            cod1ActorDeleteReceipt_t *out) {
+    uint32_t i;
+    if(!ref||!out||Cod1ActorPrefixPrivate(ref,sizeof(*ref))||
+       Cod1ActorPrefixPrivate(out,sizeof(*out))||Cod1AiOverlap(ref,sizeof(*ref),out,sizeof(*out))||
+       !Cod1ActorPrefixHeaderCurrent(mapReceipt)||!cod1ActorPrefix.selected||
+       !cod1ActorPrefix.runComplete||cod1ActorPrefixBusy||
+       ref->epoch!=cod1ActorPrefix.epoch||cod1ActorPrefix.placedRows>COD1_ACTOR_CAPACITY)return 0;
+    for(i=0;i<cod1ActorPrefix.placedRows;++i) {
+        const cod1ActorBootstrapRow_t *row=&cod1ActorPrefix.rows[i];
+        if(!Cod1AiRefEqual(ref,&row->entity))continue;
+        if(!Cod1ActorDeleteAuthorized(i)||!G_Cod1EntityDeleteRetiredIdentity(ref,&row->lease))return 0;
+        *out=cod1ActorDeletes[i].receipt;
+        return 1;
+    }
+    return 0;
+}
 int G_Cod1ActorBootstrapDeleteRead(cod1ActorDeleteSnapshot_t *out,char *error,size_t size) {
     cod1ActorDeleteSnapshot_t copy;uint32_t i;
     if(!out||Cod1ActorPrefixPrivate(out,sizeof(*out))||Cod1ActorPrefixPrivate(error,size)||

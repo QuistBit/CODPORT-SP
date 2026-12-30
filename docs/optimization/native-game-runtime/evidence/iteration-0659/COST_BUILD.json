@@ -1,0 +1,88 @@
+{
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/Ob2",
+    "/Oy-",
+    "/MT",
+    "/GS",
+    "/Gy",
+    "/fp:precise",
+    "/W3",
+    "/TC",
+    "/std:c11",
+    "/DWIN32",
+    "/DNDEBUG",
+    "/D_WINDOWS",
+    "/D_CRT_SECURE_NO_WARNINGS",
+    "/DGAMEDLL",
+    "/DCOD1_WATER_RUNTIME_R50=1",
+    "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+    "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+    "/DCOD1_DIRECT_FOG_WIP=1",
+    "/DCOD1_STAGE_BACKEND_INFRA=1",
+    "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+    "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+    "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+    "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+    "/DCOD1_GSC_TEST_WIP=1",
+    "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+    "/GL",
+    "/Isrc/game"
+  ],
+  "mode": "bench",
+  "src_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "steps": {
+    "bench": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1457,
+            "sha256": "37142b7c5cfff0f8285ae4bf546c18c625d0a212f120372cf2e5b8feb16605ec"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "bench.exe": {
+            "bytes": 168448,
+            "sha256": "00e35a323dd8a78f3b3041485d36d2eed5f900b9ef17b7e11aec6902f8997461"
+          },
+          "bench.log": {
+            "bytes": 82,
+            "sha256": "90934eb8ddfe40f3f95182d1e26178d407b3a1d9015ea654821d14a70a60d872"
+          },
+          "bench.obj": {
+            "bytes": 295633,
+            "sha256": "052ef7e7f5da92380428f2e5b04dbdeddb5c031a93f336e483d36313d4013640"
+          },
+          "bench.rsp": {
+            "bytes": 2632,
+            "sha256": "0606ecd33f986d9b42f84548bf54ad7793c94515f057796c42e8a291129345d5"
+          }
+        }
+      },
+      "warnings": []
+    }
+  },
+  "workload": {
+    "bytes": 3487,
+    "sha256": "0a8abc706b3f5f52dacffe244275b0082c679ae056c4b38758f07f89c1400cdf"
+  }
+}

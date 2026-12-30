@@ -35,6 +35,9 @@ void SV_FinishFrameSlice(void);
 
 #include "sv_cod1_shared_api.h"
 #include "../game/bg_cod1_lean.h"
+#include "../game/bg_cod1_vehicle_compass14.h"
+#include "../game/bg_cod1_script_entity.h"
+int SV_Cod1CopyScriptPose(const sharedEntity_t *, entityState_t *, int);
 
 
 qboolean SV_Cod1UnmountedSnapshotCurrent(const sharedEntity_t *ent);
@@ -229,8 +232,8 @@ void SV_UpdateServerCommandsToClient( client_t *client, msg_t *msg ) {
 		i++;
 		MSG_WriteByte( msg, svc_serverCommand );
 		MSG_WriteLong( msg, i );
-		//MSG_WriteString( msg, client->reliableCommands[ i & (MAX_RELIABLE_COMMANDS-1) ] );
-		MSG_WriteString( msg, SV_GetReliableCommand( client, i & ( MAX_RELIABLE_COMMANDS - 1 ) ) );
+		//MSG_WriteString( msg, client->reliableCommands[ i & (MAX_SERVER_COMMANDS-1) ] );
+		MSG_WriteString( msg, SV_GetReliableCommand( client, i & ( MAX_SERVER_COMMANDS - 1 ) ) );
 	}
 	/* Serialization is not send admission.  The complete checked sender
 	 * commits reliableSent only after mandatory payload and EOF fit. */
@@ -250,7 +253,31 @@ Build a client snapshot structure
 typedef struct {
 	int numSnapshotEntities;
 	int snapshotEntities[MAX_SNAPSHOT_ENTITIES];
+    int hiddenTanks[C1VCM14_COUNT],tankCount;
 } snapshotEntityNumbers_t;
+
+/* GAME 12CF6/3F1E0 cycles by entity number, sending one distant
+ * marker per update. Each local snapshot owns its outgoing copy. */
+static void SV_Cod1TankMarker(const snapshotEntityNumbers_t *list,playerState_t *ps,const float eye[3]){
+    static int sequence,last=-1;
+    int i,start=0;
+    if(sequence!=sv.serverId){sequence=sv.serverId;last=-1;}
+    C1VCM14_Write(ps,0);
+    if(!list->tankCount){last=-1;return;}
+    while(start<list->tankCount&&list->hiddenTanks[start]<=last)start++;
+    for(i=0;i<list->tankCount;i++){
+        int n=list->hiddenTanks[(start+i)%list->tankCount];
+        sharedEntity_t *ent=SV_GentityNum(n);
+        int slot=C1VCM14_Slot(&ent->s);
+        uint32_t word;
+        if(slot<0||!ent->r.linked||(ent->r.svFlags&SVF_NOCLIENT)||
+           (sv.svEntities[n].snapshotCounter==sv.snapshotCounter&&!(ent->s.eFlags&EF_NODRAW)))continue;
+        word=C1VCM14_Pack((unsigned)slot,eye,ent->r.currentOrigin,ent->r.currentAngles[YAW]);
+        if(!word)continue;
+        C1VCM14_Write(ps,word);last=n;return;
+    }
+    last=-1;
+}
 
 /*
 =======================
@@ -312,6 +339,7 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
 	int clientarea, clientcluster;
 	int leafnum;
 	int c_fullsend;
+	qboolean cod1Local;
 	byte    *clientpvs;
 	byte    *bitvector;
 
@@ -332,6 +360,7 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
 	clientpvs = CM_ClusterPVS( clientcluster );
 
 	c_fullsend = 0;
+	cod1Local = localClient && sv_gametype->integer == GT_SINGLE_PLAYER && CM_HasV59();
 
 	playerEnt = SV_GentityNum( frame->ps.clientNum );
 
@@ -385,6 +414,16 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
 
 		// broadcast entities are always sent
 		if ( ent->r.svFlags & SVF_BROADCAST ) {
+			SV_AddEntToSnapshot( svEnt, ent, eNums );
+			continue;
+		}
+
+		/* CoD SP 44D709..44D716 admits a linked entity with zero clusters
+		 * before either area or PVS lookup. A box can touch only leaves
+		 * with cluster -1 (44DE91), including above the playable world.
+		 * Preserve the separate legacy portal and visibility dummy paths. */
+		if ( cod1Local && !svEnt->numClusters &&
+			 !( ent->r.svFlags & ( SVF_PORTAL | SVF_VISDUMMY | SVF_VISDUMMY_MULTIPLE ) ) ) {
 			SV_AddEntToSnapshot( svEnt, ent, eNums );
 			continue;
 		}
@@ -509,6 +548,11 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_t *fra
 		continue;
 
 notVisible:
+        /* Use the actual snapshot visibility decision, including portal
+         * reachability. Never force the model into the visible set. */
+        if(!portal&&sv_gametype->integer==GT_SINGLE_PLAYER&&
+           eNums->tankCount<C1VCM14_COUNT&&C1VCM14_Slot(&ent->s)>=0)
+            eNums->hiddenTanks[eNums->tankCount++]=e;
 
 		// Ridah, if this entity has changed events, then send it regardless of whether we can see it or not
 		// DHM - Nerve :: not in multiplayer please
@@ -582,6 +626,7 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 
 	// clear everything in this snapshot
 	entityNumbers.numSnapshotEntities = 0;
+    entityNumbers.tankCount=0;
 	memset( frame->areabits, 0, sizeof( frame->areabits ) );
 	/* GAME init can unbind gentity while a full restart keeps client frames.
 	 * No old ring/player data may escape in the inactive pre-Begin snapshot.
@@ -627,6 +672,19 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	}
 //----(SA)	end
 
+    /* Follow the same generation of the local diagnostic eye used by CGAME.
+     * Keep area bits, cluster PVS and the regular snapshot filters intact. */
+    if (client->netchan.remoteAddress.type==NA_LOOPBACK) {
+        extern int SV_RenderBspActive(void);
+        if (SV_RenderBspActive()) {
+            int serial;
+            vec3_t eye;
+            if (sscanf(Cvar_VariableString("rt_bspView"),"%d %f %f %f",&serial,
+                       &eye[0],&eye[1],&eye[2])==4 && serial>0 &&
+                serial==Cvar_VariableIntegerValue("rt_serial")) VectorCopy(eye,org);
+        }
+    }
+
 	// add all the entities directly visible to the eye, which
 	// may include portal entities that merge other viewpoints
 	SV_AddEntitiesVisibleFromPoint( org, frame, &entityNumbers, qfalse, client->netchan.remoteAddress.type == NA_LOOPBACK );
@@ -638,6 +696,9 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 	// of an entity being included twice.
 	qsort( entityNumbers.snapshotEntities, entityNumbers.numSnapshotEntities,
 		   sizeof( entityNumbers.snapshotEntities[0] ), SV_QsortEntityNumbers );
+
+    if(sv_gametype->integer==GT_SINGLE_PLAYER&&client==svs.clients)
+        SV_Cod1TankMarker(&entityNumbers,&frame->ps,org);
 
 	// now that all viewpoint's areabits have been OR'd together, invert
 	// all of them to make it a mask vector, which is what the renderer wants
@@ -652,6 +713,16 @@ static void SV_BuildClientSnapshot( client_t *client ) {
 		ent = SV_GentityNum( entityNumbers.snapshotEntities[i] );
 		state = &svs.snapshotEntities[svs.nextSnapshotEntities % svs.numSnapshotEntities];
 		*state = ent->s;
+        if (client->netchan.remoteAddress.type == NA_LOOPBACK &&
+            state->eType == ET_GENERAL && (state->density == COD1_SCRIPT_MODEL_NET_MARKER ||
+                                           state->density == COD1_VEHICLE_NET_MARKER) &&
+            SV_Cod1CopyScriptPose(ent, state, svs.time) < 0) {
+            static int lastWarning;
+            if (!lastWarning || svs.time < lastWarning || svs.time - lastWarning >= 1000) {
+                lastWarning = svs.time;
+                Com_DPrintf("[script_pose] unavailable snapshot bank for entity %d\n", state->number);
+            }
+        }
 		svs.nextSnapshotEntities++;
 		// this should never hit, map should always be restarted first in SV_Frame
 		if ( svs.nextSnapshotEntities >= 0x7FFFFFFE ) {
@@ -779,7 +850,27 @@ Also called by SV_FinalMessage
 
 =======================
 */
+#include "sv_cod1_render_snapshot.inc"
+#include "sv_cod1_script_trace.inc"
+
+/* Match the logical state accepted by netchan, including an unchanged
+ * resting item. The renderer range has a different one-second throttle. */
+static void SV_ActorDropSnapshot(const clientSnapshot_t *frame,int seq) {
+    int i;
+    for(i=0;i<frame->num_entities;++i){
+        const entityState_t *s=svs.snapshotEntities+(frame->first_entity+i)%svs.numSnapshotEntities;
+        if(s->eType!=ET_ITEM || s->number<MAX_CLIENTS || s->number>=ENTITYNUM_MAX_NORMAL)continue;
+        Com_Printf("[ABDrop] stage=server tick=%d seq=%d ent=%d item=%d model=%d marked=%d "
+                   "visible=%d start=%d move=%d still=%d xyz=%.3f,%.3f,%.3f\n",
+                   svs.time,seq,s->number,s->modelindex,s->modelindex2,s->otherEntityNum2,
+                   !(s->eFlags&EF_NODRAW),s->pos.trTime,s->pos.trType,
+                   s->pos.trType==TR_STATIONARY&&s->apos.trType==TR_STATIONARY,
+                   s->pos.trBase[0],s->pos.trBase[1],s->pos.trBase[2]);
+    }
+}
 static qboolean SV_TrySendClientSnapshot( client_t *client ) {
+	static cvar_t *rangeTrace;
+	int rangeSequence;
 	byte msg_buf[SV_MESSAGE_BUFFER_SIZE];
 	msg_t msg;
 	svDownloadSend_t downloadSend;
@@ -821,7 +912,22 @@ static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 	}
 
 	SV_WriteDownloadToClient( client, &msg, &downloadSend );
+	if (!rangeTrace) rangeTrace=Cvar_Get("rt_trace","0",CVAR_TEMP);
+	rangeSequence=client->netchan.outgoingSequence;
 	if ( SV_SendMessageToClient( &msg, client ) ) {
+		if (rangeTrace && rangeTrace->integer && sv_mapname) {
+            if (rangeTrace->integer==3 && sv_gametype->integer==GT_SINGLE_PLAYER &&
+                client->netchan.remoteAddress.type==NA_LOOPBACK && CM_HasV59()) {
+                SV_ScriptSnapshotTrace(&client->frames[rangeSequence&PACKET_MASK],rangeSequence,msg.cursize);
+            } else if (!Q_stricmp(sv_mapname->string,"render_test") ||
+                !Q_stricmp(sv_mapname->string,Cvar_VariableString("sv_rtMap"))) {
+                SV_RenderTestSnapshot(&client->frames[rangeSequence&PACKET_MASK],rangeSequence);
+            } else if (!Q_stricmp(sv_mapname->string,"actor_benchmark")) {
+                int mode=Cvar_VariableIntegerValue("ab_dropTrace");
+                if(mode==1 || mode==2)
+                    SV_ActorDropSnapshot(&client->frames[rangeSequence&PACKET_MASK],rangeSequence);
+            }
+        }
 		/* File reads and window initialization may persist independently.
 		 * Serialized block/error transmission commits only after admission. */
 		client->downloadXmitBlock = downloadSend.xmitBlock;
@@ -856,6 +962,19 @@ void SV_SendClientSnapshot( client_t *client ) {
 SV_SendClientMessages
 =======================
 */
+extern int NET_LocalServerPacketSlots(void);
+
+/* A local snapshot and its reliable commands are one message. Drain
+ * the remaining fragments up to the actual free space in the loopback
+ * ring. The final zero-length fragment for an exact multiple still
+ * belongs to Netchan_TransmitNextFragment. Publish the pose only once. */
+static void SV_SendLocalFragments(client_t *client) {
+	int slots = NET_LocalServerPacketSlots();
+	while (client->netchan.unsentFragments && slots-- > 0) {
+		SV_Netchan_TransmitNextFragment(&client->netchan);
+	}
+}
+
 qboolean SV_SendClientMessagesForPublish(qboolean capture) {
 	qboolean localSnapshot = qfalse;
 	int i;
@@ -869,6 +988,17 @@ qboolean SV_SendClientMessagesForPublish(qboolean capture) {
 
 		if ( svs.time < c->nextSnapshotTime ) {
 			continue;       // not time yet
+		}
+
+		/* Preserve pacing for remote clients and gamestate delivery.
+		 * Leave the current message intact when local input is full. */
+		if ( i == 0 && c->state == CS_ACTIVE && c->netchan.remoteAddress.type == NA_LOOPBACK ) {
+			if ( !NET_LocalServerPacketSlots() ) continue;
+			if ( c->netchan.unsentFragments ) {
+				SV_SendLocalFragments(c);
+				c->nextSnapshotTime = svs.time - 1;
+				continue;
+			}
 		}
 
 		// send additional message fragments if the last message
@@ -886,6 +1016,7 @@ qboolean SV_SendClientMessagesForPublish(qboolean capture) {
 			int message = c->netchan.outgoingSequence;
 			if ( SV_TrySendClientSnapshot( c ) && i == 0 && c->state == CS_ACTIVE &&
 			     c->netchan.remoteAddress.type == NA_LOOPBACK ) {
+				if ( c->netchan.unsentFragments ) SV_SendLocalFragments(c);
 				localSnapshot = qtrue;
 				SV_LocalClockSigned(message, c->frames[message & PACKET_MASK].ps.commandTime);
 				if (capture) SV_C1SP_Begin(message, svs.time, &c->frames[message & PACKET_MASK]);

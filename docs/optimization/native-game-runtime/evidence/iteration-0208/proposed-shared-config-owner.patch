@@ -1,0 +1,21 @@
+diff --git a/src/qcommon/cod1_user_config_owner.h b/src/qcommon/cod1_user_config_owner.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2950f662478524691a4af627322185cc833e5b9c
+--- /dev/null
++++ b/src/qcommon/cod1_user_config_owner.h
+@@ -0,0 +1,15 @@
++/* Original automatic user-config owner with read-only legacy migration.
++ * Both common startup and FS restart use the current VFS, after it is ready.
++ * Existing safe-mode/recommendation policy is deliberately outside this leaf.
++ */
++#ifndef COD1_USER_CONFIG_OWNER_H
++#define COD1_USER_CONFIG_OWNER_H
++#define C1_USER_CONFIG_NAME "config.cfg"
++static void C1_QueueUserConfig(void) {
++    /* A present empty native file is authoritative. Never overwrite or merge
++     * legacy files; future automatic writes use only the native basename. */
++    if(FS_ReadFile(C1_USER_CONFIG_NAME,NULL)<0&&FS_ReadFile("wolfconfig.cfg",NULL)>=0)
++        Cbuf_AddText("exec wolfconfig.cfg\n");
++    else Cbuf_AddText("exec config.cfg\n");
++}
++#endif

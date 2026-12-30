@@ -1,0 +1,3386 @@
+{
+  "schema": "actor-matched-work-v1",
+  "trial": "move-16-00",
+  "window": [
+    2100,
+    7900
+  ],
+  "period_ms": 200,
+  "offset_ms": 100,
+  "stable": [
+    "statement_enter",
+    "results_wait_event",
+    "queue_choice",
+    "results_sleep",
+    "thread_child_run"
+  ],
+  "before": {
+    "trace": {
+      "bytes": 5990660,
+      "sha256": "527032df15ef01ca2eaa4bb3ce4f1795c047601f3b26fd1464590e10678a718d"
+    },
+    "source": "4039540e1409a2327b29671779e35350419bffb1",
+    "peak": {
+      "n": 29,
+      "metrics": {
+        "clock_bucket_request": {
+          "calls": 115,
+          "units": 115,
+          "repeated": 0
+        },
+        "clock_prepared": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "command_receiver": {
+          "calls": 3693,
+          "units": 0,
+          "repeated": 1115
+        },
+        "controller_call_copy": {
+          "calls": 938,
+          "units": 3061632,
+          "repeated": 0
+        },
+        "controller_fence": {
+          "calls": 938,
+          "units": 0,
+          "repeated": 472
+        },
+        "controller_publish": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "controller_route_direct": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "controller_row_bytes": {
+          "calls": 464,
+          "units": 29696,
+          "repeated": 0
+        },
+        "controller_snap_bytes": {
+          "calls": 464,
+          "units": 14940800,
+          "repeated": 0
+        },
+        "controller_visit": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "face_changes": {
+          "calls": 436,
+          "units": 1000,
+          "repeated": 0
+        },
+        "face_native_steps": {
+          "calls": 581,
+          "units": 581,
+          "repeated": 0
+        },
+        "trace_area_rows": {
+          "calls": 970,
+          "units": 84,
+          "repeated": 0
+        },
+        "dobj_full_bones": {
+          "calls": 464,
+          "units": 52160,
+          "repeated": 0
+        },
+        "tag_cached": {
+          "calls": 435,
+          "units": 435,
+          "repeated": 0
+        },
+        "vfs_names": {
+          "calls": 1200,
+          "units": 1200,
+          "repeated": 0
+        },
+        "vfs_zip_read_bytes": {
+          "calls": 450,
+          "units": 3931725,
+          "repeated": 0
+        },
+        "vfs_zip_replay": {
+          "calls": 450,
+          "units": 450,
+          "repeated": 0
+        },
+        "capsule_shape": {
+          "calls": 914,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_begin": {
+          "calls": 457,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_capture_pass": {
+          "calls": 457,
+          "units": 457,
+          "repeated": 0
+        },
+        "nav_capture_rows": {
+          "calls": 457,
+          "units": 100083,
+          "repeated": 0
+        },
+        "nav_current_pass": {
+          "calls": 1371,
+          "units": 1371,
+          "repeated": 0
+        },
+        "nav_current_rows": {
+          "calls": 1371,
+          "units": 300249,
+          "repeated": 0
+        },
+        "nav_receipt": {
+          "calls": 1371,
+          "units": 0,
+          "repeated": 914
+        },
+        "nav_scope": {
+          "calls": 457,
+          "units": 0,
+          "repeated": 428
+        },
+        "route_retained": {
+          "calls": 460,
+          "units": 460,
+          "repeated": 0
+        },
+        "stop_pool_span": {
+          "calls": 2,
+          "units": 64,
+          "repeated": 0
+        },
+        "sv_full_calls": {
+          "calls": 29,
+          "units": 29,
+          "repeated": 0
+        },
+        "sv_partial_calls": {
+          "calls": 29,
+          "units": 0,
+          "repeated": 0
+        },
+        "sv_sealed_tails": {
+          "calls": 29,
+          "units": 0,
+          "repeated": 0
+        },
+        "vis_candidates": {
+          "calls": 464,
+          "units": 0,
+          "repeated": 0
+        },
+        "vis_pool_rows": {
+          "calls": 464,
+          "units": 16704,
+          "repeated": 0
+        },
+        "snd_cache_absent": {
+          "calls": 375,
+          "units": 375,
+          "repeated": 0
+        },
+        "snd_cache_reparse": {
+          "calls": 75,
+          "units": 75,
+          "repeated": 0
+        },
+        "snd_csv_bytes": {
+          "calls": 450,
+          "units": 45837000,
+          "repeated": 0
+        },
+        "snd_csv_count": {
+          "calls": 75,
+          "units": 450,
+          "repeated": 0
+        },
+        "snd_enter_valid": {
+          "calls": 75,
+          "units": 75,
+          "repeated": 0
+        },
+        "snd_indexed": {
+          "calls": 75,
+          "units": 75,
+          "repeated": 0
+        },
+        "snd_same_alias": {
+          "calls": 75,
+          "units": 0,
+          "repeated": 52
+        },
+        "snd_valid_variants": {
+          "calls": 75,
+          "units": 300,
+          "repeated": 0
+        },
+        "anim_cert_enter": {
+          "calls": 463996,
+          "units": 463996,
+          "repeated": 0
+        },
+        "anim_readonly": {
+          "calls": 41988,
+          "units": 41988,
+          "repeated": 0
+        },
+        "anim_same_reader": {
+          "calls": 41988,
+          "units": 41988,
+          "repeated": 0
+        },
+        "bucket_pass": {
+          "calls": 182,
+          "units": 182,
+          "repeated": 0
+        },
+        "cow_appended": {
+          "calls": 4157,
+          "units": 5391,
+          "repeated": 0
+        },
+        "cow_empty_wait": {
+          "calls": 4157,
+          "units": 1231508,
+          "repeated": 0
+        },
+        "cow_entries": {
+          "calls": 4157,
+          "units": 1867416,
+          "repeated": 0
+        },
+        "cow_events": {
+          "calls": 4157,
+          "units": 0,
+          "repeated": 0
+        },
+        "cow_fields": {
+          "calls": 4157,
+          "units": 4256768,
+          "repeated": 0
+        },
+        "cow_frames": {
+          "calls": 4157,
+          "units": 74921,
+          "repeated": 0
+        },
+        "cow_live": {
+          "calls": 4157,
+          "units": 68102,
+          "repeated": 0
+        },
+        "cow_nodes": {
+          "calls": 4157,
+          "units": 4153,
+          "repeated": 0
+        },
+        "cow_pending": {
+          "calls": 4157,
+          "units": 11022,
+          "repeated": 0
+        },
+        "cow_single_rhs": {
+          "calls": 2846,
+          "units": 2846,
+          "repeated": 0
+        },
+        "cow_task_visit": {
+          "calls": 4157,
+          "units": 1311470,
+          "repeated": 0
+        },
+        "cow_touched": {
+          "calls": 4157,
+          "units": 1818,
+          "repeated": 0
+        },
+        "developer_current": {
+          "calls": 602620,
+          "units": 602620,
+          "repeated": 0
+        },
+        "endon_cancel_span": {
+          "calls": 1323,
+          "units": 417935,
+          "repeated": 0
+        },
+        "endon_cancelled": {
+          "calls": 1760,
+          "units": 1760,
+          "repeated": 0
+        },
+        "entity_cert": {
+          "calls": 432943,
+          "units": 432943,
+          "repeated": 0
+        },
+        "field_dynamic_entity": {
+          "calls": 8923,
+          "units": 8923,
+          "repeated": 0
+        },
+        "field_index_probe": {
+          "calls": 39624,
+          "units": 39624,
+          "repeated": 0
+        },
+        "field_lookup": {
+          "calls": 19920,
+          "units": 19920,
+          "repeated": 0
+        },
+        "frame_classic_bytes": {
+          "calls": 13753,
+          "units": 161955328,
+          "repeated": 0
+        },
+        "gc_containers": {
+          "calls": 870,
+          "units": 121639,
+          "repeated": 0
+        },
+        "gc_empty_wait": {
+          "calls": 870,
+          "units": 258861,
+          "repeated": 0
+        },
+        "gc_entries": {
+          "calls": 870,
+          "units": 389107,
+          "repeated": 0
+        },
+        "gc_entries_removed": {
+          "calls": 475,
+          "units": 5387,
+          "repeated": 0
+        },
+        "gc_events": {
+          "calls": 870,
+          "units": 0,
+          "repeated": 0
+        },
+        "gc_fields": {
+          "calls": 870,
+          "units": 890880,
+          "repeated": 0
+        },
+        "gc_frames": {
+          "calls": 870,
+          "units": 14585,
+          "repeated": 0
+        },
+        "gc_full": {
+          "calls": 870,
+          "units": 870,
+          "repeated": 0
+        },
+        "gc_live": {
+          "calls": 870,
+          "units": 14389,
+          "repeated": 0
+        },
+        "gc_logged_roots": {
+          "calls": 870,
+          "units": 67655,
+          "repeated": 0
+        },
+        "gc_nodes": {
+          "calls": 870,
+          "units": 111,
+          "repeated": 0
+        },
+        "gc_pending": {
+          "calls": 870,
+          "units": 111,
+          "repeated": 0
+        },
+        "gc_removed": {
+          "calls": 475,
+          "units": 1784,
+          "repeated": 0
+        },
+        "gc_sparse_remap": {
+          "calls": 473,
+          "units": 473,
+          "repeated": 0
+        },
+        "gc_task_visit": {
+          "calls": 870,
+          "units": 274563,
+          "repeated": 0
+        },
+        "guard_call_assign_commit": {
+          "calls": 4157,
+          "units": 4157,
+          "repeated": 0
+        },
+        "guard_call_assign_entry": {
+          "calls": 4157,
+          "units": 4157,
+          "repeated": 0
+        },
+        "guard_call_assign_final": {
+          "calls": 10796,
+          "units": 10796,
+          "repeated": 0
+        },
+        "guard_call_assign_key": {
+          "calls": 9622,
+          "units": 9622,
+          "repeated": 0
+        },
+        "guard_call_assign_value": {
+          "calls": 8789,
+          "units": 8789,
+          "repeated": 0
+        },
+        "guard_call_eval_entry": {
+          "calls": 15311,
+          "units": 15311,
+          "repeated": 0
+        },
+        "guard_call_eval_repeat": {
+          "calls": 888,
+          "units": 888,
+          "repeated": 0
+        },
+        "guard_call_post_animation": {
+          "calls": 3625,
+          "units": 3625,
+          "repeated": 0
+        },
+        "guard_call_post_binary": {
+          "calls": 12486,
+          "units": 12486,
+          "repeated": 0
+        },
+        "guard_call_post_cast": {
+          "calls": 5303,
+          "units": 5303,
+          "repeated": 0
+        },
+        "guard_call_post_field": {
+          "calls": 23082,
+          "units": 23082,
+          "repeated": 0
+        },
+        "guard_call_post_method": {
+          "calls": 2685,
+          "units": 2685,
+          "repeated": 0
+        },
+        "guard_call_post_native": {
+          "calls": 17800,
+          "units": 17800,
+          "repeated": 0
+        },
+        "guard_call_post_variable": {
+          "calls": 3518,
+          "units": 3518,
+          "repeated": 0
+        },
+        "guard_call_return_in": {
+          "calls": 929,
+          "units": 929,
+          "repeated": 0
+        },
+        "guard_call_return_out": {
+          "calls": 929,
+          "units": 929,
+          "repeated": 0
+        },
+        "guard_call_stmt_dispatch": {
+          "calls": 3087,
+          "units": 3087,
+          "repeated": 0
+        },
+        "guard_call_stmt_dynamic": {
+          "calls": 876,
+          "units": 876,
+          "repeated": 0
+        },
+        "guard_call_stmt_start": {
+          "calls": 115837,
+          "units": 115837,
+          "repeated": 0
+        },
+        "guard_eligible": {
+          "calls": 243877,
+          "units": 243877,
+          "repeated": 0
+        },
+        "guard_enter": {
+          "calls": 243877,
+          "units": 243877,
+          "repeated": 0
+        },
+        "notify_awakened": {
+          "calls": 111,
+          "units": 111,
+          "repeated": 0
+        },
+        "notify_ordered_matches": {
+          "calls": 1665,
+          "units": 111,
+          "repeated": 0
+        },
+        "notify_slots": {
+          "calls": 1665,
+          "units": 525993,
+          "repeated": 0
+        },
+        "notify_task_visit": {
+          "calls": 1665,
+          "units": 27384,
+          "repeated": 0
+        },
+        "program_current": {
+          "calls": 1226476,
+          "units": 1226476,
+          "repeated": 0
+        },
+        "program_same": {
+          "calls": 2452952,
+          "units": 2452952,
+          "repeated": 0
+        },
+        "queue_choice": {
+          "calls": 977,
+          "units": 0,
+          "repeated": 145
+        },
+        "queue_dispatch_live": {
+          "calls": 695,
+          "units": 695,
+          "repeated": 0
+        },
+        "queue_scans": {
+          "calls": 977,
+          "units": 977,
+          "repeated": 0
+        },
+        "queue_selected": {
+          "calls": 695,
+          "units": 695,
+          "repeated": 0
+        },
+        "queue_task_visit": {
+          "calls": 977,
+          "units": 308375,
+          "repeated": 0
+        },
+        "results_alloc_bytes": {
+          "calls": 1774,
+          "units": 845885776,
+          "repeated": 0
+        },
+        "results_reused": {
+          "calls": 4,
+          "units": 4,
+          "repeated": 0
+        },
+        "results_saved": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "results_sleep": {
+          "calls": 1037,
+          "units": 1037,
+          "repeated": 0
+        },
+        "results_wait_event": {
+          "calls": 1435,
+          "units": 1435,
+          "repeated": 0
+        },
+        "results_written_frames": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "results_written_nodes": {
+          "calls": 1,
+          "units": 4,
+          "repeated": 0
+        },
+        "statement_enter": {
+          "calls": 115837,
+          "units": 115837,
+          "repeated": 0
+        },
+        "storage_program_visit": {
+          "calls": 2332,
+          "units": 2716,
+          "repeated": 0
+        },
+        "storage_range": {
+          "calls": 2332,
+          "units": 0,
+          "repeated": 0
+        },
+        "storage_task_visit": {
+          "calls": 2332,
+          "units": 1264,
+          "repeated": 0
+        },
+        "thread_child_run": {
+          "calls": 1776,
+          "units": 1776,
+          "repeated": 0
+        },
+        "thread_start_args": {
+          "calls": 1776,
+          "units": 5377,
+          "repeated": 0
+        },
+        "vm_controller_copy": {
+          "calls": 4708,
+          "units": 2598816,
+          "repeated": 0
+        },
+        "map_dense_pass": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "map_dense_rows": {
+          "calls": 464,
+          "units": 964192,
+          "repeated": 0
+        },
+        "map_leaf_rows": {
+          "calls": 464,
+          "units": 1089,
+          "repeated": 0
+        },
+        "map_positive_rows": {
+          "calls": 464,
+          "units": 5254,
+          "repeated": 0
+        },
+        "pose_local": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "pose_physical": {
+          "calls": 29,
+          "units": 29,
+          "repeated": 0
+        },
+        "pose_state": {
+          "calls": 464,
+          "units": 0,
+          "repeated": 0
+        },
+        "pose_tree": {
+          "calls": 464,
+          "units": 0,
+          "repeated": 0
+        },
+        "review_edits": {
+          "calls": 10053,
+          "units": 0,
+          "repeated": 0
+        },
+        "review_high": {
+          "calls": 10053,
+          "units": 138896,
+          "repeated": 0
+        },
+        "xanim_apply_edits": {
+          "calls": 4736,
+          "units": 10943,
+          "repeated": 0
+        },
+        "xanim_bind_bones": {
+          "calls": 1089,
+          "units": 42579,
+          "repeated": 0
+        },
+        "xanim_invalidate": {
+          "calls": 1250,
+          "units": 1250,
+          "repeated": 0
+        },
+        "xanim_packet_rows": {
+          "calls": 464,
+          "units": 5628,
+          "repeated": 0
+        },
+        "xanim_sample_rows": {
+          "calls": 464,
+          "units": 5254,
+          "repeated": 0
+        }
+      }
+    },
+    "rest": {
+      "n": 87,
+      "metrics": {
+        "clock_bucket_request": {
+          "calls": 313,
+          "units": 313,
+          "repeated": 0
+        },
+        "clock_prepared": {
+          "calls": 1392,
+          "units": 1392,
+          "repeated": 0
+        },
+        "command_receiver": {
+          "calls": 45,
+          "units": 0,
+          "repeated": 0
+        },
+        "controller_call_copy": {
+          "calls": 2819,
+          "units": 9201216,
+          "repeated": 0
+        },
+        "controller_fence": {
+          "calls": 2819,
+          "units": 0,
+          "repeated": 1420
+        },
+        "controller_publish": {
+          "calls": 1392,
+          "units": 1392,
+          "repeated": 0
+        },
+        "controller_route_direct": {
+          "calls": 1392,
+          "units": 1392,
+          "repeated": 0
+        },
+        "controller_row_bytes": {
+          "calls": 1392,
+          "units": 89088,
+          "repeated": 0
+        },
+        "controller_snap_bytes": {
+          "calls": 1392,
+          "units": 44822400,
+          "repeated": 0
+        },
+        "controller_visit": {
+          "calls": 1392,
+          "units": 1392,
+          "repeated": 0
+        },
+        "face_changes": {
+          "calls": 7,
+          "units": 16,
+          "repeated": 0
+        },
+        "face_native_steps": {
+          "calls": 1712,
+          "units": 1712,
+          "repeated": 0
+        },
+        "trace_area_rows": {
+          "calls": 2927,
+          "units": 250,
+          "repeated": 0
+        },
+        "dobj_full_bones": {
+          "calls": 85,
+          "units": 9597,
+          "repeated": 0
+        },
+        "vfs_names": {
+          "calls": 3280,
+          "units": 3280,
+          "repeated": 0
+        },
+        "vfs_zip_read_bytes": {
+          "calls": 1230,
+          "units": 10746715,
+          "repeated": 0
+        },
+        "vfs_zip_replay": {
+          "calls": 1230,
+          "units": 1230,
+          "repeated": 0
+        },
+        "capsule_shape": {
+          "calls": 2724,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_begin": {
+          "calls": 1362,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_capture_pass": {
+          "calls": 1362,
+          "units": 1362,
+          "repeated": 0
+        },
+        "nav_capture_rows": {
+          "calls": 1362,
+          "units": 298278,
+          "repeated": 0
+        },
+        "nav_current_pass": {
+          "calls": 4086,
+          "units": 4086,
+          "repeated": 0
+        },
+        "nav_current_rows": {
+          "calls": 4086,
+          "units": 894834,
+          "repeated": 0
+        },
+        "nav_receipt": {
+          "calls": 4086,
+          "units": 0,
+          "repeated": 2724
+        },
+        "nav_scope": {
+          "calls": 1362,
+          "units": 0,
+          "repeated": 1275
+        },
+        "nearest_candidates": {
+          "calls": 2,
+          "units": 10,
+          "repeated": 0
+        },
+        "route_built": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "route_goal_requests": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "route_parent_pass": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "route_parent_rows": {
+          "calls": 1,
+          "units": 513,
+          "repeated": 0
+        },
+        "route_retained": {
+          "calls": 1372,
+          "units": 1372,
+          "repeated": 0
+        },
+        "route_search": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "route_start_requests": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "search_check_pass": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "search_check_rows": {
+          "calls": 1,
+          "units": 513,
+          "repeated": 0
+        },
+        "search_expanded": {
+          "calls": 1,
+          "units": 10,
+          "repeated": 0
+        },
+        "search_found": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "search_init_rows": {
+          "calls": 1,
+          "units": 513,
+          "repeated": 0
+        },
+        "search_relaxed": {
+          "calls": 1,
+          "units": 29,
+          "repeated": 0
+        },
+        "search_reopened": {
+          "calls": 1,
+          "units": 0,
+          "repeated": 0
+        },
+        "stop_pool_span": {
+          "calls": 11,
+          "units": 352,
+          "repeated": 0
+        },
+        "tree_node_rows": {
+          "calls": 2,
+          "units": 838,
+          "repeated": 0
+        },
+        "tree_order_rows": {
+          "calls": 2,
+          "units": 1026,
+          "repeated": 0
+        },
+        "tree_seen_rows": {
+          "calls": 2,
+          "units": 1026,
+          "repeated": 0
+        },
+        "tree_vfy_pass": {
+          "calls": 2,
+          "units": 2,
+          "repeated": 0
+        },
+        "sv_full_calls": {
+          "calls": 87,
+          "units": 87,
+          "repeated": 0
+        },
+        "sv_partial_calls": {
+          "calls": 87,
+          "units": 0,
+          "repeated": 0
+        },
+        "sv_sealed_tails": {
+          "calls": 87,
+          "units": 0,
+          "repeated": 0
+        },
+        "vis_candidates": {
+          "calls": 1392,
+          "units": 0,
+          "repeated": 0
+        },
+        "vis_pool_rows": {
+          "calls": 1392,
+          "units": 50112,
+          "repeated": 0
+        },
+        "snd_cache_absent": {
+          "calls": 1020,
+          "units": 1020,
+          "repeated": 0
+        },
+        "snd_cache_reparse": {
+          "calls": 210,
+          "units": 210,
+          "repeated": 0
+        },
+        "snd_csv_bytes": {
+          "calls": 1230,
+          "units": 125287800,
+          "repeated": 0
+        },
+        "snd_csv_count": {
+          "calls": 205,
+          "units": 1230,
+          "repeated": 0
+        },
+        "snd_enter_valid": {
+          "calls": 205,
+          "units": 205,
+          "repeated": 0
+        },
+        "snd_fullscan": {
+          "calls": 6,
+          "units": 6,
+          "repeated": 0
+        },
+        "snd_indexed": {
+          "calls": 204,
+          "units": 204,
+          "repeated": 0
+        },
+        "snd_same_alias": {
+          "calls": 205,
+          "units": 0,
+          "repeated": 124
+        },
+        "snd_valid_variants": {
+          "calls": 205,
+          "units": 820,
+          "repeated": 0
+        },
+        "anim_cert_enter": {
+          "calls": 36819,
+          "units": 36819,
+          "repeated": 0
+        },
+        "anim_readonly": {
+          "calls": 546,
+          "units": 546,
+          "repeated": 0
+        },
+        "anim_same_reader": {
+          "calls": 546,
+          "units": 546,
+          "repeated": 0
+        },
+        "bucket_pass": {
+          "calls": 520,
+          "units": 520,
+          "repeated": 0
+        },
+        "cow_appended": {
+          "calls": 35,
+          "units": 70,
+          "repeated": 0
+        },
+        "cow_empty_wait": {
+          "calls": 35,
+          "units": 10355,
+          "repeated": 0
+        },
+        "cow_entries": {
+          "calls": 35,
+          "units": 15351,
+          "repeated": 0
+        },
+        "cow_events": {
+          "calls": 35,
+          "units": 0,
+          "repeated": 0
+        },
+        "cow_fields": {
+          "calls": 35,
+          "units": 35840,
+          "repeated": 0
+        },
+        "cow_frames": {
+          "calls": 35,
+          "units": 605,
+          "repeated": 0
+        },
+        "cow_live": {
+          "calls": 35,
+          "units": 500,
+          "repeated": 0
+        },
+        "cow_nodes": {
+          "calls": 35,
+          "units": 21,
+          "repeated": 0
+        },
+        "cow_pending": {
+          "calls": 35,
+          "units": 56,
+          "repeated": 0
+        },
+        "cow_single_rhs": {
+          "calls": 14,
+          "units": 14,
+          "repeated": 0
+        },
+        "cow_task_visit": {
+          "calls": 35,
+          "units": 11060,
+          "repeated": 0
+        },
+        "cow_touched": {
+          "calls": 35,
+          "units": 14,
+          "repeated": 0
+        },
+        "developer_current": {
+          "calls": 41995,
+          "units": 41995,
+          "repeated": 0
+        },
+        "endon_cancel_span": {
+          "calls": 14,
+          "units": 4424,
+          "repeated": 0
+        },
+        "endon_cancelled": {
+          "calls": 31,
+          "units": 31,
+          "repeated": 0
+        },
+        "entity_cert": {
+          "calls": 22286,
+          "units": 22286,
+          "repeated": 0
+        },
+        "field_dynamic_entity": {
+          "calls": 455,
+          "units": 455,
+          "repeated": 0
+        },
+        "field_index_probe": {
+          "calls": 978,
+          "units": 978,
+          "repeated": 0
+        },
+        "field_lookup": {
+          "calls": 712,
+          "units": 712,
+          "repeated": 0
+        },
+        "frame_classic_bytes": {
+          "calls": 359,
+          "units": 4227584,
+          "repeated": 0
+        },
+        "gc_containers": {
+          "calls": 846,
+          "units": 116461,
+          "repeated": 0
+        },
+        "gc_empty_wait": {
+          "calls": 846,
+          "units": 252301,
+          "repeated": 0
+        },
+        "gc_entries": {
+          "calls": 846,
+          "units": 372742,
+          "repeated": 0
+        },
+        "gc_entries_removed": {
+          "calls": 7,
+          "units": 90,
+          "repeated": 0
+        },
+        "gc_events": {
+          "calls": 846,
+          "units": 0,
+          "repeated": 0
+        },
+        "gc_fields": {
+          "calls": 846,
+          "units": 866304,
+          "repeated": 0
+        },
+        "gc_frames": {
+          "calls": 846,
+          "units": 13914,
+          "repeated": 0
+        },
+        "gc_full": {
+          "calls": 846,
+          "units": 846,
+          "repeated": 0
+        },
+        "gc_live": {
+          "calls": 846,
+          "units": 13571,
+          "repeated": 0
+        },
+        "gc_logged_roots": {
+          "calls": 846,
+          "units": 65668,
+          "repeated": 0
+        },
+        "gc_nodes": {
+          "calls": 846,
+          "units": 317,
+          "repeated": 0
+        },
+        "gc_pending": {
+          "calls": 846,
+          "units": 317,
+          "repeated": 0
+        },
+        "gc_removed": {
+          "calls": 7,
+          "units": 33,
+          "repeated": 0
+        },
+        "gc_sparse_remap": {
+          "calls": 4,
+          "units": 4,
+          "repeated": 0
+        },
+        "gc_task_visit": {
+          "calls": 846,
+          "units": 267336,
+          "repeated": 0
+        },
+        "guard_call_assign_commit": {
+          "calls": 36,
+          "units": 36,
+          "repeated": 0
+        },
+        "guard_call_assign_entry": {
+          "calls": 36,
+          "units": 36,
+          "repeated": 0
+        },
+        "guard_call_assign_final": {
+          "calls": 128,
+          "units": 128,
+          "repeated": 0
+        },
+        "guard_call_assign_key": {
+          "calls": 91,
+          "units": 91,
+          "repeated": 0
+        },
+        "guard_call_assign_value": {
+          "calls": 232,
+          "units": 232,
+          "repeated": 0
+        },
+        "guard_call_eval_entry": {
+          "calls": 772,
+          "units": 772,
+          "repeated": 0
+        },
+        "guard_call_eval_repeat": {
+          "calls": 15,
+          "units": 15,
+          "repeated": 0
+        },
+        "guard_call_post_animation": {
+          "calls": 45,
+          "units": 45,
+          "repeated": 0
+        },
+        "guard_call_post_binary": {
+          "calls": 468,
+          "units": 468,
+          "repeated": 0
+        },
+        "guard_call_post_cast": {
+          "calls": 52,
+          "units": 52,
+          "repeated": 0
+        },
+        "guard_call_post_field": {
+          "calls": 979,
+          "units": 979,
+          "repeated": 0
+        },
+        "guard_call_post_method": {
+          "calls": 29,
+          "units": 29,
+          "repeated": 0
+        },
+        "guard_call_post_native": {
+          "calls": 1765,
+          "units": 1765,
+          "repeated": 0
+        },
+        "guard_call_post_other": {
+          "calls": 2,
+          "units": 2,
+          "repeated": 0
+        },
+        "guard_call_post_variable": {
+          "calls": 69,
+          "units": 69,
+          "repeated": 0
+        },
+        "guard_call_return_in": {
+          "calls": 17,
+          "units": 17,
+          "repeated": 0
+        },
+        "guard_call_return_out": {
+          "calls": 17,
+          "units": 17,
+          "repeated": 0
+        },
+        "guard_call_stmt_dispatch": {
+          "calls": 60,
+          "units": 60,
+          "repeated": 0
+        },
+        "guard_call_stmt_dynamic": {
+          "calls": 28,
+          "units": 28,
+          "repeated": 0
+        },
+        "guard_call_stmt_start": {
+          "calls": 5924,
+          "units": 5924,
+          "repeated": 0
+        },
+        "guard_eligible": {
+          "calls": 10754,
+          "units": 10754,
+          "repeated": 0
+        },
+        "guard_enter": {
+          "calls": 10765,
+          "units": 10765,
+          "repeated": 0
+        },
+        "notify_awakened": {
+          "calls": 317,
+          "units": 317,
+          "repeated": 0
+        },
+        "notify_ordered_matches": {
+          "calls": 1044,
+          "units": 317,
+          "repeated": 0
+        },
+        "notify_slots": {
+          "calls": 1044,
+          "units": 329904,
+          "repeated": 0
+        },
+        "notify_task_visit": {
+          "calls": 1044,
+          "units": 17162,
+          "repeated": 0
+        },
+        "program_current": {
+          "calls": 99488,
+          "units": 99488,
+          "repeated": 0
+        },
+        "program_same": {
+          "calls": 198976,
+          "units": 198976,
+          "repeated": 0
+        },
+        "queue_choice": {
+          "calls": 1222,
+          "units": 0,
+          "repeated": 403
+        },
+        "queue_dispatch_live": {
+          "calls": 352,
+          "units": 352,
+          "repeated": 0
+        },
+        "queue_scans": {
+          "calls": 1222,
+          "units": 1222,
+          "repeated": 0
+        },
+        "queue_selected": {
+          "calls": 352,
+          "units": 352,
+          "repeated": 0
+        },
+        "queue_task_visit": {
+          "calls": 1222,
+          "units": 386152,
+          "repeated": 0
+        },
+        "results_alloc_bytes": {
+          "calls": 27,
+          "units": 12874248,
+          "repeated": 0
+        },
+        "results_reused": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "results_saved": {
+          "calls": 4,
+          "units": 4,
+          "repeated": 0
+        },
+        "results_sleep": {
+          "calls": 41,
+          "units": 41,
+          "repeated": 0
+        },
+        "results_wait_event": {
+          "calls": 335,
+          "units": 335,
+          "repeated": 0
+        },
+        "results_written_frames": {
+          "calls": 4,
+          "units": 4,
+          "repeated": 0
+        },
+        "results_written_nodes": {
+          "calls": 4,
+          "units": 16,
+          "repeated": 0
+        },
+        "statement_enter": {
+          "calls": 5924,
+          "units": 5924,
+          "repeated": 0
+        },
+        "storage_program_visit": {
+          "calls": 7003,
+          "units": 9506,
+          "repeated": 0
+        },
+        "storage_range": {
+          "calls": 7003,
+          "units": 0,
+          "repeated": 0
+        },
+        "storage_task_visit": {
+          "calls": 7003,
+          "units": 4424,
+          "repeated": 0
+        },
+        "thread_child_run": {
+          "calls": 21,
+          "units": 21,
+          "repeated": 0
+        },
+        "thread_start_args": {
+          "calls": 21,
+          "units": 56,
+          "repeated": 0
+        },
+        "vm_controller_copy": {
+          "calls": 14158,
+          "units": 7815216,
+          "repeated": 0
+        },
+        "map_dense_pass": {
+          "calls": 85,
+          "units": 85,
+          "repeated": 0
+        },
+        "map_dense_rows": {
+          "calls": 85,
+          "units": 176630,
+          "repeated": 0
+        },
+        "map_leaf_rows": {
+          "calls": 85,
+          "units": 212,
+          "repeated": 0
+        },
+        "map_positive_rows": {
+          "calls": 85,
+          "units": 977,
+          "repeated": 0
+        },
+        "pose_local": {
+          "calls": 85,
+          "units": 85,
+          "repeated": 0
+        },
+        "pose_physical": {
+          "calls": 85,
+          "units": 85,
+          "repeated": 0
+        },
+        "pose_state": {
+          "calls": 85,
+          "units": 0,
+          "repeated": 0
+        },
+        "pose_tree": {
+          "calls": 85,
+          "units": 0,
+          "repeated": 0
+        },
+        "review_edits": {
+          "calls": 6694,
+          "units": 0,
+          "repeated": 0
+        },
+        "review_high": {
+          "calls": 6694,
+          "units": 92709,
+          "repeated": 0
+        },
+        "xanim_apply_edits": {
+          "calls": 3142,
+          "units": 18020,
+          "repeated": 0
+        },
+        "xanim_bind_bones": {
+          "calls": 212,
+          "units": 7988,
+          "repeated": 0
+        },
+        "xanim_invalidate": {
+          "calls": 2492,
+          "units": 2492,
+          "repeated": 0
+        },
+        "xanim_packet_rows": {
+          "calls": 1392,
+          "units": 16097,
+          "repeated": 0
+        },
+        "xanim_sample_rows": {
+          "calls": 85,
+          "units": 977,
+          "repeated": 0
+        }
+      }
+    }
+  },
+  "after": {
+    "trace": {
+      "bytes": 6474983,
+      "sha256": "5dc0a4b7c3410d195846c3a14122e93e8c30f0f2aea657d30d2a5eb49e7c2e09"
+    },
+    "source": "a84caa7f0c9c5c66ec87c27725cbbee4706f00da",
+    "peak": {
+      "n": 29,
+      "metrics": {
+        "clock_bucket_request": {
+          "calls": 115,
+          "units": 115,
+          "repeated": 0
+        },
+        "clock_prepared": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "command_receiver": {
+          "calls": 3693,
+          "units": 0,
+          "repeated": 1115
+        },
+        "controller_call_copy": {
+          "calls": 938,
+          "units": 3061632,
+          "repeated": 0
+        },
+        "controller_fence": {
+          "calls": 938,
+          "units": 0,
+          "repeated": 472
+        },
+        "controller_publish": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "controller_route_direct": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "controller_row_bytes": {
+          "calls": 464,
+          "units": 29696,
+          "repeated": 0
+        },
+        "controller_snap_bytes": {
+          "calls": 464,
+          "units": 14940800,
+          "repeated": 0
+        },
+        "controller_visit": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "face_changes": {
+          "calls": 436,
+          "units": 1000,
+          "repeated": 0
+        },
+        "face_native_steps": {
+          "calls": 581,
+          "units": 581,
+          "repeated": 0
+        },
+        "trace_area_rows": {
+          "calls": 970,
+          "units": 84,
+          "repeated": 0
+        },
+        "dobj_full_bones": {
+          "calls": 464,
+          "units": 52160,
+          "repeated": 0
+        },
+        "tag_cached": {
+          "calls": 435,
+          "units": 435,
+          "repeated": 0
+        },
+        "vfs_names": {
+          "calls": 1200,
+          "units": 1200,
+          "repeated": 0
+        },
+        "vfs_zip_read_bytes": {
+          "calls": 450,
+          "units": 3931725,
+          "repeated": 0
+        },
+        "vfs_zip_replay": {
+          "calls": 450,
+          "units": 450,
+          "repeated": 0
+        },
+        "capsule_shape": {
+          "calls": 914,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_begin": {
+          "calls": 457,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_capture_pass": {
+          "calls": 457,
+          "units": 457,
+          "repeated": 0
+        },
+        "nav_capture_rows": {
+          "calls": 457,
+          "units": 100083,
+          "repeated": 0
+        },
+        "nav_current_pass": {
+          "calls": 1371,
+          "units": 1371,
+          "repeated": 0
+        },
+        "nav_current_rows": {
+          "calls": 1371,
+          "units": 300249,
+          "repeated": 0
+        },
+        "nav_empty_slots": {
+          "calls": 457,
+          "units": 58496,
+          "repeated": 0
+        },
+        "nav_other_span": {
+          "calls": 457,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_receipt": {
+          "calls": 1371,
+          "units": 0,
+          "repeated": 914
+        },
+        "nav_scope": {
+          "calls": 457,
+          "units": 0,
+          "repeated": 428
+        },
+        "nav_wire_only": {
+          "calls": 457,
+          "units": 7312,
+          "repeated": 0
+        },
+        "nav_wire_tail": {
+          "calls": 457,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_zero_span": {
+          "calls": 457,
+          "units": 34275,
+          "repeated": 0
+        },
+        "route_retained": {
+          "calls": 460,
+          "units": 460,
+          "repeated": 0
+        },
+        "stop_pool_span": {
+          "calls": 2,
+          "units": 64,
+          "repeated": 0
+        },
+        "sv_full_calls": {
+          "calls": 29,
+          "units": 29,
+          "repeated": 0
+        },
+        "sv_partial_calls": {
+          "calls": 29,
+          "units": 0,
+          "repeated": 0
+        },
+        "sv_sealed_tails": {
+          "calls": 29,
+          "units": 0,
+          "repeated": 0
+        },
+        "vis_candidates": {
+          "calls": 464,
+          "units": 0,
+          "repeated": 0
+        },
+        "vis_pool_rows": {
+          "calls": 464,
+          "units": 16704,
+          "repeated": 0
+        },
+        "snd_cache_absent": {
+          "calls": 375,
+          "units": 375,
+          "repeated": 0
+        },
+        "snd_cache_reparse": {
+          "calls": 75,
+          "units": 75,
+          "repeated": 0
+        },
+        "snd_csv_bytes": {
+          "calls": 450,
+          "units": 45837000,
+          "repeated": 0
+        },
+        "snd_csv_count": {
+          "calls": 75,
+          "units": 450,
+          "repeated": 0
+        },
+        "snd_enter_valid": {
+          "calls": 75,
+          "units": 75,
+          "repeated": 0
+        },
+        "snd_indexed": {
+          "calls": 75,
+          "units": 75,
+          "repeated": 0
+        },
+        "snd_same_alias": {
+          "calls": 75,
+          "units": 0,
+          "repeated": 52
+        },
+        "snd_valid_variants": {
+          "calls": 75,
+          "units": 300,
+          "repeated": 0
+        },
+        "anim_cert_enter": {
+          "calls": 31053,
+          "units": 31053,
+          "repeated": 0
+        },
+        "anim_readonly": {
+          "calls": 41988,
+          "units": 41988,
+          "repeated": 0
+        },
+        "anim_same_reader": {
+          "calls": 41988,
+          "units": 41988,
+          "repeated": 0
+        },
+        "bucket_pass": {
+          "calls": 182,
+          "units": 182,
+          "repeated": 0
+        },
+        "cow_appended": {
+          "calls": 4157,
+          "units": 5391,
+          "repeated": 0
+        },
+        "cow_empty_wait": {
+          "calls": 4157,
+          "units": 1231508,
+          "repeated": 0
+        },
+        "cow_entries": {
+          "calls": 4157,
+          "units": 1867416,
+          "repeated": 0
+        },
+        "cow_events": {
+          "calls": 4157,
+          "units": 0,
+          "repeated": 0
+        },
+        "cow_fields": {
+          "calls": 4157,
+          "units": 4256768,
+          "repeated": 0
+        },
+        "cow_frames": {
+          "calls": 4157,
+          "units": 74921,
+          "repeated": 0
+        },
+        "cow_live": {
+          "calls": 4157,
+          "units": 68102,
+          "repeated": 0
+        },
+        "cow_nodes": {
+          "calls": 4157,
+          "units": 4153,
+          "repeated": 0
+        },
+        "cow_pending": {
+          "calls": 4157,
+          "units": 11022,
+          "repeated": 0
+        },
+        "cow_single_rhs": {
+          "calls": 2846,
+          "units": 2846,
+          "repeated": 0
+        },
+        "cow_task_visit": {
+          "calls": 4157,
+          "units": 1311470,
+          "repeated": 0
+        },
+        "cow_touched": {
+          "calls": 4157,
+          "units": 1818,
+          "repeated": 0
+        },
+        "developer_current": {
+          "calls": 549082,
+          "units": 549082,
+          "repeated": 0
+        },
+        "endon_cancel_span": {
+          "calls": 1323,
+          "units": 417935,
+          "repeated": 0
+        },
+        "endon_cancelled": {
+          "calls": 1760,
+          "units": 1760,
+          "repeated": 0
+        },
+        "entity_cert": {
+          "calls": 379405,
+          "units": 379405,
+          "repeated": 0
+        },
+        "field_dynamic_entity": {
+          "calls": 8923,
+          "units": 8923,
+          "repeated": 0
+        },
+        "field_index_probe": {
+          "calls": 39624,
+          "units": 39624,
+          "repeated": 0
+        },
+        "field_lookup": {
+          "calls": 19920,
+          "units": 19920,
+          "repeated": 0
+        },
+        "frame_classic_bytes": {
+          "calls": 13753,
+          "units": 161955328,
+          "repeated": 0
+        },
+        "gc_containers": {
+          "calls": 870,
+          "units": 121639,
+          "repeated": 0
+        },
+        "gc_empty_wait": {
+          "calls": 870,
+          "units": 258861,
+          "repeated": 0
+        },
+        "gc_entries": {
+          "calls": 870,
+          "units": 389107,
+          "repeated": 0
+        },
+        "gc_entries_removed": {
+          "calls": 475,
+          "units": 5387,
+          "repeated": 0
+        },
+        "gc_events": {
+          "calls": 870,
+          "units": 0,
+          "repeated": 0
+        },
+        "gc_fields": {
+          "calls": 870,
+          "units": 890880,
+          "repeated": 0
+        },
+        "gc_frames": {
+          "calls": 870,
+          "units": 14585,
+          "repeated": 0
+        },
+        "gc_full": {
+          "calls": 870,
+          "units": 870,
+          "repeated": 0
+        },
+        "gc_live": {
+          "calls": 870,
+          "units": 14389,
+          "repeated": 0
+        },
+        "gc_logged_roots": {
+          "calls": 870,
+          "units": 67655,
+          "repeated": 0
+        },
+        "gc_nodes": {
+          "calls": 870,
+          "units": 111,
+          "repeated": 0
+        },
+        "gc_pending": {
+          "calls": 870,
+          "units": 111,
+          "repeated": 0
+        },
+        "gc_removed": {
+          "calls": 475,
+          "units": 1784,
+          "repeated": 0
+        },
+        "gc_sparse_remap": {
+          "calls": 473,
+          "units": 473,
+          "repeated": 0
+        },
+        "gc_task_visit": {
+          "calls": 870,
+          "units": 274563,
+          "repeated": 0
+        },
+        "gs_anim_face": {
+          "calls": 436,
+          "units": 436,
+          "repeated": 0
+        },
+        "gs_anim_main": {
+          "calls": 1353,
+          "units": 1353,
+          "repeated": 0
+        },
+        "gs_anim_other": {
+          "calls": 12,
+          "units": 12,
+          "repeated": 0
+        },
+        "gs_anim_weights": {
+          "calls": 1892,
+          "units": 1892,
+          "repeated": 0
+        },
+        "gs_child_face": {
+          "calls": 872,
+          "units": 872,
+          "repeated": 0
+        },
+        "gs_child_notes": {
+          "calls": 451,
+          "units": 451,
+          "repeated": 0
+        },
+        "gs_child_other": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "gs_child_weights": {
+          "calls": 452,
+          "units": 452,
+          "repeated": 0
+        },
+        "gs_op_atom": {
+          "calls": 3528,
+          "units": 3528,
+          "repeated": 0
+        },
+        "gs_op_ctl": {
+          "calls": 4912,
+          "units": 4912,
+          "repeated": 0
+        },
+        "gs_op_jz": {
+          "calls": 26079,
+          "units": 26079,
+          "repeated": 0
+        },
+        "gs_op_set": {
+          "calls": 22846,
+          "units": 22846,
+          "repeated": 0
+        },
+        "gs_q200_main": {
+          "calls": 451,
+          "units": 451,
+          "repeated": 0
+        },
+        "gs_q200_weights": {
+          "calls": 473,
+          "units": 473,
+          "repeated": 0
+        },
+        "gs_root_atom": {
+          "calls": 69981,
+          "units": 69981,
+          "repeated": 0
+        },
+        "gs_step_fetch": {
+          "calls": 90940,
+          "units": 90940,
+          "repeated": 0
+        },
+        "gs_step_loop": {
+          "calls": 3698,
+          "units": 3698,
+          "repeated": 0
+        },
+        "gs_step_resume": {
+          "calls": 8883,
+          "units": 8883,
+          "repeated": 0
+        },
+        "gs_step_return": {
+          "calls": 2274,
+          "units": 2274,
+          "repeated": 0
+        },
+        "gs_step_skip": {
+          "calls": 10042,
+          "units": 10042,
+          "repeated": 0
+        },
+        "gs_stmt_face": {
+          "calls": 28743,
+          "units": 28743,
+          "repeated": 0
+        },
+        "gs_stmt_main": {
+          "calls": 21185,
+          "units": 21185,
+          "repeated": 0
+        },
+        "gs_stmt_other": {
+          "calls": 19233,
+          "units": 19233,
+          "repeated": 0
+        },
+        "gs_stmt_quad": {
+          "calls": 6562,
+          "units": 6562,
+          "repeated": 0
+        },
+        "gs_stmt_shared": {
+          "calls": 8435,
+          "units": 8435,
+          "repeated": 0
+        },
+        "gs_stmt_util": {
+          "calls": 26991,
+          "units": 26991,
+          "repeated": 0
+        },
+        "gs_stmt_weights": {
+          "calls": 4688,
+          "units": 4688,
+          "repeated": 0
+        },
+        "gs_wake_main": {
+          "calls": 434,
+          "units": 434,
+          "repeated": 0
+        },
+        "gs_wake_other": {
+          "calls": 240,
+          "units": 240,
+          "repeated": 0
+        },
+        "gs_wake_weights": {
+          "calls": 21,
+          "units": 21,
+          "repeated": 0
+        },
+        "guard_call_assign_commit": {
+          "calls": 4157,
+          "units": 4157,
+          "repeated": 0
+        },
+        "guard_call_assign_final": {
+          "calls": 861,
+          "units": 861,
+          "repeated": 0
+        },
+        "guard_call_assign_value": {
+          "calls": 7479,
+          "units": 7479,
+          "repeated": 0
+        },
+        "guard_call_eval_entry": {
+          "calls": 15311,
+          "units": 15311,
+          "repeated": 0
+        },
+        "guard_call_eval_repeat": {
+          "calls": 888,
+          "units": 888,
+          "repeated": 0
+        },
+        "guard_call_post_animation": {
+          "calls": 3625,
+          "units": 3625,
+          "repeated": 0
+        },
+        "guard_call_post_binary": {
+          "calls": 7966,
+          "units": 7966,
+          "repeated": 0
+        },
+        "guard_call_post_field": {
+          "calls": 4391,
+          "units": 4391,
+          "repeated": 0
+        },
+        "guard_call_post_method": {
+          "calls": 2685,
+          "units": 2685,
+          "repeated": 0
+        },
+        "guard_call_post_native": {
+          "calls": 17800,
+          "units": 17800,
+          "repeated": 0
+        },
+        "guard_call_post_variable": {
+          "calls": 3518,
+          "units": 3518,
+          "repeated": 0
+        },
+        "guard_call_return_in": {
+          "calls": 929,
+          "units": 929,
+          "repeated": 0
+        },
+        "guard_call_return_out": {
+          "calls": 929,
+          "units": 929,
+          "repeated": 0
+        },
+        "guard_call_stmt_dispatch": {
+          "calls": 3087,
+          "units": 3087,
+          "repeated": 0
+        },
+        "guard_call_stmt_dynamic": {
+          "calls": 876,
+          "units": 876,
+          "repeated": 0
+        },
+        "guard_call_stmt_start": {
+          "calls": 115837,
+          "units": 115837,
+          "repeated": 0
+        },
+        "guard_eligible": {
+          "calls": 190339,
+          "units": 190339,
+          "repeated": 0
+        },
+        "guard_enter": {
+          "calls": 190339,
+          "units": 190339,
+          "repeated": 0
+        },
+        "notify_awakened": {
+          "calls": 111,
+          "units": 111,
+          "repeated": 0
+        },
+        "notify_ordered_matches": {
+          "calls": 1665,
+          "units": 111,
+          "repeated": 0
+        },
+        "notify_slots": {
+          "calls": 1665,
+          "units": 525993,
+          "repeated": 0
+        },
+        "notify_task_visit": {
+          "calls": 1665,
+          "units": 27384,
+          "repeated": 0
+        },
+        "program_control_batch": {
+          "calls": 739995,
+          "units": 739995,
+          "repeated": 0
+        },
+        "program_current": {
+          "calls": 739995,
+          "units": 739995,
+          "repeated": 0
+        },
+        "program_pair_hit": {
+          "calls": 379405,
+          "units": 379405,
+          "repeated": 0
+        },
+        "program_same": {
+          "calls": 1479990,
+          "units": 1479990,
+          "repeated": 0
+        },
+        "queue_choice": {
+          "calls": 977,
+          "units": 0,
+          "repeated": 145
+        },
+        "queue_dispatch_live": {
+          "calls": 695,
+          "units": 695,
+          "repeated": 0
+        },
+        "queue_scans": {
+          "calls": 977,
+          "units": 977,
+          "repeated": 0
+        },
+        "queue_selected": {
+          "calls": 695,
+          "units": 695,
+          "repeated": 0
+        },
+        "queue_task_visit": {
+          "calls": 977,
+          "units": 308375,
+          "repeated": 0
+        },
+        "results_alloc_bytes": {
+          "calls": 476,
+          "units": 226968224,
+          "repeated": 0
+        },
+        "results_reclaim_bytes": {
+          "calls": 1298,
+          "units": 618917552,
+          "repeated": 0
+        },
+        "results_reclaim_skipped": {
+          "calls": 453,
+          "units": 453,
+          "repeated": 0
+        },
+        "results_reclaimed": {
+          "calls": 1298,
+          "units": 1298,
+          "repeated": 0
+        },
+        "results_reused": {
+          "calls": 1302,
+          "units": 1302,
+          "repeated": 0
+        },
+        "results_saved": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "results_sleep": {
+          "calls": 1037,
+          "units": 1037,
+          "repeated": 0
+        },
+        "results_wait_event": {
+          "calls": 1435,
+          "units": 1435,
+          "repeated": 0
+        },
+        "results_written_frames": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "results_written_nodes": {
+          "calls": 1,
+          "units": 4,
+          "repeated": 0
+        },
+        "statement_enter": {
+          "calls": 115837,
+          "units": 115837,
+          "repeated": 0
+        },
+        "storage_program_visit": {
+          "calls": 2332,
+          "units": 2716,
+          "repeated": 0
+        },
+        "storage_range": {
+          "calls": 2332,
+          "units": 0,
+          "repeated": 0
+        },
+        "storage_task_visit": {
+          "calls": 2332,
+          "units": 1264,
+          "repeated": 0
+        },
+        "thread_child_run": {
+          "calls": 1776,
+          "units": 1776,
+          "repeated": 0
+        },
+        "thread_start_args": {
+          "calls": 1776,
+          "units": 5377,
+          "repeated": 0
+        },
+        "vm_controller_copy": {
+          "calls": 4708,
+          "units": 2598816,
+          "repeated": 0
+        },
+        "map_dense_pass": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "map_dense_rows": {
+          "calls": 464,
+          "units": 964192,
+          "repeated": 0
+        },
+        "map_leaf_rows": {
+          "calls": 464,
+          "units": 1089,
+          "repeated": 0
+        },
+        "map_positive_rows": {
+          "calls": 464,
+          "units": 5254,
+          "repeated": 0
+        },
+        "pose_local": {
+          "calls": 464,
+          "units": 464,
+          "repeated": 0
+        },
+        "pose_physical": {
+          "calls": 29,
+          "units": 29,
+          "repeated": 0
+        },
+        "pose_state": {
+          "calls": 464,
+          "units": 0,
+          "repeated": 0
+        },
+        "pose_tree": {
+          "calls": 464,
+          "units": 0,
+          "repeated": 0
+        },
+        "review_edits": {
+          "calls": 10053,
+          "units": 0,
+          "repeated": 0
+        },
+        "review_high": {
+          "calls": 10053,
+          "units": 138896,
+          "repeated": 0
+        },
+        "xanim_apply_edits": {
+          "calls": 4736,
+          "units": 10943,
+          "repeated": 0
+        },
+        "xanim_bind_bones": {
+          "calls": 1089,
+          "units": 42579,
+          "repeated": 0
+        },
+        "xanim_invalidate": {
+          "calls": 1250,
+          "units": 1250,
+          "repeated": 0
+        },
+        "xanim_packet_rows": {
+          "calls": 464,
+          "units": 5628,
+          "repeated": 0
+        },
+        "xanim_sample_rows": {
+          "calls": 464,
+          "units": 5254,
+          "repeated": 0
+        }
+      }
+    },
+    "rest": {
+      "n": 87,
+      "metrics": {
+        "clock_bucket_request": {
+          "calls": 313,
+          "units": 313,
+          "repeated": 0
+        },
+        "clock_prepared": {
+          "calls": 1392,
+          "units": 1392,
+          "repeated": 0
+        },
+        "command_receiver": {
+          "calls": 45,
+          "units": 0,
+          "repeated": 0
+        },
+        "controller_call_copy": {
+          "calls": 2819,
+          "units": 9201216,
+          "repeated": 0
+        },
+        "controller_fence": {
+          "calls": 2819,
+          "units": 0,
+          "repeated": 1420
+        },
+        "controller_publish": {
+          "calls": 1392,
+          "units": 1392,
+          "repeated": 0
+        },
+        "controller_route_direct": {
+          "calls": 1392,
+          "units": 1392,
+          "repeated": 0
+        },
+        "controller_row_bytes": {
+          "calls": 1392,
+          "units": 89088,
+          "repeated": 0
+        },
+        "controller_snap_bytes": {
+          "calls": 1392,
+          "units": 44822400,
+          "repeated": 0
+        },
+        "controller_visit": {
+          "calls": 1392,
+          "units": 1392,
+          "repeated": 0
+        },
+        "face_changes": {
+          "calls": 7,
+          "units": 16,
+          "repeated": 0
+        },
+        "face_native_steps": {
+          "calls": 1712,
+          "units": 1712,
+          "repeated": 0
+        },
+        "trace_area_rows": {
+          "calls": 2927,
+          "units": 250,
+          "repeated": 0
+        },
+        "dobj_full_bones": {
+          "calls": 85,
+          "units": 9597,
+          "repeated": 0
+        },
+        "vfs_names": {
+          "calls": 3280,
+          "units": 3280,
+          "repeated": 0
+        },
+        "vfs_zip_read_bytes": {
+          "calls": 1230,
+          "units": 10746715,
+          "repeated": 0
+        },
+        "vfs_zip_replay": {
+          "calls": 1230,
+          "units": 1230,
+          "repeated": 0
+        },
+        "capsule_shape": {
+          "calls": 2724,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_begin": {
+          "calls": 1362,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_capture_pass": {
+          "calls": 1362,
+          "units": 1362,
+          "repeated": 0
+        },
+        "nav_capture_rows": {
+          "calls": 1362,
+          "units": 298278,
+          "repeated": 0
+        },
+        "nav_current_pass": {
+          "calls": 4086,
+          "units": 4086,
+          "repeated": 0
+        },
+        "nav_current_rows": {
+          "calls": 4086,
+          "units": 894834,
+          "repeated": 0
+        },
+        "nav_empty_slots": {
+          "calls": 1362,
+          "units": 174336,
+          "repeated": 0
+        },
+        "nav_other_span": {
+          "calls": 1362,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_receipt": {
+          "calls": 4086,
+          "units": 0,
+          "repeated": 2724
+        },
+        "nav_scope": {
+          "calls": 1362,
+          "units": 0,
+          "repeated": 1275
+        },
+        "nav_wire_only": {
+          "calls": 1362,
+          "units": 21792,
+          "repeated": 0
+        },
+        "nav_wire_tail": {
+          "calls": 1362,
+          "units": 0,
+          "repeated": 0
+        },
+        "nav_zero_span": {
+          "calls": 1362,
+          "units": 102150,
+          "repeated": 0
+        },
+        "nearest_candidates": {
+          "calls": 2,
+          "units": 10,
+          "repeated": 0
+        },
+        "route_built": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "route_goal_requests": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "route_parent_pass": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "route_parent_rows": {
+          "calls": 1,
+          "units": 513,
+          "repeated": 0
+        },
+        "route_retained": {
+          "calls": 1372,
+          "units": 1372,
+          "repeated": 0
+        },
+        "route_search": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "route_start_requests": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "search_check_pass": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "search_check_rows": {
+          "calls": 1,
+          "units": 513,
+          "repeated": 0
+        },
+        "search_expanded": {
+          "calls": 1,
+          "units": 10,
+          "repeated": 0
+        },
+        "search_found": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "search_init_rows": {
+          "calls": 1,
+          "units": 513,
+          "repeated": 0
+        },
+        "search_relaxed": {
+          "calls": 1,
+          "units": 29,
+          "repeated": 0
+        },
+        "search_reopened": {
+          "calls": 1,
+          "units": 0,
+          "repeated": 0
+        },
+        "stop_pool_span": {
+          "calls": 11,
+          "units": 352,
+          "repeated": 0
+        },
+        "tree_node_rows": {
+          "calls": 2,
+          "units": 838,
+          "repeated": 0
+        },
+        "tree_order_rows": {
+          "calls": 2,
+          "units": 1026,
+          "repeated": 0
+        },
+        "tree_seen_rows": {
+          "calls": 2,
+          "units": 1026,
+          "repeated": 0
+        },
+        "tree_vfy_pass": {
+          "calls": 2,
+          "units": 2,
+          "repeated": 0
+        },
+        "sv_full_calls": {
+          "calls": 87,
+          "units": 87,
+          "repeated": 0
+        },
+        "sv_partial_calls": {
+          "calls": 87,
+          "units": 0,
+          "repeated": 0
+        },
+        "sv_sealed_tails": {
+          "calls": 87,
+          "units": 0,
+          "repeated": 0
+        },
+        "vis_candidates": {
+          "calls": 1392,
+          "units": 0,
+          "repeated": 0
+        },
+        "vis_pool_rows": {
+          "calls": 1392,
+          "units": 50112,
+          "repeated": 0
+        },
+        "snd_cache_absent": {
+          "calls": 1020,
+          "units": 1020,
+          "repeated": 0
+        },
+        "snd_cache_reparse": {
+          "calls": 210,
+          "units": 210,
+          "repeated": 0
+        },
+        "snd_csv_bytes": {
+          "calls": 1230,
+          "units": 125287800,
+          "repeated": 0
+        },
+        "snd_csv_count": {
+          "calls": 205,
+          "units": 1230,
+          "repeated": 0
+        },
+        "snd_enter_valid": {
+          "calls": 205,
+          "units": 205,
+          "repeated": 0
+        },
+        "snd_fullscan": {
+          "calls": 6,
+          "units": 6,
+          "repeated": 0
+        },
+        "snd_indexed": {
+          "calls": 204,
+          "units": 204,
+          "repeated": 0
+        },
+        "snd_same_alias": {
+          "calls": 205,
+          "units": 0,
+          "repeated": 124
+        },
+        "snd_valid_variants": {
+          "calls": 205,
+          "units": 820,
+          "repeated": 0
+        },
+        "anim_cert_enter": {
+          "calls": 14533,
+          "units": 14533,
+          "repeated": 0
+        },
+        "anim_readonly": {
+          "calls": 546,
+          "units": 546,
+          "repeated": 0
+        },
+        "anim_same_reader": {
+          "calls": 546,
+          "units": 546,
+          "repeated": 0
+        },
+        "bucket_pass": {
+          "calls": 520,
+          "units": 520,
+          "repeated": 0
+        },
+        "cow_appended": {
+          "calls": 35,
+          "units": 70,
+          "repeated": 0
+        },
+        "cow_empty_wait": {
+          "calls": 35,
+          "units": 10355,
+          "repeated": 0
+        },
+        "cow_entries": {
+          "calls": 35,
+          "units": 15351,
+          "repeated": 0
+        },
+        "cow_events": {
+          "calls": 35,
+          "units": 0,
+          "repeated": 0
+        },
+        "cow_fields": {
+          "calls": 35,
+          "units": 35840,
+          "repeated": 0
+        },
+        "cow_frames": {
+          "calls": 35,
+          "units": 605,
+          "repeated": 0
+        },
+        "cow_live": {
+          "calls": 35,
+          "units": 500,
+          "repeated": 0
+        },
+        "cow_nodes": {
+          "calls": 35,
+          "units": 21,
+          "repeated": 0
+        },
+        "cow_pending": {
+          "calls": 35,
+          "units": 56,
+          "repeated": 0
+        },
+        "cow_single_rhs": {
+          "calls": 14,
+          "units": 14,
+          "repeated": 0
+        },
+        "cow_task_visit": {
+          "calls": 35,
+          "units": 11060,
+          "repeated": 0
+        },
+        "cow_touched": {
+          "calls": 35,
+          "units": 14,
+          "repeated": 0
+        },
+        "developer_current": {
+          "calls": 40642,
+          "units": 40642,
+          "repeated": 0
+        },
+        "endon_cancel_span": {
+          "calls": 14,
+          "units": 4424,
+          "repeated": 0
+        },
+        "endon_cancelled": {
+          "calls": 31,
+          "units": 31,
+          "repeated": 0
+        },
+        "entity_cert": {
+          "calls": 20933,
+          "units": 20933,
+          "repeated": 0
+        },
+        "field_dynamic_entity": {
+          "calls": 455,
+          "units": 455,
+          "repeated": 0
+        },
+        "field_index_probe": {
+          "calls": 978,
+          "units": 978,
+          "repeated": 0
+        },
+        "field_lookup": {
+          "calls": 712,
+          "units": 712,
+          "repeated": 0
+        },
+        "frame_classic_bytes": {
+          "calls": 359,
+          "units": 4227584,
+          "repeated": 0
+        },
+        "gc_containers": {
+          "calls": 846,
+          "units": 116461,
+          "repeated": 0
+        },
+        "gc_empty_wait": {
+          "calls": 846,
+          "units": 252301,
+          "repeated": 0
+        },
+        "gc_entries": {
+          "calls": 846,
+          "units": 372742,
+          "repeated": 0
+        },
+        "gc_entries_removed": {
+          "calls": 7,
+          "units": 90,
+          "repeated": 0
+        },
+        "gc_events": {
+          "calls": 846,
+          "units": 0,
+          "repeated": 0
+        },
+        "gc_fields": {
+          "calls": 846,
+          "units": 866304,
+          "repeated": 0
+        },
+        "gc_frames": {
+          "calls": 846,
+          "units": 13914,
+          "repeated": 0
+        },
+        "gc_full": {
+          "calls": 846,
+          "units": 846,
+          "repeated": 0
+        },
+        "gc_live": {
+          "calls": 846,
+          "units": 13571,
+          "repeated": 0
+        },
+        "gc_logged_roots": {
+          "calls": 846,
+          "units": 65668,
+          "repeated": 0
+        },
+        "gc_nodes": {
+          "calls": 846,
+          "units": 317,
+          "repeated": 0
+        },
+        "gc_pending": {
+          "calls": 846,
+          "units": 317,
+          "repeated": 0
+        },
+        "gc_removed": {
+          "calls": 7,
+          "units": 33,
+          "repeated": 0
+        },
+        "gc_sparse_remap": {
+          "calls": 4,
+          "units": 4,
+          "repeated": 0
+        },
+        "gc_task_visit": {
+          "calls": 846,
+          "units": 267336,
+          "repeated": 0
+        },
+        "gs_anim_face": {
+          "calls": 7,
+          "units": 7,
+          "repeated": 0
+        },
+        "gs_anim_other": {
+          "calls": 38,
+          "units": 38,
+          "repeated": 0
+        },
+        "gs_child_face": {
+          "calls": 14,
+          "units": 14,
+          "repeated": 0
+        },
+        "gs_child_other": {
+          "calls": 7,
+          "units": 7,
+          "repeated": 0
+        },
+        "gs_op_atom": {
+          "calls": 145,
+          "units": 145,
+          "repeated": 0
+        },
+        "gs_op_ctl": {
+          "calls": 274,
+          "units": 274,
+          "repeated": 0
+        },
+        "gs_op_jz": {
+          "calls": 1626,
+          "units": 1626,
+          "repeated": 0
+        },
+        "gs_op_set": {
+          "calls": 772,
+          "units": 772,
+          "repeated": 0
+        },
+        "gs_root_atom": {
+          "calls": 2242,
+          "units": 2242,
+          "repeated": 0
+        },
+        "gs_step_fetch": {
+          "calls": 4350,
+          "units": 4350,
+          "repeated": 0
+        },
+        "gs_step_loop": {
+          "calls": 394,
+          "units": 394,
+          "repeated": 0
+        },
+        "gs_step_resume": {
+          "calls": 198,
+          "units": 198,
+          "repeated": 0
+        },
+        "gs_step_return": {
+          "calls": 79,
+          "units": 79,
+          "repeated": 0
+        },
+        "gs_step_skip": {
+          "calls": 903,
+          "units": 903,
+          "repeated": 0
+        },
+        "gs_stmt_face": {
+          "calls": 453,
+          "units": 453,
+          "repeated": 0
+        },
+        "gs_stmt_other": {
+          "calls": 1025,
+          "units": 1025,
+          "repeated": 0
+        },
+        "gs_stmt_shared": {
+          "calls": 3907,
+          "units": 3907,
+          "repeated": 0
+        },
+        "gs_stmt_util": {
+          "calls": 482,
+          "units": 482,
+          "repeated": 0
+        },
+        "gs_stmt_walk": {
+          "calls": 57,
+          "units": 57,
+          "repeated": 0
+        },
+        "gs_wake_other": {
+          "calls": 352,
+          "units": 352,
+          "repeated": 0
+        },
+        "guard_call_assign_commit": {
+          "calls": 36,
+          "units": 36,
+          "repeated": 0
+        },
+        "guard_call_assign_entry": {
+          "calls": 1,
+          "units": 1,
+          "repeated": 0
+        },
+        "guard_call_assign_final": {
+          "calls": 12,
+          "units": 12,
+          "repeated": 0
+        },
+        "guard_call_assign_value": {
+          "calls": 204,
+          "units": 204,
+          "repeated": 0
+        },
+        "guard_call_eval_entry": {
+          "calls": 772,
+          "units": 772,
+          "repeated": 0
+        },
+        "guard_call_eval_repeat": {
+          "calls": 15,
+          "units": 15,
+          "repeated": 0
+        },
+        "guard_call_post_animation": {
+          "calls": 45,
+          "units": 45,
+          "repeated": 0
+        },
+        "guard_call_post_binary": {
+          "calls": 336,
+          "units": 336,
+          "repeated": 0
+        },
+        "guard_call_post_field": {
+          "calls": 80,
+          "units": 80,
+          "repeated": 0
+        },
+        "guard_call_post_method": {
+          "calls": 29,
+          "units": 29,
+          "repeated": 0
+        },
+        "guard_call_post_native": {
+          "calls": 1765,
+          "units": 1765,
+          "repeated": 0
+        },
+        "guard_call_post_other": {
+          "calls": 2,
+          "units": 2,
+          "repeated": 0
+        },
+        "guard_call_post_variable": {
+          "calls": 69,
+          "units": 69,
+          "repeated": 0
+        },
+        "guard_call_return_in": {
+          "calls": 17,
+          "units": 17,
+          "repeated": 0
+        },
+        "guard_call_return_out": {
+          "calls": 17,
+          "units": 17,
+          "repeated": 0
+        },
+        "guard_call_stmt_dispatch": {
+          "calls": 60,
+          "units": 60,
+          "repeated": 0
+        },
+        "guard_call_stmt_dynamic": {
+          "calls": 28,
+          "units": 28,
+          "repeated": 0
+        },
+        "guard_call_stmt_start": {
+          "calls": 5924,
+          "units": 5924,
+          "repeated": 0
+        },
+        "guard_eligible": {
+          "calls": 9401,
+          "units": 9401,
+          "repeated": 0
+        },
+        "guard_enter": {
+          "calls": 9412,
+          "units": 9412,
+          "repeated": 0
+        },
+        "notify_awakened": {
+          "calls": 317,
+          "units": 317,
+          "repeated": 0
+        },
+        "notify_ordered_matches": {
+          "calls": 1044,
+          "units": 317,
+          "repeated": 0
+        },
+        "notify_slots": {
+          "calls": 1044,
+          "units": 329904,
+          "repeated": 0
+        },
+        "notify_task_visit": {
+          "calls": 1044,
+          "units": 17162,
+          "repeated": 0
+        },
+        "program_control_batch": {
+          "calls": 75849,
+          "units": 75849,
+          "repeated": 0
+        },
+        "program_current": {
+          "calls": 75849,
+          "units": 75849,
+          "repeated": 0
+        },
+        "program_pair_hit": {
+          "calls": 20933,
+          "units": 20933,
+          "repeated": 0
+        },
+        "program_same": {
+          "calls": 151698,
+          "units": 151698,
+          "repeated": 0
+        },
+        "queue_choice": {
+          "calls": 1222,
+          "units": 0,
+          "repeated": 403
+        },
+        "queue_dispatch_live": {
+          "calls": 352,
+          "units": 352,
+          "repeated": 0
+        },
+        "queue_scans": {
+          "calls": 1222,
+          "units": 1222,
+          "repeated": 0
+        },
+        "queue_selected": {
+          "calls": 352,
+          "units": 352,
+          "repeated": 0
+        },
+        "queue_task_visit": {
+          "calls": 1222,
+          "units": 386152,
+          "repeated": 0
+        },
+        "results_alloc_bytes": {
+          "calls": 18,
+          "units": 8582832,
+          "repeated": 0
+        },
+        "results_reclaim_bytes": {
+          "calls": 9,
+          "units": 4291416,
+          "repeated": 0
+        },
+        "results_reclaim_skipped": {
+          "calls": 10,
+          "units": 10,
+          "repeated": 0
+        },
+        "results_reclaimed": {
+          "calls": 9,
+          "units": 9,
+          "repeated": 0
+        },
+        "results_reused": {
+          "calls": 10,
+          "units": 10,
+          "repeated": 0
+        },
+        "results_saved": {
+          "calls": 4,
+          "units": 4,
+          "repeated": 0
+        },
+        "results_sleep": {
+          "calls": 41,
+          "units": 41,
+          "repeated": 0
+        },
+        "results_wait_event": {
+          "calls": 335,
+          "units": 335,
+          "repeated": 0
+        },
+        "results_written_frames": {
+          "calls": 4,
+          "units": 4,
+          "repeated": 0
+        },
+        "results_written_nodes": {
+          "calls": 4,
+          "units": 16,
+          "repeated": 0
+        },
+        "statement_enter": {
+          "calls": 5924,
+          "units": 5924,
+          "repeated": 0
+        },
+        "storage_program_visit": {
+          "calls": 7003,
+          "units": 9506,
+          "repeated": 0
+        },
+        "storage_range": {
+          "calls": 7003,
+          "units": 0,
+          "repeated": 0
+        },
+        "storage_task_visit": {
+          "calls": 7003,
+          "units": 4424,
+          "repeated": 0
+        },
+        "thread_child_run": {
+          "calls": 21,
+          "units": 21,
+          "repeated": 0
+        },
+        "thread_start_args": {
+          "calls": 21,
+          "units": 56,
+          "repeated": 0
+        },
+        "vm_controller_copy": {
+          "calls": 14158,
+          "units": 7815216,
+          "repeated": 0
+        },
+        "map_dense_pass": {
+          "calls": 85,
+          "units": 85,
+          "repeated": 0
+        },
+        "map_dense_rows": {
+          "calls": 85,
+          "units": 176630,
+          "repeated": 0
+        },
+        "map_leaf_rows": {
+          "calls": 85,
+          "units": 212,
+          "repeated": 0
+        },
+        "map_positive_rows": {
+          "calls": 85,
+          "units": 977,
+          "repeated": 0
+        },
+        "pose_local": {
+          "calls": 85,
+          "units": 85,
+          "repeated": 0
+        },
+        "pose_physical": {
+          "calls": 85,
+          "units": 85,
+          "repeated": 0
+        },
+        "pose_state": {
+          "calls": 85,
+          "units": 0,
+          "repeated": 0
+        },
+        "pose_tree": {
+          "calls": 85,
+          "units": 0,
+          "repeated": 0
+        },
+        "review_edits": {
+          "calls": 6694,
+          "units": 0,
+          "repeated": 0
+        },
+        "review_high": {
+          "calls": 6694,
+          "units": 92709,
+          "repeated": 0
+        },
+        "xanim_apply_edits": {
+          "calls": 3142,
+          "units": 18020,
+          "repeated": 0
+        },
+        "xanim_bind_bones": {
+          "calls": 212,
+          "units": 7988,
+          "repeated": 0
+        },
+        "xanim_invalidate": {
+          "calls": 2492,
+          "units": 2492,
+          "repeated": 0
+        },
+        "xanim_packet_rows": {
+          "calls": 1392,
+          "units": 16097,
+          "repeated": 0
+        },
+        "xanim_sample_rows": {
+          "calls": 85,
+          "units": 977,
+          "repeated": 0
+        }
+      }
+    }
+  }
+}

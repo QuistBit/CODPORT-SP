@@ -237,6 +237,7 @@ typedef struct {
 	char pakBasename[MAX_OSPATH];               // pak0
 	char pakGamename[MAX_OSPATH];               // baseq3
 	unzFile handle;                             // handle to zip file
+	qboolean sharedZipInUse;                    // one borrower at a time
 	int checksum;                               // regular checksum
 	int pure_checksum;                          // checksum for pure
 	int numfiles;                               // number of files in pk3
@@ -244,6 +245,8 @@ typedef struct {
 	int hashSize;                               // hash table size (power of 2)
 	fileInPack_t*   *hashTable;                 // hash table
 	fileInPack_t*   buildBuffer;                // buffer with the filenames etc.
+    /* Immutable directory bounds. Rebuilt with this mounted pack. */
+    int aliasFirst, aliasLimit;
 } pack_t;
 
 typedef struct {
@@ -288,6 +291,7 @@ typedef struct qfile_us {
 
 typedef struct {
 	qfile_ut handleFiles;
+	pack_t *borrowedZip;                        // NULL for independently opened archives
 	qboolean handleSync;
 	int baseOffset;
 	int fileSize;
@@ -502,6 +506,25 @@ char *FS_BuildOSPath( const char *base, const char *game, const char *qpath ) {
 
 	if ( !game || !game[0] ) {
 		game = fs_gamedir;
+	}
+
+	/* Keep the exact two-slot lifetime and the original overflow
+	 * diagnostics. Both input and output slots can refer to an earlier
+	 * return. Build in temp before touching either static slot. Only
+	 * the suffix ever has its separators replaced. */
+	if ( base && qpath ) {
+		size_t b = strlen( base ), g = strlen( game ), q = strlen( qpath );
+		if ( b < sizeof( temp ) && g < sizeof( temp ) && q < sizeof( temp ) &&
+		     b + g + q + 2 < sizeof( temp ) ) {
+			memcpy( temp, base, b );
+			temp[b] = '/';
+			memcpy( temp + b + 1, game, g );
+			temp[b + 1 + g] = '/';
+			memcpy( temp + b + 2 + g, qpath, q + 1 );
+			FS_ReplaceSeparators( temp + b );
+			Q_strncpyz( ospath[toggle], temp, sizeof( ospath[0] ) );
+			return ospath[toggle];
+		}
 	}
 
 	Com_sprintf( temp, sizeof( temp ), "/%s/%s", game, qpath );
@@ -900,7 +923,9 @@ void FS_FCloseFile( fileHandle_t f ) {
 	}
 	if ( fsh[f].zipFile == qtrue ) {
 		unzCloseCurrentFile( fsh[f].handleFiles.file.z );
-		if ( fsh[f].handleFiles.unique ) {
+		if ( fsh[f].borrowedZip ) {
+			fsh[f].borrowedZip->sharedZipInUse = qfalse;
+		} else {
 			unzClose( fsh[f].handleFiles.file.z );
 		}
 		Com_Memset( &fsh[f], 0, sizeof( fsh[f] ) );
@@ -1132,8 +1157,9 @@ separate file or a ZIP file.
 ===========
 */
 extern qboolean com_fullyInitialized;
+static int FS_IsSoundAliasTable( const char *path );
 
-int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueFILE ) {
+static int FS_FOpenFileReadInternal( const char *filename, fileHandle_t *file, qboolean uniqueFILE, qboolean probeWav ) {
 	searchpath_t    *search;
 	char            *netpath;
 	pack_t          *pak;
@@ -1281,10 +1307,16 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 						pak->referenced |= FS_UI_REF;
 					}
 
-					if ( uniqueFILE ) {
+					/* A shared reader owns the entire unz_s, even when its local
+					 * header fails. Never reposition or copy a borrowed cursor. */
+					if ( uniqueFILE || pak->sharedZipInUse ) {
 						// open a new file on the pakfile
 						fsh[*file].handleFiles.file.z = unzReOpen( pak->pakFilename, pak->handle );
 						if ( fsh[*file].handleFiles.file.z == NULL ) {
+							if ( !uniqueFILE ) {
+								*file = 0;
+								return -1;
+							}
 							Com_Error( ERR_FATAL, "Couldn't reopen %s", pak->pakFilename );
 						}
 					} else {
@@ -1293,16 +1325,48 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 					Q_strncpyz( fsh[*file].name, filename, sizeof( fsh[*file].name ) );
 					fsh[*file].zipFile = qtrue;
 					zfi = (unz_s *)fsh[*file].handleFiles.file.z;
-					// in case the file was new
-					temp = zfi->file;
-					// set the file position in the zip file (also sets the current file info)
-					unzSetCurrentFileInfoPosition( pak->handle, pakFile->pos );
-					// copy the file info into the unzip structure
-					Com_Memcpy( zfi, pak->handle, sizeof( unz_s ) );
-					// we copy this back into the structure
-					zfi->file = temp;
+					if ( pak->sharedZipInUse ) {
+						/* unzReOpen detached the previous member. Read this entry
+						 * on the new FILE without touching the live reader. */
+						unzSetCurrentFileInfoPosition( fsh[*file].handleFiles.file.z, pakFile->pos );
+						/* The position API reports the read outcome in current_file_ok.
+						 * A failed new directory read must not expose the copied size. */
+						if ( !zfi->current_file_ok ) {
+							unzClose( fsh[*file].handleFiles.file.z );
+							Com_Memset( &fsh[*file], 0, sizeof( fsh[*file] ) );
+							*file = 0;
+							return -1;
+						}
+					} else {
+						/* Keep the usual central directory source while available. */
+						temp = zfi->file;
+						unzSetCurrentFileInfoPosition( pak->handle, pakFile->pos );
+						if ( uniqueFILE ) {
+							Com_Memcpy( zfi, pak->handle, sizeof( unz_s ) );
+							zfi->file = temp;
+						} else {
+							pak->sharedZipInUse = qtrue;
+							fsh[*file].borrowedZip = pak;
+						}
+					}
 					// open the file in the zip
-					unzOpenCurrentFile( fsh[*file].handleFiles.file.z );
+					if ( uniqueFILE && ( FS_IsSoundAliasTable( filename ) ||
+					     ( l > 10 && !strncmp( filename, "sound/", 6 ) && !Q_stricmp( filename + l - 4, ".wav" ) ) ) ) {
+						/* Only the private, immediately closed WAV length probe
+						 * can omit the member stream. The ordinary return value
+						 * below is the signed directory size even on a bad local
+						 * header. Retain the live reopen and directory read, all
+						 * search policies and every open with an exposed handle. */
+						if ( !probeWav || fs_debug->integer || !zfi->current_file_ok ||
+						     zfi->pfile_in_zip_read || !zfi->cur_file_info.compressed_size ||
+						     (int)zfi->cur_file_info.uncompressed_size <= 0 ||
+						     ( zfi->cur_file_info.compression_method != 0 && zfi->cur_file_info.compression_method != 8 ) ||
+						     l <= 10 || strncmp( filename, "sound/", 6 ) || Q_stricmp( filename + l - 4, ".wav" ) ) {
+							unzOpenSoundFile( fsh[*file].handleFiles.file.z );
+						}
+					} else {
+						unzOpenCurrentFile( fsh[*file].handleFiles.file.z );
+					}
 					fsh[*file].zipFilePos = pakFile->pos;
 
 					if ( fs_debug->integer ) {
@@ -1382,6 +1446,31 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 	return -1;
 }
 
+int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueFILE ) {
+	return FS_FOpenFileReadInternal( filename, file, uniqueFILE, qfalse );
+}
+
+/* Command-thread finite voice opens can be refused without dropping the
+ * server. The ordinary open still owns VFS order, unique ZIP handles and
+ * the complete read path. No call or yield intervenes after this scan. */
+int FS_Cod1VoiceOpen(const char *filename,fileHandle_t *file,int *retain){
+    int i,freeCount=0;
+    *file=0;*retain=0;
+    for(i=1;i<MAX_FILE_HANDLES&&freeCount<2;i++)
+        if(fsh[i].handleFiles.file.o==NULL)++freeCount;
+    if(!freeCount)return -1;
+    *retain=freeCount>1;
+    return FS_FOpenFileRead(filename,file,qtrue);
+}
+
+#ifdef COD1_VOICE_TRACE
+int FS_Cod1VoiceProbeFree(void){
+    int i,freeCount=0;
+    for(i=1;i<MAX_FILE_HANDLES;i++)if(fsh[i].handleFiles.file.o==NULL)++freeCount;
+    return freeCount;
+}
+#endif
+
 
 /*
 ==============
@@ -1424,6 +1513,16 @@ FS_Read
 Properly handles partial reads
 =================
 */
+static int FS_IsSoundAliasTable( const char *path ) {
+    const char *name;
+    size_t n;
+    if ( strncmp( path, "soundaliases/", 13 ) ) return 0;
+    name = path + 13;
+    n = strlen( name );
+    return n > 4 && !strchr( name, '/' ) && !strchr( name, '\\' ) &&
+           !Q_stricmp( name + n - 4, ".csv" );
+}
+
 int FS_Read( void *buffer, int len, fileHandle_t f ) {
 	int block, remaining;
 	int read;
@@ -1467,7 +1566,11 @@ int FS_Read( void *buffer, int len, fileHandle_t f ) {
 		}
 		return len;
 	} else {
-		return unzReadCurrentFile( fsh[f].handleFiles.file.z, buffer, len );
+		if ( fsh[f].handleFiles.unique && len > 0 && len == fsh[f].fileSize &&
+             FS_IsSoundAliasTable( fsh[f].name ) ) {
+            return unzReadSoundAliasTable( fsh[f].handleFiles.file.z, buffer, len );
+        }
+        return unzReadCurrentFile( fsh[f].handleFiles.file.z, buffer, len );
 	}
 }
 
@@ -1927,7 +2030,9 @@ static pack_t *FS_LoadZipFile( char *zipfile, const char *basename ) {
 	}
 
 	pack->handle = uf;
+	pack->sharedZipInUse = qfalse;
 	pack->numfiles = gi.number_entry;
+    pack->aliasFirst = pack->aliasLimit = pack->numfiles;
 	unzGoToFirstFile( uf );
 
 	for ( i = 0; i < gi.number_entry; i++ )
@@ -1943,6 +2048,10 @@ static pack_t *FS_LoadZipFile( char *zipfile, const char *basename ) {
 		hash = FS_HashFileName( filename_inzip, pack->hashSize );
 		buildBuffer[i].name = namePtr;
 		strcpy( buildBuffer[i].name, filename_inzip );
+        if ( !Q_stricmpn( filename_inzip, "soundaliases/", 13 ) ) {
+            if ( pack->aliasFirst == pack->numfiles ) pack->aliasFirst = i;
+            pack->aliasLimit = i + 1;
+        }
 		namePtr += strlen( filename_inzip ) + 1;
 		// store the file position in the zip
 		unzGetCurrentFileInfoPosition( uf, &buildBuffer[i].pos );
@@ -2084,7 +2193,14 @@ char **FS_ListFilteredFiles( const char *path, const char *extension, char *filt
 			// look through all the pak file elements
 			pak = search->pack;
 			buildBuffer = pak->buildBuffer;
-			for ( i = 0; i < pak->numfiles; i++ ) {
+            /* Keep search order and the actual match/deduplication loop.
+             * Loose directories and wildcard filters are always live. */
+            int first = 0, limit = pak->numfiles;
+            if ( !filter && !strcmp( path, "soundaliases" ) && !strcmp( extension, ".csv" ) ) {
+                first = pak->aliasFirst;
+                limit = pak->aliasLimit;
+            }
+            for ( i = first; i < limit; i++ ) {
 				char    *name;
 
 				// check for directory match
@@ -2861,6 +2977,11 @@ qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {
 	return qfalse; // We have them all
 }
 
+#include "fs_cod1_sound_catalog.inc"
+#ifdef C1_AMBIENT_WARM
+#include "fs_cod1_ambient_warm.inc"
+#endif
+
 /*
 ================
 FS_Shutdown
@@ -2873,13 +2994,20 @@ void FS_Shutdown( qboolean closemfp ) {
 	int i;
 
 	for ( i = 0; i < MAX_FILE_HANDLES; i++ ) {
-		if ( fsh[i].fileSize ) {
+		/* Release pack readers, including temporary overflow handles, before
+		 * freeing the mount. Direct unique streams own a separate FILE and
+		 * retain the old fileSize-based lifetime across FS_Restart. */
+		if ( fsh[i].fileSize || ( fsh[i].zipFile && !fsh[i].handleFiles.unique ) ) {
 			FS_FCloseFile( i );
 		}
 	}
 
 	// free everything
-	for ( p = fs_searchpaths ; p ; p = next ) {
+#ifdef COD1_SOUND_CATALOG_H
+    FS_FreeAliasCatalog();
+#endif
+    unzResetSoundAliasTables();
+    for ( p = fs_searchpaths ; p ; p = next ) {
 		next = p->next;
 
 		if ( p->pack ) {
@@ -3475,12 +3603,21 @@ Handle based file calls for virtual machines
 */
 
 int     FS_FOpenFileByMode( const char *qpath, fileHandle_t *f, fsMode_t mode ) {
+	fileHandle_t probe = 0;
 	int r;
 	qboolean sync;
 
 	sync = qfalse;
 
 	switch ( mode ) {
+	case FS_PROBE_SOUND:
+		if ( f ) {
+			Com_Error( ERR_FATAL, "FS_PROBE_SOUND requires a NULL handle" );
+			return -1;
+		}
+		f = &probe;
+		r = FS_FOpenFileReadInternal( qpath, f, qtrue, qtrue );
+		break;
 	case FS_READ:
 		r = FS_FOpenFileRead( qpath, f, qtrue );
 		break;
@@ -3544,6 +3681,9 @@ int     FS_FOpenFileByMode( const char *qpath, fileHandle_t *f, fsMode_t mode ) 
 //		}
 	}
 	fsh[*f].handleSync = sync;
+	if ( probe ) {
+		FS_FCloseFile( probe );
+	}
 
 	return r;
 }

@@ -141,7 +141,15 @@ NET
 // among several frames
 //#define	MAX_RELIABLE_COMMANDS	64			// max string commands buffered for restransmit
 //#define	MAX_RELIABLE_COMMANDS	128			// max string commands buffered for restransmit
-#define MAX_RELIABLE_COMMANDS   256 // bigger!
+/* Client input and server presentation have independent sequence spaces.
+ * A local SP start can register models and emit hundreds of effect and HUD
+ * updates before CGAME receives its first snapshot. Give those commands
+ * more indices without changing message size, wire sequence or byte arena. */
+#define MAX_RELIABLE_COMMANDS   256
+#define MAX_SERVER_COMMANDS     1024
+#if (MAX_SERVER_COMMANDS & (MAX_SERVER_COMMANDS - 1)) || MAX_SERVER_COMMANDS < 2
+#error Server command ring requires a power of two
+#endif
 
 typedef enum {
 	NA_BOT,

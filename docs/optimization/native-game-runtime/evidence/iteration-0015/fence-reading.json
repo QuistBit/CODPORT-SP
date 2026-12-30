@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "decision": "ACCEPTED_DETAIL_SOURCE_EVIDENCE",
+  "limits": [
+    "fence_guards includes two lease checks and full actor/entity/request/reference predicates; durations are not isolated memcmp CPU",
+    "four actor/entity comparisons request 33008bytes total per successful query; request/reference/lease comparisons remain distinct",
+    "QPC details are instrumented wall; bookkeeping includes only explicit observed transition intervals, with no CPU/time correction",
+    "source-phase evidence selects the next bounded experiment, not an accepted production patch",
+    "full GAME tick, campaign behavior and original numeric performance remain unconfirmed"
+  ],
+  "summary": [
+    {
+      "mode": "ordinary",
+      "actors": 1,
+      "median_paired_cpu_overhead_percent": 4.341736694677878,
+      "minimum_paired_cpu_overhead_percent": -2.9940119760479056,
+      "maximum_paired_cpu_overhead_percent": 12.34567901234569,
+      "fence_guards": {
+        "median_us_per_sample": 6.845714285714285,
+        "median_fraction_of_other": 0.4874081409652207
+      },
+      "bookkeeping": {
+        "median_us_per_sample": 3.515873015873016,
+        "median_fraction_of_other": 0.25481333881829277
+      },
+      "largest_counts": {
+        "entry_dispatch": 0,
+        "fence_guards": 8,
+        "mg_prepare": 0,
+        "mg_row_guard": 0,
+        "ordinary_closure": 0,
+        "cleanup": 0,
+        "bookkeeping": 0,
+        "residual": 0
+      },
+      "source_phase_cost_proof": true
+    },
+    {
+      "mode": "specialized",
+      "actors": 1,
+      "median_paired_cpu_overhead_percent": 1.3746188130424608,
+      "minimum_paired_cpu_overhead_percent": -8.552631578947366,
+      "maximum_paired_cpu_overhead_percent": 6.896551724137923,
+      "fence_guards": {
+        "median_us_per_sample": 6.961968253968254,
+        "median_fraction_of_other": 0.5094245861325535
+      },
+      "bookkeeping": {
+        "median_us_per_sample": 3.4592380952380957,
+        "median_fraction_of_other": 0.26176205012240833
+      },
+      "largest_counts": {
+        "entry_dispatch": 0,
+        "fence_guards": 8,
+        "mg_prepare": 0,
+        "mg_row_guard": 0,
+        "ordinary_closure": 0,
+        "cleanup": 0,
+        "bookkeeping": 0,
+        "residual": 0
+      },
+      "source_phase_cost_proof": true
+    },
+    {
+      "mode": "ordinary",
+      "actors": 32,
+      "median_paired_cpu_overhead_percent": 2.5917868557462476,
+      "minimum_paired_cpu_overhead_percent": -5.339805825242716,
+      "maximum_paired_cpu_overhead_percent": 6.703910614525133,
+      "fence_guards": {
+        "median_us_per_sample": 6.891187499999999,
+        "median_fraction_of_other": 0.4857962986618216
+      },
+      "bookkeeping": {
+        "median_us_per_sample": 3.5909375,
+        "median_fraction_of_other": 0.2473383354026068
+      },
+      "largest_counts": {
+        "entry_dispatch": 0,
+        "fence_guards": 8,
+        "mg_prepare": 0,
+        "mg_row_guard": 0,
+        "ordinary_closure": 0,
+        "cleanup": 0,
+        "bookkeeping": 0,
+        "residual": 0
+      },
+      "source_phase_cost_proof": true
+    },
+    {
+      "mode": "specialized",
+      "actors": 32,
+      "median_paired_cpu_overhead_percent": 0.4608294930875556,
+      "minimum_paired_cpu_overhead_percent": -9.523809523809524,
+      "maximum_paired_cpu_overhead_percent": 8.415841584158423,
+      "fence_guards": {
+        "median_us_per_sample": 7.274906250000001,
+        "median_fraction_of_other": 0.5028346353177441
+      },
+      "bookkeeping": {
+        "median_us_per_sample": 3.5695625,
+        "median_fraction_of_other": 0.24559541705814752
+      },
+      "largest_counts": {
+        "entry_dispatch": 0,
+        "fence_guards": 8,
+        "mg_prepare": 0,
+        "mg_row_guard": 0,
+        "ordinary_closure": 0,
+        "cleanup": 0,
+        "bookkeeping": 0,
+        "residual": 0
+      },
+      "source_phase_cost_proof": true
+    }
+  ]
+}

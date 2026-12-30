@@ -1,0 +1,1940 @@
+{
+  "input": {
+    "bytes": 3667229,
+    "sha256": "85b31f4e49921150a0689d0ecf144bcd10764ead35d78c4fe8d5864d9cc401e6"
+  },
+  "maps": [
+    {
+      "classes": {
+        "corona": 4,
+        "info_notnull": 4,
+        "info_player_start": 1,
+        "info_vehicle_node": 658,
+        "info_vehicle_node_rotate": 523,
+        "item_health": 2,
+        "light": 8,
+        "misc_mg42": 1,
+        "misc_model": 284,
+        "script_brushmodel": 49,
+        "script_model": 32,
+        "script_origin": 6,
+        "script_vehicle": 22,
+        "script_vehicle_collmap": 5,
+        "spawner": 27,
+        "trigger_damage": 20,
+        "trigger_multiple": 39,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 22800,
+        "consumed": 46614,
+        "edges": 3635,
+        "visibility": {
+          "bytes": 30197,
+          "sha256": "064d56864527ef70889069283229c1217bb4828e6ec0b471a24cc5aae59b186d"
+        },
+        "visibility_tag": 1151162370
+      },
+      "entity": {
+        "bytes": 306196,
+        "sha256": "3ed7676d19679726782070c5fb3428c3a773107904b6b82502cb2728239a247b"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 48,
+          "1": 1
+        },
+        "script_model": {
+          "0": 32
+        },
+        "trigger_damage": {
+          "0": 20
+        },
+        "trigger_multiple": {
+          "0": 19,
+          "1": 1,
+          "10": 1,
+          "24": 18
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "43e9eb1126ba25f753a723001da9989a50dfcc146884402170fec301c433dea3"
+      },
+      "keys": {},
+      "map": "maps/airfield.bsp",
+      "navigation": {
+        "bytes": 46614,
+        "sha256": "c5e57b4ff3be179d233d908b0855ed49c7246577bf155e517abb00da280e4fb9"
+      },
+      "nodes": 492
+    },
+    {
+      "classes": {
+        "info_player_start": 1,
+        "worldspawn": 1
+      },
+      "decoded": null,
+      "entity": {
+        "bytes": 88,
+        "sha256": "412734a8f8a6990bf01cb939093c5891541401d519789a0a50238e265e40e182"
+      },
+      "flags": {
+        "script_brushmodel": {},
+        "trigger_multiple": {}
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "89cd700ccc227b3cc8548fd107fceeb3189815a438d9ef86b57c39166fd5352a"
+      },
+      "keys": {},
+      "map": "maps/allied_start.bsp",
+      "navigation": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "nodes": 0
+    },
+    {
+      "classes": {
+        "actor": 5,
+        "info_grenade_hint": 11,
+        "info_player_start": 1,
+        "info_vehicle_node": 95,
+        "item_health": 7,
+        "light": 18,
+        "misc_mg42": 7,
+        "misc_model": 125,
+        "script_brushmodel": 9,
+        "script_model": 35,
+        "script_origin": 55,
+        "script_vehicle": 8,
+        "script_vehicle_collmap": 1,
+        "spawner": 86,
+        "trigger_friendlychain": 5,
+        "trigger_multiple": 43,
+        "trigger_once": 10,
+        "trigger_use": 7,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 41232,
+        "consumed": 129744,
+        "edges": 6470,
+        "visibility": {
+          "bytes": 180751,
+          "sha256": "1e7c61a69ccdffcfce0972165890bd7d9307f771199400133bbb24c3573c62dc"
+        },
+        "visibility_tag": 38271780
+      },
+      "entity": {
+        "bytes": 165523,
+        "sha256": "80e600f2526dfa815b94c67d568a1d2d390a59e4bc48261687f9e691f73641ba"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 6,
+          "1": 3
+        },
+        "script_model": {
+          "0": 35
+        },
+        "trigger_multiple": {
+          "0": 36,
+          "16": 2,
+          "24": 5
+        },
+        "trigger_use": {
+          "0": 7
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "ee55ae283f889ca6df6462be26cfba6046c314918a5ba1e99c549b463ed63b47"
+      },
+      "keys": {},
+      "map": "maps/berlin.bsp",
+      "navigation": {
+        "bytes": 129744,
+        "sha256": "e696eb5b3945aa77ff99cd778a5dbc588e747f827bcc4e4c382892dcb7df31a5"
+      },
+      "nodes": 1203
+    },
+    {
+      "classes": {
+        "actor": 10,
+        "corona": 5,
+        "info_grenade_hint": 1,
+        "info_player_start": 1,
+        "item_health": 13,
+        "item_health_large": 10,
+        "item_health_small": 5,
+        "light": 31,
+        "misc_mg42": 8,
+        "misc_model": 3658,
+        "pickup": 1,
+        "script_brushmodel": 50,
+        "script_model": 35,
+        "script_origin": 22,
+        "spawner": 91,
+        "trigger_damage": 15,
+        "trigger_friendlychain": 7,
+        "trigger_multiple": 71,
+        "trigger_once": 19,
+        "trigger_use": 14,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 54786,
+        "consumed": 126915,
+        "edges": 8705,
+        "visibility": {
+          "bytes": 203044,
+          "sha256": "d3641c1d8325f96b344c1258b926467c3fc401922ef1692a45b132a25069b039"
+        },
+        "visibility_tag": 2633637109
+      },
+      "entity": {
+        "bytes": 790672,
+        "sha256": "6bf4b479f325399378710a02a2d9e4882e34ba4fd3a34b6e72209599f0e67ddc"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 26,
+          "1": 24
+        },
+        "script_model": {
+          "0": 35
+        },
+        "trigger_damage": {
+          "0": 8,
+          "8": 7
+        },
+        "trigger_multiple": {
+          "0": 59,
+          "10": 3,
+          "2": 9
+        },
+        "trigger_use": {
+          "0": 14
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "765aa784aaeea845e3b67db74f4cb658a8fa7c03e2cb43b7995ce6a5cd9fe9ec"
+      },
+      "keys": {},
+      "map": "maps/brecourt.bsp",
+      "navigation": {
+        "bytes": 126915,
+        "sha256": "1ba2f997aac47445b43b0922294ba9420cc3e746416a2102c86cc2e4a3836ea9"
+      },
+      "nodes": 1275
+    },
+    {
+      "classes": {
+        "actor": 11,
+        "corona": 2,
+        "info_grenade_hint": 62,
+        "info_null": 19,
+        "info_player_start": 1,
+        "info_vehicle_node": 16,
+        "item_health": 15,
+        "item_health_large": 8,
+        "light": 84,
+        "misc_mg42": 9,
+        "misc_model": 633,
+        "script_brushmodel": 144,
+        "script_model": 49,
+        "script_origin": 43,
+        "spawner": 111,
+        "trigger_damage": 78,
+        "trigger_friendlychain": 16,
+        "trigger_hurt": 14,
+        "trigger_multiple": 168,
+        "trigger_use": 7,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 85614,
+        "consumed": 210776,
+        "edges": 13779,
+        "visibility": {
+          "bytes": 268828,
+          "sha256": "41a87f96a68f9505e5e7e3a6714a047270d4c46633c908202b95924f6217a2b6"
+        },
+        "visibility_tag": 1978353211
+      },
+      "entity": {
+        "bytes": 344982,
+        "sha256": "9e98000c855cd0a8fde54b07aedd3f66fdb34c6462751a457bf9099915a4cf22"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 143,
+          "1": 1
+        },
+        "script_model": {
+          "0": 49
+        },
+        "trigger_damage": {
+          "0": 68,
+          "124": 8,
+          "227": 1,
+          "35": 1
+        },
+        "trigger_multiple": {
+          "0": 147,
+          "10": 10,
+          "2": 10,
+          "8": 1
+        },
+        "trigger_use": {
+          "0": 7
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "b6a56973515a534dc5fb6fdd6958f54660723eadd95c07e0666b0964eb0aa461"
+      },
+      "keys": {},
+      "map": "maps/burnville.bsp",
+      "navigation": {
+        "bytes": 210776,
+        "sha256": "d0612e3fac7c06914f43078500ccd8015aa6f8da92582a605942c803e66d3cee"
+      },
+      "nodes": 1467
+    },
+    {
+      "classes": {
+        "actor": 6,
+        "func_door_rotating": 1,
+        "info_null": 2,
+        "info_player_start": 1,
+        "info_vehicle_node": 400,
+        "info_vehicle_node_rotate": 80,
+        "item_health_large": 7,
+        "light": 15,
+        "misc_mg42": 1,
+        "misc_model": 1030,
+        "pickup": 1,
+        "script_brushmodel": 217,
+        "script_model": 8,
+        "script_origin": 7,
+        "script_vehicle": 8,
+        "script_vehicle_collmap": 3,
+        "spawner": 77,
+        "trigger_damage": 2,
+        "trigger_friendlychain": 1,
+        "trigger_hurt": 1,
+        "trigger_multiple": 72,
+        "trigger_once": 30,
+        "trigger_use": 1,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 25504,
+        "consumed": 44352,
+        "edges": 4042,
+        "visibility": {
+          "bytes": 48439,
+          "sha256": "520b7707f2d6c3709f304b84e6fa74649648dd52d4a5710b3cc4dca98d3f6a38"
+        },
+        "visibility_tag": 4139537572
+      },
+      "entity": {
+        "bytes": 371132,
+        "sha256": "bf6c36d296b47892c793e5c1d93876afd75a520c4f3a75fe79935a094dc39019"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 212,
+          "1": 5
+        },
+        "script_model": {
+          "0": 8
+        },
+        "trigger_damage": {
+          "0": 2
+        },
+        "trigger_multiple": {
+          "0": 3,
+          "16": 67,
+          "24": 2
+        },
+        "trigger_use": {
+          "0": 1
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "d11ced0f59b16d8028c1f4f1356b775e833d6cabc9e77ff585a2fb881710b3a0"
+      },
+      "keys": {},
+      "map": "maps/carride.bsp",
+      "navigation": {
+        "bytes": 44352,
+        "sha256": "a80ed37afb3a41451df9e68faa83b1714c32537cd07212cfb09f0f42cafe5025"
+      },
+      "nodes": 623
+    },
+    {
+      "classes": {
+        "actor": 6,
+        "corona": 17,
+        "info_notnull": 1,
+        "info_null": 15,
+        "info_player_start": 1,
+        "info_vehicle_node": 32,
+        "info_vehicle_node_rotate": 4,
+        "item_health": 10,
+        "item_health_large": 3,
+        "light": 182,
+        "misc_mg42": 2,
+        "misc_model": 2277,
+        "script_brushmodel": 25,
+        "script_model": 34,
+        "script_origin": 2,
+        "script_vehicle": 5,
+        "script_vehicle_collmap": 1,
+        "spawner": 97,
+        "trigger_damage": 9,
+        "trigger_friendlychain": 36,
+        "trigger_hurt": 1,
+        "trigger_multiple": 69,
+        "trigger_use": 2,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 56898,
+        "consumed": 123223,
+        "edges": 9102,
+        "visibility": {
+          "bytes": 162308,
+          "sha256": "e17b1c40ff9b3150e7be33edef988f1c0f59598399c828ae2de22f8a25adba04"
+        },
+        "visibility_tag": 2183450296
+      },
+      "entity": {
+        "bytes": 534688,
+        "sha256": "c2a60078d27131452333cf6610aa6f2af4502d241b2102179f845cf7e5cdac21"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 11,
+          "1": 14
+        },
+        "script_model": {
+          "0": 34
+        },
+        "trigger_damage": {
+          "0": 9
+        },
+        "trigger_multiple": {
+          "0": 37,
+          "10": 3,
+          "2": 28,
+          "6": 1
+        },
+        "trigger_use": {
+          "0": 2
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "7a62e76e52379ecdcfa81d0187833a6741173c44400b172daf4a3304568d5453"
+      },
+      "keys": {},
+      "map": "maps/chateau.bsp",
+      "navigation": {
+        "bytes": 123223,
+        "sha256": "716d79b98f830fed37ac3f470e9e5732826701296fed64518b938ed1bc3a9b69"
+      },
+      "nodes": 1140
+    },
+    {
+      "classes": {
+        "actor": 1,
+        "corona": 1,
+        "info_grenade_hint": 6,
+        "info_null": 7,
+        "info_player_start": 1,
+        "info_vehicle_node": 11,
+        "item_health": 4,
+        "item_health_large": 3,
+        "light": 18,
+        "misc_mg42": 3,
+        "misc_model": 719,
+        "script_brushmodel": 3,
+        "script_model": 3,
+        "script_origin": 4,
+        "script_vehicle": 2,
+        "script_vehicle_collmap": 2,
+        "spawner": 35,
+        "trigger_damage": 1,
+        "trigger_multiple": 25,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 34182,
+        "consumed": 84037,
+        "edges": 5445,
+        "visibility": {
+          "bytes": 70782,
+          "sha256": "c82c452904ebb2d077e7eec41c8a4a60f86912e7aaf000059b04351b2cb71cb6"
+        },
+        "visibility_tag": 1665048922
+      },
+      "entity": {
+        "bytes": 201394,
+        "sha256": "9a5f269a1e4e4ced3c133892a73223074893350cdacd2eccc198c396e0da0c47"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 3
+        },
+        "script_model": {
+          "0": 3
+        },
+        "trigger_damage": {
+          "2": 1
+        },
+        "trigger_multiple": {
+          "0": 10,
+          "10": 13,
+          "2": 2
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "78643a2a5cc3b7940ccd7d62217d21b5c6269e748df99a5e73e24932bd893f38"
+      },
+      "keys": {},
+      "map": "maps/credits.bsp",
+      "navigation": {
+        "bytes": 84037,
+        "sha256": "90ade67dc8cd21230b9c11f12b8bbbd2130bb50e19ac9c24a82aca7de2384949"
+      },
+      "nodes": 753
+    },
+    {
+      "classes": {
+        "actor": 5,
+        "corona": 179,
+        "info_notnull": 40,
+        "info_null": 22,
+        "info_player_start": 1,
+        "info_vehicle_node": 34,
+        "item_health": 16,
+        "light": 206,
+        "misc_model": 444,
+        "misc_turret": 1,
+        "pickup": 1,
+        "script_brushmodel": 23,
+        "script_model": 63,
+        "script_origin": 38,
+        "script_vehicle": 1,
+        "script_vehicle_collmap": 1,
+        "spawner": 114,
+        "trigger_damage": 9,
+        "trigger_friendlychain": 1,
+        "trigger_multiple": 38,
+        "trigger_once": 45,
+        "trigger_use": 33,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 34126,
+        "consumed": 87430,
+        "edges": 5333,
+        "visibility": {
+          "bytes": 140583,
+          "sha256": "8efaae2cf178ebdb96d49ce044d997c79ebd0ce8138e547833242036abbd7a3b"
+        },
+        "visibility_tag": 1967296623
+      },
+      "entity": {
+        "bytes": 259568,
+        "sha256": "24170cc178215bb5687c60d0869abc1957642c8c12c5aa0e98ed12bc087140da"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 20,
+          "1": 3
+        },
+        "script_model": {
+          "0": 63
+        },
+        "trigger_damage": {
+          "0": 9
+        },
+        "trigger_multiple": {
+          "0": 38
+        },
+        "trigger_use": {
+          "0": 33
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "1b0598b9071a6132895f72ee3a031473c5d0adf11b8f90f6c7bccba0426d434f"
+      },
+      "keys": {},
+      "map": "maps/dam.bsp",
+      "navigation": {
+        "bytes": 87430,
+        "sha256": "ebad53c225d8931b098a10ea8ae6c971e924a1afd6ccc813894bb7e9c0bdde2a"
+      },
+      "nodes": 1061
+    },
+    {
+      "classes": {
+        "actor": 6,
+        "info_grenade_hint": 13,
+        "info_null": 7,
+        "info_player_start": 1,
+        "info_vehicle_node": 26,
+        "info_vehicle_node_rotate": 11,
+        "item_health": 49,
+        "light": 33,
+        "misc_mg42": 7,
+        "misc_model": 510,
+        "pickup": 12,
+        "script_brushmodel": 36,
+        "script_model": 41,
+        "script_origin": 115,
+        "script_vehicle": 3,
+        "script_vehicle_collmap": 3,
+        "spawner": 104,
+        "trigger_damage": 8,
+        "trigger_friendlychain": 9,
+        "trigger_multiple": 81,
+        "trigger_use": 2,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 99336,
+        "consumed": 261524,
+        "edges": 16035,
+        "visibility": {
+          "bytes": 304005,
+          "sha256": "ddce34927e50dfd6c183233e5468d87d5fa1189d9af9003af5b0005f243e5bad"
+        },
+        "visibility_tag": 3091284851
+      },
+      "entity": {
+        "bytes": 295049,
+        "sha256": "c2fd43f5f1bc4fc09fe259429eb6f6876a0248ef172b9982ddffe2eafe443b0d"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 11,
+          "1": 25
+        },
+        "script_model": {
+          "0": 41
+        },
+        "trigger_damage": {
+          "0": 2,
+          "115": 3,
+          "56": 3
+        },
+        "trigger_multiple": {
+          "0": 64,
+          "10": 6,
+          "2": 3,
+          "24": 7,
+          "9": 1
+        },
+        "trigger_use": {
+          "0": 2
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "878d05037c3998337d47489d79fe1b46be9ae161670cda44ab7f30a0249c1837"
+      },
+      "keys": {},
+      "map": "maps/dawnville.bsp",
+      "navigation": {
+        "bytes": 261524,
+        "sha256": "ee67a95386176812a8049d9ad494ded942e6ec11a23a981924fdd32511f0e10f"
+      },
+      "nodes": 1560
+    },
+    {
+      "classes": {
+        "actor": 5,
+        "corona": 70,
+        "info_grenade_hint": 24,
+        "info_null": 65,
+        "info_player_start": 1,
+        "info_vehicle_node": 9,
+        "item_health": 13,
+        "light": 129,
+        "misc_model": 146,
+        "script_brushmodel": 39,
+        "script_model": 10,
+        "script_origin": 18,
+        "script_vehicle": 2,
+        "script_vehicle_collmap": 1,
+        "spawner": 144,
+        "trigger_damage": 16,
+        "trigger_friendlychain": 2,
+        "trigger_multiple": 40,
+        "trigger_once": 22,
+        "trigger_use": 3,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 53446,
+        "consumed": 138859,
+        "edges": 8470,
+        "visibility": {
+          "bytes": 214349,
+          "sha256": "c3d74b9deee2c9487e7c7e1e99ec6a6a87973a68e16f647543f3cb7e412c6303"
+        },
+        "visibility_tag": 75513458
+      },
+      "entity": {
+        "bytes": 214067,
+        "sha256": "ea120eb4b35e96bf48d5179fd17961e1fe895e10f0cc8c7a85bb3a492f20ac33"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 36,
+          "1": 3
+        },
+        "script_model": {
+          "0": 10
+        },
+        "trigger_damage": {
+          "0": 16
+        },
+        "trigger_multiple": {
+          "0": 39,
+          "10": 1
+        },
+        "trigger_use": {
+          "0": 3
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "8636206f76b1b79be18c5ee070a53019bd10939e3986747f77604ddbd43ee557"
+      },
+      "keys": {},
+      "map": "maps/factory.bsp",
+      "navigation": {
+        "bytes": 138859,
+        "sha256": "109a1a64448eb5a0f5038a43d72dc6ae4c6946c169387c15abce73d46f6c31ea"
+      },
+      "nodes": 1310
+    },
+    {
+      "classes": {
+        "actor": 10,
+        "info_player_start": 1,
+        "info_vehicle_node": 42,
+        "item_health": 3,
+        "light": 21,
+        "misc_mg42": 5,
+        "misc_model": 2105,
+        "misc_turret": 2,
+        "pickup": 2,
+        "script_brushmodel": 29,
+        "script_model": 20,
+        "script_origin": 13,
+        "script_vehicle": 4,
+        "script_vehicle_collmap": 1,
+        "spawner": 58,
+        "trigger_friendlychain": 30,
+        "trigger_multiple": 47,
+        "trigger_once": 5,
+        "trigger_use": 8,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 72952,
+        "consumed": 313785,
+        "edges": 11625,
+        "visibility": {
+          "bytes": 319001,
+          "sha256": "0a541a37de2d97a4f849fb6427bf6bcb085c3f03b4179e827caae36b5ae2450e"
+        },
+        "visibility_tag": 2551312932
+      },
+      "entity": {
+        "bytes": 524818,
+        "sha256": "82425fd91d4a07dd3082f5c53605013a6735965f2748eafe29ede6fe180e5696"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 29
+        },
+        "script_model": {
+          "0": 20
+        },
+        "trigger_multiple": {
+          "0": 26,
+          "2": 10,
+          "24": 8,
+          "6": 2,
+          "7": 1
+        },
+        "trigger_use": {
+          "0": 8
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "d575c0671cbbafd87328dd88743ca1662401c70da3dc1396b98203218be715b3"
+      },
+      "keys": {},
+      "map": "maps/hurtgen.bsp",
+      "navigation": {
+        "bytes": 313785,
+        "sha256": "69b05bbd6a5b6eacae55ad4ec4b8ff92c8f9fa99bf7c31c31f9a2b135ca90f25"
+      },
+      "nodes": 1598
+    },
+    {
+      "classes": {
+        "actor": 1,
+        "func_door_rotating": 2,
+        "info_grenade_hint": 18,
+        "info_player_start": 1,
+        "info_vehicle_node": 73,
+        "info_vehicle_node_rotate": 126,
+        "item_health": 18,
+        "item_health_small": 1,
+        "light": 80,
+        "misc_mg42": 1,
+        "misc_model": 2711,
+        "pickup": 1,
+        "script_brushmodel": 74,
+        "script_model": 72,
+        "script_origin": 36,
+        "script_vehicle": 9,
+        "script_vehicle_collmap": 2,
+        "spawner": 92,
+        "trigger_damage": 51,
+        "trigger_friendlychain": 4,
+        "trigger_multiple": 41,
+        "trigger_use": 8,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 36050,
+        "consumed": 152501,
+        "edges": 5655,
+        "visibility": {
+          "bytes": 139524,
+          "sha256": "243912b016f00edaa6aa18c77e8c580d85c1b7bf7d4449c9f57da650f98db165"
+        },
+        "visibility_tag": 1560376822
+      },
+      "entity": {
+        "bytes": 641854,
+        "sha256": "5d8e436e598debe2a66a504d4c4a920145fd65c2e273af5c648c013e9476ec79"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 71,
+          "1": 3
+        },
+        "script_model": {
+          "0": 72
+        },
+        "trigger_damage": {
+          "0": 51
+        },
+        "trigger_multiple": {
+          "0": 31,
+          "10": 3,
+          "2": 5,
+          "24": 1,
+          "3": 1
+        },
+        "trigger_use": {
+          "0": 8
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "166ec9fe481811c8c570699b4b1493c72cae15959cd630c462c913bd63e71b17"
+      },
+      "keys": {},
+      "map": "maps/pathfinder.bsp",
+      "navigation": {
+        "bytes": 152501,
+        "sha256": "7905ab6ee231a03bb9d574f9f0ac6619dbbea4d5433a12ac55fb80fb8280b32b"
+      },
+      "nodes": 1057
+    },
+    {
+      "classes": {
+        "actor": 5,
+        "info_grenade_hint": 107,
+        "info_player_start": 1,
+        "info_vehicle_node": 144,
+        "info_vehicle_node_rotate": 50,
+        "item_health": 2,
+        "item_health_large": 2,
+        "item_health_small": 1,
+        "light": 16,
+        "misc_model": 71,
+        "misc_turret": 7,
+        "pickup": 1,
+        "script_brushmodel": 51,
+        "script_model": 75,
+        "script_origin": 308,
+        "script_vehicle": 9,
+        "script_vehicle_collmap": 1,
+        "spawner": 74,
+        "trigger_friendlychain": 13,
+        "trigger_multiple": 71,
+        "trigger_once": 10,
+        "trigger_use": 3,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 42012,
+        "consumed": 154752,
+        "edges": 6651,
+        "visibility": {
+          "bytes": 137682,
+          "sha256": "d047db15a62e8a2f9a2acda00f588b366e846105b33c8892ddfa97e16e31832b"
+        },
+        "visibility_tag": 3933804667
+      },
+      "entity": {
+        "bytes": 243089,
+        "sha256": "0d1a777f13bf872b87c1ff3a9e82b059d5035d668eff0d8b412c083955aaefd9"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 51
+        },
+        "script_model": {
+          "0": 75
+        },
+        "trigger_multiple": {
+          "0": 67,
+          "10": 4
+        },
+        "trigger_use": {
+          "0": 3
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "2a56c7d2c49b54bb1284e815d26952a8d2689f570fd49ea30fe8020a07f8d7c3"
+      },
+      "keys": {},
+      "map": "maps/pavlov.bsp",
+      "navigation": {
+        "bytes": 154752,
+        "sha256": "d321faf0fcf80be3f21e546be6b214d2965d09f17d857fad29d7fd7bab889392"
+      },
+      "nodes": 1050
+    },
+    {
+      "classes": {
+        "actor": 23,
+        "info_grenade_hint": 80,
+        "info_player_start": 1,
+        "info_vehicle_node": 96,
+        "info_vehicle_node_rotate": 26,
+        "item_health": 13,
+        "item_health_large": 8,
+        "light": 1,
+        "misc_model": 167,
+        "misc_turret": 2,
+        "pickup": 14,
+        "script_brushmodel": 42,
+        "script_model": 8,
+        "script_origin": 37,
+        "script_vehicle": 2,
+        "script_vehicle_collmap": 1,
+        "spawner": 58,
+        "trigger_friendlychain": 1,
+        "trigger_hurt": 1,
+        "trigger_multiple": 8,
+        "trigger_use": 4,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 93018,
+        "consumed": 475229,
+        "edges": 14827,
+        "visibility": {
+          "bytes": 512325,
+          "sha256": "a8494914d1bcd05019b736bcff86c9249bff6844a7becaac8fcc13795b172a25"
+        },
+        "visibility_tag": 2912747194
+      },
+      "entity": {
+        "bytes": 253424,
+        "sha256": "92d1577408e6474382badec0f9a091e5d7961989f9dca0beeaebb15a7b9850ce"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 36,
+          "1": 6
+        },
+        "script_model": {
+          "0": 8
+        },
+        "trigger_multiple": {
+          "0": 8
+        },
+        "trigger_use": {
+          "0": 4
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "5af30e3c1a34f78ad45806df897cd72bcbf6eba49e5e55ed4706466baba8ae65"
+      },
+      "keys": {},
+      "map": "maps/pegasusday.bsp",
+      "navigation": {
+        "bytes": 475229,
+        "sha256": "2703a1c0e0a63da5c712ce78d146d2c7bbf09cb64d13b7e298b7479993697087"
+      },
+      "nodes": 2025
+    },
+    {
+      "classes": {
+        "actor": 22,
+        "corona": 10,
+        "info_grenade_hint": 36,
+        "info_notnull": 10,
+        "info_player_start": 1,
+        "info_vehicle_node": 7,
+        "info_vehicle_node_rotate": 24,
+        "item_health": 4,
+        "item_health_large": 3,
+        "light": 27,
+        "misc_model": 464,
+        "misc_turret": 3,
+        "script_brushmodel": 3,
+        "script_model": 16,
+        "script_origin": 6,
+        "script_vehicle": 3,
+        "script_vehicle_collmap": 1,
+        "spawner": 36,
+        "trigger_damage": 2,
+        "trigger_friendlychain": 2,
+        "trigger_hurt": 1,
+        "trigger_multiple": 2,
+        "trigger_once": 11,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 46722,
+        "consumed": 152243,
+        "edges": 7446,
+        "visibility": {
+          "bytes": 129923,
+          "sha256": "654b259ef03f07ed614724e5bccb4a8792ab16c2b4cfb0ebd171ef4970078b4f"
+        },
+        "visibility_tag": 2145614124
+      },
+      "entity": {
+        "bytes": 203026,
+        "sha256": "f5ce721745eb8557b2ef2b1329d993febba8522df9ae2bc29502e6587afaaa44"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 3
+        },
+        "script_model": {
+          "0": 16
+        },
+        "trigger_damage": {
+          "120": 1,
+          "96": 1
+        },
+        "trigger_multiple": {
+          "0": 2
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "0579d3ac2c666d40eba72900cc2e8df0e39aceafacf2b8be53478b884467c705"
+      },
+      "keys": {},
+      "map": "maps/pegasusnight.bsp",
+      "navigation": {
+        "bytes": 152243,
+        "sha256": "1245dde4a7a4e7d2bed113f06bf7f16014580a02589708344a53d3c5a3f20e8b"
+      },
+      "nodes": 1020
+    },
+    {
+      "classes": {
+        "actor": 4,
+        "corona": 77,
+        "info_null": 78,
+        "info_player_start": 1,
+        "info_vehicle_node": 19,
+        "item_health": 3,
+        "item_health_large": 8,
+        "light": 135,
+        "misc_mg42": 1,
+        "misc_model": 1212,
+        "script_brushmodel": 18,
+        "script_origin": 2,
+        "script_vehicle": 2,
+        "script_vehicle_collmap": 1,
+        "spawner": 94,
+        "trigger_damage": 2,
+        "trigger_friendlychain": 38,
+        "trigger_multiple": 46,
+        "trigger_once": 11,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 40774,
+        "consumed": 79187,
+        "edges": 6540,
+        "visibility": {
+          "bytes": 72867,
+          "sha256": "aafb6e81b0677db2895fc4aff0ce606ba77b0294009d73fd7e48657b6804170a"
+        },
+        "visibility_tag": 107752502
+      },
+      "entity": {
+        "bytes": 330463,
+        "sha256": "016b022895c9f19e25820a63cbf81a77dae7d88437a38bb9a3d1a99d12766f27"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 1,
+          "1": 17
+        },
+        "trigger_damage": {
+          "0": 2
+        },
+        "trigger_multiple": {
+          "0": 46
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "d0d21f6707d996cf44573f4bfd8d1eec65b047cf9398882b40420e5534a3eceb"
+      },
+      "keys": {},
+      "map": "maps/powcamp.bsp",
+      "navigation": {
+        "bytes": 79187,
+        "sha256": "0d99eae4687b5ffe68858bf12e79d5812bab1659a3abe5eee82c78ac05b2981a"
+      },
+      "nodes": 764
+    },
+    {
+      "classes": {
+        "actor": 14,
+        "corona": 13,
+        "info_null": 9,
+        "info_player_start": 1,
+        "info_vehicle_node": 9,
+        "item_health": 4,
+        "item_health_large": 6,
+        "light": 27,
+        "misc_mg42": 2,
+        "misc_model": 180,
+        "pickup": 1,
+        "script_brushmodel": 17,
+        "script_model": 6,
+        "script_origin": 13,
+        "script_vehicle": 5,
+        "script_vehicle_collmap": 3,
+        "spawner": 41,
+        "trigger_friendlychain": 3,
+        "trigger_multiple": 17,
+        "trigger_once": 9,
+        "trigger_use": 2,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 29498,
+        "consumed": 68262,
+        "edges": 4692,
+        "visibility": {
+          "bytes": 56029,
+          "sha256": "27ccab259275c6f05e81c6bf2dcc8da58b835301dcbc9c2509312c2ec33e15f2"
+        },
+        "visibility_tag": 2336267087
+      },
+      "entity": {
+        "bytes": 101451,
+        "sha256": "1f580f4bd2bdee749640a480e17f77836816d3c8757cc6b811e91d0d33c6770b"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 17
+        },
+        "script_model": {
+          "0": 6
+        },
+        "trigger_multiple": {
+          "0": 16,
+          "24": 1
+        },
+        "trigger_use": {
+          "0": 2
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "fdf13321272c104a7aaa94fa284313d070f5847e1ead2822076b7c10057b16a0"
+      },
+      "keys": {},
+      "map": "maps/railyard.bsp",
+      "navigation": {
+        "bytes": 68262,
+        "sha256": "a107a7631d53366b8dbffa3097da410ccc9fda9252561fac1292474a3d899dd1"
+      },
+      "nodes": 670
+    },
+    {
+      "classes": {
+        "actor": 27,
+        "corona": 4,
+        "info_grenade_hint": 16,
+        "info_player_start": 1,
+        "info_vehicle_node": 2,
+        "item_health": 8,
+        "item_health_large": 4,
+        "light": 13,
+        "misc_model": 643,
+        "misc_turret": 7,
+        "pickup": 2,
+        "script_brushmodel": 18,
+        "script_model": 4,
+        "script_origin": 81,
+        "script_vehicle": 2,
+        "script_vehicle_collmap": 1,
+        "spawner": 79,
+        "trigger_friendlychain": 19,
+        "trigger_multiple": 30,
+        "trigger_once": 14,
+        "trigger_use": 1,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 61710,
+        "consumed": 148673,
+        "edges": 9822,
+        "visibility": {
+          "bytes": 239952,
+          "sha256": "fd60f12cd17520b8895188a0ab46e593d3da178e9dd66278a868faa40d674cb8"
+        },
+        "visibility_tag": 3310510745
+      },
+      "entity": {
+        "bytes": 272053,
+        "sha256": "7104a74bb07a2261ec754c8cc7318da3094f3b843b81045a3da61faf38502511"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 17,
+          "1": 1
+        },
+        "script_model": {
+          "0": 4
+        },
+        "trigger_multiple": {
+          "0": 30
+        },
+        "trigger_use": {
+          "0": 1
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "dceb419820b585a91292a7fbf3a67f7b38a0e60bd3b56079b247f2fc5ead315b"
+      },
+      "keys": {},
+      "map": "maps/redsquare.bsp",
+      "navigation": {
+        "bytes": 148673,
+        "sha256": "9b05d2eac35ae89aa89edeef7f7b3be8b7a919c6183fd8abb194172d370678d6"
+      },
+      "nodes": 1386
+    },
+    {
+      "classes": {
+        "actor": 9,
+        "corona": 39,
+        "info_grenade_hint": 103,
+        "info_player_start": 1,
+        "info_vehicle_node": 34,
+        "item_health": 4,
+        "light": 47,
+        "misc_mg42": 7,
+        "misc_model": 2563,
+        "script_brushmodel": 3,
+        "script_model": 25,
+        "script_vehicle": 2,
+        "script_vehicle_collmap": 1,
+        "spawner": 80,
+        "trigger_friendlychain": 28,
+        "trigger_multiple": 68,
+        "trigger_once": 25,
+        "trigger_use": 19,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 76694,
+        "consumed": 286237,
+        "edges": 12113,
+        "visibility": {
+          "bytes": 502253,
+          "sha256": "33e9d07978322ce0f23f74557e3e36abfe604b276a4a9b67d2f5d506371337dc"
+        },
+        "visibility_tag": 3376023038
+      },
+      "entity": {
+        "bytes": 664720,
+        "sha256": "0ed4556af5ccd95a68e67fe193e88c478a8e700b697713616be8b5d8d181d934"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 1,
+          "1": 2
+        },
+        "script_model": {
+          "0": 25
+        },
+        "trigger_multiple": {
+          "0": 68
+        },
+        "trigger_use": {
+          "0": 19
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "50ab655942413f030756ab42e10511be82ffcc85fb4946940bcd181ad9a16842"
+      },
+      "keys": {},
+      "map": "maps/rocket.bsp",
+      "navigation": {
+        "bytes": 286237,
+        "sha256": "cf3ffa7a92f41bee32dd2ff239fd998da16a88222b902043a4c4031ed7535aaf"
+      },
+      "nodes": 2005
+    },
+    {
+      "classes": {
+        "info_player_start": 1,
+        "worldspawn": 1
+      },
+      "decoded": null,
+      "entity": {
+        "bytes": 88,
+        "sha256": "e325fd9f59ce4c76bfdbea3492ca87840adf752b15c6f7fa70a7c08c0926607e"
+      },
+      "flags": {
+        "script_brushmodel": {},
+        "trigger_multiple": {}
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "89cd700ccc227b3cc8548fd107fceeb3189815a438d9ef86b57c39166fd5352a"
+      },
+      "keys": {},
+      "map": "maps/ru_stalingrad.bsp",
+      "navigation": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "nodes": 0
+    },
+    {
+      "classes": {
+        "info_player_start": 1,
+        "item_health": 7,
+        "item_health_large": 4,
+        "item_health_small": 1,
+        "light": 137,
+        "misc_model": 432,
+        "script_model": 117,
+        "script_origin": 5,
+        "spawner": 73,
+        "trigger_friendlychain": 7,
+        "trigger_multiple": 54,
+        "trigger_once": 7,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 28958,
+        "consumed": 47211,
+        "edges": 4621,
+        "visibility": {
+          "bytes": 46895,
+          "sha256": "ac0fd9e931d17cf4dfb5cc1d2985981de9a0d7e1efa600dc4d7c51e8c2adaa47"
+        },
+        "visibility_tag": 2454424746
+      },
+      "entity": {
+        "bytes": 176687,
+        "sha256": "a06837e61dc4b8d6507539d162179d3391a4117c00303768b9ec63c0847d7d9d"
+      },
+      "flags": {
+        "script_brushmodel": {},
+        "script_model": {
+          "0": 117
+        },
+        "trigger_multiple": {
+          "0": 54
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "9500b1e3989ead8136623a83c9e2be73826a0d107a16c2ffb5a5a802bb322bdb"
+      },
+      "keys": {},
+      "map": "maps/sewer.bsp",
+      "navigation": {
+        "bytes": 47211,
+        "sha256": "89a55cd9e5c1228c549b3b2761be809e81801e426db05bb43476651ba97e936b"
+      },
+      "nodes": 613
+    },
+    {
+      "classes": {
+        "actor": 14,
+        "info_grenade_hint": 64,
+        "info_player_start": 1,
+        "item_health_large": 1,
+        "light": 95,
+        "misc_model": 337,
+        "pickup": 8,
+        "script_brushmodel": 46,
+        "script_model": 15,
+        "script_origin": 2,
+        "spawner": 40,
+        "trigger_damage": 17,
+        "trigger_friendlychain": 3,
+        "trigger_multiple": 34,
+        "trigger_once": 22,
+        "trigger_use": 7,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 42140,
+        "consumed": 113410,
+        "edges": 6656,
+        "visibility": {
+          "bytes": 150838,
+          "sha256": "a21ac8df6e8afc3dcb3cabda0a45a36ea2e0122bdb8ed9a5c219a8e6a3278564"
+        },
+        "visibility_tag": 2765004456
+      },
+      "entity": {
+        "bytes": 174272,
+        "sha256": "9c48a09ee74a00a70e73a8e4bc06c4195962bd0616f948a5069b5a9466aae7c9"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 38,
+          "1": 8
+        },
+        "script_model": {
+          "0": 15
+        },
+        "trigger_damage": {
+          "0": 14,
+          "32": 3
+        },
+        "trigger_multiple": {
+          "0": 33,
+          "10": 1
+        },
+        "trigger_use": {
+          "0": 7
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "b7a66b1d61d7f7803ec2c66a6b06326394ce06fa1e5137dcef79be8bed3da087"
+      },
+      "keys": {},
+      "map": "maps/ship.bsp",
+      "navigation": {
+        "bytes": 113410,
+        "sha256": "e8023e729de468fc0a93c0832912f80ae1f3ae458f563bfea8fba90d429a6081"
+      },
+      "nodes": 1099
+    },
+    {
+      "classes": {
+        "actor": 2,
+        "info_player_start": 1,
+        "info_vehicle_node": 99,
+        "info_vehicle_node_rotate": 217,
+        "item_health_large": 1,
+        "light": 17,
+        "misc_mg42": 7,
+        "misc_model": 410,
+        "script_brushmodel": 47,
+        "script_model": 139,
+        "script_origin": 640,
+        "script_vehicle": 10,
+        "script_vehicle_collmap": 4,
+        "spawner": 129,
+        "trigger_multiple": 77,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 38860,
+        "consumed": 112947,
+        "edges": 6214,
+        "visibility": {
+          "bytes": 76930,
+          "sha256": "8a0703de3dd697d6c75627b886d27721490ccce8b1ef7741241339ee4fd7a0f2"
+        },
+        "visibility_tag": 3154004624
+      },
+      "entity": {
+        "bytes": 331491,
+        "sha256": "caae2ef2e66cb34e7fcba59a4e56f9471c65d4d718d651d673108a26d2540945"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 39,
+          "1": 8
+        },
+        "script_model": {
+          "0": 139
+        },
+        "trigger_multiple": {
+          "0": 77
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "c414f76e658995cc65a659476a8ebe22d7b8b73df299782d6bce5331904bdb3e"
+      },
+      "keys": {},
+      "map": "maps/stalingrad.bsp",
+      "navigation": {
+        "bytes": 112947,
+        "sha256": "e01fc2e90a0b1b694354006c92f2265489475f1e41fe613029ca65c5450972ce"
+      },
+      "nodes": 785
+    },
+    {
+      "classes": {
+        "info_player_start": 1,
+        "info_vehicle_node": 871,
+        "misc_model": 900,
+        "pickup": 1,
+        "script_brushmodel": 2,
+        "script_model": 206,
+        "script_origin": 50,
+        "script_vehicle": 10,
+        "script_vehicle_collmap": 3,
+        "spawner": 13,
+        "trigger_multiple": 407,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 13390,
+        "consumed": 25473,
+        "edges": 2084,
+        "visibility": {
+          "bytes": 24145,
+          "sha256": "73bf11054dbdf3bb62ee484a9a471bb86ca5493b8f72984bafd49c945ea2c75c"
+        },
+        "visibility_tag": 554755655
+      },
+      "entity": {
+        "bytes": 428740,
+        "sha256": "7834a468aa016bb49d7a7be2684d62c018f4e29859b37cda2ae214c34510d1d7"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 2
+        },
+        "script_model": {
+          "0": 206
+        },
+        "trigger_multiple": {
+          "0": 36,
+          "16": 187,
+          "24": 184
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "b99d56f07731b32c7d16f2cdc6a8f2dcfd8b9fc31896e32df8d17c31925b701c"
+      },
+      "keys": {},
+      "map": "maps/tankdrivecountry.bsp",
+      "navigation": {
+        "bytes": 25473,
+        "sha256": "e6e20fd67d191c90f9f161484d172fbd33089fab3bbac1b48daef1164e2a82d7"
+      },
+      "nodes": 440
+    },
+    {
+      "classes": {
+        "actor": 1,
+        "info_player_start": 1,
+        "info_vehicle_node": 193,
+        "light": 3,
+        "misc_model": 1129,
+        "script_brushmodel": 69,
+        "script_model": 161,
+        "script_origin": 232,
+        "script_vehicle": 16,
+        "script_vehicle_collmap": 2,
+        "spawner": 29,
+        "trigger_damage": 47,
+        "trigger_multiple": 122,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 18456,
+        "consumed": 36679,
+        "edges": 2896,
+        "visibility": {
+          "bytes": 35979,
+          "sha256": "abea82ae9e6e0d6fe1156f348c31f83617c39f7054e36a76af09748a833aad69"
+        },
+        "visibility_tag": 1218638059
+      },
+      "entity": {
+        "bytes": 350018,
+        "sha256": "4f068b5095d03c98b18a7d1ab8eaab374be706c2527b83287a6496f0b3afacf7"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 69
+        },
+        "script_model": {
+          "0": 161
+        },
+        "trigger_damage": {
+          "0": 4,
+          "123": 3,
+          "127": 1,
+          "243": 2,
+          "251": 37
+        },
+        "trigger_multiple": {
+          "0": 84,
+          "16": 3,
+          "2": 3,
+          "24": 32
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "daa582671d43a1aec30dfb2a9ac0f167603b4d786f80808ec52096748eb4a6a7"
+      },
+      "keys": {},
+      "map": "maps/tankdrivetown.bsp",
+      "navigation": {
+        "bytes": 36679,
+        "sha256": "aed483735ceb8d10a8b7007c090c70321cb24d639ab0a835a2c0840a1a200978"
+      },
+      "nodes": 537
+    },
+    {
+      "classes": {
+        "actor": 10,
+        "info_player_start": 1,
+        "item_health": 1,
+        "item_health_large": 1,
+        "item_health_small": 1,
+        "misc_mg42": 1,
+        "misc_model": 437,
+        "pickup": 11,
+        "script_brushmodel": 19,
+        "script_model": 2,
+        "script_origin": 9,
+        "spawner": 1,
+        "trigger_damage": 7,
+        "trigger_lookat": 5,
+        "trigger_multiple": 25,
+        "trigger_use": 2,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 13808,
+        "consumed": 18727,
+        "edges": 2234,
+        "visibility": {
+          "bytes": 4926,
+          "sha256": "21efc2756653f8018f81d5d513cb0fce9d69dee1af622804f0f8490a0210f727"
+        },
+        "visibility_tag": 3807401251
+      },
+      "entity": {
+        "bytes": 123335,
+        "sha256": "a677830c51a97a29528adc9af30391bad895f57b900c1608df9c7b48ad6a8623"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 19
+        },
+        "script_model": {
+          "0": 2
+        },
+        "trigger_damage": {
+          "0": 4,
+          "3": 3
+        },
+        "trigger_multiple": {
+          "0": 25
+        },
+        "trigger_use": {
+          "0": 2
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "013e901d9ba723f68f9b47ff98fd47dfc933a5473caae1755b19fd855b7c5b34"
+      },
+      "keys": {},
+      "map": "maps/training.bsp",
+      "navigation": {
+        "bytes": 18727,
+        "sha256": "7914d902a8c79023681a5a00d1ff383030bb624df09e16be91a7f97c84b1414f"
+      },
+      "nodes": 199
+    },
+    {
+      "classes": {
+        "actor": 2,
+        "info_null": 3,
+        "info_player_start": 1,
+        "item_health": 2,
+        "item_health_large": 8,
+        "light": 21,
+        "misc_mg42": 5,
+        "misc_model": 216,
+        "misc_turret": 2,
+        "pickup": 1,
+        "spawner": 66,
+        "trigger_friendlychain": 21,
+        "trigger_hurt": 4,
+        "trigger_multiple": 33,
+        "trigger_once": 5,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 67658,
+        "consumed": 165146,
+        "edges": 10877,
+        "visibility": {
+          "bytes": 178354,
+          "sha256": "27b995f8c4ee21e36953ce3d75f1981f86d5e0ad44cca1c8e242ecfdbfcd780b"
+        },
+        "visibility_tag": 1507826846
+      },
+      "entity": {
+        "bytes": 157390,
+        "sha256": "5013e41f40686cf7d889929b4be0ca6de4b2990bd9710454c6be22dbcdf0ee36"
+      },
+      "flags": {
+        "script_brushmodel": {},
+        "trigger_multiple": {
+          "0": 30,
+          "10": 3
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "c9b75658288fb4eceef6f41a7f3a831f466cedb754251968f305047adb0050f8"
+      },
+      "keys": {},
+      "map": "maps/trainstation.bsp",
+      "navigation": {
+        "bytes": 165146,
+        "sha256": "3979611a20fda774402c4cea98240b8a7551dd813e6334f7ed33c96f8ddcb735"
+      },
+      "nodes": 1195
+    },
+    {
+      "classes": {
+        "info_notnull": 17,
+        "info_player_start": 1,
+        "info_vehicle_node": 1337,
+        "info_vehicle_node_rotate": 6,
+        "item_health": 4,
+        "light": 33,
+        "misc_model": 1608,
+        "pickup": 1,
+        "script_brushmodel": 33,
+        "script_model": 40,
+        "script_origin": 33,
+        "script_vehicle": 17,
+        "script_vehicle_collmap": 4,
+        "spawner": 69,
+        "trigger_multiple": 155,
+        "worldspawn": 1
+      },
+      "decoded": {
+        "compressed_offset": 40480,
+        "consumed": 63029,
+        "edges": 6549,
+        "visibility": {
+          "bytes": 43439,
+          "sha256": "4982e26882e625913a88932f15430b2a89cdf4daa85035581a72ebeca8ce8ea5"
+        },
+        "visibility_tag": 383660722
+      },
+      "entity": {
+        "bytes": 589383,
+        "sha256": "a58b990479a433387b5af419603f81ccb757b222b3620ce68aad72cc6fab9252"
+      },
+      "flags": {
+        "script_brushmodel": {
+          "0": 13,
+          "1": 20
+        },
+        "script_model": {
+          "0": 40
+        },
+        "trigger_multiple": {
+          "0": 119,
+          "24": 34,
+          "9": 2
+        }
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "37382e07f2bd0abdc81ed5941f6884eacda7c9971984b9d4e76245a234f07648"
+      },
+      "keys": {},
+      "map": "maps/truckride.bsp",
+      "navigation": {
+        "bytes": 63029,
+        "sha256": "07bdb67b2ed7972380f15681aa6299f2d86c88913e992c8016d5c80ec1bbb27b"
+      },
+      "nodes": 590
+    },
+    {
+      "classes": {
+        "info_player_start": 1,
+        "worldspawn": 1
+      },
+      "decoded": null,
+      "entity": {
+        "bytes": 88,
+        "sha256": "412734a8f8a6990bf01cb939093c5891541401d519789a0a50238e265e40e182"
+      },
+      "flags": {
+        "script_brushmodel": {},
+        "trigger_multiple": {}
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "89cd700ccc227b3cc8548fd107fceeb3189815a438d9ef86b57c39166fd5352a"
+      },
+      "keys": {},
+      "map": "maps/uk_6ab.bsp",
+      "navigation": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "nodes": 0
+    },
+    {
+      "classes": {
+        "info_player_start": 1,
+        "worldspawn": 1
+      },
+      "decoded": null,
+      "entity": {
+        "bytes": 88,
+        "sha256": "412734a8f8a6990bf01cb939093c5891541401d519789a0a50238e265e40e182"
+      },
+      "flags": {
+        "script_brushmodel": {},
+        "trigger_multiple": {}
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "89cd700ccc227b3cc8548fd107fceeb3189815a438d9ef86b57c39166fd5352a"
+      },
+      "keys": {},
+      "map": "maps/uk_sas.bsp",
+      "navigation": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "nodes": 0
+    },
+    {
+      "classes": {
+        "info_player_start": 1,
+        "worldspawn": 1
+      },
+      "decoded": null,
+      "entity": {
+        "bytes": 88,
+        "sha256": "412734a8f8a6990bf01cb939093c5891541401d519789a0a50238e265e40e182"
+      },
+      "flags": {
+        "script_brushmodel": {},
+        "trigger_multiple": {}
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "89cd700ccc227b3cc8548fd107fceeb3189815a438d9ef86b57c39166fd5352a"
+      },
+      "keys": {},
+      "map": "maps/us_intro.bsp",
+      "navigation": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "nodes": 0
+    },
+    {
+      "classes": {
+        "info_player_start": 1,
+        "worldspawn": 1
+      },
+      "decoded": null,
+      "entity": {
+        "bytes": 88,
+        "sha256": "412734a8f8a6990bf01cb939093c5891541401d519789a0a50238e265e40e182"
+      },
+      "flags": {
+        "script_brushmodel": {},
+        "trigger_multiple": {}
+      },
+      "header": {
+        "bytes": 272,
+        "sha256": "89cd700ccc227b3cc8548fd107fceeb3189815a438d9ef86b57c39166fd5352a"
+      },
+      "keys": {},
+      "map": "maps/us_mid.bsp",
+      "navigation": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "nodes": 0
+    }
+  ],
+  "scope": "BSP59 raw records before dispatch. Direct bounded decode of lump 31, no trace, placement or map lifetime. Parsed spawnflags here describe source rows only.",
+  "summary": {
+    "dynamic_brushes": 144,
+    "maps": 33,
+    "no_bytes": 6,
+    "nodes": 27917,
+    "nonzero_multiple": 679,
+    "unsupported_keys": 0,
+    "valid": 27
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "compile": {
+    "log": {
+      "bytes": 9,
+      "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+    },
+    "returncode": 0,
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 9,
+      "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+    }
+  },
+  "compiler": {
+    "cpu": "x86",
+    "dynamic_libs": {
+      "msvcrt.lib": {
+        "bytes": 8185876,
+        "sha256": "7f8ad24eb9e0ccea7214e31b6546711fc316be33b26eb04ab9ebbd48fae586f9"
+      },
+      "ucrt.lib": {
+        "bytes": 299244,
+        "sha256": "ccd3dad2a72ad555a320b855eea24eb9b6fc2d216473bd794ae7831bde00913d"
+      },
+      "vcruntime.lib": {
+        "bytes": 367852,
+        "sha256": "01eb54dae89ced2669e9d774e1338b84fee7507a207272a6fb81a3458a927ebc"
+      }
+    },
+    "inputs": {
+      "cod1_actor_active_paths37.h": {
+        "bytes": 1123,
+        "sha256": "11d585a55c4cc0f56c4378f1d3030a08f399141f2da605fd62a8a6811126b404"
+      },
+      "cod1_actor_ancestor_knob14.h": {
+        "bytes": 1614,
+        "sha256": "c94d30641c6d7fae46b9657d95568873e693e7314aa521f54d9eeda3533231e5"
+      },
+      "cod1_actor_definition14.h": {
+        "bytes": 221,
+        "sha256": "1a9ccba4ff5e7acf69159280de4604ccf738cb68497ed6e74a30c86426be19c3"
+      },
+      "cod1_actor_flagged_leaf14.h": {
+        "bytes": 3282,
+        "sha256": "5966dd9ac7fadd80aaad6cf9752fa5c71ead3656bca1f20e33e366ffc458cdaa"
+      },
+      "cod1_actor_generic_tree14.h": {
+        "bytes": 11157,
+        "sha256": "58c00a158605cb60447ad681beab68ba1f9163a1b6ce9ca1d38aabd6f194d807"
+      },
+      "cod1_actor_knob_all14.h": {
+        "bytes": 4236,
+        "sha256": "3d8ad9dfa04f27b02333a8967b143160e044f11aceee70de736faa72140d75ef"
+      },
+      "cod1_actor_prepared_order14.h": {
+        "bytes": 1908,
+        "sha256": "7fcfefb20c47c0859a9655dabfed92ebb4517a6d5fee0ae43cd5402bf64a849a"
+      },
+      "cod1_actor_sibling_paths49.h": {
+        "bytes": 1215,
+        "sha256": "db21da1717fca820cea9f270c9c1074dbde1b72b69e84bd24e60e619044c99eb"
+      },
+      "cod1_actor_source_order14.h": {
+        "bytes": 1616,
+        "sha256": "fe11680f6004bc2414e1c82cf83a4211ae3ecc4573b82f2a0ed179096625ef68"
+      },
+      "cod1_actor_tree_clock14.h": {
+        "bytes": 10443,
+        "sha256": "5804c7aa7fa36da014f3ae77a5dc0be06a6ff22db902cc16d6dcb4de1664c6f9"
+      },
+      "cod1_exact_bytes_r242.h": {
+        "bytes": 4614,
+        "sha256": "7a3ea2e72922b9e004935ec81db2e541bfe857ec675bf2ff78fe6abd9b6a0092"
+      },
+      "probe.c": {
+        "bytes": 9512,
+        "sha256": "50a984f816bcd6e3cf1895e3903f72eaf830482e752e490b045fc3220a2edb33"
+      }
+    },
+    "profile": [
+      "/nologo",
+      "/Gy",
+      "/W3",
+      "/MP1",
+      "/std:c11",
+      "/fp:precise",
+      "/DWIN32",
+      "/DCHECK_COMMIT",
+      "/D_CRT_SECURE_NO_WARNINGS",
+      "/Ibuild/worker/x87/src/game",
+      "/Ibuild/worker/x87/src/server",
+      "/Ibuild/worker/x87/src/qcommon",
+      "/Ibuild/worker/x87/src/game/cod1_gsc",
+      "/Ibuild/worker/x87/src/game/gsc_host",
+      "/Ibuild/worker/x87/stand",
+      "/O2",
+      "/MD",
+      "/sourceDependencies",
+      "deps.json",
+      "/Feprobe.exe",
+      "probe.c",
+      "/link",
+      "/OPT:REF",
+      "/STACK:8388608",
+      "/INCREMENTAL:NO"
+    ],
+    "projected": {
+      "bytes": 80791,
+      "sha256": "b7b19251b41392b8792d3a798f6b3053ede21e4584b523ba35458b642db52720"
+    },
+    "raw_command": {
+      "bytes": 1210,
+      "sha256": "8cdac5d9dee519da3a377c1fab8c4d33e1819bb0bd003ddf1b8e42b8d5521d9d"
+    },
+    "toolchain": {
+      "files": {
+        "c1.dll": {
+          "bytes": 3088184,
+          "sha256": "0ad86b7d86548281752956f9a453a561c00f914f8479a8156b8989dd0c524372"
+        },
+        "c2.dll": {
+          "bytes": 8948024,
+          "sha256": "f5dd8aaf29eb1963b0ecc863a58b96949b5889f602221ccdab633c5c227c0822"
+        },
+        "cl.exe": {
+          "bytes": 712592,
+          "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+        },
+        "kernel32.lib": {
+          "bytes": 329914,
+          "sha256": "262dceec3f47a036887c3c9934452d1fc529514619f9148ce212e5264df0f310"
+        },
+        "libcmt.lib": {
+          "bytes": 6532556,
+          "sha256": "4ab8d99a7605861133f5ae6323d9717580eed1d986197b6592a247980b07104b"
+        },
+        "libucrt.lib": {
+          "bytes": 40600518,
+          "sha256": "6fb648f9cd48347011a175cff7f097d3eb22455993e6d31b935f95e790b8c061"
+        },
+        "libvcruntime.lib": {
+          "bytes": 2031016,
+          "sha256": "7457d24ccf39587d3374e2bb7d78bed6f6f29e94a0d69c69a856fea7d06131d8"
+        },
+        "link.exe": {
+          "bytes": 3109216,
+          "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+        },
+        "mspdbcore.dll": {
+          "bytes": 1292128,
+          "sha256": "7f8eb26c93c133ffdc6a97a1a230b0139eab230a08894d33848467ec20a65ea3"
+        },
+        "oldnames.lib": {
+          "bytes": 150794,
+          "sha256": "f57934ad981cfc08558a41f8f8d12f088871eae4f6a1fdad7f9542f75b630fdc"
+        },
+        "winmm.lib": {
+          "bytes": 42736,
+          "sha256": "549fb561414304d3f48665497247d3c82c0fe6f0c127ac08aab0e4497e44dc71"
+        }
+      },
+      "sdk": "10.0.26100.0",
+      "vctools": "14.52.37025"
+    }
+  },
+  "dependencies": {
+    "cod1_actor_active_paths37.h": {
+      "bytes": 1123,
+      "sha256": "11d585a55c4cc0f56c4378f1d3030a08f399141f2da605fd62a8a6811126b404"
+    },
+    "cod1_actor_ancestor_knob14.h": {
+      "bytes": 1614,
+      "sha256": "c94d30641c6d7fae46b9657d95568873e693e7314aa521f54d9eeda3533231e5"
+    },
+    "cod1_actor_definition14.h": {
+      "bytes": 221,
+      "sha256": "1a9ccba4ff5e7acf69159280de4604ccf738cb68497ed6e74a30c86426be19c3"
+    },
+    "cod1_actor_flagged_leaf14.h": {
+      "bytes": 3282,
+      "sha256": "5966dd9ac7fadd80aaad6cf9752fa5c71ead3656bca1f20e33e366ffc458cdaa"
+    },
+    "cod1_actor_generic_tree14.h": {
+      "bytes": 11157,
+      "sha256": "58c00a158605cb60447ad681beab68ba1f9163a1b6ce9ca1d38aabd6f194d807"
+    },
+    "cod1_actor_knob_all14.h": {
+      "bytes": 4236,
+      "sha256": "3d8ad9dfa04f27b02333a8967b143160e044f11aceee70de736faa72140d75ef"
+    },
+    "cod1_actor_prepared_order14.h": {
+      "bytes": 1908,
+      "sha256": "7fcfefb20c47c0859a9655dabfed92ebb4517a6d5fee0ae43cd5402bf64a849a"
+    },
+    "cod1_actor_sibling_paths49.h": {
+      "bytes": 1215,
+      "sha256": "db21da1717fca820cea9f270c9c1074dbde1b72b69e84bd24e60e619044c99eb"
+    },
+    "cod1_actor_source_order14.h": {
+      "bytes": 1616,
+      "sha256": "fe11680f6004bc2414e1c82cf83a4211ae3ecc4573b82f2a0ed179096625ef68"
+    },
+    "cod1_actor_tree_clock14.h": {
+      "bytes": 10443,
+      "sha256": "5804c7aa7fa36da014f3ae77a5dc0be06a6ff22db902cc16d6dcb4de1664c6f9"
+    },
+    "cod1_exact_bytes_r242.h": {
+      "bytes": 4614,
+      "sha256": "7a3ea2e72922b9e004935ec81db2e541bfe857ec675bf2ff78fe6abd9b6a0092"
+    }
+  },
+  "external": {
+    "bytes": 6411,
+    "sha256": "99e5b4a844459b35424b7d900b46d185b1a5ce2c4a266cfbc5f74e3e1827984c"
+  },
+  "external_count": 39,
+  "generated": {
+    "bytes": 9199,
+    "sha256": "c38208c69e4a73e853ec0e3d138e836d6163a44213c90a78884bbb99a48e957e"
+  },
+  "local_count": 11,
+  "occurrences": 50,
+  "output": {
+    "compile.log": {
+      "bytes": 9,
+      "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+    },
+    "deps.json": {
+      "bytes": 6691,
+      "sha256": "576111fb66947a3286bd55e79a6ff47a289031528c944656f1bf60c6879880e5"
+    },
+    "probe.exe": {
+      "bytes": 68608,
+      "sha256": "66b88a87a1b24104ff4b7d14848341353bd70d12813bb57e11c9c5c57fefdb81"
+    },
+    "probe.obj": {
+      "bytes": 80830,
+      "sha256": "36e627548fdd919df8240a0126c9b883c752709a250fcc3b97810bb91ef624a0"
+    }
+  },
+  "parent": "de7e0f8b1960eb413ae8cfbe9f4e4ffd847c3f49",
+  "prepared": {
+    "cod1_actor_active_paths37.h": {
+      "bytes": 1123,
+      "sha256": "11d585a55c4cc0f56c4378f1d3030a08f399141f2da605fd62a8a6811126b404"
+    },
+    "cod1_actor_ancestor_knob14.h": {
+      "bytes": 1614,
+      "sha256": "c94d30641c6d7fae46b9657d95568873e693e7314aa521f54d9eeda3533231e5"
+    },
+    "cod1_actor_definition14.h": {
+      "bytes": 221,
+      "sha256": "1a9ccba4ff5e7acf69159280de4604ccf738cb68497ed6e74a30c86426be19c3"
+    },
+    "cod1_actor_flagged_leaf14.h": {
+      "bytes": 3282,
+      "sha256": "5966dd9ac7fadd80aaad6cf9752fa5c71ead3656bca1f20e33e366ffc458cdaa"
+    },
+    "cod1_actor_generic_tree14.h": {
+      "bytes": 11157,
+      "sha256": "58c00a158605cb60447ad681beab68ba1f9163a1b6ce9ca1d38aabd6f194d807"
+    },
+    "cod1_actor_knob_all14.h": {
+      "bytes": 4236,
+      "sha256": "3d8ad9dfa04f27b02333a8967b143160e044f11aceee70de736faa72140d75ef"
+    },
+    "cod1_actor_prepared_order14.h": {
+      "bytes": 1908,
+      "sha256": "7fcfefb20c47c0859a9655dabfed92ebb4517a6d5fee0ae43cd5402bf64a849a"
+    },
+    "cod1_actor_sibling_paths49.h": {
+      "bytes": 1215,
+      "sha256": "db21da1717fca820cea9f270c9c1074dbde1b72b69e84bd24e60e619044c99eb"
+    },
+    "cod1_actor_source_order14.h": {
+      "bytes": 1616,
+      "sha256": "fe11680f6004bc2414e1c82cf83a4211ae3ecc4573b82f2a0ed179096625ef68"
+    },
+    "cod1_actor_tree_clock14.h": {
+      "bytes": 10443,
+      "sha256": "5804c7aa7fa36da014f3ae77a5dc0be06a6ff22db902cc16d6dcb4de1664c6f9"
+    },
+    "cod1_exact_bytes_r242.h": {
+      "bytes": 4614,
+      "sha256": "7a3ea2e72922b9e004935ec81db2e541bfe857ec675bf2ff78fe6abd9b6a0092"
+    },
+    "probe.c": {
+      "bytes": 9512,
+      "sha256": "50a984f816bcd6e3cf1895e3903f72eaf830482e752e490b045fc3220a2edb33"
+    }
+  },
+  "proposal": "fb04f205d3263931f2af52dbfa9a4bee3f6b9d96",
+  "src": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
+  "unique": 50,
+  "warnings": {}
+}

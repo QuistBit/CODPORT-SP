@@ -1,0 +1,170 @@
+{
+  "status": "passed",
+  "source_parent": "4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "performance_experiment": false,
+  "builds": [
+    {
+      "configuration": "plain",
+      "build_id": "f5d6f73ba0355f1b481dc49e9f4ad6100fab20616e1b413978363806f3f8fb5e",
+      "manifest_sha256": "09ec0037da6d7fc4af9f56c64afebea38f4b238919bb0e7c25bbe2da89df15b2",
+      "game_objects": 60,
+      "compiler_dependency_records": 61,
+      "main_has_GL": false,
+      "root_symbol_map_line": " 0001:00180be0       _G_Cod1EntityStorageProtected 00581be0 f   g_cod1_entity_host.obj",
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0031\\final\\plain\\actor-storage-closure.exe",
+        "sha256": "12daaa2397ef3f1b5846cddee7caeb419f2db7e46b7232b04ffce63049c0666b",
+        "bytes": 3835904
+      },
+      "recipe_changes": [
+        "console subsystem; retain original exports; append testmain/map output",
+        "main uses default headers and no /GL"
+      ],
+      "explicit_library": {
+        "path": "C:\\Program Files (x86)\\Windows Kits\\10\\lib\\10.0.26100.0\\um\\x86\\winmm.lib",
+        "sha256": "549fb561414304d3f48665497247d3c82c0fe6f0c127ac08aab0e4497e44dc71",
+        "bytes": 42736
+      },
+      "implicit_library_scope": "Default CRT dependencies follow actual compiler/linker and recorded LIB context; their bytes are not individually claimed pinned."
+    },
+    {
+      "configuration": "asan",
+      "build_id": "b68157ed75fe2e52bf40289d51bf44d09fbeadd588cf9959d06e9c1185a82249",
+      "manifest_sha256": "a99739f3b564152e60924e70530598cd3de2943c621245ad51cfb5396c4222b7",
+      "game_objects": 60,
+      "compiler_dependency_records": 61,
+      "main_has_GL": false,
+      "root_symbol_map_line": " 0001:003a42a0       _G_Cod1EntityStorageProtected 007a52a0 f   g_cod1_entity_host.obj",
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0031\\final\\asan\\actor-storage-closure.exe",
+        "sha256": "ac1b9ff3f776cc8bc471521558969f329fd4bc26daa77ae54e3afcc099b076b5",
+        "bytes": 8192000
+      },
+      "recipe_changes": [
+        "console subsystem; retain original exports; append testmain/map output",
+        "main uses default headers and no /GL",
+        "all GAME /GL and link /LTCG removed; ASan added"
+      ],
+      "explicit_library": {
+        "path": "C:\\Program Files (x86)\\Windows Kits\\10\\lib\\10.0.26100.0\\um\\x86\\winmm.lib",
+        "sha256": "549fb561414304d3f48665497247d3c82c0fe6f0c127ac08aab0e4497e44dc71",
+        "bytes": 42736
+      },
+      "implicit_library_scope": "Default CRT dependencies follow actual compiler/linker and recorded LIB context; their bytes are not individually claimed pinned."
+    }
+  ],
+  "binary_records": [
+    {
+      "configuration": "plain",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0031\\final\\plain\\actor-storage-closure.exe",
+      "sha256": "12daaa2397ef3f1b5846cddee7caeb419f2db7e46b7232b04ffce63049c0666b",
+      "bytes": 3835904
+    },
+    {
+      "configuration": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0031\\final\\asan\\actor-storage-closure.exe",
+      "sha256": "ac1b9ff3f776cc8bc471521558969f329fd4bc26daa77ae54e3afcc099b076b5",
+      "bytes": 8192000
+    }
+  ],
+  "raw_process_records": [
+    {
+      "file": "raw-process-records-01.json",
+      "sha256": "0a248a1ba06ac8fc77a8e785bfb23ecb90c3add2580cb3ef5e40b6f8158d5f28",
+      "bytes": 203018,
+      "records": 23
+    }
+  ],
+  "actual_dependencies": [
+    {
+      "file": "actual-dependencies-01.json",
+      "sha256": "3a73bc59d1e322813437e7341f2270dbf46f3fd6d54fb261431239606365bd3c",
+      "bytes": 255127,
+      "records": 122
+    }
+  ],
+  "raw_build_reports": [
+    {
+      "file": "raw-build-reports-01.json",
+      "sha256": "896d9d3e786f28585adcad33d0a18825ca5452d7e07b89fc641bb4f52886a43a",
+      "bytes": 1021340,
+      "records": 2
+    }
+  ],
+  "link_maps": [
+    {
+      "file": "link-maps-01.json",
+      "sha256": "d4a4b1adef65d69299f0e51c5e8f971c277636adafea74482e8fd3a90dcb4a6d",
+      "bytes": 536212,
+      "records": 2
+    }
+  ],
+  "object_inventory": [
+    {
+      "file": "object-inventory-01.json",
+      "sha256": "3dabb07472eb237e9f76919270ac7f7b44a600da4b10b7b57ec27ecef9d93003",
+      "bytes": 59820,
+      "records": 122
+    }
+  ],
+  "compiler_generation_inputs": [
+    {
+      "file": "compiler-generation-inputs-01.json",
+      "sha256": "a9169cb20ad7de3a50bf88cf1243cb93c420a56eaff29dbd2638b02c223bc793",
+      "bytes": 955068,
+      "records": 5
+    },
+    {
+      "file": "compiler-generation-inputs-02.json",
+      "sha256": "f7edbf371df057b1d102e2a17fa26032b15138864f5912557069e49a4c7103ae",
+      "bytes": 695891,
+      "records": 3
+    }
+  ],
+  "unique_input_inventory": [
+    {
+      "file": "unique-input-inventory-01.json",
+      "sha256": "835496a11a8494f9e3b636a07acbb5de58762fe7701486d41a8783b404e1a35d",
+      "bytes": 459792,
+      "records": 1109
+    }
+  ],
+  "superseded_attempts": [
+    {
+      "file": "superseded-attempts-01.json",
+      "sha256": "ba9ee500f135fc9fbcd705d7beada5a84a0c8680350e87ea140ea38472e3dd96",
+      "bytes": 839,
+      "records": 1
+    }
+  ],
+  "orchestrator_sources": [
+    {
+      "file": "orchestrator-sources-01.json",
+      "sha256": "a3d5a788f5f069b82f850057ae7f61a3afd7f041fa9b743b52f114fa63f7874c",
+      "bytes": 35622,
+      "records": 6
+    }
+  ],
+  "source_census": {
+    "file": "source-census.json",
+    "sha256": "2c6e0d1c09a4e887b8be63004bfc0d8d145dba6035be10dae33390e012f5189a",
+    "source_functions_verified": 98,
+    "source_files_verified": 67,
+    "storage_source_closure_functions": 87,
+    "recursive_source_sccs": 0,
+    "raw_and_LF_body_readback_verified": true
+  },
+  "protocol": {
+    "file": "protocol-checks.json",
+    "sha256": "16ceea5dbc513dfcdfe241f11c4e5693c08608cb785053a34d58091ca6c96806"
+  },
+  "components": {
+    "file": "components.json",
+    "sha256": "7235f826eca92c57aebc42f51086882d68367cae5b83b07eadcdda9b70169dab"
+  },
+  "acceptance_sha256": "0c85df2730747c26b30c0be6ce615514aab29b3136e6d49f751ae039bb3b2d9b",
+  "commercial_resources_published": false,
+  "provenance_scope": "Full actual GAME object input set; actual Source/Includes and per-group captured header revisions, exact recipe commands, object/EXE/map/root-owner readback. Input objects do not imply execution of every object body. Default CRT bytes are not individually pinned."
+}

@@ -1,0 +1,71 @@
+{
+  "status": "PASS_BOUNDED_PRIVATE_SLICE",
+  "source": {
+    "parent": "f11976c5dfe9a4c7b02f92a140d1507474e70633",
+    "source_src_tree": "41230b990769cbe03fd7843ed08dfa1b430f5c3d",
+    "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "results": {
+    "control": {
+      "cases": 2,
+      "receipt": "control-receipt.json",
+      "sha256": "bcf75fd7c0b6f9c8174ff364a0982627da6e1a39d6731990acad0099f7565f93",
+      "actual_functions": 4,
+      "fragment_pins": {
+        "slice_dispatch.inc": {
+          "bytes": 4737,
+          "sha256": "34be67368b954f4533441c1a0c9e0fa7fca1b318362d5593f7b92cc72333f8f5"
+        },
+        "slice_course.inc": {
+          "bytes": 3590,
+          "sha256": "6110f934572cded8be37893177d9f6889f36263a3ce498a633ee08380a258b65"
+        }
+      }
+    },
+    "candidate": {
+      "cases": 35,
+      "receipt": "candidate-receipt.json",
+      "sha256": "0494cead1db76a1883fecfab42247d995f713c1a483665e3e79dc75bf840aab8",
+      "actual_functions": 9,
+      "fragment_pins": {
+        "slice_dispatch.inc": {
+          "bytes": 8711,
+          "sha256": "ec88cc6e50d7794dda4b169414e1f49e906392702b9c33330b28425bd3070861"
+        },
+        "slice_course.inc": {
+          "bytes": 4564,
+          "sha256": "b4ee596010909d569b262cf557b6b7b2f8dde20beb98ba80e56c82114d942d06"
+        }
+      }
+    },
+    "candidate-asan": {
+      "cases": 35,
+      "receipt": "candidate-asan-receipt.json",
+      "sha256": "a91baa834e2be7f7fa6e7e0b6c80928616c2f39daaade62d96d99e32b9c10423",
+      "actual_functions": 9,
+      "fragment_pins": {
+        "slice_dispatch.inc": {
+          "bytes": 8711,
+          "sha256": "ec88cc6e50d7794dda4b169414e1f49e906392702b9c33330b28425bd3070861"
+        },
+        "slice_course.inc": {
+          "bytes": 4564,
+          "sha256": "b4ee596010909d569b262cf557b6b7b2f8dde20beb98ba80e56c82114d942d06"
+        }
+      }
+    }
+  },
+  "production_changed": true,
+  "whole_GAME": false,
+  "whole_GAME_ASan": false,
+  "original_native_execution": false,
+  "performance_claim": false,
+  "game_acceptance": false,
+  "previous_low_layer_reused": "../iteration-0298/VALIDATION.json",
+  "reuse_reason": "Actual FaceFrame/sparse clock/drain/Generic/Locomotion sources unchanged;new dispatcher/cursor and continuation boundaries qualified here",
+  "authored_leaves": [
+    "Minimal record layouts;no ABI claim",
+    "Clock begin/step/drain,VM/deadline/current/lease and role collection services",
+    "Superset cursor layout in control;extra fields unused by old algorithm"
+  ]
+}

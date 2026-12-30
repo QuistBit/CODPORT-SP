@@ -1,0 +1,587 @@
+{
+  "affected_real_tus": {
+    "g_spawn.c": [
+      "g_cod1_actor_bootstrap_host.inc",
+      "g_cod1_node_prepare.inc",
+      "gsc_postcohort_private.h"
+    ],
+    "gsc_fixture.c": [
+      "gsc_postcohort_private.h",
+      "gsc_vm_cohort_storage.inc",
+      "gsc_vm_postcohort.inc"
+    ],
+    "gsc_session.c": [
+      "gsc_postcohort_private.h",
+      "gsc_session_postcohort.inc"
+    ]
+  },
+  "baseline": {
+    "bytes": 5485,
+    "sha256": "cb6a8c3efce764f8d394ae5bdcfe75110224e472f646ae5d2bb8d10cde90e7d8"
+  },
+  "controlled_inputs": true,
+  "integration_checks": {
+    "actor_liveness_controlled": true,
+    "flags_corrected": [
+      14,
+      15,
+      22
+    ],
+    "headers_linked_control_game": true,
+    "input_count": 378,
+    "inputs": {
+      "bytes": 55981,
+      "sha256": "70d8fb3e0ee2aa444931a2fdfe755cfd4a62337c0a02e33010c8e3d37e0d1801"
+    },
+    "items": "ITEM_RESULT cases=56 passed genuine_GAME=0",
+    "outputs": {
+      "headers.txt": {
+        "bytes": 42,
+        "sha256": "0b534db3c6aefde11daf1741ecc99086f6842195cf1f6c757689ff5ce9e3b01a"
+      },
+      "items.txt": {
+        "bytes": 5712,
+        "sha256": "8dea1d8e1172c730d8658337fda49e3c8710644f61c796e4b8904788e33ba272"
+      },
+      "profile_b.txt": {
+        "bytes": 62,
+        "sha256": "c218cee0c1ac79d56443f4223c34072e479a5877ac8b310df141d2c6927300cc"
+      },
+      "profile_d.txt": {
+        "bytes": 34,
+        "sha256": "f7c29ce4d51a44d86a129c67a3955468c17af1677933d30a5a3aa4d06ca0391d"
+      },
+      "profile_e.txt": {
+        "bytes": 28,
+        "sha256": "4ad2a7246ef2fb2ac9fd5f543a05e55d20848d9c22c694e0fb479f03aeec9d1f"
+      },
+      "profile_i.txt": {
+        "bytes": 42,
+        "sha256": "2c19b501d9e254f57aad8086d444454edb7d02017427d148860cfb0e62ccb6bc"
+      }
+    },
+    "results": {
+      "headers": "headers traverse=171008 reference=2 PASS",
+      "profile_b": "R47B feature gateway: 161 live reads, 69 profile values PASS",
+      "profile_d": "R47D map owner: 10368 cases PASS",
+      "profile_e": "R47E lane: 2853 cases PASS",
+      "profile_i": "R47I automatic campaign: 3584 cases PASS"
+    },
+    "script_test_real_game": false,
+    "tests": {
+      "gsc_declaration_items_test": {
+        "bytes": 8828,
+        "sha256": "72ad88765c2da0cbea05dbfa147256712ddd67bfb79a59139c7a1653b1351f25"
+      },
+      "opt_r47b_campaign_features_test": {
+        "bytes": 2611,
+        "sha256": "adbb5fd3eb30a6878d8372fef7e27e873e22c2dbfa8168f60f42b77f029fcf41"
+      },
+      "opt_r47d_campaign_owner_test": {
+        "bytes": 2676,
+        "sha256": "2a3f3133fe152bc338e1641b97bdc57edf4f79f9ac41da51a51874d2860a27e5"
+      },
+      "opt_r47e_campaign_lane_test": {
+        "bytes": 2787,
+        "sha256": "53075b023b8c0ba2be1fd3a52678a379f20a11ceaf7558dc89cdc939485fc7a6"
+      },
+      "opt_r47i_campaign_default_test": {
+        "bytes": 2149,
+        "sha256": "476c7cf26692a2e2251b64c0e28403614a8c613acb181fa38aaabeac19c6f8cc"
+      }
+    },
+    "warnings": {
+      "C4101": 4,
+      "C4244": 1
+    }
+  },
+  "original_game_observed": false,
+  "paired": {
+    "asan": {
+      "actual_inputs": {
+        "bytes": 106760,
+        "sha256": "50002c4b9e5538c592b9dea8761f258e51074d4cc158ba6eceffea52abe03b01"
+      },
+      "binary": {
+        "bytes": 6700032,
+        "sha256": "20336f5bfaf5a48c7f18149e2a8d5f474847c9770235b0a047af530ca5e3cf49"
+      },
+      "calls": {
+        "bytes": 1200,
+        "sha256": "848a1de64fb76c86ff7e36fcaa7ef185eca8c32eb967e83496cd805455b36cbe"
+      },
+      "checks": [
+        {
+          "fields": 256,
+          "full_checks": 4,
+          "nodes": 5,
+          "refs": 0,
+          "storage": 1905944,
+          "task": 503344
+        },
+        {
+          "fields": 256,
+          "full_checks": 4,
+          "nodes": 5,
+          "refs": 1,
+          "storage": 1905944,
+          "task": 503344
+        },
+        {
+          "fields": 8192,
+          "full_checks": 4,
+          "nodes": 2048,
+          "refs": 8,
+          "storage": 5524760,
+          "task": 503344
+        },
+        {
+          "fields": 512,
+          "full_checks": 4,
+          "nodes": 1057,
+          "refs": 8,
+          "storage": 2022680,
+          "task": 503344
+        }
+      ],
+      "controlled": {
+        "bench.c": {
+          "bytes": 896,
+          "sha256": "44c6250b854896c92c8829ad750c5896845cc70d3ade85c985b0a999a6ca294a"
+        },
+        "context.c": {
+          "bytes": 19477,
+          "sha256": "51d1f19c117305eeaa1a6792cd847210382208846a39d7d2633f5e9b98badff3"
+        },
+        "probe.c": {
+          "bytes": 422,
+          "sha256": "798f26317f3bf1f4fdfeb31db6f6ba06e91f4d6d5d22ef314b0dab266fa2d0d4"
+        },
+        "session.c": {
+          "bytes": 4575,
+          "sha256": "d08f41d953374fe1016530d7aa853fc44c44b21e777fe6ef8f454e912c3045e5"
+        },
+        "vm.c": {
+          "bytes": 3779,
+          "sha256": "e177892d02c7c161e8f7e5258aab9c77d3e276954d77c6d1720c973d51287ccc"
+        }
+      },
+      "foreign": [
+        [
+          1,
+          0,
+          4,
+          16
+        ],
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          0,
+          4,
+          16
+        ],
+        [
+          2,
+          1,
+          1,
+          3
+        ],
+        [
+          3,
+          0,
+          4,
+          16
+        ],
+        [
+          3,
+          1,
+          1,
+          4
+        ],
+        [
+          4,
+          0,
+          1,
+          4
+        ],
+        [
+          4,
+          1,
+          1,
+          4
+        ],
+        [
+          5,
+          0,
+          16,
+          16
+        ],
+        [
+          5,
+          1,
+          3,
+          3
+        ]
+      ],
+      "input_count": 791,
+      "logs": {
+        "context": {
+          "bytes": 682661,
+          "sha256": "58806b45189403d373878ba6053843066d1539863f4708c500dd8e283da9f475"
+        },
+        "correct": {
+          "bytes": 756,
+          "sha256": "d49619dcd88a9065a32287e32e5095e87c3c4e2157893a56b1123b91aae82a7b"
+        },
+        "link": {
+          "bytes": 73,
+          "sha256": "d3d74e217ef0fe077b345d837afa2eb875874c60691b059a198fd870cdcef930"
+        },
+        "short": {
+          "bytes": 599,
+          "sha256": "c88e2b07deda59daf61a77e43883c7476e7a8b3aeea3a0aab69bb527e261042c"
+        },
+        "vm": {
+          "bytes": 1400,
+          "sha256": "cf77965774fa218266c8ee9d00dc965c01cfc49224ce57f82dba72b2fa6c9f47"
+        }
+      },
+      "native_comparison": {
+        "calls": 300,
+        "failures": 75,
+        "stale": 10,
+        "states": 35
+      },
+      "objects": {
+        "bench.obj": {
+          "bytes": 27339,
+          "sha256": "093df612f0ec1ac902b10222f51475e799258a3edf077e1c1bb7933708e3e29c"
+        },
+        "context.obj": {
+          "bytes": 2338284,
+          "sha256": "d6424230ec9057b3d582bdd4b257abfe4d3c101b2cf8f6aceaead04c16c4586e"
+        },
+        "probe.obj": {
+          "bytes": 8348046,
+          "sha256": "41c3f2436b149a28d9d631c57c9c85ba3e963a636b3b5bfd6678a9e6c3049950"
+        },
+        "session.obj": {
+          "bytes": 2896916,
+          "sha256": "dc47d6acf03e564ad641fc933d0e1fb227bae875ac94794cfc5767c764acfa2a"
+        },
+        "vm.obj": {
+          "bytes": 6855462,
+          "sha256": "bb2c0d11f9407286620390c1a9415874f05369f2e941f114ad921ffd9d65175c"
+        }
+      },
+      "scope": "Five-node controlled world. One retained task, one classic local frame, one Results record. Synthetic Session entry, actor liveness and ENGINE answers.",
+      "timing_accepted": false,
+      "warnings": {
+        "C4005": 1,
+        "C4090": 2,
+        "C4101": 7,
+        "C4102": 2070,
+        "C4405": 1,
+        "C4731": 2,
+        "C5073": 2,
+        "C5287": 2
+      }
+    },
+    "pilot": {
+      "actual_inputs": {
+        "bytes": 106760,
+        "sha256": "50002c4b9e5538c592b9dea8761f258e51074d4cc158ba6eceffea52abe03b01"
+      },
+      "binary": {
+        "bytes": 4492288,
+        "sha256": "0ffce504a96fc43e9345e982198f84166d9bbd91d89a06c8fdc066a0324c20f8"
+      },
+      "calls": {
+        "bytes": 1200,
+        "sha256": "848a1de64fb76c86ff7e36fcaa7ef185eca8c32eb967e83496cd805455b36cbe"
+      },
+      "checks": [
+        {
+          "fields": 256,
+          "full_checks": 4,
+          "nodes": 5,
+          "refs": 0,
+          "storage": 1905944,
+          "task": 503344
+        },
+        {
+          "fields": 256,
+          "full_checks": 4,
+          "nodes": 5,
+          "refs": 1,
+          "storage": 1905944,
+          "task": 503344
+        },
+        {
+          "fields": 8192,
+          "full_checks": 4,
+          "nodes": 2048,
+          "refs": 8,
+          "storage": 5524760,
+          "task": 503344
+        },
+        {
+          "fields": 512,
+          "full_checks": 4,
+          "nodes": 1057,
+          "refs": 8,
+          "storage": 2022680,
+          "task": 503344
+        }
+      ],
+      "controlled": {
+        "bench.c": {
+          "bytes": 896,
+          "sha256": "44c6250b854896c92c8829ad750c5896845cc70d3ade85c985b0a999a6ca294a"
+        },
+        "context.c": {
+          "bytes": 19477,
+          "sha256": "51d1f19c117305eeaa1a6792cd847210382208846a39d7d2633f5e9b98badff3"
+        },
+        "probe.c": {
+          "bytes": 422,
+          "sha256": "798f26317f3bf1f4fdfeb31db6f6ba06e91f4d6d5d22ef314b0dab266fa2d0d4"
+        },
+        "session.c": {
+          "bytes": 4575,
+          "sha256": "d08f41d953374fe1016530d7aa853fc44c44b21e777fe6ef8f454e912c3045e5"
+        },
+        "vm.c": {
+          "bytes": 3779,
+          "sha256": "e177892d02c7c161e8f7e5258aab9c77d3e276954d77c6d1720c973d51287ccc"
+        }
+      },
+      "foreign": [
+        [
+          1,
+          0,
+          4,
+          16
+        ],
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          0,
+          4,
+          16
+        ],
+        [
+          2,
+          1,
+          1,
+          3
+        ],
+        [
+          3,
+          0,
+          4,
+          16
+        ],
+        [
+          3,
+          1,
+          1,
+          4
+        ],
+        [
+          4,
+          0,
+          1,
+          4
+        ],
+        [
+          4,
+          1,
+          1,
+          4
+        ],
+        [
+          5,
+          0,
+          16,
+          16
+        ],
+        [
+          5,
+          1,
+          3,
+          3
+        ]
+      ],
+      "input_count": 791,
+      "logs": {
+        "context": {
+          "bytes": 680701,
+          "sha256": "02a8965c89d5cd2eab76ea120cded15f605ce1dd3285d7c962b4463850ffb4ec"
+        },
+        "correct": {
+          "bytes": 756,
+          "sha256": "d49619dcd88a9065a32287e32e5095e87c3c4e2157893a56b1123b91aae82a7b"
+        },
+        "link": {
+          "bytes": 73,
+          "sha256": "d3d74e217ef0fe077b345d837afa2eb875874c60691b059a198fd870cdcef930"
+        },
+        "short": {
+          "bytes": 566,
+          "sha256": "8e8f7f7c0c59b83e800b5c7c725add95c3412d9dc37438f00a5a15bb7f2bd577"
+        },
+        "vm": {
+          "bytes": 1400,
+          "sha256": "cf77965774fa218266c8ee9d00dc965c01cfc49224ce57f82dba72b2fa6c9f47"
+        }
+      },
+      "native_comparison": {
+        "calls": 300,
+        "failures": 75,
+        "stale": 10,
+        "states": 35
+      },
+      "objects": {
+        "bench.obj": {
+          "bytes": 4562,
+          "sha256": "14153433315563bed764e1e753c1e351a8142eb56e8fd83d2feba5485395df0a"
+        },
+        "context.obj": {
+          "bytes": 731542,
+          "sha256": "f49d3f55f47a22ab5060af96026c34f9c78ba62181beb04633845e9cd6851031"
+        },
+        "probe.obj": {
+          "bytes": 2763299,
+          "sha256": "20b657e307d4eadf7b9fd757ce05c38a75df2e9f0e2a9c121146f8d68481dfa4"
+        },
+        "session.obj": {
+          "bytes": 900860,
+          "sha256": "215f0e80b65f16040ec52d29519189b58c0dd102cacc63074573d31b8bc13978"
+        },
+        "vm.obj": {
+          "bytes": 2038769,
+          "sha256": "b90c803b3e1c23fe256b9a67ba8719f644955f2ff75d0236aefc369eb264c948"
+        }
+      },
+      "scope": "Five-node controlled world. One retained task, one classic local frame, one Results record. Synthetic Session entry, actor liveness and ENGINE answers.",
+      "timing_accepted": false,
+      "warnings": {
+        "C4005": 1,
+        "C4090": 2,
+        "C4101": 7,
+        "C4102": 2070,
+        "C4405": 1,
+        "C5287": 2
+      }
+    }
+  },
+  "private_study_sources": {
+    "draft.py": {
+      "bytes": 4906,
+      "sha256": "db1f80b484196f82a10ff8147848e4511c7c604f2477658ca6f5632faf73ec99"
+    },
+    "evaluate.py": {
+      "bytes": 5881,
+      "sha256": "9d917303aefc2e613e628d16f733d90bc48b1c480bbcb7dc8ec63b43b097a533"
+    },
+    "reader_api.inc": {
+      "bytes": 558,
+      "sha256": "2b666c8b60af7c29a3641a203b4f04eac238f055a43878a840ebd1fd47537cda"
+    },
+    "reader_game.inc": {
+      "bytes": 669,
+      "sha256": "a671a79dc4767d6f97198e6703cc0caeb2e043f528759c616348ed7100ba9556"
+    },
+    "reader_node.inc": {
+      "bytes": 174,
+      "sha256": "ef76d94e7411acd8942416e75961aa58c55712326c0e551147c890f58b55070b"
+    },
+    "reader_refs.inc": {
+      "bytes": 943,
+      "sha256": "7d478f09c6f8d046833aa1140d4a4094995aaf115f4e0720f8346f1d141f478c"
+    },
+    "reader_session.inc": {
+      "bytes": 889,
+      "sha256": "f5b5f3efdfb150db223bf4da936f9463f5af58aeae1dacf0c6983e6bc5ff3d10"
+    },
+    "reader_view.inc": {
+      "bytes": 113,
+      "sha256": "0a65811a7464fada5cdec337d2437c6d5cfec4589d0802c1b20dfbcc56690b29"
+    },
+    "reader_vm.inc": {
+      "bytes": 103,
+      "sha256": "f9361fd2e4c7bc5c6b32a8b7ec24fecc631cc026efa44ec75dbba06717d6743d"
+    },
+    "readers-asan.cmd": {
+      "bytes": 1534,
+      "sha256": "4dabc63936689ab20581846b0f2223b2a4e4c49048299455842953e8711e6ab4"
+    },
+    "readers.cmd": {
+      "bytes": 1541,
+      "sha256": "b2ce9130201614959e0510804686190dd1e0eb3e877ad192053b40e34e46a344"
+    },
+    "run.cmd": {
+      "bytes": 1516,
+      "sha256": "f05f16f66dd0c89b7a61e550a49df5ba8d663b7d7cec8803ee5d7286fef83340"
+    }
+  },
+  "production_speed_measured": false,
+  "source": {
+    "after": {
+      "bytes": 247063,
+      "sha256": "8d6a3519eddb20f65896597930ec7655765eb975a600c486ac7b6fe1f616dd6b"
+    },
+    "before": {
+      "bytes": 247062,
+      "sha256": "6e59aad8825bff40dc42512a29d49fcd0cb1dc65519f25d11a967d0b9fb711f6"
+    },
+    "changes": {
+      "src/game/cod1_gsc/gsc_postcohort_private.h": {
+        "bytes": 2377,
+        "sha256": "c25f227dcedd103b8f8f4320388156b195bac1ed81b70758900356897737eca0"
+      },
+      "src/game/cod1_gsc/gsc_session_postcohort.inc": {
+        "bytes": 11346,
+        "sha256": "d52ce9fbf4acd014241d960c54d9ba4e78f1df18def67114e8e3b263903dd19c"
+      },
+      "src/game/cod1_gsc/gsc_vm_cohort_storage.inc": {
+        "bytes": 2556,
+        "sha256": "af481145459b11fe84f0f31c38de427ac4374c1acf30b4fc85efd0f771412177"
+      },
+      "src/game/cod1_gsc/gsc_vm_postcohort.inc": {
+        "bytes": 4826,
+        "sha256": "d6f8ac4ecf413e78aa6beda9f4c600dc93e64b4d1bc5e6d9b95ee7ab29d7f0a4"
+      },
+      "src/game/g_cod1_node_prepare.inc": {
+        "bytes": 6381,
+        "sha256": "beb3f3d48f78c402709e8699a492370d27ecacbad1612a368dd39ab0645f89ec"
+      },
+      "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc": {
+        "bytes": 68098,
+        "sha256": "1b36523a2b96a98c3d894a19b1090c1b15857a3e2131a571d83923f8ee562571"
+      }
+    },
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53901,
+        "sha256": "bdb88635f1707e3adde23bed76674c090cf0e99f84ccbaba0bc4a93eccc5a8ad"
+      }
+    }
+  },
+  "source_merged": false
+}

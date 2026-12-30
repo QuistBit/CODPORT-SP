@@ -1,0 +1,21 @@
+{
+  "status": "CONNECTED_WINDOWS_COMMON_OWNER_REVIEW_COMPONENT_PASS",
+  "common_boundary": "private Com_SetStartupSafeMode; BSS latch read only as Com_SafeMode no-match fallback; safe tokens never set it",
+  "Windows_init": "real WinMain before Com_Init, existing hPrevInstance guard retained",
+  "Windows_quit": "real Sys_Quit after console destroy before exit; existing Sys_Error user-quit→Com_Quit_f→Sys_Quit unchanged",
+  "provider": "OpenProcess0x1f0fff then close; module snapshot8/sizeofMODULEENTRY32=548, own basename case-insensitive match over modules, handles closed",
+  "core": "E0212 native hidden DWORD PID marker/control result and fatal semantics preserved",
+  "guard_extensions": [
+    "owned cleanup including allowdupe",
+    "module-name failure refusal"
+  ],
+  "unpaired": "original early localization/recommended startup/low-memory integration",
+  "limits": [
+    "English authored early dialogs; original pre-VFS Windows localization not paired",
+    "Cleanup only after successful marker acquisition; allowdupe/unacquired cleanup is a declared ownership guard, not acceptance of unknown original initial marker state",
+    "GetModuleFileName failure refuses safely rather than reading undefined original stack data",
+    "Original process matcher452a70 remains opaque in native execution; actual C module matcher tested through recorded WinAPI leaves",
+    "Full original WinMain/Sys_Quit, low-memory exit cleanup and recommendation/configure.cfg remain unaccepted",
+    "No actual marker/dialog/process enumeration or whole startup/profile/game/performance acceptance"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "source_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "baseline_source_pins": [
+    {
+      "path": "src/game/cod1_gsc/gsc_session_postcohort.inc",
+      "sha256": "eeda1495a4e460fe444a5fd55d50baf4b95e3e1d714cb3a2268762c724a5877f",
+      "required_tokens": [
+        "node_graph_pin=l->late_receipt",
+        "G_Cod1ActorPostCohortNative",
+        "late_current=NULL",
+        "post-cohort native bridge is unavailable"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_postcohort.inc",
+      "sha256": "208fe73100cd4c4348b7bcbbe711a1b55b97c11fa204b5c5e9f1da5ea48b3d53",
+      "required_tokens": [
+        "placed_cohort_liveness",
+        "Native check ends with its fresh world fence",
+        "gsc_session_postcohort_native_finish"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_postcohort.inc",
+      "sha256": "86cde12489069d7b01a2bfde30aef4f39ef3cb1a808afacb41fda22ff34d30c7",
+      "required_tokens": [
+        "Cod1ActorPostCohortRowsCurrent",
+        "G_Cod1ActorPlacedInitCohortCurrent",
+        "G_Cod1NodeGraphPostCohortInitialOwners",
+        "G_Cod1NodeGraphPostCohortEnd"
+      ]
+    },
+    {
+      "path": "src/game/g_cod1_node_graph_stage.inc",
+      "sha256": "ecd4132a8f63f2978d523d9c6a35f98306766206a7095c79e58a590b7c08c616",
+      "required_tokens": [
+        "cod1GraphLatePin",
+        "G_Cod1LateDisconnectBegin",
+        "G_Cod1LateDisconnectCurrent",
+        "No provider/certificate call",
+        "G_Cod1LateDisconnectHeld"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_node_graph.inc",
+      "sha256": "2372b4bfe941340c1cc4442048afe26733fd2181efb7b7f369ef3232b76fac6b",
+      "required_tokens": [
+        "Port-owned dependency lifetime, not a native graph/VM capability",
+        "session_node_graph_retire(s)",
+        "gsc_session_node_graph_end"
+      ]
+    }
+  ],
+  "actual_native_GAME_executed": false,
+  "public_graph_dependency_is_native_graph_authority": false,
+  "positive_native_acceptance": {
+    "status": "BLOCKED_REAL_GAME_PRODUCER",
+    "required": [
+      "Actual original-allocation Actor prefix, accounted/returned rows and live native Actor leases.",
+      "Actual GAME INIT/currentstate/resource/timer records, not authored native-return leaf.",
+      "Actual published prepared native graph/resource/cache and a fresh late disconnect-world pin.",
+      "Actual GAME loop pending late frame spanning begin/check/pure finish."
+    ],
+    "unit_provider": "Explicit existing compile-time refusal without COD1_GSC_TEST_WIP; no success substitute.",
+    "GAME_build_provider": "Real fixed GAME functions compiled with COD1_GSC_TEST_WIP=1, not executed.",
+    "forbidden_shortcuts": [
+      "Do not fabricate native graph/world receipts or rows.",
+      "Do not set native flags/counters to simulate completion.",
+      "Do not add success stubs for fixed GAME providers."
+    ]
+  },
+  "qualified": [
+    "Actual public Actor/NodeScript cache and graph dependency begin/end/retire.",
+    "Typed completed Runtime ledger admission, late graph pin and failure cleanup.",
+    "Late reentry/map/generation/incomplete-row refusal."
+  ],
+  "legacy_immutable_cohort_unchanged": true,
+  "Pathfinder_renderer_ENGINE_changed": false
+}

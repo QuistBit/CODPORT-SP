@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "iteration": 294,
+  "experiment": "E0296",
+  "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
+  "parent": "4b6b35a9ba7d2700aa72d5ab24d83576db8160b6",
+  "source_before": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
+  "source_after": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+  "tools_before": "41e491171826e9391e0c8c6192b84d9dd5b43668",
+  "tools_after": "41e491171826e9391e0c8c6192b84d9dd5b43668",
+  "production_changed": true,
+  "shared_interface_changed": false,
+  "results": {
+    "control": {
+      "cases": 54,
+      "path": "control-receipt.json",
+      "sha256": "3669db238a0940c17874c063aa21e2016496050951d8cd6c741557c94e172517",
+      "binary_sha256": "29d1cabe410176bf3c5489079d4a9b8664caf909ee6c8d4bdf295bc023cba0b9"
+    },
+    "typed_plain": {
+      "cases": 153,
+      "path": "typed_plain-receipt.json",
+      "sha256": "7f22c79d9da71f1d907f06f35d03b6371c592c8556b9bea8047dbd5db54ea9a7",
+      "binary_sha256": "cdf3655e9d55f9369267be903287abc7c743c0a0c90f74c1d509184fb1a8e2ea"
+    },
+    "typed_asan": {
+      "cases": 153,
+      "path": "typed_asan-receipt.json",
+      "sha256": "96cf3ad6087e26afdb45ea2c4e36137ceade274cc069f97e2dcb437085e3c387",
+      "binary_sha256": "82dc09e27ff09686da345726dbaa090cb91aca9527aad8712dcd5865441f5a55"
+    },
+    "nodes_plain": {
+      "cases": 45,
+      "path": "nodes_plain-receipt.json",
+      "sha256": "25ee8141d6d83797e070784fd78cf0850a3908afeed0ec772f25c3efd83f19e0",
+      "binary_sha256": "5873e1cfb27d5408292afd6b51b81f33977aa71cf13026093273c3e678d5b0f0"
+    },
+    "nodes_asan": {
+      "cases": 45,
+      "path": "nodes_asan-receipt.json",
+      "sha256": "8ca7e2619187d8581584d3cc057830c384fc01eec5ae32ed74d72034c3cfefac",
+      "binary_sha256": "106da94c3c34abd2a0a475004673d73cd8cbff0fb034c53a0aa64701e853b6dd"
+    }
+  },
+  "final_cases_per_configuration": 198,
+  "control_cases": 54,
+  "typed_domain": {
+    "no_named": "Actual typed bindings plus unchanged graph/resource/phase/current validation;6permutations and2real zero-interval resource triples in3modes/pre-post phases.",
+    "parent_alternate_refusals": 42,
+    "candidate_alternate_acceptances": 42,
+    "named_domain": "Existing3role-name bound retained; arbitrary named bindings remain unqualified."
+  },
+  "retiming_domain": {
+    "original_consumer": "Original look.gsc lookAtTarget SetAnim eyes_straight,weight1,blend0.1 at277",
+    "target_ordinal": 1614,
+    "control_actual_invoke_refusals": 4,
+    "control_existing_current_tick_admissions": 2,
+    "candidate_corresponding_admissions": 4,
+    "allowed_change": "Only remaining duration on requested unnotified strict ancestor; current/goal weights, rate, phases/cycles and every other named node/ancestor remain byte-identical.",
+    "live_named_target_allowed": false,
+    "weight_rate_activation_changes_allowed": false,
+    "notify_changes_allowed": false,
+    "NODES_ancestor_fence_weakened": false
+  },
+  "unchanged_inputs": {
+    "ActorLookBinding": "cb5b2030b7f1196409c26f81d0f5ed6b7be84e540ac3ee8e9c3626569ce110c7",
+    "ActorLookStateOnlyProposal": "49b327a324874f3b8890a167c3df8045969e6de1a6d29ed8f4462ea22d5dc395",
+    "ActorLookInvokeCore": "d68d406c6827b5e8a70a2a9798ba7d71df6955769474f2fafc2dbabb68a9a119",
+    "G_Cod1ActorLookFrame": "26eef00b9bbfb08196b07742f55eddf977de64334cac17b6f8ea8d5452b4d636",
+    "src/game/bg_cod1_actor_look14.h": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362",
+    "src/game/gsc_host/g_cod1_actor_phase_command.inc": "040994166505639ded8fc9f634b49ebe8ac265a0cd067b22861d728b5ef336e9",
+    "src/game/gsc_host/g_cod1_actor_phase_command.h": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+  },
+  "limits": [
+    "Actual production bindings/kernels/Generic/Look/phase/registered named source on original resources; outer VM/Session/resource/controller lifecycle and some provider classifiers remain authored leaves.",
+    "Eye SET cases select observed Generic-domain fixture services, not every possible real eye provider/clock selector. Actual coupled game acceptance still needed.",
+    "Constructor LookClock, actual dedicated frame/eye/tag/pose and notify cancellation not executed; native VM/AI same-tick order remains unproved.",
+    "Arbitrary named NODES, parent weight/rate changes, cancellation and pending owners remain refused/unqualified; no full native API/family/Training acceptance.",
+    "No original code/game/audio/GUI execution or performance A/B."
+  ],
+  "attempts": [
+    "Initial eye reference accidentally called a pure mutator twice; corrected to one call before accepted candidate/reference runs.",
+    "Assuming legacy LookEpoch invalidates a general-clock-backed root was rejected: actual active-assets path selected general resource provider. Final missing-current-resource negative revokes that provider service; no production resource guard disabled.",
+    "The connected original eye command probe exposed actual Generic eyes_straight1614 refusal before this change. Retiming exception is limited to the exact changed duration cell, not blanket named ancestor writes."
+  ],
+  "distributed": false,
+  "performance_claim": false
+}

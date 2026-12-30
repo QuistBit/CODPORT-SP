@@ -1,0 +1,76 @@
+{
+  "experiment": "E0429",
+  "status": "FIRST_EARLY_RESOURCE_REFUSAL",
+  "source_head": "5e962fd14867c0161f09e503db007fc0bff00429",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_set": {
+    "bytes": 242999,
+    "sha256": "2343c4479a32e6a3bb9065d3c72b5b9f7f516d08394a9bb908822e24a4ac4298"
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2037760,
+      "sha256": "b6e87eacb71ac3e54b965cf452b1dba2e35712c136263bc9fef3bda7abccd3e1"
+    },
+    "qagamex86.dll": {
+      "bytes": 4266496,
+      "sha256": "8c614b5c6480a46f413cb4407088eb74d689fd9462546017ebd5ccf9200fce37"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "game_module_observed_in_final_snapshot": false,
+  "cgame_module_observed": false,
+  "markers": [
+    {
+      "line": 239,
+      "marker": "[Campaign R47E] native map profile=pathfinder epoch=1"
+    },
+    {
+      "line": 246,
+      "marker": "[Actor catalog] selected prefix, direct start and explicit stop before link"
+    },
+    {
+      "line": 250,
+      "marker": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+    },
+    {
+      "line": 291,
+      "marker": "[612 clip storage] sealed 5995648 bytes for current map"
+    },
+    {
+      "line": 302,
+      "marker": "[Actor catalog] early map resources refused"
+    },
+    {
+      "line": 304,
+      "marker": "ERROR: CoD1 placed currentstate resource owner refused"
+    }
+  ],
+  "scope": "Fresh direct map diagnostic. Provider selection and compile only. No main or transition.",
+  "unchanged_and_reaped": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "stop": "owned supervisor request",
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 43126,
+      "sha256": "4897560d024b0741a96b085bce93ebc67422b5a86b2cea276df9757578eef0e9"
+    },
+    "supervisor": {
+      "bytes": 33522,
+      "sha256": "d7aabf8ab382c0145055e55253a05ce80032d60722151a42815274796fafbb9d"
+    }
+  }
+}

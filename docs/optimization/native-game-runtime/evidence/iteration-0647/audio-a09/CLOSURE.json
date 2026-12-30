@@ -1,0 +1,1737 @@
+{
+  "compile": {
+    "src/cgame/cg_draw.c": {
+      "expected": {
+        "bytes": 4827,
+        "sha256": "137b7f27101ebb21c90381f983c4e01251a1a90a923c90dba8058b5ed97daf01"
+      },
+      "files": [
+        "main/ui/menudef.h",
+        "src/cgame/cg_cod1_compass.h",
+        "src/cgame/cg_cod1_damage.h",
+        "src/cgame/cg_cod1_hud.h",
+        "src/cgame/cg_cod1_keylabels.h",
+        "src/cgame/cg_cod1_locale.h",
+        "src/cgame/cg_cod1_objective_state.h",
+        "src/cgame/cg_cod1_objectives.h",
+        "src/cgame/cg_cod1_posture.h",
+        "src/cgame/cg_cod1_prompts.h",
+        "src/cgame/cg_cod1_scope.h",
+        "src/cgame/cg_cod1_scope_reticle.h",
+        "src/cgame/cg_cod1_script_fx.h",
+        "src/cgame/cg_draw.c",
+        "src/cgame/cg_local.h",
+        "src/cgame/cg_public.h",
+        "src/cgame/cg_r241_frame_trace.h",
+        "src/cgame/tr_types.h",
+        "src/game/bg_cod1_actor_runtime.h",
+        "src/game/bg_cod1_combat.h",
+        "src/game/bg_cod1_debug_line.h",
+        "src/game/bg_cod1_debug_text.h",
+        "src/game/bg_cod1_inventory.h",
+        "src/game/bg_cod1_keybinding.h",
+        "src/game/bg_cod1_loop_fx.h",
+        "src/game/bg_cod1_native_runtime.h",
+        "src/game/bg_cod1_script_entity.h",
+        "src/game/bg_cod1_script_fx.h",
+        "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_slots.h",
+        "src/game/bg_cod1_stance.h",
+        "src/game/bg_cod1_tag_fx.h",
+        "src/game/bg_cod1_turret_actor_wire.h",
+        "src/game/bg_cod1_weapondef.h",
+        "src/game/bg_public.h",
+        "src/game/q_shared.h",
+        "src/game/surfaceflags.h",
+        "src/renderer/cod1_turret_actor_state.h",
+        "src/ui/keycodes.h",
+        "src/ui/ui_shared.h"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1"
+      ],
+      "group": 0,
+      "headers": "453A",
+      "overlays": [
+        "src/cgame/cg_draw.c"
+      ],
+      "redirect": {
+        "src/game/q_shared.h": "tools/source-revisions/453a/game/q_shared.h"
+      },
+      "target": "cgame"
+    },
+    "src/cgame/cg_servercmds.c": {
+      "expected": {
+        "bytes": 8660,
+        "sha256": "c6ef4cafbb95862ef8427c3452dd2ca04c95caeadcdcaa2c2d129fa88b2fabb3"
+      },
+      "files": [
+        "main/ui/menudef.h",
+        "src/cgame/cg_cod1_ambient.inc",
+        "src/cgame/cg_cod1_debug_line.inc",
+        "src/cgame/cg_cod1_debug_text.inc",
+        "src/cgame/cg_cod1_hud_elements.inc",
+        "src/cgame/cg_cod1_hud_font.inc",
+        "src/cgame/cg_cod1_item_precache.inc",
+        "src/cgame/cg_cod1_loaded_caption.inc",
+        "src/cgame/cg_cod1_loop_fx.inc",
+        "src/cgame/cg_cod1_loop_sound.inc",
+        "src/cgame/cg_cod1_mission_transition.inc",
+        "src/cgame/cg_cod1_music.inc",
+        "src/cgame/cg_cod1_posture.h",
+        "src/cgame/cg_cod1_script_fx.h",
+        "src/cgame/cg_cod1_script_fx.inc",
+        "src/cgame/cg_cod1_script_quake.h",
+        "src/cgame/cg_cod1_script_quake.inc",
+        "src/cgame/cg_cod1_script_sound.inc",
+        "src/cgame/cg_cod1_script_weapon.inc",
+        "src/cgame/cg_cod1_sound_notify.inc",
+        "src/cgame/cg_cod1_subtitle_r240.inc",
+        "src/cgame/cg_cod1_tag_fx.inc",
+        "src/cgame/cg_cod1_voice.inc",
+        "src/cgame/cg_local.h",
+        "src/cgame/cg_public.h",
+        "src/cgame/cg_servercmds.c",
+        "src/cgame/tr_types.h",
+        "src/game/bg_cod1_actor_runtime.h",
+        "src/game/bg_cod1_ambient.h",
+        "src/game/bg_cod1_debug_line.h",
+        "src/game/bg_cod1_debug_text.h",
+        "src/game/bg_cod1_direct_fog.h",
+        "src/game/bg_cod1_inventory.h",
+        "src/game/bg_cod1_item_precache.h",
+        "src/game/bg_cod1_keybinding.h",
+        "src/game/bg_cod1_loop_fx.h",
+        "src/game/bg_cod1_loop_parameters.h",
+        "src/game/bg_cod1_loop_receipt.h",
+        "src/game/bg_cod1_loop_sound.h",
+        "src/game/bg_cod1_music.h",
+        "src/game/bg_cod1_native_runtime.h",
+        "src/game/bg_cod1_script_fx.h",
+        "src/game/bg_cod1_script_hud.h",
+        "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_script_sound.h",
+        "src/game/bg_cod1_script_sound_packet.h",
+        "src/game/bg_cod1_slots.h",
+        "src/game/bg_cod1_sound_absence56.inc",
+        "src/game/bg_cod1_sound_notify.h",
+        "src/game/bg_cod1_sound_notify_packet.h",
+        "src/game/bg_cod1_sound_rows56.inc",
+        "src/game/bg_cod1_sound_skip56.inc",
+        "src/game/bg_cod1_soundalias.h",
+        "src/game/bg_cod1_tag_fx.h",
+        "src/game/bg_cod1_turret_actor_wire.h",
+        "src/game/bg_cod1_unmounted_actor_wire.h",
+        "src/game/bg_cod1_viewhands.h",
+        "src/game/bg_cod1_viewprofile.h",
+        "src/game/bg_cod1_voice_packet.h",
+        "src/game/bg_cod1_voice_stream.h",
+        "src/game/bg_cod1_weapondef.h",
+        "src/game/bg_public.h",
+        "src/game/cod1_precache.h",
+        "src/game/q_shared.h",
+        "src/game/surfaceflags.h",
+        "src/qcommon/cod1_ambient_module.h",
+        "src/qcommon/cod1_item_protocol.h",
+        "src/renderer/cod1_turret_actor_state.h",
+        "src/ui/keycodes.h",
+        "src/ui/ui_shared.h"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCODPORT_A06=1"
+      ],
+      "group": 2,
+      "headers": "722C",
+      "overlays": [
+        "src/cgame/cg_cod1_ambient.inc",
+        "src/cgame/cg_cod1_loop_sound.inc",
+        "src/cgame/cg_cod1_voice.inc"
+      ],
+      "redirect": {
+        "src/game/q_shared.h": "tools/source-revisions/453a/game/q_shared.h"
+      },
+      "target": "cgame"
+    },
+    "src/cgame/cg_view.c": {
+      "expected": {
+        "bytes": 4370,
+        "sha256": "0b3405db6e8528bcad0f4cdc59ed7e25e54344d9be3638f35a552fcc64c7206f"
+      },
+      "files": [
+        "src/cgame/cg_cod1_actor_scene_command.inc",
+        "src/cgame/cg_cod1_ads_math.h",
+        "src/cgame/cg_cod1_ads_zoom.h",
+        "src/cgame/cg_cod1_bob.h",
+        "src/cgame/cg_cod1_foley_scene.inc",
+        "src/cgame/cg_cod1_posture.h",
+        "src/cgame/cg_cod1_script_fx.h",
+        "src/cgame/cg_cod1_step.h",
+        "src/cgame/cg_cod1_wide.h",
+        "src/cgame/cg_e0330_route.inc",
+        "src/cgame/cg_local.h",
+        "src/cgame/cg_public.h",
+        "src/cgame/cg_r241_frame_trace.h",
+        "src/cgame/cg_r241_frame_trace.inc",
+        "src/cgame/cg_view.c",
+        "src/cgame/tr_types.h",
+        "src/game/bg_cod1_actor_runtime.h",
+        "src/game/bg_cod1_combat.h",
+        "src/game/bg_cod1_debug_line.h",
+        "src/game/bg_cod1_debug_text.h",
+        "src/game/bg_cod1_inventory.h",
+        "src/game/bg_cod1_keybinding.h",
+        "src/game/bg_cod1_lean.h",
+        "src/game/bg_cod1_loop_fx.h",
+        "src/game/bg_cod1_native_runtime.h",
+        "src/game/bg_cod1_script_fx.h",
+        "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_slots.h",
+        "src/game/bg_cod1_stance.h",
+        "src/game/bg_cod1_tag_fx.h",
+        "src/game/bg_cod1_weapondef.h",
+        "src/game/bg_public.h",
+        "src/game/q_shared.h",
+        "src/game/surfaceflags.h",
+        "src/qcommon/cod1_client_frame_scopes.h",
+        "src/renderer/cod1_turret_actor_state.h"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1"
+      ],
+      "group": 0,
+      "headers": "453A",
+      "overlays": [
+        "src/cgame/cg_e0330_route.inc",
+        "src/cgame/cg_view.c"
+      ],
+      "redirect": {
+        "src/game/q_shared.h": "tools/source-revisions/453a/game/q_shared.h"
+      },
+      "target": "cgame"
+    },
+    "src/client/snd_dma.c": {
+      "expected": {
+        "bytes": 6824,
+        "sha256": "183be536685194d94eadbf7516dc6ea416b5629bc6e57799a79a2e02111dff03"
+      },
+      "files": [
+        "src/cgame/cg_public.h",
+        "src/cgame/tr_types.h",
+        "src/client/client.h",
+        "src/client/cod1_mp3.h",
+        "src/client/keys.h",
+        "src/client/minimp3/minimp3.h",
+        "src/client/snd_al_lab.h",
+        "src/client/snd_al_lab.inc",
+        "src/client/snd_cod1_alias.h",
+        "src/client/snd_cod1_alias_slave.inc",
+        "src/client/snd_cod1_ambient.inc",
+        "src/client/snd_cod1_loaded_al.inc",
+        "src/client/snd_cod1_loaded_owner.h",
+        "src/client/snd_cod1_loaded_owner.inc",
+        "src/client/snd_cod1_loop_sample.inc",
+        "src/client/snd_cod1_loop_sound.inc",
+        "src/client/snd_cod1_menu.inc",
+        "src/client/snd_cod1_mp3.h",
+        "src/client/snd_cod1_music.inc",
+        "src/client/snd_cod1_stream_wav.h",
+        "src/client/snd_cod1_voice.inc",
+        "src/client/snd_dma.c",
+        "src/client/snd_local.h",
+        "src/client/snd_public.h",
+        "src/game/bg_cod1_alias_slave.h",
+        "src/game/bg_cod1_ambient.h",
+        "src/game/bg_cod1_debug_line.h",
+        "src/game/bg_cod1_debug_text.h",
+        "src/game/bg_cod1_keybinding.h",
+        "src/game/bg_cod1_loop_parameters.h",
+        "src/game/bg_cod1_loop_sound.h",
+        "src/game/bg_cod1_music.h",
+        "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_script_sound.h",
+        "src/game/bg_cod1_script_sound_packet.h",
+        "src/game/bg_cod1_sound_channel.h",
+        "src/game/bg_cod1_sound_duration.h",
+        "src/game/bg_cod1_sound_notify.h",
+        "src/game/bg_cod1_sound_notify_packet.h",
+        "src/game/bg_cod1_soundalias.h",
+        "src/game/bg_cod1_viewhands.h",
+        "src/game/bg_cod1_viewprofile.h",
+        "src/game/bg_cod1_voice_stream.h",
+        "src/game/bg_cod1_weapondef.h",
+        "src/game/bg_public.h",
+        "src/game/cod1_navigation_resource.h",
+        "src/game/q_shared.h",
+        "src/game/surfaceflags.h",
+        "src/qcommon/cm_public.h",
+        "src/qcommon/cod1_ambient_module.h",
+        "src/qcommon/qcommon.h",
+        "src/qcommon/qfiles.h",
+        "src/renderer/cod1_turret_actor_state.h",
+        "src/renderer/tr_public.h",
+        "src/ui/keycodes.h",
+        "src/ui/ui_public.h"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/W3",
+        "/fp:precise",
+        "/TC",
+        "/std:c11",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D__USEA3D",
+        "/D__A3D_GEOM",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/D_MBCS",
+        "/DCODPORT_A07=1"
+      ],
+      "group": 2,
+      "headers": "118C",
+      "overlays": [
+        "src/client/snd_cod1_loaded_al.inc",
+        "src/client/snd_cod1_loaded_owner.inc",
+        "src/client/snd_cod1_loop_sound.inc",
+        "src/client/snd_dma.c"
+      ],
+      "redirect": {
+        "src/client/client.h": "tools/source-revisions/118c/client/client.h",
+        "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+        "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+        "src/game/bg_cod1_sound_notify.h": "tools/source-revisions/118c/game/bg_cod1_sound_notify.h",
+        "src/game/bg_cod1_weapondef.h": "tools/source-revisions/118c/game/bg_cod1_weapondef.h",
+        "src/game/bg_public.h": "tools/source-revisions/118c/game/bg_public.h",
+        "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+        "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+        "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h"
+      },
+      "target": "wolf"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "expected": {
+        "bytes": 36877,
+        "sha256": "ac115d1c95fdb11e6eaf90f00d359e7a32a07fee04f330cb95d756aae21716ba"
+      },
+      "files": [
+        "src/game/ai_cast_global.h",
+        "src/game/bg_cod1_actor_runtime.h",
+        "src/game/bg_cod1_actor_teleport.h",
+        "src/game/bg_cod1_ambient.h",
+        "src/game/bg_cod1_ammo_pickup.h",
+        "src/game/bg_cod1_ammo_registry.h",
+        "src/game/bg_cod1_bullet_trace14.h",
+        "src/game/bg_cod1_debug_line.h",
+        "src/game/bg_cod1_debug_text.h",
+        "src/game/bg_cod1_direct_fog.h",
+        "src/game/bg_cod1_drop_bounce.h",
+        "src/game/bg_cod1_drop_frame.h",
+        "src/game/bg_cod1_drop_motion.h",
+        "src/game/bg_cod1_drop_surface.h",
+        "src/game/bg_cod1_impact.h",
+        "src/game/bg_cod1_inventory.h",
+        "src/game/bg_cod1_item_precache.h",
+        "src/game/bg_cod1_keybinding.h",
+        "src/game/bg_cod1_loop_fx.h",
+        "src/game/bg_cod1_loop_parameters.h",
+        "src/game/bg_cod1_loop_receipt.h",
+        "src/game/bg_cod1_loop_sound.h",
+        "src/game/bg_cod1_mission_transition.h",
+        "src/game/bg_cod1_music.h",
+        "src/game/bg_cod1_node_candidates.h",
+        "src/game/bg_cod1_node_reachable.h",
+        "src/game/bg_cod1_path_build.h",
+        "src/game/bg_cod1_path_follow.h",
+        "src/game/bg_cod1_path_navigation.h",
+        "src/game/bg_cod1_path_reachable.h",
+        "src/game/bg_cod1_path_search.h",
+        "src/game/bg_cod1_script_entity.h",
+        "src/game/bg_cod1_script_fx.h",
+        "src/game/bg_cod1_script_hud.h",
+        "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_script_sound.h",
+        "src/game/bg_cod1_script_sound_packet.h",
+        "src/game/bg_cod1_slots.h",
+        "src/game/bg_cod1_sound_absence56.inc",
+        "src/game/bg_cod1_sound_notify.h",
+        "src/game/bg_cod1_sound_notify_packet.h",
+        "src/game/bg_cod1_sound_rows56.inc",
+        "src/game/bg_cod1_sound_skip56.inc",
+        "src/game/bg_cod1_soundalias.h",
+        "src/game/bg_cod1_surface14.h",
+        "src/game/bg_cod1_tag_fx.h",
+        "src/game/bg_cod1_turret_constructor14.h",
+        "src/game/bg_cod1_turret_initial_pose14.h",
+        "src/game/bg_cod1_turret_spawn_resources14.h",
+        "src/game/bg_cod1_turret_unoccupied14.h",
+        "src/game/bg_cod1_vehicle14.h",
+        "src/game/bg_cod1_vehicle_controller14.h",
+        "src/game/bg_cod1_vehicle_frame14.h",
+        "src/game/bg_cod1_vehicle_graph14.h",
+        "src/game/bg_cod1_vehicle_methods14.h",
+        "src/game/bg_cod1_vehicle_path14.h",
+        "src/game/bg_cod1_vehicle_resources14.h",
+        "src/game/bg_cod1_viewhands.h",
+        "src/game/bg_cod1_viewprofile.h",
+        "src/game/bg_cod1_voice_packet.h",
+        "src/game/bg_cod1_voice_stream.h",
+        "src/game/bg_cod1_weapondef.h",
+        "src/game/bg_public.h",
+        "src/game/cod1_actor_model_apply.h",
+        "src/game/cod1_actor_registered_models.h",
+        "src/game/cod1_dobj.h",
+        "src/game/cod1_dobj_physical_pose.h",
+        "src/game/cod1_gsc/actor-float-profile.h",
+        "src/game/cod1_gsc/animtime-profile.h",
+        "src/game/cod1_gsc/cod1_normal_health14.h",
+        "src/game/cod1_gsc/gsc_actor_presence.h",
+        "src/game/cod1_gsc/gsc_damage_command.h",
+        "src/game/cod1_gsc/gsc_declaration_namespace.h",
+        "src/game/cod1_gsc/gsc_fixture.h",
+        "src/game/cod1_gsc/gsc_float32_randomfloat.h",
+        "src/game/cod1_gsc/gsc_keybinding_payload.inc",
+        "src/game/cod1_gsc/gsc_loop_fx.h",
+        "src/game/cod1_gsc/gsc_native_imports.h",
+        "src/game/cod1_gsc/gsc_native_turret_events.h",
+        "src/game/cod1_gsc/gsc_node_script_types.h",
+        "src/game/cod1_gsc/gsc_r237_profile53.h",
+        "src/game/cod1_gsc/gsc_randomfloat_payload.inc",
+        "src/game/cod1_gsc/gsc_randomint_payload.inc",
+        "src/game/cod1_gsc/gsc_save_game_payload.inc",
+        "src/game/cod1_gsc/gsc_session.h",
+        "src/game/cod1_gsc/gsc_session_clock_r50.h",
+        "src/game/cod1_gsc/gsc_source_profile55.h",
+        "src/game/cod1_gsc/gsc_string_cast.h",
+        "src/game/cod1_gsc/gsc_tag_fx_payload.inc",
+        "src/game/cod1_gsc/gsc_training_readonly.h",
+        "src/game/cod1_gsc/gsc_vm_breakdown55.h",
+        "src/game/cod1_gsc/gsc_world_event.h",
+        "src/game/cod1_gsc/move-delta-profile.h",
+        "src/game/cod1_gsc/stance-profile.h",
+        "src/game/cod1_localized_startup.h",
+        "src/game/cod1_location_trace.h",
+        "src/game/cod1_navigation_resource.h",
+        "src/game/cod1_precache.h",
+        "src/game/cod1_spatial.h",
+        "src/game/g_cod1_acquire_clip_ammo.h",
+        "src/game/g_cod1_actor.h",
+        "src/game/g_cod1_actor_animation_motion.h",
+        "src/game/g_cod1_actor_bootstrap.h",
+        "src/game/g_cod1_actor_critical_core.h",
+        "src/game/g_cod1_actor_face_frame.h",
+        "src/game/g_cod1_actor_grenade.h",
+        "src/game/g_cod1_actor_immediate.h",
+        "src/game/g_cod1_actor_look.h",
+        "src/game/g_cod1_actor_read_phase.h",
+        "src/game/g_cod1_actor_script_state.h",
+        "src/game/g_cod1_actor_scripted_controller.h",
+        "src/game/g_cod1_actor_scripted_frame.h",
+        "src/game/g_cod1_actor_scripted_prefix.h",
+        "src/game/g_cod1_actor_scripted_record.h",
+        "src/game/g_cod1_actor_teleport.h",
+        "src/game/g_cod1_actor_thread_authority.h",
+        "src/game/g_cod1_ammo_inventory.h",
+        "src/game/g_cod1_animation_start_origin.h",
+        "src/game/g_cod1_animation_start_origin_session.h",
+        "src/game/g_cod1_campaign_api47.h",
+        "src/game/g_cod1_damage_source.h",
+        "src/game/g_cod1_dropped_item.h",
+        "src/game/g_cod1_entity_host.h",
+        "src/game/g_cod1_grenade_player.h",
+        "src/game/g_cod1_gsc_combat.h",
+        "src/game/g_cod1_gsc_event_payload.h",
+        "src/game/g_cod1_gsc_test.h",
+        "src/game/g_cod1_item_lifecycle.h",
+        "src/game/g_cod1_load_profile.h",
+        "src/game/g_cod1_loop_sound_core.h",
+        "src/game/g_cod1_native_grenade.h",
+        "src/game/g_cod1_native_thread_frame_policy.h",
+        "src/game/g_cod1_native_turret_events.h",
+        "src/game/g_cod1_navigation_probe.h",
+        "src/game/g_cod1_navigation_route.h",
+        "src/game/g_cod1_node_host.h",
+        "src/game/g_cod1_node_prepare.h",
+        "src/game/g_cod1_node_tree.h",
+        "src/game/g_cod1_path_entity_host.h",
+        "src/game/g_cod1_player_lifetime.h",
+        "src/game/g_cod1_r200_collision.h",
+        "src/game/g_cod1_script_sound_core.h",
+        "src/game/g_cod1_spawner.h",
+        "src/game/g_cod1_spawner_pose.h",
+        "src/game/g_cod1_trigger_queue.h",
+        "src/game/g_cod1_turret.h",
+        "src/game/g_cod1_turret_factory.h",
+        "src/game/g_cod1_turret_mount.h",
+        "src/game/g_cod1_vehicle.h",
+        "src/game/g_cod1_vehicle_nodes.h",
+        "src/game/g_cod1_weapon_model.h",
+        "src/game/g_cod1_weapon_model_cw.h",
+        "src/game/g_cod1_weapon_registration.h",
+        "src/game/g_cod1_yaw_motion.h",
+        "src/game/g_local.h",
+        "src/game/g_public.h",
+        "src/game/g_team.h",
+        "src/game/gsc_host/bg_cod1_sound_read56.inc",
+        "src/game/gsc_host/g_cod1_actor_damage_owner.h",
+        "src/game/gsc_host/g_cod1_actor_methods_game.inc",
+        "src/game/gsc_host/g_cod1_ambient_host.inc",
+        "src/game/gsc_host/g_cod1_animation_namespace_test_host.inc",
+        "src/game/gsc_host/g_cod1_blast_events.inc",
+        "src/game/gsc_host/g_cod1_blast_host.inc",
+        "src/game/gsc_host/g_cod1_bullet_trace.inc",
+        "src/game/gsc_host/g_cod1_campaign_config47.h",
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "src/game/gsc_host/g_cod1_campaign_lane47.h",
+        "src/game/gsc_host/g_cod1_campaign_owner47.h",
+        "src/game/gsc_host/g_cod1_changelevel_host.inc",
+        "src/game/gsc_host/g_cod1_client_startup.inc",
+        "src/game/gsc_host/g_cod1_combat_capture.inc",
+        "src/game/gsc_host/g_cod1_combat_events.inc",
+        "src/game/gsc_host/g_cod1_console_host.inc",
+        "src/game/gsc_host/g_cod1_cvar_host.inc",
+        "src/game/gsc_host/g_cod1_damage_command.inc",
+        "src/game/gsc_host/g_cod1_debug_line_host.inc",
+        "src/game/gsc_host/g_cod1_debug_text_host.inc",
+        "src/game/gsc_host/g_cod1_declaration_length.inc",
+        "src/game/gsc_host/g_cod1_declaration_namespace.inc",
+        "src/game/gsc_host/g_cod1_declaration_start_pose.inc",
+        "src/game/gsc_host/g_cod1_declaration_trees.h",
+        "src/game/gsc_host/g_cod1_declaration_weapon_classname.inc",
+        "src/game/gsc_host/g_cod1_declaration_weapon_model.inc",
+        "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+        "src/game/gsc_host/g_cod1_entity_playback.inc",
+        "src/game/gsc_host/g_cod1_entity_query_host.inc",
+        "src/game/gsc_host/g_cod1_frame_profile35.h",
+        "src/game/gsc_host/g_cod1_fx_host.inc",
+        "src/game/gsc_host/g_cod1_gsc_test.c",
+        "src/game/gsc_host/g_cod1_hud_elements_host.inc",
+        "src/game/gsc_host/g_cod1_hud_host.inc",
+        "src/game/gsc_host/g_cod1_hud_intro.inc",
+        "src/game/gsc_host/g_cod1_item_precache_host.inc",
+        "src/game/gsc_host/g_cod1_keybinding_host.inc",
+        "src/game/gsc_host/g_cod1_loop_delivery_host.inc",
+        "src/game/gsc_host/g_cod1_loop_fx_host.inc",
+        "src/game/gsc_host/g_cod1_loop_sound_host.inc",
+        "src/game/gsc_host/g_cod1_map_animation_length.inc",
+        "src/game/gsc_host/g_cod1_map_animation_namespace.inc",
+        "src/game/gsc_host/g_cod1_map_clock.h",
+        "src/game/gsc_host/g_cod1_map_clock_driver.inc",
+        "src/game/gsc_host/g_cod1_map_controller_attachment.inc",
+        "src/game/gsc_host/g_cod1_map_controller_bind.inc",
+        "src/game/gsc_host/g_cod1_map_controller_frame.inc",
+        "src/game/gsc_host/g_cod1_map_controller_select.inc",
+        "src/game/gsc_host/g_cod1_map_controller_start.inc",
+        "src/game/gsc_host/g_cod1_map_controller_step.inc",
+        "src/game/gsc_host/g_cod1_map_controller_update.inc",
+        "src/game/gsc_host/g_cod1_map_developer.inc",
+        "src/game/gsc_host/g_cod1_map_items.inc",
+        "src/game/gsc_host/g_cod1_map_model_part.inc",
+        "src/game/gsc_host/g_cod1_map_start_pose.inc",
+        "src/game/gsc_host/g_cod1_mission_host.inc",
+        "src/game/gsc_host/g_cod1_model_part_clock.inc",
+        "src/game/gsc_host/g_cod1_music_host.inc",
+        "src/game/gsc_host/g_cod1_namespace_start_origin_test_host.inc",
+        "src/game/gsc_host/g_cod1_native_queries_host.inc",
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+        "src/game/gsc_host/g_cod1_native_turret_events.inc",
+        "src/game/gsc_host/g_cod1_objective_host.inc",
+        "src/game/gsc_host/g_cod1_precache_string_host.inc",
+        "src/game/gsc_host/g_cod1_quake_host.inc",
+        "src/game/gsc_host/g_cod1_r200_collision_host.inc",
+        "src/game/gsc_host/g_cod1_randomfloat_host.inc",
+        "src/game/gsc_host/g_cod1_randomint_host.inc",
+        "src/game/gsc_host/g_cod1_record_replace.inc",
+        "src/game/gsc_host/g_cod1_registered_clip_ammo.inc",
+        "src/game/gsc_host/g_cod1_resource_host.inc",
+        "src/game/gsc_host/g_cod1_save_game_host.inc",
+        "src/game/gsc_host/g_cod1_script_damage_plan.h",
+        "src/game/gsc_host/g_cod1_script_sound_notify_host.inc",
+        "src/game/gsc_host/g_cod1_select_thread_entities.inc",
+        "src/game/gsc_host/g_cod1_shellshock_host.inc",
+        "src/game/gsc_host/g_cod1_spawner_array_host.inc",
+        "src/game/gsc_host/g_cod1_spawner_pose_test_host.inc",
+        "src/game/gsc_host/g_cod1_start_origin_test_host.inc",
+        "src/game/gsc_host/g_cod1_tag_fx_host.inc",
+        "src/game/gsc_host/g_cod1_training_carbine_host.inc",
+        "src/game/gsc_host/g_cod1_training_carbine_source.h",
+        "src/game/gsc_host/g_cod1_training_finale_host.inc",
+        "src/game/gsc_host/g_cod1_training_finale_source.h",
+        "src/game/gsc_host/g_cod1_training_followup_source.h",
+        "src/game/gsc_host/g_cod1_training_grenade_host.inc",
+        "src/game/gsc_host/g_cod1_training_grenade_source.h",
+        "src/game/gsc_host/g_cod1_training_moody_source.h",
+        "src/game/gsc_host/g_cod1_training_opening_gameplay_source.h",
+        "src/game/gsc_host/g_cod1_training_sequence_source.h",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/gsc_host/g_cod1_trigger_queue_host.inc",
+        "src/game/gsc_host/g_cod1_turret_factory.inc",
+        "src/game/gsc_host/g_cod1_turret_factory_model.inc",
+        "src/game/gsc_host/g_cod1_turret_precache.inc",
+        "src/game/gsc_host/g_cod1_vehicle_delete.inc",
+        "src/game/gsc_host/g_cod1_vehicle_frame.inc",
+        "src/game/gsc_host/g_cod1_vehicle_host.inc",
+        "src/game/gsc_host/g_cod1_vehicle_methods.inc",
+        "src/game/gsc_host/g_cod1_vm_profile53.h",
+        "src/game/gsc_host/g_cod1_weapon_registration.inc",
+        "src/game/gsc_host/g_cod1_world_event.inc",
+        "src/game/q_shared.h",
+        "src/game/state9_result.h",
+        "src/game/surfaceflags.h",
+        "src/qcommon/cod1_actor_may_move14.h",
+        "src/qcommon/cod1_actor_root14.h",
+        "src/qcommon/cod1_actor_root_interval14.h",
+        "src/qcommon/cod1_actor_script_state14.h",
+        "src/qcommon/cod1_actor_scripted_correction14.h",
+        "src/qcommon/cod1_actor_scripted_math14.h",
+        "src/qcommon/cod1_actor_scripted_record14.h",
+        "src/qcommon/cod1_ambient_module.h",
+        "src/qcommon/cod1_angle_normalize14.h",
+        "src/qcommon/cod1_animation_start_pose14.h",
+        "src/qcommon/cod1_exact_bytes_r242.h",
+        "src/qcommon/cod1_item_protocol.h",
+        "src/qcommon/cod1_load_profile.h",
+        "src/qcommon/cod1_model_configstring_r50.h",
+        "src/qcommon/cod1_model_metadata.h",
+        "src/qcommon/cod1_native_start_origin.h"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game",
+        "/DCODPORT_A06=1"
+      ],
+      "group": 1,
+      "headers": null,
+      "overlays": [
+        "src/game/gsc_host/g_cod1_loop_delivery_host.inc",
+        "src/game/gsc_host/g_cod1_loop_sound_host.inc"
+      ],
+      "redirect": {},
+      "target": "game"
+    },
+    "src/ui/ui_main.c": {
+      "expected": {
+        "bytes": 1386,
+        "sha256": "1a425759edc874e688cb3b0719e728f77acb962a65758c34d88ecfab7094dd59"
+      },
+      "files": [
+        "main/ui/menudef.h",
+        "src/cgame/tr_types.h",
+        "src/game/bg_public.h",
+        "src/game/q_shared.h",
+        "src/game/surfaceflags.h",
+        "src/renderer/cod1_turret_actor_state.h",
+        "src/ui/keycodes.h",
+        "src/ui/ui_cod1_resources.h",
+        "src/ui/ui_local.h",
+        "src/ui/ui_main.c",
+        "src/ui/ui_public.h",
+        "src/ui/ui_shared.h"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_USRDLL",
+        "/DUI_EXPORTS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/D_MBCS"
+      ],
+      "group": 0,
+      "headers": "247C",
+      "overlays": [
+        "src/ui/ui_main.c"
+      ],
+      "redirect": {
+        "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h"
+      },
+      "target": "ui"
+    }
+  },
+  "libraries": {
+    "botlib/botlib.lib": {
+      "bytes": 669634,
+      "sha256": "f045c86c73a44832f01132b5444eef589d46891db41a8263e7f958e603b59124"
+    },
+    "renderer/renderer.lib": {
+      "bytes": 2616890,
+      "sha256": "1f996c8e806100356c3465171a76af36f5dcedca6f9c8d295b3985404889acc9"
+    },
+    "splines/splines.lib": {
+      "bytes": 250620,
+      "sha256": "bee8699854c9767c9b5bd70073d05909cfea5978f6c929ae50c78eea153325fa"
+    }
+  },
+  "links": {
+    "cgame": {
+      "definitions": {
+        "src/cgame/cgame.def": {
+          "bytes": 29,
+          "sha256": "df05ef352c6c106484a006401ddb570e64313f347f7134bd5373da7169c379c5"
+        }
+      },
+      "flags": [
+        "/nologo",
+        "/DLL",
+        "/MACHINE:X86",
+        "/SUBSYSTEM:WINDOWS",
+        "/DYNAMICBASE:NO",
+        "/DEF:src/cgame/cgame.def",
+        "@objects",
+        "odbc32.lib",
+        "odbccp32.lib"
+      ],
+      "objects": [
+        "iteration-0624/rebuilt/obj/cgame/bg_animation.obj",
+        "iteration-0624/rebuilt/obj/cgame/bg_misc.obj",
+        "iteration-0624/rebuilt/obj/cgame/bg_pmove.obj",
+        "iteration-0624/rebuilt/obj/cgame/bg_slidemove.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_consolecmds.obj",
+        "NEW/cgame/cg_draw.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_drawtools.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_effects.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_ents.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_event.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_flamethrower.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_info.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_localents.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_main.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_marks.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_newDraw.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_particles.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_players.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_playerstate.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_predict.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_scoreboard.obj",
+        "NEW/cgame/cg_servercmds.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_snapshot.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_sound.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_syscalls.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_trails.obj",
+        "NEW/cgame/cg_view.obj",
+        "iteration-0624/rebuilt/obj/cgame/cg_weapons.obj",
+        "iteration-0624/rebuilt/obj/cgame/cod_jump_land.obj",
+        "iteration-0624/rebuilt/obj/cgame/cod_step.obj",
+        "iteration-0624/rebuilt/obj/cgame/q_math.obj",
+        "iteration-0624/rebuilt/obj/cgame/q_shared.obj",
+        "iteration-0624/rebuilt/obj/cgame/ui_shared.obj"
+      ],
+      "output": "cgamex86.dll"
+    },
+    "game": {
+      "definitions": {
+        "src/game/game.def": {
+          "bytes": 29,
+          "sha256": "ac1e6d04733a3ae77d8591c7b947da2205f2d31c15194f0318954467458fae5b"
+        }
+      },
+      "flags": [
+        "/nologo",
+        "/DLL",
+        "/MACHINE:X86",
+        "/SUBSYSTEM:WINDOWS",
+        "/DYNAMICBASE:NO",
+        "/DEF:src/game/game.def",
+        "@objects",
+        "winmm.lib",
+        "/LTCG"
+      ],
+      "objects": [
+        "iteration-0624/rebuilt/obj/game/ai_cast.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_characters.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_debug.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_events.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_fight.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_funcs.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_func_attack.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_func_boss1.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_script.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_script_actions.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_script_ents.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_sight.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cast_think.obj",
+        "iteration-0624/rebuilt/obj/game/ai_chat.obj",
+        "iteration-0624/rebuilt/obj/game/ai_cmd.obj",
+        "iteration-0624/rebuilt/obj/game/ai_dmnet.obj",
+        "iteration-0624/rebuilt/obj/game/ai_dmq3.obj",
+        "iteration-0624/rebuilt/obj/game/ai_main.obj",
+        "iteration-0624/rebuilt/obj/game/ai_team.obj",
+        "iteration-0624/rebuilt/obj/game/bg_animation.obj",
+        "iteration-0624/rebuilt/obj/game/bg_misc.obj",
+        "iteration-0624/rebuilt/obj/game/bg_pmove.obj",
+        "iteration-0624/rebuilt/obj/game/bg_slidemove.obj",
+        "iteration-0624/rebuilt/obj/game/cod1_author_fog.obj",
+        "iteration-0624/rebuilt/obj/game/cod_jump_land.obj",
+        "iteration-0624/rebuilt/obj/game/cod_step.obj",
+        "iteration-0638/game-fields/obj/game/gsc_fixture.obj",
+        "iteration-0624/rebuilt/obj/game/gsc_native_imports.obj",
+        "iteration-0638/game-fields/obj/game/gsc_session.obj",
+        "iteration-0624/rebuilt/obj/game/g_active.obj",
+        "iteration-0624/rebuilt/obj/game/g_alarm.obj",
+        "iteration-0624/rebuilt/obj/game/g_bot.obj",
+        "iteration-0624/rebuilt/obj/game/g_client.obj",
+        "iteration-0624/rebuilt/obj/game/g_cmds.obj",
+        "iteration-0624/rebuilt/obj/game/g_cod1_author_fog.obj",
+        "iteration-0644/game-fields/obj/game/g_cod1_entity_host.obj",
+        "NEW/game/g_cod1_gsc_test.obj",
+        "iteration-0624/rebuilt/obj/game/g_combat.obj",
+        "iteration-0624/rebuilt/obj/game/g_items.obj",
+        "iteration-0624/rebuilt/obj/game/g_main.obj",
+        "iteration-0624/rebuilt/obj/game/g_mem.obj",
+        "iteration-0624/rebuilt/obj/game/g_misc.obj",
+        "iteration-0624/rebuilt/obj/game/g_missile.obj",
+        "iteration-0624/rebuilt/obj/game/g_mover.obj",
+        "iteration-0624/rebuilt/obj/game/g_props.obj",
+        "iteration-0624/rebuilt/obj/game/g_save.obj",
+        "iteration-0624/rebuilt/obj/game/g_script.obj",
+        "iteration-0624/rebuilt/obj/game/g_script_actions.obj",
+        "iteration-0624/rebuilt/obj/game/g_session.obj",
+        "iteration-0641/game-fields/obj/game/g_spawn.obj",
+        "iteration-0624/rebuilt/obj/game/g_svcmds.obj",
+        "iteration-0624/rebuilt/obj/game/g_syscalls.obj",
+        "iteration-0624/rebuilt/obj/game/g_target.obj",
+        "iteration-0624/rebuilt/obj/game/g_team.obj",
+        "iteration-0624/rebuilt/obj/game/g_tramcar.obj",
+        "iteration-0624/rebuilt/obj/game/g_trigger.obj",
+        "iteration-0624/rebuilt/obj/game/g_utils.obj",
+        "iteration-0624/rebuilt/obj/game/g_weapon.obj",
+        "iteration-0624/rebuilt/obj/game/q_math.obj",
+        "iteration-0624/rebuilt/obj/game/q_shared.obj"
+      ],
+      "output": "qagamex86.dll"
+    },
+    "ui": {
+      "definitions": {
+        "src/ui/ui.def": {
+          "bytes": 29,
+          "sha256": "df05ef352c6c106484a006401ddb570e64313f347f7134bd5373da7169c379c5"
+        }
+      },
+      "flags": [
+        "/nologo",
+        "/DLL",
+        "/MACHINE:X86",
+        "/SUBSYSTEM:WINDOWS",
+        "/DYNAMICBASE:NO",
+        "/BASE:0x40000000",
+        "/OPT:REF",
+        "/DEF:src/ui/ui.def",
+        "@objects",
+        "odbc32.lib",
+        "odbccp32.lib"
+      ],
+      "objects": [
+        "iteration-0624/rebuilt/obj/ui/bg_misc.obj",
+        "iteration-0624/rebuilt/obj/ui/q_math.obj",
+        "iteration-0624/rebuilt/obj/ui/q_shared.obj",
+        "iteration-0624/rebuilt/obj/ui/ui_atoms.obj",
+        "iteration-0624/rebuilt/obj/ui/ui_gameinfo.obj",
+        "NEW/ui/ui_main.obj",
+        "iteration-0624/rebuilt/obj/ui/ui_players.obj",
+        "iteration-0624/rebuilt/obj/ui/ui_shared.obj",
+        "iteration-0624/rebuilt/obj/ui/ui_syscalls.obj",
+        "iteration-0624/rebuilt/obj/ui/ui_util.obj"
+      ],
+      "output": "uix86.dll"
+    },
+    "wolf": {
+      "definitions": {},
+      "flags": [
+        "/nologo",
+        "/MACHINE:X86",
+        "/SUBSYSTEM:WINDOWS",
+        "/STACK:8388608",
+        "/DYNAMICBASE:NO",
+        "@objects",
+        "@renderer",
+        "@botlib",
+        "@splines",
+        "winmm.lib",
+        "wsock32.lib",
+        "kernel32.lib",
+        "user32.lib",
+        "gdi32.lib",
+        "winspool.lib",
+        "comdlg32.lib",
+        "advapi32.lib",
+        "shell32.lib",
+        "ole32.lib",
+        "oleaut32.lib",
+        "uuid.lib",
+        "odbc32.lib",
+        "odbccp32.lib"
+      ],
+      "objects": [
+        "iteration-0624/rebuilt/obj/wolf/Chunk.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_cgame.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_cin.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_console.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_input.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_keys.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_main.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_net_chan.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_parse.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_scrn.obj",
+        "iteration-0624/rebuilt/obj/wolf/cl_ui.obj",
+        "iteration-0624/rebuilt/obj/wolf/cmd.obj",
+        "iteration-0624/rebuilt/obj/wolf/cm_load.obj",
+        "iteration-0624/rebuilt/obj/wolf/cm_patch.obj",
+        "iteration-0624/rebuilt/obj/wolf/cm_polylib.obj",
+        "iteration-0624/rebuilt/obj/wolf/cm_test.obj",
+        "iteration-0624/rebuilt/obj/wolf/cm_trace.obj",
+        "iteration-0624/rebuilt/obj/wolf/cm_v59.obj",
+        "iteration-0624/rebuilt/obj/wolf/cod1_bsp.obj",
+        "iteration-0624/rebuilt/obj/wolf/cod1_collision.obj",
+        "iteration-0624/rebuilt/obj/wolf/common.obj",
+        "iteration-0624/rebuilt/obj/wolf/cvar.obj",
+        "iteration-0624/rebuilt/obj/wolf/EalMan.obj",
+        "iteration-0624/rebuilt/obj/wolf/files.obj",
+        "iteration-0624/rebuilt/obj/wolf/huffman.obj",
+        "iteration-0624/rebuilt/obj/wolf/md4.obj",
+        "iteration-0624/rebuilt/obj/wolf/msg.obj",
+        "iteration-0624/rebuilt/obj/wolf/net_chan.obj",
+        "iteration-0624/rebuilt/obj/wolf/q_math.obj",
+        "iteration-0624/rebuilt/obj/wolf/q_shared.obj",
+        "iteration-0624/rebuilt/obj/wolf/snd_adpcm.obj",
+        "iteration-0624/rebuilt/obj/wolf/snd_al_lab.obj",
+        "NEW/wolf/snd_dma.obj",
+        "iteration-0624/rebuilt/obj/wolf/snd_mem.obj",
+        "iteration-0624/rebuilt/obj/wolf/snd_mix.obj",
+        "iteration-0624/rebuilt/obj/wolf/snd_wavelet.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_bot.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_ccmds.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_client.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_game.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_init.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_main.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_net_chan.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_snapshot.obj",
+        "iteration-0624/rebuilt/obj/wolf/sv_world.obj",
+        "iteration-0624/rebuilt/obj/wolf/unzip.obj",
+        "iteration-0624/rebuilt/obj/wolf/v59_curve_build.obj",
+        "iteration-0624/rebuilt/obj/wolf/v59_load.obj",
+        "iteration-0624/rebuilt/obj/wolf/v59_math.obj",
+        "iteration-0624/rebuilt/obj/wolf/v59_narrow.obj",
+        "iteration-0624/rebuilt/obj/wolf/v59_polylib.obj",
+        "iteration-0624/rebuilt/obj/wolf/v59_query.obj",
+        "iteration-0624/rebuilt/obj/wolf/vm.obj",
+        "iteration-0624/rebuilt/obj/wolf/vm_interpreted.obj",
+        "iteration-0624/rebuilt/obj/wolf/vm_x86.obj",
+        "iteration-0624/rebuilt/obj/wolf/win_input.obj",
+        "iteration-0624/rebuilt/obj/wolf/win_main.obj",
+        "iteration-0624/rebuilt/obj/wolf/win_net.obj",
+        "iteration-0624/rebuilt/obj/wolf/win_shared.obj",
+        "iteration-0626/pcm/obj/win_snd.obj",
+        "iteration-0624/rebuilt/obj/wolf/win_syscon.obj",
+        "iteration-0624/rebuilt/obj/wolf/win_wndproc.obj"
+      ],
+      "output": "WolfSP.exe"
+    }
+  },
+  "reuse": {
+    "cgame": {
+      "count": 30,
+      "dependencies": {
+        "bytes": 3809,
+        "sha256": "356f30283eccc3d5f65d2f7ea188db349ffff579405ee4950216fdbe639fe49b"
+      },
+      "objects": {
+        "iteration-0624/rebuilt/obj/cgame/bg_animation.obj": {
+          "bytes": 52690,
+          "sha256": "32dbdee46bf0360164ae1f05ba671e78f739ea5f1cca6a6ef4c4f1a7a0fad444"
+        },
+        "iteration-0624/rebuilt/obj/cgame/bg_misc.obj": {
+          "bytes": 149435,
+          "sha256": "c4a9cdb85ba7952a7e320e81081b84f5c299bb248864c62fef19498ca603ac70"
+        },
+        "iteration-0624/rebuilt/obj/cgame/bg_pmove.obj": {
+          "bytes": 189954,
+          "sha256": "e213e45d92d5f2a83a95606cf54647e6aeef2ec804b97644c6dd4d93686221da"
+        },
+        "iteration-0624/rebuilt/obj/cgame/bg_slidemove.obj": {
+          "bytes": 9367,
+          "sha256": "4cc79c5feb5c82b850db54362d081bd8b412c30f774e5da1d6131dc60d3e12ad"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_consolecmds.obj": {
+          "bytes": 26630,
+          "sha256": "91740734c3e16e31f835781e56c53e6ecffad9ac54ef685564dc71d4bc3de6bc"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_drawtools.obj": {
+          "bytes": 20336,
+          "sha256": "4bb232339e8a8feb0b712d70b43e80a0ef9e907a745e8d74ce2e768a310cf177"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_effects.obj": {
+          "bytes": 216231,
+          "sha256": "19d7343a92237410ef0a6af2c83da12e075d86d158b0dde4661c93bb294e30fe"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_ents.obj": {
+          "bytes": 364728,
+          "sha256": "2c25293832fae0ccf0089d7025ffefe0fb908e04c061c48a1b78995702bd6bd7"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_event.obj": {
+          "bytes": 167883,
+          "sha256": "dddc8489acf82ff895e6b87ce8c4f24efdb2e9cba4ffee3aec9866a31a1a2afa"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_flamethrower.obj": {
+          "bytes": 35141,
+          "sha256": "2182ebf02b2b7516ee7152e2ae542bcc0eaeeecbd0e1bb1e6e49cac8bd341ce9"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_info.obj": {
+          "bytes": 17664,
+          "sha256": "e47291bd77b644c4ac563fd77fee02a8681f7de8332ad0a91ce3b8d741cacc46"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_localents.obj": {
+          "bytes": 32910,
+          "sha256": "86006786b690879259ebc475ab51091d9ac63e29d06b9416181708efbd45f74c"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_main.obj": {
+          "bytes": 209935,
+          "sha256": "d7acd254d37845ddd3f137e7762378c39fa92e71a63d646af974aaf8bf561466"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_marks.obj": {
+          "bytes": 6316,
+          "sha256": "b810d96ad42ba18cc1efafc12a113c5a8887db3c6a59e2df6b75e3fa51d5356d"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_newDraw.obj": {
+          "bytes": 48157,
+          "sha256": "f70ac41813158a64746a95053009b6809a6f818f77dffd2ae2fc103fbed7dde8"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_particles.obj": {
+          "bytes": 45935,
+          "sha256": "4223445c3c21a5c923c65ee1f65f93a519da8973354f47308cab24cc8fe68bbb"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_players.obj": {
+          "bytes": 151538,
+          "sha256": "b1caec585773c4fb57f0c7dd37f707c4a48926658b26210d1ce0447334f8ac06"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_playerstate.obj": {
+          "bytes": 19614,
+          "sha256": "21066757e9de496011218e82658de44adb2454b349c5aa2c34768c703a98f45f"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_predict.obj": {
+          "bytes": 20134,
+          "sha256": "eefc46a060617f4639796858298bf2517cb61742f5848cf924156468a46b432c"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_scoreboard.obj": {
+          "bytes": 17460,
+          "sha256": "405321edb53b4d90b5d3613a00622e2a6f4a597df5fb145c6f8932502ecd1cc8"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_snapshot.obj": {
+          "bytes": 11380,
+          "sha256": "f80e059c90ff03d6406eba32cc7632fd2f0213480e8765474be665a516a882d6"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_sound.obj": {
+          "bytes": 12198,
+          "sha256": "b2d92aff500962c4419169d5dcb0d6e1fd40d2e34ee7e8a465642ac699404f29"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_syscalls.obj": {
+          "bytes": 24101,
+          "sha256": "364e2145101ac64dbbbd7b8cda973ac15d46e84b67d4c6f94b0c1b8b55d6d56d"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_trails.obj": {
+          "bytes": 12890,
+          "sha256": "346451250c1ccbbdf9721ee7bd2b9dae07d06154711c5e7768c4392d7d70d9c5"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cg_weapons.obj": {
+          "bytes": 248277,
+          "sha256": "192c862c094bc473121671a74ac66d08013115572690f66bc0d189243ffc94b6"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cod_jump_land.obj": {
+          "bytes": 6921,
+          "sha256": "d7620e2e2756d77df5192c28c4015d5f5595b59bcccd121a8320b506e5acd3c4"
+        },
+        "iteration-0624/rebuilt/obj/cgame/cod_step.obj": {
+          "bytes": 14545,
+          "sha256": "f2f44a25ce533b3f0cadb11d77581aae9aa38dbe1cda576df9134900d3573328"
+        },
+        "iteration-0624/rebuilt/obj/cgame/q_math.obj": {
+          "bytes": 23790,
+          "sha256": "cad9ec6ad62d82a6f23c79927ac9f12da59f58bd3edebd5e10378a1f9206d585"
+        },
+        "iteration-0624/rebuilt/obj/cgame/q_shared.obj": {
+          "bytes": 22285,
+          "sha256": "b19de9ff289e68b9bed8d6eb367f16c275937579aef04d5ea3c3dece385533c0"
+        },
+        "iteration-0624/rebuilt/obj/cgame/ui_shared.obj": {
+          "bytes": 161236,
+          "sha256": "9c0bbe04d88ae9d9c394fbb322da6d50ec1dcda249228c5a6e56404a42e31992"
+        }
+      }
+    },
+    "game": {
+      "count": 59,
+      "dependencies": {
+        "bytes": 6984,
+        "sha256": "0186f77b4daaf1db3b1bec54312c814787e17de126d52ac07093e61bdb3cdec7"
+      },
+      "objects": {
+        "iteration-0624/rebuilt/obj/game/ai_cast.obj": {
+          "bytes": 210159,
+          "sha256": "6d537874dfe02d1ee7f8b463ce9b941825f8125cbceeb5de61284cd42b5f40a4"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_characters.obj": {
+          "bytes": 228843,
+          "sha256": "54d54d6c1d694f87ced15688e7513ac156c6707439cb9311bb337815549995d5"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_debug.obj": {
+          "bytes": 176302,
+          "sha256": "c3fa4d46b32e3d8217f71fdc495d14bdef8d2dd53410e665ecf1d435b72b7788"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_events.obj": {
+          "bytes": 193270,
+          "sha256": "d2e1c26901a0c4c6a42122858ba953d5708d6fd2d8c3f1db8d15e91d9747393a"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_fight.obj": {
+          "bytes": 274037,
+          "sha256": "8420de53b4599569b8077efe6e222cf0fcceafb297cf1dbd698c34f39fd15d8f"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_func_attack.obj": {
+          "bytes": 222285,
+          "sha256": "c1112b00f24d5cc27dd17de8608e660b2164fa75ceaed2cde2ff6c707888f814"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_func_boss1.obj": {
+          "bytes": 220749,
+          "sha256": "871750e0e42217341ebbf0cec50fcdd7c56950af128da8f1779a46471be7e50b"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_funcs.obj": {
+          "bytes": 392638,
+          "sha256": "d08cac8db548d948dfd05443942ca45b47a682e7dc74a962079830c04b1db9b9"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_script.obj": {
+          "bytes": 207171,
+          "sha256": "71e0778e62519f357147f15afbbbdbc9dda8f001de9694e8865cf580188c05ac"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_script_actions.obj": {
+          "bytes": 316168,
+          "sha256": "28568ea61943c52af6a089f52177a0baf542e3195aff891badcf3745d0764686"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_script_ents.obj": {
+          "bytes": 173187,
+          "sha256": "4ad59204ce59900b53bd99b4c52b76015026c48868c2af9b5547bd178a087ef9"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_sight.obj": {
+          "bytes": 201686,
+          "sha256": "d3701d0edf07a02fae64c7318eaae1bd886791dca036650da672c70c3196f36c"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cast_think.obj": {
+          "bytes": 253284,
+          "sha256": "09b6642e9a7e2453b20be29a1a5114e5f635fce49eb2a264c23b9bdc107c4969"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_chat.obj": {
+          "bytes": 210059,
+          "sha256": "25f10c45e3aa769f25d5139740c6351ffbd66b082efd9c58d004c9a07c6041d9"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_cmd.obj": {
+          "bytes": 195056,
+          "sha256": "3904e96cf2d239b5f5cd0c47be392a29ab07ccd9b5f09ab26c1232a61f616292"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_dmnet.obj": {
+          "bytes": 224703,
+          "sha256": "507d3af7a1e2adc16dd7c279ff1ff55e81af818d55d0f0a32f81c4b2318bcbe9"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_dmq3.obj": {
+          "bytes": 295874,
+          "sha256": "682bb799c52b22eb02a889cc8256c6a82afe7f49dfc826dc2d9c9af30c4d7346"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_main.obj": {
+          "bytes": 216441,
+          "sha256": "2af498669e57b88552767f221ca85a502342bc5fa9d663248ab5f25a4abd8462"
+        },
+        "iteration-0624/rebuilt/obj/game/ai_team.obj": {
+          "bytes": 158385,
+          "sha256": "6647ef46bad5f1998a40667c7d9b13ff4941be0e08cfe092f6981a6c8509ad9f"
+        },
+        "iteration-0624/rebuilt/obj/game/bg_animation.obj": {
+          "bytes": 212903,
+          "sha256": "3cb477901d37ca14c11d05c9d5afd216242bc28bfb6bb2b001faf5ab4df5b0c3"
+        },
+        "iteration-0624/rebuilt/obj/game/bg_misc.obj": {
+          "bytes": 263674,
+          "sha256": "6f1794e19c65a70a2cc63331abbe7522d19aaffadc415611b1b494b1681b0a49"
+        },
+        "iteration-0624/rebuilt/obj/game/bg_pmove.obj": {
+          "bytes": 521895,
+          "sha256": "f0ff4e2acb07d1f373a1d26d84fcb71bfad6f018946ebe69e132820fa79bf187"
+        },
+        "iteration-0624/rebuilt/obj/game/bg_slidemove.obj": {
+          "bytes": 149775,
+          "sha256": "63c0d455c6fecc7d971870a31bcb9ccd7de16c4bad63694f3f36bfbe172de7bb"
+        },
+        "iteration-0624/rebuilt/obj/game/cod1_author_fog.obj": {
+          "bytes": 171499,
+          "sha256": "b830ad8b77ddbd521770c087a0cce861a3d3480513ff749166c0ecef5f4dd537"
+        },
+        "iteration-0624/rebuilt/obj/game/cod_jump_land.obj": {
+          "bytes": 25715,
+          "sha256": "24d7a3c590535c74fb7c09d64e43161029a4426608f91489520ca53ea4a90c2d"
+        },
+        "iteration-0624/rebuilt/obj/game/cod_step.obj": {
+          "bytes": 45215,
+          "sha256": "10e954297828a5205d2714492bd01d04b8cb68a44fbd851c50550c900ac296f8"
+        },
+        "iteration-0624/rebuilt/obj/game/g_active.obj": {
+          "bytes": 259711,
+          "sha256": "032ff7f7b9c95ce6ced508a37fd5f8eaf609a00d75e2bd9c99457df976642f55"
+        },
+        "iteration-0624/rebuilt/obj/game/g_alarm.obj": {
+          "bytes": 161648,
+          "sha256": "44cb5e8fc461eb09978a594d8dc38759a5eb8010631808df2bd8fc3bda988b50"
+        },
+        "iteration-0624/rebuilt/obj/game/g_bot.obj": {
+          "bytes": 174293,
+          "sha256": "f861856498ac9b575d2008771487aafa685df52fd5d0f186d22454533dcdbecb"
+        },
+        "iteration-0624/rebuilt/obj/game/g_client.obj": {
+          "bytes": 383867,
+          "sha256": "6da08605bb01f9f1fa588325ba040cdcf092c12f6a3fdbad944f13323e1c11a6"
+        },
+        "iteration-0624/rebuilt/obj/game/g_cmds.obj": {
+          "bytes": 353018,
+          "sha256": "a829750a5ec1b4acfed3bbc036fad7fdcb261802a6eb4bba6f9d84f095f0fd39"
+        },
+        "iteration-0624/rebuilt/obj/game/g_cod1_author_fog.obj": {
+          "bytes": 211033,
+          "sha256": "4f2b6100618fc85ac4cfe7abc3ca4ec0d11e1eb3453dfd2b9e141ecadcda72b4"
+        },
+        "iteration-0624/rebuilt/obj/game/g_combat.obj": {
+          "bytes": 298366,
+          "sha256": "53d0652a0d1512ab8728db924ee1d486dd3edd9393b7b0830d5c6b3ec0636ece"
+        },
+        "iteration-0624/rebuilt/obj/game/g_items.obj": {
+          "bytes": 402530,
+          "sha256": "b62b3f4f25c488352f14033eed83f859cb5270215b24cd60a32571afd9aa0133"
+        },
+        "iteration-0624/rebuilt/obj/game/g_main.obj": {
+          "bytes": 477405,
+          "sha256": "afb1bccfec026d2308b4d67222150cdaa8f1901c0197a90e66485fac76ec4048"
+        },
+        "iteration-0624/rebuilt/obj/game/g_mem.obj": {
+          "bytes": 124052,
+          "sha256": "5e085d96b568791060b6306b488e72d1ec9121ebf9467a5d0621d94f4b08c578"
+        },
+        "iteration-0624/rebuilt/obj/game/g_misc.obj": {
+          "bytes": 318890,
+          "sha256": "cad0b14fe410599e51c98b0a8134239d244f2938d5a23fb47de4081fa3d16ca4"
+        },
+        "iteration-0624/rebuilt/obj/game/g_missile.obj": {
+          "bytes": 434642,
+          "sha256": "08c31caf03c6c29751c312c9220a2f820ef64c8db42aa000ac75fade8f002cb1"
+        },
+        "iteration-0624/rebuilt/obj/game/g_mover.obj": {
+          "bytes": 388483,
+          "sha256": "075bfad1d9cc21a93fa7021ffdcd9201a695b2a7f5fc0c6df9876369fb528236"
+        },
+        "iteration-0624/rebuilt/obj/game/g_props.obj": {
+          "bytes": 336029,
+          "sha256": "313ffed387520428c9e61b0c9e196d34f961b70a4309592228db8bb618fdbf92"
+        },
+        "iteration-0624/rebuilt/obj/game/g_save.obj": {
+          "bytes": 624716,
+          "sha256": "dc60b3676857527a7e5c6a502747afe762e57493f31f685983fe4842dd08ad2d"
+        },
+        "iteration-0624/rebuilt/obj/game/g_script.obj": {
+          "bytes": 195129,
+          "sha256": "53be79f6fd8d87941468f9a61932f000e9c8f97b64828b5b4e7edadcd9426404"
+        },
+        "iteration-0624/rebuilt/obj/game/g_script_actions.obj": {
+          "bytes": 220636,
+          "sha256": "2b3dd60aa67d73915f5996e35afb7581069e66f0ce6e63c9481b2b34612f2eec"
+        },
+        "iteration-0624/rebuilt/obj/game/g_session.obj": {
+          "bytes": 153480,
+          "sha256": "131e218dbc57e30d3bf12eae564e845567273317afef51d3f99809fc98c2afbe"
+        },
+        "iteration-0624/rebuilt/obj/game/g_svcmds.obj": {
+          "bytes": 170132,
+          "sha256": "238cc9153546530f12d32f1f95a62f13ec52d01de5a5391bace8e719fceb9670"
+        },
+        "iteration-0624/rebuilt/obj/game/g_syscalls.obj": {
+          "bytes": 295865,
+          "sha256": "fdad3a02303d7426f0f8e34f0b83e5bc15c14a086b1083e077d520ea7c0a3f0f"
+        },
+        "iteration-0624/rebuilt/obj/game/g_target.obj": {
+          "bytes": 202595,
+          "sha256": "2ff46265da275a35835ac20ecef23b4532005c5e4c72580ec0cb9d16f6cdf228"
+        },
+        "iteration-0624/rebuilt/obj/game/g_team.obj": {
+          "bytes": 202883,
+          "sha256": "02a9d67c03d2d77a5ec1ac48ad03340cfcc0a7f8771afa4f0fd63a2586b732f9"
+        },
+        "iteration-0624/rebuilt/obj/game/g_tramcar.obj": {
+          "bytes": 230345,
+          "sha256": "2109464cf5ab03570f518c92d602af1b1c27837d2edad39edd8984ad17034712"
+        },
+        "iteration-0624/rebuilt/obj/game/g_trigger.obj": {
+          "bytes": 311456,
+          "sha256": "0a85d7fbd48ec10fe00737c2fd7ef8d0f880df13ac9b48b28c1ec7ec84705a06"
+        },
+        "iteration-0624/rebuilt/obj/game/g_utils.obj": {
+          "bytes": 306594,
+          "sha256": "36303b8a24e8fbca304ec8463c808a43a203d40aa154079a01af550e387d77f4"
+        },
+        "iteration-0624/rebuilt/obj/game/g_weapon.obj": {
+          "bytes": 323650,
+          "sha256": "112fb8c74b4abd615aaaca73015cd49efde4802e09ffa75faf5c55beafef4a51"
+        },
+        "iteration-0624/rebuilt/obj/game/gsc_native_imports.obj": {
+          "bytes": 179584,
+          "sha256": "104bb473d4f51addb9df8c9edafb56df91fe59ec31a05dd41ed1c103012c0283"
+        },
+        "iteration-0624/rebuilt/obj/game/q_math.obj": {
+          "bytes": 166225,
+          "sha256": "d69df14c7ddf17a4bddd7d27bf03cd4654262d0a5699583110378df2fb0a3380"
+        },
+        "iteration-0624/rebuilt/obj/game/q_shared.obj": {
+          "bytes": 157735,
+          "sha256": "c18e398d22678f3057ac153978ad1a868b8bf14fb8c2a27232e9171cb5647037"
+        },
+        "iteration-0638/game-fields/obj/game/gsc_fixture.obj": {
+          "bytes": 4176933,
+          "sha256": "87f3bfb7f43c529f0ae1c17de76a00f1d6fa0964914ddbe2536f9330ae3adbe7"
+        },
+        "iteration-0638/game-fields/obj/game/gsc_session.obj": {
+          "bytes": 1759588,
+          "sha256": "313482e9d9af7b62c73b0c0818be77c81cfbac35fb67844316f52fa5da2281fb"
+        },
+        "iteration-0641/game-fields/obj/game/g_spawn.obj": {
+          "bytes": 1618441,
+          "sha256": "75ddcd7b9b41bfa8721dd3e4f629e6e78bf63a34310f907458db1753a4305a26"
+        },
+        "iteration-0644/game-fields/obj/game/g_cod1_entity_host.obj": {
+          "bytes": 6030810,
+          "sha256": "a515ee3cc80d4373b412ed5d95f9a4b5de6e0b3e380fed381424479f9c8042eb"
+        }
+      }
+    },
+    "ui": {
+      "count": 9,
+      "dependencies": {
+        "bytes": 1117,
+        "sha256": "8a16b13f5bf5f8785c853fd70ea22935c7bdf6fa43a861d0adba50d49807fb37"
+      },
+      "objects": {
+        "iteration-0624/rebuilt/obj/ui/bg_misc.obj": {
+          "bytes": 142488,
+          "sha256": "717d712c85450c25833c516ccc00fb9605d1722bf943867302f3fd2c906255bd"
+        },
+        "iteration-0624/rebuilt/obj/ui/q_math.obj": {
+          "bytes": 23790,
+          "sha256": "f84ca19512aa430c30472f844c7046bbfc094ba0baa21c18960929fa5cb56e74"
+        },
+        "iteration-0624/rebuilt/obj/ui/q_shared.obj": {
+          "bytes": 22281,
+          "sha256": "3345064e24f00ae0009ba2e620e2e6c40111be61b9bcffa5f50bd923f73872ef"
+        },
+        "iteration-0624/rebuilt/obj/ui/ui_atoms.obj": {
+          "bytes": 10641,
+          "sha256": "4fa9ca6cf3615447c06f46688f8b9a63d47a7f2cc45aed12eaed92f7ef43f17b"
+        },
+        "iteration-0624/rebuilt/obj/ui/ui_gameinfo.obj": {
+          "bytes": 11324,
+          "sha256": "817bb8e26af68a0245c1832f03e0fd1dddbeef4df7a05006d9c7cabb0321c949"
+        },
+        "iteration-0624/rebuilt/obj/ui/ui_players.obj": {
+          "bytes": 29308,
+          "sha256": "35f6e05fe85d769019f4adf10993c7390636d6d65da31afcffa1562e1ad5a08b"
+        },
+        "iteration-0624/rebuilt/obj/ui/ui_shared.obj": {
+          "bytes": 166477,
+          "sha256": "7e084f13a6336b8b0ef19f2b0563030c16a4427834fbb273251b36db43d50184"
+        },
+        "iteration-0624/rebuilt/obj/ui/ui_syscalls.obj": {
+          "bytes": 17810,
+          "sha256": "66f2572230b1def067efa3d51be1995d4d64ca717450d221ebf05a800290be8a"
+        },
+        "iteration-0624/rebuilt/obj/ui/ui_util.obj": {
+          "bytes": 579,
+          "sha256": "6bae699fb7be04f009af4834855266bede23dd685518ca57c55588621c285b5e"
+        }
+      }
+    },
+    "wolf": {
+      "count": 61,
+      "dependencies": {
+        "bytes": 7170,
+        "sha256": "4394925796c5de17b08fe6de7934259c356a074eec9d0c43718ffe8d7f4af85a"
+      },
+      "objects": {
+        "iteration-0624/rebuilt/obj/wolf/Chunk.obj": {
+          "bytes": 102149,
+          "sha256": "8154a8c9ee101785cb1c266f20882aca19f05cd947f4abf7be28392863e7dec1"
+        },
+        "iteration-0624/rebuilt/obj/wolf/EalMan.obj": {
+          "bytes": 428892,
+          "sha256": "51d9302e05c6fe4526589df2b5a433c59d5e1ad73be55f5cb2499b710b618729"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_cgame.obj": {
+          "bytes": 63618,
+          "sha256": "fb902861e92fcd809437bcf9e41dada05d75d98b0e01b1b86224f91465ad6f85"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_cin.obj": {
+          "bytes": 32393,
+          "sha256": "2d0631117148ee809a6414c1a96570ae9e3521fe1cc80197ba21b3e22433fffa"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_console.obj": {
+          "bytes": 18995,
+          "sha256": "3512676c6128909c8cf395a527bd5a7581f7c02d97233f06adce42386ce3913f"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_input.obj": {
+          "bytes": 63672,
+          "sha256": "70a38ed3eecfbb6863702834c5509628984199a4731b1a0fb647afca9b1708a1"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_keys.obj": {
+          "bytes": 67806,
+          "sha256": "0063d157b463f2a3dfc7a35b98e826c03af3c450caadb48bd3a54c99033cc064"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_main.obj": {
+          "bytes": 132432,
+          "sha256": "2ed482a722a5bd04d56d345df4e7433a7a87438498f309753bffa20637eebbd5"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_net_chan.obj": {
+          "bytes": 1350,
+          "sha256": "4f68ad968d3c2d785f2b176c8d5326ad235daab01f17f2503fc45d23e4855df4"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_parse.obj": {
+          "bytes": 17894,
+          "sha256": "b22e7fce1a9bfa85e0e33ec763b5f4cd74a74f4db04a358e1f3a29de3f2bcdf0"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_scrn.obj": {
+          "bytes": 13163,
+          "sha256": "c813a914fbb13a2a7cf2437b7d90bd655e75e8c0494c161857b808a831d67aef"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cl_ui.obj": {
+          "bytes": 27128,
+          "sha256": "7f8b215cf54b7d5b29c22d104217054cad9a730d68feca7901b57e0f12cb36b8"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cm_load.obj": {
+          "bytes": 25972,
+          "sha256": "2e709370c12b6be8eff59ef43d26de19d91c6dafa000aa13aa7bbb4240973cdc"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cm_patch.obj": {
+          "bytes": 29552,
+          "sha256": "43d96d74cb209a68ced0dbaea72f8d3246e73963b7523b859ccd957e926d1a2f"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cm_polylib.obj": {
+          "bytes": 15285,
+          "sha256": "b031700edb1feb560a59c81a56d4babd8658abf4ff4541000f13e57eaeee7893"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cm_test.obj": {
+          "bytes": 6720,
+          "sha256": "c4fc9bc18c0b751678213e55bdc2c1940f41cecc0632c2306c38f6cf34caefbd"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cm_trace.obj": {
+          "bytes": 22999,
+          "sha256": "c5c005bb36ba7b1b1efbaaeb59af74aba829c04b1e1bccb16a6b54f10e248cce"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cm_v59.obj": {
+          "bytes": 23976,
+          "sha256": "4b6c781eda83223770bd64b6cfe9d4d01566b1c2286eabf3c102e37dcacda438"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cmd.obj": {
+          "bytes": 12034,
+          "sha256": "49cddde88e15b072b7a8d25f5fbac6d7c7826d3abfd88e3dbbc315e5c4ca7aa3"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cod1_bsp.obj": {
+          "bytes": 15053,
+          "sha256": "5c695b8765b8f725fb6a41c1e02866cfda53e111786b0be6fb9f6188b02137c8"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cod1_collision.obj": {
+          "bytes": 18987,
+          "sha256": "279bd195b94aee09591cf3b1de17f8387cca48468e64ac6733aa7ba5b7bc8e24"
+        },
+        "iteration-0624/rebuilt/obj/wolf/common.obj": {
+          "bytes": 96467,
+          "sha256": "89d8b84e5a2dfad7ad5427a40370f0f880fdaf9bf0d6bf61b587e582c9c8412d"
+        },
+        "iteration-0624/rebuilt/obj/wolf/cvar.obj": {
+          "bytes": 21257,
+          "sha256": "c71800ac9cd1d6c0aa8661558432c20cea8a28a1b4ec39f6b46289cdde360abc"
+        },
+        "iteration-0624/rebuilt/obj/wolf/files.obj": {
+          "bytes": 66732,
+          "sha256": "861c43363ff8c2c817c7ba85960735016d623f27862a7c7070569198720e732c"
+        },
+        "iteration-0624/rebuilt/obj/wolf/huffman.obj": {
+          "bytes": 6071,
+          "sha256": "068f212ead7b89df28682cdfd0cfe3f4dbe068dfec734e4c7389032217999790"
+        },
+        "iteration-0624/rebuilt/obj/wolf/md4.obj": {
+          "bytes": 3903,
+          "sha256": "508e1a7efd61f7e432194fb7f096ac8ca140f9bd2c92cdb02e09c3e96d949394"
+        },
+        "iteration-0624/rebuilt/obj/wolf/msg.obj": {
+          "bytes": 142985,
+          "sha256": "994441323011cedbb07cf979062a4415aed7c1a6686199ce9c8fefb5479c0248"
+        },
+        "iteration-0624/rebuilt/obj/wolf/net_chan.obj": {
+          "bytes": 12788,
+          "sha256": "94f45728fbaa909240a6c17c43f2b44dc587ee02b2f49a1093ecd179e1f4e367"
+        },
+        "iteration-0624/rebuilt/obj/wolf/q_math.obj": {
+          "bytes": 23790,
+          "sha256": "d48e55f02d97c22e2cb8b1dfbe5fb1e540dd691875c7eae4c0a97b59f028e5d1"
+        },
+        "iteration-0624/rebuilt/obj/wolf/q_shared.obj": {
+          "bytes": 22285,
+          "sha256": "c5097a7ae282ccec74385e4b73027aa5cc9c5459a4c81142a96ed6adb5adc86b"
+        },
+        "iteration-0624/rebuilt/obj/wolf/snd_adpcm.obj": {
+          "bytes": 1789,
+          "sha256": "a3b9dfebd5bea5e27a54ccd621955fea187e1bc60248cd6e4c8468bbe2afd2c5"
+        },
+        "iteration-0624/rebuilt/obj/wolf/snd_al_lab.obj": {
+          "bytes": 385562,
+          "sha256": "ebf7680efcef746dc4aec7083ffddf3d33d6e8059c553358069a2c4606ab9ad0"
+        },
+        "iteration-0624/rebuilt/obj/wolf/snd_mem.obj": {
+          "bytes": 8925,
+          "sha256": "b94dac6029d1e52cf865db9899a717a19ab61c95457946a90d5aebe3653e7a20"
+        },
+        "iteration-0624/rebuilt/obj/wolf/snd_mix.obj": {
+          "bytes": 15632,
+          "sha256": "9c95f338e5443740baec7a7b1e1633a9ffc5d0771b8f84712994e59d820f69f5"
+        },
+        "iteration-0624/rebuilt/obj/wolf/snd_wavelet.obj": {
+          "bytes": 6293,
+          "sha256": "21acca126c27c91326cfba14ef854328cfb854ba81c311b36609f1ef3525d995"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_bot.obj": {
+          "bytes": 18623,
+          "sha256": "e2e12a3b8782df7dad5974340429e0e76060235fb338577abc4083d04048da76"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_ccmds.obj": {
+          "bytes": 34910,
+          "sha256": "875623d21718f4cf7d86a500f830f6be47767b4f5eeb390aa62c249ab7bb5d30"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_client.obj": {
+          "bytes": 40221,
+          "sha256": "8d2023d72d56a4786a799ad25678277892c16206e7192c740363ffc8790956b4"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_game.obj": {
+          "bytes": 44963,
+          "sha256": "d478cd8ef3c601d21c26ea6c611d14cb1673a20069d3641f2c111357854b7523"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_init.obj": {
+          "bytes": 47740,
+          "sha256": "2176aecd8c786d2a21457e37fe09ad40731495c8d88fa8ae86937f8f8909fe64"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_main.obj": {
+          "bytes": 45417,
+          "sha256": "5b1d36f11f0b23a65ab012ac80b9dbdf23ee3fe6942b7c49c870652601425bca"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_net_chan.obj": {
+          "bytes": 1926,
+          "sha256": "11d409df7ce5ab854c9fffb580491abef81dd0aaee2b5770c09239327a7ef38a"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_snapshot.obj": {
+          "bytes": 14014,
+          "sha256": "341e57d905e2a2d0e4adf1fd274209711715de0039faee9fc69e6ad89c22e908"
+        },
+        "iteration-0624/rebuilt/obj/wolf/sv_world.obj": {
+          "bytes": 261727,
+          "sha256": "33bbe7d8f7ed7940c157352be54dca344519cf40a7fd10a2b3e1928b1582b894"
+        },
+        "iteration-0624/rebuilt/obj/wolf/unzip.obj": {
+          "bytes": 31698,
+          "sha256": "044be8769de76f815f496ac235e70711e6c3f7c2698d92c206f170c04b408634"
+        },
+        "iteration-0624/rebuilt/obj/wolf/v59_curve_build.obj": {
+          "bytes": 27497,
+          "sha256": "13a2fbe4afacbb0cb610f118d3b92be66e5a995330d0052ff07f1288582130a7"
+        },
+        "iteration-0624/rebuilt/obj/wolf/v59_load.obj": {
+          "bytes": 25074,
+          "sha256": "068aaf60e5544803b711c91120723d717cd186017d6d784409177ea0bfa85cce"
+        },
+        "iteration-0624/rebuilt/obj/wolf/v59_math.obj": {
+          "bytes": 24372,
+          "sha256": "9bdcd85dffb0f533b8f69014e1e6d99ac941369f3991f0500c5ac17246d21dba"
+        },
+        "iteration-0624/rebuilt/obj/wolf/v59_narrow.obj": {
+          "bytes": 14391,
+          "sha256": "b410e65a8a4020ad3510a0f758780607bcc913fb37f4b66a1fd6c0adb4e30833"
+        },
+        "iteration-0624/rebuilt/obj/wolf/v59_polylib.obj": {
+          "bytes": 16598,
+          "sha256": "35bd4bbbd9cbc4ab4c3f722332c13605982d23f6bb4fa48d3abc4bd5c83176bb"
+        },
+        "iteration-0624/rebuilt/obj/wolf/v59_query.obj": {
+          "bytes": 34832,
+          "sha256": "7cd121bd2268b8459a1571d544628eb16a2b9adc59d42abad42d3492ef374b15"
+        },
+        "iteration-0624/rebuilt/obj/wolf/vm.obj": {
+          "bytes": 17233,
+          "sha256": "08f3a99a4c602fe42b8b575e08cf0901267d118ec44544066be2ed6743353023"
+        },
+        "iteration-0624/rebuilt/obj/wolf/vm_interpreted.obj": {
+          "bytes": 7270,
+          "sha256": "07e4e661475006a9e7f300dc7101ff1bc7d9b580160f843de7e4c28d225d0599"
+        },
+        "iteration-0624/rebuilt/obj/wolf/vm_x86.obj": {
+          "bytes": 27456,
+          "sha256": "15b3b4621efa0ff5c40ed66fe526ad5e9cf576651bb2799865dbb85d9a036458"
+        },
+        "iteration-0624/rebuilt/obj/wolf/win_input.obj": {
+          "bytes": 21699,
+          "sha256": "ddd4cde5dacaa5096996127ed64d7c642e5bf00b2de12d560ed87f9d28408ef2"
+        },
+        "iteration-0624/rebuilt/obj/wolf/win_main.obj": {
+          "bytes": 28493,
+          "sha256": "9d78d4c660f23bebc2f48dbf07848cf9f3f4d1abf66bce2cf7de50a6d779eb54"
+        },
+        "iteration-0624/rebuilt/obj/wolf/win_net.obj": {
+          "bytes": 31255,
+          "sha256": "0b1ebef459085571a022b48a763cf9ca73ad6f6d59d5ae92e1728ecccb26f432"
+        },
+        "iteration-0624/rebuilt/obj/wolf/win_shared.obj": {
+          "bytes": 5975,
+          "sha256": "788ae2c15806fe3be469cc28b4e04e5cf825fdeef7e7dcb72b0a4d557b9b10e3"
+        },
+        "iteration-0624/rebuilt/obj/wolf/win_syscon.obj": {
+          "bytes": 12092,
+          "sha256": "8f554f79cb9d2be9956d35bd44a774af350249ef9e4054a97364e10c63e03d80"
+        },
+        "iteration-0624/rebuilt/obj/wolf/win_wndproc.obj": {
+          "bytes": 9079,
+          "sha256": "ae131322c271916eb34e8908c13b68c0fd51a8d540be22fd9e63ed5b026e0649"
+        },
+        "iteration-0626/pcm/obj/win_snd.obj": {
+          "bytes": 14977,
+          "sha256": "69d853f9a1103500173f1518a22fd2717f30eeedb0b432b823d7ddaf287d1ce0"
+        }
+      }
+    }
+  }
+}

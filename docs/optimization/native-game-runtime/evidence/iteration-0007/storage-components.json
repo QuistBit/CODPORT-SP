@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "started_utc": "2026-12-02T18:37:32.646327+00:00",
+  "source_sha": "7e5fa254e92968ddcc2039cd4b213be454cddb7d",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0007/\n?? tools/tests/actor_controller_storage_test.c\n?? tools/tests/benchmark_actor_controller_storage.py\n?? tools/tests/run_actor_controller_storage_test.py",
+  "source_diff_sha256": "b1d866550a755f5401785890a2c36c2e58cd9bc499ab03a05befeb7b2707618a",
+  "source_diff_scope": "tracked changes under src and tools/tests",
+  "driver_sha256": "5ca52494c199dc9c7064d7edd2121979f167cbe6adbe3c72faf4bdd0040ef781",
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+    "compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+    "target": "x86",
+    "msvc_version": "14.52.37025",
+    "windows_sdk": "10.0.26100.0\\"
+  },
+  "rounds": 4,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_controller_storage_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 1.7984212000155821,
+      "user_cpu_seconds": 2.0,
+      "kernel_cpu_seconds": 0.28125,
+      "cpu_seconds": 2.28125,
+      "peak_working_set_bytes": 38469632,
+      "peak_pagefile_bytes": 35598336,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\compile.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.059531399980187416,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 5971968,
+      "peak_pagefile_bytes": 5480448,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\run-01.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.026402899995446205,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5537792,
+      "peak_pagefile_bytes": 5488640,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\run-02.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.027813300024718046,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5533696,
+      "peak_pagefile_bytes": 5476352,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\run-03.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.027705700020305812,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5537792,
+      "peak_pagefile_bytes": 5480448,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\run-04.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    }
+  ],
+  "binaries": [
+    {
+      "suite": "actor-controller-storage",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe",
+      "sha256": "4677fa7ca3a4e308200d4792e5494df8f2699771203dc3563dacc666ba35c784",
+      "sources": [
+        {
+          "path": "tools\\tests\\actor_controller_storage_test.c",
+          "sha256": "f46e8dd34607f5823f0fb87dbc7e69ac925f753014daeac4684e227164b2bcf8"
+        },
+        {
+          "path": "tools\\tests\\run_actor_controller_storage_test.py",
+          "sha256": "02a5dfa8697502180cd380e88c3470b9fa426d4971307395c2a699f99fcba36e"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_scripted_controller.inc",
+          "sha256": "3b1834b7d51cb92d59d83e1f486e03851eb0bb36186de1502d6513aebf0cf562"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_notify_names.inc",
+          "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+        }
+      ]
+    }
+  ],
+  "measurement_scope": "direct child process, including initialization and all checks",
+  "limitations": [
+    "Component runs do not execute a complete GAME server tick.",
+    "Compiler/linker descendants are excluded from compile CPU accounting.",
+    "GSC control/stack are existing executors on the same source revision.",
+    "VPS scheduling can increase wall time without increasing process CPU."
+  ],
+  "finished_utc": "2026-12-02T18:37:35.471206+00:00"
+}

@@ -1,0 +1,45 @@
+diff --git a/src/qcommon/cod1_startup_safe_mode.h b/src/qcommon/cod1_startup_safe_mode.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..781eb6852c3293a56d8b6aa21bd3c9cfa3049b20
+--- /dev/null
++++ b/src/qcommon/cod1_startup_safe_mode.h
+@@ -0,0 +1,5 @@
++#ifndef COD1_STARTUP_SAFE_MODE_H
++#define COD1_STARTUP_SAFE_MODE_H
++/* Private ENGINE startup boundary, set by the Windows crash-recovery owner. */
++void Com_SetStartupSafeMode( void );
++#endif
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index 83eed12b5f452172963872530761e0fc9b611660..78225a25017177b34aa0ee704e8f05dc1a1fd652 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
+ #include "../game/q_shared.h"
+ #include "qcommon.h"
+ #include "cod1_user_config_owner.h"
++#include "cod1_startup_safe_mode.h"
+ #include "cod1_client_trace_r241.h"
+ #include "cod1_client_frame_scopes.h"
+ #include <setjmp.h>
+@@ -462,6 +463,12 @@ Consume the first "safe" or "cvar_restart" command-line request.
+ Startup appends safemode.cfg; filesystem restart keeps its own skip gate.
+ ===================
+ */
++static qboolean com_startupSafeMode;
++
++void Com_SetStartupSafeMode( void ) {
++	com_startupSafeMode = qtrue;
++}
++
+ qboolean Com_SafeMode( void ) {
+ 	int i;
+ 
+@@ -473,7 +480,7 @@ qboolean Com_SafeMode( void ) {
+ 			return qtrue;
+ 		}
+ 	}
+-	return qfalse;
++	return com_startupSafeMode;
+ }
+ 
+ 

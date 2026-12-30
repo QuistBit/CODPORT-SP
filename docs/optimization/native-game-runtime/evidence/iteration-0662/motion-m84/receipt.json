@@ -1,0 +1,206 @@
+{
+  "abi": [
+    86,
+    61
+  ],
+  "before": {
+    "WolfSP.exe": {
+      "bytes": 2094592,
+      "sha256": "d94f9cd4050911cb20237f3fb52ddafcf7145a50b42279f24466f850f5586e63"
+    },
+    "cgamex86.dll": {
+      "bytes": 1234432,
+      "sha256": "3c03ef43ee9bd627fcde9b460265e5ac9eae3d32be2020f28af3ef120a6939a0"
+    },
+    "qagamex86.dll": {
+      "bytes": 4665856,
+      "sha256": "21eca5394149404625b756cd1abeab1a91ae79637fad1b5f05ac257333c15dbf"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "87c73aa06cc5553547a14b779bdfbd0eb10e7bb057c0843cfcd29f31e93bd06f"
+    }
+  },
+  "cgame_inputs": {
+    "bytes": 32787,
+    "sha256": "ae71567cfa071ac101746cf2db7a653c8ea642018ab79641357943ec84c9e792"
+  },
+  "cgame_overlay": [
+    "src/cgame/cg_cod1_ambient.inc",
+    "src/cgame/cg_cod1_loop_sound.inc",
+    "src/cgame/cg_cod1_voice.inc",
+    "src/cgame/cg_draw.c",
+    "src/cgame/cg_e0330_route.inc",
+    "src/cgame/cg_view.c"
+  ],
+  "disabled_notes": {
+    "bg_cod1_step.h": 3,
+    "bg_pmove.c": 6,
+    "bg_slidemove.c": 1,
+    "cod_step.c": 0
+  },
+  "expected_game_if_only_inline_removed": {
+    "bytes": 148870,
+    "sha256": "5773cf6979730d1896189ac0c7ee266ee2542c53685351e357c3b42a3113a195"
+  },
+  "groups": {
+    "cgame": {
+      "consumers": {
+        "src/game/bg_pmove.c": {
+          "header": "453A",
+          "mapped": {
+            "src/game/q_shared.h": "tools/source-revisions/453A/game/q_shared.h"
+          },
+          "used": [
+            "src/game/bg_pmove.c"
+          ]
+        },
+        "src/game/bg_slidemove.c": {
+          "header": "453A",
+          "mapped": {
+            "src/game/q_shared.h": "tools/source-revisions/453A/game/q_shared.h"
+          },
+          "used": [
+            "src/game/bg_cod1_step.h",
+            "src/game/bg_slidemove.c"
+          ]
+        },
+        "src/game/cod_step.c": {
+          "header": "453A",
+          "mapped": {},
+          "used": [
+            "src/game/cod_step.c"
+          ]
+        }
+      },
+      "responses": {
+        "0": "e1f22fd1dbf1d0a86233696ea68764b8cdd6062366aac8c39d4eb897d87d1c3f",
+        "1": "e81dd513f675cd6c47d26013edf806363a60db817771ec2baf667730f796aa4f",
+        "2": "21dcaf1f35be1bd1df5010fc4e1f5902ed4187922ef37ccea97f473b2f486c48"
+      }
+    },
+    "game": {
+      "consumers": {
+        "src/game/bg_pmove.c": {
+          "header": "609A",
+          "mapped": {},
+          "used": [
+            "src/game/bg_pmove.c"
+          ]
+        },
+        "src/game/bg_slidemove.c": {
+          "header": "609A",
+          "mapped": {},
+          "used": [
+            "src/game/bg_cod1_step.h",
+            "src/game/bg_slidemove.c"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_fixture.c": {
+          "header": null,
+          "mapped": {},
+          "used": [
+            "src/game/cod1_gsc/gsc_fixture.c"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_session.c": {
+          "header": null,
+          "mapped": {},
+          "used": [
+            "src/game/cod1_gsc/gsc_session.c"
+          ]
+        },
+        "src/game/cod_step.c": {
+          "header": "609A",
+          "mapped": {},
+          "used": [
+            "src/game/cod_step.c"
+          ]
+        },
+        "src/game/g_active.c": {
+          "header": "609A",
+          "mapped": {
+            "src/game/cod1_gsc/gsc_fixture.h": "tools/source-revisions/609A/game/cod1_gsc/gsc_fixture.h",
+            "src/game/g_public.h": "tools/source-revisions/541A/game/g_public.h"
+          },
+          "used": [
+            "src/game/g_active.c"
+          ]
+        },
+        "src/game/g_client.c": {
+          "header": "609A",
+          "mapped": {
+            "src/game/cod1_gsc/gsc_fixture.h": "tools/source-revisions/609A/game/cod1_gsc/gsc_fixture.h",
+            "src/game/cod1_gsc/gsc_session.h": "tools/source-revisions/609A/game/cod1_gsc/gsc_session.h",
+            "src/game/g_cod1_actor.h": "tools/source-revisions/609A/game/g_cod1_actor.h",
+            "src/game/g_cod1_gsc_test.h": "tools/source-revisions/609A/game/g_cod1_gsc_test.h",
+            "src/game/g_public.h": "tools/source-revisions/541A/game/g_public.h"
+          },
+          "used": [
+            "src/game/g_client.c"
+          ]
+        },
+        "src/game/g_main.c": {
+          "header": null,
+          "mapped": {},
+          "used": [
+            "src/game/g_main.c"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_entity_host.c": {
+          "header": null,
+          "mapped": {},
+          "used": [
+            "src/game/cod_step.c",
+            "src/game/gsc_host/g_cod1_actor_registry.inc",
+            "src/game/gsc_host/g_cod1_entity_host.c"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_gsc_test.c": {
+          "header": null,
+          "mapped": {},
+          "used": [
+            "src/game/gsc_host/g_cod1_gsc_test.c"
+          ]
+        }
+      },
+      "responses": {
+        "0": "5c9f630322332005fb8912bffb01e8449b7a97f0e9de1f26d62ca11fe3f56107",
+        "1": "9a0c74bf98301824cbd3b2e14fb7512e1d893dbc1b165f16e572f48893c0db76",
+        "2": "b27e58dca015be62ffacdb06af3d94858120128d01db6b2bb480bce1939bd772"
+      }
+    }
+  },
+  "objects": {
+    "iteration-0624/rebuilt/obj/cgame/bg_pmove.obj": {
+      "bytes": 189954,
+      "sha256": "e213e45d92d5f2a83a95606cf54647e6aeef2ec804b97644c6dd4d93686221da"
+    },
+    "iteration-0624/rebuilt/obj/cgame/bg_slidemove.obj": {
+      "bytes": 9367,
+      "sha256": "4cc79c5feb5c82b850db54362d081bd8b412c30f774e5da1d6131dc60d3e12ad"
+    },
+    "iteration-0624/rebuilt/obj/cgame/cod_step.obj": {
+      "bytes": 14545,
+      "sha256": "f2f44a25ce533b3f0cadb11d77581aae9aa38dbe1cda576df9134900d3573328"
+    }
+  },
+  "shared": {
+    "src/game/bg_cod1_step.h": {
+      "bytes": 3721,
+      "sha256": "b64334f0b3921359077cec24468ef5357f10e796cd9a799f4b8925dcac6cf796"
+    },
+    "src/game/bg_pmove.c": {
+      "bytes": 134150,
+      "sha256": "0bc345fa8d635c8c4d3bca7f8441d1d91a2f1a13166a547757d6eb3bf94fe73e"
+    },
+    "src/game/bg_slidemove.c": {
+      "bytes": 12081,
+      "sha256": "32dfd6e307e1fae3c65bd3d86b671426b236bd48e6471a45d6c8788ef83e7fca"
+    },
+    "src/game/cod_step.c": {
+      "bytes": 11854,
+      "sha256": "4938b21ce9612501657cd725d097042143742e1b8d77c0d609ae03dab8fe68ec"
+    }
+  }
+}

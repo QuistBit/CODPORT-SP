@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "purpose": "successful wrong x86 binary without benchmark receipt must be rejected, with retained failed report and removed private assets",
+  "failed_report": "missing-receipt.json",
+  "owned_private_directories_removed": 9,
+  "cleanup": [
+    {
+      "suite": "actor-face-resource",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-pmc62gyx",
+      "status": "completed",
+      "removed": true,
+      "resources": 8
+    },
+    {
+      "suite": "actor-face-resource",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-gbua3tby",
+      "status": "completed",
+      "removed": true,
+      "resources": 8
+    },
+    {
+      "suite": "actor-face-resource",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-_78z0iz5",
+      "status": "completed",
+      "removed": true,
+      "resources": 8
+    },
+    {
+      "suite": "dobj-bone-witness",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-5b2qg383",
+      "status": "completed",
+      "removed": true,
+      "resources": 8
+    },
+    {
+      "suite": "dobj-group-provider",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-sdavzp2v",
+      "status": "completed",
+      "removed": true,
+      "resources": 92
+    },
+    {
+      "suite": "actor-face-resource",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-jmo_d6cg",
+      "status": "completed",
+      "removed": true,
+      "resources": 8
+    },
+    {
+      "suite": "actor-face-resource",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-9acajrrh",
+      "status": "completed",
+      "removed": true,
+      "resources": 8
+    },
+    {
+      "suite": "actor-face-resource",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-p3_en8tq",
+      "status": "completed",
+      "removed": true,
+      "resources": 8
+    },
+    {
+      "suite": "actor-face-resource",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-niunt7v7",
+      "status": "failed",
+      "removed": true,
+      "resources": 8
+    }
+  ],
+  "allocation_tracking_scope": "functional full selected GAME/library allocation paths; disabled in benchmark, where live-zero is not a heap leak proof",
+  "commercial_assets_published": false
+}

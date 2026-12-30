@@ -1,0 +1,450 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "status": "passed",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "totals": {
+    "syntax_groups": 12,
+    "original_Program_compiles": 2,
+    "Program_objects": 2,
+    "source_buffer_releases": 2,
+    "component_comparisons": 1,
+    "link_calls": 0,
+    "Runtime_or_Session_objects": 0,
+    "new_ENGINE_runs": 0,
+    "successful_GAME_queries": 0,
+    "failed_attempts": 1
+  },
+  "units": [
+    {
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2\\report.json",
+        "bytes": 478117,
+        "sha256": "88becebeb0da267b21a37f44c2e3f6ca7772c37e4bd004911cd9281ceee12049"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2\\gsc-corner-syntax-manifest.json",
+        "bytes": 423821,
+        "sha256": "2c9aeb99deec41f30c80f9d4008360d2216ccdfe8159e7384ac1aec23cf163f8"
+      },
+      "private_original_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2\\private-source-inputs.json",
+        "bytes": 8534,
+        "sha256": "9212d7b2c747e88b4eff9a3e7cafb5596f58b5ba19922f4cdba9b0c315ba7f29"
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "groups": 6,
+        "original_Program_compiles": 1,
+        "Program_objects": 1,
+        "link_calls": 0,
+        "Runtime_or_Session_objects": 0,
+        "public_AST_key_relation": true,
+        "CFG_or_dominance_proof": false,
+        "original_native_binding_acceptance": false,
+        "GAME_or_Actor_authority": false,
+        "production_speed_claim": false
+      },
+      "ASan_scope": "Fresh test main plus all three whole production GSC TUs. Only compile/public syntax executes; no Runtime, GAME or ENGINE instrumentation claim.",
+      "actual_parent_input_equivalence": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2\\parent-source-equivalence.json",
+        "bytes": 199028,
+        "sha256": "391c8503e7c31330f84dc11b031d4ebc1559a958075d23a422169fba9bf331b8"
+      },
+      "groups": [
+        {
+          "schema": 1,
+          "case": 0,
+          "name": "whole_original_compile_owned_IR",
+          "argc": -1,
+          "kind0": -1,
+          "kind1": -1,
+          "kind2": -1,
+          "binding": -1,
+          "issues": 0,
+          "key_line": -1,
+          "same_table_or_key": false,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 1,
+          "name": "public_function_and_audit_copies",
+          "argc": -1,
+          "kind0": -1,
+          "kind1": -1,
+          "kind2": -1,
+          "binding": -1,
+          "issues": 0,
+          "key_line": -1,
+          "same_table_or_key": false,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 2,
+          "name": "Rambo39_indexed_arguments",
+          "argc": 2,
+          "kind0": 9,
+          "kind1": 9,
+          "kind2": -1,
+          "binding": 1,
+          "issues": 0,
+          "key_line": 39,
+          "same_table_or_key": true,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 3,
+          "name": "Attack43_whole_table_relation",
+          "argc": 3,
+          "kind0": 4,
+          "kind1": 4,
+          "kind2": 2,
+          "binding": 1,
+          "issues": 0,
+          "key_line": -1,
+          "same_table_or_key": true,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 4,
+          "name": "positive_guard37_AST_key_relation",
+          "argc": 1,
+          "kind0": 9,
+          "kind1": -1,
+          "kind2": -1,
+          "binding": -1,
+          "issues": 0,
+          "key_line": 37,
+          "same_table_or_key": true,
+          "conjuncts": 3,
+          "positive_defined": 1,
+          "less_than": 1,
+          "not_equal": 1,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 5,
+          "name": "GetMoveDelta270_argument_shape",
+          "argc": 3,
+          "kind0": 4,
+          "kind1": 1,
+          "kind2": 1,
+          "binding": 0,
+          "issues": 1,
+          "key_line": -1,
+          "same_table_or_key": false,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        }
+      ]
+    },
+    {
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2\\report.json",
+        "bytes": 478579,
+        "sha256": "07c1a97d1ca650665997c06fab8607b9631628fafca6db7c247a120b591f6bce"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2\\gsc-corner-syntax-manifest.json",
+        "bytes": 424166,
+        "sha256": "1b7fff43ad3a7bbd50cfadabe913cbbd74be4c04dd22e590b99b04f1bc0baa08"
+      },
+      "private_original_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2\\private-source-inputs.json",
+        "bytes": 8532,
+        "sha256": "57df54f246b82a007b04af4ee9bb067f24ae3cfc5c9bc5269c2dde01e1dc7cbd"
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "groups": 6,
+        "original_Program_compiles": 1,
+        "Program_objects": 1,
+        "link_calls": 0,
+        "Runtime_or_Session_objects": 0,
+        "public_AST_key_relation": true,
+        "CFG_or_dominance_proof": false,
+        "original_native_binding_acceptance": false,
+        "GAME_or_Actor_authority": false,
+        "production_speed_claim": false
+      },
+      "ASan_scope": "Fresh test main plus all three whole production GSC TUs. Only compile/public syntax executes; no Runtime, GAME or ENGINE instrumentation claim.",
+      "actual_parent_input_equivalence": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2\\parent-source-equivalence.json",
+        "bytes": 199028,
+        "sha256": "391c8503e7c31330f84dc11b031d4ebc1559a958075d23a422169fba9bf331b8"
+      },
+      "groups": [
+        {
+          "schema": 1,
+          "case": 0,
+          "name": "whole_original_compile_owned_IR",
+          "argc": -1,
+          "kind0": -1,
+          "kind1": -1,
+          "kind2": -1,
+          "binding": -1,
+          "issues": 0,
+          "key_line": -1,
+          "same_table_or_key": false,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 1,
+          "name": "public_function_and_audit_copies",
+          "argc": -1,
+          "kind0": -1,
+          "kind1": -1,
+          "kind2": -1,
+          "binding": -1,
+          "issues": 0,
+          "key_line": -1,
+          "same_table_or_key": false,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 2,
+          "name": "Rambo39_indexed_arguments",
+          "argc": 2,
+          "kind0": 9,
+          "kind1": 9,
+          "kind2": -1,
+          "binding": 1,
+          "issues": 0,
+          "key_line": 39,
+          "same_table_or_key": true,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 3,
+          "name": "Attack43_whole_table_relation",
+          "argc": 3,
+          "kind0": 4,
+          "kind1": 4,
+          "kind2": 2,
+          "binding": 1,
+          "issues": 0,
+          "key_line": -1,
+          "same_table_or_key": true,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 4,
+          "name": "positive_guard37_AST_key_relation",
+          "argc": 1,
+          "kind0": 9,
+          "kind1": -1,
+          "kind2": -1,
+          "binding": -1,
+          "issues": 0,
+          "key_line": 37,
+          "same_table_or_key": true,
+          "conjuncts": 3,
+          "positive_defined": 1,
+          "less_than": 1,
+          "not_equal": 1,
+          "uncommitted": true
+        },
+        {
+          "schema": 1,
+          "case": 5,
+          "name": "GetMoveDelta270_argument_shape",
+          "argc": 3,
+          "kind0": 4,
+          "kind1": 1,
+          "kind2": 1,
+          "binding": 0,
+          "issues": 1,
+          "key_line": -1,
+          "same_table_or_key": false,
+          "conjuncts": 0,
+          "positive_defined": 0,
+          "less_than": 0,
+          "not_equal": 0,
+          "uncommitted": true
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "kind": "current-only plain/ASan all compile/public-syntax semantic fields",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "VM_backend_comparison": false,
+      "passed": true
+    }
+  ],
+  "functional_child_metrics": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2\\gsc-corner-syntax.exe",
+        "run",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2\\private-originals\\corner.gsc"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.11694430001080036,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 6643712,
+      "peak_pagefile_bytes": 2117632,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2\\native.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain-v2\\native.stderr.log",
+      "phase": "native",
+      "configuration": "plain"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2\\gsc-corner-syntax.exe",
+        "run",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2\\private-originals\\corner.gsc"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.21230080001987517,
+      "user_cpu_seconds": 0.09375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.140625,
+      "peak_working_set_bytes": 24715264,
+      "peak_pagefile_bytes": 299937792,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2\\native.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-asan-v2\\native.stderr.log",
+      "phase": "native",
+      "configuration": "asan"
+    }
+  ],
+  "source_control_and_lifetime": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0048\\corner-loop-value-flow.json",
+    "bytes": 28655,
+    "sha256": "a69de2fa7d6d9fa37198a98accd4016591d2ef909eea92f67a730d89a28148be"
+  },
+  "source_semantics_review": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0048\\source-semantics-review.json",
+    "bytes": 7534,
+    "sha256": "91c6ba49a39735f4f545fe0ccad173fb350eda1971da6f7394699663482fa221"
+  },
+  "unaccepted_attempts": [
+    {
+      "label": "V1 test compile API identifier incorrectly included .gsc",
+      "accepted": false,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain\\report.json",
+        "bytes": 474535,
+        "sha256": "60e6e337e0ad06304632907fb9b03746e1a3fa46cf63ea42cec193b62350b897"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain\\gsc-corner-syntax-manifest.json",
+        "bytes": 423728,
+        "sha256": "b1a5aea275874e996145713637ca7d9abd71c694a31028d7ba973ab65c834329"
+      },
+      "stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain\\native.stdout.log",
+        "bytes": 340,
+        "sha256": "0041d72afedc05b55cf9489cf39384ecd568b34b36c7369519fccf82f304d88a"
+      },
+      "stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain\\native.stderr.log",
+        "bytes": 70,
+        "sha256": "48b632d688663c828258442566dd4c65f8ecfece11f2c9e876b9e768555ef0cf"
+      },
+      "exit_code": 1,
+      "accepted_syntax_groups": 0,
+      "partial_groups_accepted": false,
+      "preservation": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner-probe-v1-preservation.json",
+        "bytes": 11012,
+        "sha256": "ee95d7a31d02e1610eefbad4fd5cdb3e1b0fb452f6d7d4c0003714c346d159dc"
+      },
+      "canonical_identifier_repair": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner-canonical-identifier-repair-v2.json",
+        "bytes": 1956,
+        "sha256": "c384524ecd07d6cf216f04ce538d63195ec75526ce90a396be76b78ad8f8c9df"
+      },
+      "current_verify_old_build_performed": false,
+      "source_profile_or_production_failure": false
+    }
+  ],
+  "scope": {
+    "stock_local_four_incoming_edge_source_reaching_set_closed": true,
+    "global_exported_dynamic_reflected_domains_closed": false,
+    "D3_complete": false,
+    "production_source_changes": 0,
+    "fresh_GAME_objects": 60,
+    "ASan": "fresh main plus all3 whole GSC TUs; executes only one whole-original compile and public prelink syntax views",
+    "original_private_inputs": "retained readonly, byte-pinned, commercial source hash-only, never publish or archive",
+    "new_ENGINE_runs": 0,
+    "successful_GAME_queries": 0,
+    "link_calls": 0,
+    "Runtime_or_Session_objects": 0,
+    "CFG_or_dominance_proof_from_Program_API": false,
+    "source_control_guard_proof": "Independent balanced original source scope, separate from copied Program AST relation.",
+    "R238_COW_assumed": false,
+    "live_provider_clock_owner_catalog_fence_acceptance": false,
+    "Actor_world_startup_or_full_campaign_acceptance": false,
+    "full_tick_or_speed_claim": false,
+    "original_numeric_or_runtime_equivalence_claim": false,
+    "original_GSC_payload_published": false
+  },
+  "public_AST_is_not_public_CFG": true,
+  "performance_comparison": false,
+  "VM_backend_multiplication": false
+}

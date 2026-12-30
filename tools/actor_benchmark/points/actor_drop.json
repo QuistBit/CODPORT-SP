@@ -1,0 +1,226 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_r233_actor_drop.inc",
+    "name": "actor_drop_invoke",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "return ok==1?1:rfail(r,line,\"DropWeapon host refused: %s\",error);",
+        "before": "if(ok==1){C1PERF_WORK(\"drop_vm_ack\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r233_actor_drop.inc",
+    "name": "session_map_drop_invoke",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    return ok;",
+        "before": "    if(ok){C1PERF_WORK(\"drop_session_ack\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_gsc_test.c",
+    "name": "GscMapDropInvoke",
+    "group": "GAME",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
+    "name": "DropActorInvoke",
+    "group": "Actor",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "*out=ref;ok=1;goto done;",
+        "before": "C1PERF_WORK(\"drop_game_none\",1);"
+      },
+      {
+        "anchor": "goto done;*out=ref;ok=1;",
+        "after": "C1PERF_WORK(\"drop_game_item\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
+    "name": "DropActorFinalize",
+    "group": "Actor",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "G_Cod1DroppedItemSpawn",
+    "group": "GAME",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "DropReadRegistration",
+    "group": "GAME",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "DropResolveModel",
+    "group": "GAME",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
+    "name": "ActorMapDropMatrix",
+    "group": "DObj",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r233_actor_drop.inc",
+    "name": "actor_drop_current",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r233_actor_drop.inc",
+    "name": "session_map_drop_current",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r233_actor_drop.inc",
+    "name": "session_map_drop_resources",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_gsc_test.c",
+    "name": "GscMapDropCurrent",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
+    "name": "DropActorFence",
+    "group": "Actor",
+    "actor": "-1",
+    "hot": true,
+    "implementation": "DropActorFenceCurrent",
+    "metrics": [
+      {
+        "anchor": " if(nativeRead)*nativeRead=1;",
+        "before": " C1PERF_WORK(\"drop_actor_native_read\",1);\n"
+      },
+      {
+        "anchor": " cod1ActorDrop.checking=1;",
+        "before": " if(nested&&native){C1PERF_WORK(\"drop_owner_shared\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
+    "name": "DropActorScope",
+    "group": "Actor",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " if(!ActorGoalRanges(cod1ActorDrop.borrowed,",
+        "before": " C1PERF_WORK(\"drop_actor_record_bytes\",sizeof(cod1ActorDrop.record));\n C1PERF_WORK(\"drop_actor_body_bytes\",sizeof(cod1ActorDrop.body));\n"
+      }
+    ],
+    "hot": true,
+    "implementation": "DropActorScopeRead"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
+    "name": "DropActorQueueCovered",
+    "group": "Actor",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " return 1;",
+        "before": " C1PERF_WORK(\"drop_queue_complete_slots\",i-MAX_CLIENTS);\n"
+      }
+    ],
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
+    "name": "ActorMapDropCurrent",
+    "group": "DObj",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_drop_factory.inc",
+    "name": "ActorMapDropTagOwned",
+    "group": "DObj",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "DropFence",
+    "implementation": "DropFenceRead",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    if(ok&&nativeRead) {",
+        "before": " if(ok&&nativeRead){C1PERF_WORK(\"drop_item_native_read\",1);if(cod1DropCall.registered){C1PERF_WORK(\"drop_registered_native\",1);}}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "DropScope",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "return DropActorScopeRead(covered)&&DropCallScope(",
+        "before": "if(cod1DropCall.registered){C1PERF_WORK(\"drop_scope_registered\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "DropModelCurrent",
+    "implementation": "DropReadModel",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "DropBody",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "implementation": "DropBodyRead"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_dropped_item.inc",
+    "name": "DropWeaponRoot",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(roots->seen[wp>>5]&bit)return roots->root[wp];",
+        "before": " if(roots->seen[wp>>5]&bit){C1PERF_WORK(\"drop_root_reuse\",1);}\n"
+      },
+      {
+        "anchor": " roots->root[wp]=CW_WeaponRoot(weapon);",
+        "before": " C1PERF_WORK(\"drop_root_first\",1);\n"
+      }
+    ]
+  }
+]

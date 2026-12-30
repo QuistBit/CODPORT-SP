@@ -1,0 +1,171 @@
+Native physical phase x86 and ASan
+type0_dry
+reset_actor_refs 20 20 30
+floor 20 20 30 20 20 14
+surface_event 5 1
+water 0
+radius 20 20 30 120 24 256 missile
+link 20 20 30
+packet 0 7 5 0 0 1
+end
+type1_wet
+reset_actor_refs 20 20 30
+floor 20 20 30 20 20 14
+surface_event 5 1
+water 1
+radius 20 20 30 120 24 256 missile
+link 20 20 30
+packet 1 20 5 0 0 1
+end
+type2_floor
+reset_actor_refs 20 20 30
+floor 20 20 30 20 20 14
+surface_event 5 1
+water 0
+radius 20 20 30 120 24 256 missile
+link 20 20 30
+packet 2 7 5 54 0 1
+end
+type2_no_floor
+reset_actor_refs 20 20 30
+floor 20 20 30 20 20 14
+surface_event 5 1
+water 0
+radius 20 20 30 120 24 256 missile
+link 20 20 30
+packet 2 7 5 5 0 0
+end
+type3_without_splash
+reset_actor_refs 20 20 30
+floor 20 20 30 20 20 14
+surface_event 5 1
+water 0
+link 20 20 30
+packet 3 7 5 0 0 1
+end
+special
+reset_actor_refs 20 20 30
+link 20 20 30
+end
+type0
+terminal_brush_damage 12 25 30.75 12 25 30 250 3
+surface_event 5 0
+radius 12 25 30 120 24 256 target
+link 12 25 30
+packet 0 7 5 0 0 1
+end
+type1_marked
+terminal_brush_damage 12 25 30.75 12 25 30 250 3
+surface_event 5 0
+radius 12 25 30 120 24 256 target
+link 12 25 30
+packet 1 7 5 0 1 1
+end
+type2
+terminal_brush_damage 12 25 30.75 12 25 30 250 3
+surface_event 5 0
+radius 12 25 30 120 24 256 target
+link 12 25 30
+packet 2 7 5 39 0 1
+end
+type3_without_damage
+surface_event 5 0
+link 12 25 30
+packet 3 7 5 0 0 1
+end
+moving_clear
+ray 1
+motion_link 20 20 30
+segment 10 20 30 20 20 30
+end
+stationary_pending
+end
+stationary_due
+reset_actor_refs 10 20 30
+floor 10 20 30 10 20 14
+surface_event 5 1
+water 0
+radius 10 20 30 120 24 256 missile
+link 10 20 30
+packet 0 7 5 0 0 1
+end
+moving_noimpact
+ray 1
+motion_link 12 25 30
+segment 10 20 30 12 25 30
+free
+end
+moving_bounce
+ray 1
+motion_link 12 25 30
+segment 10 20 30 12 25 30
+water 0
+bounce_sound 7
+end
+moving_direct_impact
+ray 1
+motion_link 12 25 30
+segment 10 20 30 12 25 30
+direct_damage 250 3
+terminal_brush_damage 12 25 30 12 25 30 250 3
+surface_event 143 0
+radius 12 25 30 120 24 256 target
+link 12 25 30
+packet 0 7 143 0 0 1
+end
+moving_support_impact
+ray 1
+ray 2
+motion_link 12 25 30.75
+segment 10 20 30 12 25 30.75
+water 0
+terminal_brush_damage 12 25 30.75 12 25 29.25 250 3
+surface_event 5 0
+radius 12 25 29.25 120 24 256 world
+link 12 25 29.25
+packet 0 7 5 0 0 1
+end
+nested_dispatch
+ray 1
+motion_link 20 20 30
+segment 10 20 30 20 20 30
+end
+blast_retires_launcher
+reset_actor_refs 10 20 30
+floor 10 20 30 10 20 14
+surface_event 5 1
+water 0
+radius 10 20 30 120 24 256 missile
+link 10 20 30
+packet 0 7 5 0 0 1
+end
+retired_launcher
+ray 1
+motion_link 20 20 30
+segment 12 25 30 20 20 30
+end
+retired_missile_during_floor
+reset_actor_refs 20 20 30
+floor 20 20 30 20 20 14
+end
+retired_target_during_segment
+ray 1
+motion_link 12 25 30
+segment 12 25 30 12 25 30
+end
+signed_fuse_boundary
+reset_actor_refs 10 20 30
+floor 10 20 30 10 20 14
+surface_event 5 1
+water 0
+radius 10 20 30 120 24 256 missile
+link 10 20 30
+packet 0 7 5 0 0 1
+end
+PASS native observer selector and exact lifecycle clearing
+PASS native type-2 oblique reflection
+PASS native terminal lifetime and wire
+
+Paired ABI
+PASS configured GAME ABI=78 paired location request=64 result=112 point=28 calls=0
+PASS configured CGAME ABI=59 calls=0

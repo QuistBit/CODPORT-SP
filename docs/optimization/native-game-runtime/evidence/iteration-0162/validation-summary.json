@@ -1,0 +1,723 @@
+{
+  "iteration": 162,
+  "experiment": "E0164",
+  "parent": "92b4761606a6317560f7c7455d7abdecb62c87c3",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "candidate_tree": "ad84e43a5022de5e471860f14fb8443e6104bf58",
+  "candidate_src_tree": "dc55dd57039438b5e7c6990c0dd4be2348dd0ed8",
+  "changed_files": [
+    {
+      "path": "src/client/snd_al_native.inc",
+      "proposal_sha256": "0ff28ef1c13f44a6083179d5464bb9a88547f915e974e1a867f21c470dfc888c",
+      "proposal_git_blob_sha256": "50532802f42d5a428171be4082ca85ebaf7fab7cf61f10538224bcb7b7fa46f7",
+      "normalized_sha256": "50532802f42d5a428171be4082ca85ebaf7fab7cf61f10538224bcb7b7fa46f7"
+    },
+    {
+      "path": "src/client/snd_al_lab.cpp",
+      "proposal_sha256": "ce196f35b982f1554c04eefd9a289d158d4558e9affc142ce5492ad4082f1fd5",
+      "proposal_git_blob_sha256": "0c2e0412d2ee952c7ec539f8503c2571c57148614f1638364524278d1a42c3ef",
+      "normalized_sha256": "0c2e0412d2ee952c7ec539f8503c2571c57148614f1638364524278d1a42c3ef"
+    },
+    {
+      "path": "src/client/snd_al_lab.h",
+      "proposal_sha256": "574e263a9995d6a5bb9f4640b371b680f12dc091eb9e7002ff0183b8f1265116",
+      "proposal_git_blob_sha256": "301e9974874211c2d83a084d736410b9354addd4e1ff2538a73d9e18f1a9e715",
+      "normalized_sha256": "301e9974874211c2d83a084d736410b9354addd4e1ff2538a73d9e18f1a9e715"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "12b974aae7ee54453d195e339a6f9cbeb98557c2378de3009cf0261dcde1e5c9",
+      "proposal_git_blob_sha256": "87f87cc709f9ece4c86625d0f7a3495c5a65819c0be98ec4107170f250f6f65e",
+      "normalized_sha256": "87f87cc709f9ece4c86625d0f7a3495c5a65819c0be98ec4107170f250f6f65e"
+    }
+  ],
+  "compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+  "environment": {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "processor": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "GPU": "none; actual OpenAL Soft CPU loopback"
+  },
+  "modules": [
+    {
+      "name": "WolfSP.exe",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-final\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 2070528,
+      "sha256": "56907aecba310614a991ac2f42118eee64045e04b3611a870feca44868659800",
+      "built_this_iteration": true
+    },
+    {
+      "name": "qagamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0161\\modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4080128,
+      "sha256": "dec90a1d7ef174954d0f44c833532c217acdc2f661132bf0a447e627a97d14f5",
+      "exports": [
+        "dllEntry",
+        "vmMain"
+      ],
+      "built_this_iteration": false,
+      "reused_from": "iteration-0161"
+    },
+    {
+      "name": "cgamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0161\\modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1237504,
+      "sha256": "8a9ec44f79c4a546417e10829193f305eeb82a276d32176ffc74a0f8359ee93f",
+      "exports": [
+        "dllEntry",
+        "vmMain"
+      ],
+      "built_this_iteration": false,
+      "reused_from": "iteration-0161"
+    },
+    {
+      "name": "uix86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0161\\modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "d0c85fa9cdcf16ca84904147339570cfc69fd641f64caaee3939436072805d19",
+      "exports": [
+        "dllEntry",
+        "vmMain"
+      ],
+      "built_this_iteration": false,
+      "reused_from": "iteration-0161"
+    }
+  ],
+  "initial_ENGINE_build": {
+    "module": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-qualified\\windows-x86\\bin\\WolfSP.exe",
+    "bytes": 2070528,
+    "sha256": "437405138e48c336b753cf59f1dace71e9c657026577837f3cbca53555fa5901",
+    "recompiled": [
+      "src/client/snd_adpcm.c",
+      "src/client/snd_al_lab.cpp",
+      "src/client/snd_dma.c",
+      "src/client/snd_mem.c",
+      "src/client/snd_mix.c",
+      "src/client/snd_wavelet.c",
+      "src/win32/win_snd.c"
+    ],
+    "reused_other_ENGINE_TUs": 55,
+    "dependencies": 62,
+    "whole_game_acceptance": false
+  },
+  "initial_ENGINE_supervisor": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0162\\build_engine.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-qualified-supervisor",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 240,
+    "owned_child_reaped": true,
+    "wall_seconds": 19.522905699908733,
+    "user_cpu_seconds": 0.546875,
+    "kernel_cpu_seconds": 2.890625,
+    "cpu_seconds": 3.4375,
+    "peak_working_set_bytes": 28299264,
+    "peak_pagefile_bytes": 17797120,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-qualified-supervisor\\ENGINE.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-qualified-supervisor\\ENGINE.stderr.log"
+  },
+  "final_ENGINE_build": {
+    "module": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-final\\windows-x86\\bin\\WolfSP.exe",
+    "bytes": 2070528,
+    "sha256": "56907aecba310614a991ac2f42118eee64045e04b3611a870feca44868659800",
+    "recompiled": [
+      "src/client/snd_al_lab.cpp"
+    ],
+    "reused_other_ENGINE_TUs": 61,
+    "dependencies": 62,
+    "whole_game_acceptance": false
+  },
+  "final_ENGINE_supervisor": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0162\\build_engine_final.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-final-supervisor",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 240,
+    "owned_child_reaped": true,
+    "wall_seconds": 20.205743000027724,
+    "user_cpu_seconds": 0.703125,
+    "kernel_cpu_seconds": 3.703125,
+    "cpu_seconds": 4.40625,
+    "peak_working_set_bytes": 28246016,
+    "peak_pagefile_bytes": 17698816,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-final-supervisor\\ENGINE.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\engine-final-supervisor\\ENGINE.stderr.log"
+  },
+  "supervisors": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0162\\run_native_backend.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain",
+        "--openal",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0130\\bridge-asan\\component\\soft_oal.dll"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 10.806103999959305,
+      "user_cpu_seconds": 0.25,
+      "kernel_cpu_seconds": 0.28125,
+      "cpu_seconds": 0.53125,
+      "peak_working_set_bytes": 28319744,
+      "peak_pagefile_bytes": 18399232,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-supervisor-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-supervisor-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0162\\run_native_backend.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan",
+        "--openal",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0130\\bridge-asan\\component\\soft_oal.dll",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 16.171215899987146,
+      "user_cpu_seconds": 0.140625,
+      "kernel_cpu_seconds": 0.46875,
+      "cpu_seconds": 0.609375,
+      "peak_working_set_bytes": 28348416,
+      "peak_pagefile_bytes": 18378752,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-supervisor-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-supervisor-asan.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0162\\run_native_retirement.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 4.715681900037453,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.28125,
+      "cpu_seconds": 0.546875,
+      "peak_working_set_bytes": 25751552,
+      "peak_pagefile_bytes": 15106048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-supervisor-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-supervisor-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0162\\run_native_retirement.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 5.428147100028582,
+      "user_cpu_seconds": 0.203125,
+      "kernel_cpu_seconds": 0.359375,
+      "cpu_seconds": 0.5625,
+      "peak_working_set_bytes": 26230784,
+      "peak_pagefile_bytes": 16052224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-supervisor-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-supervisor-asan.stderr.log"
+    }
+  ],
+  "dependency_records": {
+    "wolf": 62,
+    "game": 60,
+    "cgame": 33,
+    "ui": 10
+  },
+  "changed_source_dependencies": {
+    "src/client/snd_al_native.inc": [
+      "wolf/snd_al_lab.cpp"
+    ],
+    "src/client/snd_al_lab.cpp": [
+      "wolf/snd_al_lab.cpp"
+    ],
+    "src/client/snd_al_lab.h": [
+      "wolf/snd_adpcm.c",
+      "wolf/snd_al_lab.cpp",
+      "wolf/snd_dma.c",
+      "wolf/snd_mem.c",
+      "wolf/snd_mix.c",
+      "wolf/snd_wavelet.c",
+      "wolf/win_snd.c"
+    ],
+    "src/client/snd_cod1_native_voice.inc": [
+      "wolf/snd_dma.c"
+    ]
+  },
+  "ABI": {
+    "changed": false,
+    "CGAME": 458811,
+    "GAME": 196685,
+    "sizes": [
+      1544,
+      40,
+      84,
+      1184,
+      1256,
+      1472,
+      1504
+    ],
+    "evidence": "iteration-0160/validation-summary.json",
+    "rerun": false
+  },
+  "tests": [
+    {
+      "suite": "backend",
+      "mode": "plain",
+      "directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain",
+      "report": {
+        "status": "passed",
+        "asan": false,
+        "source_sha256": "822e58389a7d6d87b382ef7ff0c5725af953c049cd5aaa9734919b4718097764",
+        "openal": {
+          "bytes": 4071950,
+          "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+        },
+        "inputs": [
+          {
+            "path": "src/client/snd_al_lab.cpp",
+            "sha256": "ce196f35b982f1554c04eefd9a289d158d4558e9affc142ce5492ad4082f1fd5"
+          },
+          {
+            "path": "src/client/snd_al_lab.h",
+            "sha256": "574e263a9995d6a5bb9f4640b371b680f12dc091eb9e7002ff0183b8f1265116"
+          },
+          {
+            "path": "src/client/snd_al_loaded.inc",
+            "sha256": "78a817476eccc464a6c351c72889287783cec65148a0f74776b1cc32727bad2b"
+          },
+          {
+            "path": "src/client/snd_al_native.inc",
+            "sha256": "0ff28ef1c13f44a6083179d5464bb9a88547f915e974e1a867f21c470dfc888c"
+          },
+          {
+            "path": "src/client/al_eal/Chunk.cpp",
+            "sha256": "234543ad4eb6e53063593e5516726eb9b4ff4bf2600848eaccef1411006e2ae9"
+          },
+          {
+            "path": "src/client/al_eal/EalMan.cpp",
+            "sha256": "2bb3d3a4ef25f89469d0b7e946023842794929f89f1115c916516b8c07489186"
+          },
+          {
+            "path": "tools/tests/cod1_al_loaded_test.cpp",
+            "sha256": "1deea5908512770cb916ed818c23da58f7c67d9bf7ca6e8b11db958719b0303f"
+          }
+        ],
+        "steps": [
+          {
+            "command": [
+              "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+              "/nologo",
+              "/W4",
+              "/O2",
+              "/MT",
+              "/EHsc",
+              "/std:c++17",
+              "/fp:precise",
+              "/DWIN32",
+              "/DEAXMANVERSION=3",
+              "/D_CRT_SECURE_NO_WARNINGS",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\client",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\tools\\tests",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0162\\native_backend_test.cpp",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\client\\al_eal\\Chunk.cpp",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\client\\al_eal\\EalMan.cpp",
+              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain\\test.exe",
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain\\",
+              "/link",
+              "user32.lib",
+              "ole32.lib",
+              "uuid.lib"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 120,
+            "owned_child_reaped": true,
+            "wall_seconds": 10.064604399958625,
+            "user_cpu_seconds": 13.65625,
+            "kernel_cpu_seconds": 0.890625,
+            "cpu_seconds": 14.546875,
+            "peak_working_set_bytes": 63811584,
+            "peak_pagefile_bytes": 50626560,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain\\compile.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain\\compile.stderr.log"
+          },
+          {
+            "command": [
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain\\test.exe"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 120,
+            "owned_child_reaped": true,
+            "wall_seconds": 0.20422970002982765,
+            "user_cpu_seconds": 0.046875,
+            "kernel_cpu_seconds": 0.09375,
+            "cpu_seconds": 0.140625,
+            "peak_working_set_bytes": 19267584,
+            "peak_pagefile_bytes": 8679424,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain\\run.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-plain\\run.stderr.log"
+          }
+        ],
+        "result": "PASS 36 actual OpenAL loaded groups; real loopback PCM/cursor/resources/finite status\nNATIVE_BACKEND groups=22 passed; real OpenAL PCM/output/EOF,64slots; CNO frame authority NOT attached"
+      },
+      "receipt_sha256": "50ec48964a3f4c28ffda594d37c9785b7a5be9ef17cbc21fbdc894df04d9d35d",
+      "exe_sha256": "1c62c44c956dd3cc0e4f0eb2de4dcf28d2a2b5ca91b4a40c132867b929e7f923",
+      "generated_source_sha256": {}
+    },
+    {
+      "suite": "backend",
+      "mode": "asan",
+      "directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan",
+      "report": {
+        "status": "passed",
+        "asan": true,
+        "source_sha256": "822e58389a7d6d87b382ef7ff0c5725af953c049cd5aaa9734919b4718097764",
+        "openal": {
+          "bytes": 4071950,
+          "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+        },
+        "inputs": [
+          {
+            "path": "src/client/snd_al_lab.cpp",
+            "sha256": "ce196f35b982f1554c04eefd9a289d158d4558e9affc142ce5492ad4082f1fd5"
+          },
+          {
+            "path": "src/client/snd_al_lab.h",
+            "sha256": "574e263a9995d6a5bb9f4640b371b680f12dc091eb9e7002ff0183b8f1265116"
+          },
+          {
+            "path": "src/client/snd_al_loaded.inc",
+            "sha256": "78a817476eccc464a6c351c72889287783cec65148a0f74776b1cc32727bad2b"
+          },
+          {
+            "path": "src/client/snd_al_native.inc",
+            "sha256": "0ff28ef1c13f44a6083179d5464bb9a88547f915e974e1a867f21c470dfc888c"
+          },
+          {
+            "path": "src/client/al_eal/Chunk.cpp",
+            "sha256": "234543ad4eb6e53063593e5516726eb9b4ff4bf2600848eaccef1411006e2ae9"
+          },
+          {
+            "path": "src/client/al_eal/EalMan.cpp",
+            "sha256": "2bb3d3a4ef25f89469d0b7e946023842794929f89f1115c916516b8c07489186"
+          },
+          {
+            "path": "tools/tests/cod1_al_loaded_test.cpp",
+            "sha256": "1deea5908512770cb916ed818c23da58f7c67d9bf7ca6e8b11db958719b0303f"
+          }
+        ],
+        "steps": [
+          {
+            "command": [
+              "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+              "/nologo",
+              "/W4",
+              "/O2",
+              "/MT",
+              "/EHsc",
+              "/std:c++17",
+              "/fp:precise",
+              "/DWIN32",
+              "/DEAXMANVERSION=3",
+              "/D_CRT_SECURE_NO_WARNINGS",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\client",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\tools\\tests",
+              "/fsanitize=address",
+              "/Zi",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0162\\native_backend_test.cpp",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\client\\al_eal\\Chunk.cpp",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\client\\al_eal\\EalMan.cpp",
+              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan\\test.exe",
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan\\",
+              "/link",
+              "user32.lib",
+              "ole32.lib",
+              "uuid.lib",
+              "/DEBUG"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 120,
+            "owned_child_reaped": true,
+            "wall_seconds": 15.165616099955514,
+            "user_cpu_seconds": 14.375,
+            "kernel_cpu_seconds": 0.9375,
+            "cpu_seconds": 15.3125,
+            "peak_working_set_bytes": 62304256,
+            "peak_pagefile_bytes": 57335808,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan\\compile.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan\\compile.stderr.log"
+          },
+          {
+            "command": [
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan\\test.exe"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 120,
+            "owned_child_reaped": true,
+            "wall_seconds": 0.3888059000018984,
+            "user_cpu_seconds": 0.15625,
+            "kernel_cpu_seconds": 0.140625,
+            "cpu_seconds": 0.296875,
+            "peak_working_set_bytes": 86917120,
+            "peak_pagefile_bytes": 355614720,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan\\run.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-backend-final-asan\\run.stderr.log"
+          }
+        ],
+        "result": "PASS 36 actual OpenAL loaded groups; real loopback PCM/cursor/resources/finite status\nNATIVE_BACKEND groups=22 passed; real OpenAL PCM/output/EOF,64slots; CNO frame authority NOT attached"
+      },
+      "receipt_sha256": "6426c70c6bfc4ae85893b0dd188546b0166e4e8192a7e54edb15d33579673646",
+      "exe_sha256": "cbceba73d1b5b7c075bf5640df3babc558ddb92e9759adce859bf9098c25f25d",
+      "generated_source_sha256": {}
+    },
+    {
+      "suite": "retirement",
+      "mode": "plain",
+      "directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain",
+      "report": {
+        "status": "passed",
+        "asan": false,
+        "steps": [
+          {
+            "command": [
+              "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+              "/nologo",
+              "/W4",
+              "/O2",
+              "/MT",
+              "/std:c11",
+              "/fp:precise",
+              "/DWIN32",
+              "/D_CRT_SECURE_NO_WARNINGS",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\client",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\cgame",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\qcommon",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\game",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\tools\\tests",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0162\\native_retirement_test.c",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\game\\q_math.c",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\game\\q_shared.c",
+              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain\\test.exe",
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain\\",
+              "/link"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 100,
+            "owned_child_reaped": true,
+            "wall_seconds": 3.755813399911858,
+            "user_cpu_seconds": 4.125,
+            "kernel_cpu_seconds": 0.359375,
+            "cpu_seconds": 4.484375,
+            "peak_working_set_bytes": 51605504,
+            "peak_pagefile_bytes": 48660480,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain\\compile.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain\\compile.stderr.log"
+          },
+          {
+            "command": [
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain\\test.exe"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 100,
+            "owned_child_reaped": true,
+            "wall_seconds": 0.37066120002418756,
+            "user_cpu_seconds": 0.125,
+            "kernel_cpu_seconds": 0.03125,
+            "cpu_seconds": 0.15625,
+            "peak_working_set_bytes": 12488704,
+            "peak_pagefile_bytes": 7860224,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain\\run.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-plain\\run.stderr.log"
+          }
+        ],
+        "result": "PASS 34 loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\nPASS 26 actual CGAME/ENGINE native resource groups; actual parser/cache/VM metadata, authored VFS/PCM loader leaves\nPASS 20 current alias binding groups\nPASS 13 registered alias choice groups\nPASS 17 native operation selection groups; no playback ACK\nFINITE_VOICE groups=16 passed bytes=45584 backend=not_attached\nNATIVE_RETIREMENT groups=4 passed; physical hooks authored, real backend tested separately"
+      },
+      "receipt_sha256": "366c63c321cd4d3626c1bde83180f6929fc462bcd191a88ab1c3a325d09adcdb",
+      "exe_sha256": "952c924dfcdbc7b0df295d35745bdf5eae948f090f4232b5439e340ccc068a53",
+      "generated_source_sha256": {
+        "binding_prior.inc": "814477aa6fad8301a7249e27ff12de9eba783c430e38a83ca68cd74dceb0938b",
+        "bind_trap.inc": "2d6f5e09f242cf25d54c0e207f11d10df56ade478a8759f6cbba90645ea60897",
+        "choice_prior.inc": "638129efa7c59a5889c90bccf373ed217ed5ee292bdb116fa9c3a439709fb91d",
+        "client_trap.inc": "238649a3bbe2986779d3806d366697dee9967956e9df874b14aafa1482295078",
+        "finite_prior.inc": "341483992cc0da9ac886d8f13dfe81393ddc7f10f02715a4988c62c091ac3842",
+        "fresh_support.inc": "7462bc7f31c17fa3370fb43e4bd66380a2ecd61db3be4323f33563e588c46c59",
+        "loaded_owner_cache.inc": "ef799a58f2dae23fc86de4b562152b3b1c79d30b07624a585f6cb4339b7fdf11",
+        "loaded_owner_lifecycle.inc": "353ede736394fdec81f1b3c02db02035b462ce8d93bbba1557ddc32a960b3677",
+        "loaded_owner_numeric.inc": "5ae448b8330f121a1d4d99f468b5ada98cdb2212ed311c34b4d9bb5d0c42b87a",
+        "loaded_owner_pcm.inc": "25ac6123f2ec0bbf2d33a17d3099dd04c1e3f11447f88dd2106486b1097404fb",
+        "native_bind_base.inc": "203566f83383c99033128c4ba663ad3434f8c62e6ece398ba0fca74f0d88a40d",
+        "operation_prior.inc": "5efc6b3bde113d32907c4513cba27a358ee4d66aff0f2867a033536ba490fd83",
+        "operation_trap.inc": "0f710c77c4df0870c883d86c5e451847fc8ab1256cbc9d17d33ee9fb88a788b8",
+        "register_sound.inc": "f511c8fc5f2c0a36f2cfec63ce4dae23fe0477e9393992e290596950f5acc482",
+        "resource_trap.inc": "492fff2d45c8f124191ee96db08356c840e4b07cd43e508855893e125b34a7c1"
+      }
+    },
+    {
+      "suite": "retirement",
+      "mode": "asan",
+      "directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan",
+      "report": {
+        "status": "passed",
+        "asan": true,
+        "steps": [
+          {
+            "command": [
+              "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+              "/nologo",
+              "/W4",
+              "/O2",
+              "/MT",
+              "/std:c11",
+              "/fp:precise",
+              "/DWIN32",
+              "/D_CRT_SECURE_NO_WARNINGS",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\client",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\cgame",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\qcommon",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\game",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\tools\\tests",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan",
+              "/fsanitize=address",
+              "/Zi",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0162\\native_retirement_test.c",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\game\\q_math.c",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\proposal\\src\\game\\q_shared.c",
+              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan\\test.exe",
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan\\",
+              "/link",
+              "/DEBUG"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 100,
+            "owned_child_reaped": true,
+            "wall_seconds": 4.309505200013518,
+            "user_cpu_seconds": 3.859375,
+            "kernel_cpu_seconds": 0.546875,
+            "cpu_seconds": 4.40625,
+            "peak_working_set_bytes": 47484928,
+            "peak_pagefile_bytes": 46387200,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan\\compile.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan\\compile.stderr.log"
+          },
+          {
+            "command": [
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan\\test.exe"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 100,
+            "owned_child_reaped": true,
+            "wall_seconds": 0.3805685000261292,
+            "user_cpu_seconds": 0.265625,
+            "kernel_cpu_seconds": 0.0625,
+            "cpu_seconds": 0.328125,
+            "peak_working_set_bytes": 33841152,
+            "peak_pagefile_bytes": 312868864,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan\\run.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0162\\native-retirement-final-asan\\run.stderr.log"
+          }
+        ],
+        "result": "PASS 34 loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\nPASS 26 actual CGAME/ENGINE native resource groups; actual parser/cache/VM metadata, authored VFS/PCM loader leaves\nPASS 20 current alias binding groups\nPASS 13 registered alias choice groups\nPASS 17 native operation selection groups; no playback ACK\nFINITE_VOICE groups=16 passed bytes=45584 backend=not_attached\nNATIVE_RETIREMENT groups=4 passed; physical hooks authored, real backend tested separately"
+      },
+      "receipt_sha256": "f7e632136ec188858951265bda6257808b5369df121f6435596beda8719b2413",
+      "exe_sha256": "10b38998f1a2c886a813dc67c3479d57a1114ace6ada65509297df178acd8785",
+      "generated_source_sha256": {
+        "binding_prior.inc": "814477aa6fad8301a7249e27ff12de9eba783c430e38a83ca68cd74dceb0938b",
+        "bind_trap.inc": "2d6f5e09f242cf25d54c0e207f11d10df56ade478a8759f6cbba90645ea60897",
+        "choice_prior.inc": "638129efa7c59a5889c90bccf373ed217ed5ee292bdb116fa9c3a439709fb91d",
+        "client_trap.inc": "238649a3bbe2986779d3806d366697dee9967956e9df874b14aafa1482295078",
+        "finite_prior.inc": "341483992cc0da9ac886d8f13dfe81393ddc7f10f02715a4988c62c091ac3842",
+        "fresh_support.inc": "7462bc7f31c17fa3370fb43e4bd66380a2ecd61db3be4323f33563e588c46c59",
+        "loaded_owner_cache.inc": "ef799a58f2dae23fc86de4b562152b3b1c79d30b07624a585f6cb4339b7fdf11",
+        "loaded_owner_lifecycle.inc": "353ede736394fdec81f1b3c02db02035b462ce8d93bbba1557ddc32a960b3677",
+        "loaded_owner_numeric.inc": "5ae448b8330f121a1d4d99f468b5ada98cdb2212ed311c34b4d9bb5d0c42b87a",
+        "loaded_owner_pcm.inc": "25ac6123f2ec0bbf2d33a17d3099dd04c1e3f11447f88dd2106486b1097404fb",
+        "native_bind_base.inc": "203566f83383c99033128c4ba663ad3434f8c62e6ece398ba0fca74f0d88a40d",
+        "operation_prior.inc": "5efc6b3bde113d32907c4513cba27a358ee4d66aff0f2867a033536ba490fd83",
+        "operation_trap.inc": "0f710c77c4df0870c883d86c5e451847fc8ab1256cbc9d17d33ee9fb88a788b8",
+        "register_sound.inc": "f511c8fc5f2c0a36f2cfec63ce4dae23fe0477e9393992e290596950f5acc482",
+        "resource_trap.inc": "492fff2d45c8f124191ee96db08356c840e4b07cd43e508855893e125b34a7c1"
+      }
+    }
+  ],
+  "public_source_pins": [
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0162/native_backend_test.cpp",
+      "sha256": "822e58389a7d6d87b382ef7ff0c5725af953c049cd5aaa9734919b4718097764"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0162/native_retirement_test.c",
+      "sha256": "933558b2a09ee798f7dec2aa79f777681c261dc58464135a8fdda2a99b975d24"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0162/run_native_backend.py",
+      "sha256": "35ff884af9be2fb746a08df74a0a4e08502fd24b87957fd8c6026ee46de28e8a"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0162/run_native_retirement.py",
+      "sha256": "e5bac2a1bb21abc15a1e12fb158492ede60ff407b9cf25cbbec6bc4fc957a871"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "limits": [
+    "Actual finite native OpenAL backend uploads real PCM, starts only on explicit Commit and confirmed AL_PLAYING, renders nonzero loopback PCM and retains exact finite physical EOF/status until Release. It has independent77-slot storage with64usable 3D0..31/2D45..76 and no stream32..44 allocation. It never uses legacy voices or SLD loaded slots/pending/cookies/revisions as native authority.",
+    "CNO still initializes records/Fresh/cache pins only. It does NOT invoke NativePrepare/Commit or attach ongoing frame ownership/rate/pause/seek/EOF. Physical service is a concrete production backend part, not an activated native sound pipeline, delayed queue, CG acknowledgement or owner grant. It retains no CNO stack/provider/DLL callbacks. Actual post-CNO integration and base mixer fallback are pending.",
+    "Native record Clear and exact Retire revoke logical rows/revisions before physical clear/release, preserving pending PCM pins and holding snvBusy across callbacks to forbid reentrant record initialization. Separate C lifecycle suite uses authored physical hook observers; physical suite uses real whole adapter/EAL/local OpenAL Soft. These are separate proofs, not a combined GAME/CG/CNO/device/frame test.",
+    "Native physical import fences check context/revision and exact slot/serial/resource after calls; local preparation captures the actual context before allocation and stops across generation changes. Acoustic/query/context/ABA/allocation/play failures are injected around real OpenAL. Native initialization/scene/Session/current-frame authority still must be established by the actual future caller; physical success does not create it.",
+    "22new native physical groups plus36retained legacy-loaded adapter groups/config plain and ASan PASS.4new record-to-physical retirement-order/reentry groups plus16finite/17CNO/80binding/13choice/config PASS. Authored PCM/positions/dry-EAL input and explicit fault injection in physical test; outer GAME/CG/VM/VFS/PCM loader/platform timer and audio retirement hooks authored in C component. No original campaign/audio equivalence inferred.",
+    "ASan covers full adapter/EAL C++ TUs and included actual C components; local imported OpenAL DLL and full ENGINE modules are not sanitized. No accepted stderr/UBSan. PCM below2LSB is not audio evidence: the real 16-bit loopback dithers digital silence by one LSB; positive output exceeds that noise floor. No hardware-device listening, EAX campaign data or Proton run.",
+    "Initial private builder guessed3header users, actual dependency audit found7and refused before compilation; corrected to all7. Initial C fixture main-renaming macro was consumed by nested inherited source; generated explicit declaration rename fixes it. A reentry test incorrectly assumed a fixed RNG draw count; it now verifies real choice serial advances exactly once while native records cannot initialize, retaining original random semantics. Raw failed receipts preserved, no production guard disabled.",
+    "ENGINE7affectedTUs built from actual header users, then only C++ adapter rebuilt after strengthening imported-call fences;61objects/3unchanged libs reused by exact dependency audit,62final ENGINE deps/4raw inputs/noC4013 PASS. GAME/CGAME/UI unchanged and reused via103actual deps/exact source comparison and module hashes. Existing ABI seven-size proof retained; no fresh DLL build/exports or whole-game claim.",
+    "No performance A/B or speed claim. CPU/RSS are observations of measured wrappers/individual child receipts, not process-tree totals, SV tick cost, or acceleration evidence. Memory/extra physical PCM allocation cost remains unprofiled before activation. Active652b/code905ad91/user E0138 GAME/archive unchanged. Original assets/GSC/master/Pathfinder/SteamDeck/client clocks/prediction/frame order/renderer untouched;50ms20Hz preserved."
+  ]
+}

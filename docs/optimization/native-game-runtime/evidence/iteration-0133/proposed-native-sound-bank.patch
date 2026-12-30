@@ -1,0 +1,127 @@
+diff --git a/src/game/bg_cod1_native_sound_bank.h b/src/game/bg_cod1_native_sound_bank.h
+new file mode 100644
+index 0000000..e177cf9
+--- /dev/null
++++ b/src/game/bg_cod1_native_sound_bank.h
+@@ -0,0 +1,20 @@
++#ifndef BG_COD1_NATIVE_SOUND_BANK_H
++#define BG_COD1_NATIVE_SOUND_BANK_H
++#include <stdint.h>
++#include <stddef.h>
++#include <string.h>
++/* Review-only paired GAME/ENGINE namespace publication. Original alias IDs
++ * remain1..255; slot0 marks ownership of the port CS_SOUNDS bank. This is NOT
++ * playback/resource/CGAME admission or an original retail ABI. */
++#define C1NS_SYSCALL 1031
++#define C1NS_VERSION 1u
++#define C1NS_GAME_ABI (COD1_STATE_ABI+0x10000)
++#define C1NS_COUNT 256
++#define C1NS_NAME 128
++#define C1NS_MARKER 64
++enum {C1NS_PUBLISH=1,C1NS_VERIFY=2};
++typedef struct {uint32_t version,bytes,operation,index;uint64_t epoch;int32_t target_time;uint32_t reserved;char aliases[C1NS_COUNT][C1NS_NAME];} c1nsRequest_t;
++static int C1NS_Name(const char*s){size_t i;for(i=0;i<C1NS_NAME;i++){unsigned c=(unsigned char)s[i];if(!c)return i!=0;if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'))return 0;}return 0;}
++static int C1NS_Valid(const c1nsRequest_t*r){unsigned i;if(!r||r->version!=C1NS_VERSION||r->bytes!=sizeof(*r)||r->reserved||!r->epoch||!r->index||r->index>=C1NS_COUNT||(r->operation!=C1NS_PUBLISH&&r->operation!=C1NS_VERIFY)||r->aliases[0][0]||!C1NS_Name(r->aliases[r->index]))return 0;for(i=1;i<C1NS_COUNT;i++)if(r->aliases[i][0]&&!C1NS_Name(r->aliases[i]))return 0;return 1;}
++static void C1NS_Marker(char*out,uint64_t epoch,uint32_t server,uint64_t instance){const char*h="0123456789abcdef";int i;memcpy(out,"c1n 1 ",6);for(i=0;i<16;i++)out[6+i]=h[(epoch>>(60-i*4))&15];out[22]=' ';for(i=0;i<8;i++)out[23+i]=h[(server>>(28-i*4))&15];out[31]=' ';for(i=0;i<16;i++)out[32+i]=h[(instance>>(60-i*4))&15];out[48]=0;}
++#endif
+diff --git a/src/game/g_local.h b/src/game/g_local.h
+index e4d73ed..cfe52af 100644
+--- a/src/game/g_local.h
++++ b/src/game/g_local.h
+@@ -1273,0 +1274,2 @@ qboolean trap_Cod1TrySendServerCommand( int clientNum, const char *text );
++#include "bg_cod1_native_sound_bank.h"
++int trap_Cod1NativeSoundIndex(const c1nsRequest_t*);
+diff --git a/src/game/g_main.c b/src/game/g_main.c
+index 6aa9643..007d1f1 100644
+--- a/src/game/g_main.c
++++ b/src/game/g_main.c
+@@ -317 +317 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
+-		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? COD1_STATE_ABI : -1;
++		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? C1NS_GAME_ABI : -1;
+diff --git a/src/game/g_syscalls.c b/src/game/g_syscalls.c
+index b87c8db..8e123b1 100644
+--- a/src/game/g_syscalls.c
++++ b/src/game/g_syscalls.c
+@@ -38,0 +39 @@ static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) )
++int trap_Cod1NativeSoundIndex(const c1nsRequest_t*r){return syscall(C1NS_SYSCALL,r);}
+diff --git a/src/game/gsc_host/g_cod1_turret_factory.inc b/src/game/gsc_host/g_cod1_turret_factory.inc
+index f34665b..b9021d1 100644
+--- a/src/game/gsc_host/g_cod1_turret_factory.inc
++++ b/src/game/gsc_host/g_cod1_turret_factory.inc
+@@ -110 +110,13 @@ static int GscTurretFactorySoundGet(void*u,unsigned index,char*out,size_t cap){G
+-static int GscTurretFactorySoundSet(void*u,unsigned index,const char*name){GscTurretFactoryLease*l=u;if(index<1||index>255||!Cod1ScriptSoundText(name)||!GscTurretFactoryCurrent(l))return 0;strcpy(gscSoundIndices[index],name);strcpy(l->sounds[index],name);return GscTurretFactoryCurrent(l);}
++static int GscTurretFactorySoundPublish(GscTurretFactoryLease*l,unsigned index){c1nsRequest_t request;
++ if(l->items.owner_kind!=C1_ITEM_OWNER_MAP)return 1;
++ if(!GscTurretFactoryCurrent(l))return 0;
++ memset(&request,0,sizeof(request));request.version=C1NS_VERSION;request.bytes=sizeof(request);
++ request.operation=C1NS_PUBLISH;request.index=index;request.epoch=l->items.map_epoch;request.target_time=l->time;
++ memcpy(request.aliases,gscSoundIndices,sizeof(request.aliases));
++ if(!trap_Cod1NativeSoundIndex(&request)||!GscTurretFactoryCurrent(l))return 0;
++ /* The callback-capable owner check precedes the final pure ENGINE bank
++  * verification and local fences. Never re-open a callback after that read. */
++ request.operation=C1NS_VERIFY;
++ return trap_Cod1NativeSoundIndex(&request)==1&&GscTurretFactoryDirect(l);
++}
++static int GscTurretFactorySoundSet(void*u,unsigned index,const char*name){GscTurretFactoryLease*l=u;if(index<1||index>255||!Cod1ScriptSoundText(name)||!GscTurretFactoryCurrent(l))return 0;strcpy(gscSoundIndices[index],name);strcpy(l->sounds[index],name);return GscTurretFactoryCurrent(l)&&GscTurretFactorySoundPublish(l,index);}
+diff --git a/src/server/sv_cod1_native_sound_bank.inc b/src/server/sv_cod1_native_sound_bank.inc
+new file mode 100644
+index 0000000..12011f6
+--- /dev/null
++++ b/src/server/sv_cod1_native_sound_bank.inc
+@@ -0,0 +1,44 @@
++#include "../game/bg_cod1_native_sound_bank.h"
++typedef struct {vmInvocation_t call;int target,state,time,server;} c1nsLease_t;
++static int C1NS_Context(c1nsLease_t*l){
++    if(!gvm||!gvm->dllHandle||!gvm->entryPoint||com_errorEntered||sv.restarting||
++       (sv.state!=SS_LOADING&&sv.state!=SS_GAME)||!sv_gametype||sv_gametype->integer!=GT_SINGLE_PLAYER||
++       !VM_Cod1InvocationRead(gvm,&l->call)||(l->call.command!=GAME_INIT&&l->call.command!=GAME_RUN_FRAME&&l->call.command!=GAME_RUN_FRAME_SLICE))return 0;
++    l->target=l->call.arguments[1];l->state=sv.state;l->time=svs.time;l->server=sv.serverId;return 1;
++}
++static int C1NS_Current(const c1nsLease_t*l){c1nsLease_t n;return C1NS_Context(&n)&&n.target==l->target&&n.state==l->state&&n.time==l->time&&n.server==l->server&&n.call.instance==l->call.instance&&n.call.serial==l->call.serial&&n.call.invocation==l->call.invocation&&n.call.dll==l->call.dll&&n.call.entry==l->call.entry&&n.call.arguments==l->call.arguments&&n.call.command==l->call.command;}
++/* Server owns complete NUL-terminated strings. These reads have no callbacks,
++ * allocations or retained pointers, unlike publication/broadcast. */
++static const char*C1NS_String(int i){return sv.configstrings[CS_SOUNDS+i]?sv.configstrings[CS_SOUNDS+i]:"";}
++static int C1NS_Bank(const c1nsRequest_t*q,const char*marker,int pending,int virgin){unsigned i;
++    if(strcmp(C1NS_String(0),virgin?"":marker))return 0;
++    for(i=1;i<C1NS_COUNT;i++){
++        const char*value=C1NS_String(i);
++        if(virgin){if(*value)return 0;}
++        else if(pending&&i==q->index){if(*value&&strcmp(value,q->aliases[i]))return 0;}
++        else if(strcmp(value,q->aliases[i]))return 0;
++    }return 1;
++}
++static int C1NS_Budget(const c1nsRequest_t*q,const char*marker){size_t used=1,n;int i;
++    for(i=0;i<MAX_CONFIGSTRINGS;i++){const char*s=sv.configstrings[i];if(s&&*s){n=strlen(s);if(n>=MAX_GAMESTATE_CHARS||used>MAX_GAMESTATE_CHARS-n-1)return 0;used+=n+1;}}
++    if(!*C1NS_String(0))used+=strlen(marker)+1;
++    if(!*C1NS_String(q->index))used+=strlen(q->aliases[q->index])+1;
++    return used<=MAX_GAMESTATE_CHARS;
++}
++static int SV_Cod1NativeSoundIndex(const c1nsRequest_t*input){
++    c1nsRequest_t q;c1nsLease_t lease;char marker[C1NS_MARKER];int virgin;
++    if(!input||!C1NS_Context(&lease))return 0;q=*input;
++    if(!C1NS_Valid(&q)||q.target_time!=lease.target)return 0;
++    C1NS_Marker(marker,q.epoch,(uint32_t)lease.server,lease.call.instance);virgin=!*C1NS_String(0);
++    if(q.operation==C1NS_VERIFY)return C1NS_Current(&lease)&&C1NS_Bank(&q,marker,0,0);
++    if(!C1NS_Bank(&q,marker,1,virgin)||!C1NS_Budget(&q,marker)||!C1NS_Current(&lease))return 0;
++    if(virgin){
++        /* Even the internal GAME bank must contain only this first alias:
++         * never infer publication of other missing registrations. */
++        unsigned i;for(i=1;i<C1NS_COUNT;i++)if(i!=q.index&&q.aliases[i][0])return 0;
++        SV_SetConfigstring(CS_SOUNDS,marker);
++        if(!C1NS_Current(&lease)||!C1NS_Bank(&q,marker,1,0))return 0;
++    }
++    SV_SetConfigstring(CS_SOUNDS+q.index,q.aliases[q.index]);
++    return C1NS_Current(&lease)&&C1NS_Bank(&q,marker,0,0);
++}
+diff --git a/src/server/sv_game.c b/src/server/sv_game.c
+index ae9eccc..2ac0ba1 100644
+--- a/src/server/sv_game.c
++++ b/src/server/sv_game.c
+@@ -36,0 +37 @@ If you have questions concerning this license or the applicable additional terms
++#include "sv_cod1_native_sound_bank.inc"
+@@ -512,0 +514,2 @@ int SV_GameSystemCalls( int *args ) {
++	case C1NS_SYSCALL:
++        return SV_Cod1NativeSoundIndex(VMA(1));
+@@ -1065 +1068 @@ static void SV_InitGameVM( qboolean restart ) {
+-	if (VM_Call(gvm, GAME_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t)) != COD1_STATE_ABI) {
++	if (VM_Call(gvm, GAME_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t)) != C1NS_GAME_ABI) {

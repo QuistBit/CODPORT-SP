@@ -1,0 +1,171 @@
+{
+  "experiment": "E0443",
+  "candidate": "E0442",
+  "source_count": 1912,
+  "tree": {
+    "bytes": 243001,
+    "sha256": "73dbc9545ae7a6e6cd878efebef6f3e75ea3aa5c2673cab01f5b1abd5998c5a1"
+  },
+  "sources": {
+    "src/game/g_cod1_player_lifetime.inc": {
+      "raw": {
+        "bytes": 19580,
+        "sha256": "9b809cf3ad522f6dc5e0a16b0c551ed0620e2362e141d295eb8038cc69418794"
+      },
+      "locations": {
+        "307": "r->link.accumulated",
+        "380": "r->link.mode=t.mode",
+        "385": "memcpy(ps->origin"
+      }
+    },
+    "src/game/q_shared.h": {
+      "raw": {
+        "bytes": 53437,
+        "sha256": "991e73c353c217d50c00a00ebb4ac82aec22e5782bd5b4cf272e113f9c0a0f36"
+      },
+      "locations": {
+        "1107": "struct playerState_s",
+        "1109": "pm_type",
+        "1128": "delta_angles",
+        "1268": "cod1EyeHeight",
+        "1279": "playerState_t;"
+      }
+    },
+    "src/game/bg_public.h": {
+      "raw": {
+        "bytes": 53157,
+        "sha256": "a01f023e2ed2e9d60ea3ad06d020f9c40a8a6e6086f6483dca228bb18ef2733f"
+      },
+      "locations": {
+        "285": "PM_NORMAL,",
+        "286": "PM_NOCLIP,",
+        "288": "PM_DEAD,",
+        "290": "PM_INTERMISSION"
+      }
+    },
+    "src/game/bg_pmove.c": {
+      "raw": {
+        "bytes": 137010,
+        "sha256": "03ae36bf64389fc7572446c7c794125c688995fbabf84c6b51f5077b5f67e3af"
+      },
+      "locations": {
+        "4594": "PM_NOCLIP",
+        "4604": "PM_INTERMISSION"
+      }
+    },
+    "src/server/sv_snapshot.c": {
+      "raw": {
+        "bytes": 28425,
+        "sha256": "325bb9f4bed9d6ce5a17a8d7eac1f04ab5d07ac6c1238b17937780c3ccd60614"
+      },
+      "locations": {
+        "199": "&oldframe->ps",
+        "201": "NULL, &frame->ps",
+        "600": "frame->ps = *ps"
+      }
+    },
+    "src/qcommon/msg.c": {
+      "raw": {
+        "bytes": 75224,
+        "sha256": "00bc8cec4df50c24756b42543f665508e995b2579c80e7b0161f16f1b2275959"
+      },
+      "locations": {
+        "1622": "PSF( pm_type ), 8",
+        "1715": "PSF( cod1EyeHeight ), 0",
+        "1722": "cod1ViewHands",
+        "1731": "MSG_WriteDeltaPlayerstate",
+        "2056": "MSG_ReadDeltaPlayerstate"
+      }
+    },
+    "src/client/cl_parse.c": {
+      "raw": {
+        "bytes": 18428,
+        "sha256": "f9ba6c5fc6f2518e9a75a4b4db23e63e440a3abd3f0e79f98e8a8e9d80f66d56"
+      },
+      "locations": {
+        "271": "&old->ps",
+        "273": "NULL, &newSnap.ps"
+      }
+    },
+    "src/client/cl_cgame.c": {
+      "raw": {
+        "bytes": 44637,
+        "sha256": "221075d1cbe64182cb9d0e4adaec62b4e62f618ca212f771d51cde8feea2bb16"
+      },
+      "locations": {
+        "187": "snapshot->ps = clSnap->ps",
+        "757": "CG_GETSNAPSHOT",
+        "765": "CG_COD1_SETWEAPONANGLES",
+        "766": "cl.cgameCod1AimValid",
+        "771": "CG_SETUSERCMDVALUE"
+      }
+    },
+    "src/cgame/cg_public.h": {
+      "raw": {
+        "bytes": 9464,
+        "sha256": "f23f8bc8bd7ffa64350183c363a4b20dab4440485ef5d3405f122a5c0a55ae73"
+      },
+      "locations": {
+        "160": "CG_GETSNAPSHOT",
+        "220": "CG_COD1_SETWEAPONANGLES"
+      }
+    },
+    "src/cgame/cg_syscalls.c": {
+      "raw": {
+        "bytes": 23069,
+        "sha256": "d9a9036f58cf6801ca4ba8c4ea90a584c85deb0645cd5c1c387cfa9da1e38c91"
+      },
+      "locations": {
+        "451": "CG_SETUSERCMDVALUE",
+        "595": "CG_COD1_SETWEAPONANGLES"
+      }
+    },
+    "src/cgame/cg_predict.c": {
+      "raw": {
+        "bytes": 24790,
+        "sha256": "c07baa737d08ccb30dbf4a6b63851d42057c6d3dcad4a5e8319da5fc6e0bcbb3"
+      },
+      "locations": {
+        "255": "CG_InterpolatePlayerState",
+        "265": "cg.snap->ps",
+        "569": "CG_InterpolatePlayerState( qfalse",
+        "576": "CG_InterpolatePlayerState( qtrue",
+        "634": "cg.nextSnap->ps",
+        "637": "cg.snap->ps",
+        "779": "Pmove("
+      }
+    },
+    "src/cgame/cg_view.c": {
+      "raw": {
+        "bytes": 54922,
+        "sha256": "97531ccd76bb9c0c6ad6ac78d7734078f8061b84c682df3ba178a6f10b4fac46"
+      },
+      "locations": {
+        "749": "cod1EyeHeight",
+        "1250": "ps->viewangles"
+      }
+    },
+    "src/client/cl_input.c": {
+      "raw": {
+        "bytes": 30123,
+        "sha256": "b9b5559dad2d560b05b616094d0a0f93b6d5e0114a4079f4a2cc44d45eb66a28"
+      },
+      "locations": {
+        "613": "ANGLE2SHORT( cl.viewangles[i] )"
+      }
+    },
+    "src/game/g_save.c": {
+      "raw": {
+        "bytes": 61342,
+        "sha256": "65674329e56dcc344880650aa6b28fd5737ea9d5a8f9ac52d76e6855d1bf513c"
+      },
+      "locations": {
+        "651": "G_Save_Encode",
+        "705": "memcpy( client, &temp, size",
+        "1437": "sizeof( gclient_t )",
+        "1753": "size != sizeof( gclient_t )",
+        "1755": "layout mismatch"
+      }
+    }
+  }
+}

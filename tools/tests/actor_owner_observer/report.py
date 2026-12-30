@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analyze_server_ticks import read_interval
+from console_log import console_log_path
 
 HEADER, ITEM = struct.Struct("<Iiiiq"), struct.Struct("<qIii")
 
@@ -76,7 +77,7 @@ def check_route(log):
 
 
 def report(folder):
-    log_path = folder / "profile/main/rtcwconsole.log"
+    log_path = console_log_path(folder / "profile")
     log = log_path.read_bytes().decode("latin1")
     check_route(log)
     count, hz, spans, swaps = read_trace(folder / "timestamps.bin")

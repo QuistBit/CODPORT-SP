@@ -1,0 +1,164 @@
+{
+  "status": "PRIVATE_VARIABLE_FRAME_LEDGER_PASS",
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "9934b19b9a4aec1177df1ce4313f0937e988803827b6d8d8a2194f8400858fe7"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_runtime.h",
+      "sha256": "58dbda08e990952b615fc892fb92b65595205b67ab9a8c8bdc61e35c75362a76"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.h",
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_cache.inc",
+      "sha256": "67a6c20e9ca605ddb326c87ba2e849e358c4a4aae1cf31e9da47a757d9163b65"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_owned_wait_delivery.inc",
+      "sha256": "a96579977cad4fdb0612eee8c6bf0590980c6f8d0b62b3c3dc530953152abb99"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_owned_wait_delivery.inc",
+      "sha256": "9f5cd40acfd462422cd7d4e5cec15de61622c91a462ae2c908977f38ec573dc6"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "sha256": "15605c638bdca2ec463b7350f06e136b4aedeb4593c80bad2aceb1df17d6c07a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_time_root.inc",
+      "sha256": "2002ba0bb07fc994a4d0237093a9662934c69386c708729c4be37f4ac4f4eaf2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_collect.inc",
+      "sha256": "7fe61ffd10b4e94653d21f9f65a338c616b3b6e959cfbc2b44c2fe3f04d7bd0b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+      "sha256": "67f51b92f8d68522e8af49b8a80d03532abf21ae8fea2c150661067b3223fc05"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_placed_cohort.inc",
+      "sha256": "6f2e199cfd3dd3978ac3ec5de65057d295e05d7f84cf615cf148ec4c49c0a7c6"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "archive_cost_test.c",
+      "sha256": "9cab75d862e9f24a5a570755cebc8b8fcbd95fd149b2e59dee2940818871d5da"
+    },
+    {
+      "path": "array_archive_test.c",
+      "sha256": "3d250cca9226798ec4761e006e15f169b9d0426776847a08c32970146e863024"
+    },
+    {
+      "path": "compare_fixed_variable.py",
+      "sha256": "c40c69d8a80f4d8f44f5c03feb54825ce0d6af518361acbbdf1767a839f8a43a"
+    },
+    {
+      "path": "event_archive_test.c",
+      "sha256": "c34ede97b70af192a4d8b94c2925c61e0187933e46e1db64a48fd5fe77a0f492"
+    },
+    {
+      "path": "game_event_adapter.c",
+      "sha256": "13a792b9f53f36fabc1ea8d05949b98d5edc7aab839cb98e6287b07c27295ca7"
+    },
+    {
+      "path": "game_event_bridge.in.c",
+      "sha256": "33f5f98a346aed1cc0cf8e310847ed2b4803ac92b4f78295b970c07ecb591754"
+    },
+    {
+      "path": "owned_event_test.c",
+      "sha256": "32208bd41ec92ba88b7c459b4b6b1bd96e625dd0895e198874b333252b75f911"
+    },
+    {
+      "path": "prepared_event_test.c",
+      "sha256": "788177c934c5b48d85d1364f4664fb134c9c18f8680f2e783aa2fde5f9caf0e8"
+    },
+    {
+      "path": "run_archive_cost.py",
+      "sha256": "70165b09a820c1cfb70f605048ea727b8b6f1ab459349009b3ef84d496b941f3"
+    },
+    {
+      "path": "run_array_archive.py",
+      "sha256": "65db7a1350273ddc45f7bead72f0e022d2a7285a188c2c9af6c324ffd69f9e74"
+    },
+    {
+      "path": "run_event_archive.py",
+      "sha256": "0d4f7863e46da984fcfd9be09321fe07c18254ac2d195d80da9460bcce4ec22a"
+    },
+    {
+      "path": "run_owned_event.py",
+      "sha256": "472645308fc3d071a08a574eddc3638b77b730760db4ccd03e2e4e7793f9c2ef"
+    },
+    {
+      "path": "run_prepared_event.py",
+      "sha256": "8cc7b3aa25486bfcca8990970ff8fbeb7246922d58ec8c4ed16edab460c28d6d"
+    },
+    {
+      "path": "run_stack_wait_archive.py",
+      "sha256": "506d6bdd9130090f3a2405ab5841b6dc561bcef3262a5da47bdceae10a8ae982"
+    },
+    {
+      "path": "run_timed_regression.py",
+      "sha256": "bf905c49e0e2b349acc5228a9e982f55e4860ac12c50edd4e00088f1b844802c"
+    },
+    {
+      "path": "stack_wait_archive_test.c",
+      "sha256": "6ab649ce50397faa6eb7658c799607ff9d6a757f53f3a534f5b017acb986f1d2"
+    },
+    {
+      "path": "timed_regression_test.c",
+      "sha256": "a3226f739ea29fd931fd00eb157414516fdc9118f61bf1ed823e23f23e2d179d"
+    }
+  ],
+  "prior_owner_proofs": [
+    {
+      "path": "../iteration-0276/FRAME_LEDGER_OWNER_CONTRACT.json",
+      "sha256": "192d69f92948168177a91308cf99cd2dab9fafb6ff8d07854458881ce01d53fe"
+    },
+    {
+      "path": "../iteration-0275/OWNED_EVENT_OWNER_CONTRACT.json",
+      "sha256": "ac88dda05fa132194642f8d907e7b9beecd228e85d6bd45aa9a38a1d71a78dd5"
+    },
+    {
+      "path": "../iteration-0241/README.md",
+      "sha256": "a4fb7becc13d526af3d3c786a47e7d3eaa733caecdedb1f1ff86a8ec6134c76c"
+    }
+  ],
+  "representation": "One calloc: same metadata prefix168 + actual depth*StackArchiveFrame32 + actual count*StackValue32 on x86. Each record interleaves original StackFrame with independent allocation/fn/compact-local seal. _Alignas(StackValue) makes record and following cells suitably aligned; no interior pointers, packing or reduced MAX_FRAMES16.",
+  "validation": "Depth1..MAX_FRAMES/count>=0 and checked multiply/add before allocation. Canonical exact bytes and held0..count before GC/current-owner/restore traversal. Archive dimensions are immutable constructor-owned data, not a raw loaded format; release derives cells from its own depth, not the retired Task.",
+  "identity": "Original Task membership/birth/Frame sequence/actual local pointer and allocation, full Value identities and Frame PCs remain. Mutable Frame locals never flattened/copied into archive. Root/READY/insertion/registration/receipt and C-result/borrow fences unchanged.",
+  "lifetime": "Validate all cells before allocation; retain/link/pin only after successful capture. Rollback clears only actually held cells and one free. Restore stages fresh StackTask plus cells before commit and then retires archive. Retired Task depth0 does not change archive cell geometry. Full-allocation overlap remains private; no raw SAVE activation.",
+  "checks": "Owned actual public plan/cache/cohort/constructor, prepared lexical scope, ordinary inline event/real GAME clip providers, timed wait/GC/COW, raw capture/privacy/shape/stale/OOM, real retired-Task dual archives sole array roots/remap/reference counts2->1->0. New layout probes adapt only private accesses/allocation fault targeting.",
+  "ABI": "Only one private .inc; Runtime/StackTask/StackValue/Value/public headers/providers/exports unchanged. Private archive header/layout changed; it is not a disk ABI.",
+  "limits": "Authored map77/actor/certificates and existing GAME clip component do not establish full GAME/ENGINE Actor/native heap/Training/SAVE. ASan instruments VM/Session/authored host, not original machine code or reused GAME object bodies. Default queues remain off; R188/R237 and R203 checks retained."
+}

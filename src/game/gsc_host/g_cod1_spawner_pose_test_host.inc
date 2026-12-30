@@ -57,5 +57,10 @@ static int GscTestSpawnerSetOrigin(void *user,const GscEntityRef *ref,
 static const GscEntityControlHost *GscTestSpawnerPoseControlHost(void) {
     static GscEntityControlHost host;
     host=*G_Cod1SpawnerPoseControlHost();host.setorigin=GscTestSpawnerSetOrigin;
+#ifdef GSC_ENTITY_CONTROL_ORIGIN_FIELD
+    /* The R210 observer only accepts a verified spawner. Both forms
+     * use its same native pose update and must cross this observer. */
+    if(host.setorigin_field)host.setorigin_field=GscTestSpawnerSetOrigin;
+#endif
     return &host;
 }

@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "experiment": "E0054",
+  "iteration": "0052",
+  "source_parent": "1790fe6333e92673a0091f055d00e25c4430bc9e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "saved_utc": "2026-12-04T10:48:33.976780+00:00",
+  "decision": "PARTIAL_ACCEPTED_MESA_CONTEXT_AND_PORT_MENU_RETAIL_CRASH_RETAINED",
+  "package_manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\mesa-wgl-x86-manifest.json",
+    "bytes": 1707,
+    "sha256": "79da3ad4ebd498b14d47aeeecaa81fd3867b558be5fd0b5e14959fc783d872ff"
+  },
+  "launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 29160,
+    "sha256": "186f704c0b11d2ce77517d61d679047050e24db3040cb3d79ac8de29cfc33cd3"
+  },
+  "actual_GL_facts": {
+    "original": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "port": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ]
+  },
+  "original": {
+    "owner": {
+      "pid": 13644,
+      "creation_filetime": 134408542717859058,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0054-original-mesa-menu\\runtime\\CoDSP.exe"
+    },
+    "required_features_refusal_cleared": true,
+    "menu_acceptance": false,
+    "process": {
+      "exit_code": 3765269347,
+      "owned_child_reaped": true,
+      "terminated": false,
+      "wall_seconds": 13.06897579994984,
+      "user_cpu_seconds": 1.25,
+      "kernel_cpu_seconds": 2.15625,
+      "cpu_seconds": 3.40625,
+      "peak_working_set_bytes": 82616320,
+      "peak_pagefile_bytes": 203509760
+    },
+    "crash_code": "0xE06D7363",
+    "natural_exit_not_watchdog": true,
+    "crash_audit": "mesa-original-crash-audit.json",
+    "fault_origin": "Unknown; event KERNELBASE RaiseException is not throwing-caller proof."
+  },
+  "port": {
+    "owner": {
+      "pid": 13672,
+      "creation_filetime": 134408544018067406,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0054-port-mesa-menu\\runtime\\WolfSP.exe"
+    },
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 170.5571445999667,
+      "user_cpu_seconds": 358.890625,
+      "kernel_cpu_seconds": 26.015625,
+      "cpu_seconds": 384.90625,
+      "peak_working_set_bytes": 157618176,
+      "peak_pagefile_bytes": 429486080
+    },
+    "termination_reason": "owned supervisor request",
+    "visual_acceptance": "Actual foreground main menu rendered through private Mesa, no map or gameplay acceptance.",
+    "window_id": 3343766,
+    "title": "Call of Duty",
+    "capture_sequence": [
+      "First returned game window was recreated; selection refreshed from actual inventory.",
+      "First image was occluded by an unrelated foreground browser and was not accepted.",
+      "Explicit activation followed by fresh capture showed full actual game main menu.",
+      "One Down key followed by fresh capture: no visible selection/page change.",
+      "Two separate observed clicks at435,253 with refresh after each: pointer moved onto NewGame, no difficulty/page transition."
+    ],
+    "input_key_actions": 1,
+    "input_click_actions": 2,
+    "input_delivery_or_reproducibility_accepted": false,
+    "manual_assistance": "No manual help reported in this iteration; image/action observations do not prove deterministic input."
+  },
+  "display": {
+    "session_id": 2,
+    "WTSConnectState_at_start": 0,
+    "name": "WTSActive",
+    "new_captures_succeeded": true,
+    "future_state_requires_readback": true
+  },
+  "checks": {
+    "package_actual_size_sha_match_published": true,
+    "selected_PE32_pair_and_dependency_metadata": "mesa-package-inspection.json",
+    "plans_environment_pin_and_feature_guard_validation": "mesa-runtime-validation.json",
+    "both_processes_reaped": true,
+    "original_archives_runtime_Steam_Mesa_unchanged": true,
+    "production_source_unchanged": true,
+    "production_compile": "Not repeated: unchanged src, exact E0050 build used.",
+    "performance_claim": false,
+    "campaign_claim": false
+  },
+  "rejected_scope": "Current Mesa retail menu/startup acceptance rejected; optional app-local setup retained for bounded diagnostics and accepted port menu. Default/system driver unchanged.",
+  "next_step": "NCR-014: bounded own-process second-chance exception/params + private minidump/thread stack for one unchanged retail Mesa replay; identify throwing caller without binary/feature patches. CDB/dump absent in checked locations; use existing Windows APIs or official debugger. Preserve port input delivery investigation independently."
+}

@@ -1,0 +1,47 @@
+{
+  "parent": "e59b09d0d286fc2b1bba7d1ff5c653b96d5448d1",
+  "base_candidate_tree": "d399c30828b5d1bcd8246405acb46573c041ad51",
+  "base_candidate_src_tree": "e927f125fa955258a227d9ba540a9c9f2fda896f",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "8407541d151b0c5e7f62cb3976d4696fcc697849da1249e15d32cbce86a45b05"
+    },
+    {
+      "path": "src/client/snd_cod1_native_spatial.h",
+      "sha256": null
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Original native3D scalar distance envelope and source-volume parameter stage replaces RTCW panning/127 normalization at actual native AL start/refresh/output. Current unit class mix and port Euclidean distance input qualified separately; original CRT sqrt, class automation, 2D/base law and wet/EAL still pending. OFF ENGINE review patch; no broader admission.",
+  "candidate_tree": "5df3cd2029dae93a92698d1c2d90a53194f52089",
+  "candidate_src_tree": "9a7d7765c16fa1dbd5a076cf6673da094dd030a2",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "44d237c6069e8a060194900e2c2910528d7b4926c9a2aa0620fd9071bf47c03e",
+      "proposal_git_blob_sha256": "59d954e9b5443d1270d1a91f8acc4036b93c94b15b56a9496d9c2c4781e9f218",
+      "normalized_sha256": "59d954e9b5443d1270d1a91f8acc4036b93c94b15b56a9496d9c2c4781e9f218"
+    },
+    {
+      "path": "src/client/snd_cod1_native_spatial.h",
+      "proposal_sha256": "d2e81c65f6471590c297a5830ac2166b032529fd7ad02ee047ccdcac79c553d9",
+      "proposal_git_blob_sha256": "36aafc28401cc60f427dc90b73c514b9ad098b93ced5555f4c293c01f2b3fc40",
+      "normalized_sha256": "36aafc28401cc60f427dc90b73c514b9ad098b93ced5555f4c293c01f2b3fc40"
+    }
+  ],
+  "patch_sha256": "98c6ee39de7914ccae5822c670c865d7ad476f12bc30bd81e18a1d9b0580f0b4",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

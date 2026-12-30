@@ -22,6 +22,8 @@ typedef struct {
  GscEntityRef lastMGGun;uint64_t detachedMGIdentity;
  c1atl14Node_t *nodes;C1GANotifyState *notify;C1GANameEntry *names;uint32_t lookCells[16];
 } C1GARecord;
+#include "g_cod1_actor_pose_read.h"
+#include "g_cod1_actor_phase_command.h"
 #include "g_cod1_actor_notify_names.inc"
 static int ActorJumperTreeLeaf(const C1GARecord*,unsigned);
 static int ActorLocomotionTarget(unsigned);
@@ -43,6 +45,7 @@ static int ActorFaceLeafIndex(unsigned);
 static const c1ar14Root_t*ActorFaceRoot(unsigned);
 static const c1ab14Clip_t*ActorFaceBody(unsigned);
 static int ActorFaceFrameCanMutate(const C1GARecord*,int,int);
+static int ActorFaceFrameClosure(const C1GARecord*);
 static int ActorRunnerFaceOwner(const C1GARecord*);
 #include "g_cod1_actor_clone_storage45.h"
 static int ActorGenericNamedActive(const C1GARecord*);
@@ -63,7 +66,7 @@ static c1aut14Bank_t cod1GenericUnmountedBank;
 #define cod1GenericLookBank (cod1GenericUnmountedBank.look)
 static uint64_t cod1GenericLookEpoch,cod1GenericLookBusy,cod1GenericLookRevision;
 struct C1ActorXAnimCommand;
-static struct {int busy,cancelled;void *stage;size_t bytes;void *notifyStage;size_t notifyBytes;void *nameStage;size_t nameBytes;struct C1ActorXAnimCommand *command,*commandGuard;} cod1GenericOperation;
+static struct {int busy,cancelled;void *stage;size_t bytes;void *notifyStage;size_t notifyBytes;void *nameStage;size_t nameBytes;struct C1ActorXAnimCommand *command,*commandGuard;void *proposalStage;size_t proposalBytes;} cod1GenericOperation;
 #include "g_cod1_actor_xanim.inc"
 static int ActorOrdinaryClockOwner(const C1GARecord*);
 static int ActorLocomotionCommandClosure(const C1GARecord*,C1ActorXAnimCommand*);
@@ -111,7 +114,7 @@ static int ActorGenericClipRanges(const void *p,size_t n,TurretClipExtent *exten
  return 0;
 }
 static int ActorGenericPrivate(const void *p,size_t n) {
- unsigned i;if(ActorXAnimCommandPrivate(cod1GenericOperation.commandGuard,p,n)||ActorLocomotionPrivate(p,n)||ActorOverlap(p,n,actorGenericEmptyName,sizeof(actorGenericEmptyName))||ActorFacePrivate(p,n)||ActorOverlap(p,n,actorClonePool,sizeof(actorClonePool)))return 1;
+ unsigned i;if(ActorOverlap(p,n,cod1GenericOperation.proposalStage,cod1GenericOperation.proposalBytes)||ActorXAnimCommandPrivate(cod1GenericOperation.commandGuard,p,n)||ActorLocomotionPrivate(p,n)||ActorOverlap(p,n,actorGenericEmptyName,sizeof(actorGenericEmptyName))||ActorFacePrivate(p,n)||ActorOverlap(p,n,actorClonePool,sizeof(actorClonePool)))return 1;
  for(i=0;i<2;i++)if(actorClonePool[i].nodes &&
    (ActorOverlap(p,n,actorClonePool[i].nodes,C1GA_COUNT*sizeof(c1atl14Node_t))||
     ActorOverlap(p,n,actorClonePool[i].names,C1GA_COUNT*sizeof(C1GANameEntry))||ActorOverlap(p,n,actorClonePool[i].notify,sizeof(C1GANotifyState))))return 1;
@@ -406,13 +409,19 @@ static int ActorXAnimFinishSpecialized(C1ActorXAnimCommand *edit,int faceRequest
  * Publication and MG tree synchronization are added by the concrete caller.
  * Until then this transaction refuses changes to mapped MG nodes rather than
  * creating an independent animation authority. */
+static int ActorLookStateOnlyProposal(int(*)(C1GARecord*,void*),void*);
+static int ActorLookNodeCommandProposal(int(*)(C1GARecord*,void*),void*);
+static int ActorLookCommandPreservesNamed(const C1GARecord*,const C1GARecord*);
 static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,uint64_t catalog,int now,
  const void *borrowed,size_t bytes,char *error,size_t cap,int (*current)(void*),void *ctx,
- int (*mutate)(C1GARecord*,void*),void *user) {
+ int (*mutate)(C1GARecord*,void*),void *user,int vmAnimationCommand) {
  cod1ActorLease_t lease,after;C1GARecord stage,*old=NULL;GscEntityRef owner;
  C1ActorXAnimCommand command={0};int mutationOk;const char *compatReason=NULL;
  cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
- void *copy=NULL;uint64_t revision=0,epoch;int ok=0;
+ void *copy=NULL;uint64_t revision=0,epoch;int ok=0,lookState=0,phaseCommand=0,lookNodes=0;C1ActorPhaseCommand phaseOwner;
+ /* Callers grant the script command class only after choosing its source
+  * and mutator. The existing row receipt and provider closure still decide
+  * whether this transaction can edit before the selected clock runs. */
  unsigned i,t,j,map[2][25];float dt;C1TRecord *gun=NULL;c1att14Tree_t mgBefore[2],mgAfter[2];int selected=-1,haveMG=0,gunClock=0,faceRequested=mutate==ActorFaceMutate||mutate==ActorScriptedMutate;
  if(!ref||!runtime||!catalog||!current||!mutate||now!=level.time||now<0||!borrowed||!bytes||
     cod1GenericOperation.busy||!ActorGoalBuffers(borrowed,bytes,NULL,0,error,cap)||
@@ -425,7 +434,7 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
  actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));if(!actorCopy||!entityCopy){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
  memcpy(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy));memcpy(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy));
  if(current(ctx)!=1||memcmp(ref,&owner,sizeof(owner))||memcmp(copy,borrowed,bytes)||
-    memcmp(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||memcmp(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
+    !R242ExactATRBytesEqual(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||!R242ExactATRBytesEqual(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
     cod1GenericOperation.cancelled||epoch!=cod1GenericEpoch){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
  old=&cod1GenericActors[lease.actorIndex];revision=old->revision;
  if(old->used&&(memcmp(&old->lease,&lease,sizeof(lease))||old->runtime!=runtime||old->catalog!=catalog)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
@@ -443,6 +452,7 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
   if((ordinary||specialized||face)&&!x)goto done;
   if(x && x->commandBaseValid && x->closureBaseValid && ActorXAnimCommandNamesCurrent(old)){
    command.specialized=specialized||face;command.faceProvider=face;
+   if(face)command.owner=x; /* Reuse the exact tree checked above. */
    if(revision==UINT64_MAX || !ActorFaceFrameCanMutate(old,faceRequested,0))goto done;
    command.source=old;command.stage=old;command.direct=1;cod1GenericOperation.command=cod1GenericOperation.commandGuard=&command;
    mutationOk=mutate(old,user);cod1GenericOperation.command=NULL;
@@ -453,10 +463,36 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
  if(cod1NativeAnimEnabled && g_debugMove.integer>1 && (mutate==ActorGenericMutate||mutate==ActorScriptedMutate))
   compatReason=!old->used?"initial":gun?"mounted":old->detachedMG?"detached":old->tick!=now?"advance":
    !ActorOrdinaryClockOwner(old)?"specialized":"unindexed receipts";
- if(old->used){if(!ActorGenericClone(&stage,old)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}}
+ if(old->used&&(old->tick==now||(old->tick<now&&ActorFaceClockSelected(lease.actorIndex)))&&!gun&&!old->detachedMG&&ActorLookStateOnlyProposal(mutate,user)){if(!old->nodes||!old->notify||!old->names||old->notify->nameCount>C1GA_COUNT){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}stage=*old;lookState=1;}else if(old->used){if(!ActorGenericClone(&stage,old)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}}
  else if(!ActorGenericFresh(&stage,&lease,runtime,catalog,now)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
- cod1GenericOperation.stage=stage.nodes;cod1GenericOperation.bytes=C1GA_COUNT*sizeof(*stage.nodes);cod1GenericOperation.notifyStage=stage.notify;cod1GenericOperation.notifyBytes=sizeof(*stage.notify);cod1GenericOperation.nameStage=stage.names;cod1GenericOperation.nameBytes=C1GA_COUNT*sizeof(*stage.names);
+ cod1GenericOperation.stage=stage.nodes;cod1GenericOperation.bytes=C1GA_COUNT*sizeof(*stage.nodes);cod1GenericOperation.notifyStage=stage.notify;cod1GenericOperation.notifyBytes=sizeof(*stage.notify);cod1GenericOperation.nameStage=stage.names;cod1GenericOperation.nameBytes=C1GA_COUNT*sizeof(*stage.names);if(lookState){cod1GenericOperation.proposalStage=&stage;cod1GenericOperation.proposalBytes=sizeof(stage);}
  if(stage.tick>now||stage.revision==UINT64_MAX||(now!=stage.tick&&ActorGenericNamedPending(&stage))){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
+ /* The native trigger/current VM phase precedes actor animation preparation.
+  * Target/limits may update Look parameters there, leaving both clocks,
+  * weights, phases and pending notifications with their selected phase owner.
+  * All normal owner/current fences and the final face-owner check still run. */
+ if(lookState&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)){
+  if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user))goto done;
+  goto currentFence;
+ }
+ /* The current VM may issue a typed animation command before the selected actor
+  * clock runs. Authorize its unpublished stage explicitly; do not copy old
+  * phases, advance weights/cursors, or acquire the dedicated clock here. */
+  /* The operation changes a private command stage, not elapsed clock time.
+   * Authenticate the prior owner first and the prospective clock closure after
+   * mutation, instead of guessing that closure from the old active methods. */
+  lookNodes=ActorLookNodeCommandProposal(mutate,user);
+  if(old->used&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)&&!gun&&!stage.detachedMG&&
+     (vmAnimationCommand||lookNodes)){
+  if(!ActorPhaseCommandBegin(old,now,&phaseOwner))goto done;
+  phaseCommand=1;cod1GenericOperation.proposalStage=&phaseOwner;cod1GenericOperation.proposalBytes=sizeof(phaseOwner);
+  if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user)||
+     !C1AGT14_Valid(cod1GenericDefinitions,stage.nodes,C1GA_COUNT)||
+     !ActorGenericActiveAssets(&stage,0,0,map,NULL,epoch,NULL)||
+     (vmAnimationCommand&&!ActorFaceFrameClosure(&stage))||
+     (lookNodes&&!ActorLookCommandPreservesNamed(old,&stage)))goto done;
+  goto currentFence;
+ }
  /* The selected phase owner prepares this row exactly once before callbacks.
   * A lazy legacy command must not advance it or replace that original order. */
  if(ActorFaceClockSelected(lease.actorIndex)&&stage.tick!=now){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
@@ -516,11 +552,13 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
   if(error&&cap)snprintf(error,cap,"generic active animation resource");goto done;
  }
 currentFence:
+ if(phaseCommand&&!ActorPhaseCommandCurrent(old,now,&phaseOwner))goto done;
  if(cod1GenericOperation.cancelled||epoch!=cod1GenericEpoch||!cod1EntityReady||level.spawning||level.restarted||
     current(ctx)!=1||memcmp(copy,borrowed,bytes)||memcmp(ref,&owner,sizeof(owner))||
     !ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
-    memcmp(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||memcmp(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
+    !R242ExactATRBytesEqual(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||!R242ExactATRBytesEqual(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
     cod1GenericOperation.cancelled||old->revision!=revision){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
+ if(phaseCommand&&!ActorPhaseCommandCurrent(old,now,&phaseOwner))goto done;
  if(command.direct){
   if(!ActorFaceFrameCanMutate(old,faceRequested,0))goto done;
   for(t=0;t<2;t++)for(j=0;j<25;j++){
@@ -541,9 +579,9 @@ currentFence:
  }
  if(!ActorFaceFrameCanMutate(&stage,faceRequested,1)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
  if(!ActorXAnimCommitCommand(&command)){if(error&&cap)snprintf(error,cap,"generic command revision");goto done;}
- stage.revision++;ActorGenericFreeOwned(old);*old=stage;stage.nodes=NULL;stage.notify=NULL;stage.names=NULL;ok=1;
+ if(lookState){memcpy(old->lookCells,stage.lookCells,64);++old->revision;ok=1;}else{stage.revision++;ActorGenericFreeOwned(old);*old=stage;stage.nodes=NULL;stage.notify=NULL;stage.names=NULL;ok=1;}
  if(compatReason)G_Printf("[XAnim GSC] compatibility owner=%u tick=%d method=%u reason=%s\n",owner.slot,now,((GscActorAnimationRequest*)user)->method,compatReason);
-done:cod1GenericOperation.command=cod1GenericOperation.commandGuard=NULL;C1XAnimDiscard(&command.tx);ActorGenericFreeOwned(&stage);free(copy);free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
+done:cod1GenericOperation.command=cod1GenericOperation.commandGuard=NULL;C1XAnimDiscard(&command.tx);if(lookState){stage.nodes=NULL;stage.notify=NULL;stage.names=NULL;}ActorGenericFreeOwned(&stage);free(copy);free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.proposalStage=NULL;cod1GenericOperation.proposalBytes=0;cod1GenericOperation.busy=0;return ok;
 }
 static int ActorGenericTransaction(const GscEntityRef*ref,uint64_t runtime,uint64_t catalog,int now,
  const void*borrowed,size_t bytes,char*error,size_t cap,int(*current)(void*),void*ctx,
@@ -552,7 +590,7 @@ static int ActorGenericTransaction(const GscEntityRef*ref,uint64_t runtime,uint6
  owned=ActorControllerGenericSourceEnter(ref,runtime,catalog,now,borrowed,bytes,current,ctx,user,kind);
  if(owned<0){if(error&&cap)snprintf(error,cap,"source command entry");return 0;}if(!owned&&!ActorControllerForeignMutationAllowed()){if(error&&cap)snprintf(error,cap,"foreign mutation");return 0;}
  ok=ActorGenericTransactionCore(ref,runtime,catalog,now,borrowed,bytes,error,cap,
-   owned?ActorControllerGenericSourceCurrent:current,owned?ActorControllerGenericSourceContext():ctx,mutate,user);
+   owned?ActorControllerGenericSourceCurrent:current,owned?ActorControllerGenericSourceContext():ctx,mutate,user,user&&kind!=0);
  return ActorControllerGenericSourceFinish(owned,ok);
 }
 static int ActorGenericBinding(const GscAnimationLengthRequest *a,uint64_t runtime) {
@@ -613,16 +651,19 @@ static int ActorIndependentIdleLook(const C1GARecord *stage,const GscActorAnimat
  return 1;
 }
 static int MoodyStopped(const C1GARecord*);
-/* ENGINE100 with preallocated nodes: a direct knob clears sibling
- * goals and may copy a sync clock. Named animation state outside those
- * subtrees is independent. Validate every named ancestor after the real
- * operation; the surrounding transaction discards the clone on any change.
+/* ENGINE100/101 with preallocated nodes: knob commands clear sibling goals
+ * and may copy a sync clock. An ancestor knob writes below its exclusive stop.
+ * Named animation state outside those subtrees is independent. Validate every
+ * named ancestor after the real operation; the surrounding transaction
+ * discards the clone on any change.
  * No actor name, Training step, or animation-name exception is involved. */
 static int ActorIndependentNamedKnob(C1GARecord *stage,const GscActorAnimationRequest *q){
  unsigned n=q->animation[0].ordinal,root,sync,i,p;float f[3];
+ int all=q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;
  c1atl14Node_t *before;int ok=0;
- if(q->method!=GSC_ACTOR_ANIMATION_KNOB||!n||n>=C1GA_COUNT||ActorGenericNamedPending(stage))return 0;
- root=cod1GenericDefinitions[n].parent;
+ if((!all&&q->method!=GSC_ACTOR_ANIMATION_KNOB)||!n||n>=C1GA_COUNT||ActorGenericNamedPending(stage))return 0;
+ if(all){if(!ActorGenericBinding(q->animation+1,q->runtime_identity))return 0;root=q->animation[1].ordinal;}
+ else root=cod1GenericDefinitions[n].parent;
  sync=n;while(sync&&(!cod1GenericDefinitions[sync].children||!(cod1GenericDefinitions[sync].flags&4)))sync=cod1GenericDefinitions[sync].parent;
  for(i=0;i<C1GA_COUNT;i++)if(stage->notify->flags[i].token){
   if(C1AGT14_Descendant(cod1GenericDefinitions,i,root)||
@@ -630,7 +671,8 @@ static int ActorIndependentNamedKnob(C1GARecord *stage,const GscActorAnimationRe
  }
  before=malloc(C1GA_COUNT*sizeof(*before));if(!before)return 0;
  memcpy(before,stage->nodes,C1GA_COUNT*sizeof(*before));memcpy(f,q->scalar_bits,12);
- if(!C1AKA14_Select(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,root,f[0],f[1],f[2],0))goto done;
+ if(all){if(!C1AKR14_Select(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,root,f[0],f[1],f[2],q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART))goto done;}
+ else if(!C1AKA14_Select(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,root,f[0],f[1],f[2],0))goto done;
  for(i=0;i<C1GA_COUNT;i++)if(stage->notify->flags[i].token){
   for(p=i;;p=cod1GenericDefinitions[p].parent){
    if(memcmp(before+p,stage->nodes+p,sizeof(*before)))goto done;
@@ -643,7 +685,9 @@ done:free(before);return ok;
 
 /* ENGINE109 on preallocated nodes. A named animation does not lock a
  * disjoint branch: execute the original setter on the transaction clone and
- * require every named node and ancestor to remain byte-identical. The caller
+ * require every named node and ancestor to remain byte-identical, except a
+ * duration-only retime of the requested unnotified ancestor. This cannot
+ * change its current/goal weight, rate, phase or cycles. The caller
  * still owns the real tree, resources, frame and source receipt. No actor-name
  * or script-phase exception is needed for an independent body/eye write. */
 static int ActorIndependentNamedSet(C1GARecord *stage,const GscActorAnimationRequest *q){
@@ -654,7 +698,12 @@ static int ActorIndependentNamedSet(C1GARecord *stage,const GscActorAnimationReq
  if(!C1AGT14_SetAnim(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,f[0],f[1],f[2],0))goto done;
  for(i=0;i<C1GA_COUNT;i++)if(stage->notify->flags[i].token){
   for(p=i;;p=cod1GenericDefinitions[p].parent){
-   if(memcmp(before+p,stage->nodes+p,sizeof(*before)))goto done;
+   if(memcmp(before+p,stage->nodes+p,sizeof(*before))){
+    c1atl14Node_t retimed=before[p];
+    if(p!=n||stage->notify->flags[n].token||!cod1GenericDefinitions[n].children)goto done;
+    retimed.remaining=stage->nodes[p].remaining;
+    if(memcmp(&retimed,stage->nodes+p,sizeof(retimed)))goto done;
+   }
    if(!p)break;
   }
  }
@@ -675,7 +724,8 @@ static int ActorGenericMutate(C1GARecord *stage,void *user) {
  if(ActorGenericNamedActive(stage)&&q->method==GSC_ACTOR_ANIMATION_SET)return ActorIndependentNamedSet(stage,q);
  if(ActorGenericNamedActive(stage)&&!ActorIndependentIdleLook(stage,q)){
   G_Printf("[376 generic named] method=%u node=%u name=%s\n",q->method,n,cod1GenericNames[n].name);
-  return q->method==GSC_ACTOR_ANIMATION_KNOB?ActorIndependentNamedKnob(stage,q):0;
+  return (q->method==GSC_ACTOR_ANIMATION_KNOB||q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
+    q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)?ActorIndependentNamedKnob(stage,q):0;
  }
  if(q->method==GSC_ACTOR_ANIMATION_SET)return C1AGT14_SetAnim(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,f[0],f[1],f[2],0);
  if(q->method==GSC_ACTOR_ANIMATION_KNOB && n)

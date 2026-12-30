@@ -1,0 +1,128 @@
+{
+  "parent": "9c250dc2608b506c6dc94782609916c2df3d9137",
+  "source_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "configuration": "MSVC 14.52.37025 x86, configured GAME, configured individual ENGINE TUs",
+  "engine_units": 3,
+  "engine_warnings": 0,
+  "game_units": 60,
+  "game_warnings": 2090,
+  "game_c4013_warnings": 0,
+  "engine_dependencies": {
+    "project_count": 100,
+    "toolchain_count": 111,
+    "project_file_sha256_index": {
+      "bytes": 14226,
+      "sha256": "68333f7b6eb8c72e848d2db29a8993d5a3133bfe98b854914cb228d56c539a13"
+    },
+    "direct_project_inputs": {
+      "candidate-src/src/game/cod1_dobj_physical_pose.h": {
+        "bytes": 813,
+        "sha256": "e572799caaa7b7b3431222f3ba61d38e96e1231728ad2afa7000dc53c5dccc2d"
+      },
+      "candidate-src/src/server/sv_cod1_dobj_pose.h": {
+        "bytes": 291,
+        "sha256": "8238b623b46b577ab2be9f72f13e1574f10eb83a346c1669caf3b0059161da36"
+      },
+      "candidate-src/src/server/sv_game.c": {
+        "bytes": 38669,
+        "sha256": "85ae67563bbc38c3abe8238a7d471f4ddc463a6d85782c578ec71e6b339939f5"
+      },
+      "candidate-src/src/server/sv_main.c": {
+        "bytes": 33613,
+        "sha256": "45f417b95c6625bb01c352e15e4f40622460f6c6643a933c6b999ca217d9dfa1"
+      },
+      "engine-541a/src/game/cod1_dobj_physical_pose.h": {
+        "bytes": 813,
+        "sha256": "e572799caaa7b7b3431222f3ba61d38e96e1231728ad2afa7000dc53c5dccc2d"
+      },
+      "engine-541a/src/server/sv_cod1_dobj_pose.h": {
+        "bytes": 291,
+        "sha256": "8238b623b46b577ab2be9f72f13e1574f10eb83a346c1669caf3b0059161da36"
+      },
+      "engine-541a/src/server/sv_cod1_dobj_pose.inc": {
+        "bytes": 5618,
+        "sha256": "7fa1b08f96b4e2a2cb1d4e0e8a3cf9090b350afd7e4986e9900d50939bb2cb3e"
+      },
+      "engine-541a/src/server/sv_world.c": {
+        "bytes": 23015,
+        "sha256": "8dfe9c1bb49bd4b6bc68c5311cb0d367b4045bcf16ea53656b33a1e491eda2d1"
+      }
+    }
+  },
+  "game_dependencies": {
+    "project_count": 1006,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 160971,
+      "sha256": "2e85178c56d364135a13cb31c2b755c6a8012903aed8beec2a41d3311944f62b"
+    },
+    "direct_project_inputs": {
+      "game-final/obj/inputs/src/game/cod1_dobj_physical_pose.h": {
+        "bytes": 813,
+        "sha256": "e572799caaa7b7b3431222f3ba61d38e96e1231728ad2afa7000dc53c5dccc2d"
+      },
+      "game-final/obj/inputs/src/game/g_main.c": {
+        "bytes": 80074,
+        "sha256": "8185e0066cf19d4bc3606ad66f7534f88130947ad555bb57d36bb4495011c532"
+      },
+      "game-final/obj/inputs/src/game/g_syscalls.c": {
+        "bytes": 34499,
+        "sha256": "0a5a39ea94f53f3140a6bde5071dc71c601102a699a75d22e8dd867f02a3e929"
+      },
+      "game-final/obj/inputs/src/game/gsc_host/g_cod1_actor_group_bones.inc": {
+        "bytes": 5639,
+        "sha256": "4d722d89dca1ea372f0369c933b2b61a169f1e9d35c2b0fc43119cc8e5520a90"
+      },
+      "game-final/obj/inputs/src/game/gsc_host/g_cod1_actor_physical_dobj_pose.inc": {
+        "bytes": 4324,
+        "sha256": "230f283628e2775075a12350e0ee562386d819cbc2ffe26581cc8bf0be434871"
+      },
+      "game-final/obj/inputs/src/qcommon/cod1_actor_dobj_pose14.h": {
+        "bytes": 4767,
+        "sha256": "a62484051049155c62340425b47aca594704033c4e7b5c9e212ee70cd01d184d"
+      }
+    }
+  },
+  "raw_binary_sha256": {
+    "dobj_pose_abi_probe.exe": {
+      "bytes": 135680,
+      "sha256": "06e6b5a62db7b84ba8bd7621cbce64ab2ea6d3ebbe60442207345270bdf32fd2"
+    },
+    "dobj_pose_bridge_probe.exe": {
+      "bytes": 139776,
+      "sha256": "c4f38d34bfac3f52e6a8733b7e9b12349a060797f62e053021ffdaf3428a545d"
+    },
+    "dobj_pose_bridge_probe_asan.exe": {
+      "bytes": 468480,
+      "sha256": "04293a2d5714718a741f01ebfa710d73e78790efa9b4a729ecbda3de67d820d6"
+    },
+    "game-bone-cases/asan/actor-bone-provider.exe": {
+      "bytes": 298496,
+      "sha256": "747124d778404d0df785c95208b295e601868eee39d1cd7f1b843e26c54b24f8"
+    },
+    "game-bone-cases/plain/actor-bone-provider.exe": {
+      "bytes": 191488,
+      "sha256": "af66b4eeee225f0607a3007983d1a304de10bce5ad0ba0b871da107b28957353"
+    },
+    "game-final/bin/qagamex86.dll": {
+      "bytes": 4082176,
+      "sha256": "bfda11eb6fb9d7e3505a8460b63fce4b7daa838087f1a896150bdf1761bbfbcf"
+    },
+    "sv_game.obj": {
+      "bytes": 41773,
+      "sha256": "b4eff8dfef3765d86c646dd33e85ad1af30221dce6abd4b8e405fb3708767071"
+    },
+    "sv_main.obj": {
+      "bytes": 44442,
+      "sha256": "251c0deb8c5512504316d6070278702aed0c36e603cd127d1ca7a2d55d853347"
+    },
+    "sv_world.obj": {
+      "bytes": 158986,
+      "sha256": "c6af759b9dcc94467b14200e937f9c82d8110a887db3ecedbf005194d8af6afc"
+    }
+  },
+  "patch_sequence_files_verified": 28,
+  "game_runs": 0,
+  "performance_timing": false
+}

@@ -1,0 +1,35 @@
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index ff040d51092b556160b8cbadd2d45f7024d2002a..83eed12b5f452172963872530761e0fc9b611660 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -458,8 +458,8 @@ void Com_ParseCommandLine( char *commandLine ) {
+ ===================
+ Com_SafeMode
+ 
+-Check for "safe" on the command line, which will
+-skip loading of wolfconfig.cfg
++Consume the first "safe" or "cvar_restart" command-line request.
++Startup appends safemode.cfg; filesystem restart keeps its own skip gate.
+ ===================
+ */
+ qboolean Com_SafeMode( void ) {
+@@ -2127,13 +2127,15 @@ void Com_Init( char *commandLine ) {
+ 
+ 	Cbuf_AddText( "exec language.cfg\n" ); //----(SA)	added
+ 
+-	// skip the q3config.cfg if "safe" is on the command line
+-	if ( !Com_SafeMode() ) {
+-		C1_QueueUserConfig();
+-	}
++	C1_QueueUserConfig();
+ 
+ 	Cbuf_AddText( "exec autoexec.cfg\n" );
+ 
++	// Native startup applies safe defaults after the user's configuration.
++	if ( Com_SafeMode() ) {
++		Cbuf_AddText( "exec safemode.cfg\n" );
++	}
++
+ 	Cbuf_Execute();
+ 
+ 	// override anything from the config files with command line args

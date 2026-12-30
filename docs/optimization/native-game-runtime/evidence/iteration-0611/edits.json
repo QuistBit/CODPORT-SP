@@ -1,0 +1,108 @@
+{
+ "new": [
+  "src/game/cod1_gsc/gsc_vm_map_update.inc",
+  "src/game/cod1_gsc/gsc_session_map_update.inc",
+  "src/game/gsc_host/g_cod1_map_controller_update.inc",
+  "src/game/gsc_host/g_cod1_actor_map_update.inc"
+ ],
+ "edits": {
+  "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": [
+   [
+    " Task*running;uint64_t runningSerial;int runningFunction;",
+    " Task*running;uint64_t runningSerial;int runningFunction;\n R243ControllerMainOwner*updating;R243ControllerMainOwner updateSeal;"
+   ],
+   [
+    "#include \"gsc_vm_map_step.inc\"",
+    "#include \"gsc_vm_map_step.inc\"\n#include \"gsc_vm_map_update.inc\""
+   ],
+   [
+    " error[0]=0;frontier=-1;\n if(l->host.normal_update(l->host.user,&l->q,&frontier,error,sizeof(error),r243_controller_current,l)!=1||",
+    " error[0]=0;frontier=-1;\n if(r->map_actor_animations_enabled){\n  capture->updating=owner;memcpy(&capture->updateSeal,owner,sizeof(*owner));\n }\n i=l->host.normal_update(l->host.user,&l->q,&frontier,error,sizeof(error),r243_controller_current,l);\n if(r->map_actor_animations_enabled){\n  if(capture->updating!=owner||memcmp(owner,&capture->updateSeal,sizeof(*owner)))i=0;\n  capture->updating=NULL;\n }\n if(i!=1||"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_session_r243_controller.inc": [
+   [
+    "static int session_controller_update(void*user,",
+    "#include \"gsc_session_map_update.inc\"\nstatic int session_controller_update(void*user,"
+   ],
+   [
+    " ok=l.host.normal_update(l.host.user,&q,&frontier,error,cap,session_controller_current,&l);",
+    " if(l.mapped){\n  if(sessionMapUpdate||sessionMapUpdateToken==UINTPTR_MAX||l.taken)return 0;\n  ++sessionMapUpdateToken;sessionMapUpdate=&l;\n  ok=l.host.normal_update(l.host.user,&q,&frontier,error,cap,session_map_update_current,(void*)sessionMapUpdateToken);\n  sessionMapUpdate=NULL;\n  if(!l.taken)ok=0;\n }else ok=l.host.normal_update(l.host.user,&q,&frontier,error,cap,session_controller_current,&l);"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_map_controller_select.inc": [
+   [
+    "#include \"g_cod1_map_controller_step.inc\"",
+    "#include \"g_cod1_map_controller_step.inc\"\n#include \"g_cod1_map_controller_update.inc\""
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_placed_init.inc": [
+   [
+    "#include \"g_cod1_actor_map_select.inc\"",
+    "#include \"g_cod1_actor_map_select.inc\"\n#include \"g_cod1_actor_map_update.inc\""
+   ],
+   [
+    " if(o->kind==C1CTRL_SELECT)return ActorMapSelectGrant(o,0);",
+    " if(o->kind==C1CTRL_SELECT)return ActorMapSelectGrant(o,0);\n if(o->kind==C1CTRL_UPDATE)return ActorMapUpdateGrant(o,0);"
+   ],
+   [
+    "static int ActorControllerMapFrame(const C1FaceFrameCall*c){",
+    "static int ActorControllerMapFrame(const C1FaceFrameCall*c){\n if(cod1ControllerOperation.kind==C1CTRL_UPDATE)return ActorMapUpdateFrame(c);"
+   ],
+   [
+    "  !r->notify->nameCount&&!r->notify->serial&&o->treeOwnerIdentity&&",
+    "  ActorMapRecordRegistration(o,r)&&o->treeOwnerIdentity&&"
+   ],
+   [
+    " if((o->kind!=C1CTRL_INIT&&o->kind!=C1CTRL_SELECT)||",
+    " if((o->kind!=C1CTRL_INIT&&o->kind!=C1CTRL_SELECT&&o->kind!=C1CTRL_UPDATE)||"
+   ],
+   [
+    " if(o->kind==C1CTRL_SELECT){\n  m->source=o->lease.entity;",
+    " if(o->kind==C1CTRL_SELECT||o->kind==C1CTRL_UPDATE){\n  m->source=o->lease.entity;"
+   ],
+   [
+    " if(o->kind==C1CTRL_SELECT&&!ActorMapSelectGrant(o,1))return 0;",
+    " if(o->kind==C1CTRL_SELECT&&!ActorMapSelectGrant(o,1))return 0;\n if(o->kind==C1CTRL_UPDATE&&(!ActorMapUpdateGrant(o,1)||!o->recordPointerBefore||\n    o->recordBefore.updated>=o->now))return 0;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_scripted_record.inc": [
+   [
+    "static int ActorNormalUpdateScope(const C1NormalUpdate*u){",
+    "static int ActorRecordUpdateSample(unsigned,unsigned,const c1atl14Node_t*,c1arc14Result_t*);\nstatic int ActorNormalUpdateScope(const C1NormalUpdate*u){"
+   ],
+   [
+    "!ActorNormalLeafSample(clip,next.clipNative,c->tree->nodes+clip,&sample)",
+    "!ActorRecordUpdateSample(clip,next.clipNative,c->tree->nodes+clip,&sample)"
+   ],
+   [
+    "   if(!ActorFaceFrameStage(c)||!C1AGT14_SetAnim(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,clip,1,.2f,1,0))goto done;",
+    "   if(cod1GenericMapOwner.program)goto done; /* Requires joint retirement of the sparse registration. */\n   if(!ActorFaceFrameStage(c)||!C1AGT14_SetAnim(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,clip,1,.2f,1,0))goto done;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": [
+   [
+    "!ActorNormalLeafSample(clip,n->clipNative,e->generic.nodes+clip,&sample)",
+    "!ActorRecordUpdateSample(clip,n->clipNative,e->generic.nodes+clip,&sample)"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_clock.inc": [
+   [
+    "    if(!o)return ActorMapStepCallBound(c);",
+    "    if(!o)return ActorMapStepCallBound(c)||ActorMapUpdateBound(c);"
+   ],
+   [
+    "    if(!cod1MapActorCall)return ActorMapStepFrame(c);",
+    "    if(!cod1MapActorCall)return ActorMapStepFrame(c)||ActorMapUpdateFrame(c);"
+   ],
+   [
+    "    if(cod1MapActorCall?!ActorMapClockOwner(cod1MapActorCall):!ActorMapStepOwner(&cod1ControllerAnimation))return 0;",
+    "    if(cod1MapActorCall){if(!ActorMapClockOwner(cod1MapActorCall))return 0;}\n    else if(cod1ControllerAnimation.busy){if(!ActorMapStepOwner(&cod1ControllerAnimation))return 0;}\n    else if(!ActorMapUpdateBound(c)||!ActorControllerScope(&cod1ControllerOperation))return 0;"
+   ],
+   [
+    "    else cod1ControllerAnimation.map.before=x->tree;",
+    "    else if(cod1ControllerAnimation.busy)cod1ControllerAnimation.map.before=x->tree;\n    else if(memcmp(&cod1ControllerOperation.map.tree,&x->tree,sizeof(x->tree)))return 0;"
+   ]
+  ]
+ }
+}

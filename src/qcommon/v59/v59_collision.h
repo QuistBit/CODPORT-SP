@@ -32,8 +32,15 @@ V59_API void v59_context_free(v59_context *);
  * rotated model, or special engine handle 510 yet. Returns 0 or -1. */
 V59_API int v59_query(v59_context *,const float start[3],const float end[3],
     const float mins[3],const float maxs[3],uint32_t mask,int model,float fraction);
-/* Bounded moving box: exact brush planes; overlapping surface geometry
- * remains unavailable (-2), never approximated by a capsule or triangle soup. */
+/* Stationary capsule, already transformed into the space of a brush-only
+ * inline model. halfAxis is the signed center-to-cap vector from ENGINE.
+ * Pass the radius and halfheight computed by 41D3B0 before recentering.
+ * No generalization to moving queries or terrain. */
+V59_API int v59_inline_capsule_position(v59_context *,const float center[3],
+    const float mins[3],const float maxs[3],const float halfAxis[3],
+    float radius,float halfheight,uint32_t mask,int model);
+/* Moving box against brushes, curve facets and terrain. Zero-length
+ * sweeps and points remain outside this entry point (-2). */
 V59_API int v59_query_box(v59_context *,const float start[3],const float end[3],
  const float mins[3],const float maxs[3],uint32_t mask,int model,float fraction);
 /* Exact point-in-brush contents from the native leaf brush references (world)

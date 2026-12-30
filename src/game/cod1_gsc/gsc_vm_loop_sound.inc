@@ -49,13 +49,26 @@ static int loop_sound_invoke(GscRuntime *r,const Value *receiver,int descriptor,
   return rfail(r,line,"loop sound callback reentered");
  memset(&c,0,sizeof(c));c.r=r;c.host=r->loop_sound;c.request.owner=receiver->entity;
  c.request.stop=descriptor==ENTITY_METHOD_STOPLOOPSOUND;
+ c.request.set_blend=descriptor==ENTITY_METHOD_SETSOUNDBLEND;
  r->entity_method_busy=1;finished=entity_method_finish(r,&c.request.owner,line);
  if(finished<0){r->entity_method_busy=0;return finished==-2;}
  if(!c.request.stop){
   if(argc<1||!args||args[0].kind!=V_STRING||!memchr(args[0].str,0,sizeof(args[0].str))){
-   r->entity_method_busy=0;return rfail(r,line,"playLoopSound GetString0 requires plain string");
+   r->entity_method_busy=0;return rfail(r,line,"loop sound GetString0 requires plain string");
   }
   memcpy(c.request.alias,args[0].str,sizeof(c.request.alias));
+ }
+ if(c.request.set_blend){
+  /* GAME 38180 takes GetString(0), GetString(1), GetFloat(2).
+   * Extra operands have already been evaluated. The host checks type 8. */
+  if(argc<3||args[1].kind!=V_STRING||!memchr(args[1].str,0,sizeof(args[1].str))){
+   r->entity_method_busy=0;return rfail(r,line,"setSoundBlend requires two aliases and a fraction");
+  }
+  memcpy(c.request.second,args[1].str,sizeof(c.request.second));
+  if(!scalar_float(r,&args[2],line,&c.request.fraction)){r->entity_method_busy=0;return 0;}
+  if(c.request.fraction<0||c.request.fraction>1){
+   r->entity_method_busy=0;return rfail(r,line,"setSoundBlend fraction outside [0,1]");
+  }
  }
  c.request.runtime=r->array_token;c.request.operation=loopSoundToken+1;
  c.sealed=c.request;c.task=r->executing_task;

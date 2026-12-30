@@ -1,0 +1,23 @@
+{
+  "iteration": 183,
+  "experiment": "E0185",
+  "source_commit": "34f3d38d7a46fb948ba5db35820b27e065f53186",
+  "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "archive": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+  "archive_bytes": 1905690,
+  "archive_sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd",
+  "module": {
+    "name": "bin/qagamex86.dll",
+    "bytes": 4055552,
+    "sha256": "5657a841b38f136adb6a5b8375779a007a007d0ecfd49e9191c0b6530e669844"
+  },
+  "CRC_and_payload_verified": true,
+  "commercial_assets_included": false,
+  "source_url": "https://github.com/QuistBit/CODPORT-SP/tree/34f3d38d7a46fb948ba5db35820b27e065f53186",
+  "qualification": "COMPONENT_ACCEPTED_PENDING_ACTUAL_USER_SCRIPTED_CALL",
+  "HTTP_GET_hash_verified": true,
+  "independent_external_reachability_verified": false,
+  "expires_utc": "2026-12-08T22:25:07.664811+00:00",
+  "launch": "Replace bin/qagamex86.dll in existing full package; launch existing WolfSP.exe directly through Proton; no PowerShell/BAT",
+  "diagnostic_arguments": "+set logfile 2 +set g_cod1FrameProfile 1"
+}

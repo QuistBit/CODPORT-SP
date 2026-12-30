@@ -1,0 +1,95 @@
+{
+  "iteration": 135,
+  "experiment": "E0137",
+  "parent": "f05e6bfe15be14b758af15bac9ab1ebd5119e80d",
+  "production_src": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+  "review_candidate_src": "3e524a647da3ffe4f4772eef713de99ff3915dc7",
+  "production_changes": false,
+  "status": "QUALIFIED_BOUNDED_ORIGINAL_CLOCK_DURATION_AND_NEW_USER_FAILURE",
+  "probe": {
+    "status": "passed",
+    "source_sha256": "cff9848f27e5431f323ee625599ab3563b44858c5fa07ca3f993fbce25580355",
+    "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+    "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/W4",
+          "/O2",
+          "/Oy-",
+          "/MT",
+          "/std:c11",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0135\\native_clock_duration_probe.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4\\probe.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4\\",
+          "/link",
+          "/BASE:0x10000000",
+          "/DYNAMICBASE:NO",
+          "/FIXED"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 90,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.5898491999832913,
+        "user_cpu_seconds": 1.0,
+        "kernel_cpu_seconds": 0.28125,
+        "cpu_seconds": 1.28125,
+        "peak_working_set_bytes": 29589504,
+        "peak_pagefile_bytes": 22286336,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4\\compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4\\compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4\\probe.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 90,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.1797854999313131,
+        "user_cpu_seconds": 0.0,
+        "kernel_cpu_seconds": 0.125,
+        "cpu_seconds": 0.125,
+        "peak_working_set_bytes": 28876800,
+        "peak_pagefile_bytes": 22917120,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4\\run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0135\\native-final4\\run.stderr.log"
+      }
+    ],
+    "output": "CLOCK lazy_base=1000 now=5 delta=5 calls=2\nCLOCK retained_base=1000 now=15 delta=10 calls=1\nCLOCK uint32_wrap now=16 delta=32 calls=1\nWAV bytes=137 rate=11025 bits=8 channels=1 source_samples=137 block_align=1 frames=137\nWAV bytes=238 rate=22050 bits=8 channels=1 source_samples=238 block_align=1 frames=238\nWAV bytes=339 rate=44100 bits=8 channels=1 source_samples=339 block_align=1 frames=339\nWAV bytes=274 rate=11025 bits=8 channels=2 source_samples=274 block_align=2 frames=137\nWAV bytes=476 rate=22050 bits=8 channels=2 source_samples=476 block_align=2 frames=238\nWAV bytes=678 rate=44100 bits=8 channels=2 source_samples=678 block_align=2 frames=339\nWAV bytes=274 rate=11025 bits=16 channels=1 source_samples=137 block_align=2 frames=137\nWAV bytes=476 rate=22050 bits=16 channels=1 source_samples=238 block_align=2 frames=238\nWAV bytes=678 rate=44100 bits=16 channels=1 source_samples=339 block_align=2 frames=339\nWAV bytes=548 rate=11025 bits=16 channels=2 source_samples=274 block_align=4 frames=137\nWAV bytes=952 rate=22050 bits=16 channels=2 source_samples=476 block_align=4 frames=238\nWAV bytes=1356 rate=44100 bits=16 channels=2 source_samples=678 block_align=4 frames=339\nDURATION cw=007f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=007f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=0\nDURATION cw=007f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=2\nDURATION cw=007f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=007f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=1\nDURATION cw=007f samples=16777217 rate=44100 factor_case=5 float_bits=478149eb int=66196\nDURATION cw=007f samples=12345 rate=8000 factor_case=6 float_bits=44c11562 int=1545\nDURATION cw=047f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=047f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=0\nDURATION cw=047f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=2\nDURATION cw=047f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=047f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=0\nDURATION cw=047f samples=16777217 rate=44100 factor_case=5 float_bits=478149ea int=66195\nDURATION cw=047f samples=12345 rate=8000 factor_case=6 float_bits=44c11561 int=1544\nDURATION cw=087f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=1\nDURATION cw=087f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=1\nDURATION cw=087f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=3\nDURATION cw=087f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=501\nDURATION cw=087f samples=4294968 rate=1000 factor_case=4 float_bits=3f343959 int=1\nDURATION cw=087f samples=16777217 rate=44100 factor_case=5 float_bits=478149eb int=66196\nDURATION cw=087f samples=12345 rate=8000 factor_case=6 float_bits=44c11563 int=1545\nDURATION cw=0c7f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=0c7f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=0\nDURATION cw=0c7f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=2\nDURATION cw=0c7f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=0c7f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=0\nDURATION cw=0c7f samples=16777217 rate=44100 factor_case=5 float_bits=478149ea int=66195\nDURATION cw=0c7f samples=12345 rate=8000 factor_case=6 float_bits=44c11561 int=1544\nDURATION cw=027f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=027f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=1\nDURATION cw=027f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=3\nDURATION cw=027f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=027f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=1\nDURATION cw=027f samples=16777217 rate=44100 factor_case=5 float_bits=478149eb int=66196\nDURATION cw=027f samples=12345 rate=8000 factor_case=6 float_bits=44c11562 int=1545\nDURATION cw=067f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=067f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=0\nDURATION cw=067f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=2\nDURATION cw=067f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=067f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=0\nDURATION cw=067f samples=16777217 rate=44100 factor_case=5 float_bits=478149ea int=66195\nDURATION cw=067f samples=12345 rate=8000 factor_case=6 float_bits=44c11561 int=1544\nDURATION cw=0a7f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=1\nDURATION cw=0a7f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=1\nDURATION cw=0a7f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=3\nDURATION cw=0a7f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=501\nDURATION cw=0a7f samples=4294968 rate=1000 factor_case=4 float_bits=3f343959 int=1\nDURATION cw=0a7f samples=16777217 rate=44100 factor_case=5 float_bits=478149eb int=66196\nDURATION cw=0a7f samples=12345 rate=8000 factor_case=6 float_bits=44c11562 int=1545\nDURATION cw=0e7f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=0e7f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=0\nDURATION cw=0e7f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=2\nDURATION cw=0e7f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=0e7f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=0\nDURATION cw=0e7f samples=16777217 rate=44100 factor_case=5 float_bits=478149ea int=66195\nDURATION cw=0e7f samples=12345 rate=8000 factor_case=6 float_bits=44c11561 int=1544\nDURATION cw=037f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=037f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=1\nDURATION cw=037f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=3\nDURATION cw=037f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=037f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=1\nDURATION cw=037f samples=16777217 rate=44100 factor_case=5 float_bits=478149eb int=66196\nDURATION cw=037f samples=12345 rate=8000 factor_case=6 float_bits=44c11562 int=1545\nDURATION cw=077f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=077f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=0\nDURATION cw=077f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=2\nDURATION cw=077f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=077f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=0\nDURATION cw=077f samples=16777217 rate=44100 factor_case=5 float_bits=478149ea int=66195\nDURATION cw=077f samples=12345 rate=8000 factor_case=6 float_bits=44c11561 int=1544\nDURATION cw=0b7f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=1\nDURATION cw=0b7f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=1\nDURATION cw=0b7f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=3\nDURATION cw=0b7f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=501\nDURATION cw=0b7f samples=4294968 rate=1000 factor_case=4 float_bits=3f343959 int=1\nDURATION cw=0b7f samples=16777217 rate=44100 factor_case=5 float_bits=478149eb int=66196\nDURATION cw=0b7f samples=12345 rate=8000 factor_case=6 float_bits=44c11562 int=1545\nDURATION cw=0f7f samples=1 rate=4000 factor_case=0 float_bits=3e800000 int=0\nDURATION cw=0f7f samples=1 rate=2000 factor_case=1 float_bits=3f000000 int=0\nDURATION cw=0f7f samples=5 rate=2000 factor_case=2 float_bits=40200000 int=2\nDURATION cw=0f7f samples=22050 rate=44100 factor_case=3 float_bits=43fa0000 int=500\nDURATION cw=0f7f samples=4294968 rate=1000 factor_case=4 float_bits=3f343958 int=0\nDURATION cw=0f7f samples=16777217 rate=44100 factor_case=5 float_bits=478149ea int=66195\nDURATION cw=0f7f samples=12345 rate=8000 factor_case=6 float_bits=44c11561 int=1544\nPASS 3 original clock groups, 12 actual MSS WAV-info cases, 84 original duration cases, digest=8cfe6344c58296db\n"
+  },
+  "source_files": [
+    {
+      "path": "native_clock_duration_probe.c",
+      "sha256": "cff9848f27e5431f323ee625599ab3563b44858c5fa07ca3f993fbce25580355"
+    },
+    {
+      "path": "run_native_clock_duration.py",
+      "sha256": "e0cbc00918679fd7329e0efe4f62b71d4922d1f84017c96223ca7b0f422c5272"
+    }
+  ],
+  "compile": "Authored x86 oracle only; unchanged production4module build177.017s/ABI/results from E0136 reused. No new GAME build or user artifact.",
+  "ASan": "Original DLL/copied original spans not instrumented; no new whole GAME ASan claim.",
+  "performance": "Not measured. Probe CPU/wall/RSS are process bookkeeping, not server/audio performance.",
+  "limits": [
+    "Native caller CW not newly captured; preserve actual CW semantics, do not assume one mode.",
+    "Global8d443c multiplier binding, pause/resume deadline rebasing and2D MSS duration query still require their exact production boundary; this is bounded clock-prefix/3D-duration qualification.",
+    "Actual current entity/playback/native scene authority remains unimplemented; no resampled-length/caller-endstamp authority grant."
+  ],
+  "superseded": [
+    "Initial inline-asm line separation fixed.",
+    "Original fixed-address image mapping refused an occupied region in the owned probe process; replace it with ten validated data-operand relocations in private copied spans. No OS/session policy or foreign memory changed.",
+    "MSS stereo sample-count-as-frames assumption rejected by actual DLL output; final validation uses interleaved count and block alignment."
+  ],
+  "next_task": "NCR-200D3"
+}

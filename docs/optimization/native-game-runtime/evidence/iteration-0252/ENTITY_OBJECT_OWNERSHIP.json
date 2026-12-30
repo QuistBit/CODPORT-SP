@@ -1,0 +1,324 @@
+{
+  "schema": 1,
+  "iteration": 252,
+  "experiment": "E0254",
+  "source_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "source_image_base": "0x400000",
+  "source_image_bytes": 21393408,
+  "original_bytes_published": false,
+  "new_original_runs": 0,
+  "qualification": "Pinned static original ENGINE functions plus genuine production Session behavior; not a native full-heap/runtime equivalence test",
+  "reused_contracts": [
+    {
+      "path": "evidence/iteration-0078/original-world-object-contract.json",
+      "sha256": "673fd6e30084f862b500e386ae27bd1beb9d4a382cfca5ebce1ae38bfdcb717c"
+    },
+    {
+      "path": "evidence/iteration-0240/ARGUMENT_LIFETIME_CONTRACT.json",
+      "sha256": "b5722765469e2b59f36a54886ab3ffefed9ea12e7a05046ad918a05c13759740"
+    },
+    {
+      "path": "evidence/iteration-0241/NATIVE_ARCHIVE_CONTRACT.json",
+      "sha256": "468af6e39879d2273d1b682fe0987902f77a60adbbe019f7c942df5a7ea52e70"
+    }
+  ],
+  "new_functions": [
+    {
+      "role": "object_children_clear",
+      "address": "0x45e430",
+      "end_exclusive": "0x45e4cd",
+      "bytes": 157,
+      "sha256": "f5821abde899861318a58f40feadc027657a8354af39e3c1237292464fc387dd",
+      "direct_calls": [
+        {
+          "at": "0x45e462",
+          "target": "0045e2c0"
+        },
+        {
+          "at": "0x45e4bf",
+          "target": "0045ead0"
+        }
+      ],
+      "returns": [
+        "0x45e4cc"
+      ],
+      "jumps": [
+        {
+          "at": "0x45e497",
+          "target": "0045e4a0",
+          "indirect": false
+        }
+      ],
+      "conditional": [
+        {
+          "at": "0x45e45a",
+          "target": "0045e486"
+        },
+        {
+          "at": "0x45e484",
+          "target": "0045e460"
+        },
+        {
+          "at": "0x45e495",
+          "target": "0045e4c9"
+        },
+        {
+          "at": "0x45e4c7",
+          "target": "0045e4a0"
+        }
+      ],
+      "qualification": "static closed body only; no execution or heap initialization claimed"
+    },
+    {
+      "role": "object_row_allocate",
+      "address": "0x45e8b0",
+      "end_exclusive": "0x45e919",
+      "bytes": 105,
+      "sha256": "a6d5e0d92f9705252871ebea5e33502330013ec7720717a406a145e9b87e657f",
+      "direct_calls": [
+        {
+          "at": "0x45e8c2",
+          "target": "0046a9f0"
+        }
+      ],
+      "returns": [
+        "0x45e918"
+      ],
+      "jumps": [],
+      "conditional": [
+        {
+          "at": "0x45e8ba",
+          "target": "0045e8c8"
+        }
+      ],
+      "qualification": "static closed body only; no execution or heap initialization claimed"
+    },
+    {
+      "role": "object_row_recycle",
+      "address": "0x45e920",
+      "end_exclusive": "0x45e99f",
+      "bytes": 127,
+      "sha256": "401e2d4692de77f48af41252090f9bd46b64072521f536405b40f6225033bfc1",
+      "direct_calls": [],
+      "returns": [
+        "0x45e99e"
+      ],
+      "jumps": [],
+      "conditional": [],
+      "qualification": "static closed body only; no execution or heap initialization claimed"
+    },
+    {
+      "role": "object_release",
+      "address": "0x45eb70",
+      "end_exclusive": "0x45ebb3",
+      "bytes": 67,
+      "sha256": "69cbbba9358568583c06b80af0c35c6f3c9383e30ee102b54739be4441450280",
+      "direct_calls": [
+        {
+          "at": "0x45eb9d",
+          "target": "0045e430"
+        },
+        {
+          "at": "0x45eba3",
+          "target": "0045eb70"
+        }
+      ],
+      "returns": [
+        "0x45eb94"
+      ],
+      "jumps": [
+        {
+          "at": "0x45ebae",
+          "target": "0045e920",
+          "indirect": false
+        }
+      ],
+      "conditional": [
+        {
+          "at": "0x45eb88",
+          "target": "0045eb95"
+        }
+      ],
+      "qualification": "static closed body only; no execution or heap initialization claimed"
+    },
+    {
+      "role": "Value_retain_dispatch",
+      "address": "0x45ec70",
+      "end_exclusive": "0x45ecbc",
+      "bytes": 76,
+      "sha256": "4586a45fbea57b34ac56e59042acc2e74bc92b0baa767e58d7ff3894f128e8e1",
+      "direct_calls": [],
+      "returns": [
+        "0x45ec8d",
+        "0x45eca0",
+        "0x45ecbb"
+      ],
+      "jumps": [
+        {
+          "at": "0x45ec76",
+          "target": "[eax*4+0045ecbch]",
+          "indirect": true
+        }
+      ],
+      "conditional": [
+        {
+          "at": "0x45ec74",
+          "target": "0045ecbb"
+        },
+        {
+          "at": "0x45ecb5",
+          "target": "0045ecbb"
+        }
+      ],
+      "qualification": "static closed body only; no execution or heap initialization claimed"
+    },
+    {
+      "role": "Value_release_dispatch",
+      "address": "0x45ece0",
+      "end_exclusive": "0x45ecfd",
+      "bytes": 29,
+      "sha256": "684b3df5b8430cb4a8eddd16756104ced20314f2bb54c65702e4a8943b0e8d5b",
+      "direct_calls": [],
+      "returns": [
+        "0x45ecfc"
+      ],
+      "jumps": [
+        {
+          "at": "0x45ece6",
+          "target": "[eax*4+0045ed00h]",
+          "indirect": true
+        },
+        {
+          "at": "0x45eced",
+          "target": "0045eb70",
+          "indirect": false
+        },
+        {
+          "at": "0x45ecf2",
+          "target": "0045d530",
+          "indirect": false
+        },
+        {
+          "at": "0x45ecf7",
+          "target": "0045ec30",
+          "indirect": false
+        }
+      ],
+      "conditional": [
+        {
+          "at": "0x45ece4",
+          "target": "0045ecfc"
+        }
+      ],
+      "qualification": "static closed body only; no execution or heap initialization claimed"
+    }
+  ],
+  "dispatch_tables": [
+    {
+      "address": "0x45ecbc",
+      "bytes": 28,
+      "sha256": "5e51b60244238172db5a4a6b5e22c0be3aac2847bd50c733db4f1e7fc1ce3023",
+      "tag_to_target": {
+        "1": "0x45ec8e",
+        "2": "0x45ec8e",
+        "3": "0x45eca1",
+        "4": "0x45ecbb",
+        "5": "0x45ecbb",
+        "6": "0x45ecbb",
+        "7": "0x45ec7d"
+      }
+    },
+    {
+      "address": "0x45ed00",
+      "bytes": 28,
+      "sha256": "47c261748a926fa7c2e84f92cad3477e201e4677ec15cdee8d2fbae653d30641",
+      "tag_to_target": {
+        "1": "0x45ecf2",
+        "2": "0x45ecf2",
+        "3": "0x45ecf7",
+        "4": "0x45ecfc",
+        "5": "0x45ecfc",
+        "6": "0x45ecfc",
+        "7": "0x45eced"
+      }
+    }
+  ],
+  "object_contract": {
+    "Value_bytes": 8,
+    "object_Value_tag": 7,
+    "entity_number_bits": 16,
+    "cached_class_entity_directory": "0x13f9d58; E0078 lookup contract",
+    "variable_ID_directory": "0x968e68; 4-byte directory rows with 16-bit indices",
+    "variable_object_rows": "0x9a8e68; 12 bytes per row",
+    "object_row_refcount_offset": 0,
+    "object_row_metadata_offset": 4,
+    "entity_row_number_offset": 2,
+    "entity_row_metadata": "(class_number << 8) | 0x6d",
+    "Value_payload": "VM object ID, not native gentity pointer or epoch/slot/generation",
+    "add_entity_API21": "0x46a630 gets/creates cached object, publishes tag7 and increments row refword",
+    "generic_retain_tag7": "0x45ec7d increments the row refword; no Actor allocation validation in this closed branch",
+    "generic_release_tag7": "0x45eced tail-jumps 0x45eb70; positive refword decremented, zero case temporarily increments, clears children, recursively releases temporary ref, then recycles row",
+    "object_allocator_return": "0x45e8b0 returns an object-row ADDRESS; get/create derives the numeric ID by subtracting row base/dividing by12",
+    "object_recycle": "0x45e920 returns directory-linked row to the free list at0x9a8e70; no generation increment in this closed function",
+    "object_ref_is_not_Actor_allocation_pin": true,
+    "whole_object_graph_deletion_and_cached_directory_retirement_closed": false
+  },
+  "archive_contract": {
+    "reused": "0x467a20 capture / E0241",
+    "raw_cell_transfer": "Closed capture copies type+payload without a per-cell retain loop; root object increments and local owner retained. Existing ownership transfer, not proof raw port identity is strongly owned.",
+    "entire_native_archive_disposal_and_entity_invalidation_qualified": false
+  },
+  "port_contract": {
+    "entity_identity": "16-byte GscEntityRef {epoch64,slot32,generation32}",
+    "stack_make_read_copy_clear": "Entity copies embedded identity. Stack copy/clear retain/release strings only; no VM entity object record/reference counter.",
+    "entity_validation": "state_entity_live/entity_validate read host and task/map certificates; isdefined validates current epoch/slot/generation",
+    "actual_GAME_allocation": "G_Cod1EntityBorn increments generation, exhausts without wrapping; SameAllocation checks epoch/generation/inuse. Free retires Actor/native resources and guards death-before-free.",
+    "separate_owners": "Task retained_owner_refs/retained_archive_refs pin Task/local frames, not a held foreign entity object; Actor certificate is execution authority, not a universal object retain",
+    "current_archive": "V_ENTITY refused over the complete operand prefix before allocation; preserve this guard",
+    "production_inputs": [
+      {
+        "path": "src/game/cod1_gsc/gsc_fixture.h",
+        "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_stack_value.h",
+        "sha256": "e101b2b4f09ccfd05f7e3ec02ffeba5bc53de208847fd5cc9ae13ecbb86d87bc"
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_stack_value.inc",
+        "sha256": "a52986794ff09f5140916a0ae2d430387275b7c71ee2c7308ddef8fe377edf47"
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+        "sha256": "0379399e4d7d51800d812e013057a9428875cce5f1b7d267cc391aa67237d3a6"
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_vm_state.inc",
+        "sha256": "7c7a74f66040821c1156301f10f3a84515c1e056622babed18056f7b54ceb91a"
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_vm_entity_bridge.inc",
+        "sha256": "3ee63ba0da56f6cb0eacf688e7c2439ab55472658e94390ec05578657edee762"
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_vm_delete_transactions.inc",
+        "sha256": "de93123611ae315dec3bdf2e592c3822b4de18c0894f5348a7c52c148c1e1a31"
+      },
+      {
+        "path": "src/game/gsc_host/g_cod1_entity_host.c",
+        "sha256": "6f46a40aa7ffaee6bb65d791d05e47296141200704ad75be2e03f5deecf24e03"
+      },
+      {
+        "path": "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+        "sha256": "11f3eff15b65c89835fd68568ddc24c1a433e51c17c4be8f793f4dd75ef6b066"
+      }
+    ]
+  },
+  "accepted_decision": "Preserve V_ENTITY admission refusal; no mechanical type allowlist or fabricated strong Actor pin. Complete original entity invalidation/cache retirement/object last-release mapping next, then choose a real script-object lifetime or explicitly justified identity-only archive contract.",
+  "not_proved": [
+    "Native object ID reuse after entity deletion with another Value reference outstanding",
+    "Whether, when and how cached entity object detaches on actual GAME free/slot reuse",
+    "Native notify/endon/object-field cleanup for a detached referenced entity object",
+    "Port restore/delete/reuse equivalence for V_ENTITY archives; selected cases intentionally never create one"
+  ]
+}

@@ -1,0 +1,36 @@
+--- a/src/game/bg_cod1_posture_state.h
++++ b/src/game/bg_cod1_posture_state.h
+@@ -35,7 +35,13 @@
+  if(s->target==40)return s->down?CURVE(duck,p):CURVE(rise,p);
+  return CURVE(stand,p);
+ }
+-static int COD1_PostureTick(cod1PostureState_t*s,const cod1PostureInput_t*i){
++/* The x87 reversal path multiplies by a binary32 .01 before truncation.
++ * Pass the precision explicitly, without changing the thread control word. */
++static int CP_ReversalElapsed(int duration,int percent,int wide) {
++ if(wide)return (int)((double)duration*(double)percent*(double).01f);
++ return (int)CP_Mul(CP_Mul((float)duration,(float)percent),.01f);
++}
++static int COD1_PostureTickPrecision(cod1PostureState_t*s,const cod1PostureInput_t*i,int wide){
+  int p=0,dt;
+  if(s->offset!=0 || i->prone_time<=0 || i->rise_time<=0)return 0;
+  if(!s->desired || s->height==0){s->height=(float)s->desired;return 1;}
+@@ -59,7 +65,7 @@
+   if(s->down){if(s->target==60)s->target=40;else if(s->target==40)s->target=11;}
+   else {if(s->target==11)s->target=40;else if(s->target==40)s->target=60;}
+   if(p==100){s->height=(float)s->target;s->start=0;s->offset=0;return 1;}
+-  s->start=i->now-(int)CP_Mul(CP_Mul((float)CP_Duration(s,i),(float)p),.01f);
++  s->start=i->now-CP_ReversalElapsed(CP_Duration(s,i),p,wide);
+   s->offset=0;return 1;
+  }
+  if(s->height==(float)s->desired)return 1;
+@@ -70,5 +76,8 @@
+  return 1;
+ }
+-
++
++static int COD1_PostureTick(cod1PostureState_t*s,const cod1PostureInput_t*i){
++ return COD1_PostureTickPrecision(s,i,0);
++}
+ #undef CURVE
+ #endif

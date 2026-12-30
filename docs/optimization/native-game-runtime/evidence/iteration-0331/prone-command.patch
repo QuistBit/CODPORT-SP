@@ -1,0 +1,83 @@
+--- a/src/game/gsc_host/g_cod1_actor_active_prone.inc
++++ b/src/game/gsc_host/g_cod1_actor_active_prone.inc
+@@ -93,7 +93,9 @@
+  }
+  if(!ActorProneMath(&v,frame,&query)||(query&&!ActorProneGround(m,&v,query==2))||!ActorProneFence(m))goto done;
+  if(v.update||v.weightsChanged){
+-  if(!ActorGenericTransactionCore(&ref,v.q.runtime_identity,v.q.catalog_identity,now,borrowed,bytes,error,cap,ActorProneFence,m,ActorProneApply,&v))goto done;
++  /* ActorProneFrame uses the same mutator but belongs to the clock.
++   * Only a script command can use the previous-row admission. */
++  if(!ActorGenericTransactionCore(&ref,v.q.runtime_identity,v.q.catalog_identity,now,borrowed,bytes,error,cap,ActorProneFence,m,ActorProneApply,&v,!frame))goto done;
+  }else if(!ActorProneFence(m))goto done;
+  /* GenericCore closes all external callbacks before committing its tree.
+   * Publish the paired numeric state immediately, without a new callback. */
+--- a/src/game/gsc_host/g_cod1_actor_aim_at_pos.inc
++++ b/src/game/gsc_host/g_cod1_actor_aim_at_pos.inc
+@@ -46,7 +46,7 @@
+  if(c->sourceOwned){
+   if(!ActorControllerLookSourceMatch(c->source,c->bytes,c->current,c->ctx,q))return 0;
+   return ActorGenericTransactionCore(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,
+-   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m);
++   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m,0);
+  }
+  return ActorGenericTransaction(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,
+    c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m);
+--- a/src/game/gsc_host/g_cod1_actor_generic_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_generic_host.inc
+@@ -414,16 +414,14 @@
+ static int ActorLookCommandPreservesNamed(const C1GARecord*,const C1GARecord*);
+ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,uint64_t catalog,int now,
+  const void *borrowed,size_t bytes,char *error,size_t cap,int (*current)(void*),void *ctx,
+- int (*mutate)(C1GARecord*,void*),void *user) {
++ int (*mutate)(C1GARecord*,void*),void *user,int vmAnimationCommand) {
+  cod1ActorLease_t lease,after;C1GARecord stage,*old=NULL;GscEntityRef owner;
+  C1ActorXAnimCommand command={0};int mutationOk;const char *compatReason=NULL;
+  cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
+  void *copy=NULL;uint64_t revision=0,epoch;int ok=0,lookState=0,phaseCommand=0,lookNodes=0;C1ActorPhaseCommand phaseOwner;
+- /* These typed adapters own command semantics on an unpublished tree. Their
+-  * mutators validate methods/resources/registration; phase admission must not
+-  * maintain a second method list. Clock/pose/other mutators do not acquire this
+-  * operation class merely because they share the transaction implementation. */
+- const int animationCommand=user&&(mutate==ActorGenericMutate||mutate==ActorScriptedMutate||mutate==ActorFaceMutate);
++ /* Callers grant the script command class only after choosing its source
++  * and mutator. The existing row receipt and provider closure still decide
++  * whether this transaction can edit before the selected clock runs. */
+  unsigned i,t,j,map[2][25];float dt;C1TRecord *gun=NULL;c1att14Tree_t mgBefore[2],mgAfter[2];int selected=-1,haveMG=0,gunClock=0,faceRequested=mutate==ActorFaceMutate||mutate==ActorScriptedMutate;
+  if(!ref||!runtime||!catalog||!current||!mutate||now!=level.time||now<0||!borrowed||!bytes||
+     cod1GenericOperation.busy||!ActorGoalBuffers(borrowed,bytes,NULL,0,error,cap)||
+@@ -484,13 +482,13 @@
+    * mutation, instead of guessing that closure from the old active methods. */
+   lookNodes=ActorLookNodeCommandProposal(mutate,user);
+   if(old->used&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)&&!gun&&!stage.detachedMG&&
+-     (animationCommand||lookNodes)){
++     (vmAnimationCommand||lookNodes)){
+   if(!ActorPhaseCommandBegin(old,now,&phaseOwner))goto done;
+   phaseCommand=1;cod1GenericOperation.proposalStage=&phaseOwner;cod1GenericOperation.proposalBytes=sizeof(phaseOwner);
+   if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user)||
+      !C1AGT14_Valid(cod1GenericDefinitions,stage.nodes,C1GA_COUNT)||
+      !ActorGenericActiveAssets(&stage,0,0,map,NULL,epoch,NULL)||
+-     (animationCommand&&!ActorFaceFrameClosure(&stage))||
++     (vmAnimationCommand&&!ActorFaceFrameClosure(&stage))||
+      (lookNodes&&!ActorLookCommandPreservesNamed(old,&stage)))goto done;
+   goto currentFence;
+  }
+@@ -591,7 +589,7 @@
+  owned=ActorControllerGenericSourceEnter(ref,runtime,catalog,now,borrowed,bytes,current,ctx,user,kind);
+  if(owned<0){if(error&&cap)snprintf(error,cap,"source command entry");return 0;}if(!owned&&!ActorControllerForeignMutationAllowed()){if(error&&cap)snprintf(error,cap,"foreign mutation");return 0;}
+  ok=ActorGenericTransactionCore(ref,runtime,catalog,now,borrowed,bytes,error,cap,
+-   owned?ActorControllerGenericSourceCurrent:current,owned?ActorControllerGenericSourceContext():ctx,mutate,user);
++   owned?ActorControllerGenericSourceCurrent:current,owned?ActorControllerGenericSourceContext():ctx,mutate,user,user&&kind!=0);
+  return ActorControllerGenericSourceFinish(owned,ok);
+ }
+ static int ActorGenericBinding(const GscAnimationLengthRequest *a,uint64_t runtime) {
+--- a/src/game/gsc_host/g_cod1_actor_immediate_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_immediate_host.inc
+@@ -135,7 +135,7 @@
+  owned=ActorControllerGenericSourceEnter(&input->entity,q.runtime_identity,q.catalog_identity,q.now_ms,input,sizeof(*input),current,ctx,&q,5);
+  if(owned!=1)return 0;
+  ok=ActorGenericTransactionCore(&input->entity,q.runtime_identity,q.catalog_identity,q.now_ms,input,sizeof(*input),error,cap,
+-    ActorControllerGenericSourceCurrent,ActorControllerGenericSourceContext(),ActorGenericMutate,&q);
++    ActorControllerGenericSourceCurrent,ActorControllerGenericSourceContext(),ActorGenericMutate,&q,1);
+  return ActorControllerGenericSourceFinish(owned,ok);
+ }
+ static int ActorSourceAnimationInvoke(void*u,const GscActorAnimationRequest*q,char*error,size_t cap,int(*current)(void*),void*ctx){

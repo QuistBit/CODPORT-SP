@@ -68,7 +68,7 @@ def check(log):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("log", type=Path, help="Path to profile/main/rtcwconsole.log")
+    parser.add_argument("log", type=Path, help="Path to profile/main/console.log (legacy rtcwconsole.log also accepted)")
     args = parser.parse_args()
     try:
         print(check(args.log.read_text(encoding="latin1")))

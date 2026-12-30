@@ -1,0 +1,25 @@
+{
+  "parent": "0291e031b153eac14c52873532cf18f4f07cbd4b",
+  "source_before": "2344a0ea62df0f5380eea1a13ed756c43ab5587f",
+  "source_after": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "source_tree": "eae3d283a80e41ed020a26f7d65ca02c71caa087",
+  "game_after": "5a3c28f205e958dddf917448dc7931098454c76b",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "9934b19b9a4aec1177df1ce4313f0937e988803827b6d8d8a2194f8400858fe7",
+      "before_git_blob_sha256": "065e850d44948a47045feb10df27251224a415d63821f8f80e68f1dfbf00398f"
+    }
+  ],
+  "patch": {
+    "path": "variable-frame-ledger.patch",
+    "sha256": "123b50b0096b5c5e2def9357d04216c868868cc490861b1a9d620a229cba18b3"
+  },
+  "shared_interface_changed": false,
+  "public_ABI_changed": false,
+  "private_Runtime_layout_changed": false,
+  "private_archive_header_changed": true,
+  "private_archive_header_bytes_before": 680,
+  "private_archive_header_bytes_after": 168
+}

@@ -1,0 +1,416 @@
+{
+  "archives": {
+    "localized_english_pak0.pk3": {
+      "mtime_ns": 1795688411669781700,
+      "size": 167895169
+    },
+    "localized_english_pak1.pk3": {
+      "mtime_ns": 1795688411671759400,
+      "size": 126070475
+    },
+    "localized_english_pak2.pk3": {
+      "mtime_ns": 1795688508644747100,
+      "size": 17592
+    },
+    "localized_english_pak3.pk3": {
+      "mtime_ns": 1795688505083754600,
+      "size": 8501
+    },
+    "localized_english_pak5.pk3": {
+      "mtime_ns": 1795688505085853900,
+      "size": 9544
+    },
+    "pak0.pk3": {
+      "mtime_ns": 1795688411633396000,
+      "size": 164229067
+    },
+    "pak1.pk3": {
+      "mtime_ns": 1795688411635403000,
+      "size": 165964103
+    },
+    "pak2.pk3": {
+      "mtime_ns": 1795688411637399500,
+      "size": 165555454
+    },
+    "pak3.pk3": {
+      "mtime_ns": 1795688411639396000,
+      "size": 167888227
+    },
+    "pak4.pk3": {
+      "mtime_ns": 1795688411643030400,
+      "size": 167607183
+    },
+    "pak5.pk3": {
+      "mtime_ns": 1795688411644611700,
+      "size": 80540215
+    },
+    "pak6.pk3": {
+      "mtime_ns": 1795688411645640500,
+      "size": 613326
+    },
+    "pak8.pk3": {
+      "mtime_ns": 1795688411646160900,
+      "size": 1091088
+    },
+    "pak9.pk3": {
+      "mtime_ns": 1795688411646678200,
+      "size": 18971056
+    },
+    "paka.pk3": {
+      "mtime_ns": 1795688411648227200,
+      "size": 3101786
+    },
+    "pakb.pk3": {
+      "mtime_ns": 1795688411649229100,
+      "size": 5087181
+    }
+  },
+  "cpu": "AMD64 Family 15 Model 6 Stepping 1, AuthenticAMD",
+  "files": {
+    "WolfSP.exe": "2ee90aa6a158de9f6ef8616d29d3c9dfe218b9354a379dcaba65a1f8937e62af",
+    "cgamex86.dll": "224c09cc182ee660dd252ba9e2db9c4246bd31af3eee08ecace921b0e937115f",
+    "qagamex86.dll": "427edc2c60c51c688744343d156c9d2013d7856498cee27a019ce2fbb1007be9",
+    "uix86.dll": "721fb95aab94c75240e2b8af6bff615215ffbba8b615ccfa31fefeccd4cc3afa"
+  },
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "schema": "actor-matrix-v1",
+  "settings": {
+    "cap": 60,
+    "duration": 11000,
+    "profile": 0,
+    "resolution": [
+      960,
+      540
+    ],
+    "seed": 2003,
+    "software": true,
+    "warmup": 1000
+  },
+  "source": "bd71141f6bb1d70dd8337cf6f5313296ab8f5b55",
+  "trials": {
+    "combat-10-00": {
+      "actions": {
+        "cover_arrive": 7,
+        "cover_claim": 9,
+        "cover_hold": 7,
+        "cover_switch": 0,
+        "fireevents": 54,
+        "follow_arrive": 0,
+        "follow_bound": 0,
+        "follow_goal": 0,
+        "follow_moved": 0,
+        "follow_pending": 0,
+        "follow_route": 0,
+        "follow_switch": 0,
+        "shots": 54
+      },
+      "batches": {
+        "classified_ticks": 219,
+        "complete_batches": 208,
+        "complete_ticks": 219,
+        "display": {
+          "contiguous": true,
+          "distinct_times": 208,
+          "frames": 340,
+          "game_ms": 10800,
+          "game_per_wall": 1.0092611013511301,
+          "peak_frame": 222,
+          "peak_time": 9150,
+          "peak_wall_us": 147567.8,
+          "wall_us": 10700897.9
+        },
+        "due4_batches": 0,
+        "due4_starts": 0,
+        "due4_ticks": 0,
+        "over_budget_batches": 1,
+        "over_step_ticks": 1,
+        "peak": {
+          "due": 3,
+          "first": 2100,
+          "last": 2200,
+          "total_us": 93208.6
+        },
+        "ticks": 219
+      },
+      "case": "combat",
+      "count": 10,
+      "engine_tick_ms": {
+        "max": 65.09700000000001,
+        "mean": 14.385469406392692,
+        "n": 219,
+        "p50": 10.983600000000001,
+        "p95": 35.3142,
+        "p99": 45.1631,
+        "p999": 65.09700000000001,
+        "sum": 3150.4177999999997
+      },
+      "frame_ms": {
+        "max": 147.5678,
+        "mean": 31.82389235294118,
+        "n": 340,
+        "p50": 28.2257,
+        "p95": 62.1674,
+        "p99": 98.5313,
+        "p999": 147.5678,
+        "sum": 10820.1234
+      },
+      "leader": null,
+      "maps": {
+        "actor_benchmark.bsp": "e95a009bcd81dba7cf83c2be6396608b3a2c7dc389bff7bbee2d16955ba09455",
+        "actor_benchmark.gsc": "13ee54c51f342a437e3d19583894eecbe615eb7e9225073a81964f3eb3031cc1"
+      },
+      "repeat": 0,
+      "runtime": {
+        "audio": "DirectSound init: Initialize=0x88780078",
+        "renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+        "vendor": "Mesa",
+        "version": "4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      },
+      "samples": [
+        {
+          "acquired": 10,
+          "actors": 10,
+          "born": 10,
+          "died": 0,
+          "enemies": 10,
+          "hurt": 0,
+          "live": 10,
+          "moved": 0,
+          "moving": 0,
+          "ms": 0,
+          "peak": 10,
+          "poses": 0,
+          "state": "1d64a1a9",
+          "steps": 1,
+          "wire": 0
+        },
+        {
+          "acquired": 12,
+          "actors": 10,
+          "born": 10,
+          "died": 0,
+          "enemies": 10,
+          "hurt": 0,
+          "live": 10,
+          "moved": 181,
+          "moving": 10,
+          "ms": 1000,
+          "peak": 10,
+          "poses": 200,
+          "state": "7c94b6b1",
+          "steps": 21,
+          "wire": 10
+        },
+        {
+          "acquired": 13,
+          "actors": 10,
+          "born": 10,
+          "died": 0,
+          "enemies": 10,
+          "hurt": 3,
+          "live": 10,
+          "moved": 362,
+          "moving": 8,
+          "ms": 2000,
+          "peak": 10,
+          "poses": 400,
+          "state": "c22d20bb",
+          "steps": 41,
+          "wire": 10
+        },
+        {
+          "acquired": 14,
+          "actors": 10,
+          "born": 10,
+          "died": 2,
+          "enemies": 10,
+          "hurt": 5,
+          "live": 8,
+          "moved": 469,
+          "moving": 2,
+          "ms": 3000,
+          "peak": 10,
+          "poses": 600,
+          "state": "2194ab13",
+          "steps": 61,
+          "wire": 10
+        },
+        {
+          "acquired": 18,
+          "actors": 9,
+          "born": 10,
+          "died": 2,
+          "enemies": 8,
+          "hurt": 5,
+          "live": 8,
+          "moved": 492,
+          "moving": 0,
+          "ms": 4000,
+          "peak": 10,
+          "poses": 785,
+          "state": "9de6e909",
+          "steps": 81,
+          "wire": 9
+        },
+        {
+          "acquired": 18,
+          "actors": 8,
+          "born": 10,
+          "died": 2,
+          "enemies": 8,
+          "hurt": 5,
+          "live": 8,
+          "moved": 492,
+          "moving": 0,
+          "ms": 5000,
+          "peak": 10,
+          "poses": 945,
+          "state": "2636c459",
+          "steps": 101,
+          "wire": 8
+        },
+        {
+          "acquired": 18,
+          "actors": 8,
+          "born": 10,
+          "died": 2,
+          "enemies": 8,
+          "hurt": 5,
+          "live": 8,
+          "moved": 492,
+          "moving": 0,
+          "ms": 6000,
+          "peak": 10,
+          "poses": 1105,
+          "state": "278a241f",
+          "steps": 121,
+          "wire": 8
+        },
+        {
+          "acquired": 18,
+          "actors": 8,
+          "born": 10,
+          "died": 4,
+          "enemies": 8,
+          "hurt": 9,
+          "live": 6,
+          "moved": 520,
+          "moving": 2,
+          "ms": 7000,
+          "peak": 10,
+          "poses": 1265,
+          "state": "1521ad51",
+          "steps": 141,
+          "wire": 8
+        },
+        {
+          "acquired": 23,
+          "actors": 6,
+          "born": 10,
+          "died": 4,
+          "enemies": 6,
+          "hurt": 9,
+          "live": 6,
+          "moved": 527,
+          "moving": 0,
+          "ms": 8000,
+          "peak": 10,
+          "poses": 1396,
+          "state": "d506f8a2",
+          "steps": 161,
+          "wire": 6
+        },
+        {
+          "acquired": 23,
+          "actors": 6,
+          "born": 10,
+          "died": 4,
+          "enemies": 6,
+          "hurt": 9,
+          "live": 6,
+          "moved": 527,
+          "moving": 0,
+          "ms": 9000,
+          "peak": 10,
+          "poses": 1516,
+          "state": "84d3ff7c",
+          "steps": 181,
+          "wire": 6
+        },
+        {
+          "acquired": 23,
+          "actors": 6,
+          "born": 10,
+          "died": 5,
+          "enemies": 6,
+          "hurt": 10,
+          "live": 5,
+          "moved": 527,
+          "moving": 0,
+          "ms": 10000,
+          "peak": 10,
+          "poses": 1636,
+          "state": "a72a29de",
+          "steps": 201,
+          "wire": 6
+        },
+        {
+          "acquired": 23,
+          "actors": 5,
+          "born": 10,
+          "died": 5,
+          "enemies": 0,
+          "hurt": 10,
+          "live": 5,
+          "moved": 529,
+          "moving": 0,
+          "ms": 11000,
+          "peak": 10,
+          "poses": 1742,
+          "state": "a81eba14",
+          "steps": 221,
+          "wire": 5
+        },
+        {
+          "acquired": 23,
+          "actors": 5,
+          "born": 10,
+          "died": 5,
+          "enemies": 0,
+          "hurt": 10,
+          "live": 5,
+          "moved": 590,
+          "moving": 2,
+          "ms": 12000,
+          "peak": 10,
+          "poses": 1842,
+          "state": "0319daab",
+          "steps": 241,
+          "wire": 5
+        }
+      ],
+      "status": "MEASURED",
+      "window": [
+        2100,
+        13050
+      ],
+      "witnesses": {
+        "animation": 0,
+        "contact": 1,
+        "done": 0,
+        "hit": 0,
+        "lastspawn": 0,
+        "playing": 0,
+        "waited": 0
+      }
+    },
+    "cover-10-00": {
+      "case": "cover",
+      "count": 10,
+      "reason": "ERROR: Campaign Actor controller failed at 11850 (entity 204) - actor 204/1 movement 1: movement owner",
+      "repeat": 0,
+      "status": "INVALID"
+    }
+  },
+  "unchanged": true
+}

@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "iteration": 210,
+  "experiment": "E0212",
+  "parent": "35ffc4c0a72b320679124416cf991c4836595a7c",
+  "status": "NATIVE_WINDOWS_CONTROLLER_BOUNDED_QUALIFIED_PORT_BRIDGE_PENDING",
+  "source_unchanged": "79991b77caad96c7e8fee48d73e122eca62f3bef",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "game_folder_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "active_production_changed": false,
+  "proposal_changed": false,
+  "proposal_reused": {
+    "parent": "443d73f2a899aca33ff8522b675b0451d2f70a75",
+    "previous_candidate": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+    "candidate_tree": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+    "candidate_src_tree": "1eb7fb636773f2620a014280319e28bd6fdbddb3",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_user_config_owner.h",
+        "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e",
+        "git_blob": "2950f662478524691a4af627322185cc833e5b9c"
+      },
+      {
+        "path": "src/qcommon/common.c",
+        "sha256": "7af98ce638b63eaebeefaac92fbbcd423ca4ae1f8f3011fe5a9fcfe322a06e6e",
+        "git_blob": "83eed12b5f452172963872530761e0fc9b611660"
+      },
+      {
+        "path": "src/qcommon/files.c",
+        "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2",
+        "git_blob": "27105aab88791a07b3e06d188f185a9c22f15f04"
+      }
+    ],
+    "changed_since_E0210": [
+      "src/qcommon/common.c"
+    ],
+    "patches": {
+      "safe": {
+        "path": "proposed-safe-config-policy.patch",
+        "sha256": "e5e76247958f1a2e600d960aa4275564c7ac97e7bf27cda5516a3e3ba1e85af9",
+        "source_base": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+        "replay": "PASS exact candidate src tree"
+      },
+      "complete": {
+        "path": "proposed-complete-config-policy.patch",
+        "sha256": "2c7cace4ce3022001488c46f17f8b9b434ca5058ff21ccadc50fd40e9481c15f",
+        "source_base": "443d73f2a899aca33ff8522b675b0451d2f70a75",
+        "replay": "PASS exact candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true,
+    "native_server_owner_not_applied": true,
+    "OFF_sound_not_applied": true
+  },
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "runner_sha256": "b5bc3a97ff3e59c0688bc2c37e05e9aa74a9433698141143ffa72331747c6336",
+      "fixture_sha256": "ac32ac37590eccef5ce8d53f34de23c718fdaac0a7bc093f95926ea07e2ada2b",
+      "generated_source_sha256": "ac32ac37590eccef5ce8d53f34de23c718fdaac0a7bc093f95926ea07e2ada2b",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain\\test.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.4527925001457334,
+          "user_cpu_seconds": 1.046875,
+          "kernel_cpu_seconds": 0.28125,
+          "cpu_seconds": 1.328125,
+          "peak_working_set_bytes": 29499392,
+          "peak_pagefile_bytes": 24608768,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.12031090003438294,
+          "user_cpu_seconds": 0.0,
+          "kernel_cpu_seconds": 0.09375,
+          "cpu_seconds": 0.09375,
+          "peak_working_set_bytes": 27549696,
+          "peak_pagefile_bytes": 22454272,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-plain\\run.stderr.log"
+        }
+      ],
+      "scope": "Complete native452c10 startup controller and452b80 basename builder,451f62 clean-delete window. Authored OS/dialog/other-process/localization/CRT/security-cookie leaves; no actual Windows marker/dialog/process enumeration or full shutdown. Original instructions not ASan instrumented; authored observers are.",
+      "result": "PASS WINDOWS_OWNER groups=20 complete_native_controller=1 native_basename=1 native_clean_delete_window=1 recorded_OS_leaves=1 actual_dialog_or_marker_IO=0 port_bridge=PENDING\n"
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "runner_sha256": "b5bc3a97ff3e59c0688bc2c37e05e9aa74a9433698141143ffa72331747c6336",
+      "fixture_sha256": "ac32ac37590eccef5ce8d53f34de23c718fdaac0a7bc093f95926ea07e2ada2b",
+      "generated_source_sha256": "ac32ac37590eccef5ce8d53f34de23c718fdaac0a7bc093f95926ea07e2ada2b",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\test.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.546680900035426,
+          "user_cpu_seconds": 1.0625,
+          "kernel_cpu_seconds": 0.328125,
+          "cpu_seconds": 1.390625,
+          "peak_working_set_bytes": 32116736,
+          "peak_pagefile_bytes": 28905472,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.19849000009708107,
+          "user_cpu_seconds": 0.078125,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.125,
+          "peak_working_set_bytes": 46714880,
+          "peak_pagefile_bytes": 319721472,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\run.stderr.log"
+        }
+      ],
+      "scope": "Complete native452c10 startup controller and452b80 basename builder,451f62 clean-delete window. Authored OS/dialog/other-process/localization/CRT/security-cookie leaves; no actual Windows marker/dialog/process enumeration or full shutdown. Original instructions not ASan instrumented; authored observers are.",
+      "result": "PASS WINDOWS_OWNER groups=20 complete_native_controller=1 native_basename=1 native_clean_delete_window=1 recorded_OS_leaves=1 actual_dialog_or_marker_IO=0 port_bridge=PENDING\n"
+    }
+  },
+  "contract": "WINDOWS_OWNER_CONTRACT.json",
+  "contract_sha256": "0b1f3722a6350a06a17a6e4b2fca5c5f3a61b22a927fe147689483318ea55ed1",
+  "control_flow": "CONTROL_FLOW_AUDIT.json",
+  "control_flow_sha256": "7b52f6aa1725c059e801eceaaf0cc64ec13c22cc67f0aa92896e6af9ea42693c",
+  "export_binding": "DIALOG_EXPORT_BINDING.json",
+  "export_binding_sha256": "68f0e940c2862e78c6b8ac434d22893e181bde03557ea2bcd0b83431da617174",
+  "modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\engine-windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "34d95ae0da031f68575e7474adeb719e701e0d29d35ddec8604b0f130e473f23"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "61d45ac12860a2eb11e6beb5db84c4e6836a5ac05c98f03c2f5bd05ec346c3ba"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "24e4359f94fedfd0e0f6f6d30cfd7e7f7eacb19693f073777b61202b2a393f4f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a"
+    }
+  },
+  "ENGINE_rebuild": false,
+  "E0211_commandline_and_E0210_writer_reused": true,
+  "server_owner_preserved": {
+    "schema": 1,
+    "parent": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+    "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
+    "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_native_string_pool.h",
+        "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3",
+        "git_blob": "24330ac993aba6c3a9bb077dd404d1efe3caa99a"
+      },
+      {
+        "path": "src/server/sv_cod1_config_owner.inc",
+        "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a",
+        "git_blob": "6ab74ca30234566d7439eef8c14e6b3c6e4e01a7"
+      },
+      {
+        "path": "src/server/sv_cod1_hud_marker.inc",
+        "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba",
+        "git_blob": "0e85a28bd41c5a0e3c2d7c4bc687621345822f06"
+      },
+      {
+        "path": "src/server/sv_cod1_localized_map.inc",
+        "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744",
+        "git_blob": "9da832c64e655e4075e7b451dae10a5ae2236cfb"
+      },
+      {
+        "path": "src/server/sv_init.c",
+        "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41",
+        "git_blob": "0978919d7e52e5978356923222293e82ee48c8c6"
+      }
+    ],
+    "changed_since_E0207": [
+      "src/server/sv_cod1_config_owner.inc",
+      "src/server/sv_init.c"
+    ],
+    "patches": {
+      "common": {
+        "path": "proposed-common-owner.patch",
+        "sha256": "67961047b9e3ab01c28fa9c78402cf5ad50be4a72ffad3df2486638fcd8b94db",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "server": {
+        "path": "proposed-server-owner.patch",
+        "sha256": "917fe3607d5ececf8fab55c2e3b936addfb7d8ed3104744f140ca35241cb0ed4",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "complete": {
+        "path": "proposed-complete-owner.patch",
+        "sha256": "765db42cde347ae1d6121c0421667a8e601515b91fbf5195202b4d4a5bdeaad8",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "reentry": {
+        "path": "proposed-reentry-owner.patch",
+        "sha256": "22a2ddb3d0027955b4cfad77846762e3adc1fb38af54ddcbe1f3f5e2bc5f127a",
+        "source_base": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+        "replay": "PASS exact selected Git blobs and candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "limits": [
+    "Original controller/basename and bounded clean-delete instruction windows only",
+    "No production bridge, actual marker IO, dialog, process enumeration, GUI/session or OS policy change",
+    "Native instructions not ASan instrumented; authored observers are",
+    "No complete Windows/bootstrap, recommended/configure.cfg, profile, campaign or performance acceptance"
+  ]
+}

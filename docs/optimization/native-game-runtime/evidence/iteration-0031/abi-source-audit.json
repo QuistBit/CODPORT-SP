@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "scope": "independent source/ordinary MSVCx86 ABI arithmetic before final runtime; not fitted to dev output",
+  "pointer_bytes": 4,
+  "abi": {
+    "pointer_bytes": 4,
+    "entity_host": 24,
+    "entity_access": 20,
+    "entity_control": 16,
+    "actor_thread": 8,
+    "script_thread": 8,
+    "grenade_player": 8,
+    "gametype": 272,
+    "goal_host": 8
+  },
+  "sources": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "raw_sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/q_shared.h",
+      "raw_sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+    }
+  ],
+  "derivations": [
+    {
+      "type": "GscEntityHost",
+      "header_line": 52,
+      "pointer_fields": 6,
+      "formula": "(user + lookup + setorigin + validate + spawn + spawn_with_flags)*4",
+      "bytes": 24
+    },
+    {
+      "type": "GscEntityAccessHost",
+      "header_line": 77,
+      "pointer_fields": 5,
+      "formula": "(user + setmodel + getorigin + getangles + setangles)*4",
+      "bytes": 20
+    },
+    {
+      "type": "GscEntityControlHost",
+      "header_line": 103,
+      "pointer_fields": 4,
+      "formula": "(user + getstring + setvisible + setorigin)*4",
+      "bytes": 16
+    },
+    {
+      "type": "GscThreadEntityAuthorityHost",
+      "header_line": 1604,
+      "pointer_fields": 2,
+      "formula": "(user + resolve)*4; used by both authority facades",
+      "bytes": 8
+    },
+    {
+      "type": "GscPlayerNativeHost",
+      "header_line": 2220,
+      "pointer_fields": 2,
+      "formula": "(user + invoke)*4",
+      "bytes": 8
+    },
+    {
+      "type": "GscActorGoalHost",
+      "header_line": 2348,
+      "pointer_fields": 2,
+      "formula": "(user + invoke)*4",
+      "bytes": 8
+    },
+    {
+      "type": "vmCvar_t",
+      "header_line": 874,
+      "formula": "handle4 + modificationCount4 + float value4 + integer4 + char[256]; alignment4",
+      "bytes": 272
+    }
+  ],
+  "native_jobs": 0
+}

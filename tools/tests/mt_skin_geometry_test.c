@@ -322,8 +322,7 @@ int main(void) {
     C1J_Shutdown();
     fesetround(FE_TONEAREST);
     printf("geometry: 16 rounding-mode suites passed; vertices, metadata, bounds, FP flags, failure replay and rollback agree\n");
-    printf("caller batch storage: skeleton=%zu, prepared=%zu, eight parts=%zu bytes (portable build)\n",
-           sizeof(cv14Skeleton), sizeof(cnSkinPose_t),
-           (sizeof(cv14Skeleton) + sizeof(cnSkinPose_t)) * C1AA14_PARTS);
+    printf("prepared skin storage: one part=%zu, eight parts=%zu bytes (portable build)\n",
+           sizeof(cnSkinPose_t), sizeof(cnSkinPose_t) * C1AA14_PARTS);
     return 0;
 }

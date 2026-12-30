@@ -1,0 +1,33 @@
+{
+  "edits": {
+    "src/game/gsc_host/g_cod1_actor_goal.inc": [
+      [
+        "#include \"g_cod1_actor_entity_goal.inc\"",
+        "#include \"g_cod1_actor_entity_goal.inc\"\n#include \"../g_cod1_node_path_goal.h\"\n/* The goal host precedes the map record owner in this translation unit.\n * Capture private identities on both sides of the borrowed callbacks. */\ntypedef struct {\n    const void *record;\n    uint64_t program,bank,early,peer,resources,revision,tree,slot,registration,aux;\n    cod1ActorScriptedController_t controller;\n} C1MapGoalOwner;\nstatic int ActorMapGoalCapture(const cod1ActorLease_t *,C1MapGoalOwner *);"
+      ],
+      [
+        "    cod1PlacedGoal_t placed,last;",
+        "    cod1PlacedGoal_t placed,last;\n    C1MapGoalOwner owner,verified;int mapped=0,applyPosition;"
+      ],
+      [
+        "    if(placed.status<0)return 0;\n    if(placed.status==1){",
+        "    if(placed.status<0)return 0;\n    if(!placed.status){\n        mapped=ActorMapGoalCapture(&lease,&owner);\n        if(mapped<0||(mapped&&(q.now_ms!=now||!ActorGoalPosition(&lease,&prior))))return 0;\n    }\n    if(placed.status==1){"
+      ],
+      [
+        "    if(memcmp(&placed,&last,sizeof(placed)))goto done;\n    if(placed.status==1){",
+        "    if(memcmp(&placed,&last,sizeof(placed)))goto done;\n    applyPosition=placed.status==1;\n    if(!placed.status){\n        if(ActorMapGoalCapture(&lease,&verified)!=mapped||memcmp(&owner,&verified,sizeof(owner)))goto done;\n        if(mapped&&G_Cod1NodePathGoalCurrent(&goal.node,goal.position)){\n            applied=prior;\n            if(!C1PostinitTargetApply(&applied,goal.position))goto done;\n            applyPosition=1;\n        }\n    }\n    if(applyPosition){"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": [
+      [
+        "#include \"../g_cod1_node_path_goal.h\"",
+        "/* A waittill can issue consecutive node commands inside the current\n * animation notification. No new controller selection has happened yet.\n * 0 is an unrelated goal, -1 is an invalid owner, 1 is the live map row. */\nstatic int ActorMapGoalCapture(const cod1ActorLease_t*l,C1MapGoalOwner*out){\n const unsigned i=l->actorIndex;\n const cod1ActorRecord_t*a=cod1Actors+i;\n const cod1ActorScriptedController_t*m=&a->scriptedController;\n const C1NormalRecord*p=cod1NormalRecords[i];\n const C1GARecord*r=cod1GenericActors+i;\n memset(out,0,sizeof(*out));\n if(!cod1GenericMapOwner.program||(!(p&&p->mapSlot)&&\n    !(m->entered&&m->currentSource==4&&a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9)))return 0;\n if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||\n    cod1MapTrees.projection[i].queued.selection||!ActorControllerUnrouted(a)||\n    a->motion.busy||a->motion.model||a->stationaryGoal||\n    !m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||\n    m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||\n    a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||\n    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||\n    a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.record!=FRESH_AUX_OWNED||\n    a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||\n    !r->used||!r->notify||!p||!p->present||!p->revision||!p->mapSlot||!p->mapRegistration||\n    p->mapSelection!=m->selectionSerial||!p->mapIdentity||p->mapIdentity!=r->notify->ownerIdentity||\n    p->mapRegistration!=r->notify->serial||memcmp(&p->lease,l,sizeof(*l))||\n    p->resources!=cod1ScriptedResources.revision||p->runtime!=m->runtime||p->catalog!=m->catalog)return -1;\n out->record=p;out->controller=*m;out->aux=a->scriptedAux.revision;\n out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;\n out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;\n out->resources=p->resources;out->revision=p->revision;out->tree=p->mapIdentity;\n out->slot=p->mapSlot;out->registration=p->mapRegistration;\n return 1;\n}\nstatic int ActorMapRawGoalCurrent(const cod1ActorLease_t*l,const float position[3]){\n const float*raw;\n if(!ActorLeaseValid(l)||l->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;\n raw=cod1Sentients[l->sentientIndex].rawGoal.position;\n /* 739A0 retains the original bits for a numerically identical target. */\n return position[0]==raw[0]&&position[1]==raw[1]&&position[2]==raw[2];\n}"
+      ],
+      [
+        " return G_Cod1NodePathGoalCurrent(&g->node,g->position);",
+        " return G_Cod1NodePathGoalCurrent(&g->node,g->position)&&ActorMapRawGoalCurrent(l,g->position);"
+      ]
+    ]
+  },
+  "new": {}
+}

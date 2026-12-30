@@ -1,0 +1,84 @@
+{
+  "csv_sha256": "6f666b68c72229a067bb7dc4a81898fc33538a623d1fc1cc58cfcb4fe3aa011b",
+  "events": {
+    "count": 8489,
+    "sha256": "30bbf24db2290b5260276f3804eed00ad007d55929d0d9555b12ca0a77601f14"
+  },
+  "flow": {
+    "after": {
+      "drops": 8,
+      "sha256": "e131d027650a87df54db7b470ca966989ec3ddff9b79b4ea52bdb8e7fa84b6ed",
+      "statements": 785513,
+      "ticks": 3100
+    },
+    "before": {
+      "drops": 8,
+      "sha256": "e131d027650a87df54db7b470ca966989ec3ddff9b79b4ea52bdb8e7fa84b6ed",
+      "statements": 785513,
+      "ticks": 3100
+    },
+    "different_ticks": 0,
+    "first_difference": null,
+    "profiles": [
+      "eca2a46792d797f9b428147784afc7c7209c8b73c99b7d76c2b8b9e4bd4f8adf",
+      "c00cb890f344987f9348b0f1012025a197bc5c403918ae7f9bb0f5500644ccdc"
+    ],
+    "schema": "actor-campaign-flow-v1",
+    "status": "MATCHED_SAMPLES",
+    "window": [
+      101500,
+      256500
+    ]
+  },
+  "method": {
+    "sha256": "446a18bccd76938d0ca32f332ae6b3caa823943d4658fc49627c9aed1616731f",
+    "version": 1
+  },
+  "route": {
+    "client": {
+      "first": 0,
+      "last": 256450,
+      "rows": 10229,
+      "sha256": "b346179b4a096013fb28e232c8b2fb95cd11687d7a72152eaf31ae3928226f56"
+    },
+    "server": {
+      "first": 750,
+      "last": 256450,
+      "rows": 20457,
+      "sha256": "c451801b965496c78de6884c0d355d3d4e1c159dce890170689b5dc76bd3dae9"
+    }
+  },
+  "runs": [
+    {
+      "console_sha256": "bcf321f2e27df10fc4aae47bd162f862d8d1149484513522c21669784218693a",
+      "modules": {
+        "client": "5642661ce64d078a24b9090a56f38dd45d3b676957197f83e9242c91da56a21e",
+        "game": "a0aefee8a77ef1c364fbc3a80cb0fc4e4c55e53ad371f6053ebc6c98eb26d445",
+        "server": "8668890a5191f8e2990c9230ceaa2996cb39064eb087fc7d3ea0fdee53e1a779"
+      },
+      "name": "pf81",
+      "profile_sha256": "eca2a46792d797f9b428147784afc7c7209c8b73c99b7d76c2b8b9e4bd4f8adf",
+      "text_section": {
+        "client": "7cb19a0f28933dedee724e864d629ba7409cef8fe022b970c30a7998dbbccc77",
+        "game": "f1724c0f8f8de4d14af2789efa5da8ae21684284c46f6b5a4932731a1c47a0b4",
+        "server": "ceda7eeff3e017d85063465ee332be2ceef39c9ac7674cdfdf2b658921b22717"
+      }
+    },
+    {
+      "console_sha256": "41bd5663b69ae5fbc85d09912aa7c4a0e1ccf823b6cb4f12cce0e70aab885531",
+      "modules": {
+        "client": "fa664f2a2031b483007c0f69cf01f8bc4a99194f2859d84b6c651ec01bc0e5cf",
+        "game": "2e6274b15131f0785c68f7f7d3719f95f55d775d0b824bf257a8673cef1ac25b",
+        "server": "131ec00f9062024d61f86436572f582cc4fa7a0d21f5ee8d768a3312a01a1287"
+      },
+      "name": "pf82",
+      "profile_sha256": "c00cb890f344987f9348b0f1012025a197bc5c403918ae7f9bb0f5500644ccdc",
+      "text_section": {
+        "client": "7cb19a0f28933dedee724e864d629ba7409cef8fe022b970c30a7998dbbccc77",
+        "game": "44194b9b85d32d682c00ad963fd32474cb9ee251ae7001192fb5a65aa9df0173",
+        "server": "ceda7eeff3e017d85063465ee332be2ceef39c9ac7674cdfdf2b658921b22717"
+      }
+    }
+  ],
+  "source_base": "7291db43c8cbfcb7702d717cb41d2b0776e88457"
+}

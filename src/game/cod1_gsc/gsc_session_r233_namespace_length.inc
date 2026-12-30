@@ -6,6 +6,21 @@ int gsc_session_select_r233_namespace_animation_length(GscSession*s,const GscAni
  if(!session_animation_resources_current(s)||memcmp(input,&h,sizeof(h)))return session_leave_rejected(s,"namespace length resources expired",error,cap);
  s->namespace_length=h;s->namespace_length_enabled=1;s->busy=0;return 1;
 }
+int gsc_session_select_declaration_animation_length(GscSession*s,const GscDeclarationAnimationLengthSelection*input,char*error,size_t cap){
+ GscDeclarationAnimationLengthSelection copy;
+ if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
+ copy=*input;if(!session_enter(s,error,cap))return 0;
+ if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||!s->declaration_namespace_enabled||
+    !s->animation_namespace_enabled||s->root_map_enabled||s->native_animation_roots_enabled||s->turret_animations_enabled||
+    s->namespace_length_enabled||s->map_source_float_enabled||s->r232_source_float_enabled||
+    !copy.host.query||!gsc_float32_randomfloat_profile_valid(&copy.profile))
+  return session_leave_rejected(s,"declaration length requires idle declaration namespace and explicit metadata profile",error,cap);
+ if(!session_animation_resources_current(s)||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||
+    s->namespace_length_enabled||memcmp(input,&copy,sizeof(copy)))return session_leave_rejected(s,"declaration length selection retired",error,cap);
+ s->namespace_length=copy.host;s->declaration_length_profile=copy.profile;s->namespace_length_enabled=s->declaration_length_enabled=1;s->busy=0;return 1;
+}
+
 typedef struct {SessionTurretAnimationLease base;GscAnimationLengthHost host;GscAnimationLengthRequest *input,copy;int checking,cancelled;} SessionNamespaceLengthLease;
 static int session_namespace_length_scope(const SessionNamespaceLengthLease*l){return !l->cancelled&&session_turret_animation_scope(&l->base)&&l->base.session->namespace_length_enabled&&!memcmp(&l->host,&l->base.session->namespace_length,sizeof(l->host))&&!memcmp(l->input,&l->copy,sizeof(l->copy));}
 static int session_namespace_length_current(void*opaque){SessionNamespaceLengthLease*l=opaque;int ok;
@@ -32,7 +47,9 @@ int gsc_session_select_map_animation_length(GscSession*s,const GscAnimationLengt
 }
 typedef struct{GscSession*s;GscRuntime*r;uint64_t id,instance;int now,checking,cancelled;GscAnimationLengthHost host;GscAnimationLengthRequest*input,copy;GscMapExecutionCertificate map;int(*current)(void*);void*context;}SessionMapLengthLease;
 static int session_map_length_scope(const SessionMapLengthLease*l){GscSession*s=l->s;
- return !l->cancelled&&s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&s->view.state==GSC_SESSION_RUNNING&&s->view.session_id==l->id&&l->id&&s->runtime==l->r&&gsc_runtime_instance_identity(s->runtime)==l->instance&&s->view.logical_ms==l->now&&s->namespace_length_enabled&&s->map_animation_length_enabled&&s->root_map_enabled&&s->map_animation_names.count&&s->animation_namespace_enabled&&(!s->actor_bootstrap_enabled||s->map_actor_program_enabled)&&s->root_map.receipt==l->map.receipt&&s->root_map.current==l->map.current&&s->animation_namespace_map.receipt==l->map.receipt&&s->animation_namespace_map.current==l->map.current&&!memcmp(&s->namespace_length,&l->host,sizeof(l->host))&&!memcmp(l->input,&l->copy,sizeof(l->copy));
+ return !l->cancelled&&s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&s->view.state==GSC_SESSION_RUNNING&&s->view.session_id==l->id&&l->id&&s->runtime==l->r&&gsc_runtime_instance_identity(s->runtime)==l->instance&&s->view.logical_ms==l->now&&s->namespace_length_enabled&&s->map_animation_names.count&&s->animation_namespace_enabled&&
+  (s->declaration_length_enabled?(s->declaration_namespace_enabled&&!s->root_map_enabled&&!s->map_animation_length_enabled&&!s->turret_animations_enabled&&!s->native_animation_roots_enabled):
+   (s->map_animation_length_enabled&&s->root_map_enabled&&(!s->actor_bootstrap_enabled||s->map_actor_program_enabled)&&s->root_map.receipt==l->map.receipt&&s->root_map.current==l->map.current))&&s->animation_namespace_map.receipt==l->map.receipt&&s->animation_namespace_map.current==l->map.current&&!memcmp(&s->namespace_length,&l->host,sizeof(l->host))&&!memcmp(l->input,&l->copy,sizeof(l->copy));
 }
 static int session_map_length_current(void*opaque){SessionMapLengthLease*l=opaque;int ok;
  if(!session_map_length_scope(l)||!l->current)return 0;if(l->checking){l->cancelled=1;return 0;}l->checking=1;

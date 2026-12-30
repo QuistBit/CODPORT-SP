@@ -1,0 +1,229 @@
+{
+  "status": "PRIVATE_ORIGINAL_FUNCTION_OPERANDS_NO_INSTRUCTION_BYTES",
+  "functions": [
+    {
+      "name": "loaded_clear",
+      "address": "0x425800",
+      "bytes": 62,
+      "source_sha256": "77e671c6c212da4e33ae6d15794b74d48aa0ab989ac695a3f8bee475a802882b",
+      "absolute_operands": [
+        {
+          "offset": 1,
+          "expected": "0x14d7944"
+        },
+        {
+          "offset": 19,
+          "expected": "0x14cf820"
+        },
+        {
+          "offset": 37,
+          "expected": "0x14d7944"
+        },
+        {
+          "offset": 44,
+          "expected": "0x14cf820"
+        },
+        {
+          "offset": 55,
+          "expected": "0x14d7944"
+        }
+      ],
+      "direct_calls": [
+        {
+          "offset": 28,
+          "target": "0x51b768"
+        }
+      ],
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x42580d",
+          "bytes": 2
+        },
+        {
+          "address": "0x425819",
+          "bytes": 2
+        },
+        {
+          "address": "0x425833",
+          "bytes": 2
+        }
+      ]
+    },
+    {
+      "name": "referenced_clear",
+      "address": "0x425840",
+      "bytes": 62,
+      "source_sha256": "0a920346be455d0c2059091a06817054530a48726863d7c7e18818ce9cdf12bf",
+      "absolute_operands": [
+        {
+          "offset": 1,
+          "expected": "0x14dfaa4"
+        },
+        {
+          "offset": 19,
+          "expected": "0x14d7960"
+        },
+        {
+          "offset": 37,
+          "expected": "0x14dfaa4"
+        },
+        {
+          "offset": 44,
+          "expected": "0x14d7960"
+        },
+        {
+          "offset": 55,
+          "expected": "0x14dfaa4"
+        }
+      ],
+      "direct_calls": [
+        {
+          "offset": 28,
+          "target": "0x51b768"
+        }
+      ],
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x42584d",
+          "bytes": 2
+        },
+        {
+          "address": "0x425859",
+          "bytes": 2
+        },
+        {
+          "address": "0x425873",
+          "bytes": 2
+        }
+      ]
+    },
+    {
+      "name": "quit",
+      "address": "0x42e970",
+      "bytes": 178,
+      "source_sha256": "083ff93187356e8cbb17e0a05b07504381e708aafab8aa30f38fa97b9b61f53e",
+      "absolute_operands": [
+        {
+          "offset": 1,
+          "expected": "0x14e55d8"
+        },
+        {
+          "offset": 14,
+          "expected": "0x13f9e38"
+        },
+        {
+          "offset": 23,
+          "expected": "0x885e8c"
+        },
+        {
+          "offset": 28,
+          "expected": "0x885e90"
+        },
+        {
+          "offset": 33,
+          "expected": "0x14e43f4"
+        },
+        {
+          "offset": 39,
+          "expected": "0x885e74"
+        },
+        {
+          "offset": 46,
+          "expected": "0x885e78"
+        },
+        {
+          "offset": 51,
+          "expected": "0x14e43f4"
+        },
+        {
+          "offset": 59,
+          "expected": "0x14e43f4"
+        },
+        {
+          "offset": 68,
+          "expected": "0x8d7c58"
+        },
+        {
+          "offset": 76,
+          "expected": "0x13f9dbc"
+        },
+        {
+          "offset": 86,
+          "expected": "0x13f9e58"
+        },
+        {
+          "offset": 101,
+          "expected": "0x533244"
+        },
+        {
+          "offset": 107,
+          "expected": "0x8d7c58"
+        },
+        {
+          "offset": 114,
+          "expected": "0x5332cc"
+        },
+        {
+          "offset": 120,
+          "expected": "0x8d7c58"
+        },
+        {
+          "offset": 134,
+          "expected": "0x556af4"
+        }
+      ],
+      "direct_calls": [
+        {
+          "offset": 128,
+          "target": "0x40f270"
+        },
+        {
+          "offset": 138,
+          "target": "0x44c970"
+        },
+        {
+          "offset": 143,
+          "target": "0x42abf0"
+        },
+        {
+          "offset": 148,
+          "target": "0x430990"
+        },
+        {
+          "offset": 155,
+          "target": "0x425880"
+        },
+        {
+          "offset": 163,
+          "target": "0x425800"
+        },
+        {
+          "offset": 168,
+          "target": "0x425840"
+        },
+        {
+          "offset": 173,
+          "target": "0x451f20"
+        }
+      ],
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x42e977",
+          "bytes": 6
+        },
+        {
+          "address": "0x42e984",
+          "bytes": 2
+        },
+        {
+          "address": "0x42e9a7",
+          "bytes": 2
+        },
+        {
+          "address": "0x42e9ce",
+          "bytes": 2
+        }
+      ]
+    }
+  ]
+}

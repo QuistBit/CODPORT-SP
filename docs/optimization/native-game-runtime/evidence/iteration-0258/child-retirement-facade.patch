@@ -1,0 +1,243 @@
+diff --git a/src/game/cod1_gsc/gsc_fixture.h b/src/game/cod1_gsc/gsc_fixture.h
+index 9ca3a56..6900e7c 100644
+--- a/src/game/cod1_gsc/gsc_fixture.h
++++ b/src/game/cod1_gsc/gsc_fixture.h
+@@ -2537,6 +2537,13 @@ typedef struct {
+     void *context;
+     int (*current)(void *);
+     int (*notify_death)(void *,char *,size_t);
++    /* One lexical subordinate at a time, only after primary death. Begin
++     * delivers its one-shot death without draining GSC. Commit requires that
++     * exact allocation absent, then retires MAIN/field roots. Partial host
++     * failure is terminal; no rollback of death or completed child cleanup.
++     * No pointer/capability may escape this outer invoke. */
++    int (*begin_entity_retirement)(void *,const GscEntityRef *,char *,size_t);
++    int (*commit_entity_retirement)(void *,const GscEntityRef *,char *,size_t);
+ } GscDeleteTransactionServices;
+ typedef struct {
+     void *user;
+diff --git a/src/game/cod1_gsc/gsc_session_delete_transactions.inc b/src/game/cod1_gsc/gsc_session_delete_transactions.inc
+index 54760db..de118c9 100644
+--- a/src/game/cod1_gsc/gsc_session_delete_transactions.inc
++++ b/src/game/cod1_gsc/gsc_session_delete_transactions.inc
+@@ -34,6 +34,35 @@ static int session_delete_death(void *context,char *error,size_t cap) {
+     if(!l->backend.notify_death(l->backend.context,error,cap))return 0;
+     return session_delete_current(l);
+ }
++/* No public Session reentry: borrow exactly the active transaction and copy
++ * the caller's full identity across every backend/provider boundary. */
++static int session_delete_child(void *context,const GscEntityRef *input,char *error,size_t cap,int commit) {
++    SessionDeleteTransactionLease *l=context;GscEntityRef owner,expected;int ok;
++    if(!l||!input||!gsc_runtime_storage_separate(l->runtime,input,sizeof(*input))||
++       !gsc_runtime_storage_separate(l->runtime,error,cap)||
++       session_delete_overlap(input,sizeof(*input),error,cap)||
++       session_delete_overlap(input,sizeof(*input),l,sizeof(*l))||
++       session_delete_overlap(input,sizeof(*input),l->session,sizeof(*l->session))||
++       session_delete_overlap(input,sizeof(*input),l->request,sizeof(*l->request))||
++       session_delete_overlap(input,sizeof(*input),l->facade,sizeof(*l->facade))||
++       session_delete_overlap(error,cap,l,sizeof(*l))||
++       session_delete_overlap(error,cap,l->session,sizeof(*l->session))||
++       session_delete_overlap(error,cap,l->request,sizeof(*l->request))||
++       session_delete_overlap(error,cap,l->facade,sizeof(*l->facade)))return 0;
++    if(!session_delete_current(l))return session_reject(error,cap,"subordinate retirement outside current Session transaction");
++    owner=*input;expected=owner;
++    if(commit){if(!l->backend.commit_entity_retirement)return 0;ok=l->backend.commit_entity_retirement(l->backend.context,&owner,error,cap);}
++    else{if(!l->backend.begin_entity_retirement)return 0;ok=l->backend.begin_entity_retirement(l->backend.context,&owner,error,cap);}
++    if(memcmp(&owner,&expected,sizeof(owner))||memcmp(input,&expected,sizeof(expected)))
++        return session_reject(error,cap,"subordinate retirement mutated borrowed identity");
++    return ok==1&&session_delete_current(l);
++}
++static int session_delete_child_begin(void *context,const GscEntityRef *owner,char *error,size_t cap) {
++    return session_delete_child(context,owner,error,cap,0);
++}
++static int session_delete_child_commit(void *context,const GscEntityRef *owner,char *error,size_t cap) {
++    return session_delete_child(context,owner,error,cap,1);
++}
+ static int session_delete_transaction(void *user,const GscDeleteTransactionRequest *input,
+     const GscDeleteTransactionServices *services,char *error,size_t cap) {
+     GscSession *s=user;SessionDeleteTransactionLease lease;
+@@ -43,7 +72,9 @@ static int session_delete_transaction(void *user,const GscDeleteTransactionReque
+     memset(&lease,0,sizeof(lease));memset(&facade,0,sizeof(facade));request=*input;expected=request;
+     lease.session=s;lease.runtime=s->runtime;lease.id=s->view.session_id;lease.now_ms=request.now_ms;
+     lease.active=1;lease.backend=*services;lease.request=&request;lease.facade=&facade;
+-    facade.context=&lease;facade.current=session_delete_current;facade.notify_death=session_delete_death;original=facade;
++    facade.context=&lease;facade.current=session_delete_current;facade.notify_death=session_delete_death;
++    facade.begin_entity_retirement=session_delete_child_begin;
++    facade.commit_entity_retirement=session_delete_child_commit;original=facade;
+     if(!session_delete_current(&lease)){lease.active=0;return session_reject(error,cap,"delete Session transaction lease expired");}
+     ok=s->delete_transactions.invoke(s->delete_transactions.user,&request,&facade,error,cap);
+     if(memcmp(&request,&expected,sizeof(request))||memcmp(&facade,&original,sizeof(facade))) {
+diff --git a/src/game/cod1_gsc/gsc_vm_delete_transactions.inc b/src/game/cod1_gsc/gsc_vm_delete_transactions.inc
+index 7bcaff3..20797ca 100644
+--- a/src/game/cod1_gsc/gsc_vm_delete_transactions.inc
++++ b/src/game/cod1_gsc/gsc_vm_delete_transactions.inc
+@@ -15,7 +15,7 @@ int gsc_runtime_select_delete_transactions(GscRuntime *r,const GscDeleteTransact
+ }
+ typedef struct {
+     GscRuntime *runtime;Task *task;uint64_t serial;int now_ms,line,active,notified,current_busy;
+-    GscEntityRef owner;GscMapExecutionCertificate map;
++    GscEntityRef owner,child;int child_phase;GscMapExecutionCertificate map;
+     const GscDeleteTransactionRequest *request;
+     const GscDeleteTransactionServices *services;
+ } DeleteTransactionLease;
+@@ -35,35 +35,33 @@ static int delete_transaction_current(void *context) {
+ /* The ordinary validator consults the caller's execution certificate. That is
+  * deliberately unsuitable after death endon canceled the caller: the actual
+  * host result must still be proved against the exact receiver allocation. */
+-static int delete_transaction_owner_live(DeleteTransactionLease *l) {
+-    GscRuntime *r=l->runtime;GscEntityRef owner=l->owner;int alive;
++static int delete_transaction_entity_live(DeleteTransactionLease *l,const GscEntityRef *input) {
++    GscRuntime *r=l->runtime;GscEntityRef owner=*input;int alive;
+     if(!delete_transaction_current(l))return -1;
+     if(r->entity_certificate_busy||r->entity_prepare_busy){rfail(r,l->line,"delete identity validation reentered");return -1;}
+     r->entity_certificate_busy=1;alive=r->entities.validate(r->entities.user,&owner);r->entity_certificate_busy=0;
+     if(r->error[0])return -1;
+-    if(!entity_ref_equal(&owner,&l->owner)){rfail(r,l->line,"delete validator mutated borrowed owner");return -1;}
++    if(!entity_ref_equal(&owner,input)){rfail(r,l->line,"delete validator mutated borrowed owner");return -1;}
+     if(alive!=0&&alive!=1){rfail(r,l->line,"invalid delete identity validation result");return -1;}
+     return delete_transaction_current(l)?alive:-1;
+ }
++static int delete_transaction_owner_live(DeleteTransactionLease *l) {
++    return delete_transaction_entity_live(l,&l->owner);
++}
+ static int delete_transaction_external(DeleteTransactionLease *l,const void *p,size_t n) {
+     return gsc_runtime_storage_separate(l->runtime,p,n)&&
+         !Cod1ModelStringOverlap(p,n,l,sizeof(*l))&&
+         !Cod1ModelStringOverlap(p,n,l->request,sizeof(*l->request))&&
+         !Cod1ModelStringOverlap(p,n,l->services,sizeof(*l->services));
+ }
+-static int delete_transaction_death(void *context,char *error,size_t cap) {
+-    DeleteTransactionLease *l=context;GscRuntime *r=l?l->runtime:NULL;
++static int delete_transaction_notify_owner(DeleteTransactionLease *l,const GscEntityRef *owner,char *error,size_t cap) {
++    GscRuntime *r=l->runtime;
+     /* Deletion selects lifetime storage. A waiter can occupy any of its
+      * stable slots, including slots beyond the legacy embedded task array. */
+     uint64_t local_waiters[GSC_LIFETIME_TASK_CAPACITY], *waiters=local_waiters;
+     int n,matched,slots;
+-    if(!l||!r||!delete_transaction_external(l,error,cap))return 0;
+-    if(!delete_transaction_current(l))return 0;
+-    if(l->notified)return rfail(r,l->line,"delete death notification already attempted");
+     slots=r->task_count;
+     if(slots<0||slots>task_directory_limit(r))return rfail(r,l->line,"invalid delete task count");
+-    l->notified=1;
+-    if(delete_transaction_owner_live(l)!=1)return rfail(r,l->line,"delete death owner is stale or missing");
+     if(slots>GSC_LIFETIME_TASK_CAPACITY){
+         if((size_t)slots>SIZE_MAX/sizeof(*waiters))return rfail(r,l->line,"death waiter count overflow");
+         waiters=GSC_RUNTIME_CALLOC((size_t)slots,sizeof(*waiters));
+@@ -71,10 +69,10 @@ static int delete_transaction_death(void *context,char *error,size_t cap) {
+     }else memset(waiters,0,(size_t)slots*sizeof(*waiters));
+     for(n=0;n<slots;n++) {
+         Task *t=task_at(r,n);
+-        if(payload_matches(t,&l->owner,"death")&&!endon_matches(r,t,&l->owner,"death")&&
++        if(payload_matches(t,owner,"death")&&!endon_matches(r,t,owner,"death")&&
+            waittillmatch_matches(t,NULL,0))waiters[n]=t->serial;
+     }
+-    matched=entity_notify_internal(r,&l->owner,"death");
++    matched=entity_notify_internal(r,owner,"death");
+     if(matched<0||r->error[0]){
+         if(waiters!=local_waiters)GSC_RUNTIME_FREE(waiters);
+         return 0;
+@@ -85,13 +83,22 @@ static int delete_transaction_death(void *context,char *error,size_t cap) {
+     for(n=0;n<slots;n++) {
+         Task *t=task_at(r,n);
+         if(waiters[n]&&waiters[n]==t->serial&&t->status==TASK_READY&&
+-           t->event_scope==EVENT_ENTITY&&entity_ref_equal(&t->event_owner,&l->owner)&&
++           t->event_scope==EVENT_ENTITY&&entity_ref_equal(&t->event_owner,owner)&&
+            !strcmp(t->event,"death"))clear_wait_owner(t);
+     }
+     if(waiters!=local_waiters)GSC_RUNTIME_FREE(waiters);
+     if(!delete_transaction_current(l))return 0;
+     if(error&&cap)error[0]=0;return 1;
+ }
++static int delete_transaction_death(void *context,char *error,size_t cap) {
++    DeleteTransactionLease *l=context;GscRuntime *r=l?l->runtime:NULL;
++    if(!l||!r||!delete_transaction_external(l,error,cap))return 0;
++    if(!delete_transaction_current(l))return 0;
++    if(l->notified)return rfail(r,l->line,"delete death notification already attempted");
++    l->notified=1;
++    if(delete_transaction_owner_live(l)!=1)return rfail(r,l->line,"delete death owner is stale or missing");
++    return delete_transaction_notify_owner(l,&l->owner,error,cap);
++}
+ /* The host has notified death and proved free of this exact allocation.
+  * A controller MAIN waiting for killanimscript cannot wake on a destroyed
+  * owner. Its transferred VM reference must die with the GAME actor. */
+@@ -114,6 +121,43 @@ static int delete_transaction_release_main(GscRuntime *r,const GscEntityRef *ent
+     }
+     return 1;
+ }
++/* These capabilities borrow the existing VM transaction. They never enter a
++ * public scheduler/Session operation or replace the primary owner/receipt. */
++static int delete_transaction_child_arguments(DeleteTransactionLease *l,const GscEntityRef *input,char *error,size_t cap) {
++    return l&&input&&delete_transaction_external(l,input,sizeof(*input))&&
++        delete_transaction_external(l,error,cap)&&
++        !Cod1ModelStringOverlap(input,sizeof(*input),error,cap);
++}
++static int delete_transaction_child_begin(void *context,const GscEntityRef *input,char *error,size_t cap) {
++    DeleteTransactionLease *l=context;GscRuntime *r=l?l->runtime:NULL;GscEntityRef owner;
++    if(!delete_transaction_child_arguments(l,input,error,cap))return 0;
++    owner=*input;
++    if(!delete_transaction_current(l))return 0;
++    if(!l->notified||l->child_phase||!owner.epoch||owner.epoch!=l->owner.epoch||!owner.generation||
++       entity_ref_equal(&owner,&l->owner))return rfail(r,l->line,"invalid or overlapping subordinate retirement");
++    l->child=owner;l->child_phase=1; /* Notification in progress: commit is forbidden. */
++    if(delete_transaction_entity_live(l,&l->child)!=1)return rfail(r,l->line,"subordinate death owner is stale or missing");
++    if(!delete_transaction_notify_owner(l,&l->child,error,cap))return 0;
++    if(!entity_ref_equal(input,&owner))return rfail(r,l->line,"subordinate begin input changed");
++    l->child_phase=2;return 1;
++}
++static int delete_transaction_child_commit(void *context,const GscEntityRef *input,char *error,size_t cap) {
++    DeleteTransactionLease *l=context;GscRuntime *r=l?l->runtime:NULL;GscEntityRef owner;int alive;
++    if(!delete_transaction_child_arguments(l,input,error,cap))return 0;
++    owner=*input;
++    if(!delete_transaction_current(l))return 0;
++    if(l->child_phase!=2||!entity_ref_equal(&owner,&l->child))return rfail(r,l->line,"subordinate commit has no matching begin");
++    alive=delete_transaction_entity_live(l,&l->child);
++    if(alive<0)return 0;
++    if(alive)return rfail(r,l->line,"subordinate commit left allocation alive");
++    if(!entity_ref_equal(input,&owner))return rfail(r,l->line,"subordinate commit input changed");
++    if(!delete_transaction_release_main(r,&l->child,l->line))return 0;
++    /* All callbacks/current/absence/MAIN proofs are finished. No allocation,
++     * provider or fallible validation crosses this exact field-root commit. */
++    state_fields_retire_entity(r,&l->child);
++    memset(&l->child,0,sizeof(l->child));l->child_phase=0;
++    if(error&&cap)error[0]=0;return 1;
++}
+ static int delete_transaction_invoke(GscRuntime *r,const Value *receiver,int line,Value *out) {
+     DeleteTransactionLease lease;GscDeleteTransactionRequest request,expected;
+     GscDeleteTransactionServices services,original;char why[384];int ok=0,accepted,alive,finished;
+@@ -128,7 +172,9 @@ static int delete_transaction_invoke(GscRuntime *r,const Value *receiver,int lin
+     lease.runtime=r;lease.task=r->executing_task;lease.serial=lease.task->serial;lease.now_ms=r->now_ms;
+     lease.line=line;lease.active=1;lease.owner=request.entity;lease.map=lease.task->map_certificate;
+     lease.request=&request;lease.services=&services;
+-    services.context=&lease;services.current=delete_transaction_current;services.notify_death=delete_transaction_death;original=services;
++    services.context=&lease;services.current=delete_transaction_current;services.notify_death=delete_transaction_death;
++    services.begin_entity_retirement=delete_transaction_child_begin;
++    services.commit_entity_retirement=delete_transaction_child_commit;original=services;
+     r->delete_transaction_scope=&lease;why[0]=0;
+     accepted=r->delete_transactions.invoke(r->delete_transactions.user,&request,&services,why,sizeof(why));why[sizeof(why)-1]=0;
+     if(r->error[0])goto done;
+@@ -140,6 +186,7 @@ static int delete_transaction_invoke(GscRuntime *r,const Value *receiver,int lin
+     }
+     if(accepted!=1){rfail(r,line,"delete transaction refused: %s",why[0]?why:"host callback failed");goto done;}
+     if(!lease.notified){rfail(r,line,"delete transaction omitted death notification");goto done;}
++    if(lease.child_phase){rfail(r,line,"delete transaction left subordinate retirement incomplete");goto done;}
+     alive=delete_transaction_owner_live(&lease);
+     if(alive<0)goto done;
+     if(alive){rfail(r,line,"delete transaction host left the receiver alive");goto done;}
+diff --git a/src/game/gsc_host/g_cod1_vehicle_delete.inc b/src/game/gsc_host/g_cod1_vehicle_delete.inc
+index 0c734e5..ac22684 100644
+--- a/src/game/gsc_host/g_cod1_vehicle_delete.inc
++++ b/src/game/gsc_host/g_cod1_vehicle_delete.inc
+@@ -75,8 +75,11 @@ static int GscVehicleDeleteBeforeFree(const GscEntityRef*ref){GscVehicleDeleteLe
+   trap_LinkEntity(e);if(!GscVehicleDeleteCurrent())return 0;
+  }
+  for(i=1;i<3;i++)if(l->refs[i].epoch){
++  if(!l->api.begin_entity_retirement||!l->api.commit_entity_retirement||
++     l->api.begin_entity_retirement(l->api.context,l->refs+i,NULL,0)!=1||!GscVehicleDeleteCurrent())return 0;
+   G_FreeEntity(g_entities+l->refs[i].slot);
+-  if(l->phase[i]!=4||!GscVehicleDeleteCurrent())return 0;
++  if(l->phase[i]!=4||!GscVehicleDeleteCurrent()||
++     l->api.commit_entity_retirement(l->api.context,l->refs+i,NULL,0)!=1||!GscVehicleDeleteCurrent())return 0;
+   l->row->record.soundEntities[i-1]=2047;l->expected=*l->row;
+  }
+  l->resources=1;return GscVehicleDeleteCurrent();

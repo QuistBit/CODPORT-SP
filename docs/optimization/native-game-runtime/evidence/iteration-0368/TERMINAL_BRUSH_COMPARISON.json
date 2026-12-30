@@ -1,0 +1,26 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "matched": [
+    "empty",
+    "mixed",
+    "filtered",
+    "accumulated"
+  ],
+  "calls": {
+    "area": 4,
+    "contact": 10,
+    "damage": 9,
+    "queue": 4,
+    "rng": 1
+  },
+  "x86_and_asan_stdout_identical": true,
+  "controls": [
+    "stale launcher at admission",
+    "contact and adjusted origin swapped",
+    "wrong cause",
+    "zero damage",
+    "launcher retired at notify",
+    "owner changed at trace",
+    "time changed at area"
+  ]
+}

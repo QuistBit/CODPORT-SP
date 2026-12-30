@@ -1,0 +1,37 @@
+{
+  "status": "PATH_CORE_AND_EXISTS_QUALIFIED_READER_FLAG_PENDING",
+  "spans": [
+    {
+      "name": "write",
+      "address": "0x4221ab",
+      "bytes": 38,
+      "sha256": "baff28a157855584770a8eeeae900cf8617748cf7a69e46b4a2fc97bcd6aa6ce",
+      "meaning": "caller stack output, home Cvar string, fs_gamedir, filename, failure flag0"
+    },
+    {
+      "name": "read",
+      "address": "0x422979",
+      "bytes": 30,
+      "sha256": "015f6ede04708670a879ecf140f19c1764fbffbed79180687c3f3b0fbaece8cd",
+      "meaning": "caller stack output, directory path/game, filename, caller-provided failure flag; flag producer/entry ABI not yet qualified"
+    },
+    {
+      "name": "home_registration",
+      "address": "0x4259f9",
+      "bytes": 23,
+      "sha256": "7ade788aaa947f4c34c82d6cdf0baa1188f93b2f46babf6a6832da8ad8395319",
+      "meaning": "reused E0230 fs_homepath registration/store provenance"
+    }
+  ],
+  "exists_entry": "0x432d20",
+  "exists_ABI": "ECX filename, EAX bool; fs_homepath Cvar pointer14dfbc0/string+4; empty qpath then remove trailing separator",
+  "current_consumers": [
+    "FS_FileExists",
+    "FS_SV_FileExists",
+    "FS_FOpenFileWrite",
+    "FS_FOpenFileAppend",
+    "FS_FOpenFileRead normal/exists/cd-copy"
+  ],
+  "shared_ABI": "legacy FS_BuildOSPath return-pointer/two-slot wrapper retained; no public prototype/layout/export changes",
+  "remaining": "native read entry/allow-failure producer and shared external return-pointer consumers require mapping; no full native reader/write transaction equivalence"
+}

@@ -1,0 +1,72 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "awareness_scale": 32767.0,
+  "friendly_event": "grenade danger",
+  "cases": {
+    "zero_aware_equal": {
+      "awareness": 0,
+      "draw": 0,
+      "attached": true,
+      "calls": [
+        "draw",
+        "estimate",
+        "check_position"
+      ]
+    },
+    "zero_aware_above": {
+      "awareness": 0,
+      "draw": 1,
+      "attached": false,
+      "calls": [
+        "draw"
+      ]
+    },
+    "half_aware_below": {
+      "awareness": 0.5,
+      "draw": 16383,
+      "attached": true,
+      "calls": [
+        "draw",
+        "estimate",
+        "check_position"
+      ]
+    },
+    "half_aware_above": {
+      "awareness": 0.5,
+      "draw": 16384,
+      "attached": false,
+      "calls": [
+        "draw"
+      ]
+    },
+    "full_aware_equal": {
+      "awareness": 1,
+      "draw": 32767,
+      "attached": true,
+      "calls": [
+        "draw",
+        "estimate",
+        "check_position"
+      ]
+    },
+    "friendly": {
+      "awareness": 1,
+      "draw": 123,
+      "attached": true,
+      "calls": [
+        "draw",
+        "owner_team",
+        "push_entity",
+        "notify",
+        "estimate",
+        "check_position"
+      ]
+    },
+    "existing_other": {
+      "awareness": 1,
+      "draw": 123,
+      "attached": false,
+      "calls": []
+    }
+  }
+}

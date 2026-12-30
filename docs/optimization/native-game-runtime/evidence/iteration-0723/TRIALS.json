@@ -1,0 +1,1055 @@
+{
+  "launches": [
+    {
+      "case": "e0725-route764mzd",
+      "map": "dawnville",
+      "command": "map",
+      "commit": "ba44aba110433c4a54fb0fa19c7255817bb39b50",
+      "abi": [
+        86,
+        61
+      ],
+      "receipt": {
+        "bytes": 20871,
+        "sha256": "b3d873883349d1038f5934fa3d127e86d257631bafbf058bb312a3bc59ad9171"
+      },
+      "artifacts": {
+        "qagamex86.dll": {
+          "bytes": 5432320,
+          "sha256": "e61f293e688c6b2320dd82186d03785c4f68237c90d01e0eb9b337d9b94b8500"
+        },
+        "cgamex86.dll": {
+          "bytes": 1315840,
+          "sha256": "021fc40841b9311b5e4454bcac219745b98154021e3941b1f22194c09917f6e4"
+        },
+        "WolfSP.exe": {
+          "bytes": 2122752,
+          "sha256": "d772e94072ad5cc4e0603fb86d982ccabe1b9f91e88cc02cef039dcb3f1d8934"
+        }
+      },
+      "log": {
+        "bytes": 493671,
+        "sha256": "6499c4f7af7beac8fe7567e40d156aeb3cacecb9913d63613ff23c799d0b3707"
+      },
+      "exit": {
+        "supervisor": 0,
+        "timeline": 0,
+        "child": 0,
+        "reaped": true,
+        "status": "executed"
+      },
+      "observations": [
+        {
+          "line": 1353,
+          "text": "[OPT NAV] ok=1 total_ms=26248 place=3119/26205 acquire=6241/26213 prepared=6241/529 world=9364/15126 ready=15607/25312 trace=3119/10523 backend=3119/336 (calls/ms inclusive)"
+        },
+        {
+          "line": 2544,
+          "text": "[map position] owner=385 tick=1350 goal=1 changed=1 path=0 follow=0 xyz=47.0 -16958.0 40.1"
+        },
+        {
+          "line": 2546,
+          "text": "[GSC R77] started at game time 1350ms"
+        },
+        {
+          "line": 3281,
+          "text": "ERROR: Campaign Actor controller failed at 4100 (entity 219) - actor 219 not ready at 4100"
+        },
+        {
+          "line": 3283,
+          "text": "----- Server Shutdown -----"
+        }
+      ],
+      "instrumented": false
+    },
+    {
+      "case": "e0725-route765mzd",
+      "map": "dawnville",
+      "command": "map",
+      "commit": "4b39e2d90ba168ebd9807f80b8b3ddf35c3e3776",
+      "abi": [
+        86,
+        61
+      ],
+      "receipt": {
+        "bytes": 20871,
+        "sha256": "b51d40588cdf4022cb8ef7b3e99b7eb9ff93dbbe52bb24025dc613546c9f111d"
+      },
+      "artifacts": {
+        "qagamex86.dll": {
+          "bytes": 5432320,
+          "sha256": "ee476145c3cf0963d022093ceaa4aa9dcb9d6f20c243827ab9f26c4a8fd1644e"
+        },
+        "cgamex86.dll": {
+          "bytes": 1315840,
+          "sha256": "021fc40841b9311b5e4454bcac219745b98154021e3941b1f22194c09917f6e4"
+        },
+        "WolfSP.exe": {
+          "bytes": 2122752,
+          "sha256": "d772e94072ad5cc4e0603fb86d982ccabe1b9f91e88cc02cef039dcb3f1d8934"
+        }
+      },
+      "log": {
+        "bytes": 553910,
+        "sha256": "d10b37961472e607da76f1afa4dd9d08c975447650a2db26356eabf2c3fe8d18"
+      },
+      "exit": {
+        "supervisor": 0,
+        "timeline": 0,
+        "child": 0,
+        "reaped": true,
+        "status": "executed"
+      },
+      "observations": [
+        {
+          "line": 1353,
+          "text": "[OPT NAV] ok=1 total_ms=27620 place=3119/27575 acquire=6241/27583 prepared=6241/542 world=9364/15890 ready=15607/26686 trace=3119/11122 backend=3119/329 (calls/ms inclusive)"
+        },
+        {
+          "line": 2538,
+          "text": "[map position] owner=385 tick=1350 goal=1 changed=1 path=0 follow=0 xyz=47.0 -16958.0 40.1"
+        },
+        {
+          "line": 2540,
+          "text": "[GSC R77] started at game time 1350ms"
+        },
+        {
+          "line": 3265,
+          "text": "[map goal] owner=219 tick=4100 node=183 goal=2 changed=1 path=0 xyz=208.0 -16936.0 40.1 yaw=0.0"
+        },
+        {
+          "line": 3304,
+          "text": "[map step] owner=219 tick=4250 count=6 length=465.82 stride=1.560 goal=183.04 yaw=183.04 at=920.171 -16934.100 34.202"
+        },
+        {
+          "line": 3919,
+          "text": "[GSC R77] frame failed: line 1751: setgoalnode refused: actor 218/1 node 68: actor node source [maps/dawnville::asset_think/4389]"
+        },
+        {
+          "line": 3921,
+          "text": "ERROR: Campaign GSC failed at 7650 - line 1751: setgoalnode refused: actor 218/1 node 68: actor node source [maps/dawnville::asset_think/4389]"
+        },
+        {
+          "line": 3923,
+          "text": "----- Server Shutdown -----"
+        }
+      ],
+      "instrumented": false
+    },
+    {
+      "case": "e0725-route766mzq",
+      "map": "pathfinder",
+      "command": "spdevmap",
+      "commit": "5db079662e8bb99225b4156d8cb538aac0ac3942",
+      "abi": [
+        86,
+        61
+      ],
+      "receipt": {
+        "bytes": 20871,
+        "sha256": "28b510663a8ff5beb4435a80d9d67292541ff6f6631605d642174c8580382764"
+      },
+      "artifacts": {
+        "qagamex86.dll": {
+          "bytes": 5432320,
+          "sha256": "42bcb3ae443d76cc63fceacefa1498d5ebac192c0e998e893bec0c7c63becdd6"
+        },
+        "cgamex86.dll": {
+          "bytes": 1315840,
+          "sha256": "021fc40841b9311b5e4454bcac219745b98154021e3941b1f22194c09917f6e4"
+        },
+        "WolfSP.exe": {
+          "bytes": 2122752,
+          "sha256": "d772e94072ad5cc4e0603fb86d982ccabe1b9f91e88cc02cef039dcb3f1d8934"
+        }
+      },
+      "log": {
+        "bytes": 3103512,
+        "sha256": "706e18e90c1ec03ce7bd46d2bbf861a110b915170f630288b84f19a146f772e1"
+      },
+      "exit": {
+        "supervisor": 0,
+        "timeline": 0,
+        "child": 0,
+        "reaped": true,
+        "status": "executed"
+      },
+      "observations": [
+        {
+          "line": 1965,
+          "text": "[GSC R77] started at game time 1150ms"
+        },
+        {
+          "line": 2195,
+          "text": "godmode ON"
+        },
+        {
+          "line": 10583,
+          "text": "[CoD1 R90 USE] selected first=187 class=trigger_use inline=27 fraction=0.0725357 startsolid=0 allsolid=0 flags=128 candidates=1 selected=187"
+        },
+        {
+          "line": 18187,
+          "text": "[CoD1 R90 USE] selected first=295 class=trigger_use inline=45 fraction=0.178921 startsolid=0 allsolid=0 flags=128 candidates=1 selected=295"
+        },
+        {
+          "line": 32348,
+          "text": "[combat enter] owner=655 tick=202400 team=1 target=617 follow=0 cover=185 state=1 action=100 path=4"
+        },
+        {
+          "line": 35534,
+          "text": "[map separation] owner=655 tick=204000 peer=561 held=0 gait=2 count=0"
+        },
+        {
+          "line": 35535,
+          "text": "[map yield] owner=655 tick=204000 peer=561 wait=500 count=0 driver=655 tail=561"
+        },
+        {
+          "line": 35637,
+          "text": "[map step] refused owner=655 tick=204050 stage=0 lease=1 source=6 class=0 category=2 mode=0 orient=4/0 slot=0 ms=0 mask=0 life=0 same=0 ground=0/0 hit=2047 root=0.000000 0.000000 stride=0.0000 length=0.000"
+        },
+        {
+          "line": 35641,
+          "text": "ERROR: Campaign Actor controller failed at 204050 (entity 655) - operation rejected"
+        },
+        {
+          "line": 35643,
+          "text": "----- Server Shutdown -----"
+        }
+      ],
+      "instrumented": false,
+      "god_confirmed": true,
+      "use_slots": [
+        187,
+        295
+      ],
+      "snapshot_age_ms_199500_to_204300": {
+        "samples": 23,
+        "minimum": 184,
+        "median_upper": 193,
+        "p95": 195,
+        "maximum": 195
+      }
+    },
+    {
+      "case": "e0725-route769mzp",
+      "map": "pathfinder",
+      "command": "spmap",
+      "commit": "760ce412a4aa2ff94eea966cf1531d53b145f808",
+      "abi": [
+        86,
+        61
+      ],
+      "receipt": {
+        "bytes": 20871,
+        "sha256": "58f80ad600d8936f3c4fc40f559f246d8bdf6907102a80c003abb6d66238a3aa"
+      },
+      "artifacts": {
+        "qagamex86.dll": {
+          "bytes": 5432832,
+          "sha256": "870bdc588d5ecbae9bd70c649c4c64255717e0f1ec05dd2ba30adf2b2d6e7c1b"
+        },
+        "cgamex86.dll": {
+          "bytes": 1315840,
+          "sha256": "021fc40841b9311b5e4454bcac219745b98154021e3941b1f22194c09917f6e4"
+        },
+        "WolfSP.exe": {
+          "bytes": 2123264,
+          "sha256": "c3960beaf13871933d3e6a5da669999834de971b4699744bfbb7fdc4c5e0a1bf"
+        }
+      },
+      "log": {
+        "bytes": 345269,
+        "sha256": "6f0cc36162ab1311eabe7f691c25988cdeea69515a54f41ae3d9909a0816a34e"
+      },
+      "exit": {
+        "supervisor": 0,
+        "timeline": 0,
+        "child": 0,
+        "reaped": true,
+        "status": "executed"
+      },
+      "observations": [
+        {
+          "line": 2091,
+          "text": "[GSC R203] ACTOR_PREFIX_COMPLETE placed=1 returned=1 resources=7 hooks=99; controller/postinit/publication held"
+        },
+        {
+          "line": 2121,
+          "text": "[GSC R77] started at game time 1150ms"
+        },
+        {
+          "line": 2338,
+          "text": "[E0595 SCENE] n=31 snap=6350 time=6392 cmd=6227 frame=101 ui=0 fog=1 state=4 key=1 org=1 vehicles=2 flight=0 slot=-1 pos=0.000,0.000,0.000 player=-980.173,-139.748,-211.867 link=1 ground=1023 pm=0 ignore=0"
+        },
+        {
+          "line": 2411,
+          "text": "[E0595 SCENE] n=69 snap=16550 time=16552 cmd=16439 frame=277 ui=0 fog=1 state=4 key=1 org=1 vehicles=2 flight=0 slot=-1 pos=0.000,0.000,0.000 player=-973.762,-155.200,-167.971 link=0 ground=1022 pm=0 ignore=0"
+        },
+        {
+          "line": 2412,
+          "text": "----- Server Shutdown -----"
+        }
+      ],
+      "instrumented": false,
+      "god_confirmed": false,
+      "profile_probe": {
+        "digest": {
+          "bytes": 8643,
+          "sha256": "4b5fde7a82f0086dfb92f97a665404c928dc4873a5aeb7d3c9d6bae493b9036b"
+        },
+        "settings": [
+          "bind f \"+activate\"",
+          "bind 0x9e \"screenshot\"",
+          "seta cl_language \"1\""
+        ]
+      }
+    },
+    {
+      "case": "e0725-route769mzq",
+      "map": "pathfinder",
+      "command": "spdevmap",
+      "commit": "760ce412a4aa2ff94eea966cf1531d53b145f808",
+      "abi": [
+        86,
+        61
+      ],
+      "receipt": {
+        "bytes": 20871,
+        "sha256": "58f80ad600d8936f3c4fc40f559f246d8bdf6907102a80c003abb6d66238a3aa"
+      },
+      "artifacts": {
+        "qagamex86.dll": {
+          "bytes": 5432832,
+          "sha256": "870bdc588d5ecbae9bd70c649c4c64255717e0f1ec05dd2ba30adf2b2d6e7c1b"
+        },
+        "cgamex86.dll": {
+          "bytes": 1315840,
+          "sha256": "021fc40841b9311b5e4454bcac219745b98154021e3941b1f22194c09917f6e4"
+        },
+        "WolfSP.exe": {
+          "bytes": 2123264,
+          "sha256": "c3960beaf13871933d3e6a5da669999834de971b4699744bfbb7fdc4c5e0a1bf"
+        }
+      },
+      "log": {
+        "bytes": 2836080,
+        "sha256": "decce8930a5a213d2662153277659fdd172e161a920105137e9c3ccf62e2d2fd"
+      },
+      "exit": {
+        "supervisor": 0,
+        "timeline": 0,
+        "child": 0,
+        "reaped": true,
+        "status": "executed"
+      },
+      "observations": [
+        {
+          "line": 1965,
+          "text": "[GSC R77] started at game time 1150ms"
+        },
+        {
+          "line": 2197,
+          "text": "godmode ON"
+        },
+        {
+          "line": 22145,
+          "text": "[CoD1 R90 USE] selected first=187 class=trigger_use inline=27 fraction=0.071949 startsolid=0 allsolid=0 flags=128 candidates=1 selected=187"
+        },
+        {
+          "line": 32491,
+          "text": "[397 aim nodes] owner=179/1 tick=123500 nodes=53,51,52,28,26,27"
+        },
+        {
+          "line": 32515,
+          "text": "[GSC R97] combat event entity=549 generation=2 name=death awakened=2"
+        },
+        {
+          "line": 32518,
+          "text": "[map path command] owner=179 tick=123600 method=2 node=13 stage=3 applied=1"
+        },
+        {
+          "line": 32519,
+          "text": "[map path command] owner=179 tick=123600 method=6 node=1621 stage=3 applied=1"
+        },
+        {
+          "line": 32520,
+          "text": "[map path command] owner=179 tick=123600 method=14 node=13 stage=3 applied=1"
+        },
+        {
+          "line": 32521,
+          "text": "[map path command] owner=179 tick=123600 method=14 node=50 stage=3 applied=1"
+        },
+        {
+          "line": 32524,
+          "text": "ERROR: Campaign GSC failed at 123600 - line 202: actor animation host refused or changed command: slot=179 generation=1 method=18 ordinal=53 notify= precision=53 rounding=0  [animscripts/aim::keepAimingAtTarget/7196] [animscripts/aim::keep_aiming/7175] [animscripts/reacquire::main/2322]"
+        },
+        {
+          "line": 32526,
+          "text": "----- Server Shutdown -----"
+        }
+      ],
+      "instrumented": false,
+      "god_confirmed": true,
+      "use_slots": [
+        187
+      ]
+    }
+  ],
+  "checks": {
+    "combat_facing": {
+      "plain": {
+        "log": {
+          "bytes": 162794,
+          "sha256": "c28fef89e08874b757e3c7fdf9f9b3021ca2d24ad5dffb0d7e23b5733d590387"
+        },
+        "result": [
+          "PASS 7350 contact gaits for both movement decisions after the Sentient scan",
+          "PASS combat deadline decisions 4806",
+          "PASS route age, partial distance, enemy projection and height bounds",
+          "PASS interest weighting, visibility, team, frontier order and ordinary path planes",
+          "PASS timed target origins 2040/2160",
+          "PASS stationary and retained goal ranges, 2882 yaw checks",
+          "PASS crossings=40401 facing, clipping, horizontal cutoff and finite output"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 162794,
+          "sha256": "c28fef89e08874b757e3c7fdf9f9b3021ca2d24ad5dffb0d7e23b5733d590387"
+        },
+        "result": [
+          "PASS 7350 contact gaits for both movement decisions after the Sentient scan",
+          "PASS combat deadline decisions 4806",
+          "PASS route age, partial distance, enemy projection and height bounds",
+          "PASS interest weighting, visibility, team, frontier order and ordinary path planes",
+          "PASS timed target origins 2040/2160",
+          "PASS stationary and retained goal ranges, 2882 yaw checks",
+          "PASS crossings=40401 facing, clipping, horizontal cutoff and finite output"
+        ]
+      }
+    },
+    "cover_travel": {
+      "plain": {
+        "log": {
+          "bytes": 4232,
+          "sha256": "bceba57d1bf27781051c9e9d740c00b7f3b29efe55e7245a0c39539bcac39edd"
+        },
+        "result": [
+          "PASS native Actor navigation cases=26 paired_search=6",
+          "PASS regional search, strict distance, height field, suppressed links and physical endpoint",
+          "PASS pursuit, both caches, invalid target, linked, mixed and retained route",
+          "PASS physical endpoint, no-route retention, replacement, substitution, deadline and enemy radius"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 4232,
+          "sha256": "bceba57d1bf27781051c9e9d740c00b7f3b29efe55e7245a0c39539bcac39edd"
+        },
+        "result": [
+          "PASS native Actor navigation cases=26 paired_search=6",
+          "PASS regional search, strict distance, height field, suppressed links and physical endpoint",
+          "PASS pursuit, both caches, invalid target, linked, mixed and retained route",
+          "PASS physical endpoint, no-route retention, replacement, substitution, deadline and enemy radius"
+        ]
+      }
+    },
+    "detour_owner": {
+      "plain": {
+        "log": {
+          "bytes": 936,
+          "sha256": "ea9148ba542e51f2e001d48a326422c32c3f7dd5327379533e76438a9a0af77f"
+        },
+        "result": [
+          "PASS 99594 retained and empty route decisions on six previous planes",
+          "PASS ordinary stop and walk with a new peer in the last tick of a delay, five timed holds then release",
+          "PASS 1002 PM contacts retaining client ownership, path and active deadline",
+          "PASS contact with WORLD, independent alignment bytes and ten protected path view fields",
+          "PASS six held-pose cover choices at 87 units with five points, waiting pair release and reacquisition",
+          "PASS first touching neighbour, independent target, two moving gaits and five stale reads",
+          "PASS inherited client wait, 50 ms expiry, staged peer cleanup, ten refused publications"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 936,
+          "sha256": "ea9148ba542e51f2e001d48a326422c32c3f7dd5327379533e76438a9a0af77f"
+        },
+        "result": [
+          "PASS 99594 retained and empty route decisions on six previous planes",
+          "PASS ordinary stop and walk with a new peer in the last tick of a delay, five timed holds then release",
+          "PASS 1002 PM contacts retaining client ownership, path and active deadline",
+          "PASS contact with WORLD, independent alignment bytes and ten protected path view fields",
+          "PASS six held-pose cover choices at 87 units with five points, waiting pair release and reacquisition",
+          "PASS first touching neighbour, independent target, two moving gaits and five stale reads",
+          "PASS inherited client wait, 50 ms expiry, staged peer cleanup, ten refused publications"
+        ]
+      }
+    },
+    "path_step": {
+      "plain": {
+        "log": {
+          "bytes": 154,
+          "sha256": "34edd4be7266dbfaccdb5c558b34d87217b2fba923d87103c3023a0f2ecdff75"
+        },
+        "result": [
+          "PASS previous plane: 153 updates and 39 refused providers, negative cursor, actor probe and player mask",
+          "PASS path step=2586 atomic rejection=10"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 154,
+          "sha256": "34edd4be7266dbfaccdb5c558b34d87217b2fba923d87103c3023a0f2ecdff75"
+        },
+        "result": [
+          "PASS previous plane: 153 updates and 39 refused providers, negative cursor, actor probe and player mask",
+          "PASS path step=2586 atomic rejection=10"
+        ]
+      }
+    },
+    "position_goal": {
+      "plain": {
+        "log": {
+          "bytes": 778,
+          "sha256": "b4a96ba96cf3d81247ac6f5a40d8f2bd5bfd7a8ce7cee8aa5f451d83078b4b80"
+        },
+        "result": [
+          "PASS direct tree binds, revisits and scripted comparisons across 1920 selections",
+          "PASS 768 route to scripted PUSH transitions, area carry, initial and resumed ownership",
+          "PASS 2176 placed node dispatches, 128 first and retained run selections, stale identities",
+          "PASS 128 placed cover targets through scripted PUSH, first update, rebase and POP",
+          "PASS 128 placed and 128 spawned INIT owners, all 17 node classes, narrow path-node requests and invalid classes",
+          "PASS 128 mounted owners and detached tails, 128 script node goals, 1920 first route selections across sources, 4096 discarded stale or busy owners",
+          "PASS 128 wall retries, 128 normal and 128 scripted death positions, 256 assigned death entries, 256 resumed and 384 reassigned stops and 14080 refused stale inputs"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 778,
+          "sha256": "b4a96ba96cf3d81247ac6f5a40d8f2bd5bfd7a8ce7cee8aa5f451d83078b4b80"
+        },
+        "result": [
+          "PASS direct tree binds, revisits and scripted comparisons across 1920 selections",
+          "PASS 768 route to scripted PUSH transitions, area carry, initial and resumed ownership",
+          "PASS 2176 placed node dispatches, 128 first and retained run selections, stale identities",
+          "PASS 128 placed cover targets through scripted PUSH, first update, rebase and POP",
+          "PASS 128 placed and 128 spawned INIT owners, all 17 node classes, narrow path-node requests and invalid classes",
+          "PASS 128 mounted owners and detached tails, 128 script node goals, 1920 first route selections across sources, 4096 discarded stale or busy owners",
+          "PASS 128 wall retries, 128 normal and 128 scripted death positions, 256 assigned death entries, 256 resumed and 384 reassigned stops and 14080 refused stale inputs"
+        ]
+      }
+    },
+    "reacquire": {
+      "plain": {
+        "log": {
+          "bytes": 168,
+          "sha256": "a4ef6ba2938abeffb0c4bc3c4e1baa3fe5a346e08bcf5ed86aef637c0f1b0a52"
+        },
+        "result": [
+          "PASS 528 carried routes, stale graph, invalid rows, bounds and owner origin",
+          "PASS 1536 reacquisition paths, sight and radius boundaries, six invalid providers"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 168,
+          "sha256": "a4ef6ba2938abeffb0c4bc3c4e1baa3fe5a346e08bcf5ed86aef637c0f1b0a52"
+        },
+        "result": [
+          "PASS 528 carried routes, stale graph, invalid rows, bounds and owner origin",
+          "PASS 1536 reacquisition paths, sight and radius boundaries, six invalid providers"
+        ]
+      }
+    },
+    "separation": {
+      "plain": {
+        "log": {
+          "bytes": 634,
+          "sha256": "a3f462f0b4b52f75acf11334407489f9a25bdf46961b0793ff108705d1579a50"
+        },
+        "result": [
+          "PASS combat search carries the live peer until reciprocal release, independent of the paired deadline",
+          "PASS 21 route phases, actor generation, preserved cause and bounded error buffers",
+          "PASS 128 empty path source decisions with new and retained neighbours",
+          "PASS ordinary stationary contact, 12 invalid owners, reciprocal separation with retained route",
+          "PASS ordinary scripted facing restricts separation to a Sentient contact",
+          "PASS actual PM binding, 11 stale player cases and both releases without an Actor slot",
+          "PASS physical order, occupied claim, player/actor hit, stale slot, retained route and reciprocal release"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 634,
+          "sha256": "a3f462f0b4b52f75acf11334407489f9a25bdf46961b0793ff108705d1579a50"
+        },
+        "result": [
+          "PASS combat search carries the live peer until reciprocal release, independent of the paired deadline",
+          "PASS 21 route phases, actor generation, preserved cause and bounded error buffers",
+          "PASS 128 empty path source decisions with new and retained neighbours",
+          "PASS ordinary stationary contact, 12 invalid owners, reciprocal separation with retained route",
+          "PASS ordinary scripted facing restricts separation to a Sentient contact",
+          "PASS actual PM binding, 11 stale player cases and both releases without an Actor slot",
+          "PASS physical order, occupied claim, player/actor hit, stale slot, retained route and reciprocal release"
+        ]
+      }
+    },
+    "stop": {
+      "plain": {
+        "log": {
+          "bytes": 1640,
+          "sha256": "e65d780a9e2aac3e87a540eebd1dbd7ad35118b012c0d5edfc08eb29d29fe6d8"
+        },
+        "result": [
+          "PASS combat contacts preserve categories 2..6 and separate only in 7",
+          "PASS 18496 contact dispatch decisions, 1152 horizontal intervals, claim, alias and stale input",
+          "PASS ordinary Actor fixed heading, both angle triples and override ownership",
+          "PASS retained stop transitions=2000 invalid=26000",
+          "PASS reduced critical replacement, renewed entry and 47 rejected pairs",
+          "PASS 10051 critical ages, expired pop and retained combat action",
+          "PASS combat MAIN critical push and pop preserve base and entry time"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 1640,
+          "sha256": "e65d780a9e2aac3e87a540eebd1dbd7ad35118b012c0d5edfc08eb29d29fe6d8"
+        },
+        "result": [
+          "PASS combat contacts preserve categories 2..6 and separate only in 7",
+          "PASS 18496 contact dispatch decisions, 1152 horizontal intervals, claim, alias and stale input",
+          "PASS ordinary Actor fixed heading, both angle triples and override ownership",
+          "PASS retained stop transitions=2000 invalid=26000",
+          "PASS reduced critical replacement, renewed entry and 47 rejected pairs",
+          "PASS 10051 critical ages, expired pop and retained combat action",
+          "PASS combat MAIN critical push and pop preserve base and entry time"
+        ]
+      }
+    },
+    "cover_graph": {
+      "plain": {
+        "log": {
+          "bytes": 773,
+          "sha256": "e460c15d1631f5fbb0b3cf97174617ca44368a4168782c2165e0a3d419918254"
+        },
+        "result": [
+          "PASS 216 cover filters including WORLD without a Sentient",
+          "PASS player transfer, old claim, shared neighbor and rejection rollback",
+          "PASS claims, two overlaps, release, owner priority, expiry, invalidation and atomic rejection",
+          "PASS reacquire mask, top ten, pop order, expiration, team, exclusion, stale row, empty",
+          "PASS endpoint and lease padding, all named field changes and signed zero",
+          "PASS held graph with live position goal, cache publication, path mirror, 16 interrupted traces",
+          "PASS threat pair, direct split, two lookups on first miss, retained slot and stale graph rejection"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 773,
+          "sha256": "e460c15d1631f5fbb0b3cf97174617ca44368a4168782c2165e0a3d419918254"
+        },
+        "result": [
+          "PASS 216 cover filters including WORLD without a Sentient",
+          "PASS player transfer, old claim, shared neighbor and rejection rollback",
+          "PASS claims, two overlaps, release, owner priority, expiry, invalidation and atomic rejection",
+          "PASS reacquire mask, top ten, pop order, expiration, team, exclusion, stale row, empty",
+          "PASS endpoint and lease padding, all named field changes and signed zero",
+          "PASS held graph with live position goal, cache publication, path mirror, 16 interrupted traces",
+          "PASS threat pair, direct split, two lookups on first miss, retained slot and stale graph rejection"
+        ]
+      }
+    },
+    "goal_commit": {
+      "plain": {
+        "log": {
+          "bytes": 522,
+          "sha256": "22996a55498736ad987c65cc35231a574429935424ab4c48578b3fe49afd5f94"
+        },
+        "result": [
+          "PASS 57 script position, retained path and node transitions, 23 invalid snapshots",
+          "PASS 30 node, claim and follow transitions with 11 invalid reads",
+          "PASS 4 placed and dynamic self.origin cases, repeat, 36 changed owners and legacy stationary dispatch",
+          "PASS 57 missing receipts and invalid authored classes leave both owners unchanged",
+          "PASS 1088 setgoalnode to self.origin and back, retaining graph and assignment order",
+          "PASS 6528 GAME node commits and repeat positions, 68544 failed or changed callbacks rejected"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 522,
+          "sha256": "22996a55498736ad987c65cc35231a574429935424ab4c48578b3fe49afd5f94"
+        },
+        "result": [
+          "PASS 57 script position, retained path and node transitions, 23 invalid snapshots",
+          "PASS 30 node, claim and follow transitions with 11 invalid reads",
+          "PASS 4 placed and dynamic self.origin cases, repeat, 36 changed owners and legacy stationary dispatch",
+          "PASS 57 missing receipts and invalid authored classes leave both owners unchanged",
+          "PASS 1088 setgoalnode to self.origin and back, retaining graph and assignment order",
+          "PASS 6528 GAME node commits and repeat positions, 68544 failed or changed callbacks rejected"
+        ]
+      }
+    },
+    "node_field": {
+      "plain": {
+        "log": {
+          "bytes": 100,
+          "sha256": "ec42e2f455f9e50226c3e557892b1d365f9414c753c0de8659014065a3cacb7a"
+        },
+        "result": [
+          "PASS 4096 node reads, 2048 inverse mismatches, independent claims, stale and null fields"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 100,
+          "sha256": "ec42e2f455f9e50226c3e557892b1d365f9414c753c0de8659014065a3cacb7a"
+        },
+        "result": [
+          "PASS 4096 node reads, 2048 inverse mismatches, independent claims, stale and null fields"
+        ]
+      }
+    },
+    "node_metadata": {
+      "plain": {
+        "log": {
+          "bytes": 369,
+          "sha256": "b17b15642740ee15a75c691cca9dabaedaf6a1ea699903e4b8fd894b03a41f77"
+        },
+        "result": [
+          "PASS getnode by target, exact typed fields, absent keys, retired owners and mismatched VM kinds"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 369,
+          "sha256": "15cb93b5bb66b81d38f5dd5c9b5ec3446a949301d15826b8ebf185d2e04c88b7"
+        },
+        "result": [
+          "PASS getnode by target, exact typed fields, absent keys, retired owners and mismatched VM kinds"
+        ]
+      }
+    },
+    "path_goal": {
+      "plain": {
+        "log": {
+          "bytes": 174,
+          "sha256": "10052ffc9d756cf3e2230b71d31975d1ee4e216d4368a2323c622d069ba7d473"
+        },
+        "result": [
+          "PASS 560 route visibility scans, first clear, refinement, cancellation and invalid inputs",
+          "PASS 496 path clips, height, traversal, limits and rejected geometry"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 174,
+          "sha256": "10052ffc9d756cf3e2230b71d31975d1ee4e216d4368a2323c622d069ba7d473"
+        },
+        "result": [
+          "PASS 560 route visibility scans, first clear, refinement, cancellation and invalid inputs",
+          "PASS 496 path clips, height, traversal, limits and rejected geometry"
+        ]
+      }
+    },
+    "entity_goals": {
+      "plain": {
+        "log": {
+          "bytes": 658,
+          "sha256": "08e4d7a291512adf5ed8869f03ecb4ce1d975c2bcab64829eff8aaddcef63073"
+        },
+        "result": [
+          "PASS mode=0 vehicle and script model, nine goals, waittillmatch at 500ms, 18 refusals",
+          "PASS mode=1 vehicle and script model, nine goals, waittillmatch at 500ms, 18 refusals"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 658,
+          "sha256": "68e0194f508bda840f4cf1af290613465f6eb05f7a92c805d5c81275298651ed"
+        },
+        "result": [
+          "PASS mode=0 vehicle and script model, nine goals, waittillmatch at 500ms, 18 refusals",
+          "PASS mode=1 vehicle and script model, nine goals, waittillmatch at 500ms, 18 refusals"
+        ]
+      }
+    },
+    "follow": {
+      "plain": {
+        "log": {
+          "bytes": 846,
+          "sha256": "1c48736443b2b88f02df4f0e48d35e5d45c3c53af000759d87d57855e6440a04"
+        },
+        "result": [
+          "PASS allied formation with and without a cover claim, 26 stale or crossed orders",
+          "PASS 256 simultaneous formation and cover refreshes, 15 refusals, claim release",
+          "PASS entity assignment and refresh through cached start, preserved blocked order, 22 failed providers or stale owners",
+          "PASS exhausted chain, blocked candidate, later assignment, repeated tick, new group and retirement",
+          "PASS releasing a shared point with cached route, new destination, blocked path and ten failures",
+          "PASS active follow, shared claims and 11 rejected changes during selection",
+          "PASS 1152 GAME leader assignments, 512 repeated identities and 64 shared claim releases"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 846,
+          "sha256": "1c48736443b2b88f02df4f0e48d35e5d45c3c53af000759d87d57855e6440a04"
+        },
+        "result": [
+          "PASS allied formation with and without a cover claim, 26 stale or crossed orders",
+          "PASS 256 simultaneous formation and cover refreshes, 15 refusals, claim release",
+          "PASS entity assignment and refresh through cached start, preserved blocked order, 22 failed providers or stale owners",
+          "PASS exhausted chain, blocked candidate, later assignment, repeated tick, new group and retirement",
+          "PASS releasing a shared point with cached route, new destination, blocked path and ten failures",
+          "PASS active follow, shared claims and 11 rejected changes during selection",
+          "PASS 1152 GAME leader assignments, 512 repeated identities and 64 shared claim releases"
+        ]
+      }
+    },
+    "friendlychain": {
+      "plain": {
+        "log": {
+          "bytes": 114,
+          "sha256": "42434f9e50a26bad93732bee667da2311270614a7a7f09fd5b63364373e16f09"
+        },
+        "result": [
+          "PASS physical chain prefix, same target, gate, stale bindings, unchanged goals, 14 balanced graph reads"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 114,
+          "sha256": "42434f9e50a26bad93732bee667da2311270614a7a7f09fd5b63364373e16f09"
+        },
+        "result": [
+          "PASS physical chain prefix, same target, gate, stale bindings, unchanged goals, 14 balanced graph reads"
+        ]
+      }
+    },
+    "target": {
+      "plain": {
+        "log": {
+          "bytes": 197,
+          "sha256": "0dc19a54eb0c15fd9ef8935c8f7ae7894fba713b3f49e3abccad46f53fed78da"
+        },
+        "result": [
+          "PASS mapped targets with bound enemies=17955",
+          "PASS reissued path target cases=17953, rejected without change=13",
+          "PASS 3456 position writes with follow, claim, radius and path boundaries"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 197,
+          "sha256": "0dc19a54eb0c15fd9ef8935c8f7ae7894fba713b3f49e3abccad46f53fed78da"
+        },
+        "result": [
+          "PASS mapped targets with bound enemies=17955",
+          "PASS reissued path target cases=17953, rejected without change=13",
+          "PASS 3456 position writes with follow, claim, radius and path boundaries"
+        ]
+      }
+    },
+    "frame_failure": {
+      "plain": {
+        "log": {
+          "bytes": 156,
+          "sha256": "65d252d6e7af110178882d79a946f3c6d25f902af1c31fe86786398c7b9c6eb4"
+        },
+        "result": [
+          "PASS 29 campaign slice outcomes, 4 fixture calls, synchronous startup refusal, graph expiry, actor resume, primary error, owner and cleanup order"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 156,
+          "sha256": "65d252d6e7af110178882d79a946f3c6d25f902af1c31fe86786398c7b9c6eb4"
+        },
+        "result": [
+          "PASS 29 campaign slice outcomes, 4 fixture calls, synchronous startup refusal, graph expiry, actor resume, primary error, owner and cleanup order"
+        ]
+      }
+    },
+    "keybinding": {
+      "plain": {
+        "log": {
+          "bytes": 107,
+          "sha256": "0acf5a6e89587b1ba092864152996ec8a86b9582659a726f6d4f9a8225161442"
+        },
+        "result": [
+          "PASS 46 GAME/SV/CL/CGAME queries, first snapshot, profile, cache, real tokens and lost owners"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 107,
+          "sha256": "0acf5a6e89587b1ba092864152996ec8a86b9582659a726f6d4f9a8225161442"
+        },
+        "result": [
+          "PASS 46 GAME/SV/CL/CGAME queries, first snapshot, profile, cache, real tokens and lost owners"
+        ]
+      }
+    },
+    "path_world": {
+      "plain": {
+        "log": {
+          "bytes": 337,
+          "sha256": "ad71bd0c1fef337928879b09096fbe55963e2b2c2194efda15600e239e77d5a9"
+        },
+        "result": [
+          "PASS dynamic plane flags and disconnect stamps across five graph cycles, initial turret and 21 invalid reads",
+          "PASS 33 placements, five world scans and 132 rejected resource changes before or after collision",
+          "PASS queried and masked path worlds, one Actor lookup per live row per capture and validation, 95 changed calls refused"
+        ]
+      },
+      "asan": {
+        "log": {
+          "bytes": 337,
+          "sha256": "ad71bd0c1fef337928879b09096fbe55963e2b2c2194efda15600e239e77d5a9"
+        },
+        "result": [
+          "PASS dynamic plane flags and disconnect stamps across five graph cycles, initial turret and 21 invalid reads",
+          "PASS 33 placements, five world scans and 132 rejected resource changes before or after collision",
+          "PASS queried and masked path worlds, one Actor lookup per live row per capture and validation, 95 changed calls refused"
+        ]
+      }
+    }
+  },
+  "release": {
+    "public": {
+      "zip": "CODPORT-SP-E0725-Campaign-x86-Lite.zip",
+      "commit": "938f9429c9e066f048fa71c99a9f5f8227984095",
+      "parent": "760ce412a4aa2ff94eea966cf1531d53b145f808",
+      "branch": "downloads/e0725-campaign-x86-lite",
+      "sha256": "f682c127bec52c357182d979814b00c0b2491327a3c46c9995a780ece5a963cc"
+    },
+    "archive": {
+      "zip": "CODPORT-SP-E0725-Campaign-x86-Lite.zip",
+      "bytes": 4448582,
+      "sha256": "f682c127bec52c357182d979814b00c0b2491327a3c46c9995a780ece5a963cc",
+      "files": {
+        "qagamex86.dll": "870bdc588d5ecbae9bd70c649c4c64255717e0f1ec05dd2ba30adf2b2d6e7c1b",
+        "WolfSP.exe": "c3960beaf13871933d3e6a5da669999834de971b4699744bfbb7fdc4c5e0a1bf",
+        "cgamex86.dll": "021fc40841b9311b5e4454bcac219745b98154021e3941b1f22194c09917f6e4",
+        "uix86.dll": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1",
+        "Pathfinder.cmd": "48067def123380d246ed97045cb2a9bdc4bde4975d7e7c01b2694aabbc44ad63",
+        "Burnville.cmd": "f259e9acd869bb715685afd6159116dbc3e5766b235a6249cd519c086ad2ef3a",
+        "TankDriveCountry.cmd": "bc71d82f2eaad14b7becedfc72c9163a770225c385efdb68a8718020daffd19f",
+        "Dawnville.cmd": "09505fd5e9a51383da7aaa6d37064a0ad2855016a0bd2637c1d478156f8702ff",
+        "COPYING.txt": "360d4df5f7132655442b1cc004cdb66bbfffd9552fe29bb9c79f579a39c9fa60"
+      }
+    },
+    "src_tree": "c796b1d21a08098c6c72ddde08bdd209a413ea4b",
+    "receipt": {
+      "bytes": 20871,
+      "sha256": "58f80ad600d8936f3c4fc40f559f246d8bdf6907102a80c003abb6d66238a3aa"
+    },
+    "abi": [
+      86,
+      61
+    ],
+    "interfaces": {
+      "GAME": "PASS configured GAME ABI=86 paired location request=64 result=112 point=28 calls=0",
+      "PAIR": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+      "OBSERVER": "GAME=86 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+    }
+  },
+  "before_binding_fix": {
+    "source": "1be0937c465a5643f602fed5a161c03beb08c8ed",
+    "log": {
+      "bytes": 588,
+      "sha256": "52687be0442dc9aac4729d6c2ef1399720b8af6065c30d41d38fb2438a484a05"
+    },
+    "columns": [
+      "primed",
+      "pause",
+      "nonzero_language",
+      "unrelated_shortcut",
+      "accepted"
+    ],
+    "results": [
+      [
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        0
+      ]
+    ]
+  }
+}

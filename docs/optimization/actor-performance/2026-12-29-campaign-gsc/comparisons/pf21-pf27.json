@@ -1,0 +1,321 @@
+{
+  "schema": "actor-campaign-channels-v1",
+  "recording": {
+    "map": "pathfinder",
+    "seed": 2003,
+    "streams": {
+      "client": {
+        "rows": 10229,
+        "first": 0,
+        "last": 256450,
+        "sha256": "b346179b4a096013fb28e232c8b2fb95cd11687d7a72152eaf31ae3928226f56"
+      },
+      "server": {
+        "rows": 20457,
+        "first": 750,
+        "last": 256450,
+        "sha256": "c451801b965496c78de6884c0d355d3d4e1c159dce890170689b5dc76bd3dae9"
+      }
+    }
+  },
+  "before": {
+    "mode": 1,
+    "console_sha256": "d6b24d1d4077ec3cf49fba4f488c3908c9a812149710e00d3fef89442d9a8352",
+    "first": 450,
+    "last": 256450,
+    "active_ticks": 5114,
+    "stack": false,
+    "audio": {
+      "state": "DIRECTSOUND_READY",
+      "format": {
+        "rate": 22050,
+        "channels": 2,
+        "bits": 16,
+        "frames": 16384
+      },
+      "errors": {}
+    },
+    "swap_next_tick_ms": [
+      157950,
+      158950,
+      159350,
+      161350,
+      177800,
+      178900,
+      182950,
+      183950,
+      184350,
+      217800
+    ],
+    "god_on": 1,
+    "god_off": 0
+  },
+  "after": {
+    "mode": 2,
+    "console_sha256": "529a02d6e3b17e9a0b40cf44e4b153f4a8e31d566e21fa194ed2e9c2c856e83b",
+    "first": 450,
+    "last": 256450,
+    "active_ticks": 5114,
+    "stack": false,
+    "audio": {
+      "state": "PCM_MIXING",
+      "format": {
+        "rate": 22050,
+        "channels": 2,
+        "bits": 16,
+        "frames": 16384
+      },
+      "pulses": 91
+    },
+    "swap_next_tick_ms": [
+      157950,
+      158950,
+      159350,
+      161350,
+      177800,
+      178900,
+      182950,
+      183950,
+      184350,
+      217800
+    ],
+    "god_on": 1,
+    "god_off": 0
+  },
+  "audio_relation": "DIFFERENT_BACKENDS",
+  "channels": {
+    "GSC R77": {
+      "before": {
+        "count": 3,
+        "sha256": "1437bf7d50dfe1c027c52e73567b8017c2b78d10abbeb701a9fd83675548c8ac"
+      },
+      "after": {
+        "count": 3,
+        "sha256": "1437bf7d50dfe1c027c52e73567b8017c2b78d10abbeb701a9fd83675548c8ac"
+      },
+      "status": "MATCHED"
+    },
+    "GSC R97": {
+      "before": {
+        "count": 4,
+        "sha256": "1049ead16e2aa8eda12957633890ca6013b7bdd632a8e77354fcb85922b4751d"
+      },
+      "after": {
+        "count": 4,
+        "sha256": "1049ead16e2aa8eda12957633890ca6013b7bdd632a8e77354fcb85922b4751d"
+      },
+      "status": "MATCHED"
+    },
+    "GSC R203": {
+      "before": {
+        "count": 3,
+        "sha256": "ff32364192c494d97fea84afa85c6ec6536fb421143c1cd3c2f016281faea993"
+      },
+      "after": {
+        "count": 3,
+        "sha256": "ff32364192c494d97fea84afa85c6ec6536fb421143c1cd3c2f016281faea993"
+      },
+      "status": "MATCHED"
+    },
+    "Campaign": {
+      "before": {
+        "count": 5,
+        "sha256": "49316ec0b35799118ceff9550289b25e37e42a92c147491ef3b7687b411d336c"
+      },
+      "after": {
+        "count": 5,
+        "sha256": "49316ec0b35799118ceff9550289b25e37e42a92c147491ef3b7687b411d336c"
+      },
+      "status": "MATCHED"
+    },
+    "Actor catalog": {
+      "before": {
+        "count": 4,
+        "sha256": "5fc7586c8f62ffc34948cba605628268c04a679747e19d0e27e8027d7a28093b"
+      },
+      "after": {
+        "count": 4,
+        "sha256": "5fc7586c8f62ffc34948cba605628268c04a679747e19d0e27e8027d7a28093b"
+      },
+      "status": "MATCHED"
+    },
+    "map face": {
+      "before": {
+        "count": 870,
+        "sha256": "00ed027dda0793f65fef1964aa53f2f12a9be2f6d433e046eac6e679f449ea9b"
+      },
+      "after": {
+        "count": 870,
+        "sha256": "00ed027dda0793f65fef1964aa53f2f12a9be2f6d433e046eac6e679f449ea9b"
+      },
+      "status": "MATCHED"
+    },
+    "377 locomotion resource": {
+      "before": {
+        "count": 824,
+        "sha256": "157f110d725668ab2d39a7988d755ff04cb81d09ebfc42afa325a2de71e3c8d0"
+      },
+      "after": {
+        "count": 824,
+        "sha256": "157f110d725668ab2d39a7988d755ff04cb81d09ebfc42afa325a2de71e3c8d0"
+      },
+      "status": "MATCHED"
+    },
+    "E0595 SCENE": {
+      "before": {
+        "count": 384,
+        "sha256": "450cd35927973285e730cfce38cf3fac2610baf3f2a2aa12988733f5c552aa94"
+      },
+      "after": {
+        "count": 384,
+        "sha256": "450cd35927973285e730cfce38cf3fac2610baf3f2a2aa12988733f5c552aa94"
+      },
+      "status": "MATCHED"
+    },
+    "vehicle path": {
+      "before": {
+        "count": 219,
+        "sha256": "1672294ed6e06639d1217e793c0405a50f92d0d72546487ceab3dbb8f6f16f00"
+      },
+      "after": {
+        "count": 219,
+        "sha256": "1672294ed6e06639d1217e793c0405a50f92d0d72546487ceab3dbb8f6f16f00"
+      },
+      "status": "MATCHED"
+    },
+    "Foley private": {
+      "before": {
+        "count": 198,
+        "sha256": "2108b2589eca1bba646d2b5914cdc484557c7495f4d08351f580411ba754c915"
+      },
+      "after": {
+        "count": 198,
+        "sha256": "2108b2589eca1bba646d2b5914cdc484557c7495f4d08351f580411ba754c915"
+      },
+      "status": "MATCHED"
+    },
+    "464 owned MAIN": {
+      "before": {
+        "count": 171,
+        "sha256": "71ef63268748307c093db3b9c2ef3619bfe152c70aec3edd46aa0ec43149b914"
+      },
+      "after": {
+        "count": 171,
+        "sha256": "71ef63268748307c093db3b9c2ef3619bfe152c70aec3edd46aa0ec43149b914"
+      },
+      "status": "MATCHED"
+    },
+    "395 MAIN cleanup": {
+      "before": {
+        "count": 118,
+        "sha256": "b8de11c9e6ed030b929d40d2298b3afe79ceeeeafffb16640eee3aa54816c4db"
+      },
+      "after": {
+        "count": 118,
+        "sha256": "b8de11c9e6ed030b929d40d2298b3afe79ceeeeafffb16640eee3aa54816c4db"
+      },
+      "status": "MATCHED"
+    },
+    "sound completion": {
+      "before": {
+        "count": 93,
+        "sha256": "a4b4511648ba70fed7ec46137d6da0ec8c8351bc4149ccf846ec23a9b4fdddbe"
+      },
+      "after": {
+        "count": 93,
+        "sha256": "a4b4511648ba70fed7ec46137d6da0ec8c8351bc4149ccf846ec23a9b4fdddbe"
+      },
+      "status": "MATCHED"
+    },
+    "map MAIN cleanup": {
+      "before": {
+        "count": 29,
+        "sha256": "24a06f7989a905a6f8f00a200f8b144a79dede6d783b551bf85697332a33251a"
+      },
+      "after": {
+        "count": 29,
+        "sha256": "24a06f7989a905a6f8f00a200f8b144a79dede6d783b551bf85697332a33251a"
+      },
+      "status": "MATCHED"
+    },
+    "378 client arrived": {
+      "before": {
+        "count": 28,
+        "sha256": "3f53dd033fba29ed68d4844165a601e53ae0444a5b2aa3c26e5c51498cfc7a83"
+      },
+      "after": {
+        "count": 28,
+        "sha256": "3f53dd033fba29ed68d4844165a601e53ae0444a5b2aa3c26e5c51498cfc7a83"
+      },
+      "status": "MATCHED"
+    },
+    "voice start": {
+      "before": {
+        "count": 20,
+        "sha256": "a6c2c9d8aa28c930b6f1fa297db8132dda78f27d3a4f1b27fa9431df3288f947"
+      },
+      "after": {
+        "count": 20,
+        "sha256": "a6c2c9d8aa28c930b6f1fa297db8132dda78f27d3a4f1b27fa9431df3288f947"
+      },
+      "status": "MATCHED"
+    },
+    "Training standing node": {
+      "before": {
+        "count": 18,
+        "sha256": "5fa00d9371098a45da7a972ee64fd52571532a139a2d3c3062a6a3eef53dd37d"
+      },
+      "after": {
+        "count": 18,
+        "sha256": "5fa00d9371098a45da7a972ee64fd52571532a139a2d3c3062a6a3eef53dd37d"
+      },
+      "status": "MATCHED"
+    },
+    "voice/body": {
+      "before": {
+        "count": 6,
+        "sha256": "a5121a902fe07e6029efac1c0deaa41d39b738fe4e20ecb0cd843ed43a28ebed"
+      },
+      "after": {
+        "count": 6,
+        "sha256": "a5121a902fe07e6029efac1c0deaa41d39b738fe4e20ecb0cd843ed43a28ebed"
+      },
+      "status": "MATCHED"
+    },
+    "SWAP PARACHUTES": {
+      "before": {
+        "count": 10,
+        "sha256": "149d8e54489a8ff742275fbf88574dbc414c42aa86ecf133471bc5ba62fdb74d"
+      },
+      "after": {
+        "count": 10,
+        "sha256": "149d8e54489a8ff742275fbf88574dbc414c42aa86ecf133471bc5ba62fdb74d"
+      },
+      "status": "MATCHED"
+    },
+    "GSC_TICK": {
+      "before": {
+        "count": 5121,
+        "sha256": "9fc378cef7ffac376e76ffdbf25666c10701cb9defaef8606f8cb4b16ba59578"
+      },
+      "after": {
+        "count": 5121,
+        "sha256": "9fc378cef7ffac376e76ffdbf25666c10701cb9defaef8606f8cb4b16ba59578"
+      },
+      "status": "MATCHED"
+    },
+    "ordered": {
+      "before": {
+        "count": 8128,
+        "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+      },
+      "after": {
+        "count": 8128,
+        "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+      },
+      "status": "MATCHED"
+    }
+  },
+  "differences": [],
+  "status": "MATCHED_EVENTS"
+}

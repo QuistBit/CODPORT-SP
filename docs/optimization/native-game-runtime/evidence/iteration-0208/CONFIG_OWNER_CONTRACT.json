@@ -1,0 +1,53 @@
+{
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "startup_window": {
+    "address": "0x42ff07",
+    "bytes": 64,
+    "normal": [
+      "default.cfg",
+      "language.cfg",
+      "config.cfg",
+      "autoexec.cfg"
+    ],
+    "safe": "same four then safemode.cfg, not skip user",
+    "safe_result_provider": "authored boolean boundary; full42ea80/persistent latch13f9e20 not executed"
+  },
+  "writer": {
+    "address": "0x4303b0",
+    "automatic": "0x430440",
+    "archive_flag": 1,
+    "guard": "fully initialized and archive bit set",
+    "clear_flag": "before open, even on failure",
+    "order": [
+      "open",
+      "generated header",
+      "key bindings",
+      "archived cvars",
+      "close"
+    ]
+  },
+  "static_FS_restart": {
+    "address": "0x425e30",
+    "config_queue": "0x425f33..0x425f45 uses config.cfg after game-dir/safe checks",
+    "not_executed": true
+  },
+  "port_proposal": {
+    "canonical": "config.cfg",
+    "legacy": "wolfconfig.cfg read-only fallback when canonical unavailable",
+    "present_empty_canonical_wins": true,
+    "paired_consumers": [
+      "common startup",
+      "FS restart",
+      "automatic writer"
+    ],
+    "old_safe_gate_retained": true,
+    "normal_order_matched": true,
+    "output_header": "CODPORT-SP branded, CD-key output untouched"
+  },
+  "limits": [
+    "Original startup safe-result body and persistent Windows/recommended owners not yet paired",
+    "Port safe policy intentionally remains different; no full startup/default CFG behavior acceptance",
+    "Recording Cbuf/FS/key/Cvar leaves, not whole command execution/serialization or real VFS profile acceptance",
+    "No actor/frame/client/renderer/default CFG/resource edit, activation, merge or speed claim"
+  ]
+}

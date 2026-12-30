@@ -13,12 +13,15 @@ static int ActorPathOutputPrivate(const void *p,size_t n) {
 int G_Cod1ActorPathRead(const GscEntityRef *input,cod1ActorPathView_t *out) {
     GscEntityRef ref;cod1ActorPathView_t copy;const cod1ActorRecord_t *a;
     unsigned index;
-    if(!input||!out||ActorPathOutputPrivate(out,sizeof(*out)) ||
-       ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
+    if(!input||!out||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
+    /* Collision probes visit every map slot. An absent actor cannot
+     * produce a view. Bound the direct index first, then apply the full
+     * map, allocation and record checks once through ActorLeaseValid.
+     * No callback or write intervenes between the lookup and that check. */
+    if(input->slot>=MAX_GENTITIES)return 0;
+    index=cod1ActorByEntity[input->slot];
+    if(!index||index>COD1_ACTOR_CAPACITY||ActorPathOutputPrivate(out,sizeof(*out)))return 0;
     ref=*input;
-    if(!ActorMapAvailable()||!G_Cod1EntitySameAllocation(&ref))return 0;
-    index=cod1ActorByEntity[ref.slot];
-    if(!index||index>COD1_ACTOR_CAPACITY)return 0;
     a=cod1Actors+index-1;memset(&copy,0,sizeof(copy));
     copy.lease.entity=ref;copy.lease.serial=a->serial;
     copy.lease.actorIndex=index-1;copy.lease.sentientIndex=a->sentientIndex;

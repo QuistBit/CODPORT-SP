@@ -1,0 +1,77 @@
+{
+  "fixture": "native-window-capture-api-witness",
+  "status": "PASS",
+  "reason": "four_native_api_checks",
+  "pid": 8872,
+  "elapsed_ms": 1562,
+  "natural_limit_ms": 10000,
+  "hard_limit_ms": 20000,
+  "pointer_source": "own_fixture_SetCursorPos",
+  "checks": [
+    {
+      "name": "bordered_client_zero_nonzero_mapping_and_readback",
+      "pass": true,
+      "facts": {
+        "zero_map_return": 0,
+        "zero_error": 0,
+        "zero_rect": [
+          0,
+          0,
+          300,
+          180
+        ],
+        "nonzero_rect": [
+          80,
+          80,
+          380,
+          260
+        ]
+      }
+    },
+    {
+      "name": "transient_release_recovery_and_positive_os_delta",
+      "pass": true,
+      "facts": {
+        "first_delta": [
+          0,
+          0
+        ],
+        "next_delta": [
+          20,
+          15
+        ]
+      }
+    },
+    {
+      "name": "foreground_loss_minimize_preserves_second_owned_clip",
+      "pass": true,
+      "facts": {
+        "first_rejections": 20,
+        "second_clip": [
+          430,
+          160,
+          730,
+          340
+        ]
+      }
+    },
+    {
+      "name": "normal_cleanup_capture_released_clip_full_virtual",
+      "pass": true,
+      "facts": {
+        "final_clip": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "full_virtual": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      }
+    }
+  ]
+}

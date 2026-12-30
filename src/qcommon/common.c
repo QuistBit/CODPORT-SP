@@ -32,6 +32,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "qcommon.h"
 #include "cod1_client_trace_r241.h"
 #include "cod1_client_frame_scopes.h"
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+#include "cod1_actor_timings.h"
+#endif
 #include <setjmp.h>
 #if defined(_WIN32) && defined(_M_IX86)
 #include "cod1_jobs_win.inc"
@@ -159,24 +162,45 @@ void Com_EndRedirect( void ) {
  * remain immediately visible to readers, including diagnostic hunk dumps. */
 static void Com_FlushLog( void ) {
 	if ( logNeedsFlush && logfile && FS_Initialized() ) {
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atFLUSH=C1AT_Clock();
+#endif
 		FS_Flush( logfile );
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_FLUSH,atFLUSH);
+#endif
 		logNeedsFlush = qfalse;
 	}
 }
 
 static void Com_PublishLog(void){
  if(logNeedsFlush && logfile && FS_Initialized()){
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    uint64_t atPOLL=C1AT_Clock();
+#endif
   FS_FlushLog(logfile,0);logNeedsFlush=qfalse;
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Span(C1AT_POLL,atPOLL);
+#endif
  }
 }
 static void Com_WriteLog( const char *text ) {
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    uint64_t atWRITE=C1AT_Clock();
+#endif
  FS_EnableAsyncLog(logfile,com_asyncLog && com_asyncLog->integer);
 	FS_Write( text, strlen( text ), logfile );
 	logNeedsFlush = qtrue;
 	if ( com_logfile->integer > 1 || com_errorEntered ) {
 		Com_FlushLog();
 	}
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Span(C1AT_WRITE,atWRITE);
+#endif
 }
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+#include "cod1_actor_timings.inc"
+#endif
 
 /*
 =============
@@ -221,8 +245,8 @@ void QDECL Com_Printf( const char *fmt, ... ) {
 
 	// logfile
 	if ( com_logfile && com_logfile->integer ) {
-		// TTimo: only open the qconsole.log if the filesystem is in an initialized state
-		//   also, avoid recursing in the qconsole.log opening (i.e. if fs_debug is on)
+		// TTimo: only open the console.log if the filesystem is in an initialized state
+		//   also, avoid recursing in the console.log opening (i.e. if fs_debug is on)
 		if ( !logfile && FS_Initialized() && !opening_qconsole ) {
 			struct tm *newtime;
 			time_t aclock;
@@ -239,12 +263,12 @@ void QDECL Com_Printf( const char *fmt, ... ) {
 				_fcreator = 'R*ch';
 			}
 #endif
-			logfile = FS_FOpenFileWrite( "rtcwconsole.log" );    //----(SA)	changed name for Wolf
+			logfile = FS_FOpenFileWrite( "console.log" );
 
 			if ( logfile ) {
 				Com_Printf( "logfile opened on %s\n", asctime( newtime ) );
 			} else {
-				Sys_Print( "WARNING: cannot create rtcwconsole.log in the writable game directory\n" );
+				Sys_Print( "WARNING: cannot create console.log in the writable game directory\n" );
 			}
 
 			opening_qconsole = qfalse;
@@ -2115,13 +2139,17 @@ void Com_Init( char *commandLine ) {
 	FS_InitFilesystem();
 
 	/* PATCH15: start a flushed log as soon as the write filesystem is ready. */
-	com_logfile = Cvar_Get( "logfile", "2", CVAR_TEMP );
+	com_logfile = Cvar_Get( "logfile", "1", CVAR_TEMP );
 	Cvar_Set( "logfile", "2" );
-	Com_Printf( "CoD1 automatic console log enabled (logfile 2), fs_homepath: %s\n",
+	Com_Printf( "CoD1 automatic console log enabled (logfile 2 during initialization), fs_homepath: %s\n",
 		Cvar_VariableString( "fs_homepath" ) );
 
 	Com_InitJournaling();
 
+	/* Startup has a synchronously flushed log. Give configuration and
+	 * +set a frame-buffered default after the initial file is open.
+	 * Explicit logfile 2 still flushes every write. */
+	Cvar_Set( "logfile", "1" );
 	Cbuf_AddText( "exec default.cfg\n" );
 
 	Cbuf_AddText( "exec language.cfg\n" ); //----(SA)	added
@@ -2158,9 +2186,12 @@ void Com_Init( char *commandLine ) {
 	com_blood = Cvar_Get( "com_blood", "1", CVAR_ARCHIVE );
 
 	com_developer = Cvar_Get( "developer", "0", CVAR_TEMP );
-	/* Config files may contain logfile 0; restore automatic logging at startup. */
-	com_logfile = Cvar_Get( "logfile", "2", CVAR_TEMP );
-	Cvar_Set( "logfile", "2" );
+	/* Restore automatic logging after a config containing logfile 0.
+	 * A late +set logfile 0 is still honored by Com_AddStartupCommands. */
+	com_logfile = Cvar_Get( "logfile", "1", CVAR_TEMP );
+	if ( !com_logfile->integer ) {
+		Cvar_Set( "logfile", "1" );
+	}
 
 	com_timescale = Cvar_Get( "timescale", "1", CVAR_CHEAT | CVAR_SYSTEMINFO );
 	com_fixedtime = Cvar_Get( "fixedtime", "0", CVAR_CHEAT );
@@ -2168,6 +2199,9 @@ void Com_Init( char *commandLine ) {
 	com_dropsim = Cvar_Get( "com_dropsim", "0", CVAR_CHEAT );
 	com_viewlog = Cvar_Get( "viewlog", "0", CVAR_CHEAT );
 	com_speeds = Cvar_Get( "com_speeds", "0", 0 );
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    com_actorTelemetry=Cvar_Get("com_actorTelemetry","1",CVAR_TEMP);
+#endif
 	com_timedemo = Cvar_Get( "timedemo", "0", CVAR_CHEAT );
 	com_cameraMode = Cvar_Get( "com_cameraMode", "0", CVAR_CHEAT );
 
@@ -2492,7 +2526,12 @@ void Com_FinishDeferredDrawPace(void) {
 Com_Frame
 =================
 */
+/* Shared with the existing SV tick clock so both units use the same
+ * monotonic scale. Only the explicit combined report reads it here. */
+extern uint64_t SV_ProfileFrameStart(void);
+extern void SV_ProfileFrameEnd(uint64_t, int);
 void Com_Frame( void ) {
+    uint64_t wallStart;
 
 	int msec, minMsec;
 	static int lastTime;
@@ -2506,7 +2545,7 @@ void Com_Frame( void ) {
 	unsigned capExitMsec = 0;
 	qboolean sampledCapExit, measureClient;
 
-	int timeBeforeFirstEvents;
+	int timeBeforeFirstEvents, speedMode;
 	int timeBeforeServer;
 	int timeBeforeEvents;
 	int timeBeforeClient;
@@ -2517,11 +2556,22 @@ void Com_Frame( void ) {
 
 
 	if ( setjmp( abortframe ) ) {
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Close();
+#endif
 		lastClientRate = periodRemainder = 0;
         Com_FlushLog();
         CL_R241TraceAbort();
 		return;         // an ERR_DROP was thrown
 	}
+    /* Keep one sample admission decision across commands and map loads.
+     * Paused servers and suppressed draws can return without reporting
+     * GAME or renderer work. Do not debit the preceding frame again. */
+    speedMode = com_speeds->integer;
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Open();
+#endif
+    wallStart = speedMode == 4 ? SV_ProfileFrameStart() : 0;
     C1J_Configure(com_multithreading->integer,com_workerThreads->integer);
     if(logfile && FS_Initialized())FS_EnableAsyncLog(logfile,com_asyncLog->integer);
     CL_R241TraceFrameBegin(com_frameNumber);
@@ -2552,7 +2602,7 @@ void Com_Frame( void ) {
 	//
 	// main event loop
 	//
-	if ( com_speeds->integer ) {
+	if ( speedMode ) {
 		timeBeforeFirstEvents = Sys_Milliseconds();
 	}
 
@@ -2580,6 +2630,9 @@ void Com_Frame( void ) {
 	}
 	{
 		frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CAP_POLL);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atCAP=C1AT_Clock();
+#endif
 		do {
 			com_frameTime = Com_EventLoop();
 			if ( lastTime > com_frameTime ) {
@@ -2589,6 +2642,9 @@ void Com_Frame( void ) {
 			}
 			msec = com_frameTime - lastTime;
 		} while ( msec < earlyWait );
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_CAP,atCAP);
+#endif
 		CL_FrameTraceLeave(trace, FRAME_PHASE_CAP_POLL);
 	}
     CL_R241TraceMark(CT241_CAP_EXIT);
@@ -2609,7 +2665,8 @@ void Com_Frame( void ) {
 	//
 	// server side
 	//
-	if ( com_speeds->integer ) {
+	if ( speedMode ) {
+		time_game = 0;
 		timeBeforeServer = Sys_Milliseconds();
 	}
 
@@ -2635,7 +2692,13 @@ void Com_Frame( void ) {
     CL_R241TraceMark(CT241_SV_ENTER);
 	{
 	    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SERVER);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atSERVER=C1AT_Clock();
+#endif
 	    SV_FrameWithBudget( msec, sliceBudget, measureClient );
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_SERVER,atSERVER);
+#endif
 	    CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
 	}
     CL_R241TraceMark(CT241_SV_EXIT);
@@ -2665,18 +2728,25 @@ void Com_Frame( void ) {
 		// run event loop a second time to get server to client packets
 		// without a frame of latency
 		//
-		if ( com_speeds->integer ) {
+		if ( speedMode ) {
 			timeBeforeEvents = Sys_Milliseconds();
 		}
         /* Retail 42F3E6 delivers input even while GAME 11 is suspended.
          * Lifecycle and direct semantic barriers retain their own drains. */
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atEVENT=C1AT_Clock();
+#endif
         Com_EventLoop();
         Cbuf_Execute();
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_EVENT,atEVENT);
+#endif
 
 		//
 		// client side
 		//
-		if ( com_speeds->integer ) {
+		if ( speedMode ) {
+			time_frontend = time_backend = 0;
 			timeBeforeClient = Sys_Milliseconds();
 		}
 
@@ -2690,7 +2760,13 @@ void Com_Frame( void ) {
                 comDrawPace.delay = framePeriod - lastClientMsec;
             }
         }
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        uint64_t atCLIENT=C1AT_Clock();
+#endif
         CL_Frame(msec);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+        C1AT_Span(C1AT_CLIENT,atCLIENT);
+#endif
         clientServerMsec = SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart;
         if (measureClient) {
             lastClientEnd = (unsigned)Sys_Milliseconds();
@@ -2700,7 +2776,7 @@ void Com_Frame( void ) {
             lastClientRate = (SV_FrameSlicePending() || lastClientRate == frameRate) ? frameRate : 0;
         }
 
-		if ( com_speeds->integer ) {
+		if ( speedMode ) {
 			timeAfter = Sys_Milliseconds();
 		}
 	}
@@ -2708,8 +2784,12 @@ void Com_Frame( void ) {
 	//
 	// report timing information
 	//
-	if ( com_speeds->integer ) {
+    if ( speedMode && speedMode == com_speeds->integer ) {
 		int all, sv, ev, cl;
+        if ( com_dedicated->integer ) {
+            timeBeforeEvents = timeBeforeClient = timeAfter = Sys_Milliseconds();
+            time_frontend = time_backend = 0;
+        }
 
 		all = timeAfter - timeBeforeServer;
 		sv = timeBeforeEvents - timeBeforeServer;
@@ -2747,6 +2827,10 @@ void Com_Frame( void ) {
     Hunk_ProfileFrame36();
     Com_PublishLog();
     CL_R241TraceFrameEnd();
+    if (wallStart) SV_ProfileFrameEnd(wallStart, com_frameNumber);
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_End(com_frameNumber,com_frameMsec,msec,sliceBudget);
+#endif
 	com_frameNumber++;
 }
 
@@ -2756,6 +2840,9 @@ Com_Shutdown
 =================
 */
 void Com_Shutdown( void ) {
+#if defined(COD1_ACTOR_TELEMETRY) && COD1_ACTOR_TELEMETRY
+    C1AT_Close();
+#endif
  C1J_Shutdown();
  Hunk_ProfileCheckpoint36("shutdown");
 	if ( logfile ) {

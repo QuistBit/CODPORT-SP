@@ -5,20 +5,25 @@ static int ActorOrientationFrame(const GscEntityRef*,int,int(*)(void*),void*);
 #include "../g_cod1_actor_look.h"
 #include "../g_cod1_turret_actor_tags.h"
 #include "../g_cod1_actor_unmounted_tags.h"
-static struct {int busy,cancelled;uint64_t serial;void*stage;size_t bytes;} cod1ActorLookOperation;
+static struct {int busy,cancelled;uint64_t serial;void*stage;size_t bytes;const void*readStage;size_t readBytes;} cod1ActorLookOperation;
 static struct {uint64_t epoch,lease;int tick;} cod1ActorLookClocks[COD1_ACTOR_CAPACITY];
+/* Native registered geteye: sentient732F0 -> Actor4FAA0 queries BIP01 HEAD
+ * once per GAME time and retains world XYZ in Actor+1A8. This allocation-
+ * owned cache is distinct from the revision-keyed model-space DObj cache. */
+typedef struct {cod1ActorLease_t lease;int valid,tick;float origin[3];} C1ActorEyeCache;
+static C1ActorEyeCache cod1ActorEyes[COD1_ACTOR_CAPACITY];
 typedef struct {uint64_t epoch,lease;int tick,valid;float origin[3],forward[3];} C1AMuzzle;
 static C1AMuzzle cod1ActorMuzzles[COD1_ACTOR_CAPACITY];
 typedef struct {uint64_t epoch,lease;int tick,valid;} C1AShotClock;
 static C1AShotClock cod1ActorShotClocks[COD1_ACTOR_CAPACITY];
 static GscActorLookHost cod1ActorLookFacade;
 static GscSpatialNativeHost cod1ActorEyeFacade;
-static int ActorLookPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1ActorShotClocks,sizeof(cod1ActorShotClocks))||ActorOverlap(p,n,cod1ActorMuzzles,sizeof(cod1ActorMuzzles))||ActorOverlap(p,n,&cod1ActorLookOperation,sizeof(cod1ActorLookOperation))||ActorOverlap(p,n,cod1ActorLookClocks,sizeof(cod1ActorLookClocks))||ActorOverlap(p,n,&cod1ActorLookFacade,sizeof(cod1ActorLookFacade))||ActorOverlap(p,n,&cod1ActorEyeFacade,sizeof(cod1ActorEyeFacade))||ActorOverlap(p,n,cod1ActorLookOperation.stage,cod1ActorLookOperation.bytes);}
-static void ActorLookReset(void){if(cod1ActorLookOperation.busy)cod1ActorLookOperation.cancelled=1;if(cod1ActorLookOperation.serial!=UINT64_MAX)cod1ActorLookOperation.serial++;memset(cod1ActorLookClocks,0,sizeof(cod1ActorLookClocks));memset(cod1ActorMuzzles,0,sizeof(cod1ActorMuzzles));memset(cod1ActorShotClocks,0,sizeof(cod1ActorShotClocks));}
-typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;} C1ALCall;
+static int ActorLookPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1ActorLookOperation.readStage,cod1ActorLookOperation.readBytes)||ActorOverlap(p,n,cod1ActorEyes,sizeof(cod1ActorEyes))||ActorOverlap(p,n,cod1ActorShotClocks,sizeof(cod1ActorShotClocks))||ActorOverlap(p,n,cod1ActorMuzzles,sizeof(cod1ActorMuzzles))||ActorOverlap(p,n,&cod1ActorLookOperation,sizeof(cod1ActorLookOperation))||ActorOverlap(p,n,cod1ActorLookClocks,sizeof(cod1ActorLookClocks))||ActorOverlap(p,n,&cod1ActorLookFacade,sizeof(cod1ActorLookFacade))||ActorOverlap(p,n,&cod1ActorEyeFacade,sizeof(cod1ActorEyeFacade))||ActorOverlap(p,n,cod1ActorLookOperation.stage,cod1ActorLookOperation.bytes);}
+static void ActorLookReset(void){if(cod1ActorLookOperation.busy)cod1ActorLookOperation.cancelled=1;if(cod1ActorLookOperation.serial!=UINT64_MAX)cod1ActorLookOperation.serial++;memset(cod1ActorEyes,0,sizeof(cod1ActorEyes));memset(cod1ActorLookClocks,0,sizeof(cod1ActorLookClocks));memset(cod1ActorMuzzles,0,sizeof(cod1ActorMuzzles));memset(cod1ActorShotClocks,0,sizeof(cod1ActorShotClocks));}
+typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;const C1ActorPoseRead*poseRead;} C1ALCall;
 static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;
  return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&
-  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease));
+  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease))&&(!c->poseRead||ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,c->now,c->poseRead));
 }
 static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}
 /* The readonly unmounted sampler requires the real graph clock at this
@@ -32,7 +37,26 @@ static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;
  if(r->tick<c->now&&!G_Cod1ActorGenericFrame(&c->entity,c->now,ActorLookFence,c))return 0;
  return ActorLookFence(c)&&r->used&&r->tick==c->now;
 }
+/* A synchronous native getter can read the previously committed selected
+ * tree before its dedicated frame owner runs. Physical host time stays now;
+ * only this stack receipt certifies the distinct tree time and live owner. */
+static int ActorLookPrepareQuery(C1ALCall*c,C1ActorPoseRead*read){
+ if(!c||!read||!ActorLookScope(c))return 0;
+ if(!cod1Actors[c->lease.actorIndex].turretMount.mounted&&ActorFaceClockSelected(c->lease.actorIndex)&&cod1GenericActors[c->lease.actorIndex].tick<c->now){
+  cod1ActorLookOperation.readStage=read;cod1ActorLookOperation.readBytes=sizeof(*read);
+  if(!ActorPoseReadBegin(&c->entity,c->now,read))return 0;c->poseRead=read;return 1;
+ }
+ return ActorLookPreparePose(c);
+}
 static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float angles[3]){
+ if(c->poseRead){
+  /* These are Look's private result temporaries. Use the same real matrix
+   * and native matrix-to-angles/range/FP kernel as the public World adapter,
+   * then revalidate callbacks before publishing either temporary. */
+  float matrix[16],a[3];
+  if(!ActorFaceTagMatrixRead(&c->entity,name,c->now,matrix,ActorLookFence,c,c->poseRead)||!C1AT14_MatrixAngles(matrix,a)||!ActorLookFence(c))return 0;
+  memcpy(origin,matrix+12,12);memcpy(angles,a,12);return 1;
+ }
  if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);
  return cod1Actors[c->lease.actorIndex].turretMount.mounted?
   G_Cod1TurretActorTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c):
@@ -41,6 +65,7 @@ static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float an
 /* Native324A0 returns the common32360 world matrix translation at+30h.
  * Unlike GetTagAngles, origin does not require matrix-to-angles conversion. */
 static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){
+ if(c->poseRead)return ActorFaceTagMatrixRead(&c->entity,name,c->now,matrix,ActorLookFence,c,c->poseRead);
  if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);
  return cod1Actors[c->lease.actorIndex].turretMount.mounted?
   G_Cod1TurretActorTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c):
@@ -66,7 +91,13 @@ static int ActorLookApply(C1GARecord*r,void*user){C1ALMutation*m=user;c1al14Stat
  if(m->frame){for(i=0;i<3;i++){if(state.nodes[i]>=C1GA_COUNT)return 0;weights[i]=r->nodes[state.nodes[i]].currentWeight;}ok=C1AL14_Step(&state,m->q.now_ms,m->eye,m->yaw,weights,&result);}
  else if(m->q.method==GSC_ACTOR_LOOK_NODES){
   static const char*const names[3]={"look_straight","look_left","look_right"};
-  for(i=0;i<3;i++)if(!ActorLookBinding(m->q.animation+i,m->q.runtime_identity,nodes+i)||Q_stricmp(cod1GenericNames[nodes[i]].name,names[i]))return 0;
+  /* Original GetAnim(0,1,2) supplies typed bindings, not fixed role names.
+   * Without a named owner the normal resource/clock checks qualify them.
+   * Keep the existing named domain until general unflagged named writes
+   * have their own ownership/notification contract. */
+  int named=ActorGenericNamedActive(r);
+  for(i=0;i<3;i++)if(!ActorLookBinding(m->q.animation+i,m->q.runtime_identity,nodes+i)||
+     (named&&Q_stricmp(cod1GenericNames[nodes[i]].name,names[i])))return 0;
   ok=C1AL14_Nodes(&state,nodes,m->q.now_ms,&result);
  }else if(m->q.method==GSC_ACTOR_LOOK_TARGET){
   /* Original2006744B..20067460 requires configured Look nodes. The neutral
@@ -83,6 +114,32 @@ static int ActorLookApply(C1GARecord*r,void*user){C1ALMutation*m=user;c1al14Stat
  }
  memcpy(r->lookCells,&result.state,64);return 1;
 }
+
+static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user){
+ /* Native target/limits/stop edit only the actor's 64-byte Look state.
+  * Stop clears active and may set speed (2005ED10..2005ED35); the later
+  * dedicated Look step owns decay commands. Nodes/frame are not state-only. */
+ const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&
+  (m->q.method==GSC_ACTOR_LOOK_TARGET||m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS||m->q.method==GSC_ACTOR_LOOK_STOP);
+}
+/* Original5EA40 emits two clears and one SetAnim, without a clock step.
+ * It needs the command transaction's deep copy, never state-only borrowing. */
+static int ActorLookNodeCommandProposal(int(*mutate)(C1GARecord*,void*),void*user){
+ const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&m->q.method==GSC_ACTOR_LOOK_NODES;
+}
+static int ActorLookCommandPreservesNamed(const C1GARecord*before,const C1GARecord*after){
+ unsigned i,p;
+ if(!before||!after||!before->nodes||!after->nodes||!before->notify||!after->notify||!before->names||!after->names||
+    before->notify->nameCount>C1GA_COUNT||memcmp(before->notify,after->notify,sizeof(*before->notify))||
+    memcmp(before->names,after->names,(size_t)before->notify->nameCount*sizeof(*before->names)))return 0;
+ for(i=0;i<C1GA_COUNT;i++)if(before->notify->flags[i].token){
+  for(p=i;;p=cod1GenericDefinitions[p].parent){
+   if(memcmp(before->nodes+p,after->nodes+p,sizeof(*before->nodes)))return 0;
+   if(!p)break;
+  }
+ }
+ return 1;
+}
 #include "g_cod1_actor_may_move.inc"
 #include "g_cod1_actor_check_prone.inc"
 #include "g_cod1_actor_canshoot.inc"
@@ -90,7 +147,7 @@ static int ActorLookApply(C1GARecord*r,void*user){C1ALMutation*m=user;c1al14Stat
 #include "g_cod1_actor_aim_at_pos.inc"
 #include "g_cod1_actor_traverse_methods.inc"
 static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned){
- C1ALCall c;C1ALMutation m;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
+ C1ALCall c;C1ALMutation m;C1ActorPoseRead read;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
  memset(&m,0,sizeof(m));m.q=*input;memset(&reply,0,sizeof(reply));if(!m.q.runtime_identity||!m.q.catalog_identity||m.q.precision_bits!=53||m.q.rounding||m.q.method<1||m.q.method>GSC_ACTOR_NEGOTIATION_END)return 0;
  if(!ActorLookBegin(&c,&m.q.entity,m.q.now_ms,input,sizeof(*input),&m.q,current,ctx))return 0;
@@ -110,12 +167,12 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
  }else if(m.q.method==GSC_ACTOR_LOOK_TAG_ORIGIN){
   if(!memchr(m.q.tag,0,sizeof(m.q.tag))||!m.q.tag[0])goto done;
   native=cod1Actors[c.lease.actorIndex].nativeData;body=g_entities[c.entity.slot];
-  if(!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,m.q.tag,matrix)||!ActorLookFence(&c)||
+  if(!ActorLookPrepareQuery(&c,&read)||!ActorLookTagMatrix(&c,m.q.tag,matrix)||!ActorLookFence(&c)||
      memcmp(&body,g_entities+c.entity.slot,sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
   reply.kind=GSC_ACTOR_LOOK_RESULT_VECTOR;memcpy(reply.vector_bits,matrix+12,12);ok=1;
  }else if(m.q.method==GSC_ACTOR_LOOK_TAG_ANGLES){
   if(!memchr(m.q.tag,0,sizeof(m.q.tag))||!m.q.tag[0])goto done;native=cod1Actors[c.lease.actorIndex].nativeData;body=g_entities[c.entity.slot];
-  if(!ActorLookPreparePose(&c)||!ActorLookTagWorld(&c,m.q.tag,origin,angles)||!ActorLookFence(&c)||memcmp(&body,&g_entities[c.entity.slot],sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
+  if(!ActorLookPrepareQuery(&c,&read)||!ActorLookTagWorld(&c,m.q.tag,origin,angles)||!ActorLookFence(&c)||memcmp(&body,&g_entities[c.entity.slot],sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
   reply.kind=GSC_ACTOR_LOOK_RESULT_VECTOR;memcpy(reply.vector_bits,angles,12);ok=1;
  }else if(m.q.method==GSC_ACTOR_LOOK_CAN_SEE){
   /* Original676B0 returns a visibility fraction via6A680/6A2B0. An arbitrary
@@ -137,7 +194,7 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
   reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;ok=1;
  }
 done:if(ok&&(!(sourceOwned?(ActorLookScope(&c)&&ActorControllerLookSourcePure()):ActorLookFence(&c))||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)))ok=0;
- if(ok)*out=reply;cod1ActorLookOperation.busy=0;return ok;
+ if(ok)*out=reply;cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;cod1ActorLookOperation.busy=0;return ok;
 }
 static int ActorLookInvoke(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx){
  GscActorLookRequest q;int owned,ok;
@@ -155,12 +212,24 @@ static int ActorSourceLookInvoke(void*u,const GscActorLookRequest*q,GscActorLook
 }
 const GscActorLookHost*G_Cod1ActorSourceLookHost(void){static const GscActorLookHost h={NULL,ActorLookValidate,ActorSourceLookInvoke};return &h;}
 const GscActorLookHost*G_Cod1ActorLookHost(void){cod1ActorLookFacade.user=NULL;cod1ActorLookFacade.validate=ActorLookValidate;cod1ActorLookFacade.invoke=ActorLookInvoke;return &cod1ActorLookFacade;}
-/* Actor and player share the existing typed GetEye descriptor. This adapter
- * changes no old spatial policy and never returns a bind-eye fallback. */
+/* Actor and player share the existing typed GetEye descriptor. The actor
+ * branch uses the native head/eye-cache contract; player dispatch is separate.
+ * Missing-head/native fallback semantics are not supplied by a bind pose. */
 typedef struct {cod1ActorRecord_t actor;gentity_t body;} C1ALEyeSnapshot;
-static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}
+static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}
+/* Preserve the World adapter's range and caller FP state while reading
+ * the translation consumed by GETEYE. All matrix entries share that gate. */
+static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){
+ unsigned i;
+ for(i=0;i<16;i++){
+  uint32_t bits;
+  memcpy(&bits,matrix+i,sizeof(bits));
+  if((bits&UINT32_C(0x7fffffff))>UINT32_C(0x49742400))return 0;
+ }
+ memcpy(origin,matrix+12,12);return 1;
+}
 static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){
- GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float angles[3];int ok=0;(void)unused;
+ GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;C1ActorEyeCache next,*cache;C1ActorPoseRead read;float matrix[16];int hit=0,ok=0;(void)unused;
  if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}
  if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
  q=*input;
@@ -185,12 +254,23 @@ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpa
  cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);
  if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;
  memset(&reply,0,sizeof(reply));
- if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagWorld(&c,"TAG_EYE",reply.vector,angles)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
+ if(!ActorEyeSnapshots(&c,s))goto done;
+ cache=cod1ActorEyes+c.lease.actorIndex;
+ hit=cache->valid&&cache->tick==c.now&&!memcmp(&cache->lease,&c.lease,sizeof(c.lease));
+ if(hit)memcpy(reply.vector,cache->origin,12);
+ else{
+  if(!ActorLookPrepareQuery(&c,&read))goto done;
+  if(!ActorLookTagMatrix(&c,"BIP01 HEAD",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector))goto done;
+ }
+ if(!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
  if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;
  reply.kind=GSC_SPATIAL_RESULT_VECTOR;
  if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;
+ /* Publish only after every fallible callback/buffer/owner check. A failed
+  * refresh cannot bless an old value with the new time or a recycled lease. */
+ if(!hit){memset(&next,0,sizeof(next));next.lease=c.lease;next.valid=1;next.tick=c.now;memcpy(next.origin,reply.vector,12);*cache=next;}
  *out=reply;ok=1;
-done:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;
+done:cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;
 }
 const GscSpatialNativeHost*G_Cod1ActorSpatialNativeHost(void){cod1ActorEyeFacade.user=NULL;cod1ActorEyeFacade.invoke=ActorEyeInvoke;return &cod1ActorEyeFacade;}
 int G_Cod1ActorLookFrame(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){

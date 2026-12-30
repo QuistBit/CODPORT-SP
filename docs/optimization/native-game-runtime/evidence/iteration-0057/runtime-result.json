@@ -1,0 +1,166 @@
+[
+  {
+    "case": "e0059-port-input-state",
+    "report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-port-input-state\\report.json",
+      "bytes": 33156,
+      "sha256": "973d02f504d97c528f30f0cb68deb070260964d02cec4bac4582d84c0aeba2fa"
+    },
+    "source_head": "ae049ddaeda25079b37085de655cd2eaf5af64fd",
+    "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+    "owner": {
+      "pid": 1712,
+      "creation_filetime": 134408687469650437,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-port-input-state\\runtime\\WolfSP.exe"
+    },
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 180.23840280005243,
+      "user_cpu_seconds": 439.1875,
+      "kernel_cpu_seconds": 70.671875,
+      "cpu_seconds": 509.859375,
+      "peak_working_set_bytes": 153800704,
+      "peak_pagefile_bytes": 428138496
+    },
+    "GL_facts": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "event_journal": {
+      "enabled": true,
+      "raw_private_only": true,
+      "port_PE32_header_bytes": 24,
+      "timing": "Instrumented functional run: synchronous journal I/O and disabled local smoothing; no performance comparison"
+    },
+    "runtime_inputs": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\WolfSP.exe",
+        "bytes": 1985536,
+        "sha256": "385d5d348a9c6f8f0016e124f9959a35cd4450bea67568ed52a02777c8964abd",
+        "name": "WolfSP.exe",
+        "PE_machine": 332,
+        "PE_optional_magic": 267
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\qagamex86.dll",
+        "bytes": 3994624,
+        "sha256": "6a3f24a1d45892c1acf75e1f6c77d7811cbbf740fc3735392e2b2a0a7d928c2c",
+        "name": "qagamex86.dll",
+        "PE_machine": 332,
+        "PE_optional_magic": 267
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263",
+        "name": "cgamex86.dll",
+        "PE_machine": 332,
+        "PE_optional_magic": 267
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\uix86.dll",
+        "bytes": 318976,
+        "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+        "name": "uix86.dll",
+        "PE_machine": 332,
+        "PE_optional_magic": 267
+      }
+    ],
+    "immutable_checks": {
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true,
+      "mesa_inputs_unchanged": true
+    },
+    "original_archives": 16,
+    "outcome": "owned_termination",
+    "scope": "Instrumented functional software-rendered menu, not GAME tick/A-B benchmark",
+    "input_state_trial": "NOT_EVALUATED: Node kernel reset prevented initial RDP start; sampler began after owned process termination and refused image identity"
+  },
+  {
+    "case": "e0059-port-input-state-002",
+    "report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-port-input-state-002\\report.json",
+      "bytes": 33258,
+      "sha256": "b49e68eb17eddbc3527b2b5bf97d1a2d4b416e757319941e658c9c61e0fadab3"
+    },
+    "source_head": "ae049ddaeda25079b37085de655cd2eaf5af64fd",
+    "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+    "owner": {
+      "pid": 15856,
+      "creation_filetime": 134408689921270699,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-port-input-state-002\\runtime\\WolfSP.exe"
+    },
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 120.17107119993307,
+      "user_cpu_seconds": 245.203125,
+      "kernel_cpu_seconds": 43.5,
+      "cpu_seconds": 288.703125,
+      "peak_working_set_bytes": 157671424,
+      "peak_pagefile_bytes": 429604864
+    },
+    "GL_facts": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "event_journal": {
+      "enabled": true,
+      "raw_private_only": true,
+      "port_PE32_header_bytes": 24,
+      "timing": "Instrumented functional run: synchronous journal I/O and disabled local smoothing; no performance comparison"
+    },
+    "runtime_inputs": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\WolfSP.exe",
+        "bytes": 1985536,
+        "sha256": "385d5d348a9c6f8f0016e124f9959a35cd4450bea67568ed52a02777c8964abd",
+        "name": "WolfSP.exe",
+        "PE_machine": 332,
+        "PE_optional_magic": 267
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\qagamex86.dll",
+        "bytes": 3994624,
+        "sha256": "6a3f24a1d45892c1acf75e1f6c77d7811cbbf740fc3735392e2b2a0a7d928c2c",
+        "name": "qagamex86.dll",
+        "PE_machine": 332,
+        "PE_optional_magic": 267
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263",
+        "name": "cgamex86.dll",
+        "PE_machine": 332,
+        "PE_optional_magic": 267
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\uix86.dll",
+        "bytes": 318976,
+        "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+        "name": "uix86.dll",
+        "PE_machine": 332,
+        "PE_optional_magic": 267
+      }
+    ],
+    "immutable_checks": {
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true,
+      "mesa_inputs_unchanged": true
+    },
+    "original_archives": 16,
+    "outcome": "owned_termination",
+    "scope": "Instrumented functional software-rendered menu, not GAME tick/A-B benchmark",
+    "input_state_trial": "PASS bounded read-only state observation; menu transition/input replay not accepted"
+  }
+]

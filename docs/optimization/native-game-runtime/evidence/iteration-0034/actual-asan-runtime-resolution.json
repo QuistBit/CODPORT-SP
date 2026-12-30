@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "status": "resolved_actual_ASan_EIPs",
+  "scope": "Optional offline actual ASan-runtime EIP symbol lookup; not CPU share/cause",
+  "source_sha256": "152a49d600a05e42bf11a2acb0196d000dbb00c378e30d8b995052b754cf1223",
+  "actual_diagnostic_report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\report.json",
+    "sha256": "8c284b8469cb67b721fc19ce10213832470cfa9ba57ccdbd125c1b668c5e2af6"
+  },
+  "game_entry_points_called": false,
+  "target_process_opened": false,
+  "inline_frames_expanded": false,
+  "observations": [
+    {
+      "burst": 0,
+      "context": 0,
+      "kind": "eip",
+      "address": 1817618447,
+      "actual_module_base": 1817575424,
+      "rva": 43023
+    },
+    {
+      "burst": 0,
+      "context": 1,
+      "kind": "eip",
+      "address": 1817929640,
+      "actual_module_base": 1817575424,
+      "rva": 354216
+    },
+    {
+      "burst": 0,
+      "context": 2,
+      "kind": "eip",
+      "address": 1817932106,
+      "actual_module_base": 1817575424,
+      "rva": 356682
+    },
+    {
+      "burst": 0,
+      "context": 3,
+      "kind": "eip",
+      "address": 1817929640,
+      "actual_module_base": 1817575424,
+      "rva": 354216
+    },
+    {
+      "burst": 1,
+      "context": 0,
+      "kind": "eip",
+      "address": 1817929634,
+      "actual_module_base": 1817575424,
+      "rva": 354210
+    },
+    {
+      "burst": 1,
+      "context": 2,
+      "kind": "eip",
+      "address": 1817932125,
+      "actual_module_base": 1817575424,
+      "rva": 356701
+    },
+    {
+      "burst": 1,
+      "context": 3,
+      "kind": "eip",
+      "address": 1817618259,
+      "actual_module_base": 1817575424,
+      "rva": 42835
+    },
+    {
+      "burst": 1,
+      "context": 4,
+      "kind": "eip",
+      "address": 1817954808,
+      "actual_module_base": 1817575424,
+      "rva": 379384
+    },
+    {
+      "burst": 2,
+      "context": 1,
+      "kind": "eip",
+      "address": 1817927632,
+      "actual_module_base": 1817575424,
+      "rva": 352208
+    },
+    {
+      "burst": 2,
+      "context": 2,
+      "kind": "eip",
+      "address": 1817932132,
+      "actual_module_base": 1817575424,
+      "rva": 356708
+    },
+    {
+      "burst": 2,
+      "context": 3,
+      "kind": "eip",
+      "address": 1817932128,
+      "actual_module_base": 1817575424,
+      "rva": 356704
+    },
+    {
+      "burst": 2,
+      "context": 4,
+      "kind": "eip",
+      "address": 1817927641,
+      "actual_module_base": 1817575424,
+      "rva": 352217
+    }
+  ],
+  "queries": [
+    {
+      "rva": 42835,
+      "symbol_resolved": true,
+      "symbol": "__sanitizer::mem_is_zero",
+      "symbol_rva": 42832,
+      "symbol_size": 357,
+      "symbol_displacement": 3,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 43023,
+      "symbol_resolved": true,
+      "symbol": "__sanitizer::mem_is_zero",
+      "symbol_rva": 42832,
+      "symbol_size": 357,
+      "symbol_displacement": 191,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 352208,
+      "symbol_resolved": true,
+      "symbol": "__asan::AddrIsInMem",
+      "symbol_rva": 352208,
+      "symbol_size": 335,
+      "symbol_displacement": 0,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 352217,
+      "symbol_resolved": true,
+      "symbol": "__asan::AddrIsInMem",
+      "symbol_rva": 352208,
+      "symbol_size": 335,
+      "symbol_displacement": 9,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 354210,
+      "symbol_resolved": true,
+      "symbol": "__asan::MemToShadow",
+      "symbol_rva": 354208,
+      "symbol_size": 362,
+      "symbol_displacement": 2,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 354216,
+      "symbol_resolved": true,
+      "symbol": "__asan::MemToShadow",
+      "symbol_rva": 354208,
+      "symbol_size": 362,
+      "symbol_displacement": 8,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 356682,
+      "symbol_resolved": true,
+      "symbol": "__asan_region_is_poisoned",
+      "symbol_rva": 356560,
+      "symbol_size": 327,
+      "symbol_displacement": 122,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 356701,
+      "symbol_resolved": true,
+      "symbol": "__asan_region_is_poisoned",
+      "symbol_rva": 356560,
+      "symbol_size": 327,
+      "symbol_displacement": 141,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 356704,
+      "symbol_resolved": true,
+      "symbol": "__asan_region_is_poisoned",
+      "symbol_rva": 356560,
+      "symbol_size": 327,
+      "symbol_displacement": 144,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 356708,
+      "symbol_resolved": true,
+      "symbol": "__asan_region_is_poisoned",
+      "symbol_rva": 356560,
+      "symbol_size": 327,
+      "symbol_displacement": 148,
+      "symbol_extent_contains_query": true
+    },
+    {
+      "rva": 379384,
+      "symbol_resolved": true,
+      "symbol": "__asan_loadN",
+      "symbol_rva": 379376,
+      "symbol_size": 58,
+      "symbol_displacement": 8,
+      "symbol_extent_contains_query": true
+    }
+  ],
+  "identity": {
+    "preferred_base": 268435456,
+    "image_size": 11112448,
+    "codeview": {
+      "guid_raw": "a8d2b1760423361f668d8157db09a38a",
+      "guid": "76b1d2a8-2304-1f36-668d-8157db09a38a",
+      "age": 2
+    },
+    "pdb": {
+      "guid_raw": "a8d2b1760423361f668d8157db09a38a",
+      "guid": "76b1d2a8-2304-1f36-668d-8157db09a38a",
+      "age": 2
+    },
+    "sections": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "bytes": 478720,
+        "raw": 1024,
+        "executable": true,
+        "code": true
+      },
+      {
+        "name": ".rdata",
+        "rva": 483328,
+        "bytes": 327680,
+        "raw": 479744,
+        "executable": false,
+        "code": false
+      },
+      {
+        "name": ".data",
+        "rva": 811008,
+        "bytes": 10219188,
+        "raw": 807424,
+        "executable": false,
+        "code": false
+      },
+      {
+        "name": ".WINT",
+        "rva": 11030528,
+        "bytes": 8192,
+        "raw": 1340928,
+        "executable": false,
+        "code": false
+      },
+      {
+        "name": ".WKFD",
+        "rva": 11038720,
+        "bytes": 1024,
+        "raw": 1349120,
+        "executable": false,
+        "code": false
+      },
+      {
+        "name": ".rsrc",
+        "rva": 11042816,
+        "bytes": 2048,
+        "raw": 1350144,
+        "executable": false,
+        "code": false
+      },
+      {
+        "name": ".reloc",
+        "rva": 11046912,
+        "bytes": 65024,
+        "raw": 1352192,
+        "executable": false,
+        "code": false
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\clang_rt.asan_dynamic-i386.dll",
+      "bytes": 1427320,
+      "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\clang_rt.asan_dynamic-i386.pdb",
+      "bytes": 6950912,
+      "sha256": "361314433a81a368faee2721a06375607986b58c27997476214cdccea09e6bbc"
+    }
+  ],
+  "dbghelp": {
+    "path": "C:\\Windows\\System32\\dbghelp.dll",
+    "sha256": "ae525a0198a4aa904275811c0759738f311343447d1099b5f9e168009ce5e531"
+  },
+  "options": 529942,
+  "actual_EIP_observations": 12,
+  "unique_RVAs": 11,
+  "interpretation": "Observed context coverage only; no CPU-share/cost, exact cause, graph progress/completion or runtime-SAN-disable recommendation.",
+  "cleanup_ok": true
+}

@@ -20,6 +20,27 @@ static int C1VR14_Set(void*u,unsigned i,const char*name){C1VR14Lease*l=u;
  if(!C1VR14_Current(l)||i<1||i>255||!Cod1ScriptSoundText(name))return 0;strcpy(l->bank->aliases[i],name);return 1;}
 static int C1VR14_Sound(void*u,const char*name,unsigned*out){Cod1ScriptSoundOps ops;memset(&ops,0,sizeof(ops));ops.user=u;ops.get_index=C1VR14_Get;ops.set_index=C1VR14_Set;
  return Cod1ScriptSoundIndex(&ops,name,out)==COD1_SS_OK;}
+/* Use the same first matching VFS row at registration and construction.
+ * Sound rows registered during bank load must still denote those aliases.
+ * Later unrelated script registrations may append additional aliases. */
+static int C1VR14_Definition(const C1VR14Bank *bank,const char live[256][128],const char *name){
+ if(!bank||!live||!name||!*name||bank->count>C1V14_DEFINITIONS)return -1;
+ for(unsigned i=0;i<bank->count;i++){
+  const C1V14Definition *d=bank->definitions+i;
+  if(!C1V14_Text(d->name,sizeof(d->name),NULL))return -1;
+  if(!C1V14_Equal(name,d->name))continue;
+  if(!C1V14_Text(d->turretWeapon,sizeof(d->turretWeapon),NULL))return -1;
+  for(unsigned s=0;s<6;s++){
+   unsigned k=d->soundIndexes[s];
+   const char *alias=d->soundNames[s];
+   if(!C1V14_Text(alias,sizeof(d->soundNames[s]),NULL)||(!k)!=(!*alias))return -1;
+   if(k&&(!Cod1ScriptSoundText(bank->aliases[k])||!Cod1ScriptSoundText(live[k])||
+          !Cod1ScriptSoundEqual(bank->aliases[k],alias)||!Cod1ScriptSoundEqual(live[k],alias)))return -1;
+  }
+  return (int)i;
+ }
+ return -1;
+}
 static int C1VR14_Load(const C1VR14Files*files,const char aliases[256][128],C1VR14Bank*scratch,C1VR14Bank*out){
  C1VR14Lease lease;C1V14SoundHost sound;C1V14Definition resolved;char list[4096],path[80],names[32][64];
  int count,i,ok;size_t at=0,n,bytes;char*data;

@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "iteration": 69,
+  "experiment": "E0071",
+  "status": "BLOCKED_INPUT_BEFORE_MAP",
+  "parent": "0dcb6539e1fd6711ab2685277b455124b335f3a9",
+  "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+  "question": "Ordinary GAME campaign/private-layout compatibility after E0070; early full Training -> us_intro",
+  "component_insufficiency": "Cross-module real initialization and whole objective/transition execution require gameplay",
+  "production_changed": false,
+  "new_API_activated": false,
+  "GAME_acceptance": false,
+  "full_training_pass": false,
+  "cases": [
+    {
+      "case": "port-full-training",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0071\\port-full-training\\report.json",
+        "bytes": 1617530,
+        "sha256": "767b0334080c2656eb8f9acb9fc4c7ab87bfbd7189292d5ab2e2d4f21da6cdb8"
+      },
+      "started_utc": "2026-12-04T22:18:33.361342+00:00",
+      "owner": {
+        "pid": 3276,
+        "creation_filetime": 134408963133738733,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0071\\port-full-training\\runtime\\WolfSP.exe"
+      },
+      "process": {
+        "exit_code": 57457,
+        "owned_child_reaped": true,
+        "terminated": false,
+        "wall_seconds": 753.5668354000663,
+        "user_cpu_seconds": 1695.03125,
+        "kernel_cpu_seconds": 303.390625,
+        "cpu_seconds": 1998.421875,
+        "peak_working_set_bytes": 157937664,
+        "peak_pagefile_bytes": 429682688
+      },
+      "termination_reason": null,
+      "process_outcome": "natural_nonzero_exit",
+      "staged_modules": [
+        {
+          "name": "cgamex86.dll",
+          "bytes": 1221632,
+          "sha256": "76e2bdd067c153f0c04b7498d4b60f8aa09a867b8cfd4b7634b9c36b40f04676"
+        },
+        {
+          "name": "qagamex86.dll",
+          "bytes": 3997696,
+          "sha256": "b0fc74e02ff33a5c3a689328957664a35f5934c2e3df7ea51757fd05627a9f3a"
+        },
+        {
+          "name": "uix86.dll",
+          "bytes": 318976,
+          "sha256": "33189c1cc1067b14fe767a6a8bba0ed7c7f371d914dccdd8331bf3aa7a53934e"
+        },
+        {
+          "name": "WolfSP.exe",
+          "bytes": 1988096,
+          "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+        },
+        {
+          "name": "libgallium_wgl.dll",
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        {
+          "name": "opengl32.dll",
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        {
+          "name": "codport_test_controls.cfg",
+          "bytes": 655,
+          "sha256": "72026b3f32237ca46046c2f9170f8d404c58ffb4c4b9e6fcb17f75e9d2c0d6ab"
+        }
+      ],
+      "observed_loaded_modules": [
+        {
+          "module": "libgallium_wgl.dll",
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        {
+          "module": "opengl32.dll",
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        {
+          "module": "uix86.dll",
+          "bytes": 318976,
+          "sha256": "33189c1cc1067b14fe767a6a8bba0ed7c7f371d914dccdd8331bf3aa7a53934e"
+        }
+      ],
+      "GL_facts": [
+        "GL_VENDOR: Mesa",
+        "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+        "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      ],
+      "GAME_observed_loaded": false,
+      "map_entered": false,
+      "observed_scene": "main menu",
+      "original_assets_unchanged": true,
+      "all_runtime_and_support_pins_unchanged": true,
+      "diagnostic_launcher": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0069\\launch_candidate.py",
+        "bytes": 4720,
+        "sha256": "15d2d69dc4f35f843bfb8d4fc3278f9fc4cb4e22dfb27eecf9039777c5c5187f"
+      },
+      "published_launcher_snapshot_matches_run": false,
+      "accepted_client_control": false,
+      "deadline_seconds": 3600
+    },
+    {
+      "case": "port-control-client",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0071\\port-control-client\\report.json",
+        "bytes": 1619149,
+        "sha256": "a538066bf6d4c82d36061b9d953f0d159b1f08c311d590171b6327eea7e73264"
+      },
+      "started_utc": "2026-12-04T22:32:06.598016+00:00",
+      "owner": {
+        "pid": 11108,
+        "creation_filetime": 134408971266123778,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0071\\port-control-client\\runtime\\WolfSP.exe"
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 248.3615394999506,
+        "user_cpu_seconds": 531.21875,
+        "kernel_cpu_seconds": 96.09375,
+        "cpu_seconds": 627.3125,
+        "peak_working_set_bytes": 160780288,
+        "peak_pagefile_bytes": 430305280
+      },
+      "termination_reason": "owned supervisor request",
+      "process_outcome": "owned_termination",
+      "staged_modules": [
+        {
+          "name": "cgamex86.dll",
+          "bytes": 1221632,
+          "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263"
+        },
+        {
+          "name": "qagamex86.dll",
+          "bytes": 3997696,
+          "sha256": "b0fc74e02ff33a5c3a689328957664a35f5934c2e3df7ea51757fd05627a9f3a"
+        },
+        {
+          "name": "uix86.dll",
+          "bytes": 318976,
+          "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22"
+        },
+        {
+          "name": "WolfSP.exe",
+          "bytes": 1988096,
+          "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+        },
+        {
+          "name": "libgallium_wgl.dll",
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        {
+          "name": "opengl32.dll",
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        {
+          "name": "codport_test_controls.cfg",
+          "bytes": 655,
+          "sha256": "72026b3f32237ca46046c2f9170f8d404c58ffb4c4b9e6fcb17f75e9d2c0d6ab"
+        }
+      ],
+      "observed_loaded_modules": [
+        {
+          "module": "libgallium_wgl.dll",
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        {
+          "module": "opengl32.dll",
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        {
+          "module": "uix86.dll",
+          "bytes": 318976,
+          "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22"
+        }
+      ],
+      "GL_facts": [
+        "GL_VENDOR: Mesa",
+        "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+        "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      ],
+      "GAME_observed_loaded": false,
+      "map_entered": false,
+      "observed_scene": "main menu",
+      "original_assets_unchanged": true,
+      "all_runtime_and_support_pins_unchanged": true,
+      "diagnostic_launcher": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0069\\launch_candidate.py",
+        "bytes": 5953,
+        "sha256": "d817022b6db95557c9f5024b9efa004e09a6b47577a11d7ac4dec435764eea31"
+      },
+      "published_launcher_snapshot_matches_run": true,
+      "accepted_client_control": true,
+      "deadline_seconds": 2700
+    }
+  ],
+  "launcher_snapshot": {
+    "path": "launch-binding.py",
+    "bytes": 5953,
+    "sha256": "d817022b6db95557c9f5024b9efa004e09a6b47577a11d7ac4dec435764eea31"
+  },
+  "observations": [
+    "First case: mouse moved in menu; New Game clicks, held click, Return, direct window-relative click, UIA close and Alt+F4 did not activate/close it.",
+    "One bounded control retained current GAME and approved ENGINE but restored previously accepted CGAME/UI. A fresh New Game click and Return again left main menu unchanged.",
+    "Equal session2/high-integrity process-token readings reject a simple exec-vs-Node child token difference; this is not a diagnosis of the input-helper internals.",
+    "Observed module inventories contained UI/Mesa, not GAME/CGAME. No map or objectives were entered. Do not attribute this pre-GAME blocker to the new core.",
+    "First exec supervisor stdin was closed; stop command failed. Exact PID+creation+image/hash verified external owned stop then supervisor reap. Control Node stdin stop succeeded.",
+    "Initial private bridge was extended for the bounded control. Its initial hash remains in report metadata; only final bridge source is archived here. No claim that final snapshot equals first-run script."
+  ],
+  "accepted": "Honest input blocker/source-bound staged binaries and cleanup evidence only; existing component acceptance retained",
+  "rejected": "Further unchanged menu retries or fresh P0 infrastructure without new evidence; no fake game acceptance",
+  "next": "NGR-0117B4D2B3B genuine GAME VFS/provider adapter under existing epoch/currentness/cleanup seal; independent P1 work is not blocked by GUI",
+  "retest_trigger": "Specific input/session fix or new discriminating evidence before repeating blocked full Training",
+  "performance_claim": false,
+  "commercial_payloads_published": false
+}

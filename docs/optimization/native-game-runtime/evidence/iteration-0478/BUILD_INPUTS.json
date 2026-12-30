@@ -1,0 +1,153 @@
+{
+  "assets": {
+    "human.atr": {
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+    },
+    "other.atr": {
+      "bytes": 319,
+      "sha256": "6be7cbc652b89cf8e5ee74c7b11ea9c1b9e746c5b149d2e3df462e35f21fb8f8"
+    },
+    "scripted.txt": {
+      "bytes": 2563,
+      "sha256": "f5142905752de4f837297e30142cfdb2f0439477ecf37fd4aa686564fd5b6558"
+    }
+  },
+  "components": {
+    "asan": {
+      "binary": {
+        "bytes": 1243648,
+        "sha256": "3b8fa518e4ed57d5ee4a41884f8feca9fa690d7ed34c49c4f45d83c7e4372039"
+      },
+      "by_code": {
+        "C4090": 1,
+        "C4101": 4,
+        "C4102": 577,
+        "C4244": 2
+      },
+      "compile": {
+        "bytes": 148139,
+        "sha256": "c690ed453b534a184c118d6579f8f748d3a2621c3641e047daf35760702b0f27"
+      },
+      "count": 413,
+      "inputs": {
+        "bytes": 67868,
+        "sha256": "e62f5ac5b8fb1cbb2d9ec599d9ff30786b423075dc37e9707703661b2d7775a6"
+      },
+      "output": {
+        "bytes": 239,
+        "sha256": "61ae1b17ab0c79d95c45922b91a285fa654372ef3674cf4baff80f4da1c40327"
+      },
+      "warnings": 584
+    },
+    "plain": {
+      "binary": {
+        "bytes": 671744,
+        "sha256": "f7d6999244c3e7f0aa0f1003739f0ac2c07fbdce8efa71a4f8e96297d6653322"
+      },
+      "by_code": {
+        "C4090": 1,
+        "C4101": 4,
+        "C4102": 577,
+        "C4244": 2
+      },
+      "compile": {
+        "bytes": 94478,
+        "sha256": "3327966c2a7637bafee9f5421d6bbdd8cf0c43e25fbd3eb9f26e745ff31d3675"
+      },
+      "count": 413,
+      "inputs": {
+        "bytes": 67868,
+        "sha256": "e62f5ac5b8fb1cbb2d9ec599d9ff30786b423075dc37e9707703661b2d7775a6"
+      },
+      "output": {
+        "bytes": 239,
+        "sha256": "61ae1b17ab0c79d95c45922b91a285fa654372ef3674cf4baff80f4da1c40327"
+      },
+      "warnings": 584
+    }
+  },
+  "experiment": "E0480",
+  "observed": {
+    "authored_each": 2077,
+    "controlled_dense_records": 2,
+    "dynamic_nodes": [
+      4,
+      50
+    ],
+    "game_topology_each": 2078,
+    "legacy_builds": 0,
+    "native_acquisitions": 0,
+    "peer_invalidations": 2,
+    "retired_records": 2,
+    "sessions": 2,
+    "transfers": 0,
+    "vm_rows_available": [
+      true,
+      false
+    ]
+  },
+  "parent": "2cc4ab6af5b6489c58b701f03da8842ea7824f61",
+  "reused": {
+    "abi": [
+      85,
+      61
+    ],
+    "artifacts": {
+      "WolfSP.exe": {
+        "bytes": 2051584,
+        "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+      },
+      "cgamex86.dll": {
+        "bytes": 1223680,
+        "sha256": "f32881027c79899159ffe7e85674b548d4923de3d2c4dd29b25053378d54632c"
+      },
+      "qagamex86.dll": {
+        "bytes": 4313088,
+        "sha256": "09373c2e117072dd7435727589f72c1509c258e740481dd106512729aa4f26e1"
+      },
+      "uix86.dll": {
+        "bytes": 319488,
+        "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+      }
+    },
+    "protocol": 60,
+    "targets": {
+      "game": {
+        "local_inputs": 1064,
+        "revision_aware_inputs": {
+          "bytes": 141651,
+          "sha256": "9d2bc6a6fb3499d6bc508e62cb8a1057b653afc456d1b81e36ce2475fbee71bc"
+        },
+        "tu": 60,
+        "warnings": 2090
+      }
+    }
+  },
+  "source": {
+    "after": {
+      "bytes": 246226,
+      "sha256": "85bee67334bc552b77bcc197deee224958974163281b530be2eb2f0ceca8ccc0"
+    },
+    "changes": {},
+    "reuse": "iteration-0469/candidate-src"
+  },
+  "tools": {
+    "iteration-0418/probe.c": {
+      "bytes": 11884,
+      "sha256": "63055d6d752112cec8ffab653a259ddbf3e4e1d9e041074e1931f42a1674b3dd"
+    },
+    "iteration-0469/BUILD_INPUTS.json": {
+      "bytes": 10979,
+      "sha256": "ba36e1be813d177b514d94e12e4dd0553012253349fd20eee5428384b76fa8eb"
+    },
+    "iteration-0471/probe.c": {
+      "bytes": 12128,
+      "sha256": "2ea98a938a363c2e01b2281ffd5e9cdb0e127463cca938969ffa1ecdefd06ff5"
+    },
+    "iteration-0477/g_cod1_body_animation.h": {
+      "bytes": 4988,
+      "sha256": "4475d7c7caa5118aac58b23e489215aa0d244cf489923e2ddbea9f29d5f31abb"
+    }
+  }
+}

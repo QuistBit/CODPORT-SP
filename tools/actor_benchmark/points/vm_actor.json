@@ -1,0 +1,1301 @@
+[
+  {
+    "path": "game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+    "name": "Cod1ActorProgramCurrent",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " (void)unused;return Cod1ActorPrefixOwner()&&epoch==cod1ActorPrefix.epoch&&receipt==cod1ActorPrefix.receipt&&",
+        "before": " C1PERF_WORK(\"h47_native_owner\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_gsc_test.c",
+    "name": "G_Cod1GameScriptSlice",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_native_thread_frame.inc",
+    "name": "GscTestNativeFrameAdvance",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_native_thread_frame.inc",
+    "name": "GscVehicleSessionAdvance",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_map_clock_driver.inc",
+    "name": "GscMapClockAdvance",
+    "group": "Actor",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "        work->owners[work->count++]=result.prepared;",
+        "after": "C1PERF_WORK(\"clock_prepared\",1);"
+      },
+      {
+        "anchor": "        if(!result.resume){++work->next;continue;}",
+        "after": "C1PERF_WORK(\"clock_bucket_request\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_map_controller_frame.inc",
+    "name": "GscMapControllerFrames",
+    "group": "Actor",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "  const C1MCPrepared row=c->owners[cursor];",
+        "after": "C1PERF_WORK(\"controller_visit\",1); C1PERF_WORK(\"controller_row_bytes\",sizeof(row));"
+      },
+      {
+        "anchor": "  if(row.body){",
+        "after": "C1PERF_WORK(\"controller_body\",1);"
+      },
+      {
+        "anchor": "  if(ready==1){",
+        "after": "C1PERF_WORK(\"controller_prefix\",1);"
+      },
+      {
+        "anchor": "  if(ready==3){",
+        "after": "C1PERF_WORK(\"controller_route_direct\",1);"
+      },
+      {
+        "anchor": "  if(ready){",
+        "after": "C1PERF_WORK(\"controller_publish\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_map_clock_driver.inc",
+    "name": "GscMapClockCall",
+    "group": "Actor",
+    "actor": "(q && q->stage == C1MC_STEP ? (int)q->slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_map_clock_driver.inc",
+    "name": "GscMapRunCurrentBucket",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_body.inc",
+    "name": "G_Cod1MapBodyPublish",
+    "group": "Actor",
+    "actor": "(row ? (int)row->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_ready.inc",
+    "name": "G_Cod1MapControllerBegin",
+    "group": "Actor",
+    "actor": "(row ? (int)row->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_route.inc",
+    "name": "G_Cod1MapActorRoute",
+    "group": "Actor",
+    "actor": "(row ? (int)row->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_ready.inc",
+    "name": "G_Cod1MapActorPublish",
+    "group": "Actor",
+    "actor": "(row ? (int)row->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_ready.inc",
+    "name": "ActorMapControllerReady",
+    "group": "Actor",
+    "actor": "(row ? (int)row->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_ready.inc",
+    "name": "ActorMapEndThink",
+    "group": "Actor",
+    "actor": "(c ? (int)c->clock.owner.lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_death.inc",
+    "name": "ActorMapDeathStep",
+    "group": "Actor",
+    "actor": "(c ? (int)c->clock.owner.lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_combat.inc",
+    "name": "ActorMapCombatStep",
+    "group": "Actor",
+    "actor": "(operation ? (int)operation->frame.clock.owner.lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_pain.inc",
+    "name": "ActorMapPainStep",
+    "group": "Actor",
+    "actor": "(operation ? (int)operation->frame.clock.owner.lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_route.inc",
+    "name": "ActorMapTraverseStep",
+    "group": "Actor",
+    "actor": "(op ? (int)op->frame.clock.owner.lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_turret.inc",
+    "name": "ActorMapTurretVisit",
+    "group": "Actor",
+    "actor": "(c && c->owner ? (int)c->owner->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "G_Cod1ActorSpawnPostinitSession",
+    "group": "Actor",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "ActorControllerInitReturnSelected",
+    "group": "Actor",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "G_Cod1ActorSelectWithCleanup",
+    "group": "Actor",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "ActorControllerNormalUpdate",
+    "group": "Actor",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_controller_animation.inc",
+    "name": "ActorControllerAnimationStep",
+    "group": "Actor",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "ActorControllerBegin",
+    "group": "Actor",
+    "actor": "(ref ? (int)ref->slot : -1)",
+    "metrics": [
+      {
+        "anchor": " ActorControllerStoreLive(o);",
+        "after": "C1PERF_WORK(\"controller_snap_bytes\",sizeof(*o->before)+sizeof(*o->stage)+sizeof(*o->entity));"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "ActorControllerRealRecordUpdate",
+    "group": "Actor",
+    "actor": "(o ? (int)o->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/foley_state9_tail.inc",
+    "name": "ActorState9Tail",
+    "group": "Actor",
+    "actor": "(o ? (int)o->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "ActorControllerScopeGraph",
+    "group": "Actor",
+    "actor": "(o ? (int)o->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "ActorControllerFrameSame",
+    "group": "Actor",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "if(!R242ExactATRBytesEqual(f,saved->head,sizeof(saved->head)))return 0;",
+        "after": "C1PERF_WORK(\"controller_clock_tail_bytes\",n);if(saved->nonzero){C1PERF_WORK(\"controller_clock_retained\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_placed_init.inc",
+    "name": "ActorControllerMapCapture",
+    "group": "Actor",
+    "actor": "(o ? (int)o->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "name": "ActorControllerCurrent",
+    "group": "Actor",
+    "actor": "(context ? (int)((C1ControllerOperation *)context)->lease.entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": " ok=o->current(o->context)==1;",
+        "before": "C1PERF_WORK(\"controller_call_copy\",sizeof(saved)+(saved.frameBefore.nonzero?(sizeof(saved.frameBefore.head)==sizeof(C1FaceFrame)?saved.frameBefore.nonzero:sizeof(notes)):0)); if(saved.frameBefore.nonzero) { C1PERF_WORK(\"controller_full_notes\",1); }"
+      },
+      {
+        "anchor": " o->checking=0;return ok;",
+        "before": "if(ok) { const uint64_t c1Key[] = { o->epoch, o->lease.entity.slot, o->lease.entity.generation, o->lease.serial, o->kind, o->now, o->resourceRevision, o->faceResourceRevision, o->treeOwnerIdentity, o->before->scriptedController.revision, o->kind==C1CTRL_INIT ? o->q.init.runtime_identity : o->q.step.runtime_identity, o->kind==C1CTRL_INIT ? o->q.init.catalog_identity : o->q.step.catalog_identity, o->kind==C1CTRL_INIT ? 0 : o->q.step.frame_generation }; C1PERF_QUERY(\"controller_fence\",(int)o->lease.entity.slot,c1Key,sizeof(c1Key)); }"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_scripted_record.inc",
+    "name": "G_Cod1ActorScriptedRecordUpdate",
+    "group": "Actor",
+    "actor": "(input ? (int)input->slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_controller_animation.inc",
+    "name": "ActorControllerAnimationCurrent",
+    "group": "Actor",
+    "actor": "-1"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_attachment.inc",
+    "name": "ActorMapMethodRun",
+    "group": "Actor",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+    "name": "session_r237_phase53",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "name": "r237_frame_phase_slice53",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "  ok=r237_drain_bucket_slice53(r,&r->r237_frame_budget,expired,&next,p);",
+        "before": "C1PERF_WORK(\"bucket_pass\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "name": "r237_drain_bucket_core54",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "  if(p)p->examined+=(uint64_t)n;",
+        "after": "C1PERF_WORK(\"queue_scans\",1); C1PERF_WORK(\"queue_task_visit\",n-prefix+visits); C1PERF_WORK(\"queue_indexed\",indexed); C1PERF_WORK(\"queue_index_visit\",visits); { const uint64_t c1Key[] = { r->array_token, stamp, r->r237_frame_generation, bucket, r->task_count, chosen ? INT32_MAX : next, chosen ? chosen->serial : 0, chosen ? chosen->r237_insertion : 0 }; C1PERF_QUERY(\"queue_choice\",(chosen && chosen->initial_self.kind == V_ENTITY ? (int)chosen->initial_self.entity.slot : -1),c1Key,sizeof(c1Key)); }"
+      },
+      {
+        "anchor": "  if(!chosen){if(next_pending)*next_pending=next;return 1;}",
+        "after": "C1PERF_WORK(\"queue_selected\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "name": "r237_dispatch_task53",
+    "group": "VM",
+    "actor": "(chosen && chosen->initial_self.kind == V_ENTITY ? (int)chosen->initial_self.entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": "  if(chosen->status!=TASK_DEAD){",
+        "after": "C1PERF_WORK(\"queue_dispatch_live\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "array_task_ready(r,chosen);",
+        "after": "\n{\nconst GscProgram *abG=r->program;\nconst Task *abT=chosen;\nint abI=abT&&abT->depth>0&&abT->depth<=MAX_FRAMES?abT->frames[abT->depth-1].fn:-1;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_wake_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_wake_weights\",1);}else\n{C1PERF_WORK(\"gs_wake_other\",1);}\n}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "task_results_suspend",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    s=task->results;",
+        "before": "    C1PERF_WORK(\"results_offer\",1);\n"
+      },
+      {
+        "anchor": "    task->results=NULL;",
+        "before": "    C1PERF_WORK(\"results_detached\",1);C1PERF_WORK(\"results_detached_bytes\",sizeof(*s));\n    if(r->executing_task){C1PERF_WORK(\"results_child_handoff\",1);}else{C1PERF_WORK(\"results_dispatch_handoff\",1);}\n    if(task->status==TASK_EVENT){C1PERF_WORK(\"results_detached_event\",1);}else{C1PERF_WORK(\"results_detached_sleep\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "run_task_results",
+    "group": "VM",
+    "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "        nextRead=0;",
+        "after": "\n        if(entryRead==EVAL_RESUME)C1PERF_WORK(\"eval_resume\",1);\n"
+      },
+      {
+        "anchor": "        task->results=GSC_RUNTIME_CALLOC(1,sizeof(*task->results));",
+        "before": "C1PERF_WORK(\"results_alloc_bytes\",sizeof(*task->results)); C1PERF_BEGIN(\"VM\",\"result_calloc\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "        statementFrame=task->depth-1;",
+        "before": "C1PERF_WORK(\"statement_enter\",1);"
+      },
+      {
+        "anchor": "        nextRead=0;",
+        "before": "        if(entryRead){C1PERF_WORK(\"gs_local_next\",1);}\n"
+      },
+      {
+        "anchor": "    else array_task_suspend(r,task);",
+        "after": "if(task->status==TASK_SLEEP) C1PERF_WORK(\"results_sleep\",1); if(task->status==TASK_EVENT) C1PERF_WORK(\"results_wait_event\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead))",
+        "before": "(C1PERF_WORK(\"guard_call_stmt_start\",1),",
+        "after": ")"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_guard(r,task,i->line)||!function_target(",
+        "before": "C1PERF_WORK(\"guard_call_stmt_dynamic\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_local_read(r,entryRead)&&",
+        "after": "(C1PERF_WORK(\"guard_call_stmt_dispatch\",1),1)&&"
+      },
+      {
+        "hot": true,
+        "anchor": "        f=&task->frames[statementFrame];fun=&g->funcs[f->fn];p=&state->pending[statementFrame];",
+        "after": "\n{\nconst GscProgram *abG=g;const Func *abF=fun;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_stmt_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_stmt_weights\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"chooseanim\")||!strcmp(abF->name,\"chooseAnim\"))){C1PERF_WORK(\"gs_stmt_pick\",1);}else\nif(!strcmp(abM,\"animscripts/face\")){C1PERF_WORK(\"gs_stmt_face\",1);}else\nif(!strcmp(abM,\"animscripts/shared\")){C1PERF_WORK(\"gs_stmt_shared\",1);}else\nif(!strcmp(abM,\"animscripts/utility\")&&(!strcmp(abF->name,\"quadrantanimweights\")||!strcmp(abF->name,\"QuadrantAnimWeights\"))){C1PERF_WORK(\"gs_stmt_quad\",1);}else\nif(!strcmp(abM,\"animscripts/utility\")){C1PERF_WORK(\"gs_stmt_util\",1);}else\nif(!strcmp(abM,\"animscripts/walk\")){C1PERF_WORK(\"gs_stmt_walk\",1);}else\n{C1PERF_WORK(\"gs_stmt_other\",1);}\n}\nif(state->active[statementFrame]){C1PERF_WORK(\"gs_step_resume\",1);}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "state->active[statementFrame]=1;p->boundary=1;p->instruction=f->classic->loops[f->loop_count-1].owner;",
+        "before": "C1PERF_WORK(\"gs_step_loop\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "if(!results_return(r,task,&undefined,0,entryRead,&nextRead))return 0;",
+        "before": "C1PERF_WORK(\"gs_step_return\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "f->pc=next_pc;continue;",
+        "before": "C1PERF_WORK(\"gs_step_skip\",1);\nif(entryRead&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n abEdge.kind=1;abEdge.actor=task->certificate;abEdge.map=task->map_certificate;\n abEdge.dev=r->readonly_context.developer;abEdge.anim=r->anim_data;\n abEdge.serial=task->serial;abEdge.allocation=f->allocation;abEdge.token=r->array_token;\n abEdge.frame=statementFrame;abEdge.fn=f->fn;abEdge.pc=next_pc;abEdge.now=r->now_ms;\n C1PERF_WORK(\"gs_arm_skip\",1);\n}\nabPrevOp=-3;\n"
+      },
+      {
+        "hot": true,
+        "anchor": "state->active[statementFrame]=1;p->instruction=f->pc++;",
+        "before": "C1PERF_WORK(\"gs_step_fetch\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "        i=&g->code[p->instruction];status=1;",
+        "after": "\n{\n if(!p->boundary){\n  if(i->kind==I_SET){C1PERF_WORK(\"gs_op_set\",1);}\n  else if(i->kind==I_JZ){C1PERF_WORK(\"gs_op_jz\",1);}\n  else if(i->kind==I_JUMP||i->kind==I_EMPTY||i->kind==I_CONTINUE||i->kind==I_BREAK){C1PERF_WORK(\"gs_op_ctl\",1);}\n  if((i->kind==I_SET||i->kind==I_JZ)&&entryRead&&r->native_readonly_scan==1&&!r->r55_breakdown_scope&&\n     !p->expression_active&&i->expr>=0&&i->expr<g->expr_count){\n   const Expr *abE=g->expr+i->expr;if(abE->kind==E_NUMBER||abE->kind==E_STRING||abE->kind==E_LOCALIZED_STRING||(abE->kind==E_VAR&&(!r->anim_data_enabled||strcmp(abE->name,\"anim\"))&&(!r->game_array_enabled||strcmp(abE->name,\"game\")))){C1PERF_WORK(\"gs_op_atom\",1);}\n  }\n }\n}\n\nabPrevOp=p->boundary?-4:(int)i->kind;\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    while(task->status==TASK_READY&&task->depth) {",
+        "before": "\nstruct {\n GscEntityExecutionCertificate actor;\n GscMapExecutionCertificate map,dev,anim;\n uint64_t serial,allocation,token;\n int frame,kind,fn,pc,now;\n} abEdge={0};\nint abPrevOp=-1;\n"
+      },
+      {
+        "hot": true,
+        "anchor": "        if(task->depth>state->written_frames)state->written_frames=(unsigned char)task->depth;",
+        "before": "\nif(abEdge.kind){\n if(entryRead&&abEdge.serial==task->serial&&abEdge.frame==statementFrame&&\n    abEdge.now==r->now_ms&&abEdge.token==r->array_token&&r->program==g&&\n    abEdge.allocation==task->frames[statementFrame].allocation&&\n    abEdge.fn==task->frames[statementFrame].fn&&abEdge.pc==task->frames[statementFrame].pc&&\n    abEdge.actor.serial==task->certificate.serial&&abEdge.actor.current==task->certificate.current&&\n    state_ref_equal(&abEdge.actor.owner,&task->certificate.owner)&&\n    readonly_certificate_matches(&abEdge.map,&task->map_certificate)&&\n    readonly_certificate_matches(&abEdge.dev,&r->readonly_context.developer)&&\n    readonly_certificate_matches(&abEdge.anim,&r->anim_data)&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n  if(abEdge.kind==1){C1PERF_WORK(\"gs_next_skip\",1);}\n  else if(abEdge.kind==2){C1PERF_WORK(\"gs_next_flow\",1);}\n  else if(abEdge.kind==3){C1PERF_WORK(\"gs_next_jz\",1);}\n  else {C1PERF_WORK(\"gs_next_set\",1);}\n }else {C1PERF_WORK(\"gs_next_changed\",1);}\n abEdge.kind=0;\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "        results_clear_statement(state,statementFrame,nextRead&&nextRead!=EVAL_RESUME?freshKind:-1);",
+        "before": "\n{\n int abFlow=entryRead&&(i->kind==I_EMPTY||i->kind==I_JUMP||i->kind==I_BREAK||i->kind==I_CONTINUE);\n if(!p->boundary&&(abFlow||((i->kind==I_JZ&&(p->value.kind==V_NUMBER||p->value.kind==V_STRING))||\n (i->kind==I_SET&&(f->classic&&!f->compact&&(p->value.kind==V_UNDEFINED||p->value.kind==V_NUMBER||\n p->value.kind==V_STRING||p->value.kind==V_LOCALIZED_STRING||p->value.kind==V_VECTOR||\n p->value.kind==V_ENTITY||p->value.kind==V_LEVEL))&&!game_array_selected(r,i->name))))&&results_native_entry(r,task,1)&&task->results==state&&\n task->certificate.serial&&task->certificate.current&&\n task->certificate.current==r->readonly_context.actor_current&&\n r->readonly_context.developer_after_program&&r->map_actor_animations_enabled&&\n r->program&&!r->program->developer_value_only&&\n readonly_developer_selected(r,&r->readonly_context)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.developer_program)&&\n readonly_certificate_matches(&r->anim_data,&r->readonly_context.animation)&&\n (!task->map_certificate.receipt||\n  readonly_certificate_matches(&task->map_certificate,&r->readonly_context.map)||\n  readonly_certificate_matches(&task->map_certificate,&r->anim_data))){\n  int abPath=0;\n if(i->kind==I_SET)for(int abN=0;abN<statementFrame;abN++)if(state->pending[abN].path_ready){abPath=1;break;}\n  if(!abPath){\n   if(abFlow){abEdge.kind=2;C1PERF_WORK(\"gs_arm_flow\",1);}\n   else if(i->kind==I_JZ){abEdge.kind=3;C1PERF_WORK(\"gs_arm_jz\",1);}\n   else {abEdge.kind=4;C1PERF_WORK(\"gs_arm_set\",1);}\n   abEdge.actor=task->certificate;abEdge.map=task->map_certificate;\n abEdge.dev=r->readonly_context.developer;abEdge.anim=r->anim_data;\n abEdge.serial=task->serial;abEdge.allocation=f->allocation;abEdge.token=r->array_token;\n abEdge.frame=statementFrame;abEdge.fn=f->fn;abEdge.pc=f->pc;abEdge.now=r->now_ms;\n  }\n }\n}\n"
+      },
+      {
+        "anchor": "        nextRead=0;",
+        "hot": true,
+        "before": "\n        if(!entryRead){\n            switch(abPrevOp){\n            case -1:C1PERF_WORK(\"gp_prev_first\",1);break;\n            case -2:C1PERF_WORK(\"gp_prev_implicit\",1);break;\n            case -3:C1PERF_WORK(\"gp_prev_skipped\",1);break;\n            case -4:C1PERF_WORK(\"gp_prev_boundary\",1);break;\n            case I_METHOD:C1PERF_WORK(\"gp_prev_method\",1);break;\n            case I_SET:C1PERF_WORK(\"gp_prev_set\",1);break;\n            case I_GAME_SET:case I_MUTATE:C1PERF_WORK(\"gp_prev_write\",1);break;\n            case I_JZ:C1PERF_WORK(\"gp_prev_jz\",1);break;\n            case I_CALL:C1PERF_WORK(\"gp_prev_call\",1);break;\n            case I_METHOD_THREAD:case I_THREAD:case I_DYNAMIC_THREAD:C1PERF_WORK(\"gp_prev_thread\",1);break;\n            case I_RETURN:C1PERF_WORK(\"gp_prev_return\",1);break;\n            case I_WHILE:case I_FOR:case I_DO_WHILE:C1PERF_WORK(\"gp_prev_loop\",1);break;\n            case I_NOTIFY:case I_WAITER:C1PERF_WORK(\"gp_prev_event\",1);break;\n            default:C1PERF_WORK(\"gp_prev_other\",1);break;\n            }\n        }\n        abPrevOp=-2;\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                        entryRead=receiverRead;",
+        "after": "\n                        if(receiverRead){C1PERF_WORK(\"guard_self_method\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "        results_clear_statement(state,statementFrame,nextRead&&nextRead!=EVAL_RESUME?freshKind:-1);",
+        "before": "        if(!nextRead&&!p->boundary&&i->kind==I_SET&&p->value.kind==V_ARRAY&&\n           f->classic&&!f->compact&&!game_array_selected(r,i->name)&&results_actor_statement(r,task,state,entryRead)){\n            C1PERF_WORK(\"guard_plain_array\",1);\n        }\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_event_payloads.inc",
+    "name": "payload_deliver_source",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    int n,k,awakened=0,queued=0,compact_count=0;",
+        "before": "unsigned c1Visited=0;"
+      },
+      {
+        "anchor": "        Task *task=task_at(r,n);",
+        "after": "++c1Visited;"
+      },
+      {
+        "anchor": "    if(final&&(final(context)!=1||r->error[0]))return -1;",
+        "before": "C1PERF_WORK(\"notify_task_visit\",c1Visited); C1PERF_WORK(\"notify_slots\",n); C1PERF_WORK(\"notify_ordered_matches\",queued);"
+      },
+      {
+        "anchor": "        task->status=TASK_READY;stack_event_delivery_commit(r,task);awakened++;",
+        "after": "C1PERF_WORK(\"notify_awakened\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
+    "name": "array_collect_selected",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    array_collect_roots(r,&c);c.record=NULL;",
+        "before": "C1PERF_WORK(\"gc_full\",1); C1PERF_WORK(\"gc_containers\",r->array_count); C1PERF_WORK(\"gc_entries\",r->array_entry_count);",
+        "after": "if(log.count>=0){ C1PERF_WORK(\"gc_logged_roots\",log.count); } else { C1PERF_WORK(\"gc_log_overflow\",1); }"
+      },
+      {
+        "anchor": "        if(log.count<0)array_collect_roots(r,&c);",
+        "before": "C1PERF_WORK(\"gc_sparse_remap\",1);"
+      },
+      {
+        "anchor": "    r->array_count=live;r->array_entry_count=entries;array_index_rebuild55(r);",
+        "before": "C1PERF_WORK(\"gc_removed\",old_arrays-live); C1PERF_WORK(\"gc_entries_removed\",old_entries-entries);"
+      },
+      {
+        "anchor": "    if(c.count==r->array_count&&c.count)return 1;",
+        "before": "if(c.count==r->array_count&&c.count){ C1PERF_WORK(\"gc_index_published\",1); C1PERF_WORK(\"gc_index_entry_writes\",r->array_entry_count); }"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
+    "name": "array_task_suspend",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
+    "name": "array_collect_roots",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    const int indexed=fast&&state_fields_indexed(r);",
+        "before": "unsigned c1Fields=0;"
+      },
+      {
+        "anchor": "        if(r->state_fields[n].used)array_collect_value(r,c,&r->state_fields[n].value);",
+        "before": "++c1Fields; "
+      },
+      {
+        "anchor": "    for(n=fast?array_task_next(r,0):0;n<r->task_count;n=fast?array_task_next(r,n+1):n+1) {",
+        "before": "C1PERF_WORK(\"gc_fields\",r->state_field_capacity); C1PERF_WORK(\"gc_candidate_fields\",c1Fields); unsigned c1Visit[7]={0};"
+      },
+      {
+        "anchor": "        task=task_at(r,n);if(task->status==TASK_DEAD)continue;",
+        "before": "c1Visit[6]++; "
+      },
+      {
+        "anchor": "if(array_task_wait_empty(task))continue;",
+        "before": "c1Visit[5]++; "
+      },
+      {
+        "anchor": "        for(k=0;k<task->event_filter_count;k++)array_collect_value(r,c,&task->event_filters[k]);",
+        "before": "c1Visit[0]++; c1Visit[1]+=(unsigned)task->depth; c1Visit[4]+=(unsigned)task->event_filter_count;"
+      },
+      {
+        "anchor": "        for(k=0;k<s->node_count;k++) {",
+        "before": "c1Visit[2]+=(unsigned)s->node_count;"
+      },
+      {
+        "anchor": "        for(f=0;f<task->depth;f++)if(s->active[f]) {",
+        "after": "c1Visit[3]++;"
+      },
+      {
+        "anchor": "    c->record=NULL;",
+        "before": "C1PERF_WORK(\"gc_task_visit\",c1Visit[6]); C1PERF_WORK(\"gc_omitted_slots\",r->task_count-c1Visit[6]); C1PERF_WORK(\"gc_live\",c1Visit[0]); C1PERF_WORK(\"gc_empty_wait\",c1Visit[5]-c1Visit[0]); C1PERF_WORK(\"gc_frames\",c1Visit[1]); C1PERF_WORK(\"gc_nodes\",c1Visit[2]); C1PERF_WORK(\"gc_pending\",c1Visit[3]); C1PERF_WORK(\"gc_events\",c1Visit[4]);"
+      },
+      {
+        "anchor": "    int n,f,k,j;Task *task;ResultsTask *s;",
+        "hot": true,
+        "after": " unsigned c1Partial=0,c1NoResults=0;"
+      },
+      {
+        "anchor": "if(!groups)continue;",
+        "hot": true,
+        "before": "c1Partial+=groups!=WAIT_RESULT_ARRAYS; c1NoResults+=!groups; "
+      },
+      {
+        "anchor": "    if(!stack_wait_archive_handles(r,array_collect_handle,c))c->failed=1;",
+        "hot": true,
+        "before": "C1PERF_WORK(\"gc_partial_wait\",c1Partial); C1PERF_WORK(\"gc_no_results\",c1NoResults); "
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
+    "name": "array_collect_existing_graph",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    if(seen==r->array_entry_count)return 1;",
+        "before": "    if(seen==r->array_entry_count){C1PERF_WORK(\"gc_index_reuse\",r->array_entry_count);if(c->count==r->array_count){C1PERF_WORK(\"gc_index_dense_reuse\",r->array_entry_count);}}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
+    "name": "array_collect_mark_graph",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    int n,k,owner;",
+        "hot": true,
+        "after": "\n    static struct {\n        uintptr_t vm,program;\n        uint64_t runtime;\n        int valid,arrays,entries,game,cow;\n        unsigned char roots[GSC_ARRAY_CONTAINER_STORAGE],up[GSC_ARRAY_CONTAINER_STORAGE],down[GSC_ARRAY_CONTAINER_STORAGE];\n        struct { int owner; uint32_t child; uint64_t token; } edge[GSC_ARRAY_ENTRY_CAPACITY];\n    } c1Dense;\n    const int c1Base=c1Dense.valid&&c1Dense.vm==(uintptr_t)(const void*)r&&c1Dense.program==(uintptr_t)(const void*)r->program&&\n        c1Dense.runtime==r->array_token&&(!r->game_array_enabled||r->array_token)&&\n        c1Dense.arrays==r->array_count&&c1Dense.entries==r->array_entry_count&&\n        c1Dense.game==r->game_array_enabled&&c1Dense.cow==r->r238_array_value_cow_enabled;\n    int c1Roots=c1Base,c1Contains=c1Base,c1Graph=c1Base,c1Direct=c->count;\n    c1Dense.valid=0;"
+      },
+      {
+        "anchor": "    memset(head,0,active);memset(tail,0,active);",
+        "hot": true,
+        "before": "    c1Dense.vm=(uintptr_t)(const void*)r;c1Dense.program=(uintptr_t)(const void*)r->program;c1Dense.runtime=r->array_token;\n    c1Dense.arrays=r->array_count;c1Dense.entries=r->array_entry_count;\n    c1Dense.game=r->game_array_enabled;c1Dense.cow=r->r238_array_value_cow_enabled;\n    for(n=0;n<r->array_count;n++){\n        if(c1Dense.roots[n]!=c->marked[n])c1Roots=0;\n        if(c1Dense.roots[n]&&!c->marked[n])c1Contains=0;\n        c1Dense.roots[n]=c1Dense.up[n]=c1Dense.down[n]=c->marked[n];\n    }\n"
+      },
+      {
+        "anchor": "            array_collect_value(r,c,&r->array_entries[slot-1].value);",
+        "hot": true,
+        "before": "            {\n",
+        "after": "\n                const int ix=(int)slot-1;\n                const ArrayEntry *e=r->array_entries+ix;\n                const uint32_t child=e->value.kind==V_ARRAY?e->value.array:0;\n                const uint64_t token=child&&r->r238_array_value_cow_enabled?e->value.object_token:0;\n                if(c1Dense.edge[ix].owner!=e->owner||c1Dense.edge[ix].child!=child||c1Dense.edge[ix].token!=token)c1Graph=0;\n                c1Dense.edge[ix].owner=e->owner;c1Dense.edge[ix].child=child;c1Dense.edge[ix].token=token;\n            }"
+      },
+      {
+        "anchor": "    if(!c->failed&&c->count==r->array_count){",
+        "hot": true,
+        "after": "\n        int up=c1Direct,down=c1Direct;\n        c1Dense.valid=1;\n        for(n=0;n<r->array_entry_count;n++){\n            const uint32_t child=c1Dense.edge[n].child;\n            if(child&&c1Dense.up[c1Dense.edge[n].owner-1]&&!c1Dense.up[child-1]){c1Dense.up[child-1]=1;up++;}\n        }\n        for(n=r->array_entry_count-1;n>=0;n--){\n            const uint32_t child=c1Dense.edge[n].child;\n            if(child&&c1Dense.down[c1Dense.edge[n].owner-1]&&!c1Dense.down[child-1]){c1Dense.down[child-1]=1;down++;}\n        }\n        C1PERF_WORK(\"gc_dense_pass\",1);\n        C1PERF_WORK(\"gc_dense_entries\",r->array_entry_count);\n        C1PERF_WORK(\"gc_dense_same_size\",c1Base);\n        C1PERF_WORK(\"gc_dense_same_graph\",c1Graph);\n        C1PERF_WORK(\"gc_dense_same_roots\",c1Roots);\n        C1PERF_WORK(\"gc_dense_repeat\",c1Graph&&c1Roots);\n        C1PERF_WORK(\"gc_dense_superset\",c1Graph&&c1Contains&&!c1Roots);\n        if(c1Graph&&c1Contains){C1PERF_WORK(\"gc_dense_reuse_entries\",r->array_entry_count);}\n        C1PERF_WORK(\"gc_dense_direct\",c1Direct==r->array_count);\n        C1PERF_WORK(\"gc_dense_forward\",up==r->array_count);\n        C1PERF_WORK(\"gc_dense_reverse\",down==r->array_count);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_lookup55.inc",
+    "name": "array_index_rebuild55",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+    "name": "r238_cow_references",
+    "implementation": "r238_cow_references_bound",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " if(r->game_array_enabled)R238_COUNT(&r->game_array_root);",
+        "before": " unsigned c1Fields=0;"
+      },
+      {
+        "anchor": "   if(r->state_fields[n].used)R238_COUNT(&r->state_fields[n].value);",
+        "before": "   ++c1Fields;"
+      },
+      {
+        "anchor": "  const int end=indexed?state_fields_scan_end(r):r->state_field_capacity;",
+        "after": " C1PERF_WORK(\"cow_field_index\",indexed);"
+      },
+      {
+        "anchor": " for(n=array_task_next(r,0);n<r->task_count;n=array_task_next(r,n+1)){",
+        "before": "C1PERF_WORK(\"cow_fields\",r->state_field_capacity);C1PERF_WORK(\"cow_candidate_fields\",c1Fields); unsigned c1Visit[7]={0}; C1PERF_END();C1PERF_BEGIN(\"VM\",\"cow_task_roots\",-1);"
+      },
+      {
+        "anchor": "  t=task_at(r,n);if(t->status==TASK_DEAD)continue;",
+        "before": "c1Visit[6]++; "
+      },
+      {
+        "anchor": "if(array_task_wait_empty(t))continue;",
+        "before": "c1Visit[5]++; "
+      },
+      {
+        "anchor": "  for(k=0;k<t->event_filter_count;k++)R238_COUNT(&t->event_filters[k]);",
+        "before": "c1Visit[0]++; c1Visit[1]+=(unsigned)t->depth; c1Visit[4]+=(unsigned)t->event_filter_count;"
+      },
+      {
+        "anchor": "  for(k=0;k<s->node_count;k++){",
+        "before": "c1Visit[2]+=(unsigned)s->node_count;"
+      },
+      {
+        "anchor": "  for(f=0;f<t->depth;f++)if(s->active[f]){",
+        "after": "c1Visit[3]++;"
+      },
+      {
+        "anchor": " if(!stack_wait_archive_handles(r,r238_count_task_handle,&task_refs))goto original;",
+        "before": "C1PERF_WORK(\"cow_task_visit\",c1Visit[6]); C1PERF_WORK(\"cow_omitted_slots\",r->task_count-c1Visit[6]); C1PERF_WORK(\"cow_live\",c1Visit[0]); C1PERF_WORK(\"cow_empty_wait\",c1Visit[5]-c1Visit[0]); C1PERF_WORK(\"cow_frames\",c1Visit[1]); C1PERF_WORK(\"cow_nodes\",c1Visit[2]); C1PERF_WORK(\"cow_pending\",c1Visit[3]); C1PERF_WORK(\"cow_events\",c1Visit[4]); C1PERF_END();C1PERF_BEGIN(\"VM\",\"cow_graph_roots\",-1);"
+      },
+      {
+        "anchor": " return r238_cow_references_reference(r,path,refs,line);",
+        "before": "C1PERF_WORK(\"cow_full_fallback\",1);"
+      },
+      {
+        "anchor": " memset(c.marked,0,(size_t)r->array_count);memset(refs,0,counts*sizeof(*refs));",
+        "before": "C1PERF_WORK(\"cow_entries\",n); C1PERF_BEGIN(\"VM\",\"cow_clear_marks\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": " memset(first,0xff,(size_t)r->array_count*sizeof(*first));",
+        "before": "C1PERF_BEGIN(\"VM\",\"cow_clear_directory\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": " if(!r->r238_array_value_cow_enabled)goto original;",
+        "before": "C1PERF_BEGIN(\"VM\",\"cow_global_roots\",-1);"
+      },
+      {
+        "anchor": " return 1;",
+        "before": "C1PERF_END();"
+      },
+      {
+        "anchor": "original:",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": " ArrayCollection c;int n,k,f,j;Task*t;ResultsTask*s;",
+        "hot": true,
+        "after": " unsigned c1Partial=0,c1NoResults=0;"
+      },
+      {
+        "anchor": "if(!groups)continue;",
+        "hot": true,
+        "before": "c1Partial+=groups!=WAIT_RESULT_ARRAYS; c1NoResults+=!groups; "
+      },
+      {
+        "anchor": " for(k=0;k<c.count;k++)for(n=first[c.queue[k]-1];n>=0;n=next[n])R238_COUNT(&r->array_entries[n].value);",
+        "hot": true,
+        "before": "C1PERF_WORK(\"cow_partial_wait\",c1Partial); C1PERF_WORK(\"cow_no_results\",c1NoResults); "
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+    "name": "r238_array_cow_commit",
+    "group": "VM",
+    "actor": "(task && task->initial_self.kind == V_ENTITY ? (int)task->initial_self.entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": " oldArrays=s->arrays;",
+        "before": "C1PERF_BEGIN(\"VM\",\"cow_copy_stage\",-1);"
+      },
+      {
+        "anchor": " if(!shortStore)memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));",
+        "after": "C1PERF_END();if(shortStore&&path->count==2)C1PERF_WORK(\"cow_pair_rhs\",1);else if(shortStore)C1PERF_WORK(\"cow_single_rhs\",1);else if(path->count==1)C1PERF_WORK(\"cow_one_array\",1);else if(value->kind==V_ARRAY)C1PERF_WORK(\"cow_nested_array\",path->count);else C1PERF_WORK(\"cow_nested_value\",path->count);"
+      },
+      {
+        "anchor": " for(n=0;n<changedCount;n++)r->arrays[changed[n]]=s->containers[changed[n]];",
+        "before": "C1PERF_WORK(\"cow_touched\",touchedCount);C1PERF_WORK(\"cow_appended\",s->entries-oldEntries);C1PERF_BEGIN(\"VM\",\"cow_publish\",-1);"
+      },
+      {
+        "anchor": " r->array_count=s->arrays;r->array_entry_count=s->entries;array_index_appended55(r,oldEntries);",
+        "after": "C1PERF_END();"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r243_controller.inc",
+    "name": "gsc_session_r243_controller_prefix",
+    "group": "VM",
+    "actor": "(input ? (int)input->slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+    "name": "gsc_runtime_r243_controller_prefix",
+    "group": "VM",
+    "actor": "(input ? (int)input->slot : -1)",
+    "metrics": [
+      {
+        "anchor": " if(selection.source_changed){",
+        "after": "C1PERF_WORK(\"main_changed\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r243_controller.inc",
+    "name": "session_controller_select_with_cleanup",
+    "group": "VM",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r243_controller.inc",
+    "name": "session_controller_step",
+    "group": "VM",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r243_controller.inc",
+    "name": "session_controller_update",
+    "group": "VM",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+    "name": "r243_actor_script_phase6_owned_hook",
+    "group": "VM",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+    "name": "r243_controller_current",
+    "group": "VM",
+    "actor": "(context ? (int)((R243ControllerLease *)context)->q.entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": " ok=anim_data_current(r,NULL)&&r243_controller_scope(l)&&animation_namespace_scope(r)&&",
+        "before": "C1PERF_WORK(\"vm_controller_copy\",sizeof(saved));"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+    "name": "r243_main_owner_current",
+    "group": "VM",
+    "actor": "(l ? (int)l->q.entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+    "name": "r243_map_collect_endons",
+    "group": "VM",
+    "actor": "(owner ? (int)owner->slot : -1)",
+    "metrics": [
+      {
+        "anchor": " return count;",
+        "before": "C1PERF_WORK(\"endon_task_visit\",i);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r243_controller.inc",
+    "name": "session_controller_buffers",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r243_controller.inc",
+    "name": "session_controller_current",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+    "name": "gsc_runtime_r243_controller_storage_separate",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " if(results_pool_overlap(r,p,n))return 0;",
+        "before": "C1PERF_WORK(\"storage_program_visit\",i);"
+      },
+      {
+        "anchor": " return gsc_native_registry_storage_separate(r->native_registry,p,n);",
+        "before": "C1PERF_WORK(\"storage_task_visit\",i); { const uint64_t c1Key[] = { (uintptr_t)r, r->array_token, r->r237_frame_generation, (uintptr_t)p, n, (uintptr_t)g, g->func_count, r->stack_program.function_count, i }; C1PERF_QUERY(\"storage_range\",-1,c1Key,sizeof(c1Key)); }"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+    "name": "r243_replace_main",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+    "name": "r243_controller_phase6_step",
+    "group": "VM",
+    "actor": "-1"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_entity_methods.inc",
+    "name": "entity_method_invoke",
+    "group": "VM",
+    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_entity_methods.inc",
+    "name": "script_sound_invoke",
+    "group": "VM",
+    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+    "name": "actor_animation_invoke",
+    "group": "VM",
+    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "if(r->map_actor_animations_enabled&&!r->r243_source_step_active&&entity_goal_kind(kind)){",
+        "before": "\n{\nconst GscProgram *abG=r->program;\nconst Task *abT=r->executing_task;\nint abI=abT&&abT->depth>0&&abT->depth<=MAX_FRAMES?abT->frames[abT->depth-1].fn:-1;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_anim_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_anim_weights\",1);}else\nif(!strcmp(abM,\"animscripts/face\")){C1PERF_WORK(\"gs_anim_face\",1);}else\n{C1PERF_WORK(\"gs_anim_other\",1);}\n}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+    "name": "actor_look_invoke",
+    "group": "VM",
+    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_actor_goal.inc",
+    "name": "actor_goal_invoke",
+    "group": "VM",
+    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_actor_spawn.inc",
+    "name": "actor_spawn_expression",
+    "group": "VM",
+    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_entity_access.inc",
+    "name": "bridge_property_read",
+    "group": "VM",
+    "actor": "(receiver && receiver->kind == V_ENTITY ? (int)receiver->entity.slot : -1)"
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+    "name": "actor_animation_current",
+    "group": "VM",
+    "actor": "(context ? (int)((R232ActorAnimationLease *)context)->entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": "    if(ok&&r->readonly_context.frame_active&&readonly_context_selected(r,l->task)){",
+        "after": "C1PERF_WORK(\"anim_readonly\",1);"
+      },
+      {
+        "anchor": "        ok=(direct&&alive&&actor_animation_scope(l)",
+        "after": "&&(C1PERF_WORK(\"anim_same_reader\",1),1)"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+    "name": "actor_look_current",
+    "group": "VM",
+    "actor": "(context ? (int)((R232ActorLookLease *)context)->entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": "    if(ok&&r->readonly_context.frame_active&&readonly_context_selected(r,l->task)){",
+        "after": "C1PERF_WORK(\"look_readonly\",1);"
+      },
+      {
+        "anchor": "        ok=(direct&&alive&&actor_look_scope(l)",
+        "after": "&&(C1PERF_WORK(\"look_same_reader\",1),1)"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscNativeProgramCollect",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "  if(same!=-1){",
+        "after": "C1PERF_WORK(\"program_control_batch\",1);"
+      },
+      {
+        "anchor": " for(n=0;ok&&n<gscNativeProgram.count;n++){",
+        "after": "C1PERF_WORK(\"program_control_legacy\",1);"
+      },
+      {
+        "anchor": "   if(!GscEarlyTextCopy(&text)){ok=0;goto checked;}",
+        "after": "\n C1PERF_WORK(\"h47_cold\",1);"
+      },
+      {
+        "anchor": "    ok=lane!=0&&GscEarlyOwnerRead(1);",
+        "after": "\n    if(ok){C1PERF_WORK(\"h47_owner_close\",1);}"
+      },
+      {
+        "anchor": "     (exported&&!GscProgramTextAccess(GSC_TEXT_UNCHANGED,&text)))return 0;",
+        "after": "\n C1PERF_WORK(\"h47_scope_close\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscNativeProgramCurrent",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(!GscNativeProgramSame(epoch))return 0;",
+        "after": "\n C1PERF_WORK(\"h47_scope_open\",1);"
+      },
+      {
+        "anchor": " if(!GscEarlyOwnerRead(nativeOwner))return 0;",
+        "after": "\n C1PERF_WORK(\"h47_owner_open\",1);"
+      },
+      {
+        "anchor": "  if(G_Cod1ProgramInputObserve(held.packet,&live)){",
+        "after": "\n C1PERF_WORK(\"program_control_batch\",1);\n C1PERF_WORK(\"h47_local\",1);\n   if(values){C1PERF_WORK(\"h47_value_local\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscNativeProgramSame",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " return GscNativeProgramScope(epoch)&&",
+        "before": "C1PERF_WORK(\"program_same\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscCampaignProgramCurrent",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " int ok=0;",
+        "before": "C1PERF_WORK(\"program_current\",1);"
+      }
+    ],
+    "implementation": "GscCampaignProgramRead"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_map_developer.inc",
+    "name": "GscMapDeveloperCurrent",
+    "implementation": "GscMapDeveloperRead",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " return token&&token==gscMapDeveloper.token&&gscMapDeveloper.session==gscTestSession&&",
+        "before": "C1PERF_WORK(\"developer_current\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+    "name": "actor_animation_from_frame",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    ok=actor_frame_task_current(r,l->task)&&actor_animation_scope(l);",
+        "before": "    C1PERF_WORK(\"actor_frame_r232\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r233_actor_drop.inc",
+    "name": "actor_drop_from_frame",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    ok=actor_frame_task_current(r,l->task)&&actor_drop_scope(l)&&",
+        "before": "    C1PERF_WORK(\"actor_frame_drop\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "entity_certificate_current",
+    "implementation": "entity_certificate_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    int current;uint64_t time_root;",
+        "before": "C1PERF_WORK(\"entity_cert\",1);"
+      },
+      {
+        "anchor": "    if(r->anim_data_enabled&&!checkedProgram&&!anim_data_current(r,task))return 0;",
+        "before": "C1PERF_WORK(\"program_pair_hit\",checkedProgram);"
+      },
+      {
+        "anchor": "    if(task->map_certificate.receipt) {",
+        "before": "    {\n      const uint64_t key[]={\n        (uintptr_t)r, r->array_token, time_root, r->r237_frame_generation, (uint32_t)r->now_ms,\n        (uintptr_t)r->program, (uintptr_t)task, task->serial,\n        task->map_certificate.receipt, task->map_certificate.receipt?(uintptr_t)task->map_certificate.current:0,\n        task->certificate.serial, task->certificate.serial?task->certificate.owner.epoch:0,\n        task->certificate.serial?((uint64_t)task->certificate.owner.generation<<32)|task->certificate.owner.slot:0,\n        task->certificate.serial?(uintptr_t)task->certificate.current:0,\n        task->returned_body.serial, r->anim_data_enabled?r->anim_data.receipt:0\n      };\n      C1PERF_QUERY(\"entity_cert_owner_key\",-1,key,sizeof(key));\n    }\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_guard_read",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "        GscActivationReader open=nativeRead?results_activation(r,task):NULL;",
+        "after": "\n        if(open)C1PERF_WORK(\"eval_requested\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "        if(!entity_certificate_read(r,task,open,open?&confirmed:NULL))return 0;",
+        "after": "\n        if(open&&confirmed==1)C1PERF_WORK(\"eval_confirmed\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(confirmed==1&&eligible==1&&nativeRead)*nativeRead=EVAL_RUN;",
+        "after": "\n        if(confirmed==1&&eligible==1&&nativeRead)C1PERF_WORK(\"eval_issued\",1);\n"
+      },
+      {
+        "anchor": "    int n,k,read=0;ResultsTask *state=task->results;",
+        "before": "C1PERF_WORK(\"guard_enter\",1);"
+      },
+      {
+        "anchor": "            if(nativeRead)*nativeRead=eligible==1;",
+        "before": "C1PERF_WORK(\"guard_eligible\",1);"
+      },
+      {
+        "anchor": "        int alive,eligible;",
+        "before": "        C1PERF_WORK(\"guard_scan\",1);\n",
+        "hot": true
+      },
+      {
+        "anchor": "    return refresh_state_context(r,task)&&task->status!=TASK_DEAD;",
+        "before": "    C1PERF_WORK(\"guard_tail_refresh\",1);\n",
+        "hot": true
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_anim_owner.inc",
+    "name": "anim_data_current",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    if(!r->anim_data_enabled)return 1;",
+        "before": "C1PERF_WORK(\"anim_cert_enter\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "state_field_index",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    int n,end=state_fields_scan_end(r);",
+        "before": "C1PERF_WORK(\"field_lookup\",1);"
+      },
+      {
+        "anchor": "            n=slot-1;",
+        "before": "C1PERF_WORK(\"field_index_probe\",1);"
+      },
+      {
+        "anchor": "    for(n=0;n<end;n++)if(state_field_match(r,r->state_fields+n,receiver,name))return n;",
+        "before": "C1PERF_WORK(\"field_linear_scan\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_lifetime.inc",
+    "name": "task_results_clear",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "GSC_RUNTIME_FREE(task->results);",
+        "before": "{C1PERF_BEGIN(\"VM\",\"result_free_actual\",-1);",
+        "after": "C1PERF_END();}"
+      },
+      {
+        "hot": true,
+        "anchor": "    if(task->waiting_call.serial)memset(&task->waiting_call,0,sizeof(task->waiting_call));",
+        "before": "    if(task->waiting_call.serial)C1PERF_WORK(\"rs_call_drop\",sizeof(task->waiting_call));\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_endon.inc",
+    "name": "endon_collect_retired",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "if(!r->endon_enabled||r->executing_task||r->entity_entry_depth)return;",
+        "after": "\n    C1PERF_WORK(\"retire_safe_entries\",1);C1PERF_WORK(\"retire_directory\",r->task_count);"
+      },
+      {
+        "anchor": "r->retire_rescan=0;",
+        "before": "C1PERF_WORK(\"retire_rescans\",1);"
+      },
+      {
+        "anchor": "uint32_t pending=bits[i];",
+        "after": "C1PERF_WORK(\"retire_words\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_endon.inc",
+    "name": "endon_retired_slot",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "Task *task=task_at(r,(int)n);",
+        "after": "C1PERF_WORK(\"retire_visited\",1);"
+      },
+      {
+        "anchor": "task_retirement_mark(r,task);",
+        "before": "C1PERF_WORK(\"retire_pinned\",1);"
+      },
+      {
+        "anchor": "task_results_clear(task);",
+        "before": "{\n                C1PERF_WORK(\"retire_clear_calls\",1);\n                C1PERF_WORK(\"retire_has_storage\",task->results||task->stack||task->wait_archive||task->depth||task->retired_depth||task->wait_without_arrays||task->wait_result_arrays);\n                ",
+        "after": "\n            }"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r237_queue_admission.inc",
+    "name": "r237_queue_offer",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "t->wake_ms=key;t->r237_insertion=insertion;t->r243_time_root_incarnation=v.stamp;t->r237_enqueued=1;",
+        "after": "if((int64_t)key-(int64_t)v.bucket==200)\n{\nconst GscProgram *abG=r->program;\nconst Task *abT=t;\nint abI=abT&&abT->depth>0&&abT->depth<=MAX_FRAMES?abT->frames[abT->depth-1].fn:-1;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"main\"))){C1PERF_WORK(\"gs_q200_main\",1);}else\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_q200_weights\",1);}else\n{C1PERF_WORK(\"gs_q200_other\",1);}\n}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_animation_namespace.inc",
+    "name": "session_animation_resources_current",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    return session_animation_namespace_call(s,&s->developer.certificate,after,&live);",
+        "before": "C1PERF_WORK(\"session_dev_try\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_gsc_test.c",
+    "name": "G_Cod1NamespaceDeveloperValues",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " return GscTestModuleReadSave(&values->save)&&values->developer==gscMapDeveloper.enabled;",
+        "before": " C1PERF_WORK(\"session_dev_values\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_gsc_test.c",
+    "name": "GscMapDeveloperAfterProgram",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " return GscTestModuleReadCurrent()&&trap_Cvar_VariableIntegerValue(\"developer_script\")==gscMapDeveloper.enabled;",
+        "before": "C1PERF_WORK(\"session_dev_hit\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscProgramTextAccess",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(op==GSC_TEXT_COPY&&transfer){memcpy(transfer,&text,sizeof(text));return 1;}",
+        "before": " if(op==GSC_TEXT_COPY&&transfer)C1PERF_WORK(\"program_text_copy\",sizeof(text));\n"
+      },
+      {
+        "anchor": " if(op==GSC_TEXT_UNCHANGED&&transfer)return !memcmp(transfer,&text,sizeof(text));",
+        "before": " if(op==GSC_TEXT_UNCHANGED&&transfer)C1PERF_WORK(\"program_text_check\",sizeof(text));\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_early_program_handoff.inc",
+    "name": "GscProgramImageEqual",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " return R242ExactATRBytesEqual(left,right,size);",
+        "before": " C1PERF_WORK(\"program_image_bytes\",size);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_map_developer.inc",
+    "name": "GscMapDeveloperControls",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(live.bytes==sizeof(live)){",
+        "after": "\n  C1PERF_WORK(\"developer_live_pair\",1);"
+      },
+      {
+        "anchor": " return GscTestModuleReadCurrent()&&trap_Cvar_VariableIntegerValue(\"developer_script\")==gscMapDeveloper.enabled;",
+        "before": " C1PERF_WORK(\"developer_separate_pair\",1);\n"
+      }
+    ]
+  }
+]

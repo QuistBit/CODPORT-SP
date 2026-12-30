@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "iteration": 290,
+  "experiment": "E0292",
+  "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+  "parent": "622254adca5969de60b176abf97024ba598415e6",
+  "source_before": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "source_after": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+  "production_changed": true,
+  "shared_interface_changed": false,
+  "methods": [
+    "KNOB",
+    "KNOB_ALL",
+    "KNOB_ALL_RESTART"
+  ],
+  "newly_admitted": [
+    "KNOB_ALL",
+    "KNOB_ALL_RESTART"
+  ],
+  "proof": "Use actual existing ENGINE100/101 kernels on transaction clone; exclusive stop/subtree/sync admission and byte-identical every named node/ancestor remain required. No named pending work is consumed and no animation clock advances.",
+  "user_reproducer": {
+    "target": 2044,
+    "stop": 2040,
+    "named_clip": 1647,
+    "native_command_registration": true,
+    "control_refusals": 3,
+    "candidate_same_case_acceptances": 3,
+    "original_caller_evidence": "evidence/iteration-0098/contract.json"
+  },
+  "results": {
+    "control": {
+      "path": "control-receipt.json",
+      "sha256": "5777b606463986e28a36cf8e271f4bac76bab6504d717d50b1bb1d8150239226",
+      "cases": 3,
+      "build_dir": "control-final-v2-plain",
+      "exe_sha256": "cd9af0982bf809d08bef18080781d33cbc4017b109aa4b437c4049fb39778d24"
+    },
+    "family_plain": {
+      "path": "family_plain-receipt.json",
+      "sha256": "021cfb6a8623501a47b2a2182d347e3099e8fc3e0c59c1b1134f74c83686e9b2",
+      "cases": 149,
+      "build_dir": "family-v3-plain",
+      "exe_sha256": "659854dafcae776069057f87b8181342a2ccc98535d9f467cf9c607ebe2e8f72"
+    },
+    "family_asan": {
+      "path": "family_asan-receipt.json",
+      "sha256": "017100c2d57d6cb6e27e8902e4ea94a40890489ba515476779aeac5b19bf4bab",
+      "cases": 149,
+      "build_dir": "family-v3-asan",
+      "exe_sha256": "c753161539e6f0bf447365e20396083f356e8b442ac3b2d033dfec71b57d4d4e"
+    },
+    "named_plain": {
+      "path": "named_plain-receipt.json",
+      "sha256": "23c959cb705857282fb1371cc73e6944376b9f55a2021d059ecc7ce5f51f85b3",
+      "cases": 38,
+      "build_dir": "named-plain",
+      "exe_sha256": "bd446b70b86124ad003ae8be395594e434c44d1c1380338b28b81edbd55cb512"
+    },
+    "named_asan": {
+      "path": "named_asan-receipt.json",
+      "sha256": "4fe9e362aa906f4e403ac183c27ba88a21c0d0ef379f5f9e9792b738f1fa3920",
+      "cases": 38,
+      "build_dir": "named-asan",
+      "exe_sha256": "3b715079e538a249c1f4fcb066a8f74b25369dac9d593e3a90dff486ae4dff64"
+    },
+    "phase_plain": {
+      "path": "phase_plain-receipt.json",
+      "sha256": "0d4b59e8c4312413a8fa083a5aac6a118f71645c4904db7e5490bc5a2b0d9911",
+      "cases": 43,
+      "build_dir": "phase-plain",
+      "exe_sha256": "82934b308d41534ef6f0280f61b09a7af6148da01b855a3aadd046b4f504ba32"
+    },
+    "phase_asan": {
+      "path": "phase_asan-receipt.json",
+      "sha256": "ade996f0abb304593cc0f31679f0730b68a8542f5d6fe6f5720f6e56b6324694",
+      "cases": 43,
+      "build_dir": "phase-asan",
+      "exe_sha256": "c874b79137d830d68e792d4fb89d8145475a8686220dbd942b6bf03d758ee1c3"
+    }
+  },
+  "unchanged_function_bodies": {
+    "ActorGenericTransactionCore": "d0fcd3285b11dcf33471472fc0a39c9d648416f0f5948458a23605e2a0aa7ecc",
+    "ActorGenericTransaction": "3e7a37be56ace4876d0c10f51255524055294e0e80f7c2524d61dcc5e3f7f754",
+    "ActorGenericInvoke": "2d7000d26ccfe8a62a14db0cad547c26294304d36ef04be2e285028dfa63abd5",
+    "ActorIndependentNamedSet": "1db1f6827552b3519f457b9304918396da549cb69dc5dd38b02cf843731beb88",
+    "ActorGenericBinding": "857f580534bc555c41f622c1f31adc1887d89b4847c7b8d1544c1c006ee7e14e",
+    "ActorIndependentIdleLook": "d3d7461b5613c00c325834eb0e1900543c72114f3295dff7469240a61ee9a088"
+  },
+  "limits": [
+    "Actual production Generic/Scripted command registration and owner transaction with original resources, but Session/controller/provider classification/outer closure remain authored boundary services.",
+    "Observed user Generic lane selected explicitly; no success claim for other classification providers.",
+    "Full overlapping named subtree cancellation remains outside this disjoint contract;60variant refusals are retained.",
+    "Look NODES/STOP/target/limits/pose/perception composition remains under family review; no full Training/us_intro/gameplay acceptance.",
+    "No original code execution/capture/GUI/audio/performance A/B or speed claim."
+  ],
+  "attempts": [
+    "Initial main macro collided with inherited fixture main renaming; compilation refused, then explicit historical entry rename used.",
+    "Inherited fixture classified all metadata leaves as locomotion in two modes and accepted a different branch; not accepted as user reproducer. Explicit observed Generic-domain classification plus branch-only observer establish the selected lane.",
+    "Full sparse-name storage tail comparison failed; only the initialized nameCount prefix is semantic. Corrected assertions preserve every actual named cell, no production change.",
+    "Optional baseline extraction first found a forward declaration; exact full signature restores actual parent body before accepted control.",
+    "ABI query process passed; subsequent supervisor print used undefined Path. Accepted recorded exit/output, no repeat ABI/game build."
+  ],
+  "native_original_execution": false,
+  "actual_game_runs": 0,
+  "performance_claim": false
+}

@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "experiment": "E0073",
+  "iteration": 71,
+  "source_parent": "6714b602ade341e1019ba37585be563a8ce63f4f",
+  "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+  "status": "BOUNDED_SOURCE_VALUE_FLOW",
+  "saved_census": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\delta-census.json",
+    "bytes": 40557,
+    "sha256": "7145aa77530bd463ff567ff004d3bb24d985bab713f396f1bcb2cb4abfb4f66a"
+  },
+  "reused_lexer": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0040\\delta_census.py",
+    "bytes": 11373,
+    "sha256": "e8c248c9810577273d21be8a8bf89318e4af76aa958120fa5d13c96cdea478f6"
+  },
+  "sources": [
+    {
+      "module": "animscripts/setposemovement.gsc",
+      "original_winner": {
+        "archive": "pak5.pk3",
+        "member": "animscripts/SetPoseMovement.gsc",
+        "member_bytes": 41454,
+        "CRC32": "79bcdc05",
+        "member_sha256": "bfbda770825e513c19be2d0cd5200bf70a9421e2ec70bd9c0fe40b593e78bb56"
+      },
+      "function": "CrouchRunToProne",
+      "call": {
+        "line": 1085,
+        "byte_offset": 34228,
+        "function_lexical_owner": "CrouchRunToProne",
+        "name_spelling": "GetMoveDelta",
+        "qualified_syntax": false,
+        "argc_lexical": 3,
+        "first_arg_kind": "identifier_dynamic",
+        "first_arg_token_count": 1,
+        "direct_first_arg_animation_refs": [],
+        "function_animation_refs": [
+          "crouch2prone_gunsupport",
+          "crouchrun2prone_left",
+          "crouchrun2prone_right",
+          "crouchrun2prone_straight",
+          "prone_legsdown",
+          "prone_legsstraight",
+          "prone_legsup",
+          "prone_shootfeet_straight45down",
+          "prone_shootfeet_straight45up"
+        ],
+        "nearest_preceding_using_animtree": {
+          "line": 7,
+          "tree": "generic_human"
+        }
+      },
+      "local": "diveanim",
+      "reaching_definitions": [
+        {
+          "line": 1070,
+          "tree": "generic_human",
+          "leaf": "crouchrun2prone_straight"
+        },
+        {
+          "line": 1074,
+          "tree": "generic_human",
+          "leaf": "crouchrun2prone_left"
+        },
+        {
+          "line": 1078,
+          "tree": "generic_human",
+          "leaf": "crouchrun2prone_right"
+        },
+        {
+          "line": 1082,
+          "tree": "generic_human",
+          "leaf": "crouch2prone_gunsupport"
+        }
+      ],
+      "source_level_domain": [
+        "crouchrun2prone_straight",
+        "crouchrun2prone_left",
+        "crouchrun2prone_right",
+        "crouch2prone_gunsupport"
+      ],
+      "phases": [
+        0,
+        1
+      ],
+      "branch_coverage": "Complete switch front/left/right plus default; unknown quadrant value does not create another leaf. Invalid evaluation or cancellation can prevent the query.",
+      "intervening_local_write": false,
+      "external_cached_index": false,
+      "local_rebinding_through_native_animation_consumer_proven": false,
+      "scope": "Source-level local binding on paths reaching the query; not original bytecode execution/native mutation/global invocation/Actor readiness.",
+      "targeted_member_and_container_hashes_unchanged": true
+    },
+    {
+      "module": "animscripts/traverse/ladder_down.gsc",
+      "original_winner": {
+        "archive": "pak5.pk3",
+        "member": "animscripts/traverse/ladder_down.gsc",
+        "member_bytes": 1231,
+        "CRC32": "283f740e",
+        "member_sha256": "9d004b42dff2ec68958f2dd48d21def3499d926831debdb10d83bac5e49d5c08"
+      },
+      "function": "main",
+      "call": {
+        "line": 27,
+        "byte_offset": 825,
+        "function_lexical_owner": "main",
+        "name_spelling": "GetMoveDelta",
+        "qualified_syntax": false,
+        "argc_lexical": 3,
+        "first_arg_kind": "identifier_dynamic",
+        "first_arg_token_count": 1,
+        "direct_first_arg_animation_refs": [],
+        "function_animation_refs": [
+          "body",
+          "ladder_climbdown",
+          "ladder_climbon"
+        ],
+        "nearest_preceding_using_animtree": {
+          "line": 4,
+          "tree": "generic_human"
+        }
+      },
+      "local": "climbAnim",
+      "reaching_definitions": [
+        {
+          "line": 24,
+          "tree": "generic_human",
+          "leaf": "ladder_climbdown"
+        }
+      ],
+      "source_level_domain": [
+        "ladder_climbdown"
+      ],
+      "phases": [
+        0,
+        1
+      ],
+      "branch_coverage": "Single dominating local literal definition; ladder_climbon is a preceding played animation, not this GetMoveDelta argument.",
+      "intervening_local_write": false,
+      "external_cached_index": false,
+      "local_rebinding_through_native_animation_consumer_proven": false,
+      "scope": "Source-level local binding on paths reaching the query; not original bytecode execution/native mutation/global invocation/Actor readiness.",
+      "targeted_member_and_container_hashes_unchanged": true
+    },
+    {
+      "module": "animscripts/traverse/stairs_down.gsc",
+      "original_winner": {
+        "archive": "pak5.pk3",
+        "member": "animscripts/traverse/stairs_down.gsc",
+        "member_bytes": 1483,
+        "CRC32": "42951ce8",
+        "member_sha256": "f766c70bda59bdc1bb54382ab98c718c33fa0f0f19f5adf8285380ed0a3fb8a3"
+      },
+      "function": "main",
+      "call": {
+        "line": 27,
+        "byte_offset": 799,
+        "function_lexical_owner": "main",
+        "name_spelling": "GetMoveDelta",
+        "qualified_syntax": false,
+        "argc_lexical": 3,
+        "first_arg_kind": "identifier_dynamic",
+        "first_arg_token_count": 1,
+        "direct_first_arg_animation_refs": [],
+        "function_animation_refs": [
+          "body",
+          "climbstairs_down",
+          "climbstairs_down_armed"
+        ],
+        "nearest_preceding_using_animtree": {
+          "line": 4,
+          "tree": "generic_human"
+        }
+      },
+      "local": "climbAnim",
+      "reaching_definitions": [
+        {
+          "line": 21,
+          "tree": "generic_human",
+          "leaf": "climbstairs_down"
+        },
+        {
+          "line": 23,
+          "tree": "generic_human",
+          "leaf": "climbstairs_down_armed"
+        }
+      ],
+      "source_level_domain": [
+        "climbstairs_down",
+        "climbstairs_down_armed"
+      ],
+      "phases": [
+        0,
+        1
+      ],
+      "branch_coverage": "Exhaustive if/else after weaponAnims comparisons with none/pistol; two calls may observe different state, but both outcomes assign one of the two literal locals.",
+      "intervening_local_write": false,
+      "external_cached_index": false,
+      "local_rebinding_through_native_animation_consumer_proven": false,
+      "scope": "Source-level local binding on paths reaching the query; not original bytecode execution/native mutation/global invocation/Actor readiness.",
+      "targeted_member_and_container_hashes_unchanged": true
+    },
+    {
+      "module": "animscripts/traverse/stairs_up.gsc",
+      "original_winner": {
+        "archive": "pak5.pk3",
+        "member": "animscripts/traverse/stairs_up.gsc",
+        "member_bytes": 1588,
+        "CRC32": "8fee083b",
+        "member_sha256": "f4141a29f13b9e30e6adc8c124e6bf7087b0f8a26c73e859991100e97694e4b6"
+      },
+      "function": "main",
+      "call": {
+        "line": 25,
+        "byte_offset": 829,
+        "function_lexical_owner": "main",
+        "name_spelling": "GetMoveDelta",
+        "qualified_syntax": false,
+        "argc_lexical": 3,
+        "first_arg_kind": "identifier_dynamic",
+        "first_arg_token_count": 1,
+        "direct_first_arg_animation_refs": [],
+        "function_animation_refs": [
+          "body",
+          "climbstairs_up",
+          "climbstairs_up_armed"
+        ],
+        "nearest_preceding_using_animtree": {
+          "line": 4,
+          "tree": "generic_human"
+        }
+      },
+      "local": "climbAnim",
+      "reaching_definitions": [
+        {
+          "line": 16,
+          "tree": "generic_human",
+          "leaf": "climbstairs_up"
+        },
+        {
+          "line": 18,
+          "tree": "generic_human",
+          "leaf": "climbstairs_up_armed"
+        }
+      ],
+      "source_level_domain": [
+        "climbstairs_up",
+        "climbstairs_up_armed"
+      ],
+      "phases": [
+        0,
+        1
+      ],
+      "branch_coverage": "Exhaustive if/else after weaponAnims comparisons with none/pistol; two calls may observe different state, but both outcomes assign one of the two literal locals.",
+      "intervening_local_write": false,
+      "external_cached_index": false,
+      "local_rebinding_through_native_animation_consumer_proven": false,
+      "scope": "Source-level local binding on paths reaching the query; not original bytecode execution/native mutation/global invocation/Actor readiness.",
+      "targeted_member_and_container_hashes_unchanged": true
+    }
+  ],
+  "leaves": [
+    "crouchrun2prone_straight",
+    "crouchrun2prone_left",
+    "crouchrun2prone_right",
+    "crouch2prone_gunsupport",
+    "ladder_climbdown",
+    "climbstairs_down",
+    "climbstairs_down_armed",
+    "climbstairs_up",
+    "climbstairs_up_armed"
+  ],
+  "new_all_archive_GSC_census": false,
+  "original_GSC_members_read": 4,
+  "original_source_bytes_written": false,
+  "original_source_snippets_published": false,
+  "qualification": "Four saved sites, all literal0->1 phases. Source-local alternatives only; native consumers are not treated as local-variable writers. No VM/provider/Actor/traversal or original numeric grant."
+}

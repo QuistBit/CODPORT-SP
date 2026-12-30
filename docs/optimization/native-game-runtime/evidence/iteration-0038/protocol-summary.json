@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "typed_negative_count": 202,
+  "input_tamper_count": 4,
+  "native_CLI_refusals": 2,
+  "native_missing_DLL_refusals": 2,
+  "restoration_passed": true,
+  "original_inputs_modified": false,
+  "production_sources_modified": false,
+  "cross_configuration_equal": true,
+  "cross_configuration_normalized_fields": [
+    "source.build_id",
+    "source.configuration",
+    "source.fixture_sanitized",
+    "cells[].caller_cw_before",
+    "cells[].caller_cw_after",
+    "cells[].mxcsr_before",
+    "cells[].mxcsr_after"
+  ]
+}

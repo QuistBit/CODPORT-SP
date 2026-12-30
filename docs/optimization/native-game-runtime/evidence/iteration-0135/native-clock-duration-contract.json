@@ -1,0 +1,177 @@
+{
+  "iteration": 135,
+  "experiment": "E0137",
+  "original_ENGINE_capture": {
+    "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+    "bytes": 21393408
+  },
+  "WINMM": {
+    "path": "C:\\Windows\\SysWOW64\\winmm.dll",
+    "bytes": 195864,
+    "sha256": "1e9f3aea4e9cce8cc986be27af1cc0f797b7ec373cf656b8628bb9f6aa4f43fc"
+  },
+  "inferred_module_base": "0x74d30000",
+  "inference_scope": "Matching all11 original resolved WINMM IAT entries to exact local PE export RVAs, not a fresh process/module interception.",
+  "matches": [
+    {
+      "IAT": "0x5332fc",
+      "target": "0x74d46080",
+      "name": "midiInGetNumDevs",
+      "rva": "0x16080"
+    },
+    {
+      "IAT": "0x533300",
+      "target": "0x74d460b0",
+      "name": "midiInOpen",
+      "rva": "0x160b0"
+    },
+    {
+      "IAT": "0x533304",
+      "target": "0x74d3f420",
+      "name": "joyGetDevCapsA",
+      "rva": "0xf420"
+    },
+    {
+      "IAT": "0x533308",
+      "target": "0x74d46110",
+      "name": "midiInStart",
+      "rva": "0x16110"
+    },
+    {
+      "IAT": "0x53330c",
+      "target": "0x74d45fe0",
+      "name": "midiInGetDevCapsA",
+      "rva": "0x15fe0"
+    },
+    {
+      "IAT": "0x533310",
+      "target": "0x74d3f7d0",
+      "name": "joyGetPosEx",
+      "rva": "0xf7d0"
+    },
+    {
+      "IAT": "0x533314",
+      "target": "0x74d45fc0",
+      "name": "midiInClose",
+      "rva": "0x15fc0"
+    },
+    {
+      "IAT": "0x533318",
+      "target": "0x74d38920",
+      "name": "timeEndPeriod",
+      "rva": "0x8920"
+    },
+    {
+      "IAT": "0x53331c",
+      "target": "0x74d37840",
+      "name": "timeGetTime",
+      "rva": "0x7840"
+    },
+    {
+      "IAT": "0x533320",
+      "target": "0x74d38900",
+      "name": "timeBeginPeriod",
+      "rva": "0x8900"
+    },
+    {
+      "IAT": "0x533324",
+      "target": "0x74d3b8b0",
+      "name": "joyGetNumDevs",
+      "rva": "0xb8b0"
+    }
+  ],
+  "clock": {
+    "IAT": "0x53331c",
+    "target": "0x74d37840",
+    "name": "timeGetTime",
+    "rva": "0x7840"
+  },
+  "clock_timebase": "WINMM.timeGetTime, not Miles AIL_ms_count, server simulation time or DMA sample cursor",
+  "rounding_constant": {
+    "bits": "3e10000000000000",
+    "value": 9.313225746154785e-10,
+    "meaning": "2^-30 positive epsilon before x87 FISTP; not0.5 and not ceil"
+  },
+  "spans": [
+    {
+      "role": "clock_update_prefix",
+      "start": "0x4457c5",
+      "end_exclusive": "0x445807",
+      "bytes": 66,
+      "sha256": "9569a7d6cbfb43972be2f51d24155f93937c47db6a5f5c506262c0bebc8b69fb"
+    },
+    {
+      "role": "3D_loaded_duration",
+      "start": "0x442b24",
+      "end_exclusive": "0x442b78",
+      "bytes": 84,
+      "sha256": "8de9f82c8c66878a90c2c976104995a09ce5ac5470b8193c81a634835663f577"
+    }
+  ],
+  "MSS": {
+    "path": "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/mss32.dll",
+    "sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+    "WAV_info_cases": 12,
+    "fields": {
+      "0x08": "PCM data bytes",
+      "0x0c": "source sample rate",
+      "0x10": "bits per sample",
+      "0x14": "channels",
+      "0x18": "interleaved sample count, frames*channels; NOT frames for stereo",
+      "0x1c": "block alignment bytes"
+    }
+  },
+  "dynamic_original_spans": {
+    "clock_groups": 3,
+    "duration_cases": 84,
+    "x87_precisions": [
+      24,
+      53,
+      64
+    ],
+    "rounding_modes": [
+      "nearest",
+      "down",
+      "up",
+      "truncate"
+    ],
+    "digest": "8cfe6344c58296db",
+    "scope": "Original instruction spans with ten validated absolute DATA operand relocations, authored counter/input/stack, appended RET. No arithmetic/control-flow instruction replacement; not full SND/ENGINE/Miles playback."
+  },
+  "counterexamples": [
+    {
+      "source_samples": 1,
+      "rate": 4000,
+      "CW": "027f",
+      "duration_float": 0.25,
+      "native_int": 0,
+      "ceil_int": 1
+    },
+    {
+      "source_samples": 1,
+      "rate": 2000,
+      "duration_float": 0.5,
+      "CW_007f_int": 0,
+      "CW_027f_int": 1
+    },
+    {
+      "source_samples": 5,
+      "rate": 2000,
+      "duration_float": 2.5,
+      "CW_007f_int": 2,
+      "CW_027f_int": 3
+    },
+    {
+      "source_samples": 4294968,
+      "rate": 1000,
+      "CW": "027f",
+      "native_uint32_product": 704,
+      "native_duration": 1
+    }
+  ],
+  "remaining": [
+    "Native caller CW not newly captured; preserve actual CW semantics, do not assume one mode.",
+    "Global8d443c multiplier binding, pause/resume deadline rebasing and2D MSS duration query still require their exact production boundary; this is bounded clock-prefix/3D-duration qualification.",
+    "Actual current entity/playback/native scene authority remains unimplemented; no resampled-length/caller-endstamp authority grant."
+  ]
+}

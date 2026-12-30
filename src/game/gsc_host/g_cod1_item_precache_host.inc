@@ -52,32 +52,52 @@ static int GscTestItemTime(const GscTestItemScene *lease,int logical_ms) {
     return logical_ms>=0 && gscTestItemInitialization && GscTestItemCurrentClockChecked(lease,0,0,&clock) &&
         clock.state==GSC_SESSION_RUNNING && clock.logical_ms==logical_ms;
 }
-static int GscTestItemAdmission(const GscTestItemScene *lease,int logical_ms,int running) {
+static int GscTestItemAdmission(const GscTestItemScene *lease,int logical_ms,int running,uint32_t revision);
+/* The marker double-read makes only synchronous cvar/configstring queries.
+ * Validate the entire registry at both ends. A revision only permits reuse
+ * between these reads, never across model lookup, publication or a new marker.
+ * Every clock, map and owner check still runs at its original boundary. */
+static int GscTestItemReadCurrent(const GscTestItemScene *lease,int logical_ms,int running,uint32_t revision) {
+    GscSessionClockR50 clock;
+    if(!running)return GscTestItemCurrent(lease);
+    if(!revision || revision!=lease->registry_revision || revision!=gscTestItem.registry_revision ||
+       revision!=CW_RegistryRevision())return GscTestItemTime(lease,logical_ms);
+    return logical_ms>=0 && gscTestItemInitialization &&
+        GscTestItemCurrentClockChecked(lease,1,lease->fingerprint,&clock) &&
+        clock.state==GSC_SESSION_RUNNING && clock.logical_ms==logical_ms;
+}
+static int GscTestItemAdmission(const GscTestItemScene *lease,int logical_ms,int running,uint32_t revision) {
     static const unsigned keys[6]={C1CP47_F_ENABLE,C1CP47_F_MODE,C1CP47_K_SAVE,
         C1CP47_F_ENABLE,C1CP47_K_SAVE,C1CP47_F_MODE};
     int values[6]={1,lease->mode,0,1,0,lease->mode};int i,value;
     for(i=0;i<6;++i) {
-        if(!(running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease)))return 0;
+        if(!GscTestItemReadCurrent(lease,logical_ms,running,revision))return 0;
         value=GscConfigInteger47(keys[i]);
-        if(!(running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease)) || value!=values[i])return 0;
+        if(!GscTestItemReadCurrent(lease,logical_ms,running,revision) || value!=values[i])return 0;
         if(lease->module_ready && (i==0 || i==5)) {
             value=trap_Cvar_VariableIntegerValue(COD1_AMBIENT_MODULE_CVAR);
-            if(!(running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease)) || (uint32_t)value!=lease->module_id)return 0;
+            if(!GscTestItemReadCurrent(lease,logical_ms,running,revision) || (uint32_t)value!=lease->module_id)return 0;
         }
     }
     return 1;
 }
 static int GscTestItemMarker(const GscTestItemScene *lease,int logical_ms,int running) {
     char actual[MAX_STRING_CHARS],expected[COD1_ITEM_STATE_CAPACITY];int i;
+    uint32_t revision=0;
     if(!lease->marker_ready)return 0;
+    if(running && lease->registry_revision && lease->registry_revision==gscTestItem.registry_revision &&
+       lease->registry_revision==CW_RegistryRevision()) {
+        if(CI_Fingerprint()!=lease->fingerprint)return 0;
+        revision=lease->registry_revision;
+    }
     memcpy(expected,gscTestItem.published,sizeof(expected));
     for(i=0;i<2;++i) {
-        if(!GscTestItemAdmission(lease,logical_ms,running))return 0;
+        if(!GscTestItemAdmission(lease,logical_ms,running,revision))return 0;
         memset(actual,0,sizeof(actual));trap_GetConfigstring(CS_COD1_ITEM_PRECACHE,actual,sizeof(actual));
-        if(!GscTestItemAdmission(lease,logical_ms,running) || !memchr(actual,0,sizeof(actual)) || strcmp(actual,expected) ||
+        if(!GscTestItemAdmission(lease,logical_ms,running,revision) || !memchr(actual,0,sizeof(actual)) || strcmp(actual,expected) ||
            strcmp(gscTestItem.published,expected))return 0;
     }
-    return 1;
+    return !revision || CI_Fingerprint()==lease->fingerprint;
 }
 static int GscTestItemResetCurrent(uint64_t epoch,uint64_t incarnation,uint64_t map_epoch) {
     return !gscTestItem.owned && gscTestItem.epoch==epoch && gscTestItem.incarnation==incarnation &&
@@ -105,7 +125,7 @@ static int GscTestItemBegin(char *error,size_t capacity) {
     gscTestItem.registry_revision=CW_RegistryRevision();
     gscTestItem.session=gscTestSession;gscTestItem.id=gscTestId;gscTestItem.map_epoch=G_Cod1EntityMapEpoch();
     gscTestItem.mode=gscTestEntityMode;gscTestItem.fingerprint=CI_Fingerprint();gscTestItem.owned=1;lease=gscTestItem;
-    if(!GscTestItemAdmission(&lease,0,0))goto refuse;
+    if(!GscTestItemAdmission(&lease,0,0,0))goto refuse;
     module_id=trap_Cvar_VariableIntegerValue(COD1_AMBIENT_MODULE_CVAR);
     if(!GscTestItemCurrent(&lease) || module_id<=0)goto refuse;
     gscTestItem.module_id=(uint32_t)module_id;gscTestItem.module_ready=1;
@@ -113,9 +133,9 @@ static int GscTestItemBegin(char *error,size_t capacity) {
     memset(&state,0,sizeof(state));state.epoch=lease.epoch;state.fingerprint=lease.fingerprint;
     if(!CI_EncodeState(gscTestItem.published,sizeof(gscTestItem.published),&state))goto refuse;
     for(i=0;i<2;++i) {
-        if(!GscTestItemAdmission(&lease,0,0))goto refuse;
+        if(!GscTestItemAdmission(&lease,0,0,0))goto refuse;
         memset(actual,0,sizeof(actual));trap_GetConfigstring(CS_COD1_ITEM_PRECACHE,actual,sizeof(actual));
-        if(!GscTestItemAdmission(&lease,0,0) || !memchr(actual,0,sizeof(actual)) || actual[0])goto refuse;
+        if(!GscTestItemAdmission(&lease,0,0,0) || !memchr(actual,0,sizeof(actual)) || actual[0])goto refuse;
     }
     gscTestItem.marker_ready=1;lease=gscTestItem;
     memcpy(publication,gscTestItem.published,sizeof(publication));

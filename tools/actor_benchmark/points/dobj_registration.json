@@ -1,0 +1,28 @@
+[
+  {
+    "path": "qcommon/cod1_actor_dobj_pose14.h",
+    "name": "C1AD14_RecordedTopology",
+    "group": "DObj",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "return base == record->topology.boneCount;",
+        "before": "if (base == record->topology.boneCount) { C1PERF_WORK(\"dobj_topology_reused_bones\",base); }\n    "
+      }
+    ]
+  },
+  {
+    "path": "qcommon/cod1_actor_dobj_pose14.h",
+    "name": "C1AD14_RecordTopology",
+    "group": "DObj",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "memcpy(&record->topology, &a->topology, sizeof(record->topology));",
+        "after": "\n    C1PERF_WORK(\"dobj_topology_record_bytes\",sizeof(*record));"
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "complete_native_functions": 1,
+  "native_bytes": 69,
+  "absolute_operands": 1,
+  "direct_call_sites": 3,
+  "conditional_instructions": 1,
+  "all_nonoperand_bytes_unchanged": true,
+  "host_ASan": "fixture/full production unzip.c instrumented; original69B and unchanged endianness q_shared object uninstrumented",
+  "host_objects": [
+    {
+      "source": "src/game/q_shared.c",
+      "source_sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a",
+      "object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+      "object_sha256": "ccf0039415671aeebcb74ce95b27f5f9ad5574df01552f41205f460fc16835fa",
+      "instrumented": false
+    }
+  ],
+  "native_instruction_bytes_not_published": true
+}

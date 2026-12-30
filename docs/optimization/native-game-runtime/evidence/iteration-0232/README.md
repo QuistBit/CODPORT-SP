@@ -1,0 +1,32 @@
+# E0234 / iteration0232 — checked caller-owned OS paths
+
+Parent `ff98a398f3618a3ec06a77c32059ab9852572592`; active src `79991b77caad96c7e8fee48d73e122eca62f3bef` and tools/GAME unchanged. Unactivated configuration review full `d6dfa68c85db660601bcd6536879cd48322cff32` / src `a4a406287f6636b74f049f9180d8673462b42718`,15files. Only files.c changed since E0233. Increment/complete patches replay to the exact source tree. Restored the checked native path-composition core with caller-owned output and connected five real filesystem read/write/exists consumers. Oversized paths now fail before truncation; optional failure writes only the first output byte. The shared legacy two-slot return wrapper remains available, with the same checked core.
+
+## Native contract and connected change
+
+Complete421b10 takes base in EAX and game/qpath/output/allowFailure on the stack. Output belongs to its caller and has256bytes; there is no static returned owner. Complete421c10 accepts output in EAX, qpath in ECX, game in EDX and base on the stack, then forwards failure flag0. Empty/null game selects fs_gamedir. Composition preserves the base bytes, adds both separators and normalizes slash/backslash only in the suffix. It does not collapse repeated separators, resolve dot segments or canonicalize the base.
+
+The composed string length must be less than256. At256or more, soft failure writes only output[0]=0; fatal mode reports error0 before any output write. The original diagnostic has a byte15 framing prefix. The fixture normalizes that prefix for body/category comparison; the current Com_Error receives the unprefixed diagnostic body. This does not claim original UI error framing.
+
+The port used two formatting passes through a temporary buffer and silently truncated long paths. Its shared two-slot result also cannot own three simultaneous results. A private typed FS_BuildOSPathInto now implements the proven core. FS_FileExists, FS_SV_FileExists, FS_FOpenFileWrite, FS_FOpenFileAppend and FS_FOpenFileRead (normal/exists/cd-copy local output) use caller stack arrays. The shared FS_BuildOSPath ABI remains a checked compatibility wrapper; its external return-pointer users have not been migrated. No primary-header/DLL/syscall/export/layout change in this increment.
+
+Native432d20 supplies its own stack buffer, takes the home root from Cvar14dfbc0/string+4, builds with filename as game/empty qpath, removes the final separator and performs rb open/close. This complete consumer executes against real CRT files in the sandbox. Its security-cookie callback checks the actual expected cookie and returns; it is not replaced with an empty RET. Write/read caller spans are recorded separately. Native read passes a caller-supplied failure flag; its producer/complete entry ABI remains H2. Normal valid-path checks do not prove the full native read/write transactions or that uniqueFILE is the native failure flag. [Contract](OS_PATH_CONTRACT.json), [consumers and pending boundary](PATH_CONSUMER_MAP.json).
+
+## Verification
+
+100groups plain+ASan execute3complete native functions/435bytes/13unchanged conditional instructions.80normal combinations cover base preservation, separators, empty/null game and empty paths;16boundary cases cover composed lengths254..257 with fatal/soft modes and canaries.8control truncation differences and one control static-ring lifetime difference are demonstrated; candidate/native mismatch0. Four independent caller outputs stay intact. Three real existing/missing/subdirectory SVexists opens, close counts and cookie checks match.
+
+All nonoperand native bytes remain identical;6absolute operands/7call sites are rebound. Native wrapper→builder and exists→builder remain original instructions. Candidate/fixture memory is ASan-instrumented; original instructions and unchanged q_shared baseline object are not. Source/object hashes and rebinding bounds are recorded in [flow audit](CONTROL_FLOW_AUDIT.json), [plain](path-plain-receipt.json), [ASan](path-asan-receipt.json). Initial fixture-only inline-assembly formatting/reserved-operand errors and one boundary-test length arithmetic error were corrected in fresh run directories; no original instruction/production correctness check was changed for them.
+
+40full production VFS/ZIP/OS/Cvar/Cmd groups pass plain+ASan, including actual nested write, append, read, normal/exists query and independent outputs. Existing3original resources,51effective StringEd files/2666entries, metadata lifetime/config/query controls still pass. Changed files.c compiles and ENGINE links with61byte-identical qualified objects from E0233;3unchanged DLLs reused, no warnings. [Build commands/dependency/header snapshots/source/module hashes and CPU/wall/memory](validation-summary.json).
+
+This is correctness/ownership reconstruction, with no speed/tick claim. No game/audio run, source activation, new user archive, client integration or campaign pass. G2B/MSS, peer/module/transfer, UI/Asian and frozen server-owner/OFF sound integrations remain unchanged. Actual game/config/restart acceptance is pending after compatible review integration.
+
+Reproduce in configured x86 MSVC developer environment with private original image and review/object prerequisites:
+
+```text
+python docs/optimization/native-game-runtime/evidence/iteration-0232/run_path.py --root . --image <private-ENGINE-image> --build-dir <fresh-output>
+python docs/optimization/native-game-runtime/evidence/iteration-0232/run_vfs.py --root . --steam <original-install> --resources <private-E0219-inputs> --build-dir <fresh-output>
+```
+
+Add --asan. Next: P9M2A5H2 map the complete native read/open entry and the producer of its caller-supplied path failure flag at422773/422992 before extending path-failure semantics. Use exact iteration0232/proposal. Establish register/stack arguments, normal/exists modes, loose/ZIP/pure guards and actual wrapper callsites; do not infer the flag from current uniqueFILE. H1 builder421b10/wrapper421c10/SVexists432d20 and normal valid-path ownership are closed; reuse them. Implement only a demonstrated connected delta with actual changed-source/components and one affected-TU build. Retain all pure/path/reference/lifetime guards and original GSC/resources. Public two-slot return ABI and external consumers remain a separate reviewed migration, not an automatic client interface change. G2B producer/MSS, peer/module/transfer, UI7 and frozen OFF integrations remain blocked independently.

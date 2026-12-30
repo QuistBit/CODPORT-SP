@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "decision": "retain instrumented wall attribution only; split actual residual source spans next",
+  "measurement_limits": [
+    "bookkeeping_ticks is only the explicitly measured transition subset, not all profiler perturbation",
+    "other contains measured bookkeeping plus unclassified source execution and timer edges/preemption",
+    "no clock-cost subtraction, CPU correction or production speedup is performed",
+    "a stable largest residual category does not identify a production bottleneck",
+    "paired medians differ from the ratio of unpaired CPU medians; retain per-pair dispersion"
+  ],
+  "summary": [
+    {
+      "mode": "ordinary",
+      "actors": 1,
+      "median_paired_cpu_overhead_percent": 0.3401360544217691,
+      "minimum_paired_cpu_overhead_percent": -8.64197530864198,
+      "maximum_paired_cpu_overhead_percent": 12.578616352201255,
+      "pairs_profiled_cpu_above_quiet": 4,
+      "median_measured_bookkeeping_us_per_sample": 2.2658095238095237,
+      "median_measured_bookkeeping_fraction_of_other": 0.19614442741811178,
+      "raw_other_us_per_sample": 11.488666666666667,
+      "largest_category": "other"
+    },
+    {
+      "mode": "specialized",
+      "actors": 1,
+      "median_paired_cpu_overhead_percent": 3.1436987940716143,
+      "minimum_paired_cpu_overhead_percent": -5.263157894736848,
+      "maximum_paired_cpu_overhead_percent": 7.453416149068315,
+      "pairs_profiled_cpu_above_quiet": 5,
+      "median_measured_bookkeeping_us_per_sample": 2.3062539682539684,
+      "median_measured_bookkeeping_fraction_of_other": 0.20841032683764577,
+      "raw_other_us_per_sample": 10.808793650793652,
+      "largest_category": "other"
+    },
+    {
+      "mode": "dense",
+      "actors": 1,
+      "median_paired_cpu_overhead_percent": -0.07543103448276467,
+      "minimum_paired_cpu_overhead_percent": -4.374999999999996,
+      "maximum_paired_cpu_overhead_percent": 9.80392156862746,
+      "pairs_profiled_cpu_above_quiet": 4,
+      "median_measured_bookkeeping_us_per_sample": 2.3367088607594937,
+      "median_measured_bookkeeping_fraction_of_other": 0.01842069597055282,
+      "raw_other_us_per_sample": 128.8389240506329,
+      "largest_category": "other"
+    },
+    {
+      "mode": "ordinary",
+      "actors": 32,
+      "median_paired_cpu_overhead_percent": 2.465181876946587,
+      "minimum_paired_cpu_overhead_percent": -2.450980392156865,
+      "maximum_paired_cpu_overhead_percent": 8.056872037914697,
+      "pairs_profiled_cpu_above_quiet": 6,
+      "median_measured_bookkeeping_us_per_sample": 2.2770312500000003,
+      "median_measured_bookkeeping_fraction_of_other": 0.19478588740791314,
+      "raw_other_us_per_sample": 11.81503125,
+      "largest_category": "other"
+    },
+    {
+      "mode": "specialized",
+      "actors": 32,
+      "median_paired_cpu_overhead_percent": 4.6955128205128265,
+      "minimum_paired_cpu_overhead_percent": -5.940594059405946,
+      "maximum_paired_cpu_overhead_percent": 8.51063829787233,
+      "pairs_profiled_cpu_above_quiet": 6,
+      "median_measured_bookkeeping_us_per_sample": 2.293875,
+      "median_measured_bookkeeping_fraction_of_other": 0.20795688988503055,
+      "raw_other_us_per_sample": 11.268531249999999,
+      "largest_category": "other"
+    },
+    {
+      "mode": "dense",
+      "actors": 32,
+      "median_paired_cpu_overhead_percent": -0.5882352941176505,
+      "minimum_paired_cpu_overhead_percent": -9.375,
+      "maximum_paired_cpu_overhead_percent": 6.707317073170738,
+      "pairs_profiled_cpu_above_quiet": 4,
+      "median_measured_bookkeeping_us_per_sample": 2.2359375,
+      "median_measured_bookkeeping_fraction_of_other": 0.018156718667864554,
+      "raw_other_us_per_sample": 126.1434375,
+      "largest_category": "other"
+    }
+  ]
+}

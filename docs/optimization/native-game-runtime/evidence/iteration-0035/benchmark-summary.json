@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "primary": "scoped thread CPU",
+  "cells": {
+    "car/plain": {
+      "children": 8,
+      "iterations_per_child": 5248,
+      "median_cpu_us_per_check": 74.43311737804878,
+      "minimum_cpu_us_per_check": 68.47846798780489,
+      "maximum_cpu_us_per_check": 83.36509146341464,
+      "median_scoped_wall_us_per_check": 73.06308117378049,
+      "median_scoped_process_cpu_us_per_check": 74.43311737804878,
+      "median_whole_child_cpu_seconds": 0.53125,
+      "median_whole_child_wall_seconds": 0.5872463000123389,
+      "maximum_peak_working_set_bytes": 10211328,
+      "maximum_peak_pagefile_bytes": 7344128,
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0035\\build-v3\\plain\\weapon-registry-cost.exe",
+        "bytes": 39936,
+        "sha256": "73e31b8e23a449a7f96c1c8d1a0f19a93274dfb392a91b4e4d44fe3f96513ec9"
+      }
+    },
+    "car/asan": {
+      "children": 8,
+      "iterations_per_child": 5248,
+      "median_cpu_us_per_check": 3528.1297637195125,
+      "minimum_cpu_us_per_check": 3456.6739710365855,
+      "maximum_cpu_us_per_check": 3635.3134527439024,
+      "median_scoped_wall_us_per_check": 3573.838729039634,
+      "median_scoped_process_cpu_us_per_check": 3528.129763719512,
+      "median_whole_child_cpu_seconds": 18.8125,
+      "median_whole_child_wall_seconds": 19.109400900022592,
+      "maximum_peak_working_set_bytes": 22044672,
+      "maximum_peak_pagefile_bytes": 296292352,
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0035\\build-v3\\asan\\weapon-registry-cost.exe",
+        "bytes": 124928,
+        "sha256": "5596e6b9783b89665653183a1d79baf27da64414554e5e8657e97f96cfaa9d8f"
+      }
+    },
+    "mask/plain": {
+      "children": 8,
+      "iterations_per_child": 5760,
+      "median_cpu_us_per_check": 70.52951388888889,
+      "minimum_cpu_us_per_check": 67.81684027777779,
+      "maximum_cpu_us_per_check": 73.2421875,
+      "median_scoped_wall_us_per_check": 71.85763888888889,
+      "median_scoped_process_cpu_us_per_check": 70.52951388888889,
+      "median_whole_child_cpu_seconds": 0.5546875,
+      "median_whole_child_wall_seconds": 0.640071949979756,
+      "maximum_peak_working_set_bytes": 10211328,
+      "maximum_peak_pagefile_bytes": 7348224,
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0035\\build-v3\\plain\\weapon-registry-cost.exe",
+        "bytes": 39936,
+        "sha256": "73e31b8e23a449a7f96c1c8d1a0f19a93274dfb392a91b4e4d44fe3f96513ec9"
+      }
+    },
+    "mask/asan": {
+      "children": 8,
+      "iterations_per_child": 5760,
+      "median_cpu_us_per_check": 3774.6853298611113,
+      "minimum_cpu_us_per_check": 3477.6475694444443,
+      "maximum_cpu_us_per_check": 3984.917534722222,
+      "median_scoped_wall_us_per_check": 3912.837265625,
+      "median_scoped_process_cpu_us_per_check": 3774.6853298611113,
+      "median_whole_child_cpu_seconds": 22.046875,
+      "median_whole_child_wall_seconds": 22.912535049952567,
+      "maximum_peak_working_set_bytes": 22040576,
+      "maximum_peak_pagefile_bytes": 296292352,
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0035\\build-v3\\asan\\weapon-registry-cost.exe",
+        "bytes": 124928,
+        "sha256": "5596e6b9783b89665653183a1d79baf27da64414554e5e8657e97f96cfaa9d8f"
+      }
+    }
+  },
+  "source_parent": "7eea153f6da40a9f8c7814768ab14178475874c7",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_speed_claim": false,
+  "full_tick_claim": false,
+  "original_game_cost_correspondence_claim": false,
+  "formal_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0035\\series\\formal.json",
+    "bytes": 35238,
+    "sha256": "17f84eea55320ca3b189e1b5017970f25b3decde7f8933d23ad8962e522d2474"
+  },
+  "freeze": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0035\\series\\formal-freeze.json",
+    "bytes": 3292,
+    "sha256": "720beddedf181a808cac8c64b4dee9c693f275e3b7ddd000b2477f2df44ab493"
+  },
+  "raw_logical_definition_bytes_per_successful_check": 933120,
+  "formal_query_iterations": 176128,
+  "notes": [
+    "Coupled configurations: plain GL/LTCG versus ASan without LTO; no isolated sanitizer-overhead attribution.",
+    "CPU brackets include counter-call overhead; quantization can make CPU slightly exceed the narrower QPC interval.",
+    "Native whole-child metrics exclude Python archive extraction/verification; runner outer wall is retained separately.",
+    "No call-frequency/full Health/Entity/World/tick or GAME completion inference."
+  ]
+}

@@ -1,0 +1,587 @@
+/* A suppressed clock grants no transition. A retained death MAIN can
+ * continue manual playback using its separately recorded pass. */
+extern int FoleyPrivateQueuedController(const GscEntityRef*,int,uint64_t,uint64_t*);
+/* A returned state-9 record no longer participates in prefix dispatch.
+ * A running ordinary MAIN still owns its animation clock on later frames. */
+/* setgoalnode in a running MAIN has no state-9 record. Bind its actual
+ * actor, sparse tree and graph receipt on both sides of node callbacks. */
+static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+/* A script may delete an actor as soon as its goal notification resumes.
+ * Validate the same owner without copying a goal-write snapshot into
+ * each of the delete transaction's repeated lifetime checks. */
+static const char*ActorMapRunningGoalProblem(const cod1ActorLease_t*l,int writing){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1GARecord*r=cod1GenericActors+i;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ if(!a->alive||!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch)
+    return "goal actor or map";
+ if(!ActorMapFaceBound(i)||memcmp(l,&r->lease,sizeof(*l)))return "goal face owner";
+ if(cod1MapTrees.projection[i].queued.selection)return "goal queued selection";
+ if(!ActorLocomotionControllerCurrent(a,l->serial))return "goal locomotion controller";
+ if(!m->initTask||m->force250||m->resumed4||!m->selectionSerial)return "goal controller state";
+ if(!GscMapControllerSource(m->currentSource)||m->currentSource!=a->mapPath.source)
+    return "goal MAIN source";
+ if(!m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame)return "goal selection frame";
+ if(m->nativeClass268!=a->mapPath.kind)return "goal movement class";
+ if(m->runtime!=r->runtime||m->catalog!=r->catalog||!ActorMapControllerStack(a))return "goal state stack";
+ if(a->motion.active||a->motion.model||a->stationaryGoal||a->pathPlanning)return "goal motion";
+ if(!a->mapPath.goal||a->mapPath.goal>a->goal.assignment)return "goal assignment";
+ if(!!cod1ActorGoalBusy!=writing||(writing&&cod1ActorGoalCancelled))return "goal operation";
+ if(!ActorMapStoredGoal(l,a))return "goal target";
+ if(f->tick>level.time||f->count||f->nextNote)return "goal notification cursor";
+ if(!(f->done&&!f->open||(!f->done&&f->open&&G_Cod1GscMapPathPartial(l,f->identity,f->frame))))
+    return "goal face frame";
+ if(C1PFShort(p,0x380)?(a->pathGraphReceipt!=a->goalGraphReceipt||
+    !C1PFData(p,g_entities[l->entity.slot].r.currentOrigin)):a->pathGraphReceipt!=0)return "goal path";
+ return NULL;
+}
+static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,int writing){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1GARecord*r=cod1GenericActors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ const char*problem=ActorMapRunningGoalProblem(l,writing);
+ if(problem){
+  if(g_debugMove.integer||(!writing&&a->mapPath.goal<a->goal.assignment))
+   G_Printf("[map goal] refused owner=%u tick=%d reason=%s writing=%d source=%d action=%d top=%d/%d pending=%d goals=%llu/%llu path=%d\n",
+    l->entity.slot,level.time,problem,writing,m->currentSource,m->timer28,
+    a->turretMount.currentTop,a->critical.top,a->critical.command_count,a->mapPath.goal,
+    a->goal.assignment,C1PFShort((const unsigned char*)a->defaults.pathWords,0x380));
+  return -1;
+ }
+ out->controller=*m;out->aux=a->scriptedAux.revision;
+ out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
+ out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
+ out->resources=cod1LocoResources.revision;out->revision=r->revision;out->tree=f->identity;
+ out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
+ return 2;
+}
+/* ActorDamageFinish has already popped state 9 and freed its record.
+ * Do not treat this as a completed clip or grant a live actor a resume. */
+static int ActorMapDeathPosition(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t*);
+static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t frame){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ uint64_t graph;
+ return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==4&&
+    ActorMapBaseDeath(a)&&m->currentSource==4&&!m->resumed4&&!m->force250&&
+    m->entered&&m->initialized&&m->initTask&&!m->invalid&&m->actorSerial==l->serial&&
+    m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
+    !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&
+    /* GAME stores the frame of the initial selection. The VM separately
+     * proves that the same task ran in the preceding update. */
+    a->mapPath.releasedFrame==m->lastSelectionFrame&&
+    a->mapPath.releasedSelection==m->selectionSerial&&a->mapPath.releasedLeaf&&
+    a->mapPath.releasedSlot&&a->mapPath.releasedSerial&&a->mapPath.releasedTree&&
+    a->mapPath.releasedTree==cod1FaceFrames[i].identity&&
+    !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->stationaryGoal&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.revision&&
+    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&ActorMapFaceBound(i)&&
+    (a->goal.assignment?ActorMapRouteGoal(l,a):ActorMapDeathPosition(l,a,&graph));
+}
+/* The command is queued after PLAYER think. Wait for a complete next
+ * frame, including the previous MAIN's notes, before changing source. */
+static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
+ const cod1ActorLease_t*l=&row->lease;
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int base=a->turretMount.currentStack[0];
+ if(base==4&&m->currentSource==4)return ActorMapScriptedDeathReady(l,a,frame);
+ return ActorDeathLifetime(a)&&a->goalGraphReceipt&&
+    (base==6?ActorMapDeathSource(a):base==3?ActorMapGunnerDeath(a):
+     base==4?ActorMapGoalDeath(a):
+     (base==1||base==2)&&a->combat.active&&a->combat.receipt==a->goalGraphReceipt)&&
+    a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
+    m->selectionSerial&&m->actorSerial==l->serial&&m->entered&&m->initTask&&!m->invalid&&
+    !m->force250&&!m->resumed4&&m->nativeClass268==a->mapPath.kind&&m->currentSource==a->mapPath.source&&
+    (base==3||GscMapOrdinarySource(m->currentSource))&&((base==6)==(m->currentSource==GSC_MAP_DEATH))&&
+    !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&!a->stationaryGoal&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    a->mapPath.goal==a->goal.assignment&&ActorMapRouteGoal(l,a)&&ActorMapFaceBound(i);
+}
+/* The outgoing MAIN still owns this pose between lethal damage and
+ * the next state selection. Limit access to the borrowed tag reader.
+ * Its clock, tree and tag receipts are checked again by ActorMapEyeRead. */
+static int ActorMapPendingTagLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;
+ return !a->alive&&(ActorMapPendingCommand(a,NULL)||
+   (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
+}
+/* 6AA70 selects opponents. Physical location traces can independently
+ * intersect a neutral body with actor contents until 596A7. The pose
+ * reader must still bind the selected death MAIN and the face frame.
+ * 72F60 detaches the target at action 401. */
+static int ActorMapFallingLease(const GscEntityRef*ref,cod1ActorLease_t*l,int physical){
+ const cod1ActorRecord_t*a;
+ unsigned team;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;
+ team=cod1Sentients[l->sentientIndex].defaults.team;
+ if(a->alive||!a->spatial.linked||(team!=1&&team!=2&&!(physical&&team==3)))return 0;
+ if(a->turretMount.currentStack[0]!=6)
+  return !physical&&(ActorMapPendingCommand(a,NULL)||(a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
+ return ActorMapDeathSource(a)&&a->scriptedController.timer28==400&&
+   a->scriptedController.currentSource==GSC_MAP_DEATH&&
+   a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+   a->scriptedController.selectionSerial&&a->scriptedController.entered&&!a->scriptedController.invalid;
+}
+static int ActorMapDeathSightLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ return ActorMapFallingLease(ref,l,0);
+}
+/* The death MAIN starts a blend on self whose child clears it after
+ * wait 0.05. SET 6 has already replaced the outgoing combat owner.
+ * Borrow only its last completed frame, before detach. The pose reader
+ * checks the exact frame transition. MapSessionPathCommand binds
+ * body commands to the MAIN. The independent face reader validates
+ * its own trigger, leaf, command and registration on both sides. */
+static int ActorMapDeathBlendLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ const C1FaceFrame*f;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;m=&a->scriptedController;f=cod1FaceFrames+l->actorIndex;
+ return ActorMapDeathSource(a)&&a->spatial.linked&&!a->turretMount.mounted&&
+    m->timer28==400&&m->currentSource==GSC_MAP_DEATH&&m->actorSerial==l->serial&&
+    m->lastSelectionFrame==a->mapPath.frame&&m->lastSelectionFrame==f->frame&&
+    m->selectionSerial&&m->entered&&!m->invalid&&
+    f->done==1&&!f->open&&!f->suppressed&&!f->count&&!f->nextNote;
+}
+
+/* initAnimTree -> UpdateAnimPose writes the same typed field after
+ * ExitProne, on the selected death MAIN. No ordinary setter borrows it. */
+static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uint64_t predictionFrame){
+ const cod1ActorRecord_t*a;
+ const C1FaceFrame*f;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;
+ return ActorMapDeathSource(a)&&a->scriptedController.currentSource==GSC_MAP_DEATH&&
+    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+    f->tick==level.time&&!f->count&&!f->nextNote&&f->gameFrame==level.framenum&&
+    ((predictionFrame==f->frame&&ActorMapSuppressedDeath(a,f))||
+     (!f->open&&f->done&&(f->frame==a->mapPath.frame||
+       (f->frame==predictionFrame&&predictionFrame>a->mapPath.frame)))||
+     (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
+}
+static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ return ActorMapDeathClockLease(ref,l,0);
+}
+/* Lethal damage queues SET 6 before the outgoing MAIN is replaced.
+ * Only its own pending pain note can also borrow an open STEP. An
+ * ordinary caller still needs a completed row, and a selected death
+ * MAIN still needs the entire frame to have drained. */
+extern int G_Cod1GscMapPoseStore(const cod1ActorLease_t*,uint64_t,const GscEntityRef*,
+ const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,int);
+static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastValue*value,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ const C1FaceFrame*f;
+ const gentity_t*e;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch)return 0;
+ a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;m=&a->scriptedController;
+ e=g_entities+ref->slot;
+ if(a->alive)return 0;
+ if(m->currentSource==GSC_MAP_DEATH){
+  if(a->turretMount.currentStack[0]!=6||!ActorLocomotionControllerCurrent(a,l->serial)||
+     a->pathPlanning||a->stationaryGoal||m->timer28!=400||m->force250||m->resumed4||
+     !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame)return 0;
+ }else if(!ActorMapPendingCommand(a,NULL))return 0;
+ if(f->open){
+  if(f->open!=1||f->done||m->currentSource!=GSC_MAP_PAIN||
+     a->mapPath.category!=4||a->mapPath.kind||a->defaults.allocation.cell0120!=1||
+     a->pathGraphReceipt||a->pathPlanning||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
+     a->stationaryGoal||m->force250||m->resumed4)return 0;
+ }else if(!f->done)return 0;
+ if(!a->spatial.linked||!e->r.linked||
+    e->r.contents||e->clipmask||e->client||e->r.bmodel||e->physicsObject||e->neverFree||
+    (e->r.svFlags&(SVF_CASTAI|SVF_BOT))||a->turretMount.mounted||
+    a->motion.busy||a->motion.active||a->motion.model||
+    !m->initialized||!m->initTask||m->actorSerial!=l->serial||m->runtime!=f->runtime||m->catalog!=f->catalog||
+    !ActorMapFaceBound(l->actorIndex)||f->suppressed||f->count||f->nextNote||
+    f->tick!=level.time||f->gameFrame!=level.framenum||
+    f->frame<=m->lastSelectionFrame||f->frame-m->lastSelectionFrame!=1)return 0;
+ return G_Cod1GscMapPoseStore(l,f->identity,ref,value,m->runtime,m->catalog,
+     m->selectionSerial,f->frame,m->currentSource,m->lastSelectionFrame,f->open);
+}
+/* Only a selected death MAIN can predict movement of a dead Actor.
+ * A corpse, a reused slot or a queued transition is not that controller. */
+int G_Cod1ActorMapPredictionRead(const GscEntityRef*ref,const C1MCRequest*q,
+ C1MCPrepared*row,uint64_t*selection,uint64_t*selected){
+ cod1ActorLease_t lease;
+ const C1FaceFrame*f;
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ if(!q||!ref||!row||!selection||!selected||!q->generation||cod1NativeAnimEnabled||
+    cod1NativeDObjEnabled||!ActorGenericMapMatches(&q->binding.bank)||
+    !ActorMapDeathClockLease(ref,&lease,q->generation))return 0;
+ f=cod1FaceFrames+lease.actorIndex;a=cod1Actors+lease.actorIndex;m=&a->scriptedController;
+ if(f->frame!=q->generation||!m->selectionSerial||m->resumed4||!m->initTask||
+    m->runtime!=q->binding.key.runtime||m->catalog!=q->binding.key.catalog||
+    m->runtime!=f->runtime||m->catalog!=f->catalog||
+    !ActorLocomotionControllerCurrent(a,lease.serial)||!ActorMapRouteGoal(&lease,a)||
+    !ActorLocomotionReady(ref->epoch))return 0;
+ row->lease=lease;row->identity=f->identity;
+ *selection=m->selectionSerial;*selected=m->lastSelectionFrame;
+ return 1;
+}
+/* An ending combat child may finish its eye blends after death MAIN
+ * was selected. The animation clock can already have stepped once when
+ * the scheduler runs this child, before the next controller visit. A
+ * still open row needs the same live STEP bucket as the blends. Only
+ * stopLookAt can borrow this path. Its state write rechecks the exact
+ * tree, projection and clock on both sides of the VM callbacks. */
+static int ActorMapDeathLookLease(const GscEntityRef*ref,cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ const C1FaceFrame*f;
+ if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
+    cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
+ a=cod1Actors+l->actorIndex;f=cod1FaceFrames+l->actorIndex;m=&a->scriptedController;
+ if(!ActorMapDeathSource(a)||m->currentSource!=GSC_MAP_DEATH||!m->entered||m->invalid||
+    !m->selectionSerial||m->actorSerial!=l->serial||m->runtime!=f->runtime||m->catalog!=f->catalog||
+    !m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.frame||
+    f->poisoned||f->count||f->nextNote||f->suppressed)return 0;
+ if(f->frame==m->lastSelectionFrame)return f->done&&!f->open&&
+    ((f->tick==level.time&&f->gameFrame==level.framenum)||
+     (f->tick==level.previousTime&&f->tick<level.time&&f->gameFrame>=0&&
+      f->gameFrame<INT_MAX&&f->gameFrame+1==level.framenum));
+ return f->frame>m->lastSelectionFrame&&f->frame-m->lastSelectionFrame==1&&
+    f->tick==level.time&&f->gameFrame==level.framenum&&
+    ((!f->open&&f->done)||(f->open&&!f->done&&
+      G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
+}
+static int ActorMapPendingCoverTransition(const cod1ActorLease_t*,const cod1ActorRecord_t*);
+/* The scheduler already holds a completed, same-frame clock. A pending
+ * scripted record owns its own dispatch and always takes priority. */
+static int ActorMapFirstVisit(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return !a->combat.active&&!a->combat.receipt&&!a->mapPath.frame&&!a->mapPath.source&&
+    !a->mapPath.goal&&!a->pathGraphReceipt&&!a->mapPath.contact.serial&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    ActorMapNewController(a,l,cod1GenericMapOwner.program)&&ActorControllerUnrouted(a)&&
+    (!a->spawnCompletion.operation||ActorFactoryCompletedTarget(l,m->runtime,m->catalog))&&
+    ActorMapFaceBound(i);
+}
+/* The caller already checked a running route and the scripted queue.
+ * A stored position alone is not a request for this first node visit. */
+static int ActorMapFirstDispatch(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ if(!a->spawnCompletion.operation&&(!a->initialGoalAssignment||a->scriptedController.selectionSerial))return 0;
+ return ActorMapFirstVisit(l,a)?3:-1;
+}
+/* A placed actor can receive setgoalnode after INIT, before a scripted
+ * PUSH. It has a real postinit target, but no spawn operation or MAIN.
+ * Prove the idle base state without admitting a factory visit or claiming
+ * the destination cover. Selection still needs its own queue and clock. */
+static int ActorMapPlacedGoalReady(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return !a->spawnCompletion.operation&&a->alive&&a->serial==l->serial&&l->serial&&
+    ActorRefEqual(&a->owner,&l->entity)&&a->positionPostinit&&a->targetAttempted&&
+    a->placedTargetApplied&&!a->dynamicTargetApplied&&
+    (!a->stationaryGoal||(a->stationaryGoal==1&&!a->goal.assigned&&!a->goalGraphReceipt&&
+      !a->initialGoalAssignment&&a->stationaryGoalTick>=0&&a->stationaryGoalTick<=level.time&&
+      a->spatial.linked&&g_entities[l->entity.slot].r.linked&&
+      ActorMapRawGoalCurrent(l,a->nativeData.entity.origin)))&&
+    m->initialized&&m->entered&&m->initTask&&!m->invalid&&m->actorSerial==l->serial&&
+    m->runtime&&m->catalog&&!m->currentSource&&!m->selectionSerial&&!m->lastSelectionFrame&&
+    !m->resumed4&&!m->force250&&!a->combat.active&&!a->combat.receipt&&!a->pathPlanning&&
+    !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&!a->pathGraphReceipt&&
+    !a->mapPath.contact.serial&&!a->mapPath.directInit&&!a->mapPath.directTree&&
+    !a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&!a->mapPath.releasedLeaf&&
+    !a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
+    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&!a->critical.top&&
+    a->critical.stack[0]==4&&!a->critical.command_count&&!a->motion.busy&&!a->motion.model&&
+    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!cod1NormalRecords[i]&&
+    !cod1MapTrees.projection[i].queued.selection&&ActorControllerUnrouted(a)&&
+    FreshBootstrapTarget(l)&&ActorMapFaceBound(i);
+}
+/* Pin the actual placed or spawned owner and the unchanged INIT tree
+ * across both node reads. Neither source has selected its first MAIN. */
+static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const C1GARecord*r=cod1GenericActors+i;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
+    !(a->spawnCompletion.operation?ActorMapFirstVisit(l,a):ActorMapPlacedGoalReady(l,a))||
+    memcmp(&r->lease,l,sizeof(*l))||m->runtime!=r->runtime||
+    m->catalog!=r->catalog||f->count||f->nextNote||f->tick>level.time||
+    /* Dialogue can run after INIT and before either body entry.
+     * Pin the independent face registration across both node reads. */
+    !ActorMapBeforeBody(r)||cod1ActorGoalCancelled||
+    /* setgoalpos at the current origin can supersede an earlier node.
+     * Its nonzero assignment is a sequence number, not a graph handle. */
+    (!a->stationaryGoal&&
+     (a->goal.assignment?!ActorMapStoredGoal(l,a):(a->goal.assigned||a->goalGraphReceipt))))return -1;
+ out->controller=*m;out->aux=a->scriptedAux.revision;
+ out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
+ out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;
+ out->resources=cod1LocoResources.revision;out->revision=r->revision;out->tree=f->identity;
+ out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
+ return 3;
+}
+/* Failure-only receipt. Do not query the game, NAV or VM a second time
+ * to explain a rejection. Each check below still runs in its original order. */
+static int ActorMapRunningReject(const C1MCPrepared*row,const char*reason){
+ const cod1ActorRecord_t*a=cod1Actors+row->lease.actorIndex;
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ G_Printf("[map run] refused owner=%u tick=%d reason=%s selected=%llu path=%llu goals=%llu/%llu assigned=%d source=%u/%u kind=%d/%d action=%d alive=%d combat=%d cover=%d claim=%d stack=%d/%d:%d resumed=%d planned=%d/%d:%d category=%d queued=%d:%d/%d record=%d link=%d motion=%d/%d planning=%d graph=%llu/%llu/%llu route=%d/%d tail=%d orient=%d wait=%d single=%d pair=%llu/%llu peer=%u contact=%llu retry=%d\n",
+  row->lease.entity.slot,level.time,reason,c->lastSelectionFrame,a->mapPath.frame,
+  (uint64_t)a->mapPath.goal,(uint64_t)a->goal.assignment,a->goal.assigned,
+  c->currentSource,a->mapPath.source,c->nativeClass268,a->mapPath.kind,c->timer28,
+  a->alive,a->combat.active,a->combat.coverRoot,a->turretMount.claimedNode40!=0,
+  a->turretMount.currentStack[0],a->turretMount.currentStack[1],a->turretMount.currentTop,c->resumed4,
+  a->critical.stack[0],a->critical.stack[1],a->critical.top,a->mapPath.category,
+  a->critical.command_count,a->critical.commands[0].operation,a->critical.commands[0].state,
+  a->scriptedAux.record,a->scriptedAux.link,a->motion.active,a->motion.busy,a->pathPlanning,
+  (uint64_t)a->combat.receipt,(uint64_t)a->pathGraphReceipt,(uint64_t)a->goalGraphReceipt,
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x380),
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x382),
+  C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a),
+  a->defaults.allocation.cell0120,a->mapPath.timeout,a->mapPath.singleWait,
+  a->avoidance778.serial,a->avoidance77c.serial,a->avoidance77c.owner.slot,
+  a->mapPath.contact.serial,a->defaults.cell0774);
+ return -1;
+}
+static int ActorMapRunningPath(const C1MCPrepared*row,uint64_t frame){
+ const unsigned i=row->lease.actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ if(!a->alive)return ActorMapDeathReady(row,frame)?3:ActorMapRunningReject(row,"death");
+ if(!a->mapPath.frame||!c->selectionSerial||!GscMapControllerSource(c->currentSource))return 0;
+ if(a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED)return 0;
+ if(a->mapPath.goal&&a->goal.assignment>a->mapPath.goal){
+  C1MapGoalOwner owner={0};
+  if(c->lastSelectionFrame>=frame)return ActorMapRunningReject(row,"replaced-frame");
+  return ActorMapRunningGoalOwner(&row->lease,&owner,0)==2?3:ActorMapRunningReject(row,"replaced-goal");
+ }
+ if(!ActorMapFaceBound(i))return ActorMapRunningReject(row,"face");
+ if(c->currentSource!=a->mapPath.source)return ActorMapRunningReject(row,"source");
+ if(c->lastSelectionFrame!=a->mapPath.frame||c->lastSelectionFrame>=frame)
+  return ActorMapRunningReject(row,"frame");
+ if(c->nativeClass268!=a->mapPath.kind||c->resumed4)return ActorMapRunningReject(row,"class");
+ if(a->mapPath.goal!=a->goal.assignment)return ActorMapRunningReject(row,"assignment");
+ if(!ActorLocomotionControllerCurrent(a,row->lease.serial))return ActorMapRunningReject(row,"controller");
+ if(!ActorMapRouteGoal(&row->lease,a))return ActorMapRunningReject(row,"goal");
+ if(!ActorMapControllerPath(a)&&!ActorMapPendingCoverTransition(&row->lease,a))
+  return ActorMapRunningReject(row,"path");
+ return 3;
+}
+static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t generation){
+ cod1ActorLease_t actual;
+ uint64_t serial=0;
+ const C1FaceFrame*f;
+ unsigned i;
+ int ready;
+ if(!row||!generation||now!=level.time||!row->identity||
+    (i=row->lease.actorIndex)>=COD1_ACTOR_CAPACITY||
+    row->lease.entity.epoch!=cod1EntityEpoch)return -1;
+ ready=ActorMapPreparedState(row);
+ if(ready<0)return ActorMapRunningReject(row,"allocation");
+ if(!ready)return 0;
+ f=cod1FaceFrames+i;
+ if(!ActorClockLease(&row->lease.entity,&actual)||memcmp(&actual,&row->lease,sizeof(actual))||
+    f->identity!=row->identity||!ActorScriptedClockSelected(i)||f->gameFrame!=level.framenum||
+    f->tick!=now||f->frame!=generation||f->open||f->count||f->nextNote||f->poisoned||
+    memcmp(&f->lease,&row->lease,sizeof(f->lease)))return ActorMapRunningReject(row,"clock");
+ if(!f->done&&!ActorMapSuppressedDeath(cod1Actors+i,f))return 0;
+ if(ActorCustomRequested(cod1Actors+i))return 3;
+ ready=ActorMapRunningPath(row,generation);
+ if(ready)return ready;
+ ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
+ if(!ready){
+  ready=ActorMapFirstDispatch(&row->lease,cod1Actors+i);
+  return ready<0?ActorMapRunningReject(row,"first"):ready;
+ }
+ if(ready<0){
+  const cod1ActorRecord_t*a=cod1Actors+i;
+  G_Printf("[map ready] refused owner=%u tick=%d source=%u top=%d resume=%d selection=%llu record=%d goal=%d motion=%d queued=%d\n",row->lease.entity.slot,now,a->scriptedController.currentSource,a->turretMount.currentTop,a->scriptedController.resumed4,a->scriptedController.selectionSerial,a->scriptedAux.record,a->goal.assigned,a->motion.active,a->critical.command_count);
+ }
+ return ready==1&&serial!=row->lease.serial?ActorMapRunningReject(row,"queued-owner"):ready;
+}
+
+extern int G_Cod1GscMapPoseCurrent(const C1MCRequest *,const C1MCPrepared *);
+/* GAME 4E535 -> 6B3E0 runs once, before 73A80 and state dispatch.
+ * Even a zero timestamp participates. Another Actor can have filled
+ * this Sentient's nearest cache since the end of its previous Think. */
+static void ActorMapExpireSuppression(cod1ActorRecord_t*a,cod1SentientRecord_t*s,int now){
+ const int32_t wait=a->defaults.allocation.suppressionwait;
+ unsigned i;
+ for(i=0;i<sizeof(a->suppressionPlanes)/sizeof(a->suppressionPlanes[0]);i++){
+  Cod1ActorSuppressionPlane*p=a->suppressionPlanes+i;
+  const uint32_t delta=(uint32_t)now-p->since;
+  int32_t age;
+  memcpy(&age,&delta,sizeof(age));
+  if(age>=wait||(p->friendly&&age>=300)){
+   p->since=0;
+   s->observation58=0;
+  }
+ }
+}
+int G_Cod1MapControllerBegin(const C1MCRequest*q,const C1MCPrepared*row){
+ const cod1ActorLease_t*l;
+ int ready;
+ if(!q||!row||row->body||!G_Cod1GscMapPoseCurrent(q,row))return -1;
+ ready=ActorMapControllerReady(row,q->now,q->generation);
+ if(ready<=0)return ready;
+ l=&row->lease;
+ if(l->kind!=COD1_ACTOR_LEASE_ACTOR||!ActorLeaseValid(l))return -1;
+ ActorMapExpireSuppression(cod1Actors+l->actorIndex,cod1Sentients+l->sentientIndex,q->now);
+ return ready;
+}
+
+/* This transfer runs between completed Actor visits. Reuse the map clock's
+ * allocation and resource checks at each configstring callback. */
+typedef struct {
+ C1MCOperation clock;
+ const C1MCPrepared *borrowed;
+ C1MCRequest request;
+ uint64_t record,tree;
+} C1MapPoseCall;
+static int ActorMapPublishCurrent(void*ctx){
+ const C1MapPoseCall*c=ctx;
+ const C1MCOperation*o=c?&c->clock:NULL;
+ const C1MCRequest*q=o?o->q:NULL;
+ unsigned i;
+ if(!q||!c->borrowed||cod1MapActorCall||!ActorMapOutsideClock()||
+    (i=o->owner.lease.actorIndex)>=COD1_ACTOR_CAPACITY||
+    memcmp(q,&c->request,sizeof(*q))||memcmp(c->borrowed,&o->owner,sizeof(o->owner))||
+    !G_Cod1GscMapPoseCurrent(q,c->borrowed)||!ActorMapClockOwner(o))return 0;
+ const C1FaceFrame*f=cod1FaceFrames+i;
+ return !f->open&&(f->done||ActorMapSuppressedDeath(cod1Actors+i,f))&&!f->count&&!f->nextNote&&
+    f->tick==q->now&&f->frame==q->generation&&
+    f->gameFrame==q->gameFrame&&c->record==cod1GenericActors[i].revision&&
+    c->tree==cod1ActorXAnim[i].tree.revision;
+}
+#include "g_cod1_actor_path_step.inc"
+static int ActorMapProneFrame(C1MapPoseCall*);
+static int ActorMapLookFrame(C1MapPoseCall*,int*);
+static int ActorMapDeathGroundFrame(C1MapPoseCall*);
+#include "../cod1_gsc/gsc_damage_command.h"
+#include "g_cod1_actor_hurt.inc"
+extern int G_Cod1GscMapDeferredEvent(const C1MCRequest*,const C1MCPrepared*,int,int32_t);
+/* 4E6E8..4E743 (E0467). One tail per outer Think, after all controller
+ * visits. A previously prevented death depends on the prospective stack,
+ * not on the current allowdeath field. This is native integer damage from
+ * WORLD, with a null direction and the Actor's current position. */
+static int ActorMapDeferredHit(C1MapPoseCall*c){
+ const C1MCRequest*q=c->clock.q;
+ const cod1ActorLease_t*l=&c->clock.owner.lease;
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ gentity_t*e;
+ C1ScriptDamage input={0},plan;
+ cod1ActorCriticalState_t states;
+ const uint64_t runtime=q->binding.key.runtime;
+ int32_t amount;
+ int killed,filter;
+ float point[3],coefficient;
+ /* D0 survives the native handler. A pending or entered death never
+  * schedules another hit. A later allocation has its own zeroed D0. */
+ if(!G_Cod1GscHurtDrain(q,c->borrowed))return 0;
+ if(!a->alive||!a->deathPendingD0)return 1;
+ if(!ActorMapPublishCurrent(c)||
+    !G_Cod1ActorDamageDeferredRead(l->entity,l->serial,&amount))return 0;
+ if(!amount)return 1;
+ filter=ActorDamageFilter(a,runtime);
+ if(filter==C1_DAMAGE_IGNORED)return 1;
+ if(filter!=C1_DAMAGE_APPLIED||!G_Cod1DamageTableCurrent(l->entity.epoch)||
+    !G_Cod1GscMapDeferredEvent(q,c->borrowed,DD_CHECK,0)||!ActorMapPublishCurrent(c)||
+    !G_Cod1ActorDamageDeferredRead(l->entity,l->serial,&amount)||!amount||
+    !a->alive||!G_Cod1DamageTableCurrent(l->entity.epoch)||
+    ActorDamageFilter(a,runtime)!=C1_DAMAGE_APPLIED)return 0;
+ e=g_entities+l->entity.slot;
+ coefficient=cod1DamageTable.values[C1_DAMAGE_SCRIPT_LOCATION];
+ if(!isfinite(coefficient)||coefficient<0)return 0;
+ memcpy(point,e->r.currentOrigin,sizeof(point));
+ if(!isfinite(point[0])||!isfinite(point[1])||!isfinite(point[2]))return 0;
+ input.amount=amount;states=ActorStateQueueKernel(a);
+ if(!SDTake(SD_ACTOR,e->health,a->allowDeathCC,coefficient,&states,input,&plan)||
+    plan.prevented||!plan.take||!ActorDamageAdmitted(a,runtime,&plan))return 0;
+ e->health=a->nativeData.entity.health=plan.after;
+ /* As in 18800, publish damage before re-reading health and applying
+  * the -999 floor. Never restore health into a replacement allocation. */
+ if(!G_Cod1GscMapDeferredEvent(q,c->borrowed,DD_DAMAGE,plan.take)||!ActorMapPublishCurrent(c))return 0;
+ killed=G_Cod1ActorDamageAfterNotify(l->entity,l->serial);
+ if(killed<0)return 0;
+ if(killed){
+  if(!G_Cod1GscMapDeferredEvent(q,c->borrowed,DD_DEATH,0)||!ActorMapPublishCurrent(c))return 0;
+ }
+ return G_Cod1ActorDamageComplete(l->entity,l->serial,runtime,point,&plan,killed)&&
+        G_Cod1GscMapPoseCurrent(q,c->borrowed)&&ActorLeaseValid(l);
+}
+#include "g_cod1_actor_map_mounted_pose.inc"
+/* 4E685: invalidate the nearest-node result once at the common end
+ * of an Actor think, after movement and touch. State changes can dispatch
+ * again before reaching this point. Keep the node and fallback byte for
+ * 735D0: a new lookup without candidates can still use the old pointer. */
+static int ActorMapEndThink(C1MapPoseCall*c,unsigned body,int mounted,char*error,size_t cap){
+ const cod1ActorLease_t*l=&c->clock.owner.lease;
+ if(l->kind!=COD1_ACTOR_LEASE_ACTOR||l->actorIndex>=COD1_ACTOR_CAPACITY)return 0;
+ if(cod1Actors[l->actorIndex].mapPath.frame&&(!body||(!mounted&&!ActorMapMotionStep(c,error,cap))))return 0;
+ if(!ActorMapPublishCurrent(c)||!ActorLeaseValid(l))return 0;
+ cod1Sentients[l->sentientIndex].observation58=0;
+ return 1;
+}
+int G_Cod1MapActorPublish(const C1MCRequest*q,const C1MCPrepared*row,char*error,size_t cap){
+ unsigned i,j,body=0;
+ int mounted;
+ C1MapPoseCall call={0};
+ c1asp14Packet_t packet;
+ c1asp14Decoded_t decoded;
+ C1MapClipRead read;
+ GscEntityRef ref;
+ const c1XAnimTree_t*tree;
+ if(!q||!row||(i=row->lease.actorIndex)>=COD1_ACTOR_CAPACITY||
+    !G_Cod1GscMapPoseCurrent(q,row))return 0;
+ ref=row->lease.entity;tree=&cod1ActorXAnim[i].tree;
+ call.clock.q=q;call.clock.owner=*row;call.borrowed=row;call.request=*q;
+ call.record=cod1GenericActors[i].revision;call.tree=tree->revision;
+ if(!ActorMapPublishCurrent(&call))return 0;
+ mounted=cod1Actors[i].turretMount.mounted;
+ if((mounted&&!ActorMapMountedPose(&call))||!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
+ for(j=0;j<decoded.leaves;j++){
+  unsigned resource=decoded.resource[j],n=c1asp14Source[resource];
+  if(strcmp(cod1GenericNames[n].name,c1asp14Name[resource])||
+     !ActorMapClipRead(n,ref.epoch,&read))return 0;
+  if(C1AGT14_Descendant(cod1GenericDefinitions,n,5))body=n;
+ }
+ if(!ActorMapEndThink(&call,body,mounted,error,cap))return 0;
+ if(!body)return ActorMapDeferredHit(&call);
+ {
+  const uint64_t before=tree->revision;
+  int changed;
+  if(!(cod1Actors[i].alive?ActorMapProneFrame(&call):ActorMapDeathGroundFrame(&call))||
+     !ActorMapLookFrame(&call,&changed)||
+     (!mounted&&cod1Actors[i].mapPath.frame&&!ActorMapGoalFrame(&call)))return 0;
+  if((changed||before!=tree->revision)&&!C1XAnimCollectPose(tree,&packet,&decoded))return 0;
+ }
+ if(!ActorPronePosePacket(cod1Actors+i,q->now,packet.controller)||
+    !ActorPublishUnmounted(&ref,q->now,ActorMapPublishCurrent,&call,&packet)||
+    !ActorMapPublishCurrent(&call))return 0;
+ if(g_debugMove.integer&&(q->now%1000==0||cod1Actors[i].scriptedController.lastSelectionFrame==q->generation&&
+    (cod1Actors[i].scriptedController.selectionSerial==1||q->now%500==0)))
+  G_Printf("[map pose] owner=%u tick=%d clip=%u phase=%.5f leaves=%u models=%u wire=%d at=%.1f %.1f %.1f\n",
+    ref.slot,q->now,body,cod1GenericActors[i].nodes[body].phase,decoded.leaves,
+    cod1Actors[i].dobj.summary.modelCount,g_entities[ref.slot].s.cod1TurretActorVersion,
+    g_entities[ref.slot].r.currentOrigin[0],g_entities[ref.slot].r.currentOrigin[1],g_entities[ref.slot].r.currentOrigin[2]);
+ return ActorMapDeferredHit(&call);
+}
+
+#include "g_cod1_actor_map_route.inc"

@@ -1,0 +1,506 @@
+{
+  "arm": "baseline",
+  "artifacts": {
+    "console.log": {
+      "bytes": 2996155,
+      "sha256": "c5c6fec3ead620d6b8fade63f288fad8c9f2932ee59974a57187bfb75ef381b3"
+    },
+    "gate.log": {
+      "bytes": 10160,
+      "sha256": "715f8dfe6874773601e0ceb8c3bc336f6ea5b64f0ed08312438b178b8ea14a22"
+    },
+    "launcher-exit.json": {
+      "bytes": 72,
+      "sha256": "6eda43c34d76cfde2982acc680c9ad4154742d83b021e355d5fdcaefc90182cd"
+    },
+    "owner-launch.json": {
+      "bytes": 170,
+      "sha256": "6859db1325499754001bf1371eb21cb9698a28a0ccfd544eac277a76bc6ccc89"
+    },
+    "owner-results.json": {
+      "bytes": 95,
+      "sha256": "06f9b95b2ca3502f84dc27e3ad62961c6fb25fbe004e28c4215f0a1292ace81e"
+    },
+    "plan.txt": {
+      "bytes": 6521,
+      "sha256": "a737276e202c3b7b3d598c5252d3b17fcb8e7305492424e0e1bdbc4b01de7dbe"
+    },
+    "report.json": {
+      "bytes": 33925,
+      "sha256": "a86670bca74a5c98d481e19552c8a4cadf1fc5ac1285260ab36c280c0bb09676"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "startup.jsonl": {
+      "bytes": 2380,
+      "sha256": "ec5817798ec414cc91fda0301f39dfd6f5827b1f796193854fe5d3f018db9b9a"
+    },
+    "startup.log": {
+      "bytes": 630,
+      "sha256": "88952f619ed16ee56e96aac3f8d74f4e201fe1d3d4003133801c8aa48980f3b8"
+    }
+  },
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "commands": {
+    "F": 5,
+    "P": 55,
+    "R": 2,
+    "d": 3,
+    "l": 6,
+    "r": 7,
+    "u": 2
+  },
+  "component_mutation_observed_in_live": false,
+  "control_sequence": {
+    "bytes": 400,
+    "sha256": "1833bcb1d6280f7c702b9a32b67a4c29d9aa61c3b86f91331c72252165ac2b0d"
+  },
+  "controls": 80,
+  "course_completed": false,
+  "experiment": "E0661",
+  "final": [
+    3,
+    3,
+    3,
+    4
+  ],
+  "frame_or_surface_weight_calls": "not instrumented",
+  "gate_completed": true,
+  "inputs": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "qagamex86.dll": {
+      "bytes": 4079104,
+      "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "loaded_samples": [
+    [
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ]
+  ],
+  "objectives": [
+    [
+      {
+        "index": 1,
+        "line": 2338,
+        "seq": 1,
+        "state": 4
+      },
+      {
+        "index": 1,
+        "line": 12459,
+        "seq": 41,
+        "state": 3
+      }
+    ],
+    [
+      {
+        "index": 2,
+        "line": 2339,
+        "seq": 1,
+        "state": 1
+      },
+      {
+        "index": 2,
+        "line": 12460,
+        "seq": 41,
+        "state": 4
+      },
+      {
+        "index": 2,
+        "line": 15154,
+        "seq": 54,
+        "state": 3
+      }
+    ],
+    [
+      {
+        "index": 3,
+        "line": 2340,
+        "seq": 1,
+        "state": 1
+      },
+      {
+        "index": 3,
+        "line": 15155,
+        "seq": 54,
+        "state": 4
+      },
+      {
+        "index": 3,
+        "line": 19772,
+        "seq": 74,
+        "state": 3
+      }
+    ],
+    [
+      {
+        "index": 4,
+        "line": 2341,
+        "seq": 1,
+        "state": 1
+      },
+      {
+        "index": 4,
+        "line": 19773,
+        "seq": 74,
+        "state": 4
+      }
+    ]
+  ],
+  "origin": 950,
+  "process": {
+    "cpu_seconds": 177.78125,
+    "exit_code": 0,
+    "kernel_cpu_seconds": 7.4375,
+    "owned_child_reaped": true,
+    "peak_pagefile_bytes": 934109184,
+    "peak_working_set_bytes": 678133760,
+    "terminated": false,
+    "user_cpu_seconds": 170.34375,
+    "wall_seconds": 121.73169210000196
+  },
+  "refusal": {
+    "command_line": 31781,
+    "core_line": 499,
+    "core_reason": "ActorFaceClockSelected and stage.tick != now",
+    "core_sha256": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+    "earlier_same_tick": [
+      {
+        "duration": 0,
+        "fit": 0,
+        "line": 31779,
+        "method": 3,
+        "owner": 222,
+        "start": 0,
+        "tick": 68300,
+        "traces": 0
+      },
+      {
+        "duration": 1000,
+        "fit": 1,
+        "line": 31780,
+        "method": 4,
+        "owner": 222,
+        "start": 68300,
+        "tick": 68300,
+        "traces": 7
+      }
+    ],
+    "frame_line": 31782,
+    "generation": 1,
+    "issuer": "SetPoseMovement::CrouchRunToProne",
+    "logical": 67350,
+    "method": 9,
+    "ordinal": 282,
+    "phase": 1,
+    "refusal_line": 31783,
+    "script_line": 1062,
+    "slot": 222,
+    "tick": 68300
+  },
+  "reports_397": 0,
+  "reports_398": 0,
+  "reports_417": [
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1543,
+      "method": 5,
+      "owner": 174,
+      "start": 0,
+      "tick": 1000,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1602,
+      "method": 5,
+      "owner": 223,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1607,
+      "method": 5,
+      "owner": 221,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1612,
+      "method": 5,
+      "owner": 141,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1617,
+      "method": 5,
+      "owner": 224,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1622,
+      "method": 5,
+      "owner": 220,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1627,
+      "method": 5,
+      "owner": 225,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1632,
+      "method": 5,
+      "owner": 222,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 2028,
+      "method": 5,
+      "owner": 208,
+      "start": 0,
+      "tick": 1750,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 3914,
+      "method": 5,
+      "owner": 240,
+      "start": 0,
+      "tick": 6950,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 8483,
+      "method": 5,
+      "owner": 233,
+      "start": 0,
+      "tick": 18550,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 13549,
+      "method": 5,
+      "owner": 240,
+      "start": 0,
+      "tick": 31600,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 18174,
+      "method": 5,
+      "owner": 233,
+      "start": 0,
+      "tick": 43400,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23355,
+      "method": 5,
+      "owner": 240,
+      "start": 0,
+      "tick": 55550,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23483,
+      "method": 5,
+      "owner": 141,
+      "start": 0,
+      "tick": 55800,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23512,
+      "method": 5,
+      "owner": 224,
+      "start": 0,
+      "tick": 55850,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23636,
+      "method": 5,
+      "owner": 225,
+      "start": 0,
+      "tick": 56050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23664,
+      "method": 5,
+      "owner": 221,
+      "start": 0,
+      "tick": 56100,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23678,
+      "method": 5,
+      "owner": 220,
+      "start": 0,
+      "tick": 56100,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23689,
+      "method": 5,
+      "owner": 222,
+      "start": 0,
+      "tick": 56100,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 24155,
+      "method": 5,
+      "owner": 223,
+      "start": 0,
+      "tick": 56750,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 31389,
+      "method": 5,
+      "owner": 233,
+      "start": 0,
+      "tick": 67700,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 31779,
+      "method": 3,
+      "owner": 222,
+      "start": 0,
+      "tick": 68300,
+      "traces": 0
+    },
+    {
+      "duration": 1000,
+      "fit": 1,
+      "line": 31780,
+      "method": 4,
+      "owner": 222,
+      "start": 68300,
+      "tick": 68300,
+      "traces": 7
+    }
+  ],
+  "save_refusals": 3,
+  "shutdown_line": 31785,
+  "source_tag_eye": 2979,
+  "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "subject": {
+    "bytes": 4079104,
+    "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+  },
+  "successful_update_observed": false,
+  "sv_fps": 20,
+  "timing_scope": "owned process only, not a paired game time comparison",
+  "ui_click_line": 2145,
+  "voices": [
+    {
+      "alias": "training_elder1",
+      "line": 19821,
+      "seq": 112,
+      "slot": 223,
+      "tick": 47550
+    },
+    {
+      "alias": "training_elder2",
+      "line": 21902,
+      "seq": 121,
+      "slot": 223,
+      "tick": 52250
+    }
+  ],
+  "wall_performance_accepted": false,
+  "whole_training": false
+}

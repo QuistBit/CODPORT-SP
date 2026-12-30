@@ -2,6 +2,16 @@
  * has not parsed any eligible variant or performed numeric conversions.
  * Do not cache failures or READY plans. Live VFS callbacks remain mandatory.
  * Successful complete parses also admit an exact-byte structural row index. */
+#ifdef COD1_SS56_EXACT_TABLE_IMAGE
+#include "../qcommon/cod1_exact_bytes_r242.h"
+#endif
+static int Cod1SS_TableMatches56(const char *prior,const char *current,size_t size){
+#ifdef COD1_SS56_EXACT_TABLE_IMAGE
+ return R242ExactATRBytesEqual(prior,current,size);
+#else
+ return !memcmp(prior,current,size);
+#endif
+}
 #define COD1_SS56_TABLES 16
 #define COD1_SS56_KEYS 32
 #define COD1_SS56_BYTES (8u*1024u*1024u)
@@ -38,7 +48,7 @@ static Cod1SSResourceStatus Cod1SS_ParseCached56(Cod1SSAbsentCache56 *cache,cons
   if(!x->bytes){if(!empty)empty=x;continue;}
   if(!strcmp(x->path,path)){t=x;break;}
  }
- if(t&&(t->size!=size||memcmp(t->bytes,data,size))){
+ if(t&&(t->size!=size||!Cod1SS_TableMatches56(t->bytes,data,size))){
   Cod1SS_AbsentDrop56(cache,t);empty=t;t=NULL;
  }
  if(t)for(i=0;i<COD1_SS56_KEYS;++i){

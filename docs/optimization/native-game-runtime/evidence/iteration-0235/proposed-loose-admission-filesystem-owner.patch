@@ -1,0 +1,68 @@
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index b9bb9dcc762d95c0650eac17d292130149e97249..89c3806d956d410199f06d524ea11454c4824fef 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -1182,6 +1182,13 @@ separate file or a ZIP file.
+ */
+ extern qboolean com_fullyInitialized;
+ 
++static qboolean FS_HasFileSuffix( const char *filename, size_t length,
++                                  const char *suffix ) {
++	size_t suffixLength = strlen( suffix );
++	return length >= suffixLength &&
++	       !Q_stricmp( filename + length - suffixLength, suffix );
++}
++
+ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueFILE ) {
+ 	searchpath_t    *search;
+ 	char netpath[MAX_OSPATH];
+@@ -1193,7 +1200,6 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 	unz_s           *zfi;
+ 	FILE            *temp;
+ 	int l;
+-	char demoExt[16];
+ 
+ 	hash = 0;
+ 
+@@ -1245,7 +1251,6 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 		Com_Error( ERR_FATAL, "FS_FOpenFileRead: NULL 'filename' parameter passed\n" );
+ 	}
+ 
+-	Com_sprintf( demoExt, sizeof( demoExt ), ".dm_%d",PROTOCOL_VERSION );
+ 	// qpaths are not supposed to have a leading slash
+ 	while ( filename[0] == '/' || filename[0] == '\\' ) {
+ 		filename++;
+@@ -1345,12 +1350,11 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 			// turned out I used FS_FileExists instead
+ 			if ( fs_restrict->integer || fs_numServerPaks ) {
+ 
+-				if ( Q_stricmp( filename + l - 4, ".cfg" )       // for config files
+-//					&& Q_stricmp( filename + l - 5, ".menu" )	// menu files
+-					 && Q_stricmp( filename + l - 4, ".svg" ) // savegames
+-					 && Q_stricmp( filename + l - 5, ".game" )  // menu files
+-					 && Q_stricmp( filename + l - strlen( demoExt ), demoExt ) // menu files
+-					 && Q_stricmp( filename + l - 4, ".dat" ) ) { // for journal files
++				if ( !FS_HasFileSuffix( filename, l, ".cfg" ) &&
++				     !FS_HasFileSuffix( filename, l, ".menu" ) &&
++				     !FS_HasFileSuffix( filename, l, ".svg" ) &&
++				     !FS_HasFileSuffix( filename, l, ".game" ) &&
++				     !FS_HasFileSuffix( filename, l, ".dat" ) ) {
+ 					continue;
+ 				}
+ 			}
+@@ -1363,11 +1367,10 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 				continue;
+ 			}
+ 
+-			if ( Q_stricmp( filename + l - 4, ".cfg" )       // for config files
+-				 && Q_stricmp( filename + l - 5, ".menu" )  // menu files
+-				 && Q_stricmp( filename + l - 5, ".game" )  // menu files
+-				 && Q_stricmp( filename + l - strlen( demoExt ), demoExt ) // menu files
+-				 && Q_stricmp( filename + l - 4, ".dat" ) ) { // for journal files
++			if ( !FS_HasFileSuffix( filename, l, ".cfg" ) &&
++			     !FS_HasFileSuffix( filename, l, ".menu" ) &&
++			     !FS_HasFileSuffix( filename, l, ".game" ) &&
++			     !FS_HasFileSuffix( filename, l, ".dat" ) ) {
+ 				fs_fakeChkSum = random();
+ 			}
+ 

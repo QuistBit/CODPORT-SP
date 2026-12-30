@@ -1,0 +1,553 @@
+{
+  "experiment": "E0321",
+  "source_parent": "2924283479dc6d99a37c2dbcc3ea7797bdd234a1",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "question": "A cold foreign ASB receiver inside a live partial Step and Drain",
+  "cases": {
+    "jumper_at_3950": {
+      "experiment": "E0321",
+      "source_head": "2924283479dc6d99a37c2dbcc3ea7797bdd234a1",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope": {
+        "question": "Can a receiver prepared by actual GSC in frame 61 take the cold ASB path inside the genuine Foley Step/Drain and publish a head vector?",
+        "expected": "The current jumper's genuine GSC animation commands clear ordinal 892 and set facial ordinal 1647 in frame 60; the normal Step commits the resulting pose in frame 61. The cold foreign GetEye samples ASB, publishes its vector, hits the same-tick cache on repetition, and the original controller resumes.",
+        "outside_scope": "The independent jumper's animation input is controlled for this diagnostic. Stock post-objective Training, original timing for that jumper, and full Training/us_intro are outside the experiment."
+      },
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33580,
+        "sha256": "9a7610954491d9cfb4ae3e9f745a5ba3cc1d7233a26c3d35abb4a41a33e5dd1b"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 210086,
+          "sha256": "a25078325e2bbb22cd2bb82d085efab2e11970dc032e9c4c59a0645a07962b5c"
+        },
+        "stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "1d14e07a20321ef18475b1746bc061e28b5b5eed1fd13c2015488822e39e2a31",
+          "bytes": 4110848
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "1d14e07a20321ef18475b1746bc061e28b5b5eed1fd13c2015488822e39e2a31",
+          "bytes": 4110848
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1467,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "preparation_events": [
+        {
+          "line": 1611,
+          "text": "[E0321 PREPARE] receiver=240 generation=1 frame=60 tick=3950 path=1 hit=0 jump=1 jump_goal=1 facial1647=0 facial_goal=0"
+        },
+        {
+          "line": 1612,
+          "text": "[E0321 COMMANDED] receiver=240 generation=1 frame=60 tick=3950 path=1 hit=0 jump=1 jump_goal=0 facial1647=1 facial_goal=1"
+        }
+      ],
+      "partial_events": [],
+      "VM_events": [],
+      "frame_errors": [
+        {
+          "line": 1614,
+          "text": "[400 controller refusal] owner=240 tick=3950 error=line 0: normal controller prefix refused:"
+        },
+        {
+          "line": 1616,
+          "text": "[R232] original turret course frame refused: jump actor closed controller at 3950"
+        }
+      ],
+      "full_training_attempt": false,
+      "measured_performance": false,
+      "scope_result": "ordinary commands accepted; separate normal update rejected cleared clip goal",
+      "closed_ASB": false
+    },
+    "moody_at_3950": {
+      "experiment": "E0321",
+      "source_head": "2924283479dc6d99a37c2dbcc3ea7797bdd234a1",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope": {
+        "question": "Can a receiver prepared by actual GSC in frame 61 take the cold ASB path inside the genuine Foley Step/Drain and publish a head vector?",
+        "expected": "Clear idle ordinal 889 on the stationary actor through ordinary GSC at frame 60. The real Step commits the pose at frame 61. The cold foreign GetEye samples ASB, publishes its vector, hits the same-tick cache on repetition, and the original controller resumes.",
+        "outside_scope": "The recipient's animation input is controlled for this diagnostic. Stock post-objective Training, natural timing for the recipient, and full Training/us_intro are outside the experiment."
+      },
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33730,
+        "sha256": "c9f327c8587334d24e41e6fc6822208c14706a010b71b7e8d1922bf97c8bccca"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 209998,
+          "sha256": "abd6e8e49dec75860e10a4ab054cf7e54255d2db6523b889a706c6147f0546e3"
+        },
+        "stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "cc88238241329b54c975d190231e9082e14ccc7435bca6b56e5529922447e829",
+          "bytes": 4110848
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "cc88238241329b54c975d190231e9082e14ccc7435bca6b56e5529922447e829",
+          "bytes": 4110848
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1469,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "preparation_events": [
+        {
+          "line": 1613,
+          "text": "[E0321 PREPARE] receiver=174 generation=1 frame=60 tick=3950 path=1 hit=0 idle=1 idle_goal=1 face_leaves=1"
+        }
+      ],
+      "partial_events": [],
+      "VM_events": [],
+      "frame_errors": [
+        {
+          "line": 1614,
+          "text": "ActorInvoke typed host refused request=3000 actual=3950 method=1 node=889 reason=generic core line=581"
+        },
+        {
+          "line": 1615,
+          "text": "[native frame] tick=3950 failed phase=9"
+        }
+      ],
+      "full_training_attempt": false,
+      "measured_performance": false,
+      "scope_result": "stock command refused at final scripted frame closure",
+      "closed_ASB": false
+    },
+    "early_dense": {
+      "experiment": "E0321",
+      "source_head": "2924283479dc6d99a37c2dbcc3ea7797bdd234a1",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope": {
+        "question": "Can a stock ordinary MAIN deliver a diagnostic authored notetrack while a separate receiver has a cold ASB row?",
+        "expected": "The selected runner's certified script registers its diagnostic notetrack on the existing Elder facial clip. Actual Step and Drain wake the waiter during frame 2. A separate ready receiver publishes cold ASB and reuses the same-tick cache.",
+        "outside_scope": "The issuer's animation command and rate are controlled. Original recipient inputs, original clock ordering, and the actual Step/Drain/resume services remain in use."
+      },
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33516,
+        "sha256": "0b6248a28092631586a38b25ef866f159c41c41f4648651d3b943dc3a6a3126f"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 227721,
+          "sha256": "e3e0f1242a59c95dd8df9140199f2496d895dccb16da0fa618cfb74eaee75335"
+        },
+        "stderr.log": {
+          "bytes": 138,
+          "sha256": "41a41f064430c65c2edcaa7a6eada983742027c6a34d4dc5fe290ee72c1deeff"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "663fa28a0fcc55de943ecf3f6558bcb94ec4a2b0926ed6b2a81f8f4db0541f55",
+          "bytes": 4108288
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "663fa28a0fcc55de943ecf3f6558bcb94ec4a2b0926ed6b2a81f8f4db0541f55",
+          "bytes": 4108288
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1465,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "preparation_events": [
+        {
+          "line": 1488,
+          "text": "[E0321 ARM] owner=223 frame=2 tick=100 bucket=50 accepted=1 task=250 status=3"
+        }
+      ],
+      "partial_events": [
+        {
+          "line": 1489,
+          "text": "[E0317 PARTIAL] owner=223 frame=2 tick=1050 iteration=1"
+        },
+        {
+          "line": 1490,
+          "text": "[E0320 WINDOW] owner=223 frame=2 tick=1050 rows=10 ordinary=1 general=0 body=1 invalid=0 asb=8 cold=7 facial=0 asb_facial=0 target=141"
+        },
+        {
+          "line": 1491,
+          "text": "[E0320 TARGET] owner=223 frame=2 tick=1050 rows=10 ordinary=1 general=0 body=1 invalid=0 asb=8 cold=7 facial=0 asb_facial=0 target=141"
+        },
+        {
+          "line": 1492,
+          "text": "[E0317 EYE] receiver=223 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1493,
+          "text": "[E0317 COMMIT] receiver=223 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1495,
+          "text": "[E0317 EYE] receiver=141 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1496,
+          "text": "[E0320 SAMPLE] receiver=141 owner=223 frame=2 tick=1050 facial1647=0"
+        },
+        {
+          "line": 1497,
+          "text": "[E0317 COMMIT] receiver=141 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1498,
+          "text": "[E0320 COMMIT] receiver=141 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1499,
+          "text": "[E0317 EYE] receiver=141 owner=223 frame=2 tick=1050 hit=1"
+        },
+        {
+          "line": 1500,
+          "text": "[E0317 RESUME] owner=223 frame=2 tick=1050 iteration=1"
+        },
+        {
+          "line": 1625,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1626,
+          "text": "[E0320 WINDOW] owner=199 frame=61 tick=4000 rows=10 ordinary=7 general=0 body=3 invalid=0 asb=0 cold=0 facial=1 asb_facial=0 target=0"
+        },
+        {
+          "line": 1627,
+          "text": "[E0317 RESUME] owner=199 frame=61 tick=4000 iteration=1"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=250 owner=223 target=141 frame=2 tick=100 bucket=50 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0317 RETURN] parent=250 owner=223 target=141 result=3"
+        }
+      ],
+      "frame_errors": [],
+      "full_training_attempt": false,
+      "measured_performance": false,
+      "scope_result": "issued Step and Drain, cold ASB sample and GetEye vector, same-tick hit, Step resumed",
+      "closed_ASB": true,
+      "physical_tick_ms": 1050,
+      "VM_tick_ms": 100,
+      "frame": 2,
+      "partial_owner": 223,
+      "receiver": 141,
+      "waiter_task": 250,
+      "physical_tick_unchanged": true,
+      "cache_hit_after_publication": true,
+      "stock_Foley_resumed_at_ms": 4000,
+      "controlled_command_owner": true,
+      "recipient_animation_input_controlled": false
+    },
+    "early_sparse_dobj": {
+      "experiment": "E0321",
+      "source_head": "2924283479dc6d99a37c2dbcc3ea7797bdd234a1",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope": {
+        "question": "Can a stock ordinary MAIN deliver a diagnostic authored notetrack while a separate receiver has a cold ASB row?",
+        "expected": "The selected runner's certified script registers its diagnostic notetrack on the existing Elder facial clip. Actual Step and Drain wake the waiter during frame 2. A separate ready receiver publishes cold ASB and reuses the same-tick cache.",
+        "outside_scope": "The issuer's animation command and rate are controlled. Original recipient inputs, original clock ordering, and the actual Step/Drain/resume services remain in use."
+      },
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33884,
+        "sha256": "bd796693fa41a51468afd45b3a7a316b27b3dca85ce488813b5ed363b6217ba3"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 218846,
+          "sha256": "d651f9ded516c5fe43f046f9f9036fc5edcd53aad2f41cf92e21957ba4e3efd6"
+        },
+        "stderr.log": {
+          "bytes": 138,
+          "sha256": "41a41f064430c65c2edcaa7a6eada983742027c6a34d4dc5fe290ee72c1deeff"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "663fa28a0fcc55de943ecf3f6558bcb94ec4a2b0926ed6b2a81f8f4db0541f55",
+          "bytes": 4108288
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "663fa28a0fcc55de943ecf3f6558bcb94ec4a2b0926ed6b2a81f8f4db0541f55",
+          "bytes": 4108288
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1469,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "preparation_events": [
+        {
+          "line": 1492,
+          "text": "[E0321 ARM] owner=223 frame=2 tick=100 bucket=50 accepted=1 task=250 status=3"
+        }
+      ],
+      "partial_events": [
+        {
+          "line": 1493,
+          "text": "[E0317 PARTIAL] owner=223 frame=2 tick=1050 iteration=1"
+        },
+        {
+          "line": 1494,
+          "text": "[E0320 WINDOW] owner=223 frame=2 tick=1050 rows=10 ordinary=1 general=0 body=1 invalid=0 asb=8 cold=7 facial=0 asb_facial=0 target=141"
+        },
+        {
+          "line": 1495,
+          "text": "[E0320 TARGET] owner=223 frame=2 tick=1050 rows=10 ordinary=1 general=0 body=1 invalid=0 asb=8 cold=7 facial=0 asb_facial=0 target=141"
+        },
+        {
+          "line": 1496,
+          "text": "[E0317 EYE] receiver=223 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1497,
+          "text": "[E0317 COMMIT] receiver=223 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1499,
+          "text": "[E0317 EYE] receiver=141 owner=223 frame=2 tick=1050 hit=0"
+        },
+        {
+          "line": 1500,
+          "text": "[E0320 SAMPLE] receiver=141 owner=223 frame=2 tick=1050 facial1647=0"
+        },
+        {
+          "line": 1501,
+          "text": "[E0317 COMMIT] receiver=141 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1502,
+          "text": "[E0320 COMMIT] receiver=141 owner=223 frame=2 tick=1050"
+        },
+        {
+          "line": 1503,
+          "text": "[E0317 EYE] receiver=141 owner=223 frame=2 tick=1050 hit=1"
+        },
+        {
+          "line": 1504,
+          "text": "[E0317 RESUME] owner=223 frame=2 tick=1050 iteration=1"
+        },
+        {
+          "line": 1629,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1630,
+          "text": "[E0320 WINDOW] owner=199 frame=61 tick=4000 rows=10 ordinary=7 general=0 body=3 invalid=0 asb=0 cold=0 facial=1 asb_facial=0 target=0"
+        },
+        {
+          "line": 1631,
+          "text": "[E0317 RESUME] owner=199 frame=61 tick=4000 iteration=1"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=250 owner=223 target=141 frame=2 tick=100 bucket=50 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0317 RETURN] parent=250 owner=223 target=141 result=3"
+        }
+      ],
+      "frame_errors": [],
+      "full_training_attempt": false,
+      "measured_performance": false,
+      "scope_result": "issued Step and Drain, cold ASB sample and GetEye vector, same-tick hit, Step resumed",
+      "closed_ASB": true,
+      "physical_tick_ms": 1050,
+      "VM_tick_ms": 100,
+      "frame": 2,
+      "partial_owner": 223,
+      "receiver": 141,
+      "waiter_task": 250,
+      "physical_tick_unchanged": true,
+      "cache_hit_after_publication": true,
+      "stock_Foley_resumed_at_ms": 4000,
+      "controlled_command_owner": true,
+      "recipient_animation_input_controlled": false
+    }
+  },
+  "accepted_ASB_samples": 2,
+  "same_tick_ASB_hits": 2,
+  "typed_ASB_partial_resumes": 2,
+  "full_training_attempt": false,
+  "stock_Look": false,
+  "late_ASB_retirement": false,
+  "active_patch_applied": false,
+  "measured_performance": false,
+  "private_contents": "Retail inputs, full logs, full reports and all diagnostic binaries stay local"
+}

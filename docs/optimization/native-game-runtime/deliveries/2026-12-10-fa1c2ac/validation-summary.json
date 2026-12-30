@@ -1,0 +1,78 @@
+{
+  "status": "PASS_BUILD_ABI_PACKAGE_ONLY",
+  "source_commit": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",
+  "production_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "archive": {
+    "bytes": 5269857,
+    "sha256": "a67da0a18461e384336f89dc4486b11cd9b9a9dc7de27d1249593ab3d5ab1ad2",
+    "files": 19
+  },
+  "archive_name": "CODPORT-SP-fa1c2ac-Proton-Windows-x86.zip",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 1985536,
+      "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
+    },
+    "qagamex86.dll": {
+      "bytes": 4075008,
+      "sha256": "f7cf0d6f5e6a7318cf806e0ba1c5e6552b87098fbeb24d6e9e1604d42ee52e95"
+    },
+    "cgamex86.dll": {
+      "bytes": 1221632,
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+    },
+    "uix86.dll": {
+      "bytes": 318976,
+      "sha256": "2a07bde9cc717469a6e2f62dcf4a4aef946de337d1680c6f1148506d2de0e9df"
+    },
+    "soft_oal.dll": {
+      "bytes": 4071950,
+      "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0",
+      "version": "1.25.2",
+      "upstream": "https://openal-soft.org/openal-binaries/openal-soft-1.25.2-bin.zip"
+    }
+  },
+  "build_wall_seconds": 153.48190430016257,
+  "compile_dependencies": {
+    "botlib": 29,
+    "renderer": 97,
+    "splines": 8,
+    "wolf": 62,
+    "game": 60,
+    "cgame": 33,
+    "ui": 10
+  },
+  "warning_counts": {
+    "botlib": 16,
+    "renderer": 13,
+    "splines": 0,
+    "wolf": 10,
+    "game": 2090,
+    "cgame": 3,
+    "ui": 0
+  },
+  "module_ABI_check": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device\n",
+  "GAME_comparison": {
+    "equal_after_masking_COFF_and_debug_timestamps": true,
+    "timestamp_offsets": [
+      264,
+      3832852
+    ],
+    "raw_different_bytes": 4,
+    "prior_sha256": "52f05119e06c321e2db6e73dd182fcfd04ccd9302d40607fa01ef34522c0eeb3",
+    "new_sha256": "f7cf0d6f5e6a7318cf806e0ba1c5e6552b87098fbeb24d6e9e1604d42ee52e95",
+    "distributed_binary_unmodified": true,
+    "initial_exact_hash_assumption_rejected": true
+  },
+  "archive_crc_payload_checks": true,
+  "private_download_HTTP_GET_sha256_checked": true,
+  "download_scope": "VPS public-IP GET; not an independent external reachability test",
+  "expires_utc": "2026-12-13T07:55:12.848211+00:00",
+  "production_changed": false,
+  "gameplay_accepted": false,
+  "performance_claim": false,
+  "whole_GAME_ASan": false,
+  "administrative_delivery": true,
+  "development_iteration_incremented": false,
+  "private_endpoint_published": false
+}

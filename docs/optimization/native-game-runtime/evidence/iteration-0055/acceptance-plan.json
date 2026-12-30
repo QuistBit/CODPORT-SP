@@ -1,0 +1,28 @@
+{
+  "experiment": "E0057",
+  "iteration": "0055",
+  "parent": "ff61968d7a2cdc2373afe2d913ca559603ba9dd0",
+  "src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "authorization": "User requested trying a local RDP connection, supplied credentials and said they will not connect concurrently without coordination. Credentials are excluded from this record and all publication.",
+  "hypothesis": "A real headless loopback RDP client can maintain an active server desktop independently of an external RDP client, allowing authentic frame capture and real server audio.",
+  "control": "E0056 WTSDisconnected session2: WinMM0/open2 and WindowsGraphicsCapture0x80070057 despite healthy installed VB-CABLE; active external RDP produced actual retail menu.",
+  "candidate_order": [
+    "First genuine bounded ordinary authenticated loopback client to current user/session; no single-session policy/feature changes. Software decode or actual server-side capture required for visual acceptance.",
+    "Only if ordinary reconnect fails, evaluate the separately documented child-session candidate with explicit feature prestate/owned child cleanup; never log off the user's parent session."
+  ],
+  "security_and_privacy": [
+    "No credentials in argv, persistent environment, project files, logs, screenshots, dumps or GitHub. Authentication through memory/stdin callback only; inspect/redact any raw diagnostic output before publication.",
+    "Use the existing NLA/TLS policy and actual local server certificate identity; no cert-ignore or weakened authentication/session/signature policy.",
+    "Never log off the parent or kill an unknown process/session. Only finite owned client lifetime and normal disconnect/owned-process reap.",
+    "No original commercial resources or game source changes. Dependency binaries/source archives remain private with metadata/hash-only publication."
+  ],
+  "acceptance": [
+    "Pin actual dependency source/archive/version/toolchain/options and build real client; record failures rather than inventing support.",
+    "Record parent/target session identity, state before/during/after and protocol result; TCP listener alone is insufficient.",
+    "Observe real changing neutral content through decoded remote framebuffer or working server-side capture while external RDP remains disconnected.",
+    "Run actual WinMM PCM probe in the target session; Remote Audio versus CABLE attribution explicit. No fake/no-sound path.",
+    "Only after desktop/audio proof, launch unchanged original/port under existing bounded launcher/profile. Map/menu/input/campaign acceptance separated.",
+    "Preserve production src-tree, protected branches, installed driver identity and ordinary session policies. No speed claim or redundant production rebuild.",
+    "Publish sanitized evidence, known blockers and exact next step after a bounded useful substage; scan the entire staged publication for credentials in memory before commit."
+  ]
+}

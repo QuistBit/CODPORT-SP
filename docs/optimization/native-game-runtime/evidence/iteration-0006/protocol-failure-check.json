@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "expected_driver_exit_code": 1,
+  "expected_report_status": "failed",
+  "purpose": "A successful wrong x86 binary without FACE receipt must be rejected while preserving the report.",
+  "observed_report": {
+    "status": "failed",
+    "started_utc": "2026-12-02T18:05:39.574407+00:00",
+    "source_parent": "f8bd0f5dad02f1305eebc2e66f09c96a1e8b653e",
+    "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0006/\n?? tools/tests/benchmark_actor_face_owner.py\n?? tools/tests/run_actor_face_owner_test.py",
+    "binary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\existing-components\\gsc-value\\gsc-value.exe",
+    "binary_sha256": "1ddc01705ba08d896d4f9bd8110e31a353cd9e2c478cb43532a93222fd57166c",
+    "drivers": [
+      {
+        "path": "tools\\tests\\benchmark_actor_face_owner.py",
+        "sha256": "89deba455755e6ef4b552382626df1d2134b1e061ba137331b786d1fe1ef6b49"
+      },
+      {
+        "path": "tools\\tests\\benchmark_actor_eye_query.py",
+        "sha256": "0c37b4d2091cdb00f6c5cadc09fe74ad44aa10a763526fec07b03fac702d6fb1"
+      },
+      {
+        "path": "tools\\tests\\run_native_game_runtime.py",
+        "sha256": "3f6a17f0f27e2c36fbbafea7980754481cebca2783e80f8574f2f49041a05f61"
+      }
+    ],
+    "environment": {
+      "os": "Windows-2025Server-10.0.26100-SP0",
+      "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+      "logical_cpu_count": 4,
+      "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+    },
+    "iterations_per_process": 1,
+    "rounds": 1,
+    "actor_counts": [
+      1
+    ],
+    "runs": [
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\existing-components\\gsc-value\\gsc-value.exe",
+          "benchmark",
+          "1",
+          "current",
+          "1"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\missing-receipt-probe",
+        "exit_code": 0,
+        "wall_seconds": 0.03607000003103167,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.03125,
+        "peak_working_set_bytes": 5353472,
+        "peak_pagefile_bytes": 7045120,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\missing-receipt-probe\\run-01-actors-01-current.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\missing-receipt-probe\\run-01-actors-01-current.stderr.log",
+        "round": 1,
+        "mode": "current",
+        "actors": 1,
+        "queries": 1
+      }
+    ],
+    "limitations": [
+      "One source/binary baseline, no optimization candidate.",
+      "Readiness/clock/storage authority leaves are controlled fixture services.",
+      "No FS acquisition, ActorFaceQueryBones, original GSC or full provider chain.",
+      "CPU and wall include setup, context selection and validation.",
+      "Actor counts vary the working set at the same total query count.",
+      "VPS scheduling affects wall time; CPU accounting has finite resolution.",
+      "No complete GAME tick or original-engine performance is measured."
+    ],
+    "error": "RuntimeError: Missing or ambiguous benchmark receipt: run-01-actors-01-current",
+    "finished_utc": "2026-12-02T18:05:40.369034+00:00",
+    "summary": {}
+  }
+}

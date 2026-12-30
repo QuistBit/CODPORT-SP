@@ -1,0 +1,470 @@
+{
+  "iteration": 177,
+  "experiment": "E0179",
+  "parent": "acaa6c9ec81a5b57b89caff2dcae5008c093148d",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "proposal_unchanged": true,
+  "review_candidate_tree": "8ab7d80eead88e1a352578b6d766781135eb9fac",
+  "review_candidate_src_tree": "490e70e7589518b643185b49e44fc74fb280daff",
+  "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "sources": [
+    {
+      "path": "src/game/g_cod1_player_lifetime.h",
+      "proposal_sha256": "11ed08808829ef2f7cd0898ae0bf63806a58bf7782370e9f1f7c44e1f23d5775",
+      "active_equal": true,
+      "meaning": "Receipts never cross GAME module/save/wire boundaries",
+      "anchors": [
+        {
+          "anchor": "Receipts never cross GAME module/save/wire boundaries",
+          "lines": [
+            6
+          ]
+        },
+        {
+          "anchor": "G_Cod1PlayerLifetimeSameCompleted",
+          "lines": [
+            22
+          ]
+        },
+        {
+          "anchor": "G_Cod1PlayerLifetimeUnadvanced",
+          "lines": [
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/game/g_cod1_player_lifetime.inc",
+      "proposal_sha256": "a552bbf0100c11b8e122126acf03f8e6da8a26daff8826911a3c7df0286d6719",
+      "active_equal": true,
+      "meaning": "Completed private ClientBegin provenance; pure live revalidation",
+      "anchors": [
+        {
+          "anchor": "static uint64_t cod1PlayerLifeTransaction",
+          "lines": [
+            19
+          ]
+        },
+        {
+          "anchor": "static void Cod1PlayerLifeComplete",
+          "lines": [
+            145
+          ]
+        },
+        {
+          "anchor": "static C1PlayerLife*Cod1PlayerLifeCompleted",
+          "lines": [
+            156
+          ]
+        },
+        {
+          "anchor": "int G_Cod1PlayerLifetimeSameCompleted",
+          "lines": [
+            184
+          ]
+        },
+        {
+          "anchor": "int G_Cod1PlayerLifetimeUnadvanced",
+          "lines": [
+            212
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/game/g_client.c",
+      "proposal_sha256": "ae1415a480fb390c365f3ea9f1c2133211280bcc1d5257af705e2264b54664a6",
+      "active_equal": true,
+      "meaning": "Actual issuance retires, binds, spawns, then completes before GSC callback",
+      "anchors": [
+        {
+          "anchor": "cod1LifeBegin = Cod1PlayerLifeBegin",
+          "lines": [
+            1683
+          ]
+        },
+        {
+          "anchor": "Cod1PlayerLifeExpectBirth",
+          "lines": [
+            1690
+          ]
+        },
+        {
+          "anchor": "Cod1PlayerLifeBind",
+          "lines": [
+            1697
+          ]
+        },
+        {
+          "anchor": "Cod1PlayerLifeComplete",
+          "lines": [
+            1747
+          ]
+        },
+        {
+          "anchor": "G_Cod1GscTestClientSpawned",
+          "lines": [
+            1750
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/game/g_utils.c",
+      "proposal_sha256": "e94559d8d29f2a0177dc33d16ed09f489632e910c3abc0f83340978122921785",
+      "active_equal": false,
+      "meaning": "Ordinary entity cleanup retires player provenance",
+      "anchors": [
+        {
+          "anchor": "G_Cod1PlayerLifetimeRetire",
+          "lines": [
+            583
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "proposal_sha256": "6f46a40aa7ffaee6bb65d791d05e47296141200704ad75be2e03f5deecf24e03",
+      "active_equal": true,
+      "meaning": "Map begin/end/free revoke private provenance",
+      "anchors": [
+        {
+          "anchor": "G_Cod1PlayerLifetimeMapReset",
+          "lines": [
+            221,
+            260
+          ]
+        },
+        {
+          "anchor": "G_Cod1PlayerLifetimeRetire",
+          "lines": [
+            326
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_script_thread_authority.inc",
+      "proposal_sha256": "ed5faf27c4ab5f88dba68907fa2f4537ef1053d29ade9314ed40ed8b41fba006",
+      "active_equal": true,
+      "meaning": "Existing script receiver uses completion serial, including through death/input",
+      "anchors": [
+        {
+          "anchor": "static int ScriptThreadPlayerRead",
+          "lines": [
+            12
+          ]
+        },
+        {
+          "anchor": "static int ScriptThreadPlayerCurrent",
+          "lines": [
+            23
+          ]
+        },
+        {
+          "anchor": "receipt.completion==serial",
+          "lines": [
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_shellshock_host.inc",
+      "proposal_sha256": "5588a32c819bee248bd9101bc6f97bc0212cb78cf18bd28ed5abb66fc30be7dc",
+      "active_equal": false,
+      "meaning": "Publisher validates current allocation but stores no completed lifetime or retained selection identity",
+      "anchors": [
+        {
+          "anchor": "int G_Cod1PlayerShellshock",
+          "lines": [
+            177
+          ]
+        },
+        {
+          "anchor": "q.player.generation,index,now,ms",
+          "lines": [
+            203
+          ]
+        },
+        {
+          "anchor": "trap_SetConfigstring(CS_COD1_PLAYER_SHOCK,packet)",
+          "lines": [
+            205
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "proposal_sha256": "2fffd44f4b9d40ce3974f0ae962d86bdf807bdd44f456d04cddb3e641754a26a",
+      "active_equal": false,
+      "meaning": "Existing native sound source rows exclude players; currentness is turret-owner-specific",
+      "anchors": [
+        {
+          "anchor": "q.entity<MAX_CLIENTS",
+          "lines": [
+            31
+          ]
+        },
+        {
+          "anchor": "slot<MAX_CLIENTS",
+          "lines": [
+            74
+          ]
+        },
+        {
+          "anchor": "int SV_Cod1NativeSoundEntityRead",
+          "lines": [
+            47
+          ]
+        },
+        {
+          "anchor": "int SV_Cod1NativeVoiceSource",
+          "lines": [
+            87
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "proposal_sha256": "85ed35ea2bd9582014a9dd48d92a7257c93981d5180a598149e8bdb7be506e2d",
+      "active_equal": false,
+      "meaning": "Actual current export requires map-owned misc_turret factory state; not a player service",
+      "anchors": [
+        {
+          "anchor": "!strcmp(e->classname,\"misc_turret\")&&!e->client",
+          "lines": [
+            52
+          ]
+        },
+        {
+          "anchor": "int G_Cod1TurretFactorySoundCurrent",
+          "lines": [
+            74
+          ]
+        },
+        {
+          "anchor": "r->itemOwnerKind!=C1_ITEM_OWNER_MAP",
+          "lines": [
+            79,
+            95,
+            275
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/qcommon/vm_invocation.inc",
+      "proposal_sha256": "36499406ac596a0a1138fd604d8756ca2c94744b781ca433387d2c6ed7346c4e",
+      "active_equal": false,
+      "meaning": "An idle ENGINE query is a different actual dispatch boundary from a borrowed CG invocation",
+      "anchors": [
+        {
+          "anchor": "int VM_Cod1AudioHostRead",
+          "lines": [
+            16
+          ]
+        },
+        {
+          "anchor": "vmCurrentInvocation.invocation||vmInvocationAbort.cookie",
+          "lines": [
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_resource.inc",
+      "proposal_sha256": "fbdf2a72f67bc1ba8a050f9f07253d1bcc9f4b1aa379357709909de33fa2626e",
+      "active_equal": false,
+      "meaning": "Exact borrowed CG lease serial must not be blindly refreshed around a deliberate GAME query",
+      "anchors": [
+        {
+          "anchor": "static int CNR_Current",
+          "lines": [
+            4
+          ]
+        },
+        {
+          "anchor": "n.serial==l->call.serial",
+          "lines": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_class.inc",
+      "proposal_sha256": "ec8548b37bb7802ddae63724d9d56a5171dfb0d7c7ee881a63786a461b036e7c",
+      "active_equal": false,
+      "meaning": "Existing class setter validates current CG/bank only, without current player",
+      "anchors": [
+        {
+          "anchor": "static int CNV_Current",
+          "lines": [
+            3
+          ]
+        },
+        {
+          "anchor": "static int CL_Cod1NativeSoundClass",
+          "lines": [
+            4
+          ]
+        },
+        {
+          "anchor": "S_Cod1NativeClassSet",
+          "lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/client/snd_cod1_native_class.inc",
+      "proposal_sha256": "f5ce21377177d76aca7de090d9d9ebfff1a164d235896840cdd4c539a7f5bacd",
+      "active_equal": false,
+      "meaning": "Owned persistent class rows cannot retain only a call-scoped source callback",
+      "anchors": [
+        {
+          "anchor": "static float snmClasses[30]",
+          "lines": [
+            4
+          ]
+        },
+        {
+          "anchor": "static int SNM_Frame",
+          "lines": [
+            8
+          ]
+        },
+        {
+          "anchor": "static int SNM_Gain",
+          "lines": [
+            16
+          ]
+        },
+        {
+          "anchor": "int S_Cod1NativeClassSet",
+          "lines": [
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "a98fcae3f3d92ccf1f760d51bc610e916b2c738b664a266072a23fd48a0cf444",
+      "active_equal": false,
+      "meaning": "Physical output seals class revision but presently has no separate shock source identity",
+      "anchors": [
+        {
+          "anchor": "class_revision",
+          "lines": [
+            66,
+            67,
+            106,
+            135,
+            136,
+            144,
+            176,
+            218
+          ]
+        },
+        {
+          "anchor": "static int SNV_OutputPure",
+          "lines": [
+            136
+          ]
+        },
+        {
+          "anchor": "static int SNV_OutputCurrent",
+          "lines": [
+            137
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/cgame/cg_view.c",
+      "proposal_sha256": "828eaed4cb622c371fb03cf584b8af2edec2261369861bd684e3c848b64e4142",
+      "active_equal": false,
+      "meaning": "Old nominal active flag/cache/slot check is not dynamic audio lifetime",
+      "anchors": [
+        {
+          "anchor": "static void CG_Cod1PlayerShock(void){",
+          "lines": [
+            1828
+          ]
+        },
+        {
+          "anchor": "slot==(unsigned)cg.snap->ps.clientNum&&generation",
+          "lines": [
+            1837
+          ]
+        },
+        {
+          "anchor": "if(active&&(int64_t)cg.time-begin>=duration)",
+          "lines": [
+            1844
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/cgame/cg_cod1_shock_resource.inc",
+      "proposal_sha256": "0cf0ae2492b20fe77e47429e1be8779de42c057b1a782791647d6e091bd46748",
+      "active_equal": false,
+      "meaning": "Resource key/cache generation is resource provenance only",
+      "anchors": [
+        {
+          "anchor": "static const c1swResource_t*CG_Cod1ShockAcquire",
+          "lines": [
+            11
+          ]
+        },
+        {
+          "anchor": "generation!=swCGGeneration",
+          "lines": [
+            16
+          ]
+        }
+      ]
+    }
+  ],
+  "accepted_findings": [
+    "Use existing GAME-private completed ClientBegin lifetime at the actual shellshock publisher; SameCompleted, not Unadvanced, is the continuing allocation/completion fact.",
+    "Ordinary activity intentionally invalidates Unadvanced while SameCompleted remains true. Death/unlink/PM_DEAD do not invalidate historical completion; a PM_NORMAL/health/linked-only check would suppress genuine death shock.",
+    "Observed disconnect, spawn-count change or foreign client binding irreversibly retires completion. Real map/free/rebegin hooks retire it independently. Counter exhaustion remains terminal across map reset.",
+    "Private completion counters survive map reset within a module but are static to that module. A receipt/serial must never be treated as cross-module/save/wire identity.",
+    "C1NE rows explicitly exclude client slots and the GAME current handler requires a committed map-owned misc_turret factory. Do not weaken those predicates or fabricate a turret publication for the player.",
+    "Actual source proof is missing from BOTH the current CG class transaction and the subsequent persistent ENGINE class/output state. A setter-only query cannot grant durable mix authority.",
+    "Existing ScriptThreadPlayerRead/Current demonstrates private completion use; reuse that underlying implementation without exporting its callback or receipt.",
+    "Existing CNR lease fixes exact serial; a deliberate own GAME call increments enter/leave by two and requires a separately sealed intentional transition. A generic lease refresh would admit unknown reentry."
+  ],
+  "rejected_routes": [
+    "snapshot clientNum + nonzero configstring generation as current allocation proof",
+    "C1NE/SV actor read service with relaxed client/turret checks",
+    "Unadvanced or PM_NORMAL/health/linked as continuing effect admission",
+    "exporting cod1PlayerLifetime_t or retaining its GAME callback/stack in ENGINE",
+    "source validation only at setter, leaving persistent nonunit rows authorized after module/source retirement",
+    "using nominal visual active expiry or current unity targets as end-of-audio lifetime proof"
+  ],
+  "implementation_boundary": [
+    "Bind a GAME-private selected shock publication to actual current completed player lifetime and full shellshock scene/registered index/name. Distinguish publication-time early CURRENT transaction from closed-frame read-only admission. Revoke private selection before callback-capable cleanup and preserve foreign/reentrant replacement writes.",
+    "Add only the necessary paired typed source command and CG producer command with exact old/new size/module ABI gates. ENGINE stores its own module-scoped selection identity, never the private lifetime receipt or a DLL callback. Allocate/check opcodes in implementation, no claimed original ABI.",
+    "Validate exact current GAME Session/runtime/origin+logical+host time, frame closure, actual player allocation/completion, full scene/bank and record at every live admission. Current same completion supports death; respawn/free/module/save transitions cannot restore an old selection.",
+    "During the actual current CG invocation, the real resource-backed producer submits original-order ten targets using the already qualified x87 dynamic interpolation, including modEndDelay/fadeOut after nominal duration. Keep resource/view nominal state separate. Do not terminate solely because the fade-in starts at unity; preserve original start!=0/elapsed>=0 caller domain and signed32 arithmetic.",
+    "Paired ENGINE class/physical output leases must revalidate their own current selected source through the actual appropriate parent-known+2 or idle-host-known+2 boundary, before/after callback-capable work. Do not blindly renew CNR leases. No arbitrary sound-thread GAME entry or cached permission.",
+    "Genuine stop uses original neutral ten1/duration0 semantics. Source/module invalidation and rewind/reset/shutdown/save revoke the exact old owned mix; cleanup must compare the old instance/revision/selection so a reentrant new selection survives. Keep alias/entity/bank clear independent of global class resets.",
+    "Verify the complete source->producer->setter->actual class gain/PCM lease with deletion/reuse/death/input/reentry/namespace/module/reset/rewind/save cases, existing original vectors and affected module builds/ABI. No separate unused getter patch, no new numeric/channel/probe series."
+  ],
+  "limits": [
+    "Lifetime fixture directly includes production private implementation and real receipt type; entity/client layouts/constants/map/allocation and outer issuance are authored leaves. Actual ClientBegin, VM, snapshot, GSC, configstrings, class gain and PCM are not executed.",
+    "No new source service, nonunit producer, shared ABI, production binary, client branch or proposal change. This is a finite admission diagnostic, not completion of dynamic sound or a new external blocker.",
+    "No original dynamic/constructor/channel suite repeated; their unchanged pinned results are reused. No game/Proton/full Training/us_intro/performance acceptance. ASan instruments this component, not full GAME or original DLL/ASM."
+  ]
+}

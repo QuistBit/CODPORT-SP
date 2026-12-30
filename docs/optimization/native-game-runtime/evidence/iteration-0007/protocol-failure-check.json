@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "expected_driver_exit_code": 1,
+  "expected_report_status": "failed",
+  "purpose": "A successful wrong x86 binary without CONTROLLER receipt must be rejected while preserving the report.",
+  "observed_report": {
+    "status": "failed",
+    "started_utc": "2026-12-02T18:39:07.793887+00:00",
+    "source_parent": "7e5fa254e92968ddcc2039cd4b213be454cddb7d",
+    "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0007/\n?? tools/tests/actor_controller_storage_test.c\n?? tools/tests/benchmark_actor_controller_storage.py\n?? tools/tests/run_actor_controller_storage_test.py",
+    "binary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\existing-components\\gsc-value\\gsc-value.exe",
+    "binary_sha256": "d60e8c7a0ffa2749f61d72d0c9d96bbbe4560b9b1e1e8bc7ca1e017c21846306",
+    "drivers": [
+      {
+        "path": "tools\\tests\\benchmark_actor_controller_storage.py",
+        "sha256": "acf78f62f078387ff2ac5f2f905201d6d8272e58a4941e761d79479c0d81c2e3"
+      },
+      {
+        "path": "tools\\tests\\benchmark_actor_eye_query.py",
+        "sha256": "0c37b4d2091cdb00f6c5cadc09fe74ad44aa10a763526fec07b03fac702d6fb1"
+      },
+      {
+        "path": "tools\\tests\\run_native_game_runtime.py",
+        "sha256": "5ca52494c199dc9c7064d7edd2121979f167cbe6adbe3c72faf4bdd0040ef781"
+      }
+    ],
+    "environment": {
+      "os": "Windows-2025Server-10.0.26100-SP0",
+      "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+      "logical_cpu_count": 4,
+      "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+    },
+    "iterations_per_process": 1,
+    "rounds": 1,
+    "runs": [
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\existing-components\\gsc-value\\gsc-value.exe",
+          "benchmark",
+          "1",
+          "wrapper",
+          "empty"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\missing-receipt-probe-final",
+        "exit_code": 0,
+        "wall_seconds": 0.030993400025181472,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.0,
+        "cpu_seconds": 0.015625,
+        "peak_working_set_bytes": 5357568,
+        "peak_pagefile_bytes": 7045120,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\missing-receipt-probe-final\\run-01-empty-wrapper.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\missing-receipt-probe-final\\run-01-empty-wrapper.stderr.log",
+        "round": 1,
+        "mode": "wrapper",
+        "state": "empty",
+        "queries": 1
+      }
+    ],
+    "limitations": [
+      "One binary baseline; no optimization candidate.",
+      "Only the controller subtree and NamesPrivate are production predicates.",
+      "Other storage leaves, including animation/resource subtrees, are controlled fixtures.",
+      "CPU/wall include setup, indirect dispatch and final validation.",
+      "Range extents describe ownership, not physical payload reads or copies.",
+      "CPU counters have finite resolution; VPS scheduling affects wall time.",
+      "No complete GAME tick, full storage chain or original ENGINE performance is measured."
+    ],
+    "error": "RuntimeError: Missing or ambiguous benchmark receipt: run-01-empty-wrapper",
+    "finished_utc": "2026-12-02T18:39:08.528452+00:00",
+    "summary": {}
+  }
+}

@@ -1,0 +1,157 @@
+diff --git a/src/client/snd_cod1_native_alias.h b/src/client/snd_cod1_native_alias.h
+index ab9d6a1..5a67071 100644
+--- a/src/client/snd_cod1_native_alias.h
++++ b/src/client/snd_cod1_native_alias.h
+@@ -7,0 +8,13 @@ void S_Cod1NativeAliasClear(void);
++#include "snd_cod1_native_clock.h"
++#include "snd_cod1_source_pcm.h"
++/* ENGINE-owned preparation value, never a CG request/playback acknowledgement.
++ * Caller has already selected a variant and a genuine fresh/audible operation.
++ * Current checks dependencies; callers retain immutable staged values. */
++typedef struct {SNAScope scope;SNCReceipt clock;C1PCMSource source;
++ uint64_t alias_generation,resource;unsigned variant,native_channel,loop,gain_draw,pitch_draw;
++ int handle,effective_rate;float gain,pitch,fraction;uint32_t explicit_offset,duration_ms,offset_ms,seek_bytes,end_stamp;unsigned short control_word;
++} SNAFresh;
++int S_Cod1NativeAliasFresh(const SNAScope*,unsigned,uint32_t,float,SNAFresh*,int(*current)(void*),void*);
++/* Caller owns the existing sound critical section. Not entity/scene authority. */
++int S_Cod1NativeAliasFreshCurrent(const SNAFresh*);
++
+diff --git a/src/client/snd_cod1_native_alias.inc b/src/client/snd_cod1_native_alias.inc
+index 85590b3..0f2d198 100644
+--- a/src/client/snd_cod1_native_alias.inc
++++ b/src/client/snd_cod1_native_alias.inc
+@@ -4,2 +4,4 @@
+-typedef struct {SNAScope scope;Cod1SSPlan plan;unsigned loop;int handles[COD1_SS_VARIANTS];uint64_t resources[COD1_SS_VARIANTS];C1PCMSource sources[COD1_SS_VARIANTS];} SNARow;
+-static SNARow*snaRows[256];static uint64_t snaRevision=1;static int snaBusy;
++#include "snd_cod1_native_fresh_math.h"
++#include "../game/bg_cod1_loop_parameters.h"
++typedef struct {SNAScope scope;Cod1SSPlan plan;unsigned loop;uint64_t generation;int handles[COD1_SS_VARIANTS];uint64_t resources[COD1_SS_VARIANTS];C1PCMSource sources[COD1_SS_VARIANTS];} SNARow;
++static SNARow*snaRows[256];static uint64_t snaRevision=1,snaRowSerial;static int snaBusy;
+@@ -40,0 +43 @@ int S_Cod1NativeAliasRegister(const SNAScope*input,int(*current)(void*),void*con
++ if(snaRowSerial==UINT64_MAX)goto done;pending->generation=++snaRowSerial;
+@@ -43,0 +47,33 @@ done:free(pending);Sys_LeaveCriticalSection(lock);if(!SNA_Current(&l))ok=0;snaBu
++
++int S_Cod1NativeAliasFreshCurrent(const SNAFresh*r){SNARow*row;C1PCMSource source;
++ if(!r||!crit||!snd.s_soundStarted||!C1NR_Valid(&r->scope.request)||!S_Cod1NativeClockCurrent(&r->clock)||C1NF_Control()!=r->control_word)return 0;
++ row=snaRows[r->scope.request.index];
++ return row&&row->generation==r->alias_generation&&!memcmp(&row->scope,&r->scope,sizeof(r->scope))&&r->variant<row->plan.count&&
++  row->loop==r->loop&&row->plan.variants[r->variant].native_channel==r->native_channel&&row->handles[r->variant]==r->handle&&row->resources[r->variant]==r->resource&&
++  S_Cod1LoadedSource(r->handle,r->resource,&source)&&!memcmp(&source,&r->source,sizeof(source));
++}
++int S_Cod1NativeAliasFresh(const SNAScope*input,unsigned variant,uint32_t explicit_offset,float fraction,SNAFresh*out,int(*current)(void*),void*context){
++ SNAFresh pending;SNALease l;SNARow*row;Cod1SSVariant v;C1LRange range;C1LParameters parameters;C1NFMath math;void*lock;int ok=0;
++ if(!input||!out||!current||!crit||!snd.s_soundStarted||!C1NF_Finite(fraction))return 0;
++ memset(&pending,0,sizeof(pending));pending.scope=*input;pending.variant=variant;pending.explicit_offset=explicit_offset;pending.fraction=fraction;
++ if(!C1NR_Valid(&pending.scope.request))return 0;
++ lock=crit;Sys_EnterCriticalSection(lock);
++ if(snaBusy||snaRevision==UINT64_MAX||lock!=crit){Sys_LeaveCriticalSection(lock);return 0;}
++ snaBusy=1;l.current=current;l.context=context;l.lock=lock;l.revision=snaRevision;l.rate=dma.speed;
++ if(!SNA_Current(&l))goto done;
++ row=snaRows[pending.scope.request.index];
++ if(!row||!row->generation||variant>=row->plan.count||memcmp(&row->scope,&pending.scope,sizeof(pending.scope))||!S_Cod1NativeClockRead(&pending.clock))goto done;
++ v=row->plan.variants[variant];pending.alias_generation=row->generation;pending.handle=row->handles[variant];pending.resource=row->resources[variant];pending.source=row->sources[variant];pending.native_channel=v.native_channel;pending.loop=row->loop;
++ if(!C1SC_Valid(v.native_channel)||v.streamed||v.mix_mode||v.subtitle[0]||!S_Cod1LoadedSource(pending.handle,pending.resource,&pending.source)||memcmp(&pending.source,row->sources+variant,sizeof(pending.source)))goto done;
++ range.volume_min=v.volume_min;range.volume_max=v.volume_max;range.pitch_min=v.pitch_min;range.pitch_max=v.pitch_max;
++ if(!C1L_RangeValid(&range))goto done;
++ /* Exactly the native two-draw fresh prefix, before any future pool refusal.
++  * This function is not a refresh/variant-selection/backend entry point. */
++ pending.gain_draw=(unsigned)rand();pending.pitch_draw=(unsigned)rand();
++ if(!C1L_ResolveDraws(&range,&range,0,pending.gain_draw,pending.pitch_draw,&parameters)||
++    !C1NF_Derive(&pending.source,(unsigned)C1SC_Spatial(pending.native_channel),pending.loop,pending.clock.scale,parameters.pitch,pending.clock.now,explicit_offset,fraction,&math))goto done;
++ pending.gain=parameters.gain;pending.pitch=parameters.pitch;pending.effective_rate=math.rate;pending.duration_ms=math.duration;pending.offset_ms=math.offset;pending.seek_bytes=math.seek_bytes;pending.end_stamp=math.stamp;pending.control_word=math.control;
++ if(!SNA_Current(&l)||!S_Cod1NativeAliasFreshCurrent(&pending))goto done;
++ *out=pending;ok=1;
++done:Sys_LeaveCriticalSection(lock);snaBusy=0;return ok;
++}
+diff --git a/src/client/snd_cod1_native_fresh_math.h b/src/client/snd_cod1_native_fresh_math.h
+new file mode 100644
+index 0000000..6d3b768
+--- /dev/null
++++ b/src/client/snd_cod1_native_fresh_math.h
+@@ -0,0 +1,86 @@
++#ifndef SND_COD1_NATIVE_FRESH_MATH_H
++#define SND_COD1_NATIVE_FRESH_MATH_H
++#include "snd_cod1_source_pcm.h"
++#include <string.h>
++#include <limits.h>
++typedef struct {int rate;uint32_t duration,offset,seek_bytes,stamp;unsigned short control;} C1NFMath;
++static unsigned short C1NF_Control(void){
++#if defined(_MSC_VER)&&defined(_M_IX86)
++ unsigned short value;
++ __asm{fnstcw value}
++ return value;
++#else
++ return 0;
++#endif
++}
++static int C1NF_Finite(float f){uint32_t b;memcpy(&b,&f,4);return(b&0x7f800000u)!=0x7f800000u;}
++/* Exact qualified x86 sequences; no process control-word changes. This is a
++ * scheduling rank/seek calculation, not backend EOF or playback authority. */
++static int C1NF_Derive(const C1PCMSource*s,unsigned spatial,unsigned loop,float scale,float pitch,uint32_t now,uint32_t explicit_offset,float fraction,C1NFMath*out){
++#if defined(_MSC_VER)&&defined(_M_IX86)
++ C1NFMath m;float value,source_float,denominator;uint32_t source_rate,product,bytes_per_second,bits;int signed_product,offset_value;__int64 wide;
++ const float adjust=4294967296.0f;const double epsilon=9.31322574615478515625e-10,thousand=1000.0;
++ if(!out||!C1PCM_Valid(s)||s->rate>INT_MAX||spatial>1||loop>1||!C1NF_Finite(scale)||scale<=0||!C1NF_Finite(pitch)||pitch<=0||!C1NF_Finite(fraction))return 0;
++ memset(&m,0,sizeof(m));m.control=C1NF_Control();if((m.control&0x3f)!=0x3f||((m.control>>8)&3)==1)return 0;source_rate=s->rate;
++ __asm{fild source_rate}
++ if(spatial){__asm{fstp source_float} __asm{fld source_float}}
++ __asm{fmul scale}
++ __asm{fmul pitch}
++ __asm{fstp value}
++ __asm{fld value}
++ __asm{fadd epsilon}
++ __asm{fistp m.rate}
++ if(m.rate<=0)return 0;
++ if(spatial){
++  product=s->samples*1000u;
++  __asm{fild product}
++  if(product&0x80000000u){__asm{fadd adjust}}
++  __asm{fstp value}
++  __asm{fld value}
++  __asm{fmul scale}
++  __asm{fild m.rate}
++  __asm{fstp denominator}
++  __asm{fdiv denominator}
++  __asm{fstp value}
++  __asm{fld value}
++  __asm{fadd epsilon}
++  __asm{fistp m.duration}
++ }else{
++  product=(uint32_t)m.rate*(s->bits==8?2u:4u);memcpy(&signed_product,&product,4);signed_product/=2;bytes_per_second=(uint32_t)signed_product;product=s->data_bytes;
++  __asm{fild product}
++  if(product&0x80000000u){__asm{fadd adjust}}
++  __asm{fmul thousand}
++  __asm{fild bytes_per_second}
++  if(bytes_per_second&0x80000000u){__asm{fadd adjust}}
++  __asm{fdivp st(1),st(0)}
++  __asm{fistp wide}
++  m.duration=(uint32_t)wide;
++ }
++ memcpy(&bits,&fraction,4);m.offset=explicit_offset;
++ if(bits&0x7fffffffu){
++  __asm{fild m.duration}
++  if(spatial){__asm{fstp value} __asm{fld value}}
++  __asm{fmul fraction}
++  __asm{fstp value}
++  __asm{fld value}
++  __asm{fadd epsilon}
++  __asm{fistp offset_value}
++  m.offset=(uint32_t)offset_value;
++ }
++ if(spatial&&m.offset){product=s->data_bytes;
++  __asm{fild product}
++  if(product&0x80000000u){__asm{fadd adjust}}
++  __asm{fstp value}
++  __asm{fld value}
++  __asm{fmul fraction}
++  __asm{fstp value}
++  __asm{fld value}
++  __asm{fadd epsilon}
++  __asm{fistp m.seek_bytes}
++ }
++ m.stamp=now-m.offset+(loop?0:m.duration);*out=m;return 1;
++#else
++ (void)s;(void)spatial;(void)loop;(void)scale;(void)pitch;(void)now;(void)explicit_offset;(void)fraction;(void)out;return 0;
++#endif
++}
++#endif

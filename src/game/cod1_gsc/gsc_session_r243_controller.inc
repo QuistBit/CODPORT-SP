@@ -19,6 +19,9 @@ int gsc_session_select_r243_controller_with_cleanup(GscSession*s,const GscActorS
 typedef union {GscActorInitReturnRequest init;GscActorControllerRequest step;} SessionControllerForwardedQ;
 typedef struct {
  SessionTurretAnimationLease base;GscActorScriptedControllerHost host;GscControllerSelectWithCleanup select;GscMapExecutionCertificate bootstrapMap;
+ int mapActor;
+ GscMapExecutionCertificate rootMap;
+ GscActorAnimationHost actorHost;
  const void *originalQ,*forwardedQ;size_t qBytes;SessionControllerForwardedQ expectedQ,originalCopy;int hostNow,checking;
  const GscActorControllerAnimationServices *originalApi,*forwardedApi;
  GscActorControllerAnimationServices expectedOriginalApi,expectedApi;
@@ -33,10 +36,31 @@ static int session_controller_forward(SessionControllerLease*l,const void*origin
  if(originalApi){l->originalApi=originalApi;l->forwardedApi=forwardedApi;l->expectedOriginalApi=*originalApi;l->expectedApi=*forwardedApi;}
  return 1;
 }
+/* A composed map has its own generic_human provider. Bind that exact
+ * provider, map lifetime and host clock for the entire synchronous call.
+ * The legacy turret path still requires a genuine turret lease. */
+static int session_controller_provider(const SessionControllerLease*l){
+ const SessionTurretAnimationLease*b=&l->base;
+ const GscSession*s=b->session;
+ if(!l->mapActor)return session_turret_animation_scope(b);
+ return s&&!b->cancelled&&s->busy&&!s->abort_requested&&!s->view.error[0]&&
+  s->view.state==GSC_SESSION_RUNNING&&s->view.session_id==b->id&&b->id&&
+  s->view.logical_ms==b->now&&s->runtime==b->runtime&&b->runtime&&
+  b->instance&&gsc_runtime_instance_identity(b->runtime)==b->instance&&
+  s->animation_namespace_enabled&&!s->turret_animations_enabled&&
+  s->actor_animations_enabled&&s->map_actor_animations_enabled&&
+  s->actor_program_enabled&&s->map_actor_program_enabled&&s->actor_bootstrap_enabled&&
+  s->root_map_enabled&&l->rootMap.current&&l->rootMap.receipt&&
+  l->rootMap.receipt==s->actor_program.epoch&&s->actor_program.current&&
+  s->actor_program.receipt&&l->bootstrapMap.current&&l->bootstrapMap.receipt&&
+  l->actorHost.validate&&l->actorHost.invoke&&
+  !memcmp(&s->root_map,&l->rootMap,sizeof(l->rootMap))&&
+  !memcmp(&s->actor_animations,&l->actorHost,sizeof(l->actorHost));
+}
 static int session_controller_scope(SessionControllerLease*l){
  int ok,hostNow;if(!l)return 0;
  ok=r243_command_host_time(l->base.session,l->base.now,&hostNow)&&hostNow==l->hostNow&&
-  session_turret_animation_scope(&l->base)&&l->base.session->r243_controller_enabled&&
+  session_controller_provider(l)&&l->base.session->r243_controller_enabled&&
   l->originalQ&&l->forwardedQ&&(l->qBytes==sizeof(GscActorInitReturnRequest)||l->qBytes==sizeof(GscActorControllerRequest))&&
   !memcmp(l->originalQ,&l->originalCopy,l->qBytes)&&!memcmp(l->forwardedQ,&l->expectedQ,l->qBytes)&&
   ((l->originalApi==NULL)==(l->forwardedApi==NULL))&&
@@ -53,11 +77,16 @@ static int session_controller_current(void*context){
  if(!session_controller_scope(l))return 0;
  l->checking=1;
  ok=session_r237_frame_resources_current(l->base.session)&&session_controller_scope(l)&&
-    session_turret_animation_current(&l->base)&&session_controller_scope(l);
+    (l->mapActor?(session_actor_program_current(l->base.session)&&session_controller_scope(l)&&
+                  l->base.current&&l->base.current(l->base.context)==1):
+                 session_turret_animation_current(&l->base))&&session_controller_scope(l);
  l->checking=0;if(!ok)l->base.cancelled=1;return ok;
 }
 static void session_controller_lease(GscSession*s,SessionControllerLease*l,int(*current)(void*),void*context){
  memset(l,0,sizeof(*l));session_turret_animation_lease(s,&l->base,current,context);l->host=s->r243_controller;l->select=s->r243_select_with_cleanup;l->bootstrapMap=s->actor_bootstrap.map_certificate;
+ if(s->map_actor_animations_enabled){
+  l->mapActor=1;l->rootMap=s->root_map;l->actorHost=s->actor_animations;
+ }
 }
 /* Animation callbacks run at GAME time. Timers and ownership checks
  * in the VM retain their logical session tick throughout the callback. */

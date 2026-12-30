@@ -1,0 +1,87 @@
+{
+  "status": "NATIVE_CSV_SESSIONS_AND_WHOLE_RECOMMENDATION_BODY_BOUNDED_QUALIFIED",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_CSV_sha256": "12ec5e0786ba490c74cc715769a0a9db6fc8cda53c354f1d7747ca00fd64f673",
+  "functions": [
+    {
+      "name": "begin",
+      "address": "0x43f3c0",
+      "bytes": 118,
+      "source_sha256": "a831e9fde4567991d7f313403b6c74315c1f4902158480c8cad979b2b9de842c"
+    },
+    {
+      "name": "end",
+      "address": "0x43f440",
+      "bytes": 51,
+      "source_sha256": "008316c81fedaec95042ce46dbe95801470effb23e2e16a626b203c8c76bc64f"
+    },
+    {
+      "name": "csv",
+      "address": "0x43f780",
+      "bytes": 191,
+      "source_sha256": "11b5a1810cc24d436aa3626411f66bb9d6d4f90872bd14b038301d5aa2c8c2d0"
+    },
+    {
+      "name": "lexer",
+      "address": "0x43f840",
+      "bytes": 880,
+      "source_sha256": "33f52989c4eb2642fa8bb82d54aabb2e841a7646dc97c23a29e7c5f3bc394d3d"
+    },
+    {
+      "name": "probe",
+      "address": "0x524810",
+      "bytes": 61,
+      "source_sha256": "f36f56e85a3b8f0b9f0aaa3f1a49f9bda1143c728ff69d6c27517e4f359a69b8"
+    },
+    {
+      "name": "recommend",
+      "address": "0x42f5d0",
+      "bytes": 2056,
+      "source_sha256": "2a293ba6ea20d590f371f5dab616b5c8bd8dc92fd716724ceba25389eae67c78"
+    }
+  ],
+  "CSV": {
+    "buffer_bytes": 1024,
+    "maximum_token_bytes": 1023,
+    "truncation": "truncate token but consume complete cell",
+    "empty_cells": true,
+    "quotes": "quotes may begin inside an unquoted cell; quoted/unquoted segments concatenate; doubled quote escapes literal quote",
+    "carriage_return": "unquoted CR discarded; quoted CR/LF retained",
+    "spaces": "preserved",
+    "comments": "literal # belongs to token; recommendation consumer skips comment row",
+    "newline": "allow0 at CR/LF returns empty without advancing; allow1 skips CR/LF; terminal EOF makes cursorNULL after returning final token",
+    "line_metadata": "CSV helper does not increment line count in tested skipped/quoted newline paths",
+    "cache": "wrapper saves prior cursor/line at context+418/+414 before CSV read",
+    "lifetime": "same-context borrowed token overwritten by next read; nested context does not overwrite parent token",
+    "precondition": "well-formed closed quotes, original unterminated-quote path not executed"
+  },
+  "sessions": {
+    "slot_bytes": 1116,
+    "usable_nested_depth": 15,
+    "begin": "line1, cached0, spaceMode1,CSVmode0,filename63+NUL",
+    "end": "restore prior slot; underflow fatal",
+    "overflow": "fatal before increment beyond15"
+  },
+  "whole_recommendation": {
+    "native_frame_bytes": 98392,
+    "actual_native_stack_probe": true,
+    "profiles": 8,
+    "pairs_per_profile": 19,
+    "source_freed_before_CFG": true,
+    "name_value_arguments_outside_freed_resource": true,
+    "parse_session_ended_before_CFG": true,
+    "flags_preserve_128_and_OR_archive1": true,
+    "profile_checksum": 239067564,
+    "optional_snd_restart_tested": true,
+    "malformed_header_missing_extra_cell_fatal_before_CFG": true
+  },
+  "remaining": "real Windows hardware collector4514d0 and profile-change/save451540/451640 before connected common/Windows reconstruction",
+  "limits": [
+    "Generic lexer path is forbidden; only actual wrapper CSV branch is executed",
+    "Unmatched quotes have no proven native safe EOF guard and are not executed; future port must retain a bounded input guard",
+    "Whole recommendation uses authored hardware globals, recording CFG executor/Cvar/profile-save leaves and malloc source path; not native hardware capture, real cfg/Cvar persistence or zone allocator acceptance",
+    "Native instructions and stack probe are not ASan instrumented; authored observers are",
+    "Fatal malformed-header/cell guards observed before free/CFG; harness frees its buffer after caught fatal error, which is not engine unwind acceptance",
+    "No production candidate change/activation, GUI/game or performance acceptance"
+  ]
+}

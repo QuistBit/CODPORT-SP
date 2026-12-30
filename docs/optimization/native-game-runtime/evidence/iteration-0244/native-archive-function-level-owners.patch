@@ -1,0 +1,43 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index 8d8612a7827e4dad578c43eb3a889eb78164b1b6..f4d14c49d584f5c2340087692076ca0547301bcf 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -32,7 +32,10 @@ static int stack_wait_archive_handles(GscRuntime *r,ArrayTaskHandleVisit visit,v
+ }
+ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *v) {
+     switch(v->kind) {
+-      case V_UNDEFINED:case V_NUMBER:case V_VECTOR:return 1;
++      case V_UNDEFINED:case V_NUMBER:case V_VECTOR:case V_LEVEL:return 1;
++      /* Program IR and level state already belong to this Runtime. Preserve
++       * the full committed function identity; no separate GC edge or heap. */
++      case V_FUNCTION:return function_identity_valid(r,&v->u.function);
+       case V_STRING:case V_LOCALIZED_STRING:
+         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
+       case V_ARRAY:
+diff --git a/src/game/cod1_gsc/gsc_vm_function_refs.inc b/src/game/cod1_gsc/gsc_vm_function_refs.inc
+index 5d1822768d5037296673eec5f5786b234bfd69b3..9881a50d9dc8725cb89a2e88a41e64bfa72a51a9 100644
+--- a/src/game/cod1_gsc/gsc_vm_function_refs.inc
++++ b/src/game/cod1_gsc/gsc_vm_function_refs.inc
+@@ -5,16 +5,18 @@ static int function_token_new(uint64_t *out) {
+     if(!out||serial==UINT64_MAX)return 0;
+     *out=++serial;return 1;
+ }
+-static int function_value_valid(const GscRuntime *r,const Value *value) {
+-    const FunctionIdentity *id;
+-    if(!r||!r->function_refs_enabled||!value||value->kind!=V_FUNCTION)return 0;
+-    id=&value->function;
++static int function_identity_valid(const GscRuntime *r,const FunctionIdentity *id) {
++    if(!r||!r->function_refs_enabled||!id)return 0;
+     return id->program&&id->program==r->program->function_program_token&&
+         id->runtime&&id->runtime==r->array_token&&
+         id->module>=0&&id->module<r->program->module_count&&
+         id->function>=0&&id->function<r->program->func_count&&
+         r->program->funcs[id->function].module==id->module;
+ }
++static int function_value_valid(const GscRuntime *r,const Value *value) {
++    return r&&r->function_refs_enabled&&value&&value->kind==V_FUNCTION&&
++        function_identity_valid(r,&value->function);
++}
+ static int function_reference(GscRuntime *r,const Expr *e,int line,Value *out) {
+     Value value;int module;
+     if(!r->function_refs_enabled||!e||e->kind!=E_FUNC_REF||!out)

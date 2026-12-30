@@ -1,0 +1,21 @@
+# E0120 — lazy ray candidate rejected after alternating measurements
+
+Iteration118, parent`a6f98dabfe63e655535a1a9bcc3d4c1319a447d2`. **Current accepted proposal remains E0119**, [29-file patch](../iteration-0117/proposed-game-firstthink.patch), source`71b903b097b768a31780f14d174265ad5494815f`. Active source`c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef` and user GAMEa605 unchanged. Do not apply [rejected30-file candidate](rejected-lazy-ray.patch), source`2419ee6d89d3fc544a2efe90787e4934ff1c7c3d`. [Candidate pins](candidate-inputs.json), [validation/decision](validation-summary.json), [48raw measurements](benchmark.json).
+
+Investigated native lazy ray calculation before factory Frame integration. Candidate creates84byte invariant geometry state and16byte current ray instead of508byte full plan; FirstThink computes a ray only when its trace is reached. Tag pair/ownership/scheduling/trace/fraction/restPitch semantics remain. Old C1TI14_Prepare body is unchanged and supplies the actual production control in the same executable.
+
+Initial per-ray full FNSAVE guard regressed the31ray pilot. An environment-only empty-stack path with full-save fallback for live stack/pending errors reduced but did not remove the repeated boundary cost. **Both approaches are rejected.** Numerical checks cover2976ray outputs (8authored scenes×4rounding×3precision×31), bitwise XYZ/pitch and CW/MXCSR restoration. Actual factory component162cases/config plain/ASan passes with the candidate. These do not establish complete raw-register/live-stack/pending-error equivalence or real paired GAME/ENGINE behavior. No candidate GAME rebuild/release: rejected before integration; prior accepted E0119 GAME compilation remains valid.
+
+Benchmark: Windows-2025Server-10.0.26100-SP0, Common KVM processor,4vCPUs, same x86 MSVC executable SHA`42ab87e2bdba633323386b7b78ae190a4da29f1b596399ab60bfd86955327112`/input/checksum. Four sequential A/B/B/A rounds per workload,8runs per variant,48runs total. CPU uses process user+kernel GetProcessTimes inside timed loops; wall uses QPC separately. Hypervisor steal is unknown; scheduler quantization and min/max are recorded. No concurrent component/build jobs during measurements. This is **geometry only**, not traces/owner/fullfirstthink/actors/server tick/original hardware.
+
+| Consumed rays | Iterations/run | Control CPU µs/op | Candidate CPU µs/op | CPU change | Wall control/candidate µs/op |
+|---|---|---|---|---|---|
+| 1 | 400000 | 5.566 | 0.625 | -88.8% | 5.708 / 0.660 |
+| 8 | 200000 | 5.625 | 2.617 | -53.5% | 5.707 / 2.648 |
+| 31 | 200000 | 5.820 | 8.867 | +52.3% | 5.941 / 9.093 |
+
+Peak working set is approximately5.95–5.97MB for both; raw peak/pagefile values are in JSON, not evidence of full-game memory gain. Candidate is much faster for early termination but materially slower at31rays. Actual campaign stop distribution and full owner impact are unknown. Therefore no assumed favorable workload, no transfer of component gains to server time: **keep E0119 accepted**. Source stayed isolated, so no production rollback/discard of unknown changes was needed. Frozen rejected files remain reproducible evidence only.
+
+Reproduce candidate in a separate parent-source copy plus rejected patch. Initialize x86 MSVC; compile [probe](lazy_ray_probe.c) with `/O2 /Ob1 /Oy- /MT /W3 /fp:precise /arch:SSE2 /I<source>/src/game` and link kernel32.lib. Run `probe.exe verify`, then [benchmark runner](run_lazy_ray_benchmark.py) with `--exe <probe.exe> --build-dir <fresh-directory>`. Correctness uses [factory fixture](factory_lazy_firstthink_test.c)/[runner](run_factory_lazy_firstthink.py), same arguments as E0119 with a fresh build directory. Source/compiler commands and owned process receipts are pinned in validation. No commercial assets are included.
+
+Next: actual factory Frame/paired production composition using accepted E0119, then independent bootstrap. Native lazy arithmetic requirement remains open; retry only with a materially different proven FP lifetime/batching design or new representative workload/source evidence that addresses measured regression. Do not repeat the same per-ray save variants, disable state preservation, or activate selector. No full Training/us_intro/Proton/performance acceptance or new user artifact.

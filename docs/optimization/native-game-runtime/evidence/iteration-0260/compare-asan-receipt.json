@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "asan": true,
+  "runner_sha256": "99cfbf8cb738eca33bfa4be560eccbba828bf67b0e839f389f9764602b099eda",
+  "fixture_sha256": "702c7479c2f64f059fa29b4af624f76894f9a3a1c62080347c7d6bbc90a75737",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "88b85339084a04564d775026ce24864d0577f108a12973a63a83519620d7a91e",
+  "factory_sha256": "d7786e892f7d7fc12a82e637870ec685f7c7bad7d4002aef9e9d8af3c78eb452",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan/",
+        "/fsanitize=address",
+        "/Zi",
+        "/DTEST_STRUCT_ARCHIVE",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0260\\struct_compare_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\session_bridge.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\archive.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 24.514689299976453,
+      "user_cpu_seconds": 56.484375,
+      "kernel_cpu_seconds": 1.0,
+      "cpu_seconds": 57.484375,
+      "peak_working_set_bytes": 112123904,
+      "peak_pagefile_bytes": 107401216,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\archive.exe",
+        "--candidate"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-t46is405",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.3777464998420328,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.328125,
+      "peak_working_set_bytes": 57929728,
+      "peak_pagefile_bytes": 341962752,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\run.stderr.log"
+    }
+  ],
+  "resources": [
+    {
+      "path": "animtrees/generic_human.atr",
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "animtrees/mg42.atr",
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    }
+  ],
+  "commercial_bytes_published": false,
+  "temporary_assets_removed": true,
+  "result": "COMPARE classic_parser_expression=PASS scalar_regression=PASS prior_Runtime_same_ID_refused=PASS\nCOMPARE leaf actual_structs=2 alias_distinct=PASS cross_namespace=PASS entity_epoch_generation=PASS malformed_foreign_token_operator_type_refusals=9\nSTRUCT selected=0 scenario=0 identity_alias=PASS field_GC_COW=PASS owner_token=PASS roots_released=PASS\nCOMPARE classic_parser_expression=PASS scalar_regression=PASS prior_Runtime_same_ID_refused=PASS\nCOMPARE leaf actual_structs=2 alias_distinct=PASS cross_namespace=PASS entity_epoch_generation=PASS malformed_foreign_token_operator_type_refusals=9\nSTRUCT selected=1 scenario=0 identity_alias=PASS field_GC_COW=PASS owner_token=PASS roots_released=PASS\nCOMPARE classic_parser_expression=PASS scalar_regression=PASS prior_Runtime_same_ID_refused=PASS\nCOMPARE leaf actual_structs=2 alias_distinct=PASS cross_namespace=PASS entity_epoch_generation=PASS malformed_foreign_token_operator_type_refusals=9\nSTRUCT selected=-1 scenario=0 identity_alias=PASS field_GC_COW=PASS owner_token=PASS roots_released=PASS\nPASS struct_compare Sessions=3\n",
+  "exe_sha256": "169ff86af9620367898fc6b7ce60bfa21b6ae82b345c2f08c0d31ebd54b9a96a",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\dependencies\\session_bridge.c.json",
+      "sha256": "ab50c63a8ea508c7a5dcf5d52b4b56f36ef3ba13b35437b1923036f4b2f3f52c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\compare-v3-asan\\dependencies\\struct_compare_test.c.json",
+      "sha256": "0642893cfba6adc870445f7469cf9a7e22a29dce2c8efc9e0320ee744d5a8cf4"
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "before": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "before_tools": "9e010f493cc7c59cb460b787ce3d5fddffbe8698",
+  "calls": [
+    {
+      "lines": [
+        98
+      ],
+      "path": "src/game/gsc_host/g_cod1_actor_active_prone.inc"
+    },
+    {
+      "lines": [
+        54
+      ],
+      "path": "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc"
+    },
+    {
+      "lines": [
+        415,
+        591
+      ],
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc"
+    },
+    {
+      "lines": [
+        137
+      ],
+      "path": "src/game/gsc_host/g_cod1_actor_immediate_host.inc"
+    }
+  ],
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "cumulative_game": [
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc",
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+    "src/qcommon/cod1_actor_aim_weight14.h"
+  ],
+  "files": {
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": {
+      "input": {
+        "bytes": 9340,
+        "sha256": "576248b46f7b64c121dd9818622ce020077307cec0caf9fd29b51fdfa23cf043"
+      },
+      "new_blob": "6df34b87239bbcdd5965855d0edc0813e246dbf4",
+      "old_blob": "51b05627bb62ab169a4571f62f273d2339ce05b3",
+      "origin": "ordinary-src/src/game/gsc_host/g_cod1_actor_active_prone.inc",
+      "result": {
+        "bytes": 9484,
+        "sha256": "2915c39cce65ca26d03d9199d21af353b534b01663b0ddaea5a9ddca755773a8"
+      }
+    },
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": {
+      "input": {
+        "bytes": 6306,
+        "sha256": "e13fb27fef69760374575a75443a0de79758c7f1a566da1258069ce74d836a96"
+      },
+      "new_blob": "83ce46fb2d17710864c01dbabbad56a3b3438b42",
+      "old_blob": "19598dd307e6a9b1d67d7be3c736a50992704749",
+      "origin": "ordinary-src/src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+      "result": {
+        "bytes": 6308,
+        "sha256": "f6f011f601332345f5e62351c3d3e2c5d5f389784651ac6c7fbe90c7414f569e"
+      }
+    },
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": {
+      "input": {
+        "bytes": 78605,
+        "sha256": "f3d464d934be22bb6ac11eb994d0d75b4112b3096ed10850c544962f23edf562"
+      },
+      "new_blob": "efd9e2ac38df18e4393ab2034713d2b7cc49eb04",
+      "old_blob": "70547cb8aec0cc0db44fbf80f3f46e55086dd20d",
+      "origin": "ordinary-src/src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "result": {
+        "bytes": 78431,
+        "sha256": "379a85b0c12699479ccb1379c0dd0d0072487e44dd4fe0bc27341f2b2275a856"
+      }
+    },
+    "src/game/gsc_host/g_cod1_actor_immediate_host.inc": {
+      "input": {
+        "bytes": 15197,
+        "sha256": "1750f63d6031ee8fa7f237010dcc5e78fe23671d8b0910fcf4d7f6f3e70b9abb"
+      },
+      "new_blob": "392d4735fc10168852fa8abeed1511627b8452f3",
+      "old_blob": "6c00f26887cd8d170c20f96a537d6926370993e8",
+      "origin": "ordinary-src/src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+      "result": {
+        "bytes": 15199,
+        "sha256": "2d6b87412ff6fb3dc73c494bd33a7325f9bf8422bdd9bb5608670d82db950c42"
+      }
+    },
+    "tools/tests/actor_setanim_transaction_test.c": {
+      "input": {
+        "bytes": 30755,
+        "sha256": "eb8886ece865e94cd26af4fb641eaa0c246a3347bf5515308604b65f31534d55"
+      },
+      "new_blob": "eedb5d8696699b8a49a9e545974a24d918df1c4f",
+      "old_blob": "ba760c456271a306fc8465362644349f0e75a4ba",
+      "origin": "ordinary-src/tools/tests/actor_setanim_transaction_test.c",
+      "result": {
+        "bytes": 31077,
+        "sha256": "ee9ed0d153ea11eb131248cd9b10527e603ea07faa360657e1dbfa78f498e24c"
+      }
+    },
+    "tools/tests/run_actor_look_phase_test.py": {
+      "input": {
+        "bytes": 7649,
+        "sha256": "001fd02688ddaa005118a1e2e9a42c9803993d15f980054844b634c6d2230e63"
+      },
+      "new_blob": "d66a5abc30af1cf40b82e7e86502fb56a04265ad",
+      "old_blob": "9c8652d2b5902af8e35aeedd5fa3b9e39d41b306",
+      "origin": "ordinary-src/tools/tests/run_actor_look_phase_test.py",
+      "result": {
+        "bytes": 8335,
+        "sha256": "44f60bb6882a14cb3d8f76476dafbb15f60ca228b65d7a9106009edb2b905b25"
+      }
+    },
+    "tools/tests/run_actor_setanim_transaction_test.py": {
+      "input": {
+        "bytes": 17723,
+        "sha256": "4d26e5f5015b98dcb52f6c0d823de8c4fd1a3766fabfaa825d548d4bb1ed112d"
+      },
+      "new_blob": "f040d64ed4c599392055a5b7f464e8b8f1d140af",
+      "old_blob": "3c49387b15015378593f8d161c2a060e6a8f827c",
+      "origin": "ordinary-src/tools/tests/run_actor_setanim_transaction_test.py",
+      "result": {
+        "bytes": 18783,
+        "sha256": "f6174c8bbd5efd3f65853cee8ae01a3b6dc2c07ddd00401edf47735c9272a17e"
+      }
+    }
+  },
+  "game": {
+    "bytes": 134520,
+    "sha256": "ce3f4382aa4bc9c503fb22bf55344bfacae04dd2cfd2fb1526e16e2014c8f721"
+  },
+  "hunks": {
+    "E0333": [
+      {
+        "after": 9,
+        "before": 7,
+        "effective": 93,
+        "file": "src/game/gsc_host/g_cod1_actor_active_prone.inc",
+        "original": 93
+      },
+      {
+        "after": 7,
+        "before": 7,
+        "effective": 52,
+        "file": "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+        "original": 46
+      },
+      {
+        "after": 14,
+        "before": 16,
+        "effective": 414,
+        "file": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+        "original": 414
+      },
+      {
+        "after": 13,
+        "before": 13,
+        "effective": 484,
+        "file": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+        "original": 484
+      },
+      {
+        "after": 7,
+        "before": 7,
+        "effective": 591,
+        "file": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+        "original": 591
+      },
+      {
+        "after": 7,
+        "before": 7,
+        "effective": 135,
+        "file": "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+        "original": 135
+      }
+    ],
+    "x61": [
+      {
+        "after": 8,
+        "before": 8,
+        "effective": 182,
+        "file": "tools/tests/actor_setanim_transaction_test.c",
+        "original": 182
+      },
+      {
+        "after": 18,
+        "before": 6,
+        "effective": 26,
+        "file": "tools/tests/run_actor_look_phase_test.py",
+        "original": 26
+      },
+      {
+        "after": 6,
+        "before": 10,
+        "effective": 39,
+        "file": "tools/tests/run_actor_look_phase_test.py",
+        "original": 39
+      }
+    ],
+    "x63": [
+      {
+        "after": 12,
+        "before": 6,
+        "effective": 177,
+        "file": "tools/tests/actor_setanim_transaction_test.c",
+        "original": 177
+      },
+      {
+        "after": 7,
+        "before": 7,
+        "effective": 19,
+        "file": "tools/tests/run_actor_setanim_transaction_test.py",
+        "original": 19
+      },
+      {
+        "after": 20,
+        "before": 6,
+        "effective": 129,
+        "file": "tools/tests/run_actor_setanim_transaction_test.py",
+        "original": 129
+      },
+      {
+        "after": 7,
+        "before": 6,
+        "effective": 144,
+        "file": "tools/tests/run_actor_setanim_transaction_test.py",
+        "original": 144
+      },
+      {
+        "after": 7,
+        "before": 7,
+        "effective": 209,
+        "file": "tools/tests/run_actor_setanim_transaction_test.py",
+        "original": 209
+      }
+    ]
+  },
+  "parent": "21261380a0a5f9ffd073d6816bad47887ae8cafd",
+  "previous_game": {
+    "bytes": 4079104,
+    "sha256": "9b3f3172f45151c90dec829669f39669baf1611a4fcafaa25cfd38947b88aa26"
+  },
+  "source_count": 1870,
+  "source_sha256": {
+    "bytes": 237442,
+    "sha256": "6fef1d1ee5c0202bb5aab59ea9612e524b645e621a10896ed4f2bc90f9548049"
+  },
+  "src_tree": "9d66bea94e061e91efea75827a624a7f76b5706e",
+  "stage": {
+    "bytes": 65244,
+    "sha256": "7f9c6b730bcb03c758fb15c136a4706fa55e88d2149c85d9396849336451d61c"
+  },
+  "staged_files": 495,
+  "test_fixture": "de6c0821fdacd085a22673bf9bb2a622c5504eef379fa45fa1b52229c19fc926",
+  "tools_tree": "e2aeb4adb7c33cf432dc95191586918807836693"
+}

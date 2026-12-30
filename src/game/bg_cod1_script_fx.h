@@ -128,15 +128,20 @@ static CF_INLINE int CF_DecodeMetadata(const char *text, uint64_t *out) {
     return 1;
 }
 /* Explicit virtual-path subset. Raw accepted spelling remains the identity.
- * The client may canonicalize it to an fx/ VFS path ending in .efx for registration. */
-static CF_INLINE int CF_ValidateName(const char *name) {
+ * Some stock scripts pad an explicit .efx suffix with ASCII spaces. Only
+ * the VFS lookup drops that padding. GAME and CGAME keep the raw bytes for
+ * configstrings, duplicate detection and ownership of the published index. */
+static CF_INLINE int CF_ScriptPath(const char *name, char *path, size_t capacity) {
     char canonical[COD1_SCRIPT_FX_NAME_CAPACITY];
-    size_t n, i, start, component, extension = 0, expanded;
+    size_t n, raw, i, start, component, extension = 0, expanded;
     unsigned char c;
     if (!name) return 0;
     for (n = 0; n <= COD1_SCRIPT_FX_NAME_LIMIT; ++n)
         if (!name[n]) break;
     if (!n || n > COD1_SCRIPT_FX_NAME_LIMIT) return 0;
+    raw = n;
+    while (n && name[n-1] == ' ') --n;
+    if (!n) return 0;
     for (i = 0; i < n; ++i) {
         c = (unsigned char)name[i];
         if (!((c>='a' && c<='z') || (c>='A' && c<='Z') ||
@@ -158,10 +163,19 @@ static CF_INLINE int CF_ValidateName(const char *name) {
             memcmp(canonical+i, ".efx", 4)) return 0;
         extension = 1;
     }
-    if (extension && component == 4) return 0;
+    if ((extension && component == 4) || (n != raw && !extension)) return 0;
     expanded = n + (n>=3 && !memcmp(canonical,"fx/",3) ? 0 : 3) +
         (extension ? 0 : 4);
-    return expanded < COD1_SCRIPT_FX_NAME_CAPACITY;
+    if (expanded >= COD1_SCRIPT_FX_NAME_CAPACITY) return 0;
+    if (path) {
+        if (capacity <= n) return 0;
+        memcpy(path, name, n);
+        path[n] = 0;
+    }
+    return 1;
+}
+static CF_INLINE int CF_ValidateName(const char *name) {
+    return CF_ScriptPath(name, NULL, 0);
 }
 static CF_INLINE int CF_EncodeResource(char *out, size_t capacity,
     uint64_t epoch, int index, const char *name) {

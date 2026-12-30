@@ -1,0 +1,34 @@
+diff --git a/src/game/gsc_host/g_cod1_actor_look_host.inc b/src/game/gsc_host/g_cod1_actor_look_host.inc
+index 822edcf..c00d103 100644
+--- a/src/game/gsc_host/g_cod1_actor_look_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_look_host.inc
+@@ -159,8 +159,19 @@ const GscActorLookHost*G_Cod1ActorLookHost(void){cod1ActorLookFacade.user=NULL;c
+  * changes no old spatial policy and never returns a bind-eye fallback. */
+ typedef struct {cod1ActorRecord_t actor;gentity_t body;} C1ALEyeSnapshot;
+ static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}
++/* Preserve the World adapter's range and caller FP state while reading
++ * the translation consumed by GETEYE. All matrix entries share that gate. */
++static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){
++ unsigned i;
++ for(i=0;i<16;i++){
++  uint32_t bits;
++  memcpy(&bits,matrix+i,sizeof(bits));
++  if((bits&UINT32_C(0x7fffffff))>UINT32_C(0x49742400))return 0;
++ }
++ memcpy(origin,matrix+12,12);return 1;
++}
+ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){
+- GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float angles[3];int ok=0;(void)unused;
++ GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;
+  if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}
+  if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
+  q=*input;
+@@ -185,7 +196,7 @@ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpa
+  cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);
+  if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;
+  memset(&reply,0,sizeof(reply));
+- if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagWorld(&c,"TAG_EYE",reply.vector,angles)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
++ if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,"TAG_EYE",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
+  if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;
+  reply.kind=GSC_SPATIAL_RESULT_VECTOR;
+  if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;

@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "experiment": "E0045",
+  "iteration": "0043",
+  "status": "source-clear-pending-native-validation",
+  "source_parent": "36b87b1aae11124c17909a903f05f91da68b670b",
+  "control_src_tree": "e370a91fbdd0a1867ff5d4a0568aaa389c631a68",
+  "candidate_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "production_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_campaign_config47.h",
+      "bytes": 1699,
+      "sha256": "fae2faf97a7b4b8fec2a67355a54fc4c295c43dc19bb89e7cd1fa4c59adaf8bb",
+      "file": "src/game/gsc_host/g_cod1_campaign_config47.h",
+      "git_blob": "25e0ea3aebf41b3ce2886d2ebc65a72e8090191f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_declaration_namespace.inc",
+      "bytes": 5399,
+      "sha256": "bfe349d54d756b080f326bf9369085413434506e35ae18fab5fa155092bf6498",
+      "file": "src/game/gsc_host/g_cod1_declaration_namespace.inc",
+      "git_blob": "4a1927b392f717035b06c953a214fc29450ad393"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_declaration_trees.h",
+      "bytes": 1466,
+      "sha256": "1c96d5c7b54118a1699b850c7da140d38c4a1477fc5104d823d45f1d132c9f35",
+      "file": "src/game/gsc_host/g_cod1_declaration_trees.h",
+      "git_blob": "ec6b38b4cc62fa017e599121b8e3415d791e473b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_early_program_handoff.inc",
+      "bytes": 7519,
+      "sha256": "23a329bf62cce44ae9572c575461e8318da3a0a98e88af954f101deb9ae174eb",
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "git_blob": "2a9aba1070e29063df64fcda3199e34f40e7ef63"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 193223,
+      "sha256": "d2793daa2b1da257ed1ac2a6bf86cb540275eea71e74127891067e6fbe7dc30c",
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "git_blob": "8f501b89a64ea3dc685330f78a74163b514f4a89"
+    }
+  ],
+  "independent_byte_proofs": {
+    "only_five_authorized_Game_paths": [
+      "src/game/gsc_host/g_cod1_campaign_config47.h",
+      "src/game/gsc_host/g_cod1_declaration_namespace.inc",
+      "src/game/gsc_host/g_cod1_declaration_trees.h",
+      "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "src/game/gsc_host/g_cod1_gsc_test.c"
+    ],
+    "inverse_all_recorded_edits_restores_parent_entire_files": [
+      "src/game/gsc_host/g_cod1_campaign_config47.h",
+      "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "src/game/gsc_host/g_cod1_gsc_test.c"
+    ],
+    "old_gscEarlyKeys_array_exact_unchanged": true,
+    "old_capture_key_count": 25,
+    "old_MAX_CVAR_VALUE_STRING_rows_and_path_declaration_unchanged": true,
+    "old_key_ID_order_unchanged_new_private_key_appended": true,
+    "MapOwnedKey_classification_unchanged": true,
+    "core_VM_Actor_Save_Load_bodies_unmodified": true,
+    "R129_selection_condition_unchanged_marker_only": true
+  },
+  "parser_review": {
+    "maximum_canonical_bytes": 511,
+    "raw_capacity": 514,
+    "capacity_includes_NUL": true,
+    "rules": "0 disabled or1..8 unique nonempty names, each1..63 bytes from [a-z0-9_], including first character; no slash/dot/space/uppercase",
+    "atomicity": "Local zeroed GscMapAnimationNames; only final successful assignment publishes. Invalid input or raw/output overlap leaves caller output untouched.",
+    "bound": "Scan short-circuits at caller capacity or after512 nonzero bytes; full511+NUL fits. Any512+ prefix rejects, including longer engine strings truncated into514 buffer.",
+    "path": "Validated copied names before any filesystem operation;96-byte path holds animtrees/ +63 +.atr +NUL."
+  },
+  "configuration_review": {
+    "registration": "One new g_cod1GscDeclarationTrees default empty, NULL vmCvar; raw string gateway preserves511-length values without Cvar_Update 255-byte limitation.",
+    "capture": "Separate514-byte field appended after old25-key values/path. Old rows remain256 bytes and retain their relative trap order; new read follows them.",
+    "current": "Live raw read compared to original captured string under real early owner; empty-to-nonempty or any other change invalidates the early lifetime.",
+    "phase": "Nonempty rejects outside genuine early mode43 before any constructor. Producer runs immediately after dynamic factory and before root/map bundle; empty installs no namespace.",
+    "lifetime": "Namespace receives existing {actual entity epoch,GscCampaignProgramCurrent}. It follows real prepass/config before BSP, prepared-unconsumed BSP phase, then prepared+consumed+ready map after bootstrap; no fabricated Actor/world certificate."
+  },
+  "VFS_and_cleanup_review": {
+    "scope": "Captured Session/id, epoch/early receipt, current fn/user, time/entity count and actual early phase checked around each trap, selector and new log callback.",
+    "resource": "Exact validated animtrees path, 1..131072 bytes, actual full ReadCount; caller-owned stages only until core copies/parses before its first callback.",
+    "cleanup": "Acquired file closes even on retirement; every allocated stage frees on all exits. Post-cleanup logs use only copied names/sizes/hashes, never freed payload.",
+    "separate_grants": "No root-map/arithmetic/pose/length/developer/quoted strings/Actor/provider grant; R129 real decoded bank remains separate.",
+    "no_additional_ATR_seals_or_persistent_raw_bank": true
+  },
+  "cost_and_acceptance_limits": {
+    "new_raw_payload_bytes": 514,
+    "affected_existing_snapshots": [
+      "GscCampaignProgramSeal.early[sizeof(gscTestEarlyProgram)]",
+      "GscFloat32SelectionSeal.early[sizeof(gscTestEarlyProgram)]"
+    ],
+    "padding": "Actual struct growth may exceed514 due alignment; do not state a measured ABI size without compiled evidence.",
+    "default_cost": "Additional raw setting reads/current comparisons and expanded snapshots exist even with captured empty selection. Default installs no namespace/VFS intake; it is not byte-identical zero-cost configuration processing.",
+    "native_jobs_by_reviewer": 0,
+    "actual_ENGINE_intake_proof": "Pending genuine ENGINE/GameInit/prepass/Steam resources; pure parser checks or diagnostic namespace providers do not supply Game readiness.",
+    "speed_or_full_tick_or_Actor_start_acceptance": false
+  }
+}

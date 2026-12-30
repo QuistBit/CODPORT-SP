@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "experiment": "E0112",
+  "status": "STATIC_PINS_PASS",
+  "GAME_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "ENGINE_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "non_actor_prepare_call_sites": [
+    "0x20022688",
+    "0x200226d3"
+  ],
+  "controller1": "0x20022dc0",
+  "tag_literals": {
+    "0x2009554c": "tag_aim",
+    "0x20095260": "tag_butt",
+    "0x20095240": "tag_aim_animated",
+    "0x200901d8": "tag_flash"
+  },
+  "controller_translation": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "dispatch_slots": {
+    "0x78": "0x44af89",
+    "0x7c": "0x44afd4",
+    "0x7d": "0x44afed",
+    "0x7e": "0x44afff",
+    "0x83": "0x44b059",
+    "0x84": "0x44b068",
+    "0x8b": "0x44b107",
+    "0x8d": "0x44b12a"
+  },
+  "spans": {
+    "GAME-firstthink": {
+      "start": "0x20022630",
+      "end_exclusive": "0x20022959",
+      "sha256": "1bf1bca30573db1eba4efafb0813b874c44dc6bc371d9b3eb104174b7d6908c1"
+    },
+    "GAME-prepare": {
+      "start": "0x20045a90",
+      "end_exclusive": "0x20045b03",
+      "sha256": "e00379661b03cb818cb5833b4c9446cdffff9d626ce1531d60d5949929940c36"
+    },
+    "GAME-controller1": {
+      "start": "0x20022dc0",
+      "end_exclusive": "0x20022ee0",
+      "sha256": "7090e01155833dcb3da45a379014efd93af46b1c8ca3e5aeada56c3ece1bdb6e"
+    },
+    "GAME-writer": {
+      "start": "0x200457e0",
+      "end_exclusive": "0x2004590c",
+      "sha256": "8739bf651468dafb57ee285f16a4285679dbd72cec553be50ac46117c924bd78"
+    },
+    "ENGINE-mask-gate": {
+      "start": "0x449ff0",
+      "end_exclusive": "0x44a047",
+      "sha256": "6cc2b130859ec851011de7e85cce93b81853661ef202f82cbd34b262c4736274"
+    },
+    "ENGINE-local-base": {
+      "start": "0x449f50",
+      "end_exclusive": "0x449f88",
+      "sha256": "f85838e88ead44ce0bacd0c97c14f32ff1e0b6387ee32914f2dd475b04cc4c2e"
+    },
+    "ENGINE-matrix-base": {
+      "start": "0x449ec0",
+      "end_exclusive": "0x449ef8",
+      "sha256": "4023770c779de309c26118e28202fe627a8a8c1ddc741bb3e1610fedc51ec6fd"
+    }
+  },
+  "runtime_test": false,
+  "numerical_equivalence": false,
+  "current_pose_provider_implemented": false
+}

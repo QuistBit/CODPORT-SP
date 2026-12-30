@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "iteration": 195,
+  "experiment": "E0197",
+  "qualification": "BOUNDED ORIGINAL RATE/PROVIDER CVAR STARTUP LATCH AND ACTUAL COMMAND/ARCHIVE CONSUMERS",
+  "registration": "S_Cod1SoundMenuInit now owns legacy registration and original mss_khz44 flags33. Provider retains original default string, gains archive+latch33. ui_mss values are never read by startup.",
+  "compatibility": "Read metadata before Cvar_Get can consume USER_CREATED or latch. Only absent native key plus explicit pre-startup user-created legacy value migrates; native presence (including empty/unsupported/flagless) wins. Original reset44 survives; native is authoritative after first initialization. Legacy key mirrors requested native spelling, actual Win32 rate block performs original fallback.",
+  "api": "Cvar_Flags returns -1 absent and0 for a registered flagless Cvar, never creates/applies latch or copies value. Existing cached integer/current-getter implementation remains unchanged. ENGINE API only in dedicated current cvar_metadata.h included by producer/caller; historical C1NR qcommon.h snapshot stays unchanged. No VM/module ABI change. Separate review patch requires paired actual consumer for activation.",
+  "latch": "Actual normal protected setter/setfromcvar stages pending value; active rate/provider unchanged until actual CL_Snd_Restart_f runs shutdown ->S_Init ->vid restart. Actual Cvar_Get promotes pending value, clear-before-force prefix matches static original431B29..431B4C. Original complete setter/archiver not executed here.",
+  "archive": "Actual native Cvar_WriteVariables writes pending original value, not stale mirror, and actual registered seta reload survives fresh Cvar owner state. Reset retains original default. Actual UI VM and filesystem restart remain pending.",
+  "bounds": "Actual empty set input exposed strlen(argv+1) global overread and character/separator undercount. One-parenthesis repair uses strlen(argv)+1 within existing whole-argument clipping budget; empty and near-limit cases pass ASan.",
+  "proof": {
+    "component_groups_per_mode": 20,
+    "plain": true,
+    "host_asan": true,
+    "actual_original_bootstrap_consumer": true,
+    "full_dependency_records": 165
+  },
+  "limits": [
+    "Four-file OFF/HOLD shared review patch, plus separately reviewable2file ENGINE Cvar metadata API patch and paired actual sound consumer/command-bound patch; active E0185 source and user archives unchanged",
+    "Original mss_khz44/archive+latch and provider default/archive+latch now have actual startup/rate/provider consumers. Migration of pre-startup USER_CREATED legacy s_khz only when native key was absent is an explicit port compatibility extension, not original behavior",
+    "Actual native cvar.c/S_Init/S_Shutdown/CL_Snd_Restart_f/Win32 integer-rate fragments and registered set/seta/setfromcvar/reset/archive code execute. Pinned original ENGINE bootstrap reads actual native44byte cvar record. Device/critical/argv/FS-write/heap/vid-restart outer boundaries are authored",
+    "SNDDMA leaf validates selected rate then returns unavailable; successful device initialization, actual UI script/layout/VM, config filesystem paths/whole-session restart/archive and original full Cvar implementation equivalence are not accepted. Native archive/clear/reload component is proved, not full P9",
+    "HostASan covers linked native Cvar/init/command fragments and owned strings, not relocated original code/prebuilt DLLs/full game. Empty-string global-buffer overread found in genuine Cvar_Set_f was repaired; no padding/input avoidance/check disabling",
+    "Native source/DSP/voice/mixed output unchanged. Prior pipeline has an overinclusive unused menu manifest entry; actual unchanged consumer inputs verified separately, new startup covered directly. Existing Cvar read-cache/owner bodies unchanged except explicit flag query/command budget",
+    "mss_bits/stereo and mono software-driver/source/DSP/final-copy format remain unimplemented; do not register unused settings or treat unfiltered mono wet helper as dry filtered mono",
+    "C4A2 real hardware timing/selected-size owner remains blocked by six E0196failed MSS opens; not repeated. No first-paint or invented fixed quantum",
+    "Full sound/profile/bootstrap/device/save/campaign and original whole Cvar/menu/archive compatibility still pending",
+    "No original commercial assets/tables/code/credentials published; no speed/full tick/Training acceptance"
+  ]
+}

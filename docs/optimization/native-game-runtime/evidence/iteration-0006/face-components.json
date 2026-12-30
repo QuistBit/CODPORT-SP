@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "started_utc": "2026-12-02T18:17:29.845159+00:00",
+  "source_sha": "f8bd0f5dad02f1305eebc2e66f09c96a1e8b653e",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0006/\n?? tools/tests/actor_face_owner_test.c\n?? tools/tests/benchmark_actor_face_owner.py\n?? tools/tests/run_actor_face_owner_test.py",
+  "source_diff_sha256": "2389580a7a89b6e46007d8873b26dac07bcd4c046c56fd11763378a8bbf55711",
+  "source_diff_scope": "tracked changes under src and tools/tests",
+  "driver_sha256": "3f6a17f0f27e2c36fbbafea7980754481cebca2783e80f8574f2f49041a05f61",
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+    "compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+    "target": "x86",
+    "msvc_version": "14.52.37025",
+    "windows_sdk": "10.0.26100.0\\"
+  },
+  "rounds": 4,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_face_owner_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 1.8351256999885663,
+      "user_cpu_seconds": 2.375,
+      "kernel_cpu_seconds": 0.296875,
+      "cpu_seconds": 2.671875,
+      "peak_working_set_bytes": 42401792,
+      "peak_pagefile_bytes": 37998592,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\compile.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 0.11374940001405776,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 14278656,
+      "peak_pagefile_bytes": 10543104,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\run-01.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 0.07042670005466789,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 13852672,
+      "peak_pagefile_bytes": 10485760,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\run-02.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 0.07202089997008443,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 13852672,
+      "peak_pagefile_bytes": 10481664,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\run-03.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 0.07679520000237972,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 13856768,
+      "peak_pagefile_bytes": 10493952,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\run-04.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    }
+  ],
+  "binaries": [
+    {
+      "suite": "actor-face-owner",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe",
+      "sha256": "9b91c408c18afea32f8cab19d14f7de02a0e3d217712bb83fc570b103908f020",
+      "sources": [
+        {
+          "path": "tools\\tests\\actor_face_owner_test.c",
+          "sha256": "b4413ee2ea53637536c6026a4b68fcff346bef8a1841acb0b20ef2f0295b0d01"
+        },
+        {
+          "path": "tools\\tests\\run_actor_face_owner_test.py",
+          "sha256": "310204a033793657f4bf391637a91e579e7ec2b692fe252100529b92b01b006d"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "b9ff398f746008be475cb431e9a1195c1dd2e0a6ca2cdc3164c6df73e870df7a"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "8ee07b417ba6cc01a0655e6f8b22070877c923b891c6b8925895294c17057d6a"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        }
+      ]
+    }
+  ],
+  "measurement_scope": "direct child process, including initialization and all checks",
+  "limitations": [
+    "Component runs do not execute a complete GAME server tick.",
+    "Compiler/linker descendants are excluded from compile CPU accounting.",
+    "GSC control/stack are existing executors on the same source revision.",
+    "VPS scheduling can increase wall time without increasing process CPU."
+  ],
+  "finished_utc": "2026-12-02T18:17:33.029109+00:00"
+}

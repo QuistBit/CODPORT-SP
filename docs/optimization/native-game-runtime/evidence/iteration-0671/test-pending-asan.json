@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "src/game/gsc_host/g_cod1_actor_registry.inc": "2dff2ec2efe7ef2641947df6c337b5e5259054d4600b0f969cdc4cebb8f2c707",
+    "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": "b192f960447399b5cc467a773f27c3c216b9eafadf7b072e639c27b99638627b",
+    "src/game/g_cod1_actor.h": "36c788ab76d51aa3ea4906ce54014ba8f3147422ee82a046ae81aee145b7ad1d",
+    "tools/tests/actor_scripted_pending_test.c": "82eecff784572610ce304b3b25b9100bae29cc2e1e76107fd92711519d5c3901",
+    "src/game/g_cod1_actor_scripted_prefix.h": "022d7d940053555781abb542e50f0b44d37fbfc7d03585c103aa5207e6b4db14",
+    "src/game/g_cod1_actor_critical_core.h": "3869e69111ea7078b34f24334ef076da961f9bc8b9d2a77f2a1071478b0cd3f7",
+    "src/game/g_cod1_actor_scripted_queue_core.h": "add177b460ed6d0b4f69e6e8fa47a400d185fd1ce1a4f4baff6887b48a8ff4ae"
+  },
+  "asan": true,
+  "result": "ACTOR_PENDING repeated=64 rejected=42 consumed_replace=1"
+}

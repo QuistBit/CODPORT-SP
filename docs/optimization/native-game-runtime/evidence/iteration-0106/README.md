@@ -1,0 +1,32 @@
+# E0108 — final callback fence for turret model ownership
+
+Iteration106; parent `c2c771a8fc19f216f08bf59054ce8418545bf713`, active source `c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef` unchanged. Current [12-file proposal](proposed-registration-owner.patch), **NOT_APPLIED**, source tree `52f880233a54000544c9f153b5a842f2ea3d30c5` supersedes E0106 for continuation. [Validation](validation-summary.json) · [source/call graph/purity proof](source-readback.json) · [pins](proposal-inputs.json).
+
+The E0106 map ItemCurrent invokes map/module/resource owners. The model operation previously compared its copied row/entity **before** that callback and then ran a pure Body which does not check serial/program/linkcount. One control case executes the actual map journal/current path and reproduces acceptance of a serial replacement from its final CAR callback. A positive callback return alone does not certify the copied row.
+
+Actual ModelCurrent now runs ModelRegistrationRead and ItemCurrent before final checks. It captures the actual model-registration scope, takes a callback-free Session snapshot after the last external callback, and checks the shared pure phase predicate, full scope/selection/legacy initialization, copied row/entity/scene and pure OperationBody. Snapshot closure (active-thread pointer lookup and stats copies included) was inspected and pinned as read-only/no callbacks. The original model phase tail is exactly retained after replacing local view dot access by pointer access. Independent initialization does not inherit the legacy flag; late reads do not reopen the window; unrelated entity changes remain outside this row's authority.
+
+Only two source files differ from E0106: map_items factors the existing phase predicate, turret_factory_model moves and completes final fencing. Factory row/Prepare/precache migration is still the next separate part; Body/Prepare/finish/tickets/frame code, shared ABI and constructor selector are unchanged. Public signatures and active production source remain unchanged.
+
+Source qualification of the **existing selected factory**: host selection stores callbacks, actual StartPrepared performs map Begin/adoption and model Begin, then EnterVm and SessionStart. Session publishes RUNNING/origin/last/logical0 before configured VM entry; VM spawnTurret reaches Session prepare only under session_player_current busy RUNNING. Prepared grenade execution is item lifecycle, not this factory. Thus this existing synchronous constructor follows journal adoption; no separate earlier owner is required for it. This is a pinned call graph, not an independent campaign selector, an original runtime trace or a grant to enable the factory for the declaration bootstrap.
+
+Final control1 reproduces the defect. **35addressed +195existing lifecycle cases per plain/MSVC-x86-ASan configuration =460candidate PASS.** New cases execute actual empty journal initialization, binding, dynamic weapon publication, ItemCurrent and model scope/Current/Body. Session/map/module/CAR metadata/resource traps and entity/row bytes are authored boundaries, not a genuine constructor/pose. Legacy/late controls, serial/program/linkcount replacement, cancellation/scope/phase/resource/Session faults and preservation of callback writes pass. Existing195case actual setter lifecycle regression retains its documented authored item/resource leaves, and verifies replacement/reset/link/cleanup/reused slot including negative build/no-ticket behavior. Original13/model math, unchanged122map adapter and E0107 legacy compatibility receipts are reused, not rerun.
+
+Final standard MSVC x86 GAME: **PASS**, 63.787s wall,60actual dependency records/12source snapshots/48affected TUs/exports dllEntry+vmMain/noC4013. Prototype4069376B SHA`6ad549a8fe5529ffa2a6fe6e77a6e0e1669a1ad9d8b0d8aec1f03f68753e12a3`. Whole GAME notASan; ENGINE/CGAME/UI not rebuilt, version2runtime/independent factory/current pose/fullTraining/us_intro/Proton not accepted. Earlier29case builds were superseded when final Session phase validation was factored into the shared predicate; all changed components/regressions and GAME were then rebuilt. A private evidence collector initially used an int-only fragment parser for a struct-return function; corrected bounded source extraction/pins only, no production/test relaxation.
+
+Reproduce on a separate fresh current checkout/copy; initialize MSVC x86. Original commercial assets are unnecessary for these authored-boundary components:
+
+```powershell
+git apply --check docs/optimization/native-game-runtime/evidence/iteration-0106/proposed-registration-owner.patch
+git apply docs/optimization/native-game-runtime/evidence/iteration-0106/proposed-registration-owner.patch
+python docs/optimization/native-game-runtime/evidence/iteration-0106/run_model_owner_fence.py --proposal-root C:\path\proposal-copy --build-dir build/native-game-runtime/repro-e108-plain
+python docs/optimization/native-game-runtime/evidence/iteration-0106/run_model_owner_fence.py --proposal-root C:\path\proposal-copy --build-dir build/native-game-runtime/repro-e108-asan --asan
+python docs/optimization/native-game-runtime/evidence/iteration-0106/run_model_lifecycle_regression.py --proposal-root C:\path\proposal-copy --build-dir build/native-game-runtime/repro-e108-lifecycle
+python docs/optimization/native-game-runtime/evidence/iteration-0106/run_model_lifecycle_regression.py --proposal-root C:\path\proposal-copy --build-dir build/native-game-runtime/repro-e108-lifecycle-asan --asan
+$env:CODPORT_PROPOSAL_ROOT='C:\path\proposal-copy'
+python docs/optimization/native-game-runtime/evidence/iteration-0101/build_proposal_game.py --output C:\private\e108-game
+```
+
+Optional original-code control: reconstruct E0106 in another copy and add `--control-current C:\path\e106\src\game\gsc_host\g_cod1_turret_factory_model.inc` to the new component, with a fresh build directory. It expects one reproduced acceptance, not candidate success.
+
+No game launch or performance A/B: correctness boundary, sufficient components and unchanged legacy route. CPU/wall/memory records are functional compile/test bookkeeping, not fullSV or hardwareFPS. Original GSC/resources/Master/Pathfinder/client/renderer and50ms/20Hz unchanged. User archive/downloads unchanged. Technical106/count42/fullattempt69/passnull/frontier86. Next `NGR-0117B4T2B2B2B2R`: capture actual journal owner in factory row/Prepare/precache and preserve these final callback fences.

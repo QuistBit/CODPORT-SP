@@ -1,0 +1,1077 @@
+{
+  "schema": 1,
+  "iteration": 217,
+  "experiment": "E0219",
+  "parent": "125a04fd3e3fb87d76990cb486a46b3a0ba37f33",
+  "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
+  "source_unchanged": "79991b77caad96c7e8fee48d73e122eca62f3bef",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "game_folder_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "active_production_changed": false,
+  "proposal_changed": false,
+  "proposal": {
+    "parent": "9b9490b3107c0bdbdd7067c4805ebefc6168dd82",
+    "previous_candidate": "34028afad7c0ee9b5bbdaad67ebb8f0526487412",
+    "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
+    "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_recommended_config.inc",
+        "sha256": "b8bb1154206644855642150667b2a46c0d1b54a4750b56f0e3a92547c4b48a8f",
+        "git_blob": "c14052338af50108272b36152734fb8707568530"
+      },
+      {
+        "path": "src/qcommon/cod1_recommended_hardware.h",
+        "sha256": "afd587dea271a8f3ab40f22b0715a020a81a37249cfa80a9bfc97cb8543e189a",
+        "git_blob": "0100ce7e24eb05e8f6a4d92128ded6b291032070"
+      },
+      {
+        "path": "src/qcommon/cod1_startup_safe_mode.h",
+        "sha256": "78b8c8c20dbe9dde8b1452a05e519d8671ec95bce1cdda1765997cef8930c561",
+        "git_blob": "781eb6852c3293a56d8b6aa21bd3c9cfa3049b20"
+      },
+      {
+        "path": "src/qcommon/cod1_user_config_owner.h",
+        "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e",
+        "git_blob": "2950f662478524691a4af627322185cc833e5b9c"
+      },
+      {
+        "path": "src/qcommon/common.c",
+        "sha256": "724673a95d462a40fabd2dcadd907f5e0b1fed07ad45ff6b47ec66b801abdfa1",
+        "git_blob": "afadede0222fbc706c3243c561ca5dccef687d59"
+      },
+      {
+        "path": "src/qcommon/cvar.c",
+        "sha256": "213c3df0777d92b73bff73a00eabf7f601162874ab9ef1f805b88ef13d7691a9",
+        "git_blob": "38f44f102be80b64e85513bae3f93569b75b343e"
+      },
+      {
+        "path": "src/qcommon/files.c",
+        "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2",
+        "git_blob": "27105aab88791a07b3e06d188f185a9c22f15f04"
+      },
+      {
+        "path": "src/win32/win_cod1_recommended_hardware.inc",
+        "sha256": "3b4f14f49db20ffd0f1541e45ad427bfe7f4f14d203746f4956ce9b036f92c95",
+        "git_blob": "6b9bcbbc7f5a6919bed3e2a1ea8398a53f5fe0e2"
+      },
+      {
+        "path": "src/win32/win_cod1_startup_owner.inc",
+        "sha256": "991d93b5728b9f07e01ec24843b263d8711af5d2e778a34cc40b0485988134b1",
+        "git_blob": "602ac5e2d23023a54ee8a61f769175fc6bfaab7b"
+      },
+      {
+        "path": "src/win32/win_main.c",
+        "sha256": "6f95413e886fb9555dcdc41964a42a8487c262a573a46ea46d0d3f44ec019c0f",
+        "git_blob": "27047436b1a77f2f97b9104c05b0e679765f864f"
+      }
+    ],
+    "changed_since_E0217": [
+      "src/qcommon/cvar.c"
+    ],
+    "patches": {
+      "cvar": {
+        "path": "proposed-cvar-archive-owner.patch",
+        "sha256": "6036d54db623e35e00af803002e38085388c5930fd90a6ac726d0b6af58a5d49",
+        "source_base": "34028afad7c0ee9b5bbdaad67ebb8f0526487412",
+        "replay": "PASS exact candidate src tree"
+      },
+      "complete": {
+        "path": "proposed-complete-archive-owner.patch",
+        "sha256": "62d50b7117447bd1346003e552216b022dcebaf5961bad0ad8f8a1798357b9ec",
+        "source_base": "9b9490b3107c0bdbdd7067c4805ebefc6168dd82",
+        "replay": "PASS exact candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true,
+    "native_server_owner_not_applied": true,
+    "OFF_sound_not_applied": true
+  },
+  "reused_proposal_evidence": "evidence/iteration-0216/proposal-inputs.json",
+  "production_inputs": [
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "724673a95d462a40fabd2dcadd907f5e0b1fed07ad45ff6b47ec66b801abdfa1"
+    },
+    {
+      "path": "src/qcommon/cvar.c",
+      "sha256": "213c3df0777d92b73bff73a00eabf7f601162874ab9ef1f805b88ef13d7691a9"
+    },
+    {
+      "path": "src/qcommon/cmd.c",
+      "sha256": "f5f6053455bd2c1b26df40039014b2890078836ac1c085cfa60b0d65f1d9ee6f"
+    },
+    {
+      "path": "src/game/q_shared.c",
+      "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+    },
+    {
+      "path": "src/client/cl_keys.c",
+      "sha256": "ee27880e12180a9790e29d285f871f90a09e8313cf547093854a6cc219b2712b"
+    },
+    {
+      "path": "src/client/client.h",
+      "sha256": "cb9366c9cca7202ae96e3a23add0b0ceb5f87d196d25af62ce3c32138727960d"
+    },
+    {
+      "path": "src/qcommon/cod1_user_config_owner.h",
+      "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e"
+    },
+    {
+      "path": "src/qcommon/cod1_recommended_config.inc",
+      "sha256": "b8bb1154206644855642150667b2a46c0d1b54a4750b56f0e3a92547c4b48a8f"
+    },
+    {
+      "path": "src/qcommon/cod1_recommended_hardware.h",
+      "sha256": "afd587dea271a8f3ab40f22b0715a020a81a37249cfa80a9bfc97cb8543e189a"
+    }
+  ],
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "runner_sha256": "4e33e36634886398551a88be2f1a251bac5a01d35cd44847275956b02cad96a4",
+      "fixture_sha256": "6372d2e1e2d7f30fa930525036f57951e8167f6628bda7a22896e1bbdf13ec89",
+      "generated_source_sha256": "7d73bdf7c2fb83161c28386062bbbf119946b68002398c80a6749e4e05bda660",
+      "descriptor_sha256": "167499f55779ea5abd65f2589ed722b288b175073cf3a5929be592ff7060ed32",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "production_cvar_source_sha256": "213c3df0777d92b73bff73a00eabf7f601162874ab9ef1f805b88ef13d7691a9",
+      "resource_inputs": [
+        {
+          "name": "configure.csv.private",
+          "bytes": 5541,
+          "sha256": "12ec5e0786ba490c74cc715769a0a9db6fc8cda53c354f1d7747ca00fd64f673"
+        },
+        {
+          "name": "configure.cfg.private",
+          "bytes": 7645,
+          "sha256": "26d1f5e58e49385c4521f1db26fc73da352ead13c65a2dc21acec75f5b633835"
+        },
+        {
+          "name": "localized_english_pak0.pk3-default.cfg.private",
+          "bytes": 1366,
+          "sha256": "435b1c22ecea89766a8b6d193ac3d2e7604d80d4e0cd2e145f5f82b2ad0f8132"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/DDEDICATED",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0216\\proposal\\src",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0216\\engine-windows-x86\\obj\\wolf\\cvar.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\cmd.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 3.2495624001603574,
+          "user_cpu_seconds": 2.84375,
+          "kernel_cpu_seconds": 0.328125,
+          "cpu_seconds": 3.171875,
+          "peak_working_set_bytes": 57962496,
+          "peak_pagefile_bytes": 57163776,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-config.private.cfg",
+            "1",
+            "first"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.14454060001298785,
+          "user_cpu_seconds": 0.046875,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 27897856,
+          "peak_pagefile_bytes": 22913024,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\first-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\first-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-config.private.cfg",
+            "0",
+            "first"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.19628169992938638,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 27803648,
+          "peak_pagefile_bytes": 22892544,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\first-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\first-port.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-config.private.cfg",
+            "1",
+            "second"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.1253382998984307,
+          "user_cpu_seconds": 0.015625,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.0625,
+          "peak_working_set_bytes": 27660288,
+          "peak_pagefile_bytes": 22781952,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\second-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\second-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-config.private.cfg",
+            "0",
+            "second"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.1304345999378711,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 27684864,
+          "peak_pagefile_bytes": 22802432,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\second-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\second-port.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-config.private.cfg",
+            "1",
+            "third"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.1209958998952061,
+          "user_cpu_seconds": 0.0,
+          "kernel_cpu_seconds": 0.0625,
+          "cpu_seconds": 0.0625,
+          "peak_working_set_bytes": 27664384,
+          "peak_pagefile_bytes": 22773760,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\third-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\third-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-config.private.cfg",
+            "0",
+            "third"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.12544610002078116,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 27672576,
+          "peak_pagefile_bytes": 22802432,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\third-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\third-port.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-config.private.cfg",
+            "1",
+            "override"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.17824249994009733,
+          "user_cpu_seconds": 0.015625,
+          "kernel_cpu_seconds": 0.0625,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 27660288,
+          "peak_pagefile_bytes": 22777856,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\override-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\override-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-config.private.cfg",
+            "0",
+            "override"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.1269158001523465,
+          "user_cpu_seconds": 0.015625,
+          "kernel_cpu_seconds": 0.0625,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 27672576,
+          "peak_pagefile_bytes": 22798336,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\override-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\override-port.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-legacy.private.cfg",
+            "1",
+            "legacy"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.12962040002457798,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.015625,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 27676672,
+          "peak_pagefile_bytes": 22777856,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\legacy-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\legacy-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-legacy.private.cfg",
+            "0",
+            "legacy"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.11377150006592274,
+          "user_cpu_seconds": 0.046875,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 27701248,
+          "peak_pagefile_bytes": 22802432,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\legacy-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-plain\\legacy-port.stderr.log"
+        }
+      ],
+      "runs": [
+        {
+          "mode": "first",
+          "backend": 1,
+          "result": "PASS STARTUP mode=first backend=1 bindings=29 configure_execs=1 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "22673d3e3b9ad68e2499da21fdafb4b7cbbdb6ecca42d509b2301e6f53d40786",
+          "canonical_sha256": "eef0d9d7c2c907258efff694979683a0c5949f77784905955fd616da6c8d18ce",
+          "archive_count": 23,
+          "binding_count": 29
+        },
+        {
+          "mode": "first",
+          "backend": 0,
+          "result": "PASS STARTUP mode=first backend=0 bindings=29 configure_execs=1 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "83046e5512cb2eb693b7c16f91920f0aa2caa73e5c11477a876973b32125a531",
+          "canonical_sha256": "eef0d9d7c2c907258efff694979683a0c5949f77784905955fd616da6c8d18ce",
+          "archive_count": 23,
+          "binding_count": 29
+        },
+        {
+          "mode": "second",
+          "backend": 1,
+          "result": "PASS STARTUP mode=second backend=1 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "c8e727b5aca06ef77e99469f97f79b329fa3a4b44ce86eec19fa7f23cd0d2283",
+          "canonical_sha256": "478215b43286a7d448bfe5f769effff8b185f5fc7528a5943f413e36b4b71f7d",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "second",
+          "backend": 0,
+          "result": "PASS STARTUP mode=second backend=0 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "bf333972dad6ba1c4a1423144ecb16add79c750f1a1341d61cd582de7ff190d0",
+          "canonical_sha256": "478215b43286a7d448bfe5f769effff8b185f5fc7528a5943f413e36b4b71f7d",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "third",
+          "backend": 1,
+          "result": "PASS STARTUP mode=third backend=1 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "c8e727b5aca06ef77e99469f97f79b329fa3a4b44ce86eec19fa7f23cd0d2283",
+          "canonical_sha256": "478215b43286a7d448bfe5f769effff8b185f5fc7528a5943f413e36b4b71f7d",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "third",
+          "backend": 0,
+          "result": "PASS STARTUP mode=third backend=0 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "dee4d32d04c0868c79c673388636826667f48d3f921bc2615325dc39ef464cf1",
+          "canonical_sha256": "478215b43286a7d448bfe5f769effff8b185f5fc7528a5943f413e36b4b71f7d",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "override",
+          "backend": 1,
+          "result": "PASS STARTUP mode=override backend=1 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "b5c505d6c0f0bd8b0af1d77ca39a66411efe9c38b34830cf6a1a02dff0894d38",
+          "canonical_sha256": "9924b32bb6a807a5c2d7673bdbee4953b3987c8e45dcebc4baf1b0b12f294540",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "override",
+          "backend": 0,
+          "result": "PASS STARTUP mode=override backend=0 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "a5d6346305c0724f0638b71281967d78726fc16377a28ca0e4ce206e959c606a",
+          "canonical_sha256": "9924b32bb6a807a5c2d7673bdbee4953b3987c8e45dcebc4baf1b0b12f294540",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "legacy",
+          "backend": 1,
+          "result": "PASS STARTUP mode=legacy backend=1 bindings=29 configure_execs=0 csv_reads=1 dialogs=1 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "5f40d4b987ca489c152acfe54004971501605cac93d8f2fea2cf8e6d496a5737",
+          "canonical_sha256": "2d8b5c7593eb0b199e3b837cd55d0fd051a8d4acca580abcb22ffaf1db82a4f8",
+          "archive_count": 6,
+          "binding_count": 29
+        },
+        {
+          "mode": "legacy",
+          "backend": 0,
+          "result": "PASS STARTUP mode=legacy backend=0 bindings=29 configure_execs=0 csv_reads=1 dialogs=1 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "c84a9e6cf136f500df142b23a9435d75770ff8a771e22fe15e5acc6d913b46c6",
+          "canonical_sha256": "2d8b5c7593eb0b199e3b837cd55d0fd051a8d4acca580abcb22ffaf1db82a4f8",
+          "archive_count": 6,
+          "binding_count": 29
+        }
+      ],
+      "scope": "Actual connected common recommendation/config queue/overrides and complete command/Cvar objects plus ten exact production binding functions/five keyname tables compared with native recommendation/checksum/profile/Cvar/writer instructions. Private original default/configure resources and owned user/legacy files; scoped FS backend, not whole VFS, original native key ABI or full game/startup."
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "runner_sha256": "4e33e36634886398551a88be2f1a251bac5a01d35cd44847275956b02cad96a4",
+      "fixture_sha256": "6372d2e1e2d7f30fa930525036f57951e8167f6628bda7a22896e1bbdf13ec89",
+      "generated_source_sha256": "7d73bdf7c2fb83161c28386062bbbf119946b68002398c80a6749e4e05bda660",
+      "descriptor_sha256": "167499f55779ea5abd65f2589ed722b288b175073cf3a5929be592ff7060ed32",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "production_cvar_source_sha256": "213c3df0777d92b73bff73a00eabf7f601162874ab9ef1f805b88ef13d7691a9",
+      "resource_inputs": [
+        {
+          "name": "configure.csv.private",
+          "bytes": 5541,
+          "sha256": "12ec5e0786ba490c74cc715769a0a9db6fc8cda53c354f1d7747ca00fd64f673"
+        },
+        {
+          "name": "configure.cfg.private",
+          "bytes": 7645,
+          "sha256": "26d1f5e58e49385c4521f1db26fc73da352ead13c65a2dc21acec75f5b633835"
+        },
+        {
+          "name": "localized_english_pak0.pk3-default.cfg.private",
+          "bytes": 1366,
+          "sha256": "435b1c22ecea89766a8b6d193ac3d2e7604d80d4e0cd2e145f5f82b2ad0f8132"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/fsanitize=address",
+            "/Zi",
+            "/c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0216\\engine-windows-x86\\inputs\\src\\qcommon\\cvar.c",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\cvar-asan.obj"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.42859579995274544,
+          "user_cpu_seconds": 0.28125,
+          "kernel_cpu_seconds": 0.265625,
+          "cpu_seconds": 0.546875,
+          "peak_working_set_bytes": 30617600,
+          "peak_pagefile_bytes": 26501120,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\compile-cvar-asan.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\compile-cvar-asan.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/DDEDICATED",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0216\\proposal\\src",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\cvar-asan.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\cmd.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 4.260473999893293,
+          "user_cpu_seconds": 3.125,
+          "kernel_cpu_seconds": 0.296875,
+          "cpu_seconds": 3.421875,
+          "peak_working_set_bytes": 63688704,
+          "peak_pagefile_bytes": 56283136,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-config.private.cfg",
+            "1",
+            "first"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.21651979978196323,
+          "user_cpu_seconds": 0.09375,
+          "kernel_cpu_seconds": 0.078125,
+          "cpu_seconds": 0.171875,
+          "peak_working_set_bytes": 48435200,
+          "peak_pagefile_bytes": 322342912,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\first-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\first-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-config.private.cfg",
+            "0",
+            "first"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.19275470008142292,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.078125,
+          "cpu_seconds": 0.140625,
+          "peak_working_set_bytes": 46231552,
+          "peak_pagefile_bytes": 318128128,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\first-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\first-port.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-config.private.cfg",
+            "1",
+            "second"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.20518930000253022,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.078125,
+          "cpu_seconds": 0.140625,
+          "peak_working_set_bytes": 45568000,
+          "peak_pagefile_bytes": 318038016,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\second-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\second-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-config.private.cfg",
+            "0",
+            "second"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.19912589993327856,
+          "user_cpu_seconds": 0.046875,
+          "kernel_cpu_seconds": 0.09375,
+          "cpu_seconds": 0.140625,
+          "peak_working_set_bytes": 45707264,
+          "peak_pagefile_bytes": 319111168,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\second-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\second-port.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-config.private.cfg",
+            "1",
+            "third"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.21101620001718402,
+          "user_cpu_seconds": 0.046875,
+          "kernel_cpu_seconds": 0.09375,
+          "cpu_seconds": 0.140625,
+          "peak_working_set_bytes": 45617152,
+          "peak_pagefile_bytes": 319086592,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\third-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\third-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-config.private.cfg",
+            "0",
+            "third"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.20325300004333258,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.09375,
+          "cpu_seconds": 0.15625,
+          "peak_working_set_bytes": 45674496,
+          "peak_pagefile_bytes": 319123456,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\third-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\third-port.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-config.private.cfg",
+            "1",
+            "override"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.21706270007416606,
+          "user_cpu_seconds": 0.046875,
+          "kernel_cpu_seconds": 0.078125,
+          "cpu_seconds": 0.125,
+          "peak_working_set_bytes": 45539328,
+          "peak_pagefile_bytes": 318025728,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\override-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\override-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-config.private.cfg",
+            "0",
+            "override"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.20505700004287064,
+          "user_cpu_seconds": 0.09375,
+          "kernel_cpu_seconds": 0.0625,
+          "cpu_seconds": 0.15625,
+          "peak_working_set_bytes": 45613056,
+          "peak_pagefile_bytes": 318062592,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\override-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\override-port.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "native-legacy.private.cfg",
+            "1",
+            "legacy"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.2074257000349462,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.09375,
+          "cpu_seconds": 0.15625,
+          "peak_working_set_bytes": 45547520,
+          "peak_pagefile_bytes": 318029824,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\legacy-native.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\legacy-native.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0217",
+            "port-legacy.private.cfg",
+            "0",
+            "legacy"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.22098880005069077,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.109375,
+          "cpu_seconds": 0.140625,
+          "peak_working_set_bytes": 45735936,
+          "peak_pagefile_bytes": 319111168,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\legacy-port.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0217\\startup-v6-asan\\legacy-port.stderr.log"
+        }
+      ],
+      "runs": [
+        {
+          "mode": "first",
+          "backend": 1,
+          "result": "PASS STARTUP mode=first backend=1 bindings=29 configure_execs=1 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "22673d3e3b9ad68e2499da21fdafb4b7cbbdb6ecca42d509b2301e6f53d40786",
+          "canonical_sha256": "eef0d9d7c2c907258efff694979683a0c5949f77784905955fd616da6c8d18ce",
+          "archive_count": 23,
+          "binding_count": 29
+        },
+        {
+          "mode": "first",
+          "backend": 0,
+          "result": "PASS STARTUP mode=first backend=0 bindings=29 configure_execs=1 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "83046e5512cb2eb693b7c16f91920f0aa2caa73e5c11477a876973b32125a531",
+          "canonical_sha256": "eef0d9d7c2c907258efff694979683a0c5949f77784905955fd616da6c8d18ce",
+          "archive_count": 23,
+          "binding_count": 29
+        },
+        {
+          "mode": "second",
+          "backend": 1,
+          "result": "PASS STARTUP mode=second backend=1 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "c8e727b5aca06ef77e99469f97f79b329fa3a4b44ce86eec19fa7f23cd0d2283",
+          "canonical_sha256": "478215b43286a7d448bfe5f769effff8b185f5fc7528a5943f413e36b4b71f7d",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "second",
+          "backend": 0,
+          "result": "PASS STARTUP mode=second backend=0 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "bf333972dad6ba1c4a1423144ecb16add79c750f1a1341d61cd582de7ff190d0",
+          "canonical_sha256": "478215b43286a7d448bfe5f769effff8b185f5fc7528a5943f413e36b4b71f7d",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "third",
+          "backend": 1,
+          "result": "PASS STARTUP mode=third backend=1 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "c8e727b5aca06ef77e99469f97f79b329fa3a4b44ce86eec19fa7f23cd0d2283",
+          "canonical_sha256": "478215b43286a7d448bfe5f769effff8b185f5fc7528a5943f413e36b4b71f7d",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "third",
+          "backend": 0,
+          "result": "PASS STARTUP mode=third backend=0 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "dee4d32d04c0868c79c673388636826667f48d3f921bc2615325dc39ef464cf1",
+          "canonical_sha256": "478215b43286a7d448bfe5f769effff8b185f5fc7528a5943f413e36b4b71f7d",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "override",
+          "backend": 1,
+          "result": "PASS STARTUP mode=override backend=1 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "b5c505d6c0f0bd8b0af1d77ca39a66411efe9c38b34830cf6a1a02dff0894d38",
+          "canonical_sha256": "9924b32bb6a807a5c2d7673bdbee4953b3987c8e45dcebc4baf1b0b12f294540",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "override",
+          "backend": 0,
+          "result": "PASS STARTUP mode=override backend=0 bindings=29 configure_execs=0 csv_reads=1 dialogs=0 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "a5d6346305c0724f0638b71281967d78726fc16377a28ca0e4ce206e959c606a",
+          "canonical_sha256": "9924b32bb6a807a5c2d7673bdbee4953b3987c8e45dcebc4baf1b0b12f294540",
+          "archive_count": 24,
+          "binding_count": 29
+        },
+        {
+          "mode": "legacy",
+          "backend": 1,
+          "result": "PASS STARTUP mode=legacy backend=1 bindings=29 configure_execs=0 csv_reads=1 dialogs=1 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "5f40d4b987ca489c152acfe54004971501605cac93d8f2fea2cf8e6d496a5737",
+          "canonical_sha256": "2d8b5c7593eb0b199e3b837cd55d0fd051a8d4acca580abcb22ffaf1db82a4f8",
+          "archive_count": 6,
+          "binding_count": 29
+        },
+        {
+          "mode": "legacy",
+          "backend": 0,
+          "result": "PASS STARTUP mode=legacy backend=0 bindings=29 configure_execs=0 csv_reads=1 dialogs=1 writes=1 original_resources_and_actual_Cvar_Cbuf_keys=1 full_VFS_and_OS=UNQUALIFIED\n",
+          "archive_sha256": "c84a9e6cf136f500df142b23a9435d75770ff8a771e22fe15e5acc6d913b46c6",
+          "canonical_sha256": "2d8b5c7593eb0b199e3b837cd55d0fd051a8d4acca580abcb22ffaf1db82a4f8",
+          "archive_count": 6,
+          "binding_count": 29
+        }
+      ],
+      "scope": "Actual connected common recommendation/config queue/overrides and complete command/Cvar objects plus ten exact production binding functions/five keyname tables compared with native recommendation/checksum/profile/Cvar/writer instructions. Private original default/configure resources and owned user/legacy files; scoped FS backend, not whole VFS, original native key ABI or full game/startup."
+    }
+  },
+  "contract_sha256": "f7b12971f26b104935c7d0eff88b7e76e06752cfaaa2d7776a08e8c381411845",
+  "control_flow_sha256": "593ccc099cd5b60349065ed2a32636d2f855bff797e2777179f1d1babfa1d9a1",
+  "native_bindings_sha256": "167499f55779ea5abd65f2589ed722b288b175073cf3a5929be592ff7060ed32",
+  "modules": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0216\\engine-windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1993216,
+      "sha256": "892cafdb65b4d7d11fcc8420bbd3fb3ea1f244cf0e91385299a1ef7cbbbb49a7"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "61d45ac12860a2eb11e6beb5db84c4e6836a5ac05c98f03c2f5bd05ec346c3ba"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "24e4359f94fedfd0e0f6f6d30cfd7e7f7eacb19693f073777b61202b2a393f4f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a"
+    }
+  },
+  "module_build": "all four exact E0218 modules reused; no production change and no rebuild needed",
+  "server_owner_preserved": {
+    "schema": 1,
+    "parent": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+    "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
+    "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_native_string_pool.h",
+        "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3",
+        "git_blob": "24330ac993aba6c3a9bb077dd404d1efe3caa99a"
+      },
+      {
+        "path": "src/server/sv_cod1_config_owner.inc",
+        "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a",
+        "git_blob": "6ab74ca30234566d7439eef8c14e6b3c6e4e01a7"
+      },
+      {
+        "path": "src/server/sv_cod1_hud_marker.inc",
+        "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba",
+        "git_blob": "0e85a28bd41c5a0e3c2d7c4bc687621345822f06"
+      },
+      {
+        "path": "src/server/sv_cod1_localized_map.inc",
+        "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744",
+        "git_blob": "9da832c64e655e4075e7b451dae10a5ae2236cfb"
+      },
+      {
+        "path": "src/server/sv_init.c",
+        "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41",
+        "git_blob": "0978919d7e52e5978356923222293e82ee48c8c6"
+      }
+    ],
+    "changed_since_E0207": [
+      "src/server/sv_cod1_config_owner.inc",
+      "src/server/sv_init.c"
+    ],
+    "patches": {
+      "common": {
+        "path": "proposed-common-owner.patch",
+        "sha256": "67961047b9e3ab01c28fa9c78402cf5ad50be4a72ffad3df2486638fcd8b94db",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "server": {
+        "path": "proposed-server-owner.patch",
+        "sha256": "917fe3607d5ececf8fab55c2e3b936addfb7d8ed3104744f140ca35241cb0ed4",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "complete": {
+        "path": "proposed-complete-owner.patch",
+        "sha256": "765db42cde347ae1d6121c0421667a8e601515b91fbf5195202b4d4a5bdeaad8",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "reentry": {
+        "path": "proposed-reentry-owner.patch",
+        "sha256": "22a2ddb3d0027955b4cfad77846762e3adc1fb38af54ddcbe1f3f5e2bc5f127a",
+        "source_base": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+        "replay": "PASS exact selected Git blobs and candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "host_ASan": "complete Cvar TU and generated host including exact key/common/C1R bodies; unchanged command/q_shared objects and original instructions not instrumented"
+}

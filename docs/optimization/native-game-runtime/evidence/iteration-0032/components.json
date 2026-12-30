@@ -1,0 +1,103 @@
+{
+  "status": "passed",
+  "source_parent": "4a474499019ac548309ae6dfe01a0556d9a74abe",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "performance_experiment": false,
+  "performance_claim": false,
+  "source_pins": [
+    {
+      "path": "tools\\tests\\actor_entity_lifecycle_test.c",
+      "sha256": "9b1d97a5cb0f261ace5c3177bd310b585063c6a7876e99871b2d553b9c4b52da"
+    },
+    {
+      "path": "tools\\tests\\run_actor_entity_lifecycle_test.py",
+      "sha256": "38116096ea108169e73139e73a4f2dbcaa363744e539bfced07b6140aeb3d234"
+    },
+    {
+      "path": "tools\\tests\\run_actor_storage_closure_test.py",
+      "sha256": "ac7262a06e83236cb4cb6a97f3f7fb57a8fdf962759a3513d52a212dad4a913c"
+    },
+    {
+      "path": "tools\\tests\\actor_storage_closure_test.c",
+      "sha256": "c50f71c11aff66e31a9062e2d280749f06333760f2f7025d60bf64a54fa7680c"
+    },
+    {
+      "path": "tools\\windows-x86.json",
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    },
+    {
+      "path": "tools\\windows-headers.json",
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    }
+  ],
+  "orchestrator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0032\\components.py",
+    "sha256": "4072bd998a946a2e2ef406bb27f86b408cd176921b651af409d5bcd1f54dca0f"
+  },
+  "configurations": [
+    {
+      "config": "plain",
+      "asan": false,
+      "repeats": 4,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "-B",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_entity_lifecycle_test.py",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\plain",
+        "--repeats",
+        "4"
+      ],
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\plain\\report.json",
+      "report_sha256": "e10693e5b8133d388b7ecc9630b8b3eac102452f5881a7bbe1f49c921a4ee8e4",
+      "manifest_sha256": "6add5b834fbe594e2fb03c05468ff64a3c06e7baa5d34bbd971cd940d07d0871",
+      "build_id": "e4f05286be2c8c9dfb0e201a7cb7817ec7028494719564a3963c8a3f9d74858f",
+      "reused_game_objects": 60,
+      "fresh_main_dependencies": 1,
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\plain\\actor-entity-lifecycle.exe",
+        "sha256": "ce495e03b5a375e3693f0711333bdd488769cfa1efe34054440b20192a087582",
+        "bytes": 3832320
+      },
+      "link_map": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\plain\\actor-entity-lifecycle.map",
+        "sha256": "f4d169dfff8d9493373a58a93dc516b411cb4e3689c6431f14747217b6595c88"
+      }
+    },
+    {
+      "config": "asan",
+      "asan": true,
+      "repeats": 1,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "-B",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_entity_lifecycle_test.py",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\asan",
+        "--repeats",
+        "1",
+        "--asan"
+      ],
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\asan\\report.json",
+      "report_sha256": "254818935d43ce004ee96c82203bcc58e5f67fb9501dfaa7d9977309335a5ac0",
+      "manifest_sha256": "eaa3bfb54b712a235bed017a8e91b81e687de4830730dc9760a8caea99e5940b",
+      "build_id": "c1c7e81ec4d01d10afdd10de32dc699362d7e0afaf1c3d5f02c58f0ba03424c2",
+      "reused_game_objects": 60,
+      "fresh_main_dependencies": 1,
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\asan\\actor-entity-lifecycle.exe",
+        "sha256": "9b6f777976a6d90045ddecb52bbe63d5eccbb0e1b89a6c974f508a75895b014c",
+        "bytes": 8197632
+      },
+      "link_map": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\asan\\actor-entity-lifecycle.map",
+        "sha256": "147f1f4d126c5ebc7d9f478c1b99b0a9fe51c30da6ce5c562caf0666e76f42e8"
+      }
+    }
+  ],
+  "functional_children": 5,
+  "functional_case_executions": 90,
+  "cross_configuration_semantics_equal": true,
+  "production_source_unchanged": true
+}

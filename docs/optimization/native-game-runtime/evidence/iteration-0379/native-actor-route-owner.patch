@@ -1,0 +1,272 @@
+diff --git a/src/game/g_cod1_navigation_route.h b/src/game/g_cod1_navigation_route.h
+--- a/src/game/g_cod1_navigation_route.h
++++ b/src/game/g_cod1_navigation_route.h
+@@ -23,4 +23,14 @@
+ } cod1ActorRouteGraphPlan_t;
+ int G_Cod1NodeGraphPlanActorPath(GscSession*,uint64_t,const cod1ActorRouteGraphInput_t*,
+  const cod1ActorRouteGraphServices_t*,cod1ActorRouteGraphPlan_t*);
++
++/* The native caller supplies the exact synchronous GAME operation fence.
++ * The Actor/Sentient and structural attachment are resolved here. */
++typedef struct {
++ GscEntityRef actor;
++ float goal[3],moveAllowanceSquared;
++ int time,allowTraverse;
++} cod1ActorRouteRequest_t;
++int G_Cod1ActorRoutePublish(GscSession*,uint64_t,const cod1ActorRouteRequest_t*,
++ int(*current)(void*),void*,C1PNActorRouteResult*);
+ #endif
+diff --git a/src/game/gsc_host/g_cod1_actor_registry.inc b/src/game/gsc_host/g_cod1_actor_registry.inc
+--- a/src/game/gsc_host/g_cod1_actor_registry.inc
++++ b/src/game/gsc_host/g_cod1_actor_registry.inc
+@@ -63,6 +63,13 @@
+ #include "../../qcommon/cod1_actor_perception14.h"
+ typedef struct { uint64_t serial;GscEntityRef owner; } Cod1ObservationTarget;
+ typedef struct {
++    uint32_t since;
++    GscEntityRef source;
++    vec2_t normal;
++    float limit;
++    int friendly;
++} Cod1ActorSuppressionPlane;
++typedef struct {
+     int32_t activation;
+     uint64_t serial;
+     GscEntityRef owner;
+@@ -79,6 +86,9 @@
+     int towerGoalTick;
+     struct {GscEntityRef brush;uint64_t frame;int tick;} towerTouch;
+     cod1ActorLocalDefaults_t defaults;
++    uint64_t pathGraphReceipt;
++    int pathPlanning;
++    Cod1ActorSuppressionPlane suppressionPlanes[4];
+     /* One allocation-owned projection of native DWORD264/1170. Original
+      * C490 clears all122C bytes before4D710; neither is a ready flag. The
+      * actual reserve/reset/retire whole-record clear owns their lifetime.
+@@ -173,9 +183,11 @@
+      * proved WORK owner. Whole-record reserve/reset clears this storage;
+      * no native node/path setter or restore is admitted in this profile. */
+     struct { GscEntityRef entityGoal;float position[3];uint32_t node0040,node004c; } rawGoal;
+-    /* Actual whole-record birth/reset/retire clears native54/58. */
++    /* Lifetime-owned nearest node shared with the perception snapshot.
++     * Zero is null; nonzero stores one plus the placed physical index. */
++    uint64_t nearestGraphReceipt;
+     uint32_t observation54;
+-    unsigned char observation58;
++    unsigned char observation58,observation59;
+     /* Native72E90 zeroes the complete 0x60 sentient, including +0x34.
+      * This is explicit fresh enemy state, not inference from a missing field.
+      * Any future enemy controller/setter must own/invalidate this component. */
+diff --git a/src/game/gsc_host/g_cod1_actor_route.inc b/src/game/gsc_host/g_cod1_actor_route.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_actor_route.inc
+@@ -0,0 +1,197 @@
++#include "../g_cod1_navigation_route.h"
++
++typedef struct {
++    cod1ActorLease_t lease;
++    cod1ActorRouteGraphInput_t input;
++    uint64_t pathReceipt,nearestReceipt;
++    uint32_t nearestIndex;
++    unsigned char nearestValid,nearestFallback;
++    int frame,previousTime;
++    GscEntityRef parent;
++    Cod1ActorSuppressionPlane planes[4];
++    int (*current)(void*);
++    void*context;
++} Cod1ActorRoute;
++
++static int ActorRouteParent(const GscEntityRef*ref,GscEntityRef*out) {
++    const C1EntityLink*link=cod1EntityLinks+ref->slot;
++    const gentity_t*entity=g_entities+ref->slot;
++
++    if(entity->tagParent||entity->tagName||cod1EntityLinkBusy)
++        return 0;
++    memset(out,0,sizeof(*out));
++    if(!link->owner.epoch)
++        return !link->parent.epoch;
++    if(!EntityLinkOwner(ref))
++        return 0;
++    if(link->parent.epoch&&(!G_Cod1EntitySameAllocation(&link->parent)||
++        !EntityLinkSame(&cod1EntityLinkParents[link->parent.slot],&link->parent)))
++        return 0;
++    *out=link->parent;
++    return 1;
++}
++
++static int ActorRouteSourceCurrent(const Cod1ActorRoute*c) {
++    const cod1ActorRecord_t*actor;
++    const cod1SentientRecord_t*sentient;
++    GscEntityRef parent;
++
++    if(!ActorLeaseValid(&c->lease)||!cod1EntityReady||level.spawning||level.restarted||
++       level.time!=c->input.request.now||level.previousTime!=c->previousTime||
++       level.framenum!=c->frame)
++        return 0;
++    actor=cod1Actors+c->lease.actorIndex;
++    sentient=cod1Sentients+c->lease.sentientIndex;
++    return actor->nativeDataInitialized&&actor->pathPlanning&&
++        actor->defaults.cell0774==c->input.path.actor0774&&actor->pathGraphReceipt==c->pathReceipt&&
++        sentient->defaults.team==(unsigned)c->input.request.team&&
++        sentient->nearestGraphReceipt==c->nearestReceipt&&sentient->observation54==c->nearestIndex&&
++        sentient->observation58==c->nearestValid&&sentient->observation59==c->nearestFallback&&
++        !memcmp(actor->suppressionPlanes,c->planes,sizeof(c->planes))&&
++        !memcmp(g_entities[c->lease.entity.slot].r.currentOrigin,c->input.request.origin,12)&&
++        ActorRouteParent(&c->lease.entity,&parent)&&ActorRefEqual(&parent,&c->parent);
++}
++
++static int ActorRouteCurrent(void*context) {
++    Cod1ActorRoute*c=context;
++    return ActorRouteSourceCurrent(c)&&c->current(c->context)==1&&ActorRouteSourceCurrent(c);
++}
++
++static void ActorRouteQuery(cod1SpatialTraceQuery_t*query,const float*a,const float*b,
++    const float*mins,const float*maxs) {
++    memset(query,0,sizeof(*query));
++    query->version=COD1_SPATIAL_VERSION;
++    query->bytes=sizeof(*query);
++    query->passEntity[0]=query->passEntity[1]=ENTITYNUM_NONE;
++    query->contentsMask=UINT32_C(0x00820011);
++    memcpy(query->start,a,12);
++    memcpy(query->end,b,12);
++    memcpy(query->mins,mins,12);
++    memcpy(query->maxs,maxs,12);
++}
++
++static int ActorRouteSight(void*context,const float*a,const float*mins,const float*maxs,const float*b,
++    unsigned pass,unsigned pass2,unsigned mask,int*blocked) {
++    cod1SpatialTraceQuery_t query;
++    int blockedCode;
++
++    (void)context;
++    if(pass!=2047||pass2!=2047||mask!=UINT32_C(0x00820011))
++        return 0;
++    ActorRouteQuery(&query,a,b,mins,maxs);
++    if(trap_Cod1PathWorldSight(&query,&blockedCode)!=COD1_SPATIAL_OK)
++        return 0;
++    *blocked=blockedCode!=0;
++    return 1;
++}
++
++static int ActorRouteTrace(void*context,int capsule,const float*a,const float*b,
++    const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out) {
++    cod1SpatialTraceQuery_t query;
++    trace_t trace;
++
++    (void)context;
++    if(capsule!=1||pass!=2047||mask!=UINT32_C(0x00820011))
++        return 0;
++    ActorRouteQuery(&query,a,b,mins,maxs);
++    if(trap_Cod1SpatialCapsuleTrace(&query,&trace)!=COD1_SPATIAL_OK)
++        return 0;
++    if((trace.allsolid||trace.fraction<1)&&trace.entityNum<ENTITYNUM_WORLD){
++        GscEntityRef hit;
++        cod1ActorPathView_t other;
++        if(trace.entityNum<MAX_CLIENTS||!G_Cod1EntityCapture(g_entities+trace.entityNum,&hit)||
++           G_Cod1ActorPathRead(&hit,&other))
++            return 0;
++    }
++    memset(out,0,sizeof(*out));
++    out->fraction=trace.fraction;
++    out->allsolid=trace.allsolid;
++    out->startsolid=trace.startsolid;
++    memcpy(out->end,trace.endpos,12);
++    memcpy(out->normal,trace.plane.normal,12);
++    return 1;
++}
++
++int G_Cod1ActorRoutePublish(GscSession*session,uint64_t id,const cod1ActorRouteRequest_t*request,
++    int(*current)(void*),void*context,C1PNActorRouteResult*out) {
++    Cod1ActorRoute call={0};
++    cod1ActorPathView_t body;
++    cod1ActorRouteRequest_t value;
++    cod1ActorRouteGraphServices_t services={ActorRouteSight,ActorRouteTrace,ActorRouteCurrent,&call};
++    cod1ActorRouteGraphPlan_t plan;
++    cod1ActorRecord_t*actor;
++    cod1SentientRecord_t*sentient;
++    int ok=0;
++
++    if(!request||!current||!out||!ActorGoalBuffers(request,sizeof(*request),out,sizeof(*out),NULL,0))
++        return 0;
++    memcpy(&value,request,sizeof(value));
++    if(value.time!=level.time||!G_Cod1ActorPathRead(&value.actor,&body)||
++       !ActorRouteParent(&value.actor,&call.parent))
++        return 0;
++    call.lease=body.lease;
++    actor=cod1Actors+call.lease.actorIndex;
++    sentient=cod1Sentients+call.lease.sentientIndex;
++    if(actor->pathPlanning||sentient->observation54>2048)
++        return 0;
++    call.current=current;
++    call.context=context;
++    call.frame=level.framenum;
++    call.previousTime=level.previousTime;
++    call.pathReceipt=actor->pathGraphReceipt;
++    call.nearestReceipt=sentient->nearestGraphReceipt;
++    call.nearestIndex=sentient->observation54;
++    call.nearestValid=sentient->observation58;
++    call.nearestFallback=sentient->observation59;
++    memcpy(call.planes,actor->suppressionPlanes,sizeof(call.planes));
++    call.input.request.now=value.time;
++    call.input.request.allowTraverse=value.allowTraverse;
++    call.input.request.moveAllowanceSquared=value.moveAllowanceSquared;
++    call.input.request.team=(int)sentient->defaults.team;
++    call.input.request.tagLinked=call.parent.epoch!=0;
++    memcpy(call.input.request.origin,g_entities[value.actor.slot].r.currentOrigin,12);
++    memcpy(call.input.request.goal,value.goal,12);
++    memcpy(call.input.path.words,actor->defaults.pathWords,sizeof(call.input.path.words));
++    call.input.path.actor0774=actor->defaults.cell0774;
++    call.input.graphReceipt=C1PFShort(call.input.path.words,0x380)>0?call.pathReceipt:call.nearestReceipt;
++    call.input.path.nearestNode=-1;
++    if(call.input.graphReceipt&&call.input.graphReceipt==call.nearestReceipt){
++        call.input.path.nearestNode=(int)call.nearestIndex-1;
++        call.input.path.nearestValid=call.nearestValid;
++        call.input.path.nearestFallback=call.nearestFallback;
++    }
++    for(unsigned i=0;i<4;i++){
++        const Cod1ActorSuppressionPlane*plane=call.planes+i;
++        unsigned n=call.input.request.planeCount;
++        if(!plane->since)
++            continue;
++        memcpy(call.input.request.normals[n],plane->normal,8);
++        call.input.request.limits[n]=plane->limit;
++        ++call.input.request.planeCount;
++    }
++    actor->pathPlanning=1;
++    if(!G_Cod1NodeGraphPlanActorPath(session,id,&call.input,&services,&plan)||
++       !ActorRouteSourceCurrent(&call)||memcmp(request,&value,sizeof(value))||
++       memcmp(actor->defaults.pathWords,call.input.path.words,sizeof(call.input.path.words)))
++        goto done;
++
++    /* After the last graph/world fence this commit has no callbacks. A retained
++     * path changes neither owner. A nearest query writes only Sentient's cell. */
++    if(plan.result.action!=C1PN_ACTOR_ROUTE_RETAINED){
++        memcpy(actor->defaults.pathWords,plan.path.words,sizeof(plan.path.words));
++        actor->defaults.cell0774=plan.path.actor0774;
++        actor->pathGraphReceipt=C1PFShort(plan.path.words,0x380)>0?plan.graphReceipt:0;
++    }
++    if(plan.result.startQueries){
++        sentient->nearestGraphReceipt=plan.graphReceipt;
++        sentient->observation54=(uint32_t)(plan.path.nearestNode+1);
++        sentient->observation58=(unsigned char)plan.path.nearestValid;
++        sentient->observation59=(unsigned char)plan.path.nearestFallback;
++    }
++    *out=plan.result;
++    ok=1;
++done:
++    if(ActorLeaseValid(&call.lease))
++        actor->pathPlanning=0;
++    return ok;
++}
+diff --git a/src/game/gsc_host/g_cod1_entity_host.c b/src/game/gsc_host/g_cod1_entity_host.c
+--- a/src/game/gsc_host/g_cod1_entity_host.c
++++ b/src/game/gsc_host/g_cod1_entity_host.c
+@@ -1468,6 +1468,7 @@
+ #include "g_cod1_yaw_motion.inc"
+ #include "g_cod1_entity_delete.inc"
+ #include "g_cod1_entity_links.inc"
++#include "g_cod1_actor_route.inc"
+ #include "g_cod1_weapon_classname.inc"
+ #include "g_cod1_model_part.inc"
+ #include "g_cod1_entity_delete_transaction.inc"

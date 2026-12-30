@@ -1,0 +1,261 @@
+{
+  "components": {
+    "asan": {
+      "binary": {
+        "bytes": 2696704,
+        "sha256": "964c3720a269dca36c3c9aadbf971df1977721b09d9e18575d845d82df985c6f"
+      },
+      "count": 481,
+      "inputs": {
+        "bytes": 70654,
+        "sha256": "0a4623e29a17bac598c63498efe2fce5b11516944dd2d553bbb1d3177fe8c93d"
+      },
+      "log": {
+        "bytes": 4316,
+        "sha256": "5150cf42d3d08483b28ae33f7e1f6e3600b528938c7a19a49e8e1598dedadc45"
+      },
+      "state": {
+        "bytes": 28224,
+        "sha256": "32beeb1bcb488c09003caa700bad46b81075abdc6136fa552efa1cee0a19dbf3"
+      },
+      "warnings": 7
+    },
+    "plain": {
+      "binary": {
+        "bytes": 1368064,
+        "sha256": "3cda0ce9ed1938c239f6a7488c190176bfcb9a21b3d4b804d3ef25e1a767695a"
+      },
+      "count": 481,
+      "inputs": {
+        "bytes": 70654,
+        "sha256": "0a4623e29a17bac598c63498efe2fce5b11516944dd2d553bbb1d3177fe8c93d"
+      },
+      "log": {
+        "bytes": 4316,
+        "sha256": "5150cf42d3d08483b28ae33f7e1f6e3600b528938c7a19a49e8e1598dedadc45"
+      },
+      "state": {
+        "bytes": 28224,
+        "sha256": "32beeb1bcb488c09003caa700bad46b81075abdc6136fa552efa1cee0a19dbf3"
+      },
+      "warnings": 7
+    },
+    "prod": {
+      "count": 91,
+      "inputs": {
+        "bytes": 12469,
+        "sha256": "fa8ea15939c1d88f85601a428dbe93e2b8b83ce9ddeef2fdd9de46947df89318"
+      },
+      "objects": {
+        "bg_pmove.obj": {
+          "bytes": 231903,
+          "sha256": "8ebb40c0d3e549bc6a20ac333ce4e1cd654f406003f228eb716b103504e70d4f"
+        },
+        "g_client.obj": {
+          "bytes": 91573,
+          "sha256": "d95ff5a87540d91c0e1878b3a9c3e1c4ec31093c27fa5781f9b00304411f9220"
+        },
+        "g_main.obj": {
+          "bytes": 129873,
+          "sha256": "ee2f1d75a4f62d7456de045e50f2bbde64f744e599bf1870e67047c91c9e1130"
+        }
+      },
+      "warnings": 1
+    }
+  },
+  "experiment": "E0458",
+  "isolated": {
+    "all": {
+      "bytes": 243373,
+      "sha256": "2db7475bcde6590f271fbec76e6b04a4a68539ee0b68878182d8f4df7f67f29e"
+    },
+    "changes": {
+      "src/game/bg_pmove.c": {
+        "bytes": 134150,
+        "sha256": "0bc345fa8d635c8c4d3bca7f8441d1d91a2f1a13166a547757d6eb3bf94fe73e"
+      },
+      "src/game/g_cod1_player_lifetime.inc": {
+        "bytes": 22943,
+        "sha256": "ee20baafef79525a4f7dce5b358d94293d8766bcf47bf5f6e63038ae4826acd1"
+      },
+      "src/game/g_cod1_player_trail.h": {
+        "bytes": 1868,
+        "sha256": "067c0896472722962b94e0f910f2908e445584f6c89234fbc74ff2d1ca58a794"
+      },
+      "src/game/g_main.c": {
+        "bytes": 87178,
+        "sha256": "ef141babffb28dac21bfd81a41f4952651363b3891febb0e2c1b8685a5d06c5b"
+      }
+    },
+    "count": 1915
+  },
+  "observed": {
+    "area_queries": 11,
+    "clock_replays": 3,
+    "completed_steps": 56,
+    "detach": 6,
+    "duplicate_or_minus100": 12,
+    "early_stale": 12,
+    "late_activity": 6,
+    "main_pairs": 6,
+    "masks": {
+      "original": [
+        42057745,
+        8454161
+      ],
+      "port": [
+        33619969,
+        65537
+      ]
+    },
+    "partial_steps": 6,
+    "physical_tails": 6,
+    "previous_times": [
+      0,
+      0,
+      0,
+      0,
+      501,
+      501,
+      1002
+    ],
+    "rebirth_refusal": 6,
+    "requests": 51,
+    "samples": [
+      501,
+      1002,
+      1503
+    ],
+    "series_ticks": [
+      500,
+      501,
+      502,
+      1001,
+      1002,
+      1002,
+      1503
+    ],
+    "success": 15
+  },
+  "original": {
+    "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+    "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "metadata": {
+      "0x20126a8c": [
+        "0x200a5590",
+        "bg_prone_softyawedge",
+        "1",
+        512
+      ],
+      "0x201270cc": [
+        "0x200a5578",
+        "bg_prone_yawcap",
+        "85",
+        512
+      ],
+      "0x20293bac": [
+        "0x200a5710",
+        "g_playerTrailTime",
+        "500",
+        512
+      ],
+      "0x20294c8c": [
+        "0x200a5218",
+        "pmove_msec",
+        "8",
+        8
+      ],
+      "0x202bd46c": [
+        "0x200a5200",
+        "pmove_fixed",
+        "0",
+        8
+      ],
+      "0x300cff6c": [
+        "0x30066090",
+        "bg_prone_softyawedge",
+        "1",
+        512
+      ],
+      "0x300d05ac": [
+        "0x30066080",
+        "bg_prone_yawcap",
+        "85",
+        512
+      ]
+    }
+  },
+  "parent": "4c93fb1a2c5815fcae81cfc68ce3ca188c444398",
+  "resources": {
+    "first.atr": {
+      "bytes": 319,
+      "sha256": "6be7cbc652b89cf8e5ee74c7b11ea9c1b9e746c5b149d2e3df462e35f21fb8f8"
+    },
+    "second.atr": {
+      "bytes": 70,
+      "sha256": "582c5e95709a5dcd8eed032f88d4e15231f794aa10e3a40b93662d97f8d2107a"
+    },
+    "vfs/xanim/parachute_idleA": {
+      "bytes": 3246,
+      "sha256": "8911f2c9ce2433a677db020c7822aa6faddffa2912d687f5125e8798cbee528b"
+    },
+    "vfs/xanim/player_landing_roll": {
+      "bytes": 24756,
+      "sha256": "55c797868beebb2e22cda8ecbb5d4df2283c0e6b45659c75ef66564387ee8c30"
+    },
+    "vfs/xmodel/c47": {
+      "bytes": 71,
+      "sha256": "db95fe6da28546f3c22cafb823904cb1addea4f2d3753d9efc7dbb9e4d6ee483"
+    },
+    "vfs/xmodel/crate_misc1": {
+      "bytes": 826,
+      "sha256": "91ad02f56772a78ecfab0385465e3e761be3724266f26a4345dd1d375aa5af2c"
+    },
+    "vfs/xmodel/parachute_animrig": {
+      "bytes": 286,
+      "sha256": "41575081a8eb96963ee0a5f239443a21b6a451f117aeb80323c5eaf7aab646d2"
+    },
+    "vfs/xmodel/vehicle_car": {
+      "bytes": 181046,
+      "sha256": "e934542bc446b30e4f389cebc1bc4adf1b602245344901b0cf31bb8aeec810f8"
+    },
+    "vfs/xmodelparts/c471": {
+      "bytes": 553,
+      "sha256": "f59805041dfd7eb9b7ae23edac4312334b5a8b6d655b97fa6e3fb0f134e0bfbe"
+    },
+    "vfs/xmodelparts/car_viewmodel1": {
+      "bytes": 1967,
+      "sha256": "f42655fa501534b9f3e132e418698d906edf2cf2834c926e742f769f4dce4d69"
+    },
+    "vfs/xmodelparts/crate_misc10": {
+      "bytes": 32,
+      "sha256": "4bc6184e9b6829d87028d171e51938c69157a33c196c7cdbd8f246350e7262b6"
+    },
+    "vfs/xmodelparts/parachute_animrig1": {
+      "bytes": 2579,
+      "sha256": "bcd0c2638d4e6723b62799b43884bcaee07d4324be7aed0e437c801f34eecb58"
+    }
+  },
+  "source_set": {
+    "bytes": 243249,
+    "sha256": "1668e9d167edc62ef01622821ff6ab0cf26a47a13832c15a5fa9a566ef030e90"
+  },
+  "tools": {
+    "iteration-0441/original.json": {
+      "bytes": 13652,
+      "sha256": "0bf963a66d4d17ecb91dd46cd99fa84ec3ca6a2ee02020916faf79243842d602"
+    },
+    "iteration-0442/original.py": {
+      "bytes": 9173,
+      "sha256": "d771aa8d72f2d66c3ee148992ddefb33ab0b6a40ee84269c8d2ba1eba34b0af5"
+    },
+    "iteration-0454/BUILD_INPUTS.json": {
+      "bytes": 9020,
+      "sha256": "338d78bf2c9d0038c6f13a2810f6c9d53edee42d51bc9028f08dcdacb30ffa76"
+    },
+    "iteration-0454/reference.json": {
+      "bytes": 2235,
+      "sha256": "6c59cb14119356838ca6804936e093b8374cea7e8f5f77515087afce71254f8a"
+    }
+  }
+}

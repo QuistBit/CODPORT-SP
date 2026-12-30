@@ -1,0 +1,109 @@
+diff --git a/src/qcommon/cod1_dobj_bone_query.h b/src/qcommon/cod1_dobj_bone_query.h
+--- a/src/qcommon/cod1_dobj_bone_query.h
++++ b/src/qcommon/cod1_dobj_bone_query.h
+@@ -11,6 +11,8 @@
+     uint32_t ready[4];
+     c1aw14Pose_t pose;
+ } c1DObjBones_t;
++
++enum { C1DOBJ_PLAN_ALL = C1DT_MAX_BONES };
+ 
+ typedef struct {
+     const c1DObjBones_t *owner;
+@@ -77,6 +79,55 @@
+     return 1;
+ }
+ 
++/* Whole-object consumers need all physical rows, including model attachments.
++ * A ready row remains owned by the existing cache and needs no channel work. */
++static int C1DObjAllReady(const c1DObjBones_t *cache) {
++    unsigned i, words = cache->pose.bones >> 5, tail = cache->pose.bones & 31;
++    uint32_t mask = (UINT32_C(1) << tail) - 1;
++    for (i = 0; i < words; ++i)
++        if (cache->ready[i] != UINT32_MAX) return 0;
++    return (cache->ready[words] & mask) == mask;
++}
++
++static int C1DObjPlanAll(const c1DObjBones_t *cache,c1DObjBonePlan_t *out) {
++    c1DObjBonePlan_t plan = {0};
++    unsigned bone;
++    if (!cache || !cache->resource || !out || !cache->pose.bones ||
++        cache->pose.bones >= C1DT_MAX_BONES ||
++        C1AB14_Overlap(cache,sizeof(*cache),out,sizeof(*out))) return 0;
++    plan.owner = cache;
++    plan.generation = cache->generation;
++    plan.revision = cache->revision;
++    plan.target = C1DOBJ_PLAN_ALL;
++    if (!C1DObjAllReady(cache)) {
++        for (bone = 0; bone < cache->pose.bones; ++bone) {
++            if (C1DObjBoneReady(cache,bone)) continue;
++            plan.bone[plan.count++] = (unsigned char)bone;
++            plan.lane[bone] = (unsigned char)plan.count;
++        }
++    }
++    *out = plan;
++    return 1;
++}
++
++static int C1DObjAllPlanValid(const c1DObjBones_t *cache,const c1DObjBonePlan_t *plan,
++    const c1dtTopology_t *top) {
++    unsigned bone, lane = 0;
++    for (bone = 0; bone < cache->pose.bones; ++bone) {
++        int dependency;
++        if (C1DObjBoneReady(cache,bone)) {
++            if (plan->lane[bone]) return 0;
++            continue;
++        }
++        if (lane >= plan->count || plan->bone[lane] != bone || plan->lane[bone] != lane+1)
++            return 0;
++        dependency = C1DObjDependency(top,bone);
++        if (dependency < -1 || dependency >= (int)bone) return 0;
++        ++lane;
++    }
++    return lane == plan->count;
++}
++
+ /* Same float stores and parent quaternion/axis functions as C1AD14_BuildInner.
+  * The source DObj already owns the exact ordered topology. All inputs and
+  * outputs use physical ordinals except the compact animation accumulator. */
+@@ -87,14 +138,18 @@
+     c1aw14Pose_t *pose=&cache->pose;
+     uint32_t ready[4];
+     unsigned i,k;
+-    int required=(int)plan->target;
+-    for(i=plan->count;i;i--){
+-        unsigned n=plan->bone[i-1];
+-        if(required!=(int)n || n>=pose->bones || plan->lane[n]!=i || C1DObjBoneReady(cache,n))return 0;
+-        required=C1DObjDependency(top,n);
+-        if(required< -1 || required>=(int)n)return 0;
+-    }
+-    if(required>=0&&!C1DObjBoneReady(cache,(unsigned)required))return 0;
++    if (plan->target == C1DOBJ_PLAN_ALL) {
++        if (!C1DObjAllPlanValid(cache,plan,top)) return 0;
++    } else {
++        int required=(int)plan->target;
++        for(i=plan->count;i;i--){
++            unsigned n=plan->bone[i-1];
++            if(required!=(int)n || n>=pose->bones || plan->lane[n]!=i || C1DObjBoneReady(cache,n))return 0;
++            required=C1DObjDependency(top,n);
++            if(required< -1 || required>=(int)n)return 0;
++        }
++        if(required>=0&&!C1DObjBoneReady(cache,(unsigned)required))return 0;
++    }
+     if(!compact||cache->revision==UINT64_MAX||
+        C1AB14_Overlap(cache,sizeof(*cache),compact,plan->count*sizeof(*compact)))return 0;
+     memcpy(ready,cache->ready,sizeof(ready));
+@@ -142,9 +197,11 @@
+                             const c1ab14Accumulator_t *compact){
+     int ok;
+     if(!cache||!cache->resource||!plan||plan->owner!=cache||plan->generation!=cache->generation||
+-       plan->revision!=cache->revision||plan->target>=cache->pose.bones||plan->count>cache->pose.bones||
++       plan->revision!=cache->revision||!cache->pose.bones||cache->pose.bones>=C1DT_MAX_BONES||
++       (plan->target>=cache->pose.bones&&plan->target!=C1DOBJ_PLAN_ALL)||plan->count>cache->pose.bones||
+        C1AB14_Overlap(cache,sizeof(*cache),plan,sizeof(*plan)))return 0;
+-    if(!plan->count)return C1DObjBoneReady(cache,plan->target);
++    if(!plan->count)return plan->target==C1DOBJ_PLAN_ALL?
++        C1DObjAllReady(cache):C1DObjBoneReady(cache,plan->target);
+ #if defined(_MSC_VER) && defined(_M_IX86)
+     unsigned char saved[108];uint32_t mx,nearestMx=0x1f80u;const unsigned short cw=0x027f;
+     __asm fnsave saved

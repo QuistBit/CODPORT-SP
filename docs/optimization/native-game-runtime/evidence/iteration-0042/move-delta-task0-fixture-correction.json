@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "scope": "Pure all-other-oracles isolation of retained failed V1 stdout. The origin aggregate alone is replaced in memory to test remaining predicates; this does not observe q.task, grant V1 acceptance or replace fresh V2 compilation/execution. No raw file/report is edited.",
+  "native_jobs": 0,
+  "raw_report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-plain\\report.json",
+    "bytes": 292289,
+    "sha256": "8237ff7d8d6bd8d2b11931326927a760eff7d863dfd191891793b2b69ee7b688"
+  },
+  "raw_stdout": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-plain\\native.stdout.log",
+    "bytes": 30670,
+    "sha256": "7512a37edba470906b0c432e7e3814210f0edcd708fea281a408112ab9a11821"
+  },
+  "raw_stderr": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-plain\\native.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "V1_C": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0042\\gsc_move_delta_catalog_test-v1-native-failed.c",
+    "bytes": 13047,
+    "sha256": "e017ca8e669ab89216abe2f32a6a919a104585825812f98d70921407f28db3e4"
+  },
+  "V2_C": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_move_delta_catalog_test.c",
+    "bytes": 13060,
+    "sha256": "7fab4b7d7c578a63a97a45026404f3a0d363376de826b5349c9646c0384e2202"
+  },
+  "unchanged_runner": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_move_delta_catalog_test.py",
+    "bytes": 9932,
+    "sha256": "386cfdb7c8c5faa35659d89ce3bf19559ab1802a7534cd67b7f816e441dbc35d"
+  },
+  "origin_fields_replaced_in_memory": 48,
+  "status": "passed_all_other_oracles_only",
+  "original_strict_refusal": "Real sealed origin/poisoned reply preserved and terminal cleanup",
+  "groups": 48,
+  "source_cause": {
+    "file": "src/game/cod1_gsc/gsc_fixture.c",
+    "runtime_constructor": "GSC_RUNTIME_CALLOC(1,sizeof(*r))",
+    "ordinary_spawn": "task->serial=r->next_serial++",
+    "expected_first_ordinary_main_task": 0,
+    "program_token": "gsc_program_create_with_function_refs calls function_token_new",
+    "remaining_origin_fields": "runtime/catalog/program/call nonzero; exact typed resource owner, now0, argc1, phases0..1, ordinal1/flags0/tree/name retained"
+  },
+  "V1_remains_failed": true,
+  "fresh_V2_matrix_required": true
+}

@@ -1,0 +1,34 @@
+PASS 34 loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels
+PASS 26 actual CGAME/ENGINE native resource groups; actual parser/cache/VM metadata, authored VFS/PCM loader leaves
+PASS 20 current alias binding groups
+PASS 13 registered alias choice groups
+PASS 17 native operation selection groups; no playback ACK
+FINITE_VOICE groups=16 passed bytes=50512 backend=not_attached
+NATIVE_PIPELINE groups=20 passed; actual CNO/CL idle-frame/PCM/pause-rate/EOF/abort, authored GAME/VFS/timer/panning leaves
+NATIVE_LOOPS groups=16 passed; actual common CNO/loop refresh/clear phase/PCM, authored GAME/VFS/timer/panning leaves
+NATIVE_BASE groups=18 passed bytes=50512; actual common CNO/current owner/base PCM/fractional cursor/rate/pause/EOF/wrap/sealed output, no AL handoff
+NATIVE_HANDOFF groups=20 passed; actual freeze/cursor/status/current owner/physical release/base PCM/console/clock continuity, controlled healthy backend only
+NATIVE_MAP groups=16 passed; actual CNO/map-EAL/bootstrap/outer sound output/first event/loop/VM file abort, authored GAME/VFS/DMA leaves
+LOOP_BASE_CONNECTED groups=6 passed actual short-loop PCM/status/pause/mute/scale/refresh without Fresh/clear-mark/owner and canonical serial retirement; source arithmetic qualified separately
+LOOP_AL_CONNECTED groups=8 passed real outer/mixed PCM, short EOF still playing, canonical/no physical duplicate/pause/mute/scale/refresh/clear/healthy BASE phase/owner and resource retirement
+LOOP_AL_REFRESH_REENTRY groups=3 passed consumed minimum gain before refusal, old mark/phase, context ABA/owner retire/actual VM abort and no Fresh
+LOOP_AL_OUTPUT_REENTRY groups=3 passed actual post-render context/abort/newer-stage preservation for software loop output
+LOOP_AL_WET_TAIL groups=1 passed real selected wet inheritance, infinite short-loop send/shared DSP, explicit voice/cache/source release and actor-free tail
+FINITE_READY_CONNECTED groups=2 passed actual canonical BASE2D fractional quantum suffix and mute/resume phase reset with poisoned device cache
+SOFTWARE_WET_CONNECTED groups=6 passed real CG/CL source, native BASE2D send/DSP/PCM, source-free tail/cache clear, paused histories, map seal, retired/new stage exact cleanup
+SOFTWARE_WET_REENTRY groups=2 passed actual output current-query reset, refused PCM and exact preservation of nested new driver stage
+MIXED_PCM groups=5 passed actual finite intake/no physical duplicate/canonical source/pause/additive physical output/healthy original phase handoff/EOF
+MIXED_TAIL groups=1 passed actual AL output with no voice rows/cache or live selected GAME source, shared driver decay retained
+MIXED_POOL groups=2 passed disjoint software2D loop/finite pool, exact replacement both directions and full-pool refresh without Fresh/physical duplicate
+MIXED_QUERY_ABORT groups=2 passed actual second source-current callback frees old stage before shared helper core acquisition, newer stage preserved
+MIXED_REENTRY groups=3 passed actual post-render AL incarnation, resident abort and newer-stage preservation
+LOOP_BASE_CONNECTED groups=6 passed actual short-loop PCM/status/pause/mute/scale/refresh without Fresh/clear-mark/owner and canonical serial retirement; source arithmetic qualified separately
+LOOP_AL_CONNECTED groups=8 passed real outer/mixed PCM, short EOF still playing, canonical/no physical duplicate/pause/mute/scale/refresh/clear/healthy BASE phase/owner and resource retirement
+SOFTWARE_WET_CONNECTED groups=6 passed real CG/CL source, native BASE2D send/DSP/PCM, source-free tail/cache clear, paused histories, map seal, retired/new stage exact cleanup
+SOFTWARE_WET_REENTRY groups=2 passed actual output current-query reset, refused PCM and exact preservation of nested new driver stage
+MIXED_TAIL groups=1 passed actual AL output with no voice rows/cache or live selected GAME source, shared driver decay retained
+LOOP_AL_WET_TAIL groups=1 passed real selected wet inheritance, infinite short-loop send/shared DSP, explicit voice/cache/source release and actor-free tail
+MIXED_QUERY_ABORT groups=2 passed actual second source-current callback frees old stage before shared helper core acquisition, newer stage preserved
+MIXED_REENTRY groups=3 passed actual post-render AL incarnation, resident abort and newer-stage preservation
+MONO_FORMAT passed actual AL/BASE filtered short-loop PCM/phase, pause/mute/refresh/handoff, shared wet/actor-free tail, reentry/abort/newer-stage preservation and selected-format refusal before PCM/history publication
+MIXED_SOFTWARE passed; actual native caller/physical OpenAL plus canonical software PCM, authored GAME/VFS/timer leaves

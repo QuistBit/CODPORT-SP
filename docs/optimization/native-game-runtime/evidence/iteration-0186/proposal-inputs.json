@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "iteration": 186,
+  "experiment": "E0188",
+  "parent": "5217a77d94d2aaef3913d92a5325bb21ab0e2421",
+  "base_candidate_tree": "1fcd2389d4cb318ffb4cf0b96ccd5dfc206c066f",
+  "candidate_tree": "ecc6c43e3f3723d730f6155507a5bd5c5b846c41",
+  "candidate_src_tree": "39fbf51c857c4abd737817d2178e17dd3f2aa89b",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "active_source": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "active_server_core": {
+    "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32",
+    "git_blob": "c544167f937c6074a4373f76dc55bbf10e90566c"
+  },
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_source.h",
+      "raw_sha256": "3d15c1772ade00a86784781f9a3d9db70c72de7a4c692346c6ec3b1e436a762d",
+      "normalized_sha256": "d6b4476014ddc2d59fc6d85b62ad1b48300aca72911d11d5803b717a94cc4b2b",
+      "git_blob": "a2c2d2c937780c87db45efecc0783cdbfb8c8c69"
+    },
+    {
+      "path": "src/client/snd_cod1_source_pcm.h",
+      "raw_sha256": "6be2b5605b6a9b9fae0098cfd40f386ecb8a00529477c25c90f07e23ca44f191",
+      "normalized_sha256": "e16ee0c0b023ce6e4fffdaa4b9db526e1c7cdde9a25dbd584701be18bfc188f2",
+      "git_blob": "a04f48d2180e8f8286d299e7da1765f370dcfd56"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "raw_sha256": "14a7bfd51b68f4d807e83a0eb415a8be0f627b84fb4d6328e991ae8493923e13",
+      "normalized_sha256": "e13d44dd3991f5415918080bdd573b6cca5b50a70892009b8fae4d937f541f7f",
+      "git_blob": "d4974e4e49756efefdfbdebd72b06552efe10f07"
+    },
+    {
+      "path": "src/client/snd_mix.c",
+      "raw_sha256": "b5ec04523200710e838805d701e35bb1a2dbb0769128d205954bf465183a86bc",
+      "normalized_sha256": "2f07e38f3377d084fdc70aa4c91e824cc6362aa1f04b208b1222c0ac9e46c8e6",
+      "git_blob": "e7bb4c8d5576afdd18d30892573462ae1ac64d79"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "raw_sha256": "5ae04337f2734b739a364e66e12d1d569e4c180301375a2c652dce8ef816a2ad",
+      "normalized_sha256": "4b773e6ebdb3b0cca7b6e66092f570691df9565719641685869746215f89b56d",
+      "git_blob": "0d2668f973aa560afbdb0e38191e269802a16d30"
+    }
+  ],
+  "composition_files": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32"
+    },
+    {
+      "path": "src/client/snd_cod1_loaded_owner.inc",
+      "sha256": "d83596b26fbcc95a919c8fb6cfb6843599ceb9a2d280613863daaca1d9d8e722"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "sha256": "14a7bfd51b68f4d807e83a0eb415a8be0f627b84fb4d6328e991ae8493923e13"
+    },
+    {
+      "path": "src/client/snd_cod1_native_source.h",
+      "sha256": "3d15c1772ade00a86784781f9a3d9db70c72de7a4c692346c6ec3b1e436a762d"
+    },
+    {
+      "path": "src/client/snd_mix.c",
+      "sha256": "b5ec04523200710e838805d701e35bb1a2dbb0769128d205954bf465183a86bc"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "5ae04337f2734b739a364e66e12d1d569e4c180301375a2c652dce8ef816a2ad"
+    },
+    {
+      "path": "src/client/snd_local.h",
+      "sha256": "35d62b19783fb003dae04448724287ca9e6f06c5d7a94cf4c6752e94c2e50edc"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "1569ab82b093de292572a54bfb50f6115084b52105b4f910c51c1dea24657a16"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "sha256": "e4ad6424848f69f7a4cdb61982d19d3c77d2a3b70240e29be6a570890e36752a"
+    },
+    {
+      "path": "src/client/snd_mem.c",
+      "sha256": "97f7d5ca6cc7454f1c8495dfd36e5bc44e823cc9343689894c92232ec736440d"
+    },
+    {
+      "path": "src/client/snd_cod1_original_pcm.inc",
+      "sha256": "c248448e845ed26da0a53d3e51bb8602fb00ff16ecc45f63b0c5196a6e6ad0aa"
+    },
+    {
+      "path": "src/client/snd_cod1_source_pcm.h",
+      "sha256": "6be2b5605b6a9b9fae0098cfd40f386ecb8a00529477c25c90f07e23ca44f191"
+    }
+  ],
+  "patch": {
+    "path": "proposed-native-source.patch",
+    "sha256": "4c138bdd72b83e1d32b9d85e7cb84784fdd0ff099b83fd77f1e5f56fe87ac6ef",
+    "replay": "PASS exact E185->E186 tree"
+  },
+  "retained_composition": "evidence/iteration-0185/proposal-inputs.json"
+}

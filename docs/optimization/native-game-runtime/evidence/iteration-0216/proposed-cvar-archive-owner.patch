@@ -1,0 +1,53 @@
+diff --git a/src/qcommon/cvar.c b/src/qcommon/cvar.c
+index 5b21ba54918cc6dd392aabe3927a70e75975776f..38f44f102be80b64e85513bae3f93569b75b343e 100644
+--- a/src/qcommon/cvar.c
++++ b/src/qcommon/cvar.c
+@@ -354,6 +354,11 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force ) {
+ 	}
+ 
+ 	if ( !strcmp( value,var->string ) ) {
++		/* Native equal-current requests cancel a pending latch without a change. */
++		if ( ( var->flags & CVAR_LATCH ) && var->latchedString ) {
++			Z_Free( var->latchedString );
++			var->latchedString = NULL;
++		}
+ 		return var;
+ 	}
+ 	// note what types of cvars have been modified (userinfo, archive, serverinfo, systeminfo)
+@@ -370,6 +375,11 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force ) {
+ 			return var;
+ 		}
+ 
++		if ( ( var->flags & CVAR_CHEAT ) && !cvar_cheats->integer ) {
++			Com_Printf( "%s is cheat protected.\n", var_name );
++			return var;
++		}
++
+ 		if ( var->flags & CVAR_LATCH ) {
+ 			if ( var->latchedString ) {
+ 				if ( strcmp( value, var->latchedString ) == 0 ) {
+@@ -386,14 +396,10 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force ) {
+ 			Com_Printf( "%s will be changed upon restarting.\n", var_name );
+ 			var->latchedString = CopyString( value );
+ 			var->modified = qtrue;
+-			var->modificationCount++;
+ 			return var;
+ 		}
+ 
+-		if ( ( var->flags & CVAR_CHEAT ) && !cvar_cheats->integer ) {
+-			Com_Printf( "%s is cheat protected.\n", var_name );
+-			return var;
+-		}
++
+ 
+ 	} else
+ 	{
+@@ -557,7 +563,7 @@ void Cvar_Set_f( void ) {
+ 	combined[0] = 0;
+ 	l = 0;
+ 	for ( i = 2 ; i < c ; i++ ) {
+-		len = strlen( Cmd_Argv( i ) + 1 );
++		len = strlen( Cmd_Argv( i ) ) + 1;
+ 		if ( l + len >= MAX_STRING_TOKENS - 2 ) {
+ 			break;
+ 		}

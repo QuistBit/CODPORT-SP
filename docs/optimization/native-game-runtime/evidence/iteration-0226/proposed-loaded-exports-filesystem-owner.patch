@@ -1,0 +1,31 @@
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index 41d874b1f31eb1adc71e9b9f91f1997df6d799cb..3fde8d4c3dbd22cafa79dd7bf75b0b368d11dedc 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -3119,7 +3119,7 @@ const char *FS_LoadedPakChecksums( void ) {
+ 
+ 	for ( search = fs_searchpaths ; search ; search = search->next ) {
+ 		// is the element a pak file?
+-		if ( !search->pack ) {
++		if ( !search->pack || search->localized ) {
+ 			continue;
+ 		}
+ 
+@@ -3145,7 +3145,7 @@ const char *FS_LoadedPakNames( void ) {
+ 
+ 	for ( search = fs_searchpaths ; search ; search = search->next ) {
+ 		// is the element a pak file?
+-		if ( !search->pack ) {
++		if ( !search->pack || search->localized ) {
+ 			continue;
+ 		}
+ 
+@@ -3175,7 +3175,7 @@ const char *FS_LoadedPakPureChecksums( void ) {
+ 
+ 	for ( search = fs_searchpaths ; search ; search = search->next ) {
+ 		// is the element a pak file?
+-		if ( !search->pack ) {
++		if ( !search->pack || search->localized ) {
+ 			continue;
+ 		}
+ 

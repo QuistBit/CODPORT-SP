@@ -1,0 +1,232 @@
+{
+  "experiment": "E0064",
+  "iteration": 62,
+  "full_logs_exported": false,
+  "rows": [
+    {
+      "case": "original",
+      "legacy_launcher_experiment": "E0064",
+      "source_head": "c592ab42ed480fa1ebee23c38a7b50d187c1ec61",
+      "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+      "owner": {
+        "pid": 9348,
+        "creation_filetime": 134408781140048326,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0064-original\\runtime\\CoDSP.exe"
+      },
+      "events": [
+        {
+          "line": 201,
+          "kind": "CONTROLS_READY"
+        },
+        {
+          "line": 497,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4281,
+            -4616,
+            -30
+          ],
+          "yaw_int": -82
+        },
+        {
+          "line": 498,
+          "kind": "FORWARD_ON"
+        },
+        {
+          "line": 499,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4346,
+            -4852,
+            -27
+          ],
+          "yaw_int": -82
+        },
+        {
+          "line": 500,
+          "kind": "FORWARD_OFF"
+        },
+        {
+          "line": 501,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4346,
+            -4852,
+            -27
+          ],
+          "yaw_int": 179
+        },
+        {
+          "line": 504,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4346,
+            -4852,
+            -27
+          ],
+          "yaw_int": 179
+        }
+      ],
+      "numeric_scope": "integer camera/eye origin and yaw, not body/server origin; no timing/parity claim",
+      "report": {
+        "path": "build\\native-campaign-runtime\\e0064-original\\report.json",
+        "bytes": 52378,
+        "sha256": "b578f7f288479575f192eb43ee144ca2c819a89555be79dc725c44011dd695f0"
+      },
+      "log": {
+        "path": "build\\native-campaign-runtime\\e0064-original\\runtime\\main\\console.log",
+        "bytes": 27557,
+        "sha256": "71d1e05bea5d6db8287fc1077222b516213a2b457bc5a35a0b168e9f308c13e2"
+      },
+      "test_controls_copy": {
+        "path": "build\\native-campaign-runtime\\e0064-original\\runtime\\main\\codport_test_controls.cfg",
+        "bytes": 655,
+        "sha256": "72026b3f32237ca46046c2f9170f8d404c58ffb4c4b9e6fcb17f75e9d2c0d6ab"
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 289.65764780004974,
+        "user_cpu_seconds": 497.578125,
+        "kernel_cpu_seconds": 92.40625,
+        "cpu_seconds": 589.984375,
+        "peak_working_set_bytes": 247083008,
+        "peak_pagefile_bytes": 286793728
+      },
+      "termination_reason": "owned supervisor request",
+      "process_outcome": "owned_termination",
+      "immutable_gates": {
+        "owned_child_reaped": true,
+        "runtime_unchanged": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "GL_facts": [
+        "GL_VENDOR: Mesa",
+        "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+        "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      ],
+      "objective_overlay_visually_observed_on_and_off": true,
+      "compiled_GSC_start_ms": null
+    },
+    {
+      "case": "port",
+      "legacy_launcher_experiment": "E0060",
+      "source_head": "c592ab42ed480fa1ebee23c38a7b50d187c1ec61",
+      "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+      "owner": {
+        "pid": 13872,
+        "creation_filetime": 134408784355229996,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0064-port\\runtime\\WolfSP.exe"
+      },
+      "events": [
+        {
+          "line": 549,
+          "kind": "CONTROLS_READY"
+        },
+        {
+          "line": 9167,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4283,
+            -4612,
+            -30
+          ],
+          "yaw_int": -82
+        },
+        {
+          "line": 9307,
+          "kind": "FORWARD_ON"
+        },
+        {
+          "line": 9373,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4346,
+            -4852,
+            -27
+          ],
+          "yaw_int": -82
+        },
+        {
+          "line": 9468,
+          "kind": "FORWARD_OFF"
+        },
+        {
+          "line": 9814,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4346,
+            -4852,
+            -27
+          ],
+          "yaw_int": 179
+        },
+        {
+          "line": 10129,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4346,
+            -4852,
+            -27
+          ],
+          "yaw_int": 179
+        }
+      ],
+      "numeric_scope": "integer camera/eye origin and yaw, not body/server origin; no timing/parity claim",
+      "report": {
+        "path": "build\\native-campaign-runtime\\e0064-port\\report.json",
+        "bytes": 1617513,
+        "sha256": "6cb75488e8574fc6497183b6c9375dbe56d7aedc70bdf2c3a17c53acaf9fef6e"
+      },
+      "log": {
+        "path": "build\\native-campaign-runtime\\e0064-port\\profile\\main\\rtcwconsole.log",
+        "bytes": 684930,
+        "sha256": "0ec7174b23030b3eeda82a9722c20734154f03c6066089b221b26c288ba8d419"
+      },
+      "test_controls_copy": {
+        "path": "build\\native-campaign-runtime\\e0064-port\\profile\\main\\codport_test_controls.cfg",
+        "bytes": 655,
+        "sha256": "72026b3f32237ca46046c2f9170f8d404c58ffb4c4b9e6fcb17f75e9d2c0d6ab"
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 450.24580959999,
+        "user_cpu_seconds": 561.671875,
+        "kernel_cpu_seconds": 95.5625,
+        "cpu_seconds": 657.234375,
+        "peak_working_set_bytes": 714133504,
+        "peak_pagefile_bytes": 961794048
+      },
+      "termination_reason": "owned supervisor request",
+      "process_outcome": "owned_termination",
+      "immutable_gates": {
+        "owned_child_reaped": true,
+        "runtime_unchanged": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "GL_facts": [
+        "GL_VENDOR: Mesa",
+        "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+        "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      ],
+      "objective_overlay_visually_observed_on_and_off": true,
+      "compiled_GSC_start_ms": 750
+    }
+  ],
+  "acceptance": "BOUNDED_GENERIC_TEST_ACTUATOR_IN_BOTH_ENGINES",
+  "physical_key_hold_claim": false,
+  "focus_loss_auto_release_claim": false,
+  "full_keyboard_fix_claim": false,
+  "server_state_or_numeric_parity_claim": false,
+  "full_training_claim": false,
+  "performance_claim": false
+}

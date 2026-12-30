@@ -1,0 +1,387 @@
+{
+  "cases": [
+    {
+      "dev": 0,
+      "remote": false,
+      "start": 37121,
+      "deadline": 37171,
+      "source": "97870bd50ee966bd45ac14e5987f66d016d1297bc086e2cad3214568a62e3627",
+      "events": [
+        "method",
+        "detach",
+        "notify",
+        "dispatch",
+        "release",
+        "cancel"
+      ],
+      "writes": [
+        [
+          "fire",
+          5
+        ],
+        [
+          "fire",
+          11
+        ],
+        [
+          "other",
+          6
+        ]
+      ],
+      "offers": [
+        "second",
+        "other",
+        "cancel",
+        "first"
+      ],
+      "lookup": [
+        [
+          "fire",
+          false
+        ],
+        [
+          "cancel",
+          true
+        ]
+      ],
+      "archive": [
+        "first",
+        "cancel",
+        "unrelated",
+        "other",
+        "external",
+        "second",
+        "fire"
+      ],
+      "resumed": [
+        "first",
+        "other",
+        "second",
+        "fire"
+      ],
+      "flow": [
+        "wait first",
+        "wait cancel",
+        "wait unrelated",
+        "wait other",
+        "wait external",
+        "wait second",
+        "method",
+        "detach",
+        "notify",
+        "dispatch",
+        "terminate fire active",
+        "offer second",
+        "offer other",
+        "offer cancel",
+        "terminate cancel archive",
+        "offer first",
+        "release",
+        "cancel",
+        "store fire 5",
+        "store fire 11",
+        "restore first",
+        "owner type 17",
+        "restore other",
+        "owner type 13",
+        "store other 6",
+        "end other",
+        "restore second",
+        "owner type 17",
+        "restore fire",
+        "owner type 17"
+      ]
+    },
+    {
+      "dev": 0,
+      "remote": true,
+      "start": 37121,
+      "deadline": 37171,
+      "source": "78019d90fb2c1be6494eae77030535d72d2b404407894fb17832f7df4bada7f3",
+      "events": [
+        "method",
+        "detach",
+        "notify",
+        "dispatch",
+        "release",
+        "cancel"
+      ],
+      "writes": [
+        [
+          "fire",
+          5
+        ],
+        [
+          "fire",
+          11
+        ],
+        [
+          "other",
+          6
+        ],
+        [
+          "fire",
+          9
+        ]
+      ],
+      "offers": [
+        "second",
+        "other",
+        "cancel",
+        "first"
+      ],
+      "lookup": [
+        [
+          "fire",
+          false
+        ],
+        [
+          "cancel",
+          true
+        ]
+      ],
+      "archive": [
+        "first",
+        "cancel",
+        "unrelated",
+        "other",
+        "external",
+        "second",
+        "fire"
+      ],
+      "resumed": [
+        "first",
+        "other",
+        "second",
+        "fire"
+      ],
+      "flow": [
+        "wait first",
+        "wait cancel",
+        "wait unrelated",
+        "wait other",
+        "wait external",
+        "wait second",
+        "method",
+        "detach",
+        "notify",
+        "dispatch",
+        "terminate fire active",
+        "offer second",
+        "offer other",
+        "offer cancel",
+        "terminate cancel archive",
+        "offer first",
+        "release",
+        "cancel",
+        "store fire 5",
+        "store fire 11",
+        "restore first",
+        "owner type 17",
+        "restore other",
+        "owner type 13",
+        "store other 6",
+        "end other",
+        "restore second",
+        "owner type 17",
+        "restore fire",
+        "owner type 13",
+        "store fire 9",
+        "end fire"
+      ]
+    },
+    {
+      "dev": 1,
+      "remote": false,
+      "start": 37121,
+      "deadline": 37171,
+      "source": "97870bd50ee966bd45ac14e5987f66d016d1297bc086e2cad3214568a62e3627",
+      "events": [
+        "method",
+        "detach",
+        "notify",
+        "dispatch",
+        "release",
+        "cancel"
+      ],
+      "writes": [
+        [
+          "fire",
+          5
+        ],
+        [
+          "fire",
+          11
+        ],
+        [
+          "other",
+          6
+        ]
+      ],
+      "offers": [
+        "second",
+        "other",
+        "cancel",
+        "first"
+      ],
+      "lookup": [
+        [
+          "fire",
+          false
+        ],
+        [
+          "cancel",
+          true
+        ]
+      ],
+      "archive": [
+        "first",
+        "cancel",
+        "unrelated",
+        "other",
+        "external",
+        "second",
+        "fire"
+      ],
+      "resumed": [
+        "first",
+        "other",
+        "second",
+        "fire"
+      ],
+      "flow": [
+        "wait first",
+        "wait cancel",
+        "wait unrelated",
+        "wait other",
+        "wait external",
+        "wait second",
+        "method",
+        "detach",
+        "notify",
+        "dispatch",
+        "terminate fire active",
+        "offer second",
+        "offer other",
+        "offer cancel",
+        "terminate cancel archive",
+        "offer first",
+        "release",
+        "cancel",
+        "store fire 5",
+        "store fire 11",
+        "restore first",
+        "owner type 17",
+        "restore other",
+        "owner type 13",
+        "store other 6",
+        "end other",
+        "restore second",
+        "owner type 17",
+        "restore fire",
+        "owner type 17"
+      ]
+    },
+    {
+      "dev": 1,
+      "remote": true,
+      "start": 37121,
+      "deadline": 37171,
+      "source": "78019d90fb2c1be6494eae77030535d72d2b404407894fb17832f7df4bada7f3",
+      "events": [
+        "method",
+        "detach",
+        "notify",
+        "dispatch",
+        "release",
+        "cancel"
+      ],
+      "writes": [
+        [
+          "fire",
+          5
+        ],
+        [
+          "fire",
+          11
+        ],
+        [
+          "other",
+          6
+        ],
+        [
+          "fire",
+          9
+        ]
+      ],
+      "offers": [
+        "second",
+        "other",
+        "cancel",
+        "first"
+      ],
+      "lookup": [
+        [
+          "fire",
+          false
+        ],
+        [
+          "cancel",
+          true
+        ]
+      ],
+      "archive": [
+        "first",
+        "cancel",
+        "unrelated",
+        "other",
+        "external",
+        "second",
+        "fire"
+      ],
+      "resumed": [
+        "first",
+        "other",
+        "second",
+        "fire"
+      ],
+      "flow": [
+        "wait first",
+        "wait cancel",
+        "wait unrelated",
+        "wait other",
+        "wait external",
+        "wait second",
+        "method",
+        "detach",
+        "notify",
+        "dispatch",
+        "terminate fire active",
+        "offer second",
+        "offer other",
+        "offer cancel",
+        "terminate cancel archive",
+        "offer first",
+        "release",
+        "cancel",
+        "store fire 5",
+        "store fire 11",
+        "restore first",
+        "owner type 17",
+        "restore other",
+        "owner type 13",
+        "store other 6",
+        "end other",
+        "restore second",
+        "owner type 17",
+        "restore fire",
+        "owner type 13",
+        "store fire 9",
+        "end fire"
+      ]
+    }
+  ],
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "prior": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+}

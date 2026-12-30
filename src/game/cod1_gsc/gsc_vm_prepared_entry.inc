@@ -1,12 +1,33 @@
 /* Same-allocation initial private fields then guarded native preparation.
  * The host's final commit guard is synchronous; no callback follows it before
  * the staged private fields are published. */
+/* Typed GAME data, never a guess based on how the text looks. The VM's
+ * regular import path preserves the integer payload beyond float precision. */
+static int prepared_field_value(const GscEntityInitialField *field,Value *out){
+    GscStringCastValue value={0};
+    value.type=field->type?field->type:1;
+    if(!memchr(field->name,0,sizeof(field->name))||!field->name[0])return 0;
+    switch(value.type){
+    case 1:
+        if(!memchr(field->string,0,sizeof(field->string))||field->integer||field->number!=0)return 0;
+        strcpy(value.string,field->string);break;
+    case 4:
+        if(field->string[0]||field->integer)return 0;
+        value.number=field->number;break;
+    case 5:
+        if(field->string[0]||field->number!=0)return 0;
+        value.integer=field->integer;break;
+    default:return 0;
+    }
+    return entity_field_import(&value,out);
+}
 static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry *input,
     const GscPreparedEntityEntryHost *host_input,GscPreparedEntityEntryRun *out,char *error,size_t size,int construct_only) {
     GscPreparedEntityEntry request;GscPreparedEntityEntryHost host;GscPreparedEntityEntryRun result;
     StateField staged[GSC_ENTITY_INITIAL_FIELDS_MAX];int slots[GSC_ENTITY_INITIAL_FIELDS_MAX];
     GscEntityExecutionCertificate produced,certificate;GscEntityScriptEntry borrowed;
     char why[256];uint32_t i,j;int n,free_count=0,module,accepted,ok=0;
+    struct PreparedEntryScriptScope script_scope;int script_scope_owned=0;
     if(!r||!input||!host_input||!out||
        runtime_private_overlap(r,input,sizeof(*input))||
        runtime_private_overlap(r,host_input,sizeof(*host_input))||
@@ -35,15 +56,14 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
         return inherited_entry_error(error,size,"prepared entry profile or function is unavailable");
     memset(staged,0,sizeof(staged));
     for(i=0;i<request.field_count;++i) {
-        const GscEntityInitialStringField *field=&request.fields[i];
-        if(!memchr(field->name,0,sizeof(field->name))||!field->name[0]||
-           !memchr(field->string,0,sizeof(field->string))||control_metadata_name(field->name)||
+        const GscEntityInitialField *field=&request.fields[i];
+        if(!prepared_field_value(field,&staged[i].value)||control_metadata_name(field->name)||
            control_property_descriptor(r->program,field->name)>=0)
-            return inherited_entry_error(error,size,"invalid initial private string field");
+            return inherited_entry_error(error,size,"invalid initial private scalar field");
         for(j=0;j<i;++j)if(r->controls_enabled?control_field_equal(field->name,staged[j].name):!strcmp(field->name,staged[j].name))
             return inherited_entry_error(error,size,"duplicate initial private field");
         staged[i].used=1;staged[i].owner_kind=V_ENTITY;staged[i].owner=request.entry.entity;
-        strcpy(staged[i].name,field->name);staged[i].value.kind=V_STRING;strcpy(staged[i].value.str,field->string);
+        strcpy(staged[i].name,field->name);
     }
     if(!state_fields_can_fit(r,request.field_count))return inherited_entry_error(error,size,"initial private field capacity is unavailable");
     if(!state_fields_reserve_free(r,request.field_count,0))return inherited_entry_error(error,size,r->error);
@@ -83,6 +103,15 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
     }
     /* Construction has no script task and exports no execution certificate. */
     if(construct_only){ok=1;goto done;}
+    if(r->stack_wait_queue_enabled){
+        if(r->prepared_entry_script_scope){inherited_entry_error(error,size,"prepared script scope already active");goto done;}
+        memset(&script_scope,0,sizeof(script_scope));script_scope.runtime=r;script_scope.program=r->program;
+        script_scope.entry=&request.entry;script_scope.certificate=&certificate;
+        script_scope.entry_seal=request.entry;script_scope.certificate_seal=certificate;
+        script_scope.instance=r->array_token;script_scope.time_root=r237_owner_stamp(r);
+        script_scope.fn=find_func(r->program,module,request.entry.function);
+        r->prepared_entry_script_scope=&script_scope;script_scope_owned=1;
+    }
     if(!execute_entity_entry(r,&request.entry,&certificate,&result.entry)) {
         inherited_entry_error(error,size,r->error[0]?r->error:"prepared script entry refused");goto done;
     }
@@ -90,6 +119,10 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
 fields_refused:
     inherited_entry_error(error,size,r->error[0]?r->error:"initial private field batch refused");
 done:
+    if(script_scope_owned){
+        if(r->prepared_entry_script_scope!=&script_scope){rfail(r,0,"prepared script scope identity changed");ok=0;}
+        r->prepared_entry_script_scope=NULL;
+    }
     r->entity_prepare_busy=0;r->entity_inheritance_busy=0;r->advancing=0;r->entity_sequence_busy=0;*out=result;return ok;
 }
 

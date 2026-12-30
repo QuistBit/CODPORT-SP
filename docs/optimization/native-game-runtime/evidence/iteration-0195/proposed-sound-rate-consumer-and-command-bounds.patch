@@ -1,0 +1,67 @@
+diff --git a/src/client/snd_cod1_menu.inc b/src/client/snd_cod1_menu.inc
+index 1174a277d9130e1161d701610b0bffd659626b88..c83753c3d25e2f3bb78cc1ddf5370d7d8f0348c4 100644
+--- a/src/client/snd_cod1_menu.inc
++++ b/src/client/snd_cod1_menu.inc
+@@ -1,20 +1,27 @@
+ /* Existing CoD sound-menu CVARs. The menu owns staged ui_mss_* values;
+  * only its Apply command copies them to mss_* and calls snd_restart.
+  * Initialization must never read staged values: Cancel has no side effects. */
++#include "../qcommon/cvar_metadata.h"
+ static cvar_t *s_cod1Provider;
+ 
+ static void S_Cod1SoundMenuInit(void) {
+-    cvar_t *quality = Cvar_Get("mss_khz", s_khz->string, CVAR_ARCHIVE);
+-    s_cod1Provider = Cvar_Get("mss_3d_provider",
+-        "Miles Fast 2D Positional Audio", CVAR_ARCHIVE);
+-    if (!Q_stricmp(quality->string, "11") ||
+-        !Q_stricmp(quality->string, "22") ||
+-        !Q_stricmp(quality->string, "44")) {
+-        Cvar_Set("s_khz", quality->string);
+-    } else {
+-        Com_Printf("Sound: unsupported mss_khz '%s'; retaining s_khz=%s\n",
+-            quality->string, s_khz->string);
++    int legacyFlags = Cvar_Flags("s_khz");
++    int nativeFlags = Cvar_Flags("mss_khz");
++    cvar_t *quality;
++    s_khz = Cvar_Get("s_khz", "22", CVAR_ARCHIVE);
++    quality = Cvar_Get("mss_khz", "44", CVAR_ARCHIVE | CVAR_LATCH);
++    /* Preserve an explicit pre-startup legacy setting only when there was
++     * no native key. Its original reset value remains44; native configuration
++     * wins thereafter, including an explicitly empty or unsupported value. */
++    if (nativeFlags == -1 && legacyFlags != -1 &&
++        (legacyFlags & CVAR_USER_CREATED)) {
++        Cvar_Set("mss_khz", s_khz->string);
+     }
++    s_cod1Provider = Cvar_Get("mss_3d_provider",
++        "Miles Fast 2D Positional Audio", CVAR_ARCHIVE | CVAR_LATCH);
++    /* Keep the requested native spelling. The actual platform integer rate
++     * consumer performs CoDSP's unsupported-value fallback at initialization. */
++    Cvar_Set("s_khz", quality->string);
+ }
+ 
+ static int S_Cod1SoundMenuUseOpenAL(void) {
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index a653f83d18ea1360d63c68f2076d2b7238daaf0b..04efc94c5031953713ccfc4d4c5bbac12a73c4b3 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -186,7 +186,6 @@ void S_Init( void ) {
+ 	s_currentMusic = Cvar_Get( "s_currentMusic", "", CVAR_ROM );
+ 	s_separation = Cvar_Get( "s_separation", "0.5", CVAR_ARCHIVE );
+ 	s_doppler = Cvar_Get( "s_doppler", "1", CVAR_ARCHIVE );
+-	s_khz = Cvar_Get( "s_khz", "22", CVAR_ARCHIVE );
+ 	S_Cod1SoundMenuInit();
+ 	s_mixahead = Cvar_Get( "s_mixahead", "0.5", CVAR_ARCHIVE );    //DAJ was 0.2
+ 	s_debugMusic = Cvar_Get( "s_debugMusic", "0", CVAR_TEMP );
+diff --git a/src/qcommon/cvar.c b/src/qcommon/cvar.c
+index e245bc524cffdd07746e8f62b18556cc93e65c6d..509867a44290bd215c2e2ecfda48b9e274139d49 100644
+--- a/src/qcommon/cvar.c
++++ b/src/qcommon/cvar.c
+@@ -565,7 +565,7 @@ void Cvar_Set_f( void ) {
+ 	combined[0] = 0;
+ 	l = 0;
+ 	for ( i = 2 ; i < c ; i++ ) {
+-		len = strlen( Cmd_Argv( i ) + 1 );
++		len = strlen( Cmd_Argv( i ) ) + 1;
+ 		if ( l + len >= MAX_STRING_TOKENS - 2 ) {
+ 			break;
+ 		}

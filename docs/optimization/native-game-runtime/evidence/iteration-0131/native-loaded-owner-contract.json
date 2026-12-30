@@ -1,0 +1,57 @@
+{
+  "experiment": "E0133",
+  "iteration": 131,
+  "status": "QUALIFIED_BOUNDED_LOADED_RECORD_CHANNEL_END_STAMP_POOLS",
+  "original_ENGINE_capture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+    "bytes": 21393408,
+    "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+  },
+  "original_decoder_PE": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-fixed-pe.bin",
+    "bytes": 21393408,
+    "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+  },
+  "reused_E0132_contract": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0130\\native-finite-sound-contract.json",
+  "checks": {
+    "record_entity": true,
+    "record_channel": true,
+    "end_stamp_now_minus_offset_plus_duration": true,
+    "2D_count32": true,
+    "stream_count13_reserved": true,
+    "3D_provider_count_clamp32": true,
+    "fresh_draws_before_loaded_allocation_reused": true
+  },
+  "spans": [
+    {
+      "role": "loaded_record_writer",
+      "start": "0x441de0",
+      "end_exclusive": "0x441f63",
+      "sha256": "6e605840c4305e806f52f24cf17c10649dabe4c4f7b143f09af2d4dfe46a15b6"
+    },
+    {
+      "role": "loaded_pool_defaults",
+      "start": "0x44179a",
+      "end_exclusive": "0x4417b3",
+      "sha256": "94253bfaebf60ecffa76d5ebab8668d4fd445c2bd40a3fac6f7c478227195d31"
+    },
+    {
+      "role": "3D_provider_count_clamp",
+      "start": "0x4418f6",
+      "end_exclusive": "0x44191d",
+      "sha256": "a69e280596ece3a1851c23112d473e160ca55f8557a968310b207831126bf9f7"
+    }
+  ],
+  "observed_counts": {
+    "0x8d5834": 32,
+    "0x8d5838": 32,
+    "0x8d583c": 13
+  },
+  "correction": "E0132 called record+0x0c a start stamp. Actual writer computes now-offset+duration, an end/scheduling stamp. The rank field+4 is the original alias channel ordinal, not an independent arbitrary priority.",
+  "limits": [
+    "Static bounded qualification, no new native calls; reuse E0132 exact status/allocator and E0127 CG/parameter contracts.",
+    "2D pool starts45,3D starts0; stream32..44 remains separate. OpenAL uses full virtual native maximum32 per loaded class; actual Miles provider availability may be lower.",
+    "Private caller must supply validated original channel ordinal and native scheduling stamp. Paired alias/entity/resource producer and native clock-to-stamp derivation are NOT yet connected. No retail/Miles/hardware/audio/campaign equivalence from private metadata."
+  ],
+  "raw_bytes_published": false
+}

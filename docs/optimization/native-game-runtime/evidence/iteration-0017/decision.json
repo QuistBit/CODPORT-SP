@@ -1,0 +1,57 @@
+{
+  "decision": "ACCEPTED_COMPONENT_BASELINE",
+  "production_changed": false,
+  "speed_claim": false,
+  "full_game_tick_acceptance": false,
+  "original_performance_equivalence": false,
+  "baseline_summary": [
+    {
+      "mode": "read",
+      "actors": 1,
+      "samples": 6,
+      "queries": 1000000,
+      "median_cpu_us_per_operation": 4.7421875,
+      "minimum_cpu_seconds": 4.65625,
+      "maximum_cpu_seconds": 5.359375,
+      "median_wall_us_per_operation": 4.831902550009545,
+      "maximum_working_set_bytes": 9015296,
+      "maximum_pagefile_bytes": 4857856
+    },
+    {
+      "mode": "setter",
+      "actors": 1,
+      "samples": 6,
+      "queries": 1000000,
+      "median_cpu_us_per_operation": 4.15625,
+      "minimum_cpu_seconds": 4.078125,
+      "maximum_cpu_seconds": 4.421875,
+      "median_wall_us_per_operation": 4.300574250053614,
+      "maximum_working_set_bytes": 9015296,
+      "maximum_pagefile_bytes": 4857856
+    },
+    {
+      "mode": "read",
+      "actors": 32,
+      "samples": 6,
+      "queries": 1000000,
+      "median_cpu_us_per_operation": 5.234375,
+      "minimum_cpu_seconds": 5.0625,
+      "maximum_cpu_seconds": 5.703125,
+      "median_wall_us_per_operation": 5.407496500003617,
+      "maximum_working_set_bytes": 9019392,
+      "maximum_pagefile_bytes": 4861952
+    },
+    {
+      "mode": "setter",
+      "actors": 32,
+      "samples": 6,
+      "queries": 1000000,
+      "median_cpu_us_per_operation": 4.390625,
+      "minimum_cpu_seconds": 4.3125,
+      "maximum_cpu_seconds": 4.578125,
+      "median_wall_us_per_operation": 4.555522200011183,
+      "maximum_working_set_bytes": 9019392,
+      "maximum_pagefile_bytes": 4861952
+    }
+  ]
+}

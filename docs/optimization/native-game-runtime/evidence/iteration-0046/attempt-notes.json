@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "status": "passed",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "unaccepted_attempts": [
+    {
+      "label": "V1",
+      "accepted": false,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain\\report.json",
+        "bytes": 280734,
+        "sha256": "79a5cd0a9ffbf6b4353963cb7efce373579a0485a58e9e21430c2380deef9c3b"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain\\gsc-randomfloat-refusal-manifest.json",
+        "bytes": 248144,
+        "sha256": "f6e90d80e03b9916fc1ec519b7861d1fedd60d0702f25f7b5b42c477e435a6a9"
+      },
+      "preservation": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\refusal-v1-preservation\\preservation.json",
+        "bytes": 4904,
+        "sha256": "e6d54d7cf57e28c3764c388e20a8165aae1560cae50da115e8bbb902fe4bf1c7"
+      },
+      "native_stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain\\diagnostic.stdout.log",
+        "bytes": 327,
+        "sha256": "6ca6fd10d87146b70a40e1d4a2fa64dc567c2bb386ff4aa6db341bec608d66e3"
+      },
+      "native_stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain\\diagnostic.stderr.log",
+        "bytes": 137,
+        "sha256": "49b896674e349a2a9514a11585c9694b03dad3a02b57e1b137fde3349ddaf373"
+      },
+      "revalidated_against_current_sources": false,
+      "partial_groups_counted_as_accepted": 0,
+      "reason": "Duplicate scan matched current RF1 marker; test-only predicate correction."
+    },
+    {
+      "label": "V2",
+      "accepted": false,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v2\\report.json",
+        "bytes": 281072,
+        "sha256": "a082b4745ded91ff11257be7b40b609f3da5d6eb7bfaedd2b1599f79e2acec13"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v2\\gsc-randomfloat-refusal-manifest.json",
+        "bytes": 248321,
+        "sha256": "c56339d985aeb0392924f4c1b55d16ae5fc29dd8284dda07efb23bb2884a6426"
+      },
+      "preservation": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\refusal-v2-preservation\\preservation.json",
+        "bytes": 7709,
+        "sha256": "fbbf71131e7e1085543f7a63ec13f097bbd5fc31adffb8e101f7c1e175a47200"
+      },
+      "native_stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v2\\diagnostic.stdout.log",
+        "bytes": 5287,
+        "sha256": "d8c358f90f1ffaec5ff06c39efba86c3f17d83f3f1aa55fed7bb74131df63be7"
+      },
+      "native_stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v2\\diagnostic.stderr.log",
+        "bytes": 132,
+        "sha256": "694b000f96c52865e6e0219da19da6a29aefa9cb9e5e4fb3aba4cbb15eb81d8f"
+      },
+      "revalidated_against_current_sources": false,
+      "partial_groups_counted_as_accepted": 0,
+      "reason": "Nested authored unary/parentheses hit existing parser limit before link; replaced only case7 with flat public source."
+    }
+  ],
+  "history_proofs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\refusal-v2-parser-repair.json",
+      "bytes": 2588,
+      "sha256": "be171fc2fbc7d891a61edbf71c067f4efeddbef659cfd00c0607a3e48ea52151"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\refusal-v3-depth-fixture-repair.json",
+      "bytes": 4744,
+      "sha256": "6bce3855448eac73c63f2b780d4d0d7985d9fb725b078b57711c168de6d1987f"
+    }
+  ],
+  "accepted_configuration_directories": [
+    "refusal-plain-v3",
+    "refusal-asan-v3"
+  ],
+  "partial_failed_groups_accepted": 0,
+  "production_changes_during_test_repairs": false,
+  "four_module_or_ENGINE_rerun_after_only_test_repair_required": false
+}

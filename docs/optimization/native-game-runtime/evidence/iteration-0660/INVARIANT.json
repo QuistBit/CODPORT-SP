@@ -1,0 +1,86 @@
+{
+  "A66": {
+    "checkpoint": {
+      "bytes": 1052141,
+      "sha256": "bb7cc27063e99e67d17adbb92905baf441a91e3a60599dc46f11e5e0f743c724"
+    },
+    "commit": "3c66509c2b3f33e434a312c59498cf4854716b75",
+    "files": {
+      "README.md": {
+        "bytes": 7775,
+        "sha256": "5560fb01fb0f015c2980d9c21cbcb088bd356ddd12ff7cda1f11d6e3a87810b9"
+      },
+      "audit.py": {
+        "bytes": 5199,
+        "sha256": "cff013d24cf3c644a0a821e58c939e0821c126ac34e79bf39b719b44f34de253"
+      },
+      "test.py": {
+        "bytes": 1674,
+        "sha256": "a8b954220086b7d01a8a8f457890de98ff456e68e2f77c5ac257dc927cbf58c6"
+      }
+    }
+  },
+  "actual_branch_counter": false,
+  "argument": "See audio-a66/README.md. Derived from transitions, not a branch counter. No client conclusions.",
+  "audited": [
+    468,
+    "68af14e32fac351f8705dda33dca53b3c29c94e6978c6c038f582da408199323",
+    {
+      "C1ATL14_SetGoal": 8,
+      "C1ClockWriteNode(": 5,
+      "C1GARecord": 37,
+      "c1atl14Node_t": 42
+    }
+  ],
+  "calls": 56,
+  "direct_matches": 389,
+  "inferred_inactive_resets": 0,
+  "markers": [
+    "C1GARecord",
+    "cod1GenericActors",
+    "c1atl14Node_t",
+    "C1ClockWriteNode(",
+    "C1ATL14_SetGoal",
+    "C1AAW14_",
+    "C1AGT14_",
+    "C1XAnim",
+    "currentWeight",
+    "goalWeight"
+  ],
+  "model": "Fresh dense owner, ordinary writer closure, nearest binary32 stores, no arbitrary imported rows.",
+  "observer_source_delta": {
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": {
+      "bytes": 11619,
+      "sha256": "3d08c1b7ca1ea975ef375f8dc6094f7f1e63ad3527c660950b0ca2f4434e43ed"
+    }
+  },
+  "receipt": {
+    "bytes": 5395499,
+    "sha256": "beb077a44abccf87d634c796f25434cffc8e7df35705a6998876c9dad9e0029f"
+  },
+  "remainder": 622,
+  "requests": {
+    "255": [
+      0,
+      0,
+      28
+    ],
+    "281": [
+      21,
+      0,
+      7
+    ],
+    "283": [
+      7,
+      14,
+      7
+    ]
+  },
+  "source_index": "cf8fcce2cb19672f7f856fb00d44041f451edc9e",
+  "summaries": [
+    "zero",
+    "positive below epsilon",
+    "effective"
+  ],
+  "weight_results": 84
+}

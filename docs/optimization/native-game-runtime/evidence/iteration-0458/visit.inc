@@ -1,0 +1,107 @@
+/* Normal unbound script_model. The existing entity visit owns the
+ * update, including retirement after the first terminal pose. */
+#include "../../qcommon/cod1_actor_scripted_record14.h"
+static int recordVisiting;
+static int RecordCurrent(const GscEntityRef *ref,const GscTreeModel *tree,
+        uint64_t turn,const GscScriptPlayback *play,uint64_t cursor,
+        uint32_t clip,const GscTreeModel *seal,int now,int frame) {
+    return level.time==now && level.framenum==frame &&
+        G_Cod1LinkReadStamp(ref)==turn && G_Cod1ScriptPlayback(ref,tree)==play &&
+        !memcmp(tree,seal,sizeof(*seal)) && play->cursor==cursor &&
+        play->clip==clip && !play->pending && !ScriptMotionParent(ref) &&
+        !scriptMotion[ref->slot][0].owner.epoch && !scriptMotion[ref->slot][1].owner.epoch;
+}
+
+/* Return 0 for no record, 1 for published, -1 for loss of authority.
+ * Do not substitute an ordinary transform for a failed sample. */
+static int RecordVisitOwned(gentity_t *entity) {
+    GscEntityRef ref;
+    ScriptModelThreadOwner *r;
+    GscScriptPlayback *p;
+    GscTreeModel seal;
+    c1asr14Record_t record;
+    c1asr14Pose_t pose;
+    cod1PlayRequest_t in={0};
+    cod1PlayResult_t out={0};
+    cod1PlaySample_t sample;
+    uint64_t turn;
+    int end=0,now=level.time,frame=level.framenum;
+    r=scriptModelThreads+entity->s.number;
+    p=&r->playback;
+    if (entity->tagParent || entity->tagName || !G_Cod1EntityCapture(entity,&ref) || ref.slot!=(unsigned)entity->s.number ||
+        !(turn=G_Cod1LinkReadStamp(&ref)))return -1;
+    seal=r->tree;
+    if (!RecordCurrent(&ref,&r->tree,turn,p,p->cursor,p->clip,&seal,now,frame))return -1;
+    memcpy(&record,p->record,sizeof(record));
+    if (record.clip!=p->clip || record.firstUpdate>1 || !C1ASR14_Record(&record))return -1;
+    if (record.clip && p->space.definition) {
+        if (!seal.topology)return -1;
+        in.version=COD1_PLAYBACK_VERSION;in.bytes=sizeof(in);
+        in.key=seal.key;in.topology=seal.topology;in.revision=seal.revision;
+        in.space=p->space;in.cursor=p->cursor;in.operation=COD1_PLAY_SAMPLE;
+        in.clip=p->clip;in.gameTime=now;
+        if (trap_Cod1DObjPlayback(&in,NULL,&out,NULL)!=COD1_DOBJ_OK ||
+            out.version!=in.version || out.bytes!=sizeof(out) || !out.frame ||
+            out.cursor!=in.cursor || out.resume || out.count ||
+            !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,&seal,now,frame) ||
+            memcmp(&in.space,&p->space,sizeof(in.space)) ||
+            !p->recordLive || memcmp(&record,p->record,sizeof(record)))return -1;
+        memcpy(&sample,out.record,sizeof(sample));
+        /* GAME 45F87 writes 540 for a fresh normal entity. Actor has
+         * a separate writer and cannot enter through this owner. */
+        if (sample.clip!=record.clip || sample.present!=!!p->cursor ||
+            !C1ASR14_UpdatePose(&record,sample.q,sample.translation,540.f,&pose))return -1;
+        if (record.firstUpdate)
+            end=C1ASR14_Finished(sample.present,sample.phase,sample.oldPhase,sample.cycle,sample.oldCycle);
+        if (end<0)return -1;
+        record.firstUpdate=1;
+        if (end) {
+            uint64_t work=out.frame;
+            in.operation=COD1_PLAY_STOP;
+            if (trap_Cod1DObjPlayback(&in,NULL,&out,NULL)!=COD1_DOBJ_OK ||
+                out.version!=in.version || out.bytes!=sizeof(out) || out.frame!=work ||
+                out.cursor<=in.cursor || !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,&seal,now,frame) ||
+                !p->recordLive || memcmp(&in.space,&p->space,sizeof(in.space)))return -1;
+            p->cursor=out.cursor;
+            record.clip=p->clip=0;
+            if (!in.cursor && !G_Cod1ScriptPlayingSet(&ref,&r->tree))return -1;
+        }
+        memcpy(p->record,&record,sizeof(record));
+    } else {
+        if (record.clip) {
+            /* The selector has explicitly detached the tree. A missing
+             * asset, model or runtime slot alone cannot authorize this. */
+            cod1PlaySpace_t empty={0};
+            if (p->cursor || memcmp(&empty,&p->space,sizeof(empty)))return -1;
+            p->clip=0;
+        } else if (!record.firstUpdate)return -1;
+        memcpy(pose.origin,entity->r.currentOrigin,sizeof(pose.origin));
+        memcpy(pose.angles,entity->r.currentAngles,sizeof(pose.angles));
+        p->recordLive=0;
+        memset(p->record,0,sizeof(p->record));
+    }
+    {
+        uint64_t cursor=p->cursor;
+        uint32_t clip=p->clip,live=p->recordLive;
+        G_SetOrigin(entity,pose.origin);
+        G_SetAngle(entity,pose.angles);
+        trap_LinkEntity(entity);
+        if (!RecordCurrent(&ref,&r->tree,turn,p,cursor,clip,&seal,now,frame) ||
+            live!=p->recordLive || (live && memcmp(&record,p->record,sizeof(record))) ||
+            memcmp(pose.origin,entity->r.currentOrigin,12) ||
+            memcmp(pose.angles,entity->r.currentAngles,12))return -1;
+        if (live)entity->s.pos.trType=entity->s.apos.trType=TR_INTERPOLATE;
+    }
+    return 1;
+}
+
+int G_Cod1ScriptRecordVisit(gentity_t *entity) {
+    int result;
+    if (recordVisiting)return -1;
+    if (!entity || (unsigned)entity->s.number>=MAX_GENTITIES)return -1;
+    if (!scriptModelThreads[entity->s.number].playback.recordLive)return 0;
+    recordVisiting=1;
+    result=RecordVisitOwned(entity);
+    recordVisiting=0;
+    return result;
+}

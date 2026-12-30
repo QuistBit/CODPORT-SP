@@ -1,0 +1,18 @@
+"""Pinned original loader/entry boundary; no original DllMain/imports or real game initialization."""
+from pathlib import Path
+import argparse,sys,shutil,json,hashlib
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',required=True,type=Path);p.add_argument('--image',required=True,type=Path);p.add_argument('--original-root',required=True,type=Path);p.add_argument('--port-ui',required=True,type=Path);p.add_argument('--build-dir',required=True,type=Path);p.add_argument('--asan',action='store_true');a=p.parse_args();R=a.root.resolve();sys.path.insert(0,str(R/'tools/tests'));import run_gsc_float32_randomfloat_test as w
+from run_actor_eye_query_test import function
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False);source=Path(__file__).with_name('module_loader_contract.c');cc=Path(shutil.which('cl.exe'));expected={'gamex86.dll':'27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577','cgamex86.dll':'6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b','uix86.dll':'dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e'}
+assert sha(a.image)=='16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375'
+for name,value in expected.items():assert sha(a.original_root/name)==value
+prior=json.loads((R/'docs/optimization/native-game-runtime/evidence/iteration-0200/validation-summary.json').read_text());assert sha(a.port_ui)==prior['modules']['uix86.dll']['sha256']
+body=function((R/'src/win32/win_main.c').read_text(),'void * QDECL Sys_LoadDll(');(d/'actual_port_loader.inc').write_text(body)
+if a.asan:shutil.copyfile(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
+flags=['/nologo','/W4','/WX','/we4013','/O2','/MT','/Gy','/Oy-','/std:c11','/DWIN32','/D_CRT_SECURE_NO_WARNINGS','/I'+str(d),*(['/fsanitize=address','/Zi','/DMODULE_LOADER_ONLY']if a.asan else[])]
+r=dict(status='running',asan=a.asan,source_sha256=sha(source),runner_sha256=sha(Path(__file__)),production_inputs=[dict(path='src/win32/win_main.c',sha256=sha(R/'src/win32/win_main.c'))],actual_loader_body_sha256=sha(d/'actual_port_loader.inc'),original_ENGINE_sha256=sha(a.image),original_module_hashes=expected,port_UI_sha256=sha(a.port_ui),steps=[],scope='Complete original loader function with authored format/path/Cvar/import/cookie leaves, actual port loader body with same leaves; original mapped PE dllEntry setters/UI query without DllMain/import resolution; actual port UI query with normal loader. No GAME/CG/UI_INIT, renderer/input/device/game behavior or full ABI acceptance.')
+try:
+ for label,cmd in [('compile',[str(cc),*flags,str(source),'/Fe:'+str(d/'test.exe'),'/Fo:'+str(d/'test.obj'),'/link','/BASE:0x10000000','/DYNAMICBASE:NO','/FIXED','/OPT:REF']),('run',[str(d/'test.exe'),str(a.image.resolve()),*[str((a.original_root/n).resolve())for n in expected],str(a.port_ui.resolve())])]:
+  step=w.measure(cmd,d,label,w.windows_api(),120);r['steps'].append(step);assert not step['exit_code']and not step['timed_out']and step['owned_child_reaped']and not Path(step['stderr']).read_bytes(),step
+ r['result']=(d/'run.stdout.log').read_text();expected_result='PASS MODULE_LOADER groups=98 loader_cases=98 original_setters=0 actual_original_UI_API=-1 actual_port_UI_API=-1'if a.asan else'PASS MODULE_LOADER groups=108 loader_cases=98 original_setters=3 actual_original_UI_API=6 actual_port_UI_API=4';assert expected_result in r['result'];assert 'C4013'not in(d/'compile.stdout.log').read_text(errors='replace');r['original_PE_mapping_executed']=not a.asan;r['original_dispatch_groups']=0 if a.asan else 6;r['status']='passed';print(r['result'])
+finally:(d/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')

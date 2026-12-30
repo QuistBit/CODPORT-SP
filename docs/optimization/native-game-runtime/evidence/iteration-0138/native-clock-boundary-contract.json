@@ -1,0 +1,696 @@
+{
+  "iteration": 138,
+  "experiment": "E0140",
+  "original_ENGINE": {
+    "bytes": 21393408,
+    "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+  },
+  "MSS": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll",
+    "bytes": 370688,
+    "sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea"
+  },
+  "inferred_MSS_base": "0x21100000",
+  "IAT_matches": [
+    {
+      "IAT": "0x533330",
+      "target": "0x2111b000",
+      "export": "_AIL_set_stream_playback_rate@8"
+    },
+    {
+      "IAT": "0x533338",
+      "target": "0x2111a860",
+      "export": "_AIL_close_stream@4"
+    },
+    {
+      "IAT": "0x53334c",
+      "target": "0x21114d80",
+      "export": "_AIL_resume_sample@4"
+    },
+    {
+      "IAT": "0x533350",
+      "target": "0x2111f3b0",
+      "export": "_AIL_3D_sample_status@4"
+    },
+    {
+      "IAT": "0x53335c",
+      "target": "0x21114cc0",
+      "export": "_AIL_stop_sample@4"
+    },
+    {
+      "IAT": "0x53336c",
+      "target": "0x21114f30",
+      "export": "_AIL_set_sample_playback_rate@8"
+    },
+    {
+      "IAT": "0x53339c",
+      "target": "0x2111e690",
+      "export": "_AIL_set_3D_sample_playback_rate@8"
+    },
+    {
+      "IAT": "0x5333a8",
+      "target": "0x2111e140",
+      "export": "_AIL_stop_3D_sample@4"
+    },
+    {
+      "IAT": "0x5333ac",
+      "target": "0x211152a0",
+      "export": "_AIL_sample_status@4"
+    },
+    {
+      "IAT": "0x5333b4",
+      "target": "0x2111e220",
+      "export": "_AIL_resume_3D_sample@4"
+    },
+    {
+      "IAT": "0x5333bc",
+      "target": "0x2111b2f0",
+      "export": "_AIL_stream_status@4"
+    },
+    {
+      "IAT": "0x5333c0",
+      "target": "0x21115340",
+      "export": "_AIL_sample_playback_rate@4"
+    },
+    {
+      "IAT": "0x5333d4",
+      "target": "0x2111c1e0",
+      "export": "_AIL_sample_ms_position@12"
+    },
+    {
+      "IAT": "0x5333ec",
+      "target": "0x2111f550",
+      "export": "_AIL_3D_sample_playback_rate@4"
+    },
+    {
+      "IAT": "0x5333f4",
+      "target": "0x2111b070",
+      "export": "_AIL_stream_playback_rate@4"
+    },
+    {
+      "IAT": "0x533418",
+      "target": "0x2111aa80",
+      "export": "_AIL_pause_stream@8"
+    }
+  ],
+  "executed_original_functions": [
+    {
+      "role": "pause",
+      "start": "0x4440c0",
+      "end_exclusive": "0x444239",
+      "bytes": 377,
+      "sha256": "59ae445625fbfb51a2a9fc39a91a2c78fb07af2ff689e4f82977976437c53c9f",
+      "relocations": [
+        {
+          "offset": 2,
+          "address": "0x8d4428",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 15,
+          "address": "0x8d4440",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 28,
+          "address": "0x8d5834",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 49,
+          "address": "0x5333ac",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 55,
+          "address": "0x53335c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 60,
+          "address": "0x8d4f64",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 72,
+          "address": "0x8d557c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 105,
+          "address": "0x8d557c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 120,
+          "address": "0x8d5834",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 136,
+          "address": "0x8d5838",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 148,
+          "address": "0x533350",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 154,
+          "address": "0x5333a8",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 159,
+          "address": "0x8d458c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 171,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 195,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 209,
+          "address": "0x8d5838",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 223,
+          "address": "0x8d583c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 240,
+          "address": "0x533338",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 246,
+          "address": "0x533418",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 251,
+          "address": "0x8d4c8c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 259,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 275,
+          "address": "0x5333bc",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 287,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 297,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 319,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 336,
+          "address": "0x8d583c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 352,
+          "address": "0x8d454c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 361,
+          "address": "0x8d4440",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 370,
+          "address": "0x8d4444",
+          "operand_kind": "absolute data address immediate"
+        }
+      ]
+    },
+    {
+      "role": "resume",
+      "start": "0x444240",
+      "end_exclusive": "0x4443c3",
+      "bytes": 387,
+      "sha256": "47b75d47103742200ddb559c6c75052922a43c885a6e90ab40b5301bb9fb6511",
+      "relocations": [
+        {
+          "offset": 2,
+          "address": "0x8d4428",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 15,
+          "address": "0x8d4440",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 28,
+          "address": "0x8d5834",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 34,
+          "address": "0x8d4444",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 41,
+          "address": "0x8d454c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 63,
+          "address": "0x53334c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 68,
+          "address": "0x8d4f64",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 80,
+          "address": "0x8d557c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 87,
+          "address": "0x5333ac",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 113,
+          "address": "0x8d557c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 130,
+          "address": "0x8d5834",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 146,
+          "address": "0x8d5838",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 158,
+          "address": "0x5333b4",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 163,
+          "address": "0x8d458c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 175,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 182,
+          "address": "0x533350",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 208,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 225,
+          "address": "0x8d5838",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 238,
+          "address": "0x8d583c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 255,
+          "address": "0x533418",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 260,
+          "address": "0x8d4c8c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 275,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 291,
+          "address": "0x5333bc",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 303,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 310,
+          "address": "0x533338",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 317,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 335,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 354,
+          "address": "0x8d583c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 375,
+          "address": "0x8d4440",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 380,
+          "address": "0x8d4444",
+          "operand_kind": "absolute data address immediate"
+        }
+      ]
+    },
+    {
+      "role": "scale",
+      "start": "0x445520",
+      "end_exclusive": "0x445746",
+      "bytes": 550,
+      "sha256": "e6ea66fa76ea542c877bc8e2303b5fdc8e9e0e46111ec44b4278635528c270ab",
+      "relocations": [
+        {
+          "offset": 1,
+          "address": "0x14e4414",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 13,
+          "address": "0x55b584",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 32,
+          "address": "0x55b580",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 38,
+          "address": "0x8d443c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 55,
+          "address": "0x8d443c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 60,
+          "address": "0x8d5838",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 76,
+          "address": "0x8d443c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 88,
+          "address": "0x5333ec",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 93,
+          "address": "0x8d458c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 105,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 112,
+          "address": "0x533350",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 133,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 192,
+          "address": "0x53339c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 197,
+          "address": "0x8d5838",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 210,
+          "address": "0x8d583c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 231,
+          "address": "0x5333f4",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 236,
+          "address": "0x8d4c8c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 243,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 259,
+          "address": "0x5333bc",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 271,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 278,
+          "address": "0x533338",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 285,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 298,
+          "address": "0x8d56b0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 357,
+          "address": "0x533330",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 362,
+          "address": "0x8d583c",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 383,
+          "address": "0x8d5834",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 404,
+          "address": "0x5333c0",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 409,
+          "address": "0x8d4f64",
+          "operand_kind": "absolute data address immediate"
+        },
+        {
+          "offset": 424,
+          "address": "0x8d557c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 431,
+          "address": "0x5333ac",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 452,
+          "address": "0x8d557c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 511,
+          "address": "0x53336c",
+          "operand_kind": "absolute memory displacement"
+        },
+        {
+          "offset": 517,
+          "address": "0x8d5834",
+          "operand_kind": "absolute memory displacement"
+        }
+      ]
+    }
+  ],
+  "validated_absolute_DATA_operand_relocations": 92,
+  "relocation_scope": "Only validated absolute DATA displacement/immediate operands change; all arithmetic, branches, returns and instruction bytes outside these operands remain original. Authored loaded status/stop/resume/rate leaves; stream count0.",
+  "static_support": [
+    {
+      "role": "timescale_and_pause_Cvar_registration",
+      "start": "0x430040",
+      "end_exclusive": "0x4300d5",
+      "bytes": 149,
+      "sha256": "855f18627fb7e520afc24beeeb60fcd50d9855d9726996f7a4fce740031759af"
+    },
+    {
+      "role": "clock_pause_dispatch_before_scale",
+      "start": "0x445807",
+      "end_exclusive": "0x445898",
+      "bytes": 145,
+      "sha256": "dd1dff4d0cbb812655635142dc95f5c1ee7385cc9e9c2b289da373e3421f8da2"
+    },
+    {
+      "role": "3D_seek_offset_fraction",
+      "start": "0x442b78",
+      "end_exclusive": "0x442bc3",
+      "bytes": 75,
+      "sha256": "b2898c14d94e7cb83a169e39207f8d456784df964a35f7e3fc5efd58bcbc0a2c"
+    },
+    {
+      "role": "2D_seek_offset_fraction",
+      "start": "0x442864",
+      "end_exclusive": "0x4428a7",
+      "bytes": 67,
+      "sha256": "692a1a047fe02d9b841df36c2633ac7dae69b90a0ba4df1efb01e052c3599b22"
+    }
+  ],
+  "bindings": {
+    "timescale": {
+      "global_pointer": "0x14e4414",
+      "name": "timescale",
+      "default": "1",
+      "registration_flags": "0x208",
+      "float_offset": "0x1c",
+      "evidence": "Previous Cvar_Get at430054 uses name5564b4/default55b17c/flags208; return stored43006b. Do not assign the following call arguments to this pipelined store."
+    },
+    "pause": {
+      "global_pointer": "0x14e440c",
+      "name": "cl_paused",
+      "default": "0",
+      "integer_offset": "0x20",
+      "evidence": "Previous Cvar_Get4300bc uses name55b170/default55b190; return stored4300d0. Flags not newly qualified."
+    },
+    "existing_port_counter": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\win32\\win_shared.c",
+      "sha256": "b93f056c2227f1a00fdfe026077ae0f883db8ec3e1a78e6d27b50a8284d779a3",
+      "body_sha256": "1d69c28b3051c999da4fae7956539deac4a139c57f37abf34e6988077cbdd71f",
+      "meaning": "Existing Windows Sys_Milliseconds already implements the qualified timeGetTime lazy engine origin/subtraction; reuse this engine counter, do not introduce a separate audio origin or change client clocks."
+    }
+  },
+  "MSS_executed_export": "_AIL_sample_ms_position@12",
+  "MSS_static_spans": [
+    {
+      "role": "sample_ms_position_export",
+      "start_RVA": "0x1c1e0",
+      "end_exclusive_RVA": "0x1c24f",
+      "bytes": 111,
+      "sha256": "7d781248ae70138491b8637aef72a2615dc0edb04df915dba5de9bf5c618756f"
+    },
+    {
+      "role": "PCM_ms_position_worker",
+      "start_RVA": "0x2ba10",
+      "end_exclusive_RVA": "0x2bb10",
+      "bytes": 256,
+      "sha256": "201bd2beaadc61504520433db4be3a2a09ea84a1fb590d3c2f10069e6e48054e"
+    },
+    {
+      "role": "format_width_helper",
+      "start_RVA": "0x2b820",
+      "end_exclusive_RVA": "0x2b864",
+      "bytes": 68,
+      "sha256": "09c0dc8793b7fac0da6c2dc39926d51465922582146234ba433228d127eab22d"
+    }
+  ],
+  "MSS_PCM_fields": {
+    "format": "sample+0x58 (0mono8,1mono16)",
+    "playback_rate": "sample+0x60",
+    "active_buffer": "sample+0x40",
+    "buffer_bytes": "sample+0x14+index*4",
+    "current_bytes": "sample+0x1c+index*4",
+    "decoder_pointer": "sample+0x174=0 for qualified PCM"
+  },
+  "MSS_formula": "PCM bytes_per_second = format-width-helper(2 or4)*effective_playback_rate /2 with native IMUL/signed half semantics; unsigned materialized source/current byte count *double1000 /unsigned bytes_per_second, FISTP int64 and retain low32, under actual x87 CW. No ENGINE2^-30 epsilon in this MSS total query.",
+  "pause_semantics": [
+    "Physical uint32 sound clock continues while paused; pause captures raw current clock once, repeated pause is idempotent.",
+    "Loaded2D alias native channel1 menu remains unpaused; eligible3D active sample pauses independently of menu exception. Completed status2 is skipped.",
+    "Resume restarts/rebases only actual paused records by wrapped now-pauseAt, clears their pause marker, resets global paused/pauseAt. Unpaused menu timestamp stays unchanged. Native status reads/possible post-read state change remain part of original path.",
+    "32slots3D0..31 and2D45..76 execute without touching reserved stream slots32..44; stream pause/device behavior not executed."
+  ],
+  "scale_semantics": [
+    "Active unpaused sound-update invokes the actual timescale selector after pause/resume dispatch; while paused this selector is skipped.",
+    "Desired timescale<=0 falls back to1, positive finite .5/1/2 retain their values. Unchanged factor makes no rate calls. Nonfinite inputs not dynamically qualified.",
+    "On change, store desired scale, update eligible existing loaded rates from current effective integer rate*(new/old) with float materialization and2^-30/FISTP under caller CW. Fresh RNG/base pitch are not redrawn.",
+    "Upward rounding changes exact100*.5 from50 to51 and100*2 from200 to201 because of positive epsilon. Nearest/down/truncate cases differ as explicitly tested; do not assume one CW.",
+    "Rate change does not rewrite existing scheduling stamps in this original scale function."
+  ],
+  "counterexamples": [
+    "MSS PCM1sample/rate2000→.5ms returns0 under53bit/nearest;5samples→2.5ms returns2. This differs from qualified ENGINE3D epsilon path (1 and3).",
+    "Pause100/resume650 rebases paused3D stamp1000→1550, leaves unpaused menu stamp1045 unchanged. Wrapped pausefffffff0/resume20 rebases fffffff8→28."
+  ],
+  "remaining": [
+    "Implement actual ENGINE sound-frame clock receipt and native fresh rate/stamp using real Sys_Milliseconds/cl_paused/timescale/source facts; do not requalify these closed spans.",
+    "Bind fresh random pitch→effective integer source rate→class-specific original2D/3D scheduling duration and optional seek/current source domain. Rank/end stamp is not backend EOF/notify authority.",
+    "Real native entity/allocation/resource scene authority and server namespace/restart lifecycle remain required before activation; no legacy scene borrowing.",
+    "Original3D source duration/E0137 and loop/event/pools/math witnesses reused, not repeated. Natural Training/user3800/native audio whole-game acceptance pending."
+  ]
+}

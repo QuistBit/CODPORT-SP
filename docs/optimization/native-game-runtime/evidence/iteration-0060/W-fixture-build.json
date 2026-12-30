@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_desktop_fixture.cpp",
+    "bytes": 13075,
+    "sha256": "efde02b8901ac1b8436ed01a74564df943bd316e2a48039e96a0ec0e0a9bab22"
+  },
+  "executable": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-keyfixture\\native_desktop_fixture.exe",
+    "bytes": 292352,
+    "sha256": "63b51a6b48b5028c9c800cad48bca1ddc8199f05429c3f9dc571872ed5ad1fd1"
+  },
+  "old_fixture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-fixture\\native_desktop_fixture.exe",
+    "bytes": 292352,
+    "sha256": "b9afaf2a5c1cd406d4768a03dd8306871dbb19f57731d8bf6da0912c23426e34"
+  },
+  "old_fixture_unchanged": true,
+  "compile_macro": "CODPORT_FIXTURE_W_WITNESS",
+  "build_command": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-keyfixture\\build-fixture.cmd",
+    "bytes": 744,
+    "sha256": "842ef88d2879e2341461ad7c23e2f34cc598bdc06bf77ec4e087e548752f65fd"
+  },
+  "compiler": "MSVC19.52.37029.0 VS18 vcvars64 /W4 /O2 /EHsc /std:c++17",
+  "links": [
+    "user32.lib",
+    "gdi32.lib",
+    "shell32.lib"
+  ],
+  "gui_launched_by_build_agent": false,
+  "input_schema": 2,
+  "scope": "LButton,F8,W",
+  "new_event_kinds": {
+    "W_down": 9,
+    "W_up": 10
+  },
+  "state_mask_bits": {
+    "F8": 2,
+    "LButton": 1,
+    "W": 4
+  },
+  "event_bound": 128,
+  "poll_ms": 16,
+  "default_seconds": 180,
+  "minimum_seconds": 20,
+  "maximum_seconds": 600,
+  "cli": "--out ABSOLUTE-FRESH.json --seconds 60",
+  "warnings": 0,
+  "source_patch": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-keyfixture\\source.patch",
+    "bytes": 7793,
+    "sha256": "27e67d6c980fab45bc32027ae72b61d8ec3c83e103287dca8e19e1ff788755c1"
+  },
+  "base_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-keyfixture\\base_source.cpp",
+    "bytes": 11772,
+    "sha256": "ac80e14a6684a6c2ef036b8ce08f936e286cfa3c7ec834a933881d5f33a10c9f"
+  },
+  "refusal_results": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-keyfixture\\refusal-results.json",
+    "bytes": 1293,
+    "sha256": "ed5643fe2add403a2c408709025f78b5cd5ea46fd0683669260b15f77335c6bb"
+  },
+  "source_review": "Independent read-only review passed: only fixed W event kinds9/10, mask4, schema/labels added under macro; legacy behavior preserved.",
+  "pe_machine": 34404,
+  "tool_pins": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+      "bytes": 784232,
+      "sha256": "87b094e4fb3c646247b8eb515b5daa4fd73f991fe7cc42e98c0c9e3d3805d6fb"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe",
+      "bytes": 3592544,
+      "sha256": "6089fbb8ca5d7beb5a69e625bf614ef23ebe07100a987c8a32b121f906e3fb51"
+    }
+  ]
+}

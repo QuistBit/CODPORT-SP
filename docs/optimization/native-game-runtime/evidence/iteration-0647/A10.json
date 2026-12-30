@@ -1,0 +1,174 @@
+{
+  "bindings": 494,
+  "engine": {
+    "base_engine": {
+      "bytes": 2092032,
+      "sha256": "dd060423c319eb6e3ef60d50c611da4b9acee2887479e1cedffeb249414d8930"
+    },
+    "changed": {
+      "src/win32/e0331_pcm.inc": {
+        "bytes": 3420,
+        "sha256": "cf8cc333fa9346a6b18fdcb31b60c445988d688524d0f39b598dabeb5c05f50c"
+      },
+      "src/win32/win_snd.c": {
+        "bytes": 10480,
+        "sha256": "859e09fc838d414897e9ff057c26a600e439720462cb06d1f54b695c3373b34e"
+      }
+    },
+    "compile_and_link": {
+      "bytes": 11,
+      "sha256": "b67c2d4e914570576f5a9d5351b252813a6e9eee226c9862b73db3e4f52c2ead"
+    },
+    "compiled": 1,
+    "engine": {
+      "bytes": 2093568,
+      "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+    },
+    "engine_source": "E0626",
+    "engine_tu": 62,
+    "experiment": "E0628",
+    "game_source": "E0627",
+    "input_count": 14,
+    "inputs": {
+      "bytes": 1651,
+      "sha256": "a0ea616fc9a080ffd83e93317185b270f0cea9d201f7f86519de8bfd032ff470"
+    },
+    "legacy_ring": {
+      "asan": "PASS staged/committed PCM, empty clock, digest, one-ring wrap, retirement",
+      "plain": "PASS staged/committed PCM, empty clock, digest, one-ring wrap, retirement"
+    },
+    "libraries": [
+      "renderer",
+      "botlib",
+      "splines"
+    ],
+    "linked_old_objects": 61,
+    "original": {
+      "bytes": 1534,
+      "sha256": "ab9436529df353c94b7bb25fccf9f5a24bfbcbbc431f00d0a6307e97f25a2ebf"
+    },
+    "rebuilt": {
+      "win_snd.obj": {
+        "bytes": 14977,
+        "sha256": "69d853f9a1103500173f1518a22fd2717f30eeedb0b432b823d7ddaf287d1ce0"
+      }
+    },
+    "responses": {
+      "compile": {
+        "bytes": 1494,
+        "sha256": "4897e2edffb36d0f43451c3271ae4e73c0753d555d6cc90705382f952482dff2"
+      },
+      "link": {
+        "bytes": 19038,
+        "sha256": "3efa646ad8e0010fb399877ea82baa13c57994117a6397eb7ce3fbbccf998eb4"
+      }
+    },
+    "reused": {
+      "bytes": 7164,
+      "sha256": "1c749bfd48ab8f41fc26f81d74dfb6a2d30b17dc8d945fdbdeb3da8e3135a28a"
+    },
+    "warnings": 0
+  },
+  "input_digest": {
+    "bytes": 149968,
+    "sha256": "31241a5fc23e9b06a1f53312e7ae4beabcdcfa2300915dc6679377f5a3909d32"
+  },
+  "inputs": 1055,
+  "outputs": {
+    "src/cgame/cg_cod1_ambient.inc": {
+      "bytes": 10206,
+      "sha256": "7c1ec4f067496ec3acea1dadfd62b06dd09ed4979eab3f22231aa86463a506c1"
+    },
+    "src/cgame/cg_cod1_loop_sound.inc": {
+      "bytes": 12174,
+      "sha256": "30d2837b5cecb83b05bd1ebb6c9e88f226fe052bc64c957e0e631cb9fa5c6154"
+    },
+    "src/cgame/cg_cod1_voice.inc": {
+      "bytes": 8478,
+      "sha256": "7781cee5544b5771c2c46a9526f6e13e67a2e2d918c789e26fd220beb99835b7"
+    },
+    "src/cgame/cg_draw.c": {
+      "bytes": 74004,
+      "sha256": "31ca5d69fefbb51db0b0fe2baa3d2ec06958b6498876407792eec9d3462803ed"
+    },
+    "src/cgame/cg_e0330_route.inc": {
+      "bytes": 6470,
+      "sha256": "58061a00bd8707dc884bed2bb76847e5b51263db775dd1f517030739ce48251f"
+    },
+    "src/cgame/cg_view.c": {
+      "bytes": 53154,
+      "sha256": "a9f3de725dbfe630abeaddd8df245fb35ac232880c5897b696dc283816034d35"
+    },
+    "src/client/snd_cod1_loaded_al.inc": {
+      "bytes": 5403,
+      "sha256": "6bb37508961a61b686b7a4c6c4f838e55665c03fc9efa6ab2763335cf5a2f420"
+    },
+    "src/client/snd_cod1_loaded_owner.inc": {
+      "bytes": 19272,
+      "sha256": "7a0c57dcd32d90c89f2fdc9f8f68adb7a61d89fab09fb17b9bf8477b9750c6b8"
+    },
+    "src/client/snd_cod1_loop_sound.inc": {
+      "bytes": 19268,
+      "sha256": "60a796c211413b4255d96320435a118f5bf608d68093a91c2a53455566c3cae5"
+    },
+    "src/client/snd_dma.c": {
+      "bytes": 79031,
+      "sha256": "953b4117428ed748491843bd7867aaab1f00bd8177691a3857c69375c80e9fb6"
+    },
+    "src/game/gsc_host/g_cod1_loop_delivery_host.inc": {
+      "bytes": 12803,
+      "sha256": "8e5fbd582379c2eef455bf38057275ed8a58ac91ba322c7842174da8d3342e7c"
+    },
+    "src/game/gsc_host/g_cod1_loop_sound_host.inc": {
+      "bytes": 13259,
+      "sha256": "bec2f674cbe9c6fd5c01781f814d19e883694cea7dad676679c119479292d3e8"
+    },
+    "src/ui/ui_main.c": {
+      "bytes": 232439,
+      "sha256": "fdb7461f7f5480587f1e21200bd3a6fceda839b220511a889d3e3c94e2fa75e2"
+    },
+    "src/win32/e0331_pcm.inc": {
+      "bytes": 3420,
+      "sha256": "cf8cc333fa9346a6b18fdcb31b60c445988d688524d0f39b598dabeb5c05f50c"
+    },
+    "src/win32/win_snd.c": {
+      "bytes": 10480,
+      "sha256": "859e09fc838d414897e9ff057c26a600e439720462cb06d1f54b695c3373b34e"
+    }
+  },
+  "peer_game": {
+    "bytes": 4634112,
+    "sha256": "8b54049149fa9e3e259f445f093a1385f5d47aa21a30561bf89820a4fb026b8e"
+  },
+  "return_codes": {
+    "abi-GAME": 0,
+    "abi-PAIR": 0,
+    "compile-cg_draw": 0,
+    "compile-cg_servercmds": 0,
+    "compile-cg_view": 0,
+    "compile-g_cod1_gsc_test": 0,
+    "compile-snd_dma": 0,
+    "compile-ui_main": 0,
+    "compiled": 0,
+    "link-cgame": 0,
+    "link-game": 0,
+    "link-ui": 0,
+    "link-wolf": 0,
+    "linked": 0,
+    "materialize": 0
+  },
+  "unchanged": {
+    "WolfSP.exe": {
+      "bytes": 2096128,
+      "sha256": "651a5aa33f2bf4ab08c6752218bc8963abf7a56fee7a62e160ed3c76dba516f9"
+    },
+    "cgamex86.dll": {
+      "bytes": 1234432,
+      "sha256": "3c03ef43ee9bd627fcde9b460265e5ac9eae3d32be2020f28af3ef120a6939a0"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "87c73aa06cc5553547a14b779bdfbd0eb10e7bb057c0843cfcd29f31e93bd06f"
+    }
+  }
+}

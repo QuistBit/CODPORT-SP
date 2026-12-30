@@ -1,0 +1,228 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "terminal": {
+    "empty": {
+      "calls": [
+        [
+          "area",
+          12.0,
+          25.0,
+          30.0,
+          12.0,
+          25.0,
+          30.75
+        ]
+      ],
+      "receivers": {}
+    },
+    "mixed": {
+      "calls": [
+        [
+          "area",
+          12.0,
+          25.0,
+          30.0,
+          12.0,
+          25.0,
+          30.75
+        ],
+        [
+          "contact",
+          125
+        ],
+        [
+          "damage",
+          125,
+          43
+        ],
+        [
+          "queue",
+          125,
+          43
+        ],
+        [
+          "contact",
+          123
+        ],
+        [
+          "damage",
+          123,
+          43
+        ],
+        [
+          "queue",
+          123,
+          43
+        ],
+        [
+          "rng",
+          8192
+        ],
+        [
+          "contact",
+          124
+        ]
+      ],
+      "receivers": {
+        "125": {
+          "deadline": 650,
+          "think": 9,
+          "health": 32000
+        },
+        "122": {
+          "deadline": 0,
+          "think": 0,
+          "health": 100
+        },
+        "123": {
+          "deadline": 800,
+          "think": 15,
+          "health": 32000
+        },
+        "124": {
+          "deadline": 0,
+          "think": 0,
+          "health": 100
+        }
+      }
+    },
+    "filtered": {
+      "calls": [
+        [
+          "area",
+          12.0,
+          25.0,
+          30.0,
+          12.0,
+          25.0,
+          30.75
+        ],
+        [
+          "contact",
+          125
+        ],
+        [
+          "damage",
+          125,
+          43
+        ],
+        [
+          "contact",
+          124
+        ],
+        [
+          "damage",
+          124,
+          43
+        ],
+        [
+          "contact",
+          123
+        ],
+        [
+          "damage",
+          123,
+          43
+        ],
+        [
+          "contact",
+          122
+        ],
+        [
+          "damage",
+          122,
+          43
+        ],
+        [
+          "contact",
+          121
+        ],
+        [
+          "damage",
+          121,
+          43
+        ],
+        [
+          "queue",
+          121,
+          43
+        ]
+      ],
+      "receivers": {
+        "125": {
+          "deadline": 0,
+          "think": 0,
+          "health": 32000
+        },
+        "124": {
+          "deadline": 0,
+          "think": 0,
+          "health": 32000
+        },
+        "123": {
+          "deadline": 999,
+          "think": 9,
+          "health": 32000
+        },
+        "122": {
+          "deadline": 701,
+          "think": 15,
+          "health": 32000
+        },
+        "121": {
+          "deadline": 650,
+          "think": 9,
+          "health": 32000
+        }
+      }
+    },
+    "accumulated": {
+      "calls": [
+        [
+          "area",
+          12.0,
+          25.0,
+          30.0,
+          12.0,
+          25.0,
+          30.75
+        ],
+        [
+          "contact",
+          125
+        ],
+        [
+          "damage",
+          125,
+          43
+        ],
+        [
+          "queue",
+          125,
+          43
+        ],
+        [
+          "contact",
+          124
+        ],
+        [
+          "damage",
+          124,
+          43
+        ]
+      ],
+      "receivers": {
+        "125": {
+          "deadline": 650,
+          "think": 9,
+          "health": 32000
+        },
+        "124": {
+          "deadline": 0,
+          "think": 0,
+          "health": 3000
+        }
+      }
+    }
+  }
+}

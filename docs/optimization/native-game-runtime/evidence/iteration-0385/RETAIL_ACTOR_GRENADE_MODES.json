@@ -1,0 +1,83 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "registrations": {
+    "min energy": {
+      "push_string": "0x2002f367",
+      "string": "0x20094208",
+      "register": "0x2002f372",
+      "store_token": "0x2002f37f",
+      "token": "0x202e05e6"
+    },
+    "min time": {
+      "push_string": "0x2002f37a",
+      "string": "0x200941fc",
+      "register": "0x2002f385",
+      "store_token": "0x2002f392",
+      "token": "0x202e05e8"
+    },
+    "max time": {
+      "push_string": "0x2002f341",
+      "string": "0x20094224",
+      "register": "0x2002f34c",
+      "store_token": "0x2002f359",
+      "token": "0x202e05e2"
+    },
+    "mortar": {
+      "push_string": "0x2002f38d",
+      "string": "0x200941f4",
+      "register": "0x2002f398",
+      "store_token": "0x2002f3a5",
+      "token": "0x202e05ea"
+    }
+  },
+  "dispatch": {
+    "checkGrenadeThrow": {
+      "min energy": {
+        "solver": "0x2005cd80"
+      },
+      "min time": {
+        "solver": "0x2005cca0",
+        "selector": 0
+      },
+      "max time": {
+        "solver": "0x2005cca0",
+        "selector": 1
+      },
+      "fallback": "0x20068728"
+    },
+    "recompute": {
+      "min energy": {
+        "solver": "0x2005cd80"
+      },
+      "min time": {
+        "solver": "0x2005cca0",
+        "selector": 0
+      },
+      "max time": {
+        "solver": "0x2005cca0",
+        "selector": 1
+      },
+      "fallback": "0x2005d293"
+    }
+  },
+  "retask_published_mode": "min time",
+  "script_contract": {
+    "checkGrenadeThrow": {
+      "parameters": [
+        "vector",
+        "string token"
+      ],
+      "result": "vector on success, otherwise undefined"
+    },
+    "pickupGrenade": {
+      "parameters_read": 0,
+      "result": "void"
+    },
+    "throwGrenade": {
+      "parameters_read": 0,
+      "result": "void",
+      "existing_grenade_release": "0x2005de30",
+      "fresh_grenade_launch": "0x20025210"
+    }
+  }
+}

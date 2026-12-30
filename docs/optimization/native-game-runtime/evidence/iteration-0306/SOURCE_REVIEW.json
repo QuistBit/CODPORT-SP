@@ -1,0 +1,55 @@
+{
+  "status": "UNAPPLIED_VM_SESSION_PROVENANCE_ISSUER_COMPONENT_PASS",
+  "source": {
+    "parent": "27585f40da13dcea5f2275713eeca615cc8d5786",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "patch": "query_provenance.patch",
+  "patch_applied_to_active_checkout": false,
+  "proposed_files": {
+    "gsc_fixture.c": "5aaffc7434d71d78836d8d4c73f22bcbeef6f34f636362755881e6d8c8cd6072",
+    "gsc_vm_spatial_natives.inc": "d1a5e9950455317a5d3483aef0e9247a0c2fb0a970fb0d327ea0edf757aefc71",
+    "gsc_session.c": "9bc8e2e2e8883987ed8a89d79913ca74afad5fc1330e2173568520dcc21010a8",
+    "gsc_spatial_borrow.h": "b89a38b019cf1b98d9ae9756e0b1ae8e8359708fab66ef048c56d6096c419711"
+  },
+  "mechanism": [
+    "VM publishes one synchronous stack-local dispatch after argument/entity validation, before actual host invocation",
+    "Monotonic dispatch/runtime identity/Task serial/exact original request/current/context distinguish dispatch from an arbitrary busy extent",
+    "Pure receipt/current APIs preserve output on refusal; private VM/Task/dispatch/request storage cannot receive a receipt",
+    "A guarded current callback marks checking around actual player_native_current/certificate callbacks; no receipt valid inside them",
+    "Active dispatch pointer is cleared immediately on host return, before existing final entity/result checks",
+    "Actual Session spatial adapter adopts exact VM receipt and revalidates it before successful result publication; host query/result layout unchanged"
+  ],
+  "coverage": [
+    "real issued controller API/notify/current bucket/waittill in classic and compact VM, pointer and owned adapters",
+    "4 no-notify controls and4 expected diagnostic GAME-backend refusals per plain/ASan",
+    "successful receipt construction/current check for actual VM request inside real Session query dispatch",
+    "equal copied Session request, bad size, wrong callback/context and altered dispatch receipt refuse",
+    "receipt output alias into private dispatch refuses without mutation",
+    "real certificate callbacks refuse receipt without writing sentinel",
+    "after api.run_current returns, active dispatch absent and old receipt refuses",
+    "4 authored finite-vector transport successes per configuration exercise actual Session final receipt fence and VM result publication",
+    "4 post-host controlled certificate-generation retirements per configuration refuse before publication; actual VM entity_task_retire executes"
+  ],
+  "boundaries": [
+    "controlled initial Session/map/certificate/closed-frame/time-root and authored animation consumer inherited from E0307",
+    "diagnostic backend refuses or supplies authored transport vectors; actual GAME AnimationStep/native bootstrap/successful matrix not qualified",
+    "no Session-to-GAME receipt bridge or physical clock-forwarded provenance implemented",
+    "FrameRead/ArmFrame/provider gates unchanged",
+    "no negative retirement/reallocation mutation of actual GAME actor or full campaign acceptance",
+    "new private port interface is not claimed to be an original CoD structure",
+    "Successful diagnostic vectors are authored VM/Session transport inputs, not GAME eye/head matrices",
+    "Real GAME allocator deletion/reuse and other spatial-native profiles are not qualified by this proposal"
+  ],
+  "original_reused": [
+    "E0096 registered original GetEye and E0097 same-GAME-time XYZ cache",
+    "E0280 bounded original MAIN handle/1EEB0 ordering; no original execution repeated"
+  ],
+  "cost_review": [
+    "prototype adds a stack-local dispatch and receipt copies; no heap allocation in issuer/checker itself",
+    "scope currently calls task_member; repeated bounded task-directory scans are a known review item before activation",
+    "no runtime cost/CPU/wall/memory/actor scaling or whole game performance result claimed"
+  ],
+  "next": "USER-20261210_SESSION_SPATIAL_BORROW_BRIDGE / P1/P2: E0308 is an UNAPPLIED VM/Session issuer proposal, not GAME permission. Reuse E0307 issued query/E0308 receipt cases and old idle/resource/original cache witnesses unchanged. Complete the Session-to-GAME readonly bridge in the separate patch: active Session spatial lease with exact original/forwarded request/current/context, issued VM receipt, runtime/Task/allocation identity, and logical-to-physical GAME time through actual GscTestTurretSpatialInvoke. Prove cancellation during foreign current/certificate callbacks and after return; reject copied/expired/mismatched requests, not genuine current reads. Use actual wrapper/producers, no manual GAME entered/source/busy/framePermit success. Only then separate readonly FrameRead borrow from ArmFrame/Step/Drain permission with owner/header/tree/resource/phase/final-callback fences intact. New private interface is not a retail structure claim; actual GAME AnimationStep/bootstrap and full busy query still unqualified. Review receipt copies/stack/work and task_member scans before activation; no performance gain claimed. Activate only after sufficient semantics proof, relevant components/ASan and GAME/ABI. MG/Jumper/closedphase6/source.claim separate. Original GAME-time eye XYZ cache/20Hz/order/partial/resume preserved; original ENGINE/GAME performance reference,2ms not acceptance. Logical7000/Look/Training->us_intro pending working E0299 desktop/input; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298damage."
+}

@@ -1,0 +1,90 @@
+{
+  "name": "pending01",
+  "base": "a00b3465f9dcedb377c1be44769faafba3cedfd8",
+  "parent": "bb35040c0aab753551f401b6767a247811b9a712",
+  "src_tree": "de9e17a79136c6e33793a3a8a7d24de3cf7ae0d0",
+  "base_game": {
+    "bytes": 4544512,
+    "sha256": "e0c3192cfc457431061f74fba4146c5d208cd15ca1cc12fbcc6251205806faa1"
+  },
+  "result": {
+    "bytes": 4544512,
+    "sha256": "932934e0a235d9fe357ba3f10e50e66ad6da156b06fd8a8e22b0c129538d71e0"
+  },
+  "inputs": {
+    "bytes": 57187,
+    "sha256": "06001b02b3aa55ac5cca2c539c8546ac424b9c2b12e28d57c440452e187e521e"
+  },
+  "changes": {
+    "src/game/gsc_host/g_cod1_actor_placed_init.inc": {
+      "before": "be8a100c4a37ad8bb139af573601f4287c02c101e754489e7b239d1a88e09190",
+      "after": "63544d905c485eac1f42d75e37f1907f9643bf9ed684b5d69f970bbc5f481fa0"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": {
+      "before": "dd3c3a664c8cdacf23cf11db86b67cfa3723daa397b8a0001f40d14748c51be6",
+      "after": "153848ad260f98f33417f6dd552d5ce511079d32123a4f4e3073acabc63ab9f6"
+    }
+  },
+  "extra": {
+    "checks": {
+      "pending": "ACTOR_PENDING repeated=64 rejected=42 consumed_replace=1",
+      "pending-asan": "ACTOR_PENDING repeated=64 rejected=42 consumed_replace=1"
+    },
+    "source": "b192f960447399b5cc467a773f27c3c216b9eafadf7b072e639c27b99638627b",
+    "common": "8ef91bead74b6e503079b6765a944f52c3d10166806589818875dde1f9cca12e"
+  },
+  "compiler": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "reused": {
+    "bytes": 6502,
+    "sha256": "2c5e5e2e764de79d5217f179c794168e8420e13db4ad05b19b5d346ffc7d9ea2"
+  },
+  "retained": 59,
+  "warnings": 2077,
+  "tests": {
+    "GAME": "PASS configured GAME ABI=85 paired location request=64 result=112 point=28 calls=0",
+    "PAIR": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+    "OBSERVER": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+  },
+  "dependencies": 429,
+  "abi": [
+    85,
+    61
+  ],
+  "receipts": {
+    "compile.log": {
+      "bytes": 499274,
+      "sha256": "c249f8dd7d90aa99983dcf6c01d973d5b0c93707ff21d1c7e6757760fbe729fa"
+    },
+    "compile.rsp": {
+      "bytes": 1802,
+      "sha256": "ea8688423ace422d91eaf1e118d06f55d1d76219899334b82295e0b461dee4b6"
+    },
+    "GAME.log": {
+      "bytes": 84,
+      "sha256": "855d4dbd2b681b529b7d9d917ef7eb605ff611abd90042cd87db6cff59e7c819"
+    },
+    "g_cod1_entity_host.obj": {
+      "bytes": 5833276,
+      "sha256": "01f7e9eaf78d6f57bdc9e64ce37d5288ec63f9da2afe8d68698bb403865a8350"
+    },
+    "link.log": {
+      "bytes": 377,
+      "sha256": "4b6d6366a657e6785ed456168b3e6a75fcc4401ff59b4692a13dd6d1e18666b7"
+    },
+    "link.rsp": {
+      "bytes": 17818,
+      "sha256": "aef089c3dcaca838313d279995247d2649b87aa73bd3355139eb3a6ed75fcc64"
+    },
+    "OBSERVER.log": {
+      "bytes": 64,
+      "sha256": "77fff2ce6acfeddabb1034330749702d2da62ed5acad4482565fb728f5b95ece"
+    },
+    "PAIR.log": {
+      "bytes": 64,
+      "sha256": "77fff2ce6acfeddabb1034330749702d2da62ed5acad4482565fb728f5b95ece"
+    }
+  }
+}

@@ -1,0 +1,820 @@
+{
+  "status": "passed",
+  "decision": "REJECTED_PENDING_RESTORE",
+  "experiment": "E0032",
+  "task": "NGR-0116",
+  "iteration": 30,
+  "source_parent": "ad0f2c0a984a20f002717a0b96f7a81bf7b4545f",
+  "control_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_src_tree": "53ac76c77863e305218eb77927a229fbf0c9f8b3",
+  "production_changed": true,
+  "production_ready": false,
+  "production_speed_claim": false,
+  "speed_claim": false,
+  "measured_component_gain": false,
+  "performance_accepted": false,
+  "restoration_required": true,
+  "performance_experiment": true,
+  "baseline_only": false,
+  "full_game_tick_acceptance": false,
+  "full_campaign_acceptance": false,
+  "original_performance_equivalence": false,
+  "actual_source_builds": 6,
+  "functional_children": 12,
+  "inherited_cases_per_child": 12,
+  "public_sampler_cases_per_child": 30,
+  "cases_per_child": 42,
+  "functional_case_executions": 504,
+  "counted_children": 8,
+  "cpu_quiet_children": 2,
+  "asan_quiet_children": 2,
+  "tiny_cli_children": 24,
+  "tiny_queries_per_child": 128,
+  "formal_processes": 64,
+  "formal_pairs": 32,
+  "formal_queries_per_child": 32768,
+  "formal_total_queries": 2097152,
+  "minimum_formal_cpu_seconds": 1.5,
+  "pilot_rounds": 1,
+  "pilot_processes": 8,
+  "pilot_total_queries": 262144,
+  "minimum_pilot_cpu_seconds": 1.515625,
+  "common_N_frozen_before_formal": true,
+  "paired_summary": [
+    {
+      "owners": 1,
+      "backend": "native",
+      "pairs": 8,
+      "minimum_cpu_seconds": 1.5,
+      "median_paired_cpu_delta_percent": -3.697776280323451,
+      "candidate_wins": 5,
+      "median_paired_wall_delta_percent": -2.876661335100472,
+      "variants": {
+        "control": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 1.6875,
+            "wall_seconds": 1.7126652000588365,
+            "peak_working_set_bytes": 20234240.0,
+            "peak_pagefile_bytes": 18655232.0
+          },
+          "cpu_microseconds_per_query": 51.4984130859375,
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 1.578125,
+              "maximum": 1.859375
+            },
+            "wall_seconds": {
+              "minimum": 1.6430088999914005,
+              "maximum": 1.9680397000629455
+            },
+            "peak_working_set_bytes": {
+              "minimum": 20226048,
+              "maximum": 20238336
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 18653184,
+              "maximum": 18661376
+            }
+          }
+        },
+        "candidate": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 1.640625,
+            "wall_seconds": 1.6685081499745138,
+            "peak_working_set_bytes": 20133888.0,
+            "peak_pagefile_bytes": 18481152.0
+          },
+          "cpu_microseconds_per_query": 50.067901611328125,
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 1.5,
+              "maximum": 1.71875
+            },
+            "wall_seconds": {
+              "minimum": 1.5164754000725225,
+              "maximum": 1.758857800043188
+            },
+            "peak_working_set_bytes": {
+              "minimum": 20115456,
+              "maximum": 20140032
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 18477056,
+              "maximum": 18485248
+            }
+          }
+        }
+      },
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 20238336,
+          "candidate": 20140032,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 18661376,
+          "candidate": 18485248,
+          "passed": true
+        }
+      },
+      "cpu_gate_passed": false,
+      "memory_gate_passed": true
+    },
+    {
+      "owners": 1,
+      "backend": "dense",
+      "pairs": 8,
+      "minimum_cpu_seconds": 2.84375,
+      "median_paired_cpu_delta_percent": -4.0056360708534635,
+      "candidate_wins": 5,
+      "median_paired_wall_delta_percent": -3.217656912462341,
+      "variants": {
+        "control": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 3.1875,
+            "wall_seconds": 3.3199643500265665,
+            "peak_working_set_bytes": 20226048.0,
+            "peak_pagefile_bytes": 18657280.0
+          },
+          "cpu_microseconds_per_query": 97.2747802734375,
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 2.96875,
+              "maximum": 3.375
+            },
+            "wall_seconds": {
+              "minimum": 3.0492409999715164,
+              "maximum": 3.4723502000560984
+            },
+            "peak_working_set_bytes": {
+              "minimum": 20217856,
+              "maximum": 20230144
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 18649088,
+              "maximum": 18657280
+            }
+          }
+        },
+        "candidate": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 3.109375,
+            "wall_seconds": 3.233826100011356,
+            "peak_working_set_bytes": 20125696.0,
+            "peak_pagefile_bytes": 18481152.0
+          },
+          "cpu_microseconds_per_query": 94.89059448242188,
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 2.84375,
+              "maximum": 3.21875
+            },
+            "wall_seconds": {
+              "minimum": 2.8993000000482425,
+              "maximum": 3.4155555000761524
+            },
+            "peak_working_set_bytes": {
+              "minimum": 20099072,
+              "maximum": 20131840
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 18472960,
+              "maximum": 18489344
+            }
+          }
+        }
+      },
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 20230144,
+          "candidate": 20131840,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 18657280,
+          "candidate": 18489344,
+          "passed": true
+        }
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    },
+    {
+      "owners": 32,
+      "backend": "native",
+      "pairs": 8,
+      "minimum_cpu_seconds": 2.109375,
+      "median_paired_cpu_delta_percent": -0.6536226930963729,
+      "candidate_wins": 5,
+      "median_paired_wall_delta_percent": 0.11784707506823922,
+      "variants": {
+        "control": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 2.359375,
+            "wall_seconds": 2.41850475006504,
+            "peak_working_set_bytes": 25632768.0,
+            "peak_pagefile_bytes": 27107328.0
+          },
+          "cpu_microseconds_per_query": 72.00241088867188,
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 2.109375,
+              "maximum": 2.46875
+            },
+            "wall_seconds": {
+              "minimum": 2.161892500007525,
+              "maximum": 2.5354555000085384
+            },
+            "peak_working_set_bytes": {
+              "minimum": 25542656,
+              "maximum": 25645056
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 27099136,
+              "maximum": 27111424
+            }
+          }
+        },
+        "candidate": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 2.359375,
+            "wall_seconds": 2.4069598500500433,
+            "peak_working_set_bytes": 25532416.0,
+            "peak_pagefile_bytes": 26931200.0
+          },
+          "cpu_microseconds_per_query": 72.00241088867188,
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 2.21875,
+              "maximum": 2.390625
+            },
+            "wall_seconds": {
+              "minimum": 2.300251099979505,
+              "maximum": 2.4464393999660388
+            },
+            "peak_working_set_bytes": {
+              "minimum": 25444352,
+              "maximum": 25538560
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 26927104,
+              "maximum": 26935296
+            }
+          }
+        }
+      },
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 25645056,
+          "candidate": 25538560,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 27111424,
+          "candidate": 26935296,
+          "passed": true
+        }
+      },
+      "cpu_gate_passed": false,
+      "memory_gate_passed": true
+    },
+    {
+      "owners": 32,
+      "backend": "dense",
+      "pairs": 8,
+      "minimum_cpu_seconds": 3.6875,
+      "median_paired_cpu_delta_percent": -4.963880288957684,
+      "candidate_wins": 8,
+      "median_paired_wall_delta_percent": -5.818534750067366,
+      "variants": {
+        "control": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 4.1953125,
+            "wall_seconds": 4.28942869999446,
+            "peak_working_set_bytes": 25436160.0,
+            "peak_pagefile_bytes": 27109376.0
+          },
+          "cpu_microseconds_per_query": 128.03077697753906,
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 3.984375,
+              "maximum": 4.453125
+            },
+            "wall_seconds": {
+              "minimum": 4.048742300015874,
+              "maximum": 4.518763000029139
+            },
+            "peak_working_set_bytes": {
+              "minimum": 25337856,
+              "maximum": 25444352
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 27103232,
+              "maximum": 27115520
+            }
+          }
+        },
+        "candidate": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 3.9296875,
+            "wall_seconds": 4.05187299993122,
+            "peak_working_set_bytes": 25325568.0,
+            "peak_pagefile_bytes": 26927104.0
+          },
+          "cpu_microseconds_per_query": 119.92454528808594,
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 3.6875,
+              "maximum": 4.203125
+            },
+            "wall_seconds": {
+              "minimum": 3.747648699907586,
+              "maximum": 4.286696300026961
+            },
+            "peak_working_set_bytes": {
+              "minimum": 25284608,
+              "maximum": 25329664
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 26923008,
+              "maximum": 26931200
+            }
+          }
+        }
+      },
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 25444352,
+          "candidate": 25329664,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 27115520,
+          "candidate": 26931200,
+          "passed": true
+        }
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    }
+  ],
+  "measurement_scope": "whole direct child setup/decode/prime/oracles/checksum/cleanup; fixed warm2041 state, Ntotal queries roundrobin; extraction outsidechild",
+  "counter_summary": [
+    {
+      "owners": 1,
+      "backend": "native",
+      "queries_per_child": 128,
+      "units_per_query": {
+        "control": {
+          "allocations": 4,
+          "allocationBytes": 50696,
+          "frees": 4,
+          "reallocations": 0,
+          "reallocationBytes": 0,
+          "copies": 60,
+          "copyBytes": 34676,
+          "currents": 7,
+          "lookScopes": 17,
+          "goalBuffers": 40,
+          "goalLeases": 24,
+          "faceFences": 3,
+          "faceCurrents": 6,
+          "acquires": 1,
+          "imports": 0,
+          "importRows": 0,
+          "cacheLookups": 1,
+          "plans": 1,
+          "plannedRows": 0,
+          "samples": 0,
+          "sampledRows": 0,
+          "builds": 0,
+          "denseSamples": 0,
+          "denseBuilds": 0,
+          "nativeWorld": 1,
+          "denseWorld": 0,
+          "faceMatrices": 1,
+          "unmountedMatrices": 1
+        },
+        "candidate": {
+          "allocations": 2,
+          "allocationBytes": 34192,
+          "frees": 2,
+          "reallocations": 0,
+          "reallocationBytes": 0,
+          "copies": 56,
+          "copyBytes": 17612,
+          "currents": 7,
+          "lookScopes": 17,
+          "goalBuffers": 38,
+          "goalLeases": 24,
+          "faceFences": 3,
+          "faceCurrents": 6,
+          "acquires": 1,
+          "imports": 0,
+          "importRows": 0,
+          "cacheLookups": 1,
+          "plans": 1,
+          "plannedRows": 0,
+          "samples": 0,
+          "sampledRows": 0,
+          "builds": 0,
+          "denseSamples": 0,
+          "denseBuilds": 0,
+          "nativeWorld": 1,
+          "denseWorld": 0,
+          "faceMatrices": 1,
+          "unmountedMatrices": 1
+        }
+      },
+      "candidate_minus_control_per_query": {
+        "allocations": -2,
+        "allocationBytes": -16504,
+        "frees": -2,
+        "reallocations": 0,
+        "reallocationBytes": 0,
+        "copies": -4,
+        "copyBytes": -17064,
+        "currents": 0,
+        "lookScopes": 0,
+        "goalBuffers": -2,
+        "goalLeases": 0,
+        "faceFences": 0,
+        "faceCurrents": 0,
+        "acquires": 0,
+        "imports": 0,
+        "importRows": 0,
+        "cacheLookups": 0,
+        "plans": 0,
+        "plannedRows": 0,
+        "samples": 0,
+        "sampledRows": 0,
+        "builds": 0,
+        "denseSamples": 0,
+        "denseBuilds": 0,
+        "nativeWorld": 0,
+        "denseWorld": 0,
+        "faceMatrices": 0,
+        "unmountedMatrices": 0
+      }
+    },
+    {
+      "owners": 1,
+      "backend": "dense",
+      "queries_per_child": 128,
+      "units_per_query": {
+        "control": {
+          "allocations": 4,
+          "allocationBytes": 50696,
+          "frees": 4,
+          "reallocations": 0,
+          "reallocationBytes": 0,
+          "copies": 257,
+          "copyBytes": 51088,
+          "currents": 7,
+          "lookScopes": 17,
+          "goalBuffers": 40,
+          "goalLeases": 24,
+          "faceFences": 3,
+          "faceCurrents": 6,
+          "acquires": 0,
+          "imports": 0,
+          "importRows": 0,
+          "cacheLookups": 0,
+          "plans": 0,
+          "plannedRows": 0,
+          "samples": 0,
+          "sampledRows": 0,
+          "builds": 0,
+          "denseSamples": 1,
+          "denseBuilds": 1,
+          "nativeWorld": 0,
+          "denseWorld": 1,
+          "faceMatrices": 1,
+          "unmountedMatrices": 1
+        },
+        "candidate": {
+          "allocations": 2,
+          "allocationBytes": 34192,
+          "frees": 2,
+          "reallocations": 0,
+          "reallocationBytes": 0,
+          "copies": 253,
+          "copyBytes": 34024,
+          "currents": 7,
+          "lookScopes": 17,
+          "goalBuffers": 38,
+          "goalLeases": 24,
+          "faceFences": 3,
+          "faceCurrents": 6,
+          "acquires": 0,
+          "imports": 0,
+          "importRows": 0,
+          "cacheLookups": 0,
+          "plans": 0,
+          "plannedRows": 0,
+          "samples": 0,
+          "sampledRows": 0,
+          "builds": 0,
+          "denseSamples": 1,
+          "denseBuilds": 1,
+          "nativeWorld": 0,
+          "denseWorld": 1,
+          "faceMatrices": 1,
+          "unmountedMatrices": 1
+        }
+      },
+      "candidate_minus_control_per_query": {
+        "allocations": -2,
+        "allocationBytes": -16504,
+        "frees": -2,
+        "reallocations": 0,
+        "reallocationBytes": 0,
+        "copies": -4,
+        "copyBytes": -17064,
+        "currents": 0,
+        "lookScopes": 0,
+        "goalBuffers": -2,
+        "goalLeases": 0,
+        "faceFences": 0,
+        "faceCurrents": 0,
+        "acquires": 0,
+        "imports": 0,
+        "importRows": 0,
+        "cacheLookups": 0,
+        "plans": 0,
+        "plannedRows": 0,
+        "samples": 0,
+        "sampledRows": 0,
+        "builds": 0,
+        "denseSamples": 0,
+        "denseBuilds": 0,
+        "nativeWorld": 0,
+        "denseWorld": 0,
+        "faceMatrices": 0,
+        "unmountedMatrices": 0
+      }
+    },
+    {
+      "owners": 32,
+      "backend": "native",
+      "queries_per_child": 128,
+      "units_per_query": {
+        "control": {
+          "allocations": 4,
+          "allocationBytes": 50696,
+          "frees": 4,
+          "reallocations": 0,
+          "reallocationBytes": 0,
+          "copies": 60,
+          "copyBytes": 34676,
+          "currents": 7,
+          "lookScopes": 17,
+          "goalBuffers": 40,
+          "goalLeases": 24,
+          "faceFences": 3,
+          "faceCurrents": 6,
+          "acquires": 1,
+          "imports": 0,
+          "importRows": 0,
+          "cacheLookups": 1,
+          "plans": 1,
+          "plannedRows": 0,
+          "samples": 0,
+          "sampledRows": 0,
+          "builds": 0,
+          "denseSamples": 0,
+          "denseBuilds": 0,
+          "nativeWorld": 1,
+          "denseWorld": 0,
+          "faceMatrices": 1,
+          "unmountedMatrices": 1
+        },
+        "candidate": {
+          "allocations": 2,
+          "allocationBytes": 34192,
+          "frees": 2,
+          "reallocations": 0,
+          "reallocationBytes": 0,
+          "copies": 56,
+          "copyBytes": 17612,
+          "currents": 7,
+          "lookScopes": 17,
+          "goalBuffers": 38,
+          "goalLeases": 24,
+          "faceFences": 3,
+          "faceCurrents": 6,
+          "acquires": 1,
+          "imports": 0,
+          "importRows": 0,
+          "cacheLookups": 1,
+          "plans": 1,
+          "plannedRows": 0,
+          "samples": 0,
+          "sampledRows": 0,
+          "builds": 0,
+          "denseSamples": 0,
+          "denseBuilds": 0,
+          "nativeWorld": 1,
+          "denseWorld": 0,
+          "faceMatrices": 1,
+          "unmountedMatrices": 1
+        }
+      },
+      "candidate_minus_control_per_query": {
+        "allocations": -2,
+        "allocationBytes": -16504,
+        "frees": -2,
+        "reallocations": 0,
+        "reallocationBytes": 0,
+        "copies": -4,
+        "copyBytes": -17064,
+        "currents": 0,
+        "lookScopes": 0,
+        "goalBuffers": -2,
+        "goalLeases": 0,
+        "faceFences": 0,
+        "faceCurrents": 0,
+        "acquires": 0,
+        "imports": 0,
+        "importRows": 0,
+        "cacheLookups": 0,
+        "plans": 0,
+        "plannedRows": 0,
+        "samples": 0,
+        "sampledRows": 0,
+        "builds": 0,
+        "denseSamples": 0,
+        "denseBuilds": 0,
+        "nativeWorld": 0,
+        "denseWorld": 0,
+        "faceMatrices": 0,
+        "unmountedMatrices": 0
+      }
+    },
+    {
+      "owners": 32,
+      "backend": "dense",
+      "queries_per_child": 128,
+      "units_per_query": {
+        "control": {
+          "allocations": 4,
+          "allocationBytes": 50696,
+          "frees": 4,
+          "reallocations": 0,
+          "reallocationBytes": 0,
+          "copies": 257,
+          "copyBytes": 51088,
+          "currents": 7,
+          "lookScopes": 17,
+          "goalBuffers": 40,
+          "goalLeases": 24,
+          "faceFences": 3,
+          "faceCurrents": 6,
+          "acquires": 0,
+          "imports": 0,
+          "importRows": 0,
+          "cacheLookups": 0,
+          "plans": 0,
+          "plannedRows": 0,
+          "samples": 0,
+          "sampledRows": 0,
+          "builds": 0,
+          "denseSamples": 1,
+          "denseBuilds": 1,
+          "nativeWorld": 0,
+          "denseWorld": 1,
+          "faceMatrices": 1,
+          "unmountedMatrices": 1
+        },
+        "candidate": {
+          "allocations": 2,
+          "allocationBytes": 34192,
+          "frees": 2,
+          "reallocations": 0,
+          "reallocationBytes": 0,
+          "copies": 253,
+          "copyBytes": 34024,
+          "currents": 7,
+          "lookScopes": 17,
+          "goalBuffers": 38,
+          "goalLeases": 24,
+          "faceFences": 3,
+          "faceCurrents": 6,
+          "acquires": 0,
+          "imports": 0,
+          "importRows": 0,
+          "cacheLookups": 0,
+          "plans": 0,
+          "plannedRows": 0,
+          "samples": 0,
+          "sampledRows": 0,
+          "builds": 0,
+          "denseSamples": 1,
+          "denseBuilds": 1,
+          "nativeWorld": 0,
+          "denseWorld": 1,
+          "faceMatrices": 1,
+          "unmountedMatrices": 1
+        }
+      },
+      "candidate_minus_control_per_query": {
+        "allocations": -2,
+        "allocationBytes": -16504,
+        "frees": -2,
+        "reallocations": 0,
+        "reallocationBytes": 0,
+        "copies": -4,
+        "copyBytes": -17064,
+        "currents": 0,
+        "lookScopes": 0,
+        "goalBuffers": -2,
+        "goalLeases": 0,
+        "faceFences": 0,
+        "faceCurrents": 0,
+        "acquires": 0,
+        "imports": 0,
+        "importRows": 0,
+        "cacheLookups": 0,
+        "plans": 0,
+        "plannedRows": 0,
+        "samples": 0,
+        "sampledRows": 0,
+        "builds": 0,
+        "denseSamples": 0,
+        "denseBuilds": 0,
+        "nativeWorld": 0,
+        "denseWorld": 0,
+        "faceMatrices": 0,
+        "unmountedMatrices": 0
+      }
+    }
+  ],
+  "fixed_original_pose_ordinal": 2041,
+  "fixed_public_backend_per_measured_child": true,
+  "shared_original_composition": true,
+  "requested_tag": 77,
+  "assembly_bones": 104,
+  "native_requested_rows": 9,
+  "all104_native_bones_numerically_verified": false,
+  "generic_ordinals": 2078,
+  "owners": [
+    1,
+    32
+  ],
+  "scripted": false,
+  "source_pose": false,
+  "private_scope": "Only known callback-free GF capture-to-projection interval, valid live C objects/resource extents; no cross-callback certificate/raw arbitrary-memory equivalence",
+  "public_sampler_contract": "Original public admission/captures/two arbitrary callbacks/staged outputs/cleanup preserved; finite mutation/refusal/recovery differential verified",
+  "architectural_only_fallback": false,
+  "typed_protocol_negatives": 3214,
+  "input_negatives": 6,
+  "cli_negative_children": 18,
+  "actual_inputs_restored": true,
+  "central_suites": 15,
+  "central_runs": 16,
+  "new_full_module_build": false,
+  "new_archive": false,
+  "actual_dependency_records": 15,
+  "generator_manifest_records": 55,
+  "distinct_current_compiler_inputs": 566,
+  "source_body_compiler_bindings": 180,
+  "private_helper_compiler_bindings": 6,
+  "diagnostic_allocator_clone_bindings": 6,
+  "actual_typed_layout_readbacks": 24,
+  "set_core_acquire_ancestry_readbacks": 6,
+  "raw_log_records": 195,
+  "accepted_private_contexts_removed": 10,
+  "original_resources_each_composition": 56,
+  "superseded_dev_attempts": 7,
+  "superseded_dev_contexts_removed": 7,
+  "binary_records": 21,
+  "commercial_resources_published": false,
+  "automation_status": "ACTIVE",
+  "period_minutes": 30,
+  "next_step": "First verify published E0032 source/build/archive delivery receipt; then select an evidence-backed unresolved P1 provider/native mechanism without repeating rejected Plan or footprint experiments. Full campaign/player/r236/full active tick remain separate blockers.",
+  "source_state": "Tested candidate remains present solely for pre-restore provenance verification; final clean-source rejection requires finalize_rejection.py after root restoration.",
+  "tested_candidate_src_tree": "53ac76c77863e305218eb77927a229fbf0c9f8b3",
+  "input_manifest_sha256": "9cb9699121aad5bbf6098dd240c330da6a8dc0480276344d6e18ca62c02f498f",
+  "failed_performance_cells": [
+    {
+      "owners": 1,
+      "backend": "native",
+      "cpu_gate_passed": false,
+      "memory_gate_passed": true
+    },
+    {
+      "owners": 32,
+      "backend": "native",
+      "cpu_gate_passed": false,
+      "memory_gate_passed": true
+    }
+  ]
+}

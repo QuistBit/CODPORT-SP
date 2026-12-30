@@ -1,0 +1,447 @@
+{
+  "schema": 1,
+  "iteration": 199,
+  "experiment": "E0201",
+  "parent": "b91409d36f2f756d9a81b9c65ebe78ff835c514a",
+  "source_before": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "source_after": "beb8a914cb22ab2341a21bbf5a1c4132e79005bc",
+  "code_tree": "6506ce5bedc6c456181d21f25e8874483d2b38f8",
+  "tools_after": "280f4e92cb56e807a916da9bd956340dfaf78284",
+  "game_source_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "active_GAME_code": "34f3d38d7a46fb948ba5db35820b27e065f53186",
+  "code_paths": [
+    "src/qcommon/common.c",
+    "tools/check_training_log.py",
+    "tools/tests/actor_owner_observer/capture.py",
+    "tools/tests/actor_owner_observer/report.py",
+    "tools/tests/actor_owner_observer/silent_frames.py",
+    "tools/tests/analyze_server_ticks.py",
+    "tools/tests/console_log.py",
+    "tools/tests/run_actor_engine_graph_diagnostic.py",
+    "tools/tests/run_actor_engine_observer_probe.py",
+    "tools/tests/run_actor_module_engine_probe.py",
+    "tools/tests/run_native_game_probe.py"
+  ],
+  "code_pins": [
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "37ed5bb5fd43f26615263394668e349ba4b6b13ac048cd0af86f4bfafd8f9fd6"
+    },
+    {
+      "path": "tools/check_training_log.py",
+      "sha256": "ad535bb6b810b957cdcebcd9cf93cb8cab2771f89a03a6fea868fd00b07e42ce"
+    },
+    {
+      "path": "tools/tests/actor_owner_observer/capture.py",
+      "sha256": "f32a7bde85d05e250ee83d03013bf0f066ee33233408ed82ee783a82565eb492"
+    },
+    {
+      "path": "tools/tests/actor_owner_observer/report.py",
+      "sha256": "970bbc40df17fc2eeef4c4a64f5d91951641e8208e1d48915b329fff1a6dc83f"
+    },
+    {
+      "path": "tools/tests/actor_owner_observer/silent_frames.py",
+      "sha256": "e3c76d16caf26641bc043017603d858e6b56db297183c02fa353bb2d8f9dc085"
+    },
+    {
+      "path": "tools/tests/analyze_server_ticks.py",
+      "sha256": "ab6c761fafd896ca632949017629b5c2c6ead5552d1c8dedcb5be9601d2e7740"
+    },
+    {
+      "path": "tools/tests/console_log.py",
+      "sha256": "c6315e8afcb7c5edee930ee97b66f79ac6172d3122ba4bb1e5188e0d5952c1b5"
+    },
+    {
+      "path": "tools/tests/run_actor_engine_graph_diagnostic.py",
+      "sha256": "97554a24970ca370ac373e097539c4d0dc81e4db1cbdd089025373fa3c3581a1"
+    },
+    {
+      "path": "tools/tests/run_actor_engine_observer_probe.py",
+      "sha256": "314d60ac28d1cc83cf1b190ea19012dc2412f60039267a282dc97c17420e20f4"
+    },
+    {
+      "path": "tools/tests/run_actor_module_engine_probe.py",
+      "sha256": "cc057ce57ad9eb7d4118d6b2c111bc362d2ece0dae2c5bd7df1e62ba03535456"
+    },
+    {
+      "path": "tools/tests/run_native_game_probe.py",
+      "sha256": "00632c5f3bf97052ed882cd7f98ef74fae43766b6d4a984fe45f3bd21f1f0543"
+    }
+  ],
+  "owner_patch": {
+    "path": "proposed-canonical-console-owner.patch",
+    "sha256": "a50c9ad91057be350aad92bba90162e63f0d4a9ca0ef340c9a88020e1e0969c4",
+    "replay": "PASS active source-only replay; frozen sound requires CRLF-specific review variant, not applied"
+  },
+  "complete_patch": {
+    "path": "canonical-console-owner-and-tools.patch",
+    "sha256": "8e8154ed7fb6c14937984a04a04002dc4e1dd0d34d6cfbdb2ea333274088832e",
+    "replay": "PASS exact source/tools code tree"
+  },
+  "original": {
+    "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+    "name_VA": "0x556c38",
+    "name": "console.log",
+    "print_wrapper": "0x42e300 ->0x42e180",
+    "name_reference": "0x42e278",
+    "open_consumer": "0x42e27f calls0x422270; return handle stored0x89fc80",
+    "mode_boundary": "0x42e2a9 compares logfile integer to1, calls0x421a80 when>1",
+    "write_consumer": "0x42e2ec calls0x4230e0",
+    "scope": "Static actual owner/call provenance; port buffered/async/flush behavior retained, not new full retail logging-policy acceptance."
+  },
+  "sound_owner_variant": {
+    "path": "proposed-console-owner-for-frozen-sound.patch",
+    "sha256": "c87727d002971b8f601ad8732b7d809ca280cfad50fcfccf3dd3a9c106b9c09e",
+    "base": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "review_tree": "c408ac1192304839422555c49b3e8bd72faeb9fb",
+    "not_applied": true,
+    "combined_runtime_not_tested": true,
+    "reason": "Identical normalized logger body; CRLF context differs. Dedicated variant passes cached check only."
+  },
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "source_sha256": "c5358095cb2a40de2ed1721d43b5005eba23650ab3c535208c92893f475e0ec0",
+      "production_inputs": [
+        {
+          "path": "src/qcommon/common.c",
+          "sha256": "37ed5bb5fd43f26615263394668e349ba4b6b13ac048cd0af86f4bfafd8f9fd6"
+        },
+        {
+          "path": "src/qcommon/qcommon.h",
+          "sha256": "a3d763d9959f334802cb3b0326b6b78cded616008d6a3de24a7736a4f187c5a2"
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+        },
+        {
+          "path": "src/game/q_shared.c",
+          "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+        },
+        {
+          "path": "tools/tests/console_log.py",
+          "sha256": "c6315e8afcb7c5edee930ee97b66f79ac6172d3122ba4bb1e5188e0d5952c1b5"
+        },
+        {
+          "path": "tools/check_training_log.py",
+          "sha256": "ad535bb6b810b957cdcebcd9cf93cb8cab2771f89a03a6fea868fd00b07e42ce"
+        },
+        {
+          "path": "tools/tests/analyze_server_ticks.py",
+          "sha256": "ab6c761fafd896ca632949017629b5c2c6ead5552d1c8dedcb5be9601d2e7740"
+        },
+        {
+          "path": "tools/tests/run_native_game_probe.py",
+          "sha256": "00632c5f3bf97052ed882cd7f98ef74fae43766b6d4a984fe45f3bd21f1f0543"
+        },
+        {
+          "path": "tools/tests/run_actor_module_engine_probe.py",
+          "sha256": "cc057ce57ad9eb7d4118d6b2c111bc362d2ece0dae2c5bd7df1e62ba03535456"
+        },
+        {
+          "path": "tools/tests/run_actor_engine_observer_probe.py",
+          "sha256": "314d60ac28d1cc83cf1b190ea19012dc2412f60039267a282dc97c17420e20f4"
+        },
+        {
+          "path": "tools/tests/run_actor_engine_graph_diagnostic.py",
+          "sha256": "97554a24970ca370ac373e097539c4d0dc81e4db1cbdd089025373fa3c3581a1"
+        },
+        {
+          "path": "tools/tests/actor_owner_observer/capture.py",
+          "sha256": "f32a7bde85d05e250ee83d03013bf0f066ee33233408ed82ee783a82565eb492"
+        },
+        {
+          "path": "tools/tests/actor_owner_observer/report.py",
+          "sha256": "970bbc40df17fc2eeef4c4a64f5d91951641e8208e1d48915b329fff1a6dc83f"
+        },
+        {
+          "path": "tools/tests/actor_owner_observer/silent_frames.py",
+          "sha256": "e3c76d16caf26641bc043017603d858e6b56db297183c02fa353bb2d8f9dc085"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0199\\console_owner_test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\q_shared.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.2330824000528082,
+          "user_cpu_seconds": 0.890625,
+          "kernel_cpu_seconds": 0.375,
+          "cpu_seconds": 1.265625,
+          "peak_working_set_bytes": 31305728,
+          "peak_pagefile_bytes": 24649728,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain\\test.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.09457770001608878,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.0,
+          "cpu_seconds": 0.03125,
+          "peak_working_set_bytes": 6279168,
+          "peak_pagefile_bytes": 1241088,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-plain\\run.stderr.log"
+        }
+      ],
+      "result": "PASS CONSOLE_OWNER groups=9 legacy_untouched=9 recursion_failure_retry_redirect_flush_modes=PASS\n"
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "source_sha256": "c5358095cb2a40de2ed1721d43b5005eba23650ab3c535208c92893f475e0ec0",
+      "production_inputs": [
+        {
+          "path": "src/qcommon/common.c",
+          "sha256": "37ed5bb5fd43f26615263394668e349ba4b6b13ac048cd0af86f4bfafd8f9fd6"
+        },
+        {
+          "path": "src/qcommon/qcommon.h",
+          "sha256": "a3d763d9959f334802cb3b0326b6b78cded616008d6a3de24a7736a4f187c5a2"
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+        },
+        {
+          "path": "src/game/q_shared.c",
+          "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+        },
+        {
+          "path": "tools/tests/console_log.py",
+          "sha256": "c6315e8afcb7c5edee930ee97b66f79ac6172d3122ba4bb1e5188e0d5952c1b5"
+        },
+        {
+          "path": "tools/check_training_log.py",
+          "sha256": "ad535bb6b810b957cdcebcd9cf93cb8cab2771f89a03a6fea868fd00b07e42ce"
+        },
+        {
+          "path": "tools/tests/analyze_server_ticks.py",
+          "sha256": "ab6c761fafd896ca632949017629b5c2c6ead5552d1c8dedcb5be9601d2e7740"
+        },
+        {
+          "path": "tools/tests/run_native_game_probe.py",
+          "sha256": "00632c5f3bf97052ed882cd7f98ef74fae43766b6d4a984fe45f3bd21f1f0543"
+        },
+        {
+          "path": "tools/tests/run_actor_module_engine_probe.py",
+          "sha256": "cc057ce57ad9eb7d4118d6b2c111bc362d2ece0dae2c5bd7df1e62ba03535456"
+        },
+        {
+          "path": "tools/tests/run_actor_engine_observer_probe.py",
+          "sha256": "314d60ac28d1cc83cf1b190ea19012dc2412f60039267a282dc97c17420e20f4"
+        },
+        {
+          "path": "tools/tests/run_actor_engine_graph_diagnostic.py",
+          "sha256": "97554a24970ca370ac373e097539c4d0dc81e4db1cbdd089025373fa3c3581a1"
+        },
+        {
+          "path": "tools/tests/actor_owner_observer/capture.py",
+          "sha256": "f32a7bde85d05e250ee83d03013bf0f066ee33233408ed82ee783a82565eb492"
+        },
+        {
+          "path": "tools/tests/actor_owner_observer/report.py",
+          "sha256": "970bbc40df17fc2eeef4c4a64f5d91951641e8208e1d48915b329fff1a6dc83f"
+        },
+        {
+          "path": "tools/tests/actor_owner_observer/silent_frames.py",
+          "sha256": "e3c76d16caf26641bc043017603d858e6b56db297183c02fa353bb2d8f9dc085"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0199\\console_owner_test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\q_shared.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.0266026000026613,
+          "user_cpu_seconds": 1.140625,
+          "kernel_cpu_seconds": 0.34375,
+          "cpu_seconds": 1.484375,
+          "peak_working_set_bytes": 34140160,
+          "peak_pagefile_bytes": 26963968,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan\\test.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.16260559996590018,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.078125,
+          "cpu_seconds": 0.109375,
+          "peak_working_set_bytes": 24608768,
+          "peak_pagefile_bytes": 302743552,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\console-owned-asan\\run.stderr.log"
+        }
+      ],
+      "result": "PASS CONSOLE_OWNER groups=9 legacy_untouched=9 recursion_failure_retry_redirect_flush_modes=PASS\n"
+    }
+  },
+  "build": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\build_windows.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 600,
+    "owned_child_reaped": true,
+    "wall_seconds": 139.5972652999917,
+    "user_cpu_seconds": 0.625,
+    "kernel_cpu_seconds": 3.453125,
+    "cpu_seconds": 4.078125,
+    "peak_working_set_bytes": 22564864,
+    "peak_pagefile_bytes": 13008896,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules-build.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules-build.stderr.log"
+  },
+  "modules": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "ef829b6dbe14a72a9dc6ce5a33006f28c5466ada5b46896d1c3435e9c4398ac1"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "7eb9e5b3471c3399a70b58d9a332ce7b809ac49c06d25032650e05263ef73596"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "22a9493862b01d91566c144b0b21357f3e8c3c9631c83ad4a08e555178bcb85f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "286da767256275728d007002e77a78998efea6e9d4558424a0e7f5fb3347490d"
+    }
+  },
+  "pre_existing_cgame_implicit_declarations": [
+    {
+      "log": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\obj\\cgame\\compile-1.log",
+      "line": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_turret_actor.inc(55): warning C4013: CGTA2_Detached: ??? ???????????; ?????????????? \"extern\" ? ????????? ???? \"int\""
+    },
+    {
+      "log": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\obj\\cgame\\compile-1.log",
+      "line": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_actor_knob_all14.h(17): warning C4013: C1AGT49_SiblingPaths: ??? ???????????; ?????????????? \"extern\" ? ????????? ???? \"int\""
+    }
+  ],
+  "ENGINE_implicit_declarations": 0,
+  "build_dependency_counts": {
+    "wolf": 62,
+    "game": 60,
+    "cgame": 33,
+    "ui": 10
+  },
+  "actual_common_dependency": [
+    {
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\common.c.json",
+      "sha256": "aae876dda5fc2051690615485643b9ef22764b2b87eb083ebc6f87cf876ef48e",
+      "source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\obj\\inputs\\src\\qcommon\\common.c",
+      "source_sha256": "37ed5bb5fd43f26615263394668e349ba4b6b13ac048cd0af86f4bfafd8f9fd6"
+    }
+  ],
+  "exports": {
+    "qagamex86.dll": "Microsoft (R) COFF/PE Dumper Version 14.52.37029.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\bin\\qagamex86.dll\n\nFile Type: DLL\n\n  Section contains the following exports for qagamex86.dll\n\n    00000000 characteristics\n    FFFFFFFF time date stamp\n        0.00 version\n           1 ordinal base\n           2 number of functions\n           2 number of names\n\n    ordinal hint RVA      name\n\n          1    0 00304720 dllEntry\n          2    1 002AC2B0 vmMain\n\n  Summary\n\n     5406000 .data\n        1000 .fptable\n       76000 .rdata\n       26000 .reloc\n      33B000 .text\n",
+    "cgamex86.dll": "Microsoft (R) COFF/PE Dumper Version 14.52.37029.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\bin\\cgamex86.dll\n\nFile Type: DLL\n\n  Section contains the following exports for cgamex86.dll\n\n    00000000 characteristics\n    FFFFFFFF time date stamp\n        0.00 version\n           1 ordinal base\n           2 number of functions\n           2 number of names\n\n    ordinal hint RVA      name\n\n          1    0 00095EC0 dllEntry\n          2    1 00068BA0 vmMain\n\n  Summary\n\n     3DED000 .data\n        1000 .fptable\n       32000 .rdata\n        F000 .reloc\n       E3000 .text\n",
+    "uix86.dll": "Microsoft (R) COFF/PE Dumper Version 14.52.37029.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0199\\active-modules\\windows-x86\\bin\\uix86.dll\n\nFile Type: DLL\n\n  Section contains the following exports for uix86.dll\n\n    00000000 characteristics\n    FFFFFFFF time date stamp\n        0.00 version\n           1 ordinal base\n           2 number of functions\n           2 number of names\n\n    ordinal hint RVA      name\n\n          1    0 0001CB30 dllEntry\n          2    1 0000FD70 vmMain\n\n  Summary\n\n      3A4000 .data\n        1000 .fptable\n       11000 .rdata\n        4000 .reloc\n       34000 .text\n"
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "composition": "evidence/iteration-0197/proposal-inputs.json",
+    "not_merged": true
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_ABI_changed": false,
+  "limits": [
+    "Component tests use actual common/q_shared bodies and real owned files; platform/FS handle/async dispatch leaves are authored.",
+    "Original owner/filename provenance qualified statically; full original append/verbosity/output formats/FS paths are not newly accepted.",
+    "Tool live filename/cursor blocks tested without a game; full Training/UI/device/save/game remain pending.",
+    "Two pre-existing cgame implicit declarations CGTA2_Detached/C1AGT49_SiblingPaths remain; modified ENGINE TU has no C4013. No full-game/CG ABI acceptance.",
+    "New active-source module build is separate from unchanged OFF sound composition; no automatic integration or new user archive."
+  ]
+}

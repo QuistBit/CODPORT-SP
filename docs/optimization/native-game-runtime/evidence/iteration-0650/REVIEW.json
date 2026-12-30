@@ -1,0 +1,191 @@
+{
+  "anchors": {
+    "643/ORDER.json": {
+      "bytes": 22487,
+      "sha256": "2591125c97516b6becfdf00105ee02ae4b655b33fc75826b6d0c7e7ebb67e721"
+    },
+    "643/source.py": {
+      "bytes": 10373,
+      "sha256": "f604aa9ce9a79128fef318273ccff76bc45299dd1aebf58412bf7fdfb33d76ac"
+    },
+    "647/ENTRY.json": {
+      "bytes": 203875,
+      "sha256": "260b7717eada6b969c8679851ab03163c13510c4de77ff7dff65c9e2cd566a96"
+    },
+    "649/BUILD_INPUTS.json": {
+      "bytes": 6461,
+      "sha256": "d8d24207a571ef42ca34fbd6960e217d201662f068dcb3d40e1a19e27c69dcb0"
+    },
+    "649/bg_cod1_actor_gait14.h": {
+      "bytes": 3903,
+      "sha256": "e245c3618145bcd575708605ea526343dc9590c43fac39dabd3451798ce671d1"
+    },
+    "VECTORS.json": {
+      "bytes": 1001,
+      "sha256": "38a778fb064fa4848c0cefc3d99881faffd20e0034443530267f87587d5dd61e"
+    },
+    "actor": {
+      "bytes": 37236,
+      "sha256": "5361e96dcff284ff0ca948fa0ed615fff4b90451e4b52fbd5267e45efc0ae4da"
+    },
+    "bg_cod1_actor_filter14.h": {
+      "bytes": 6017,
+      "sha256": "9025bf48beaec2fc0d47578b4d0929923b597d835948180fdffcb08c7055745e"
+    },
+    "extend.py": {
+      "bytes": 791,
+      "sha256": "06ea3431f661f14bcf3dfc84f4266774585b46e2c9c9214a60b36a11ff01613b"
+    },
+    "path": {
+      "bytes": 23102,
+      "sha256": "f6c5e8c1986b38576f57e02ca290e9440e3381152c41e2e8378d90a439c6230e"
+    },
+    "player": {
+      "bytes": 50898,
+      "sha256": "d8b69d04c6cf52f001244a570602eb2d1f577cc6659a78453e7c9bfd4eb3ce7d"
+    },
+    "reference_filter.py": {
+      "bytes": 3476,
+      "sha256": "e0dfd898b788194526f5ddfec81782853af2a4944781fd0dece587b811b64d22"
+    }
+  },
+  "changed": {
+    "motion": [
+      [
+        "state",
+        "route",
+        "collision",
+        "surface"
+      ],
+      [
+        "state",
+        "route",
+        "collision",
+        "surface",
+        "sentient",
+        "player"
+      ]
+    ],
+    "state": [
+      [
+        "think",
+        "sentient",
+        "route"
+      ],
+      [
+        "think",
+        "sentient",
+        "route",
+        "threat"
+      ]
+    ]
+  },
+  "changed_npc": {
+    "ai-state": [
+      [
+        "actor-sentient",
+        "think"
+      ],
+      [
+        "actor-sentient",
+        "think",
+        "perception"
+      ]
+    ],
+    "locomotion": [
+      [
+        "ai-state",
+        "navigation",
+        "animtree"
+      ],
+      [
+        "ai-state",
+        "navigation",
+        "animtree",
+        "actor-sentient"
+      ]
+    ]
+  },
+  "external_critical": {
+    "ai": [
+      "vm",
+      "xanim"
+    ],
+    "animation": [
+      "events"
+    ],
+    "campaign": [
+      "bootstrap",
+      "player",
+      "ui"
+    ],
+    "client": [
+      "abi",
+      "snapshot"
+    ],
+    "gameplay": [
+      "collision",
+      "vm"
+    ],
+    "graphics": [
+      "bsp",
+      "resources",
+      "xmodel"
+    ],
+    "legacy": [
+      "snapshot",
+      "state"
+    ],
+    "scripts": [
+      "game"
+    ],
+    "server": [],
+    "windows": []
+  },
+  "goals": [
+    "equivalence",
+    "playable"
+  ],
+  "groups": 10,
+  "initial": {
+    "acyclic": true,
+    "edges": 191,
+    "rows": 82
+  },
+  "iteration": 650,
+  "npc": {
+    "acyclic": true,
+    "edges": 58,
+    "rows": 20
+  },
+  "old_npc": {
+    "acyclic": true,
+    "edges": 56,
+    "rows": 20
+  },
+  "parent": "0b1180586575bcbaf12f5e3d6b3fac736a09e4ec",
+  "previous": {
+    "npc": {
+      "bytes": 314198,
+      "sha256": "08703bad2421e2604b2b4061533ddd6aaf22f891b355ccd2905392bab4c7b56b"
+    },
+    "readiness": {
+      "bytes": 246220,
+      "sha256": "8800454e7e973d1c9132b635adf6015f696c60f118aca374be1649ba695d47e7"
+    }
+  },
+  "proposed": {
+    "acyclic": true,
+    "edges": 194,
+    "rows": 82
+  },
+  "references": 173,
+  "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "valid_scores": {
+    "A": 73,
+    "F": 74,
+    "I": 64,
+    "P": 0,
+    "V": 57
+  }
+}

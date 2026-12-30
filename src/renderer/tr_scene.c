@@ -730,6 +730,16 @@ void RE_RenderScene( const refdef_t *fd ) {
 	// derived info
 
 	tr.refdef.floatTime = tr.refdef.time * 0.001f;
+	/* CGAME already validated GAME's rt_clock for this local view. Sample
+	 * it on the front end, before the draw command is queued. Leave the
+	 * integer time for fog, lighting and model evaluation untouched. */
+	if ( tr.refdef.rdflags & RDF_COD1_RANGE_CLOCK ) {
+		const cvar_t *clock = ri.Cvar_Get( "rt_clock", "", 0 );
+		if ( clock && clock->string && clock->string[0] && clock->integer >= 0 && clock->integer <= 86400000 )
+			tr.refdef.floatTime = clock->integer * 0.001f;
+		else
+			tr.refdef.rdflags &= ~RDF_COD1_RANGE_CLOCK;
+	}
 
 	tr.refdef.numDrawSurfs = r_firstSceneDrawSurf;
 	tr.refdef.drawSurfs = backEndData[tr.smpFrame]->drawSurfs;

@@ -18,7 +18,9 @@ static int C1VC14_Difference(float a,float b,float*out){float d=(float)((double)
 }
 __declspec(noinline) static int C1VC14_Body(const C1V14PathNode*n,unsigned count,const C1V14Definition*d,C1V14Record*r,float current,C1VC14Result*result){
  C1VP14State base,future;unsigned i,iterations=0;int reached=0,stepHit;float oldSpeed=current,target,ratio,diff;
- memcpy(&base,r,sizeof(base));result->speed=current;result->count=0;if(base.nodeIndex<0)return 1;
+ memcpy(&base,r,sizeof(base));result->speed=current;result->count=0;
+ if(!C1VP14_SwitchCurrent(n,count,&base))return 0;
+ if(base.nodeIndex<0)return 1;
  if(r->speedMode){
   target=r->speedMode==2?r->speed:r->targetSpeed;
   if(current<target){current=(float)((double)current+(double)r->speedAccel*0.050000000745058059692);if(current>target)current=target;}
@@ -54,7 +56,7 @@ static int C1VC14_PathFrame(const C1V14PathNode*n,unsigned count,const C1V14Defi
  C1V14_Overlap(input,sizeof(*input),out,sizeof(*out))||C1V14_Overlap(input,sizeof(*input),result,sizeof(*result))||C1V14_Overlap(d,sizeof(*d),out,sizeof(*out))||C1V14_Overlap(d,sizeof(*d),result,sizeof(*result))||
  C1V14_Overlap(n,count*sizeof(*n),out,sizeof(*out))||C1V14_Overlap(n,count*sizeof(*n),result,sizeof(*result))||C1V14_Overlap(out,sizeof(*out),result,sizeof(*result)))return 0;
  r=*input;memset(&v,0,sizeof(v));
- if(r.nodeIndex< -1||r.nodeIndex>=(int)count||r.waitNode< -1||r.waitNode>=(int)count||r.flags>1||r.speedMode<0||r.speedMode>2||r.pathNodes[0].targetname||r.pathNodes[1].targetname||
+ if(r.nodeIndex< -1||r.nodeIndex>=(int)count||r.waitNode< -1||r.waitNode>=(int)count||r.flags>1||r.speedMode<0||r.speedMode>2||
  !isfinite(r.speed)||r.speed<0||!isfinite(r.lookahead)||r.lookahead<0||!isfinite(r.pathFraction)||!isfinite(r.pathState)||!isfinite(r.stepFraction)||r.stepFraction<0||
  !isfinite(r.targetSpeed)||r.targetSpeed<0||!isfinite(r.speedAccel)||r.speedAccel<0||!isfinite(r.waitSpeed))return 0;
  for(k=0;k<3;k++)if(!isfinite(r.pathOrigin[k])||!isfinite(r.pathAngles[k])||!isfinite(r.pathLookOrigin[k])||!isfinite(r.oldOrigin[k])||!isfinite(r.oldAngles[k]))return 0;

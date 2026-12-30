@@ -1,0 +1,22 @@
+{
+  "status": "corrected-infrastructure-only",
+  "attempts": [
+    {
+      "attempt": 1,
+      "component": "scratch collector report projection",
+      "exit_code": 1,
+      "observed_error": "NameError: name 'digest' is not defined",
+      "correction": "Use suite.digest(parent_identity), matching the reused manifest canonical identity function.",
+      "native_execution_failed": false,
+      "production_changed": false,
+      "native_rebuild_required": false
+    }
+  ],
+  "final_collector_sha256": "9486795784ac1abedba66baf026007946c2883e0e963bb4ed9c10c7aedb6ecbc",
+  "metadata_projection_probe": {
+    "exact_reconstruction_verified": true,
+    "bytes": 4313347,
+    "sha256": "e10693e5b8133d388b7ecc9630b8b3eac102452f5881a7bbe1f49c921a4ee8e4"
+  },
+  "scope": "Collector-only undefined-name error after successful native tests; no GAME, ASan, compiler or test-classification failure. The corrected collector reruns against the same frozen inputs."
+}

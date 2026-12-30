@@ -1,0 +1,17 @@
+# E0025 — private64 Look proposal proof
+
+Итерация 0023, NGR-0202. Parent `c5c82906eb58de6b4c63b457a62259c288f074c3`, production src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`. Критерии записаны до runtime проверки предлагаемого пути. Производственный код в этой итерации не меняется.
+
+Гипотеза: для существующего native-on, same-tick, unmounted/non-detached record и `frame=0 / YAW_LIMITS` можно подготовить private Look64, сохранив полную проверку дерева, MG/resource/frame guards и прежний final fence. Передача live record текущему Apply без staging не допускается.
+
+Проверяемая реализация — отдельный точный overlay производственного Core, применяемый только в компонентном стенде. Сохранить исходный dense вариант, обратимость каждого изменения, actual compiler inputs, хеши и raw logs. Arithmetic/Apply и остальные производственные функции не заменяются упрощёнными реализациями. Прежние E0024 C/runner/driver/protocol остаются неизменными.
+
+У предлагаемого пути должны быть явные Clone refusal preconditions: nodes/notify/names не NULL, nameCount не больше 2078. Полный private proposal/header закрывается настоящим range guard до callback2. Borrowed triple не передаётся FreeOwned ни при успехе, ни при отказе, reset или reuse. До последнего fence отсутствуют live Look writes; после него публикуются только Look64 и один revision increment. Revision capture остаётся после callback1, MAX отказывает, MAX-1 может успешно достичь MAX. Sparse importedRevision не обновляется, follow-up Acquire проверяется отдельно.
+
+До runtime заморозить конечную матрицу actual dense/proposal случаев. Требуются ready0/ready1, независимые literal/unchanged numeric outputs и допустимые граничные/недопустимые inputs, полный сохранённый nodes/notify/logical names/owned prefix и прочие record/Actor/Sentient/Entity bytes. Проверить callback1/2 request/Actor/Entity/lease/revision/refusal/map changes, reset/reuse/foreign owner, revision overflow, приватность proposal, отсутствие ранней публикации и корректную очистку. Все 32 владельца проверяются после всех операций. Не читать unowned names capacity tail.
+
+Внешний callback рассматривается в границе разрешённых owner-thread API. Отдельно требуется карта действительных writers, их busy/revision/cancellation/range guards. Произвольная запись callback в приватные nodes/notify/names/header без revision может различать shallow proposal и dense clone; такие counterexamples нужно сохранить явно, не нормализовать и не объявлять эквивалентными. Если действительный разрешённый writer позволяет это, предложение не готово к production и требует дополнительного решения.
+
+Минимальная runtime приёмка: canonical и CPU-quiet semantic builds плюс MSVC x86 ASan; повторные свежие canonical процессы. Строгий parser закрепляет состав случаев, exact return/callback order, state outputs, privacy/cleanup и compiled source identity. Разрешённые нормализации pointer addresses и diagnostic line numbers описываются отдельно с причиной; raw receipts сохраняются. Negative parser/CLI checks подтверждают отказ при отсутствующих или неверных доказательствах.
+
+Эта итерация не принимает производственное ускорение. CPU/wall/memory функциональных дочерних процессов фиксируются как run metadata, не как сопоставимое performance measurement. Сравнительный performance experiment и production candidate требуют отдельной приёмки после source/writer/lifetime/differential proof. Full outer LookInvoke, VM/Session, campaign и полный активный тик остаются вне компоненты. Шаг 50 мс / 20 Гц и защищённые клиентские интерфейсы не меняются.

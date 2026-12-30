@@ -1,0 +1,69 @@
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index 4688e3bda3bf0424b8e1f7494eeaacc8333939f3..bf8e3c1a2c8bd9e21b6079e80a7956f0f6fa0136 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -3328,42 +3328,47 @@ are sent to the client and stored here. The client will use these
+ checksums to see if any pk3 files need to be auto-downloaded.
+ =====================
+ */
++static void FS_ClearServerReferencedPaks( void ) {
++	int i;
++	for ( i = 0; i < fs_numServerReferencedPaks; ++i ) {
++		if ( fs_serverReferencedPakNames[i] ) {
++			Z_Free( fs_serverReferencedPakNames[i] );
++		}
++		fs_serverReferencedPakNames[i] = NULL;
++	}
++	fs_numServerReferencedPaks = 0;
++}
++
+ void FS_PureServerSetReferencedPaks( const char *pakSums, const char *pakNames ) {
+ 	int i, c, d;
+-
+ 	Cmd_TokenizeString( pakSums );
+-
+ 	c = Cmd_Argc();
+ 	if ( c > MAX_SEARCH_PATHS ) {
+ 		c = MAX_SEARCH_PATHS;
+ 	}
+-
+-	fs_numServerReferencedPaks = c;
+-
+-	for ( i = 0 ; i < c ; i++ ) {
++	FS_ClearServerReferencedPaks();
++	for ( i = 0; i < c; ++i ) {
+ 		fs_serverReferencedPaks[i] = atoi( Cmd_Argv( i ) );
+ 	}
+-
+-	for ( i = 0 ; i < c ; i++ ) {
+-		if ( fs_serverReferencedPakNames[i] ) {
+-			Z_Free( fs_serverReferencedPakNames[i] );
+-		}
+-		fs_serverReferencedPakNames[i] = NULL;
+-	}
+ 	if ( pakNames && *pakNames ) {
+ 		Cmd_TokenizeString( pakNames );
+-
+ 		d = Cmd_Argc();
+ 		if ( d > MAX_SEARCH_PATHS ) {
+ 			d = MAX_SEARCH_PATHS;
+ 		}
+-
+-		for ( i = 0 ; i < d ; i++ ) {
++		if ( c != d ) {
++			Com_Error( ERR_DROP, "pak sum/name mismatch" );
++			return;
++		}
++		for ( i = 0; i < d; ++i ) {
+ 			fs_serverReferencedPakNames[i] = CopyString( Cmd_Argv( i ) );
+ 		}
++	} else if ( c ) {
++		Com_Error( ERR_DROP, "pak sum/name mismatch" );
++		return;
+ 	}
++	fs_numServerReferencedPaks = c;
+ }
+-
+ /*
+ ================
+ FS_InitFilesystem

@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "experiment": "E0041",
+  "status": "SOURCE_CLEAR_FOR_FIRST_NATIVE_BUILD",
+  "source_parent": "190feaacb6a189995d6807be0eeffc5e067adc91",
+  "control_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "native_or_compiler_jobs_invoked_by_auditor": 0,
+  "baseline_source_witness": {
+    "file": "docs/optimization/native-game-runtime/evidence/iteration-0039/source-boundary.json",
+    "bytes": 63386,
+    "sha256": "d3e027b99f796f33429995806d2a1dae39bd6860f26bff8d246c7a80cc8fc887"
+  },
+  "modified_sources": [
+    {
+      "file": "src/game/cod1_gsc/gsc_dynamic_randomfloat_descriptor.inc",
+      "bytes": 1851,
+      "sha256": "c3712489d7922cfaeaf3e0f8e9636360313745b9b79d6df681ba6e84ad05b55f"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.c",
+      "bytes": 515261,
+      "sha256": "25a129167265274bac68954ba88bb50458e386adbb21697c93b21777710b54ae"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "bytes": 215693,
+      "sha256": "325bbeb15b0551e456d9d26f7b45d6ea3926bc41d2c2d0a192ceddcad24c10f6"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "bytes": 23689,
+      "sha256": "f54af9922dfe37a9717b7d7c8bd8aac871a2dfc07607f74ed2c8a5ebd2b9e1f4"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_random_range.inc",
+      "bytes": 775,
+      "sha256": "814335191615ca1547356fe45cef743da09cd4eb689e84a113c84f885b713cad"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_source_float.inc",
+      "bytes": 821,
+      "sha256": "d66aaba4604e84522ab14864f97def60a5f231efc738e8eabe040d8b8240cff0"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "bytes": 2081,
+      "sha256": "8ac1825dc941db42ca36931c056250c802e314f8a73f7ac5f759b6a6f366c24e"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_float_arithmetic.inc",
+      "bytes": 5469,
+      "sha256": "abf54e00a0aaedd0c8d0b119586a0bcbd5d5659a0487569f197f3e433ea0eea5"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_random_range.inc",
+      "bytes": 4089,
+      "sha256": "7845380d985935ad179f073ca460cce10fd13bae25f4ecc94ab2ab868602dccb"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_source_float.inc",
+      "bytes": 4733,
+      "sha256": "aba753d0a7a1a1482394c35bfba0027db44c29619fd8a0103b3b3b965169fdbf"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_randomfloat.inc",
+      "bytes": 6782,
+      "sha256": "40f74baf2615437b138095e7257764089d8bc943caed690ff997d53082be479f"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_resource_bootstrap.inc",
+      "bytes": 10948,
+      "sha256": "6376823aa8a7243a57c26f7e1151669497a2987e9312ac9830e7ee95265583aa"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_campaign_config47.h",
+      "bytes": 1602,
+      "sha256": "2b678957c4f0a91521c00dbe28d5645eadd394c41f793dd71248eedfaa4bb406"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "bytes": 6489,
+      "sha256": "f2c9f51deb1e7f5b5e203e955270ba03212541bccabfca3029cbc8af6fb124fe"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "bytes": 192639,
+      "sha256": "3f8963cbea57f35785af3d020e61a46e304b7e97921db49f3f3532d946c70516"
+    }
+  ],
+  "new_sources": [
+    {
+      "file": "src/game/cod1_gsc/gsc_float32_randomfloat.h",
+      "bytes": 734,
+      "sha256": "28487918c39f04966d9009708f6baaf010e871b1cdedccee2265eddb06cf4b5a"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_float32_randomfloat.inc",
+      "bytes": 1845,
+      "sha256": "baed32ffb72f01c213750d601259657dcb2cb5c3d0f72fc7e99fb0d299cf9fae"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_float32_randomfloat.inc",
+      "bytes": 990,
+      "sha256": "b99e50f54afe55876075228dab54ee2e76258a67f6468658797578e955fc341b"
+    }
+  ],
+  "test_tools": [
+    {
+      "file": "tools/tests/gsc_float32_randomfloat_test.c",
+      "bytes": 17535,
+      "sha256": "7abc6a89c4bf1aa4f52149650655fa26f9e6b4a79df4465e49e06924235fc875"
+    },
+    {
+      "file": "tools/tests/run_gsc_float32_randomfloat_test.py",
+      "bytes": 27863,
+      "sha256": "2a8b946190871be7413dfae6f69badee1683c377c740ddac6444a44386f4741f"
+    }
+  ],
+  "unchanged_required_sources": [
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.h",
+      "bytes": 193350,
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.h",
+      "bytes": 72887,
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_stack_host.inc",
+      "bytes": 11198,
+      "sha256": "cea70fb1c8d9455b62bc0e645c41c8ad9e84beca0c2829078a7ab31b57091dfa"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_scalar.inc",
+      "bytes": 8834,
+      "sha256": "d9ebe110c9c924ffe8a6da9a18ca9c49273952e2db86501288b1ba0b9dc02033"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_randomfloat_payload.inc",
+      "bytes": 2660,
+      "sha256": "b122c992adb443926f220e786c3cb33d4a74dbca8c7a38d052ad6cd54dbe91c4"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_float_arithmetic.inc",
+      "bytes": 6516,
+      "sha256": "e382f8bfc2e451cb9f60a256e7eff58cdd41ad7b7caf1748b66660354bb36119"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_randomfloat_host.inc",
+      "bytes": 3098,
+      "sha256": "c9152e12e3266aa034a64a62136db38d7c580b790d0f30c352ce120f527116db"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_randomint_host.inc",
+      "bytes": 3077,
+      "sha256": "0a9122c5d16ce041f62221d9af29e502628bcbaae2cde5fc278ec1eb5a8aee2a"
+    },
+    {
+      "file": "src/game/g_cod1_rng_owner.inc",
+      "bytes": 5609,
+      "sha256": "cd652f826a740a4fb0468a0bd231cbe7b30616c2d0d0dfcd4b692391a158f4f4"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_campaign_features47.h",
+      "bytes": 2741,
+      "sha256": "939af64e36de1c6d896161861e1dcf99b70d1479499c14d109c53e52a035e0ec"
+    },
+    {
+      "file": "src/game/game.def",
+      "bytes": 29,
+      "sha256": "ac1e6d04733a3ae77d8591c7b947da2205f2d31c15194f0318954467458fae5b"
+    }
+  ],
+  "protected_source_paths_changed": false,
+  "public_Value_definition_LF_equal_to_parent": true,
+  "existing_public_GSC_headers_unchanged": true,
+  "early_capture_keys": {
+    "previous_count": 24,
+    "new_count": 25,
+    "old_prefix_exact": true,
+    "map_index": 15,
+    "root_index": 16,
+    "campaign_23_feature_definition_unchanged": true,
+    "new_key_map_owned": false
+  },
+  "source_review_findings": {
+    "Program_profile_copy_precompile": true,
+    "Runtime_profile_copy_quiescent_full_privacy_guard": true,
+    "Session_profile_copy_EMPTY": true,
+    "common_start_profile_match": true,
+    "resource_bootstrap_profile_match": true,
+    "pre_post_draw_profile_match": true,
+    "old_integer_helper_unchanged": true,
+    "old_selected_1_2_branches_preserved": true,
+    "new_profile_neutral_transport": true,
+    "actual_GAME_randomfloat_host_and_RNG_owner_unchanged": true,
+    "default0_GAME_optin_declared_53_RN_only": true,
+    "no_ambient_profile_assumption": true
+  },
+  "planned_finite_fixture_scope": {
+    "main_cases_per_candidate_child": 88,
+    "public_Program_checks": 11,
+    "supplementary_domain_rows_per_candidate_child": 12,
+    "supplementary_MAX_rows_per_candidate_child": 4,
+    "control_main_cases": 16,
+    "control_supplementary_MAX_rows": 2,
+    "domain_nonfinite_stage": "actual upstream finite native-query refusal; not claimed as reaching RNG bound guard",
+    "token_seam": "generated whole actual VM TU include followed by one declared quiescent owned counter setter; no production hook or actual GAME owner writes",
+    "copy_oracle": "live distinct Trial fields mutated to invalid profile after selection",
+    "numeric_expected": "independent exact rational as_integer_ratio/divmod rounding",
+    "actual_runtime_or_compiler_result": "not yet audited at this checkpoint",
+    "GAME_authority": false,
+    "original_DLL_calls": 0
+  },
+  "limits": [
+    "Runtime execution and emitted compiler input associations require fresh actual build receipts.",
+    "Reverse positive Session ATR/map co-order authority is source-only; no fake resources/certificates.",
+    "E0040 is conditional typed-float numeric evidence; no original getter or ambient FP proof.",
+    "Optional real GAME owner primitive fixture remains a separate declared component; this fixture host is diagnostic."
+  ]
+}

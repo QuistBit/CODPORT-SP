@@ -1,0 +1,110 @@
+diff --git a/src/game/gsc_host/g_cod1_declaration_namespace.inc b/src/game/gsc_host/g_cod1_declaration_namespace.inc
+index 4a1927b..9f7eac8 100644
+--- a/src/game/gsc_host/g_cod1_declaration_namespace.inc
++++ b/src/game/gsc_host/g_cod1_declaration_namespace.inc
+@@ -27,14 +27,72 @@ static int GscDeclarationSelectionScope(const GscDeclarationSelectionSeal*c){
+ static int GscDeclarationSelectionCurrent(const GscDeclarationSelectionSeal*c){
+  return GscDeclarationSelectionScope(c)&&GscCampaignProgramCurrent(c->epoch)&&GscDeclarationSelectionScope(c);
+ }
++static void GscDeclarationSelectionCapture(GscDeclarationSelectionSeal*c){
++ c->session=gscTestSession;c->epoch=G_Cod1EntityMapEpoch();c->receipt=gscTestEarlyProgram.receipt;
++ c->id=gscTestId;c->user=gscTestEarlyProgram.user;c->current=gscTestEarlyProgram.current;
++ c->now=level.time;c->count=level.num_entities;
++}
++/* Session requests canonical tree names after linking. The user identity is
++ * the selected Session, not a mutable global provider bank. No borrowed file
++ * handle survives read; the captured release owns the returned allocation
++ * even if its map/configuration retires before Session can copy the bytes. */
++static int GscTestRequiredDeclarationRead(void*user,const char*tree,GscSessionSource*out,char*error,size_t size){
++ GscDeclarationSelectionSeal seal;fileHandle_t file=0;void*bytes=NULL;
++ char name[64],path[96];size_t n;int length,got,ok=0;
++ if(!out)return 0;memset(out,0,sizeof(*out));
++ GscDeclarationSelectionCapture(&seal);
++ if(user!=seal.session||!C1DT45_Automatic(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees))||
++    !GscDeclarationSelectionCurrent(&seal))goto retired;
++ if(!tree){GscTestError(error,size,"required declaration tree is missing");goto done;}
++ for(n=0;n<sizeof(name)&&tree[n];n++){
++  unsigned char c=(unsigned char)tree[n];
++  if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'))break;
++  name[n]=(char)c;
++ }
++ if(!n||n==sizeof(name)||tree[n]){GscTestError(error,size,"required declaration tree is not canonical");goto done;}
++ name[n]=0;Com_sprintf(path,sizeof(path),"animtrees/%s.atr",name);
++ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
++ length=trap_FS_FOpenFile(path,&file,FS_READ);
++ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
++ if(length<=0||length>131072||!file){GscTestError(error,size,"required ATR is missing, empty or above131072 bytes");goto done;}
++ bytes=COD1_GSC_VFS_CALLOC((size_t)length,1);
++ if(!bytes){GscTestError(error,size,"required ATR allocation failed");goto done;}
++ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
++ got=trap_FS_ReadCount(bytes,length,file);
++ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
++ trap_FS_FCloseFile(file);file=0;
++ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
++ if(got!=length){GscTestError(error,size,"required ATR full VFS read refused");goto done;}
++ G_Printf("[NGR72] REQUIRED_RESOURCE tree=%s bytes=%u fnv=%08x\n",name,(unsigned)length,GscTestAnimationNamespaceHash(bytes,(size_t)length));
++ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
++ out->data=bytes;out->size=(size_t)length;out->token=bytes;bytes=NULL;ok=1;goto done;
++retired:GscTestError(error,size,"required declaration VFS owner or configuration retired");
++done:if(file)trap_FS_FCloseFile(file);COD1_GSC_VFS_FREE(bytes);return ok;
++}
++static void GscTestRequiredDeclarationRelease(void*user,const GscSessionSource*source){
++ (void)user;if(source)COD1_GSC_VFS_FREE(source->token);
++}
++static int GscTestSelectRequiredDeclarations(const GscDeclarationSelectionSeal*seal,char*error,size_t size){
++ GscDeclarationNamespaceProvider provider;int accepted;
++ memset(&provider,0,sizeof(provider));provider.user=seal->session;
++ provider.read=GscTestRequiredDeclarationRead;provider.release=GscTestRequiredDeclarationRelease;
++ provider.certificate.receipt=seal->epoch;provider.certificate.current=GscCampaignProgramCurrent;
++ if(!GscDeclarationSelectionCurrent(seal))return 0;
++ accepted=gsc_session_select_required_declarations(seal->session,&provider,error,size);
++ if(!GscDeclarationSelectionCurrent(seal)||accepted!=1)return 0;
++ G_Printf("[NGR72] REQUIRED_PROVIDER selected=1 epoch=%llu receipt=%llu early=1 catalogs_pending=1\n",(unsigned long long)seal->epoch,(unsigned long long)seal->receipt);
++ return GscDeclarationSelectionCurrent(seal);
++}
+ static int GscTestSelectDeclarationNamespace(char*error,size_t size){
+  GscDeclarationSelectionSeal seal;GscSessionMapAnimationSelection selection;
+  void*bytes[GSC_MAP_ANIMATION_CATALOGS]={0};uint32_t hashes[GSC_MAP_ANIMATION_CATALOGS]={0};
+  fileHandle_t file=0;char path[96];int length,got,accepted,ok=0;unsigned i;
+  if(!gscTestPreparingEarly||gscTestEntityMode!=43)return GscTestDeclarationOptionAllowed(error,size);
+- memset(&selection,0,sizeof(selection));seal.session=gscTestSession;seal.epoch=G_Cod1EntityMapEpoch();seal.receipt=gscTestEarlyProgram.receipt;
+- seal.id=gscTestId;seal.user=gscTestEarlyProgram.user;seal.current=gscTestEarlyProgram.current;seal.now=level.time;seal.count=level.num_entities;
+- if(!GscDeclarationSelectionCurrent(&seal)||!C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&selection.names))goto retired;
++ memset(&selection,0,sizeof(selection));GscDeclarationSelectionCapture(&seal);
++ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
++ if(C1DT45_Automatic(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees)))
++  return GscTestSelectRequiredDeclarations(&seal,error,size);
++ if(!C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&selection.names))goto retired;
+  if(!selection.names.count)return 1;
+  selection.map_certificate.receipt=seal.epoch;selection.map_certificate.current=GscCampaignProgramCurrent;
+  for(i=0;i<selection.names.count;i++){
+diff --git a/src/game/gsc_host/g_cod1_declaration_trees.h b/src/game/gsc_host/g_cod1_declaration_trees.h
+index ec6b38b..9e1c1f5 100644
+--- a/src/game/gsc_host/g_cod1_declaration_trees.h
++++ b/src/game/gsc_host/g_cod1_declaration_trees.h
+@@ -6,6 +6,11 @@
+ #include <stdint.h>
+ #include <string.h>
+ enum {C1DT45_MAX_RAW=GSC_MAP_ANIMATION_CATALOGS*64-1,C1DT45_READ_CAPACITY=C1DT45_MAX_RAW+3};
++/* Reserved opt-in for the retained compiled graph. Explicit CSV syntax and
++ * ordinary names (including "auto") keep their previous meaning. */
++static inline int C1DT45_Automatic(const char*raw,size_t capacity){
++ return raw&&capacity>=2&&capacity<=C1DT45_READ_CAPACITY&&raw[0]=='*'&&!raw[1];
++}
+ /* A valid empty setting produces count0. Invalid input leaves output intact.
+  * raw and output must be separate; capacity includes the required NUL. */
+ static inline int C1DT45_Parse(const char*raw,size_t capacity,GscMapAnimationNames*out){
+diff --git a/src/game/gsc_host/g_cod1_early_program_handoff.inc b/src/game/gsc_host/g_cod1_early_program_handoff.inc
+index 2a9aba1..d113556 100644
+--- a/src/game/gsc_host/g_cod1_early_program_handoff.inc
++++ b/src/game/gsc_host/g_cod1_early_program_handoff.inc
+@@ -79,7 +79,8 @@ static int GscTestEarlyCapture(void){
+  if(!GscTestEarlyOwner()){gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;}
+  memset(gscTestEarlyProgram.declarationTrees,0xff,sizeof(gscTestEarlyProgram.declarationTrees));
+  GscConfigString47(C1CP47_K_DECLARATION_TREES,gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees));
+- if(!C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&declarationNames)||!GscTestEarlyOwner()){
++ if((!C1DT45_Automatic(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees))&&
++     !C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&declarationNames))||!GscTestEarlyOwner()){
+   gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
+  }
+  gscTestEarlyProgram.busy=0;return GscTestEarlyCurrent();

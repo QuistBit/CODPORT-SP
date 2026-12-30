@@ -1,0 +1,45 @@
+{
+  "status": "PASS_BOUNDED_MIXED_NATIVE_PHASE_CONTEXT",
+  "source": {
+    "parent": "af5fd4f7706bbf0dc949d52e4fdb38ff752ae20b",
+    "source_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "results": {
+    "control": {
+      "cases": 24,
+      "receipt": "control-receipt.json",
+      "sha256": "8b0004f6c76d74cf0307078babd6ecbb11eef8018c10e2850f3662991f91d0dc",
+      "actual_context_and_consumers": true,
+      "compile_input_equality": true
+    },
+    "candidate": {
+      "cases": 26,
+      "receipt": "candidate-receipt.json",
+      "sha256": "ebcf504661df75fbe18ba5320a73afefc92a5fa581c703892204d16a2b8c748c",
+      "actual_context_and_consumers": true,
+      "compile_input_equality": true
+    },
+    "candidate-asan": {
+      "cases": 26,
+      "receipt": "candidate-asan-receipt.json",
+      "sha256": "40061ab78b55dace439869e9580188635df1d12b89019183a3d2ece9a195d2db",
+      "actual_context_and_consumers": true,
+      "compile_input_equality": true
+    }
+  },
+  "production_changed": true,
+  "private_receipt_layout_change": true,
+  "public_ABI_change": false,
+  "actual_functions_and_compiler_inputs_equal": true,
+  "game_acceptance": false,
+  "whole_GAME_ASan": false,
+  "original_native_execution": false,
+  "performance_claim": false,
+  "next": "USER-20261210_LATER_VM_QUERY_PROVIDER_COMPOSITION",
+  "fixture_corrections": [
+    "Initial control compile refused duplicate G_Cod1EntityMapEpoch fixture definition; removed invented duplicate, uses existing actual producer from actor_float_core",
+    "First 24/26/26 runs PASS but reused generator had optional profiling wrappers in Core; source equality check refused these as final proof. Final runner emits exact unchanged production Core; all three final variants recompiled and passed. No production failure/rebuild caused by fixture corrections."
+  ],
+  "published_hash_convention": "Canonical LF Git blobs"
+}

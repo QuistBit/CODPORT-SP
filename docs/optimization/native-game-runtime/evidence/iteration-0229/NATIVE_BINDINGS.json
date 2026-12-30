@@ -1,0 +1,217 @@
+{
+  "status": "PRIVATE_ORIGINAL_FUNCTION_OPERANDS_NO_INSTRUCTION_BYTES",
+  "functions": [
+    {
+      "name": "clear",
+      "address": "0x425840",
+      "bytes": 62,
+      "source_sha256": "0a920346be455d0c2059091a06817054530a48726863d7c7e18818ce9cdf12bf",
+      "absolute_operands": [
+        {
+          "offset": 1,
+          "expected": "0x14dfaa4"
+        },
+        {
+          "offset": 19,
+          "expected": "0x14d7960"
+        },
+        {
+          "offset": 37,
+          "expected": "0x14dfaa4"
+        },
+        {
+          "offset": 44,
+          "expected": "0x14d7960"
+        },
+        {
+          "offset": 55,
+          "expected": "0x14dfaa4"
+        }
+      ],
+      "direct_calls": [
+        {
+          "offset": 28,
+          "target": "0x51b768"
+        }
+      ],
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x42584d",
+          "bytes": 2
+        },
+        {
+          "address": "0x425859",
+          "bytes": 2
+        },
+        {
+          "address": "0x425873",
+          "bytes": 2
+        }
+      ]
+    },
+    {
+      "name": "referenced",
+      "address": "0x434a00",
+      "bytes": 350,
+      "source_sha256": "d869a975a99b76d9ca18d5d2a0818b59d4983d4a6f2aee8fa02248b4a833d157",
+      "absolute_operands": [
+        {
+          "offset": 17,
+          "expected": "0x885db8"
+        },
+        {
+          "offset": 66,
+          "expected": "0x885db8"
+        },
+        {
+          "offset": 71,
+          "expected": "0x54ed00"
+        },
+        {
+          "offset": 80,
+          "expected": "0x8838b8"
+        },
+        {
+          "offset": 96,
+          "expected": "0x14d3940"
+        },
+        {
+          "offset": 133,
+          "expected": "0x885db8"
+        },
+        {
+          "offset": 159,
+          "expected": "0x555b14"
+        },
+        {
+          "offset": 194,
+          "expected": "0x885db8"
+        },
+        {
+          "offset": 199,
+          "expected": "0x54ed00"
+        },
+        {
+          "offset": 208,
+          "expected": "0x8838b8"
+        },
+        {
+          "offset": 291,
+          "expected": "0x14d7960"
+        },
+        {
+          "offset": 308,
+          "expected": "0x14dfaa4"
+        },
+        {
+          "offset": 322,
+          "expected": "0x555b14"
+        },
+        {
+          "offset": 341,
+          "expected": "0x14dfaa4"
+        }
+      ],
+      "direct_calls": [
+        {
+          "offset": 11,
+          "target": "0x421260"
+        },
+        {
+          "offset": 45,
+          "target": "0x425840"
+        },
+        {
+          "offset": 85,
+          "target": "0x51a945"
+        },
+        {
+          "offset": 126,
+          "target": "0x421260"
+        },
+        {
+          "offset": 165,
+          "target": "0x42e660"
+        },
+        {
+          "offset": 237,
+          "target": "0x51bba7"
+        },
+        {
+          "offset": 251,
+          "target": "0x451990"
+        },
+        {
+          "offset": 260,
+          "target": "0x42b1d0"
+        },
+        {
+          "offset": 328,
+          "target": "0x42e660"
+        }
+      ],
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x434a25",
+          "bytes": 2
+        },
+        {
+          "address": "0x434a36",
+          "bytes": 2
+        },
+        {
+          "address": "0x434a4b",
+          "bytes": 2
+        },
+        {
+          "address": "0x434a67",
+          "bytes": 2
+        },
+        {
+          "address": "0x434a6b",
+          "bytes": 6
+        },
+        {
+          "address": "0x434a74",
+          "bytes": 6
+        },
+        {
+          "address": "0x434a92",
+          "bytes": 2
+        },
+        {
+          "address": "0x434a9c",
+          "bytes": 2
+        },
+        {
+          "address": "0x434ab1",
+          "bytes": 6
+        },
+        {
+          "address": "0x434acb",
+          "bytes": 2
+        },
+        {
+          "address": "0x434ae5",
+          "bytes": 2
+        },
+        {
+          "address": "0x434af9",
+          "bytes": 2
+        },
+        {
+          "address": "0x434b1a",
+          "bytes": 2
+        },
+        {
+          "address": "0x434b2a",
+          "bytes": 2
+        },
+        {
+          "address": "0x434b3f",
+          "bytes": 2
+        }
+      ]
+    }
+  ]
+}

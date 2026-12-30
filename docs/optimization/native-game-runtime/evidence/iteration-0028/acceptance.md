@@ -1,0 +1,40 @@
+# E0030 — actual GETEYE→FACE Matrix composition proof
+
+Итерация0028, NGR-0115 частьA. Parent `0037fa2d2f96dfc3ca5a4308a6859b28c3a26fbc`, production src-tree `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a` неизменён. Критерии согласованы с root и записаны до final functional runtime. Dev attempts считаются отдельными superseded результатами. Автоматизация ACTIVE каждые30 минут, E0029 delivery/source/CRC/module receipt проверен. [Receipt](prior-build-receipt.json)
+
+## Конечная область частиA
+
+Исполнить actual ActorEyeInvoke→ActorLookTagMatrix→полный G_Cod1ActorUnmountedTagMatrix→G_Cod1ActorFaceTagMatrix. Выбран настоящий FACE route при ActorScriptedClockSelected=0, ActorFaceClockSelected=1, mounted=0, sourcePose=0. Untaken source/scripted/MG branches обозначить fail-fast листьями, а не объявлять покрытыми. Сохранить production source без patch/overlay. Извлечённые functions/headers и generated primary/include relocations должны иметь точный forward/reverse source proof и final actual compiler dependencies.
+
+Связать actual Face Current/Fence/Read/Resource/Bank/QueryBones, FaceClock accessor над заранее выбранным private Frame и actual G_Cod1ActorFaceUnmountedSample/coverage98 decode. Native path использует actual2078 SET scaffold и ActorXAnimAcquire, не98-node заменитель и не manually minted native revision. Source/resource/clock admission по-прежнему controlled prerequisites: private Frame выбран fixture, это не normal Session/VM clock authority или full tick. Broad StorageProtected и прочие неизвлечённые authority leaves явно перечислить; допустимая claims граница определяется реально выполненной композицией.
+
+Фактически выбранный initialization — SAWorld mode1, существующий E0015 specialized Core/journal при реальном ScriptedClockSelected=0. Eligibility остаётся явно controlled leaf. Не заявлять, что обычный face-leaf SETANIM при clock0 был допущен; clock-toggle и direct numeric initialization не являются выполненными вариантами этого proof. Для truly zero-initial tree C1XAnimInit→Reset переводит serverPoseRevision0→1. Destroy/Retire сохраняет прежний pose, а reinit увеличивает его: легитимный Acquire domain положителен (≥1), но не обязан равняться literal1. Native pose вручную не меняется. Существующий defensive zero-pose guard остаётся в source, но искусственная fresh pose0 не является обязательным runtime case.
+
+Original inputs — один ATR,47 clips и8 Foley model/parts entries,56 ресурсов всего. Использовать full104-bone composition и TAG_EYE77 из существующего original witness, hash/name/archive provenance каждого фактически извлечённого ресурса. E0013 partial Read/Resource template и synthetic group55/84 stand не заменяют новый public Matrix entry. Старый original group84-clips proof — отдельный provider domain, не автоматический FACE bank proof. Payloads живут только во временном resource context вне retained build/evidence directories и после проверки удаляются; retained outputs содержат только hashes/names/results.
+
+## Функциональная приёмка
+
+Один fixture child исполняет native и существующий production dense path, без подмены reference фиксированной матрицей. Сравнить побитово TAG_EYE77 world matrix/translation GETEYE и применимые внешние outputs на original104-bone assembly, cold resource acquisition и warm/resource/bone-cache hits. Все104 bones не объявлять численно проверенными, если runtime запрашивает только TAG_EYE и его ancestor rows. Внутренние native cache/import states проверять по их actual semantics; они не обязаны быть идентичны dense cache, но должны возникать от настоящего Acquire с native pose>0. Не нормализовать расходящиеся observable outputs или fabricate tree revision.
+
+Animation-sensitive case должен использовать original `stand_aim_look_left_90`, ordinal2041, реальные decoded roots и actual specialized SET/Acquire. C1ANM14_Build применяется только к допустимым nonzero-interval roots (в выбранном setup два shuffle roots); zero-interval static head-look2041 не требует metadata, token0 допускается actual C1XAnimCommandStage. Не требовать искусственного metadata success для static clip и не fabricate metadata. Matrix и Eye vector обязаны измениться относительно same-world baseline, при точном native/dense совпадении и правильном cache invalidation; clock reconstruction не добавляется.
+
+`generic_owned_fingerprint_checks` — FNV64 по32 generic logical headers/owned triples/initialized name prefixes, включая pointer bytes только внутри того же process. Это не exact whole GAME world comparison и не hash всех Actor/Entity. Native cache memoization намеренно вне fingerprint; receiver Actor/Entity full snapshot guards исполняются отдельным actual source.
+
+Проверить выбранные callback-boundary mutations, owner/lease/revision/time/reset/stale/refusal и public reentry с точной source-based ожидаемой семантикой. Отказ не публикует stale matrix/eye result. Resource cache side effects до позднего отказа допускаются только там, где их допускает production stage order; не требовать выдуманного rollback всех private fields. Различать public reachable operations, controlled authority transitions и raw defensive fault injections. Сохранить source snapshot/privacy и handle/allocation/cache unwind, возможность корректного следующего вызова. Полный delete/recreate lifecycle не заявляется без фактического исполнения normal APIs.
+
+Три конфигурации — canonical, semantic quiet и MSVC x86 ASan. Canonical четыре fresh children, quiet один и ASan один, всего6 functional children; каждый проверяет обе native/dense стороны. Native exit0, strict receipt/source/build-ID, exact oracle, пустой stderr и private-assets cleanup обязательны. Default одного runner CLI не объявлять автоматически четырьмя canonical repeats. Exact final case counts записывать только по root results.
+
+Central15 suites/16 runs на unchanged source должны PASS отдельно. Сохранить actual commands/flags/Source/Includes/generated inputs/binary/resource hashes и logs; intermediate parent manifests не заменяют final compiler provenance. Scope/refusal/protocol failures сохранять вместе с precise cause, не ослаблять oracle ради green status.
+
+## Приёмка и следующий этап
+
+ЧастьA принимается только как bounded actual composition proof. Production_changed/production_speed_claim/full_game_tick_acceptance=false. Новых CPU performance gates, speed claim, формальных timing series, full module build или архива в этом proof-only этапе нет; verified E0029 source/build reference остаётся применимым. CPU/wall/memory functional children, если сохраняются, являются diagnostics.
+
+NGR-0115 частьB — отдельный будущий measured baseline лишь после exact composition/source/lifetime proof. До него заново объявить измеряемый scope, workload/counters/quiet equivalence и методику CPU/wall/memory. Никакого production candidate или обещания ускорения из частиA не следует. Full campaign/player lifecycle, r236 pose, VM/Session/source-pose authority и полный активный тик сохраняют отдельные ограничения.
+
+
+## Финальная приёмка после выполнения
+
+E0030 ACCEPTED_BOUNDED_GETEYE_FACE_COMPOSITION_PROOF, частьA DONE. Final3builds/6children×21=126cases,312 exact native/dense pairs,312 qualified generic FNV checks,18 same-world retries и6 animated-head receipts PASS. Source/compiler bindings90,typed layouts12,SET/Core/Acquire ancestry3; protocol256typed+3input/restoration+6CLI PASS. Collector и независимый audit CLEAR,5final private contexts удалены; helper4/dev7 contexts отдельно,10dev attempts superseded. Source5aee unchanged, performance/build/archive новых нет. [Validation](validation-summary.json) · [Audit](final-audit.md)
+
+Pose receipt наблюдал71 после сохранённой lifecycle истории, критерий — actual positive domain≥1, не literal71 или1. Defensive-zero guard не удалён, artificial zero counter не вводился. Предварительные неверные initialization/metadata/zero assumptions исправлены до final builds и сохранены в superseded reports; они не являются production defect. Следующая частьB требует новой predeclared measured-baseline/true-quiet методики, текущая semantic-quiet не performance-ready.

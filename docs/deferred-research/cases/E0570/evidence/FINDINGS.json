@@ -1,0 +1,89 @@
+{
+  "id": "E0570",
+  "event": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-15T19:15:22.000Z",
+    "id": "E0570",
+    "marker": "2026-12-15T19:14:31.277917+00:00",
+    "owner": "lead",
+    "published": "2026-12-16T03:43:43+00:00",
+    "start": "2026-12-15T13:13:16.000Z"
+  },
+  "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+  "confirmed": "По опубликованной проверке принят 99-й вызов и пройдена прежняя граница строки 18. Затем чтение поля модели 536 завершилось отказом. Предел времени контроллера отделён от остановки чата.",
+  "unconfirmed": "Видимый результат и полная приёмка управления взглядом на всех деревьях. Поздние продвижения не доказывают, что именно делала проверка среды.",
+  "sources": [
+    {
+      "blob": "aa5fe6935098ae485ee49e735c0e6e1a4101056c",
+      "bytes": 49399,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 61,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/prepare.py",
+      "sha256": "94cc6dfd95274173827220eaed2ef79149b1c01ad78deee9d38618aad8580cd5",
+      "symbol": "map_look_nodes_current"
+    },
+    {
+      "blob": "aa5fe6935098ae485ee49e735c0e6e1a4101056c",
+      "bytes": 49399,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 61,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/prepare.py",
+      "sha256": "94cc6dfd95274173827220eaed2ef79149b1c01ad78deee9d38618aad8580cd5",
+      "symbol": "R232MapLookCaller"
+    }
+  ],
+  "observations": [
+    {
+      "bytes": 1245,
+      "exit_code": null,
+      "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+      "head": "ab618f0222812530676db7474105c9f651ee2e78",
+      "kind": "local",
+      "observed_utc": "2026-12-15T19:14:31.277917+00:00",
+      "operation": "Артефакт LIVE_QUESTION.txt",
+      "path": "build/native-game-runtime/iteration-0568/LIVE_QUESTION.txt",
+      "sha256": "35c6b217aa8b1f1f6d226f68d6b7d35a0f1a1ea43c394f4aae00948c6748503a",
+      "state": "OBSERVED"
+    }
+  ],
+  "receipts": [
+    {
+      "blob": "b5bc1162a2a95f3be23b8f9a3df292b25d1675b4",
+      "bytes": 1076,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Исходная формулировка вопроса до получения результата.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/QUESTION.txt",
+      "sha256": "e24e2376d950d734b43a5c531af0124c0d33701020996ffb63074b4da63036fc"
+    },
+    {
+      "blob": "3103732ce23589b62b4371fa6787628d1294f360",
+      "bytes": 9278,
+      "commit": "4e9fc11974c542295f554c4253636f39562c0def",
+      "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md",
+      "sha256": "d541a359f80d5999379a2a05464b17530fe537c5802aff8cab37ac2060f8ec9b"
+    },
+    {
+      "blob": "0f588b23edc62230e006c384d5607651db5e6069",
+      "bytes": 6314,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0569. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0567/README.md",
+      "sha256": "c0fdced548f19169737191955ea52d1800d936a5ded6d916a754817228796311"
+    },
+    {
+      "blob": "f644d3c1be4fd91bbe160fad3313acccfb80236a",
+      "bytes": 8748,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0578. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0576/README.md",
+      "sha256": "1e1e9d7a7080aaab5905a2662f247131c0be6269c33daaad64242c24dee668d4"
+    }
+  ]
+}

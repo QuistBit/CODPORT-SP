@@ -1,0 +1,81 @@
+{
+  "functions": [
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static int ActorFaceFrameFence(",
+      "body_sha256": "539b3bca8f827239316b40b4c3e6cd4664239b491d9a3e497cf49aefe162c31f"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static int ActorFaceFrameReadCurrent(",
+      "body_sha256": "8fc8efab0ef913ccb51be7d4f952346de2300e5b8b97373de446a9b80d767c88"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static void ActorFaceFrameLeave(",
+      "body_sha256": "b5f5fc500790ed3605f72e13f2fbd3bc270525683e5502c3ee4fd956f22c623a"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static C1FaceFrameCall *ActorFaceFrameRead(",
+      "body_sha256": "2cc2c0839d0103d8958de580fd7e2256b9f6be494d20d61a2ec80215f7fab997"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static void ActorFaceFramePublish(",
+      "body_sha256": "a057264bb63492ba39fecf419eb28685b19c6b32536093fdd07d307951762619"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static int ActorFaceFrameCommitMetadata(",
+      "body_sha256": "ea3d6e6e532af5a92cbe8ab0ac7c6ba9641775b31838b5edf07ba4552a70f93d"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorLocomotionDecodeFrame(",
+      "body_sha256": "a0518bef8d379430853d6aa3663b14334ec97dee06c594851a4a984125b559ef"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorXAnimFrameAdvance(",
+      "body_sha256": "d647ae29af090d6e7c44da0a41114fb755b828b5dc4a57f526886ca53e1ce2ca"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static int ActorXAnimFrameStart(",
+      "body_sha256": "cc9b06980895098b2c5a28592e00cfee14c3b77b63c7a2e9f51e2a6532b7bcdd"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static void ActorXAnimFrameMirror(",
+      "body_sha256": "afe935c5adf1e2afffb66b5b4baa28f32305973901274b0095daa5ffc4ee9357"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static int ActorXAnimFrameCommit(",
+      "body_sha256": "96c35822af3b5e02a933718b84a928cba05eb444d5d06525f53f31177211806f"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static int ActorXAnimRunFrame(",
+      "body_sha256": "e0097583fb858e56fffb9964b203cf2a688a4fc3155a1907b51c460d7f4bcf5a"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static void ActorFaceFramePoison(",
+      "body_sha256": "d1c10e96123bf8719639cc7bb8b372766286a1339c74d2b1bbc40a4d3ea8937f"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "int G_Cod1ActorFaceFrameDrain(",
+      "body_sha256": "cf3dbfbdfa6cb052335007838903182b125a8678db380cbad0a5496316430c07"
+    }
+  ],
+  "call_layout_sha256": "6d6a765bdea051c7830fe4bb8b2bd4fe217ef958a412ee17b4a049117f7f293c",
+  "authored_leaves": [
+    "Session/controller receipt/selectors inherited from E0299",
+    "Frame provider permit/readiness",
+    "Face closure entry inherited actual LocomotionClosure; native closure callback remains fixture leaf",
+    "Test drives exact ActorXAnimRunFrame; outer public Begin/Step dispatcher not executed"
+  ]
+}

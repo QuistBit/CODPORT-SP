@@ -1,0 +1,1172 @@
+{
+  "game": {
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "methods": {
+    "startscriptedanim": "0x20066b80",
+    "animscripted": "0x20037050",
+    "stopanimscripted": "0x20036f60",
+    "useanimtree": "0x20037c30",
+    "stopuseanimtree": "0x20037ce0"
+  },
+  "resources": {
+    "maps/pathfinder.gsc": {
+      "pak": 4,
+      "bytes": 62752,
+      "sha256": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+      "calls": [
+        [
+          646,
+          "useanimtree"
+        ],
+        [
+          846,
+          "animscripted"
+        ],
+        [
+          1105,
+          "useanimtree"
+        ],
+        [
+          1170,
+          "useanimtree"
+        ],
+        [
+          1407,
+          "useanimtree"
+        ],
+        [
+          1718,
+          "stopanimscripted"
+        ]
+      ]
+    },
+    "animtrees/animation_rig_chessgame.atr": {
+      "pak": 5,
+      "bytes": 109,
+      "sha256": "05e9542a3ab36c77dd237a4d2e99fffe27183e87338eb2d2ff0ff15a2913e8ee",
+      "flat_rows": 5
+    },
+    "animtrees/animation_rig_gear_trainingjump.atr": {
+      "pak": 5,
+      "bytes": 26,
+      "sha256": "fed28c3b918cdbaa67c1a4eac4ed77016b259d174c9bf930e0adee984d62e690",
+      "flat_rows": 1
+    },
+    "animtrees/animation_rig_parachute.atr": {
+      "pak": 5,
+      "bytes": 319,
+      "sha256": "6be7cbc652b89cf8e5ee74c7b11ea9c1b9e746c5b149d2e3df462e35f21fb8f8",
+      "flat_rows": 15
+    },
+    "animtrees/animation_rig_wire_trainingjump.atr": {
+      "pak": 5,
+      "bytes": 26,
+      "sha256": "1980b7f71d2991b3be7829c6b575fb159f7837e65fe337aa755af828ee1439b7",
+      "flat_rows": 1
+    },
+    "animtrees/c47.atr": {
+      "pak": 5,
+      "bytes": 70,
+      "sha256": "582c5e95709a5dcd8eed032f88d4e15231f794aa10e3a40b93662d97f8d2107a",
+      "flat_rows": 5
+    },
+    "animtrees/mg42.atr": {
+      "pak": 5,
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "flat_rows": 12
+    },
+    "animscripts/scripted.gsc": {
+      "pak": 5,
+      "bytes": 2563,
+      "sha256": "f5142905752de4f837297e30142cfdb2f0439477ecf37fd4aa686564fd5b6558",
+      "calls": [
+        [
+          14,
+          "startscriptedanim"
+        ]
+      ]
+    }
+  },
+  "controlled": "VM and ENGINE returns, receiver fields, tree lookup data, record builder, refresh and free. Actual GAME method, queue reduction, VM argument order, calls and pending retirements.",
+  "cases": [
+    {
+      "case": "first",
+      "method": "useanimtree",
+      "events": [
+        [
+          "tree"
+        ],
+        [
+          "size",
+          32
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "refresh",
+          8704
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8704,
+      "retired": []
+    },
+    {
+      "case": "same",
+      "method": "useanimtree",
+      "events": [
+        [
+          "tree"
+        ],
+        [
+          "size",
+          32
+        ],
+        [
+          "definition",
+          9216
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "replace",
+      "method": "useanimtree",
+      "events": [
+        [
+          "tree"
+        ],
+        [
+          "size",
+          1
+        ],
+        [
+          "definition",
+          9472
+        ],
+        [
+          "allocate"
+        ],
+        [
+          "refresh",
+          8704
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8704,
+      "retired": [
+        8448
+      ]
+    },
+    {
+      "case": "detach",
+      "method": "stopuseanimtree",
+      "events": [
+        [
+          "refresh",
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": [
+        8448
+      ]
+    },
+    {
+      "case": "empty detach",
+      "method": "stopuseanimtree",
+      "events": [],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "too large even if same",
+      "method": "useanimtree",
+      "events": [
+        [
+          "tree"
+        ],
+        [
+          "size",
+          33
+        ]
+      ],
+      "error": "parameter",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "actor bank",
+      "method": "useanimtree",
+      "events": [
+        [
+          "tree"
+        ]
+      ],
+      "error": "script",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "actor bank detach",
+      "method": "stopuseanimtree",
+      "events": [],
+      "error": "script",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "invalid slot",
+      "method": "stopanimscripted",
+      "events": [],
+      "error": "object",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "empty",
+      "method": "stopanimscripted",
+      "events": [],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "record",
+      "method": "stopanimscripted",
+      "events": [
+        [
+          "109",
+          7
+        ],
+        [
+          "free",
+          104,
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "zero ordinal",
+      "method": "stopanimscripted",
+      "events": [
+        [
+          "free",
+          104,
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "state only",
+      "method": "stopanimscripted",
+      "events": [],
+      "error": null,
+      "queued": [
+        [
+          3,
+          0
+        ]
+      ],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "both",
+      "method": "stopanimscripted",
+      "events": [
+        [
+          "109",
+          7
+        ],
+        [
+          "free",
+          104,
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [
+        [
+          3,
+          0
+        ]
+      ],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "unrelated state",
+      "method": "stopanimscripted",
+      "events": [
+        [
+          "109",
+          7
+        ],
+        [
+          "free",
+          104,
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "animscripted oversize",
+      "method": "animscripted",
+      "events": [],
+      "error": "script",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "startscriptedanim oversize",
+      "method": "startscriptedanim",
+      "events": [],
+      "error": "script",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "not an Actor",
+      "method": "startscriptedanim",
+      "events": [],
+      "error": "object",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "direct 4",
+      "method": "animscripted",
+      "events": [
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "definition",
+          9216
+        ],
+        [
+          "construct",
+          0,
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "direct 4",
+      "method": "startscriptedanim",
+      "events": [
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "definition",
+          9216
+        ],
+        [
+          "construct",
+          0,
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "prefix 4 depth 0",
+      "method": "animscripted",
+      "events": [
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "109",
+          7
+        ],
+        [
+          "undefined"
+        ],
+        [
+          "undefined"
+        ],
+        [
+          "pushAnimation",
+          7
+        ],
+        [
+          "pushVector",
+          2
+        ],
+        [
+          "pushVector",
+          1
+        ],
+        [
+          "pushString",
+          42
+        ],
+        [
+          "init",
+          1
+        ],
+        [
+          "release"
+        ]
+      ],
+      "error": null,
+      "queued": [
+        [
+          2,
+          9
+        ]
+      ],
+      "pending_depth": 1,
+      "record_remaining": true,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "prefix 4 depth 1",
+      "method": "animscripted",
+      "events": [
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "109",
+          7
+        ],
+        [
+          "undefined"
+        ],
+        [
+          "undefined"
+        ],
+        [
+          "pushAnimation",
+          7
+        ],
+        [
+          "pushVector",
+          2
+        ],
+        [
+          "pushVector",
+          1
+        ],
+        [
+          "pushString",
+          42
+        ],
+        [
+          "init",
+          1
+        ],
+        [
+          "release"
+        ]
+      ],
+      "error": null,
+      "queued": [
+        [
+          1,
+          9
+        ]
+      ],
+      "pending_depth": 1,
+      "record_remaining": true,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "direct 5",
+      "method": "animscripted",
+      "events": [
+        [
+          "string",
+          4
+        ],
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "definition",
+          9216
+        ],
+        [
+          "construct",
+          0,
+          1
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "direct 5",
+      "method": "startscriptedanim",
+      "events": [
+        [
+          "string",
+          4
+        ],
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "definition",
+          9216
+        ],
+        [
+          "construct",
+          0,
+          1
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "prefix 5 depth 0",
+      "method": "animscripted",
+      "events": [
+        [
+          "string",
+          4
+        ],
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "109",
+          7
+        ],
+        [
+          "undefined"
+        ],
+        [
+          "pushString",
+          50
+        ],
+        [
+          "pushAnimation",
+          7
+        ],
+        [
+          "pushVector",
+          2
+        ],
+        [
+          "pushVector",
+          1
+        ],
+        [
+          "pushString",
+          42
+        ],
+        [
+          "init",
+          1
+        ],
+        [
+          "release"
+        ]
+      ],
+      "error": null,
+      "queued": [
+        [
+          2,
+          9
+        ]
+      ],
+      "pending_depth": 1,
+      "record_remaining": true,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "prefix 5 depth 1",
+      "method": "animscripted",
+      "events": [
+        [
+          "string",
+          4
+        ],
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "109",
+          7
+        ],
+        [
+          "undefined"
+        ],
+        [
+          "pushString",
+          50
+        ],
+        [
+          "pushAnimation",
+          7
+        ],
+        [
+          "pushVector",
+          2
+        ],
+        [
+          "pushVector",
+          1
+        ],
+        [
+          "pushString",
+          42
+        ],
+        [
+          "init",
+          1
+        ],
+        [
+          "release"
+        ]
+      ],
+      "error": null,
+      "queued": [
+        [
+          1,
+          9
+        ]
+      ],
+      "pending_depth": 1,
+      "record_remaining": true,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "direct 6",
+      "method": "animscripted",
+      "events": [
+        [
+          "string",
+          4
+        ],
+        [
+          "animation",
+          5
+        ],
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "construct",
+          3,
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 8448,
+      "retired": []
+    },
+    {
+      "case": "direct 6",
+      "method": "startscriptedanim",
+      "events": [
+        [
+          "string",
+          4
+        ],
+        [
+          "animation",
+          5
+        ],
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "construct",
+          3,
+          0
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "prefix 6 depth 0",
+      "method": "animscripted",
+      "events": [
+        [
+          "string",
+          4
+        ],
+        [
+          "animation",
+          5
+        ],
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "109",
+          7
+        ],
+        [
+          "pushAnimation",
+          3
+        ],
+        [
+          "pushString",
+          50
+        ],
+        [
+          "pushAnimation",
+          7
+        ],
+        [
+          "pushVector",
+          2
+        ],
+        [
+          "pushVector",
+          1
+        ],
+        [
+          "pushString",
+          42
+        ],
+        [
+          "init",
+          1
+        ],
+        [
+          "release"
+        ]
+      ],
+      "error": null,
+      "queued": [
+        [
+          2,
+          9
+        ]
+      ],
+      "pending_depth": 1,
+      "record_remaining": true,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "prefix 6 depth 1",
+      "method": "animscripted",
+      "events": [
+        [
+          "string",
+          4
+        ],
+        [
+          "animation",
+          5
+        ],
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "109",
+          7
+        ],
+        [
+          "pushAnimation",
+          3
+        ],
+        [
+          "pushString",
+          50
+        ],
+        [
+          "pushAnimation",
+          7
+        ],
+        [
+          "pushVector",
+          2
+        ],
+        [
+          "pushVector",
+          1
+        ],
+        [
+          "pushString",
+          42
+        ],
+        [
+          "init",
+          1
+        ],
+        [
+          "release"
+        ]
+      ],
+      "error": null,
+      "queued": [
+        [
+          1,
+          9
+        ]
+      ],
+      "pending_depth": 1,
+      "record_remaining": true,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "dead",
+      "method": "animscripted",
+      "events": [
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ]
+      ],
+      "error": "script",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "bad mode",
+      "method": "animscripted",
+      "events": [
+        [
+          "string",
+          4
+        ]
+      ],
+      "error": "script",
+      "queued": [],
+      "pending_depth": 0,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    },
+    {
+      "case": "queue admission zero",
+      "method": "animscripted",
+      "events": [
+        [
+          "animation",
+          3
+        ],
+        [
+          "vector",
+          2
+        ],
+        [
+          "vector",
+          1
+        ],
+        [
+          "string",
+          0
+        ],
+        [
+          "undefined"
+        ],
+        [
+          "undefined"
+        ],
+        [
+          "pushAnimation",
+          7
+        ],
+        [
+          "pushVector",
+          2
+        ],
+        [
+          "pushVector",
+          1
+        ],
+        [
+          "pushString",
+          42
+        ],
+        [
+          "init",
+          1
+        ],
+        [
+          "release"
+        ]
+      ],
+      "error": null,
+      "queued": [],
+      "pending_depth": 1,
+      "record_remaining": false,
+      "field": 0,
+      "retired": []
+    }
+  ]
+}

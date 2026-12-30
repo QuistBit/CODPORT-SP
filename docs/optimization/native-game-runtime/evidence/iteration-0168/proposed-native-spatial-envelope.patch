@@ -1,0 +1,61 @@
+diff --git a/src/client/snd_cod1_native_spatial.h b/src/client/snd_cod1_native_spatial.h
+new file mode 100644
+index 0000000..fcdbe44
+--- /dev/null
++++ b/src/client/snd_cod1_native_spatial.h
+@@ -0,0 +1,28 @@
++#ifndef SND_COD1_NATIVE_SPATIAL_H
++#define SND_COD1_NATIVE_SPATIAL_H
++#include <float.h>
++/* ENGINE scalar boundary, not a pan law or Miles PCM implementation.
++ * Original 3D worker uses a full plateau through distMin, then linear to0
++ * at distMax, and passes BOTH physical Miles distance operands as distMax.
++ * Its class/voice product rounds before master multiplication. Preserve x87
++ * arithmetic/current control without resetting FPU state or rounding mode. */
++static int C1NP_Finite(float x){return x==x&&x>=-FLT_MAX&&x<=FLT_MAX;}
++static int C1NP_Source(float distance,float minimum,float maximum,float class_gain,
++ float voice_gain,float master,float*envelope,float*gain){float delta,ratio,a,product,result;
++ if(!envelope||!gain||!C1NP_Finite(distance)||distance<0||!C1NP_Finite(minimum)||minimum<0||!C1NP_Finite(maximum)||maximum<minimum||!C1NP_Finite(class_gain)||class_gain<0||!C1NP_Finite(voice_gain)||voice_gain<0||!C1NP_Finite(master)||master<0)return 0;
++#if defined(_MSC_VER) && defined(_M_IX86)
++ __asm{fld distance} __asm{fsub minimum} __asm{fstp delta}
++ if(delta<=0)a=1;
++ else{
++  __asm{fld maximum} __asm{fsub minimum} __asm{fdivr delta} __asm{fstp ratio}
++  if(ratio>=1)a=0;
++  else{__asm{fld1} __asm{fsub ratio} __asm{fstp a}}
++ }
++ __asm{fld a} __asm{fmul class_gain} __asm{fmul voice_gain} __asm{fstp product}
++ __asm{fld master} __asm{fmul product} __asm{fstp result}
++#else
++ return 0;
++#endif
++ if(!C1NP_Finite(a)||!C1NP_Finite(result))return 0;*envelope=a;*gain=result;return 1;
++}
++#endif
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index 0da0b27..cd08394 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -41,2 +41,4 @@ static int SNV_Bound(const SNVRow*r){SNARow*a;return SNV_Resource(r)&&(a=snaRows
+-/* Retained port panning/attenuation leaf, not a claim of original Miles
+- * spatial parity. Native channel/rate/ownership never use RTCW ordinals. */
++#include "snd_cod1_native_spatial.h"
++/* Original scalar native3D distance/source-volume stage. Euclidean distance
++ * input and current unit class mix remain port-owned boundaries; original
++ * CRT coordinate rounding/class automation/2D pan/base/wet are not inferred. */
+@@ -44,3 +46,12 @@ static int SNV_Gain(const SNVRow*r,float*out){const Cod1SSVariant*v;int left,rig
+- if(!SNV_Bound(r)||!s_volume||!s_mute)return 0;v=&snaRows[r->fresh.scope.request.index]->plan.variants[r->fresh.variant];master=(int)(127*r->fresh.gain+.5f);
+- if(relative)left=right=master;else S_Cod1SpatializeSlave(r->origin,master,&left,&right,v->dist_min,v->dist_max,-1);
+- gain=relative?(float)left/256*1.41421356f:(float)(left+right)/256*.70710678f;gain*=s_mute->integer?0:s_volume->value*snd.volCurrent;
++ if(!SNV_Bound(r)||!s_volume||!s_mute)return 0;v=&snaRows[r->fresh.scope.request.index]->plan.variants[r->fresh.variant];
++ if(relative||v->dist_max<v->dist_min){
++  /* Existing unresolved catalog radius defaults (120/0) retain their
++   * accepted compatibility path until original registration is qualified. */
++  master=(int)(127*r->fresh.gain+.5f);if(relative)left=right=master;else S_Cod1SpatializeSlave(r->origin,master,&left,&right,v->dist_min,v->dist_max,-1);
++  gain=relative?(float)left/256*1.41421356f:(float)(left+right)/256*.70710678f;gain*=s_mute->integer?0:s_volume->value*snd.volCurrent;
++ }
++ else{vec3_t delta;float envelope;VectorSubtract(listener_origin,r->origin,delta);
++  /* Current native profiles retain unit class gain. Do not invent a class
++   * controller from RTCW channels or numeric master/slave aliases. */
++  if(!C1NP_Source(VectorLength(delta),v->dist_min,v->dist_max,1,r->fresh.gain,s_mute->integer?0:s_volume->value*snd.volCurrent,&envelope,&gain))return 0;
++ }

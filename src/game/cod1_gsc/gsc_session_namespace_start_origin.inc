@@ -7,6 +7,20 @@ int gsc_session_select_map_start_pose(GscSession*s,const GscStartOriginHost*inpu
  if(!session_animation_namespace_map_current(s)||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->namespace_start_origin_enabled||memcmp(input,&copy,sizeof(copy)))return session_leave_rejected(s,"map pose selection retired",error,cap);
  s->namespace_start_origin_host=copy;s->namespace_start_origin_enabled=1;s->map_start_pose_enabled=1;s->busy=0;return 1;
 }
+int gsc_session_select_declaration_start_pose(GscSession*s,const GscStartOriginHost*input,char*error,size_t cap){
+ GscStartOriginHost copy;
+ if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
+ copy=*input;if(!session_enter(s,error,cap))return 0;
+ if(!copy.query||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||
+    !s->declaration_namespace_enabled||!s->animation_namespace_enabled||s->root_map_enabled||
+    s->native_animation_roots_enabled||s->turret_animations_enabled||s->start_origin_enabled||s->namespace_start_origin_enabled)
+  return session_leave_rejected(s,"declared start pose requires idle independent namespace/provider",error,cap);
+ if(!session_animation_resources_current(s)||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||
+    s->namespace_start_origin_enabled||memcmp(input,&copy,sizeof(copy)))
+  return session_leave_rejected(s,"declared start pose provider or owner retired",error,cap);
+ s->namespace_start_origin_host=copy;s->namespace_start_origin_enabled=s->map_start_pose_enabled=s->declaration_start_pose_enabled=1;s->busy=0;return 1;
+}
 /* R212 optional query after immutable R211 namespace configuration. */
 int gsc_session_select_r212_namespace_start_origin(GscSession *s,
     const GscStartOriginHost *input,char *error,size_t cap) {
@@ -48,14 +62,16 @@ int gsc_session_select_r212_namespace_start_origin(GscSession *s,
 }
 typedef struct {
     GscSession *session;GscRuntime *runtime;uint64_t id,instance;
-    int now,active;int (*current)(void *);void *context;
+    int now,active,declaration,checking,cancelled;int (*current)(void *);void *context;
     GscStartOriginHost provider;uint32_t ordinals[2];
     GscMapExecutionCertificate map;
 } SessionNamespaceStartOriginLease;
 static int session_namespace_start_origin_scope(const SessionNamespaceStartOriginLease *lease) {
     const GscSession *s=lease?lease->session:NULL;
-    return lease&&lease->active&&s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&
+    return lease&&lease->active&&!lease->cancelled&&s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&
         s->animation_namespace_enabled&&s->namespace_start_origin_enabled&&!s->start_origin_enabled&&
+        s->declaration_start_pose_enabled==lease->declaration&&
+        (!lease->declaration||(s->declaration_namespace_enabled&&s->map_start_pose_enabled&&!s->root_map_enabled))&&
         s->view.state==GSC_SESSION_RUNNING&&s->runtime==lease->runtime&&
         s->view.session_id==lease->id&&lease->id&&s->view.logical_ms==lease->now&&
         gsc_runtime_instance_identity(s->runtime)==lease->instance&&
@@ -68,8 +84,11 @@ static int session_namespace_start_origin_scope(const SessionNamespaceStartOrigi
 static int session_namespace_start_origin_current(void *context) {
     SessionNamespaceStartOriginLease *lease=context;int ok;
     if(!session_namespace_start_origin_scope(lease)||!lease->current)return 0;
-    ok=lease->current(lease->context);
-    return ok==1&&session_namespace_start_origin_scope(lease);
+    if(!lease->declaration){ok=lease->current(lease->context);return ok==1&&session_namespace_start_origin_scope(lease);}
+    if(lease->checking){lease->cancelled=1;return 0;}lease->checking=1;
+    ok=lease->current(lease->context)==1&&session_namespace_start_origin_scope(lease)&&
+       session_animation_resources_current(lease->session)&&session_namespace_start_origin_scope(lease);
+    lease->checking=0;return ok&&!lease->cancelled;
 }
 static int session_namespace_start_origin_query(void *user,const GscStartOriginRequest *request,
     GscStartOriginReply *out,char *error,size_t cap,int (*current)(void *),void *context) {
@@ -85,7 +104,7 @@ static int session_namespace_start_origin_query(void *user,const GscStartOriginR
     memcpy(&copy,request,sizeof(copy));memcpy(&expected,&copy,sizeof(expected));
     memset(&lease,0,sizeof(lease));lease.session=s;lease.runtime=s->runtime;
     lease.id=s->view.session_id;lease.instance=gsc_runtime_instance_identity(s->runtime);
-    lease.now=s->view.logical_ms;lease.active=1;lease.current=current;lease.context=context;
+    lease.now=s->view.logical_ms;lease.active=1;lease.declaration=s->declaration_start_pose_enabled;lease.current=current;lease.context=context;
     lease.provider=s->namespace_start_origin_host;lease.map=s->animation_namespace_map;
     memcpy(lease.ordinals,s->namespace_start_origin_ordinals,sizeof(lease.ordinals));
     if(!memchr(copy.tree,0,sizeof(copy.tree))||!memchr(copy.name,0,sizeof(copy.name)))

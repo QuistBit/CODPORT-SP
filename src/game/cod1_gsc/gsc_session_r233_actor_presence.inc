@@ -63,3 +63,20 @@ static int session_actor_presence_current(void*user,const GscEntityRef*input,uin
     !session_actor_presence_scope(&l)||memcmp(&ref,&original,sizeof(ref))||memcmp(input,&original,sizeof(ref)))return -1;
  return ok;
 }
+
+/* Independent typed-host admission. Existing Program/Runtime, resource and
+ * entity observation fences remain the R191/R233 implementation above. */
+int gsc_session_select_actor_presence(GscSession*s,const GscActorPresenceHost*input,char*error,size_t cap){
+ GscActorPresenceHost copy;
+ if((cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
+ if(!s||!input)return session_reject(error,cap,"actor presence selection requires a real typed host");copy=*input;
+ if(!session_enter(s,error,cap))return 0;
+ if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||!s->host.enabled||
+    !s->entities_enabled||!s->state_enabled||!s->names_enabled||!s->scalar_switch_enabled||!s->results_enabled||
+    s->actor_presence_enabled||!copy.read||!copy.current)
+  return session_leave_rejected(s,"actor presence requires idle selected entity/state/names/scalar-switch/results prerequisites",error,cap);
+ if(!session_animation_resources_current(s)||memcmp(input,&copy,sizeof(copy)))
+  return session_leave_rejected(s,"actor presence selection expired",error,cap);
+ s->actor_presence=copy;s->actor_presence_enabled=1;s->busy=0;return 1;
+}

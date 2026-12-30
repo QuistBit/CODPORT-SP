@@ -33,7 +33,14 @@ static int C1ASR14_NormalBasis(c1asr14Record_t*record,uint32_t clip,uint32_t roo
 }
 static int C1ASR14_StartCorrection(c1asr14Record_t*record,const float q[2],const float translation[3],const float currentOrigin[3],const float currentAngles[3]){
     c1asr14Record_t value;c1asr14Pose_t pose;unsigned i;int valid;
-    if(!C1ASR14_Transform(record)||!C1ASR14_Sample(q,translation)||!C1ASR14_Vector(currentOrigin,3,0x49742400u)||!C1ASR14_Vector(currentAngles,3,0x45610000u)||C1ASR14_Overlap(record,104,q,8)||C1ASR14_Overlap(record,104,translation,12)||C1ASR14_Overlap(record,104,currentOrigin,12)||C1ASR14_Overlap(record,104,currentAngles,12))return 0;
+    /* GAME 67F42 copies raw teleport angles, independently of look angles.
+     * A script can pass a world point for both parameters. At 13430..13458
+     * only the difference (10680) is wrapped, after the float subtraction.
+     * Admit that same bounded world range here, never in the pose basis.
+     * At most 2779 exact 360-degree steps per axis for this input domain. */
+    if(!C1ASR14_Transform(record)||!C1ASR14_Sample(q,translation)||
+       !C1ASR14_Vector(currentOrigin,3,0x49742400u)||!C1ASR14_Vector(currentAngles,3,0x49742400u)||
+       C1ASR14_Overlap(record,104,q,8)||C1ASR14_Overlap(record,104,translation,12)||C1ASR14_Overlap(record,104,currentOrigin,12)||C1ASR14_Overlap(record,104,currentAngles,12))return 0;
     memcpy(&value,record,104);
     {C1ASR14_FP_BEGIN
      valid=(double)q[0]*q[0]+(double)q[1]*q[1]>1.e-20;

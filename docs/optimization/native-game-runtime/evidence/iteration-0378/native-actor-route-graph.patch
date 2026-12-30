@@ -1,0 +1,506 @@
+diff --git a/src/game/bg_cod1_node_reachable.h b/src/game/bg_cod1_node_reachable.h
+--- a/src/game/bg_cod1_node_reachable.h
++++ b/src/game/bg_cod1_node_reachable.h
+@@ -64,13 +64,13 @@
+ }
+ typedef struct {int node;unsigned candidates,traces;int firstGeometric;} C1NRResult;
+ /* Native71240 (including optional2D exclusion planes). Complete candidate
+- * query/sort/selection over a supplied DATA graph. Trace callbacks must run
+- * inside an outer live-world transaction. Only copied input is used after the
+- * first callback; graph/allocation authority remains the caller's obligation. */
+-static int C1NRNearest(const unsigned char*records,size_t bytes,const C1NTree*tree,
++ * query/sort/selection over a supplied DATA graph. A borrowed view belongs
++ * to a held immutable graph. Other callers retain a private record copy.
++ * Trace callbacks must run inside the enclosing live-world transaction. */
++static int C1NRNearestInner(const unsigned char*records,size_t bytes,const C1NTree*tree,
+  const float*origin,float radius,unsigned mask,unsigned capacity,
+  const float (*normals)[2],const float*limits,unsigned planeCount,
+- C1NRTrace trace,void*ctx,C1NRResult*out){
++ C1NRTrace trace,void*ctx,C1NRResult*out,int borrowed){
+  unsigned char*copy=NULL;C1NQCandidate candidates[2048];unsigned deferred[2048],deferredCount=0,i,j;
+  float point[3],plane[64][2],bound[64];C1NRResult result={-1,0,0,-1};int ok=0,blocked,inside;
+  static const float mins[3]={-15,-15,17},maxs[3]={15,15,72};
+@@ -88,12 +88,15 @@
+   memcpy(plane,normals,planeCount*sizeof(plane[0]));
+   memcpy(bound,limits,planeCount*sizeof(bound[0]));
+  }
+- copy=malloc(tree->count*116);if(!copy)return 0;memcpy(copy,records,tree->count*116);
+- if(!C1NQQuery(copy,tree->count*116,tree,point,radius,64,mask,candidates,capacity,&result.candidates))goto done;
+- C1NRSort(candidates,result.candidates,copy);
++ if(!borrowed){
++  copy=malloc(tree->count*116);if(!copy)return 0;
++  memcpy(copy,records,tree->count*116);records=copy;
++ }
++ if(!C1NQQuery(records,tree->count*116,tree,point,radius,64,mask,candidates,capacity,&result.candidates))goto done;
++ C1NRSort(candidates,result.candidates,records);
+  if(result.candidates)result.firstGeometric=(int)candidates[0].node;
+  for(i=0;i<result.candidates;i++){
+-  const unsigned char*r=copy+candidates[i].node*116;float position[3];memcpy(position,r+0x38,12);inside=1;
++  const unsigned char*r=records+candidates[i].node*116;float position[3];memcpy(position,r+0x38,12);inside=1;
+   for(j=0;j<3;j++)if(!((double)position[j]+boxlo[j]<point[j]&&(double)position[j]+boxhi[j]>point[j]))inside=0;
+   if(inside){result.node=(int)candidates[i].node;ok=1;goto done;}
+   if(C1PSOutsidePlanes(plane,bound,planeCount,position)){
+@@ -104,11 +107,17 @@
+   if(!blocked){result.node=(int)candidates[i].node;ok=1;goto done;}
+  }
+  for(i=0;i<deferredCount;i++){
+-  float position[3];memcpy(position,copy+deferred[i]*116+0x38,12);blocked=-1;result.traces++;
++  float position[3];memcpy(position,records+deferred[i]*116+0x38,12);blocked=-1;result.traces++;
+   if(!C1NRTraceCall(trace,ctx,point,mins,maxs,position,&blocked))goto done;
+   if(!blocked){result.node=(int)deferred[i];ok=1;goto done;}
+  }
+  ok=1;
+ done:free(copy);if(ok)*out=result;return ok;
+ }
++static int C1NRNearest(const unsigned char*records,size_t bytes,const C1NTree*tree,
++ const float*origin,float radius,unsigned mask,unsigned capacity,
++ const float (*normals)[2],const float*limits,unsigned planeCount,
++ C1NRTrace trace,void*ctx,C1NRResult*out){
++ return C1NRNearestInner(records,bytes,tree,origin,radius,mask,capacity,normals,limits,planeCount,trace,ctx,out,0);
++}
+ #endif
+diff --git a/src/game/bg_cod1_path_navigation.h b/src/game/bg_cod1_path_navigation.h
+--- a/src/game/bg_cod1_path_navigation.h
++++ b/src/game/bg_cod1_path_navigation.h
+@@ -94,8 +94,9 @@
+   (!(C1PFWord(path->words,0x3b8)&4)||4*count>C1PFShort(path->words,0x382));
+ }
+ 
++typedef const C1PNGraph*(*C1PNGraphBorrow)(void*);
+ static int C1PNActorRouteInner(C1PNActorPath*out,C1PNActorRouteResult*result,const C1PNActorPath*before,
+- const C1PNGraph*graph,const C1PNActorRouteRequest*input,C1NRTrace sight,
++ const C1PNGraph*graph,C1PNGraphBorrow borrow,const C1PNActorRouteRequest*input,C1NRTrace sight,
+  c1mmp14Query_t trace,C1PRContact contact,void*context){
+  C1PNActorPath path;
+  C1PNActorRouteRequest request;
+@@ -131,17 +132,22 @@
+    goto publish;
+   }
+  }
++ if(borrow){
++  graph=borrow(context);
++  if(!C1PNSeparate(out,sizeof(*out),graph,NULL,NULL,NULL)||
++     !C1PNSeparate(result,sizeof(*result),graph,NULL,NULL,NULL))return 0;
++ }
+  if(!graph||!sight||!trace||request.team<0||request.team>3||
+     (request.allowTraverse!=0&&request.allowTraverse!=1)||request.planeCount>4||
+     !C1PSPlanesValid(request.normals,request.limits,request.planeCount)||
+     path.nearestNode< -1||path.nearestNode>=(int)graph->count||
+     (path.nearestValid!=0&&path.nearestValid!=1)||
+     (path.nearestFallback!=0&&path.nearestFallback!=1)||
+-    !C1PNGraphMatchesSearch(graph))return 0;
++    (!borrow&&!C1PNGraphMatchesSearch(graph)))return 0;
+  if(!path.nearestValid||path.nearestNode<0||!graph->nodes[path.nearestNode].active){
+   route.startQueries++;
+-  if(!C1NRNearest(graph->records,graph->count*116,graph->tree,request.origin,192,0xfffffffeu,64,
+-      request.normals,request.limits,request.planeCount,sight,context,&route.start))return 0;
++  if(!C1NRNearestInner(graph->records,graph->count*116,graph->tree,request.origin,192,0xfffffffeu,64,
++      request.normals,request.limits,request.planeCount,sight,context,&route.start,borrow!=NULL))return 0;
+   path.nearestValid=1;
+   path.nearestFallback=route.start.node<0;
+   if(route.start.node>=0)path.nearestNode=route.start.node;
+@@ -149,8 +155,8 @@
+  }
+  if(path.nearestNode<0)goto publish;
+  route.goalQueries++;
+- if(!C1NRNearest(graph->records,graph->count*116,graph->tree,request.goal,192,0xfffffffeu,64,
+-     request.normals,request.limits,request.planeCount,sight,context,&route.goal))return 0;
++ if(!C1NRNearestInner(graph->records,graph->count*116,graph->tree,request.goal,192,0xfffffffeu,64,
++     request.normals,request.limits,request.planeCount,sight,context,&route.goal,borrow!=NULL))return 0;
+  if(route.goal.node<0||
+     C1PSOutsidePlanes(request.normals,request.limits,request.planeCount,graph->nodes[path.nearestNode].origin)||
+     C1PSOutsidePlanes(request.normals,request.limits,request.planeCount,graph->nodes[route.goal.node].origin))
+@@ -178,8 +184,8 @@
+  return success;
+ }
+ 
+-static int C1PNActorRoute(C1PNActorPath*out,C1PNActorRouteResult*result,const C1PNActorPath*before,
+- const C1PNGraph*graph,const C1PNActorRouteRequest*request,C1NRTrace sight,
++static int C1PNActorRouteKernel(C1PNActorPath*out,C1PNActorRouteResult*result,const C1PNActorPath*before,
++ const C1PNGraph*graph,C1PNGraphBorrow borrow,const C1PNActorRouteRequest*request,C1NRTrace sight,
+  c1mmp14Query_t trace,C1PRContact contact,void*context){
+  int ok;
+ #if defined(_MSC_VER)&&defined(_M_IX86)
+@@ -189,12 +195,18 @@
+  __asm fldcw cw
+  __asm ldmxcsr nearMx
+ #endif
+- ok=C1PNActorRouteInner(out,result,before,graph,request,sight,trace,contact,context);
++ ok=C1PNActorRouteInner(out,result,before,graph,borrow,request,sight,trace,contact,context);
+ #if defined(_MSC_VER)&&defined(_M_IX86)
+  __asm ldmxcsr mx
+  __asm frstor saved
+ #endif
+  return ok;
++}
++
++static int C1PNActorRoute(C1PNActorPath*out,C1PNActorRouteResult*result,const C1PNActorPath*before,
++ const C1PNGraph*graph,const C1PNActorRouteRequest*request,C1NRTrace sight,
++ c1mmp14Query_t trace,C1PRContact contact,void*context){
++ return C1PNActorRouteKernel(out,result,before,graph,NULL,request,sight,trace,contact,context);
+ }
+ 
+ /* Complete629C0 including the real native5FE80 repath boundary. A completed
+diff --git a/src/game/cod1_gsc/gsc_session.h b/src/game/cod1_gsc/gsc_session.h
+--- a/src/game/cod1_gsc/gsc_session.h
++++ b/src/game/cod1_gsc/gsc_session.h
+@@ -863,6 +863,7 @@
+ int gsc_session_running_path_graph(const GscSession *,uint64_t,uint64_t);
+ int gsc_session_node_graph_current(const GscSession*,uint64_t,uint64_t);
+ int gsc_session_node_graph_check_begin(GscSession*,uint64_t,uint64_t);
++int gsc_session_node_graph_check_current(const GscSession*,uint64_t,uint64_t);
+ int gsc_session_node_graph_end(GscSession*,uint64_t,uint64_t,int);
+ /* Separate synchronous placed-postinit graph query, never generic busy bypass.
+  * Only the current Session service establishes its exact row/program pin. */
+diff --git a/src/game/cod1_gsc/gsc_session_node_graph.inc b/src/game/cod1_gsc/gsc_session_node_graph.inc
+--- a/src/game/cod1_gsc/gsc_session_node_graph.inc
++++ b/src/game/cod1_gsc/gsc_session_node_graph.inc
+@@ -21,6 +21,9 @@
+  if(!gsc_session_node_graph_current(s,id,receipt)||s->node_graph_pin)return 0;
+  s->node_graph_pin=receipt;s->node_graph_pin_id=id;return 1;
+ }
++int gsc_session_node_graph_check_current(const GscSession*s,uint64_t id,uint64_t receipt){
++ return gsc_session_node_graph_current(s,id,receipt)&&s->node_graph_pin==receipt&&s->node_graph_pin_id==id;
++}
+ int gsc_session_node_graph_end(GscSession*s,uint64_t id,uint64_t receipt,int keep){
+  int valid;
+  if(!s||!receipt||s->node_graph_pin!=receipt||s->node_graph_pin_id!=id||s->busy)return 0;
+diff --git a/src/game/g_cod1_navigation_route.h b/src/game/g_cod1_navigation_route.h
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_navigation_route.h
+@@ -0,0 +1,26 @@
++#ifndef G_COD1_NAVIGATION_ROUTE_H
++#define G_COD1_NAVIGATION_ROUTE_H
++#include "bg_cod1_path_navigation.h"
++#include "cod1_gsc/gsc_session.h"
++/* Private GAME route planning. The synchronous services and the path snapshot
++ * belong to an enclosing Actor/physical-world transaction. This returns a
++ * staged value and never writes an Actor, Sentient, or graph node. */
++typedef struct {
++ C1PNActorPath path;
++ C1PNActorRouteRequest request;
++ uint64_t graphReceipt;
++} cod1ActorRouteGraphInput_t;
++typedef struct {
++ C1NRTrace sight;
++ c1mmp14Query_t trace;
++ int (*current)(void*);
++ void *context;
++} cod1ActorRouteGraphServices_t;
++typedef struct {
++ C1PNActorPath path;
++ C1PNActorRouteResult result;
++ uint64_t graphReceipt,topologyRevision;
++} cod1ActorRouteGraphPlan_t;
++int G_Cod1NodeGraphPlanActorPath(GscSession*,uint64_t,const cod1ActorRouteGraphInput_t*,
++ const cod1ActorRouteGraphServices_t*,cod1ActorRouteGraphPlan_t*);
++#endif
+diff --git a/src/game/g_cod1_node_disconnectpaths.inc b/src/game/g_cod1_node_disconnectpaths.inc
+--- a/src/game/g_cod1_node_disconnectpaths.inc
++++ b/src/game/g_cod1_node_disconnectpaths.inc
+@@ -35,7 +35,7 @@
+  memset(&c,0,sizeof(c));memset(&live,0,sizeof(live));memset(&next,0,sizeof(next));
+  c.owner=*input;c.borrowed=input;c.session=session;c.id=id;c.now=now;c.current=current;c.lease=lease;
+  c.receipt=cod1GraphReceipt;c.graph=cod1GraphStaged;c.prepared=cod1GraphPrepared;c.resource=cod1GraphResource;
+- if(!cod1GraphPublished||!c.graph||!c.prepared||!c.graph->owners||c.owner.slot>=c.graph->ownerCount||c.owner.slot>=MAX_GENTITIES||!G_Cod1PathEntityRead(&c.owner,&c.flags)||!(c.flags&0x1000u))return 0;
++ if(cod1GraphTopologyRevision==UINT64_MAX||!cod1GraphPublished||!c.graph||!c.prepared||!c.graph->owners||c.owner.slot>=c.graph->ownerCount||c.owner.slot>=MAX_GENTITIES||!G_Cod1PathEntityRead(&c.owner,&c.flags)||!(c.flags&0x1000u))return 0;
+  cod1GraphBusy=1;
+  if(!Cod1DisconnectCurrent(&c))goto done;
+  live.nodes=c.graph->nodes;live.links=c.graph->links;live.records=c.graph->blockRecords;live.owners=c.graph->owners;
+@@ -51,6 +51,7 @@
+  if(result!=C1DP_OK||!C1DP_Layout(&next)||!Cod1DisconnectCurrent(&c)){result=C1DP_BAD_DATA;goto done;}
+  memcpy(live.nodes,next.nodes,sizeof(*next.nodes)*next.node_count);memcpy(live.links,next.links,sizeof(*next.links)*next.link_count);
+  memcpy(live.records,next.records,sizeof(*next.records)*next.record_count);live.owners[c.owner.slot]=next.owners[c.owner.slot];
++ Cod1GraphTopologyChanged();
+ done:
+  free(next.nodes);free(next.links);free(next.records);free(next.owners);cod1GraphBusy=0;
+  if(cod1GraphCancelled){Cod1GraphRelease();return 0;}
+diff --git a/src/game/g_cod1_node_graph_stage.inc b/src/game/g_cod1_node_graph_stage.inc
+--- a/src/game/g_cod1_node_graph_stage.inc
++++ b/src/game/g_cod1_node_graph_stage.inc
+@@ -3,6 +3,7 @@
+  * into a Session or registry arena survives acquisition. */
+ #include "g_cod1_dynamic_path_graph.h"
+ #include "g_cod1_path_entity_host.h"
++#include "g_cod1_navigation_route.h"
+ static C1NPPrepared*cod1GraphPrepared;
+ static C1DPGraphCandidate*cod1GraphStaged;
+ /* The graph stores native owner slots. Reject a reused slot even when the
+@@ -10,6 +11,82 @@
+ static GscEntityRef cod1PathOwnerRefs[MAX_GENTITIES];
+ static uint64_t cod1GraphSerial,cod1GraphReceipt,cod1GraphWorld,cod1GraphPending;
+ static int cod1GraphBusy,cod1GraphCancelled,cod1GraphPublished;
++static uint64_t cod1GraphTopologyRevision;
++typedef struct {
++ C1PNGraph view;
++ uint64_t revision;
++ unsigned char *records;
++ C1PSNode *nodes;
++ C1PSLink *links;
++} Cod1RouteGraph;
++static Cod1RouteGraph cod1RouteGraph;
++typedef struct {
++ GscSession*session;
++ uint64_t id,receipt,revision;
++ int now,previousTime,frame;
++} Cod1RouteGraphPin;
++static const Cod1RouteGraphPin*cod1RouteGraphPin;
++static void Cod1RouteGraphClear(void){
++ free(cod1RouteGraph.records);free(cod1RouteGraph.nodes);free(cod1RouteGraph.links);
++ memset(&cod1RouteGraph,0,sizeof(cod1RouteGraph));
++}
++/* Only a successful publisher calls this while holding cod1GraphBusy and
++ * after checking that its increment will fit. The graph receipt and node
++ * index domain survive link changes. A borrowed view cannot outlive the pin. */
++static void Cod1GraphTopologyChanged(void){
++ ++cod1GraphTopologyRevision;
++ Cod1RouteGraphClear();
++}
++static int Cod1RouteGraphPrivate(const void*p,size_t n){
++ const C1PNGraph*v=&cod1RouteGraph.view;
++ return Cod1NodeOverlap(p,n,&cod1RouteGraph,sizeof(cod1RouteGraph))||
++  Cod1NodeOverlap(p,n,&cod1RouteGraphPin,sizeof(cod1RouteGraphPin))||
++  Cod1NodeOverlap(p,n,cod1RouteGraphPin,sizeof(*cod1RouteGraphPin))||
++  Cod1NodeOverlap(p,n,v->records,(size_t)v->count*116)||
++  Cod1NodeOverlap(p,n,v->nodes,(size_t)v->count*sizeof(*v->nodes))||
++  Cod1NodeOverlap(p,n,v->links,(size_t)v->linkCount*sizeof(*v->links));
++}
++static const C1PNGraph*Cod1RouteGraphView(void){
++ Cod1RouteGraph next={0};
++ C1DPGraphCandidate*g=cod1GraphStaged;
++ unsigned end=0;
++ if(!cod1GraphBusy||!cod1GraphPublished||cod1GraphCancelled||!cod1GraphTopologyRevision||!g)return NULL;
++ if(cod1RouteGraph.revision==cod1GraphTopologyRevision)return &cod1RouteGraph.view;
++ if(!g->count||g->count>2048||!g->records||!g->nodes||!g->tree||g->tree->count!=g->count||
++    !g->tree->used||g->tree->used>4095||!g->tree->order||!g->tree->nodes||
++    g->linkCount>g->count*32767u||(g->linkCount&&!g->links))return NULL;
++ next.records=malloc((size_t)g->count*116);
++ next.nodes=malloc((size_t)g->count*sizeof(*next.nodes));
++ if(g->linkCount)next.links=malloc((size_t)g->linkCount*sizeof(*next.links));
++ if(!next.records||!next.nodes||(g->linkCount&&!next.links))goto refused;
++ memcpy(next.records,g->records,(size_t)g->count*116);
++ for(unsigned i=0;i<g->count;i++){
++  const C1DPNode*n=g->nodes+i;
++  if(n->active>n->count||n->count>32767||n->first!=end||n->count>g->linkCount-end||
++     memcmp(n->origin,next.records+i*116+0x38,12))goto refused;
++  memcpy(next.records+i*116+0x20,&n->active,2);
++  next.nodes[i].first=n->first;
++  next.nodes[i].active=n->active;
++  memcpy(next.nodes[i].origin,n->origin,12);
++  for(unsigned j=0;j<n->count;j++){
++   const C1DPLink*link=g->links+end+j;
++   C1PSLink*copy=next.links+end+j;
++   if(link->target>=g->count||(j<n->active?link->blockers!=0:link->blockers==0))goto refused;
++   copy->target=link->target;
++   memcpy(copy->blocked,&link->payload[0],4);
++   memcpy(&copy->distance,&link->payload[1],4);
++  }
++  end+=n->count;
++ }
++ if(end!=g->linkCount)goto refused;
++ next.revision=cod1GraphTopologyRevision;
++ next.view=(C1PNGraph){next.records,g->count,g->tree,next.nodes,next.links,g->linkCount};
++ cod1RouteGraph=next;
++ return &cod1RouteGraph.view;
++refused:
++ free(next.records);free(next.nodes);free(next.links);
++ return NULL;
++}
+ static cod1NavigationResource_t cod1GraphResource;
+ static struct {int active,built,checking;GscSession*session;const void*grant;uint64_t id,receipt,world;C1NPPrepared*prepared;C1DPGraphCandidate*graph;cod1NavigationResource_t resource;} cod1GraphLatePin;
+ int G_Cod1NodeGraphPostCohortPrivate(const void*p,size_t n){return Cod1NodeOverlap(p,n,&cod1GraphLatePin,sizeof(cod1GraphLatePin));}
+@@ -17,6 +94,7 @@
+  C1NPPrepared*prepared;C1DPGraphCandidate*graph;cod1NavigationResource_t resource;
+ } cod1GraphActorPin;
+ static void Cod1GraphRelease(void){
++ Cod1RouteGraphClear();cod1GraphTopologyRevision=0;
+  memset(cod1PathOwnerRefs,0,sizeof(cod1PathOwnerRefs));
+  G_Cod1PathNodeWorldEnd(cod1GraphWorld);cod1GraphWorld=0;cod1GraphReceipt=0;cod1GraphPublished=0;
+  memset(&cod1GraphResource,0,sizeof(cod1GraphResource));
+@@ -253,6 +331,7 @@
+  if(ok){
+   /* End is pure here. Consume, never refresh or recapture the old world. */
+   world=cod1GraphWorld;cod1GraphWorld=0;G_Cod1PathNodeWorldEnd(world);cod1GraphPublished=1;
++  Cod1GraphTopologyChanged();
+  }
+  cod1GraphBusy=0;if(!ok)Cod1GraphRelease();return ok;
+ }
+@@ -292,7 +371,7 @@
+ }
+ static int Cod1GraphTargetPrivate(const void*p,size_t n){
+  C1NPPrepared*a=cod1GraphPrepared;C1DPGraphCandidate*g=cod1GraphStaged;
+- return G_Cod1NodeGraphPostCohortPrivate(p,n)||Cod1NodeOverlap(p,n,&cod1GraphActorPin,sizeof(cod1GraphActorPin))||Cod1NodePrivate(p,n)||Cod1NodeOverlap(p,n,&cod1GraphPrepared,sizeof(cod1GraphPrepared))||
++ return Cod1RouteGraphPrivate(p,n)||G_Cod1NodeGraphPostCohortPrivate(p,n)||Cod1NodeOverlap(p,n,&cod1GraphActorPin,sizeof(cod1GraphActorPin))||Cod1NodePrivate(p,n)||Cod1NodeOverlap(p,n,&cod1GraphPrepared,sizeof(cod1GraphPrepared))||
+   Cod1NodeOverlap(p,n,&cod1GraphStaged,sizeof(cod1GraphStaged))||Cod1NodeOverlap(p,n,&cod1GraphBusy,sizeof(cod1GraphBusy))||
+   Cod1NodeOverlap(p,n,&cod1GraphCancelled,sizeof(cod1GraphCancelled))||Cod1NodeOverlap(p,n,&cod1GraphReceipt,sizeof(cod1GraphReceipt))||
+   Cod1NodeOverlap(p,n,&cod1GraphResource,sizeof(cod1GraphResource))||
+@@ -347,15 +426,16 @@
+  C1GraphAcquire a;int ok=0;uint64_t world=0;
+  if(cod1GraphBusy){cod1GraphCancelled=1;return 0;}
+  if(!s||!id||!receipt||!cod1GraphPublished||receipt!=cod1GraphReceipt||!cod1GraphStaged||
+-    cod1GraphStaged->owners||cod1GraphStaged->ownerCount)return 0;
++    cod1GraphStaged->owners||cod1GraphStaged->ownerCount||cod1GraphTopologyRevision==UINT64_MAX)return 0;
+  if(!gsc_session_node_graph_check_begin(s,id,receipt))return 0;
+  cod1GraphBusy=1;cod1GraphCancelled=0;
+  if(!Cod1GraphPublishedOwnerCurrent(s,id,receipt)||!G_Cod1PathNodeWorldBegin(&world))goto done;
+  a.session=s;a.id=id;a.receipt=receipt;a.prepared=cod1GraphPrepared;a.world=world;a.resource=cod1GraphResource;
+  ok=Cod1GraphInitialOwners(&a,cod1GraphStaged)&&Cod1GraphPublishedOwnerCurrent(s,id,receipt);
+ done:
+- G_Cod1PathNodeWorldEnd(world);if(!gsc_session_node_graph_end(s,id,receipt,ok))ok=0;cod1GraphBusy=0;
+- if(!ok)Cod1GraphRelease();return ok;
++ G_Cod1PathNodeWorldEnd(world);if(!gsc_session_node_graph_end(s,id,receipt,ok))ok=0;
++ if(ok)Cod1GraphTopologyChanged();else Cod1GraphRelease();
++ cod1GraphBusy=0;return ok;
+ }
+ 
+ cod1NodeGraphPublication_t G_Cod1NodeGraphPublishedInfo(GscSession*s,uint64_t id,uint64_t receipt){
+@@ -393,7 +473,8 @@
+  if(!gsc_session_postcohort_native_scope(s,id,receipt,grant,1))return 0;
+  if(cod1GraphBusy){cod1GraphCancelled=1;return 0;}
+  if(!s||!id||!receipt||!cod1GraphPublished||receipt!=cod1GraphReceipt||!cod1GraphPrepared||!cod1GraphStaged||cod1GraphWorld||
+-  cod1GraphLatePin.active||cod1GraphStaged->owners||cod1GraphStaged->ownerCount)return 0;
++  cod1GraphLatePin.active||cod1GraphStaged->owners||cod1GraphStaged->ownerCount||
++  cod1GraphTopologyRevision==UINT64_MAX)return 0;
+  cod1GraphBusy=1;cod1GraphCancelled=0;memset(&cod1GraphLatePin,0,sizeof(cod1GraphLatePin));cod1GraphLatePin.active=1;
+  cod1GraphLatePin.session=s;cod1GraphLatePin.grant=grant;cod1GraphLatePin.id=id;cod1GraphLatePin.receipt=receipt;cod1GraphLatePin.prepared=cod1GraphPrepared;
+  cod1GraphLatePin.graph=cod1GraphStaged;cod1GraphLatePin.resource=cod1GraphResource;
+@@ -416,8 +497,9 @@
+   cod1GraphPrepared->registryEpoch==cod1NodeEpoch&&cod1GraphPrepared->sessionId==id&&Cod1NodeAvailable()&&
+   cod1GraphResource.incarnation>cod1NodeRetiredResource&&!memcmp(&cod1GraphResource,&cod1NodeResource,sizeof(cod1GraphResource))&&
+   cod1GraphStaged->owners&&cod1GraphStaged->ownerCount&&G_Cod1LateDisconnectHeld(cod1GraphLatePin.world);
+- G_Cod1LateDisconnectEnd(cod1GraphLatePin.world);memset(&cod1GraphLatePin,0,sizeof(cod1GraphLatePin));cod1GraphBusy=0;
+- if(!ok)Cod1GraphRelease();return ok;
++ G_Cod1LateDisconnectEnd(cod1GraphLatePin.world);memset(&cod1GraphLatePin,0,sizeof(cod1GraphLatePin));
++ if(ok)Cod1GraphTopologyChanged();else Cod1GraphRelease();
++ cod1GraphBusy=0;return ok;
+ }
+ 
+ /* A live method runs inside Session execution; the nonexecuting graph
+@@ -452,7 +534,11 @@
+        gsc_session_running_path_graph(session,id,cod1GraphReceipt)){
+         state.nodes=graph->nodes;state.links=graph->links;state.records=graph->blockRecords;state.owners=graph->owners;
+         state.node_count=graph->count;state.link_count=graph->linkCount;state.record_count=C1NS_POOL_COUNT;state.owner_count=graph->ownerCount;
+-        result=C1DP_ConnectOwned(&state,entity->slot)==C1DP_OK;
++        int changesEdges=state.owners[entity->slot].head!=0;
++        if(!changesEdges||cod1GraphTopologyRevision!=UINT64_MAX){
++            result=C1DP_ConnectOwned(&state,entity->slot)==C1DP_OK;
++            if(result&&changesEdges)Cod1GraphTopologyChanged();
++        }
+     }
+     cod1GraphBusy=0;
+     if(cod1GraphCancelled){Cod1GraphRelease();return 0;}
+@@ -460,3 +546,113 @@
+ }
+ 
+ #include "g_cod1_node_disconnectpaths.inc"
++
++/* Held by the one published graph owner. A Session pin retains the exact
++ * Session object, while immediate registry/resource retirement cancels the
++ * graph pin before its storage can be freed. Actor/world permission is separate. */
++static int Cod1RouteGraphClockCurrent(const Cod1RouteGraphPin*p){
++ return p->now==level.time&&p->previousTime==level.previousTime&&p->frame==level.framenum;
++}
++static int Cod1RouteGraphPinCurrent(const Cod1RouteGraphPin*p){
++ return p&&p==cod1RouteGraphPin&&cod1GraphBusy&&!cod1GraphCancelled&&cod1GraphPublished&&
++  p->receipt==cod1GraphReceipt&&p->revision==cod1GraphTopologyRevision&&Cod1RouteGraphClockCurrent(p)&&
++  cod1GraphStaged&&cod1GraphPrepared&&!cod1GraphWorld&&
++  gsc_session_node_graph_check_current(p->session,p->id,p->receipt)&&
++  cod1GraphResource.incarnation>cod1NodeRetiredResource&&
++  !memcmp(&cod1GraphResource,&cod1NodeResource,sizeof(cod1GraphResource))&&
++  Cod1NodePreparedOwner(cod1GraphPrepared->registryEpoch);
++}
++static int Cod1RouteGraphEnd(const Cod1RouteGraphPin*p){
++ int graphCurrent,clockCurrent,valid;
++ if(!p||p!=cod1RouteGraphPin)return 0;
++ clockCurrent=Cod1RouteGraphClockCurrent(p);
++ /* A time or enclosing operation change refuses the route. Only losing the
++  * graph itself retires the published graph and its cached projection. */
++ graphCurrent=Cod1GraphPublishedOwnerCurrent(p->session,p->id,p->receipt);
++ valid=gsc_session_node_graph_end(p->session,p->id,p->receipt,graphCurrent);
++ cod1RouteGraphPin=NULL;
++ if(!valid)Cod1GraphRelease();
++ cod1GraphBusy=0;
++ return valid&&clockCurrent&&Cod1RouteGraphClockCurrent(p);
++}
++static int Cod1RouteGraphBegin(GscSession*s,uint64_t id,int now,Cod1RouteGraphPin*out){
++ uint64_t receipt=cod1GraphReceipt;
++ if(!s||!id||!out||now!=level.time||cod1NodeBusy||cod1GraphBusy||cod1GraphCancelled||
++    !cod1GraphPublished||!cod1GraphTopologyRevision||!gsc_session_node_graph_check_begin(s,id,receipt))return 0;
++ *out=(Cod1RouteGraphPin){s,id,receipt,cod1GraphTopologyRevision,now,level.previousTime,level.framenum};
++ cod1GraphBusy=1;cod1RouteGraphPin=out;
++ if(Cod1RouteGraphPinCurrent(out)&&Cod1GraphPublishedOwnerCurrent(s,id,receipt)&&
++    Cod1RouteGraphPinCurrent(out))return 1;
++ Cod1RouteGraphEnd(out);
++ return 0;
++}
++
++typedef struct {
++ Cod1RouteGraphPin pin;
++ const cod1ActorRouteGraphServices_t*services;
++ cod1ActorRouteGraphServices_t bound;
++} Cod1ActorRouteGraphCall;
++static int Cod1ActorRouteServicesMatch(const Cod1ActorRouteGraphCall*c){
++ return c->services->current==c->bound.current&&c->services->sight==c->bound.sight&&
++  c->services->trace==c->bound.trace&&c->services->context==c->bound.context;
++}
++static int Cod1ActorRouteGraphCurrent(Cod1ActorRouteGraphCall*c){
++ return Cod1RouteGraphPinCurrent(&c->pin)&&Cod1ActorRouteServicesMatch(c)&&
++  c->bound.current(c->bound.context)==1&&Cod1RouteGraphPinCurrent(&c->pin)&&
++  Cod1ActorRouteServicesMatch(c);
++}
++static int Cod1ActorRouteGraphSight(void*opaque,const float*a,const float*mins,const float*maxs,
++ const float*b,unsigned pass,unsigned pass2,unsigned mask,int*blocked){
++ Cod1ActorRouteGraphCall*c=opaque;
++ return Cod1ActorRouteGraphCurrent(c)&&c->bound.sight(c->bound.context,a,mins,maxs,b,pass,pass2,mask,blocked)&&
++  Cod1ActorRouteGraphCurrent(c);
++}
++static int Cod1ActorRouteGraphTrace(void*opaque,int capsule,const float*a,const float*b,
++ const float*mins,const float*maxs,int pass,uint32_t mask,c1mmp14Trace_t*out){
++ Cod1ActorRouteGraphCall*c=opaque;
++ return Cod1ActorRouteGraphCurrent(c)&&c->bound.trace(c->bound.context,capsule,a,b,mins,maxs,pass,mask,out)&&
++  Cod1ActorRouteGraphCurrent(c);
++}
++static const C1PNGraph*Cod1ActorRouteGraphBorrow(void*opaque){
++ Cod1ActorRouteGraphCall*c=opaque;
++ return Cod1ActorRouteGraphCurrent(c)?Cod1RouteGraphView():NULL;
++}
++int G_Cod1NodeGraphPlanActorPath(GscSession*s,uint64_t id,const cod1ActorRouteGraphInput_t*input,
++ const cod1ActorRouteGraphServices_t*services,cod1ActorRouteGraphPlan_t*out){
++ Cod1ActorRouteGraphCall call={0};
++ cod1ActorRouteGraphInput_t value;
++ cod1ActorRouteGraphPlan_t plan={0};
++ int ok=0;
++ int nearestNode,nearestValid,nearestFallback;
++ if(!input||!out||!services||!services->current||!services->sight||!services->trace||
++    Cod1GraphTargetPrivate(input,sizeof(*input))||Cod1GraphTargetPrivate(out,sizeof(*out))||
++    Cod1GraphTargetPrivate(services,sizeof(*services))||
++    G_Cod1EntityStorageProtected(out,sizeof(*out))||
++    Cod1NodeOverlap(out,sizeof(*out),input,sizeof(*input))||
++    Cod1NodeOverlap(out,sizeof(*out),services,sizeof(*services))||
++    !gsc_session_spawn_entry_storage_separate(s,out,sizeof(*out)))return 0;
++ memcpy(&value,input,sizeof(value));call.services=services;call.bound=*services;
++ nearestNode=value.path.nearestNode;nearestValid=value.path.nearestValid;nearestFallback=value.path.nearestFallback;
++ if(!Cod1RouteGraphBegin(s,id,value.request.now,&call.pin))return 0;
++ if(!Cod1ActorRouteGraphCurrent(&call))goto done;
++ /* A cached node index names a node in one graph lifetime. Blocking edges
++  * changes the topology revision but keeps the physical index namespace. */
++ if(value.graphReceipt!=call.pin.receipt){
++  if(!value.request.tagLinked&&C1PFShort(value.path.words,0x380)>0)goto done;
++  value.path.nearestNode=-1;value.path.nearestValid=value.path.nearestFallback=0;
++ }
++ if(!C1PNActorRouteKernel(&plan.path,&plan.result,&value.path,NULL,Cod1ActorRouteGraphBorrow,&value.request,
++    Cod1ActorRouteGraphSight,Cod1ActorRouteGraphTrace,NULL,&call)||
++    !Cod1ActorRouteGraphCurrent(&call))goto done;
++ plan.graphReceipt=call.pin.receipt;plan.topologyRevision=call.pin.revision;
++ ok=1;
++done:
++ value.path.nearestNode=nearestNode;value.path.nearestValid=nearestValid;value.path.nearestFallback=nearestFallback;
++ if(!Cod1RouteGraphEnd(&call.pin)||!ok||call.bound.current(call.bound.context)!=1||
++    !Cod1ActorRouteServicesMatch(&call)||memcmp(input,&value,sizeof(value))||
++    !Cod1RouteGraphClockCurrent(&call.pin)||cod1GraphCancelled||
++    !cod1GraphPublished||plan.graphReceipt!=cod1GraphReceipt||
++    plan.topologyRevision!=cod1GraphTopologyRevision)return 0;
++ *out=plan;
++ return 1;
++}

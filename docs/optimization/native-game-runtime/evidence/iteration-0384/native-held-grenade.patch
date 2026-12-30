@@ -1,0 +1,572 @@
+diff --git a/src/game/g_missile.c b/src/game/g_missile.c
+--- a/src/game/g_missile.c
++++ b/src/game/g_missile.c
+@@ -969,6 +969,7 @@
+ #include "g_cod1_native_grenade.inc"
+ #include "g_cod1_native_grenade_ray.inc"
+ #include "g_cod1_native_grenade_forecast.inc"
++#include "g_cod1_native_grenade_held.inc"
+ #include "g_cod1_native_grenade_move.inc"
+ #include "g_cod1_native_grenade_bounce.inc"
+ #include "g_cod1_native_grenade_terminal.inc"
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -74,6 +74,12 @@
+ int G_Cod1NativeGrenadeMarkObserved(const GscEntityRef *ref);
+ void G_Cod1NativeGrenadeBeforeFree(const GscEntityRef *ref);
+ void G_Cod1NativeGrenadeRetire(const GscEntityRef *ref);
++/* Pickup retargets the existing missile's attribution. Its fuse, forecast
++ * and independent trace exclusion slot remain owned by the same allocation. */
++int G_Cod1NativeGrenadePickup(const GscEntityRef *missile,const GscEntityRef *actor,
++    int (*current)(void *),void *context);
++int G_Cod1NativeGrenadeRelease(const GscEntityRef *missile,const GscEntityRef *actor,
++    const vec3_t launch,const vec3_t velocity,int (*current)(void *),void *context);
+ /* Called by the checked native dispatcher after contact damage/bounce routing. */
+ int G_Cod1NativeGrenadeImpactFinish(const GscEntityRef *ref,const cod1LocationTraceResult_t *contact,
+     const GscEntityRef *target,const vec3_t start,qboolean markedHit);
+diff --git a/src/game/g_cod1_native_grenade.inc b/src/game/g_cod1_native_grenade.inc
+--- a/src/game/g_cod1_native_grenade.inc
++++ b/src/game/g_cod1_native_grenade.inc
+@@ -21,6 +21,7 @@
+ static uint64_t cod1GrenadeCreationEpoch;
+ static void NativeGrenadeRegister(const GscEntityRef *ref);
+ static void NativeGrenadeRecordLauncher(const GscEntityRef *ref,const GscEntityRef *launcher);
++static void NativeGrenadeRememberWeapon(const GscEntityRef *ref,const cod1NativeGrenadeRequest_t *request);
+ static int NativeGrenadeRegistered(const GscEntityRef *ref);
+ 
+ static int NativeGrenadeOverlap(const void *left, size_t leftSize, const void *right, size_t rightSize) {
+@@ -261,6 +262,7 @@
+         goto done;
+     NativeGrenadeRegister(&creation.missile);
+     NativeGrenadeRecordLauncher(&creation.missile,&creation.request.owner);
++    NativeGrenadeRememberWeapon(&creation.missile,&creation.request);
+     *out = creation.missile;
+     success = 1;
+ done:
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+--- a/src/game/g_cod1_native_grenade_forecast.inc
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -127,7 +127,9 @@
+ typedef struct {
+     GscEntityRef ref,launcher,secondary;
+     cod1NativeGrenadeForecast_t forecast;
+-    int lastAiEvent;
++    int lastAiEvent,traceOwner,definition;
++    unsigned weaponRevision,weaponHash;
++    qboolean holding,held;
+     qboolean calculating, moving, bouncing, terminal, stepping, noticing, noticeFailed, mayHaveObservers;
+     qboolean forecastPublished;
+ } C1GrenadeForecastOwner;
+@@ -240,14 +242,26 @@
+ }
+ 
+ static void NativeGrenadeRecordLauncher(const GscEntityRef *ref,const GscEntityRef *launcher) {
+-    nativeGrenadeForecasts[ref->slot].launcher=*launcher;
++    C1GrenadeForecastOwner *record=nativeGrenadeForecasts+ref->slot;
++
++    record->launcher=*launcher;
++    record->traceOwner=(int)launcher->slot;
++}
++
++static void NativeGrenadeRememberWeapon(const GscEntityRef *ref,const cod1NativeGrenadeRequest_t *request) {
++    C1GrenadeForecastOwner *record=nativeGrenadeForecasts+ref->slot;
++
++    record->definition=request->definition;
++    record->weaponRevision=request->revision;
++    record->weaponHash=request->resourceHash;
+ }
+ 
+ static C1GrenadeForecastOwner *NativeGrenadeObservationOwner(const GscEntityRef *ref) {
+     C1GrenadeForecastOwner *owner=NativeGrenadeForecastOwner(ref);
+ 
+     if (!owner || owner->moving || owner->calculating || owner->bouncing || owner->terminal ||
+-        owner->stepping || !G_Cod1EntitySameAllocation(ref) || g_entities[ref->slot].s.eType!=ET_MISSILE)
++        owner->stepping || owner->holding || !G_Cod1EntitySameAllocation(ref) ||
++        g_entities[ref->slot].s.eType!=ET_MISSILE)
+         return NULL;
+     return owner;
+ }
+@@ -280,7 +294,8 @@
+ static int NativeGrenadeLauncherMatches(const GscEntityRef *ref,const C1GrenadeForecastOwner *owner) {
+     return G_Cod1EntitySameAllocation(&owner->launcher) &&
+         g_entities[ref->slot].parent==g_entities+owner->launcher.slot &&
+-        g_entities[ref->slot].r.ownerNum==(int)owner->launcher.slot;
++        g_entities[ref->slot].r.ownerNum==owner->traceOwner &&
++        (owner->held || owner->traceOwner==(int)owner->launcher.slot);
+ }
+ 
+ int G_Cod1NativeGrenadeObservationSource(const GscEntityRef *ref,GscEntityRef *launcher) {
+@@ -363,7 +378,7 @@
+ int G_Cod1NativeGrenadeReadRetaskSource(const GscEntityRef *ref,cod1NativeGrenadeRetaskSource_t *out) {
+     const C1GrenadeForecastOwner *owner=NativeGrenadeForecastOwner(ref);
+ 
+-    if (!owner || !out || !owner->forecastPublished || owner->calculating || owner->moving ||
++    if (!owner || !out || !owner->forecastPublished || owner->holding || owner->calculating || owner->moving ||
+         owner->bouncing || owner->noticing || owner->terminal || !G_Cod1EntitySameAllocation(ref) ||
+         g_entities[ref->slot].s.eType!=ET_MISSILE || !NativeGrenadeLauncherMatches(ref,owner) ||
+         G_Cod1EntityStorageProtected(out,sizeof(*out)) ||
+diff --git a/src/game/g_cod1_native_grenade_step.inc b/src/game/g_cod1_native_grenade_step.inc
+--- a/src/game/g_cod1_native_grenade_step.inc
++++ b/src/game/g_cod1_native_grenade_step.inc
+@@ -113,7 +113,8 @@
+     cod1GrenadeTerminal_t terminal;
+     int result;
+ 
+-    if (!record || record->stepping || record->noticing || record->moving || record->calculating || record->bouncing ||
++    if (!record || record->stepping || record->holding || record->noticing || record->moving || record->calculating ||
++        record->bouncing ||
+         record->terminal || !G_Cod1EntitySameAllocation(ref) || !record->launcher.epoch)
+         return 0;
+     terminal.ref=*ref;
+diff --git a/src/game/g_cod1_native_grenade_terminal.inc b/src/game/g_cod1_native_grenade_terminal.inc
+--- a/src/game/g_cod1_native_grenade_terminal.inc
++++ b/src/game/g_cod1_native_grenade_terminal.inc
+@@ -17,16 +17,17 @@
+ }
+ 
+ static int NativeGrenadeLauncherCurrent(const cod1GrenadeTerminal_t *terminal) {
+-    const gentity_t *missile=g_entities+terminal->ref.slot;
+-
+-    return G_Cod1EntitySameAllocation(&terminal->launcher) &&
+-        missile->parent==g_entities+terminal->launcher.slot && missile->r.ownerNum==(int)terminal->launcher.slot;
++    const C1GrenadeForecastOwner *owner=NativeGrenadeForecastOwner(&terminal->ref);
++
++    return owner &&
++        NativeGrenadeRefEqual(&owner->launcher,&terminal->launcher) &&
++        NativeGrenadeLauncherMatches(&terminal->ref,owner);
+ }
+ 
+ static int NativeGrenadeTerminalBegin(const GscEntityRef *ref,cod1GrenadeTerminal_t *terminal) {
+     C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
+ 
+-    if (!record || record->moving || record->calculating || record->bouncing || record->terminal ||
++    if (!record || record->holding || record->moving || record->calculating || record->bouncing || record->terminal ||
+         !record->launcher.epoch || !G_Cod1EntitySameAllocation(ref))
+         return 0;
+     terminal->ref=*ref;
+diff --git a/src/game/g_cod1_native_grenade_held.inc b/src/game/g_cod1_native_grenade_held.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_native_grenade_held.inc
+@@ -0,0 +1,149 @@
++/* The model belongs to the pinned WeaponDef row. The same allocation retains
++ * its forecast, fuse and trace exclusion slot when attribution moves. */
++typedef struct {
++    GscEntityRef missile,actor,launcher;
++    trajectory_t trajectory;
++    vec3_t origin;
++    int time,previousTime,frame,deadline,definition,traceOwner;
++    unsigned revision,hash;
++    int (*current)(void *);
++    void *context;
++} NativeGrenadeHandCall;
++
++static int NativeGrenadeHandLocal(const NativeGrenadeHandCall *call) {
++    const C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(&call->missile);
++    const gentity_t *missile=g_entities+call->missile.slot;
++
++    return record && record->holding && !level.spawning && !level.restarted &&
++        level.time==call->time && level.previousTime==call->previousTime && level.framenum==call->frame &&
++        G_Cod1EntitySameAllocation(&call->actor) && G_Cod1EntitySameAllocation(&call->missile) &&
++        NativeGrenadeRefEqual(&call->launcher,&record->launcher) &&
++        NativeGrenadeLauncherMatches(&call->missile,record) &&
++        record->weaponRevision==call->revision && record->weaponHash==call->hash &&
++        record->definition==call->definition && record->traceOwner==call->traceOwner &&
++        CW_RegistryRevision()==call->revision && missile->s.eType==ET_MISSILE &&
++        missile->nextthink==call->deadline && VectorCompare(missile->r.currentOrigin,call->origin) &&
++        !memcmp(&missile->s.pos,&call->trajectory,sizeof(call->trajectory));
++}
++
++static int NativeGrenadeHandCurrent(void *context) {
++    const NativeGrenadeHandCall *call=context;
++    return NativeGrenadeHandLocal(call) && call->current(call->context)==1 &&
++        NativeGrenadeHandLocal(call);
++}
++
++static int NativeGrenadeHandBegin(const GscEntityRef *ref,const GscEntityRef *actor,
++    int (*current)(void *),void *context,NativeGrenadeHandCall *call,char worldModel[MAX_QPATH]) {
++    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
++    const cwDef_t *weapon;
++    const char *name;
++    const gentity_t *missile;
++
++    if (!record || !actor || !current || record->holding || record->stepping ||
++        record->moving || record->bouncing || record->calculating || record->terminal ||
++        record->noticing || !record->weaponRevision || !G_Cod1EntitySameAllocation(ref) ||
++        !G_Cod1EntitySameAllocation(actor) || ref->epoch!=actor->epoch ||
++        !NativeGrenadeLauncherMatches(ref,record) ||
++        (record->held && !NativeGrenadeRefEqual(&record->launcher,actor)))
++        return 0;
++    weapon=CW_Get(record->definition);
++    if (!weapon || weapon->hash!=record->weaponHash || CW_RegistryRevision()!=record->weaponRevision)
++        return 0;
++    name=CW_String(weapon,"worldModel");
++    if (!name || !Cod1PrecacheName(name,1) || strlen(name)>=MAX_QPATH)
++        return 0;
++    Q_strncpyz(worldModel,name,MAX_QPATH);
++    missile=g_entities+ref->slot;
++    *call=(NativeGrenadeHandCall){.missile=*ref,.actor=*actor,.launcher=record->launcher,
++        .trajectory=missile->s.pos,.time=level.time,.previousTime=level.previousTime,.frame=level.framenum,
++        .deadline=missile->nextthink,
++        .definition=record->definition,.traceOwner=record->traceOwner,.revision=record->weaponRevision,
++        .hash=record->weaponHash,.current=current,.context=context};
++    VectorCopy(missile->r.currentOrigin,call->origin);
++    record->holding=qtrue;
++    return 1;
++}
++
++static void NativeGrenadeHandEnd(const NativeGrenadeHandCall *call) {
++    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(&call->missile);
++    if (record)
++        record->holding=qfalse;
++}
++
++int G_Cod1NativeGrenadePickup(const GscEntityRef *ref,const GscEntityRef *actor,
++    int (*current)(void *),void *context) {
++    NativeGrenadeHandCall call;
++    char worldModel[MAX_QPATH];
++    int accepted;
++
++    if (!NativeGrenadeHandBegin(ref,actor,current,context,&call,worldModel))
++        return 0;
++    accepted=NativeGrenadeHandCurrent(&call) &&
++        G_Cod1ActorGrenadeEditHeldModel(&call.actor,worldModel,qtrue,NULL,NativeGrenadeHandCurrent,&call) &&
++        NativeGrenadeHandLocal(&call);
++    if (accepted) {
++        C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(&call.missile);
++        gentity_t *missile=g_entities+call.missile.slot;
++
++        missile->s.pos.trType=TR_STATIONARY;
++        missile->parent=g_entities+call.actor.slot;
++        record->launcher=call.actor;
++        record->held=qtrue;
++    }
++    NativeGrenadeHandEnd(&call);
++    return accepted;
++}
++
++int G_Cod1NativeGrenadeRelease(const GscEntityRef *ref,const GscEntityRef *actor,
++    const vec3_t launch,const vec3_t velocity,int (*current)(void *),void *context) {
++    NativeGrenadeHandCall call;
++    C1GrenadeForecastOwner *record;
++    gentity_t *missile;
++    char worldModel[MAX_QPATH];
++    vec3_t hand,point,delta;
++    int accepted=0;
++
++    if (!launch || !velocity || !NativeGrenadeVector(launch) || !NativeGrenadeVector(velocity))
++        return 0;
++    VectorCopy(launch,point);
++    VectorCopy(velocity,delta);
++    if (!NativeGrenadeHandBegin(ref,actor,current,context,&call,worldModel))
++        return 0;
++    if (!NativeGrenadeHandCurrent(&call) ||
++        !G_Cod1ActorGrenadeEditHeldModel(&call.actor,worldModel,qfalse,hand,NativeGrenadeHandCurrent,&call) ||
++        !NativeGrenadeHandLocal(&call) || !NativeGrenadeVector(hand))
++        goto done;
++    record=NativeGrenadeForecastOwner(&call.missile);
++    missile=g_entities+call.missile.slot;
++
++    /* The release applies the hand transform, then the script's throw
++     * overwrites its point and velocity before the single link. */
++    VectorCopy(hand,missile->r.currentOrigin);
++    VectorCopy(hand,missile->s.pos.trBase);
++    VectorClear(missile->s.pos.trDelta);
++    missile->s.pos.trType=TR_GRAVITY;
++    missile->s.pos.trTime=call.time;
++    record->held=qfalse;
++    memset(&record->secondary,0,sizeof(record->secondary));
++    VectorClear(record->forecast.origin);
++    record->forecastPublished=qfalse;
++    VectorCopy(point,missile->r.currentOrigin);
++    VectorCopy(point,missile->s.pos.trBase);
++    VectorCopy(delta,missile->s.pos.trDelta);
++    missile->parent=g_entities+call.actor.slot;
++    missile->r.ownerNum=(int)call.actor.slot;
++    NativeGrenadeRecordLauncher(&call.missile,&call.actor);
++    trap_LinkEntity(missile);
++
++    record=NativeGrenadeForecastOwner(&call.missile);
++    accepted=record && record->holding && !record->held &&
++        G_Cod1EntitySameAllocation(&call.missile) && NativeGrenadeLauncherMatches(&call.missile,record) &&
++        level.time==call.time && level.previousTime==call.previousTime && level.framenum==call.frame &&
++        missile->s.eType==ET_MISSILE &&
++        missile->nextthink==call.deadline && missile->s.pos.trType==TR_GRAVITY &&
++        missile->s.pos.trTime==call.time && VectorCompare(missile->s.pos.trBase,point) &&
++        VectorCompare(missile->r.currentOrigin,point) && VectorCompare(missile->s.pos.trDelta,delta);
++done:
++    NativeGrenadeHandEnd(&call);
++    return accepted;
++}
+diff --git a/src/game/g_cod1_actor_grenade.h b/src/game/g_cod1_actor_grenade.h
+--- a/src/game/g_cod1_actor_grenade.h
++++ b/src/game/g_cod1_actor_grenade.h
+@@ -25,6 +25,12 @@
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeRecompute(const GscEntityRef *actor, const vec3_t base,
+     const vec3_t offset, cod1ActorArcMode_t mode, qboolean allowHeld, cod1ActorGrenadeSolution_t *out);
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrowNew(const GscEntityRef *actor, GscEntityRef *out);
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadePickup(const GscEntityRef *actor,
++    int (*current)(void *),void *context);
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrow(const GscEntityRef *actor,GscEntityRef *out,
++    int (*current)(void *),void *context);
++int G_Cod1ActorGrenadeEditHeldModel(const GscEntityRef *actor,const char *worldModel,qboolean pickup,
++    vec3_t tagOrigin,int (*current)(void *),void *context);
+ typedef struct {
+     vec3_t pickup,launch,velocity;
+ } cod1ActorGrenadeRetaskPlan_t;
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade.inc b/src/game/gsc_host/g_cod1_actor_grenade.inc
+--- a/src/game/gsc_host/g_cod1_actor_grenade.inc
++++ b/src/game/gsc_host/g_cod1_actor_grenade.inc
+@@ -3,6 +3,7 @@
+ #include "../g_cod1_actor_grenade.h"
+ #include "../g_cod1_native_grenade.h"
+ #include "../g_cod1_navigation_route.h"
++#include "../g_cod1_actor_face_tags.h"
+ #include "../bg_cod1_weapondef.h"
+ #include "../g_cod1_gsc_event_payload.h"
+ #include "g_cod1_actor_grenade_arc.h"
+@@ -15,6 +16,8 @@
+     unsigned team, weaponIndex, weaponRevision;
+     uint32_t previousReady;
+     float gravity;
++    int (*current)(void *);
++    void *context;
+ } cod1ActorGrenadeCall_t;
+ 
+ static int ActorGrenadeSentient(const GscEntityRef *ref, cod1ActorLease_t *lease) {
+@@ -61,6 +64,132 @@
+     }
+     *out=grenade;
+     return 1;
++}
++
++/* The native DObj operator distinguishes absent/capacity from a failed
++ * resource transaction. Its caller owns the physical grenade transition. */
++int G_Cod1ActorGrenadeEditHeldModel(const GscEntityRef *ref,const char *worldModel,qboolean pickup,
++    vec3_t tagOrigin,int (*current)(void *),void *context) {
++    static const char tag[]="tag_weapon_right";
++    cod1ActorLease_t lease;
++    cod1ActorModelRegistration_t base,registration;
++    cod1ActorModelComposition_t composition,before;
++    cod1ActorRegisteredAttachments_t attachments,originalAttachments;
++    cod1ActorAssignedModel_t assigned;
++    cod1ModelPrecache_t request={0};
++    uint32_t found;
++    uint64_t topology;
++    int spawning,changed=0,accepted=0;
++
++    if (!worldModel || !current || (!pickup && !tagOrigin) || current(context)!=1 ||
++        strlen(worldModel)>=sizeof(request.name) || !Cod1PrecacheName(worldModel,1) ||
++        !ActorGrenadeSentient(ref,&lease) || lease.kind!=COD1_ACTOR_LEASE_ACTOR ||
++        !ActorRegisteredEdit(&lease,&base,&composition,&attachments))
++        return 0;
++    before=composition;
++    originalAttachments=attachments;
++    spawning=!!level.spawning;
++    cod1Actors[lease.actorIndex].modelMethodBusy=1;
++    if (!ActorMethodLookup(&lease,spawning,&composition,&attachments,worldModel,tag,&found,NULL,0) ||
++        current(context)!=1 || !ActorMethodCurrent(&lease,spawning))
++        goto done;
++    if (found) {
++        ActorMethodRemove(&composition,&attachments,found);
++        if (!ActorApplyModel(&base,&composition,&attachments,0,&assigned,NULL,0,1))
++            goto done;
++        changed=1;
++        if (current(context)!=1 || !ActorMethodCurrent(&lease,spawning))
++            goto done;
++    }
++    if (!pickup) {
++        float matrix[16];
++
++        topology=cod1Actors[lease.actorIndex].dobj.summary.topologySerial;
++        cod1Actors[lease.actorIndex].modelMethodBusy=0;
++        accepted=G_Cod1ActorFaceTagMatrix(ref,tag,level.time,matrix,current,context) &&
++            current(context)==1 && ActorLeaseValid(&lease) &&
++            topology==cod1Actors[lease.actorIndex].dobj.summary.topologySerial &&
++            C1AG_FiniteVector(matrix+12);
++        if (accepted)
++            VectorCopy(matrix+12,tagOrigin);
++        if (!ActorLeaseValid(&lease) || cod1Actors[lease.actorIndex].modelMethodBusy ||
++            cod1Actors[lease.actorIndex].dobj.summary.topologySerial!=topology)
++            return 0;
++        cod1Actors[lease.actorIndex].modelMethodBusy=1;
++        goto done;
++    }
++    if (attachments.count==COD1_DOBJ_MODELS_MAX-1) {
++        accepted=1;
++        goto done;
++    }
++    request.version=COD1_PRECACHE_VERSION;
++    request.bytes=sizeof(request);
++    Q_strncpyz(request.name,worldModel,sizeof(request.name));
++    if (!ActorAcquireModelRegistration(&lease,&request,&registration,NULL,0,1) ||
++        current(context)!=1 || !ActorMethodCurrent(&lease,spawning))
++        goto done;
++    {
++        cod1DObjModel_t *descriptor=&composition.descriptors[composition.descriptorCount++];
++        memset(descriptor,0,sizeof(*descriptor));
++        ActorApplyPath(descriptor->model,registration.nativeName);
++        strcpy(descriptor->tag,tag);
++    }
++    attachments.models[attachments.count++]=registration;
++    if (!ActorApplyModel(&base,&composition,&attachments,0,&assigned,NULL,0,1))
++        goto done;
++    changed=1;
++    accepted=current(context)==1 && ActorMethodCurrent(&lease,spawning);
++done:
++    if (!accepted && changed && ActorMethodCurrent(&lease,spawning))
++        ActorApplyModel(&base,&before,&originalAttachments,0,&assigned,NULL,0,1);
++    if (ActorLeaseValid(&lease))
++        cod1Actors[lease.actorIndex].modelMethodBusy=0;
++    return accepted;
++}
++
++typedef struct {
++    cod1ActorLease_t lease;
++    GscEntityRef missile;
++    int (*current)(void *);
++    void *context;
++} ActorGrenadePickup;
++
++static int ActorGrenadePickupLocal(const ActorGrenadePickup *call) {
++    const cod1ActorRecord_t *actor=cod1Actors+call->lease.actorIndex;
++
++    return ActorLeaseValid(&call->lease) && actor->grenadePreparation.busy &&
++        ActorRefEqual(&call->missile,&actor->grenade1164);
++}
++
++static int ActorGrenadePickupCurrent(void *context) {
++    const ActorGrenadePickup *call=context;
++    return ActorGrenadePickupLocal(call) && call->current(call->context)==1 &&
++        ActorGrenadePickupLocal(call);
++}
++
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadePickup(const GscEntityRef *ref,
++    int (*current)(void *),void *context) {
++    ActorGrenadePickup call={.current=current,.context=context};
++    cod1ActorRecord_t *actor;
++    int accepted;
++
++    if (!ref || !current || current(context)!=1 || !ActorGrenadeSentient(ref,&call.lease) ||
++        call.lease.kind!=COD1_ACTOR_LEASE_ACTOR)
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    actor=cod1Actors+call.lease.actorIndex;
++    if (actor->grenadePreparation.busy || !actor->nativeDataInitialized)
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    call.missile=actor->grenade1164;
++    if (!call.missile.epoch)
++        return COD1_ACTOR_GRENADE_UNDEFINED;
++    actor->grenadePreparation.busy=1;
++    accepted=G_Cod1NativeGrenadePickup(&call.missile,&call.lease.entity,ActorGrenadePickupCurrent,&call);
++    if (ActorLeaseValid(&call.lease)) {
++        if (accepted)
++            actor->defaults.allocation.cell0120=3;
++        actor->grenadePreparation.busy=0;
++    }
++    return accepted ? COD1_ACTOR_GRENADE_READY : COD1_ACTOR_GRENADE_UNAVAILABLE;
+ }
+ 
+ static int ActorGrenadeTargetPoint(const cod1ActorLease_t *target, vec3_t point) {
+@@ -114,8 +243,7 @@
+     return 1;
+ }
+ 
+-static int ActorGrenadeCurrent(void *context) {
+-    const cod1ActorGrenadeCall_t *call = context;
++static int ActorGrenadeCurrentLocal(const cod1ActorGrenadeCall_t *call) {
+     const cod1ActorRecord_t *actor;
+     const cod1SentientRecord_t *sentient;
+     vec3_t targetPosition;
+@@ -143,6 +271,12 @@
+         (ActorRefEqual(&sentient->enemy, &call->target.entity) &&
+          ActorGrenadeTargetPoint(&call->target, targetPosition) &&
+          VectorCompare(targetPosition, call->targetPosition));
++}
++
++static int ActorGrenadeCurrent(void *context) {
++    const cod1ActorGrenadeCall_t *call=context;
++    return ActorGrenadeCurrentLocal(call) && (!call->current ||
++        (call->current(call->context)==1 && ActorGrenadeCurrentLocal(call)));
+ }
+ 
+ static int ActorGrenadeWeapon(cod1ActorGrenadeCall_t *call) {
+@@ -350,9 +484,10 @@
+     return status;
+ }
+ 
+-/* Native throw creation. Held release is dispatched separately because it
+- * publishes the same missile and keeps its existing deadline and RNG state. */
+-cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrowNew(const GscEntityRef *ref, GscEntityRef *out) {
++/* Actor preparation is shared. Release publishes the existing allocation
++ * and leaves its fuse and ammo untouched. */
++static cod1ActorGrenadeResult_t ActorGrenadeThrowOwned(const GscEntityRef *ref,GscEntityRef *out,
++    int (*current)(void *),void *context,qboolean allowHeld) {
+     enum { ACTOR_THROW_FUSE_MSEC = 5000 };
+     cod1ActorGrenadeCall_t call;
+     cod1ActorGrenadeSolution_t solution = {0};
+@@ -369,13 +504,17 @@
+     actor = cod1Actors + call.actor.actorIndex;
+     call.throwing = 1;
+     call.health = g_entities[ref->slot].health;
++    call.current=current;
++    call.context=context;
++    if (!ActorGrenadeCurrent(&call))
++        goto done;
+     if (call.health <= 0) {
+         actor->nativeInteraction1170 = 0;
+         actor->grenadePreparation.mode = COD1_ARC_MIN_ENERGY;
+         status = COD1_ACTOR_GRENADE_UNDEFINED;
+         goto done;
+     }
+-    if (call.held.epoch)
++    if (call.held.epoch && !allowHeld)
+         goto done;
+     if (!call.previousReady) {
+         status = COD1_ACTOR_GRENADE_UNPREPARED;
+@@ -389,6 +528,21 @@
+             actor->grenadePreparation.mode, &solution);
+         if (status == COD1_ACTOR_GRENADE_UNAVAILABLE)
+             goto done;
++    }
++    if (call.held.epoch) {
++        const float *launch=status==COD1_ACTOR_GRENADE_READY ? solution.launch : actor->grenadePreparation.launch;
++        const float *velocity=status==COD1_ACTOR_GRENADE_READY ? solution.velocity : actor->grenadePreparation.velocity;
++
++        if (!G_Cod1NativeGrenadeRelease(&call.held,&call.actor.entity,launch,velocity,ActorGrenadeCurrent,&call)) {
++            status=COD1_ACTOR_GRENADE_UNAVAILABLE;
++            goto done;
++        }
++        if (!ActorLeaseValid(&call.actor)) {
++            status=COD1_ACTOR_GRENADE_UNAVAILABLE;
++            goto done;
++        }
++        *out=call.held;
++        goto published;
+     }
+     index = ActorGrenadeWeapon(&call);
+     weapon = CW_Get(index);
+@@ -414,6 +568,7 @@
+     }
+     if (actor->trainingFields.grenadeAmmo > 0)
+         --actor->trainingFields.grenadeAmmo;
++published:
+     actor->nativeInteraction1170 = 0;
+     actor->grenadePreparation.mode = COD1_ARC_MIN_ENERGY;
+     status = COD1_ACTOR_GRENADE_READY;
+@@ -422,6 +577,15 @@
+     return status;
+ }
+ 
++
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrowNew(const GscEntityRef *ref,GscEntityRef *out) {
++    return ActorGrenadeThrowOwned(ref,out,NULL,NULL,qfalse);
++}
++
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrow(const GscEntityRef *ref,GscEntityRef *out,
++    int (*current)(void *),void *context) {
++    return current ? ActorGrenadeThrowOwned(ref,out,current,context,qtrue) : COD1_ACTOR_GRENADE_UNAVAILABLE;
++}
+ 
+ typedef struct {
+     cod1ActorGrenadeCall_t actor;

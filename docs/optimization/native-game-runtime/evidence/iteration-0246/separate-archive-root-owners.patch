@@ -1,0 +1,101 @@
+diff --git a/src/game/cod1_gsc/gsc_fixture.c b/src/game/cod1_gsc/gsc_fixture.c
+index 44bed71f22a2f13ada6098d4c94a7e6734e8d69f..5766961f8ff7a90866e4ed0980120df7597642ce 100644
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -258,7 +258,7 @@ typedef struct ResultsTask ResultsTask;
+ typedef struct { int scope;uint32_t struct_id;GscEntityRef owner;char event[128]; } EndonSubscription;
+ typedef struct { int status, depth, retired_depth, wake_ms,cadence_event_resume; uint64_t serial,frame_sequence; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
+                  int event_scope; uint32_t event_struct_id; GscEntityRef event_owner; Value initial_self;
+-                 unsigned host_entry_pins,retained_owner_refs; int context_retired;
++                 unsigned host_entry_pins,retained_owner_refs,retained_archive_refs; int context_retired;
+                  GscEntityExecutionCertificate certificate;
+                  GscMapExecutionCertificate map_certificate;
+                  int event_frame, event_count, event_slots[GSC_EVENT_PAYLOAD_CAPACITY];
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index f4d14c49d584f5c2340087692076ca0547301bcf..c85019827250a391d9c64d45eefe4a9d4528cf6b 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -4,6 +4,8 @@
+  * Restore is bound to the same quiescent clock/queue checkpoint in this unit.
+  * It is not a disk format or an automatically selected scheduler path. Arrays
+  * own GC/COW roots; other opaque operand references still refuse atomically. */
++/* Archive-held thread roots are separate from GAME retained MAIN handles.
++ * Both classes pin slot reuse; the MAIN exclusivity guard counts external handles only. */
+ typedef struct { StackWaitArchive *owner; uint64_t identity; } StackWaitArchiveHandle;
+ struct StackWaitArchive {
+     StackWaitArchive *next;
+@@ -83,7 +85,7 @@ static void stack_wait_archive_release(GscRuntime *r,StackWaitArchive *a) {
+     *link=a->next;
+     if(a->task->wait_archive==a)a->task->wait_archive=NULL;
+     for(n=0;n<a->held;n++)stack_value_clear(&r->stack_strings,a->values+n);
+-    --a->task->retained_owner_refs;
++    --a->task->retained_archive_refs;
+     GSC_RUNTIME_FREE(a);
+ }
+ static void stack_wait_archive_clear(GscRuntime *r) {
+@@ -99,7 +101,7 @@ static int stack_wait_archive_capture_owned(GscRuntime *r,Task *t,StackWaitArchi
+     static uint64_t identity;
+     StackWaitArchive *a;const StackTask *s;int n;size_t bytes;
+     if(!out||!gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
+-       !stack_wait_archive_task(r,t)||t->retained_owner_refs==UINT_MAX||identity==UINT64_MAX||
++       !stack_wait_archive_task(r,t)||t->retained_archive_refs==UINT_MAX||identity==UINT64_MAX||
+        !(s=t->stack)||s->strings!=&r->stack_strings||s->count<0||s->capacity<s->count||
+        (s->count&&!s->values)||(size_t)s->count>(SIZE_MAX-sizeof(*a))/sizeof(StackValue))return 0;
+     for(n=0;n<t->depth;n++) {
+@@ -129,7 +131,7 @@ static int stack_wait_archive_capture_owned(GscRuntime *r,Task *t,StackWaitArchi
+         ++a->held;
+     }
+     a->identity=++identity;a->next=r->stack_wait_archives;r->stack_wait_archives=a;
+-    ++t->retained_owner_refs;out->owner=a;out->identity=a->identity;return 1;
++    ++t->retained_archive_refs;out->owner=a;out->identity=a->identity;return 1;
+ }
+ static int stack_wait_archive_capture(GscRuntime *r,Task *t,StackWaitArchiveHandle *out) {
+     return stack_wait_archive_quiet(r)&&stack_wait_archive_capture_owned(r,t,out);
+@@ -140,7 +142,7 @@ static int stack_wait_archive_restore_owned(GscRuntime *r,StackWaitArchive *a) {
+     StackTask *fresh;Task *t=a->task;int n,held=0;
+     if(a->program!=r->program||a->array_token!=r->array_token||!stack_wait_archive_task(r,t)||
+        t->serial!=a->task_serial||t->frame_sequence!=a->frame_sequence||
+-       t->depth!=a->depth||t->wake_ms!=a->wake_ms||!t->retained_owner_refs)return 0;
++       t->depth!=a->depth||t->wake_ms!=a->wake_ms||!t->retained_archive_refs)return 0;
+     for(n=0;n<t->depth;n++)if(t->frames[n].allocation!=a->owners[n].allocation||
+         t->frames[n].fn!=a->owners[n].fn||t->frames[n].compact!=a->owners[n].locals)return 0;
+     if(a->count<0||a->held!=a->count)return 0;
+diff --git a/src/game/cod1_gsc/gsc_vm_lifetime.inc b/src/game/cod1_gsc/gsc_vm_lifetime.inc
+index b07f3e3114fdc1c4d946812d60f7d3bc162a1b10..aa86344fd44d41eab8000e269bf4f3dd5a2563a9 100644
+--- a/src/game/cod1_gsc/gsc_vm_lifetime.inc
++++ b/src/game/cod1_gsc/gsc_vm_lifetime.inc
+@@ -54,18 +54,18 @@ static Task *task_acquire(GscRuntime *r,int line) {
+         if(r->next_serial==UINT64_MAX) {rfail(r,line,"task serial exhausted");return NULL;}
+         /* Both directories contain stable task pointers. Scan each contiguous
+          * range directly, retaining the lowest eligible physical slot. No
+-         * persistent free list: callbacks may change pins and owner refs. */
++         * persistent free list: callbacks may change pins and both retained owner classes. */
+         {
+             int embedded_count=r->task_count<GSC_LIFETIME_TASK_CAPACITY?r->task_count:GSC_LIFETIME_TASK_CAPACITY;
+             for(n=0;n<embedded_count;n++) {
+                 Task *candidate=r->lifetime_tasks[n];
+-                if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs) {
++                if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs&&!candidate->retained_archive_refs) {
+                     task=candidate;break;
+                 }
+             }
+             if(!task)for(n=0;n<r->task_count-embedded_count;n++) {
+                 Task *candidate=r->extra_tasks[n];
+-                if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs) {
++                if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs&&!candidate->retained_archive_refs) {
+                     task=candidate;break;
+                 }
+             }
+diff --git a/src/game/cod1_gsc/gsc_vm_r243_scripted_prefix.inc b/src/game/cod1_gsc/gsc_vm_r243_scripted_prefix.inc
+index 666e2a45c680ed227699fc6c88cb565adb40659b..e5d922c03fa865ef84aac7d85727bafb639b8bb0 100644
+--- a/src/game/cod1_gsc/gsc_vm_r243_scripted_prefix.inc
++++ b/src/game/cod1_gsc/gsc_vm_r243_scripted_prefix.inc
+@@ -74,7 +74,7 @@ static int r243_scripted_prefix_invoke(GscRuntime*r,const Value*receiver,
+  capacity=r->task_count<task_directory_limit(r);
+  for(i=0;!capacity&&i<r->task_count;i++){
+   Task*t=task_at(r,i);
+-  if(t&&t!=caller&&t->status==TASK_DEAD&&!t->host_entry_pins&&!t->retained_owner_refs)capacity=1;
++  if(t&&t!=caller&&t->status==TASK_DEAD&&!t->host_entry_pins&&!t->retained_owner_refs&&!t->retained_archive_refs)capacity=1;
+  }
+  if(!capacity && r->expand_map_tasks){if(!task_reserve_next(r,line))return 0;capacity=1;}
+  if(!capacity)return rfail(r,line,"scripted init task capacity unavailable before native prefix");

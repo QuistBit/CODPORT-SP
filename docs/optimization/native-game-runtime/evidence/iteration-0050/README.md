@@ -1,0 +1,17 @@
+# E0052 / iteration0050 — Native Campaign Restoration baseline
+
+Принят новый [регламент P0–P9](../../CAMPAIGN_RESTORATION.md); серверный accepted parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` сохранены. Автоматизация явно возобновлена каждые30мин. Production changes и автоматической интеграции веток нет.
+
+- [Campaign registry](../../CAMPAIGN_STATUS.md), [порядок/metadata](campaign-order.json):33SPкарты,31static transition witness/32main order entries; это не runtime proof. Только Training bounded visual load E0051, ни одна миссия полностью не принята.
+- [Original CFG census](compatibility-default-cfg.json):36statements,29bind+6set+1unbindall; source consumers6Cvars. [Port literals](compatibility-port-cvar-literals.json):435calls/381names, не весь registry. Original values — metadata, rawCFG/полныеbindpayloads не публикуются.
+- [PE metadata](compatibility-pe-metadata.json), [source pins](compatibility-source-pins.json): naming/loader/exports/logging/config/VFS baseline; ABI/runtime parity не доказаны. Все P9 criteria остаются открытыми.
+- [Общий launcher/команды/пределы](runtime-README.md), [текущая component validation](runtime-validation.json), [V1 точный исходник](runtime-launcher-v1.py), [real cleanup faultprobe](runtime-cleanup-probe-v2.py).
+- **Actual root runs:** [итог](runtime-result.json), [original V1 report](runtime-original-executed.json), [port V2 report](runtime-port-executed.json). Component validation намеренно не выдаётся за эти реальные game runs.
+
+Original real privatecopy run показал Application error / Failed to find Steam до GL. Return был отправлен в наблюдаемое окно; позже получен exit0xFFFFFFFF/reap без termination branch. Это blocker штатного Steam discovery, не renderer/VM failure и не основание patch retail. PortV2 записал GDI Generic/OpenGL1.1 и actualdriver hashes, но screenshot timed out и следующая попытка пришлась на own90с deadline; нового menu/3D acceptance нет. E0051 прежний visual smoke не повторяется как новый. Оба directchild reaped; все original selected files/16PK3 иruntime copies unchanged.
+
+V1 cleanup мог пропустить финальный report при ошибке identity query. ExactV1/plans/validation сохранены. V2 выполняет nestedcleanup, fallback через retainedPopenhandle без нового PID lookup, CloseHandle и честный failed receipt. Real ownbenignchild faultprobe подтвердил эту причинную границу; currentport run подтверждает ordinary V2 lifecycle. Abrupt supervisor/descendants job-watchdog, dumps, input/checkpoint automation ещё не реализованы. Вызывать launcher последовательно под mutex; общие команды в runtime-README, private rawlogs/resources никогда не добавлять вGit.
+
+Изменены только `.gitattributes`, независимый Python tooling и документы/evidence. Повторная production сборка не нужна; точный E0050fourmodule PASSbuild reused/hashchecked. Performance improvement не измерялся; process CPU/wall/memory не являются GAME tick cost. Игровая/visual/numerical/campaign acceptance остаётся отдельно.
+
+Следующий шаг NCR-010C: исследовать легитимный Steam discovery/clientenvironment для private original unchangedexe. При внешней login/client зависимости зафиксировать требуемое действие и перейти к NCR-011 — observed focus/keyboard/route/checkpoints порта; desktop/game cursor mismatch не скрывать. Затем fullTraining→us_intro. B4B2/D3/прочая серверная очередь сохранены.

@@ -1,0 +1,145 @@
+{
+  "status": "ACTUAL_VFS_CONFIG_BOUNDARY_PASS_NATIVE_LOCALIZATION_MISMATCH",
+  "native_private_searchpath": {
+    "bytes_x86": 20,
+    "offsets": {
+      "next": 0,
+      "pack": 4,
+      "dir": 8,
+      "localized": 12,
+      "language": 16
+    }
+  },
+  "port_private_searchpath": {
+    "bytes_x86": 12,
+    "missing": [
+      "localized",
+      "language"
+    ]
+  },
+  "native_insertion": "nonlocalized path pushes head; localized path inserts after existing leading nonlocalized run, preserving exact native single-head behavior",
+  "native_eligibility": "nonlocalized always eligible; localized eligible iff fs_ignoreLozalized integer is zero and node.language equals cl_language integer; no range clamp in this predicate",
+  "cl_language": {
+    "default": "0",
+    "flags": 33,
+    "owner": "49ec90 ->14bd624 before FS startup",
+    "port": "client registration only flags1, filesystem does not consume language"
+  },
+  "ignore_cvar": {
+    "name": "fs_ignoreLozalized",
+    "default": "0",
+    "flags": 544,
+    "spelling": "original misspelling is significant; do not silently replace with fs_ignoreLocalized"
+  },
+  "language_names": [
+    "english",
+    "french",
+    "german",
+    "italian",
+    "spanish",
+    "british",
+    "russian",
+    "polish",
+    "korean",
+    "taiwanese",
+    "japanese",
+    "chinese",
+    "thai",
+    "leet"
+  ],
+  "directory_format": "%s_%s",
+  "native_static_witnesses": [
+    {
+      "name": "native_write_path",
+      "start": "0x422180",
+      "end_exclusive": "0x4221d1",
+      "bytes": 81,
+      "sha256": "2fd3060f14fafc8fddf5c1e6adf71b257bc14ea05f23767106664bc8b75846c9",
+      "finding": "write path combines fs_homepath, nonlocalized fs_gamedir and filename",
+      "execution": "static instruction witness, not full function execution"
+    },
+    {
+      "name": "native_language_bootstrap",
+      "start": "0x425d40",
+      "end_exclusive": "0x425d9f",
+      "bytes": 95,
+      "sha256": "a8cefa83585ac6d3c6efa396fc2096ed97510eaa39d55e312a23568509aa9b72",
+      "finding": "CLI cl_language before language initialization49ec90 and FS_Startup425950",
+      "execution": "static instruction witness, not full function execution"
+    },
+    {
+      "name": "native_cl_language_owner",
+      "start": "0x49ec90",
+      "end_exclusive": "0x49ecb7",
+      "bytes": 39,
+      "sha256": "8baa6694ee6ce8026bea523ea1bcaefffaaae266a9b1a25dd3e716f301c9d294",
+      "finding": "cl_language default0 flags0x21; returned pointer stored14bd624",
+      "execution": "static instruction witness, not full function execution"
+    },
+    {
+      "name": "native_ignore_owner",
+      "start": "0x425a2a",
+      "end_exclusive": "0x425a4e",
+      "bytes": 36,
+      "sha256": "5b64a78c17fb376dc17e11efc782835cb008de25dc03037f77be5498f45e8948",
+      "finding": "literal fs_ignoreLozalized default0 flags0x220, pointer14dba84",
+      "execution": "static instruction witness, not full function execution"
+    },
+    {
+      "name": "native_directory_owner",
+      "start": "0x424e10",
+      "end_exclusive": "0x4250db",
+      "bytes": 715,
+      "sha256": "9e955322c180093386b8f71bec1c95d27f0867d57d2979a7170fa9251dda303d",
+      "finding": "localized directories game_language; nonlocalized alone sets write game; metadata and insertion precede pak loading",
+      "execution": "static instruction witness, not full function execution"
+    },
+    {
+      "name": "native_pak_locale_classification",
+      "start": "0x4249d1",
+      "end_exclusive": "0x424cb5",
+      "bytes": 740,
+      "sha256": "0c0e2def117bc2ea21609985eb3f423a533df63e21065d298ee6a956eea56ae4",
+      "finding": "localized_ recognition, temporary sort prefix, alpha language token and14-name match; not executed here",
+      "execution": "static instruction witness, not full function execution"
+    },
+    {
+      "name": "native_search_read_inline",
+      "start": "0x422844",
+      "end_exclusive": "0x422876",
+      "bytes": 50,
+      "sha256": "2d71f7de26af9dbc62ddbe75cc535e4a2c652a178053d3ec05c6759d0d325e9e",
+      "finding": "read search loop applies localized ignore/current-language eligibility before pack/directory lookup",
+      "execution": "static instruction witness, not full function execution"
+    }
+  ],
+  "actual_component": {
+    "vfs_groups": 14,
+    "native_groups": 18,
+    "plain_and_ASan": true,
+    "resource_reads": 3,
+    "original_archive_count": 16,
+    "empty_config_authoritative": true,
+    "legacy_unchanged": true,
+    "home_and_mod_config_writes": true,
+    "PK3_and_home_priority": "observed current production implementation, not whole original equivalence"
+  },
+  "counterexample": {
+    "authored_assets_only": true,
+    "archives": [
+      "localized_english_pak0.pk3",
+      "localized_french_pak0.pk3"
+    ],
+    "entry": "locale.cfg",
+    "port": "loads both as unclassified paths and reads French",
+    "native": "metadata classifies English0/French1; eligibility excludes French when current language0",
+    "not_full_native_mount_execution": true
+  },
+  "remaining": [
+    "connected native language/ignore initialization and mount metadata",
+    "native localized directory/PK3 sorting and read/list consumers",
+    "full Windows/early localization/graphics/startup/game acceptance"
+  ],
+  "original_resource_and_instruction_bytes_not_distributed": true,
+  "no_game_or_speed_claim": true
+}

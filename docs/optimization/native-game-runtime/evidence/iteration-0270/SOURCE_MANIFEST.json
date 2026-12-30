@@ -1,0 +1,26 @@
+{
+  "parent": "cd2a93643432260baed0503988a33e35beff77c9",
+  "source_before": "309861d91e1e74b68833bb7f932031704b1b6b2f",
+  "source_after": "ea39638f52369b85c7c5f29779266c3320204a0b",
+  "source_tree": "41badfe89e3bc38ccffea02574e91bb4fb4b9aa6",
+  "game_after": "bf7b8ab6fa5ec7e8d009151630a9a0c0db72e4b0",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "sha256": "15605c638bdca2ec463b7350f06e136b4aedeb4593c80bad2aceb1df17d6c07a",
+      "before_sha256": "2a706a8493b366c1fbba86df0cb996ce5609ae0d3c822ed4b836621ffbc6c86d"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "e1435beb304a6728ec77458b41260e157e358ed101e12095926ee648feb81afd",
+      "before_sha256": "5efb77170ad70dc0e912819e1fb0fcd5d8253a9d221eddce361bbd2da5dbbbc6"
+    }
+  ],
+  "patch": {
+    "path": "inline-child-event-release.patch",
+    "sha256": "a78c4638acbf3a106ae3f8d9569703ed88aa28b74e73bb06758bb7b0853b5c8e"
+  },
+  "shared_interface_changed": false,
+  "layout_changed": false
+}

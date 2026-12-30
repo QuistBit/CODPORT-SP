@@ -1,0 +1,91 @@
+{
+  "status": "PRIVATE_PHYSICAL_EVENT_ARCHIVE_PASS",
+  "prior_owner_proofs": [
+    {
+      "path": "../iteration-0272/PHYSICAL_EVENT_OWNER_CONTRACT.json",
+      "sha256": "ee20bef832420d5155032fae4a6b4113a3546b4ece3aae4409683833ee61b2d9"
+    },
+    {
+      "path": "../iteration-0271/MATCH_EVENT_OWNER_CONTRACT.json",
+      "sha256": "5c7476a9942191e50900e0884d491862a51dc73000066490b7542411a0c7bd03"
+    },
+    {
+      "path": "../iteration-0270/CHILD_EVENT_OWNER_CONTRACT.json",
+      "sha256": "bb925b25aa84ef02b1bde7c20bc295cc93b0d099265de9fcd940e7c673de2fea"
+    }
+  ],
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "f654b280f567385d8c9d71b6efd2000540ed0515dbd316e6c7188e8ce03d6a6e"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_waittillmatch.inc",
+      "sha256": "44c9b2c37707a7bc407614377ebcefc22034ac2967c193f18eefdf85647b8346"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "sha256": "15605c638bdca2ec463b7350f06e136b4aedeb4593c80bad2aceb1df17d6c07a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_time_root.inc",
+      "sha256": "2002ba0bb07fc994a4d0237093a9662934c69386c708729c4be37f4ac4f4eaf2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_queue_admission.inc",
+      "sha256": "e6bf6c6b2a7c473f04f4d7c74157b2e492bace37f474db3849c251d1cc21f3db"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_frame_storage.inc",
+      "sha256": "2aa8118687a48eca4a33b4103c124ab1f0408e99fb9ebd4132d985ab78ecb175"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.h",
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "physical_archive_test.c",
+      "sha256": "af1d54185301c2131d5c59467ea4397ea2f0baf95c75f2713135d7f5395b39a9"
+    },
+    {
+      "path": "physical_archive_baseline.c",
+      "sha256": "49fe874031b21494548bcd36c57610b3f1801f68a053af29233cf2dcff2978f2"
+    },
+    {
+      "path": "run_physical_archive.py",
+      "sha256": "5cdcbfdc9a66484902663cc029a2d91b883e76965ec9aeae15109fd5e8970f45"
+    }
+  ],
+  "selection": "Explicit private profile selection now distinguishes planned pre-bootstrap capability from active suspension authority. It requires fresh/no Task/no started/bootstrap/advancing/sequence/root/teardown state. Ordinary GAME/Session never select it. Actual scope uses existing r237_owner_current(stamp), whose required physical root never falls back to inline.",
+  "storage": "Existing archive time_root field is immutable ambient root for events from capture onward, including inline0; timed archives retain unchanged existing queue-row meaning. Pending Task row/root/insertion remain0; actual notify later creates a row in the same capture namespace. No added field, layout, dense filter/local copy, GC or ownership edge.",
+  "transaction": "Capture authenticates actual namespace before allocation. Released dispatcher/child callers retain original borrow/Frame/Task/map guards. Delivery checks captured root after real certificate callbacks before any binding/queue commit. Commit preserves the root seal; actual queued resume requires that captured root equals current dispatcher stamp and Task READY row root before fallible staged restore/dequeue.",
+  "actual_roles": "Real public configured-map/bootstrap/prepare Session allocates VM R243TimeRoot, authored map77/actor/certificates/source. Actual newborn and later dispatcher, parent return/death and same-parent-Task-slot new birth. Not GAME/ENGINE Actor/native heap proof. Native/controller effects outside the diagnostic role fail.",
+  "faults": "Each matching/simple profile has one archive capture OOM with actual parent borrow intact before ordinary terminal Session cleanup, and two restore OOMs with exact root/READY/Frame/queue/archive retained for same-open-Frame E0245 error-only retry. No global rollback. Later genuine Runtime rejects the actual retired prior root incarnation through the owner predicate; no forged root/Task/queue/counter.",
+  "before_fixture": "The retained baseline fixture/receipt predates production change and passed16Sessions. Candidate differs only by resetting independent fault counters before each Session; baseline excludes all fault scenarios. PROBE_SETUP records hashes/correction. No VM guard changed for this fixture correction.",
+  "layout_changed": false,
+  "public_ABI_changed": false,
+  "physical_event_archive_implemented": true,
+  "owned_Actor_cadence_prepared_qualified": false
+}

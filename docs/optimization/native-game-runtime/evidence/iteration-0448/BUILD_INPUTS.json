@@ -1,0 +1,180 @@
+{
+  "experiment": "E0450",
+  "source_head": "fe4f9aea789943d5568909e1da8a66705f267505",
+  "base": "E0449",
+  "source_set": "f927c56cef8583659a79f6912c889ff37794e2bebd8e9c599d0dafad920e7e77",
+  "exact_inputs": {
+    "src/game/g_cod1_player_lifetime.inc": {
+      "bytes": 20449,
+      "sha256": "af8409ce6f7ed2a5176b04f559cfea6f0c771c2591061e3811061429c7bbdee4"
+    },
+    "src/game/bg_pmove.c": {
+      "bytes": 137010,
+      "sha256": "03ae36bf64389fc7572446c7c794125c688995fbabf84c6b51f5077b5f67e3af"
+    },
+    "src/game/q_math.c": {
+      "bytes": 35421,
+      "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+    },
+    "src/game/bg_misc.c": {
+      "bytes": 118643,
+      "sha256": "6572197d86ea8904798206ac12f750ffc96c11138c94429e21a8cbaa9fcaf7f6"
+    },
+    "probe.c": {
+      "bytes": 4993,
+      "sha256": "b1ff2b50490c7e5e1e5b7e8954b2f66bdf1d45e461abe82a04df4efc21207e23"
+    },
+    "src/game/q_shared.h": {
+      "bytes": 53683,
+      "sha256": "5a3c406faa641f7649254f60355e55966f753b0813c9af3fe2ed83c7e43e9856"
+    },
+    "src/game/surfaceflags.h": {
+      "bytes": 5803,
+      "sha256": "aa5bb4e75ecfbc5a76cc40cc1521bcd4e74a469e6afdff9b902d2c5dafc49ebd"
+    },
+    "src/game/bg_public.h": {
+      "bytes": 53236,
+      "sha256": "c903f81d327429f03fcba619485f0b3db593a765aee37f2acc8139fb193150fe"
+    },
+    "src/game/bg_local.h": {
+      "bytes": 3362,
+      "sha256": "018743944f675a8bd966b0858cfab728822afb1e37270f10c41b747d079457d9"
+    },
+    "src/game/bg_cod1_stance.h": {
+      "bytes": 1598,
+      "sha256": "8ce8092e8cddaaedc0aada699223edcfa36df9554949920bb745143b538ff78f"
+    },
+    "src/game/bg_cod1_prone_pitch.h": {
+      "bytes": 2487,
+      "sha256": "0e151eb7716189cf146d04d7067b3032ea7c007714997c0ecd786087b051703d"
+    },
+    "src/game/bg_cod1_prone_pitch_math.h": {
+      "bytes": 3949,
+      "sha256": "af400d724fdf7afca4f5f85b0e9e5298bc55c79fceb5d14939551b71f299dc63"
+    },
+    "src/game/bg_cod1_lean.h": {
+      "bytes": 2934,
+      "sha256": "a8e5fe8cb73c5d651ed9731b4a5803d6cd85cf1ca0b2d4c4b8ddbd53540a1f70"
+    },
+    "src/game/bg_cod1_speed.h": {
+      "bytes": 4342,
+      "sha256": "2fb9b25b8262dfd9f06b3e50d7deb0d8e171596e59f5eaa13f493b683793585b"
+    },
+    "movement.inc": {
+      "bytes": 7806,
+      "sha256": "29fcd7e5212b56bd98810c922ca27d23dca819d9dbabfffb133b241b86cb5b1b"
+    },
+    "mode.inc": {
+      "bytes": 311,
+      "sha256": "1b5630e117d223f126f47723961e623051294bd0db905a9d1207c885e507ea10"
+    },
+    "bg_cod1_posture_state.h": {
+      "bytes": 3936,
+      "sha256": "57b2b8116a56e93b3a7a9e6e1515ec76a051d71c5fabec41c0fb9150399a5afc"
+    },
+    "src/game/bg_cod1_posture_tables.h": {
+      "bytes": 699,
+      "sha256": "3a0dc288ee5508dce5428d3c840156b9b079b60794bbbcdb1e0cc78bb60b2855"
+    },
+    "src/game/bg_cod1_stance_move.h": {
+      "bytes": 4043,
+      "sha256": "c6c828255196c4aee9b191ab989c1b920b0aa91fb52aff2dee96e97852e60f8d"
+    },
+    "linked.inc": {
+      "bytes": 3516,
+      "sha256": "214be46e3d952e98161c98e84bb6d339d8ffc2a5b333de14849b44c81a9275ee"
+    },
+    "bg_cod1_link_cmd.h": {
+      "bytes": 2411,
+      "sha256": "5b237766d77fe7095f62597693108172db05a2218272704ad16cf23d93e98ddc"
+    },
+    "bg_cod1_prone_turn.h": {
+      "bytes": 5377,
+      "sha256": "82ed09e682650037c2034f5d20b6e2f0667574ffdb7e4435886209bccf708f5d"
+    },
+    "add.inc": {
+      "bytes": 750,
+      "sha256": "6920248caf5a3582d398f7202b466bc41ac102e64d832f90dee2dad0dd28583d"
+    },
+    "cases.inc": {
+      "bytes": 2102,
+      "sha256": "5ec259804fd3473d9765c283881ca1614b0fedb8a2776dc66a3b7c1ebc1770dc"
+    }
+  },
+  "targets": {
+    "plain": {
+      "count": 52,
+      "system": 32,
+      "system_inputs": {
+        "bytes": 3445,
+        "sha256": "70213a26cccd6b5c5d133ccb0d16594b54a969dc24bc4a8ecb3e1b672dd0c0bf"
+      },
+      "executable": {
+        "bytes": 26112,
+        "sha256": "2683b5767651ff1b73464af70953bbc67213526707d19aac05207bcb76e1583c"
+      },
+      "compiler_output": {
+        "bytes": 9,
+        "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+      },
+      "observations": {
+        "bytes": 10793,
+        "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+      }
+    },
+    "cgame": {
+      "count": 52,
+      "system": 32,
+      "system_inputs": {
+        "bytes": 3445,
+        "sha256": "70213a26cccd6b5c5d133ccb0d16594b54a969dc24bc4a8ecb3e1b672dd0c0bf"
+      },
+      "executable": {
+        "bytes": 26112,
+        "sha256": "da0a00cf898cf53fe107ea8a654ed562a9b4f629609b51ceec7b9352afb73a7a"
+      },
+      "compiler_output": {
+        "bytes": 9,
+        "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+      },
+      "observations": {
+        "bytes": 10793,
+        "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+      }
+    },
+    "asan": {
+      "count": 52,
+      "system": 32,
+      "system_inputs": {
+        "bytes": 3445,
+        "sha256": "70213a26cccd6b5c5d133ccb0d16594b54a969dc24bc4a8ecb3e1b672dd0c0bf"
+      },
+      "executable": {
+        "bytes": 61952,
+        "sha256": "bf892f989f2d75d12c71d9ccbe93007c12ede21da8b5323424279f32bfeafd52"
+      },
+      "compiler_output": {
+        "bytes": 9,
+        "sha256": "9f73cecd76282fe963195d12aaa18f9b3843aac97d78f6559f7bedc0e5147626"
+      },
+      "observations": {
+        "bytes": 10793,
+        "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+      }
+    }
+  },
+  "drivers_lf": {
+    "iteration-0442/original.py": {
+      "bytes": 9173,
+      "sha256": "d771aa8d72f2d66c3ee148992ddefb33ab0b6a40ee84269c8d2ba1eba34b0af5"
+    },
+    "iteration-0442/coupled.py": {
+      "bytes": 2484,
+      "sha256": "98e81d52cfd3e7aeeae2bf9f9a6389bd1d654eacd49f5e9ea7283b57ab5dc8e3"
+    },
+    "iteration-0441/original.py": {
+      "bytes": 11832,
+      "sha256": "863485155e2b793d057062bad57762f5a7a9b9a6ead0d034c48831ca7c0307b3"
+    }
+  }
+}

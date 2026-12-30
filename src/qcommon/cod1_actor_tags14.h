@@ -11,18 +11,70 @@ typedef struct {unsigned count;c1mrResource_t part[8];cv14Skeleton bind[8];char 
 typedef struct {unsigned bones;cv14Transform model[128];} c1at14Frame_t;
 static int C1AT14_Valid(const cv14Transform*t){double n=0;unsigned k;for(k=0;k<3;k++)if(!(t->p[k]>=-1000000&&t->p[k]<=1000000))return 0;for(k=0;k<4;k++){if(!(t->q[k]>=-1.001f&&t->q[k]<=1.001f))return 0;n+=(double)t->q[k]*t->q[k];}return n>=.999&&n<=1.001;}
 static void C1AT14_Free(c1at14Resource_t*r){if(r){C1AW14_Free(r->body);free(r);}}
-static C1AB14_NOINLINE int C1AT14_CreateInner(const c1at14Input_t*in,unsigned count,c1at14Resource_t**out){c1at14Resource_t*r;c1dtModelInput_t inputs[8];unsigned i,j;
- if(!in||!out||*out||!count||count>8||C1AB14_Overlap(in,count*sizeof(*in),out,sizeof(*out)))return 0;
- for(i=0;i<count;i++)if(!in[i].model||!in[i].parts||!in[i].modelBytes||!in[i].partsBytes||in[i].modelBytes>16u*1024*1024||in[i].partsBytes>16u*1024*1024||C1AB14_Overlap(out,sizeof(*out),in[i].model,in[i].modelBytes)||C1AB14_Overlap(out,sizeof(*out),in[i].parts,in[i].partsBytes))return 0;
+/* Borrowed only for one synchronous build. Each row, when present, came
+ * from one previously accepted model. Tags and global bone numbers belong
+ * to the new assembly, not to the borrowed part. The new owner retains no
+ * pointers to the registration or the bytes used to create it. */
+typedef struct {
+ const c1mrResource_t *model;
+ const cv14Skeleton *bind;
+ const c1aw14Skeleton_t *raw;
+} c1at14RegisteredPart_t;
+
+static int C1AT14_PartInputs(const c1at14Input_t *in,unsigned count,
+ const c1at14RegisteredPart_t *parts,const void *out,size_t bytes){
+ unsigned i;
+ if(!in||!out||!count||count>8||C1AB14_Overlap(in,count*sizeof(*in),out,bytes)||
+    (parts&&C1AB14_Overlap(parts,count*sizeof(*parts),out,bytes)))return 0;
+ for(i=0;i<count;i++){
+  const c1at14RegisteredPart_t *p=parts?parts+i:NULL;
+  if(p&&(p->model||p->bind||p->raw)){
+   if(!p->model||!p->bind||!p->raw||in[i].model||in[i].parts||in[i].modelBytes||in[i].partsBytes||
+      C1AB14_Overlap(out,bytes,p->model,sizeof(*p->model))||
+      C1AB14_Overlap(out,bytes,p->bind,sizeof(*p->bind))||
+      C1AB14_Overlap(out,bytes,p->raw,sizeof(*p->raw))||
+      p->raw->magic!=C1AW14_MAGIC||!p->raw->source.boneCount||p->raw->source.boneCount>=128||
+      p->raw->source.boneCount!=p->model->skeleton.boneCount||
+      p->bind->n!=(int)p->raw->source.boneCount||
+      !C1DT_String(in[i].modelName)||!C1DT_String(in[i].partsName)||
+      strcmp(in[i].modelName,p->model->modelName)||strcmp(in[i].partsName,p->model->partsName))return 0;
+  }else if(!in[i].model||!in[i].parts||!in[i].modelBytes||!in[i].partsBytes||
+      in[i].modelBytes>16u*1024*1024||in[i].partsBytes>16u*1024*1024||
+      C1AB14_Overlap(out,bytes,in[i].model,in[i].modelBytes)||
+      C1AB14_Overlap(out,bytes,in[i].parts,in[i].partsBytes))return 0;
+ }
+ return 1;
+}
+static int C1AT14_LoadRaw(const c1at14Input_t *in,const c1at14RegisteredPart_t *parts,
+ unsigned i,c1aw14Skeleton_t **out){
+ if(!parts||!parts[i].model)return C1AW14_Decode(in[i].parts,in[i].partsBytes,out);
+ if(*out)return 0;
+ *out=malloc(sizeof(**out));
+ if(!*out)return 0;
+ **out=*parts[i].raw;
+ return 1;
+}
+static C1AB14_NOINLINE int C1AT14_CreateInner(const c1at14Input_t*in,unsigned count,
+ const c1at14RegisteredPart_t *parts,c1at14Resource_t**out){
+ c1at14Resource_t*r;c1dtModelInput_t inputs[8];unsigned i,j;
+ if(!out||*out||!C1AT14_PartInputs(in,count,parts,out,sizeof(*out)))return 0;
  r=(c1at14Resource_t*)calloc(1,sizeof(*r));if(!r)return 0;r->count=count;
  for(i=0;i<count;i++){
-  if(!C1MR_DecodeResource(in[i].modelName,in[i].model,in[i].modelBytes,in[i].partsName,in[i].parts,in[i].partsBytes,r->part+i)||!CV14_Parts(in[i].parts,in[i].partsBytes,r->bind+i)||(in[i].tag&&!C1DT_String(in[i].tag)))goto bad;
+  if(in[i].tag&&!C1DT_String(in[i].tag))goto bad;
+  if(parts&&parts[i].model){
+   r->part[i]=*parts[i].model;
+   r->bind[i]=*parts[i].bind;
+  }else if(!C1MR_DecodeResource(in[i].modelName,in[i].model,in[i].modelBytes,in[i].partsName,
+      in[i].parts,in[i].partsBytes,r->part+i)||!CV14_Parts(in[i].parts,in[i].partsBytes,r->bind+i))goto bad;
   if(in[i].tag)strcpy(r->tag[i],in[i].tag);
-  for(j=0;j<r->part[i].skeleton.boneCount;j++)if(!C1AT14_Valid(&r->bind[i].local[j])||strcmp(r->bind[i].name[j],r->part[i].skeleton.boneName[j]))goto bad;
+  for(j=0;j<r->part[i].skeleton.boneCount;j++)if(!C1AT14_Valid(&r->bind[i].local[j])||
+     strcmp(r->bind[i].name[j],r->part[i].skeleton.boneName[j]))goto bad;
   inputs[i].resource=r->part+i;inputs[i].tagName=r->tag[i];
  }
- if(!C1AW14_Decode(in[0].parts,in[0].partsBytes,&r->body)||C1DT_Build(inputs,count,&r->topology)!=C1DT_OK||r->topology.missingTagInputMask||r->topology.unmeldedRootInputMask)goto bad;
- *out=r;return 1;bad:C1AT14_Free(r);return 0;
+ if(!C1AT14_LoadRaw(in,parts,0,&r->body)||C1DT_Build(inputs,count,&r->topology)!=C1DT_OK||
+    r->topology.missingTagInputMask||r->topology.unmeldedRootInputMask)goto bad;
+ *out=r;return 1;
+bad:C1AT14_Free(r);return 0;
 }
 static int C1AT14_Bone(const c1at14Resource_t*r,unsigned i,cv14Transform*world,unsigned char*state){const c1dtBone_t*b;cv14Transform t;
  if(i>=r->topology.boneCount||state[i]==1)return 0;if(state[i]==2)return 1;state[i]=1;b=r->topology.bones+i;
@@ -72,7 +124,13 @@ static C1AB14_NOINLINE int C1AT14_MatrixAnglesInner(const float m[16],float out[
 #define C1AT14_ENV_BEGIN
 #define C1AT14_ENV_END
 #endif
-static int C1AT14_Create(const c1at14Input_t*in,unsigned count,c1at14Resource_t**out){int ok;C1AT14_ENV_BEGIN ok=C1AT14_CreateInner(in,count,out);C1AT14_ENV_END return ok;}
+static int C1AT14_CreateRegistered(const c1at14Input_t*in,unsigned count,
+ const c1at14RegisteredPart_t *parts,c1at14Resource_t**out){
+ int ok;C1AT14_ENV_BEGIN ok=C1AT14_CreateInner(in,count,parts,out);C1AT14_ENV_END return ok;
+}
+static int C1AT14_Create(const c1at14Input_t*in,unsigned count,c1at14Resource_t**out){
+ return C1AT14_CreateRegistered(in,count,NULL,out);
+}
 static int C1AT14_Build(const c1at14Resource_t*r,const c1aw14Pose_t*body,c1at14Frame_t*out){int ok;C1AT14_ENV_BEGIN ok=C1AT14_BuildInner(r,body,out);C1AT14_ENV_END return ok;}
 static int C1AT14_MatrixAngles(const float m[16],float out[3]){int ok;C1AT14_ENV_BEGIN ok=C1AT14_MatrixAnglesInner(m,out);C1AT14_ENV_END return ok;}
 #undef C1AT14_ENV_BEGIN

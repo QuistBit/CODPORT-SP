@@ -1,0 +1,156 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+    "name": "r243_spawn_initial",
+    "group": "VM",
+    "actor": "(self && self->kind == V_ENTITY ? (int)self->entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": " owned_self=*self;if(argc)memcpy(owned_args,args,(size_t)argc*sizeof(*args));",
+        "before": "C1PERF_WORK(\"thread_start_args\",argc);"
+      },
+      {
+        "anchor": " child->initial_thread_result=NULL;",
+        "before": "C1PERF_WORK(\"thread_child_run\",1);"
+      },
+      {
+        "hot": true,
+        "anchor": "ran=1;ok=run_selected_task(r,child,r->execution_budget);",
+        "before": "\n{\nconst GscProgram *abG=r->program;\nint abI=fn;\nconst Func *abF=abG&&abG->funcs&&abI>=0&&abI<abG->func_count?abG->funcs+abI:NULL;\nconst char *abM=abF&&abG->modules&&abF->module>=0&&abF->module<abG->module_count?abG->modules[abF->module]:\"\";\nif(!strcmp(abM,\"animscripts/run\")&&(!strcmp(abF->name,\"updaterunweights\")||!strcmp(abF->name,\"UpdateRunWeights\"))){C1PERF_WORK(\"gs_child_weights\",1);}else\nif(!strcmp(abM,\"animscripts/shared\")&&(!strcmp(abF->name,\"donotetracksforever\")||!strcmp(abF->name,\"DoNoteTracksForever\"))){C1PERF_WORK(\"gs_child_notes\",1);}else\nif(!strcmp(abM,\"animscripts/face\")){C1PERF_WORK(\"gs_child_face\",1);}else\n{C1PERF_WORK(\"gs_child_other\",1);}\n}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_endon.inc",
+    "name": "endon_cancel_source",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    for(n=0;n<r->task_count;n++) {",
+        "before": "C1PERF_WORK(\"endon_cancel_span\",r->task_count);"
+      },
+      {
+        "anchor": "            task_retire_context(r,task);",
+        "after": "C1PERF_WORK(\"endon_cancelled\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r232_actor_animations.inc",
+    "name": "session_actor_animation_invoke",
+    "group": "VM",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_immediate_host.inc",
+    "name": "ActorImmediateInvoke",
+    "group": "Actor",
+    "actor": "(input ? (int)input->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_placed_init.inc",
+    "name": "ActorMapReceiverSelected",
+    "group": "Actor",
+    "actor": "(input ? (int)input->slot : -1)",
+    "metrics": [
+      {
+        "anchor": "  out->peer=peer;out->look=look;out->loco=loco;out->face=face;out->scripted=scripted;out->now=now;",
+        "after": "{ const uint64_t c1Key[] = { owner.epoch, owner.slot, owner.generation, lease.serial, now, runtime, generation, revision, pose, peer, look, loco, face, scripted, q ? 1 : 0, q ? (unsigned)q->method : 0 }; C1PERF_QUERY(\"command_receiver\",(int)owner.slot,c1Key,sizeof(c1Key)); }"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_frame.inc",
+    "name": "G_Cod1ActorFaceFrameBegin",
+    "group": "Actor",
+    "actor": "(input ? (int)input->slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_frame.inc",
+    "name": "G_Cod1ActorFaceFrameStep",
+    "group": "Actor",
+    "actor": "(input ? (int)input->slot : -1)",
+    "metrics": [
+      {
+        "anchor": "  if(ok)*resume=next.done?0:1;",
+        "before": "C1PERF_WORK(\"face_native_steps\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_frame.inc",
+    "name": "G_Cod1ActorFaceFrameDrain",
+    "group": "Actor",
+    "actor": "(input ? (int)input->slot : -1)",
+    "metrics": [
+      {
+        "anchor": "  accepted=deliver(ctx,&packet);",
+        "before": "C1PERF_BEGIN(\"Actor\",\"face_note_callback\",(int)input->slot);",
+        "after": "C1PERF_END();"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_placed_init.inc",
+    "name": "ActorMapCommandOwned",
+    "group": "Actor",
+    "actor": "(m ? (int)m->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_placed_init.inc",
+    "name": "ActorMapFaceCommand",
+    "group": "Actor",
+    "actor": "(m ? (int)m->lease.entity.slot : -1)",
+    "metrics": [
+      {
+        "anchor": "  m->triggerPose=&prior;",
+        "after": "C1PERF_WORK(\"face_borrowed_pose\",1);"
+      },
+      {
+        "anchor": " live=m->current(m->ctx)==1;",
+        "before": "C1PERF_BEGIN(\"Actor\",\"face_owner_callback\",(int)m->lease.entity.slot);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": " ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;",
+        "before": "C1PERF_WORK(\"face_changes\",edit.tx.count);"
+      },
+      {
+        "anchor": " G_Printf(\"[map face] tick=%d slot=%u ordinal=%u name=%s\\n\",level.time,r->lease.entity.slot,edit.target,edit.name);",
+        "before": "C1PERF_BEGIN(\"Actor\",\"face_console\",(int)m->lease.entity.slot);",
+        "after": "C1PERF_END();"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_map_route.inc",
+    "name": "ActorMapBlendCommand",
+    "group": "Actor",
+    "actor": "(m ? (int)m->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_immediate_host.inc",
+    "name": "ActorMapPathFields",
+    "group": "Actor",
+    "actor": "(m ? (int)m->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_placed_init.inc",
+    "name": "ActorMapInitialWrite",
+    "group": "Actor",
+    "actor": "(m ? (int)m->lease.entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_frame.inc",
+    "name": "ActorFaceStageOwned",
+    "group": "Actor",
+    "actor": "(q ? (int)q->entity.slot : -1)"
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_face_frame.inc",
+    "name": "ActorXAnimRunFrame",
+    "group": "Actor",
+    "actor": "(c ? (int)c->lease.entity.slot : -1)"
+  }
+]

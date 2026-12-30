@@ -26,16 +26,24 @@ int gsc_construct_bsp_entity(GscRuntime*r,const GscPreparedEntityEntry*q,const G
  if(!r||!r->bsp_construction_only)return 0;
  return prepare_entity_entry_phase(r,q,h,out,e,n,2);
 }
-int gsc_bsp_fields_current(const GscRuntime*r,const GscPreparedEntityEntry*q){uint32_t i;int n,found,count=0;
+static int bsp_initial_value_same(const Value *a,const Value *b){
+ if(a->kind!=b->kind)return 0;
+ if(a->kind==V_STRING)return !strcmp(a->str,b->str);
+ return a->kind==V_NUMBER&&a->integer==b->integer&&a->integer_exact==b->integer_exact&&
+   (!a->integer||a->integer_value==b->integer_value)&&!memcmp(&a->number,&b->number,sizeof(a->number));
+}
+int gsc_bsp_fields_current(const GscRuntime*r,const GscPreparedEntityEntry*q){uint32_t i,j;int n,found,count=0;
  if(!r||(!r->bsp_construction_only&&!r->bsp_promoted)||!q||q->field_count>GSC_ENTITY_INITIAL_FIELDS_MAX)return 0;
- for(i=0;i<q->field_count;i++)if(!memchr(q->fields[i].name,0,sizeof(q->fields[i].name))||!memchr(q->fields[i].string,0,sizeof(q->fields[i].string)))return 0;
  for(n=0;n<r->state_field_capacity;n++)if(r->state_fields[n].used&&r->state_fields[n].owner_kind==V_ENTITY&&
    state_ref_equal(&r->state_fields[n].owner,&q->entry.entity))count++;
  if(count!=(int)q->field_count)return 0;
  for(i=0;i<q->field_count;i++){
+  Value expected;
+  if(!prepared_field_value(&q->fields[i],&expected))return 0;
+  for(j=0;j<i;j++)if(control_field_equal(q->fields[j].name,q->fields[i].name))return 0;
   found=0;for(n=0;n<r->state_field_capacity;n++){const StateField*f=&r->state_fields[n];
    if(f->used&&f->owner_kind==V_ENTITY&&state_ref_equal(&f->owner,&q->entry.entity)&&
-      !strcmp(f->name,q->fields[i].name)&&f->value.kind==V_STRING&&!strcmp(f->value.str,q->fields[i].string))found++;}
+      !strcmp(f->name,q->fields[i].name)&&bsp_initial_value_same(&f->value,&expected))found++;}
   if(found!=1)return 0;
  }return 1;
 }

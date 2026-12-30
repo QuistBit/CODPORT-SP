@@ -1,0 +1,188 @@
+{
+  "src/game/g_main.c": {
+    "candidate": {
+      "bytes": 89213,
+      "sha256": "ef6eaff54a43ae0003c434fae5346d4ef023e6e5100e143570f8c58d7ded5623"
+    },
+    "control": {
+      "bytes": 89168,
+      "sha256": "65caad7eb4c1fdfa87eb6b9f423e36c6c05542e61b642b53b41ca260dc76419d"
+    },
+    "edits": [
+      [
+        58,
+        58,
+        "",
+        "#define A40_MAIN_UNIT 1\n"
+      ],
+      [
+        59,
+        60,
+        "",
+        "#undef A40_MAIN_UNIT\n"
+      ]
+    ]
+  },
+  "src/game/gsc_host/g_cod1_anim_profile31.inc": {
+    "candidate": {
+      "bytes": 4702,
+      "sha256": "a6cb9f0a69237713a3c7f73de7c253e85ed721b37be4adbb8553db93f5117d18"
+    },
+    "control": {
+      "bytes": 3242,
+      "sha256": "7e15c27ab6ce6176c67b559e721a581cf7dfe2c08c03476376bcecd66cd58d1c"
+    },
+    "edits": [
+      [
+        18,
+        18,
+        "",
+        "/* A40 opt-in only. One ledger per producer, same GAME thread. */\r\nstatic struct {unsigned begun,done,rows,hash,bad;} a40;\r\nstatic void A40Row(unsigned stage,int first,int last,unsigned calls,uint64_t sum){\r\n unsigned h=a40.hash;\r\n if(!++a40.rows)a40.bad=1;\r\n h=(h^stage)*16777619u;\r\n h=(h^(unsigned)first)*16777619u;\r\n h=(h^(unsigned)last)*16777619u;\r\n h=(h^calls)*16777619u;\r\n h=(h^(unsigned)sum)*16777619u;\r\n a40.hash=(h^(unsigned)(sum>>32))*16777619u;\r\n}\r\nstatic void A40Receipt(unsigned lane,uint64_t epoch,unsigned before){\r\n if(a40.begun||a40.bad||a40.rows)\r\n  G_Printf(\"[A40] E %u %llu %u %u %u %u %u %u\\n\",lane,(unsigned long long)epoch,\r\n    before,a40.rows,a40.begun,a40.done,a40.bad,a40.hash);\r\n memset(&a40,0,sizeof(a40));\r\n}\r\n"
+      ],
+      [
+        23,
+        41,
+        "   memset(actorProfile31,0,sizeof(actorProfile31));\r\n",
+        "   {if(actorProfileKnown31)a40.bad=1;memset(actorProfile31,0,sizeof(actorProfile31));}\r\n"
+      ],
+      [
+        29,
+        47,
+        " if(!actorProfileEnabled31||!actorProfileHz31||!QueryPerformanceCounter(&q)||q.QuadPart<=0)return 0;\r\n",
+        " if(!actorProfileEnabled31)return 0;\r\n if(!actorProfileHz31||!QueryPerformanceCounter(&q)||q.QuadPart<=0){a40.bad=1;return 0;}\r\n"
+      ],
+      [
+        31,
+        50,
+        "",
+        "}\r\nstatic void A40Print(unsigned stage,const c1ap31Window *w){\r\n static const char *names[C1AP33_STAGES]={\"controller\",\"pose\",\"publish\",\"discard_pose\",\"prior_pose\",\"motion\",\"ladder_up\",\"ladder_down\",\"sweep\",\"floor\",\"ladder_trace\",\r\n  \"course_begin\",\"course_step\",\"course_drain\",\"course_sample\",\"course_bucket\",\"course_note\",\"locomotion_kernel\"};\r\n A40Row(stage,w->first,w->last,w->calls,w->sum);\r\n G_Printf(\"[OPT_ANIM] stage=%s epoch=%llu first=%d last=%d hz=%llu calls=%u failed=%u actors=%u ladder_actors=%u sum_ticks=%llu max_tick_ticks=%llu max_call_ticks=%llu iterations=%llu max_iter=%u max_nodes=%u max_leaves=%u ladder_mask=%u\\n\",\r\n   names[stage],(unsigned long long)w->epoch,w->first,w->last,(unsigned long long)actorProfileHz31,\r\n   w->calls,w->failures,w->actors,w->ladderActors,(unsigned long long)w->sum,\r\n   (unsigned long long)w->maxTick,(unsigned long long)w->maxCall,(unsigned long long)w->iterations,\r\n   w->maxIterations,w->maxNodes,w->maxLeaves,w->ladderMask);\r\n"
+      ],
+      [
+        34,
+        63,
+        " static const char *names[C1AP33_STAGES]={\"controller\",\"pose\",\"publish\",\"discard_pose\",\"prior_pose\",\"motion\",\"ladder_up\",\"ladder_down\",\"sweep\",\"floor\",\"ladder_trace\",\r\n  \"course_begin\",\"course_step\",\"course_drain\",\"course_sample\",\"course_bucket\",\"course_note\",\"locomotion_kernel\"};\r\n",
+        ""
+      ],
+      [
+        37,
+        64,
+        "",
+        " if(!++a40.begun)a40.bad=1;\r\n"
+      ],
+      [
+        38,
+        66,
+        "",
+        " if(now<0||!epoch||(actorProfile31[stage].calls&&\r\n    (actorProfile31[stage].epoch!=epoch||now<actorProfile31[stage].last)))a40.bad=1;\r\n if(!++a40.done)a40.bad=1;\r\n"
+      ],
+      [
+        39,
+        70,
+        "  G_Printf(\"[OPT_ANIM] stage=%s epoch=%llu first=%d last=%d hz=%llu calls=%u failed=%u actors=%u ladder_actors=%u sum_ticks=%llu max_tick_ticks=%llu max_call_ticks=%llu iterations=%llu max_iter=%u max_nodes=%u max_leaves=%u ladder_mask=%u\\n\",\r\n   names[stage],(unsigned long long)complete.epoch,complete.first,complete.last,(unsigned long long)actorProfileHz31,\r\n   complete.calls,complete.failures,complete.actors,complete.ladderActors,(unsigned long long)complete.sum,\r\n   (unsigned long long)complete.maxTick,(unsigned long long)complete.maxCall,(unsigned long long)complete.iterations,\r\n   complete.maxIterations,complete.maxNodes,complete.maxLeaves,complete.ladderMask);\r\n",
+        "  A40Print(stage,&complete);\r\n}\r\nextern void A40Main(void);\r\nextern void A40Host(void);\r\nstatic void A40Close(void){\r\n unsigned i,before=a40.rows;\r\n A40Main();A40Host();\r\n for(i=0;i<C1AP33_STAGES;i++)if(actorProfile31[i].calls)A40Print(i,actorProfile31+i);\r\n A40Receipt(2,actorProfileEpoch31,before);\r\n memset(actorProfile31,0,sizeof(actorProfile31));\r\n actorProfileKnown31=actorProfileEnabled31=0;\r\n actorProfileEpoch31=actorProfileHz31=0;\r\n"
+      ]
+    ]
+  },
+  "src/game/gsc_host/g_cod1_entity_host.c": {
+    "candidate": {
+      "bytes": 133508,
+      "sha256": "12b4d27520497f8c492a46b0d2971a7aa2d3b5fe36244321faf951b907c3ebf1"
+    },
+    "control": {
+      "bytes": 132010,
+      "sha256": "18074d789e9875059611a60fc8deb03baaf27c7cda1776fa9c05d5630bb51412"
+    },
+    "edits": [
+      [
+        81,
+        81,
+        "",
+        "/* Observed v29 projections only. Keep the 190 words private to this module. */\nenum {A38_CAP=1024,A38_WORDS=197};\ntypedef struct {unsigned x[A38_WORDS];} A38Row;\nstatic struct {unsigned n,bad,hash[2048];A38Row rows[A38_CAP];} a38;\nstatic void A38Visit(const unsigned*x,const unsigned*w){\n unsigned i,h=A28Mix(A28Mix(x[0],x[1]),x[2])&2047u;\n for(i=0;i<2048;i++,h=(h+1)&2047u){\n  unsigned *p;\n  if(!a38.hash[h]){\n   if(a38.n>=A38_CAP){a38.bad=1;return;}\n   p=a38.rows[a38.n++].x;a38.hash[h]=a38.n;\n   memcpy(p,x,6*sizeof(unsigned));p[6]=1;\n   memcpy(p+7,w,190*sizeof(unsigned));return;\n  }\n  p=a38.rows[a38.hash[h]-1].x;\n  if(p[0]!=x[0]||p[1]!=x[1]||p[2]!=x[2])continue;\n  if(memcmp(p+3,x+3,3*sizeof(unsigned))||memcmp(p+7,w,190*sizeof(unsigned))||p[6]==~0u)a38.bad=1;\n  else p[6]++;\n  return;\n }\n a38.bad=1;\n}\nstatic void A38Flush(void){\n unsigned i,j,part,h=2166136261u;char b[512];\n A28PRINT(\"[A38\" A28SIDE \"] B %u %u\\n\",a28.hi,a28.lo);\n for(i=0;i<a38.n;i++){\n  const unsigned*p=a38.rows[i].x;\n  for(j=0;j<A38_WORDS;j++)h=A28Mix(h,p[j]);\n  for(part=0;part<4;part++){\n   int n=0;b[0]=0;\n   for(j=0;j<7+(part==3?46u:48u);j++){\n    unsigned word=p[j<7?j:48*part+j];\n    int k=snprintf(b+n,sizeof(b)-n,\" %x\",word);\n    if(k<=0||(size_t)k>=sizeof(b)-n){a38.bad=1;break;}\n    n+=k;\n   }\n   A28PRINT(\"[A38\" A28SIDE \"] R %u %u%s\\n\",i+1,part,b);\n  }\n }\n A28PRINT(\"[A38\" A28SIDE \"] E %u %u %u %u %u\\n\",a28.hi,a28.lo,a38.n,a38.bad,h);\n memset(&a38,0,sizeof(a38));\n}\n"
+      ],
+      [
+        84,
+        126,
+        "",
+        " A38Flush();\n"
+      ],
+      [
+        115,
+        158,
+        "",
+        " A38Visit(x,w);\n"
+      ],
+      [
+        782,
+        826,
+        "",
+        "A40Close();\n"
+      ]
+    ]
+  },
+  "src/game/gsc_host/g_cod1_frame_profile35.h": {
+    "candidate": {
+      "bytes": 4865,
+      "sha256": "3fa2e11f65877c0688a90c728ecb4565422ee9b58c83d36fae61188e835dc850"
+    },
+    "control": {
+      "bytes": 3707,
+      "sha256": "5a6075478cf18419d3442e2e0ea606325f0199c8ea08544c30ca54ec7174c86a"
+    },
+    "edits": [
+      [
+        26,
+        26,
+        "",
+        "/* A40 opt-in only. One ledger per producer, same GAME thread. */\r\nstatic struct {unsigned begun,done,rows,hash,bad;} a40;\r\nstatic void A40Row(unsigned stage,int first,int last,unsigned calls,uint64_t sum){\r\n unsigned h=a40.hash;\r\n if(!++a40.rows)a40.bad=1;\r\n h=(h^stage)*16777619u;\r\n h=(h^(unsigned)first)*16777619u;\r\n h=(h^(unsigned)last)*16777619u;\r\n h=(h^calls)*16777619u;\r\n h=(h^(unsigned)sum)*16777619u;\r\n a40.hash=(h^(unsigned)(sum>>32))*16777619u;\r\n}\r\nstatic void A40Receipt(unsigned lane,uint64_t epoch,unsigned before){\r\n if(a40.begun||a40.bad||a40.rows)\r\n  G_Printf(\"[A40] E %u %llu %u %u %u %u %u %u\\n\",lane,(unsigned long long)epoch,\r\n    before,a40.rows,a40.begun,a40.done,a40.bad,a40.hash);\r\n memset(&a40,0,sizeof(a40));\r\n}\r\n"
+      ],
+      [
+        31,
+        49,
+        "",
+        "  A40Row(i,c1fp35.first,c1fp35.last,s->calls,s->sum);\r\n"
+      ],
+      [
+        42,
+        61,
+        "",
+        "   if(c1fp35.known)a40.bad=1;\r\n"
+      ],
+      [
+        53,
+        73,
+        "",
+        " if(!++a40.begun)a40.bad=1;\r\n"
+      ],
+      [
+        62,
+        83,
+        "",
+        " if(!++a40.done)a40.bad=1;\r\n"
+      ],
+      [
+        66,
+        88,
+        "",
+        "}\r\n#ifdef A40_MAIN_UNIT\r\nvoid A40Main(void){\r\n#else\r\nvoid A40Host(void){\r\n#endif\r\n unsigned before=a40.rows;\r\n C1FP35_Flush();\r\n#ifdef A40_MAIN_UNIT\r\n A40Receipt(0,c1fp35.epoch,before);\r\n#else\r\n A40Receipt(1,c1fp35.epoch,before);\r\n#endif\r\n memset(&c1fp35,0,sizeof(c1fp35));\r\n"
+      ]
+    ]
+  },
+  "src/game/gsc_host/g_cod1_phase_profile46.h": {
+    "candidate": {
+      "bytes": 842,
+      "sha256": "dbdcce08c448af9ba0f2d8b0d0009fa67de589bf2d9ec3bfb3d4338e9f995dfe"
+    },
+    "control": {
+      "bytes": 813,
+      "sha256": "f6cb6bb83c044bc05d1a8edf71c006517045dbf648f9130604d467d921a4c456"
+    },
+    "edits": [
+      [
+        14,
+        14,
+        "",
+        " else if(t.start)a40.bad=1;\r\n"
+      ]
+    ]
+  }
+}

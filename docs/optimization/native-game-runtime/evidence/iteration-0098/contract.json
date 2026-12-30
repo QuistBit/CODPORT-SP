@@ -1,0 +1,57 @@
+{
+  "experiment": "E0100",
+  "iteration": 98,
+  "source_parent": "9fef5a1aa98fd761f96a37ec5ec9a65136132304",
+  "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
+  "production_changed": false,
+  "original_registered_method": {
+    "GAME": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "registered_method": {
+      "name_va": "0x20090784",
+      "row": "0x2008aa28",
+      "handler": "0x20037410",
+      "row_stride": 8
+    },
+    "scope": "New exact registered method caller; reused original ENGINE101 numerical witnesses are not rerun."
+  },
+  "original_caller_path": [
+    "20037410",
+    "20037260",
+    "20036C00",
+    "20044860",
+    "syscall101"
+  ],
+  "native_calls_unique": 8,
+  "native_calls_executions_per_mode": 8,
+  "vm_arguments": "Authored2..5 parameters, same-tree encoded target2044/stop2040; defaults weight1/blend0.2/rate1, explicit zero/.75 weight and .125blend/rate2",
+  "original_outcome": "Actual registered GAME method emits exactly one101 call, no step/reconcile syscalls; actor/entity/authored tree bytes and host/cache stamps unchanged at this boundary. ENGINE101 is an authored returning-zero leaf, so this is not proof of its transitive writes or full frame order. Existing ENGINE numerical witnesses reused.",
+  "actual_call_site": {
+    "source": "animscripts/look.gsc",
+    "archive": "pak5.pk3",
+    "line": 373,
+    "method": "SetAnimKnobAll",
+    "target": 2044,
+    "target_name": "stand_alertB_look_left_90",
+    "stop": 2040,
+    "stop_name": "look_left",
+    "original_GSC_changed": false
+  },
+  "port_core_refusal": {
+    "source": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "line": 472,
+    "predicate": "ActorFaceClockSelected(lease.actorIndex) && stage.tick != now"
+  },
+  "component_outcome": "Actual typed Invoke/Core rejects950->1000 before mutation; same-tree current950 accepted across native ordinary/nonordinary and compatibility modes. Actual pure mutator on discarded clone changes target goals while tick remains950. Real original42base+5face resource bank/zero-interval metadata; controller/classifier/closure services retain declared fixture boundaries.",
+  "not_proven": [
+    "Real busy Session mutation ownership before actor frame",
+    "Full actual general-clock resource/controller classification and callback cancellation over selected scripted source composition",
+    "ENGINE101 numerical equivalence in this new probe; complete original frame/simulation behavior",
+    "Performance/full Training/us_intro/Proton parity"
+  ],
+  "next": "NCR-200D2: explicit phase-owned command-only transaction before clock advancement, with actual provider closure/callback/header/notify checks and unchanged selected owner time; not a read-receipt write grant or guard deletion",
+  "rejected": "Mechanical removal of472, lazy step, old host time, phase swap, fixed mission/node whitelist or repeat of the unchanged blocked game"
+}

@@ -16,7 +16,7 @@ static int C1SourcePoseWireWrite(entityState_t*s,const c1asp14Packet_t*p){
 }
 static int C1SourcePoseWireValid(const entityState_t*s,int now){
  unsigned i;c1asp14Packet_t packet;
- if(!s||s->cod1TurretActorVersion!=COD1_SOURCE_POSE_WIRE_VERSION||s->number<0||s->number>=MAX_GENTITIES||s->eType!=ET_GENERAL||s->pos.trType!=TR_STATIONARY||s->apos.trType!=TR_STATIONARY||!(s->cod1TurretEpochLo|s->cod1TurretEpochHi)||!s->cod1TurretActorGeneration||s->cod1TurretActorGun!=-1||s->cod1TurretActorGunGeneration||s->cod1TurretActorTick<0||s->cod1TurretActorTick>now||s->cod1TurretActorConfig<CS_COD1_TURRET_ACTORS||(s->cod1TurretActorConfig>=CS_COD1_TURRET_ACTORS+MAX_COD1_TURRET_ACTORS&&s->cod1TurretActorConfig!=CS_COD1_JUMPER)||s->cod1TurretActorFlags!=1||s->frame)return 0;
+ if(!s||s->cod1TurretActorVersion!=COD1_SOURCE_POSE_WIRE_VERSION||s->number<0||s->number>=MAX_GENTITIES||s->eType!=ET_GENERAL||s->pos.trType!=TR_STATIONARY||s->apos.trType!=TR_STATIONARY||!(s->cod1TurretEpochLo|s->cod1TurretEpochHi)||!s->cod1TurretActorGeneration||s->cod1TurretActorGun!=-1||s->cod1TurretActorGunGeneration||s->cod1TurretActorTick<0||s->cod1TurretActorTick>now||(!C1TAW_ConfigValid(s->cod1TurretActorConfig)&&s->cod1TurretActorConfig!=CS_COD1_JUMPER)||s->cod1TurretActorFlags!=1||s->frame)return 0;
  for(i=0;i<3;i++)if(!(s->pos.trBase[i]>=-1000000&&s->pos.trBase[i]<=1000000)||!(s->apos.trBase[i]>=-3600&&s->apos.trBase[i]<=3600))return 0;
  if(!C1SourcePoseWireRead(s,&packet))return 0;
  {unsigned jump=0,body=0;

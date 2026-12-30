@@ -1,0 +1,26 @@
+{
+  "status": "CRITICAL_SECTION8_INTERPRETATION_REJECTED",
+  "helper": "0x4458a0",
+  "observed_argument": 8,
+  "classification": "MSS-backed audio resource helper; exact flags/provider semantics remain unqualified",
+  "MSS_import_range": {
+    "module": "mss32.dll",
+    "IAT_start": "0x53332c",
+    "IAT_end": "0x53345c",
+    "entries": 76
+  },
+  "indirect_calls": [
+    "0x4458ed through IAT0x5333ac"
+  ],
+  "original_span": {
+    "address": "0x4458a0",
+    "bytes": 93,
+    "sha256": "34c1d63a922a6ba5c6127630817d7a1957a455b4d6533a09e31d580c16879fb1"
+  },
+  "not_executed_against_live_audio": true,
+  "not_a_production_noop": true,
+  "loaded_MSS_IAT_slots": [
+    "0x5333ac",
+    "0x533380"
+  ]
+}

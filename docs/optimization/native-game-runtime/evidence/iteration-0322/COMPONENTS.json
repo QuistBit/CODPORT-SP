@@ -1,0 +1,179 @@
+{
+  "experiment": "E0324",
+  "source_parent": "4f66dd441de162ff94a6ab3cafa244e0af366bd0",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "configs": {
+    "plain": {
+      "asan": false,
+      "exit_code": 0,
+      "cases": 64,
+      "world_routes": 32,
+      "actor_routes": 32,
+      "results": "SESSION_GAME_BRIDGE_RESULT cases=64 world_routes=32 actor_routes=32 no_notify_controls=16 deliberate_refusals=16 transport_successes=16 late_certificate_retirements=16",
+      "stdout": {
+        "bytes": 6697,
+        "sha256": "909748c38856b35bf10aab93ee557cb91366c1b00b05351087b66ce2aa49a36f"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "compiled_inputs": {
+        "tools/tests/actor_main_caller.inc": {
+          "bytes": 524,
+          "sha256": "29ab458cd7c87556330cff69af6ea3eda460156aa60384a46cf795576c302c81"
+        },
+        "tools/tests/actor_main_owned_session.c": {
+          "bytes": 2878,
+          "sha256": "a9f6eb0ce858de08d52b35b0d2be6a698c2fd17fbbe043c241225e9643b4b59e"
+        },
+        "tools/tests/actor_main_owned_test.c": {
+          "bytes": 18978,
+          "sha256": "47e95e2caede14476065f7bff0a14c89f67b8b805dc4284ca2235e576e25823a"
+        },
+        "tools/tests/bridge_component.c": {
+          "bytes": 56,
+          "sha256": "e9d4e5165681c271941b42c9a07d3b233a6083e151d61f4c230d9b9a39de3ee7"
+        },
+        "src/game/gsc_host/bridge_component.inc": {
+          "bytes": 3784,
+          "sha256": "09803fdf079f57638a363ecc47d9df53ac9aa7e3592678d64a912ab214607318"
+        },
+        "src/game/gsc_host/g_cod1_game_spatial.inc": {
+          "bytes": 7341,
+          "sha256": "6fa95a2488d7e25d9dd8d772e3cbf1745f65fe9184123f757d62064e4aa78740"
+        },
+        "src/game/g_cod1_spatial_borrow.h": {
+          "bytes": 1150,
+          "sha256": "fc6acf6697e48eb6ac364858e1aa1cc6ae170e7fecdb432269b7e468a80ed026"
+        },
+        "src/game/cod1_gsc/gsc_fixture.c": {
+          "bytes": 510414,
+          "sha256": "a6aeb23b3b3af6c0469e08c9bbc78192bf5bf300b308831d3fcc7aac20ab75bf"
+        },
+        "src/game/cod1_gsc/gsc_session.c": {
+          "bytes": 218957,
+          "sha256": "0918ad58e1115d15f8563ee9e09abb939351ad1dd789e832ba9f4bb84e93b8eb"
+        },
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc": {
+          "bytes": 19669,
+          "sha256": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152"
+        },
+        "src/game/cod1_gsc/gsc_spatial_borrow.h": {
+          "bytes": 2203,
+          "sha256": "2c54d08edf59367d1736bf15bc829c50431db0b24ff5bcf4952dc8e870fef2d3"
+        },
+        "src/game/cod1_gsc/gsc_vm_lifetime.inc": {
+          "bytes": 5016,
+          "sha256": "9966bac2bf331015eee2162eb032d1129fac452528106db62027c3df279c9fd8"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": {
+          "bytes": 8302,
+          "sha256": "ec1ae060d4858866d70cc142700798b505b54ad716111bbb43aaded2e6da0dbf"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": {
+          "bytes": 31219,
+          "sha256": "10b5542490ae8c87412b3520b3608db1c92418d9059a2267d4245053103f5055"
+        },
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": {
+          "bytes": 10127,
+          "sha256": "198e4890eadd0c1fa170fc42a924379d6db5bd0c36c1f06af2a1bd2c6ae1fe90"
+        }
+      },
+      "exe": {
+        "bytes": 1082880,
+        "sha256": "afa5a6f966eba398fda3af15b6d0ce4a043b5ae80402f3bfadcdcdab035dcc72"
+      },
+      "scope": "Real issued VM/Session and GAME adapter. Controlled backend, resource authority, clock and completion provider."
+    },
+    "asan": {
+      "asan": true,
+      "exit_code": 0,
+      "cases": 64,
+      "world_routes": 32,
+      "actor_routes": 32,
+      "results": "SESSION_GAME_BRIDGE_RESULT cases=64 world_routes=32 actor_routes=32 no_notify_controls=16 deliberate_refusals=16 transport_successes=16 late_certificate_retirements=16",
+      "stdout": {
+        "bytes": 6697,
+        "sha256": "909748c38856b35bf10aab93ee557cb91366c1b00b05351087b66ce2aa49a36f"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "compiled_inputs": {
+        "tools/tests/actor_main_caller.inc": {
+          "bytes": 524,
+          "sha256": "29ab458cd7c87556330cff69af6ea3eda460156aa60384a46cf795576c302c81"
+        },
+        "tools/tests/actor_main_owned_session.c": {
+          "bytes": 2878,
+          "sha256": "a9f6eb0ce858de08d52b35b0d2be6a698c2fd17fbbe043c241225e9643b4b59e"
+        },
+        "tools/tests/actor_main_owned_test.c": {
+          "bytes": 18978,
+          "sha256": "47e95e2caede14476065f7bff0a14c89f67b8b805dc4284ca2235e576e25823a"
+        },
+        "tools/tests/bridge_component.c": {
+          "bytes": 56,
+          "sha256": "e9d4e5165681c271941b42c9a07d3b233a6083e151d61f4c230d9b9a39de3ee7"
+        },
+        "src/game/gsc_host/bridge_component.inc": {
+          "bytes": 3784,
+          "sha256": "09803fdf079f57638a363ecc47d9df53ac9aa7e3592678d64a912ab214607318"
+        },
+        "src/game/gsc_host/g_cod1_game_spatial.inc": {
+          "bytes": 7341,
+          "sha256": "6fa95a2488d7e25d9dd8d772e3cbf1745f65fe9184123f757d62064e4aa78740"
+        },
+        "src/game/g_cod1_spatial_borrow.h": {
+          "bytes": 1150,
+          "sha256": "fc6acf6697e48eb6ac364858e1aa1cc6ae170e7fecdb432269b7e468a80ed026"
+        },
+        "src/game/cod1_gsc/gsc_fixture.c": {
+          "bytes": 510414,
+          "sha256": "a6aeb23b3b3af6c0469e08c9bbc78192bf5bf300b308831d3fcc7aac20ab75bf"
+        },
+        "src/game/cod1_gsc/gsc_session.c": {
+          "bytes": 218957,
+          "sha256": "0918ad58e1115d15f8563ee9e09abb939351ad1dd789e832ba9f4bb84e93b8eb"
+        },
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc": {
+          "bytes": 19669,
+          "sha256": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152"
+        },
+        "src/game/cod1_gsc/gsc_spatial_borrow.h": {
+          "bytes": 2203,
+          "sha256": "2c54d08edf59367d1736bf15bc829c50431db0b24ff5bcf4952dc8e870fef2d3"
+        },
+        "src/game/cod1_gsc/gsc_vm_lifetime.inc": {
+          "bytes": 5016,
+          "sha256": "9966bac2bf331015eee2162eb032d1129fac452528106db62027c3df279c9fd8"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": {
+          "bytes": 8302,
+          "sha256": "ec1ae060d4858866d70cc142700798b505b54ad716111bbb43aaded2e6da0dbf"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": {
+          "bytes": 31219,
+          "sha256": "10b5542490ae8c87412b3520b3608db1c92418d9059a2267d4245053103f5055"
+        },
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": {
+          "bytes": 10127,
+          "sha256": "198e4890eadd0c1fa170fc42a924379d6db5bd0c36c1f06af2a1bd2c6ae1fe90"
+        }
+      },
+      "exe": {
+        "bytes": 2681856,
+        "sha256": "8f77218dac2e33772fb111bd24ffc5cfe1afb38af66ab45340956b32f77f7056"
+      },
+      "scope": "Real issued VM/Session and GAME adapter. Controlled backend, resource authority, clock and completion provider."
+    }
+  },
+  "wrong_index_cases": [
+    "negative",
+    "at_count",
+    "different_live_slot"
+  ],
+  "no_native_pose_in_component": true
+}

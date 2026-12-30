@@ -1,0 +1,106 @@
+{
+  "added": 80,
+  "approval_for_live_client_edits": false,
+  "basis": "e3d8637d7985d3ea4d7a3a504ea6bb9de393a318",
+  "files": 1999,
+  "modified": 312,
+  "normalized": {
+    "bytes": 254832,
+    "sha256": "4afd5cede84f3dd67275d78e68be35f4fa80e3978093cc9d3759ece3c4835242"
+  },
+  "patches": {
+    "client": {
+      "bytes": 116502,
+      "files": 29,
+      "sha256": "badfc188843ae9f7803e7ad732d2288cfbef6d7a52047d8cb0956d9908a4465a"
+    },
+    "game": {
+      "bytes": 327816,
+      "files": 65,
+      "sha256": "e8ed8645fd130f15e21b961b42c247c354c3fb17689761110ceaa889fdad1a6e"
+    },
+    "scripts": {
+      "bytes": 1594963,
+      "files": 218,
+      "sha256": "e5febb93d9e382a682b2aea466219db2139577d273755eeb86f605ce81fe7bde"
+    },
+    "server": {
+      "bytes": 134735,
+      "files": 25,
+      "sha256": "ad3cef225450311196b3c11e3ec045cdda99c3273689a1c470f78cc3d366bb8b"
+    },
+    "shared": {
+      "bytes": 158047,
+      "files": 51,
+      "sha256": "753903bc5ac3370723f28711aedd446823ffa80bc963c1d10d215b76b0ddac36"
+    },
+    "tests": {
+      "bytes": 7680,
+      "files": 5,
+      "sha256": "45bdffcc585619d83714a223c7cd6589c521b5fafa63286996e2e99b3a0bb966"
+    }
+  },
+  "removed": 1,
+  "selected": [
+    "Build-Windows.cmd",
+    "main/training_player.cfg",
+    "main/ui/menudef.h",
+    "packaging/windows/Play-Training-Multi.cmd",
+    "packaging/windows/Play-Training-Native.cmd",
+    "packaging/windows/Play-Training-Single.cmd",
+    "packaging/windows/Play-Training.cmd",
+    "packaging/windows/Play-Training.ps1",
+    "packaging/windows/THREADING-MODES.md",
+    "packaging/windows/wolfconfig.cfg",
+    "tools/build_windows.ps1",
+    "tools/build_windows.py",
+    "tools/source-revisions/118C/client/client.h",
+    "tools/source-revisions/118C/game/bg_cod1_script_sound.h",
+    "tools/source-revisions/118C/game/bg_cod1_script_sound_packet.h",
+    "tools/source-revisions/118C/game/bg_cod1_sound_notify.h",
+    "tools/source-revisions/118C/game/bg_cod1_stance.h",
+    "tools/source-revisions/118C/game/bg_cod1_weapondef.h",
+    "tools/source-revisions/118C/game/bg_public.h",
+    "tools/source-revisions/118C/game/cod1_precache.h",
+    "tools/source-revisions/118C/game/cod1_spatial.h",
+    "tools/source-revisions/118C/game/g_public.h",
+    "tools/source-revisions/118C/game/q_shared.h",
+    "tools/source-revisions/118C/qcommon/cm_public.h",
+    "tools/source-revisions/118C/qcommon/cod1_collision.h",
+    "tools/source-revisions/118C/qcommon/qcommon.h",
+    "tools/source-revisions/118C/qcommon/v59/v59_collision.h",
+    "tools/source-revisions/118C/renderer/tr_local.h",
+    "tools/source-revisions/118C/server/server.h",
+    "tools/source-revisions/316A/qcommon/cod1_jobs.h",
+    "tools/source-revisions/413C/qcommon/v59/v59_collision.h",
+    "tools/source-revisions/453A/game/q_shared.h",
+    "tools/source-revisions/541A/game/g_public.h",
+    "tools/source-revisions/541A/qcommon/cod1_actor_generic_tree14.h",
+    "tools/source-revisions/541A/qcommon/cod1_actor_source_pose14.h",
+    "tools/source-revisions/541A/server/server.h",
+    "tools/source-revisions/579A/qcommon/qcommon.h",
+    "tools/source-revisions/609A/game/cod1_gsc/gsc_fixture.h",
+    "tools/source-revisions/609A/game/cod1_gsc/gsc_session.h",
+    "tools/source-revisions/609A/game/g_cod1_actor.h",
+    "tools/source-revisions/609A/game/g_cod1_gsc_test.h",
+    "tools/source-revisions/702A/qcommon/cod1_client_trace_r241.h",
+    "tools/source-revisions/713A/game/bg_cod1_ammo_registry.h",
+    "tools/tests/gsc_declaration_items_test.c",
+    "tools/tests/opt_r47b_campaign_features_test.c",
+    "tools/tests/opt_r47d_campaign_owner_test.c",
+    "tools/tests/opt_r47e_campaign_lane_test.c",
+    "tools/tests/opt_r47i_campaign_default_test.c",
+    "tools/windows-headers.json",
+    "tools/windows-x86.json"
+  ],
+  "sources": {
+    "bytes": 247939,
+    "sha256": "8dcfa4aee271c288ea1ba7c2e8c34b635a641abb9dc2fd93452dbe9fc1fc58a2"
+  },
+  "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "start": {
+    "bytes": 244318,
+    "sha256": "c5de49f173a82f2e954d481fea4b84dab0e408c00fddf4208775db5fe163f9b0"
+  },
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+}

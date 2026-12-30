@@ -1,0 +1,82 @@
+{
+  "probe.c": [
+    [
+      "#define G_Cod1GscMapClockCurrent ProbeClockCurrent",
+      "#define G_Cod1MapFirstHeld LocalFirstHeld\n#define G_Cod1GscMapClockCurrent ProbeClockCurrent"
+    ],
+    [
+      "#include \"driver.inc\"",
+      "#define G_Cod1MapFirstSightVisit TestFirstVisit\n#include \"driver.inc\"\n#undef G_Cod1MapFirstSightVisit"
+    ],
+    [
+      "static gclient_t client;",
+      "/* The real lifetime domain requires level.clients == g_clients. */"
+    ],
+    [
+      " case 3:++client.ps.viewheight;break;",
+      " case 3:++g_clients[0].ps.viewheight;break;"
+    ],
+    [
+      " case 3:--client.ps.viewheight;break;",
+      " case 3:--g_clients[0].ps.viewheight;break;"
+    ],
+    [
+      " memset(&client,0,sizeof(client));memset(g_entities,0,sizeof(*g_entities));\n level.clients=&client;level.maxclients=1;client.pers.connected=CON_CONNECTED;\n client.ps.viewheight=60;client.ps.viewangles[YAW]=45;client.ps.leanf=.37f;\n client.ps.stats[STAT_COD1_EDGES]|=COD1_LEAN_ACTIVE;\n g_entities->inuse=qtrue;g_entities->client=&client;cod1EntityGeneration[0]=ref.generation;\n",
+      " memset(&g_clients[0],0,sizeof(g_clients[0]));memset(g_entities,0,sizeof(*g_entities));\n level.clients=&g_clients[0];level.maxclients=1;g_clients[0].pers.connected=CON_CONNECTED;\n g_clients[0].ps.viewheight=60;g_clients[0].ps.viewangles[YAW]=45;g_clients[0].ps.leanf=.37f;\n g_clients[0].ps.stats[STAT_COD1_EDGES]|=COD1_LEAN_ACTIVE;\n g_entities->inuse=qtrue;g_entities->client=&g_clients[0];cod1EntityGeneration[0]=ref.generation;\n"
+    ],
+    [
+      "static void onSightRead(void){\n C1ActorSight*o=cod1Sight;",
+      "static void recover(void);\n#include \"borrow.inc\"\nstatic void onSightRead(void){\n C1ActorSight*o=cod1Sight;\n if(o&&o->first){\n  checkBorrow(o);\n  assert(cod1FaceTagOperation&&ActorSightTagOwned(cod1FaceTagOperation,NULL)&&\n    cod1FaceTagOperation->sourceRevision==o->loco&&o->ref==cod1FaceTagOperation->borrowed);\n  C1FActorTagCall copy=*cod1FaceTagOperation;\n  copy.borrowed=&copy.actor;\n  assert(!ActorSightTagOwned(&copy,NULL));\n  copy=*cod1FaceTagOperation;copy.context=&copy;\n  assert(!ActorSightTagOwned(&copy,NULL));\n  ++sightReads;\n  if(example>=10&&example<=49&&sightReads==1)interfere652(o);\n  return;\n }"
+    ],
+    [
+      "int ObservedPoint(const cod1SpatialTraceQuery_t*q,int old,int*out){\n C1ActorSight*o=cod1Sight;",
+      "int ObservedPoint(const cod1SpatialTraceQuery_t*q,int old,int*out){\n C1ActorSight*o=cod1Sight;\n if(o&&o->first){\n  checkBorrow(o);\n  assert(pointCase&&q&&out&&*out==INT_MIN&&!pointCalls++&&o->queryIssued);\n  assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));\n  assert(q->passEntity[0]==144&&q->passEntity[1]==0&&q->contentsMask==0x0280d003u);\n  assert(!memcmp(&cod1Actors->observations.row[1],&pointBefore,sizeof(pointBefore)));\n  assert((unsigned)old==pointBefore.word[4]&&!cod1ActorEyes->valid&&cod1Actors->nativeVisibilityQueriesF0==UINT32_MAX);\n  for(unsigned k=0;k<3;k++)assert(!q->mins[k]&&!q->maxs[k]&&isfinite(q->start[k])&&isfinite(q->end[k]));\n  memcpy(pointFrom,q->start,12);memcpy(pointTo,q->end,12);pointOld=old;\n  int status=WorldPoint(q,old,out,example==60?4:0);dllEntry(filesystem);\n  pointOutput=*out;\n  checkBorrow(o);\n  if(example==60){assert(status==COD1_SPATIAL_UNAVAILABLE);return status;}\n  assert(status==COD1_SPATIAL_OK);\n  if(example>=54&&example<=57)interfere652(o);\n  if(example==61)return COD1_SPATIAL_STALE;\n  if(example==62)((cod1SpatialTraceQuery_t*)q)->passEntity[0]=143;\n  if(example==63)*out=-2;\n  return status;\n }"
+    ],
+    [
+      " if(sightTrial==21)return qfalse;",
+      " if(example>=50&&example<=53&&fogReads==(example<52?1:2))interfere652(cod1Sight);\n if(example==58)return qfalse;\n if(example==59&&fogReads==2)out->retained[0]='x';\n if(sightTrial==21)return qfalse;"
+    ],
+    [
+      " assert(m&&m->full&&t->live<=C1AST14_NODES&&!ActorSourcePoseCollect(cod1GenericActors,&packet,NULL));",
+      " assert(m&&m->full&&t->live<=C1AST14_NODES);"
+    ],
+    [
+      " assert(c1asp14Definition[ordinal].leaf==-2);",
+      " if(ordinal)assert(c1asp14Definition[ordinal].leaf==-2);"
+    ],
+    [
+      " c1asp14Packet_t packet;\n float controller[6],matrix[16],origin[3],heading[3];",
+      " float controller[6],matrix[16],origin[3],heading[3];"
+    ],
+    [
+      " assert(matched==1&&count>1&&!node[0].ordinal);",
+      " assert((ordinal?matched==1:bank.count>0)&&count>1&&!node[0].ordinal);"
+    ],
+    [
+      "void runSelector(int ordinal){",
+      "void previousSelector(int ordinal){"
+    ],
+    [
+      "#include \"current.inc\"",
+      "#include \"current.inc\"\n#include \"visit.inc\"\nvoid runSelector(int ordinal){assert(!ordinal);runFirstVisit();}"
+    ]
+  ],
+  "map.c": [
+    [
+      "variant>=6?\"wait 0.05;\":\"\",trial?body:\"\",",
+      "\"wait 0.05;\",trial?body:\"\","
+    ],
+    [
+      "int target=variant<6?1:2;",
+      "int target=1;"
+    ],
+    [
+      "int id=trial&&n==target?ordinals[trial-1]:0;",
+      "int id=0;"
+    ],
+    [
+      "int main(void){\n    _set_error_mode(_OUT_TO_STDERR);setbuf(stdout,NULL);\n    scenario=3;placedFlow=checkContacts=1;\n    unsigned rounds=0;\n#ifdef BASELINE\n    const int limit=6;\n#else\n    const int limit=24;\n#endif\n    for(int n=0;n<limit;n++)for(int k=0;k<2;k++){\n        goalCase=n;trial=n==5?3:6;backend=k;wide=(k+n/2)&1;variant=((n+k)&1)?5:7;\n        endFault=n>=12?n-11:0;\n        printf(\"test case=%d vm=%d wide=%d variant=%d fault=%d trial=%d\\n\",n,k,wide,variant,endFault,trial);\n        run();rounds++;\n    }\n    printf(\"PASS %u goals\\n\",rounds);\n    return 0;\n}",
+      "int example;\nint main(int argc,char**argv){\n    _set_error_mode(_OUT_TO_STDERR);setbuf(stdout,NULL);\n    scenario=3;placedFlow=checkContacts=1;sightTrial=-1;\n    unsigned rounds=0;\n    int first=argc>=2?atoi(argv[1]):0;\n    int limit=argc>=3?atoi(argv[2]):64;\n    static const int scene[10]={0,0,1,3,4,5,7,8,12,9};\n    CHECK(first>=0&&first<limit&&limit<=64);\n    for(int n=first;n<limit;n++)for(int k=0;k<2;k++){\n        example=n;goalCase=0;trial=6;backend=k;wide=(k+n/2)&1;variant=((n+k)&1)?5:7;\n        pointCase=n<10?scene[n]:n>=54&&n<=57||n>=60?1:0;\n        printf(\"example id=%d vm=%d wide=%d variant=%d point=%d\\n\",n,k,wide,variant,pointCase);\n        run();rounds++;\n    }\n    printf(\"PASS %u first\\n\",rounds);\n    return 0;\n}"
+    ]
+  ]
+}

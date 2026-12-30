@@ -1,0 +1,189 @@
+{
+  "baseline": {
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": [
+      [
+        144,
+        144,
+        "   if(!ActorMapInitialProne(mapCommand,m,&v))goto done;\n  }else if(!ActorGenericTransactionCore(&ref,v.q.runtime_identity,v.q.catalog_identity,now,borrowed,bytes,error,cap,ActorProneFence,m,ActorProneApply,&v,!frame))goto done;\n",
+        "   if(!A46_CALL(4,ref.slot,ref.generation,ActorMapInitialProne(mapCommand,m,&v)))goto done;\n  }else if(!A46_CALL(frame?1:v.weightsChanged?2:3,ref.slot,ref.generation,ActorGenericTransactionCore(&ref,v.q.runtime_identity,v.q.catalog_identity,now,borrowed,bytes,error,cap,ActorProneFence,m,ActorProneApply,&v,!frame)))goto done;\n"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": [
+      [
+        0,
+        0,
+        "#include \"../../qcommon/cod1_actor_aim_math14.h\"\r\n#include \"../../qcommon/cod1_actor_aim_weight14.h\"\r\ntypedef struct {\r\n C1ALCall *call;GscActorLookRequest request;\r\n cod1ActorRecord_t actor;gentity_t body;C1GARecord graph;\r\n float eye[3],weights[3];\r\n} C1AimPosition;\r\nstatic int ActorAimScope(const C1AimPosition*m){\r\n const C1ALCall*c=m->call;\r\n return ActorLookScope((C1ALCall*)c)&&\r\n  !memcmp(&m->actor,cod1Actors+c->lease.actorIndex,sizeof(m->actor))&&\r\n  !memcmp(&m->body,g_entities+c->entity.slot,sizeof(m->body))&&\r\n  !memcmp(&m->graph,cod1GenericActors+c->lease.actorIndex,sizeof(m->graph));\r\n}\r\nstatic int ActorAimFence(void*ctx){C1AimPosition*m=ctx;return ActorAimScope(m)&&ActorLookFence(m->call)&&ActorAimScope(m);}\r\nstatic int ActorAimApply(C1GARecord*r,void*ctx){\r\n C1AimPosition*m=ctx;unsigned i,n,p;\r\n if(r->runtime!=m->request.runtime_identity||r->catalog!=m->request.catalog_identity||\r\n    memcmp(&r->lease,&m->call->lease,sizeof(r->lease))||!ActorLocomotionClosure(r))return 0;\r\n /* The retained109/110 numeric proof has empty notify ownership on each\r\n  * affected path. Refuse a named shoot/aim path until its string ownership\r\n  * and cursor transfer are qualified; unrelated facial channels may remain. */\r\n for(i=0;i<6;i++){\r\n  n=m->actor.aimNodes154[i];if(!ActorAimLeaf(n))return 0;\r\n  for(p=n;;p=cod1GenericDefinitions[p].parent){\r\n   if(r->notify->flags[p].token||r->notify->flags[p].clientType||r->notify->flags[p].cursor!=-1||r->notify->flags[p].descendant||\r\n      r->notify->generation[p]||r->notify->pending[p]||ActorGenericName(r,p)[0])return 0;\r\n   if(!p)break;\r\n  }\r\n }\r\n for(i=0;i<6;i++){\r\n  n=m->actor.aimNodes154[i];\r\n  if(!ActorAimLeaf(n)||!ActorLocomotionRoot(n)||!ActorLocomotionBody(n))return 0;\r\n  /* Native six calls in their authored order: 109 raises aim ancestors;\r\n   * 110 changes shoot leaves without activating their parents. */\r\n  if(i<3){if(!C1AGT14_SetAnim(cod1GenericDefinitions,r->nodes,C1GA_COUNT,n,m->weights[i],.1f,1,0))return 0;}\r\n  else if(!C1AAW14_SetWeight(cod1GenericDefinitions,r->nodes,C1GA_COUNT,n,m->weights[i-3],.1f,1))return 0;\r\n }\r\n return ActorLocomotionClosure(r);\r\n}\r\n/* Consume a typed Look call before selecting the common transaction core. */\r\nstatic int ActorAimTransaction(C1AimPosition*m,char*error,size_t cap){\r\n C1ALCall*c=m->call;GscActorLookRequest local=m->request;const GscActorLookRequest*q=&local;\r\n /* The public transaction rejects pointers into another private operation.\r\n  * Retain the sealed request, but pass its local copy across this boundary. */\r\n if(c->sourceOwned){\r\n  if(!ActorControllerLookSourceMatch(c->source,c->bytes,c->current,c->ctx,q))return 0;\r\n  return ActorGenericTransactionCore(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,\r\n   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m,0);\r\n }\r\n return ActorGenericTransaction(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,\r\n   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m);\r\n}\r\nstatic int ActorAimAtPos(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*reply,char*error,size_t cap){\r\n static const GscAnimationLengthRequest emptyAnimation[3]={{0}};\r\n static const GscEntityRef emptyEntity={0};static const char emptyTag[64]={0};\r\n C1AimPosition*m=NULL;float target[3],angles[3],eye[3];unsigned i;int ok=0,phase=1;\r\n if(q->method!=GSC_ACTOR_LOOK_AIM_AT_POS||q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2]||\r\n    memcmp(&q->argument,&emptyEntity,sizeof(emptyEntity))||memcmp(q->animation,emptyAnimation,sizeof(emptyAnimation))||memcmp(q->tag,emptyTag,sizeof(emptyTag))||\r\n    !ActorScriptedClockSelected(c->lease.actorIndex)||cod1Actors[c->lease.actorIndex].turretMount.mounted){if(error&&cap)snprintf(error,cap,\"aim initial selected=%d mounted=%d\",ActorScriptedClockSelected(c->lease.actorIndex),cod1Actors[c->lease.actorIndex].turretMount.mounted);return 0;}\r\n m=malloc(sizeof(*m));if(!m)return 0;memset(m,0,sizeof(*m));m->call=c;m->request=*q;\r\n m->actor=cod1Actors[c->lease.actorIndex];m->body=g_entities[c->entity.slot];m->graph=cod1GenericActors[c->lease.actorIndex];\r\n cod1ActorLookOperation.stage=m;cod1ActorLookOperation.bytes=sizeof(*m);\r\n phase=2;\r\n if(!m->actor.aimNodesSet||m->actor.aimNodesRuntime!=q->runtime_identity||m->actor.aimNodesCatalog!=q->catalog_identity||\r\n    !m->graph.used||!m->graph.nodes||!m->graph.notify||!m->graph.names||m->graph.runtime!=q->runtime_identity||m->graph.catalog!=q->catalog_identity||\r\n    memcmp(&m->graph.lease,&c->lease,sizeof(c->lease))||m->graph.tick!=c->now||!ActorAimFence(m))goto done;\r\n phase=3;for(i=0;i<6;i++)if(!ActorAimLeaf(m->actor.aimNodes154[i]))goto done;\r\n phase=4;if(!ActorLookPreparePose(c)||!ActorAimFence(m))goto done;\r\n /* The public tag provider cannot write into another operation's private\r\n  * snapshot. Receive on this stack, revalidate, then copy into our owner. */\r\n phase=5;if(!ActorLookTagWorld(c,\"TAG_EYE\",eye,angles)||!ActorAimFence(m))goto done;\r\n memcpy(m->eye,eye,sizeof(eye));\r\n memcpy(target,q->vector_bits,12);\r\n phase=6;if(!C1AAM14_Weights(target,m->eye,m->weights)||!ActorAimFence(m))goto done;\r\n phase=7;if(!ActorAimTransaction(m,error,cap))goto done;\r\n reply->kind=GSC_ACTOR_LOOK_RESULT_FLOAT;reply->vector_bits[0]=0x3dcccccdu;\r\n if(g_debugMove.integer>1)G_Printf(\"[398 aim position] owner=%u tick=%d eye=%.8g,%.8g,%.8g weights=%.8g,%.8g,%.8g six_effects=1\\n\",q->entity.slot,q->now_ms,m->eye[0],m->eye[1],m->eye[2],m->weights[0],m->weights[1],m->weights[2]);\r\n ok=1;\r\ndone:if(!ok&&error&&cap&& !error[0])snprintf(error,cap,\"aim phase=%d graphTick=%d now=%d aim=%d runtime=%llu/%llu catalog=%llu/%llu scope=%d\",phase,m->graph.tick,c->now,m->actor.aimNodesSet,(unsigned long long)m->actor.aimNodesRuntime,(unsigned long long)q->runtime_identity,(unsigned long long)m->actor.aimNodesCatalog,(unsigned long long)q->catalog_identity,ActorAimScope(m));cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;free(m);return ok;\r\n}\r\n",
+        "#include \"../../qcommon/cod1_actor_aim_math14.h\"\n#include \"../../qcommon/cod1_actor_weight46.h\"\ntypedef struct {\n C1ALCall *call;GscActorLookRequest request;\n cod1ActorRecord_t actor;gentity_t body;C1GARecord graph;\n float eye[3],weights[3];\n} C1AimPosition;\nstatic int ActorAimScope(const C1AimPosition*m){\n const C1ALCall*c=m->call;\n return ActorLookScope((C1ALCall*)c)&&\n  !memcmp(&m->actor,cod1Actors+c->lease.actorIndex,sizeof(m->actor))&&\n  !memcmp(&m->body,g_entities+c->entity.slot,sizeof(m->body))&&\n  !memcmp(&m->graph,cod1GenericActors+c->lease.actorIndex,sizeof(m->graph));\n}\nstatic int ActorAimFence(void*ctx){C1AimPosition*m=ctx;return ActorAimScope(m)&&ActorLookFence(m->call)&&ActorAimScope(m);}\nstatic int ActorAimApply(C1GARecord*r,void*ctx){\n C1AimPosition*m=ctx;unsigned i,n,p;\n if(r->runtime!=m->request.runtime_identity||r->catalog!=m->request.catalog_identity||\n    memcmp(&r->lease,&m->call->lease,sizeof(r->lease))||!ActorLocomotionClosure(r))return 0;\n /* The retained109/110 numeric proof has empty notify ownership on each\n  * affected path. Refuse a named shoot/aim path until its string ownership\n  * and cursor transfer are qualified; unrelated facial channels may remain. */\n for(i=0;i<6;i++){\n  n=m->actor.aimNodes154[i];if(!ActorAimLeaf(n))return 0;\n  for(p=n;;p=cod1GenericDefinitions[p].parent){\n   if(r->notify->flags[p].token||r->notify->flags[p].clientType||r->notify->flags[p].cursor!=-1||r->notify->flags[p].descendant||\n      r->notify->generation[p]||r->notify->pending[p]||ActorGenericName(r,p)[0])return 0;\n   if(!p)break;\n  }\n }\n for(i=0;i<6;i++){\n  n=m->actor.aimNodes154[i];\n  if(!ActorAimLeaf(n)||!ActorLocomotionRoot(n)||!ActorLocomotionBody(n))return 0;\n  /* Native six calls in their authored order: 109 raises aim ancestors;\n   * 110 changes shoot leaves without activating their parents. */\n  if(i<3){if(!C1AGT14_SetAnim(cod1GenericDefinitions,r->nodes,C1GA_COUNT,n,m->weights[i],.1f,1,0))return 0;}\n  else if(!C1AAW14_SetWeight(cod1GenericDefinitions,r->nodes,C1GA_COUNT,n,m->weights[i-3],.1f,1))return 0;\n }\n return ActorLocomotionClosure(r);\n}\n/* Consume a typed Look call before selecting the common transaction core. */\nstatic int ActorAimTransaction(C1AimPosition*m,char*error,size_t cap){\n C1ALCall*c=m->call;GscActorLookRequest local=m->request;const GscActorLookRequest*q=&local;\n /* The public transaction rejects pointers into another private operation.\n  * Retain the sealed request, but pass its local copy across this boundary. */\n if(c->sourceOwned){\n  if(!ActorControllerLookSourceMatch(c->source,c->bytes,c->current,c->ctx,q))return 0;\n  return ActorGenericTransactionCore(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,\n   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m,0);\n }\n return ActorGenericTransaction(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,\n   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m);\n}\nstatic int ActorAimAtPos(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*reply,char*error,size_t cap){\n static const GscAnimationLengthRequest emptyAnimation[3]={{0}};\n static const GscEntityRef emptyEntity={0};static const char emptyTag[64]={0};\n C1AimPosition*m=NULL;float target[3],angles[3],eye[3];unsigned i;int ok=0,phase=1;\n if(q->method!=GSC_ACTOR_LOOK_AIM_AT_POS||q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2]||\n    memcmp(&q->argument,&emptyEntity,sizeof(emptyEntity))||memcmp(q->animation,emptyAnimation,sizeof(emptyAnimation))||memcmp(q->tag,emptyTag,sizeof(emptyTag))||\n    !ActorScriptedClockSelected(c->lease.actorIndex)||cod1Actors[c->lease.actorIndex].turretMount.mounted){if(error&&cap)snprintf(error,cap,\"aim initial selected=%d mounted=%d\",ActorScriptedClockSelected(c->lease.actorIndex),cod1Actors[c->lease.actorIndex].turretMount.mounted);return 0;}\n m=malloc(sizeof(*m));if(!m)return 0;memset(m,0,sizeof(*m));m->call=c;m->request=*q;\n m->actor=cod1Actors[c->lease.actorIndex];m->body=g_entities[c->entity.slot];m->graph=cod1GenericActors[c->lease.actorIndex];\n cod1ActorLookOperation.stage=m;cod1ActorLookOperation.bytes=sizeof(*m);\n phase=2;\n if(!m->actor.aimNodesSet||m->actor.aimNodesRuntime!=q->runtime_identity||m->actor.aimNodesCatalog!=q->catalog_identity||\n    !m->graph.used||!m->graph.nodes||!m->graph.notify||!m->graph.names||m->graph.runtime!=q->runtime_identity||m->graph.catalog!=q->catalog_identity||\n    memcmp(&m->graph.lease,&c->lease,sizeof(c->lease))||m->graph.tick!=c->now||!ActorAimFence(m))goto done;\n phase=3;for(i=0;i<6;i++)if(!ActorAimLeaf(m->actor.aimNodes154[i]))goto done;\n phase=4;if(!ActorLookPreparePose(c)||!ActorAimFence(m))goto done;\n /* The public tag provider cannot write into another operation's private\n  * snapshot. Receive on this stack, revalidate, then copy into our owner. */\n phase=5;if(!ActorLookTagWorld(c,\"TAG_EYE\",eye,angles)||!ActorAimFence(m))goto done;\n memcpy(m->eye,eye,sizeof(eye));\n memcpy(target,q->vector_bits,12);\n phase=6;if(!C1AAM14_Weights(target,m->eye,m->weights)||!ActorAimFence(m))goto done;\n phase=7;if(!A46_CALL(0,m->request.entity.slot,m->request.entity.generation,ActorAimTransaction(m,error,cap)))goto done;\n reply->kind=GSC_ACTOR_LOOK_RESULT_FLOAT;reply->vector_bits[0]=0x3dcccccdu;\n if(g_debugMove.integer>1)G_Printf(\"[398 aim position] owner=%u tick=%d eye=%.8g,%.8g,%.8g weights=%.8g,%.8g,%.8g six_effects=1\\n\",q->entity.slot,q->now_ms,m->eye[0],m->eye[1],m->eye[2],m->weights[0],m->weights[1],m->weights[2]);\n ok=1;\ndone:if(!ok&&error&&cap&& !error[0])snprintf(error,cap,\"aim phase=%d graphTick=%d now=%d aim=%d runtime=%llu/%llu catalog=%llu/%llu scope=%d\",phase,m->graph.tick,c->now,m->actor.aimNodesSet,(unsigned long long)m->actor.aimNodesRuntime,(unsigned long long)q->runtime_identity,(unsigned long long)m->actor.aimNodesCatalog,(unsigned long long)q->catalog_identity,ActorAimScope(m));cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;free(m);return ok;\n}\n"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_entity_host.c": [
+      [
+        62,
+        62,
+        "",
+        "#define A46_VARIANT 0u\n/* Single GAME thread. Only transaction boundaries can nest. */\nenum {A46_GROUPS=5*8*2,A46_METRICS=11,A46_DEPTH=8};\ntypedef struct {uint64_t x[A46_METRICS];unsigned key;} A46Scope;\nstatic struct {\n uint64_t epoch,started,closed,inner;\n unsigned bad,depth,gen[8],order;\n A46Scope stack[A46_DEPTH],row[A46_GROUPS];\n} a46;\n\nstatic void A46Mix(unsigned x){a46.order=(a46.order^x)*16777619u;}\nstatic void A46Arg(const float *f){unsigned x;memcpy(&x,f,4);A46Mix(x);}\nstatic void A46Begin(uint64_t epoch){\n unsigned stale=a46.epoch!=0||a46.bad||a46.depth;\n memset(&a46,0,sizeof(a46));a46.epoch=epoch;a46.bad=stale;a46.order=2166136261u;\n}\nstatic void A46Open(unsigned lane,unsigned slot,unsigned gen){\n int s=A27Slot(slot);\n A46Scope*r;\n A46Mix(lane);A46Mix(slot);A46Mix(gen);\n if(++a46.started==0||!a46.epoch)a46.bad=1;\n if(++a46.depth>A46_DEPTH){a46.bad=1;return;}\n if(s<0)s=7;\n else{\n  if(!gen||(a46.gen[s]&&a46.gen[s]!=gen))a46.bad=1;\n  a46.gen[s]=gen;\n }\n r=a46.stack+a46.depth-1;\n memset(r,0,sizeof(*r));r->key=2*(lane*8+s);r->x[0]=1;\n}\nstatic A46Scope*A46Inner(unsigned count,unsigned target,const float*w,const float*t,const float*rate){\n A46Scope*r;\n A46Mix(count);A46Mix(target);A46Arg(w);A46Arg(t);A46Arg(rate);\n if(++a46.inner==0||count!=2078)a46.bad=1;\n if(!a46.depth||a46.depth>A46_DEPTH){a46.bad=1;return &a46.stack[0];}\n r=a46.stack+a46.depth-1;\n if(++r->x[1]>3)a46.bad=1;\n return r;\n}\nstatic int A46Close(int result){\n unsigned j;A46Scope*r,*dst;\n if(!a46.depth){a46.bad=1;return result;}\n A46Mix((unsigned)result);\n if(++a46.closed==0)a46.bad=1;\n if(a46.depth-- > A46_DEPTH)return result;\n r=a46.stack+a46.depth;\n if(r->key>=A46_GROUPS){a46.bad=1;return result;}\n if(r->key>=48){if(r->x[1])a46.bad=1;}\n else if(result&&(r->x[1]!=3||r->x[7]!=3))a46.bad=1;\n if(r->x[1]<r->x[7]||r->x[1]-r->x[7]>1)a46.bad=1;\n if(!r->x[1])r->x[9]=1;\n if(r->x[7]==3)r->x[10]=1;\n dst=a46.row+r->key+(result!=0);\n for(j=0;j<A46_METRICS;j++)if((dst->x[j]+=r->x[j])<r->x[j])a46.bad=1;\n return result;\n}\n#define A46_CALL(l,s,g,expr) (A46Open((l),(s),(g)),A46Close((expr)))\nstatic unsigned A46Hash(unsigned h,uint64_t v){\n h=(h^(unsigned)v)*16777619u;\n return (h^(unsigned)(v>>32))*16777619u;\n}\nstatic void A46Flush(void){\n unsigned i,j,n=0,h=2166136261u;\n char line[272];\n if(!a46.epoch)return;\n h=A46Hash(A46Hash(h,a46.epoch),A46_VARIANT);\n G_Printf(\"[A46] B %u %u %u\\n\",(unsigned)(a46.epoch>>32),(unsigned)a46.epoch,A46_VARIANT);\n for(i=0;i<A46_GROUPS;i++){\n  A46Scope*r=a46.row+i;\n  unsigned gen=a46.gen[(i/2)%8];\n  int used=0;\n  if(!r->x[0])continue;\n  h=A46Hash(A46Hash(h,i),gen);\n  for(j=0;j<A46_METRICS;j++){\n   int k=snprintf(line+used,sizeof(line)-used,\" %llu\",(unsigned long long)r->x[j]);\n   if(k<=0||(size_t)k>=sizeof(line)-used){a46.bad=1;break;}\n   used+=k;h=A46Hash(h,r->x[j]);\n  }\n  if(j==A46_METRICS){G_Printf(\"[A46] R %u %u%s\\n\",i,gen,line);n++;}\n }\n h=A46Hash(h,a46.order);\n G_Printf(\"[A46] E %u %u %u %llu %llu %llu %u %u\\n\",n,a46.bad,a46.depth,\n  (unsigned long long)a46.started,(unsigned long long)a46.closed,(unsigned long long)a46.inner,a46.order,h);\n memset(&a46,0,sizeof(a46));\n}\n\n"
+      ],
+      [
+        817,
+        903,
+        "A27Begin(cod1EntityEpoch);\n",
+        "A27Begin(cod1EntityEpoch);A46Begin(cod1EntityEpoch);\n"
+      ],
+      [
+        831,
+        917,
+        "A27End();\n",
+        "A27End();A46Flush();\n"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_frame_profile35.h": [
+      [
+        10,
+        10,
+        "typedef struct {uint64_t stamp,epoch;int tick;} c1fp35Token;\r\n",
+        "typedef struct {uint64_t stamp,epoch;int tick;unsigned source42;} c1fp35Token;\r\n"
+      ],
+      [
+        44,
+        44,
+        "",
+        "/* Private GAME diagnostics. A40 calls Main before Host, with no intervening work. */\r\n#ifdef A40_MAIN_UNIT\r\nextern void A42Report(void);\r\n#else\r\nenum {A42_LIMIT=1536};\r\ntypedef struct {uint64_t sum[7];unsigned calls[7],paused[7],failed[7],first,last;} A42Row;\r\nstatic struct {A42Row row[A42_LIMIT];unsigned n,bad,open;} a42;\r\nstatic void A42Add(unsigned source,uint64_t elapsed,int status){\r\n unsigned i;A42Row *r;\r\n if(a42.n>=A42_LIMIT||!source||source==6||source>8){a42.bad=1;return;}\r\n i=source<6?source-1:source-2;\r\n r=&a42.row[a42.n];a42.open=1;\r\n if(!++r->calls[i]||r->sum[i]>UINT64_MAX-elapsed)a42.bad=1;\r\n r->sum[i]+=elapsed;\r\n if(status==2)r->paused[i]++;else if(!status)r->failed[i]++;\r\n}\r\nstatic void A42Store(void){\r\n if(a42.open){\r\n  A42Row *r=&a42.row[a42.n++];\r\n  r->first=(unsigned)c1fp35.first;r->last=(unsigned)c1fp35.last;a42.open=0;\r\n }\r\n}\r\nstatic void A43Flush(void);\r\nvoid A42Report(void){\r\n unsigned j,h=2166136261u;\r\n A43Flush();\r\n A42Store();\r\n if(!a42.n&&!a42.bad)return;\r\n for(j=0;j<a42.n;j++){\r\n  const A42Row *r=a42.row+j;unsigned i;\r\n  h=(h^r->first)*16777619u;h=(h^r->last)*16777619u;\r\n  for(i=0;i<7;i++){\r\n   h=(h^r->calls[i])*16777619u;h=(h^r->paused[i])*16777619u;\r\n   h=(h^r->failed[i])*16777619u;h=(h^(unsigned)r->sum[i])*16777619u;\r\n   h=(h^(unsigned)(r->sum[i]>>32))*16777619u;\r\n  }\r\n#define A42_ARGS(k) r->calls[k],r->paused[k],r->failed[k],(unsigned long long)r->sum[k]\r\n#define A42_FMT \" %u %u %u %llu\"\r\n  G_Printf(\"[A42] R %u %u %u\" A42_FMT A42_FMT A42_FMT A42_FMT A42_FMT A42_FMT A42_FMT \"\\n\",\r\n    j+1,r->first,r->last,A42_ARGS(0),A42_ARGS(1),A42_ARGS(2),A42_ARGS(3),A42_ARGS(4),A42_ARGS(5),A42_ARGS(6));\r\n#undef A42_FMT\r\n#undef A42_ARGS\r\n }\r\n G_Printf(\"[A42] E %llu %llu %u %u %u\\n\",(unsigned long long)c1fp35.epoch,\r\n    (unsigned long long)c1fp35.hz,a42.n,a42.bad,h);\r\n memset(&a42,0,sizeof(a42));\r\n}\r\n#endif\r\n"
+      ],
+      [
+        47,
+        95,
+        "",
+        "#ifndef A40_MAIN_UNIT\r\n A42Store();\r\n#endif\r\n"
+      ],
+      [
+        88,
+        139,
+        "",
+        "#ifndef A40_MAIN_UNIT\r\n if(stage==C1FP35_NATIVE_OTHER)A42Add(t.source42,elapsed,status);\r\n#endif\r\n"
+      ],
+      [
+        95,
+        149,
+        "",
+        "#ifdef A40_MAIN_UNIT\r\n A42Report();\r\n#endif\r\n"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": [
+      [
+        203,
+        203,
+        "",
+        "  profilePart.source42=(unsigned)stageAtStart;\n"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_trigger_queue_host.inc": [
+      [
+        33,
+        33,
+        " return gsc_session_notify_entity_with_payload(c->session,c->id,&record->receiver,\n        \"trigger\",&value,1,&woken,c->error,c->capacity)&&woken>=0&&GscTestTriggerCurrent(c);\n",
+        " uint64_t a43start=c1fp35.enabled?GscProfileClock53():0;\n int a43ok=gsc_session_notify_entity_with_payload(c->session,c->id,&record->receiver,\n        \"trigger\",&value,1,&woken,c->error,c->capacity);\n if(c1fp35.enabled)A43Notify(c->now,c->generation,a43ok,woken,a43start);\n return a43ok&&woken>=0&&GscTestTriggerCurrent(c);\n"
+      ],
+      [
+        39,
+        42,
+        "",
+        " if(c1fp35.enabled){\n  unsigned *p=A43Find(c->now,c->generation);\n  if(!p||!a43.early)a43.bad=1;\n  else {A43Inc(p+9,1);if(gscTriggerQueue.wave>1)A43Inc(p+10,1);}\n }\n"
+      ],
+      [
+        71,
+        79,
+        " return C1TQ_Drain(&gscTriggerQueue,generation,&h);\n",
+        " if(c1fp35.enabled)A43Start(now,generation,gscTriggerQueue.count);\n int result=C1TQ_Drain(&gscTriggerQueue,generation,&h);\n if(c1fp35.enabled)A43Stop(now,generation,result);\n return result;\n"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_vm_profile53.h": [
+      [
+        8,
+        8,
+        "",
+        "}\r\n#include <stdio.h>\r\n/* One entry per host generation. Synchronous, owner thread only. */\r\nenum {A43_WIDTH=35,A43_CAP=8192};\r\ntypedef struct {unsigned x[A43_WIDTH];} A43Row;\r\nstatic struct {A43Row row[A43_CAP];unsigned n,bad,early,immediate,woken;} a43;\r\nstatic void A43Inc(unsigned *x,uint64_t d){\r\n if(d>UINT32_MAX-*x)a43.bad=1;else *x+=(unsigned)d;\r\n}\r\nstatic unsigned *A43Find(int now,uint64_t gen){\r\n unsigned *p=a43.n?a43.row[a43.n-1].x:NULL;\r\n return p&&p[0]==(unsigned)now&&p[1]==(unsigned)gen&&p[2]==(unsigned)(gen>>32)?p:NULL;\r\n}\r\nstatic void A43Start(int now,uint64_t gen,unsigned count){\r\n unsigned *p=A43Find(now,gen);\r\n if(!p){\r\n  if(a43.n==A43_CAP){a43.bad=1;return;}\r\n  p=a43.row[a43.n++].x;p[0]=(unsigned)now;p[1]=(unsigned)gen;p[2]=(unsigned)(gen>>32);p[3]=count;\r\n }\r\n if(a43.early)a43.bad=1;\r\n a43.early=1;A43Inc(p+4,1);\r\n}\r\nstatic void A43Stop(int now,uint64_t gen,int ok){\r\n unsigned *p=A43Find(now,gen);\r\n if(!p||!a43.early||!ok)a43.bad=1;\r\n else if(ok==2)A43Inc(p+5,1);\r\n a43.early=0;\r\n}\r\nstatic void A43Notify(int now,uint64_t gen,int ok,int woken,uint64_t start){\r\n uint64_t end=GscProfileClock53();unsigned *p;\r\n if(!ok||woken<0||!start||end<start){a43.bad=1;return;}\r\n if(!gen){A43Inc(&a43.immediate,1);A43Inc(&a43.woken,(unsigned)woken);return;}\r\n p=A43Find(now,gen);\r\n if(!p||!a43.early){a43.bad=1;return;}\r\n A43Inc(p+6,1);A43Inc(p+7,(unsigned)woken);A43Inc(p+8,end-start);\r\n}\r\nstatic void A43Phase(int now,uint64_t gen,int ok,uint64_t delta,const GscR237Profile53 *v){\r\n unsigned *p=A43Find(now,gen);\r\n if(!p||!ok||v->clock_failures||v->hz!=c1fp35.hz||v->queue_dirty||v->queue_shadow||\r\n    v->queue_indexed||v->source_detail||v->source_breakdown||\r\n    v->calls[GSC53_SCAN]!=v->scans||v->calls[GSC53_DISPATCH]!=v->dispatches){a43.bad=1;return;}\r\n p+=a43.early?11:23;\r\n A43Inc(p,1);A43Inc(p+1,ok==2);A43Inc(p+2,!v->dispatches);A43Inc(p+3,!v->calls[GSC53_SOURCE]);\r\n A43Inc(p+4,v->scans);A43Inc(p+5,v->examined);A43Inc(p+6,v->dispatches);A43Inc(p+7,v->calls[GSC53_SOURCE]);\r\n A43Inc(p+8,delta);A43Inc(p+9,v->ticks[GSC53_SCAN]);A43Inc(p+10,v->ticks[GSC53_DISPATCH]);A43Inc(p+11,v->ticks[GSC53_SOURCE]);\r\n}\r\nstatic void A43Flush(void){\r\n unsigned i,j,h=2166136261u;\r\n if(!a43.n&&!a43.bad&&!a43.immediate)return;\r\n for(i=0;i<a43.n;i++){\r\n  char b[384];size_t n=0;\r\n  for(j=0;j<A43_WIDTH;j++){\r\n   unsigned x=a43.row[i].x[j];int k=snprintf(b+n,sizeof(b)-n,\" %x\",x);\r\n   if(k<=0||(size_t)k>=sizeof(b)-n){a43.bad=1;break;}\r\n   h=(h^x)*16777619u;n+=(size_t)k;\r\n  }\r\n  if(j==A43_WIDTH)G_Printf(\"[A43] R %u%s\\n\",i+1,b);\r\n }\r\n h=(h^a43.immediate)*16777619u;h=(h^a43.woken)*16777619u;\r\n G_Printf(\"[A43] E %llu %llu %u %u %u %u %u\\n\",(unsigned long long)c1fp35.epoch,\r\n  (unsigned long long)c1fp35.hz,a43.n,a43.bad|a43.early,a43.immediate,a43.woken,h);\r\n memset(&a43,0,sizeof(a43));\r\n"
+      ],
+      [
+        39,
+        101,
+        "",
+        " if(c1fp35.enabled&&lane==GSC53_CURRENT)A43Phase(now,generation,ok,elapsed,&p);\r\n"
+      ]
+    ],
+    "src/qcommon/cod1_actor_weight46.h": [
+      [
+        0,
+        0,
+        "",
+        "#if defined(COD1_ACTOR_AIM_WEIGHT14_H) || !defined(A46_VARIANT)\n#error A46 requires first weight inclusion inside the instrumented host\n#endif\n#ifndef COD1_ACTOR_AIM_WEIGHT14_H\n#define COD1_ACTOR_AIM_WEIGHT14_H\n/* ENGINE110/47E4E0: preallocated server tree, notify0, force0.\n * Unlike ENGINE109, this does not raise zero-weight ancestors. Full sparse\n * allocation/client notify are not represented by this owned node kernel. */\n#include \"cod1_actor_generic_tree14.h\"\nstatic int C1AAW14_SetWeightInner(const c1agt14Definition_t*d,c1atl14Node_t*n,unsigned count,unsigned target,float weight,float time,float rate){\n c1atl14Node_t*stage;unsigned p,sync,targetParent,i;int ok=0;\n A46Scope*meter46=A46Inner(count,target,&weight,&time,&rate);\n if(target>=count||!C1AGT14_Valid(d,n,count))return 0;\n meter46->x[2]+=count*sizeof(*n);\n stage=(c1atl14Node_t*)malloc(count*sizeof(*stage));if(!stage)return 0;meter46->x[3]++;memcpy(stage,n,count*sizeof(*stage));meter46->x[4]+=count*sizeof(*stage);\n if(!C1ATL14_SetGoal(&stage[target],weight,time,target==0?1:rate,target==0))goto done;\n /* ENGINE110 allocates missing ancestors with zero goal; all nodes in this\n  * owned dense representation already exist. Existing parent goals stay. */\n sync=target;targetParent=d[target].parent;\n while(sync&&(!d[sync].children||!(d[sync].flags&4)))sync=d[sync].parent;\n meter46->x[5]++;meter46->x[6]+=(sync!=0);\n if(!sync){\n  if(!d[target].children&&(!C1AGT14_Active(d,stage,count,target))){stage[target].phase=stage[target].oldPhase=0;stage[target].cycle=stage[target].oldCycle=0;}\n }else{\n  if(!C1AGT14_Active(d,stage,count,sync)){stage[sync].phase=stage[sync].oldPhase=0;stage[sync].cycle=stage[sync].oldCycle=0;}\n  for(i=0;i<count;i++)if(C1AGT14_Descendant(d,i,target)){stage[i].phase=stage[sync].phase;stage[i].oldPhase=stage[sync].oldPhase;stage[i].cycle=stage[sync].cycle;stage[i].oldCycle=stage[sync].oldCycle;}\n  targetParent=d[sync].parent;for(p=target;p!=targetParent;p=d[p].parent){stage[p].phase=stage[sync].phase;stage[p].oldPhase=stage[sync].oldPhase;stage[p].cycle=stage[sync].cycle;stage[p].oldCycle=stage[sync].oldCycle;}\n }\n memcpy(n,stage,count*sizeof(*n));meter46->x[8]+=count*sizeof(*n);meter46->x[7]++;ok=1;\ndone:free(stage);return ok;\n}\n/* Keep the FP scope out of caller inlining: MSVC /O2 can otherwise\n * move the inner call beyond FRSTOR. The saved image belongs to this call. */\n#if defined(_MSC_VER)\n__declspec(noinline)\n#endif\nstatic int C1AAW14_SetWeight(const c1agt14Definition_t*d,c1atl14Node_t*n,unsigned count,unsigned target,float weight,float time,float rate){\n int ok;\n#if defined(_MSC_VER) && defined(_M_IX86)\n unsigned char outer[108];uint32_t savedMx,nearestMx=0x1f80;const unsigned short cw=0x027f;\n __asm fnsave outer\n __asm stmxcsr savedMx\n __asm fldcw cw\n __asm ldmxcsr nearestMx\n ok=C1AAW14_SetWeightInner(d,n,count,target,weight,time,rate);\n __asm ldmxcsr savedMx\n __asm frstor outer\n#else\n ok=C1AAW14_SetWeightInner(d,n,count,target,weight,time,rate);\n#endif\n return ok;\n}\n#endif\n"
+      ]
+    ]
+  },
+  "before": {
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc": {
+      "bytes": 12168,
+      "sha256": "f9a288d48d256da219beebe4069db203d422becad3b709e3069e2e9aa1073605"
+    },
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": {
+      "bytes": 5959,
+      "sha256": "60fdcfbc6d7fe727be47464954560f961ce920ff0512ed1e1843c8b505bb2e96"
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 133508,
+      "sha256": "12b4d27520497f8c492a46b0d2971a7aa2d3b5fe36244321faf951b907c3ebf1"
+    },
+    "src/game/gsc_host/g_cod1_frame_profile35.h": {
+      "bytes": 4865,
+      "sha256": "3fa2e11f65877c0688a90c728ecb4565422ee9b58c83d36fae61188e835dc850"
+    },
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+      "bytes": 15116,
+      "sha256": "0e0775518fb7b746cfabbed4ab64de49e16013e158d0232efc73815a363437e5"
+    },
+    "src/game/gsc_host/g_cod1_trigger_queue_host.inc": {
+      "bytes": 3793,
+      "sha256": "584a60ad9e6471e2a471f15777294dfd888e2f936577c7ad5c25d1fa5a4e1de4"
+    },
+    "src/game/gsc_host/g_cod1_vm_profile53.h": {
+      "bytes": 9227,
+      "sha256": "7d44a0aa8d266fd9695e765c1efcde610b0e815a839e48cd35c995f8740140c5"
+    },
+    "src/qcommon/cod1_actor_weight46.h": null
+  },
+  "candidate_from_baseline": {
+    "src/game/gsc_host/g_cod1_entity_host.c": [
+      [
+        62,
+        62,
+        "#define A46_VARIANT 0u\n",
+        "#define A46_VARIANT 1u\n"
+      ]
+    ],
+    "src/qcommon/cod1_actor_weight46.h": [
+      [
+        10,
+        10,
+        " c1atl14Node_t*stage;unsigned p,sync,targetParent,i;int ok=0;\n",
+        " c1atl14Node_t*scratch,*stage=n;unsigned p,sync,targetParent,i;int ok=0;\n"
+      ],
+      [
+        14,
+        14,
+        " stage=(c1atl14Node_t*)malloc(count*sizeof(*stage));if(!stage)return 0;meter46->x[3]++;memcpy(stage,n,count*sizeof(*stage));meter46->x[4]+=count*sizeof(*stage);\n if(!C1ATL14_SetGoal(&stage[target],weight,time,target==0?1:rate,target==0))goto done;\n",
+        " scratch=(c1atl14Node_t*)malloc(count*sizeof(*scratch));if(!scratch)return 0;meter46->x[3]++;memcpy(scratch,n+target,sizeof(*scratch));meter46->x[4]+=sizeof(*scratch);\n if(!C1ATL14_SetGoal(scratch,weight,time,target==0?1:rate,target==0))goto done;\n"
+      ],
+      [
+        18,
+        18,
+        "",
+        " /* No fallible calls or callbacks below. Keep the original allocation and admission. */\n memcpy(n+target,scratch,sizeof(*scratch));meter46->x[8]+=sizeof(*scratch);\n"
+      ],
+      [
+        28,
+        30,
+        " memcpy(n,stage,count*sizeof(*n));meter46->x[8]+=count*sizeof(*n);meter46->x[7]++;ok=1;\ndone:free(stage);return ok;\n",
+        " meter46->x[7]++;ok=1;\ndone:free(scratch);return ok;\n"
+      ]
+    ]
+  }
+}

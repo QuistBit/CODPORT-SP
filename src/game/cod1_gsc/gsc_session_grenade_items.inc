@@ -4,7 +4,7 @@
 int gsc_session_select_r216_items(GscSession *s,const GscEntityFieldHost *host,
     char *error,size_t cap) {
     if(!s||!host||!host->classify||!host->read||!host->write||s->busy||s->program||
-       s->runtime||s->grenade_items_enabled||s->actor_bootstrap_enabled||s->actor_program_enabled||
+       s->runtime||s->grenade_items_enabled||s->declaration_items_enabled||s->actor_bootstrap_enabled||s->actor_program_enabled||
        !s->execution_extensions||!s->state_enabled||!s->scalar_switch_enabled||!s->names_enabled)
         return session_reject(error,cap,"grenade items require idle R198 native-field Session");
     s->grenade_item_fields=*host;s->grenade_items_enabled=1;return 1;
@@ -17,10 +17,11 @@ static SessionGrenadeItemLease session_grenade_item_lease(GscSession *s) {
     l.runtime=s->runtime;l.host=s->grenade_item_fields;return l;
 }
 static int session_grenade_item_current(GscSession *s,const SessionGrenadeItemLease *l) {
-    return s&&s->busy&&!s->abort_requested&&s->grenade_items_enabled&&s->runtime&&
+    return s&&s->busy&&!s->abort_requested&&(s->grenade_items_enabled||s->declaration_items_enabled)&&s->runtime&&
         s->view.state==GSC_SESSION_RUNNING&&s->view.session_id==l->id&&
         s->view.logical_ms==l->logical_ms&&s->runtime==l->runtime&&
-        !memcmp(&s->grenade_item_fields,&l->host,sizeof(l->host));
+        !memcmp(&s->grenade_item_fields,&l->host,sizeof(l->host))&&
+        (!s->declaration_items_enabled||session_declaration_items_current(s));
 }
 static int session_grenade_item_classify(void *user,const GscEntityRef *input,
     const char *name,char *error,size_t cap) {

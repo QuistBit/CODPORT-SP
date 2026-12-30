@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "iteration": 182,
+  "experiment": "E0184",
+  "qualification": "BOUNDED ORIGINAL INTEGRATED SOFTWARE COMPONENT; IMPLEMENTATION STILL REQUIRED",
+  "original": {
+    "name": "local mss32.dll",
+    "bytes": 370688,
+    "sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+    "preferred_base": "0x21100000",
+    "ranges": [
+      {
+        "name": "sample-reverb",
+        "start": "0x2112a8b0",
+        "end_exclusive": "0x2112a930",
+        "sha256": "d57cb25a57171bf52cc0fbe3a935e31de282bd45dc6da8470084afdaa3b38b7e"
+      },
+      {
+        "name": "sample-volume-pan",
+        "start": "0x2112a930",
+        "end_exclusive": "0x2112aa10",
+        "sha256": "665e19e3f1bcaeef4756c50feee7c8c64dc39be42b3fec0cdc0b0beb335060e4"
+      },
+      {
+        "name": "master-levels",
+        "start": "0x2112aa10",
+        "end_exclusive": "0x2112aa70",
+        "sha256": "97cac03c0cd440d3aa18dd35488d39385f2c44dba9249f4215882ede2b1f9ebd"
+      },
+      {
+        "name": "shared-init",
+        "start": "0x2112aa70",
+        "end_exclusive": "0x2112ace0",
+        "sha256": "d145c3747e407a2b51a0a2997345c2556d2d0bb1ad3dfcf5dcace45761b198a9"
+      },
+      {
+        "name": "coefficients",
+        "start": "0x2112ace0",
+        "end_exclusive": "0x2112ade0",
+        "sha256": "52919fc0af3a140457ab8f67df10e487e298fbae449fe9cc39057760ab21d086"
+      },
+      {
+        "name": "DSP-span",
+        "start": "0x2112ade0",
+        "end_exclusive": "0x2112b040",
+        "sha256": "5470176447f50e95b1ed343fb57e9d712431fefdc80e821d82259d549f461c26"
+      },
+      {
+        "name": "DSP-wrap",
+        "start": "0x2112b040",
+        "end_exclusive": "0x2112b0f0",
+        "sha256": "47012c2b3b69f0eafbf5c60ddccaa5f87b09e8adcdb5bc1d1548f9fda4f8fffc"
+      },
+      {
+        "name": "master-reverb",
+        "start": "0x2112b0f0",
+        "end_exclusive": "0x2112b230",
+        "sha256": "83e0f028d42cae731465af80c09edfe458cb4f88f6d9c202adf9512e7050107f"
+      },
+      {
+        "name": "software-gains",
+        "start": "0x2112bdb8",
+        "end_exclusive": "0x2112be3b",
+        "sha256": "97b01480dcb0f79fd604e83ecd2b0856ee90e6995ad65b9cd536b562bec6d49f"
+      },
+      {
+        "name": "tail-block",
+        "start": "0x2112bcd5",
+        "end_exclusive": "0x2112bd19",
+        "sha256": "a0e57d4b73c428bbbbe6aac5d912151c270926e7ff4ba2be3ce1e1a19b969d86"
+      },
+      {
+        "name": "stream-forward",
+        "start": "0x2111ac60",
+        "end_exclusive": "0x2111acb0",
+        "sha256": "16d48dcb7c9b9197a3371d4cd1bea5e071990213cb58255e5fcb7dec3c89d9c1"
+      },
+      {
+        "name": "room-parameter-table-private",
+        "start": "0x21155838",
+        "end_exclusive": "0x211559d8",
+        "sha256": "08306a9fbca48692c047cf7ad07c204e9a679bc69d6711a75cee0c570d4b6d02"
+      }
+    ]
+  },
+  "sample": {
+    "driver_offset": "0x4",
+    "status_offset": "0x8",
+    "wet_offset": "0x74",
+    "dry_offset": "0x78",
+    "raw_float_setters": true,
+    "arm_gate": "status==4 and sampleWet>float(.0001) and masterWet>float(.0001) and reverbTime>float(.0001)"
+  },
+  "master": {
+    "dry_offset": "0x108",
+    "wet_offset": "0x104",
+    "time_offset": "0x354",
+    "predelay_offset": "0x35c",
+    "damping_offset": "0x358",
+    "active_offset": "0x348",
+    "deadline_offset": "0x34c",
+    "tail_ms_offset": "0x350",
+    "room_entry_order": [
+      "wet",
+      "time",
+      "damping",
+      "predelay"
+    ],
+    "room_entries": 26,
+    "room_call_order": [
+      "master_reverb(time,predelay,damping)",
+      "master_levels(dry=1,wet=table.wet)"
+    ],
+    "semantics": [
+      "Setters preserve raw arguments; no clamp or EAX conversion",
+      "Reverb setter checks PRIOR master wet for cursor reposition/arming; following master-level call may arm afterward",
+      "Room changes update coefficients/history in place, not an assumed clear",
+      "Tail ms uses current-CW x87 FISTP64((time+predelay)*float1000), low32",
+      "Armed deadline = original millisecond clock + tailms +100 modulo32; unsigned equality remains active",
+      "Expired deadline clears active; live mixer clears current write ring block"
+    ]
+  },
+  "gains": {
+    "qualification": "original mixer coefficient block, not complete resampling/PCM",
+    "dry": "low32(FISTP64(masterVolume*masterDry*sampleDry*sampleLeftOrRight*double2048))",
+    "wet": "low32(FISTP64(masterVolume*masterWet*sampleWet*storedSampleVolume*double2048))",
+    "cap": "signed upper cap2048, no lower clamp in qualified block",
+    "sample_volume": "float(originalCRTpow(rawVolume,exact double5/3))",
+    "sample_pan": "left/right are storedVolume*originalCRTpow(1-pan or pan,double(float.3))",
+    "note": "wet send is mono/unpanned; raw ENGINE source gain is not whole Miles PCM"
+  },
+  "dsp": {
+    "ownership": "one shared digital driver bus, not one DSP per actor",
+    "allocation": "one ring plus four comb and two allpass aligned float-delay buffers; zero initialization, allocation failure returns0",
+    "fields": {
+      "rate": "0x14",
+      "format": "0x18",
+      "channels": "0x20",
+      "build_bytes": "0x3c",
+      "build_buffer": "0x40",
+      "ring": "0x33c",
+      "mono_block_bytes": "0x340",
+      "ring_bytes": "0x344",
+      "write": "0x360",
+      "read": "0x364",
+      "state": "0x2c0..0x338"
+    },
+    "coefficients": "stored reciprocal time; original CRT pow decay; current-CW x87 FPTAN/FSQRT damping; four comb/two allpass",
+    "comb_seconds": [
+      0.0297,
+      0.0371,
+      0.0411,
+      0.0437
+    ],
+    "allpass_seconds": [
+      0.005,
+      0.0017
+    ],
+    "processing": "original post-send int32 mono input; float-state stores, x87 FISTP64, additive int32 output and stereo decorrelation; original ring-wrap wrapper",
+    "authored_pref": "1000ms explicitly authored maximum buffer duration, NOT an established original default"
+  },
+  "stream": {
+    "qualified": "public stream reverb setter reads underlying sample at+0x0c and forwards unchanged dry/wet; null cases guarded",
+    "unqualified": "stream close, codec, seek, pool rows32..44 and whole stream lifetime"
+  },
+  "observer": {
+    "original_DLL_loaded": true,
+    "original_CRT_preserved": true,
+    "leaves": [
+      "clock at RVA12150",
+      "allocator at RVA128d0",
+      "profiling disabled via word59294",
+      "authored driver/sample prefixes",
+      "copied gain/tail basic blocks with authored terminal return; tail timer relocation only",
+      "authored outer driver caller and already mixed post-send impulse/zero input"
+    ],
+    "repeated_allocations": 2,
+    "cases": {
+      "sample": 2304,
+      "stream": 2304,
+      "master": 576,
+      "room": 624,
+      "gain": 6912,
+      "volume_pan": 300,
+      "tail": 9,
+      "DSP": 288
+    },
+    "control_words": 12,
+    "rates": [
+      22050,
+      44100
+    ],
+    "channels": [
+      1,
+      2
+    ],
+    "block_frames": [
+      64,
+      127
+    ],
+    "seconds": 3,
+    "sequences": [
+      "room22 unchanged",
+      "room22 reapplied at500ms",
+      "room22 ->room0 at500ms"
+    ],
+    "checks": [
+      "allocation bounds/guards",
+      "init failure",
+      "ring wrap",
+      "tail expiry/equality",
+      "two address-distinct allocations exact output digest/final numeric state",
+      "volume/pan endpoints, symmetry, stored values and CW"
+    ],
+    "nonzero_output_values": 51798696
+  },
+  "optional_plugin": {
+    "name": "miles/mssdsp.flt",
+    "sha256": "9e526ca5a85503774c5cb272984207884614bd718e66d894c2bfa43817a65b4f",
+    "role": "optional RIB filters separate from observed builtin reverb; no absence-of-campaign-consumers/removal inference"
+  },
+  "inference": "Because the observed original tail lives in shared driver buffers, source currentness should gate new sends rather than store actor pointers inside decay state; map/audio reset protocol still requires actual consumer integration.",
+  "unqualified": [
+    "complete original mixer/resampler/merge/final16bit PCM",
+    "audio device threading/output",
+    "stream lifecycle",
+    "full ENGINE/GAME/campaign",
+    "modern pow equality",
+    "original ASM/DLL ASan/UBSan",
+    "performance acceleration"
+  ]
+}

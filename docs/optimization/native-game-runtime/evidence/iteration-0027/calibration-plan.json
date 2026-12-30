@@ -1,0 +1,13 @@
+{
+  "pilot_iterations": 1000000,
+  "minimum_cpu_seconds_formal": 1,
+  "calibration_margin_seconds": 1.5,
+  "rule": "StartN1000000, if any pilot child CPU<1.5s increase fixedN proportionally rounded up to next100000, repeat pilot; once all pilot CPU>=1.5s freezeN before48formalchildren. No tuning on measured speed delta.",
+  "pairs_per_route": 8,
+  "routes": [
+    "face",
+    "turret",
+    "unmounted"
+  ],
+  "status": "before-pilot"
+}

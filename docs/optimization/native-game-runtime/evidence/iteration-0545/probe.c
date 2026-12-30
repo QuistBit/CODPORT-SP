@@ -1,0 +1,223 @@
+/* A real Game component. Engine replies and small GSC programs are supplied.
+ * Read state at trap boundaries. No success certificate is produced here. */
+#define G_Cod1DirectFogVisibility TestFog
+#include "g_cod1_entity_host.c"
+#include <assert.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include "sample.h"
+
+static int warnings,warn_cancel,current_mode;
+static GscEntityRef placed;
+static GscSession*session;
+static uint64_t sid,pin;
+static int available,pc,retired,type,activeHooks,reentered;
+static GscNodeScriptRef script_ref;
+static const GscActorBootstrapServices*live;
+void setup_player(void);
+void dllEntry(int (QDECL *)(int,...));
+static int nested_owner(void*context){abort();return 0;}
+static int current(uint64_t n){
+    if(current_mode==1)clip_current();
+    if(current_mode==2)++level.clients[0].ps.persistant[PERS_SPAWN_COUNT];
+    if(current_mode==3)++cod1EntityGeneration[0];
+    if(current_mode==4)++g_entities[0].health;
+    if(current_mode==5)++level.time;
+    if(current_mode==6){
+        GscEntityRef r={cod1EntityEpoch,0,1};GscStringCastValue out={0};
+        assert(!G_Cod1PlayerHealthFieldRead(&r,"health",&out,NULL,0,nested_owner,NULL));
+    }
+    return available&&n&&n==cod1EntityEpoch&&cod1EntityReady;}
+int validate(const GscEntityRef*r){return r&&G_Cod1EntitySameAllocation(r);}
+qboolean TestFog(cod1DirectFogVisibility_t*out){abort();}
+static int QDECL engine(int op,...){
+    va_list ap;va_start(ap,op);int rc=0;
+    switch(op){
+    case G_CVAR_VARIABLE_INTEGER_VALUE:assert(!strcmp(va_arg(ap,const char*),"savegame_loading"));break;
+    case G_MILLISECONDS:rc=125;break;
+    case G_COD1_SPATIAL_CAPSULE_TRACE:{
+        cod1SpatialTraceQuery_t*q=va_arg(ap,cod1SpatialTraceQuery_t*);
+        trace_t*r=va_arg(ap,trace_t*);
+        assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+        assert(q->contentsMask==COD1_SPATIAL_FLOOR_MASK);
+        memset(r,0,sizeof(*r));r->fraction=.5f;r->entityNum=ENTITYNUM_WORLD;
+        VectorCopy(q->start,r->endpos);rc=COD1_SPATIAL_OK;break;}
+    case G_COD1_SPATIAL_ACTOR_LINK:{
+        const cod1SpatialActorLink_t*k=va_arg(ap,const cod1SpatialActorLink_t*);
+        assert(k->key.slot==143&&ActorInheritedCertificate(&placed,k->key.lease));
+        g_entities[143].r.linked=qtrue;rc=COD1_SPATIAL_OK;break;}
+    case G_COD1_SPATIAL_ACTOR_UNLINK:{
+        const cod1SpatialActorUnlink_t*r=va_arg(ap,const cod1SpatialActorUnlink_t*);
+        assert(r->key.slot==143);g_entities[143].r.linked=qfalse;rc=COD1_SPATIAL_OK;break;}
+    case G_PRINT:{
+        const char*text=va_arg(ap,const char*);
+        assert(strstr(text,"Cannot set health on dead entities"));++warnings;
+        if(warn_cancel)clip_current();
+        break;}
+    case G_ERROR:fprintf(stderr,"fatal %s\n",va_arg(ap,const char*));abort();
+    default:fprintf(stderr,"unexpected op %d\n",op);abort();
+    }
+    va_end(ap);return rc;
+}
+static void retire(uint64_t token){assert(pin==token&&!retired);++retired;}
+int get_pin(GscSession*s,uint64_t id){
+    session=s;sid=id;pin=20000+cod1EntityEpoch;
+    script_ref=gsc_session_node_script_lookup(s,id,"step");
+    assert(script_ref.cache&&script_ref.entry);
+    if(!gsc_session_node_graph_begin(s,id,pin,retire))return 0;
+    return gsc_session_node_graph_end(s,id,pin,1);
+}
+void released(void){assert(retired==(type!=NO_PIN));}
+void put_time(int now){level.time=now;level.previousTime=now-50;level.framenum=now/50;}
+static cod1ActorPlacedEntryResult_t row_result;
+extern void start_row(const cod1ActorPlacedEntryResult_t*);
+extern void enter_row(unsigned);
+extern void post_row(const GscEntityScriptRun*);
+extern void drop_row(void);
+static int construct(void*u,const GscActorBootstrapServices*services,char*e,size_t cap){
+    cod1AitypeResourceSelection_t selection={0};
+    cod1ActorPlacedAitypeEntryRequest_t req={0};
+    selection.count=resources;
+    for(int i=0;i<resources;i++)sprintf(selection.names[i],"probe%02d",i);
+    if(!G_Cod1ActorSelectAitypeResourcesViaServices(services,&selection,e,cap))return 0;
+    req.entity=placed;
+    if(!G_Cod1ActorConstructPlacedAitype(services,&req,&row_result,e,cap))return 0;
+    assert(ActorLeaseValid(&row_result.lease)&&ActorConstructedOriginalCurrent(&placed));
+    ++pc;return 1;
+}
+static int boot(void*u,const GscActorBootstrapServices*services,char*e,size_t cap){
+    unsigned count=0;GscEntityScriptRun entry={0};
+    assert(pc==1);
+    start_row(&row_result);
+    live=services;activeHooks=1;
+    int ok=start_hooks(services,&count,e,cap);
+    live=NULL;activeHooks=0;
+
+    if(!ok){assert(!count);drop_row();return 0;}
+    assert(count==nentities+resources-1);
+    assert(emitted==count);
+    enter_row(count);
+    cod1ActorLease_t lease=row_result.lease;
+    if(!G_Cod1ActorEnterConstructedAitype(services,&lease,&entry,e,cap)){drop_row();return 0;}
+    post_row(&entry);
+    assert(G_Cod1ActorPostinitPosition(&lease));
+    ++boot_ok;drop_row();return 1;
+}
+void bind_actors(GscSessionActorBootstrapHost*a){
+    memset(a,0,sizeof(*a));a->module_count=resources;
+    for(int i=0;i<resources;i++)sprintf(a->module_roots[i],"aitype/probe%02d",i);
+    a->placed_count=1;a->placed[0]=placed;
+    a->map_certificate.receipt=cod1EntityEpoch;a->map_certificate.current=current;
+    a->access=*G_Cod1ActorConstructorAccessHost();choose_fields(a);
+    a->methods=*G_Cod1ActorConstructorMethodHost();a->spawner_team=*G_Cod1SpawnerTeamMethodHost();
+    a->attachments=*G_Cod1ActorAttachmentQueryHost();a->run=boot;a->construct=construct;
+}
+uint64_t setup(const Sample*t){
+    dllEntry(engine);available=1;pc=retired=type=activeHooks=reentered=0;pin=0;
+    memset(&row_result,0,sizeof(row_result));
+    ActorPoolReset();NativeStaticMapReset();
+    memset(g_entities,0,sizeof(g_entities));memset(&level,0,sizeof(level));
+    memset(cod1EntityGeneration,0,sizeof(cod1EntityGeneration));memset(cod1EntityRetired,0,sizeof(cod1EntityRetired));
+    ++cod1EntityEpoch;cod1EntityActive=cod1EntityReady=1;
+    level.maxclients=1;level.clients=g_clients;level.gentities=g_entities;level.num_entities=firstslot+nentities;
+    assert(level.num_entities<=ENTITYNUM_MAX_NORMAL&&firstslot<=143&&level.num_entities>143);
+    g_gametype.integer=GT_SINGLE_PLAYER;level.framenum=100;level.time=5000;level.previousTime=4950;
+    g_cod1AIDisableSpawn.integer=0;g_cod1SpawnAI.integer=1;g_cod1AIDebugThreat.integer=-1;
+    g_cod1SpawnAI.handle=9;
+    G_Cod1RngOwnerBegin(0);assert(G_Cod1RngOwnerReady());
+    for(int i=firstslot;i<level.num_entities;i++){
+        g_entities[i].inuse=1;g_entities[i].s.number=i;cod1EntityGeneration[i]=3;
+    }
+    assert(capture_map(NULL,0));
+    cod1BspFieldDeclarationHost_t declarations={0};
+    declarations.receipt=cod1EntityEpoch;declarations.current=current;
+    assert(G_Cod1EntitySelectBspFieldDeclarations(&declarations,NULL,0));
+    level.spawning=qtrue;assert(G_Cod1PlacedActorIntake(g_entities+143,NULL,0));
+    level.spawning=qfalse;assert(G_Cod1EntityCapture(g_entities+143,&placed));
+    setup_player();g_entities[0].inuse=1;cod1EntityGeneration[0]=1;g_clients[0].ps.stats[STAT_MAX_HEALTH]=789;g_entities[0].classname="player";g_clients[0].ps.viewheight=60;
+    return cod1EntityEpoch;
+}
+void script_event(const char*label){
+    if(strcmp(label,"gate"))return;
+    if(malformed==ROTATE)++g_clients[0].ps.persistant[PERS_SPAWN_COUNT];
+    if(malformed==DISCONNECT)g_clients[0].pers.connected=CON_DISCONNECTED;
+    if(malformed==BAD_EPOCH)++cod1EntityGeneration[0];
+    if(malformed==AS_BOT)g_entities[0].r.svFlags|=SVF_BOT;
+    if(malformed==MUTATE_MAP)clip_current();
+}
+void snapshot_fields(void){
+    GscEntityRef ref={cod1EntityEpoch,0,1};
+    int known=G_Cod1PlayerHealthFieldKnown(&ref);
+    assert(g_clients[0].ps.stats[STAT_MAX_HEALTH]==789);
+    printf("snapshot %d %d %d %d\n",malformed,g_entities[0].health,known,
+        known?cod1PlayerHealthFields[0].maximum:-9999);
+}
+static GscEntityFieldHost fields;
+static char why[256];
+static int put(const GscEntityRef*r,const char*key,int n){
+    GscStringCastValue value={0};value.type=5;value.integer=n;
+    return fields.write(fields.user,r,key,&value,why,sizeof(why));
+}
+static int read_i(const GscEntityRef*r,const char*key){
+    GscStringCastValue out={0};
+    assert(fields.read(fields.user,r,key,&out,why,sizeof(why))&&out.type==5);return out.integer;
+}
+void test_fields(int backend){
+    int initial[][2]={{33,160},{1,-1},{0,0},{-5,0},{0,30},{-1,-30}};
+    int values[]={0,-19,1,207,2147483647,(-2147483647-1)};
+    GscEntityRef ref={cod1EntityEpoch,0,1};
+    GscSessionActorBootstrapHost a;bind_actors(&a);fields=a.fields;
+    for(int actor=0;actor<2;actor++){
+        GscEntityRef *r=actor?&placed:&ref;
+        assert(fields.classify(fields.user,r,"health",why,sizeof(why))==1);
+        assert(fields.classify(fields.user,r,"maxhealth",why,sizeof(why))==1);
+        for(int i=0;i<6;i++)for(int k=0;k<2;k++)for(int j=0;j<6;j++){
+            const char *name=k?"MaxHealth":"HeAlTh";
+            int h=initial[i][0],m=initial[i][1],v=values[j];
+            g_entities[r->slot].health=h;
+            assert(put(r,"maxhealth",m));
+            int first=read_i(r,"HEALTH"),second=read_i(r,"maxhealth");
+            warnings=0;
+            int mirror=actor?cod1Actors[row_result.lease.actorIndex].nativeData.entity.health:0;
+            int ok=put(r,name,v);
+            if(actor){
+                cod1ActorNativeEntityDefaults_t *data=&cod1Actors[row_result.lease.actorIndex].nativeData.entity;
+                assert(data->health==(!k&&ok&&!warnings?v:mirror));
+            }
+            int after=read_i(r,"health"),last=read_i(r,"MAXHEALTH");
+            printf("field %d %u %d %d %d %d %d %d %d %d\n",backend,r->slot,k?36:15,first,second,v,ok,warnings,after,last);
+            assert(first==h&&second==m&&ok==(k||v>0)&&warnings==(!k&&v>0&&h<=0&&m));
+            assert(g_clients[0].ps.stats[STAT_MAX_HEALTH]==789);
+        }
+    }
+    g_entities[0].health=40;
+    for(int m=1;m<=6;m++){
+        bind_actors(&a);assert(put(&ref,"maxhealth",72));current_mode=m;
+        assert(!put(&ref,"health",93));current_mode=0;
+        assert(cod1PlayerHealthFields[0].maximum==72&&g_entities[0].health==40+(m==4));
+        g_entities[0].health=40;cod1EntityGeneration[0]=1;
+        g_clients[0].ps.persistant[PERS_SPAWN_COUNT]=1;put_time(5000);
+    }
+    bind_actors(&a);
+    g_entities[0].health=0;warn_cancel=1;warnings=0;
+    assert(!put(&ref,"health",43)&&warnings==1&&g_entities[0].health==0&&cod1PlayerHealthFields[0].maximum==72);
+    warn_cancel=0;bind_actors(&a);
+    GscStringCastValue scratch={0};scratch.integer=92;
+    GscEntityRef wrong=ref;
+    for(int j=0;j<5;j++){
+        wrong=ref;
+        if(j==0)++wrong.epoch;
+        if(j==1)++wrong.generation;
+        if(j==2)wrong.slot=1;
+        if(j==3)wrong.slot=MAX_CLIENTS-1;
+        if(j==4)wrong.slot=128;
+        assert(!fields.read(fields.user,&wrong,"health",&scratch,why,sizeof(why))&&scratch.integer==92);
+        assert(!put(&wrong,"maxhealth",90)&&cod1PlayerHealthFields[0].maximum==72);
+    }
+    assert(!fields.read(NULL,&ref,"accuracy",&scratch,why,sizeof(why)));
+    assert(!fields.read(NULL,&ref,"health",(GscStringCastValue*)g_entities,why,sizeof(why)));
+    assert(!fields.write(NULL,&ref,"maxhealth",(GscStringCastValue*)g_clients,why,sizeof(why)));
+    scratch.type=4;scratch.number=NAN;assert(!fields.write(NULL,&ref,"health",&scratch,why,sizeof(why)));
+    scratch.number=2147483648.0f;assert(!fields.write(NULL,&ref,"maxhealth",&scratch,why,sizeof(why)));
+    printf("guards %d 17\n",backend);
+}

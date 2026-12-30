@@ -1,0 +1,20 @@
+{
+  "experiment": "E0054",
+  "iteration": "0052",
+  "task": "NCR-010D",
+  "source_parent": "1790fe6333e92673a0091f055d00e25c4430bc9e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "hypothesis": "A complete x86 CPU WGL implementation can pass original CoDSP's required graphics feature checks where system GDI Generic1.1 failed, without modifying original executable/resources or renderer source.",
+  "control": "E0053 original private copy with legitimate child Steam PATH: actual Steam.dll, GDI Generic1.1, required graphics feature refusal before menu.",
+  "candidate": "Pinned MSVC Mesa distribution, verified x86 WGL/dependency files copied only into a fresh private runtime; child GALLIUM_DRIVER=llvmpipe; retain unchanged original and Steam inputs. Explicit actual loader path/hash acceptance.",
+  "acceptance": [
+    "Verify release metadata against current primary distributor source; local archive size/SHA256 equal published pins before extraction.",
+    "Enumerate archive and extract selected package files safely; inspect PE32 bitness/imports and required installed runtime dependencies. No system deployment script, registry ICD, Steaminstall or system OpenGL writes.",
+    "Read-only plan plus author-created child environment/copy guards pass; Steam prefix is original-only, CPU driver selection is child-only. No GL_VERSION/GLSL spoofing, feature caps or required-feature bypass.",
+    "Actual original process must load exact private Mesa DLLs and report CPU renderer. Menu/map/image acceptance remains distinct from DLL load or context creation.",
+    "If display usable, inspect selected actual window with computer-use and attempt a bounded observed input checkpoint only after fresh image. Record display state and failures honestly.",
+    "Reap only owned PID/creation/image process; originals,16PK3,private copies,selected Steam and Mesa source inputs unchanged after run.",
+    "Whole-process CPU/wall/memory are diagnostics, not GAME tick/FPS or hardware performance. Production source remains unchanged; no production compile needed."
+  ],
+  "privacy": "Commercial resources and rawlogs stay in ignored private build tree. Publish authored tools and safe metadata/hashes only."
+}

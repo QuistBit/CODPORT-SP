@@ -1,0 +1,1748 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "started_utc": "2026-12-02T19:03:43.391833+00:00",
+  "source_sha": "e10b5ddadec62f9032147d2c0c6bf6a39eec1bc9",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0008/",
+  "source_diff_sha256": "420de31ebb2a03474dde92e1fd20ea040f85e47a5ea4b8fcb5e0674333ad547f",
+  "source_diff_scope": "tracked changes under src and tools/tests",
+  "driver_sha256": "ceb8e8a3ccab35b4253d189b54c6fffb9f82acd78620268feb736499e9d4f1cf",
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+    "compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+    "target": "x86",
+    "msvc_version": "14.52.37025",
+    "windows_sdk": "10.0.26100.0\\"
+  },
+  "rounds": 4,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_stack_compare.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 19.07011650002096,
+      "user_cpu_seconds": 47.78125,
+      "kernel_cpu_seconds": 1.046875,
+      "cpu_seconds": 48.828125,
+      "peak_working_set_bytes": 104751104,
+      "peak_pagefile_bytes": 96010240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\compile.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_stack_value_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\gsc-value.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value",
+      "exit_code": 0,
+      "wall_seconds": 18.03372920001857,
+      "user_cpu_seconds": 49.53125,
+      "kernel_cpu_seconds": 0.671875,
+      "cpu_seconds": 50.203125,
+      "peak_working_set_bytes": 103608320,
+      "peak_pagefile_bytes": 99401728,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\compile.stderr.log",
+      "suite": "gsc-value",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_stack_storage_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\gsc-storage.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage",
+      "exit_code": 0,
+      "wall_seconds": 17.031708599999547,
+      "user_cpu_seconds": 47.046875,
+      "kernel_cpu_seconds": 0.640625,
+      "cpu_seconds": 47.6875,
+      "peak_working_set_bytes": 104226816,
+      "peak_pagefile_bytes": 107065344,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\compile.stderr.log",
+      "suite": "gsc-storage",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_stack_frame_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\gsc-frame.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame",
+      "exit_code": 0,
+      "wall_seconds": 17.93509709998034,
+      "user_cpu_seconds": 48.71875,
+      "kernel_cpu_seconds": 0.703125,
+      "cpu_seconds": 49.421875,
+      "peak_working_set_bytes": 107778048,
+      "peak_pagefile_bytes": 99717120,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\compile.stderr.log",
+      "suite": "gsc-frame",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\xanim_clock_test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\xanim-clock.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock",
+      "exit_code": 0,
+      "wall_seconds": 1.896124199964106,
+      "user_cpu_seconds": 2.71875,
+      "kernel_cpu_seconds": 0.171875,
+      "cpu_seconds": 2.890625,
+      "peak_working_set_bytes": 41578496,
+      "peak_pagefile_bytes": 39981056,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\compile.stderr.log",
+      "suite": "xanim-clock",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\xanim_pose_test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\xanim-pose.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose",
+      "exit_code": 0,
+      "wall_seconds": 1.8289418999338523,
+      "user_cpu_seconds": 1.625,
+      "kernel_cpu_seconds": 0.265625,
+      "cpu_seconds": 1.890625,
+      "peak_working_set_bytes": 44859392,
+      "peak_pagefile_bytes": 36990976,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\compile.stderr.log",
+      "suite": "xanim-pose",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_float_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\actor-float-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\actor-float-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query",
+      "exit_code": 0,
+      "wall_seconds": 1.3365348000079393,
+      "user_cpu_seconds": 1.390625,
+      "kernel_cpu_seconds": 0.1875,
+      "cpu_seconds": 1.578125,
+      "peak_working_set_bytes": 32878592,
+      "peak_pagefile_bytes": 25026560,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\compile.stderr.log",
+      "suite": "actor-float-query",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\actor-eye-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\actor-eye-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query",
+      "exit_code": 0,
+      "wall_seconds": 2.318607500055805,
+      "user_cpu_seconds": 3.984375,
+      "kernel_cpu_seconds": 0.40625,
+      "cpu_seconds": 4.390625,
+      "peak_working_set_bytes": 59695104,
+      "peak_pagefile_bytes": 59551744,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\compile.stderr.log",
+      "suite": "actor-eye-query",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\dobj_bone_query_test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\dobj-bone-query.exe",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\dobj-bone-includes.json",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query",
+      "exit_code": 0,
+      "wall_seconds": 1.407122900011018,
+      "user_cpu_seconds": 1.953125,
+      "kernel_cpu_seconds": 0.203125,
+      "cpu_seconds": 2.15625,
+      "peak_working_set_bytes": 37822464,
+      "peak_pagefile_bytes": 33636352,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\compile.stderr.log",
+      "suite": "dobj-bone-query",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_bone_provider_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\actor-bone-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\actor-bone-provider.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 1.843514300067909,
+      "user_cpu_seconds": 3.21875,
+      "kernel_cpu_seconds": 0.28125,
+      "cpu_seconds": 3.5,
+      "peak_working_set_bytes": 37437440,
+      "peak_pagefile_bytes": 28803072,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\compile.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_face_owner_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\actor-face-owner-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\actor-face-owner.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 1.8979740999639034,
+      "user_cpu_seconds": 2.390625,
+      "kernel_cpu_seconds": 0.25,
+      "cpu_seconds": 2.640625,
+      "peak_working_set_bytes": 42840064,
+      "peak_pagefile_bytes": 41377792,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\compile.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_controller_storage_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\actor-controller-storage-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\actor-controller-storage.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 1.6752082000020891,
+      "user_cpu_seconds": 2.171875,
+      "kernel_cpu_seconds": 0.234375,
+      "cpu_seconds": 2.40625,
+      "peak_working_set_bytes": 39530496,
+      "peak_pagefile_bytes": 33984512,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\compile.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "control"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 0.23659750004298985,
+      "user_cpu_seconds": 0.171875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.203125,
+      "peak_working_set_bytes": 7483392,
+      "peak_pagefile_bytes": 7634944,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-01-control.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "run",
+      "round": 1,
+      "backend": "control"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "stack"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 0.0572487999452278,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5828608,
+      "peak_pagefile_bytes": 6213632,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-01-stack.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-01-stack.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "run",
+      "round": 1,
+      "backend": "stack"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "stack"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 0.06270260002929717,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 5824512,
+      "peak_pagefile_bytes": 6238208,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-02-stack.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-02-stack.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "run",
+      "round": 2,
+      "backend": "stack"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "control"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 0.17614029999822378,
+      "user_cpu_seconds": 0.125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.171875,
+      "peak_working_set_bytes": 7020544,
+      "peak_pagefile_bytes": 7593984,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-02-control.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "run",
+      "round": 2,
+      "backend": "control"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "control"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 0.18807069992180914,
+      "user_cpu_seconds": 0.140625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.171875,
+      "peak_working_set_bytes": 7024640,
+      "peak_pagefile_bytes": 7593984,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-03-control.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "run",
+      "round": 3,
+      "backend": "control"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "stack"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 0.059155500028282404,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5824512,
+      "peak_pagefile_bytes": 6230016,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-03-stack.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-03-stack.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "run",
+      "round": 3,
+      "backend": "stack"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "stack"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 0.054095500032417476,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 5824512,
+      "peak_pagefile_bytes": 6221824,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-04-stack.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-04-stack.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "run",
+      "round": 4,
+      "backend": "stack"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+        "control"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare",
+      "exit_code": 0,
+      "wall_seconds": 0.18965099996421486,
+      "user_cpu_seconds": 0.15625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.171875,
+      "peak_working_set_bytes": 7028736,
+      "peak_pagefile_bytes": 7585792,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\run-04-control.stderr.log",
+      "suite": "gsc-compare",
+      "phase": "run",
+      "round": 4,
+      "backend": "control"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\gsc-value.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value",
+      "exit_code": 0,
+      "wall_seconds": 0.05245630000717938,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5869568,
+      "peak_pagefile_bytes": 7176192,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\run-01.stderr.log",
+      "suite": "gsc-value",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\gsc-value.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value",
+      "exit_code": 0,
+      "wall_seconds": 0.025584000046364963,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5451776,
+      "peak_pagefile_bytes": 7094272,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\run-02.stderr.log",
+      "suite": "gsc-value",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\gsc-value.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value",
+      "exit_code": 0,
+      "wall_seconds": 0.030820799991488457,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5451776,
+      "peak_pagefile_bytes": 7098368,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\run-03.stderr.log",
+      "suite": "gsc-value",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\gsc-value.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value",
+      "exit_code": 0,
+      "wall_seconds": 0.0282526999944821,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5447680,
+      "peak_pagefile_bytes": 7094272,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\run-04.stderr.log",
+      "suite": "gsc-value",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\gsc-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.055315200006589293,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 5558272,
+      "peak_pagefile_bytes": 3960832,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\run-01.stderr.log",
+      "suite": "gsc-storage",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\gsc-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.027684899978339672,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5115904,
+      "peak_pagefile_bytes": 3915776,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\run-02.stderr.log",
+      "suite": "gsc-storage",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\gsc-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.027678900049068034,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5115904,
+      "peak_pagefile_bytes": 3891200,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\run-03.stderr.log",
+      "suite": "gsc-storage",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\gsc-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.028804800007492304,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5111808,
+      "peak_pagefile_bytes": 3899392,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\run-04.stderr.log",
+      "suite": "gsc-storage",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\gsc-frame.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame",
+      "exit_code": 0,
+      "wall_seconds": 0.06461699993815273,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 8835072,
+      "peak_pagefile_bytes": 4280320,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\run-01.stderr.log",
+      "suite": "gsc-frame",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\gsc-frame.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame",
+      "exit_code": 0,
+      "wall_seconds": 0.03195660002529621,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 8425472,
+      "peak_pagefile_bytes": 4255744,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\run-02.stderr.log",
+      "suite": "gsc-frame",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\gsc-frame.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame",
+      "exit_code": 0,
+      "wall_seconds": 0.02902609994634986,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 8421376,
+      "peak_pagefile_bytes": 4251648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\run-03.stderr.log",
+      "suite": "gsc-frame",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\gsc-frame.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame",
+      "exit_code": 0,
+      "wall_seconds": 0.039601300028152764,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 8425472,
+      "peak_pagefile_bytes": 4255744,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\run-04.stderr.log",
+      "suite": "gsc-frame",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\xanim-clock.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock",
+      "exit_code": 0,
+      "wall_seconds": 0.11017579992767423,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 5898240,
+      "peak_pagefile_bytes": 1519616,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\run-01.stderr.log",
+      "suite": "xanim-clock",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\xanim-clock.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock",
+      "exit_code": 0,
+      "wall_seconds": 0.0778518000151962,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 5427200,
+      "peak_pagefile_bytes": 1437696,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\run-02.stderr.log",
+      "suite": "xanim-clock",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\xanim-clock.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock",
+      "exit_code": 0,
+      "wall_seconds": 0.07768800004851073,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 5427200,
+      "peak_pagefile_bytes": 1433600,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\run-03.stderr.log",
+      "suite": "xanim-clock",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\xanim-clock.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock",
+      "exit_code": 0,
+      "wall_seconds": 0.08842300006654114,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 5427200,
+      "peak_pagefile_bytes": 1437696,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\run-04.stderr.log",
+      "suite": "xanim-clock",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\xanim-pose.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose",
+      "exit_code": 0,
+      "wall_seconds": 0.08506229997146875,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 5746688,
+      "peak_pagefile_bytes": 1204224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\run-01.stderr.log",
+      "suite": "xanim-pose",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\xanim-pose.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose",
+      "exit_code": 0,
+      "wall_seconds": 0.08183020004071295,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 5230592,
+      "peak_pagefile_bytes": 1114112,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\run-02.stderr.log",
+      "suite": "xanim-pose",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\xanim-pose.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose",
+      "exit_code": 0,
+      "wall_seconds": 0.06335390009917319,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 5230592,
+      "peak_pagefile_bytes": 1110016,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\run-03.stderr.log",
+      "suite": "xanim-pose",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\xanim-pose.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose",
+      "exit_code": 0,
+      "wall_seconds": 0.053901600069366395,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 5226496,
+      "peak_pagefile_bytes": 1114112,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\run-04.stderr.log",
+      "suite": "xanim-pose",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\actor-float-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query",
+      "exit_code": 0,
+      "wall_seconds": 0.1862224000506103,
+      "user_cpu_seconds": 0.109375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 9576448,
+      "peak_pagefile_bytes": 5038080,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\run-01.stderr.log",
+      "suite": "actor-float-query",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\actor-float-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query",
+      "exit_code": 0,
+      "wall_seconds": 0.16795150004327297,
+      "user_cpu_seconds": 0.125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.140625,
+      "peak_working_set_bytes": 9121792,
+      "peak_pagefile_bytes": 4972544,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\run-02.stderr.log",
+      "suite": "actor-float-query",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\actor-float-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query",
+      "exit_code": 0,
+      "wall_seconds": 0.19360200001392514,
+      "user_cpu_seconds": 0.109375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.140625,
+      "peak_working_set_bytes": 9117696,
+      "peak_pagefile_bytes": 4968448,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\run-03.stderr.log",
+      "suite": "actor-float-query",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\actor-float-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query",
+      "exit_code": 0,
+      "wall_seconds": 0.20651050005108118,
+      "user_cpu_seconds": 0.15625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.171875,
+      "peak_working_set_bytes": 9117696,
+      "peak_pagefile_bytes": 4968448,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\run-04.stderr.log",
+      "suite": "actor-float-query",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\actor-eye-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query",
+      "exit_code": 0,
+      "wall_seconds": 0.4215637999586761,
+      "user_cpu_seconds": 0.359375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.390625,
+      "peak_working_set_bytes": 9986048,
+      "peak_pagefile_bytes": 5464064,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\run-01.stderr.log",
+      "suite": "actor-eye-query",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\actor-eye-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query",
+      "exit_code": 0,
+      "wall_seconds": 0.36349120002705604,
+      "user_cpu_seconds": 0.3125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.328125,
+      "peak_working_set_bytes": 9560064,
+      "peak_pagefile_bytes": 5414912,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\run-02.stderr.log",
+      "suite": "actor-eye-query",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\actor-eye-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query",
+      "exit_code": 0,
+      "wall_seconds": 0.34764629998244345,
+      "user_cpu_seconds": 0.328125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.328125,
+      "peak_working_set_bytes": 9560064,
+      "peak_pagefile_bytes": 5414912,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\run-03.stderr.log",
+      "suite": "actor-eye-query",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\actor-eye-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query",
+      "exit_code": 0,
+      "wall_seconds": 0.3275257999775931,
+      "user_cpu_seconds": 0.296875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.328125,
+      "peak_working_set_bytes": 9560064,
+      "peak_pagefile_bytes": 5410816,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\run-04.stderr.log",
+      "suite": "actor-eye-query",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\dobj-bone-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query",
+      "exit_code": 0,
+      "wall_seconds": 0.07029689999762923,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 5722112,
+      "peak_pagefile_bytes": 1552384,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\run-01.stderr.log",
+      "suite": "dobj-bone-query",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\dobj-bone-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query",
+      "exit_code": 0,
+      "wall_seconds": 0.02680540003348142,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5304320,
+      "peak_pagefile_bytes": 1519616,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\run-02.stderr.log",
+      "suite": "dobj-bone-query",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\dobj-bone-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query",
+      "exit_code": 0,
+      "wall_seconds": 0.028004499967209995,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5304320,
+      "peak_pagefile_bytes": 1511424,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\run-03.stderr.log",
+      "suite": "dobj-bone-query",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\dobj-bone-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query",
+      "exit_code": 0,
+      "wall_seconds": 0.031536499969661236,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5300224,
+      "peak_pagefile_bytes": 1519616,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\run-04.stderr.log",
+      "suite": "dobj-bone-query",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\actor-bone-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.12815540004521608,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 17190912,
+      "peak_pagefile_bytes": 12644352,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\run-01.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\actor-bone-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.1044034999795258,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 16764928,
+      "peak_pagefile_bytes": 12607488,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\run-02.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\actor-bone-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.09292029996868223,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 16764928,
+      "peak_pagefile_bytes": 12611584,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\run-03.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\actor-bone-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.11029500002041459,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 16764928,
+      "peak_pagefile_bytes": 12611584,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\run-04.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\actor-face-owner.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 0.10328719997778535,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 14286848,
+      "peak_pagefile_bytes": 10539008,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\run-01.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\actor-face-owner.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 0.08242180000524968,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 13860864,
+      "peak_pagefile_bytes": 10485760,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\run-02.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\actor-face-owner.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 0.09210789995267987,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 13856768,
+      "peak_pagefile_bytes": 10485760,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\run-03.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\actor-face-owner.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner",
+      "exit_code": 0,
+      "wall_seconds": 0.07691220007836819,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 13860864,
+      "peak_pagefile_bytes": 10489856,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\run-04.stderr.log",
+      "suite": "actor-face-owner",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\actor-controller-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.057042400003410876,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5976064,
+      "peak_pagefile_bytes": 5476352,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\run-01.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\actor-controller-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.026618800009600818,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.0,
+      "peak_working_set_bytes": 5541888,
+      "peak_pagefile_bytes": 5480448,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\run-02.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\actor-controller-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.03746510006021708,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5541888,
+      "peak_pagefile_bytes": 5480448,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\run-03.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\actor-controller-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage",
+      "exit_code": 0,
+      "wall_seconds": 0.026422000024467707,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5541888,
+      "peak_pagefile_bytes": 5480448,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\run-04.stderr.log",
+      "suite": "actor-controller-storage",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    }
+  ],
+  "binaries": [
+    {
+      "suite": "gsc-compare",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-compare\\gsc-compare.exe",
+      "sha256": "7269b0875b5b3c4061f058263c4052db9e378ff37a1a5c746d080ad978b4656b",
+      "sources": [
+        {
+          "path": "tools\\tests\\gsc_stack_compare.c",
+          "sha256": "26b1bdb31fde9d2ab832de5f0e08525e7edc692afc678b3c13706b445a567c38"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_fixture.c",
+          "sha256": "313e0da8cb1e79698b5fc410d0de48d1fea5b208137f6ab7b1acbc8e95bc3ca1"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_session.c",
+          "sha256": "6271a1bc7794bd203a6b73047e7d9b7d5de0e8a753c64004668fca703d0fba0a"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_native_imports.c",
+          "sha256": "21c9e8f447a0aed223807450ae53251ac32f690b705a9ec2ac3a387e78c6e0d7"
+        }
+      ]
+    },
+    {
+      "suite": "gsc-value",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\gsc-value.exe",
+      "sha256": "f614c39dc62b12ecf491445ba940ef2b0160548ac275fd70b2f21538af4cb2b7",
+      "sources": [
+        {
+          "path": "tools\\tests\\gsc_stack_value_test.c",
+          "sha256": "811243929fb54191c14647366f437d9c4c75f1adc5654e74889b628070064dba"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_native_imports.c",
+          "sha256": "21c9e8f447a0aed223807450ae53251ac32f690b705a9ec2ac3a387e78c6e0d7"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_session.c",
+          "sha256": "6271a1bc7794bd203a6b73047e7d9b7d5de0e8a753c64004668fca703d0fba0a"
+        }
+      ]
+    },
+    {
+      "suite": "gsc-storage",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-storage\\gsc-storage.exe",
+      "sha256": "f3471eb0a250bf9d0cb938b8f817bdd60a84833465e65f4283f602bddeeaa37c",
+      "sources": [
+        {
+          "path": "tools\\tests\\gsc_stack_storage_test.c",
+          "sha256": "1978a5d4f81d3bdff4e1226578985ddf5618876a5a5b20643ee051dde4f83527"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_native_imports.c",
+          "sha256": "21c9e8f447a0aed223807450ae53251ac32f690b705a9ec2ac3a387e78c6e0d7"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_session.c",
+          "sha256": "6271a1bc7794bd203a6b73047e7d9b7d5de0e8a753c64004668fca703d0fba0a"
+        }
+      ]
+    },
+    {
+      "suite": "gsc-frame",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-frame\\gsc-frame.exe",
+      "sha256": "452f58e0b32c9daf44dfec5b038fb204cbef41567e93bf649bc0a12cd779864b",
+      "sources": [
+        {
+          "path": "tools\\tests\\gsc_stack_frame_test.c",
+          "sha256": "d5288cde808611cd4e74e48248573577b8e831fd92bc426eeb9648da72e2b9ea"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_native_imports.c",
+          "sha256": "21c9e8f447a0aed223807450ae53251ac32f690b705a9ec2ac3a387e78c6e0d7"
+        },
+        {
+          "path": "src\\game\\cod1_gsc\\gsc_session.c",
+          "sha256": "6271a1bc7794bd203a6b73047e7d9b7d5de0e8a753c64004668fca703d0fba0a"
+        }
+      ]
+    },
+    {
+      "suite": "xanim-clock",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-clock\\xanim-clock.exe",
+      "sha256": "7178e30e1bd20e45498cc7381ab433c87b74283b521ce7aaf12e92ddfbc75c16",
+      "sources": [
+        {
+          "path": "tools\\tests\\xanim_clock_test.c",
+          "sha256": "29dd553d9c6ce5353bc3f9a7c2ad59987f4df50b4185055d4fabea8d5852642a"
+        }
+      ]
+    },
+    {
+      "suite": "xanim-pose",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\xanim-pose\\xanim-pose.exe",
+      "sha256": "e4f7c6f10855b6442cfaa1082792e1f188f15454ce41aa0dc9e3e03acb09e757",
+      "sources": [
+        {
+          "path": "tools\\tests\\xanim_pose_test.c",
+          "sha256": "a9c8ead68247d538ebd16c2478d01951bbdc53043c370b21722f2009602f4e19"
+        }
+      ]
+    },
+    {
+      "suite": "actor-float-query",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-float-query\\actor-float-query.exe",
+      "sha256": "d9495483a72e655ae1b5da7392714d50d94ea33e580fc2e0bd11e405255743fb",
+      "sources": [
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "src\\game\\g_cod1_actor.h",
+          "sha256": "49304e7b32598e1722f3177eba0bb182e649f0f367e7c8aa809207b644fbbf5a"
+        },
+        {
+          "path": "src\\game\\g_local.h",
+          "sha256": "207729f1db0c190c0fabfc2fac625e2364cf0c67a1030e6acd1b5c2345ca718c"
+        }
+      ]
+    },
+    {
+      "suite": "actor-eye-query",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-eye-query\\actor-eye-query.exe",
+      "sha256": "c4f9f2cfb74641a954c6a61a81d4264e13085502246e4417916e8c948d4fe5fd",
+      "sources": [
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "f9f5b05dfa0ec816a1ede091d1f0c10d9e59aca6206766326c7be5bd71581ead"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "b9ff398f746008be475cb431e9a1195c1dd2e0a6ca2cdc3164c6df73e870df7a"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        }
+      ]
+    },
+    {
+      "suite": "dobj-bone-query",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\dobj-bone-query\\dobj-bone-query.exe",
+      "sha256": "925380e5c24050c7b34f6aa339f81937a266636b134ed1b28b32c7aef970e486",
+      "sources": [
+        {
+          "path": "tools\\tests\\dobj_bone_query_test.c",
+          "sha256": "8d92fa2e716111079ec1f59e61b01ef34829510cb12e7afce8473180c28d3b78"
+        }
+      ]
+    },
+    {
+      "suite": "actor-bone-provider",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-bone-provider\\actor-bone-provider.exe",
+      "sha256": "e0d4161d2d6f84c250f924d85ac86b6378991ab95a8cd93cd1e42878930f4910",
+      "sources": [
+        {
+          "path": "tools\\tests\\actor_bone_provider_test.c",
+          "sha256": "ca0b7866ad3ab22bce07e352cac68fc16d6f780b2af689df56d5b563d74269ec"
+        },
+        {
+          "path": "tools\\tests\\run_actor_bone_provider_test.py",
+          "sha256": "d8879bc06c0039f7dc9a58b5ce56402059a53a770eda07cdc4e1e865627a1089"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_dobj_bones.h",
+          "sha256": "38e14b89436e071236f47b32a7092747987c527889eab40b23e06e1b06a146cc"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_group_bones.inc",
+          "sha256": "7804902b591c0fef2dd5ef5c4ce0260ebcdbb850f9d0ee8b89d1bed6b92813d5"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        }
+      ]
+    },
+    {
+      "suite": "actor-face-owner",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-face-owner\\actor-face-owner.exe",
+      "sha256": "c695db2eae6ab442fad5e4388cc09a6cac06a45aa1b70bdcea3f2a89a63685fe",
+      "sources": [
+        {
+          "path": "tools\\tests\\actor_face_owner_test.c",
+          "sha256": "b4413ee2ea53637536c6026a4b68fcff346bef8a1841acb0b20ef2f0295b0d01"
+        },
+        {
+          "path": "tools\\tests\\run_actor_face_owner_test.py",
+          "sha256": "310204a033793657f4bf391637a91e579e7ec2b692fe252100529b92b01b006d"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "b9ff398f746008be475cb431e9a1195c1dd2e0a6ca2cdc3164c6df73e870df7a"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "8ee07b417ba6cc01a0655e6f8b22070877c923b891c6b8925895294c17057d6a"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        }
+      ]
+    },
+    {
+      "suite": "actor-controller-storage",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\actor-controller-storage\\actor-controller-storage.exe",
+      "sha256": "1313ed7754c35eb964602123b41fac6e2bf7b8eb654acf9ad2bd8e1d49482977",
+      "sources": [
+        {
+          "path": "tools\\tests\\actor_controller_storage_test.c",
+          "sha256": "f46e8dd34607f5823f0fb87dbc7e69ac925f753014daeac4684e227164b2bcf8"
+        },
+        {
+          "path": "tools\\tests\\run_actor_controller_storage_test.py",
+          "sha256": "02a5dfa8697502180cd380e88c3470b9fa426d4971307395c2a699f99fcba36e"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_scripted_controller.inc",
+          "sha256": "3b1834b7d51cb92d59d83e1f486e03851eb0bb36186de1502d6513aebf0cf562"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_notify_names.inc",
+          "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+        }
+      ]
+    }
+  ],
+  "measurement_scope": "direct child process, including initialization and all checks",
+  "limitations": [
+    "Component runs do not execute a complete GAME server tick.",
+    "Compiler/linker descendants are excluded from compile CPU accounting.",
+    "GSC control/stack are existing executors on the same source revision.",
+    "VPS scheduling can increase wall time without increasing process CPU."
+  ],
+  "finished_utc": "2026-12-02T19:05:16.442876+00:00"
+}

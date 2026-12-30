@@ -1,0 +1,1128 @@
+[
+  {
+    "path": "server/sv_main.c",
+    "name": "SV_FrameWithBudget",
+    "group": "SERVER",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "due = sv.timeResidual >= frameMsec;",
+        "after": "C1PERF_WORK(\"sv_due_visits\",(due));"
+      },
+      {
+        "anchor": "SV_RunDueFrame();",
+        "before": "C1PERF_WORK(\"sv_due_steps\",(1));"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_main.c",
+    "name": "SV_PublishFrame",
+    "group": "SERVER",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "SV_CheckTimeouts();",
+        "before": "C1PERF_WORK(\"sv_advanced_publish\",(advanced));"
+      },
+      {
+        "anchor": "svPosePublished = VM_Call(gvm,GAME_COD1_XANIM_PUBLISH,3,COD1_POSE_FIELDS_API,svs.time)==1;",
+        "before": "{C1PERF_BEGIN(\"SERVER\",\"sv_pose_fields\",(-1));",
+        "after": "C1PERF_END();}"
+      },
+      {
+        "anchor": "VM_Call(gvm, GAME_COD1_XANIM_PUBLISH, transfer ? 1 : 2, (int)C1SP_ABI);",
+        "before": "{C1PERF_BEGIN(\"SERVER\",\"sv_shared_xanim\",(-1));",
+        "after": "C1PERF_END();}"
+      },
+      {
+        "anchor": "VM_Call(gvm, GAME_COD1_XANIM_PUBLISH, 1, 0);",
+        "before": "{C1PERF_BEGIN(\"SERVER\",\"sv_transfer_xanim\",(-1));",
+        "after": "C1PERF_END();}"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_main.c",
+    "name": "SV_PacketEvent",
+    "group": "SERVER",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_frame_work.inc",
+    "name": "SV_Cod1GameClientThink",
+    "group": "SERVER",
+    "actor": "clientNum"
+  },
+  {
+    "path": "server/sv_cod1_frame_work.inc",
+    "name": "SV_CallDObjFrameWork",
+    "group": "SERVER",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "if (command == GAME_RUN_FRAME_SLICE)",
+        "before": "C1PERF_WORK(\"sv_partial_calls\",(command==GAME_RUN_FRAME_SLICE));C1PERF_WORK(\"sv_full_calls\",(command==GAME_RUN_FRAME));"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_cod1_frame_work.inc",
+    "name": "SV_OpenUpcomingFrame",
+    "group": "SERVER",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_frame_work.inc",
+    "name": "SV_RunClientFrameSlice",
+    "group": "SERVER",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_frame_work.inc",
+    "name": "SV_FinishFrameSlice",
+    "group": "SERVER",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_frame_work.inc",
+    "name": "SV_RunDueFrame",
+    "group": "SERVER",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "if (!svFrameSlice.sealed) {",
+        "before": "C1PERF_WORK(\"sv_sealed_tails\",(svFrameSlice.sealed!=0));"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_cod1_dobj.inc",
+    "name": "SV_Cod1TransferEntityTrees",
+    "group": "SERVER",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_shared_dobj.inc",
+    "name": "SV_C1SP_Begin",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_cod1_shared_dobj.inc",
+    "name": "SV_C1SP_End",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_snapshot.c",
+    "name": "SV_SendClientMessagesForPublish",
+    "group": "Snapshots",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "localSnapshot = qtrue;",
+        "after": "C1PERF_WORK(\"sv_local_sent\",(1));"
+      },
+      {
+        "anchor": "c->nextSnapshotTime = svs.time - 1;",
+        "before": "C1PERF_WORK(\"sv_fragment_retry\",(1));"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_snapshot.c",
+    "name": "SV_TrySendClientSnapshot",
+    "group": "Snapshots",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "SV_WriteSnapshotToClient( client, &msg );",
+        "after": "C1PERF_WORK(\"sv_snapshot_attempt_bytes\",(msg.cursize));"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_snapshot.c",
+    "name": "SV_BuildClientSnapshot",
+    "group": "Snapshots",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "SV_AddEntitiesVisibleFromPoint( org, frame, &entityNumbers, qfalse, client->netchan.remoteAddress.type == NA_LOOPBACK );",
+        "before": "{C1PERF_BEGIN(\"Snapshots\",\"sv_snapshot_visibility\",(-1));",
+        "after": "C1PERF_END();}"
+      },
+      {
+        "anchor": "for ( i = 0 ; i < entityNumbers.numSnapshotEntities ; i++ ) {",
+        "before": "C1PERF_WORK(\"sv_snapshot_entities\",(entityNumbers.numSnapshotEntities));C1PERF_WORK(\"sv_assign_entity_bytes\",entityNumbers.numSnapshotEntities*sizeof(*state));"
+      },
+      {
+        "anchor": "frame->num_entities++;",
+        "before": "if(state->cod1TurretActorVersion){C1PERF_WORK(\"sv_snapshot_actor_rows\",(1));}"
+      },
+      {
+        "anchor": "frame->ps = *ps;",
+        "after": "C1PERF_WORK(\"sv_assign_player_bytes\",sizeof(frame->ps));"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_snapshot.c",
+    "name": "SV_WriteSnapshotToClient",
+    "group": "Snapshots",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "MSG_WriteByte( msg, lastframe );",
+        "after": "if(oldframe){C1PERF_WORK(\"sv_delta_distance\",lastframe);}else{C1PERF_WORK(\"sv_full_attempts\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "server/sv_snapshot.c",
+    "name": "SV_EmitPacketEntities",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "server/sv_snapshot.c",
+    "name": "SV_SendMessageToClient",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_main.c",
+    "name": "CL_PacketEvent",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_parse.c",
+    "name": "CL_ParseServerMessage",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_parse.c",
+    "name": "CL_DeltaEntity",
+    "group": "Snapshots",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "*state = *old;",
+        "after": "C1PERF_WORK(\"cl_assign_unchanged_bytes\",sizeof(*state));"
+      }
+    ]
+  },
+  {
+    "path": "client/cl_parse.c",
+    "name": "CL_ParsePacketEntities",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_parse.c",
+    "name": "CL_ParseSnapshot",
+    "group": "Snapshots",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "cl.snap = newSnap;",
+        "after": "C1PERF_WORK(\"cl_valid_snapshots\",(1));C1PERF_WORK(\"cl_decoded_entities\",(newSnap.numEntities));"
+      },
+      {
+        "anchor": "if ( !newSnap.valid ) {",
+        "after": "C1PERF_WORK(\"cl_rejected_snapshots\",1);"
+      },
+      {
+        "anchor": "cl.snapshots[cl.snap.messageNum & PACKET_MASK] = cl.snap;",
+        "after": "C1PERF_WORK(\"cl_assign_header_bytes\",sizeof(newSnap)+sizeof(cl.snap));if(newSnap.deltaNum>0){C1PERF_WORK(\"cl_delta_distance\",deltaNum);}else{C1PERF_WORK(\"cl_full_snapshots\",1);}"
+      }
+    ]
+  },
+  {
+    "path": "client/cl_cgame.c",
+    "name": "CL_GetSnapshot",
+    "group": "Snapshots",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "count = MAX_ENTITIES_IN_SNAPSHOT;",
+        "before": "C1PERF_WORK(\"cl_truncated_snapshots\",(1));"
+      },
+      {
+        "anchor": "snapshot->numEntities = count;",
+        "after": "C1PERF_WORK(\"cl_copied_snapshots\",(1));C1PERF_WORK(\"cl_copied_entities\",(count));C1PERF_WORK(\"cl_assign_entity_bytes\",count*sizeof(snapshot->entities[0]));"
+      },
+      {
+        "anchor": "snapshot->ps = clSnap->ps;",
+        "after": "C1PERF_WORK(\"cl_assign_player_bytes\",sizeof(snapshot->ps));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_snapshot.c",
+    "name": "CG_ProcessSnapshots",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_snapshot.c",
+    "name": "CG_SetNextSnap",
+    "group": "Snapshots",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_snapshot.c",
+    "name": "CG_TransitionSnapshot",
+    "group": "Snapshots",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "cg.nextSnap = NULL;",
+        "after": "C1PERF_WORK(\"cg_assign_current_bytes\",i*sizeof(cent->currentState));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_snapshot.c",
+    "name": "CG_ReadNextSnapshot",
+    "group": "Snapshots",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "r = trap_GetSnapshot( cgs.processedSnapshotNum, dest );",
+        "after": "if(!r){C1PERF_WORK(\"cg_snapshot_read_failed\",(1));}"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/common.c",
+    "name": "Com_PaceLocalDraw",
+    "group": "Wait",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_input.c",
+    "name": "CL_SendCmd",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_main.c",
+    "name": "CL_Frame",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_cgame.c",
+    "name": "CL_SetCGameTime",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_cgame.c",
+    "name": "CL_CGameRendering",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "client/cl_scrn.c",
+    "name": "SCR_UpdateScreen",
+    "group": "ENGINE",
+    "actor": "-1"
+  },
+  {
+    "path": "qcommon/cod1_jobs_win.inc",
+    "name": "C1J_ParallelFor",
+    "group": "ENGINE",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "C1J_DoChunks(NULL);",
+        "before": "C1PERF_WORK(\"engine_pool_batches\",(1));C1PERF_WORK(\"engine_pool_workers\",(workers));C1PERF_WORK(\"engine_pool_chunks\",(chunks));"
+      },
+      {
+        "anchor": "WaitForSingleObject(c1jobs.done,INFINITE);",
+        "before": "{C1PERF_BEGIN(\"Wait\",\"engine_pool_done\",(-1));",
+        "after": "C1PERF_END();}"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_view.c",
+    "name": "CG_DrawActiveFrame",
+    "group": "CGAME",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_view.c",
+    "name": "CG_CalcViewValues",
+    "group": "CGAME",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_predict.c",
+    "name": "CG_PredictPlayerState",
+    "group": "CGAME",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_draw.c",
+    "name": "CG_Draw2D",
+    "group": "CGAME",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_ents.c",
+    "name": "CG_AddPacketEntities",
+    "group": "CGAME",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "CG_AddCEntity( &cg.predictedPlayerEntity );",
+        "before": "C1PERF_WORK(\"cg_packet_entities\",(cg.snap->numEntities));"
+      },
+      {
+        "anchor": "CG_AddCEntity( cent );",
+        "before": "if(cent->currentState.cod1TurretActorVersion){C1PERF_WORK(\"cg_normal_actor_rows\",(1));}"
+      },
+      {
+        "anchor": "CG_AddEntityToTag( cent );",
+        "before": "C1PERF_WORK(\"cg_tag_entities\",(1));if(cent->currentState.cod1TurretActorVersion){C1PERF_WORK(\"cg_tag_actor_rows\",(1));}"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_ents.c",
+    "name": "CG_Cod1WeaponItem",
+    "group": "CGAME",
+    "actor": "(cent ? (int)cent->currentState.number : -1)"
+  },
+  {
+    "path": "cgame/cg_cod1_efx.h",
+    "name": "CG_Cod1EfxAdd",
+    "group": "CGAME",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_weapons.c",
+    "name": "CG_AddViewWeapon",
+    "group": "CGAME",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_cod1_viewmodel.h",
+    "name": "CG_Cod1RegisterViewWeapon",
+    "group": "CGAME",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "if(CG_Cod1ViewReady(v,selectedHands))return qtrue;",
+        "after": "C1PERF_WORK(\"cg_cold_view_requests\",(1));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_unmounted_actor.inc",
+    "name": "CGFA4_Entity",
+    "group": "CGAME",
+    "actor": "(cent ? (int)cent->currentState.number : -1)",
+    "metrics": [
+      {
+        "anchor": "for(j=0;j<cg.snap->numEntities;j++)",
+        "before": "C1PERF_WORK(\"cg_find_actor_slots\",(cg.snap->numEntities));"
+      },
+      {
+        "anchor": "CGAP32_Frame();",
+        "before": "C1PERF_WORK(\"cg_actor_valid\",(1));C1PERF_WORK(\"cg_actor_direct\",(direct!=0));C1PERF_WORK(\"cg_actor_compare\",(compare!=0));"
+      },
+      {
+        "anchor": "CG_BlendActorPose(&state,&second->pose,cg.frameInterpolation);",
+        "before": "C1PERF_WORK(\"cg_pose_blends\",(1));"
+      },
+      {
+        "anchor": "ok=trap_R_AddCod1TurretActorToScene(&state)==1;",
+        "after": "C1PERF_WORK(\"cg_endpoint_submitted\",(ok));"
+      },
+      {
+        "anchor": "ok=trap_R_AddCod1TurretActorToScene(&owner->visual)==1;",
+        "after": "C1PERF_WORK(\"cg_direct_submitted\",(ok));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_unmounted_actor.inc",
+    "name": "CGFA4_ValidWire",
+    "group": "CGAME",
+    "actor": "(actor ? (int)actor->number : -1)",
+    "metrics": [
+      {
+        "anchor": "victim=i^1u;",
+        "before": "C1PERF_WORK(\"cg_wire_exact_hits\",(1));"
+      },
+      {
+        "anchor": "if(!C1SourcePoseWireValid(actor,now))return 0;",
+        "before": "C1PERF_WORK(\"cg_wire_source_checks\",(1));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_unmounted_actor.inc",
+    "name": "CGFA4_Current",
+    "group": "CGAME",
+    "actor": "(l ? (int)l->actor.number : -1)",
+    "metrics": [
+      {
+        "anchor": "for(i=0;i<l->snapshot->numEntities;i++)",
+        "before": "C1PERF_WORK(\"cg_lease_scan_slots\",(l->snapshot->numEntities));{if ((unsigned)l->actor.number<MAX_GENTITIES) {const unsigned c1q902[]={(unsigned)(l->revision),(unsigned)(l->revision>>32),(unsigned)(l->snapshot->serverTime),(unsigned)(l->actor.number),(unsigned)(l->actor.cod1TurretActorVersion),(unsigned)(l->actor.cod1TurretEpochLo),(unsigned)(l->actor.cod1TurretEpochHi),(unsigned)(l->actor.cod1TurretActorGeneration),(unsigned)(l->actor.cod1TurretActorTick),(unsigned)(l->actor.cod1TurretActorConfig)};C1PERF_QUERY(\"cg_lease_identity\",(l->actor.number),c1q902,sizeof(c1q902));}}"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_unmounted_actor.inc",
+    "name": "CGFA4_PoseImpl",
+    "group": "CGAME",
+    "actor": "(lease ? (int)lease->actor.number : -1)",
+    "metrics": [
+      {
+        "anchor": "if(profileHit)*profileHit=1;",
+        "before": "C1PERF_WORK(\"cg_pose_exact_hits\",(1));"
+      },
+      {
+        "anchor": "slot->revision=0;",
+        "before": "C1PERF_WORK(\"cg_pose_lookup_misses\",(1));if(slot->revision==lease->revision && slot->wire.number!=s->number){C1PERF_WORK(\"cg_pose_replaced_other\",(1));}"
+      },
+      {
+        "anchor": "slot->wire=*s;",
+        "before": "C1PERF_WORK(\"cg_pose_rebuilt\",(1));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_unmounted_actor.inc",
+    "name": "CGFA4_SamplePose",
+    "group": "CGAME",
+    "actor": "(lease ? (int)lease->actor.number : -1)"
+  },
+  {
+    "path": "cgame/cg_cod1_face_unmounted_actor.inc",
+    "name": "CGFA4_Read",
+    "group": "CGAME",
+    "actor": "(l ? (int)l->actor.number : -1)"
+  },
+  {
+    "path": "cgame/cg_cod1_face_resource40.inc",
+    "name": "CGFA4_CatalogPart",
+    "group": "CGAME",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "            const cgfa4Resource_t *s=catalog->entry[i];",
+        "before": "C1PERF_WORK(\"cg_part_catalog_entries\",1);"
+      },
+      {
+        "anchor": "                const c1mrResource_t *part=a->part+k;",
+        "before": "C1PERF_WORK(\"cg_part_catalog_names\",1);"
+      },
+      {
+        "anchor": "                    view->model=part;",
+        "before": "C1PERF_WORK(\"cg_part_catalog_reused\",1);"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_resource40.inc",
+    "name": "CGFA4_AssembleParts",
+    "group": "CGAME",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    return C1AD14_CreateRegistered(inputs,count,parts,out);",
+        "before": "C1PERF_WORK(\"cg_composed_parts\",count);"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_face_resource40.inc",
+    "name": "CGFA4_Resource",
+    "group": "CGAME",
+    "actor": "(l ? (int)l->actor.number : -1)",
+    "metrics": [
+      {
+        "anchor": "slot=CGFA4_RecyclableSlot(&def,version,&hit);",
+        "after": "C1PERF_WORK(\"cg_recycled_resource_hits\",(hit!=0));"
+      },
+      {
+        "anchor": "for(i=0;i<catalog->count;i++)",
+        "before": "C1PERF_WORK(\"cg_catalog_search\",(1));C1PERF_WORK(\"cg_catalog_scan_limit\",(catalog->count));"
+      },
+      {
+        "anchor": "return slot;",
+        "before": "C1PERF_WORK(\"cg_catalog_hits\",(1));"
+      },
+      {
+        "anchor": "staged=calloc(1,sizeof(*staged));",
+        "before": "C1PERF_WORK(\"cg_resource_cold\",(1));"
+      },
+      {
+        "anchor": "staged->handle=trap_R_RegisterCod1TurretActor(&def);",
+        "before": "C1PERF_WORK(\"cg_register_owner_sum\",l->actor.number);C1PERF_WORK(\"cg_register_config_sum\",config);",
+        "after": "C1PERF_WORK(\"cg_resource_registered\",(staged->handle!=0));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_source_pose.inc",
+    "name": "CGFA4_SourceSample",
+    "group": "CGAME",
+    "actor": "(l ? (int)l->actor.number : -1)"
+  },
+  {
+    "path": "cgame/cg_cod1_source_pose.inc",
+    "name": "CGFA4_SourceDecoded",
+    "group": "CGAME",
+    "actor": "(l ? (int)l->actor.number : -1)",
+    "metrics": [
+      {
+        "anchor": "CGAP32_Decoded((unsigned)l->actor.number,decoded);",
+        "before": "C1PERF_WORK(\"cg_source_leaves\",(decoded->leaves));C1PERF_WORK(\"cg_source_nodes\",(decoded->count));"
+      },
+      {
+        "anchor": "raw=CGFA4_Read(l,path,&size);",
+        "before": "C1PERF_WORK(\"cg_clip_loads\",(1));"
+      },
+      {
+        "anchor": "binding=C1ASC14_Map(r->resource,clip,bank.map[i]);",
+        "before": "C1PERF_WORK(\"cg_bone_map_misses\",(1));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_anim_profile32.inc",
+    "name": "CGAP32_TreeMode",
+    "group": "CGAME",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_cod1_anim_profile32.inc",
+    "name": "CGAP32_Skeleton",
+    "group": "CGAME",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "int ok=C1AD14_Build(r,a,n,out);",
+        "after": "C1PERF_WORK(\"cg_skeleton_input_bones\",(n));"
+      }
+    ]
+  },
+  {
+    "path": "cgame/cg_cod1_shared_client_frame.inc",
+    "name": "CGSP_UpdateSnapshotClocks",
+    "group": "CGAME",
+    "actor": "-1"
+  },
+  {
+    "path": "cgame/cg_cod1_shared_client_frame.inc",
+    "name": "CGSP_SampleCurrentPose",
+    "group": "CGAME",
+    "actor": "(lease ? (int)lease->actor.number : -1)"
+  },
+  {
+    "path": "renderer/tr_model.c",
+    "name": "RE_RegisterModel",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "R_SyncRenderThread();",
+        "before": "C1PERF_WORK(\"r_model_registration_sync\",(1));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_resource.inc",
+    "name": "R_RegisterCod1TurretResource",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_native.h",
+    "name": "R_LoadCod1NativeViewWeapon",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_native_animated.h",
+    "name": "R_LoadCod1NativeAnimated",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_viewmodel.h",
+    "name": "R_LoadCod1ViewWeapon",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "if(R_CV14ReuseViewModel(mod,&proposal))return qtrue;",
+        "after": "C1PERF_WORK(\"r_view_model_build\",(1));"
+      },
+      {
+        "anchor": "memset(&pose,0,sizeof(pose));clip=profile.idle;",
+        "before": "C1PERF_WORK(\"r_view_pose_frames\",(n));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_submission.inc",
+    "name": "RE_AddCod1TurretActorToScene",
+    "group": "Renderer",
+    "actor": "(input ? (int)input->ownerNum : -1)",
+    "metrics": [
+      {
+        "anchor": "if(!selectLod && !hasBounds){",
+        "before": "C1PERF_WORK(\"r_submit_bounds\",(hasBounds!=0));C1PERF_WORK(\"r_submit_lod\",(selectLod!=0));"
+      },
+      {
+        "anchor": "frame->entities[r_numentities++]=entity;",
+        "after": "C1PERF_WORK(\"r_accepted_actor\",(1));C1PERF_WORK(\"r_accepted_bones\",(state.boneCount));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_submission.inc",
+    "name": "R_CaptureCod1TurretActorLods",
+    "group": "Renderer",
+    "actor": "(input ? (int)input->ownerNum : -1)",
+    "metrics": [
+      {
+        "anchor": "compact=model->cod1TurretActor->parts!=NULL||model->cod1TurretActor->sealed.storage!=NULL;",
+        "after": "C1PERF_BEGIN(\"Renderer\",\"r_actor_geometry\",state.ownerNum);"
+      },
+      {
+        "anchor": "if(!capture)return 0;",
+        "before": "C1PERF_END();"
+      },
+      {
+        "anchor": "srfTriangles_t*dst;",
+        "after": "C1PERF_WORK(\"r_capture_vertices\",(src->vertices));C1PERF_WORK(\"r_capture_indices\",(src->indexes));"
+      },
+      {
+        "anchor": "entity.cod1TurretActorSubmission=snapshot;",
+        "before": "C1PERF_WORK(\"r_captures_ok\",(1));C1PERF_WORK(\"r_compact_captures\",(compact!=0));C1PERF_WORK(\"r_capture_surfaces\",(capture->surfaceCount));C1PERF_WORK(\"r_capture_arena_bytes\",(frame->cod1TurretArena.used-before));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_frontend.inc",
+    "name": "R_ResolveActorLod",
+    "group": "Renderer",
+    "actor": "(submission ? (int)submission->state.ownerNum : -1)",
+    "metrics": [
+      {
+        "anchor": "if (!shown) return NULL;",
+        "before": "C1PERF_WORK(\"r_lod_hidden\",(!shown));C1PERF_WORK(\"r_lod_parts_visible\",(shown));",
+        "after": "{if ((unsigned)submission->state.ownerNum<MAX_GENTITIES) {const unsigned c1q902[]={(unsigned)(submission->state.ownerNum),(unsigned)(submission->state.generation),(unsigned)(submission->state.epochLo),(unsigned)(submission->state.epochHi),(unsigned)(submission->state.sampleTick),(unsigned)(submission->state.hModel),(unsigned)(R_ActorCount(resource)),(unsigned)(levels[0]),(unsigned)(levels[1]),(unsigned)(levels[2]),(unsigned)(levels[3]),(unsigned)(levels[4]),(unsigned)(levels[5]),(unsigned)(levels[6]),(unsigned)(levels[7])};C1PERF_QUERY(\"r_lod_identity\",(submission->state.ownerNum),c1q902,sizeof(c1q902));}}"
+      },
+      {
+        "anchor": "if (!memcmp(variant->levels, levels, sizeof(levels))) return variant;",
+        "before": "C1PERF_WORK(\"r_lod_variants_tested\",(1));"
+      },
+      {
+        "anchor": "if (!R_CaptureCod1TurretActorLods(&submission->state, &captured, levels)) return NULL;",
+        "before": "C1PERF_WORK(\"r_lod_capture_needed\",(1));"
+      },
+      {
+        "anchor": "submission->variants = variant;",
+        "after": "C1PERF_WORK(\"r_lod_capture_kept\",(1));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_frontend.inc",
+    "name": "R_AddCod1TurretActorSurfaces",
+    "group": "Renderer",
+    "actor": "(ent && ent->cod1TurretActorSubmission ? (int)ent->cod1TurretActorSubmission->state.ownerNum : -1)",
+    "metrics": [
+      {
+        "anchor": "if (snapshot->pendingModel) {",
+        "before": "C1PERF_WORK(\"r_primary_bounds_pass\",(1));"
+      },
+      {
+        "anchor": "snapshot = R_ResolveActorLod(ent, snapshot, resource);",
+        "after": "C1PERF_WORK(\"r_lod_result_null\",(!snapshot));"
+      },
+      {
+        "anchor": "R_ReportActorLod(snapshot, resource);",
+        "before": "C1PERF_WORK(\"r_lod_bounds_pass\",(1));"
+      },
+      {
+        "anchor": "R_SetupEntityLighting(&tr.refdef, ent);",
+        "before": "C1PERF_WORK(\"r_actor_surface_sets\",(1));C1PERF_WORK(\"r_actor_draw_surfaces\",(snapshot->surfaces));C1PERF_WORK(\"r_actor_portal_sets\",(tr.viewParms.isPortal!=0));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_scene.c",
+    "name": "RE_RenderScene",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_main.c",
+    "name": "R_RenderView",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_main.c",
+    "name": "R_SortDrawSurfs",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_main.c",
+    "name": "R_AddEntitySurfaces",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_world.c",
+    "name": "R_AddWorldSurfaces",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cmds.c",
+    "name": "RE_EndFrame",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cmds.c",
+    "name": "R_IssueRenderCommands",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cmds.c",
+    "name": "R_SyncRenderThread",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_backend.c",
+    "name": "RB_ExecuteRenderCommands",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_backend.c",
+    "name": "RB_RenderDrawSurfList",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "RB_BeginDrawingView();",
+        "before": "C1PERF_WORK(\"r_backend_surfaces\",(numDrawSurfs));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_backend.c",
+    "name": "RB_BeginDrawingView",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "qglFinish();",
+        "before": "{C1PERF_BEGIN(\"Wait\",\"gl_finish_before_view\",(-1));",
+        "after": "C1PERF_END();}"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_backend.c",
+    "name": "RB_SwapBuffers",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "qglFinish();",
+        "before": "{C1PERF_BEGIN(\"Wait\",\"gl_finish_before_swap\",(-1));",
+        "after": "C1PERF_END();}"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_surface.c",
+    "name": "RB_SurfaceCod1ActorGeometry",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "RB_CHECKOVERFLOW(surface->numVerts, surface->numIndexes);",
+        "before": "C1PERF_WORK(\"r_backend_actor_vertices\",(surface->numVerts));C1PERF_WORK(\"r_backend_actor_indices\",(surface->numIndexes));"
+      }
+    ]
+  },
+  {
+    "path": "win32/win_glimp.c",
+    "name": "GLimp_EndFrame",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "if ( glConfig.driverType > GLDRV_ICD ) {",
+        "before": "C1PERF_BEGIN(\"Wait\",\"wgl_swap\",-1);"
+      },
+      {
+        "anchor": "if ( !glConfig.smpActive ) {\n            CL_FrameTraceLeave(trace, FRAME_PHASE_SWAP);",
+        "before": "C1PERF_END();"
+      }
+    ]
+  },
+  {
+    "path": "win32/win_glimp.c",
+    "name": "GLimp_FrontEndSleep",
+    "group": "Wait",
+    "actor": "-1"
+  },
+  {
+    "path": "win32/win_glimp.c",
+    "name": "GLimp_WakeRenderer",
+    "group": "Wait",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_resource.inc",
+    "name": "RE_RegisterCod1TurretActor",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "memset(parts,0,sizeof(parts));",
+        "before": "C1PERF_WORK(\"r_actor_registration_parts\",def.partCount);"
+      },
+      {
+        "anchor": "arena.data=malloc(arena.capacity);",
+        "before": "C1PERF_WORK(\"r_actor_bind_requested\",arena.capacity);"
+      },
+      {
+        "anchor": "captured=C1AA14_Capture(r->resource,bind.world,bind.n,&arena);",
+        "before": "C1PERF_BEGIN(\"Renderer\",\"r_actor_initial_capture\",-1);",
+        "after": "C1PERF_END();C1PERF_WORK(\"r_actor_bind_used\",arena.used);"
+      },
+      {
+        "anchor": "C1AA575_Build(r->resource,&r->poseBounds);",
+        "before": "C1PERF_BEGIN(\"Renderer\",\"r_actor_base_bounds\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "C1AA575_BuildLevels(r->resource,&r->lodBounds,C1AA14_LODS);",
+        "before": "C1PERF_BEGIN(\"Renderer\",\"r_actor_lod_bounds\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "model=R_AllocModel();",
+        "before": "C1PERF_WORK(\"r_actor_levels\",numLods);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_resource.inc",
+    "name": "R_LoadActorLod",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_resource.inc",
+    "name": "R_RegisteredActorPart",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_Assemble",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "   p->source=prior->source;",
+        "before": "C1PERF_WORK(\"r_actor_ready_parts\",1);"
+      },
+      {
+        "anchor": "  if(p->mesh.numSurfaces!=p->model.ns[0])goto bad;",
+        "before": "C1PERF_WORK(\"r_actor_assembled_parts\",1);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_CopyRegisteredLod",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " mesh->count=(int)view.count;",
+        "before": "C1PERF_WORK(\"r_actor_ready_lods\",1);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_CopySurfaces",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " memcpy(dst,owned,count*sizeof(*dst));",
+        "before": "C1PERF_WORK(\"r_actor_surface_reuse_bytes\",bytes);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_sealed14.h",
+    "name": "C1AA14_Seal",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " copy=VirtualAlloc(NULL,bytes,0x3000,0x04);",
+        "before": "C1PERF_WORK(\"r_actor_seal_requested\",bytes);C1PERF_BEGIN(\"Renderer\",\"r_actor_seal_reserve\",-1);",
+        "after": "C1PERF_END();"
+      },
+      {
+        "anchor": "memcpy(cursor,src->verts,(size_t)src->numVerts*sizeof(*src->verts));",
+        "before": "C1PERF_WORK(\"r_actor_seal_mesh_bytes\",(size_t)src->numVerts*sizeof(*src->verts)+(size_t)src->numIndexes*sizeof(*src->indexes));"
+      },
+      {
+        "anchor": "out->storage=copy;",
+        "before": "C1PERF_WORK(\"r_actor_seal_published\",bytes);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_sealed14.h",
+    "name": "C1AA14_WeightProof",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " for(j=0;j<surface->numVerts;j++){",
+        "before": "C1PERF_WORK(\"r_actor_weight_vertices\",surface->numVerts);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_bounds575.h",
+    "name": "C1AA575_BuildLevels",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_FreezePart",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " data=C1AA14_PartAlloc(bytes);",
+        "before": "C1PERF_WORK(\"r_actor_part_requested\",bytes);"
+      },
+      {
+        "anchor": "   memcpy(cursor,sf->verts,nv);",
+        "before": "C1PERF_WORK(\"r_actor_part_copied\",nv+ni);"
+      },
+      {
+        "anchor": " ref->next=NULL;ref->data=data;ref->refs=1;return ref;",
+        "before": "C1PERF_WORK(\"r_actor_part_frozen\",bytes);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_Compose",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " c=C1AA14_PartAlloc(sizeof(*c));",
+        "before": "C1PERF_WORK(\"r_actor_view_requested\",sizeof(*c));"
+      },
+      {
+        "anchor": " return c;",
+        "before": "C1PERF_WORK(\"r_actor_view_ready\",sizeof(*c));"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_Rebind",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": " return 1;",
+        "before": "C1PERF_WORK(\"r_actor_rebound\",1);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_ComposeBounds",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_parts14.h",
+    "name": "C1AA14_CaptureParts",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_parts.inc",
+    "name": "R_TryActorParts",
+    "group": "Renderer",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "   pins[p]=ref;ready++;",
+        "before": "C1PERF_WORK(\"r_actor_pins\",1);"
+      }
+    ]
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_parts.inc",
+    "name": "R_StoreActorParts",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/tr_cod1_turret_actor_parts.inc",
+    "name": "R_InitialActorParts",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_bounds575.h",
+    "name": "C1AA575_Append",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_Create",
+    "group": "Renderer",
+    "actor": "-1"
+  },
+  {
+    "path": "renderer/cod1_actor_assembly14.h",
+    "name": "C1AA14_LoadLod",
+    "group": "Renderer",
+    "actor": "-1"
+  }
+]

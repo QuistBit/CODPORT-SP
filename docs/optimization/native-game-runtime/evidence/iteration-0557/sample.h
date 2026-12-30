@@ -1,0 +1,12 @@
+typedef struct {int kind,forced,node,late,argc,bit8,split,control;} Sample;
+enum {NO_PIN=90};
+enum {H_OK, UNSET_MAX, BAD_VALUE, BAD_HEALTH, ROTATE, DISCONNECT, BAD_EPOCH, AS_BOT, AS_ACTOR, H_FLOAT, MUTATE_MAP, H_LIMIT};
+extern int nentities,resources,malformed,firstslot,replay,emitted,boot_ok;
+extern char raw[1024][24];
+int asset_for(int i);
+int capture_map(char*,size_t);
+int start_hooks(const GscActorBootstrapServices*,unsigned*,char*,size_t);
+void choose_fields(GscSessionActorBootstrapHost*);
+void test_fields(int);
+void snapshot_fields(void);
+void clip_current(void);

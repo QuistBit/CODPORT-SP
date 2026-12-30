@@ -1,0 +1,101 @@
+diff --git a/src/server/sv_cod1_native_sound_bank.inc b/src/server/sv_cod1_native_sound_bank.inc
+index 12011f6..86998e9 100644
+--- a/src/server/sv_cod1_native_sound_bank.inc
++++ b/src/server/sv_cod1_native_sound_bank.inc
+@@ -2 +2,24 @@
+-typedef struct {vmInvocation_t call;int target,state,time,server;} c1nsLease_t;
++
++/* ENGINE-resident namespace ownership; marker text alone is never authority.
++ * One exact bank snapshot permits bounded cleanup without deleting a foreign
++ * writer's data. This does not claim playback/entity/CG scene ownership. */
++typedef struct {vm_t*vm;uint64_t instance;uintptr_t dll,entry;int server,restart;} c1nsModule_t;
++typedef struct {int active;uint64_t epoch;char marker[C1NS_MARKER];char aliases[C1NS_COUNT][C1NS_NAME];} c1nsOwnedBank_t;
++static c1nsModule_t c1nsModule;
++static c1nsOwnedBank_t c1nsOwned;
++static uint64_t c1nsRevision=1;
++static int c1nsBusy,c1nsRetiring;
++static vm_t*c1nsHookVM;
++static void(*c1nsNextFree)(vm_t*);
++static void C1NS_Detach(void){if(c1nsRevision!=UINT64_MAX)++c1nsRevision;memset(&c1nsModule,0,sizeof(c1nsModule));memset(&c1nsOwned,0,sizeof(c1nsOwned));}
++static void SV_Cod1NativeSoundVMFree(vm_t*owner){void(*next)(vm_t*);
++ if(owner!=c1nsHookVM)return;next=c1nsNextFree;c1nsHookVM=NULL;c1nsNextFree=NULL;
++ C1NS_Detach();if(com_errorEntered){c1nsBusy=0;c1nsRetiring=0;}if(next)next(owner);
++}
++static int C1NS_ModuleIdentity(const c1nsModule_t*m){return m->vm&&gvm==m->vm&&m->instance&&gvm->invocationIdentity==m->instance&&(uintptr_t)gvm->dllHandle==m->dll&&(uintptr_t)gvm->entryPoint==m->entry&&c1nsHookVM==gvm&&gvm->beforeFree==SV_Cod1NativeSoundVMFree;}
++static int SV_Cod1NativeSoundBeginGameModule(int restart){
++ if(c1nsBusy||c1nsRetiring||c1nsHookVM||c1nsModule.vm||c1nsOwned.active||c1nsRevision>=UINT64_MAX-1||!gvm||!gvm->invocationIdentity||!gvm->dllHandle||!gvm->entryPoint||com_errorEntered||gvm->beforeFree==SV_Cod1NativeSoundVMFree)return 0;
++ ++c1nsRevision;c1nsModule.vm=gvm;c1nsModule.instance=gvm->invocationIdentity;c1nsModule.dll=(uintptr_t)gvm->dllHandle;c1nsModule.entry=(uintptr_t)gvm->entryPoint;c1nsModule.server=sv.serverId;c1nsModule.restart=!!restart;
++ c1nsHookVM=gvm;c1nsNextFree=gvm->beforeFree;gvm->beforeFree=SV_Cod1NativeSoundVMFree;return 1;
++}
++typedef struct {vmInvocation_t call;uint64_t revision;int target,state,time,server,restarting;} c1nsLease_t;
+@@ -4 +27 @@ static int C1NS_Context(c1nsLease_t*l){
+-    if(!gvm||!gvm->dllHandle||!gvm->entryPoint||com_errorEntered||sv.restarting||
++    if(c1nsRetiring||c1nsRevision==UINT64_MAX||!C1NS_ModuleIdentity(&c1nsModule)||c1nsModule.server!=sv.serverId||com_errorEntered||(sv.restarting&&!c1nsModule.restart)||
+@@ -7 +30 @@ static int C1NS_Context(c1nsLease_t*l){
+-    l->target=l->call.arguments[1];l->state=sv.state;l->time=svs.time;l->server=sv.serverId;return 1;
++    l->revision=c1nsRevision;l->target=l->call.arguments[1];l->state=sv.state;l->time=svs.time;l->server=sv.serverId;l->restarting=sv.restarting;return 1;
+@@ -9 +32 @@ static int C1NS_Context(c1nsLease_t*l){
+-static int C1NS_Current(const c1nsLease_t*l){c1nsLease_t n;return C1NS_Context(&n)&&n.target==l->target&&n.state==l->state&&n.time==l->time&&n.server==l->server&&n.call.instance==l->call.instance&&n.call.serial==l->call.serial&&n.call.invocation==l->call.invocation&&n.call.dll==l->call.dll&&n.call.entry==l->call.entry&&n.call.arguments==l->call.arguments&&n.call.command==l->call.command;}
++static int C1NS_Current(const c1nsLease_t*l){c1nsLease_t n;return C1NS_Context(&n)&&n.revision==l->revision&&n.restarting==l->restarting&&n.target==l->target&&n.state==l->state&&n.time==l->time&&n.server==l->server&&n.call.instance==l->call.instance&&n.call.serial==l->call.serial&&n.call.invocation==l->call.invocation&&n.call.dll==l->call.dll&&n.call.entry==l->call.entry&&n.call.arguments==l->call.arguments&&n.call.command==l->call.command;}
+@@ -27,0 +51,22 @@ static int C1NS_Budget(const c1nsRequest_t*q,const char*marker){size_t used=1,n;
++static int C1NS_OwnedBank(const c1nsOwnedBank_t*b){unsigned i;if(!b->active||strcmp(C1NS_String(0),b->marker))return 0;for(i=1;i<C1NS_COUNT;i++)if(strcmp(C1NS_String(i),b->aliases[i]))return 0;return 1;}
++/* Retire authority BEFORE broadcast callbacks. An error/foreign write preserves
++ * remaining data and any already-cleared prefix; there is no rollback/retry.
++ * map_restart changes serverId/state before this hook, so cleanup authenticates
++ * the exact still-live old VM and owned bank, then fences the CURRENT host. */
++static int SV_Cod1NativeSoundEndGameModule(void){
++ c1nsModule_t module;c1nsOwnedBank_t bank;uint64_t revision;int i,ok,server,state,time,restarting;
++ if(c1nsRetiring)return 0;
++ module=c1nsModule;bank=c1nsOwned;server=sv.serverId;state=sv.state;time=svs.time;restarting=sv.restarting;
++ ok=!com_errorEntered&&C1NS_ModuleIdentity(&module)&&(!bank.active||C1NS_OwnedBank(&bank));
++ C1NS_Detach();revision=c1nsRevision;c1nsRetiring=1;
++ if(!bank.active)goto done;
++ if(!ok||revision==UINT64_MAX){ok=0;goto done;}
++ /* Keep the native marker until its aliases are empty, so CG never interprets
++  * remaining native names through the legacy RTCW registration branch. */
++ for(i=1;i<=C1NS_COUNT;i++){
++  if(i<C1NS_COUNT){if(!bank.aliases[i][0])continue;bank.aliases[i][0]=0;SV_SetConfigstring(CS_SOUNDS+i,"");}
++  else{bank.marker[0]=0;SV_SetConfigstring(CS_SOUNDS,"");}
++  if(com_errorEntered||c1nsRevision!=revision||!C1NS_ModuleIdentity(&module)||sv.serverId!=server||sv.state!=state||svs.time!=time||sv.restarting!=restarting||!C1NS_OwnedBank(&bank)){ok=0;break;}
++ }
++done:c1nsRetiring=0;return ok;
++}
+@@ -29,2 +74,2 @@ static int SV_Cod1NativeSoundIndex(const c1nsRequest_t*input){
+-    c1nsRequest_t q;c1nsLease_t lease;char marker[C1NS_MARKER];int virgin;
+-    if(!input||!C1NS_Context(&lease))return 0;q=*input;
++    c1nsRequest_t q;c1nsLease_t lease;char marker[C1NS_MARKER];int virgin,ok=0;
++    if(!input||c1nsBusy||!C1NS_Context(&lease))return 0;q=*input;
+@@ -33 +78 @@ static int SV_Cod1NativeSoundIndex(const c1nsRequest_t*input){
+-    if(q.operation==C1NS_VERIFY)return C1NS_Current(&lease)&&C1NS_Bank(&q,marker,0,0);
++    if(q.operation==C1NS_VERIFY)return c1nsOwned.active&&c1nsOwned.epoch==q.epoch&&C1NS_Current(&lease)&&C1NS_OwnedBank(&c1nsOwned)&&C1NS_Bank(&q,marker,0,0);
+@@ -36,3 +81,5 @@ static int SV_Cod1NativeSoundIndex(const c1nsRequest_t*input){
+-        /* Even the internal GAME bank must contain only this first alias:
+-         * never infer publication of other missing registrations. */
+-        unsigned i;for(i=1;i<C1NS_COUNT;i++)if(i!=q.index&&q.aliases[i][0])return 0;
++        unsigned i;if(c1nsOwned.active)return 0;for(i=1;i<C1NS_COUNT;i++)if(i!=q.index&&q.aliases[i][0])return 0;
++    }else if(!c1nsOwned.active||c1nsOwned.epoch!=q.epoch||!C1NS_OwnedBank(&c1nsOwned))return 0;
++    c1nsBusy=1;
++    if(virgin){
++        memset(&c1nsOwned,0,sizeof(c1nsOwned));c1nsOwned.active=1;c1nsOwned.epoch=q.epoch;strcpy(c1nsOwned.marker,marker);
+@@ -40 +87 @@ static int SV_Cod1NativeSoundIndex(const c1nsRequest_t*input){
+-        if(!C1NS_Current(&lease)||!C1NS_Bank(&q,marker,1,0))return 0;
++        if(!C1NS_Current(&lease)||!C1NS_OwnedBank(&c1nsOwned)||!C1NS_Bank(&q,marker,1,0))goto done;
+@@ -41,0 +89 @@ static int SV_Cod1NativeSoundIndex(const c1nsRequest_t*input){
++    strcpy(c1nsOwned.aliases[q.index],q.aliases[q.index]);
+@@ -43 +91,2 @@ static int SV_Cod1NativeSoundIndex(const c1nsRequest_t*input){
+-    return C1NS_Current(&lease)&&C1NS_Bank(&q,marker,0,0);
++    ok=C1NS_Current(&lease)&&C1NS_OwnedBank(&c1nsOwned)&&C1NS_Bank(&q,marker,0,0);
++done:c1nsBusy=0;return ok;
+diff --git a/src/server/sv_game.c b/src/server/sv_game.c
+index 2ac0ba1..3bc1fd9 100644
+--- a/src/server/sv_game.c
++++ b/src/server/sv_game.c
+@@ -1037,0 +1038 @@ void SV_ShutdownGameProgs( void ) {
++	SV_Cod1NativeSoundEndGameModule();
+@@ -1074,0 +1076,4 @@ static void SV_InitGameVM( qboolean restart ) {
++	if(!SV_Cod1NativeSoundBeginGameModule(restart)) {
++		Com_Error(ERR_DROP,"Native sound module lifetime refused");
++		return;
++	}
+@@ -1128,0 +1134 @@ void SV_RestartGameProgs( void ) {
++	SV_Cod1NativeSoundEndGameModule();

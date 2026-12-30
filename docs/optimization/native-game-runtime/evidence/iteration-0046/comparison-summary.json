@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "status": "passed",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "comparisons": [
+    {
+      "kind": "current-only plain/ASan exact diagnostic+reference semantics",
+      "excluded": [
+        "diagnostic.source.build_id",
+        "diagnostic.source.configuration",
+        "reference.source.build_id",
+        "reference.source.configuration"
+      ],
+      "backend_policy_normalization": false,
+      "passed": true
+    }
+  ],
+  "source_AB": false,
+  "plain_ASan_current_only": true,
+  "ENGINE_repeat_RF1_equal": true,
+  "production_speed_claim": false,
+  "actual_literal_payload_or_original_GetFloat_claim": false
+}

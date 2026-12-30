@@ -34,6 +34,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+#include "tr_cod1_range_trace.h"
 #include "tr_cod1_actor_capture.h"
 #include "tr_cod1_depthhack.h"
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
@@ -182,6 +183,12 @@ void R_FogOff( void ) {
 }
 
 void R_FogOn( void ) {
+	// Stage setup can request fog again after SetIteratorFog opted out.
+	// HUD polygons and menu models use 3D projection without a world.
+	if ( backEnd.refdef.rdflags & RDF_NOWORLDMODEL ) {
+		R_FogOff();
+		return;
+	}
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
 	/* CoDSP 0x4F5D50 selects a separate sky record before portal/world
 	 * fog. A missing sky record must stay disabled even when a material
@@ -356,6 +363,29 @@ void R_SetFog( int fogvar, int var1, int var2, float r, float g, float b, float 
 
 //----(SA) end
 
+/* CGAME retains a script distance independently of fog. Keep the BSP59
+ * projection infinite. Reject only bounds wholly beyond a view-normal
+ * plane, so crossing geometry stays in the normal visibility pipeline. */
+static float cod1CullDistance;
+
+void RE_Cod1SetCullDist( float distance ) {
+	unsigned bits;
+	memcpy( &bits, &distance, sizeof( bits ) );
+	cod1CullDistance = (bits & 0x7f800000u) != 0x7f800000u && distance > 0.0f ? distance : 0.0f;
+}
+
+qboolean R_Cod1FarPlane( cplane_t *plane ) {
+	if ( !cod1CullDistance || !tr.world || !tr.world->isCod1 ||
+	     tr.viewParms.isPortal || (tr.refdef.rdflags & (RDF_NOWORLDMODEL | RDF_SKYBOXPORTAL)) ) {
+		return qfalse;
+	}
+	VectorNegate( tr.viewParms.or.axis[0], plane->normal );
+	plane->type = PLANE_NON_AXIAL;
+	plane->dist = DotProduct( tr.viewParms.or.origin, plane->normal ) - cod1CullDistance;
+	SetPlaneSignbits( plane );
+	return qtrue;
+}
+
 /*
 =================
 R_CullLocalBox
@@ -413,6 +443,20 @@ int R_CullLocalBox( vec3_t bounds[2] ) {
 		anyBack |= back;
 	}
 
+	if ( cod1CullDistance ) {
+		cplane_t farPlane;
+		if ( R_Cod1FarPlane( &farPlane ) ) {
+			front = 0;
+			for ( j = 0 ; j < 8 ; j++ ) {
+				if ( DotProduct( transformed[j], farPlane.normal ) < farPlane.dist ) {
+					anyBack = 1;
+				} else {
+					front = 1;
+				}
+			}
+			if ( !front ) return CULL_OUT;
+		}
+	}
 	if ( !anyBack ) {
 		return CULL_IN;     // completely inside frustum
 	}
@@ -457,6 +501,14 @@ int R_CullPointAndRadius( vec3_t pt, float radius ) {
 		}
 	}
 
+	if ( cod1CullDistance ) {
+		cplane_t farPlane;
+		if ( R_Cod1FarPlane( &farPlane ) ) {
+			dist = DotProduct( pt, farPlane.normal ) - farPlane.dist;
+			if ( dist < -radius ) return CULL_OUT;
+			if ( dist <= radius ) mightBeClipped = qtrue;
+		}
+	}
 	if ( mightBeClipped ) {
 		return CULL_CLIP;
 	}
@@ -1633,7 +1685,7 @@ void R_AddDrawSurf( surfaceType_t *surface, shader_t *shader,
 	// the sort data is packed into a single 32 bit value so it can be
 	// compared quickly during the qsorting process
 // GR - add tesselation flag to the sort
-	tr.refdef.drawSurfs[index].sort = ( shader->sortedIndex << QSORT_SHADERNUM_SHIFT )
+	tr.refdef.drawSurfs[index].sort = ( (unsigned)shader->sortedIndex << QSORT_SHADERNUM_SHIFT )
 									  | ( atiTess << QSORT_ATI_TESS_SHIFT )
 									  | tr.shiftedEntityNum | ( fogIndex << QSORT_FOGNUM_SHIFT ) | (int)dlightMap;
 	tr.refdef.drawSurfs[index].surface = surface;
@@ -1650,8 +1702,7 @@ void R_DecomposeSort( unsigned sort, int *entityNum, shader_t **shader,
 					  int *fogNum, int *dlightMap, int *atiTess ) {
 	*fogNum = ( sort >> QSORT_FOGNUM_SHIFT ) & 31;
 	*shader = tr.sortedShaders[ ( sort >> QSORT_SHADERNUM_SHIFT ) & ( MAX_SHADERS - 1 ) ];
-//	*entityNum = ( sort >> QSORT_ENTITYNUM_SHIFT ) & 1023;
-	*entityNum = ( sort >> QSORT_ENTITYNUM_SHIFT ) & ( MAX_GENTITIES - 1 );   // (SA) uppded entity count for Wolf to 11 bits
+	*entityNum = ( sort >> QSORT_ENTITYNUM_SHIFT ) & ( MAX_GENTITIES - 1 );
 	*dlightMap = sort & 3;
 //GR - extract tessellation flag
 	*atiTess = ( sort >> QSORT_ATI_TESS_SHIFT ) & 1;
@@ -2086,4 +2137,5 @@ void R_RenderView( viewParms_t *parms ) {
 }
 
 #include "tr_cod1_turret_frontend.inc"
+#include "tr_cod1_range_trace.inc"
 #include "tr_cod1_turret_actor_frontend.inc"

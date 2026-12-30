@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "source_parent": "7e0712b11e14fa5d986287a627d8708891582074",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "method": "Current production source inspection; not newly executed VM regression",
+  "files": {
+    "src/game/cod1_gsc/gsc_vm_scalar.inc": {
+      "lines": [
+        9,
+        21,
+        78,
+        139
+      ],
+      "finding": "Exact integer payload and low32 integer arithmetic; bounded0..11 does not overflow. Mixed numeric operands require the applicable float mode; no retail coercion is inferred.",
+      "bytes": 8834,
+      "sha256": "d9ebe110c9c924ffe8a6da9a18ca9c49273952e2db86501288b1ba0b9dc02033"
+    },
+    "src/game/cod1_gsc/gsc_vm_arrays.inc": {
+      "lines": [
+        37,
+        60,
+        81,
+        83
+      ],
+      "finding": "Finite nonnegative integral-valued numeric keys only, configured capacity; absent valid key is undefined. No modulo/clamp. Integer tag is not required for an integral-valued numeric key.",
+      "bytes": 32467,
+      "sha256": "22ca84026856ba7afd231d0d3ca6b6efff891aa8766ea12cae6b3c9b16735e51"
+    },
+    "src/game/cod1_gsc/gsc_r232_source_float_payload.inc": {
+      "lines": [
+        4,
+        5
+      ],
+      "finding": "exposedcombat is absent from the ordinary R232 source-float module whitelist.",
+      "bytes": 2394,
+      "sha256": "d1c305cefbf878a4868b9b70273708ad2810a3b5ce75ca8efa48a8eb544af4d7"
+    },
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "lines": [
+        1452,
+        1454
+      ],
+      "finding": "Parser expression arithmetic selection records ordinary-whitelist versus map-source profile.",
+      "bytes": 515372,
+      "sha256": "9804e97f116ba1a97ced1ca97b75976b010b123516920ecb2a140f3201c004e7"
+    },
+    "src/game/cod1_gsc/gsc_vm_r232_source_float.inc": {
+      "lines": [
+        6,
+        13
+      ],
+      "finding": "Explicit map-source profile before compile covers all dependencies; ordinary R232 selector is a different boundary.",
+      "bytes": 4733,
+      "sha256": "aba753d0a7a1a1482394c35bfba0027db44c29619fd8a0103b3b3b965169fdbf"
+    },
+    "src/game/cod1_gsc/gsc_vm_float_arithmetic.inc": {
+      "lines": [
+        1,
+        10
+      ],
+      "finding": "Runtime float profile is selected per executing module, with map profile coverage.",
+      "bytes": 5469,
+      "sha256": "abf54e00a0aaedd0c8d0b119586a0bcbd5d5659a0487569f197f3e433ea0eea5"
+    }
+  },
+  "domain_check": "conditional-source-check.json",
+  "component_execution": false,
+  "original_execution": false,
+  "conclusion": "No demonstrated VM defect or evidence permitting a profile/admission/normalization change; retain undefined/error outside qualified integer preconditions."
+}

@@ -33,11 +33,14 @@ If you have questions concerning this license or the applicable additional terms
 // be a valid snapshot this frame
 
 #include "cg_local.h"
+#include "../game/bg_cod1_cull_dist.h"
+extern void trap_Cod1SetCullDist(float distance);
 #include "cg_cod1_mission_transition.inc"
 #include "../ui/ui_shared.h" // bk001205 - for Q3_ui as well
 #include "../game/bg_cod1_soundalias.h"
 #include "cg_cod1_music.inc"
 #include "cg_cod1_script_quake.inc"
+#include "cg_cod1_reverb.inc"
 #include "cg_cod1_script_sound.inc"
 #include "cg_cod1_sound_notify.inc"
 #include "cg_cod1_voice.inc"
@@ -496,6 +499,21 @@ static void CG_ParseFog( void ) {
 	trap_R_SetFog( FOG_CMD_SWITCHFOG, FOG_SERVER, time, 0, 0, 0, 0 );
 }
 
+/* CGAME 1FAE1 and 20010. The very same value must reach the renderer
+ * on changes and on entry, including a map with no retained distance. */
+static void CG_Cod1CullDistance( const char *text ) {
+	float value = 0.0f;
+	if ( cgs.cod1MapEntities && text && *text ) {
+		char *end;
+		value = (float)strtod( text, &end );
+		if ( end == text || *end || !isfinite( value ) ) {
+			CG_Error( "Invalid script cull distance" );
+			return;
+		}
+	}
+	trap_Cod1SetCullDist( value );
+}
+
 /*
 ================
 CG_SetConfigValues
@@ -508,6 +526,7 @@ void CG_SetConfigValues( void ) {
 	const char *s;
 #endif
 
+	CG_Cod1CullDistance( CG_ConfigString( CS_COD1_CULL_DIST ) );
 	cgs.scores1 = atoi( CG_ConfigString( CS_SCORES1 ) );
 	cgs.scores2 = atoi( CG_ConfigString( CS_SCORES2 ) );
 	cgs.levelStartTime = atoi( CG_ConfigString( CS_LEVEL_START_TIME ) );
@@ -590,6 +609,8 @@ static void CG_ConfigStringModified( void ) {
 	// do something with it if necessary
 	if ( num == CS_MUSIC ) {
 		CG_StartMusic();
+	} else if ( num == CS_COD1_CULL_DIST ) {
+		CG_Cod1CullDistance( str );
 	} else if ( num == CS_MUSIC_QUEUE ) {   //----(SA)	added
 		CG_QueueMusic();
 	} else if ( num == CS_MISSIONSTATS ) {  //----(SA)	added
@@ -1011,6 +1032,8 @@ Cmd_Argc() / Cmd_Argv()
 */
 void CG_ObjectivePrint( const char *str, int charWidth, int team );     // NERVE - SMF
 
+#include "cg_cod1_fx_dispatch.inc"
+
 static void CG_ServerCommand( void ) {
 	const char  *cmd;
 	char text[MAX_SAY_TEXT];
@@ -1025,17 +1048,11 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+    if(!strcmp(cmd,"reverb")) {CG_Cod1ReverbCommand();return;}
     if(!strcmp(cmd,"cod1scriptweapon")) {CG_Cod1ScriptWeaponCommand();return;}
     if(!strcmp(cmd,COD1_SCRIPT_HUD_COMMAND)) {CG_Cod1HudElementsCommand();return;}
 
-    if ( !strcmp( cmd, COD1_DEBUG_TEXT_COMMAND ) ) {
-        if(CCT_Current(&debugTextLease))CG_Cod1DebugTextCommand();
-        return;
-    }
-    if ( !strcmp( cmd, COD1_DEBUG_LINE_COMMAND ) ) {
-        if(CCDL_Current(&debugLineLease))CG_Cod1DebugLineCommand();
-        return;
-    }
+    if(CG_Cod1FxDispatch(cmd,&debugTextLease,&debugLineLease))return;
     if ( !strcmp( cmd, COD1_AMBIENT_COMMAND ) ) {
         if(CCA_Current(&ambientLease))CG_Cod1AmbientCommand();
         return;
@@ -1046,14 +1063,6 @@ static void CG_ServerCommand( void ) {
     }
     if ( !strcmp( cmd, COD1_SCRIPT_FX_COMMAND ) ) {
         CG_Cod1ScriptFxCommand();
-        return;
-    }
-    if ( !strcmp( cmd, COD1_LOOP_FX_COMMAND ) ) {
-        CG_Cod1LoopFxCommand();
-        return;
-    }
-    if ( !strcmp( cmd, COD1_TAG_FX_COMMAND ) ) {
-        CG_Cod1TagFxCommand();
         return;
     }
 

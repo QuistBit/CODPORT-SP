@@ -1,0 +1,36 @@
+{
+  "experiment": "E0064",
+  "server_parent": "c592ab42ed480fa1ebee23c38a7b50d187c1ec61",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "server_launcher": {
+    "path": "tools\\automation\\native_campaign_runtime.py",
+    "bytes": 38528,
+    "sha256": "32b70061a8bebc03d803a2d147d8826f3c782d900b08af4038c19b9810bb1aa9"
+  },
+  "client_tool_published_commit": "fc7206c69a0694e855167e518284b4e2a462c634",
+  "client_tool_parent": "948386ad057908868f8ffc695abd0283ed21c415",
+  "client_tool_final": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\tools\\automation\\window_capture_trial.py",
+    "bytes": 4304,
+    "sha256": "17feb3f4ab7817d2faae253ef1c1e42d2461a9064d514fdfc0d692a2a71bc6d5"
+  },
+  "client_tool_actual_run_snapshot": {
+    "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0062\\window-capture-trial-run.py",
+    "bytes": 4135,
+    "sha256": "68b3c818715d04bd92d59ebe4277879cc59810acd6ca5007826c14ccd6aa64d7"
+  },
+  "post_run_tool_change": "Final launcher adds only fail-closed refusal if an older server runtime silently omits opt-in controls. Final opt-in plan and legacy capability refusal tested without a game rerun. Actual run source archived exactly.",
+  "CoD_production_input_patch_commit": "948386ad057908868f8ffc695abd0283ed21c415",
+  "CoD_production_code_changed_this_iteration": false,
+  "CoD_compilation": "NOT_RUN: source and binaries unchanged",
+  "branches_merged": false,
+  "plan_checks": [
+    "Legacy Namespace/default retains settings/staging/command without exec",
+    "Explicit boolean opt-in adds fixed profile and normal exec only",
+    "Nonboolean opt-in refused",
+    "Final client tool plan pins fixed profile and same diagnostic engine",
+    "Explicit opt-in to a legacy runtime is refused",
+    "Both authored Python files compile as syntax-only checks"
+  ],
+  "independent_source_review": "No blocking bug or guard regression found; copied controls hash is covered by final runtime_unchanged and immutable gate."
+}

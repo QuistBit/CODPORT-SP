@@ -1,0 +1,77 @@
+"""One owned Training process through the stock UI at 20 Hz."""
+from pathlib import Path
+import json,sys,hashlib
+if not __debug__:raise RuntimeError('assertions required')
+work=Path(__file__).parent.resolve()
+ev=Path('docs/optimization/native-game-runtime/evidence')
+b=json.loads((work/'PAIR.json').read_bytes())
+prior=work.parent/b['game_iteration']
+assert work.parent==Path('build/native-game-runtime').resolve()
+assert prior==work and work.name=="iteration-0655"
+source=ev/'iteration-0401/run_contact_entry.py'
+raw=source.read_bytes().replace(b'\r\n',b'\n')
+assert hashlib.sha256(raw).hexdigest()==json.loads((source.parent/'MANIFEST.json').read_bytes())['files'][source.name]['sha256']
+a=raw.decode()
+def change(old,new):
+    global a
+    assert a.count(old)==1,old
+    a=a.replace(old,new)
+change('iteration-0401',prior.name)
+change('game-final/bin','game-fields/bin')
+change('iteration-0386/engine-candidate',prior.name+'/observer')
+change('map="pathfinder"','map="training"')
+change('["+spmap","pathfinder"]','["+spmap","training"]')
+change('seconds=900','seconds=1800')
+change('for name in ("ui_e0337ClickPregame",):','for name,value in (("cg_e0330Route","maps/training.bsp"),("s_e0331Pcm","1"),("ui_e0337ClickPregame","1"),("cl_anglespeedkey","0.1")):')
+change('["+set",name,"1"]','["+set",name,value]')
+change('plan["settings"][name]="1"','plan["settings"][name]=value')
+change('4f328fbcd88c28bf6dabb6999d0ab842b7a71824c398c388b1f950ae675b0594',b['artifacts']['qagamex86.dll']['sha256'])
+change('84b3419c9c6fd8653bfea89d29e7de8a7a180e338ef8185c3d60088e02ea5922',b['artifacts']['WolfSP.exe']['sha256'])
+change('ABI 78 candidate, prior CGAME/UI with the same client ABI.', 'ABI 86 GAME A30 and A34 with A31 CGAME 61, E0649 UI and A33 quit on E0655 PCM.')
+change('E0403',b['experiment'])
+change('dc8ee1186e481bb6fe761b2dd44fe6f0b5cdfcc4',b['parent'])
+change('8e0b5d957ce1f74d737f132708723fa6c7d054f8fd7d6bcbf7f18191a4477050',b['candidate'])
+
+change('selected={game.name:game,engine.name:engine}',"""selected={game.name:game,engine.name:engine}
+for name in ('cgamex86.dll','uix86.dll'):
+    selected[name]=(observe/'observer/bin'/name).resolve()
+assert set(selected)==set(b['artifacts'])==set(row['name'] for row in old['binaries'])
+for k,v in selected.items():
+    assert native.pin(v)['sha256'].lower()==b['artifacts'][k]['sha256']
+assert out.name==b['trial'] and out.parent==root/'build/native-campaign-runtime'
+assert native.git("rev-parse","HEAD")==b['parent']
+assert native.git("branch","--show-current")=="optimization/native-game-runtime"
+assert not native.git("status","--porcelain")
+""")
+change('manifest_path.write_text(', 'assert not manifest_path.exists()\nmanifest_path.write_text(')
+change('Does the full prediction family pass E0390 death:352 in the current physical GAME binding pass?', 'Which Training calls reset a stance transition, and what work is repeated by each owner in the same tick?')
+change('Pass BeginPrediction and EndPrediction and record the next actual runtime preparation stop, or initial root evidence.', 'Separate the two UPDATE_PRONE leaves, actual clip starts, server work and client presentation across seven routed trainees. Keep clocks and scripts unchanged.')
+change('Direct startup only. No campaign transition, hardware measurement or runtime prediction claim.', 'Training only. No gameplay changes, hardware-performance or campaign completion claim.')
+change('sys.stdin=earlier["CommandFiles"](commands)',"""class StageObserver(earlier['CommandFiles']):
+    def __iter__(self):
+        import time
+        log=out/'profile/main/console.log'
+        while not log.exists() or b'[E0337 UI]' not in log.read_bytes():
+            if any(self.directory.glob("*.cmd")):break
+            time.sleep(.25)
+        yield 'status'
+        yield from super().__iter__()
+sys.stdin=StageObserver(commands)""")
+observe=work.parent/b["observer_iteration"]
+assert observe==work
+assert b==json.loads((work/'BUILD_INPUTS.json').read_bytes()) and b['experiment']=='E0657'
+assert b['trial']=='e0657-training-prone'
+assert hashlib.sha256(Path('tools/automation/native_campaign_runtime.py').read_bytes().replace(b'\r\n',b'\n')).hexdigest()=='3cbfaedc36b8d88a28970de0cf22f6f7f54a932680d501c4c84c97bb114cc67c'
+change('assert not manifest_path.exists()',"""assert manifest['production_src_tree']=='3ceeb3d9e35de33e46a14e4a81128693cc2e243b'
+assert len(manifest['binaries'])==4 and len(old['binaries'])==4
+expected=[dict(name=k,path=str(((work if k in ('qagamex86.dll','WolfSP.exe') else observe)/('game-fields' if k=='qagamex86.dll' else 'observer')/'bin'/k).resolve()),**h) for k,h in b['artifacts'].items()]
+assert sorted(manifest['binaries'],key=lambda x:x['name'])==sorted(expected,key=lambda x:x['name'])
+assert not manifest_path.exists()""")
+change('config=argparse',"""assert json.loads(manifest_path.read_bytes())==manifest
+config=argparse""")
+change('native.run(plan)',"""assert json.loads(manifest_path.read_bytes())==manifest
+for row in expected:
+    assert dict(name=row['name'],**native.pin(selected[row['name']]))==row
+native.run(plan)""")
+if __name__!='review':exec(compile(a,str(source),'exec'))
+else:compile(a,str(source),'exec')

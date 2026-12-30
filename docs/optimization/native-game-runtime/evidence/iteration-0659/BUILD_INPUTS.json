@@ -1,0 +1,347 @@
+{
+  "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "control": {
+    "bytes": 4079104,
+    "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+  },
+  "cost_fixture": [
+    {
+      "actors": 1,
+      "calls": 12033,
+      "median_ms": [
+        85.65115,
+        35.0959
+      ],
+      "sync": 0
+    },
+    {
+      "actors": 7,
+      "calls": 12033,
+      "median_ms": [
+        79.98605,
+        35.7418
+      ],
+      "sync": 0
+    },
+    {
+      "actors": 7,
+      "calls": 4011,
+      "median_ms": [
+        101.19845000000001,
+        85.43
+      ],
+      "sync": 1
+    }
+  ],
+  "experiment": "E0661",
+  "files": [
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+    "src/qcommon/cod1_actor_aim_weight14.h",
+    "tools/tests/xanim_game_command_test.c"
+  ],
+  "flags": [
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": "609A",
+      "units": 54
+    },
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": null,
+      "units": 5
+    },
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": "713A",
+      "units": 1
+    }
+  ],
+  "game": {
+    "bytes": 4079104,
+    "sha256": "9b3f3172f45151c90dec829669f39669baf1611a4fcafaa25cfd38947b88aa26"
+  },
+  "game_inputs": {
+    "bytes": 134520,
+    "sha256": "7c9b480ab01af0bc540f02f6641b025d49b4d8ced3fe371308bf81aaee04d387"
+  },
+  "gameplay_performance_accepted": false,
+  "iteration": 659,
+  "normalized": {
+    "bytes": 4079104,
+    "sha256": "90b1c4b4a483c325b015212526daa35da2f6210d72ea86e7bd2eee153dad84ad"
+  },
+  "parent": "3783b4f67fa11f67f9269726a6442b6203378b70",
+  "private_in_live_verified": false,
+  "receipts": {
+    "ABI.json": {
+      "bytes": 1084,
+      "sha256": "1ef94e9baf788a8f2f4c1c6e6c9c739b827a8957da8319b24ee9e04c0907df8d"
+    },
+    "APPLIED.json": {
+      "bytes": 622,
+      "sha256": "e6915f69c981c4269f1897687ad3c7dbc66a9f489bbbc482fdbee4c8dcb71883"
+    },
+    "ASAN.json": {
+      "bytes": 2216,
+      "sha256": "45c65ca70e8e60fc7c7907778465769857d5969d4001b6c07f46302d9ddc4430"
+    },
+    "CHANGE.json": {
+      "bytes": 3203,
+      "sha256": "7eb37ff70adf6cc3fe12857c9413fe232275d1e791980db63225a71a95ebc1c2"
+    },
+    "CONTROL.json": {
+      "bytes": 3803,
+      "sha256": "cd826161e63d4745cee8dd109cb66e20f44692001c800df60e8f43c792e74178"
+    },
+    "COST.json": {
+      "bytes": 13319,
+      "sha256": "d8625a85eea46779dbc13b2a2a2b9223bb61e5772876fb162e7ab8ec34cf4511"
+    },
+    "COST_BUILD.json": {
+      "bytes": 2450,
+      "sha256": "4d4e0d8808f6f28494fbc64df239d5265afdceeafa5f7eb4d8e560f9b74aaa7a"
+    },
+    "DISPATCH.json": {
+      "bytes": 4387,
+      "sha256": "6c786729eca3c6d2d810f14640a5b3f6f42f06d4aa3ad348b0d6eb0a3e20b903"
+    },
+    "GAME.json": {
+      "bytes": 4098,
+      "sha256": "9c78ddd0727c648e4effa2c194480afa4d846861c4d48946e09695b1d051db69"
+    },
+    "INDEX.json": {
+      "bytes": 389,
+      "sha256": "0a2bc0d059a1b4e17973937f75710cb6bbc65d9db0e23a61d4d669d0d4d1484e"
+    },
+    "INTEGRATION.json": {
+      "bytes": 2872,
+      "sha256": "2ba53b3193eada5215ec97d0853a51cb917b1fefc42585e740c02214fbf28978"
+    },
+    "OWNERS.json": {
+      "bytes": 5278,
+      "sha256": "f12bfc11203ac77af7837db0af895e35cd365f8f99c99a895ca8220bab4de54f"
+    },
+    "OWNER_REVIEW.json": {
+      "bytes": 4182,
+      "sha256": "bff68269c4c5504a4bb2a9de209b2fdbc0a609c5bdfc19aa0e09139d95c71e43"
+    },
+    "PRIOR.json": {
+      "bytes": 5114,
+      "sha256": "fcd1b8e222954c67f266f6ee0837341be93934b7b486f719edaef5359ce095ff"
+    },
+    "PRIVATE.json": {
+      "bytes": 4334,
+      "sha256": "9acdc1ff50c0115003a88cd1d182855c2516602181d68bb9f0bacb6dc44744ef"
+    },
+    "REUSE.json": {
+      "bytes": 8098,
+      "sha256": "7fefb809bcf82416c625f959616fe08c36c1eae6684b9bb3e088a3be38ec971a"
+    },
+    "REVIEW.json": {
+      "bytes": 3635,
+      "sha256": "72d9ebc072102e1993748d6c4df8199e7cae8530a28e6f74ac19595c7d7cdd18"
+    },
+    "SELECTOR.json": {
+      "bytes": 4715,
+      "sha256": "436a8725f6f063df97f763abf0fb4859ae3b53ba6712ca3dd79f45f768621cba"
+    },
+    "STOCK.json": {
+      "bytes": 1430,
+      "sha256": "8ce0ea535fe05dec8103e5a1a657667685f5e190793c9c1929197945604e6ef5"
+    },
+    "baseline/ENTRY.json": {
+      "bytes": 9904,
+      "sha256": "29551fda429d9119107afe46f1896c3538f2f866dd9a468e8804475e1af9ab93"
+    },
+    "baseline/PAIR.json": {
+      "bytes": 2221,
+      "sha256": "34572fca620b36daf21ba65cb3bb0be63abc4c8bd5acc4b1f1a5ce93db0235b9"
+    },
+    "candidate/ENTRY.json": {
+      "bytes": 9736,
+      "sha256": "6eda34156ca5cbd9fefec7666fc7aef03c1c43a30cede0211173ffd2c9a809fb"
+    },
+    "candidate/PAIR.json": {
+      "bytes": 2216,
+      "sha256": "59b3a7d7fec0169c7b2fa6a673c77d330e453ab43b5b0a53de1beb8e30560437"
+    }
+  },
+  "reused": 59,
+  "shared_boundary": {
+    "core_line": 499,
+    "core_reason": "ActorFaceClockSelected and stage.tick != now",
+    "core_sha256": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+    "generation": 1,
+    "issuer": "SetPoseMovement::CrouchRunToProne",
+    "method": 9,
+    "ordinal": 282,
+    "phase": 1,
+    "script_line": 1062
+  },
+  "source_acceptance": "Scoped private clone only. Live update denied in both ordinary GAME builds.",
+  "source_sha256": {
+    "bytes": 237442,
+    "sha256": "b4bcce0d1f4ccb50d2e5851fdd8d450a482b3a14015f5b7d8474bc5e4e7b669a"
+  },
+  "src_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "toolchain": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "tools_tree": "9e010f493cc7c59cb460b787ce3d5fddffbe8698",
+  "transaction": "cases=532 commits=24 refusals=484 synthetic_epoch_only=24 block=266008",
+  "trials": {
+    "baseline": {
+      "console": {
+        "bytes": 2996155,
+        "sha256": "c5c6fec3ead620d6b8fade63f288fad8c9f2932ee59974a57187bfb75ef381b3"
+      },
+      "exit_code": 0,
+      "logical": 67350,
+      "modules": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+        },
+        "qagamex86.dll": {
+          "bytes": 4079104,
+          "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+        }
+      },
+      "owner": 222,
+      "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tick": 68300
+    },
+    "candidate": {
+      "console": {
+        "bytes": 2934495,
+        "sha256": "cae0e93a5fc97a311054d6035bbe2144397b92eb70d37aeb9c35300065cc26a9"
+      },
+      "exit_code": 0,
+      "logical": 66400,
+      "modules": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+        },
+        "qagamex86.dll": {
+          "bytes": 4079104,
+          "sha256": "9b3f3172f45151c90dec829669f39669baf1611a4fcafaa25cfd38947b88aa26"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+        }
+      },
+      "owner": 141,
+      "src": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+      "tick": 67350
+    }
+  }
+}

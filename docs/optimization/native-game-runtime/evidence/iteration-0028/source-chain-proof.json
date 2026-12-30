@@ -1,0 +1,808 @@
+{
+  "status": "passed",
+  "script": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0028\\audit_chain.py",
+  "script_sha256": "2b2c00897ed01972616bc7050c81c98135c31e6ea88d199b05bc791de0faad49",
+  "script_source_utf8": "\"\"\"Pure-read E0030 source/body ancestry; intermediates are generation only.\"\"\"\nimport hashlib\nimport json\nfrom pathlib import Path\nimport sys\n\nROOT = Path(r'C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime')\nsys.path.insert(0, str(ROOT / 'tools/tests'))\nimport run_actor_eye_face_test as suite\n\n\ndef sha(path):\n    return hashlib.sha256(Path(path).read_bytes()).hexdigest()\n\n\ndef digest(text):\n    return hashlib.sha256(text.encode()).hexdigest()\n\n\ndef require(test, message):\n    if not test:\n        raise ValueError(message)\n\n\ndef read(path):\n    return Path(path).read_text(encoding='utf-8')\n\n\ndef verify_chain(directory):\n    d = Path(directory).resolve()\n    checked = suite.verify_inputs(d)\n    m = checked['manifest']\n    require(len(m['actual_bodies']) == 30, 'Expected 30 named actual bodies')\n    require(m['production_changed'] is False and m['production_overlay_applied'] is False and\n            m['performance_claim'] is False, 'Wrong composition scope')\n    compiled = {Path(p['path']).resolve() for p in checked['compiler_inputs']}\n    body_bindings = []\n    for row in m['actual_bodies']:\n        actual = suite.function(read(ROOT / row['source']), row['signature'])\n        emitted = read(d / row['fragment'])\n        require(actual == row['body'] and emitted.count(actual) == 1 and\n                (d / row['fragment']).resolve() in compiled, 'Uncompiled/inexact named body')\n        body_bindings.append({'signature': row['signature'], 'source': row['source'],\n                              'fragment': row['fragment'], 'normalized_sha256': digest(actual),\n                              'compiled_fragment_raw_sha256': sha(d / row['fragment'])})\n    f = m['setanim_fixture']\n    restored = read(d / f['final_fragment'])\n    for old, new in reversed(f['edits']):\n        restored = suite.edit(restored, new, old)\n    require(restored == read(d / f['source_fragment']) and\n            digest(restored) == f['before_normalized_sha256'], 'SET observer reverse mismatch')\n    qpath = d / m['parent_manifest']\n    require(sha(qpath) == m['parent_manifest_sha256'], 'Actual-source parent raw link')\n    q = json.loads(read(qpath))\n    require(q['candidate'] is True and q['mode'] == 'setanim' and\n            q['production_overlay_applied'] is False, 'Wrong actual-source parent')\n    require(digest(json.dumps({k: v for k, v in q.items() if k != 'build_id'}, sort_keys=True)) ==\n            q['build_id'], 'Parent build identity')\n    for row in q['sources']:\n        require(sha(ROOT / row['path']) == row['sha256'], 'Parent current raw source')\n    for row in q['fragments']:\n        require(sha(d / row['path']) == row['sha256'], 'Parent raw fragment')\n    for row in q['fixture_proofs']:\n        require(suite.parent.fixture_proof(d / row['fragment'], ROOT / row['source'],\n                row['observer_edits'], row['include_relocations']) == row,\n                'Parent entire E15 fixture reverse')\n    epath = d / q['parent_manifest']\n    require(epath.name == 'actor-setanim-source-manifest.json' and\n            sha(epath) == q['parent_manifest_sha256'], 'E15 raw manifest link')\n    e = json.loads(read(epath))\n    keys = ('configuration', 'sources', 'fragments', 'command', 'compiler', 'target_arch',\n            'asan', 'detail', 'source_tree', 'tracked_diff_sha256')\n    require(digest(json.dumps({k: e[k] for k in keys}, sort_keys=True)) == e['build_id'],\n            'E15 identity')\n    require(e['all_body_matches'] is True, 'E15 negative body proof')\n    for row in e['sources']:\n        require(sha(ROOT / row['path']) == row['sha256'], 'E15 current raw source')\n    for row in e['fragments']:\n        require(sha(d / row['path']) == row['sha256'], 'E15 raw fragment')\n    generic_path = ROOT / 'src/game/gsc_host/g_cod1_actor_generic_host.inc'\n    generic = read(generic_path)\n    core = read(d / 'setanim_ActorGenericTransactionCore.inc')\n    require(digest(core) == e['core_body_proof']['generated_sha256'], 'Core generated proof')\n    for anchor in reversed(e['core_body_proof']['anchors']):\n        require(core.count(anchor['generated']) == anchor['matches'], 'Core reverse anchor count')\n        core = core.replace(anchor['generated'], anchor['source'])\n    actual_core = suite.function(generic, 'static int ActorGenericTransactionCore(')\n    require(core == actual_core and digest(core) == e['core_body_proof']['source_sha256'] ==\n            e['core_body_proof']['stripped_sha256'], 'Whole actual Core exact reverse')\n    xanim_path = ROOT / 'src/game/gsc_host/g_cod1_actor_xanim.inc'\n    xanim = read(xanim_path)\n    expected_xanim = suite.edit(xanim, 'static C1ActorXAnim *ActorXAnimAcquire(',\n                               'static C1ActorXAnim *SAOriginalAcquire(')\n    expected_xanim = suite.edit(expected_xanim, 'static void ActorXAnimRetire(',\n        'static C1ActorXAnim *ActorXAnimAcquire(const C1GARecord *);\\nstatic void ActorXAnimRetire(')\n    expected_xanim = suite.relocate(expected_xanim, xanim_path)\n    require(expected_xanim == read(d / 'setanim_xanim.inc'), 'Whole actual Acquire/XAnim alias reverse')\n    xp = e['body_proofs']['setanim_xanim.inc']\n    require(digest(xanim) == xp['source_sha256'] == xp['stripped_sha256'] and\n            digest(expected_xanim) == xp['generated_sha256'], 'XAnim E15 body receipts')\n    generic_names = {'ActorGenericDt', 'ActorGenericBuild', 'ActorGenericFresh',\n        'ActorGenericOrdinal', 'ActorGenericShuffleIndex', 'ActorGenericMGMap',\n        'ActorDismountTrees', 'ActorGenericPrivate', 'ActorGenericActiveAssets',\n        'ActorXAnimFinishSpecialized', 'ActorGenericTransactionCore',\n        'ActorGenericTransaction', 'ActorGenericBinding', 'ActorIndependentIdleLook',\n        'ActorIndependentNamedKnob', 'ActorIndependentNamedSet', 'ActorGenericMutate',\n        'ActorGenericInvoke', 'ActorGenericReset'}\n    loco = read(ROOT / 'src/game/gsc_host/g_cod1_actor_locomotion_resources.inc')\n    for name, proof in e['body_proofs'].items():\n        require(proof['exact_match'] is True, 'E15 individual negative body proof')\n        if name in ('setanim_xanim.inc', 'setanim_ActorGenericTransactionCore.inc'):\n            continue\n        fn = name[len('setanim_'):-len('.inc')]\n        signature = ('static unsigned ' if fn == 'ActorGenericOrdinal' else\n                     'static void ' if fn == 'ActorGenericReset' else 'static int ') + fn + '('\n        if fn == 'ActorGenericMutate':\n            signature += 'C1GARecord *stage,void *user)'\n        actual = suite.function(generic if fn in generic_names else loco, signature)\n        require(actual == read(d / name) and digest(actual) == proof['source_sha256'] ==\n                proof['generated_sha256'] == proof['stripped_sha256'], 'E15 actual extracted body: ' + fn)\n    look = read(ROOT / 'src/game/gsc_host/g_cod1_actor_look_host.inc')\n    look_functions = suite.function(look, 'static int ActorLookBinding(') + '\\n'\n    look_functions += look[look.index('typedef struct {GscActorLookRequest q;'):\n                           look.index('static int ActorLookApply(')]\n    look_functions += suite.function(look, 'static int ActorLookApply(') + '\\n'\n    look_functions += suite.function(look, 'static int ActorLookStateOnlyProposal(')\n    require(read(d / 'look_functions.inc') == look_functions, 'Whole actual retained Look functions')\n    frame_path = ROOT / 'src/game/gsc_host/g_cod1_actor_face_frame.inc'\n    frame = read(frame_path)\n    start = frame.index('typedef struct {\\n int selected,open,done,tick,poisoned,scripted,gameFrame;')\n    end = frame.index('static int ActorLocomotionFrameAdvance(', start)\n    expected_frame = ''.join('#include \"' + str(ROOT / p).replace('\\\\', '/') + '\"\\n' for p in\n        ('src/game/g_cod1_actor_face_frame.h', 'src/qcommon/cod1_actor_named_clock14.h',\n         'src/qcommon/cod1_actor_scripted_bank14.h'))\n    expected_frame += frame[start:end] + 'static C1FaceFrame cod1FaceFrames[COD1_ACTOR_CAPACITY];\\n'\n    expected_frame += suite.function(frame, 'static int ActorFaceClockSelected(')\n    expected_frame += suite.function(frame, 'static int ActorScriptedClockSelected(')\n    layouts = {'eye_face_frame.inc': expected_frame}\n    start = look.index('typedef struct {cod1ActorRecord_t actor;gentity_t body;} C1ALEyeSnapshot;')\n    layouts['eye_face_look_layout.inc'] = suite.relocate(look[:look.index('static int ActorLookScope(')],\n        ROOT / 'src/game/gsc_host/g_cod1_actor_look_host.inc') + look[start:look.index('static int ActorEyeSnapshots(', start)]\n    for fragment, source, marker in (\n        ('eye_face_face_layout.inc', 'g_cod1_actor_face_tags.inc', 'static int ActorFaceTagResourcePrivate('),\n        ('eye_face_resources_layout.inc', 'g_cod1_actor_face_host.inc', 'static int ActorFaceDataPrivate(')):\n        path = ROOT / 'src/game/gsc_host' / source\n        text = read(path)\n        layouts[fragment] = suite.relocate(text[:text.index(marker)], path)\n    for name, expected in layouts.items():\n        require(read(d / name) == expected and (d / name).resolve() in compiled,\n                'Exact actual typed layout readback: ' + name)\n    require(m['source_head_src_tree'] == q['source_tree'] == e['source_tree'], 'Source tree disagreement')\n    return {'status': 'passed', 'directory': str(d), 'build_id': m['build_id'],\n            'source_tree': m['source_head_src_tree'], 'final_manifest_sha256': checked['manifest_sha256'],\n            'parent_links': [{'child': 'actor-eye-face-manifest.json', 'parent': qpath.name,\n                              'parent_raw_sha256': sha(qpath)},\n                             {'child': qpath.name, 'parent': epath.name, 'parent_raw_sha256': sha(epath)}],\n            'source_fixture_observer_reverse': True, 'entire_E15_fixture_reverse': True,\n            'actual_core_normalized_sha256': digest(core), 'actual_xanim_normalized_sha256': digest(xanim),\n            'whole_xanim_alias_include_reverse': True, 'actual_look_functions_exact': True,\n            'body_bindings': body_bindings, 'body_binding_count': len(body_bindings),\n            'typed_layouts': [{'fragment': n, 'normalized_sha256': digest(t), 'raw_sha256': sha(d / n)}\n                             for n, t in layouts.items()],\n            'compiled_primary': {'path': str(suite.SOURCE), 'sha256': sha(suite.SOURCE)},\n            'actual_compiler_input_count': len(checked['compiler_inputs']),\n            'scope': 'pure-read source ancestry; only final compiler Includes are actual dependencies; no ancestor compiler dependencies invented'}\n",
+  "actual_builds": 3,
+  "results": [
+    {
+      "status": "passed",
+      "directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0028\\final\\asan",
+      "build_id": "8577b04300bfd821dd29c1f4ad9b2563550e3f53121fc0d764b6f66742edc842",
+      "source_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+      "final_manifest_sha256": "433a8324e011ee9fee355c19a4aa6c039598cc6506aa9a4ccd90287322b5dca5",
+      "parent_links": [
+        {
+          "child": "actor-eye-face-manifest.json",
+          "parent": "actor-look-candidate-manifest.json",
+          "parent_raw_sha256": "2cbed2e28df0de7de47223cfd77609e8b49a22e3d40cc902d8a8864ea3c3035d"
+        },
+        {
+          "child": "actor-look-candidate-manifest.json",
+          "parent": "actor-setanim-source-manifest.json",
+          "parent_raw_sha256": "9773af3796590799fd7348a94dffbf750422409b540fb156de0d9ae4d98f491f"
+        }
+      ],
+      "source_fixture_observer_reverse": true,
+      "entire_E15_fixture_reverse": true,
+      "actual_core_normalized_sha256": "59adfa4ef34aaa4c8240c922acbcb02b3102897a5d3e6c417bc999bbfa0366a6",
+      "actual_xanim_normalized_sha256": "0fbbb02d710ea6daf77cef4ba22bfedfc68da5b14c2920f15bc5fc7e1a4d8531",
+      "whole_xanim_alias_include_reverse": true,
+      "actual_look_functions_exact": true,
+      "body_bindings": [
+        {
+          "signature": "static int ActorFaceClockSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "a2c12209e51feeaa62fc286579ac6dbfd85aef88048d107336258ef8148c98b0",
+          "compiled_fragment_raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "signature": "static int ActorScriptedClockSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "4727050afd93fb100b919515b1896f179075dc5da3d30b7805350ec3eb4bd7b8",
+          "compiled_fragment_raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "signature": "static int ActorFaceReady(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_bank.inc",
+          "normalized_sha256": "f0eb79fab689133f2dc2926f2af7a61b666a4398b2d20b85876657a70dfcc679",
+          "compiled_fragment_raw_sha256": "1fb3b0c231ae42e55981deb5bd55848e5e43d7a50e9f6b5d6d34a55fa89440cd"
+        },
+        {
+          "signature": "static int ActorFaceSamplerBank(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_bank.inc",
+          "normalized_sha256": "2a99ca3515185ad2edd224fc6ba51805c27a26b88929f12badd1c4d0c1eb2977",
+          "compiled_fragment_raw_sha256": "1fb3b0c231ae42e55981deb5bd55848e5e43d7a50e9f6b5d6d34a55fa89440cd"
+        },
+        {
+          "signature": "static int ActorGenericReadOwnerCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "fragment": "eye_face_generic.inc",
+          "normalized_sha256": "eb2dbc825304f0bbbff2937ebc84aab6b260769b83d22cd20227ae4a71680653",
+          "compiled_fragment_raw_sha256": "c23e95fd1b0fbd5fbdbc91bc8844cdfa63b358424fed27d5aac2785fbc9b77de"
+        },
+        {
+          "signature": "int G_Cod1ActorGenericPresent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "fragment": "eye_face_generic.inc",
+          "normalized_sha256": "8ffe52415fccb8a0b9005866efb617538c81f69c6298a8f59283707828da646c",
+          "compiled_fragment_raw_sha256": "c23e95fd1b0fbd5fbdbc91bc8844cdfa63b358424fed27d5aac2785fbc9b77de"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceUnmountedSample(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_sample.inc",
+          "normalized_sha256": "7f7ee8df2618e377bb74ebf9ff56eac99e98faa84a5122d36b3a960ae301e56a",
+          "compiled_fragment_raw_sha256": "816254517945465047c974e76fec357518e77e76c7aca8bbf298fd09b34ea0a0"
+        },
+        {
+          "signature": "static int ActorFaceTagFence(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_fence.inc",
+          "normalized_sha256": "5dd8b0df68ee449c403806d5ad519397ac0d8cc00d8ce210d318b9ec86babe4c",
+          "compiled_fragment_raw_sha256": "833cf8358c5432583a9988d1054d3aea69c149211472716067eab22a21e6cf3a"
+        },
+        {
+          "signature": "static int ActorFaceTagResourcePrivate(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "50de3006f1ee1676c0c5ad0d03b0255f115dfd6349d0c68ecc1d33532caf1c1b",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagPrivate(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "46d84c25a05c0eedf107ada462fa870d3a9339fbf484bc37844875c3ba4a2d7c",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static void ActorFaceTagReset(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "514cb4942d927bc0f0d96720440745657582bce42929f75ff03b222d8db5f87b",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagUninterrupted(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "b0ac666f33d0f3ae476c43e19c030d6109e847f40ce5fbb26c7c77610f696398",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorJumperSourceTagSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "773aba5fedabb5d08de13d9717c44948c762fadf4df54e3ff77c3d1d683fc572",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagJumperCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "a93001386f6c3b13fa1668436d78f42370da5918dafa8d83883278204bd67f1c",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "3771a9abde2dfb9f46f7b533a577b3508938df5ce2260936bde9f9ec11d06de0",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static void *ActorFaceTagRead(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "d6451efb5393c9561b10b55ae88f057c62977d83626ba86abe288e169c2514d0",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static C1FActorTagResource *ActorFaceTagResource(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "7a0ee033c05bd373b4205a16b0d284cafa12e958ef6f02cfd60d61bca6d1a4a1",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static const c1ast14Bank_t *ActorFaceTagBank(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "1a58e91317838bdb7db35b5341028a110c4b042a3f315e7e3fa8d3abf295e2eb",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceQueryBones(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "4ad9da9744af02782ebdf9a218bfb34d2f0dbe546812d622e87133469fcb278a",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceTagMatrix(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "4d534e73ca4fc11f2792f58cdce7a36457c28648e058d617470a4e7e638a4ff2",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceTagWorld(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "19dba977de8c320e3d0fa19b842229ebc63ff95216a4d2944566d3f2e7e75e81",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorLookScope(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookFence(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookPreparePose(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookTagWorld(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookTagMatrix(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookBegin(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeSnapshots(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "110338253c62c80d07ee1f6230257f131e6ebea72e274528935e9f3dd87129ec",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeMatrixOrigin(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeInvoke(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        }
+      ],
+      "body_binding_count": 30,
+      "typed_layouts": [
+        {
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "673dee16a79236de910b357ffb8038296ce9b5fe428c0618942961ba0f983f00",
+          "raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "fragment": "eye_face_look_layout.inc",
+          "normalized_sha256": "5b3cc2c057b0ef4555141e97d1e6c1edca2f4b203ae8b82366108b9295440ffb",
+          "raw_sha256": "1fc34acb4b9ea3d653c7fd5cef5600a0de4eb3529d1a4373f1080207f6509a8e"
+        },
+        {
+          "fragment": "eye_face_face_layout.inc",
+          "normalized_sha256": "ba9cb129b3a329c987b532686585fd7d59a36f69002ecebd2f86c04d2703b243",
+          "raw_sha256": "6fc6a54c911f51a76753c7ece4fc47959ac1b3126b6a3b754f7615a857e023be"
+        },
+        {
+          "fragment": "eye_face_resources_layout.inc",
+          "normalized_sha256": "888ff4b36213bde271f9cb5909e71a09e7d6789829d2f0b2218fa7e6e366af33",
+          "raw_sha256": "d6c4445a6dc60006ce546b2a60c5865663841398eeb1a32fc89104462337052f"
+        }
+      ],
+      "compiled_primary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_face_test.c",
+        "sha256": "2a8704723ecaf2a06d91b716fd134d1c493682b949b6b55e51a5626710d89c19"
+      },
+      "actual_compiler_input_count": 235,
+      "scope": "pure-read source ancestry; only final compiler Includes are actual dependencies; no ancestor compiler dependencies invented"
+    },
+    {
+      "status": "passed",
+      "directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0028\\final\\canonical",
+      "build_id": "1b3a31740a36b783a1f0dbde447d4ce169d5aa25b92654c4162d8059e94b07e0",
+      "source_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+      "final_manifest_sha256": "5470e684ebbb0db047b935a0140b2377e2780d33ec0f30b187ce9f036152199e",
+      "parent_links": [
+        {
+          "child": "actor-eye-face-manifest.json",
+          "parent": "actor-look-candidate-manifest.json",
+          "parent_raw_sha256": "d03e245d2d1828782b9256dcada879bde664460fdb9f35c23e0c4982d9d39844"
+        },
+        {
+          "child": "actor-look-candidate-manifest.json",
+          "parent": "actor-setanim-source-manifest.json",
+          "parent_raw_sha256": "7cabcc01d7cd7ccc028f26b4839de70b061eb4cda4545e406265a9ccf60e46b7"
+        }
+      ],
+      "source_fixture_observer_reverse": true,
+      "entire_E15_fixture_reverse": true,
+      "actual_core_normalized_sha256": "59adfa4ef34aaa4c8240c922acbcb02b3102897a5d3e6c417bc999bbfa0366a6",
+      "actual_xanim_normalized_sha256": "0fbbb02d710ea6daf77cef4ba22bfedfc68da5b14c2920f15bc5fc7e1a4d8531",
+      "whole_xanim_alias_include_reverse": true,
+      "actual_look_functions_exact": true,
+      "body_bindings": [
+        {
+          "signature": "static int ActorFaceClockSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "a2c12209e51feeaa62fc286579ac6dbfd85aef88048d107336258ef8148c98b0",
+          "compiled_fragment_raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "signature": "static int ActorScriptedClockSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "4727050afd93fb100b919515b1896f179075dc5da3d30b7805350ec3eb4bd7b8",
+          "compiled_fragment_raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "signature": "static int ActorFaceReady(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_bank.inc",
+          "normalized_sha256": "f0eb79fab689133f2dc2926f2af7a61b666a4398b2d20b85876657a70dfcc679",
+          "compiled_fragment_raw_sha256": "1fb3b0c231ae42e55981deb5bd55848e5e43d7a50e9f6b5d6d34a55fa89440cd"
+        },
+        {
+          "signature": "static int ActorFaceSamplerBank(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_bank.inc",
+          "normalized_sha256": "2a99ca3515185ad2edd224fc6ba51805c27a26b88929f12badd1c4d0c1eb2977",
+          "compiled_fragment_raw_sha256": "1fb3b0c231ae42e55981deb5bd55848e5e43d7a50e9f6b5d6d34a55fa89440cd"
+        },
+        {
+          "signature": "static int ActorGenericReadOwnerCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "fragment": "eye_face_generic.inc",
+          "normalized_sha256": "eb2dbc825304f0bbbff2937ebc84aab6b260769b83d22cd20227ae4a71680653",
+          "compiled_fragment_raw_sha256": "c23e95fd1b0fbd5fbdbc91bc8844cdfa63b358424fed27d5aac2785fbc9b77de"
+        },
+        {
+          "signature": "int G_Cod1ActorGenericPresent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "fragment": "eye_face_generic.inc",
+          "normalized_sha256": "8ffe52415fccb8a0b9005866efb617538c81f69c6298a8f59283707828da646c",
+          "compiled_fragment_raw_sha256": "c23e95fd1b0fbd5fbdbc91bc8844cdfa63b358424fed27d5aac2785fbc9b77de"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceUnmountedSample(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_sample.inc",
+          "normalized_sha256": "7f7ee8df2618e377bb74ebf9ff56eac99e98faa84a5122d36b3a960ae301e56a",
+          "compiled_fragment_raw_sha256": "816254517945465047c974e76fec357518e77e76c7aca8bbf298fd09b34ea0a0"
+        },
+        {
+          "signature": "static int ActorFaceTagFence(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_fence.inc",
+          "normalized_sha256": "5dd8b0df68ee449c403806d5ad519397ac0d8cc00d8ce210d318b9ec86babe4c",
+          "compiled_fragment_raw_sha256": "833cf8358c5432583a9988d1054d3aea69c149211472716067eab22a21e6cf3a"
+        },
+        {
+          "signature": "static int ActorFaceTagResourcePrivate(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "50de3006f1ee1676c0c5ad0d03b0255f115dfd6349d0c68ecc1d33532caf1c1b",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagPrivate(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "46d84c25a05c0eedf107ada462fa870d3a9339fbf484bc37844875c3ba4a2d7c",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static void ActorFaceTagReset(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "514cb4942d927bc0f0d96720440745657582bce42929f75ff03b222d8db5f87b",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagUninterrupted(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "b0ac666f33d0f3ae476c43e19c030d6109e847f40ce5fbb26c7c77610f696398",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorJumperSourceTagSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "773aba5fedabb5d08de13d9717c44948c762fadf4df54e3ff77c3d1d683fc572",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagJumperCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "a93001386f6c3b13fa1668436d78f42370da5918dafa8d83883278204bd67f1c",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "3771a9abde2dfb9f46f7b533a577b3508938df5ce2260936bde9f9ec11d06de0",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static void *ActorFaceTagRead(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "d6451efb5393c9561b10b55ae88f057c62977d83626ba86abe288e169c2514d0",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static C1FActorTagResource *ActorFaceTagResource(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "7a0ee033c05bd373b4205a16b0d284cafa12e958ef6f02cfd60d61bca6d1a4a1",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static const c1ast14Bank_t *ActorFaceTagBank(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "1a58e91317838bdb7db35b5341028a110c4b042a3f315e7e3fa8d3abf295e2eb",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceQueryBones(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "4ad9da9744af02782ebdf9a218bfb34d2f0dbe546812d622e87133469fcb278a",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceTagMatrix(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "4d534e73ca4fc11f2792f58cdce7a36457c28648e058d617470a4e7e638a4ff2",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceTagWorld(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "19dba977de8c320e3d0fa19b842229ebc63ff95216a4d2944566d3f2e7e75e81",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorLookScope(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookFence(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookPreparePose(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookTagWorld(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookTagMatrix(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookBegin(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeSnapshots(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "110338253c62c80d07ee1f6230257f131e6ebea72e274528935e9f3dd87129ec",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeMatrixOrigin(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeInvoke(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        }
+      ],
+      "body_binding_count": 30,
+      "typed_layouts": [
+        {
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "673dee16a79236de910b357ffb8038296ce9b5fe428c0618942961ba0f983f00",
+          "raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "fragment": "eye_face_look_layout.inc",
+          "normalized_sha256": "5b3cc2c057b0ef4555141e97d1e6c1edca2f4b203ae8b82366108b9295440ffb",
+          "raw_sha256": "1fc34acb4b9ea3d653c7fd5cef5600a0de4eb3529d1a4373f1080207f6509a8e"
+        },
+        {
+          "fragment": "eye_face_face_layout.inc",
+          "normalized_sha256": "ba9cb129b3a329c987b532686585fd7d59a36f69002ecebd2f86c04d2703b243",
+          "raw_sha256": "6fc6a54c911f51a76753c7ece4fc47959ac1b3126b6a3b754f7615a857e023be"
+        },
+        {
+          "fragment": "eye_face_resources_layout.inc",
+          "normalized_sha256": "888ff4b36213bde271f9cb5909e71a09e7d6789829d2f0b2218fa7e6e366af33",
+          "raw_sha256": "d6c4445a6dc60006ce546b2a60c5865663841398eeb1a32fc89104462337052f"
+        }
+      ],
+      "compiled_primary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_face_test.c",
+        "sha256": "2a8704723ecaf2a06d91b716fd134d1c493682b949b6b55e51a5626710d89c19"
+      },
+      "actual_compiler_input_count": 235,
+      "scope": "pure-read source ancestry; only final compiler Includes are actual dependencies; no ancestor compiler dependencies invented"
+    },
+    {
+      "status": "passed",
+      "directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0028\\final\\semantic-quiet",
+      "build_id": "d3c1a49fb25e13c1c375a3ece2a12bd0c0a8e81b8fd88e992734b1f89215af0a",
+      "source_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+      "final_manifest_sha256": "4914c13d7f871406cdb62adb7dd86acc956764427317175cc36335867021c21b",
+      "parent_links": [
+        {
+          "child": "actor-eye-face-manifest.json",
+          "parent": "actor-look-candidate-manifest.json",
+          "parent_raw_sha256": "6f3687888323cfef1930858d94a14071e96cc42bcbed3c0aeec104562bdfbdbb"
+        },
+        {
+          "child": "actor-look-candidate-manifest.json",
+          "parent": "actor-setanim-source-manifest.json",
+          "parent_raw_sha256": "6cbbdbf1866ec0b499b2c3b2c37c6b6422006947406469435870b7bc0ecaa3e9"
+        }
+      ],
+      "source_fixture_observer_reverse": true,
+      "entire_E15_fixture_reverse": true,
+      "actual_core_normalized_sha256": "59adfa4ef34aaa4c8240c922acbcb02b3102897a5d3e6c417bc999bbfa0366a6",
+      "actual_xanim_normalized_sha256": "0fbbb02d710ea6daf77cef4ba22bfedfc68da5b14c2920f15bc5fc7e1a4d8531",
+      "whole_xanim_alias_include_reverse": true,
+      "actual_look_functions_exact": true,
+      "body_bindings": [
+        {
+          "signature": "static int ActorFaceClockSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "a2c12209e51feeaa62fc286579ac6dbfd85aef88048d107336258ef8148c98b0",
+          "compiled_fragment_raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "signature": "static int ActorScriptedClockSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "4727050afd93fb100b919515b1896f179075dc5da3d30b7805350ec3eb4bd7b8",
+          "compiled_fragment_raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "signature": "static int ActorFaceReady(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_bank.inc",
+          "normalized_sha256": "f0eb79fab689133f2dc2926f2af7a61b666a4398b2d20b85876657a70dfcc679",
+          "compiled_fragment_raw_sha256": "1fb3b0c231ae42e55981deb5bd55848e5e43d7a50e9f6b5d6d34a55fa89440cd"
+        },
+        {
+          "signature": "static int ActorFaceSamplerBank(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_bank.inc",
+          "normalized_sha256": "2a99ca3515185ad2edd224fc6ba51805c27a26b88929f12badd1c4d0c1eb2977",
+          "compiled_fragment_raw_sha256": "1fb3b0c231ae42e55981deb5bd55848e5e43d7a50e9f6b5d6d34a55fa89440cd"
+        },
+        {
+          "signature": "static int ActorGenericReadOwnerCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "fragment": "eye_face_generic.inc",
+          "normalized_sha256": "eb2dbc825304f0bbbff2937ebc84aab6b260769b83d22cd20227ae4a71680653",
+          "compiled_fragment_raw_sha256": "c23e95fd1b0fbd5fbdbc91bc8844cdfa63b358424fed27d5aac2785fbc9b77de"
+        },
+        {
+          "signature": "int G_Cod1ActorGenericPresent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "fragment": "eye_face_generic.inc",
+          "normalized_sha256": "8ffe52415fccb8a0b9005866efb617538c81f69c6298a8f59283707828da646c",
+          "compiled_fragment_raw_sha256": "c23e95fd1b0fbd5fbdbc91bc8844cdfa63b358424fed27d5aac2785fbc9b77de"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceUnmountedSample(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+          "fragment": "eye_face_sample.inc",
+          "normalized_sha256": "7f7ee8df2618e377bb74ebf9ff56eac99e98faa84a5122d36b3a960ae301e56a",
+          "compiled_fragment_raw_sha256": "816254517945465047c974e76fec357518e77e76c7aca8bbf298fd09b34ea0a0"
+        },
+        {
+          "signature": "static int ActorFaceTagFence(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_fence.inc",
+          "normalized_sha256": "5dd8b0df68ee449c403806d5ad519397ac0d8cc00d8ce210d318b9ec86babe4c",
+          "compiled_fragment_raw_sha256": "833cf8358c5432583a9988d1054d3aea69c149211472716067eab22a21e6cf3a"
+        },
+        {
+          "signature": "static int ActorFaceTagResourcePrivate(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "50de3006f1ee1676c0c5ad0d03b0255f115dfd6349d0c68ecc1d33532caf1c1b",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagPrivate(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "46d84c25a05c0eedf107ada462fa870d3a9339fbf484bc37844875c3ba4a2d7c",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static void ActorFaceTagReset(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "514cb4942d927bc0f0d96720440745657582bce42929f75ff03b222d8db5f87b",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagUninterrupted(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "b0ac666f33d0f3ae476c43e19c030d6109e847f40ce5fbb26c7c77610f696398",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorJumperSourceTagSelected(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "773aba5fedabb5d08de13d9717c44948c762fadf4df54e3ff77c3d1d683fc572",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagJumperCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "a93001386f6c3b13fa1668436d78f42370da5918dafa8d83883278204bd67f1c",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceTagCurrent(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "3771a9abde2dfb9f46f7b533a577b3508938df5ce2260936bde9f9ec11d06de0",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static void *ActorFaceTagRead(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "d6451efb5393c9561b10b55ae88f057c62977d83626ba86abe288e169c2514d0",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static C1FActorTagResource *ActorFaceTagResource(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "7a0ee033c05bd373b4205a16b0d284cafa12e958ef6f02cfd60d61bca6d1a4a1",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static const c1ast14Bank_t *ActorFaceTagBank(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "1a58e91317838bdb7db35b5341028a110c4b042a3f315e7e3fa8d3abf295e2eb",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorFaceQueryBones(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "4ad9da9744af02782ebdf9a218bfb34d2f0dbe546812d622e87133469fcb278a",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceTagMatrix(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "4d534e73ca4fc11f2792f58cdce7a36457c28648e058d617470a4e7e638a4ff2",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "int G_Cod1ActorFaceTagWorld(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "fragment": "eye_face_face_functions.inc",
+          "normalized_sha256": "19dba977de8c320e3d0fa19b842229ebc63ff95216a4d2944566d3f2e7e75e81",
+          "compiled_fragment_raw_sha256": "0543126dc757ddf66cf7ae6842de9a744bf2793eb8f564a2f31951216390007c"
+        },
+        {
+          "signature": "static int ActorLookScope(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookFence(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookPreparePose(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookTagWorld(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookTagMatrix(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorLookBegin(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeSnapshots(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "110338253c62c80d07ee1f6230257f131e6ebea72e274528935e9f3dd87129ec",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeMatrixOrigin(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        },
+        {
+          "signature": "static int ActorEyeInvoke(",
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "fragment": "eye_face_eye.inc",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721",
+          "compiled_fragment_raw_sha256": "03a4c143c709569e1a0ba57f405b01ca9151cdce310f35bdc61dcec9cc866c26"
+        }
+      ],
+      "body_binding_count": 30,
+      "typed_layouts": [
+        {
+          "fragment": "eye_face_frame.inc",
+          "normalized_sha256": "673dee16a79236de910b357ffb8038296ce9b5fe428c0618942961ba0f983f00",
+          "raw_sha256": "a3ab9f27798289abe284bd527474c3023e0ffa1d9b2a230199515b7e305fa11d"
+        },
+        {
+          "fragment": "eye_face_look_layout.inc",
+          "normalized_sha256": "5b3cc2c057b0ef4555141e97d1e6c1edca2f4b203ae8b82366108b9295440ffb",
+          "raw_sha256": "1fc34acb4b9ea3d653c7fd5cef5600a0de4eb3529d1a4373f1080207f6509a8e"
+        },
+        {
+          "fragment": "eye_face_face_layout.inc",
+          "normalized_sha256": "ba9cb129b3a329c987b532686585fd7d59a36f69002ecebd2f86c04d2703b243",
+          "raw_sha256": "6fc6a54c911f51a76753c7ece4fc47959ac1b3126b6a3b754f7615a857e023be"
+        },
+        {
+          "fragment": "eye_face_resources_layout.inc",
+          "normalized_sha256": "888ff4b36213bde271f9cb5909e71a09e7d6789829d2f0b2218fa7e6e366af33",
+          "raw_sha256": "d6c4445a6dc60006ce546b2a60c5865663841398eeb1a32fc89104462337052f"
+        }
+      ],
+      "compiled_primary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_face_test.c",
+        "sha256": "2a8704723ecaf2a06d91b716fd134d1c493682b949b6b55e51a5626710d89c19"
+      },
+      "actual_compiler_input_count": 235,
+      "scope": "pure-read source ancestry; only final compiler Includes are actual dependencies; no ancestor compiler dependencies invented"
+    }
+  ],
+  "scope": "pure-read source/body provenance; no native jobs, fabricated ancestor dependencies or runtime acceptance"
+}

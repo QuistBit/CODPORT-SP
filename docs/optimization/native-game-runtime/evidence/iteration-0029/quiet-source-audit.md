@@ -1,0 +1,27 @@
+# E0031 frozen quiet-scaffold source audit
+
+**CLEAR for the declared existing-mode baseline.** Parent `669ea3ec11970a2f851611711f406d8da83741dc`, unchanged src-tree `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a`. Reviewer ran source/file/hash checks and pure validators only, no native jobs or timing. Frozen C SHA256 `82294b2e323ff49a7d6e5d51409a8e09cd5a158832bb65d7266a0e02be48be72`; runner `b6321e35861a22256ab585a097501ce80ad7a477db44695dbf476206f259b476`.
+
+## Transitive hot-path closure
+
+Quiet BFB malloc/calloc/realloc/free/copy delegates are defined before any parent macros and contain only CRT calls. Generated SET fixture replaces the five old SA allocator/copy definitions with aliases to those delegates; headers parsed subsequently bind there, avoiding the earlier macro-to-CRT recursion trap. Actual production allocations/copies and ordinary CRT failures remain. Early GoalBuffers and GenericPrivate wrappers are explicit force-inline pure delegates; the production bodies/private leaf contract remain.
+
+In EFB_CPU_QUIET, BF aliases resolve directly to SAOriginalAcquire, BFProductionLookScope, BFProductionFaceCurrent, EFProductionFence, Production_ActorGoalBuffers/Lease, actual ServerBones/Plan/Sample/Build/World and actual extracted Face/Unmounted matrices. The two renamed definitions preserve actual body bytes otherwise. The Acquire import-loop annotations compile to no-ops; the redundant E0030 imported-status wrapper is bypassed entirely. Warm Plan still runs with count0; actual Acquire, scopes, snapshots, buffer/lease/private/source checks and all real callback boundaries remain. No E0007 ready-plan shortcut is introduced.
+
+Old E0030 EF ledger/fault/facts/capture definitions and its renamed main remain available for provenance/setup but are not reachable from the quiet query loop. The loop does not call EFQuery, EFPair or Generic FNV, allocate requests, fill sentinels, toggle backend, run SET/reset, copy the64-byte observer matrix or copy the full dense pose into an observer. New counted BF wrappers exist only in the companion branch. Source closure was reviewed directly; a zero published counter alone was not treated as this proof. [Detailed mapping](quiet-source-boundary.md)
+
+## Workload and semantic barriers
+
+Prebuilt one/32-owner requests use actual original head-look2041 state and shared Foley resources. Volatile Invoke and Current pointer loads plus the volatile gate preserve opaque callback calls; no counter/fault dispatch runs in that leaf. Every public Eye/Tag call in a CLI child uses its selected backend, including prime and post-oracle. The independent direct dense mathematical oracle does not switch that public backend. The default functional main intentionally tests multiple modes and emits fixed_backend_whole_child=false; benchmark CLI emits true, and validators distinguish them.
+
+Native owners are primed into warm ready caches. Dense public calls leave native bone caches uninitialized, explicitly asserted before/after. Both modes retain actual source work: dense still samples/builds each query; native still obtains current owner/key/plan and applies world placement. The hot loop contains only actual Invoke, accepted count and a three-word/owner checksum. Setup, prime, independent104-bone dense reference/ready-row comparisons, Generic fingerprint, output checks and retirement are outside that loop but inside measured whole-child CPU/peaks. Full replies and native pose/cache serials are checked after it. No elapsed subtraction estimates isolated GAME CPU.
+
+The legacy efLive assertion is not new heap accounting: EF tracking is bypassed. Cleanup evidence is actual private-field/retirement source behavior, counted hot4alloc/4free balance, applicable ASan and unchanged E0030 tracked-lifetime proof. It must not be reported as quiet tracking of all heap allocations. Generic state validation remains an in-process Generic-only FNV fingerprint, not byte-exact full GAME-state equality.
+
+## Compiled input proof
+
+After the final component run completed, independent verify_inputs passed all three retained counted/cpu-quiet/ASan-quiet builds. Each has238 actual compiler inputs,30 production bodies bound to their actual final compiled fragments/Includes and four typed layout readbacks. Benchmark observer/definition-renaming transforms reverse to the unchanged E0030 fragments; whole E0030 SET fixture then reverses through the actual-source parent to E0015. Core profiling anchors, complete XAnim Acquire alias/includes, E0015 bodies, retained Look and whole Unmounted source match actual production. Intermediate manifests describe generation, never invented ancestor compiler dependencies. [Component report](components.json)
+
+Frozen final build IDs are counted `4e354a953a56e08a402201cb9f46debeb9b941bdf3d2acb3d1775dd8f41ca464`, quiet `97178567e7a47b14df56644199c291fd82d363a7eddb59bdc9b3b8b755b9c04f`, ASan-quiet `82c7884ffafdd1451dcfe41166d4d30f09175b0bad9cdfff67d01921cc85fd28`. This source clearance precedes separate calibration/formal acceptance; it supplies no measured CPU ratio.
+
+Clock/frame/publication and broad storage/map/FS/outer VM/Session authority retain E0030 bounds. Fixed warm pose does not model new-pose invalidation frequency, full cadence, campaign/player/pose routes or a complete active server tick. Native-versus-dense differences belong to two existing modes of this component; no production optimization/speed-gate claim follows. [Predeclared acceptance](acceptance.md)

@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "status": "passed",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "accepted_v3_components": [
+    {
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\report.json",
+        "bytes": 372749,
+        "sha256": "c33ebcf8a8be4598be88e60d63bf576bb8047baa96eba8ff048db57eaad8329d"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\gsc-randomfloat-refusal-manifest.json",
+        "bytes": 248321,
+        "sha256": "bdd4b6c443cd807b85087f34eb0412d62040f9ab6690804b8165e977792abb88"
+      },
+      "totals": {
+        "diagnostic_groups": 25,
+        "reference_cases": 88,
+        "reference_domains": 12,
+        "reference_exhaustion": 4,
+        "reference_selector_checks": 11,
+        "reference_checks": 115,
+        "native_mains": 2
+      },
+      "identity": {
+        "current_only": true,
+        "existing_contract": true,
+        "source_mode": "whole-current-production-include-plus-exact-existing-owned-counter-test-seam",
+        "reference_main": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_float32_randomfloat_test.c",
+          "bytes": 17535,
+          "sha256": "7abc6a89c4bf1aa4f52149650655fa26f9e6b4a79df4465e49e06924235fc875"
+        },
+        "reference_stdout_candidate_boolean": "Historical E0041 feature availability only; preserved raw stdout, not an E0048 new API/source A/B label.",
+        "test_counter_seam": "EXACT existing whole-production-VM include plus append-only RF32_TestSetNextOp; owned Runtime only, no GAME owner writes; diagnostic main never calls it.",
+        "ASan_scope": "Both fresh mains and all three shared whole GSC TUs; no GAME host/ENGINE instrumentation claim"
+      },
+      "diagnostic_group_names": [
+        "typed_integer513",
+        "typed_string_casefold",
+        "typed_vector",
+        "typed_localized_string",
+        "typed_empty_array",
+        "binary_first_left_failure",
+        "binary_first_right_failure",
+        "depth49",
+        "typed_tiny_float",
+        "native_string_query_shape",
+        "dependency_owner",
+        "long_module_capacity",
+        "retry_and_postreset",
+        "atomic_small_buffers",
+        "unrelated_unknown",
+        "default_mode_off",
+        "alternate_profile_copy",
+        "session_refusal_256",
+        "session_unrelated_unknown",
+        "admitted_exact",
+        "local_shadow",
+        "session_wait",
+        "admitted_exact",
+        "local_shadow",
+        "session_wait"
+      ]
+    },
+    {
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\report.json",
+        "bytes": 373228,
+        "sha256": "86b7baa39541dc9c1e421138d2b6d06b5e642adba8b49d7aea194a7206ff9a5a"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\gsc-randomfloat-refusal-manifest.json",
+        "bytes": 248672,
+        "sha256": "6a96aecb168b3792042f901478a7e68f2a3d2fbbed22ce47c002e824fa70cfad"
+      },
+      "totals": {
+        "diagnostic_groups": 25,
+        "reference_cases": 88,
+        "reference_domains": 12,
+        "reference_exhaustion": 4,
+        "reference_selector_checks": 11,
+        "reference_checks": 115,
+        "native_mains": 2
+      },
+      "identity": {
+        "current_only": true,
+        "existing_contract": true,
+        "source_mode": "whole-current-production-include-plus-exact-existing-owned-counter-test-seam",
+        "reference_main": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_float32_randomfloat_test.c",
+          "bytes": 17535,
+          "sha256": "7abc6a89c4bf1aa4f52149650655fa26f9e6b4a79df4465e49e06924235fc875"
+        },
+        "reference_stdout_candidate_boolean": "Historical E0041 feature availability only; preserved raw stdout, not an E0048 new API/source A/B label.",
+        "test_counter_seam": "EXACT existing whole-production-VM include plus append-only RF32_TestSetNextOp; owned Runtime only, no GAME owner writes; diagnostic main never calls it.",
+        "ASan_scope": "Both fresh mains and all three shared whole GSC TUs; no GAME host/ENGINE instrumentation claim"
+      },
+      "diagnostic_group_names": [
+        "typed_integer513",
+        "typed_string_casefold",
+        "typed_vector",
+        "typed_localized_string",
+        "typed_empty_array",
+        "binary_first_left_failure",
+        "binary_first_right_failure",
+        "depth49",
+        "typed_tiny_float",
+        "native_string_query_shape",
+        "dependency_owner",
+        "long_module_capacity",
+        "retry_and_postreset",
+        "atomic_small_buffers",
+        "unrelated_unknown",
+        "default_mode_off",
+        "alternate_profile_copy",
+        "session_refusal_256",
+        "session_unrelated_unknown",
+        "admitted_exact",
+        "local_shadow",
+        "session_wait",
+        "admitted_exact",
+        "local_shadow",
+        "session_wait"
+      ]
+    }
+  ],
+  "broader": {
+    "wrapper_report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression-wrapper\\report.json",
+      "bytes": 20932,
+      "sha256": "6173230b30a55d4383d1a559a3f8a3691cbcab40916b874291d465f5534c0ace"
+    },
+    "driver_report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\report.json",
+      "bytes": 20794,
+      "sha256": "26f0cea59add3c56e83006fc36b5dd9b2a1c80e9dad5b9632f34aec9b3cf1404"
+    },
+    "compile_steps": 4,
+    "run_steps": 5
+  },
+  "E0047_owner_namespace_query_presence_reference_only": true,
+  "new_original_oracle_or_source_census": false
+}

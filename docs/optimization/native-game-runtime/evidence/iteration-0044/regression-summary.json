@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "experiment": "E0046",
+  "status": "passed",
+  "source_parent": "3ddb2df3dcd7a2c5fac1ce29fc03b22b4e5276a8",
+  "control_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "production_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "genuine_isAI_invocation_acceptance": false,
+  "raw_ENGINE_logs_embed_allowed": false,
+  "current_source_components": [
+    {
+      "kind": "namespace",
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\namespace-regression-plain\\report.json",
+        "bytes": 307396,
+        "sha256": "7eca03bc87259a9b9d2e26e5f4abdecec3c1080edff522391245bffe005fc7f0"
+      },
+      "count": 52
+    },
+    {
+      "kind": "query",
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\catalog-regression-plain\\report.json",
+        "bytes": 299760,
+        "sha256": "ce36a575d279e68b6bb8da28bd79a7d78a1a8d59426d2553457ac49463beb53c"
+      },
+      "count": 48
+    },
+    {
+      "kind": "owner",
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\owner-plain\\report.json",
+        "bytes": 113800,
+        "sha256": "c4688e33beb4df715a07d1cb3cd212eaaa4279a35487b36b550f672a14e32210"
+      },
+      "count": 29
+    },
+    {
+      "kind": "namespace",
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\namespace-regression-asan\\report.json",
+        "bytes": 307863,
+        "sha256": "8a3a4c2e5cbfb22910a0f6c5e43a676f0b2f1c4e4895406e01684a8e87c28b08"
+      },
+      "count": 52
+    },
+    {
+      "kind": "query",
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\catalog-regression-asan\\report.json",
+        "bytes": 300221,
+        "sha256": "7d794f14d6d693db1b24f651ed21f66c72d398fc011bfc727542e9e01401dfb9"
+      },
+      "count": 48
+    },
+    {
+      "kind": "owner",
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\owner-asan\\report.json",
+        "bytes": 114134,
+        "sha256": "803acdb3bc192b2425401f82abd475461a1a7efe361c70ed5a328d3602ef84be"
+      },
+      "count": 29
+    }
+  ],
+  "owner_observed_totals": [
+    {
+      "owner_transitions": 43,
+      "adapter_commits": 16,
+      "public_API_refusals": 19,
+      "adapter_callbacks": 18
+    },
+    {
+      "owner_transitions": 43,
+      "adapter_commits": 16,
+      "public_API_refusals": 19,
+      "adapter_callbacks": 18
+    }
+  ],
+  "broader_wrapper": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\regression-wrapper\\report.json",
+    "bytes": 20944,
+    "sha256": "a370cf6cdbb67041b25576309a3daeec362530af4cd7932c589d24a01efc1a18"
+  },
+  "broader_driver": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\regression\\report.json",
+    "bytes": 20988,
+    "sha256": "6dfe300f65517b0f21b3f6bd2ce1745289e91b085f0538229b51ecf169458544"
+  },
+  "compile_steps": 4,
+  "run_steps": 5,
+  "historical_getent_order_witness": "tools/tests/gsc_stack_compare.c164..169 already expects stack21 versus legacy12"
+}

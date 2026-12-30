@@ -1,0 +1,6485 @@
+{
+  "log": "b83703ef914acca000b8b3660064ad1f7a8bfe0016bd6358b24dd1c30e2186c5",
+  "run": "truckride8",
+  "revision": "700f84a5ba70c9f245b72aaa879708cb5266f620",
+  "schema": "codport-script-render-v1",
+  "packets": [
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "peak": 41,
+      "max_reported_bytes": 7330,
+      "reports": 5,
+      "first_peak_tick": 800,
+      "first_peak_sequence": 6
+    }
+  ],
+  "rejected_lines": 0,
+  "unassociated_renderer_lines": 2298,
+  "counts": {
+    "snapshot": 82,
+    "client": 52,
+    "renderer_candidates": 270,
+    "client-unobserved": 3,
+    "client-not-submitted": 4,
+    "renderer-unmatched": 3
+  },
+  "objects": [
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 158,
+      "model": 8,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck_truckride",
+      "generation": 2,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3730.0,
+            -1186.0,
+            51.0
+          ],
+          "angles": [
+            0.0,
+            350.0,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 4,
+          "clusters": 2,
+          "line": 1132
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3672.0,
+            -1220.0,
+            7.342
+          ],
+          "angles": [
+            -9.117,
+            0.176,
+            -0.092
+          ],
+          "handle": 247,
+          "submitted": 1,
+          "line": 1959
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1986,
+          "handle": 247,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2011,
+          "handle": 247,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 797,
+          "line": 2012,
+          "handle": 247,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 797,
+          "line": 2013,
+          "handle": 247,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 797,
+          "line": 2014,
+          "handle": 247,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 797,
+          "line": 2015,
+          "handle": 247,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 797,
+          "line": 2016,
+          "handle": 247,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 171,
+      "model": 4,
+      "kind": "script_model",
+      "path": "xmodel/guardrailpost",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1536.0,
+            -5768.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            292.22,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 5,
+          "clusters": 1,
+          "line": 1133
+        },
+        {
+          "tick": 1450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1536.0,
+            -5768.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            292.22,
+            0.0
+          ],
+          "sequence": 32,
+          "index": 5,
+          "clusters": 1,
+          "line": 2814
+        },
+        {
+          "tick": 2450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1536.0,
+            -5768.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            292.22,
+            0.0
+          ],
+          "sequence": 72,
+          "index": 5,
+          "clusters": 1,
+          "line": 4192
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1536.0,
+            -5768.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            292.22,
+            0.0
+          ],
+          "handle": 243,
+          "submitted": 1,
+          "line": 1960
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1536.0,
+            -5768.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            292.22,
+            0.0
+          ],
+          "handle": 243,
+          "submitted": 1,
+          "line": 3296
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1987,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1795,
+          "line": 3359,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 172,
+      "model": 4,
+      "kind": "script_model",
+      "path": "xmodel/guardrailpost",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            298.72,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 6,
+          "clusters": 1,
+          "line": 1134
+        },
+        {
+          "tick": 1450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            298.72,
+            0.0
+          ],
+          "sequence": 32,
+          "index": 6,
+          "clusters": 1,
+          "line": 2815
+        },
+        {
+          "tick": 2450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            298.72,
+            0.0
+          ],
+          "sequence": 72,
+          "index": 6,
+          "clusters": 1,
+          "line": 4193
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            298.72,
+            0.0
+          ],
+          "handle": 243,
+          "submitted": 1,
+          "line": 1961
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            298.72,
+            0.0
+          ],
+          "handle": 243,
+          "submitted": 1,
+          "line": 3297
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1988,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2017,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 820,
+          "line": 2054,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 846,
+          "line": 2087,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 869,
+          "line": 2119,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 895,
+          "line": 2150,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 918,
+          "line": 2183,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 944,
+          "line": 2215,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1769,
+          "line": 3325,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1795,
+          "line": 3360,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1818,
+          "line": 3400,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1844,
+          "line": 3447,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1870,
+          "line": 3480,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1896,
+          "line": 3512,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1919,
+          "line": 3546,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1945,
+          "line": 3578,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 173,
+      "model": 4,
+      "kind": "script_model",
+      "path": "xmodel/guardrailpost",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6051.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            297.72,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 7,
+          "clusters": 1,
+          "line": 1135
+        },
+        {
+          "tick": 1450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6051.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            297.72,
+            0.0
+          ],
+          "sequence": 32,
+          "index": 7,
+          "clusters": 1,
+          "line": 2816
+        },
+        {
+          "tick": 2450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6051.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            297.72,
+            0.0
+          ],
+          "sequence": 72,
+          "index": 7,
+          "clusters": 1,
+          "line": 4194
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6051.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            297.72,
+            0.0
+          ],
+          "handle": 243,
+          "submitted": 1,
+          "line": 1962
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6051.0,
+            -419.0
+          ],
+          "angles": [
+            0.0,
+            297.72,
+            0.0
+          ],
+          "handle": 243,
+          "submitted": 1,
+          "line": 3298
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1989,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1795,
+          "line": 3361,
+          "handle": 243,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 1,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 174,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck",
+      "generation": 14,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -511.0,
+            -6538.0,
+            -413.0
+          ],
+          "angles": [
+            0.0,
+            350.5,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 8,
+          "clusters": 1,
+          "line": 1136
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 236,
+      "model": 9,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_kubelwagen",
+      "generation": 1,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1059.0,
+            -6273.0,
+            -373.0
+          ],
+          "angles": [
+            0.0,
+            44.5,
+            0.0
+          ],
+          "sequence": 1,
+          "index": 9,
+          "clusters": 4,
+          "line": 1137
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 391,
+      "model": 4,
+      "kind": "script_model",
+      "path": "xmodel/guardrailpost",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6052.0,
+            -418.0
+          ],
+          "angles": [
+            356.319,
+            290.697,
+            75.85
+          ],
+          "sequence": 1,
+          "index": 10,
+          "clusters": 1,
+          "line": 1138
+        },
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6052.0,
+            -418.0
+          ],
+          "angles": [
+            356.319,
+            290.697,
+            75.85
+          ],
+          "sequence": 4,
+          "index": 26,
+          "clusters": 1,
+          "line": 1794
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6052.0,
+            -418.0
+          ],
+          "angles": [
+            356.319,
+            290.697,
+            75.85
+          ],
+          "sequence": 44,
+          "index": 28,
+          "clusters": 1,
+          "line": 3226
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6052.0,
+            -418.0
+          ],
+          "angles": [
+            356.319,
+            290.697,
+            75.85
+          ],
+          "sequence": 84,
+          "index": 28,
+          "clusters": 1,
+          "line": 4607
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6052.0,
+            -418.0
+          ],
+          "angles": [
+            356.319,
+            290.697,
+            75.85
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 1981
+        },
+        {
+          "tick": 1750,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1399.0,
+            -6052.0,
+            -418.0
+          ],
+          "angles": [
+            356.319,
+            290.697,
+            75.85
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 3316
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 396,
+      "model": 4,
+      "kind": "script_model",
+      "path": "xmodel/guardrailpost",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1537.0,
+            -5769.0,
+            -419.0
+          ],
+          "angles": [
+            358.543,
+            290.353,
+            35.162
+          ],
+          "sequence": 1,
+          "index": 13,
+          "clusters": 1,
+          "line": 1139
+        },
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1537.0,
+            -5769.0,
+            -419.0
+          ],
+          "angles": [
+            358.543,
+            290.353,
+            35.162
+          ],
+          "sequence": 4,
+          "index": 29,
+          "clusters": 1,
+          "line": 1795
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1537.0,
+            -5769.0,
+            -419.0
+          ],
+          "angles": [
+            358.543,
+            290.353,
+            35.162
+          ],
+          "sequence": 44,
+          "index": 31,
+          "clusters": 1,
+          "line": 3227
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1537.0,
+            -5769.0,
+            -419.0
+          ],
+          "angles": [
+            358.543,
+            290.353,
+            35.162
+          ],
+          "sequence": 84,
+          "index": 31,
+          "clusters": 1,
+          "line": 4608
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1537.0,
+            -5769.0,
+            -419.0
+          ],
+          "angles": [
+            358.543,
+            290.353,
+            35.162
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 1982
+        },
+        {
+          "tick": 1750,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1537.0,
+            -5769.0,
+            -419.0
+          ],
+          "angles": [
+            358.543,
+            290.353,
+            35.162
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 3317
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 397,
+      "model": 4,
+      "kind": "script_model",
+      "path": "xmodel/guardrailpost",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 450,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -418.0
+          ],
+          "angles": [
+            359.426,
+            295.472,
+            74.575
+          ],
+          "sequence": 1,
+          "index": 14,
+          "clusters": 1,
+          "line": 1140
+        },
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -418.0
+          ],
+          "angles": [
+            359.426,
+            295.472,
+            74.575
+          ],
+          "sequence": 4,
+          "index": 30,
+          "clusters": 1,
+          "line": 1796
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -418.0
+          ],
+          "angles": [
+            359.426,
+            295.472,
+            74.575
+          ],
+          "sequence": 44,
+          "index": 32,
+          "clusters": 1,
+          "line": 3228
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -418.0
+          ],
+          "angles": [
+            359.426,
+            295.472,
+            74.575
+          ],
+          "sequence": 84,
+          "index": 32,
+          "clusters": 1,
+          "line": 4609
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -418.0
+          ],
+          "angles": [
+            359.426,
+            295.472,
+            74.575
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 1983
+        },
+        {
+          "tick": 1750,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -1474.0,
+            -5918.0,
+            -418.0
+          ],
+          "angles": [
+            359.426,
+            295.472,
+            74.575
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 3318
+        }
+      ],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted",
+        "renderer-unmatched"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 179,
+      "model": 5,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck",
+      "generation": 221,
+      "epoch": "0.1",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 700,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -4615.0,
+            438.0,
+            8.0
+          ],
+          "angles": [
+            0.0,
+            350.0,
+            0.0
+          ],
+          "sequence": 3,
+          "index": 9,
+          "clusters": 1,
+          "line": 1749
+        }
+      ],
+      "client": [],
+      "renderer_candidates": [],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-unobserved"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 179,
+      "model": 83,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3632.157,
+            -1203.955,
+            74.884
+          ],
+          "angles": [
+            1.772,
+            10.649,
+            99.305
+          ],
+          "sequence": 4,
+          "index": 8,
+          "clusters": 1,
+          "line": 1776
+        },
+        {
+          "tick": 1450,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3337.44,
+            -1218.126,
+            98.566
+          ],
+          "angles": [
+            354.228,
+            63.132,
+            85.618
+          ],
+          "sequence": 32,
+          "index": 9,
+          "clusters": 1,
+          "line": 2817
+        },
+        {
+          "tick": 2450,
+          "route": "plain",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2738.066,
+            -1212.058,
+            202.217
+          ],
+          "angles": [
+            353.356,
+            64.92,
+            84.266
+          ],
+          "sequence": 72,
+          "index": 9,
+          "clusters": 1,
+          "line": 4195
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3654.49,
+            -1209.662,
+            72.07
+          ],
+          "angles": [
+            -0.76,
+            32.616,
+            93.4
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 1963
+        },
+        {
+          "tick": 1450,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3326.849,
+            -1218.125,
+            100.06
+          ],
+          "angles": [
+            354.162,
+            63.143,
+            85.552
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 2882
+        },
+        {
+          "tick": 2450,
+          "route": "hidden",
+          "hidden": 1,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2725.145,
+            -1210.035,
+            204.66
+          ],
+          "angles": [
+            353.446,
+            65.509,
+            84.314
+          ],
+          "handle": 0,
+          "submitted": 0,
+          "line": 4262
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1990,
+          "handle": 326,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": [
+        "client-not-submitted"
+      ]
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 180,
+      "model": 83,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3730.993,
+            -1249.437,
+            79.142
+          ],
+          "angles": [
+            349.927,
+            0.686,
+            -0.161
+          ],
+          "sequence": 4,
+          "index": 9,
+          "clusters": 1,
+          "line": 1777
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3213.288,
+            -1250.281,
+            134.105
+          ],
+          "angles": [
+            350.307,
+            0.685,
+            1.595
+          ],
+          "sequence": 44,
+          "index": 10,
+          "clusters": 1,
+          "line": 3209
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2584.026,
+            -1201.405,
+            245.934
+          ],
+          "angles": [
+            350.302,
+            13.528,
+            0.227
+          ],
+          "sequence": 84,
+          "index": 10,
+          "clusters": 1,
+          "line": 4590
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3731.0,
+            -1249.408,
+            79.781
+          ],
+          "angles": [
+            350.884,
+            0.684,
+            -0.173
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 1964
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3202.213,
+            -1250.256,
+            136.038
+          ],
+          "angles": [
+            350.254,
+            0.685,
+            1.601
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 3299
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1991,
+          "handle": 326,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2018,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1818,
+          "line": 3418,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 181,
+      "model": 83,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3723.564,
+            -1254.265,
+            80.465
+          ],
+          "angles": [
+            10.073,
+            180.686,
+            0.161
+          ],
+          "sequence": 4,
+          "index": 10,
+          "clusters": 1,
+          "line": 1778
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3205.824,
+            -1255.107,
+            135.231
+          ],
+          "angles": [
+            9.693,
+            180.685,
+            -1.595
+          ],
+          "sequence": 44,
+          "index": 11,
+          "clusters": 1,
+          "line": 3210
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2575.695,
+            -1204.458,
+            247.177
+          ],
+          "angles": [
+            9.698,
+            193.528,
+            -0.227
+          ],
+          "sequence": 84,
+          "index": 11,
+          "clusters": 1,
+          "line": 4591
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3723.55,
+            -1254.236,
+            80.982
+          ],
+          "angles": [
+            9.116,
+            180.684,
+            0.173
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 1965
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3194.75,
+            -1255.081,
+            137.17
+          ],
+          "angles": [
+            9.746,
+            180.685,
+            -1.601
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 3300
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1992,
+          "handle": 326,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2019,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1818,
+          "line": 3419,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 182,
+      "model": 83,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3731.103,
+            -1239.892,
+            79.115
+          ],
+          "angles": [
+            349.927,
+            0.686,
+            -0.161
+          ],
+          "sequence": 4,
+          "index": 11,
+          "clusters": 1,
+          "line": 1779
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3213.446,
+            -1240.741,
+            134.367
+          ],
+          "angles": [
+            350.307,
+            0.685,
+            1.595
+          ],
+          "sequence": 44,
+          "index": 12,
+          "clusters": 1,
+          "line": 3211
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2586.265,
+            -1192.126,
+            245.972
+          ],
+          "angles": [
+            350.302,
+            13.528,
+            0.227
+          ],
+          "sequence": 84,
+          "index": 12,
+          "clusters": 1,
+          "line": 4592
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3731.109,
+            -1239.863,
+            79.752
+          ],
+          "angles": [
+            350.884,
+            0.684,
+            -0.173
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 1966
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3202.372,
+            -1240.715,
+            136.301
+          ],
+          "angles": [
+            350.254,
+            0.685,
+            1.601
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 3301
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1993,
+          "handle": 326,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2020,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1818,
+          "line": 3420,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 222,
+      "model": 83,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3723.673,
+            -1244.719,
+            80.439
+          ],
+          "angles": [
+            10.073,
+            180.686,
+            0.161
+          ],
+          "sequence": 4,
+          "index": 12,
+          "clusters": 1,
+          "line": 1780
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3205.983,
+            -1245.566,
+            135.493
+          ],
+          "angles": [
+            9.693,
+            180.685,
+            -1.595
+          ],
+          "sequence": 44,
+          "index": 13,
+          "clusters": 1,
+          "line": 3212
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2577.934,
+            -1195.178,
+            247.214
+          ],
+          "angles": [
+            9.698,
+            193.528,
+            -0.227
+          ],
+          "sequence": 84,
+          "index": 13,
+          "clusters": 1,
+          "line": 4593
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3723.66,
+            -1244.69,
+            80.953
+          ],
+          "angles": [
+            9.116,
+            180.684,
+            0.173
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 1967
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3194.91,
+            -1245.541,
+            137.433
+          ],
+          "angles": [
+            9.746,
+            180.685,
+            -1.601
+          ],
+          "handle": 326,
+          "submitted": 1,
+          "line": 3302
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1994,
+          "handle": 326,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2021,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 820,
+          "line": 2071,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 846,
+          "line": 2104,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 869,
+          "line": 2136,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 895,
+          "line": 2167,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 918,
+          "line": 2200,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 944,
+          "line": 2232,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1769,
+          "line": 3343,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1795,
+          "line": 3379,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1818,
+          "line": 3421,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1844,
+          "line": 3465,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1870,
+          "line": 3498,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1896,
+          "line": 3530,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1919,
+          "line": 3564,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        },
+        {
+          "tick": 1945,
+          "line": 3596,
+          "handle": 326,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 356,
+          "default": 0,
+          "shader": "skins/metal@panzerfaust"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 229,
+      "model": 94,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3719.099,
+            -1253.168,
+            55.979
+          ],
+          "angles": [
+            358.328,
+            80.314,
+            -9.936
+          ],
+          "sequence": 4,
+          "index": 13,
+          "clusters": 1,
+          "line": 1781
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3198.652,
+            -1253.253,
+            111.651
+          ],
+          "angles": [
+            356.694,
+            80.585,
+            -9.254
+          ],
+          "sequence": 44,
+          "index": 14,
+          "clusters": 1,
+          "line": 3213
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2568.97,
+            -1201.622,
+            223.562
+          ],
+          "angles": [
+            358.02,
+            93.209,
+            -9.498
+          ],
+          "sequence": 84,
+          "index": 14,
+          "clusters": 1,
+          "line": 4594
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3718.272,
+            -1253.145,
+            56.763
+          ],
+          "angles": [
+            358.513,
+            80.287,
+            -8.997
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 1968
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3187.557,
+            -1253.225,
+            113.597
+          ],
+          "angles": [
+            356.679,
+            80.589,
+            -9.305
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 3303
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1995,
+          "handle": 337,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2022,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 797,
+          "line": 2023,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1818,
+          "line": 3422,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1818,
+          "line": 3423,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 236,
+      "model": 94,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3721.475,
+            -1257.659,
+            65.173
+          ],
+          "angles": [
+            359.807,
+            88.683,
+            -10.073
+          ],
+          "sequence": 4,
+          "index": 14,
+          "clusters": 1,
+          "line": 1782
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3200.94,
+            -1258.031,
+            120.721
+          ],
+          "angles": [
+            358.091,
+            88.976,
+            -9.637
+          ],
+          "sequence": 44,
+          "index": 15,
+          "clusters": 1,
+          "line": 3214
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2570.211,
+            -1206.576,
+            232.741
+          ],
+          "angles": [
+            359.438,
+            101.589,
+            -9.684
+          ],
+          "sequence": 84,
+          "index": 15,
+          "clusters": 1,
+          "line": 4595
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3720.495,
+            -1257.632,
+            65.995
+          ],
+          "angles": [
+            359.853,
+            88.677,
+            -9.116
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 1969
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3189.854,
+            -1258.004,
+            122.664
+          ],
+          "angles": [
+            358.083,
+            88.978,
+            -9.689
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 3304
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1996,
+          "handle": 337,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2024,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 797,
+          "line": 2025,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 820,
+          "line": 2072,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 820,
+          "line": 2073,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 846,
+          "line": 2105,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 846,
+          "line": 2106,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 869,
+          "line": 2137,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 869,
+          "line": 2138,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 895,
+          "line": 2168,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 895,
+          "line": 2169,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 918,
+          "line": 2201,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 918,
+          "line": 2202,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 944,
+          "line": 2233,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 944,
+          "line": 2234,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1769,
+          "line": 3344,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1769,
+          "line": 3345,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1795,
+          "line": 3380,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1795,
+          "line": 3381,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1818,
+          "line": 3424,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1818,
+          "line": 3425,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1844,
+          "line": 3466,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1844,
+          "line": 3467,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1870,
+          "line": 3499,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1870,
+          "line": 3500,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1896,
+          "line": 3531,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1896,
+          "line": 3532,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1919,
+          "line": 3565,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1919,
+          "line": 3566,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1945,
+          "line": 3597,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1945,
+          "line": 3598,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 253,
+      "model": 94,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3670.223,
+            -1199.238,
+            65.024
+          ],
+          "angles": [
+            351.001,
+            332.813,
+            4.548
+          ],
+          "sequence": 4,
+          "index": 15,
+          "clusters": 1,
+          "line": 1783
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3176.117,
+            -1205.194,
+            116.948
+          ],
+          "angles": [
+            352.144,
+            332.913,
+            5.915
+          ],
+          "sequence": 44,
+          "index": 16,
+          "clusters": 1,
+          "line": 3215
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2557.5,
+            -1149.694,
+            227.736
+          ],
+          "angles": [
+            351.511,
+            345.697,
+            4.712
+          ],
+          "sequence": 84,
+          "index": 16,
+          "clusters": 1,
+          "line": 4596
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3680.305,
+            -1201.672,
+            63.292
+          ],
+          "angles": [
+            351.842,
+            332.874,
+            4.086
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 1970
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3165.028,
+            -1205.166,
+            118.92
+          ],
+          "angles": [
+            352.101,
+            332.91,
+            5.945
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 3305
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1997,
+          "handle": 337,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1795,
+          "line": 3382,
+          "handle": 337,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 262,
+      "model": 94,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3728.13,
+            -1257.639,
+            73.461
+          ],
+          "angles": [
+            359.371,
+            86.225,
+            -10.055
+          ],
+          "sequence": 4,
+          "index": 16,
+          "clusters": 1,
+          "line": 1784
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3207.536,
+            -1258.297,
+            129.051
+          ],
+          "angles": [
+            357.675,
+            86.513,
+            -9.546
+          ],
+          "sequence": 44,
+          "index": 17,
+          "clusters": 1,
+          "line": 3216
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2576.635,
+            -1208.084,
+            241.073
+          ],
+          "angles": [
+            359.019,
+            99.129,
+            -9.651
+          ],
+          "sequence": 84,
+          "index": 17,
+          "clusters": 1,
+          "line": 4597
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3727.009,
+            -1257.609,
+            74.392
+          ],
+          "angles": [
+            359.458,
+            86.213,
+            -9.101
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 1971
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3196.457,
+            -1258.27,
+            130.989
+          ],
+          "angles": [
+            357.665,
+            86.516,
+            -9.598
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 3306
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1998,
+          "handle": 337,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2026,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 797,
+          "line": 2027,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1818,
+          "line": 3426,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1818,
+          "line": 3427,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 271,
+      "model": 94,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3624.86,
+            -1184.119,
+            65.173
+          ],
+          "angles": [
+            281.24,
+            148.378,
+            124.225
+          ],
+          "sequence": 4,
+          "index": 17,
+          "clusters": 1,
+          "line": 1785
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3183.176,
+            -1204.765,
+            107.571
+          ],
+          "angles": [
+            279.989,
+            298.076,
+            36.064
+          ],
+          "sequence": 44,
+          "index": 18,
+          "clusters": 1,
+          "line": 3217
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2564.43,
+            -1151.03,
+            218.349
+          ],
+          "angles": [
+            278.81,
+            314.647,
+            32.052
+          ],
+          "sequence": 84,
+          "index": 18,
+          "clusters": 1,
+          "line": 4598
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3657.087,
+            -1192.829,
+            59.535
+          ],
+          "angles": [
+            280.559,
+            217.393,
+            80.849
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 1972
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3172.078,
+            -1204.735,
+            109.537
+          ],
+          "angles": [
+            279.97,
+            297.797,
+            36.348
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 3307
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 1999,
+          "handle": 337,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 820,
+          "line": 2074,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 820,
+          "line": 2075,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 281,
+      "model": 94,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_lid",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3701.913,
+            -1230.334,
+            75.457
+          ],
+          "angles": [
+            8.597,
+            175.873,
+            74.171
+          ],
+          "sequence": 4,
+          "index": 18,
+          "clusters": 1,
+          "line": 1786
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3210.785,
+            -1259.343,
+            138.225
+          ],
+          "angles": [
+            358.765,
+            92.926,
+            -9.745
+          ],
+          "sequence": 44,
+          "index": 19,
+          "clusters": 1,
+          "line": 3218
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2579.628,
+            -1209.605,
+            250.267
+          ],
+          "angles": [
+            0.113,
+            105.539,
+            -9.7
+          ],
+          "sequence": 84,
+          "index": 19,
+          "clusters": 1,
+          "line": 4599
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3713.042,
+            -1242.084,
+            79.457
+          ],
+          "angles": [
+            5.179,
+            140.915,
+            39.75
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 1973
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3199.714,
+            -1259.318,
+            140.159
+          ],
+          "angles": [
+            358.762,
+            92.928,
+            -9.798
+          ],
+          "handle": 337,
+          "submitted": 1,
+          "line": 3308
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2000,
+          "handle": 337,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2028,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 797,
+          "line": 2029,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1818,
+          "line": 3428,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1818,
+          "line": 3429,
+          "handle": 337,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 284,
+      "model": 95,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3624.742,
+            -1245.403,
+            64.837
+          ],
+          "angles": [
+            0.158,
+            90.658,
+            -10.073
+          ],
+          "sequence": 4,
+          "index": 19,
+          "clusters": 1,
+          "line": 1787
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3105.036,
+            -1243.644,
+            119.605
+          ],
+          "angles": [
+            359.53,
+            97.359,
+            -9.811
+          ],
+          "sequence": 44,
+          "index": 20,
+          "clusters": 1,
+          "line": 3219
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2479.756,
+            -1171.623,
+            231.327
+          ],
+          "angles": [
+            0.87,
+            109.972,
+            -9.662
+          ],
+          "sequence": 84,
+          "index": 20,
+          "clusters": 1,
+          "line": 4600
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3624.121,
+            -1244.712,
+            63.827
+          ],
+          "angles": [
+            0.539,
+            93.362,
+            -9.086
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 1974
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3093.949,
+            -1243.615,
+            121.638
+          ],
+          "angles": [
+            359.53,
+            97.36,
+            -9.864
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 3309
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2001,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1795,
+          "line": 3383,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 285,
+      "model": 95,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3715.567,
+            -1241.267,
+            48.306
+          ],
+          "angles": [
+            358.328,
+            80.314,
+            -9.936
+          ],
+          "sequence": 4,
+          "index": 20,
+          "clusters": 1,
+          "line": 1788
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3195.236,
+            -1241.108,
+            104.315
+          ],
+          "angles": [
+            356.694,
+            80.585,
+            -9.254
+          ],
+          "sequence": 44,
+          "index": 21,
+          "clusters": 1,
+          "line": 3220
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2568.248,
+            -1189.195,
+            215.944
+          ],
+          "angles": [
+            358.02,
+            93.209,
+            -9.498
+          ],
+          "sequence": 84,
+          "index": 21,
+          "clusters": 1,
+          "line": 4601
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3714.87,
+            -1241.247,
+            49.028
+          ],
+          "angles": [
+            358.513,
+            80.287,
+            -8.997
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 1975
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3184.135,
+            -1241.079,
+            106.265
+          ],
+          "angles": [
+            356.679,
+            80.589,
+            -9.305
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 3310
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2002,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2030,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 797,
+          "line": 2031,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1818,
+          "line": 3430,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1818,
+          "line": 3431,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1896,
+          "line": 3533,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 286,
+      "model": 95,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3719.7,
+            -1245.573,
+            57.187
+          ],
+          "angles": [
+            359.807,
+            88.683,
+            -10.073
+          ],
+          "sequence": 4,
+          "index": 21,
+          "clusters": 1,
+          "line": 1789
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3199.283,
+            -1245.702,
+            113.091
+          ],
+          "angles": [
+            358.091,
+            88.976,
+            -9.637
+          ],
+          "sequence": 44,
+          "index": 22,
+          "clusters": 1,
+          "line": 3221
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2571.243,
+            -1194.36,
+            224.824
+          ],
+          "angles": [
+            359.438,
+            101.589,
+            -9.684
+          ],
+          "sequence": 84,
+          "index": 22,
+          "clusters": 1,
+          "line": 4602
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3718.853,
+            -1245.55,
+            57.978
+          ],
+          "angles": [
+            359.853,
+            88.677,
+            -9.116
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 1976
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3188.19,
+            -1245.673,
+            115.037
+          ],
+          "angles": [
+            358.083,
+            88.978,
+            -9.689
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 3311
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2003,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2032,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 797,
+          "line": 2033,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 820,
+          "line": 2076,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 820,
+          "line": 2077,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 846,
+          "line": 2107,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 846,
+          "line": 2108,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 869,
+          "line": 2139,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 869,
+          "line": 2140,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 895,
+          "line": 2170,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 895,
+          "line": 2171,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 918,
+          "line": 2203,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 918,
+          "line": 2204,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 944,
+          "line": 2235,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 944,
+          "line": 2236,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1769,
+          "line": 3346,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1769,
+          "line": 3347,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1795,
+          "line": 3384,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1795,
+          "line": 3385,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1818,
+          "line": 3432,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1818,
+          "line": 3433,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1844,
+          "line": 3468,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1844,
+          "line": 3469,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1870,
+          "line": 3501,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1870,
+          "line": 3502,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1896,
+          "line": 3534,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1896,
+          "line": 3535,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1919,
+          "line": 3567,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1919,
+          "line": 3568,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1945,
+          "line": 3599,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1945,
+          "line": 3600,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 287,
+      "model": 95,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3657.453,
+            -1204.764,
+            59.004
+          ],
+          "angles": [
+            351.001,
+            332.813,
+            4.548
+          ],
+          "sequence": 4,
+          "index": 22,
+          "clusters": 1,
+          "line": 1790
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3164.109,
+            -1210.47,
+            110.549
+          ],
+          "angles": [
+            352.144,
+            332.913,
+            5.915
+          ],
+          "sequence": 44,
+          "index": 23,
+          "clusters": 1,
+          "line": 3222
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2544.594,
+            -1152.365,
+            221.468
+          ],
+          "angles": [
+            351.511,
+            345.697,
+            4.712
+          ],
+          "sequence": 84,
+          "index": 23,
+          "clusters": 1,
+          "line": 4603
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3667.956,
+            -1207.202,
+            57.02
+          ],
+          "angles": [
+            351.842,
+            332.874,
+            4.086
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 1977
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3153.014,
+            -1210.441,
+            112.531
+          ],
+          "angles": [
+            352.101,
+            332.91,
+            5.945
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 3312
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2004,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1795,
+          "line": 3386,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 288,
+      "model": 95,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3725.836,
+            -1245.58,
+            65.567
+          ],
+          "angles": [
+            359.371,
+            86.225,
+            -10.055
+          ],
+          "sequence": 4,
+          "index": 23,
+          "clusters": 1,
+          "line": 1791
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3205.36,
+            -1245.994,
+            121.509
+          ],
+          "angles": [
+            357.675,
+            86.513,
+            -9.546
+          ],
+          "sequence": 44,
+          "index": 24,
+          "clusters": 1,
+          "line": 3223
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2577.156,
+            -1195.779,
+            233.244
+          ],
+          "angles": [
+            359.019,
+            99.129,
+            -9.651
+          ],
+          "sequence": 84,
+          "index": 24,
+          "clusters": 1,
+          "line": 4604
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3724.846,
+            -1245.553,
+            66.458
+          ],
+          "angles": [
+            359.458,
+            86.213,
+            -9.101
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 1978
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3194.274,
+            -1245.966,
+            123.45
+          ],
+          "angles": [
+            357.665,
+            86.516,
+            -9.598
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 3313
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2005,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2034,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 797,
+          "line": 2035,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1818,
+          "line": 3434,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1818,
+          "line": 3435,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 289,
+      "model": 95,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3630.479,
+            -1197.973,
+            70.59
+          ],
+          "angles": [
+            7.095,
+            280.957,
+            -2.495
+          ],
+          "sequence": 4,
+          "index": 24,
+          "clusters": 1,
+          "line": 1792
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3169.66,
+            -1212.826,
+            119.003
+          ],
+          "angles": [
+            352.144,
+            332.913,
+            5.915
+          ],
+          "sequence": 44,
+          "index": 25,
+          "clusters": 1,
+          "line": 3224
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2549.544,
+            -1155.682,
+            229.973
+          ],
+          "angles": [
+            351.511,
+            345.697,
+            4.712
+          ],
+          "sequence": 84,
+          "index": 25,
+          "clusters": 1,
+          "line": 4605
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3654.529,
+            -1204.129,
+            67.393
+          ],
+          "angles": [
+            1.177,
+            302.797,
+            0.001
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 1979
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3158.573,
+            -1212.797,
+            120.98
+          ],
+          "angles": [
+            352.101,
+            332.91,
+            5.945
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 3314
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2006,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2036,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 820,
+          "line": 2078,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 846,
+          "line": 2109,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 869,
+          "line": 2141,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 895,
+          "line": 2172,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 895,
+          "line": 2173,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 918,
+          "line": 2205,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 918,
+          "line": 2206,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 944,
+          "line": 2237,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 944,
+          "line": 2238,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1769,
+          "line": 3348,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1795,
+          "line": 3387,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1818,
+          "line": 3436,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1844,
+          "line": 3470,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1870,
+          "line": 3503,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1896,
+          "line": 3536,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1919,
+          "line": 3569,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 1945,
+          "line": 3601,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 295,
+      "model": 95,
+      "kind": "script_model",
+      "path": "xmodel/prop_panzerfaust_emptybox",
+      "generation": 0,
+      "epoch": "0.0",
+      "lease": "0.0",
+      "snapshot": [
+        {
+          "tick": 750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3726.634,
+            -1247.044,
+            75.592
+          ],
+          "angles": [
+            0.158,
+            90.658,
+            -10.073
+          ],
+          "sequence": 4,
+          "index": 25,
+          "clusters": 1,
+          "line": 1793
+        },
+        {
+          "tick": 1750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3208.966,
+            -1247.76,
+            130.6
+          ],
+          "angles": [
+            358.428,
+            90.953,
+            -9.697
+          ],
+          "sequence": 44,
+          "index": 26,
+          "clusters": 1,
+          "line": 3225
+        },
+        {
+          "tick": 2750,
+          "route": "plain",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -2580.339,
+            -1198.081,
+            242.372
+          ],
+          "angles": [
+            359.776,
+            103.566,
+            -9.698
+          ],
+          "sequence": 84,
+          "index": 26,
+          "clusters": 1,
+          "line": 4606
+        }
+      ],
+      "client": [
+        {
+          "tick": 750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3726.701,
+            -1247.017,
+            76.159
+          ],
+          "angles": [
+            0.171,
+            90.657,
+            -9.116
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 1980
+        },
+        {
+          "tick": 1750,
+          "route": "model",
+          "hidden": 0,
+          "parts": 0,
+          "nodes": 0,
+          "clip": "-",
+          "xyz": [
+            -3197.888,
+            -1247.734,
+            132.537
+          ],
+          "angles": [
+            358.422,
+            90.956,
+            -9.749
+          ],
+          "handle": 338,
+          "submitted": 1,
+          "line": 3315
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 771,
+          "line": 2007,
+          "handle": 338,
+          "route": "frustum",
+          "levels": "-",
+          "lod": 0,
+          "material": -1,
+          "default": -1,
+          "shader": "-"
+        },
+        {
+          "tick": 797,
+          "line": 2037,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 797,
+          "line": 2038,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        },
+        {
+          "tick": 1818,
+          "line": 3437,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 840,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box"
+        },
+        {
+          "tick": 1818,
+          "line": 3438,
+          "handle": 338,
+          "route": "surface",
+          "levels": "-",
+          "lod": 0,
+          "material": 841,
+          "default": 0,
+          "shader": "skins/wood@panzerfaust_box_interior"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    },
+    {
+      "session": 3,
+      "map": "truckride",
+      "serial": 7,
+      "entity": 158,
+      "model": 8,
+      "kind": "script_vehicle",
+      "path": "xmodel/vehicle_german_truck_truckride",
+      "generation": 2,
+      "epoch": "0.1",
+      "lease": "0.1",
+      "snapshot": [
+        {
+          "tick": 800,
+          "route": "pose",
+          "hidden": 0,
+          "parts": 1,
+          "nodes": 2,
+          "clip": "truckride_truck_start_unarmed2giveidle",
+          "xyz": [
+            -3672.0,
+            -1220.0,
+            7.342
+          ],
+          "angles": [
+            -7.795,
+            0.176,
+            -0.121
+          ],
+          "sequence": 6,
+          "index": 4,
+          "clusters": 2,
+          "line": 1957
+        },
+        {
+          "tick": 1550,
+          "route": "pose",
+          "hidden": 0,
+          "parts": 1,
+          "nodes": 2,
+          "clip": "truckride_truck_start_unarmed2giveidle",
+          "xyz": [
+            -3267.296,
+            -1218.743,
+            45.798
+          ],
+          "angles": [
+            -8.652,
+            0.176,
+            1.544
+          ],
+          "sequence": 36,
+          "index": 4,
+          "clusters": 4,
+          "line": 2947
+        },
+        {
+          "tick": 2250,
+          "route": "pose",
+          "hidden": 0,
+          "parts": 1,
+          "nodes": 2,
+          "clip": "truckride_truck_start_unarmed2giveidle",
+          "xyz": [
+            -2849.612,
+            -1217.446,
+            118.299
+          ],
+          "angles": [
+            -10.371,
+            0.176,
+            1.73
+          ],
+          "sequence": 64,
+          "index": 4,
+          "clusters": 2,
+          "line": 3929
+        }
+      ],
+      "client": [
+        {
+          "tick": 800,
+          "route": "pose",
+          "hidden": 0,
+          "parts": 1,
+          "nodes": 2,
+          "clip": "truckride_truck_start_unarmed2giveidle",
+          "xyz": [
+            -3661.724,
+            -1219.968,
+            7.811
+          ],
+          "angles": [
+            -7.147,
+            0.176,
+            -0.112
+          ],
+          "handle": 340,
+          "submitted": 1,
+          "line": 2045
+        },
+        {
+          "tick": 1800,
+          "route": "pose",
+          "hidden": 0,
+          "parts": 1,
+          "nodes": 2,
+          "clip": "truckride_truck_start_unarmed2giveidle",
+          "xyz": [
+            -3112.134,
+            -1218.261,
+            70.863
+          ],
+          "angles": [
+            -9.856,
+            0.176,
+            1.703
+          ],
+          "handle": 340,
+          "submitted": 1,
+          "line": 3393
+        }
+      ],
+      "renderer_candidates": [
+        {
+          "tick": 820,
+          "line": 2048,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 820,
+          "line": 2049,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 820,
+          "line": 2050,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 820,
+          "line": 2051,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 820,
+          "line": 2052,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 820,
+          "line": 2053,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 846,
+          "line": 2081,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 846,
+          "line": 2082,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 846,
+          "line": 2083,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 846,
+          "line": 2084,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 846,
+          "line": 2085,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 846,
+          "line": 2086,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 869,
+          "line": 2113,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 869,
+          "line": 2114,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 869,
+          "line": 2115,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 869,
+          "line": 2116,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 869,
+          "line": 2117,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 869,
+          "line": 2118,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 895,
+          "line": 2144,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 895,
+          "line": 2145,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 895,
+          "line": 2146,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 895,
+          "line": 2147,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 895,
+          "line": 2148,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 895,
+          "line": 2149,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 918,
+          "line": 2177,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 918,
+          "line": 2178,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 918,
+          "line": 2179,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 918,
+          "line": 2180,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 918,
+          "line": 2181,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 918,
+          "line": 2182,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 944,
+          "line": 2209,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 944,
+          "line": 2210,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 944,
+          "line": 2211,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 944,
+          "line": 2212,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 944,
+          "line": 2213,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 944,
+          "line": 2214,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 970,
+          "line": 2242,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 970,
+          "line": 2243,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 970,
+          "line": 2244,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 970,
+          "line": 2245,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 970,
+          "line": 2246,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 970,
+          "line": 2247,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 996,
+          "line": 2274,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 996,
+          "line": 2275,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 996,
+          "line": 2276,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 996,
+          "line": 2277,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 996,
+          "line": 2278,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 996,
+          "line": 2279,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 1818,
+          "line": 3394,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 1818,
+          "line": 3395,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 1818,
+          "line": 3396,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 1818,
+          "line": 3397,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 1818,
+          "line": 3398,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 1818,
+          "line": 3399,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 1844,
+          "line": 3441,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 1844,
+          "line": 3442,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 1844,
+          "line": 3443,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 1844,
+          "line": 3444,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 1844,
+          "line": 3445,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 1844,
+          "line": 3446,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 1870,
+          "line": 3474,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 1870,
+          "line": 3475,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 1870,
+          "line": 3476,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 1870,
+          "line": 3477,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 1870,
+          "line": 3478,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 1870,
+          "line": 3479,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 1896,
+          "line": 3506,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 1896,
+          "line": 3507,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 1896,
+          "line": 3508,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 1896,
+          "line": 3509,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 1896,
+          "line": 3510,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 1896,
+          "line": 3511,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 1919,
+          "line": 3540,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 1919,
+          "line": 3541,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 1919,
+          "line": 3542,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 1919,
+          "line": 3543,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 1919,
+          "line": 3544,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 1919,
+          "line": 3545,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 1945,
+          "line": 3572,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 1945,
+          "line": 3573,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 1945,
+          "line": 3574,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 1945,
+          "line": 3575,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 1945,
+          "line": 3576,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 1945,
+          "line": 3577,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 1968,
+          "line": 3605,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 1968,
+          "line": 3606,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 1968,
+          "line": 3607,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 1968,
+          "line": 3608,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 1968,
+          "line": 3609,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 1968,
+          "line": 3610,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        },
+        {
+          "tick": 1994,
+          "line": 3637,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 385,
+          "default": 0,
+          "shader": "skins/metal@ford"
+        },
+        {
+          "tick": 1994,
+          "line": 3638,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 387,
+          "default": 0,
+          "shader": "skins/glass_blend_out@ford"
+        },
+        {
+          "tick": 1994,
+          "line": 3639,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 386,
+          "default": 0,
+          "shader": "skins/glass_blend_in@ford"
+        },
+        {
+          "tick": 1994,
+          "line": 3640,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 388,
+          "default": 0,
+          "shader": "skins/wheel_metal@fordhub"
+        },
+        {
+          "tick": 1994,
+          "line": 3641,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 389,
+          "default": 0,
+          "shader": "skins/tread_metal@fordtread"
+        },
+        {
+          "tick": 1994,
+          "line": 3642,
+          "handle": 340,
+          "route": "skeleton",
+          "levels": "0",
+          "lod": 0,
+          "material": 390,
+          "default": 0,
+          "shader": "skins/metal_masked@fordsteer"
+        }
+      ],
+      "status": "NOT_TESTED",
+      "observations": []
+    }
+  ],
+  "scope": "Throttled observations. Renderer candidates share an entity and handle within 200 ms. They lack generation data. Unmarked script models may also lack generations. A missing record cannot prove absence. No pixel or original-game comparison."
+}

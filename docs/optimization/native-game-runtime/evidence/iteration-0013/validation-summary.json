@@ -1,0 +1,88 @@
+{
+  "status": "passed",
+  "decision": "ACCEPTED_COMPONENT_BASELINE",
+  "cases_per_process": 193,
+  "canonical_rounds": 4,
+  "quiet_rounds": 1,
+  "asan_rounds": 1,
+  "asan_stderr_empty": true,
+  "central_suites": 15,
+  "central_functional_runs": 16,
+  "baseline_processes": 36,
+  "baseline_operations": 5040000,
+  "baseline_summary": [
+    {
+      "mode": "ordinary",
+      "actors": 1,
+      "queries_per_process": 200000,
+      "repetitions": 6,
+      "median_cpu_us_per_operation": 11.7578125,
+      "median_wall_us_per_operation": 12.021632999822032,
+      "minimum_process_cpu_seconds": 2.25,
+      "peak_working_set_bytes": 10260480
+    },
+    {
+      "mode": "specialized",
+      "actors": 1,
+      "queries_per_process": 200000,
+      "repetitions": 6,
+      "median_cpu_us_per_operation": 11.953125,
+      "median_wall_us_per_operation": 12.125860750093125,
+      "minimum_process_cpu_seconds": 2.328125,
+      "peak_working_set_bytes": 10264576
+    },
+    {
+      "mode": "dense",
+      "actors": 1,
+      "queries_per_process": 20000,
+      "repetitions": 6,
+      "median_cpu_us_per_operation": 123.4375,
+      "median_wall_us_per_operation": 125.9303299972089,
+      "minimum_process_cpu_seconds": 2.4375,
+      "peak_working_set_bytes": 10665984
+    },
+    {
+      "mode": "ordinary",
+      "actors": 32,
+      "queries_per_process": 200000,
+      "repetitions": 6,
+      "median_cpu_us_per_operation": 14.5703125,
+      "median_wall_us_per_operation": 14.712617750046775,
+      "minimum_process_cpu_seconds": 2.796875,
+      "peak_working_set_bytes": 15589376
+    },
+    {
+      "mode": "specialized",
+      "actors": 32,
+      "queries_per_process": 200000,
+      "repetitions": 6,
+      "median_cpu_us_per_operation": 14.8046875,
+      "median_wall_us_per_operation": 15.195907249872107,
+      "minimum_process_cpu_seconds": 2.796875,
+      "peak_working_set_bytes": 15585280
+    },
+    {
+      "mode": "dense",
+      "actors": 32,
+      "queries_per_process": 20000,
+      "repetitions": 6,
+      "median_cpu_us_per_operation": 136.71875,
+      "median_wall_us_per_operation": 138.7515225011157,
+      "minimum_process_cpu_seconds": 2.59375,
+      "peak_working_set_bytes": 15798272
+    }
+  ],
+  "counted_processes": 6,
+  "calibration_processes": 6,
+  "negative_protocol_checks": 2,
+  "asset_helper_checks": 3,
+  "binary_records": 18,
+  "dependency_manifests": 12,
+  "generator_manifests": 22,
+  "raw_log_records": 91,
+  "private_directories_removed": 12,
+  "production_changed": false,
+  "production_src_tree": "5c53f3c6a396a7021f6cc498f72c7ba1f54f3ce1",
+  "full_build_reference": "../iteration-0012/build-manifest.json; same production src tree",
+  "full_game_tick_acceptance": false
+}

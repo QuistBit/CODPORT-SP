@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "asan": false,
+  "runner_sha256": "f627cb3dac797aa4f998164fbda5e3d1c65752cd49f45abb6f18788284487c2e",
+  "fixture_sha256": "f5bae5ff30e35ee5c66aada31929cb3613d7eaaab909d4adc16bf37f5c0f55d0",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "88b85339084a04564d775026ce24864d0577f108a12973a63a83519620d7a91e",
+  "factory_sha256": "d7786e892f7d7fc12a82e637870ec685f7c7bad7d4002aef9e9d8af3c78eb452",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain/",
+        "/DTEST_NAMESPACE_ARCHIVE",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0263\\namespace_archive_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\session_bridge.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\archive.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 18.989376300014555,
+      "user_cpu_seconds": 49.8125,
+      "kernel_cpu_seconds": 0.78125,
+      "cpu_seconds": 50.59375,
+      "peak_working_set_bytes": 98340864,
+      "peak_pagefile_bytes": 91193344,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\archive.exe",
+        "--candidate"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-c885sscn",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.39055769983679056,
+      "user_cpu_seconds": 0.1875,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 0.3125,
+      "peak_working_set_bytes": 14290944,
+      "peak_pagefile_bytes": 10510336,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\run.stderr.log"
+    }
+  ],
+  "resources": [
+    {
+      "path": "animtrees/generic_human.atr",
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "animtrees/mg42.atr",
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    }
+  ],
+  "commercial_bytes_published": false,
+  "temporary_assets_removed": true,
+  "result": "NAMESPACE actual_copied_declarations=PASS pure_validation_no_provider=PASS\nNAMESPACE selected=0 scenario=0 aliases_tree_identity=PASS owner_boundary=PASS teardown=PASS\nNAMESPACE actual_copied_declarations=PASS pure_validation_no_provider=PASS\nNAMESPACE selected=1 scenario=0 aliases_tree_identity=PASS owner_boundary=PASS teardown=PASS\nNAMESPACE actual_copied_declarations=PASS pure_validation_no_provider=PASS\nNAMESPACE selected=-1 scenario=0 aliases_tree_identity=PASS owner_boundary=PASS teardown=PASS\nNAMESPACE actual_copied_declarations=PASS pure_validation_no_provider=PASS\nNAMESPACE selected=1 scenario=2 aliases_tree_identity=PASS owner_boundary=PASS teardown=PASS\nNAMESPACE actual_copied_declarations=PASS pure_validation_no_provider=PASS\nNAMESPACE selected=1 scenario=3 aliases_tree_identity=PASS owner_boundary=PASS teardown=PASS\nNAMESPACE actual_copied_declarations=PASS pure_validation_no_provider=PASS\nNAMESPACE selected=1 scenario=4 aliases_tree_identity=PASS owner_boundary=PASS teardown=PASS\nPASS namespace_archive Sessions=6\n",
+  "exe_sha256": "64c7e60210fa2a1890e5738cbfaf14ba1ea5f331bbf15b1f7e01382fbc1e7deb",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\dependencies\\namespace_archive_test.c.json",
+      "sha256": "58b1a8a2240148d6b726cb968dc54625764f4ebb9f83e5c086b9cd7efbe956e1"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\namespace-plain\\dependencies\\session_bridge.c.json",
+      "sha256": "6874b32fcdf06d917e135368fe07ef3188d33b25f410c67d2a009b9770147164"
+    }
+  ]
+}

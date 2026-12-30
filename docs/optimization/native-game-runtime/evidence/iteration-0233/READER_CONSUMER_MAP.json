@@ -1,0 +1,39 @@
+{
+  "status": "READ_ABI_AND_MAIN_POLICY_QUALIFIED_OTHER_OWNER_INTEGRATION_PENDING",
+  "spans": [
+    {
+      "name": "argument_loads",
+      "address": "0x4226a0",
+      "bytes": 51,
+      "sha256": "bb50e48a503925e28f5b1eda69265b30b68de27166b4426ecb76f1931afba51a",
+      "meaning": "cdecl four stack args filename/output/unique/policy; 0x210 locals and four saved registers make fourth arg at esp+230"
+    },
+    {
+      "name": "prefix_loop",
+      "address": "0x4227b2",
+      "bytes": 14,
+      "sha256": "00bd9469c265cfa0a6702ccb9bea560b5ab4e060e8083ba6d176decbf108766b",
+      "meaning": "normal read strips all leading slash/backslash bytes before guard/search; exists mode branches before loop"
+    },
+    {
+      "name": "policy_to_path_and_allocator",
+      "address": "0x422812",
+      "bytes": 27,
+      "sha256": "3c334885b03cec4de560cf01d85efcd26324d32678f2dc8645db69f1c71cc6bd",
+      "meaning": "same fourth arg forwarded to native allocator"
+    },
+    {
+      "name": "worker_like_adapter",
+      "address": "0x4415d0",
+      "bytes": 24,
+      "sha256": "e879d418256868bbc936b7b4c0cc2d64ca272f3b95d5f434e2960f34c83529dd",
+      "meaning": "real adapter supplies policy1 and unique1 separately; actual worker identity/lifetime remains unqualified"
+    }
+  ],
+  "entry": "0x4226a0",
+  "main_wrapper": "0x422d90",
+  "other_wrapper": "0x422d80",
+  "main_side_effect": "writes global14db960=1; purpose not inferred",
+  "current_API": "three-arg FS_FOpenFileRead maps ordinary policy0; current uniqueFILE remains independent",
+  "remaining": "actual nonzero-policy caller/thread/handle lifetime and shared interface integration; native ZIP/allow-list/restricted suffix/key consumer transactions not accepted by loose-file matrix"
+}

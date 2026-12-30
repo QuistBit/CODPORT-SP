@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "status": "passed",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "unaccepted_attempts": [
+    {
+      "label": "V1 test compile API identifier incorrectly included .gsc",
+      "accepted": false,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain\\report.json",
+        "bytes": 474535,
+        "sha256": "60e6e337e0ad06304632907fb9b03746e1a3fa46cf63ea42cec193b62350b897"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain\\gsc-corner-syntax-manifest.json",
+        "bytes": 423728,
+        "sha256": "b1a5aea275874e996145713637ca7d9abd71c694a31028d7ba973ab65c834329"
+      },
+      "stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain\\native.stdout.log",
+        "bytes": 340,
+        "sha256": "0041d72afedc05b55cf9489cf39384ecd568b34b36c7369519fccf82f304d88a"
+      },
+      "stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\corner-plain\\native.stderr.log",
+        "bytes": 70,
+        "sha256": "48b632d688663c828258442566dd4c65f8ecfece11f2c9e876b9e768555ef0cf"
+      },
+      "exit_code": 1,
+      "accepted_syntax_groups": 0,
+      "partial_groups_accepted": false,
+      "preservation": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner-probe-v1-preservation.json",
+        "bytes": 11012,
+        "sha256": "ee95d7a31d02e1610eefbad4fd5cdb3e1b0fb452f6d7d4c0003714c346d159dc"
+      },
+      "canonical_identifier_repair": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner-canonical-identifier-repair-v2.json",
+        "bytes": 1956,
+        "sha256": "c384524ecd07d6cf216f04ce538d63195ec75526ce90a396be76b78ad8f8c9df"
+      },
+      "current_verify_old_build_performed": false,
+      "source_profile_or_production_failure": false
+    }
+  ],
+  "accepted_native_children": 2,
+  "accepted_configurations": [
+    "corner-plain-v2",
+    "corner-asan-v2"
+  ],
+  "V1_reason": "Authored logical compile identifier had forbidden .gsc suffix; static API validation rejected before original source parse. Only one literal changed.",
+  "source_or_profile_repair": false,
+  "production_edits": 0,
+  "new_ENGINE_runs": 0,
+  "new_original_GetMoveDelta_census_or_RNG_oracle": false
+}

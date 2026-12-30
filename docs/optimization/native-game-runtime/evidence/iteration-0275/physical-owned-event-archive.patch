@@ -1,0 +1,23 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index f3be15a..a726d68 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -123,8 +123,8 @@ static int stack_wait_archive_task(const GscRuntime *r,const Task *t) {
+ /* A planned profile can be selected before the genuine zero-time bootstrap
+  * allocates its physical root. Suspension/delivery require active authority. */
+ static int stack_event_archive_profile(const GscRuntime *r) {
+-    return r&&r->event_payloads_enabled&&!r->owned_wait_delivery_enabled&&
+-        !r->frame_cadence_enabled;
++    return r&&r->event_payloads_enabled&&!r->frame_cadence_enabled&&
++        (!r->owned_wait_delivery_enabled||r243_controller_lane_selected(r));
+ }
+ /* The existing owner predicate never downgrades a missing/closing required
+  * physical root to the genuine inline namespace whose seal is zero. */
+@@ -148,6 +148,7 @@ static int stack_event_archive_task(const GscRuntime *r,const Task *t) {
+     if(!stack_event_archive_scope(r)||!stack_archive_task_frames(r,t)||
+        t->status!=TASK_EVENT||t->r237_enqueued||t->r237_insertion||
+        t->r243_time_root_incarnation||!stack_event_archive_registration(r,t)||
++       (r->owned_wait_delivery_enabled&&(!t->map_certificate.receipt||!t->map_certificate.current))||
+        !t->event[0]||t->event_frame<0||t->event_frame>=t->depth||
+        t->event_count<0||t->event_count>GSC_EVENT_PAYLOAD_CAPACITY)return 0;
+     for(n=0;n<t->event_count;n++)if(t->event_slots[n]<0||

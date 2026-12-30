@@ -34,7 +34,7 @@ static int GscTestMusicExists(void *user,const char *path) {
 }
 static int GscTestMusicPlay(void *user,uint64_t id,int logicalMs,
                            const GscMusicEvent *event,char *error,size_t capacity) {
-    cod1MusicFiles files;cod1MusicPlan plan;char map[128],command[256];int count;
+    cod1MusicFiles files;cod1MusicPlayback plan;char map[128],command[256];int count;
     (void)user;
     if(!event||event->kind!=GSC_MUSIC_PLAY||event->transition_ms||logicalMs<0||
        !GscTestMusicCurrent(id)||!Cod1MusicAliasToken(event->alias))goto refuse;
@@ -42,8 +42,13 @@ static int GscTestMusicPlay(void *user,uint64_t id,int logicalMs,
     files.list=GscTestMusicList;files.read=GscTestMusicRead;
     files.release=GscTestMusicRelease;files.exists=GscTestMusicExists;
     memset(map,0,sizeof(map));trap_Cvar_VariableStringBuffer("mapname",map,sizeof(map));
-    if(!GscTestMusicCurrent(id)||!Cod1MusicResolve(&files,event->alias,map,&plan)||
-       !GscTestMusicCurrent(id))goto refuse;
+    if(!GscTestMusicCurrent(id))goto refuse;
+    if(!Cod1MusicResolve(&files,event->alias,map,&plan)){
+        if(!GscTestMusicCurrent(id))goto refuse;
+        snprintf(command,sizeof(command),"music alias '%s' unavailable or unsupported",event->alias);
+        GscTestError(error,capacity,command);return 0;
+    }
+    if(!GscTestMusicCurrent(id))goto refuse;
     count=snprintf(command,sizeof(command),"cod1_mu_play %s",event->alias);
     if(count<=0||count>=(int)sizeof(command)||!GscTestMusicCurrent(id))goto refuse;
     trap_SendServerCommand(-1,command);

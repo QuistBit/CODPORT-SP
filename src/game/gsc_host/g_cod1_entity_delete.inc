@@ -7,7 +7,7 @@ static int EntityDeleteOverlap(const void *a,size_t na,const void *b,size_t nb) 
     uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;
     return a&&b&&na&&nb&&(x<=y?y-x<na:x-y<nb);
 }
-static int EntityDeleteEligible(const GscEntityRef *ref) {
+static int EntityDeleteTopology(const GscEntityRef *ref) {
     const gentity_t *ent;int i;
     if(!ref||!cod1EntityReady||level.spawning||level.restarted||
        level.num_entities<MAX_CLIENTS||level.num_entities>MAX_GENTITIES||
@@ -22,6 +22,12 @@ static int EntityDeleteEligible(const GscEntityRef *ref) {
      * pointers only; a foreign tagParent is never dereferenced. */
     for(i=0;i<level.num_entities;++i)
         if(g_entities[i].inuse&&g_entities[i].tagParent==ent)return 0;
+    return 1;
+}
+static int EntityDeleteEligible(const GscEntityRef *ref) {
+    const gentity_t *ent;int i;
+    if(!EntityDeleteTopology(ref))return 0;
+    ent=&g_entities[ref->slot];
     if(EntityVisibilityEligible(ent)||EntityTriggerOriginEligible(ent))return 1;
     /* Item data is a static bg_itemlist descriptor, not an owned heap object.
      * Ordinary G_FreeEntity retires these same bodies on engine item cleanup.

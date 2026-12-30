@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "driver_sha256": "11f95e6ebcbfbefd1c3ff78272fdae9d9f42d7c1465a5c8dc87a6d6184ed0abd",
+  "source_ast_only": true,
+  "native_processes": 0,
+  "arithmetic_checks": [
+    "four_cells_8_pairs_native4pct_dense1pct",
+    "native_exact_minus3_inclusive",
+    "native_wins5_refused_even_fast_median",
+    "native_wins6_accepted",
+    "native_gain_under3_refused",
+    "dense_exact_plus2_inclusive",
+    "dense_above2_refused",
+    "peak_working_set_bytes_exact1MiB_inclusive",
+    "peak_working_set_bytes_above1MiB_refused",
+    "peak_pagefile_bytes_exact1MiB_inclusive",
+    "peak_pagefile_bytes_above1MiB_refused",
+    "one_child_below1s_refuses_its_cell",
+    "missing_pair_refuses_its_cell",
+    "schedule32pairs64children_4AB4BA_each_cell"
+  ],
+  "count": 14,
+  "schedule": [
+    {
+      "pair": 1,
+      "owners": 1,
+      "backend": "native",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 1,
+      "owners": 1,
+      "backend": "dense",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 1,
+      "owners": 32,
+      "backend": "native",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 1,
+      "owners": 32,
+      "backend": "dense",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 2,
+      "owners": 32,
+      "backend": "dense",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 2,
+      "owners": 32,
+      "backend": "native",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 2,
+      "owners": 1,
+      "backend": "dense",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 2,
+      "owners": 1,
+      "backend": "native",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 3,
+      "owners": 1,
+      "backend": "native",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 3,
+      "owners": 1,
+      "backend": "dense",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 3,
+      "owners": 32,
+      "backend": "native",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 3,
+      "owners": 32,
+      "backend": "dense",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 4,
+      "owners": 32,
+      "backend": "dense",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 4,
+      "owners": 32,
+      "backend": "native",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 4,
+      "owners": 1,
+      "backend": "dense",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 4,
+      "owners": 1,
+      "backend": "native",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 5,
+      "owners": 1,
+      "backend": "native",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 5,
+      "owners": 1,
+      "backend": "dense",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 5,
+      "owners": 32,
+      "backend": "native",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 5,
+      "owners": 32,
+      "backend": "dense",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 6,
+      "owners": 32,
+      "backend": "dense",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 6,
+      "owners": 32,
+      "backend": "native",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 6,
+      "owners": 1,
+      "backend": "dense",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 6,
+      "owners": 1,
+      "backend": "native",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 7,
+      "owners": 1,
+      "backend": "native",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 7,
+      "owners": 1,
+      "backend": "dense",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 7,
+      "owners": 32,
+      "backend": "native",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 7,
+      "owners": 32,
+      "backend": "dense",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "pair": 8,
+      "owners": 32,
+      "backend": "dense",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 8,
+      "owners": 32,
+      "backend": "native",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 8,
+      "owners": 1,
+      "backend": "dense",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "pair": 8,
+      "owners": 1,
+      "backend": "native",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    }
+  ]
+}

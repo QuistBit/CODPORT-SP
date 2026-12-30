@@ -1,0 +1,204 @@
+diff --git a/src/qcommon/cod1_recommended_config.inc b/src/qcommon/cod1_recommended_config.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..c14052338af50108272b36152734fb8707568530
+--- /dev/null
++++ b/src/qcommon/cod1_recommended_config.inc
+@@ -0,0 +1,20 @@
++/* Private CoD startup recommendation consumer. E0214-E0216 define the reference. */
++#include "cod1_recommended_hardware.h"
++#define C1R_COLUMNS 256
++static unsigned C1R_Checksum(const unsigned char*p,int size){unsigned h=0;int i;for(i=0;i<size;i++)h=h*31337u+(unsigned)(int)(signed char)p[i];return(h&0x0fffffffu)+1u;}
++typedef struct{const char*cursor,*end;int failed;}C1R_CSV;
++static void C1R_Cell(C1R_CSV*p,int allow,char token[1024]){const char*s=p->cursor;unsigned n=0;int quoted=0;token[0]=0;if(!s)return;if(allow)while(s<p->end&&(*s=='\r'||*s=='\n'))s++;else if(s<p->end&&(*s=='\r'||*s=='\n'))return;
++ while(s<p->end&&*s){char c=*s;if(c=='"'){if(quoted&&s+1<p->end&&s[1]=='"'){if(n<1023)token[n++]=c;s+=2;continue;}quoted=!quoted;s++;continue;}if(!quoted&&(c==','||c=='\n'))break;if(quoted||c!='\r'){if(n<1023)token[n++]=c;}s++;}
++ token[n]=0;if(quoted){p->failed=1;p->cursor=NULL;return;}if(s==p->end||!*s)p->cursor=NULL;else p->cursor=s+(*s==',');}
++/* Local parse ownership permits nested consumers without borrowing global tokens. */
++static const char*C1R_Select(const char*data,int size,const C1_RecommendedHardware*h,char names[C1R_COLUMNS][128],char selected[C1R_COLUMNS][256],int*columns,int*found){C1R_CSV p;char t[1024];double cap=h->cpuMHz*1.02,best=-1;int sys=h->systemMB<128?128:h->systemMB+8,vid=h->videoMB<32?32:h->videoMB,bestsys=0,bestvid=0,n=0,i;p.cursor=data;p.end=data+size;p.failed=0;*found=0;*columns=0;
++ while(p.cursor){double cpu;int rowSys,rowVid,choose;C1R_Cell(&p,1,t);if(p.failed)return "unterminated quoted cell";if(!t[0]||t[0]=='#'){if(p.cursor){while(p.cursor<p.end&&*p.cursor&&*p.cursor!='\n')p.cursor++;if(p.cursor==p.end||!*p.cursor)p.cursor=NULL;}continue;}
++ if(!n){if(Q_stricmp(t,"cpu mhz"))return "expected cpu mhz header";C1R_Cell(&p,0,t);if(Q_stricmp(t,"sys mb"))return "expected sys mb header";C1R_Cell(&p,0,t);if(Q_stricmp(t,"vid mb"))return "expected vid mb header";for(;;){C1R_Cell(&p,0,t);if(p.failed)return "unterminated header quote";if(!p.cursor)return "unexpected EOF in header";if(!t[0])break;if(n==C1R_COLUMNS||strlen(t)>127)return "invalid header column";strcpy(names[n++],t);}continue;}
++ cpu=atof(t);if(!_finite(cpu)||cpu<0)return "invalid CPU threshold";C1R_Cell(&p,0,t);rowSys=atoi(t);C1R_Cell(&p,0,t);rowVid=atoi(t);if(rowSys<128||rowVid<32)return "invalid memory threshold";choose=cpu<=cap&&rowSys<=sys&&rowVid<=vid&&(best<cap||(best==cap&&(bestvid<vid||(bestvid==vid&&bestsys<sys))));
++ for(i=0;i<n;i++){C1R_Cell(&p,0,t);if(p.failed)return "unterminated value quote";if(!p.cursor||!t[0]||strlen(t)>255)return "missing or oversized value";if(choose)strcpy(selected[i],t);}C1R_Cell(&p,0,t);if(p.failed||t[0])return "extra value or invalid quote";if(choose){best=cpu;bestsys=rowSys;bestvid=rowVid;*found=1;}}
++ *columns=n;return NULL;}
++static void C1R_ProfileSave(const C1_RecommendedHardware*h,unsigned sum){Cvar_Get("sys_cpuMHz","0",CVAR_ARCHIVE|CVAR_ROM);Cvar_Get("sys_sysMB","0",CVAR_ARCHIVE|CVAR_ROM);Cvar_Get("sys_vidMB","0",CVAR_ARCHIVE|CVAR_ROM);Cvar_Set("sys_cpuMHz",va("%lg",h->cpuMHz));Cvar_Set("sys_sysMB",va("%i",h->systemMB));Cvar_Set("sys_vidMB",va("%i",h->videoMB));Cvar_Set("sys_configSum",va("%i",(int)sum));}
++static int C1R_ProfileChanged(void){C1_RecommendedHardware h;cvar_t*c,*s,*v;if(!Sys_C1RecommendedHardware(&h))Com_Error(ERR_FATAL,"Native startup hardware is unavailable");c=Cvar_Get("sys_cpuMHz","0",CVAR_ARCHIVE|CVAR_ROM);s=Cvar_Get("sys_sysMB","0",CVAR_ARCHIVE|CVAR_ROM);v=Cvar_Get("sys_vidMB","0",CVAR_ARCHIVE|CVAR_ROM);if(c->value>=h.cpuMHz*0.8999999761581421&&c->value<=h.cpuMHz*1.100000023841858&&s->integer>=h.systemMB-32&&s->integer<=h.systemMB+32&&v->integer>=h.videoMB-16&&v->integer<=h.videoMB+16)return 0;C1R_ProfileSave(&h,0);return Sys_C1RecommendedPrompt(1);}
++static int C1R_ChecksumChanged(void){void*data=NULL;int size=FS_ReadFile("configure.csv",&data);unsigned sum;cvar_t*cv;int yes=0;if(size<0||!data)Com_Error(ERR_FATAL,"Could not read configure.csv");sum=C1R_Checksum(data,size);FS_FreeFile(data);cv=Cvar_Get("sys_configSum","0",CVAR_ARCHIVE|CVAR_ROM);if(cv->integer&&(unsigned)cv->integer!=sum)yes=Sys_C1RecommendedPrompt(0);if((unsigned)cv->integer!=sum)Cvar_Set("sys_configSum",va("%i",(int)sum));return yes;}
++void Com_SetRecommended(qboolean restart){C1_RecommendedHardware h;char names[C1R_COLUMNS][128],values[C1R_COLUMNS][256];void*data=NULL;int size,count=0,found=0,i;unsigned sum;const char*error;if(!Sys_C1RecommendedHardware(&h))Com_Error(ERR_FATAL,"Native startup hardware is unavailable");size=FS_ReadFile("configure.csv",&data);if(size<0||!data)Com_Error(ERR_FATAL,"Could not read configure.csv");sum=C1R_Checksum(data,size);error=C1R_Select(data,size,&h,names,values,&count,&found);FS_FreeFile(data);if(error)Com_Error(ERR_FATAL,"configure.csv: %s",error);if(!found){Com_Printf("No matching hardware row in configure.csv\n");return;}Cbuf_AddText("exec configure.cfg\n");Cbuf_Execute();for(i=0;i<count;i++)Cvar_C1SetRecommended(names[i],values[i]);C1R_ProfileSave(&h,sum);if(restart)Cbuf_AddText("snd_restart\n");}
++static void C1R_Startup(void){cvar_t*cv=Cvar_Get("com_recommendedSet","0",CVAR_ARCHIVE);if(!cv->integer||C1R_ChecksumChanged()){Com_SetRecommended(qfalse);Cvar_Set("com_recommendedSet","1");}if(C1R_ProfileChanged())Com_SetRecommended(qfalse);}
+diff --git a/src/qcommon/cod1_recommended_hardware.h b/src/qcommon/cod1_recommended_hardware.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..0100ce7e24eb05e8f6a4d92128ded6b291032070
+--- /dev/null
++++ b/src/qcommon/cod1_recommended_hardware.h
+@@ -0,0 +1,8 @@
++/* Private paired Windows/common startup boundary, not a module ABI. */
++#ifndef COD1_RECOMMENDED_HARDWARE_H
++#define COD1_RECOMMENDED_HARDWARE_H
++typedef struct { double cpuMHz; int systemMB,videoMB; } C1_RecommendedHardware;
++int Sys_C1RecommendedHardware( C1_RecommendedHardware *out );
++int Sys_C1RecommendedPrompt( int hardwareChanged );
++void Cvar_C1SetRecommended( const char *name, const char *value );
++#endif
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index 78225a25017177b34aa0ee704e8f05dc1a1fd652..afadede0222fbc706c3243c561ca5dccef687d59 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -2041,6 +2041,9 @@ static void Com_WriteCDKey( const char *filename, const char *ikey ) {
+ }
+ #endif
+ 
++#ifdef _WIN32
++#include "cod1_recommended_config.inc"
++#else
+ void Com_SetRecommended( qboolean vidrestart ) {
+ 	cvar_t *cv;
+ 	qboolean goodVideo;
+@@ -2082,6 +2085,7 @@ void Com_SetRecommended( qboolean vidrestart ) {
+ 		Cbuf_AddText( "vid_restart\n" );
+ 	}
+ }
++#endif
+ /*
+ =================
+ Com_Init
+@@ -2144,6 +2148,9 @@ void Com_Init( char *commandLine ) {
+ 	}
+ 
+ 	Cbuf_Execute();
++#ifdef _WIN32
++	C1R_Startup();
++#endif
+ 
+ 	// override anything from the config files with command line args
+ 	Com_StartupVariable( NULL );
+@@ -2247,10 +2254,12 @@ void Com_Init( char *commandLine ) {
+ 		Sys_ShowConsole( com_viewlog->integer, qfalse );
+ 	}
+ 
++#ifndef _WIN32
+ 	if ( !com_recommendedSet->integer ) {
+ 		Com_SetRecommended( qtrue );
+ 		Cvar_Set( "com_recommendedSet", "1" );
+ 	}
++#endif
+ 
+ 	if ( !com_dedicated->integer ) {
+ 		//Cbuf_AddText ("cinematic gmlogo.RoQ\n");
+diff --git a/src/qcommon/cvar.c b/src/qcommon/cvar.c
+index a9bc5774d0c7ad481167f5f2d1adb0d0c492a80b..5b21ba54918cc6dd392aabe3927a70e75975776f 100644
+--- a/src/qcommon/cvar.c
++++ b/src/qcommon/cvar.c
+@@ -956,3 +956,9 @@ void Cvar_Init( void ) {
+ 	Cmd_AddCommand( "cvarlist", Cvar_List_f );
+ 	Cmd_AddCommand( "cvar_restart", Cvar_Restart_f );
+ }
++
++/* Private recommendation setter: do not re-register or consume a latched value. */
++void Cvar_C1SetRecommended( const char *name, const char *value ) {
++ cvar_t *cv = Cvar_Set2( name, value, qtrue );
++ if ( cv ) cv->flags |= CVAR_ARCHIVE;
++}
+diff --git a/src/win32/win_cod1_recommended_hardware.inc b/src/win32/win_cod1_recommended_hardware.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b9bcbbc7f5a6919bed3e2a1ea8398a53f5fe0e2
+--- /dev/null
++++ b/src/win32/win_cod1_recommended_hardware.inc
+@@ -0,0 +1,76 @@
++/* Windows startup producer. No renderer/client interface or quality boolean. */
++#include "../qcommon/cod1_recommended_hardware.h"
++#include <math.h>
++#include <intrin.h>
++#ifndef DIRECTDRAW_VERSION
++#define DIRECTDRAW_VERSION 0x0700
++#endif
++#include <ddraw.h>
++static C1_RecommendedHardware c1w_hardware;
++static int c1w_hardwareReady;
++static int C1W_CPU(double*out){LARGE_INTEGER freq,first,start,end;unsigned __int64 a,b,product;Sleep(0);if(!QueryPerformanceFrequency(&freq)||freq.QuadPart<=0||!QueryPerformanceCounter(&first))return 0;a=__rdtsc();if(!QueryPerformanceCounter(&start))return 0;Sleep(250);b=__rdtsc();if(!QueryPerformanceCounter(&end)||end.QuadPart<=start.QuadPart||b<=a)return 0;product=(b-a)*(unsigned __int64)freq.QuadPart;*out=(double)(__int64)product*1e-6/(double)(end.QuadPart-start.QuadPart);return _finite(*out)&&*out>0;}
++static int C1W_Memory(int*out){typedef BOOL(WINAPI*StatusEx)(LPMEMORYSTATUSEX);HMODULE k=GetModuleHandleA("kernel32.dll");StatusEx query=k?(StatusEx)GetProcAddress(k,"GlobalMemoryStatusEx"):NULL;MEMORYSTATUSEX ex;MEMORYSTATUS old;unsigned __int64 total,available;double rounded;float mb;memset(&ex,0,sizeof(ex));ex.dwLength=sizeof(ex);if(query&&query(&ex)){total=ex.ullTotalPhys;available=ex.ullAvailVirtual;}else{memset(&old,0,sizeof(old));old.dwLength=sizeof(old);GlobalMemoryStatus(&old);total=old.dwTotalPhys;available=old.dwAvailVirtual;}if(available<(128ull<<20)&&MessageBoxA(NULL,"There is less than 128 MB of available virtual address space. Continue?","Call of Duty",MB_YESNO|MB_ICONWARNING)!=IDYES)return 0;mb=(float)((double)total*(1.0/1048576.0));rounded=ceil((double)mb);if(rounded>1024.0||rounded*1048576.0<(double)total)rounded=1024.0;*out=(int)rounded;return 1;}
++typedef HRESULT(WINAPI*C1W_DDCreate)(GUID*,void**,const IID*,IUnknown*);
++typedef HRESULT(WINAPI*C1W_DDEnumerate)(LPDDENUMCALLBACKEXA,void*,DWORD);
++static C1W_DDCreate c1w_ddCreate;
++static const GUID c1w_dd7={0x15e65ec0,0x3b9c,0x11d2,{0xb9,0x2f,0x00,0x60,0x97,0x97,0xea,0x5b}};
++static DWORD C1W_VideoDirect(GUID*guid,int cooperative){IDirectDraw7*dd=NULL;DDSCAPS2 caps;DWORD total=0,available=0;HWND win=NULL;HRESULT result;if(!c1w_ddCreate||FAILED(c1w_ddCreate(guid,(void**)&dd,&c1w_dd7,NULL))||!dd)return 0;if(cooperative){win=CreateWindowExA(0,"static","dummy",0,0,0,1,1,NULL,NULL,GetModuleHandleA(NULL),NULL);if(!win||FAILED(dd->lpVtbl->SetCooperativeLevel(dd,win,17))){if(win)DestroyWindow(win);dd->lpVtbl->Release(dd);return 0;}}memset(&caps,0,sizeof(caps));caps.dwCaps=DDSCAPS_VIDEOMEMORY;result=dd->lpVtbl->GetAvailableVidMem(dd,&caps,&total,&available);if(win)DestroyWindow(win);dd->lpVtbl->Release(dd);return FAILED(result)?0:total;}
++typedef struct{DWORD maximum;int cooperative;}C1W_VideoEnum;
++static BOOL WINAPI C1W_EnumVideo(GUID*guid,LPSTR description,LPSTR driver,void*context,HMONITOR monitor){C1W_VideoEnum*state=context;DWORD total;(void)description;(void)driver;if(!state->cooperative&&monitor)return TRUE;total=C1W_VideoDirect(guid,state->cooperative);if(total>state->maximum)state->maximum=total;return TRUE;}
++/* GPU model prefixes and memory capacities are factual reconstruction data. */
++static const struct{const char*prefix;unsigned mb;}c1w_rendererFacts[]={
++{"Radeon 7200",64},
++{"Radeon 7500",64},
++{"Radeon 8500",64},
++{"Radeon 9000",64},
++{"Radeon 9100",64},
++{"Radeon 9200",64},
++{"Radeon 9500",64},
++{"Radeon 9600",128},
++{"Radeon 9700",128},
++{"Radeon 9800",128},
++{"Radeon",32},
++{"GeForce 256",32},
++{"GeForce2 GTS",32},
++{"GeForce2 MX",32},
++{"GeForce2",32},
++{"GeForce3",64},
++{"GeForce4 420 Go",64},
++{"GeForce4 4200 Go",64},
++{"GeForce4 440 Go",64},
++{"GeForce4 460 Go",64},
++{"GeForce4 MX 420",64},
++{"GeForce4 MX 440",64},
++{"GeForce4 MX 460",64},
++{"GeForce4 MX",64},
++{"GeForce4 Ti 4200",64},
++{"GeForce4 Ti 4400",128},
++{"GeForce4 Ti 4600",128},
++{"GeForce4 Ti 4800",128},
++{"GeForce4",64},
++{"GeForce FX 5200",64},
++{"GeForce FX 5600",128},
++{"GeForce FX 5800 Ultra",128},
++{"GeForce FX 5800",128},
++{"GeForce FX 5900 Ultra",128},
++{"GeForce FX 5900",128},
++{"Quadro FX 1000",128},
++{"Quadro FX",128},
++{"Quadro4 500",64},
++{"Quadro4 700",64},
++{"Quadro4 900",64},
++{"Quadro4",64},
++{"Quadro2 Pro",32},
++{"Quadro2 MXR",32},
++{"Quadro2",32},
++{"Quadro DCC",32},
++{"Quadro",32},
++{"Matrox ICD for Parhelia",128}
++};
++static DWORD C1W_RendererBytes(const char*renderer){unsigned i;if(!renderer)return 0;for(i=0;i<sizeof(c1w_rendererFacts)/sizeof(c1w_rendererFacts[0]);i++)if(!_strnicmp(c1w_rendererFacts[i].prefix,renderer,strlen(c1w_rendererFacts[i].prefix)))return c1w_rendererFacts[i].mb<<20;return 0;}
++static DWORD C1W_VideoGL(void){typedef HGLRC(WINAPI*CreateRC)(HDC);typedef BOOL(WINAPI*CurrentRC)(HDC,HGLRC);typedef BOOL(WINAPI*DeleteRC)(HGLRC);typedef const unsigned char*(WINAPI*StringGL)(unsigned);HMODULE lib=NULL;HWND win=NULL;HDC dc=NULL;HGLRC rc=NULL;PIXELFORMATDESCRIPTOR pfd;CreateRC createRC=NULL;CurrentRC currentRC=NULL;DeleteRC deleteRC=NULL;StringGL stringGL=NULL;int format;DWORD result=0;win=CreateWindowExA(0,"static","dummy",0,0,0,1,1,NULL,NULL,GetModuleHandleA(NULL),NULL);if(!win)goto done;dc=GetDC(win);if(!dc)goto done;lib=LoadLibraryA("opengl32.dll");if(!lib)goto done;createRC=(CreateRC)GetProcAddress(lib,"wglCreateContext");currentRC=(CurrentRC)GetProcAddress(lib,"wglMakeCurrent");deleteRC=(DeleteRC)GetProcAddress(lib,"wglDeleteContext");stringGL=(StringGL)GetProcAddress(lib,"glGetString");if(!createRC||!currentRC||!deleteRC||!stringGL)goto done;memset(&pfd,0,sizeof(pfd));pfd.nSize=sizeof(pfd);pfd.nVersion=1;pfd.dwFlags=0x25;format=ChoosePixelFormat(dc,&pfd);if(!format)goto done;if(!DescribePixelFormat(dc,format,sizeof(pfd),&pfd)||!SetPixelFormat(dc,format,&pfd))goto done;rc=createRC(dc);if(!rc||!currentRC(dc,rc))goto done;result=C1W_RendererBytes((const char*)stringGL(0x1f01));
++ done:if(rc){currentRC(NULL,NULL);deleteRC(rc);}if(lib)FreeLibrary(lib);if(dc)ReleaseDC(win,dc);if(win)DestroyWindow(win);return result;}
++static int C1W_Video(void){HMODULE library=LoadLibraryA("ddraw.dll");C1W_DDEnumerate enumerate=NULL;C1W_VideoEnum state;DWORD bytes=0,mb,power;if(library){c1w_ddCreate=(C1W_DDCreate)GetProcAddress(library,"DirectDrawCreateEx");enumerate=(C1W_DDEnumerate)GetProcAddress(library,"DirectDrawEnumerateExA");bytes=C1W_VideoDirect(NULL,0);if(!bytes&&enumerate){state.maximum=0;state.cooperative=0;enumerate(C1W_EnumVideo,&state,0);bytes=state.maximum;}if(!bytes)bytes=C1W_VideoDirect(NULL,1);if(!bytes&&enumerate){state.maximum=0;state.cooperative=1;enumerate(C1W_EnumVideo,&state,0);bytes=state.maximum;}c1w_ddCreate=NULL;FreeLibrary(library);}if(!bytes)bytes=C1W_VideoGL();if(!bytes)return 0;mb=((bytes-1)>>20)+1;power=1;while(power<mb)power<<=1;if(power-mb>32)power>>=1;return(int)power;}
++static int C1W_CaptureRecommendedHardware(void){C1_RecommendedHardware h;c1w_hardwareReady=0;if(!C1W_CPU(&h.cpuMHz)||!C1W_Memory(&h.systemMB))return 0;h.videoMB=C1W_Video();c1w_hardware=h;c1w_hardwareReady=1;return 1;}
++int Sys_C1RecommendedHardware(C1_RecommendedHardware*out){if(!out||!c1w_hardwareReady)return 0;*out=c1w_hardware;return 1;}
++int Sys_C1RecommendedPrompt(int hardwareChanged){return MessageBoxA(NULL,hardwareChanged?"Your hardware configuration has changed. Apply the recommended settings?":"The recommended settings have changed. Apply the new settings?","Call of Duty",MB_YESNO|MB_ICONINFORMATION)==IDYES;}
+diff --git a/src/win32/win_main.c b/src/win32/win_main.c
+index fffeb19348b97d4918c608b955c6987f621ddcd4..27047436b1a77f2f97b9104c05b0e679765f864f 100644
+--- a/src/win32/win_main.c
++++ b/src/win32/win_main.c
+@@ -43,6 +43,7 @@ If you have questions concerning this license or the applicable additional terms
+ #include <tlhelp32.h>
+ #include "../qcommon/cod1_startup_safe_mode.h"
+ #include "win_cod1_startup_owner.inc"
++#include "win_cod1_recommended_hardware.inc"
+ 
+ #define MEM_THRESHOLD 96 * 1024 * 1024
+ 
+@@ -1241,6 +1242,10 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLin
+ 	if ( !C1W_StartupOwnerBegin( lpCmdLine ) ) {
+ 		return 0;
+ 	}
++	if ( !C1W_CaptureRecommendedHardware() ) {
++		C1W_StartupOwnerEnd();
++		return 0;
++	}
+ 
+ 	g_wv.hInstance = hInstance;
+ 	Q_strncpyz( sys_cmdline, lpCmdLine, sizeof( sys_cmdline ) );

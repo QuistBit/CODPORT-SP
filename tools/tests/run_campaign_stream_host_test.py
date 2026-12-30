@@ -1,0 +1,200 @@
+"""Exercise streamed one-shots through GAME dispatch, duration, cancellation and reset."""
+from pathlib import Path
+import argparse
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+
+CHECK = r"""
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <assert.h>
+#include "bg_cod1_script_sound.h"
+#include "bg_cod1_voice_packet.h"
+enum {MAX_GENTITIES=4,CON_CONNECTED=2,C1CP47_F_CAPTIONS=1,
+      FS_READ=0,MAX_STRING_CHARS=1024,CS_COD1_SCRIPT_EFFECTS=33};
+typedef int fileHandle_t;
+typedef struct {uint64_t epoch;unsigned slot,generation;}GscEntityRef;
+typedef struct {uint64_t epoch,sequence;int marker_ready;}GscTestQuakeScene;
+typedef struct {GscEntityRef owner;const char *alias,*notify;int argc,notify_valid,mode_valid,mode;}GscSoundNotifyRequest;
+typedef struct {struct {int connected;}pers;}Client;
+typedef struct {Client*client;int takedamage,health;struct{float currentOrigin[3];}r;}Entity;
+static int gscTestSession=1,gscTestBusy,gscTestCompleted,gscTestStopRequested;
+static Entity g_entities[MAX_GENTITIES];
+static Client client={{CON_CONNECTED}};
+static const uint64_t gscTestId=31;
+static GscTestQuakeScene gscTestQuake={17,48,1};
+static struct {int time;}level;
+static struct {int integer;}g_debugMove;
+static unsigned generation=25,count,stops,native,sent;
+static char error[256],args[C1D_ARGC][32];
+static C1NIdentity stopped[128];
+static C1VPacket packet[256];
+static int GscTestQuakeCurrent(const GscTestQuakeScene*q){return q->epoch==17;}
+static int GscTestQuakeAdmission(const GscTestQuakeScene*q){return q->epoch==17;}
+static int GscTestQuakePlayerCurrent(const GscEntityRef*r){return r->slot==0;}
+static int G_Cod1GscFeature47(int f){return 0;}
+static int G_Cod1EntityCapture(Entity*e,GscEntityRef*r){
+ assert(e==g_entities);*r=(GscEntityRef){17,0,1};return 1;
+}
+static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
+ return r&&r->slot==2&&r->epoch==17&&r->generation==generation;
+}
+static int trap_Argc(void){return C1D_ARGC;}
+static void trap_Argv(int i,char*b,int n){assert(strlen(args[i])<(unsigned)n);strcpy(b,args[i]);}
+static void trap_SendServerCommand(int n,const char*b){
+ char line[C1V_CAPACITY];const char*a[C1V_ARGC];int k=0;
+ assert(!n&&strlen(b)<sizeof(line));strcpy(line,b);
+ for(char*t=strtok(line," ");t;t=strtok(NULL," ")){assert(k<C1V_ARGC);a[k++]=t;}
+ if(!strcmp(a[0],"c1x")){
+  C1DReport r;
+  assert(stops<128&&C1V_ControlDecode(k,a,&r,'x')&&!r.duration);
+  stopped[stops++]=r.identity;
+ }else if(!strcmp(a[0],"c1s")){
+  Cod1SoundPacket p;assert(C1S_Decode(k,a,&p));
+ }else{
+  assert(sent<256&&C1V_DecodePacket(k,a,packet+sent));sent++;
+ }
+}
+static void trap_GetConfigstring(int i,char*b,int n){
+ assert(i==CS_COD1_SCRIPT_EFFECTS&&CQ_EncodeMetadata(b,n,17));
+}
+static void trap_Cvar_VariableStringBuffer(const char*name,char*b,int n){
+ assert(!strcmp(name,"mapname")&&n>8);strcpy(b,"map");
+}
+static int trap_FS_GetFileList(const char*dir,const char*ext,char*b,int n){
+ assert(!strcmp(dir,"soundaliases")&&!strcmp(ext,".csv")&&n>12);strcpy(b,"test.csv");return 1;
+}
+static const char table[]="name,file,channel,type\n"
+ "implicit,fx/one.wav,,streamed\n"
+ "effect,fx/two.wav,auto,streamed\n"
+ "spoken,fx/three.wav,voice,streamed\n"
+ "weapon,fx/four.wav,weapon,loaded\n"
+ "bad,fx/missing.wav,item,streamed\n";
+static int trap_FS_FOpenFile(const char*s,int*f,int mode){
+ assert(mode==FS_READ);
+ if(!strcmp(s,"soundaliases/test.csv")){*f=1;return sizeof(table)-1;}
+ assert(!strncmp(s,"sound/fx/",9));*f=2;return 80;
+}
+static int trap_FS_ReadCount(char*p,int n,int f){
+ assert(f==1&&n==sizeof(table)-1);memcpy(p,table,n);return n;
+}
+static void trap_FS_FCloseFile(int f){assert(f==1||f==2);}
+static void GscTestError(char*b,size_t n,const char*e){assert(n>strlen(e));strcpy(b,e);}
+#define G_Printf(...) ((void)0)
+#define G_DPrintf(...) ((void)0)
+static int deliver(int session,uint64_t id,const GscEntityRef*r,const char*event,int*awakened,char*b,size_t n){
+ assert(session==1&&id==31&&G_Cod1EntitySameAllocation(r)&&!strcmp(event,"finished"));
+ assert(awakened&&!*awakened&&b&&n);
+ *awakened=1;count++;return 1;
+}
+#define gsc_session_sound_notify_native(...) (++native,deliver(__VA_ARGS__))
+#define gsc_session_notify_entity deliver
+#include "gsc_host/g_cod1_script_sound_notify_host.inc"
+static GscSoundOwner*s=gscSoundOwners+2;
+static int frame(int now){
+ level.time=now;error[0]=0;
+ return GscSoundNotifyFlush(now,error,sizeof(error));
+}
+static void report(C1NIdentity id,int kind,int duration){
+ C1DReport value={id,duration};char text[C1D_CAPACITY],*p;int n=0;
+ assert(kind?C1V_ControlEncode(text,sizeof(text),&value,'f'):C1D_Encode(text,sizeof(text),&value));
+ for(p=strtok(text," ");p;p=strtok(NULL," ")){
+  assert(n<C1D_ARGC&&strlen(p)<sizeof(args[0]));strcpy(args[n++],p);
+ }
+ assert(n==C1D_ARGC);
+ if(kind)G_Cod1GscVoiceReply(0);else G_Cod1GscSoundDurationReply(0);
+}
+static GscEntityRef owner={17,2,25};
+static void reset(void){
+ GscSoundNotifyReset();
+ assert(!gscSoundAuto.used&&!s->voiceActive&&!s->pending.pending);
+ gscSoundStreamedSelected=COD1_SS_CAMPAIGN_VOICE_PROFILE;
+ generation=owner.generation=25;level.time=1000;
+ g_entities[0].client=&client;g_entities[2].takedamage=1;g_entities[2].health=80;
+ stops=sent=native=count=0;
+}
+static C1NIdentity play(const char*alias,int mode){
+ int before=sent;
+ if(mode<0)assert(GscSoundInvoke(NULL,&owner,alias,1,error,sizeof(error)));
+ else{
+  GscSoundNotifyRequest r={owner,alias,"finished",mode?3:2,1,1,mode};
+  assert(GscSoundNotifyInvoke(NULL,&r,error,sizeof(error)));
+ }
+ assert(sent==before+1);
+ assert(packet[before].sound.sound.channel==(!strcmp(alias,"spoken")?3:0));
+ C1NIdentity id=C1N_PacketIdentity(&packet[before].sound);
+ assert(id.sequence==gscTestQuake.sequence&&id.generation==generation&&id.epoch==17);
+ return id;
+}
+int main(void){
+ const char*fx[]={"implicit","effect","spoken"};
+ for(int a=0;a<3;a++)for(int b=0;b<3;b++){
+  reset();
+  C1NIdentity id=play(fx[a],1),ac=play(fx[b],-1);
+  assert(!stops&&s->pending.identity.sequence==id.sequence);
+  report(ac,0,350);report(ac,1,0);assert(!s->voiceFailed&&s->pending.duration==-1);
+  report(id,0,808);report(id,1,808);
+  assert(!gscSoundAuto.used&&frame(1807)&&!count&&frame(1808)&&count==1);
+  assert(frame(5000)&&count==1&&!native);
+ }
+ puts("PASS 9 pending/optional stream pairs with independent deadlines and failed optional starts");
+ for(int a=0;a<3;a++)for(int b=0;b<3;b++)
+ for(int x=0;x<2;x++)for(int y=0;y<2;y++){
+  reset();
+  C1NIdentity old=play(fx[a],x),next=play(fx[b],y);
+  assert(count==1&&native==1&&s->pending.pending==(x&&y));
+  report(old,0,70);report(old,1,0);
+  if(s->voiceFailed)fprintf(stderr,"previous=%s next=%s flags=%d/%d\n",fx[a],fx[b],x,y);
+  assert(!s->voiceFailed);
+  report(next,0,630);report(next,1,630);
+  assert(frame(1629)&&count==1&&frame(1630)&&count==1+(x&&y));
+  assert(frame(5000)&&count==1+(x&&y)&&!gscSoundAuto.used);
+ }
+ puts("PASS 36 replacement combinations, synchronous waiter delivery and late old failures");
+ reset();
+ C1NIdentity voice=play("spoken",-1),ad=play("implicit",1),ac=play("effect",-1);
+ assert(GscSoundInvoke(NULL,&owner,"weapon",1,error,sizeof(error)));
+ assert(!stops&&s->voiceActive&&gscSoundAuto.used==2);
+ report(ad,0,400);report(ac,1,100);report(ad,1,400);
+ assert(!gscSoundAuto.used&&s->voiceActive&&frame(1400)&&count==1);
+ report(voice,1,550);assert(!s->voiceActive);
+ reset();ad=play("implicit",1);report(ad,1,0);
+ assert(!frame(2000)&&!count&&*error&&!s->pending.pending&&!gscSoundAuto.used);
+ reset();voice=play("spoken",-1);ad=play("effect",1);report(ad,0,0);
+ assert(!frame(5000)&&!count&&*error&&stops==1&&stopped[0].sequence==ad.sequence&&s->voiceActive);
+ reset();ad=play("implicit",1);ac=play("effect",-1);generation++;
+ assert(frame(1100)&&stops==2&&!gscSoundAuto.used&&!s->pending.pending);
+ owner.generation=generation;voice=play("effect",1);
+ report(ad,1,0);report(ac,0,55);
+ assert(s->pending.pending&&!s->voiceFailed&&s->pending.duration==-1);
+ report(voice,0,800);assert(frame(1900)&&count==1);
+ g_entities[2].health=0;assert(frame(2000)&&stops==3&&stopped[2].sequence==voice.sequence);
+ reset();
+ assert(!GscSoundInvoke(NULL,&owner,"bad",1,error,sizeof(error))&&strstr(error,"alias=bad")&&!sent);
+ play("spoken",-1);play("effect",1);play("implicit",-1);
+ GscSoundNotifyReset();assert(stops==3&&!gscSoundAuto.used);
+ puts("PASS concurrent loaded effect, refusal, pairwise stop, death, reuse, alias diagnostics and reset");
+ return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)
+        (path / "stream.c").write_text(CHECK, encoding="utf-8")
+        flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
+        subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/fp:precise", *flags,
+                        "/I" + str(GAME), "/I" + str(ROOT / "src/game"), "/I" + str(ROOT / "src/qcommon"),
+                        "stream.c", "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "stream.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

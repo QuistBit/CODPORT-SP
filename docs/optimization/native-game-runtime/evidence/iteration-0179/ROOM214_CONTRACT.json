@@ -1,0 +1,229 @@
+{
+  "iteration": 179,
+  "experiment": "E0181",
+  "research_only": true,
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_CGAME_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+  "original_MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+  "ranges": [
+    {
+      "name": "lookup",
+      "start": "0x445110",
+      "end_exclusive": "0x445183",
+      "bytes": 115,
+      "sha256": "e0cf777c9fecbba47ff44864251b6f2e8acc4643fb5a491729079f871f865523"
+    },
+    {
+      "name": "setter",
+      "start": "0x445190",
+      "end_exclusive": "0x4452d4",
+      "bytes": 324,
+      "sha256": "e14a8823b9fe59deb1f02995c56dd1fe7f78bbca1601216cbe2d14dea571d74c"
+    },
+    {
+      "name": "wet_frame",
+      "start": "0x4452e0",
+      "end_exclusive": "0x44551f",
+      "bytes": 575,
+      "sha256": "79157b20a7267acaebbf429eaa3513ec7f77e304ae5b3db7da52bf3df0ef4904"
+    },
+    {
+      "name": "relocated_enclosing_region",
+      "start": "0x445110",
+      "end_exclusive": "0x44551f",
+      "bytes": 1039,
+      "sha256": "9a2c24da4be8262c34164715893f87d7711b512ff82272b16073c773a292a819"
+    },
+    {
+      "name": "CG214_dispatch",
+      "start": "0x4022f5",
+      "end_exclusive": "0x40230d",
+      "bytes": 24,
+      "sha256": "e7e4f3502185d16351c0be99fe7e93f699125c88362562ff4e4daef03928aaa5"
+    },
+    {
+      "name": "wet_call_phase",
+      "start": "0x44582b",
+      "end_exclusive": "0x445898",
+      "bytes": 109,
+      "sha256": "d51fc76570e2b62b3f889a5c3280dd35ed63c56034885be78259bd3aa799cd20"
+    }
+  ],
+  "dispatch": {
+    "original_syscall": 214,
+    "table_slot": "0x404168",
+    "case": "0x4022f5",
+    "handler": "0x445190",
+    "payload": [
+      "name pointer in args[1]",
+      "float wet bits in args[2]",
+      "signed fade milliseconds in args[3]"
+    ],
+    "handler_call": "EAX=name, stack wet/duration"
+  },
+  "CG": {
+    "worker": "0x30021960",
+    "call": "0x30021b1e",
+    "neutral": "generic",
+    "duration": 0,
+    "projection": "positive stored factor: original resource room token and float(factor*wet); otherwise generic/0. Sound disabled follows neutral. Positive factor with wet0 still requests original room.",
+    "cases": 4752,
+    "control_words": 12,
+    "digest": "f6c3ad3dfac448e3"
+  },
+  "ENGINE": {
+    "lookup": {
+      "entries": 26,
+      "first_character": "0..9 selects atoi-prefix numeric path, range0..25; otherwise name table; invalid emits27observer print calls and returns0",
+      "examples": {
+        "22x": 22,
+        "26": 0,
+        "leading_space_22": 0
+      },
+      "CRT": "host atoi/_stricmp observer leaves; original CRT locale/overflow implementation not executed"
+    },
+    "controller": {
+      "room": "0x8d4508",
+      "current": "0x8d450c",
+      "target": "0x8d4510",
+      "slope": "0x8d4514",
+      "setter": "preserve current, set target, slope=(target-current)/max(signed duration,1)",
+      "step": "store float current+signed raw delta*slope, then compare the STORED float against target; inclusive crossing/equality clamps and clears slope; entry slope0 skips all provider/status/stream work; reaching target still performs the final provider pass",
+      "distinction": "Not original ten-class strict extended comparison or duration0 policy; do not modify C1CM to match wet."
+    },
+    "override": {
+      "manager_mode": "0x14f47f0",
+      "map_enabled": "0x14f47e0",
+      "underwater_flag": "0x13f9e00",
+      "policy": "With manager mode true, only exact literal lowercase underwater including NUL activates override and programs both room APIs. Any other spelling/token releases a prior override and restores admitted native3D effects levels to1, then returns without changing wet controller or 2D/stream levels.",
+      "scope": "Mode is distinct from map geometry enable; static initialization loads EaxMan.dll/creates manager, failure/unload clears mode. Complete provider initialization not executed."
+    },
+    "phase": {
+      "class_call": "0x44582c before pause skip",
+      "pause_branch": "0x44583b->0x44588f",
+      "wet_call": "0x44587e after pause skip",
+      "delta": "same original ESI signed raw sound delta; not a new timer, timescale or resume catch-up delta",
+      "proof": "static data flow; full S_Update not executed"
+    },
+    "routes": {
+      "room_APIs": [
+        "_AIL_set_digital_master_room_type@8",
+        "_AIL_set_3D_room_type@8"
+      ],
+      "native3D": "original indices0..count3D-1, effects level wet; row flag nonzero OR status!=2",
+      "native2D": "indices45..45+count2D-1, dry1/wet; row flag nonzero OR status!=2",
+      "streams": "indices32..32+countStreams-1; null handle skipped, row flag0/status2 closes and clears handle; otherwise dry1/wet",
+      "zero_slope": "entry slope0 skips all three scans/provider updates/stream close; a step that reaches target still applies the final levels"
+    },
+    "cases": 3605,
+    "control_words": 12,
+    "digest": "71b10eb1d3faa2e4",
+    "absolute_fixups": 76,
+    "external_call_fixups": 4
+  },
+  "imports": [
+    {
+      "slot": "0x533338",
+      "dll": "mss32.dll",
+      "lookup": "0x2111a860",
+      "bound_target": "0x2111a860",
+      "name": "_AIL_close_stream@4"
+    },
+    {
+      "slot": "0x533348",
+      "dll": "mss32.dll",
+      "lookup": "0x211150a0",
+      "bound_target": "0x211150a0",
+      "name": "_AIL_set_sample_reverb_levels@12"
+    },
+    {
+      "slot": "0x533350",
+      "dll": "mss32.dll",
+      "lookup": "0x2111f3b0",
+      "bound_target": "0x2111f3b0",
+      "name": "_AIL_3D_sample_status@4"
+    },
+    {
+      "slot": "0x533364",
+      "dll": "mss32.dll",
+      "lookup": "0x2111fd40",
+      "bound_target": "0x2111fd40",
+      "name": "_AIL_set_3D_room_type@8"
+    },
+    {
+      "slot": "0x5333ac",
+      "dll": "mss32.dll",
+      "lookup": "0x211152a0",
+      "bound_target": "0x211152a0",
+      "name": "_AIL_sample_status@4"
+    },
+    {
+      "slot": "0x5333bc",
+      "dll": "mss32.dll",
+      "lookup": "0x2111b2f0",
+      "bound_target": "0x2111b2f0",
+      "name": "_AIL_stream_status@4"
+    },
+    {
+      "slot": "0x533434",
+      "dll": "mss32.dll",
+      "lookup": "0x2111ac60",
+      "bound_target": "0x2111ac60",
+      "name": "_AIL_set_stream_reverb_levels@12"
+    },
+    {
+      "slot": "0x533448",
+      "dll": "mss32.dll",
+      "lookup": "0x2111ed00",
+      "bound_target": "0x2111ed00",
+      "name": "_AIL_set_3D_sample_effects_level@8"
+    },
+    {
+      "slot": "0x533450",
+      "dll": "mss32.dll",
+      "lookup": "0x21115930",
+      "bound_target": "0x21115930",
+      "name": "_AIL_set_digital_master_room_type@8"
+    }
+  ],
+  "downstream": {
+    "qualification": "static only; not executed Miles DSP",
+    "MSS_native3D_wet": "sample wrapper -> provider callback table+0xc8; forwards provider sample and float bits, no wet-to-gain law proven",
+    "MSS_native3D_room": "provider callback table+0xac receives room ID",
+    "digital_master_room": "MSS uses a separate16B-per-room software reverb parameter table and further setters",
+    "remaining": "Actual selected 3D provider wet/room to EAX property law and software2D/stream DSP are not proven by these top-level import observers."
+  },
+  "port_sources": [
+    {
+      "path": "src/client/snd_al_lab.cpp",
+      "sha256": "103e70335c163ed06a15d6a1407071b430c2b6c7d35c565548c893c3d54ffb16"
+    },
+    {
+      "path": "src/client/snd_cod1_native_class.inc",
+      "sha256": "7fc7d29cbf5c20b74efa64d562be2bb83bc25c8ad369e468c0bb81178bb52aff"
+    },
+    {
+      "path": "src/client/snd_cod1_native_clock.inc",
+      "sha256": "cd6ea16105e2aacba0f93471e606d9f9571bdc9d586aebf0a4c8e08f0012c13a"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "8921abbb8a4ff173dfa71c17ccf8bb4f8120af1d86d50408d6620726070b8ea7"
+    },
+    {
+      "path": "src/cgame/cg_cod1_shock_sound.inc",
+      "sha256": "5b888c67ecba6eb6795e30eb19c2ab6808b1b65ef9bd1d65e78c8ee3a9cde2c0"
+    },
+    {
+      "path": "src/game/bg_cod1_shock_resource.h",
+      "sha256": "f39cd540a717fc50395e4e182214c2d28b9eabbeba2d85b37ebcb5477e73027f"
+    }
+  ],
+  "proposal_unchanged": true,
+  "review_candidate_src_tree": "9ede726bd479ad13dfa3db2240420b6afb6aae21",
+  "limits": [
+    "Original ENGINE region has only address operands/external call displacements relocated; CRT/printf, drivers, status/voice rows and Miles imports are authored leaves. No original CRT locale/overflow/provider DSP/PCM or full update/game execution.",
+    "Original CG worker executes unmodified with authored resources/syscall observers. Other213/190/192/193calls are recognized/count-observed only; ten-class vectors/constructor/source authority were not requalified.",
+    "No production/proposal/API/ABI/activation/user archive change. No ASan/UBSan claim for original ASM/DLL; own plain observer fixtures compiled/run. No performance or campaign acceptance."
+  ]
+}

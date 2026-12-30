@@ -1,0 +1,14 @@
+{
+  "1": "!a->scriptedController.entered",
+  "2": "!a->scriptedController.initTask",
+  "3": "a->scriptedController.actorSerial!=l->serial",
+  "4": "a->scriptedController.invalid",
+  "5": "a->scriptedController.runtime!=q->runtime_identity",
+  "6": "a->scriptedController.catalog!=q->catalog_identity",
+  "7": "!ActorControllerFreshDomain(a)",
+  "8": "a->nativeData.entity.nativeEntityFlags&0x10000u",
+  "9": "!ActorCriticalReady(l)",
+  "10": "f->gameFrame!=level.framenum",
+  "11": "f->nextNote",
+  "12": "f->identity!=o->treeOwnerIdentity"
+}

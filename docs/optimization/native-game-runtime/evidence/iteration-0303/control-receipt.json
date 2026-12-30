@@ -1,0 +1,1808 @@
+{
+  "status": "PASS",
+  "source_commit": "f5887eaea3ae758b0c16db3ead37baceed7fbcb6",
+  "source_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "control_phase": "af5fd4f7706bbf0dc949d52e4fdb38ff752ae20b",
+  "asan": false,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DQUERY_CONTEXT_CANDIDATE=0",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+        "/DCOD1_TOWER_GREETING",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0303\\query_provider_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4\\final-dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4\\actor-eye-face.exe",
+        "/DLP_PROPOSED=1",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4",
+      "exit_code": 0,
+      "wall_seconds": 4.71855999995023,
+      "user_cpu_seconds": 11.609375,
+      "kernel_cpu_seconds": 0.34375,
+      "cpu_seconds": 11.953125,
+      "peak_working_set_bytes": 62521344,
+      "peak_pagefile_bytes": 62210048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4\\actor-eye-face.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-6j_o28g0",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4",
+      "exit_code": 0,
+      "wall_seconds": 0.423102900153026,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 0.359375,
+      "peak_working_set_bytes": 32497664,
+      "peak_pagefile_bytes": 30400512,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4\\run.stderr.log"
+    }
+  ],
+  "resource_inputs": [
+    {
+      "suite": "actor-eye-face",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "status": "completed",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-6j_o28g0",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0303\\control-v4",
+      "commercial_bytes_in_build_directory": false,
+      "temporary_assets_removed": true,
+      "helper_sha256": "a935ed5f40450370feee836ac1927b0c64d72fb89be65ecc7e3137623a9afdd4",
+      "extract_runner_sha256": "58a4937d2ee374cb01d92bf3aa7a29eec4b5141d6faa1f46c6e4a8b0bdda5878",
+      "resources": [
+        {
+          "file": "0.model",
+          "path": "xmodel/character_foley",
+          "archive": "pak0.pk3",
+          "sha256": "dee958f4a1c218d66e3d4156f78182484df50bc65af7a9978d29f17bbe3e3c70",
+          "bytes": 1049,
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "file": "1.model",
+          "path": "xmodel/head_foley",
+          "archive": "pak0.pk3",
+          "sha256": "0e40c53648525a5cace5992d4b503b799c23eef48b4e59d8a808342d5932652d",
+          "bytes": 222,
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "file": "2.model",
+          "path": "xmodel/gear_US_helmet_scrim",
+          "archive": "pak0.pk3",
+          "sha256": "db8f00a4578f2b0107a834e10295779e757659def5964bbcbdff3e56d0b96659",
+          "bytes": 112,
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "file": "3.model",
+          "path": "xmodel/gear_US_Foley",
+          "archive": "pak0.pk3",
+          "sha256": "9e5e9e273c3dbe247c017e9669f02b17e6b4671e3c930fce5d336846bf79b427",
+          "bytes": 262,
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "file": "0.parts",
+          "path": "xmodelparts/Foley1",
+          "archive": "pak0.pk3",
+          "sha256": "abbb94cd23585e2899ed19c69789ed792a553c7e2444176eb3f9d6474dcb2487",
+          "bytes": 4342,
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "file": "1.parts",
+          "path": "xmodelparts/FoleyHead1",
+          "archive": "pak0.pk3",
+          "sha256": "bc5fc9e45151d53ea135e7355163cac4548489dcd2c04576aa93279e8c285012",
+          "bytes": 1287,
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "file": "2.parts",
+          "path": "xmodelparts/gear_US_helmet1",
+          "archive": "pak0.pk3",
+          "sha256": "fbbeae32b932e03d0936f31c2f16a5991f2d7ef68039008f5b69b41d23ac4c36",
+          "bytes": 42,
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "file": "3.parts",
+          "path": "xmodelparts/gear_US_Foley1",
+          "archive": "pak0.pk3",
+          "sha256": "b4130fffb4a94aba105afe904e479b717e73114aa0aacf0df21f03a35c59053e",
+          "bytes": 337,
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/casualcornerA_left_lookleft",
+          "file": "20.clip",
+          "bytes": 134,
+          "sha256": "b9d92bed7dfe62e2336cebf6c9c511ef622890e6541063203f957617d174d6a6",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerA_left_lookright",
+          "file": "38.clip",
+          "bytes": 134,
+          "sha256": "0bf55da5966c990b575f4eaf36c857dd828542fe5a216a6c7b51db8f91c584ae",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerA_right_lookleft",
+          "file": "22.clip",
+          "bytes": 134,
+          "sha256": "d144fa33ba181bfa60d6b13dbe8570a4692377c133d1d44a07dab47467881d2a",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerA_right_lookright",
+          "file": "40.clip",
+          "bytes": 134,
+          "sha256": "34b0d19f19d1002d5f94b624fbb1ba170cf3d9404442bdbdb87b1152a8259cd4",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerB_left_lookleft",
+          "file": "21.clip",
+          "bytes": 134,
+          "sha256": "a99632e2cb09d0f317259a042e645bfe3810e3925b4d916d8ec2bd0265a9027a",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerB_left_lookright",
+          "file": "39.clip",
+          "bytes": 134,
+          "sha256": "f3b4fe047af2491131eb39593e5f56216e89acbdb78e42ddb233516c725c6f4c",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerB_right_lookleft",
+          "file": "23.clip",
+          "bytes": 134,
+          "sha256": "3d16f847aabecfe22db5704bb1be379728ba08ff4438573d881bddda3b7e5066",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerB_right_lookright",
+          "file": "41.clip",
+          "bytes": 134,
+          "sha256": "2fd5dec094b45a412c9e26689dd489d28cf21ca568af4654de0582684c31801b",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchA_left_lookleft",
+          "file": "24.clip",
+          "bytes": 134,
+          "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchA_left_lookright",
+          "file": "42.clip",
+          "bytes": 134,
+          "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchA_right_lookleft",
+          "file": "26.clip",
+          "bytes": 134,
+          "sha256": "6dd372769033a5f92f2b21dde06d363418a2c49f9f8e882f4e169131006453a2",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchA_right_lookright",
+          "file": "44.clip",
+          "bytes": 134,
+          "sha256": "db59eaa654ee733885de21efc102849ee31ba08fc6cf4f4345acff9026ed2ad5",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchB_left_lookleft",
+          "file": "25.clip",
+          "bytes": 134,
+          "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchB_left_lookright",
+          "file": "43.clip",
+          "bytes": 134,
+          "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchB_right_lookleft",
+          "file": "27.clip",
+          "bytes": 134,
+          "sha256": "77a935e63b352bb2b668507c37b981a03cbcf93e68b585d976a2e8207641cb14",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchB_right_lookright",
+          "file": "45.clip",
+          "bytes": 134,
+          "sha256": "95fae65508a2cf7e98a2711c48b590a2759913cd69f7da18f822023581c43676",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/cornerA_stand_left_lookleft",
+          "file": "19.clip",
+          "bytes": 134,
+          "sha256": "3c4e400d2d4cde78826c9f43cf23ddefa59b8da544b2399108e2393097ed2130",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/cornerA_stand_left_lookright",
+          "file": "37.clip",
+          "bytes": 134,
+          "sha256": "1e695fa20ab803b76b580dcfff80e943a9657f8b6c548845cc7ce2c74b391bde",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_aim_aim_left_60",
+          "file": "16.clip",
+          "bytes": 92,
+          "sha256": "dbd710c72059fbbf23d2938e836fe03d0102482a4850afd4255983360f0454c7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_aim_aim_right_60",
+          "file": "34.clip",
+          "bytes": 92,
+          "sha256": "1636c6a9f38b1f21c194d5b24474f61158490a5e9699a9804095b03e8a8b3d8f",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_aim_look_left_90",
+          "file": "15.clip",
+          "bytes": 54,
+          "sha256": "05b41b52100c79d49004043dcb8765253889e87e4748b2cddd52a8345693c417",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_aim_look_right_90",
+          "file": "33.clip",
+          "bytes": 54,
+          "sha256": "5b79b2e03d136cc09360f7bf75998424fbcc47d7e0e495f258d50089a853aecd",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_alerta_look_left_90",
+          "file": "17.clip",
+          "bytes": 134,
+          "sha256": "38ab4a2f9a024e53fe76374b7f8273ead1d6c9c7aadad75d53fe0eedc3efb3e0",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_alerta_look_right_90",
+          "file": "35.clip",
+          "bytes": 134,
+          "sha256": "de4db893c747dbcca91c2886d54357d79b9c546ddfdb11d1f159ed1e13727ca9",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_alertb_look_left_90",
+          "file": "18.clip",
+          "bytes": 134,
+          "sha256": "d79674610e224839fac204842467c13a89d99c79cba3e79336e1326c04c2cd44",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_alertb_look_right_90",
+          "file": "36.clip",
+          "bytes": 134,
+          "sha256": "b5ef7691edaae5742158799dbdd4d006973d6a81ecd0b4da4dfdc7e7a6a6581a",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/eyes_lookdown_30",
+          "file": "7.clip",
+          "bytes": 176,
+          "sha256": "4339fd26cabe6db5d104da41f95826b872265f23bb2a8eeba06825eab90cb2a3",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/eyes_lookleft_30",
+          "file": "9.clip",
+          "bytes": 176,
+          "sha256": "77a7187bb0e3406483276b7aea1831b1cae60fdd91333e7becda4eb1bd366e2f",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/eyes_lookright_30",
+          "file": "10.clip",
+          "bytes": 176,
+          "sha256": "3995f9d832c65310bd39a786ae5476828a255304fad18843b881f202a77d02a9",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/eyes_lookup_30",
+          "file": "8.clip",
+          "bytes": 176,
+          "sha256": "0cad6ab410c3dbf0fd32bc8b1b7a980a88a8f2b71b1bea03fae1485679c7a557",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Sniper60_lookleft_fullbody",
+          "file": "28.clip",
+          "bytes": 1322,
+          "sha256": "2924e77c160978f0fdc052f841192d8c8a00b0d4b20c22b00b65fb71504790fc",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Sniper60_lookright_fullbody",
+          "file": "46.clip",
+          "bytes": 1322,
+          "sha256": "0f6581e26efa361f6787767e5da51f88fde6115bddd6d18ba68e9674905e9172",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_aim_aim_left_60",
+          "file": "12.clip",
+          "bytes": 92,
+          "sha256": "0531d1de9d371299bf130ed66828f4493ce761d02926bbdcd0b4fb624396b729",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_aim_aim_right_60",
+          "file": "30.clip",
+          "bytes": 92,
+          "sha256": "7932ab4cfa72a50595522948284bf0d2e2168d563cf57bc54299e3625d5f3be7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_aim_look_left_90",
+          "file": "11.clip",
+          "bytes": 54,
+          "sha256": "b62f4e9c5541b648c05d02f5fad19dd6ae3b90aebebab80abb5f6bb74d2041ff",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_aim_look_right_90",
+          "file": "29.clip",
+          "bytes": 54,
+          "sha256": "a11feb3e8d59e01f819c0e1809832ecfe695ce1bcff6bbb469f50a6f484a2481",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alerta_shuffle_forward",
+          "file": "5.clip",
+          "bytes": 3815,
+          "sha256": "72e5e050b8c6455725ef7bde9abf7e5f61d1610cd6f8f719e21e28783a4a450f",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alertB_look_left_90",
+          "file": "14.clip",
+          "bytes": 1375,
+          "sha256": "bc4f947102dc45be36f70330d97a734002bd5e4b0d90dc566bc0a81caaede2e9",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alertB_look_right_90",
+          "file": "32.clip",
+          "bytes": 1375,
+          "sha256": "419b2b25db0e633123f22815c28021e5dde0de9bf0f3f808cb9c7dd042b6dfe8",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alertb_shuffle_forward",
+          "file": "6.clip",
+          "bytes": 4058,
+          "sha256": "20cd3a4e0f81a077b503b6bb9de8403aa238d6a0dd30e4eafa9eaee30a826959",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alert_look_left_90",
+          "file": "13.clip",
+          "bytes": 134,
+          "sha256": "d14d8dfe4707b737bbc90485597815660efcd450b5763d64147f2af8be7c7ff5",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alert_look_right_90",
+          "file": "31.clip",
+          "bytes": 134,
+          "sha256": "5a953ba6d57f0d3ea803a981423e966f32728cfea6ef49b5ed7ef94731199ce8",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ],
+      "receipt_sources": [
+        {
+          "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0008\\original-resources.json",
+          "sha256": "f6c0126a6f0c926d8e04bb9f25102190ee5881b2e88a859468e5e2ede02c78a4"
+        },
+        {
+          "path": "docs\\optimization\\evidence\\native-actor-runtime\\stage-2b\\paired\\cost\\replay.json",
+          "sha256": "ad188748fc529864847d97c9ad2ff2c3eb6b8e46e5867350f06f43016075017e"
+        },
+        {
+          "path": "docs\\optimization\\evidence\\native-actor-runtime\\stage-2b\\paired\\cost\\active-witness.bin.gz",
+          "sha256": "ab86b0cf839ed5dd057a602e4af25be524d38a84f1111e1e56b4d4350dfb51de"
+        }
+      ],
+      "witness": {
+        "tick": 25000,
+        "slot": 199,
+        "generation": 228,
+        "tag": "TAG_EYE",
+        "bone": 77,
+        "bones": 104
+      },
+      "witness_sha256": "c45e57db047ed23cfa0e763431e4284db0ea2f96d2f22a4efedb8f5e3a3d2b9a",
+      "witness_bytes": 26092,
+      "base_resource_suite": "actor-face-resource",
+      "composite_helper_sha256": "d27ce0b203b286a68f1ea45c96776c41d67d90b38f53c86d12633022131a28fe",
+      "archive_pin": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0009/input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "clip_name_sources": [
+        {
+          "path": "src/qcommon/cod1_actor_unmounted_tree14_defs.h",
+          "sha256": "e45e248a39466744db492628132271af02716ae5fb3f6185d2556de728d7a2ba"
+        },
+        {
+          "path": "src/qcommon/cod1_actor_face_unmounted14_defs.h",
+          "sha256": "d1353cdedf830f6da224a471c227dbce05ec034dbf332332b61b4188425deea0"
+        }
+      ],
+      "clip_file_order": "five C1AFU face clips, then 42 C1AUT base clips",
+      "model_archive_pins": [
+        {
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ],
+      "original_resource_count": 56
+    }
+  ],
+  "actual_functions": [
+    {
+      "source": "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+      "signature": "int G_Cod1GscActorReadPhase(",
+      "normalized_sha256": "93abe131498c4e577ac7b5d128e463e627d214c386b5ae3fc5bde2a848d4f8e9",
+      "fragment": "query_context_actual.inc",
+      "ref": "af5fd4f7706bbf0dc949d52e4fdb38ff752ae20b"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookNodeCommandProposal(",
+      "normalized_sha256": "851d38be327b5ecdd1c5c56c1b0701421b3581b8ba86efa235628c97d21cd6ad",
+      "fragment": "look_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookCommandPreservesNamed(",
+      "normalized_sha256": "d354ed48b788b9da4f86ce3443aa9a0f9203dce7ce00e9fd6e73650e7ec8c009",
+      "fragment": "look_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+      "signature": "static int ActorGenericTransactionCore(",
+      "normalized_sha256": "f0cac3ea9458fc5dcf4c78845551e99e2fdf8f43d907aefdcaae3fe1162dbe6b",
+      "fragment": "setanim_ActorGenericTransactionCore.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static int ActorFaceClockSelected(",
+      "normalized_sha256": "a2c12209e51feeaa62fc286579ac6dbfd85aef88048d107336258ef8148c98b0",
+      "fragment": "eye_face_frame.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+      "signature": "static int ActorScriptedClockSelected(",
+      "normalized_sha256": "4727050afd93fb100b919515b1896f179075dc5da3d30b7805350ec3eb4bd7b8",
+      "fragment": "eye_face_frame.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+      "signature": "static int ActorFaceReady(",
+      "normalized_sha256": "f0eb79fab689133f2dc2926f2af7a61b666a4398b2d20b85876657a70dfcc679",
+      "fragment": "eye_face_bank.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+      "signature": "static int ActorFaceSamplerBank(",
+      "normalized_sha256": "2a99ca3515185ad2edd224fc6ba51805c27a26b88929f12badd1c4d0c1eb2977",
+      "fragment": "eye_face_bank.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+      "signature": "static int ActorGenericReadOwnerCurrent(",
+      "normalized_sha256": "eb2dbc825304f0bbbff2937ebc84aab6b260769b83d22cd20227ae4a71680653",
+      "fragment": "eye_face_generic.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+      "signature": "int G_Cod1ActorGenericPresent(",
+      "normalized_sha256": "8ffe52415fccb8a0b9005866efb617538c81f69c6298a8f59283707828da646c",
+      "fragment": "eye_face_generic.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+      "signature": "int G_Cod1ActorFaceUnmountedSample(",
+      "normalized_sha256": "eeb7f4f53697e10cae7c9c329a58c2b47fd39e1c493e507733f7e7eb832c54b5",
+      "fragment": "eye_face_sample.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorFaceTagFence(",
+      "normalized_sha256": "5dd8b0df68ee449c403806d5ad519397ac0d8cc00d8ce210d318b9ec86babe4c",
+      "fragment": "eye_face_fence.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorFaceTagResourcePrivate(",
+      "normalized_sha256": "50de3006f1ee1676c0c5ad0d03b0255f115dfd6349d0c68ecc1d33532caf1c1b",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorFaceTagPrivate(",
+      "normalized_sha256": "46d84c25a05c0eedf107ada462fa870d3a9339fbf484bc37844875c3ba4a2d7c",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static void ActorFaceTagReset(",
+      "normalized_sha256": "514cb4942d927bc0f0d96720440745657582bce42929f75ff03b222d8db5f87b",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorFaceTagUninterrupted(",
+      "normalized_sha256": "b0ac666f33d0f3ae476c43e19c030d6109e847f40ce5fbb26c7c77610f696398",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorJumperSourceTagSelected(",
+      "normalized_sha256": "773aba5fedabb5d08de13d9717c44948c762fadf4df54e3ff77c3d1d683fc572",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorFaceTagJumperCurrent(",
+      "normalized_sha256": "a93001386f6c3b13fa1668436d78f42370da5918dafa8d83883278204bd67f1c",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorFaceTagCurrent(",
+      "normalized_sha256": "2bb4ab9effa5b4dfa6800f0040fe41a395cd0939b7565bf2976e908b1a43b4bf",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static void *ActorFaceTagRead(",
+      "normalized_sha256": "d6451efb5393c9561b10b55ae88f057c62977d83626ba86abe288e169c2514d0",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static C1FActorTagResource *ActorFaceTagResource(",
+      "normalized_sha256": "7a0ee033c05bd373b4205a16b0d284cafa12e958ef6f02cfd60d61bca6d1a4a1",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static const c1ast14Bank_t *ActorFaceTagBank(",
+      "normalized_sha256": "1a58e91317838bdb7db35b5341028a110c4b042a3f315e7e3fa8d3abf295e2eb",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorFaceQueryBones(",
+      "normalized_sha256": "4ad9da9744af02782ebdf9a218bfb34d2f0dbe546812d622e87133469fcb278a",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "int G_Cod1ActorFaceTagMatrix(",
+      "normalized_sha256": "c482f5e2edc1755d35ca2a3e3c4081793916687fdd6094ba0543df31ffe16d1b",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "int G_Cod1ActorFaceTagWorld(",
+      "normalized_sha256": "19dba977de8c320e3d0fa19b842229ebc63ff95216a4d2944566d3f2e7e75e81",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookScope(",
+      "normalized_sha256": "2c5fc83015194cba4a13d2cea05cdf0959b49d0e60a0bab5d5855c01a21798f4",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookFence(",
+      "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookPreparePose(",
+      "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookPrepareQuery(",
+      "normalized_sha256": "071dc9b36c4c41c808909db6aa9a1c40d26162aab50ed664f4017bc5cdecfb2d",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookTagWorld(",
+      "normalized_sha256": "028c2b1643dd116bd67e0ab6b1296556e7809e230b8560ca6147f943829fe6b7",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookTagMatrix(",
+      "normalized_sha256": "243e23c8aa23cd236cb14594a63428a1f8696320f7854ac40bbf11b57cfca22c",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorLookBegin(",
+      "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorEyeSnapshots(",
+      "normalized_sha256": "110338253c62c80d07ee1f6230257f131e6ebea72e274528935e9f3dd87129ec",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorEyeMatrixOrigin(",
+      "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "signature": "static int ActorEyeInvoke(",
+      "normalized_sha256": "4c6abeddfa287a1510a5f39079d759e430c262b0cff281c8cbc0d70d0afe94cf",
+      "fragment": "eye_face_eye.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+      "signature": "static int ActorFaceUnmountedSampleRead(",
+      "normalized_sha256": "d6b32f4fa8dfcc588b5857387fbb33e48ebfcd4b2e6336eed89e15404f6ff1cb",
+      "fragment": "eye_face_sample.inc"
+    },
+    {
+      "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "signature": "static int ActorFaceTagMatrixRead(",
+      "normalized_sha256": "138fc99e6e3ff470f85b8055455e8d55af8acb93bee736416f3cd15479ef78d1",
+      "fragment": "eye_face_face_functions.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorLocomotionActive(",
+      "normalized_sha256": "75ce0a079f2b7d66e7e2dce1639906620ed53e226b16706e5d1a037d24fc5fe2",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorRestActive(",
+      "normalized_sha256": "be407baccda737a1d46e24a21bbc8ec830115c9c8d98747b22bf056d0f3c418e",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorTraverseActive(",
+      "normalized_sha256": "49d194de36ee49427c474894a04d2be21a7d02d14bb7643a50f6e216918e37d5",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorMovementActive(",
+      "normalized_sha256": "0276d28dac795c8133292b8d07bf887fab36bb1b4695d1f084b67f597ea97699",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorProneTreeActive(",
+      "normalized_sha256": "65858dfa8d266f347c902917112432af35fd40a8a5704185e7c5c08b6d42c8ff",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorAimActive(",
+      "normalized_sha256": "5bdcb15c8df4c0b96d7e03bee518939191dd4fa6b81223bc1752dcbc0a6e5462",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorAimFaceActive(",
+      "normalized_sha256": "1264527ef8ac607162979f295c540940ce49c07f1e1a555ee750681e99a7eff6",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorGeneralClockActiveView(",
+      "normalized_sha256": "8a9c39bc4e07865b69db908160ea2d67e8783ef19062e4f6ca3bfc6557d04ae8",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorGeneralClockActive(",
+      "normalized_sha256": "474bab2fb8339a7c30126effaafd2b3b8b335123a2f4085a833e943a06b84f61",
+      "fragment": "source_loco_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static int ActorLocomotionReady(",
+      "normalized_sha256": "8f0c89874feac058a868705b577a5854655a7a38ddb68b1b8d03d8f273f50c22",
+      "fragment": "eye_face_setanim.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static const c1ar14Root_t*ActorLocomotionRoot(",
+      "normalized_sha256": "574da1fd1321d6cc21702484dce55f3e06132971943b6da70ace8219abf3788e",
+      "fragment": "eye_face_setanim.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "signature": "static const c1ab14Clip_t*ActorLocomotionBody(",
+      "normalized_sha256": "1085407014d70cddc49d1ad0d5539205aad19d687f0e03c229783830baa4b382",
+      "fragment": "eye_face_setanim.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_scripted_resources.inc",
+      "signature": "static int ActorScriptedReady(",
+      "normalized_sha256": "4d618dd6c698c989bd9d26bca8ad1e041eae2e573982fb59b0e6de7d9ef0b8ff",
+      "fragment": "eye_head_face_fixture.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_source_pose.inc",
+      "signature": "static int ActorSourcePoseCollect(",
+      "normalized_sha256": "a3be1a993d8662038307e7157074f9345d86949cd03e8773fa2e3842e52c2ca8",
+      "fragment": "source_pose_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_source_pose.inc",
+      "signature": "static int ActorSourcePoseSelection(",
+      "normalized_sha256": "5062da933bbd968915e4afa254410aab5dd96f4b19aedcd0344a171067ab299f",
+      "fragment": "source_pose_actual.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_source_tags.inc",
+      "signature": "static uint64_t ActorSourceTagRevision(",
+      "normalized_sha256": "09b3ad64dd722ecd6327b7fd833e2ab252944c3d935148af08b31fd06835c2d5",
+      "fragment": "eye_head_face_fixture.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_source_tags.inc",
+      "signature": "static int ActorSourceTagSample(",
+      "normalized_sha256": "854bbee68eb7410d911cad93b53c1fcc0cd2e3f73aa1a67c8c183ae642a9d11c",
+      "fragment": "eye_head_face_fixture.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_source_tags.inc",
+      "signature": "static int ActorSourceTagChannels(",
+      "normalized_sha256": "c74266e521865273e77e6bb642e1bb9f7513fe3cc97a74cabf5cf73df77679eb",
+      "fragment": "eye_head_face_fixture.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_prone_pose.inc",
+      "signature": "static int ActorPronePosePacket(",
+      "normalized_sha256": "1dd4ff1db4e42e70e0bd695190b3633e25572673489b8d50be36acd06d4f7829",
+      "fragment": "eye_head_face_fixture.inc"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+      "signature": "static int ActorPoseReadBegin(",
+      "normalized_sha256": "4254f49a523d2200692bc21b284872d6640b05b033be95960aeb21c89980abfc",
+      "fragment": "direct production include"
+    },
+    {
+      "source": "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+      "signature": "static int ActorPoseReadAllowed(",
+      "normalized_sha256": "6035c2990ca5aa998f46cd66f61f7940a5b355bb49930ad9e938e93e1c7ad0cc",
+      "fragment": "direct production include"
+    }
+  ],
+  "whole_GAME": false,
+  "original_native_execution": false,
+  "performance_claim": false,
+  "source_resource_inputs": [
+    {
+      "path": "xanim/combatrun_forward_1",
+      "local": "source-166.clip",
+      "bytes": 4253,
+      "sha256": "8460c53dc5a0e7705bd54ebe7003002fd846ff8dd59d74c2bdff6559b3848381",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/stand2crouch_attack",
+      "local": "scripted-59.clip",
+      "bytes": 4792,
+      "sha256": "e15990ddb567e6422b70659a5a42493314074612c8325a9b6f3f41771ffcf37a",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/stand_alertb_idle1",
+      "local": "scripted-57.clip",
+      "bytes": 2170,
+      "sha256": "ca8b87979e501e73cdb5e9f3d08cc1a1ff2501fd76d0475f75a265ff2a22fbe1",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/stand_alertb_twitch1",
+      "local": "scripted-58.clip",
+      "bytes": 3360,
+      "sha256": "29bf7ce0bb56c6c6510cb86387312d45589234c422324a7b0c770da93b70e9e7",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/stand_alert_1",
+      "local": "scripted-54.clip",
+      "bytes": 2668,
+      "sha256": "6f4a921b8e34bea0a69a2bf5198625db6f849ca82059640c5f649220e964ae4e",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/stand_alert_2",
+      "local": "scripted-55.clip",
+      "bytes": 3435,
+      "sha256": "6a5dbc268389f06caa7387503ce465aca2dc774fce38127cd41816472a9e4b56",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/stand_alert_3",
+      "local": "scripted-56.clip",
+      "bytes": 6219,
+      "sha256": "3575009853fdc2ecd5e7350846e74ed5cad39f4fdc27ddef87bc2988db625fa8",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_01_listenup",
+      "local": "scripted-1.clip",
+      "bytes": 15849,
+      "sha256": "2f5c41dccd357d478cede30405b95756bd410ef3c14039509a548380ca116b70",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_03_fivepacesleft",
+      "local": "scripted-10.clip",
+      "bytes": 6548,
+      "sha256": "f09d4a679c82d358828786b71ebd7609b0bf4e16b608b39e40f603b4d171f72a",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_05_fivebackwards",
+      "local": "scripted-12.clip",
+      "bytes": 5902,
+      "sha256": "3b8651633d6adf84981ff40a6d385fe93c806315c4c467c66a674cbe218a2976",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_06_fiveforwards",
+      "local": "scripted-14.clip",
+      "bytes": 5367,
+      "sha256": "eb3237411cc882e852fc67ac71f1e3f55a0927f927c1c30881ef80cbbb735592",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_07_checkobjectives",
+      "local": "scripted-8.clip",
+      "bytes": 7152,
+      "sha256": "2c5c54f22b5c04ff9bf05d2b33fdc09bcff4689c815ec386962cfa13d7d8a469",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_08_objectivehighlighted",
+      "local": "scripted-2.clip",
+      "bytes": 7359,
+      "sha256": "ce6a0ed08d0010195c1985c45ed8e2af7bacd185fe0f6e37da7ecb16edb4e558",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_09_locationobjective",
+      "local": "scripted-3.clip",
+      "bytes": 14833,
+      "sha256": "bf3f8a7795702b3441fc0d09900fbebcb47611a34864a008f31c88002fd58961",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_10_approach",
+      "local": "scripted-4.clip",
+      "bytes": 13638,
+      "sha256": "9e557ad31352c4d4c4d33cca9bb38d03d978506f271e33a7925b51e962a7d2f2",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_11_approachobjective",
+      "local": "scripted-5.clip",
+      "bytes": 6137,
+      "sha256": "3f5820a534a22db3b4ad7e1f3f7bc31ee04125607b7b49ff2a01e9824848a20b",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_12_thatsit",
+      "local": "scripted-17.clip",
+      "bytes": 17044,
+      "sha256": "e8ed0c51ad3ceca440be58a0eea7d8a682a77fbb7cf81d849900d6f7434c97ef",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Foley_13_opengate",
+      "local": "scripted-19.clip",
+      "bytes": 13281,
+      "sha256": "2b3147067c77e5b1bc80c39f55cdd08646ddbc8da64df275668c5b0193167c0a",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_011",
+      "local": "scripted-29.clip",
+      "bytes": 13820,
+      "sha256": "8bfd2766b5fa70d793549b07869df6d6f2044f5a3729a718a24420fbb3c45070",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_012",
+      "local": "scripted-30.clip",
+      "bytes": 12662,
+      "sha256": "d554e599d27ce6a25f5a658bb0db727f575f42b4a732ec47e653d9e67ab094d7",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_015",
+      "local": "scripted-31.clip",
+      "bytes": 16013,
+      "sha256": "53c1b6d0cd2d5e18615cb4ac6f079b2cac4151afe109f34275775e311f3f96b3",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_016",
+      "local": "scripted-32.clip",
+      "bytes": 12105,
+      "sha256": "9429666f54c868fe049d7cc98677169c9bdd43aecc12c064f79f14806a6e24ac",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_017",
+      "local": "scripted-33.clip",
+      "bytes": 16743,
+      "sha256": "bbb7577666e8011405b6f5ad56f06476a2fa98be378c031786d479640f49d8d6",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_018",
+      "local": "scripted-34.clip",
+      "bytes": 9629,
+      "sha256": "79799ab048bee304eb5511c299f6f8fa2c8bb4cc208fb049546019db031e0456",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_019",
+      "local": "scripted-35.clip",
+      "bytes": 14295,
+      "sha256": "9ff11e34ae35d93c64f0782f00170a5796432393d6f0e8641554cedb64758d1d",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_020",
+      "local": "scripted-36.clip",
+      "bytes": 17508,
+      "sha256": "34499450f9666f70151c8660b5a12e773197ee211d77de27a16a7179c6dec88f",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_021_movethedefense",
+      "local": "scripted-37.clip",
+      "bytes": 14072,
+      "sha256": "f5d58071c1de65cb8b453fa8d2fc4ca440377d6674995b78292af19819ee4fdb",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_022_youwillnotice",
+      "local": "scripted-38.clip",
+      "bytes": 16988,
+      "sha256": "c614411a423f067ae4c856494931cec7928238c89123b439ff21ad1bfeed19d8",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_024_inclosequarters",
+      "local": "scripted-39.clip",
+      "bytes": 36424,
+      "sha256": "776c0793f0c28d446b5722b9ea56e64c5a9e5361d6f3dbf9b1c72cd3e8738975",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_025_switchweapons",
+      "local": "scripted-40.clip",
+      "bytes": 39868,
+      "sha256": "d8d24fb31433dec94941a853918205e96c8d0c2866ff2da3741bb138511f2c8e",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_026_fire3more",
+      "local": "scripted-41.clip",
+      "bytes": 6457,
+      "sha256": "60d25b8e9c12350d75f4a216078b382ad1fb439d92b17efc1012c25f0023383f",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_027_nowstanding",
+      "local": "scripted-42.clip",
+      "bytes": 10122,
+      "sha256": "af214f7737f4038acca5b72a4e300cece139867d4acac997b07a557fee390863",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_028_pickupgrenades",
+      "local": "scripted-43.clip",
+      "bytes": 9525,
+      "sha256": "2e4ce9f0f8684c667b7d4c34ff9203427d1ad6aef363a9802ba179147cfa6b5f",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_029_movebehind",
+      "local": "scripted-44.clip",
+      "bytes": 15143,
+      "sha256": "013ec8b7a49162db4a4261543fa28917055b5a9d1d56bced01a4f0f2fdd6db7d",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_030_rollgrenade",
+      "local": "scripted-45.clip",
+      "bytes": 15241,
+      "sha256": "b64bb7e01934508a1b9b3efd38861b088a50aaef8a0bae7fd19f85a18c865e0f",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_032_ifugethurt",
+      "local": "scripted-46.clip",
+      "bytes": 29588,
+      "sha256": "ece19c5f99a7137da08b4855073e83e0e032c8a268424869211a6d5cd48bf232",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_034_ourlaststation",
+      "local": "scripted-47.clip",
+      "bytes": 8922,
+      "sha256": "cd7127d018198abc6cbad255fd0dcf3afa02638e4f645acbcfcedeba3f3d4d24",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_035a_pickemup",
+      "local": "scripted-48.clip",
+      "bytes": 3550,
+      "sha256": "b01a72c08b28b28d0d81dd7b697a2849e49928458b47542c4ca04a809412a44a",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_035b_lotoffire",
+      "local": "scripted-49.clip",
+      "bytes": 19744,
+      "sha256": "39942bbca46c6872197a963f833b2aebf02415a044b29f3a6bf2db66750b0ba7",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_037_lazerexplosives",
+      "local": "scripted-50.clip",
+      "bytes": 8378,
+      "sha256": "d4b5c3ef742ec34e8a56107c42f4974ea5a42a5cfbef14b8394dd14fe5f61a2b",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_038_notestopwatch",
+      "local": "scripted-51.clip",
+      "bytes": 26176,
+      "sha256": "ab1a4a7abcd9f6fe62c748b1c99d95e8bd882c3bea50a52df6fac69d03e92fba",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_039_fireinthehole",
+      "local": "scripted-52.clip",
+      "bytes": 4307,
+      "sha256": "89fe15fc50c5c46c023125bae4a45c66b756f99f192f314293a8289c48cbefc8",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/Training_facial_Moody_040_goodjob",
+      "local": "scripted-53.clip",
+      "bytes": 21147,
+      "sha256": "4153264ffd6bda6a7823126d9e5b7c36589391c12837757236f43dff649f652d",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_backwards",
+      "local": "scripted-15.clip",
+      "bytes": 3651,
+      "sha256": "58da83a816cead3d5e20a891dee978992e8144915ec7065817d13fe7c5ad4451",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_breathing_loop",
+      "local": "scripted-28.clip",
+      "bytes": 2013,
+      "sha256": "5d4d3460da78bff4da588f552427d8e0483f2a83210e50977a5b4a03c36b3654",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_checkedoff",
+      "local": "scripted-16.clip",
+      "bytes": 8338,
+      "sha256": "16da2236ef95ea1d5de7d23a36b0e9f02a7c0ea75858b6bf0d305de67760cf0b",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_forwards",
+      "local": "scripted-13.clip",
+      "bytes": 4304,
+      "sha256": "65d7830feafcfc41bd66408744ebe00a9dbcbdc768987768d02162b7ec1c60a1",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_gothrudoor",
+      "local": "scripted-22.clip",
+      "bytes": 15751,
+      "sha256": "3aa6db8056393570f22e9d537dcfad9007da79141db1668f3b2a244f8a80113d",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_ladiesstay",
+      "local": "scripted-23.clip",
+      "bytes": 10673,
+      "sha256": "4f88509a38dc4c39edbee63cb9fe3fb516ce551c9aefdf52b9cb4856d70d992f",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_letsmove",
+      "local": "scripted-20.clip",
+      "bytes": 7413,
+      "sha256": "c78db77bc646e83b95cade3860873d6e149f16e271ba402a2da16ed1bf2089aa",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_nowcheck",
+      "local": "scripted-7.clip",
+      "bytes": 5238,
+      "sha256": "bd2e20b5b615f7556eed1d10f0151b555294236bab95177b6febd0c946ff2ebe",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_nowjump",
+      "local": "scripted-21.clip",
+      "bytes": 16810,
+      "sha256": "5ec97f4dfa37e90ed7da9d9cdc51891e22e9c9df320e4fbb770bf7fdf7ad2eb4",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_opengate",
+      "local": "scripted-18.clip",
+      "bytes": 9848,
+      "sha256": "134629edc8e04e42e453fb7c975204dbd228144722f69218d8e29fd331f25869",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_readsigns",
+      "local": "scripted-6.clip",
+      "bytes": 9076,
+      "sha256": "fb8000da9e3d76682c26a2e5d5a4f0c6213a31aa558cc668bbd324604e2a221a",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_stepleft",
+      "local": "scripted-9.clip",
+      "bytes": 6397,
+      "sha256": "bbf362854d00305ceb0fea1404397360561b3d0e70e3e8f824ad9033f8ee6014",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_stepright",
+      "local": "scripted-11.clip",
+      "bytes": 5842,
+      "sha256": "72c113535374734e9603e628397c70eaa76951251c1f4335cddc949c826e26d0",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_talking_loopA",
+      "local": "scripted-26.clip",
+      "bytes": 3891,
+      "sha256": "280c72cb0afe89e21baba3b4f6514a41aace3073c931bdf841762dd5a35288bf",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_talking_loopB",
+      "local": "scripted-27.clip",
+      "bytes": 3707,
+      "sha256": "42ba5ddcd119383c3e7bd8ab897be2a6f11f6daa48510c21444026d131f78b4e",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_foley_todayobstacle",
+      "local": "scripted-0.clip",
+      "bytes": 17132,
+      "sha256": "1bb15ca9403913d750dfed17b667ab15c327b273c2f8555b4f5c92d75986488e",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_moody_dialogue_idle1",
+      "local": "scripted-25.clip",
+      "bytes": 7685,
+      "sha256": "13ce79572a0bc7cffbf242ab63db22cfba3c6e6fc7cb663a915024e130eceada",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    },
+    {
+      "path": "xanim/training_moody_waving_Imuphere",
+      "local": "scripted-24.clip",
+      "bytes": 12826,
+      "sha256": "54bfbace918d8810a5fbb1fc5dee3f40f253a358ba18cf4e6975d157356c01ac",
+      "archive": "pak0.pk3",
+      "archive_bytes": 164229067,
+      "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "archive_mtime_ns": 1795688411633396000
+    }
+  ],
+  "stdout": "QUERY_PROVIDER_RESULT source_pose=1 candidate=0 cases=18 late_previous_reads=0 callback_refusals=0 scripted_bank=60 source_clip=166 bones=104 tracked_live=0\n",
+  "compiler_inputs_verified": true,
+  "source_sha256": "c95737e413f98352fc53138975acc496a7ba3bd6fee0480dcf524f74b0dae3f8",
+  "runner_sha256": "a266a8a5a162e23597fc662e76b5f8dfa699c2537bd552dd8bafe880f76d4d95",
+  "proof_fixture_changes": [
+    [
+      "phase stub",
+      "actual producer with controlled Session views"
+    ],
+    [
+      "case 7:++c1TestReadPhase.generation;break;case 8:c1TestReadLive=0;break;",
+      "case 7:gscFrameCursor.nativeStage=NATIVE_EXCLUSIVE;break;case 8:queryFrame.frame_open=0;break;"
+    ]
+  ],
+  "scope": "SourcePose run branch through full real resource/matrix consumers. Full60 Scripted bank prepared by actual Add/Ready; full GAME loader/controller selection not run. OrdinaryClockOwner unselected refusing fixture. ASB/MG/Jumper paths fail-fast, not accepted.",
+  "source": {
+    "parent": "f5887eaea3ae758b0c16db3ead37baceed7fbcb6",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "canonical_evidence_text": "LF Git blobs",
+  "clock_state_authored": true,
+  "actual_Session_execution": false,
+  "whole_GAME_ASan": false,
+  "compiled_body_count": 58,
+  "source_extra": {
+    "functions": [
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorLocomotionActive(",
+        "normalized_sha256": "75ce0a079f2b7d66e7e2dce1639906620ed53e226b16706e5d1a037d24fc5fe2",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorRestActive(",
+        "normalized_sha256": "be407baccda737a1d46e24a21bbc8ec830115c9c8d98747b22bf056d0f3c418e",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorTraverseActive(",
+        "normalized_sha256": "49d194de36ee49427c474894a04d2be21a7d02d14bb7643a50f6e216918e37d5",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorMovementActive(",
+        "normalized_sha256": "0276d28dac795c8133292b8d07bf887fab36bb1b4695d1f084b67f597ea97699",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorProneTreeActive(",
+        "normalized_sha256": "65858dfa8d266f347c902917112432af35fd40a8a5704185e7c5c08b6d42c8ff",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorAimActive(",
+        "normalized_sha256": "5bdcb15c8df4c0b96d7e03bee518939191dd4fa6b81223bc1752dcbc0a6e5462",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorAimFaceActive(",
+        "normalized_sha256": "1264527ef8ac607162979f295c540940ce49c07f1e1a555ee750681e99a7eff6",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorGeneralClockActiveView(",
+        "normalized_sha256": "8a9c39bc4e07865b69db908160ea2d67e8783ef19062e4f6ca3bfc6557d04ae8",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorGeneralClockActive(",
+        "normalized_sha256": "474bab2fb8339a7c30126effaafd2b3b8b335123a2f4085a833e943a06b84f61",
+        "fragment": "source_loco_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static int ActorLocomotionReady(",
+        "normalized_sha256": "8f0c89874feac058a868705b577a5854655a7a38ddb68b1b8d03d8f273f50c22",
+        "fragment": "eye_face_setanim.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static const c1ar14Root_t*ActorLocomotionRoot(",
+        "normalized_sha256": "574da1fd1321d6cc21702484dce55f3e06132971943b6da70ace8219abf3788e",
+        "fragment": "eye_face_setanim.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+        "signature": "static const c1ab14Clip_t*ActorLocomotionBody(",
+        "normalized_sha256": "1085407014d70cddc49d1ad0d5539205aad19d687f0e03c229783830baa4b382",
+        "fragment": "eye_face_setanim.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_scripted_resources.inc",
+        "signature": "static int ActorScriptedReady(",
+        "normalized_sha256": "4d618dd6c698c989bd9d26bca8ad1e041eae2e573982fb59b0e6de7d9ef0b8ff",
+        "fragment": "eye_head_face_fixture.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_source_pose.inc",
+        "signature": "static int ActorSourcePoseCollect(",
+        "normalized_sha256": "a3be1a993d8662038307e7157074f9345d86949cd03e8773fa2e3842e52c2ca8",
+        "fragment": "source_pose_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_source_pose.inc",
+        "signature": "static int ActorSourcePoseSelection(",
+        "normalized_sha256": "5062da933bbd968915e4afa254410aab5dd96f4b19aedcd0344a171067ab299f",
+        "fragment": "source_pose_actual.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_source_tags.inc",
+        "signature": "static uint64_t ActorSourceTagRevision(",
+        "normalized_sha256": "09b3ad64dd722ecd6327b7fd833e2ab252944c3d935148af08b31fd06835c2d5",
+        "fragment": "eye_head_face_fixture.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_source_tags.inc",
+        "signature": "static int ActorSourceTagSample(",
+        "normalized_sha256": "854bbee68eb7410d911cad93b53c1fcc0cd2e3f73aa1a67c8c183ae642a9d11c",
+        "fragment": "eye_head_face_fixture.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_source_tags.inc",
+        "signature": "static int ActorSourceTagChannels(",
+        "normalized_sha256": "c74266e521865273e77e6bb642e1bb9f7513fe3cc97a74cabf5cf73df77679eb",
+        "fragment": "eye_head_face_fixture.inc"
+      },
+      {
+        "source": "src/game/gsc_host/g_cod1_actor_prone_pose.inc",
+        "signature": "static int ActorPronePosePacket(",
+        "normalized_sha256": "1dd4ff1db4e42e70e0bd695190b3633e25572673489b8d50be36acd06d4f7829",
+        "fragment": "eye_head_face_fixture.inc"
+      }
+    ],
+    "actual_loco_segment_sha256": "797f962d82dda47e3df7826de778f3b672a3b45d7f6de723099aaa79363126f2",
+    "actual_scripted_layout_sha256": "a950a5c879d4dc8df87ec694d177bbcd639245abece04b5354adb7e51bbd5074",
+    "boundaries": [
+      "OrdinaryClockOwner remains unselected fixture; no native bootstrap/INIT claim",
+      "Scripted readiness uses actual full60-bank Add/Ready plus loaded Face bank; resource initialization is controlled, full GAME loader not executed",
+      "ASB numeric sampler/MG/Jumper remain fail-fast leaves; no query success from them"
+    ]
+  },
+  "source_runner_sha256": "a266a8a5a162e23597fc662e76b5f8dfa699c2537bd552dd8bafe880f76d4d95"
+}

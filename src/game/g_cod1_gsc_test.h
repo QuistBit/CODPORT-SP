@@ -38,6 +38,7 @@ int G_Cod1GscTestUseSelectionModeCurrent( int mode );
 /* Marks current matching waits ready; never executes a VM continuation here. */
 int G_Cod1GscTestEntityEvent( struct gentity_s *owner, const char *event );
 /* Contact/use also keep the initiating player alive across selector traps. */
+int G_Cod1GscTestHurtPlayer(struct gentity_s *,struct gentity_s *);
 int G_Cod1GscTestEntityTouchEvent( struct gentity_s *owner, struct gentity_s *player );
 int G_Cod1GscTestEntityUseEvent( struct gentity_s *owner, struct gentity_s *player );
 /* Called only after the real ClientBegin/ClientSpawn has completed. */

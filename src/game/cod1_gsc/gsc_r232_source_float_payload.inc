@@ -7,20 +7,31 @@ static int r232_source_float_module(const char *module) {
 static int r232_source_float_bits(uint32_t bits) {
     return (bits&UINT32_C(0x7fffffff))<=UINT32_C(0x4b800000);
 }
-/* Exact finite binary32 truncation toward zero in the selected +/-2^24
- * domain. Integer operations do not observe/change the caller FP state. */
-static int r232_source_float_int(uint32_t bits,int32_t *out) {
+/* The standalone animation profile retains its original +/-2^24
+ * contract. A certified campaign task can feed any finite stored
+ * binary32 into the next scalar instruction. */
+static int r232_source_operand(uint32_t bits,int map) {
+    return map?(bits&UINT32_C(0x7fffffff))<UINT32_C(0x7f800000):r232_source_float_bits(bits);
+}
+/* Truncate toward zero without a host FP conversion. -2^31 is valid
+ * but its positive magnitude is outside the int32 range. */
+static int r232_source_truncate(uint32_t bits,int map,int32_t *out) {
     unsigned exponent,magnitude;
-    if(!out||!r232_source_float_bits(bits))return 0;
+    if(!out||!r232_source_operand(bits,map))return 0;
+    if(bits==UINT32_C(0xcf000000)){*out=INT32_MIN;return 1;}
+    if((bits&UINT32_C(0x7fffffff))>=UINT32_C(0x4f000000))return 0;
     exponent=(bits>>23)&255u;
     if(exponent<127){*out=0;return 1;}
     exponent-=127;magnitude=(bits&0x7fffffu)|0x800000u;
     magnitude=exponent>=23?magnitude<<(exponent-23):magnitude>>(23-exponent);
     *out=(bits>>31)?-(int32_t)magnitude:(int32_t)magnitude;return 1;
 }
-static int r232_source_float_binary(int op,uint32_t ab,uint32_t bb,uint32_t *out) {
+static int r232_source_float_int(uint32_t bits,int32_t *out) {
+    return r232_source_truncate(bits,0,out);
+}
+static int r232_source_binary(int op,uint32_t ab,uint32_t bb,int map,uint32_t *out) {
     float a,b,value;uint32_t bits;
-    if(!out||!r232_source_float_bits(ab)||!r232_source_float_bits(bb)||
+    if(!out||!r232_source_operand(ab,map)||!r232_source_operand(bb,map)||
        (op!='+'&&op!='-'&&op!='*'&&op!='/')||(op=='/'&&!(bb&UINT32_C(0x7fffffff))))return 0;
 #if defined(_MSC_VER) && defined(_M_IX86)
     {unsigned char saved[108];const unsigned short cw=0x027f;
@@ -40,8 +51,11 @@ static int r232_source_float_binary(int op,uint32_t ab,uint32_t bb,uint32_t *out
         __asm fdiv b
         __asm fstp value}
     __asm frstor saved
-    memcpy(&bits,&value,4);if(!r232_source_float_bits(bits))return 0;*out=bits;return 1;}
+    memcpy(&bits,&value,4);if(!r232_source_operand(bits,map))return 0;*out=bits;return 1;}
 #else
     (void)a;(void)b;(void)value;(void)bits;return 0;
 #endif
+}
+static int r232_source_float_binary(int op,uint32_t ab,uint32_t bb,uint32_t *out) {
+    return r232_source_binary(op,ab,bb,0,out);
 }

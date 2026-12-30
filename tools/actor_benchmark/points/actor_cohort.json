@@ -1,0 +1,148 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_session_map_actor_animations.inc",
+    "name": "session_map_actor_animation_invoke",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": " if(!ordinary&&!session_map_actor_animation_current(&l))return 0;",
+        "before": " if(ordinary){C1PERF_WORK(\"animation_entry_deferred\",1);}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "  l.nonce=++sessionMapValidationSerial;l.taken=-1;sessionMapValidation=&l;",
+        "before": "  if(ordinary){C1PERF_WORK(\"animation_entry_saved\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_map_actor_animations.inc",
+    "name": "session_map_actor_animation_current",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "  ok=session_map_actor_animation_resources(l,entered)&&frame(l->context)==1;",
+        "before": "  if(validating){C1PERF_WORK(\"actor_frame_validate\",1);}else{C1PERF_WORK(\"actor_frame_command\",1);}\n"
+      },
+      {
+        "hot": true,
+        "anchor": " if(ok&&ordinary){",
+        "before": " if(ok&&ordinary){C1PERF_WORK(\"animation_vm_resources_held\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+    "name": "session_actor_map_current",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+    "name": "Cod1ActorBspCohortCurrent",
+    "group": "Actor",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "    if(!cod1ActorPrefix.placedRows)return Cod1BspSpawnerCohort(receipt,0);",
+        "before": "\nif(!cod1ActorPrefix.placedRows){\n if(cod1ActorPrefix.runComplete){C1PERF_WORK(\"gs_cohort_spawn\",1);}\n else {C1PERF_WORK(\"gs_cohort_start\",1);}\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    if(!Cod1CohortRowsFull(receipt))return 0;",
+        "before": "\nC1PERF_WORK(\"gs_cohort_full\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+    "name": "Cod1CohortPlanCurrent",
+    "group": "Actor",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    for(i=0;i<plan->count;i++)",
+        "before": "    C1PERF_WORK(\"bsp_plan_bytes\",plan->count*sizeof(plan->rows[0])+plan->span*sizeof(plan->owners[0]));\n"
+      }
+    ],
+    "wrap": false
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+    "name": "Cod1CohortRowsFull",
+    "group": "Actor",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": " for(i=0;i<cod1ActorPrefix.placedRows;i++){",
+        "before": " C1PERF_WORK(\"bsp_full_rows\",cod1ActorPrefix.placedRows);\n"
+      }
+    ],
+    "wrap": false
+  },
+  {
+    "path": "game/gsc_host/g_cod1_placed_actor_intake.inc",
+    "name": "G_Cod1BspLiveRows",
+    "group": "Actor",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    for(i=0;i<count;i++){",
+        "before": "    C1PERF_WORK(\"bsp_live_rows\",count);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+    "name": "session_r237_frame_resources_current",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    return session_animation_resources_current(s)&&",
+        "before": "    if(s&&s->view.state==GSC_SESSION_RUNNING&&s->runtime&&s->actor_bootstrap_enabled&&\n       s->animation_namespace_enabled&&s->developer_selected&&s->root_map_enabled&&s->actor_program_enabled){\n      const uint64_t key[]={\n        (uintptr_t)s, (uintptr_t)s->runtime, (uintptr_t)s->program, s->view.session_id,\n        s->view.logical_ms,s->view.last_host_ms,\n        s->root_map.receipt,(uintptr_t)s->root_map.current,\n        s->animation_namespace_map.receipt,(uintptr_t)s->animation_namespace_map.current,\n        s->developer.certificate.receipt,(uintptr_t)s->developer.certificate.current,\n        s->actor_bootstrap.map_certificate.receipt,(uintptr_t)s->actor_bootstrap.map_certificate.current,\n        s->actor_program.receipt,(uintptr_t)s->actor_program.current\n      };\n      C1PERF_QUERY(\"r237_resource_owner_key\",-1,key,sizeof(key));\n    }\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+    "name": "session_actor_program_native_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    ok=s->actor_program.current(NULL,s->actor_program.epoch,s->actor_program.receipt);",
+        "before": "\n    C1PERF_WORK(\"plan_live_bytes\",sizeof(s->actor_program));\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+    "name": "session_actor_program_current",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " copy=s->actor_program;s->actor_program_busy=1;ok=copy.current(copy.user,copy.epoch,copy.receipt);s->actor_program_busy=0;",
+        "before": "\n C1PERF_WORK(\"actor_plan_copy\",sizeof(copy));\n"
+      }
+    ]
+  }
+]

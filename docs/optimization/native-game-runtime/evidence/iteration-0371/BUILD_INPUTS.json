@@ -1,0 +1,123 @@
+{
+  "parent": "254bd9030a4585a3a926dc85ec56c1b11faa1768",
+  "source_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "game": {
+    "units": 60,
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "project_count": 1022,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 169630,
+      "sha256": "830c61a6f79dc1da47b8ed9296509f1a2ba0409320d2d5b9aa523f4629398253"
+    },
+    "direct_project_inputs": {
+      "modules-verified/obj/inputs/src/game/bg_cod1_grenade_terminal.h": {
+        "bytes": 1562,
+        "sha256": "0643ad23d6e02b9c390f37e4d672080e762f6abc98cc11f91aa0d9b14ce8d58e"
+      },
+      "modules-verified/obj/inputs/src/game/g_cod1_native_grenade_step.inc": {
+        "bytes": 5303,
+        "sha256": "0ab263e748c6e8dd2577bfadb8f92c0ad6291d537000491457f19f2289b822be"
+      },
+      "modules-verified/obj/inputs/src/game/g_cod1_native_grenade_terminal.inc": {
+        "bytes": 9116,
+        "sha256": "1b196c93999cfb2f50f6050f58f6ad6915c6032e02d02cca92b18552d1e03923"
+      },
+      "modules-verified/obj/inputs/src/game/g_missile.c": {
+        "bytes": 46206,
+        "sha256": "5ba53599db4b3af13a6ee8ac93e9d0c596ff6bc5a63c3c13a2252d5e9b98354a"
+      },
+      "modules-verified/obj/inputs/src/game/gsc_host/g_cod1_actor_grenade.inc": {
+        "bytes": 18080,
+        "sha256": "004d611157e885b0e02dfd60b91afccb3d675773645ce8de1597b929f82e3cd4"
+      }
+    }
+  },
+  "cgame": {
+    "units": 33,
+    "warnings": 3,
+    "warnings_C4013": 0,
+    "project_count": 261,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 41090,
+      "sha256": "96513a26c33811b754f6ed634e4a0a8dad60cca815106972eba8c96d278a1b2f"
+    },
+    "direct_project_inputs": {
+      "modules-verified/obj/inputs/src/cgame/cg_cod1_grenade_feedback.h": {
+        "bytes": 17080,
+        "sha256": "c616b9ae192110306131c0481c24280baae2fb3ecdfbe9545b155e5462603f43"
+      },
+      "modules-verified/obj/inputs/src/cgame/cg_event.c": {
+        "bytes": 88977,
+        "sha256": "633bcaddc9761fc83c8efa18675343ffdf40a3f479a3f81db29585b25066bdca"
+      },
+      "modules-verified/obj/inputs/src/game/bg_cod1_grenade_terminal.h": {
+        "bytes": 1562,
+        "sha256": "0643ad23d6e02b9c390f37e4d672080e762f6abc98cc11f91aa0d9b14ce8d58e"
+      }
+    }
+  },
+  "engine_wire_profile": "118C",
+  "engine_wire_inputs": {
+    "src/qcommon/msg.c": {
+      "bytes": 75224,
+      "sha256": "00bc8cec4df50c24756b42543f665508e995b2579c80e7b0161f16f1b2275959"
+    },
+    "src/qcommon/huffman.c": {
+      "bytes": 12054,
+      "sha256": "b65846c90fa2f7862ddeebcd8c23b8c370d0c66df87e1e25fefc7a9db5e4d314"
+    },
+    "src/qcommon/qcommon.h": {
+      "bytes": 35371,
+      "sha256": "ab9c214dae6005e85e0a38b4e20a1e989a4b1bb6999fadae0c15ceceac379908"
+    },
+    "src/game/q_shared.h": {
+      "bytes": 53482,
+      "sha256": "d0443d7c6a67ab4eda4f54f9f4668b12f84b4d4da385e1fca289f828d94bd5c6"
+    },
+    "src/game/q_shared.c": {
+      "bytes": 26221,
+      "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+    }
+  },
+  "raw_binary_sha256": {
+    "modules-verified/bin/qagamex86.dll": {
+      "bytes": 4089856,
+      "sha256": "21e6a858b32e1e06e5df46ae8e3aea0b4318366cee1706c43089f914df51ef40"
+    },
+    "modules-verified/bin/cgamex86.dll": {
+      "bytes": 1222656,
+      "sha256": "e6103aca1ca61263af5918691ac52aea170696cee3602f522a17ecbfd0932550"
+    },
+    "terminal_probe.exe": {
+      "bytes": 300032,
+      "sha256": "353561686a048e136d2fe72bc7c92cd9370dfae882b2e2803a7a01968238df2f"
+    },
+    "terminal_probe_asan.exe": {
+      "bytes": 471552,
+      "sha256": "7644d8a9a64cfec4f5b769a83c06d7eb0c6ea244451619764794bb9c2344657a"
+    },
+    "terminal_cgame_abi_probe.exe": {
+      "bytes": 135680,
+      "sha256": "ca545dba70cc85bc3930e4ab5f97bc02cbf9639cbfcbc67e254b9b71a50fe07a"
+    }
+  },
+  "reused_game_abi_consumer": {
+    "bytes": 136704,
+    "sha256": "d75f9f5e725b3f10fb2783d9bc5df3acfc5d68bf1c896a9f707fc80e69df2437"
+  },
+  "regressions": {
+    "movement": {
+      "cases": 20,
+      "rays": 33
+    },
+    "bounce": {
+      "cases": 9
+    }
+  },
+  "qualifying_runtime_games": 0,
+  "performance_timing": false
+}

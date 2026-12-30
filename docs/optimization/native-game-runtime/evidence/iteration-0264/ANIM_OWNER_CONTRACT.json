@@ -1,0 +1,63 @@
+{
+  "genuine_producer": "Existing sb_assign compound field mutation emits owner/current value before RHS. anim.counter += waiter() holds a real V_ANIM receiver across a nested wait. Plain assignment emits RHS first and is not the witness.",
+  "binding_frontier": "Whole anim local/argument/field-value/script-receiver/comparison restrictions are unchanged; no first-class binding/export expansion",
+  "Runtime_owner": "anim_data_read issues singleton object1/current Runtime cookie only after existing anim_data_current; anim_data selection requires nonzero cookie, state/arrays/results/structs and real certificate before Runtime starts",
+  "mutable_fields": "StateField owner_kind V_ANIM + singleton objectID owns fields until Runtime teardown; fields retain arrays through existing collection/COW traversal. Capturing the owner must not copy or freeze fields.",
+  "identity": "Canonical anim_data_identity_valid shares existing enabled singleton ID/full Runtime token check between Value and compact archive; no external callback or allocation",
+  "original": {
+    "image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+    "range": "0x463d5e..0x463d86",
+    "global_address": "0xa6ce70",
+    "Value_tag": 7,
+    "payload": "16-bit object ID with native retain increment",
+    "sha256": "a2ea9ed6bedd7015b130f469a197df5d45d4bc4d8cdf042ed2ebb0742ba88845",
+    "new_execution": false,
+    "scope": "Original anim object reference is distinct from tag11 animation literal; port bounded Runtime singleton does not claim native heap/refcount parity"
+  },
+  "new_owner_edges": false,
+  "new_GC_edges": false,
+  "changed_lifetime": false,
+  "shared_interface_changed": false,
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_anim_owner.inc",
+      "sha256": "9d02d21736851c47d61094f9bbf891f5a3d635d45a1164e23fbc57424b9a99d2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_state.inc",
+      "sha256": "335f86c315db7c835c815ffea85cf42fbaec6e89ec79a3fddea9e44a32474aa8"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "f8a8f294107c691af3f52ca671a9c69a5cefddb93a7b09ec13cca4fde10654c1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_compile.inc",
+      "sha256": "b550ff35784f2ac50c28094e7b3a51589b1dbe543e9e02213f5e7d69aa6b7738"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_exec.inc",
+      "sha256": "98b6e0d38b20fb3ad5b455a61000e228342f4343ef21263c4823b85c40ac79fb"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_results.inc",
+      "sha256": "8062aad5283ffd15afe8642f414aeadc17380f63eddbac3b10b229e1434fdb24"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_collect.inc",
+      "sha256": "7fe61ffd10b4e94653d21f9f65a338c616b3b6e959cfbc2b44c2fe3f04d7bd0b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+      "sha256": "67f51b92f8d68522e8af49b8a80d03532abf21ae8fea2c150661067b3223fc05"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_value.inc",
+      "sha256": "a52986794ff09f5140916a0ae2d430387275b7c71ee2c7308ddef8fe377edf47"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "a116c2d48c734a5d4cbbb9a3dab16dd470acc1bc3d487391542a88514f9a0fa1"
+    }
+  ]
+}

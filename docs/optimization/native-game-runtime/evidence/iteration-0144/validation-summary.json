@@ -1,0 +1,765 @@
+{
+  "iteration": 144,
+  "experiment": "E0146",
+  "parent": "adfc49bdc178a161329cd9e2b0c66463161d253e",
+  "production_applied": false,
+  "active_server_src": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "candidate_src": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
+  "tests": [
+    {
+      "status": "passed",
+      "asan": false,
+      "inputs": [
+        {
+          "path": "src/game/bg_cod1_native_sound_client.h",
+          "sha256": "096ea6a76326ba12f5e75c74f7db5d5369fc9e1fd1392af11d986bb7cfc514f2"
+        },
+        {
+          "path": "src/client/cl_cod1_native_sound_entity.inc",
+          "sha256": "19dec5272844846d1aa3ca664b7945ce0a78edee2ad8100c740bbcf98a38ce21"
+        },
+        {
+          "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+          "sha256": "73e7e5f8eee9782b732fde6ff4a6e5b951085f1c5313795cfbea663f2f766d14"
+        },
+        {
+          "path": "src/client/client.h",
+          "sha256": "cb9366c9cca7202ae96e3a23add0b0ceb5f87d196d25af62ce3c32138727960d"
+        },
+        {
+          "path": "src/cgame/cg_syscalls.c",
+          "sha256": "149467cdb10f571cad5b023524087e434a05131eeaef8663b3341625ae275309"
+        },
+        {
+          "path": "src/game/bg_cod1_native_sound_entity.h",
+          "sha256": "5db68fdb42c7ae23bf5636339f9dc539d70f317a7de91488b758c91af089612e"
+        },
+        {
+          "path": "src/server/sv_cod1_native_sound_entity.inc",
+          "sha256": "71c4db18fa5ff3f512783f47789e49495230077919e21f2c6cf848a91bf8e65f"
+        },
+        {
+          "path": "src/game/bg_cod1_native_sound_bank.h",
+          "sha256": "6e6da4edf8b0cd6a471dbbaa3d3286bddd4e7f0a38139d47c65dcc404b9ac6e4"
+        },
+        {
+          "path": "src/server/sv_cod1_native_sound_bank.inc",
+          "sha256": "d1db1ec1cec52b7ba81c3bae5fed1fb8d99c47a821fe4b68cbcf8618a54705a0"
+        },
+        {
+          "path": "src/qcommon/vm_invocation.inc",
+          "sha256": "761b8efbbb383202039e5a830f73c0fe4672a8278189eb18670a7a349256b79d"
+        },
+        {
+          "path": "src/qcommon/vm.c",
+          "sha256": "67bfd7b589db1bbed5024d04eca46728e33921e4228c16799ee7843cf0df3b2f"
+        },
+        {
+          "path": "src/server/sv_game.c",
+          "sha256": "d570d1d8eb21dde7961a6a68bc662078ed9a73eae0071569364e139d937668cd"
+        },
+        {
+          "path": "src/game/g_syscalls.c",
+          "sha256": "c616ec7d227e79596047bd8e0881e0bb7f8a710ef29e3ea89ee9a75a00c4b2ee"
+        },
+        {
+          "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+          "sha256": "a5feca7e3398d0bccf6b7cab8fa46e7e96322585cd739ecf4d2bbe62a1984e62"
+        }
+      ],
+      "test_source_sha256": "e9e6136e7d75c0424efe3d14fa48f028443fdf5e6f305ebcf040d2820bdc10f6",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/Oy-",
+            "/MT",
+            "/std:c11",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\qcommon",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\server",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\client",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\cgame",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0144\\native_sound_client_test.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain\\"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.617560900049284,
+          "user_cpu_seconds": 1.578125,
+          "kernel_cpu_seconds": 0.234375,
+          "cpu_seconds": 1.8125,
+          "peak_working_set_bytes": 43991040,
+          "peak_pagefile_bytes": 39899136,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain\\test.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.14541140000801533,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.015625,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 11612160,
+          "peak_pagefile_bytes": 6471680,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-plain\\run.stderr.log"
+        }
+      ],
+      "result": "PASS 16 actual GAME publisher/ENGINE bank groups; real VM metadata, authored storage and owner leaves\nPASS 22 native namespace lifetime groups\nPASS 14 native entity authority groups\nPASS 16 live owner VM boundary groups\nPASS 20 CG snapshot scope groups"
+    },
+    {
+      "status": "passed",
+      "asan": true,
+      "inputs": [
+        {
+          "path": "src/game/bg_cod1_native_sound_client.h",
+          "sha256": "096ea6a76326ba12f5e75c74f7db5d5369fc9e1fd1392af11d986bb7cfc514f2"
+        },
+        {
+          "path": "src/client/cl_cod1_native_sound_entity.inc",
+          "sha256": "19dec5272844846d1aa3ca664b7945ce0a78edee2ad8100c740bbcf98a38ce21"
+        },
+        {
+          "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+          "sha256": "73e7e5f8eee9782b732fde6ff4a6e5b951085f1c5313795cfbea663f2f766d14"
+        },
+        {
+          "path": "src/client/client.h",
+          "sha256": "cb9366c9cca7202ae96e3a23add0b0ceb5f87d196d25af62ce3c32138727960d"
+        },
+        {
+          "path": "src/cgame/cg_syscalls.c",
+          "sha256": "149467cdb10f571cad5b023524087e434a05131eeaef8663b3341625ae275309"
+        },
+        {
+          "path": "src/game/bg_cod1_native_sound_entity.h",
+          "sha256": "5db68fdb42c7ae23bf5636339f9dc539d70f317a7de91488b758c91af089612e"
+        },
+        {
+          "path": "src/server/sv_cod1_native_sound_entity.inc",
+          "sha256": "71c4db18fa5ff3f512783f47789e49495230077919e21f2c6cf848a91bf8e65f"
+        },
+        {
+          "path": "src/game/bg_cod1_native_sound_bank.h",
+          "sha256": "6e6da4edf8b0cd6a471dbbaa3d3286bddd4e7f0a38139d47c65dcc404b9ac6e4"
+        },
+        {
+          "path": "src/server/sv_cod1_native_sound_bank.inc",
+          "sha256": "d1db1ec1cec52b7ba81c3bae5fed1fb8d99c47a821fe4b68cbcf8618a54705a0"
+        },
+        {
+          "path": "src/qcommon/vm_invocation.inc",
+          "sha256": "761b8efbbb383202039e5a830f73c0fe4672a8278189eb18670a7a349256b79d"
+        },
+        {
+          "path": "src/qcommon/vm.c",
+          "sha256": "67bfd7b589db1bbed5024d04eca46728e33921e4228c16799ee7843cf0df3b2f"
+        },
+        {
+          "path": "src/server/sv_game.c",
+          "sha256": "d570d1d8eb21dde7961a6a68bc662078ed9a73eae0071569364e139d937668cd"
+        },
+        {
+          "path": "src/game/g_syscalls.c",
+          "sha256": "c616ec7d227e79596047bd8e0881e0bb7f8a710ef29e3ea89ee9a75a00c4b2ee"
+        },
+        {
+          "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+          "sha256": "a5feca7e3398d0bccf6b7cab8fa46e7e96322585cd739ecf4d2bbe62a1984e62"
+        }
+      ],
+      "test_source_sha256": "e9e6136e7d75c0424efe3d14fa48f028443fdf5e6f305ebcf040d2820bdc10f6",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/Oy-",
+            "/MT",
+            "/std:c11",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\qcommon",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\server",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\client",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src\\cgame",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0144\\native_sound_client_test.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan\\"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.760767100029625,
+          "user_cpu_seconds": 1.21875,
+          "kernel_cpu_seconds": 0.328125,
+          "cpu_seconds": 1.546875,
+          "peak_working_set_bytes": 42127360,
+          "peak_pagefile_bytes": 34861056,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan\\test.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.40010320011060685,
+          "user_cpu_seconds": 0.3125,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.34375,
+          "peak_working_set_bytes": 30187520,
+          "peak_pagefile_bytes": 307781632,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\client-final-asan\\run.stderr.log"
+        }
+      ],
+      "result": "PASS 16 actual GAME publisher/ENGINE bank groups; real VM metadata, authored storage and owner leaves\nPASS 22 native namespace lifetime groups\nPASS 14 native entity authority groups\nPASS 16 live owner VM boundary groups\nPASS 20 CG snapshot scope groups"
+    }
+  ],
+  "full_build": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\tools\\build_windows.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 600,
+    "owned_child_reaped": true,
+    "wall_seconds": 184.7890197999077,
+    "user_cpu_seconds": 0.859375,
+    "kernel_cpu_seconds": 4.90625,
+    "cpu_seconds": 5.765625,
+    "peak_working_set_bytes": 22876160,
+    "peak_pagefile_bytes": 13258752,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\modules.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\modules.stderr.log"
+  },
+  "modules": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1222656,
+      "sha256": "e60b5136d1ff60ef54ed8895af53f3cf8c2c4320d404b1214d4b40b3b508198a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4079616,
+      "sha256": "8a0d8e8215d5e614f8f8a08bb9483f489477d60ac61961a78739cd1710ba6a4d"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "b33013c4579aeaeddf3f39194a21ce37b9d02c783195586c21b1a631447ec245"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 2042880,
+      "sha256": "1d07cea6f2c188409f502f53c1ad094740564bb28a86549cec7ba3aec1136fc1"
+    }
+  ],
+  "abi": {
+    "status": "passed",
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/W4",
+          "/O2",
+          "/MT",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\proposal\\src",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0144\\abi_probe.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi\\abi.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi\\"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.1038265000097454,
+        "user_cpu_seconds": 0.65625,
+        "kernel_cpu_seconds": 0.234375,
+        "cpu_seconds": 0.890625,
+        "peak_working_set_bytes": 26537984,
+        "peak_pagefile_bytes": 19390464,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi\\0.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi\\0.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi\\abi.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0143\\modules\\windows-x86\\bin\\cgamex86.dll",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\bin\\cgamex86.dll"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.10004559997469187,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 6152192,
+        "peak_pagefile_bytes": 65970176,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi\\1.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\abi\\1.stderr.log"
+      }
+    ],
+    "result": "PASS old CGAME ABI 65595, candidate CGAME ABI 131131, ENGINE sizes 1544/40, wrong sizes refused, no syscalls"
+  },
+  "dependencies": [
+    {
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_game.c",
+      "ProvidedModule": "",
+      "Includes": [
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\server.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\q_shared.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\assert.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\sal.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\concurrencysal.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vadefs.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_math.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdio.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdio.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_stdio_config.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdarg.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\string.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memory.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memcpy_s.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\errno.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime_string.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstring.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdlib.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_malloc.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_search.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stddef.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdlib.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\limits.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\time.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wtime.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\ctype.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wctype.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\surfaceflags.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\qcommon.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cm_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\qfiles.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_navigation_resource.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdint.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\tr_types.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\renderer\\cod1_turret_actor_state.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\g_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_spatial.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_dobj.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_model_metadata.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_dobj_export.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_precache.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_actor_model_apply.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_actor_registered_models.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_model_resource.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\float.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_localized_startup.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_cod1_dobj_evaluation.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_cod1_shared_api.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_shared_dobj.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_actor_tree_clock14.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_cod1_model_configstring_r50.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_model_configstring_r50.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\vm_local.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\vm_invocation_cleanup.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_cod1_native_sound_bank.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_bank.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_cod1_navigation_owner.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_cod1_dobj_evaluation.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_keybinding.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\botlib.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_cod1_ambient_module.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_ambient_module.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\server\\sv_cod1_native_sound_entity.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_entity.h"
+      ]
+    },
+    {
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\cl_cgame.c",
+      "ProvidedModule": "",
+      "Includes": [
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\client.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\q_shared.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\assert.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\sal.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\concurrencysal.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vadefs.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_math.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdio.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdio.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_stdio_config.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdarg.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\string.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memory.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memcpy_s.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\errno.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime_string.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstring.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdlib.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_malloc.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_search.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stddef.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdlib.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\limits.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\time.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wtime.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\ctype.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wctype.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\surfaceflags.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\qcommon.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cm_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\qfiles.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\cod1_navigation_resource.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdint.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\tr_types.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\renderer\\cod1_turret_actor_state.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\renderer\\tr_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\ui\\ui_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\keys.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\ui\\keycodes.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\snd_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_keybinding.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_client_frame_scopes.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_shared_dobj.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_actor_tree_clock14.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_load_profile.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_client_trace_r241.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\vm_local.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\vm_invocation_cleanup.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\cl_cod1_keybinding.inc",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\locale.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\cl_cod1_ambient.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_ambient.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_debug_line.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_debug_text.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_script_quake.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\float.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_music.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_soundalias.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_viewprofile.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_weapondef.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_viewhands.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_ambient_module.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_item_protocol.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_runtime.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_actor_runtime.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\cl_cod1_native_sound_resource.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\snd_cod1_native_alias.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_resource.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_bank.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\snd_cod1_native_clock.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\snd_cod1_source_pcm.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\client\\cl_cod1_native_sound_entity.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_client.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_entity.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\botlib.h"
+      ]
+    },
+    {
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_main.c",
+      "ProvidedModule": "",
+      "Includes": [
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_local.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\q_shared.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\assert.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\sal.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\concurrencysal.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vadefs.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_math.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdio.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdio.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_stdio_config.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdarg.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\string.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memory.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memcpy_s.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\errno.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime_string.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstring.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdlib.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_malloc.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_search.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stddef.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdlib.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\limits.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\time.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wtime.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\ctype.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wctype.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\surfaceflags.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_runtime.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_actor_runtime.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_keybinding.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdint.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_posture.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\tr_types.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\renderer\\cod1_turret_actor_state.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_script_fx.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_script_fx.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_script_quake.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\float.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_tag_fx.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_loop_fx.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_debug_text.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_debug_line.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_weapondef.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_resource.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_bank.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_client.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_entity.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_native_sound_resource.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_native_sound_entity.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_shared_dobj.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_actor_tree_clock14.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_load_profile51.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_load_profile.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_r241_frame_trace.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_ambient.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_music.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_soundalias.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_viewprofile.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_viewhands.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_ambient_module.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_script_hud.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_item_protocol.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_weapon_io.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_reload.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_inventory.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_slots.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_bsp.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\ui\\ui_shared.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\ui\\keycodes.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\main\\ui\\menudef.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_keybinding.inc",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\locale.h"
+      ]
+    },
+    {
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_syscalls.c",
+      "ProvidedModule": "",
+      "Includes": [
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_local.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\q_shared.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\assert.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\sal.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\concurrencysal.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vadefs.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_math.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdio.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdio.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_stdio_config.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdarg.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\string.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memory.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_memcpy_s.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\errno.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime_string.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstring.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stdlib.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_malloc.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_search.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\stddef.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wstdlib.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\limits.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\time.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wtime.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\ctype.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\corecrt_wctype.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\surfaceflags.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_runtime.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_actor_runtime.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_keybinding.h",
+        "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdint.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_posture.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\tr_types.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\renderer\\cod1_turret_actor_state.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_public.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\cgame\\cg_cod1_script_fx.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_script_fx.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_script_quake.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\float.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_tag_fx.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_loop_fx.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_debug_text.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_debug_line.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_weapondef.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_resource.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_bank.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_client.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\game\\bg_cod1_native_sound_entity.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_shared_dobj.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0144\\modules\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_actor_tree_clock14.h",
+        "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h"
+      ]
+    }
+  ],
+  "source_snapshots": [
+    {
+      "path": "src/game/bg_cod1_native_sound_client.h",
+      "proposal_sha256": "096ea6a76326ba12f5e75c74f7db5d5369fc9e1fd1392af11d986bb7cfc514f2",
+      "proposal_git_blob_sha256": "ef2f7441a3ba03b5536d5973787b1b72e08d66a95f2c7f48a81d62981dc16316",
+      "normalized_sha256": "ef2f7441a3ba03b5536d5973787b1b72e08d66a95f2c7f48a81d62981dc16316"
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_resource.h",
+      "proposal_sha256": "7b12f150f3cbfb26fac7182c6cce9f17784b11cb82af691c7a4f94d1a620fd74",
+      "proposal_git_blob_sha256": "5bc81db7b97f71ff891ec044320beb0a9b35576dbc6a6779014fb1e00cbffacb",
+      "normalized_sha256": "5bc81db7b97f71ff891ec044320beb0a9b35576dbc6a6779014fb1e00cbffacb"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "proposal_sha256": "7685f94d386b395c1a0f25c4afe3c748ee70555e94881353e41815f7407636cc",
+      "proposal_git_blob_sha256": "1bc34cc57a2ef47c050a16d44afe2ea6718f7a550a161051f6d2c2f57525f6e7",
+      "normalized_sha256": "1bc34cc57a2ef47c050a16d44afe2ea6718f7a550a161051f6d2c2f57525f6e7"
+    },
+    {
+      "path": "src/cgame/cg_syscalls.c",
+      "proposal_sha256": "149467cdb10f571cad5b023524087e434a05131eeaef8663b3341625ae275309",
+      "proposal_git_blob_sha256": "2ab9c082276a5c9597a828f8a49ce65b562590630a2b94e573fcae9c63b5b241",
+      "normalized_sha256": "2ab9c082276a5c9597a828f8a49ce65b562590630a2b94e573fcae9c63b5b241"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "proposal_sha256": "5bf8f68c73c300aab2624a81f781e594445dbeac65da4b44242267d976e16bf0",
+      "proposal_git_blob_sha256": "0e4075d2dac4047e418e694f7042ce6b5aebd6aa7ab42d961f408fdfc4071732",
+      "normalized_sha256": "0e4075d2dac4047e418e694f7042ce6b5aebd6aa7ab42d961f408fdfc4071732"
+    },
+    {
+      "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+      "proposal_sha256": "73e7e5f8eee9782b732fde6ff4a6e5b951085f1c5313795cfbea663f2f766d14",
+      "proposal_git_blob_sha256": "6d5ce20ac89b21802c25b957564a1cce895c6fdc474e1d5344769eb3105f509d",
+      "normalized_sha256": "6d5ce20ac89b21802c25b957564a1cce895c6fdc474e1d5344769eb3105f509d"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "proposal_sha256": "edecd0d11ca664564e4cd890ea85aa27ee61d9b052f9b366e57cc57864b437ba",
+      "proposal_git_blob_sha256": "c195e413dc4776f8d68fc3688dac7234683855a8be6b3e25c9dae8068d3751a3",
+      "normalized_sha256": "c195e413dc4776f8d68fc3688dac7234683855a8be6b3e25c9dae8068d3751a3"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_entity.inc",
+      "proposal_sha256": "19dec5272844846d1aa3ca664b7945ce0a78edee2ad8100c740bbcf98a38ce21",
+      "proposal_git_blob_sha256": "0b213de770a180ae62de3b86c34854dd6b75531baf56d92a7d5d6060b7da6266",
+      "normalized_sha256": "0b213de770a180ae62de3b86c34854dd6b75531baf56d92a7d5d6060b7da6266"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "proposal_sha256": "71c4db18fa5ff3f512783f47789e49495230077919e21f2c6cf848a91bf8e65f",
+      "proposal_git_blob_sha256": "87f9e4282705af6f3a3d35c4df294f3b2e905bc4ece002b02110cad3b1667a4a",
+      "normalized_sha256": "87f9e4282705af6f3a3d35c4df294f3b2e905bc4ece002b02110cad3b1667a4a"
+    }
+  ],
+  "unchanged_GAME_query_sources": [
+    {
+      "path": "src/game/g_main.c",
+      "sha256": "59d1e15f2e432c6b2a4198ede6196096c96bf186e05710520a0bbeecb5e47551"
+    },
+    {
+      "path": "src/game/g_local.h",
+      "sha256": "d6965e2849b1347c9eb6d7fe51570e83c27edf2778f5ff80508e979f25f4ebd6"
+    },
+    {
+      "path": "src/game/g_syscalls.c",
+      "sha256": "c616ec7d227e79596047bd8e0881e0bb7f8a710ef29e3ea89ee9a75a00c4b2ee"
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_entity.h",
+      "sha256": "5db68fdb42c7ae23bf5636339f9dc539d70f317a7de91488b758c91af089612e"
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_bank.h",
+      "sha256": "6e6da4edf8b0cd6a471dbbaa3d3286bddd4e7f0a38139d47c65dcc404b9ac6e4"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "sha256": "a5feca7e3398d0bccf6b7cab8fa46e7e96322585cd739ecf4d2bbe62a1984e62"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory_entity.inc",
+      "sha256": "ad1738139b05a19387700a01f96eb8c7389ccc202c72e03ea3ca3c62918c6436"
+    },
+    {
+      "path": "src/qcommon/vm.c",
+      "sha256": "67bfd7b589db1bbed5024d04eca46728e33921e4228c16799ee7843cf0df3b2f"
+    },
+    {
+      "path": "src/qcommon/vm_invocation.inc",
+      "sha256": "761b8efbbb383202039e5a830f73c0fe4672a8278189eb18670a7a349256b79d"
+    }
+  ],
+  "GAME_tests_reused": "E0145 actual GAME162constructor+85entity/query per mode; source/dependency unchanged, not freshly rerun.",
+  "performance_claim": false,
+  "actual_game_runs": 0,
+  "user_artifact_changed": false,
+  "limits": [
+    "Actual CG current snapshot/centity helper, real trap, ENGINE snapshot/native bank proof and approved GAME VM query continuation only. No alias/resource/Fresh/pool/voice/seek playback grant.",
+    "CG helper is not yet wired into actual CG_EntityEffects/loop/event playback; it may be link-discarded until real command consumer connects. Do not claim ordinary runtime native sound.",
+    "Component executes production CG/helper/trap/CNC/server/VM_Call bodies with actual snapshot_t/clSnapshot_t/entityState_t and authored centity/client/server storage, broadcast/provider and GAME call-target leaves. Real private GAME query unchanged and tested separately in E0145; no whole CG_INIT/GAME_INIT/game/DLL execution.",
+    "Snapshot membership follows retained ENGINE ring and CL_GetSnapshot truncation/parse retention, exact server-count marker and current namespace. Native first publication time excludes byte-identical snapshots from older slot generations while allowing subsequent updates without changing the boundary.",
+    "No CG-supplied generation/audio time/resource/variant/endstamp, no client clock or snapshot algorithm changes. Currentness exists at synchronous return only; future external callbacks require fresh proof.",
+    "New port CG syscall1034/request1, CGAME ABI131131(old65595); GAME196685/UI unchanged. Actual CG DLL probe is export/size-gate only, not CG_INIT.",
+    "Strict original alias/channel/master/slave parser gates unchanged/HOLD. Foreign legacy occupied bank not adopted. Old proposals/E0138fix/user ZIP remain unchanged.",
+    "No game/fullTraining/us_intro/Proton/performance acceptance. Full build wrapper CPU/RSS not aggregate compiler/SV cost."
+  ]
+}

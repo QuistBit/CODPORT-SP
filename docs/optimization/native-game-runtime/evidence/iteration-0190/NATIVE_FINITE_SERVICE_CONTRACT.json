@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "iteration": 190,
+  "experiment": "E0192",
+  "qualification": "CONNECTED NATIVE FINITE READY-SOURCE SERVICE/QUANTUM BOUNDARY",
+  "ranges": [
+    {
+      "name": "driver-build-size-init",
+      "start": "0x2112ea9c",
+      "end_exclusive": "0x2112eb53",
+      "sha256": "99afe40648e2b5b945c46032067d8c89b6a5173b5a48ca7175a605aa01e07428"
+    },
+    {
+      "name": "wet-ring-quantum-init",
+      "start": "0x2112aa70",
+      "end_exclusive": "0x2112aab4",
+      "sha256": "a60521d49369b534832c16e906ae90979d782c2e3f8e925461031cc874021dba"
+    },
+    {
+      "name": "full-digital-service",
+      "start": "0x2112df90",
+      "end_exclusive": "0x2112e0a5",
+      "sha256": "48d091a6b019d2ba66650fc84560ff624756d96ea95d3c0c75a1138fca90a13d"
+    },
+    {
+      "name": "ready-sample-fill-and-EOF",
+      "start": "0x2112c450",
+      "end_exclusive": "0x2112c64c",
+      "sha256": "4c3d06ac1e9a22977cdd780d27774b31d0bfb687fc4e71ec18b3156497e4e66b"
+    },
+    {
+      "name": "wet-unscaled-byte-offset",
+      "start": "0x2112beb1",
+      "end_exclusive": "0x2112bef6",
+      "sha256": "fff6542530a1eb5186b5d4f153ddacdb69b2cf35211bc02ac4ccb6f930bd4dfe"
+    },
+    {
+      "name": "dry-zero-and-final-merge",
+      "start": "0x2112c36e",
+      "end_exclusive": "0x2112c3e4",
+      "sha256": "1e428bdd08a2da74272f8fea5c02f36d5f042ac5ac8ca7ca0321f8bb76e12a47"
+    },
+    {
+      "name": "final-driver-DSP-plugin-copy",
+      "start": "0x2112c3f0",
+      "end_exclusive": "0x2112c444",
+      "sha256": "001c2c26b3dc7c666964514eb290f4fc6fc8c9eb7c78584e870a95645144f78a"
+    },
+    {
+      "name": "wave-buffer-caller",
+      "start": "0x2112e120",
+      "end_exclusive": "0x2112e18c",
+      "sha256": "1d9b811fced5ee684d6cb83942ae624a09ea8863cd0975fc758d4019e149f5cc"
+    },
+    {
+      "name": "DirectSound-lock-consumer",
+      "start": "0x2112e494",
+      "end_exclusive": "0x2112e4d7",
+      "sha256": "58f79f5e1a6111d2b41e1aee59ce031a534ae7dbb146fd3846f08ddf17b92c3f"
+    }
+  ],
+  "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+  "original_call_chain": "Real DF90: beforeBCC0 -> each status4 sample through C450 -> repeated BD40 source workers until build budget or finite EOF -> C3F0(shared B040 if active, actual plugin dispatch list empty, registered builtin finalcopy). The driver copy always receives its latched buildBytes.",
+  "quantum": "2EB24 buildBytes=(driver+28 scalar samples)*4; 2AA70 monoWetBytes=buildBytes/channels. Wave/DirectSound callers pass destination buffer to DF90, not a replacement quantum. Authored64/127/256 values are separate driver instances, not proof of actual selected hardware configuration.",
+  "changes": [
+    "Expose worker-produced frame count; finite service repeats at actual dry output offset",
+    "Pair each speculative wet pass with its own old dry phase; dry alone commits; literal original stereo dry-byte offset is also added to mono wet pointer, preserving its mono-end bound and skipped secondary pieces",
+    "Dry-zero original path consumes prefix, resets fraction/history, returns full remaining output budget",
+    "Partial downsample EOF retains unfinished accumulator as original history",
+    "Real SFX/native BASE2D caller uses one combined validated service; superseded separate public dry/wet leaves removed. Previous admitted loop consumer explicitly retained, no new finite-loop spin/carry loss"
+  ],
+  "control": {
+    "cases": 96,
+    "different_cases": 72,
+    "scalar_mismatch": 259566,
+    "phase_mismatch": 2232
+  },
+  "candidate": {
+    "cases_per_mode": 96,
+    "control_words": 12,
+    "scalar_checks": 734208,
+    "phase_checks": 3072,
+    "mismatch": 0,
+    "PCM_digest": "83f4d740da76be79"
+  },
+  "correction": "E0189/E0191 component witnesses covered one worker, not full ready-source service, and did not establish nonzero-history dry-zero behavior. Do not promote one-worker success or assume unchanged zero-dry histories as the full service.",
+  "limits": [
+    "Four-file OFF/HOLD review patch only; active E0185 source and user archives unchanged",
+    "Finite single-owned-buffer PCM ready service qualified, including EOF/partial downsample accumulator and zero dry from nonzero phase. Infinite/stream/double-buffer services retain prior admitted loop consumer until true original buffer carry is reconstructed",
+    "Original fixed quantum belongs to digital driver setup: buildBytes=4*scalarSamples; monoWetBytes=buildBytes/channels. Native64/127/256 quanta compared independently; actual ENGINE-selected hardware latency/quantum and arbitrary outer partition equivalence not claimed",
+    "Existing ALab_Render overwrites paint with clipped16-bit OpenAL output*256. Running native2D before that would be discarded; actual AL2D intake/output migration still next",
+    "Win32 x86 MSVC/scalar-SIMD0 local MSS component; no universal other compiler/architecture/SIMD driver proof",
+    "Actual normal-loaded MSS full service/source-ready/EOF/builtin merger/shared DSP/plugin dispatcher/finalcopy execute. Empty plugin list, sample prefixes, clock/allocator/fill/copy observer and device state authored; real copy executes; whole device/API allocation/filter/campaign not accepted",
+    "Host ASan instruments linked native/fixture/pipeline, not original DLL/prebuilt OpenAL/whole game",
+    "No source buffers/original instructions/commercial tables published",
+    "No speed, full tick or Training acceptance"
+  ]
+}

@@ -1,0 +1,22 @@
+# E0061 / iteration0059 — finite mission-test RDP lifetime
+
+Parent493885049beb213364b2ff7db916ae7b075e98f5, CoDsrc0fe962e5eb7495f8727f177ddc42b0a228895658 unchanged; client test948386ad unchanged. This opens longer campaign trials; it is not a campaign result. Read acceptance-plan.json.
+
+Native Sample derivative adds shared codport_session_limit*.h and3patch hunks: validate child env before context/config/args/credentials/Winsock, numeric receipt, replace180000ms with validated finite limit. Missing variable defaults180, present-empty/invalid fail64 without echo. Canonical ASCII60..7200 only, no0/infinity/leadingzero/whitespace/sign/Unicode. GetEnvironmentVariableW absent/error/buffer semantics are checked; see [Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/processenv/nf-processenv-getenvironmentvariablew).
+
+Wrapper --session-seconds default180 validates before reading credentials. Only the exact typed environment capability profile supports nondefault; oldprofile remains fixed180 with225outer. Inherited duration is removed, capable child receives only canonical requested value. Outer=requested+45 retains finite startup/cleanup grace. All existing WTS same-session checks and job-before-credential/certificate/NLA/serveraudio/redaction/reap code remain, native_owned_job.py bytes unchanged. The regression in tools/tests/test_native_rdp_probe.py runs38 meaningful synthetic main-path cases with no auth/client/network/WTS/job API calls; native binary26help/refusal cases and shared parser/environment82explicit +0..9999 range checks are separate. No counts imply GAME coverage.
+
+client-build/validation/build-command preserve derivation: cached Sample only2C/resource/LINK; old1074inputs/source/project/binary and ordered32libs unchanged. Old EXE65f7f6ee… remains; new3637760B SHA1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185.58SSPI/cachedLTCG warnings C4324/C4701/C4702, authored parser clean. Build helpers and archival tests expect their original private dependency paths under build/native-campaign-runtime/dependencies/freerdp-3.34.1/session-lifetime-1; copy archived helpers there in a fresh sibling directory, following prepare_build.py. Existing cached FreeRDP/OpenSSL/zlib setup is documented in E0057/iteration0055; no dependency or accepted binary overwrite. sample.patch is an archival diff with meaningful blank context bytes.
+
+Actual stdin-authenticated240s loopback retained original security/session policies. Same clientPID11752/creation/image, WTS2Active at age227.1865644s. Real Sky own-window frames counter14 at29.266s and210 at225.688s demonstrate usable desktop beyond180; raw decoder gate remained absent. Native receipts configured240/default0 and LIMIT240; wrapper wall241.3195867s/exit0/no outer timeout, jobclose/reap PASS. Neutral fixture220s natural exit0; afterdisconnect WTS4/freeclip, no userlogoff. Native mainloop limit begins postconnect; processage and supervisorwall are distinct clocks. Target_session_verified=false legacy field is retained; no extra target-token verification claim. Raw native output stays private, only the two safe numeric receipts are exported in validation.json. No password, dumps, binary modules, commercial data or arbitrary desktop images published.
+
+Reproduce on this VPS (mutex, freshprivateoutputs, stdin credential only):
+
+```powershell
+python tools/tests/test_native_rdp_probe.py --out build/native-campaign-runtime/NEW-private-wrapper-tests
+python tools/automation/native_rdp_probe.py --profile build/native-campaign-runtime/e0061/profile.json --out build/native-campaign-runtime/NEW-private-session --session-seconds 1500
+```
+
+Profile e0061/profile.json merges published profile-fragment.json with the existing private domain/cert/dll paths; it has no credential. Never put passwords in examples/argv/env/project/logs. Controller must supply stdin safely, retain the process, wait for real admission/desktop, and reap it. Active external user refusal is discrete, not an atomic interlock.
+
+Next NCR-011: original/port mouse gestures and Training objective checkpoints with session1500/game1200 margin, isolated client test branch and Sky input. E0060's real NewGame dialog/capture/focus results remain accepted; don't spend another iteration repeating neutral checks. Keyboard scan preservation remains open; no Training, original input parity or speed grant here.

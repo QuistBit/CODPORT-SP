@@ -9,6 +9,10 @@ import json
 
 from slice_intervals import HEADER, RECORD, dist, integrated_time, outside, parse, union
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from console_log import console_log_path
+
 
 def decode(raw, *, include_cadence=False):
     version, count, capacity, stride, hz = HEADER.unpack_from(raw)
@@ -130,7 +134,7 @@ def sampled(result, memory, cpu):
 
 
 def route_receipt(run):
-    raw_log = (run / "profile/main/rtcwconsole.log").read_bytes()
+    raw_log = console_log_path(run / "profile").read_bytes()
     lines = raw_log.decode("latin1").splitlines()
     if any("[GSC_TICK]" in row or "[OPT_FRAME]" in row for row in lines):
         raise ValueError("Text profiling occurred during the route")

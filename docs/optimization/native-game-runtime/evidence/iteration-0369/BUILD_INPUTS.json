@@ -1,0 +1,68 @@
+{
+  "parent": "d0c74bde2413fb36e552d30c445b0e08a534e050",
+  "source_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "game": {
+    "units": 60,
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "project_count": 1019,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 169132,
+      "sha256": "be756c4cda4b59db8278069d5873e1d3076bdd29a133a3f86f952475b5cdeb6a"
+    },
+    "direct_project_inputs": {
+      "game-final-owner/obj/inputs/src/game/g_cod1_native_grenade.h": {
+        "bytes": 2848,
+        "sha256": "4c447b4784934240f1ba8b20bccf1ca3381140e594156eda987145cbd3e8418d"
+      },
+      "game-final-owner/obj/inputs/src/game/g_cod1_native_grenade_bounce.inc": {
+        "bytes": 7092,
+        "sha256": "c8bc272bec603a035d5cacbb3bce92f74fcbf55a6609fa09c0fb6e33b54b340b"
+      },
+      "game-final-owner/obj/inputs/src/game/g_cod1_native_grenade_forecast.inc": {
+        "bytes": 8072,
+        "sha256": "dd6a74b24dcc2a8b34095e52cca95a789a74b62da59937b8122d426f1925c166"
+      },
+      "game-final-owner/obj/inputs/src/game/g_cod1_native_grenade_move.inc": {
+        "bytes": 6806,
+        "sha256": "5c5b6a7bb88ddd7858440ba898122d200c4e2109116cc1ae5ffd64694613300a"
+      },
+      "game-final-owner/obj/inputs/src/game/g_missile.c": {
+        "bytes": 46118,
+        "sha256": "d8943e0d429526eef6a05b9151d9ca97a9b5beed47461a8a84b2c58a4f2deb30"
+      }
+    }
+  },
+  "raw_binary_sha256": {
+    "game-final-owner/bin/qagamex86.dll": {
+      "bytes": 4083712,
+      "sha256": "213140173be0791986ca07b44101f3af0e80642461feca15633385ae3f80ca52"
+    },
+    "native_bounce_probe.exe": {
+      "bytes": 207872,
+      "sha256": "3b3ae54233acd1bc19e0865962c67eccf21dcabff9b1ee2c41cbbb49629abcf2"
+    },
+    "native_bounce_probe_asan.exe": {
+      "bytes": 580096,
+      "sha256": "f1c5839d8bb73352a4e204a630be421b72d2738e69e7a92df4e2b68ed9179565"
+    }
+  },
+  "reused_game_abi_consumer": {
+    "bytes": 136704,
+    "sha256": "d75f9f5e725b3f10fb2783d9bc5df3acfc5d68bf1c896a9f707fc80e69df2437"
+  },
+  "regressions": {
+    "movement": {
+      "cases": 20,
+      "rays": 33
+    },
+    "cached_forecast": {
+      "cases": 10,
+      "rays": 13
+    }
+  },
+  "qualifying_runtime_games": 0,
+  "performance_timing": false
+}

@@ -1,0 +1,43 @@
+{
+  "experiment": "E0175",
+  "scope": "C2B4C2E4B1 bounded neutral CG producer and ENGINE class core",
+  "original_contract": "iteration-0172/CLASS_GAIN_CONTRACT.json",
+  "production_math_sha256": "6dba10cf0a891d01c44e31743d9f13dda5d3ba35963de6d66874620653eaded4",
+  "class_table": {
+    "classes": 10,
+    "bytes": 120,
+    "current_target_slope": [
+      1,
+      1,
+      0
+    ]
+  },
+  "semantics": [
+    "Setter preserves current and derives per-ms slope; zero duration stores undivided difference.",
+    "Step consumes existing signed raw audio delta, once before pause playback skip; extended candidate compares before strict crossing clamp, equality retains slope.",
+    "Same audio instance owns vector; alias/entity/bank clear does not reset global mix; sound clock retire/begin does.",
+    "All vector commits stage120B and validate finite/nonnegative current+target, signed finite slopes. Gain reads avoid repeated120B copying/scanning.",
+    "Actual native AL2D/AL3D/compatibility/base gains consume class; caller/output leases also seal class revision before and after imports."
+  ],
+  "neutral": {
+    "original": "30021820 ten unit targets/duration0 via original syscall213",
+    "port": "Actual existing CG_Cod1PlayerShock active->inactive expiry/clear transition -> CG_Cod1NativeClassNeutral -> trap -> CL -> ENGINE",
+    "extension_syscall": 1038,
+    "original_opcode_reused": false,
+    "request_bytes": 108,
+    "target_offset": 68,
+    "CGAME_ABI": 458812,
+    "old_CGAME_ABI": 458811
+  },
+  "runtime_domain": "Qualified MSVC x86 math only; finite nonnegative targets and duration>=0. Pure oracle negative/extreme/nonfinite vectors do not widen runtime domain.",
+  "pending": [
+    "Dynamic .shock resource/name registration, original target interpolation/current source/generation/lifecycle producer, neutral init/shutdown/save restoration qualification.",
+    "Room/wet/loop/mouse/view effects, original master/ducking/provider PCM/base loudness law and real EAL geometry.",
+    "Actual combined GAME/CG/device/frame, full scene/restart/error/save/campaign acceptance."
+  ],
+  "not_claimed": [
+    "Full original shellshock/CG producer execution or full campaign",
+    "Component timings as full server/performance gain",
+    "Nonfinite oracle cases as accepted production states"
+  ]
+}

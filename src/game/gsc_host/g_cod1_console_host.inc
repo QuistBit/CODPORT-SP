@@ -36,6 +36,18 @@ static int GscTestConsole(void *user,uint64_t id,int logicalMs,
         !GscTestConsoleCurrent(id)) goto refuse;
     end=memchr(event->text,0,sizeof(event->text));
     if (!end || event->length!=(size_t)(end-event->text)) goto refuse;
+    if (event->phase==GSC_CONSOLE_ENTITY) {
+        const GscEntityRef ref=event->entity;
+        if (event->argument_index<0 || event->length || !ref.epoch || !ref.generation ||
+            !G_Cod1EntitySameAllocation(&ref)) goto refuse;
+        /* Port diagnostic format. Retail debug spelling has not been
+         * established. Never dereference a slot to infer a script name. */
+        G_Printf("[entity slot=%u generation=%u epoch=%llu]",ref.slot,ref.generation,
+                 (unsigned long long)ref.epoch);
+        if (!GscTestConsoleCurrent(id) || !G_Cod1EntitySameAllocation(&ref)) goto refuse;
+        return 1;
+    }
+    if (event->entity.epoch || event->entity.slot || event->entity.generation) goto refuse;
     if (event->phase==GSC_CONSOLE_ARGUMENT) {
         if (event->argument_index<0) goto refuse;
     } else if (event->phase==GSC_CONSOLE_NEWLINE) {

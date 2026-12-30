@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "experiment": "E0049",
+  "iteration": "0047",
+  "status": "SOURCE_PLAN_PENDING_FINAL_EDGE_FLOW_AUDIT_AND_ROOT_NATIVE_GO",
+  "source_parent": "460d19f9d804fd879207614ae7cd4e5b707399a5",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "leaves": ["corner2rambo_right", "corner2rambo_left"],
+  "groups": ["catalog_unique_leaf", "owned_double_decode", "argc1_defaults", "argc1_ignored_nonfinite", "argc2_defaults", "argc2_ignored_end", "equal_phase_zero", "forward_finite_repeat", "reverse_finite_repeat", "invalid_consumed_phase_atomic", "invalid_call_atomic", "decoder_exact_end"],
+  "groups_per_leaf": 12,
+  "groups_per_configuration": 24,
+  "configurations": ["plain", "asan"],
+  "total_groups": 48,
+  "per_configuration": {"catalog_parser_calls": 1, "owned_root_decodes": 4, "decoder_refusals": 4, "DATA_accepted": 32, "DATA_refused": 30},
+  "two_configuration_totals": {"catalog_parser_calls": 2, "owned_root_decodes": 8, "decoder_refusals": 8, "DATA_accepted": 64, "DATA_refused": 60},
+  "actual_site": {"module": "animscripts/corner.gsc", "line": 270, "lexical_owner": "CornerRambo", "argc": 3, "phase_start_class": "literal_zero", "phase_end_class": "literal_one", "finite_domain_scope": "Only source-proven local producer/caller edges; exported and dynamic external entry domains remain unproved."},
+  "finite_leaf_evidence": "Final corner-value-flow.json is an independent acceptance dependency. No third leaf or neighboring lexical reference is inferred. Existing provider21 is not used to invent the dynamic domain.",
+  "implementation": "New authored main includes unchanged production move-delta-data.h/root decoder headers and links whole actual gsc_fixture.c, gsc_session.c, gsc_native_imports.c without source overlays or counter seams. Only public production catalog parser/decoder/DATA executes; VM and Session do not execute.",
+  "metadata_oracle": "Exact saved E0042 census ordinal/parent/flags for the two names, confirmed by current public production parser. Fresh independently pinned winning resource identities and actual decoded metadata remain separate evidence.",
+  "DATA_checks": {
+    "argc1": "Overrides both supplied phases, including ignored NaN/Inf, and is bit-equal to argc3(0,1).",
+    "argc2": "Overrides supplied end, including ignored NaN/Inf, and is bit-equal to argc3(start,1).",
+    "equal": "At phases0,0.5,1 each translation component has zero magnitude; signed zero is permitted.",
+    "finite_intervals": "Forward0.25->0.75 and reverse0.75->0.25 accept, remain finite and repeat bit-exactly. No reverse negation, direct track subtraction or independent original numeric oracle is asserted.",
+    "consumed_invalids": "For each start/end position consume -0.25,1.25,NaN,+Inf,-Inf; ten refusals per leaf preserve sentinel output and neighboring canaries.",
+    "call_invalids": "argc0,argc4,null root,root/output overlap,null output refuse. Root alias probe preserves complete owned root bytes.",
+    "ownership": "Two independently decoded owned records agree. Source byte buffers are released before DATA sampling. Both records remain byte-identical after all probes.",
+    "decoder": "Two exact real v14 decodes plus truncated-one-byte and appended-one-zero-byte refusal per leaf. Original private files never mutate; invalid probes use the allocated read buffer."
+  },
+  "resources": {
+    "selection": "Reuse accepted all16PK3 hashes and original VFS precedence; read only exact generic_human ATR plus two proven winning XAnim keys. No original GSC is opened, read, copied or modified by this harness.",
+    "private_directory": "Each build/private-originals, readonly, exact three files, retained through strict final readback and packing; all commercial bytes classified opaque/hash-only and never bundled or published.",
+    "original_integrity": "Hash all16PK3 before intake, after intake and after actual native component; verify retained private pins/read-only state before and after native."
+  },
+  "compiler_proof": "Exact four Source/Include readsets, commands/toolchain/config/binary/object pins, generated metadata header, current parent Git-blob equality for all actual repo-src compiler inputs. ASan instruments fresh main and all three whole GSC TUs.",
+  "native_protocol": "DR_SOURCE, exactly24 strict typed DR_CASE rows in leaf/group order, DR_RESULT; duplicate keys/nonfinite JSON/extra lines refuse. Plain/ASan comparison removes only source build_id/configuration.",
+  "limits": ["DATA acceptance is not successful GAME provider query", "No fake GAME ready/epoch/Actor/root-map authority", "No live native buffer/catalog/clock fence acceptance", "No fresh typed VM argument transport; accepted E0044 proof is reference-only", "No full campaign dynamic closure, Actor lifecycle, full tick or performance claim", "No client, renderer, Pathfinder, original GSC or production source changes"]
+}

@@ -1,0 +1,315 @@
+{
+  "schema": "actor-record-v1",
+  "status": "MEASURED",
+  "source": "3d5266b4069fe74b2e618221f01f30817650e8e4",
+  "scene": "arena/standing-00-00",
+  "platform": "win32-x86-llvmpipe",
+  "trace_sha256": "b1999844beb3ed0a8cf68124020f73431090a9245129f1d376bc72791746bce5",
+  "mode": 1,
+  "hz": 10000000,
+  "hot": false,
+  "memory": true,
+  "intervals": [
+    0,
+    0
+  ],
+  "uncommitted_steps": [],
+  "ticks": {
+    "first": 119400,
+    "last": 150300,
+    "parts": 619,
+    "wall_ms": {
+      "max": 5.952,
+      "mean": 0.9727080775444266,
+      "n": 619,
+      "p50": 0.8873000000000001,
+      "p95": 1.3281,
+      "p99": 3.2587,
+      "p999": 5.952,
+      "sum": 602.1063
+    },
+    "thread_cpu_ms": {
+      "max": 15.625,
+      "mean": 0.8077544426494345,
+      "n": 619,
+      "p50": 0.0,
+      "p95": 15.625,
+      "p99": 15.625,
+      "p999": 15.625,
+      "sum": 500.0
+    },
+    "thread_cycles": {
+      "max": 5047611,
+      "mean": 2007453.198707593,
+      "n": 619,
+      "p50": 1918420,
+      "p95": 2645848,
+      "p99": 3042185,
+      "p999": 5047611,
+      "sum": 1242613530
+    },
+    "groups": {
+      "Actor": {
+        "fraction": 0.018047643746627463,
+        "mean_ms": 0.01755508885298869,
+        "sum_ms": 10.8666
+      },
+      "Collision": {
+        "fraction": 0.02632159803011528,
+        "mean_ms": 0.0256032310177706,
+        "sum_ms": 15.848400000000002
+      },
+      "GAME": {
+        "fraction": 0.25219550102697813,
+        "mean_ms": 0.24531260096930532,
+        "sum_ms": 151.8485
+      },
+      "SERVER": {
+        "fraction": 0.012121945908886853,
+        "mean_ms": 0.011791114701130857,
+        "sum_ms": 7.2987
+      },
+      "Unscoped": {
+        "fraction": 0.007651140670675593,
+        "mean_ms": 0.00744232633279483,
+        "sum_ms": 4.6068
+      },
+      "VM": {
+        "fraction": 0.6820453464778562,
+        "mean_ms": 0.6634310177705978,
+        "sum_ms": 410.66380000000004
+      },
+      "XAnim": {
+        "fraction": 0.00161682413886053,
+        "mean_ms": 0.0015726978998384493,
+        "sum_ms": 0.9735
+      }
+    },
+    "foreign_scopes": 0,
+    "max_depth": 0,
+    "over_2_ms": 12,
+    "over_60hz": 0,
+    "over_90hz": 0,
+    "wall_minus_thread_cpu_ms": 102.10630000000003,
+    "explicit_wait_self_ms": 0,
+    "top_self": [
+      {
+        "name": "GscVehicleSessionAdvance",
+        "calls": 619,
+        "mean_self_ms": 0.37422342487883686
+      },
+      {
+        "name": "G_Cod1GameScriptSlice",
+        "calls": 619,
+        "mean_self_ms": 0.25564668820678516
+      },
+      {
+        "name": "G_RunFrameSlice",
+        "calls": 619,
+        "mean_self_ms": 0.24531260096930532
+      },
+      {
+        "name": "session_r237_phase53",
+        "calls": 1238,
+        "mean_self_ms": 0.013547495961227788
+      },
+      {
+        "name": "CM_TraceV59Internal",
+        "calls": 2785,
+        "mean_self_ms": 0.011977544426494346
+      },
+      {
+        "name": "GscMapClockAdvance",
+        "calls": 619,
+        "mean_self_ms": 0.008648949919224555
+      },
+      {
+        "name": "GscMapClockCall",
+        "calls": 619,
+        "mean_self_ms": 0.007588368336025849
+      },
+      {
+        "name": "SV_CallDObjFrameWork",
+        "calls": 619,
+        "mean_self_ms": 0.007390630048465268
+      },
+      {
+        "name": "r237_frame_phase_slice53",
+        "calls": 1238,
+        "mean_self_ms": 0.007125040387722132
+      },
+      {
+        "name": "CM_TraceInternal",
+        "calls": 2166,
+        "mean_self_ms": 0.005925686591276252
+      }
+    ]
+  },
+  "frames": {
+    "first": 119350,
+    "last": 150300,
+    "parts": 1812,
+    "wall_ms": {
+      "max": 67.88250000000001,
+      "mean": 16.991021799117,
+      "n": 1812,
+      "p50": 16.1671,
+      "p95": 22.2864,
+      "p99": 43.8447,
+      "p999": 63.306000000000004,
+      "sum": 30787.7315
+    },
+    "thread_cpu_ms": {
+      "max": 31.25,
+      "mean": 6.0447709713024285,
+      "n": 1812,
+      "p50": 0.0,
+      "p95": 15.625,
+      "p99": 31.25,
+      "p999": 31.25,
+      "sum": 10953.125
+    },
+    "thread_cycles": {
+      "max": 49530045,
+      "mean": 13302404.151766004,
+      "n": 1812,
+      "p50": 12875089,
+      "p95": 19663150,
+      "p99": 22076775,
+      "p999": 38033149,
+      "sum": 24103956323
+    },
+    "groups": {
+      "Actor": {
+        "fraction": 0.0003529522790595988,
+        "mean_ms": 0.0059970198675496685,
+        "sum_ms": 10.8666
+      },
+      "CGAME": {
+        "fraction": 0.04447263677091636,
+        "mean_ms": 0.7556355408388521,
+        "sum_ms": 1369.2116
+      },
+      "Collision": {
+        "fraction": 0.001610225813486778,
+        "mean_ms": 0.027359381898454747,
+        "sum_ms": 49.5752
+      },
+      "ENGINE": {
+        "fraction": 0.12981870392107323,
+        "mean_ms": 2.2057524282560705,
+        "sum_ms": 3996.8234
+      },
+      "GAME": {
+        "fraction": 0.0049321107013032125,
+        "mean_ms": 0.0838016004415011,
+        "sum_ms": 151.8485
+      },
+      "Renderer": {
+        "fraction": 0.1308953308235782,
+        "mean_ms": 2.224045419426049,
+        "sum_ms": 4029.9703000000004
+      },
+      "SERVER": {
+        "fraction": 0.006036384980166532,
+        "mean_ms": 0.10256434878587196,
+        "sum_ms": 185.8466
+      },
+      "Snapshots": {
+        "fraction": 0.004088336290707225,
+        "mean_ms": 0.0694650110375276,
+        "sum_ms": 125.87060000000001
+      },
+      "Sound": {
+        "fraction": 7.689101744959676e-05,
+        "mean_ms": 0.0013064569536423841,
+        "sum_ms": 2.3673
+      },
+      "Unscoped": {
+        "fraction": 0.00017936040529650585,
+        "mean_ms": 0.0030475165562913907,
+        "sum_ms": 5.5221
+      },
+      "VM": {
+        "fraction": 0.01333855337799084,
+        "mean_ms": 0.22663565121412804,
+        "sum_ms": 410.66380000000004
+      },
+      "Wait": {
+        "fraction": 0.6641668938810903,
+        "mean_ms": 11.284874172185432,
+        "sum_ms": 20448.192000000003
+      },
+      "XAnim": {
+        "fraction": 3.161973788162989e-05,
+        "mean_ms": 0.0005372516556291391,
+        "sum_ms": 0.9735
+      }
+    },
+    "foreign_scopes": 0,
+    "max_depth": 17,
+    "over_2_ms": 1812,
+    "over_60hz": 719,
+    "over_90hz": 1807,
+    "wall_minus_thread_cpu_ms": 19834.6065,
+    "explicit_wait_self_ms": 20448.192000000003,
+    "top_self": [
+      {
+        "name": "wgl_swap",
+        "calls": 1812,
+        "mean_self_ms": 11.244227483443709
+      },
+      {
+        "name": "Com_Frame",
+        "calls": 1812,
+        "mean_self_ms": 2.023539845474614
+      },
+      {
+        "name": "RB_RenderDrawSurfList",
+        "calls": 7248,
+        "mean_self_ms": 1.6254596578366447
+      },
+      {
+        "name": "CG_DrawActiveFrame",
+        "calls": 1812,
+        "mean_self_ms": 0.27344348785871964
+      },
+      {
+        "name": "RB_ExecuteRenderCommands",
+        "calls": 1812,
+        "mean_self_ms": 0.21655767108167773
+      },
+      {
+        "name": "CG_AddViewWeapon",
+        "calls": 1812,
+        "mean_self_ms": 0.20583852097130242
+      },
+      {
+        "name": "RB_BeginDrawingView",
+        "calls": 7248,
+        "mean_self_ms": 0.15966926048565122
+      },
+      {
+        "name": "RB_SwapBuffers",
+        "calls": 1812,
+        "mean_self_ms": 0.15954701986754966
+      },
+      {
+        "name": "GscVehicleSessionAdvance",
+        "calls": 619,
+        "mean_self_ms": 0.12783901766004416
+      },
+      {
+        "name": "C1J_ParallelFor",
+        "calls": 1812,
+        "mean_self_ms": 0.1196034216335541
+      }
+    ]
+  },
+  "tables": {
+    "functions.tsv": "061b5b4ad904469fcfb9296e7e36c5267321954ba1c824f317ad144e4cbb7d89",
+    "counters.tsv": "75de3fa25e08cb48377d73776d16b8ec6956d0b2135bdcbd95f1d526e20da829",
+    "entities.tsv": "c31c6876ca60b663cd4bbcd3be454097b3f4bb93e20d072b5cef4e8add27c6ed",
+    "edges.tsv": "118f2ed0a704ef016801d351159622daa4eea9a6cbd98f37757d3dbe31ea4ad2"
+  }
+}

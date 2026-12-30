@@ -1,0 +1,37 @@
+{
+  "parent": "c15609ee77840217a70251b9b4d0c0152d574d0a",
+  "source_before": "3c64333b974d96197b5c55e5ce42a4347d92c217",
+  "source_after": "309861d91e1e74b68833bb7f932031704b1b6b2f",
+  "source_tree": "29ccc3e4bdbff289ec6f6d79165c3d6bb043917a",
+  "game_after": "5fb8c61b817fb76c3afb6d53e73bcf06f26a69c1",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0",
+      "before_sha256": "f8a8f294107c691af3f52ca671a9c69a5cefddb93a7b09ec13cca4fde10654c1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "5efb77170ad70dc0e912819e1fb0fcd5d8253a9d221eddce361bbd2da5dbbbc6",
+      "before_sha256": "b0e660e1c48f1b4dde1bd22806e51b3d267b32d6f5149511e85bc2cee3499558"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b",
+      "before_sha256": "0ecbe8861210a16aa09c86461db4761016af75b857b709f676581f17d59bb77a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892",
+      "before_sha256": "3da5ba98f8dc6e640b73c05caf34b4efd7f9a008ac656fefad23ace979781166"
+    }
+  ],
+  "patch": {
+    "path": "inline-event-archive.patch",
+    "sha256": "f85c1fafca0ab65f45d0a080a90c0fb7f505f72b6cd3a3161ca9b6ea1ed81ae3"
+  },
+  "shared_interface_changed": false,
+  "Runtime_layout_changed": false,
+  "private_archive_header_changed": true
+}

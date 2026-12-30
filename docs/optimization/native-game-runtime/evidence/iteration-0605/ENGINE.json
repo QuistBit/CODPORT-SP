@@ -1,0 +1,93 @@
+{
+  "affected": {
+    "wolf/snd_dma.c.json": [
+      "src/client/snd_cod1_ambient.inc",
+      "src/client/snd_dma.c"
+    ]
+  },
+  "base_engine": {
+    "bytes": 2085888,
+    "sha256": "0ae827d5ee121016bec7b43980baf266876b41c1aff0d1e87d28cde645a4128e"
+  },
+  "changed": {
+    "src/client/snd_cod1_ambient.inc": {
+      "bytes": 22039,
+      "sha256": "fbd32f35e7bc815ab30fa973480ed5baf012ded4d4a3f8e1dd22f392f269aadd"
+    },
+    "src/client/snd_dma.c": {
+      "bytes": 78644,
+      "sha256": "99e5c016d9cbd1f6c18ed5cc0464c2588577fe33ee4252f28f561b29773b386c"
+    }
+  },
+  "compile_and_link": {
+    "bytes": 11,
+    "sha256": "d81f485041d15ca34e80e6def7bb7f524dd7cc65a10fba2566fa60a1f06e97e5"
+  },
+  "compiled": 1,
+  "diagnostic_link": {
+    "bytes": 19666,
+    "sha256": "a8395550ad802c719bc3e80f94ef1c3881a3600f80db0fe9937e908ccce9108f"
+  },
+  "diagnostic_log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "engine": {
+    "bytes": 2086912,
+    "sha256": "38da293017e2ff52be8e7d6ac38ab46e10f02097b6b705f661f67b7b366f4e3b"
+  },
+  "engine_source": "E0607",
+  "engine_tu": 62,
+  "experiment": "E0607",
+  "full_catalog": {
+    "bytes": 37702,
+    "sha256": "4d0945f38b34f27299aa8a4148d112c20f7253b4924b23ef26ffc2f2ec64f8e0"
+  },
+  "game_source": "E0606",
+  "input_count": 56,
+  "inputs": {
+    "bytes": 6824,
+    "sha256": "1fbf09e602dd350d94a3cf9bfa63e310bf2f94da54a82f29cde9f3121321b713"
+  },
+  "legacy_ring": {
+    "win_snd.obj": {
+      "bytes": 14977,
+      "sha256": "f293cec06d277b0badd4cb8ba10e0c99501ebb0f856487952448dfbb8fae84ba"
+    }
+  },
+  "libraries": [
+    "renderer",
+    "botlib",
+    "splines"
+  ],
+  "linked_old_objects": 61,
+  "original": {
+    "bytes": 6824,
+    "sha256": "0f962aa0c277ba6173f2ea39d466f10b09a3275bcbdaa4a850d0104d2be2e808"
+  },
+  "pcm": {
+    "bytes": 2088448,
+    "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+  },
+  "rebuilt": {
+    "snd_dma.obj": {
+      "bytes": 199267,
+      "sha256": "daf61ee491e0ef7c048a75a3000a9d3ff208b194279e44aebe98624b27f20623"
+    }
+  },
+  "responses": {
+    "compile": {
+      "bytes": 1528,
+      "sha256": "df775052582a1d96ee71b563cb058c9cef83e0b448a37fc2691a70b6bb4e52a8"
+    },
+    "link": {
+      "bytes": 19710,
+      "sha256": "850245bf4b596f58c78fbee77177429e61032fadca7349ad4f673994d3e4e8e1"
+    }
+  },
+  "reused": {
+    "bytes": 7163,
+    "sha256": "fae9b25fbee03668bfbf804fd812127f4912ed6ed00878e0b11e180333d921c8"
+  },
+  "warnings": 0
+}

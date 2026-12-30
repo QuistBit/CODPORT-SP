@@ -1,0 +1,81 @@
+{
+  "driver": {
+    "bytes": 11347,
+    "sha256": "2a18deff89fce41e995c99d6386925e8a12879a4a31da9ee3d3218ac0553c710"
+  },
+  "experiment": "E0661",
+  "files": {
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc": {
+      "input": {
+        "bytes": 5957,
+        "sha256": "a07940eca51849dd1723bacee28599c15065a1decb18b4555869062914ef6ef9"
+      },
+      "new_blob": "19598dd307e6a9b1d67d7be3c736a50992704749",
+      "old_blob": "7c966e0b0721418c2b1fc453eaa5c6edbea4f728",
+      "origin": "ordinary-src/src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+      "result": {
+        "bytes": 6306,
+        "sha256": "e13fb27fef69760374575a75443a0de79758c7f1a566da1258069ce74d836a96"
+      }
+    },
+    "src/qcommon/cod1_actor_aim_weight14.h": {
+      "input": {
+        "bytes": 2671,
+        "sha256": "094a2435a5a533f3489d769303173e0108b613cca2063d18329ce628e057b900"
+      },
+      "new_blob": "ae11250f01b391b60a9d87a8cf9215049349947e",
+      "old_blob": "a2d4f3291b63beb89283d82e29b30b2420e9a426",
+      "origin": "ordinary-src/src/qcommon/cod1_actor_aim_weight14.h",
+      "result": {
+        "bytes": 3420,
+        "sha256": "b6d2205025dcddcb6af134330e7428272772b507600f20bae3fbf2900c2e94dd"
+      }
+    },
+    "tools/tests/xanim_game_command_test.c": {
+      "input": {
+        "bytes": 18014,
+        "sha256": "cd46c5d4c29167adbf53a3253a1ac9786570c641f8d1e1eba04a92ae6b4c1e13"
+      },
+      "new_blob": "df6d0fe8dca25082cb1f8ec2bd3b640793742406",
+      "old_blob": "940ba1d38930e53e03b0622d0a876383c7d440a8",
+      "origin": "xanim_game_command_test.c",
+      "result": {
+        "bytes": 18811,
+        "sha256": "d6ac40a969d44214a175c77c9dcf25d70fd35f77b3226e56123ec12bd8944571"
+      }
+    }
+  },
+  "game": {
+    "bytes": 4079104,
+    "sha256": "9b3f3172f45151c90dec829669f39669baf1611a4fcafaa25cfd38947b88aa26"
+  },
+  "game_inputs": {
+    "bytes": 134520,
+    "sha256": "7c9b480ab01af0bc540f02f6641b025d49b4d8ced3fe371308bf81aaee04d387"
+  },
+  "parent": "3783b4f67fa11f67f9269726a6442b6203378b70",
+  "parent_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "parent_tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "shared_boundary": {
+    "core_line": 499,
+    "core_reason": "ActorFaceClockSelected and stage.tick != now",
+    "core_sha256": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+    "generation": 1,
+    "issuer": "SetPoseMovement::CrouchRunToProne",
+    "method": 9,
+    "ordinal": 282,
+    "phase": 1,
+    "script_line": 1062
+  },
+  "source_sha256": {
+    "bytes": 237442,
+    "sha256": "b4bcce0d1f4ccb50d2e5851fdd8d450a482b3a14015f5b7d8474bc5e4e7b669a"
+  },
+  "src_paths": 1870,
+  "src_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "toolchain": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "tools_tree": "9e010f493cc7c59cb460b787ce3d5fddffbe8698"
+}

@@ -127,6 +127,10 @@ int gsc_native_registry_find(const GscNativeRegistry *registry,
     int name_space, const char *name);
 int gsc_native_registry_get(const GscNativeRegistry *registry, int index,
     GscNativeEntryInfo *out);
+/* Exact identity of a currently sealed, idle global binding. A successful
+ * match never grants permission to skip invocation or contract checks. */
+int gsc_native_registry_matches_global(const GscNativeRegistry *registry,int index,
+    GscNativeGlobalCallback callback,const void *user);
 /* Explicit host calls. The R74 private builtin VM bridge uses the global
  * entrypoint; arbitrary AST calls are NOT automatically routed here. Require a sealed registry and a
  * single statement/expression context. Validate ALL input values/types before

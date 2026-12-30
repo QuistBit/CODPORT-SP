@@ -1,0 +1,86 @@
+{
+  "compiles": {
+    "ENGINE": {
+      "translation_units": 2,
+      "warnings": 0,
+      "C4013": 0,
+      "exact_raw_changed_compiler_inputs": {
+        "src/win32/win_snd.c": {
+          "bytes": 10480,
+          "sha256": "859e09fc838d414897e9ff057c26a600e439720462cb06d1f54b695c3373b34e"
+        },
+        "src/win32/e0331_pcm.inc": {
+          "bytes": 3420,
+          "sha256": "cf8cc333fa9346a6b18fdcb31b60c445988d688524d0f39b598dabeb5c05f50c"
+        },
+        "src/client/snd_cod1_voice.inc": {
+          "bytes": 13453,
+          "sha256": "8958ec47084b8e0bc8bc034454070a135fcd5ad30642986ab607fb3a1c7efa25"
+        },
+        "src/client/snd_dma.c": {
+          "bytes": 77415,
+          "sha256": "16bb83e10569fb27febbe0a08ce28f5c3f5701d5b03348dbb1b29072ccf15b9d"
+        }
+      }
+    },
+    "CGAME": {
+      "translation_units": 33,
+      "warnings": 3,
+      "C4013": 0,
+      "exact_raw_changed_compiler_inputs": {
+        "src/cgame/cg_view.c": {
+          "bytes": 53154,
+          "sha256": "a9f3de725dbfe630abeaddd8df245fb35ac232880c5897b696dc283816034d35"
+        },
+        "src/cgame/cg_cod1_voice.inc": {
+          "bytes": 8478,
+          "sha256": "7781cee5544b5771c2c46a9526f6e13e67a2e2d918c789e26fd220beb99835b7"
+        },
+        "src/cgame/cg_e0330_route.inc": {
+          "bytes": 3757,
+          "sha256": "34ad2f65c5559f0e3598f339d08df43e7b7e2adc91f8c5f3f5b504d49503f4b0"
+        }
+      }
+    },
+    "GAME": {
+      "translation_units": 60,
+      "warnings": 2090,
+      "C4013": 0,
+      "exact_raw_changed_compiler_inputs": {
+        "src/game/g_active.c": {
+          "bytes": 51567,
+          "sha256": "0e4ea7765d55013100c170ec24314f405ae97da2f86f0370237f729917ca07be"
+        },
+        "src/game/g_trigger.c": {
+          "bytes": 40065,
+          "sha256": "ff30cc616e2e03a39e24088a2c061b1d585b9e86ee487cad0311f5fadc6c3ee4"
+        },
+        "src/game/gsc_host/g_cod1_entity_host.c": {
+          "bytes": 71286,
+          "sha256": "b304448967dad37ecd9133337601899076d049dcbe679fdc3792fb38b952e02a"
+        },
+        "src/game/gsc_host/g_cod1_script_sound_notify_host.inc": {
+          "bytes": 22950,
+          "sha256": "edc308b1cd632d1386d89cb4d7b085b0493310342d174d2463f5994d4fa2ff8a"
+        },
+        "src/game/cod1_gsc/gsc_vm_event_payloads.inc": {
+          "bytes": 13687,
+          "sha256": "bee9ac15dbfa00319ebb8f8fa4b7d4d21fcb5258653d291231c1488452629693"
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc": {
+          "bytes": 11883,
+          "sha256": "e28967a8548cfd1c6798a6ea333abff2d0415fb91a6011ad7c0a98196bd24de7"
+        },
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": {
+          "bytes": 4878,
+          "sha256": "d13351e6662dd50b08c2430f98a7a94ce8e391888e822de7a3eaa41176f3d370"
+        }
+      }
+    }
+  },
+  "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+  "pcm_component": {
+    "plain": "PASS staged/committed PCM, empty clock, digest, one-ring wrap, retirement",
+    "asan": "PASS staged/committed PCM, empty clock, digest, one-ring wrap, retirement"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "E0579",
+  "event": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-16T06:39:56.000Z",
+    "id": "E0579",
+    "marker": "2026-12-16T06:38:36.425225+00:00",
+    "owner": "lead",
+    "published": "2026-12-16T08:21:00+00:00",
+    "start": "2026-12-16T03:37:49.000Z"
+  },
+  "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+  "confirmed": "Для двух актёров позже зафиксированы выбор листьев 927 и 918 и положительный ответ очереди. Наличие проверки потока триггера не доказывает его срабатывание.",
+  "unconfirmed": "Полная последовательность от принятия запроса до наблюдаемого движения и уведомления на той же карте.",
+  "sources": [
+    {
+      "blob": "e10d7a17001242b7ec9665dcc2eab58dac871e09",
+      "bytes": 5432,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 64,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/prefix.inc",
+      "sha256": "731c89d603539dc8813d7f053a0bae6adddb9d2cd73d4ff23c6777edd4ddffb0",
+      "symbol": "ActorMapPrefixCheck"
+    },
+    {
+      "blob": "8146c3f9022c9ddb492f490c039cfa7ebd214b91",
+      "bytes": 12510,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 57,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/prepare.py",
+      "sha256": "3aefe22a79064415bf48853be45fb4cf39c707a4caad47eba944997532d55cd1",
+      "symbol": "session_map_prefix_invoke"
+    }
+  ],
+  "observations": [
+    {
+      "bytes": 9319,
+      "exit_code": null,
+      "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+      "head": "39af3ce34fab210072d587bbb8a519d15f509090",
+      "kind": "local",
+      "observed_utc": "2026-12-16T06:38:36.425225+00:00",
+      "operation": "Артефакт map.c",
+      "path": "build/native-game-runtime/iteration-0577/map.c",
+      "sha256": "12d065ef05f7c829f67e775fe2f7a345f9f363b40d85d65bbde2501628d1d06b",
+      "state": "OBSERVED"
+    }
+  ],
+  "receipts": [
+    {
+      "blob": "c62e223272937cd46c83ae86e1a1bae9cc11f416",
+      "bytes": 1571,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Исходная формулировка вопроса до получения результата.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/QUESTION.txt",
+      "sha256": "d65ff39c791125912562578600475947f8a8ac29c1dabbce48cb8a56c269fc60"
+    },
+    {
+      "blob": "4e60a53a802ae82600b35933796129c02eee28ab",
+      "bytes": 11423,
+      "commit": "29e5095ba8721e00f2e0a5600b835db1dddfe5ea",
+      "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0577/README.md",
+      "sha256": "3b64bcd54866f30bbe3eb2c46b97be326654f1a45a69c92230b7a304ab210f6f"
+    },
+    {
+      "blob": "f644d3c1be4fd91bbe160fad3313acccfb80236a",
+      "bytes": 8748,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0578. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0576/README.md",
+      "sha256": "1e1e9d7a7080aaab5905a2662f247131c0be6269c33daaad64242c24dee668d4"
+    },
+    {
+      "blob": "4d2c3591c09bf643e5be6bdc23eebbd1199e8e6b",
+      "bytes": 15623,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0661. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0659/README.md",
+      "sha256": "876b6fb2a916e82b7284215d0730ecfc558c3a9dd7f2c894a5b8183464610e14"
+    }
+  ]
+}

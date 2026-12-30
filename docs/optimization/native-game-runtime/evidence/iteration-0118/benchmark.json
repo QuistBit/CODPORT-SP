@@ -1,0 +1,1678 @@
+{
+  "scope": "Production geometry kernels only; no GAME/trace/owner/actors/tick or original binary",
+  "environment": {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "cpu_name": "Common KVM processor",
+    "logical_CPUs": 4,
+    "utc_start": "2026-12-06T03:36:15.545027+00:00",
+    "VPS_hypervisor_steal": "Not measured; process CPU and elapsed wall recorded separately",
+    "process_CPU_clock": "Windows GetProcessTimes, 100ns units with scheduler quantization"
+  },
+  "exe_sha256": "42ab87e2bdba633323386b7b78ae190a4da29f1b596399ab60bfd86955327112",
+  "rounds": 4,
+  "order_each_round": [
+    "control",
+    "candidate",
+    "candidate",
+    "control"
+  ],
+  "rows": [
+    {
+      "repeat": 0,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 2265625000,
+        "wall_ns": 2300498500,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.3809230000479147,
+        "user_cpu_seconds": 2.25,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 2.3125,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r0-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r0-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 250000000,
+        "wall_ns": 271835700,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.3481247000163421,
+        "user_cpu_seconds": 0.265625,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.28125,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r0-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r0-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 250000000,
+        "wall_ns": 254447100,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.33088299992959946,
+        "user_cpu_seconds": 0.21875,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.28125,
+        "peak_working_set_bytes": 5947392,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r0-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r0-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 2171875000,
+        "wall_ns": 2264741100,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.339161999989301,
+        "user_cpu_seconds": 2.125,
+        "kernel_cpu_seconds": 0.09375,
+        "cpu_seconds": 2.21875,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r0-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r0-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 2218750000,
+        "wall_ns": 2219262700,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.289685499970801,
+        "user_cpu_seconds": 2.1875,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 2.25,
+        "peak_working_set_bytes": 5959680,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r1-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r1-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 250000000,
+        "wall_ns": 258905700,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.3304250999353826,
+        "user_cpu_seconds": 0.25,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.28125,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r1-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r1-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 265625000,
+        "wall_ns": 268751900,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.33522919996175915,
+        "user_cpu_seconds": 0.28125,
+        "kernel_cpu_seconds": 0.0,
+        "cpu_seconds": 0.28125,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r1-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r1-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 2250000000,
+        "wall_ns": 2299853800,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.3701541000045836,
+        "user_cpu_seconds": 2.28125,
+        "kernel_cpu_seconds": 0.0,
+        "cpu_seconds": 2.28125,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r1-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r1-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 2234375000,
+        "wall_ns": 2287108900,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.3592317999573424,
+        "user_cpu_seconds": 2.234375,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 2.265625,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 884736,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r2-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r2-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 250000000,
+        "wall_ns": 249028700,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.34522749995812774,
+        "user_cpu_seconds": 0.234375,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.265625,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r2-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r2-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 281250000,
+        "wall_ns": 283302200,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.3676922000013292,
+        "user_cpu_seconds": 0.296875,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.34375,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r2-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r2-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 2203125000,
+        "wall_ns": 2266571600,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.3441000001039356,
+        "user_cpu_seconds": 2.171875,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 2.234375,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r2-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r2-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 2234375000,
+        "wall_ns": 2310052000,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.3788481999654323,
+        "user_cpu_seconds": 2.203125,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 2.25,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r3-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r3-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 281250000,
+        "wall_ns": 287851900,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.3563384999288246,
+        "user_cpu_seconds": 0.28125,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.3125,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r3-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r3-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 250000000,
+        "wall_ns": 256325700,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.33508300001267344,
+        "user_cpu_seconds": 0.25,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.28125,
+        "peak_working_set_bytes": 5947392,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r3-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r3-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 1,
+        "iterations": 400000,
+        "cpu_ns": 2218750000,
+        "wall_ns": 2279688100,
+        "checksum": 2487746304
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "1",
+          "400000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.3599045999580994,
+        "user_cpu_seconds": 2.15625,
+        "kernel_cpu_seconds": 0.09375,
+        "cpu_seconds": 2.25,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r3-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n1-r3-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 1140625000,
+        "wall_ns": 1172574400,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2530367000726983,
+        "user_cpu_seconds": 1.09375,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 1.171875,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r0-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r0-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 531250000,
+        "wall_ns": 524102400,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.5982433999888599,
+        "user_cpu_seconds": 0.5,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.546875,
+        "peak_working_set_bytes": 5947392,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r0-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r0-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 468750000,
+        "wall_ns": 517250600,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.5934444000013173,
+        "user_cpu_seconds": 0.453125,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.484375,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r0-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r0-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 1156250000,
+        "wall_ns": 1186422700,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2583874999545515,
+        "user_cpu_seconds": 1.125,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 1.203125,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r0-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r0-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 1109375000,
+        "wall_ns": 1154527000,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2276332000037655,
+        "user_cpu_seconds": 1.109375,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 1.125,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r1-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r1-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 515625000,
+        "wall_ns": 535217500,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.605303299962543,
+        "user_cpu_seconds": 0.515625,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.53125,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r1-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r1-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 515625000,
+        "wall_ns": 515823900,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.5932770000072196,
+        "user_cpu_seconds": 0.46875,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 0.546875,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r1-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r1-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 1109375000,
+        "wall_ns": 1123914900,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.1948752000462264,
+        "user_cpu_seconds": 1.0625,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 1.125,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r1-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r1-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 1078125000,
+        "wall_ns": 1129484800,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.195130700012669,
+        "user_cpu_seconds": 1.0625,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 1.109375,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r2-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r2-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 484375000,
+        "wall_ns": 510827900,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.5823945000302047,
+        "user_cpu_seconds": 0.5,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.53125,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r2-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r2-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 546875000,
+        "wall_ns": 549552100,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.6292158000869676,
+        "user_cpu_seconds": 0.53125,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.5625,
+        "peak_working_set_bytes": 5947392,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r2-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r2-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 1140625000,
+        "wall_ns": 1141381700,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2160142000066116,
+        "user_cpu_seconds": 1.140625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 1.171875,
+        "peak_working_set_bytes": 5971968,
+        "peak_pagefile_bytes": 905216,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r2-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r2-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 1109375000,
+        "wall_ns": 1131621000,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2139473999850452,
+        "user_cpu_seconds": 1.109375,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 1.140625,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r3-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r3-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 546875000,
+        "wall_ns": 549940500,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.6258664999622852,
+        "user_cpu_seconds": 0.546875,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.59375,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r3-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r3-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 578125000,
+        "wall_ns": 569762200,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.6415091000963002,
+        "user_cpu_seconds": 0.546875,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.609375,
+        "peak_working_set_bytes": 5947392,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r3-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r3-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 8,
+        "iterations": 200000,
+        "cpu_ns": 1140625000,
+        "wall_ns": 1141387700,
+        "checksum": 1121290176
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "8",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2141719999490306,
+        "user_cpu_seconds": 1.125,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 1.171875,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r3-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n8-r3-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1140625000,
+        "wall_ns": 1191174900,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2568811000091955,
+        "user_cpu_seconds": 1.109375,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 1.15625,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r0-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r0-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1765625000,
+        "wall_ns": 1785123700,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.86334879999049,
+        "user_cpu_seconds": 1.765625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 1.796875,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r0-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r0-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1750000000,
+        "wall_ns": 1788760000,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.8622070000274107,
+        "user_cpu_seconds": 1.734375,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 1.765625,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r0-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r0-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 0,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1140625000,
+        "wall_ns": 1180677500,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2501709000207484,
+        "user_cpu_seconds": 1.109375,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 1.15625,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r0-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r0-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1156250000,
+        "wall_ns": 1201521100,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2702137000160292,
+        "user_cpu_seconds": 1.125,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 1.203125,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r1-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r1-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1781250000,
+        "wall_ns": 1846109500,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.9158208000008017,
+        "user_cpu_seconds": 1.75,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 1.796875,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r1-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r1-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1890625000,
+        "wall_ns": 1943494300,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.0220280999783427,
+        "user_cpu_seconds": 1.828125,
+        "kernel_cpu_seconds": 0.109375,
+        "cpu_seconds": 1.9375,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r1-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r1-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 1,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1203125000,
+        "wall_ns": 1209632600,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.29233219998423,
+        "user_cpu_seconds": 1.140625,
+        "kernel_cpu_seconds": 0.09375,
+        "cpu_seconds": 1.234375,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r1-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r1-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1171875000,
+        "wall_ns": 1228662800,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.3031787999207154,
+        "user_cpu_seconds": 1.15625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 1.1875,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r2-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r2-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1765625000,
+        "wall_ns": 1794354600,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.8628606999991462,
+        "user_cpu_seconds": 1.703125,
+        "kernel_cpu_seconds": 0.09375,
+        "cpu_seconds": 1.796875,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 901120,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r2-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r2-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1765625000,
+        "wall_ns": 1814221800,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.886631999979727,
+        "user_cpu_seconds": 1.65625,
+        "kernel_cpu_seconds": 0.125,
+        "cpu_seconds": 1.78125,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r2-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r2-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 2,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1171875000,
+        "wall_ns": 1165506100,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2323604000266641,
+        "user_cpu_seconds": 1.15625,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 1.203125,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 888832,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r2-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r2-s3-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 0,
+      "measurement": {
+        "variant": "control",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1109375000,
+        "wall_ns": 1150549800,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2194548998959363,
+        "user_cpu_seconds": 1.078125,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 1.140625,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r3-s0-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r3-s0-control.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 1,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1796875000,
+        "wall_ns": 1823150300,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.8970358000369743,
+        "user_cpu_seconds": 1.796875,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 1.828125,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r3-s1-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r3-s1-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 2,
+      "measurement": {
+        "variant": "candidate",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1812500000,
+        "wall_ns": 1923453900,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "candidate",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.9951198000926524,
+        "user_cpu_seconds": 1.765625,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 1.84375,
+        "peak_working_set_bytes": 5955584,
+        "peak_pagefile_bytes": 897024,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r3-s2-candidate.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r3-s2-candidate.stderr.log"
+      }
+    },
+    {
+      "repeat": 3,
+      "index": 3,
+      "measurement": {
+        "variant": "control",
+        "rays": 31,
+        "iterations": 200000,
+        "cpu_ns": 1171875000,
+        "wall_ns": 1185101100,
+        "checksum": 2198830912
+      },
+      "supervisor": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\ray-probe-fast\\probe.exe",
+          "control",
+          "31",
+          "200000"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2574890999821946,
+        "user_cpu_seconds": 1.109375,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 1.1875,
+        "peak_working_set_bytes": 5951488,
+        "peak_pagefile_bytes": 892928,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r3-s3-control.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0118\\bench-fast-final\\n31-r3-s3-control.stderr.log"
+      }
+    }
+  ],
+  "summary": [
+    {
+      "rays": 1,
+      "iterations_per_run": 400000,
+      "runs_per_variant": 8,
+      "control": {
+        "CPU_ns_per_operation_median": 5566.40625,
+        "CPU_ns_per_operation_min": 5429.6875,
+        "CPU_ns_per_operation_max": 5664.0625,
+        "wall_ns_per_operation_median": 5708.49625,
+        "peak_working_set_bytes_max": 5959680,
+        "peak_pagefile_bytes_max": 897024
+      },
+      "candidate": {
+        "CPU_ns_per_operation_median": 625.0,
+        "CPU_ns_per_operation_min": 625.0,
+        "CPU_ns_per_operation_max": 703.125,
+        "wall_ns_per_operation_median": 659.5719999999999,
+        "peak_working_set_bytes_max": 5955584,
+        "peak_pagefile_bytes_max": 897024
+      },
+      "CPU_median_change_percent": -88.7719298245614,
+      "wall_median_change_percent": -88.4457837736164
+    },
+    {
+      "rays": 8,
+      "iterations_per_run": 200000,
+      "runs_per_variant": 8,
+      "control": {
+        "CPU_ns_per_operation_median": 5625.0,
+        "CPU_ns_per_operation_min": 5390.625,
+        "CPU_ns_per_operation_max": 5781.25,
+        "wall_ns_per_operation_median": 5706.9235,
+        "peak_working_set_bytes_max": 5971968,
+        "peak_pagefile_bytes_max": 905216
+      },
+      "candidate": {
+        "CPU_ns_per_operation_median": 2617.1875,
+        "CPU_ns_per_operation_min": 2343.75,
+        "CPU_ns_per_operation_max": 2890.625,
+        "wall_ns_per_operation_median": 2648.29975,
+        "peak_working_set_bytes_max": 5955584,
+        "peak_pagefile_bytes_max": 897024
+      },
+      "CPU_median_change_percent": -53.47222222222222,
+      "wall_median_change_percent": -53.5949667101723
+    },
+    {
+      "rays": 31,
+      "iterations_per_run": 200000,
+      "runs_per_variant": 8,
+      "control": {
+        "CPU_ns_per_operation_median": 5820.3125,
+        "CPU_ns_per_operation_min": 5546.875,
+        "CPU_ns_per_operation_max": 6015.625,
+        "wall_ns_per_operation_median": 5940.6900000000005,
+        "peak_working_set_bytes_max": 5955584,
+        "peak_pagefile_bytes_max": 897024
+      },
+      "candidate": {
+        "CPU_ns_per_operation_median": 8867.1875,
+        "CPU_ns_per_operation_min": 8750.0,
+        "CPU_ns_per_operation_max": 9453.125,
+        "wall_ns_per_operation_median": 9093.430250000001,
+        "peak_working_set_bytes_max": 5955584,
+        "peak_pagefile_bytes_max": 901120
+      },
+      "CPU_median_change_percent": 52.34899328859059,
+      "wall_median_change_percent": 53.070270456798795
+    }
+  ],
+  "status": "passed",
+  "functional_checksums_match": true
+}

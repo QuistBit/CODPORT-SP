@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "cod1_xanim_commands.h"
+#include "cod1_xanim_scripted.h"
 #include "cod1_actor_generic_flagged14.h"
 #include "cod1_actor_aim_weight14.h"
 
@@ -207,9 +208,39 @@ static int stream(unsigned reverse) {
     CHECK(fields==EOF); C1XAnimDestroy(&tree); return 0;
 }
 
+static void scripted(void) {
+    unsigned rev,v,i;
+    for(rev=0;rev<2;rev++) {
+        resources(rev);
+        for(v=0;v<12;v++){
+            c1XAnimTree_t tree={0}; c1XAnimTxn_t tx={0};
+            c1XAnimCommand_t fade={C1XANIM_CLEAR_CHILDREN,1,0,0,0,.2f,0,0};
+            c1XAnimCommand_t body={C1XANIM_SET,8,0,9,1,.2f,1,0};
+            populate(&tree,v);
+            CHECK(C1XAnimStart(&tx,&tree));
+            CHECK(C1XAnimScriptedBodyStage(&tx,1,8,9,meta));
+            CHECK(C1XAnimCommit(&tx));
+            CHECK(reference(&fade)&&reference(&body));
+            for(i=0;i<N;i++){
+                const c1XAnimRow_t *row=C1XAnimGet(&tree,i);
+                CHECK(row&&!memcmp(&row->server,&server[i],sizeof(server[i])));
+                CHECK(!memcmp(&row->flag,&flags[i],sizeof(flags[i])));
+                CHECK(!memcmp(&row->client,&client[i],sizeof(client[i])));
+            }
+            /* A cross-branch clip cannot erase the active body's name. */
+            CHECK(C1XAnimStart(&tx,&tree));
+            CHECK(!C1XAnimScriptedBodyStage(&tx,1,7,8,meta));
+            CHECK(!C1XAnimCommit(&tx));
+            CHECK(C1XAnimGet(&tree,8)->flag.token==9);
+            C1XAnimDestroy(&tree);
+        }
+    }
+}
+
 int main(int argc,char **argv) {
     if(argc==3 && !strcmp(argv[1],"--stream")) return stream((unsigned)atoi(argv[2]));
-    differential(); sparse();
+    differential(); sparse(); scripted();
+    puts("scripted body: 24 dense/sparse checks with cross-branch rollback");
     puts("sparse materialization, order ties, endpoint cursors, rollback and client fades passed");
     return 0;
 }

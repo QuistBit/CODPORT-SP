@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "experiment": "E0049",
+  "status": "passed",
+  "source_parent": "460d19f9d804fd879207614ae7cd4e5b707399a5",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "decision": "ACCEPTED_CONDITIONAL_CORNER_MOVE_DELTA_DATA_COVERAGE",
+  "final_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\final-readback.json",
+    "bytes": 26699,
+    "sha256": "0722b20fa5fc4867f3613963018a3f619c35bcab262b8c1565cfdb43120c31f0"
+  },
+  "root_notes": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\final-doc-results.json",
+    "bytes": 8689,
+    "sha256": "ceb7ce37767f89c516d32a0934f4fd8370cf1946c0cfe8cde94fdcbc86d8567d"
+  },
+  "reason": "Новые producer edges отделены от прежних nearby lexical references; реальный производственный decoder/DATA получил ограниченную функциональную приёмку на двух source-bound клипах. Production bank/ownership/domain не расширяются по условному набору; deferred full-root heap/copy/memcmp cost остаётся только source finding без оптимизации/тайминга.",
+  "totals": {
+    "resource_groups": 48,
+    "DATA_accepted": 64,
+    "DATA_refused": 60,
+    "decoded_owned_roots": 8,
+    "decoder_refusals": 8,
+    "catalog_parser_calls": 2,
+    "component_comparisons": 1,
+    "new_ENGINE_runs": 0,
+    "successful_GAME_queries": 0
+  },
+  "scope": {
+    "conditional_first_incoming_producer_local_edge_only": true,
+    "CornerAttack_later_iterations_exported_dynamic_reflected_domains_closed": false,
+    "D3_complete": false,
+    "production_source_changes": 0,
+    "fresh_GAME_objects": 60,
+    "ASan": "fresh main plus all3 whole GSC TUs; executes only public catalog/decoder/DATA",
+    "original_private_inputs": "retained readonly, byte-pinned, commercial payload hash-only, never publish or archive",
+    "new_ENGINE_runs": 0,
+    "successful_GAME_queries": 0,
+    "VM_or_Session_execution": false,
+    "live_provider_clock_owner_catalog_fence_acceptance": false,
+    "Actor_world_startup_or_full_campaign_acceptance": false,
+    "full_tick_or_speed_claim": false,
+    "original_numeric_equivalence_claim": false,
+    "original_GSC_payload_published": false
+  },
+  "conditional_leaf_set": [
+    "corner2rambo_left",
+    "corner2rambo_right"
+  ],
+  "original_source_GSC_or_asset_payload_published": false,
+  "unrestricted_domain_or_live_provider_grant": false,
+  "performance_claim": false,
+  "next_task_id": "NGR-0117B4D3",
+  "next_step": "Продолжить NGR-0117B4D3 с границы CornerBehavior→CornerAttack:43 и последующих итераций while:17. По уже сохранённым stock source identities установить alias/mutation/escape пути переданного целиком table и сохранность нужного slot, включая wait/реентерабельные вызовы и exported/dynamic callers. Наблюдение аудитора о17 статических reads без root writes/escapes использовать как исходную подсказку, не как полный semantic proof. После закрытия этой границы обновить reaching-value набор CornerRambo:270 и перейти к следующему из оставшихся7 dynamic sites. Не повторять завершённый GetMoveDelta census, не обходить integer-RNG frontier и не давать GAME readiness по DATA.",
+  "new_archive_or_server": false
+}

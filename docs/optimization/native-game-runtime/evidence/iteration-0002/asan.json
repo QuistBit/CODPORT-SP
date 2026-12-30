@@ -1,0 +1,32 @@
+{
+  "command": [
+    "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+    "/fsanitize=address",
+    "/nologo",
+    "/std:c11",
+    "/O2",
+    "/Ob2",
+    "/Oy-",
+    "/MT",
+    "/Gy",
+    "/fp:precise",
+    "/D_CRT_SECURE_NO_WARNINGS",
+    "/DCOD1_GSC_TEST_WIP=1",
+    "/Isrc/game",
+    "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+    "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-asan",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_float_query_test.c",
+    "/sourceDependencies",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-asan\\actor-float-includes.json",
+    "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-asan\\actor-float-query.exe",
+    "/link",
+    "/OPT:REF",
+    "/STACK:8388608"
+  ],
+  "compile_exit": 0,
+  "compile_stdout": "actor_float_query_test.c\r\nC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_float_query_test.c : warning C5072: \u0421\u0440\u0435\u0434\u0441\u0442\u0432\u043e ASan \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u043e \u0431\u0435\u0437 \u0432\u044b\u0432\u043e\u0434\u0430 \u043e\u0442\u043b\u0430\u0434\u043e\u0447\u043d\u043e\u0439 \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u0438. \u0412\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u043e\u0442\u043b\u0430\u0434\u043e\u0447\u043d\u0443\u044e \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044e \u0434\u043b\u044f \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u044f \u0431\u043e\u043b\u0435\u0435 \u043f\u043e\u0434\u0440\u043e\u0431\u043d\u044b\u0445 \u043e\u0442\u0447\u0435\u0442\u043e\u0432 \u043e\u0431 \u043e\u0448\u0438\u0431\u043a\u0430\u0445 ASan.\r\nLINK : warning LNK4302: \u0434\u043e\u0431\u0430\u0432\u044c\u0442\u0435 \"/DEBUG\" \u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u043d\u0443\u044e \u0441\u0442\u0440\u043e\u043a\u0443 \u043a\u043e\u043c\u043f\u043e\u043d\u043e\u0432\u043a\u0438 \u0434\u043b\u044f \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u044f \u0431\u043e\u043b\u0435\u0435 \u043f\u043e\u0434\u0440\u043e\u0431\u043d\u043e\u0433\u043e \u043e\u0442\u0447\u0435\u0442\u0430 \u043e\u0431 \u043e\u0448\u0438\u0431\u043a\u0430\u0445 ASan\r\n",
+  "compile_stderr": "",
+  "run_exit": 0,
+  "stdout": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12861,\"query_memset_bytes\":8354408,\"frame_zero_bytes\":7866928,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n",
+  "stderr": ""
+}

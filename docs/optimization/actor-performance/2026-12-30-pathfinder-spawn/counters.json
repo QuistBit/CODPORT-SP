@@ -1,0 +1,5870 @@
+{
+  "after": {
+    "clock_hz": 10000000,
+    "log": {
+      "bytes": 4135664,
+      "sha256": "395ef1d176272d94cef79503ac7200db42e31f155e9057bb1c5d33fcd0be9c3f"
+    },
+    "modules": {
+      "client_sha256": "e5348e32787fb97bd4af493ead4509f58a20c6bf762028083e44a572fd1016f9",
+      "game_sha256": "34bd73919d6b8879433d0c280a16aa24e1f5b6d37267ba1d7235e3687d0de947",
+      "server_sha256": "b92def14a3691edec908fceabb6f02813118679c0d0a94d97f52f74c6ce00955"
+    },
+    "profile": {
+      "bytes": 382347977,
+      "sha256": "a14c11353a7bcb6816c78521eb116a9de13d32b40b6ecb8f21d76e6155a94468"
+    },
+    "run": "pf65",
+    "sites": 972,
+    "windows": {
+      "all": {
+        "counter_calls": {
+          "actor_storage_reads": 479865,
+          "cow_candidate_fields": 10717,
+          "cow_entries": 10717,
+          "cow_fields": 10717,
+          "cow_frames": 10717,
+          "cow_task_visit": 10717,
+          "f946_cvar_calls": 997,
+          "f946_cvar_changed": 997,
+          "f946_entity_polls": 997,
+          "f946_link_sample": 5629,
+          "f946_link_sample_inert": 4563,
+          "f946_loop_new": 997,
+          "f946_loop_rows": 997,
+          "f946_loop_sequence": 997,
+          "f946_outer_inuse": 997,
+          "f946_outer_slots": 997,
+          "field_lookup": 85766,
+          "gc_candidate_fields": 12412,
+          "gc_containers": 12412,
+          "gc_dense_direct": 10911,
+          "gc_dense_entries": 10911,
+          "gc_dense_forward": 10911,
+          "gc_dense_pass": 10911,
+          "gc_dense_repeat": 10911,
+          "gc_dense_reuse_entries": 9670,
+          "gc_dense_reverse": 10911,
+          "gc_dense_same_graph": 10911,
+          "gc_dense_same_roots": 10911,
+          "gc_dense_same_size": 10911,
+          "gc_dense_superset": 10911,
+          "gc_entries": 12412,
+          "gc_entries_removed": 1501,
+          "gc_fields": 12412,
+          "gc_full": 12412,
+          "gc_index_entry_writes": 10911,
+          "gc_index_published": 10911,
+          "gc_removed": 1501,
+          "gc_task_visit": 12412,
+          "nav_first_bsp": 2682,
+          "nav_first_car": 5364,
+          "new_free_front": 1426,
+          "new_gateSlots": 2356,
+          "pf_state_free_scan": 1426,
+          "results_sleep": 6086,
+          "results_wait_event": 6792,
+          "sight_query_prechecked": 5201,
+          "st_issued": 2474,
+          "st_pairs": 2474,
+          "st_projected": 482,
+          "st_queries": 1467224,
+          "st_two": 2356
+        },
+        "counters": {
+          "actor_storage_reads": 479865,
+          "cow_candidate_fields": 707189,
+          "cow_entries": 11897836,
+          "cow_fields": 20915200,
+          "cow_frames": 1568971,
+          "cow_task_visit": 1170849,
+          "f946_cvar_calls": 79760,
+          "f946_cvar_changed": 48,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 5629,
+          "f946_link_sample_inert": 4563,
+          "f946_loop_new": 6,
+          "f946_loop_rows": 1020928,
+          "f946_loop_sequence": 7695,
+          "f946_outer_inuse": 479905,
+          "f946_outer_slots": 640880,
+          "field_lookup": 85766,
+          "gc_candidate_fields": 801598,
+          "gc_containers": 4554437,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 12041223,
+          "gc_dense_forward": 10911,
+          "gc_dense_pass": 10911,
+          "gc_dense_repeat": 9669,
+          "gc_dense_reuse_entries": 10675730,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 9672,
+          "gc_dense_same_roots": 9669,
+          "gc_dense_same_size": 9672,
+          "gc_dense_superset": 1,
+          "gc_entries": 13706530,
+          "gc_entries_removed": 13632,
+          "gc_fields": 23303168,
+          "gc_full": 12412,
+          "gc_index_entry_writes": 12041223,
+          "gc_index_published": 10911,
+          "gc_removed": 4200,
+          "gc_task_visit": 1319888,
+          "nav_first_bsp": 2682,
+          "nav_first_car": 5364,
+          "new_free_front": 1586590,
+          "new_gateSlots": 1350380,
+          "pf_state_free_scan": 21655,
+          "results_sleep": 6086,
+          "results_wait_event": 6792,
+          "sight_query_prechecked": 5201,
+          "st_issued": 2474,
+          "st_pairs": 2474,
+          "st_projected": 482,
+          "st_queries": 1467224,
+          "st_two": 990
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 138985,
+            "incl_ms": 0.645065,
+            "self_ms": 0.644676
+          },
+          "ActorSightCurrent": {
+            "calls": 69872,
+            "incl_ms": 1.045935,
+            "self_ms": 0.028264
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 85935,
+            "incl_ms": 0.269662,
+            "self_ms": 0.269662
+          },
+          "ActorSightSame": {
+            "calls": 89798,
+            "incl_ms": 0.809115,
+            "self_ms": 0.354029
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 2682,
+            "incl_ms": 0.10923,
+            "self_ms": 0.005478
+          },
+          "F946ClientEnd": {
+            "calls": 997,
+            "incl_ms": 0.003075,
+            "self_ms": 0.003075
+          },
+          "F946EntityDispatch": {
+            "calls": 997,
+            "incl_ms": 0.652846,
+            "self_ms": 0.564628
+          },
+          "F946Friendly": {
+            "calls": 997,
+            "incl_ms": 0.079651,
+            "self_ms": 0.008907
+          },
+          "F946LoopSound": {
+            "calls": 997,
+            "incl_ms": 0.052773,
+            "self_ms": 0.052773
+          },
+          "F946Prepare": {
+            "calls": 997,
+            "incl_ms": 0.013388,
+            "self_ms": 0.002807
+          },
+          "F946SampleOrdinary": {
+            "calls": 7492,
+            "incl_ms": 0.010396,
+            "self_ms": 0.009342
+          },
+          "F946SampleParent": {
+            "calls": 17,
+            "incl_ms": 0.000285,
+            "self_ms": 0.000182
+          },
+          "F946Tail": {
+            "calls": 997,
+            "incl_ms": 0.089871,
+            "self_ms": 0.006107
+          },
+          "F946UpdateCvars": {
+            "calls": 997,
+            "incl_ms": 0.010582,
+            "self_ms": 0.010582
+          },
+          "F946VehicleCompass": {
+            "calls": 997,
+            "incl_ms": 0.001038,
+            "self_ms": 0.001038
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 2682,
+            "incl_ms": 0.103752,
+            "self_ms": 0.103752
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 459433,
+            "incl_ms": 0.722638,
+            "self_ms": 0.654832
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 7006,
+            "incl_ms": 3.999636,
+            "self_ms": 0.372654
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 2682,
+            "incl_ms": 1.727705,
+            "self_ms": 0.797574
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 3291,
+            "incl_ms": 0.624622,
+            "self_ms": 0.480751
+          },
+          "G_RunFrameSlice": {
+            "calls": 997,
+            "incl_ms": 19.413118,
+            "self_ms": 0.00994
+          },
+          "array_collect_mark_graph": {
+            "calls": 12412,
+            "incl_ms": 0.334297,
+            "self_ms": 0.334297
+          },
+          "array_collect_roots": {
+            "calls": 12412,
+            "incl_ms": 0.294039,
+            "self_ms": 0.294039
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 1462247,
+            "incl_ms": 0.280855,
+            "self_ms": 0.278522
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 2456,
+            "incl_ms": 0.005548,
+            "self_ms": 0.00143
+          },
+          "results_eval_continuation": {
+            "calls": 287223,
+            "incl_ms": 2.884171,
+            "self_ms": 0.857245
+          },
+          "results_guard_read": {
+            "calls": 408188,
+            "incl_ms": 0.362054,
+            "self_ms": 0.353167
+          },
+          "run_task_results": {
+            "calls": 16056,
+            "incl_ms": 8.639399,
+            "self_ms": 0.498881
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 2356,
+            "incl_ms": 0.00645,
+            "self_ms": 0.00645
+          },
+          "state_field_value": {
+            "calls": 95068,
+            "incl_ms": 0.314492,
+            "self_ms": 0.222721
+          },
+          "state_field_write": {
+            "calls": 18919,
+            "incl_ms": 0.087031,
+            "self_ms": 0.065937
+          }
+        },
+        "groups": {
+          "Actor": 4.064561,
+          "Collision": 0.757587,
+          "DObj": 1.169048,
+          "ENGINE": 0.028652,
+          "GAME": 1.315027,
+          "Motion": 0.598428,
+          "PathNodes": 2.295012,
+          "SERVER": 0.009501,
+          "Sentient": 1.315003,
+          "Sound": 0.325841,
+          "VM": 6.214994,
+          "XAnim": 1.328967
+        },
+        "live_bounds": [
+          1,
+          14
+        ],
+        "live_total": 8732,
+        "mean_ms": 19.424882,
+        "ticks": 997,
+        "top": [
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldBegin",
+          "G_Cod1EntityStorageProtected",
+          "ActorControllerScopeGraph",
+          "F946EntityDispatch",
+          "run_task_results",
+          "G_Cod1NavigationWorldCurrent",
+          "G_Cod1MapActorRoute",
+          "ActorSightSame",
+          "results_guard_read"
+        ],
+        "unscoped_ms": 0.002262
+      },
+      "combat": {
+        "counter_calls": {
+          "actor_storage_reads": 200987,
+          "cow_candidate_fields": 3845,
+          "cow_entries": 3845,
+          "cow_fields": 3845,
+          "cow_frames": 3845,
+          "cow_task_visit": 3845,
+          "f946_cvar_calls": 254,
+          "f946_cvar_changed": 254,
+          "f946_entity_polls": 254,
+          "f946_link_sample": 1407,
+          "f946_link_sample_inert": 1164,
+          "f946_loop_new": 254,
+          "f946_loop_rows": 254,
+          "f946_loop_sequence": 254,
+          "f946_outer_inuse": 254,
+          "f946_outer_slots": 254,
+          "field_lookup": 27554,
+          "gc_candidate_fields": 3992,
+          "gc_containers": 3992,
+          "gc_dense_direct": 3430,
+          "gc_dense_entries": 3430,
+          "gc_dense_forward": 3430,
+          "gc_dense_pass": 3430,
+          "gc_dense_repeat": 3430,
+          "gc_dense_reuse_entries": 2984,
+          "gc_dense_reverse": 3430,
+          "gc_dense_same_graph": 3430,
+          "gc_dense_same_roots": 3430,
+          "gc_dense_same_size": 3430,
+          "gc_dense_superset": 3430,
+          "gc_entries": 3992,
+          "gc_entries_removed": 562,
+          "gc_fields": 3992,
+          "gc_full": 3992,
+          "gc_index_entry_writes": 3430,
+          "gc_index_published": 3430,
+          "gc_removed": 562,
+          "gc_task_visit": 3992,
+          "nav_first_bsp": 1125,
+          "nav_first_car": 2250,
+          "new_free_front": 288,
+          "new_gateSlots": 1049,
+          "pf_state_free_scan": 288,
+          "results_sleep": 2219,
+          "results_wait_event": 2179,
+          "sight_query_prechecked": 2010,
+          "st_issued": 1024,
+          "st_pairs": 1024,
+          "st_projected": 152,
+          "st_queries": 461811,
+          "st_two": 1049
+        },
+        "counters": {
+          "actor_storage_reads": 200987,
+          "cow_candidate_fields": 272005,
+          "cow_entries": 4297079,
+          "cow_fields": 7874560,
+          "cow_frames": 484929,
+          "cow_task_visit": 470426,
+          "f946_cvar_calls": 20320,
+          "f946_cvar_changed": 12,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 1407,
+          "f946_link_sample_inert": 1164,
+          "f946_loop_new": 4,
+          "f946_loop_rows": 260096,
+          "f946_loop_sequence": 2214,
+          "f946_outer_inuse": 118336,
+          "f946_outer_slots": 166624,
+          "field_lookup": 27554,
+          "gc_candidate_fields": 282524,
+          "gc_containers": 1465458,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 3805959,
+          "gc_dense_forward": 3430,
+          "gc_dense_pass": 3430,
+          "gc_dense_repeat": 2984,
+          "gc_dense_reuse_entries": 3310792,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 2985,
+          "gc_dense_same_roots": 2984,
+          "gc_dense_same_size": 2985,
+          "gc_dense_superset": 0,
+          "gc_entries": 4435098,
+          "gc_entries_removed": 4925,
+          "gc_fields": 8175616,
+          "gc_full": 3992,
+          "gc_index_entry_writes": 3805959,
+          "gc_index_published": 3430,
+          "gc_removed": 1580,
+          "gc_task_visit": 482723,
+          "nav_first_bsp": 1125,
+          "nav_first_car": 2250,
+          "new_free_front": 377955,
+          "new_gateSlots": 658772,
+          "pf_state_free_scan": 5131,
+          "results_sleep": 2219,
+          "results_wait_event": 2179,
+          "sight_query_prechecked": 2010,
+          "st_issued": 1024,
+          "st_pairs": 1024,
+          "st_projected": 152,
+          "st_queries": 461811,
+          "st_two": 364
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 13146,
+            "incl_ms": 0.252198,
+            "self_ms": 0.252198
+          },
+          "ActorMapReviewRows": {
+            "calls": 32663,
+            "incl_ms": 0.804982,
+            "self_ms": 0.472319
+          },
+          "ActorSightCurrent": {
+            "calls": 20748,
+            "incl_ms": 1.014961,
+            "self_ms": 0.028005
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 21613,
+            "incl_ms": 0.285325,
+            "self_ms": 0.285325
+          },
+          "ActorSightSame": {
+            "calls": 22784,
+            "incl_ms": 0.938375,
+            "self_ms": 0.383965
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 1125,
+            "incl_ms": 0.166387,
+            "self_ms": 0.008791
+          },
+          "Cod1HealthReadResourceRun": {
+            "calls": 44557,
+            "incl_ms": 0.506332,
+            "self_ms": 0.506332
+          },
+          "F946ClientEnd": {
+            "calls": 254,
+            "incl_ms": 0.003165,
+            "self_ms": 0.003165
+          },
+          "F946EntityDispatch": {
+            "calls": 254,
+            "incl_ms": 0.455713,
+            "self_ms": 0.421599
+          },
+          "F946Friendly": {
+            "calls": 254,
+            "incl_ms": 0.081135,
+            "self_ms": 0.008697
+          },
+          "F946LoopSound": {
+            "calls": 254,
+            "incl_ms": 0.054443,
+            "self_ms": 0.054443
+          },
+          "F946Prepare": {
+            "calls": 254,
+            "incl_ms": 0.013106,
+            "self_ms": 0.002747
+          },
+          "F946SampleOrdinary": {
+            "calls": 1841,
+            "incl_ms": 0.006894,
+            "self_ms": 0.006774
+          },
+          "F946SampleParent": {
+            "calls": 4,
+            "incl_ms": 0.000431,
+            "self_ms": 0.000287
+          },
+          "F946Tail": {
+            "calls": 254,
+            "incl_ms": 0.091297,
+            "self_ms": 0.006307
+          },
+          "F946UpdateCvars": {
+            "calls": 254,
+            "incl_ms": 0.010359,
+            "self_ms": 0.010359
+          },
+          "F946VehicleCompass": {
+            "calls": 254,
+            "incl_ms": 0.000689,
+            "self_ms": 0.000689
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 1125,
+            "incl_ms": 0.157597,
+            "self_ms": 0.157597
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 192514,
+            "incl_ms": 1.159529,
+            "self_ms": 1.050669
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 2716,
+            "incl_ms": 6.018831,
+            "self_ms": 0.588736
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 1125,
+            "incl_ms": 2.789492,
+            "self_ms": 1.28148
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 1496,
+            "incl_ms": 1.163217,
+            "self_ms": 0.867478
+          },
+          "G_RunFrameSlice": {
+            "calls": 254,
+            "incl_ms": 25.816523,
+            "self_ms": 0.010391
+          },
+          "actor_look_invoke": {
+            "calls": 1599,
+            "incl_ms": 1.775446,
+            "self_ms": 0.481437
+          },
+          "array_collect_mark_graph": {
+            "calls": 3992,
+            "incl_ms": 0.41226,
+            "self_ms": 0.41226
+          },
+          "array_collect_roots": {
+            "calls": 3992,
+            "incl_ms": 0.336598,
+            "self_ms": 0.336598
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 459769,
+            "incl_ms": 0.35447,
+            "self_ms": 0.349788
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1020,
+            "incl_ms": 0.009881,
+            "self_ms": 0.002283
+          },
+          "results_eval_continuation": {
+            "calls": 104573,
+            "incl_ms": 4.600017,
+            "self_ms": 1.23727
+          },
+          "results_guard_read": {
+            "calls": 140417,
+            "incl_ms": 0.489878,
+            "self_ms": 0.48246
+          },
+          "run_task_results": {
+            "calls": 5603,
+            "incl_ms": 13.121389,
+            "self_ms": 0.643449
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 1049,
+            "incl_ms": 0.01228,
+            "self_ms": 0.01228
+          },
+          "state_field_value": {
+            "calls": 30517,
+            "incl_ms": 0.41456,
+            "self_ms": 0.295355
+          },
+          "state_field_write": {
+            "calls": 6897,
+            "incl_ms": 0.117006,
+            "self_ms": 0.089414
+          }
+        },
+        "groups": {
+          "Actor": 4.809691,
+          "Collision": 1.09117,
+          "DObj": 1.644967,
+          "ENGINE": 0.023774,
+          "GAME": 1.154267,
+          "Motion": 0.846962,
+          "PathNodes": 3.782491,
+          "SERVER": 0.009416,
+          "Sentient": 1.596877,
+          "Sound": 0.484101,
+          "VM": 8.261381,
+          "XAnim": 2.120841
+        },
+        "live_bounds": [
+          8,
+          12
+        ],
+        "live_total": 2591,
+        "mean_ms": 25.828383,
+        "ticks": 254,
+        "top": [
+          "G_Cod1NavigationWorldBegin",
+          "results_eval_continuation",
+          "G_Cod1EntityStorageProtected",
+          "G_Cod1NavigationWorldCurrent",
+          "run_task_results",
+          "G_Cod1MapActorRoute",
+          "Cod1HealthReadResourceRun",
+          "results_guard_read",
+          "actor_look_invoke",
+          "ActorMapReviewRows"
+        ],
+        "unscoped_ms": 0.002444
+      },
+      "deaths": {
+        "counter_calls": {
+          "actor_storage_reads": 4846,
+          "cow_candidate_fields": 66,
+          "cow_entries": 66,
+          "cow_fields": 66,
+          "cow_frames": 66,
+          "cow_task_visit": 66,
+          "f946_cvar_calls": 1,
+          "f946_cvar_changed": 1,
+          "f946_entity_polls": 1,
+          "f946_link_sample": 6,
+          "f946_link_sample_inert": 5,
+          "f946_loop_new": 1,
+          "f946_loop_rows": 1,
+          "f946_loop_sequence": 1,
+          "f946_outer_inuse": 1,
+          "f946_outer_slots": 1,
+          "field_lookup": 951,
+          "gc_candidate_fields": 26,
+          "gc_containers": 26,
+          "gc_dense_direct": 19,
+          "gc_dense_entries": 19,
+          "gc_dense_forward": 19,
+          "gc_dense_pass": 19,
+          "gc_dense_repeat": 19,
+          "gc_dense_reuse_entries": 17,
+          "gc_dense_reverse": 19,
+          "gc_dense_same_graph": 19,
+          "gc_dense_same_roots": 19,
+          "gc_dense_same_size": 19,
+          "gc_dense_superset": 19,
+          "gc_entries": 26,
+          "gc_entries_removed": 7,
+          "gc_fields": 26,
+          "gc_full": 26,
+          "gc_index_entry_writes": 19,
+          "gc_index_published": 19,
+          "gc_removed": 7,
+          "gc_task_visit": 26,
+          "nav_first_bsp": 6,
+          "nav_first_car": 12,
+          "new_free_front": 4,
+          "pf_state_free_scan": 4,
+          "results_sleep": 48,
+          "results_wait_event": 28,
+          "sight_query_prechecked": 4,
+          "st_queries": 2294
+        },
+        "counters": {
+          "actor_storage_reads": 4846,
+          "cow_candidate_fields": 4884,
+          "cow_entries": 75327,
+          "cow_fields": 135168,
+          "cow_frames": 8304,
+          "cow_task_visit": 7689,
+          "f946_cvar_calls": 80,
+          "f946_cvar_changed": 0,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 6,
+          "f946_link_sample_inert": 5,
+          "f946_loop_new": 1,
+          "f946_loop_rows": 1024,
+          "f946_loop_sequence": 8,
+          "f946_outer_inuse": 468,
+          "f946_outer_slots": 656,
+          "field_lookup": 951,
+          "gc_candidate_fields": 1924,
+          "gc_containers": 9981,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 22230,
+          "gc_dense_forward": 19,
+          "gc_dense_pass": 19,
+          "gc_dense_repeat": 17,
+          "gc_dense_reuse_entries": 19890,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 17,
+          "gc_dense_same_roots": 17,
+          "gc_dense_same_size": 17,
+          "gc_dense_superset": 0,
+          "gc_entries": 30470,
+          "gc_entries_removed": 257,
+          "gc_fields": 53248,
+          "gc_full": 26,
+          "gc_index_entry_writes": 22230,
+          "gc_index_published": 19,
+          "gc_removed": 45,
+          "gc_task_visit": 3005,
+          "nav_first_bsp": 6,
+          "nav_first_car": 12,
+          "new_free_front": 3130,
+          "pf_state_free_scan": 1377,
+          "results_sleep": 48,
+          "results_wait_event": 28,
+          "sight_query_prechecked": 4,
+          "st_queries": 2294
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 88,
+            "incl_ms": 0.3943,
+            "self_ms": 0.3943
+          },
+          "ActorSightCurrent": {
+            "calls": 63,
+            "incl_ms": 0.686,
+            "self_ms": 0.02
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 63,
+            "incl_ms": 0.2016,
+            "self_ms": 0.2016
+          },
+          "ActorSightSame": {
+            "calls": 63,
+            "incl_ms": 0.666,
+            "self_ms": 0.2609
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 6,
+            "incl_ms": 0.2572,
+            "self_ms": 0.0134
+          },
+          "CS_QueryTrace": {
+            "calls": 209,
+            "incl_ms": 16.4633,
+            "self_ms": 2.1211
+          },
+          "DropReadRegistration": {
+            "calls": 4,
+            "incl_ms": 2.8034,
+            "self_ms": 2.6043
+          },
+          "F946ClientEnd": {
+            "calls": 1,
+            "incl_ms": 0.0031,
+            "self_ms": 0.0031
+          },
+          "F946EntityDispatch": {
+            "calls": 1,
+            "incl_ms": 0.5161,
+            "self_ms": 0.4634
+          },
+          "F946Friendly": {
+            "calls": 1,
+            "incl_ms": 0.0758,
+            "self_ms": 0.0076
+          },
+          "F946LoopSound": {
+            "calls": 1,
+            "incl_ms": 0.0626,
+            "self_ms": 0.0626
+          },
+          "F946Prepare": {
+            "calls": 1,
+            "incl_ms": 0.0105,
+            "self_ms": 0.0022
+          },
+          "F946SampleOrdinary": {
+            "calls": 7,
+            "incl_ms": 0.0011,
+            "self_ms": 0.0011
+          },
+          "F946Tail": {
+            "calls": 1,
+            "incl_ms": 0.0835,
+            "self_ms": 0.0042
+          },
+          "F946UpdateCvars": {
+            "calls": 1,
+            "incl_ms": 0.0083,
+            "self_ms": 0.0083
+          },
+          "F946VehicleCompass": {
+            "calls": 1,
+            "incl_ms": 0.0004,
+            "self_ms": 0.0004
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 6,
+            "incl_ms": 0.2438,
+            "self_ms": 0.2438
+          },
+          "G_Cod1DroppedItemSpawn": {
+            "calls": 4,
+            "incl_ms": 6.6372,
+            "self_ms": 3.2789
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 4816,
+            "incl_ms": 9.3256,
+            "self_ms": 8.6777
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 6,
+            "incl_ms": 4.8084,
+            "self_ms": 2.2553
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 10,
+            "incl_ms": 2.2542,
+            "self_ms": 1.6459
+          },
+          "G_RunFrameSlice": {
+            "calls": 1,
+            "incl_ms": 99.4191,
+            "self_ms": 0.0222
+          },
+          "array_collect_mark_graph": {
+            "calls": 26,
+            "incl_ms": 0.7866,
+            "self_ms": 0.7866
+          },
+          "array_collect_roots": {
+            "calls": 26,
+            "incl_ms": 0.7311,
+            "self_ms": 0.7311
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 2298,
+            "incl_ms": 0.4156,
+            "self_ms": 0.4156
+          },
+          "refresh_state_context": {
+            "calls": 1338,
+            "incl_ms": 2.4165,
+            "self_ms": 2.4165
+          },
+          "results_eval_continuation": {
+            "calls": 2108,
+            "incl_ms": 16.0237,
+            "self_ms": 5.4915
+          },
+          "results_guard_read": {
+            "calls": 3141,
+            "incl_ms": 4.8748,
+            "self_ms": 3.9188
+          },
+          "run_task_results": {
+            "calls": 135,
+            "incl_ms": 136.9432,
+            "self_ms": 3.8691
+          },
+          "state_field_value": {
+            "calls": 1038,
+            "incl_ms": 3.4414,
+            "self_ms": 2.9092
+          },
+          "state_field_write": {
+            "calls": 131,
+            "incl_ms": 0.7255,
+            "self_ms": 0.5254
+          }
+        },
+        "groups": {
+          "Actor": 18.4495,
+          "Collision": 4.2682,
+          "DObj": 7.5684,
+          "GAME": 7.2269,
+          "Motion": 1.1101,
+          "PathNodes": 7.0036,
+          "SERVER": 0.0153,
+          "Sentient": 1.291,
+          "Sound": 4.9258,
+          "VM": 40.7504,
+          "XAnim": 6.8252
+        },
+        "live_bounds": [
+          8,
+          8
+        ],
+        "live_total": 8,
+        "mean_ms": 99.4381,
+        "ticks": 1,
+        "top": [
+          "G_Cod1EntityStorageProtected",
+          "results_eval_continuation",
+          "results_guard_read",
+          "run_task_results",
+          "G_Cod1DroppedItemSpawn",
+          "state_field_value",
+          "DropReadRegistration",
+          "refresh_state_context",
+          "G_Cod1NavigationWorldBegin",
+          "CS_QueryTrace"
+        ],
+        "unscoped_ms": 0.0037
+      },
+      "early": {
+        "counter_calls": {
+          "actor_storage_reads": 11204,
+          "cow_candidate_fields": 501,
+          "cow_entries": 501,
+          "cow_fields": 501,
+          "cow_frames": 501,
+          "cow_task_visit": 501,
+          "f946_cvar_calls": 29,
+          "f946_cvar_changed": 29,
+          "f946_entity_polls": 29,
+          "f946_link_sample": 170,
+          "f946_link_sample_inert": 132,
+          "f946_loop_new": 29,
+          "f946_loop_rows": 29,
+          "f946_loop_sequence": 29,
+          "f946_outer_inuse": 29,
+          "f946_outer_slots": 29,
+          "field_lookup": 3471,
+          "gc_candidate_fields": 360,
+          "gc_containers": 360,
+          "gc_dense_direct": 311,
+          "gc_dense_entries": 311,
+          "gc_dense_forward": 311,
+          "gc_dense_pass": 311,
+          "gc_dense_repeat": 311,
+          "gc_dense_reuse_entries": 285,
+          "gc_dense_reverse": 311,
+          "gc_dense_same_graph": 311,
+          "gc_dense_same_roots": 311,
+          "gc_dense_same_size": 311,
+          "gc_dense_superset": 311,
+          "gc_entries": 360,
+          "gc_entries_removed": 49,
+          "gc_fields": 360,
+          "gc_full": 360,
+          "gc_index_entry_writes": 311,
+          "gc_index_published": 311,
+          "gc_removed": 49,
+          "gc_task_visit": 360,
+          "nav_first_bsp": 129,
+          "nav_first_car": 258,
+          "new_free_front": 403,
+          "new_gateSlots": 1015,
+          "pf_state_free_scan": 403,
+          "results_sleep": 155,
+          "results_wait_event": 268,
+          "sight_query_prechecked": 170,
+          "st_issued": 1174,
+          "st_pairs": 1174,
+          "st_projected": 252,
+          "st_queries": 61593,
+          "st_two": 1015
+        },
+        "counters": {
+          "actor_storage_reads": 11204,
+          "cow_candidate_fields": 30553,
+          "cow_entries": 560925,
+          "cow_fields": 1026048,
+          "cow_frames": 96461,
+          "cow_task_visit": 49555,
+          "f946_cvar_calls": 2320,
+          "f946_cvar_changed": 1,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 170,
+          "f946_link_sample_inert": 132,
+          "f946_loop_new": 0,
+          "f946_loop_rows": 29696,
+          "f946_loop_sequence": 203,
+          "f946_outer_inuse": 14968,
+          "f946_outer_slots": 18995,
+          "field_lookup": 3471,
+          "gc_candidate_fields": 23342,
+          "gc_containers": 134145,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 341868,
+          "gc_dense_forward": 311,
+          "gc_dense_pass": 311,
+          "gc_dense_repeat": 285,
+          "gc_dense_reuse_entries": 313304,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 285,
+          "gc_dense_same_roots": 285,
+          "gc_dense_same_size": 285,
+          "gc_dense_superset": 0,
+          "gc_entries": 396333,
+          "gc_entries_removed": 608,
+          "gc_fields": 737280,
+          "gc_full": 360,
+          "gc_index_entry_writes": 341868,
+          "gc_index_published": 311,
+          "gc_removed": 164,
+          "gc_task_visit": 34320,
+          "nav_first_bsp": 129,
+          "nav_first_car": 258,
+          "new_free_front": 506411,
+          "new_gateSlots": 542788,
+          "pf_state_free_scan": 3016,
+          "results_sleep": 155,
+          "results_wait_event": 268,
+          "sight_query_prechecked": 170,
+          "st_issued": 1174,
+          "st_pairs": 1174,
+          "st_projected": 252,
+          "st_queries": 61593,
+          "st_two": 413
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 1299,
+            "incl_ms": 0.203952,
+            "self_ms": 0.203952
+          },
+          "ActorMapPathPlanning": {
+            "calls": 8539,
+            "incl_ms": 0.654283,
+            "self_ms": 0.545672
+          },
+          "ActorSightCurrent": {
+            "calls": 3203,
+            "incl_ms": 1.610959,
+            "self_ms": 0.046279
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 3992,
+            "incl_ms": 0.416617,
+            "self_ms": 0.416617
+          },
+          "ActorSightSame": {
+            "calls": 4412,
+            "incl_ms": 1.378938,
+            "self_ms": 0.589193
+          },
+          "ActorSightSample": {
+            "calls": 545,
+            "incl_ms": 3.484255,
+            "self_ms": 0.424459
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 129,
+            "incl_ms": 0.158917,
+            "self_ms": 0.007717
+          },
+          "F946ClientEnd": {
+            "calls": 29,
+            "incl_ms": 0.002917,
+            "self_ms": 0.002917
+          },
+          "F946EntityDispatch": {
+            "calls": 29,
+            "incl_ms": 0.715693,
+            "self_ms": 0.608821
+          },
+          "F946Friendly": {
+            "calls": 29,
+            "incl_ms": 0.086314,
+            "self_ms": 0.009203
+          },
+          "F946LoopSound": {
+            "calls": 29,
+            "incl_ms": 0.047969,
+            "self_ms": 0.047969
+          },
+          "F946Prepare": {
+            "calls": 29,
+            "incl_ms": 0.014524,
+            "self_ms": 0.003138
+          },
+          "F946SampleOrdinary": {
+            "calls": 226,
+            "incl_ms": 0.008445,
+            "self_ms": 0.006779
+          },
+          "F946Tail": {
+            "calls": 29,
+            "incl_ms": 0.095459,
+            "self_ms": 0.00551
+          },
+          "F946UpdateCvars": {
+            "calls": 29,
+            "incl_ms": 0.011386,
+            "self_ms": 0.011386
+          },
+          "F946VehicleCompass": {
+            "calls": 29,
+            "incl_ms": 0.000717,
+            "self_ms": 0.000717
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 129,
+            "incl_ms": 0.1512,
+            "self_ms": 0.1512
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 10555,
+            "incl_ms": 0.596366,
+            "self_ms": 0.5394
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 292,
+            "incl_ms": 6.840579,
+            "self_ms": 0.5194
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 129,
+            "incl_ms": 2.605203,
+            "self_ms": 1.216779
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 153,
+            "incl_ms": 0.911841,
+            "self_ms": 0.7065
+          },
+          "G_RunFrameSlice": {
+            "calls": 29,
+            "incl_ms": 21.8454,
+            "self_ms": 0.009797
+          },
+          "array_collect_mark_graph": {
+            "calls": 360,
+            "incl_ms": 0.318434,
+            "self_ms": 0.318434
+          },
+          "array_collect_roots": {
+            "calls": 360,
+            "incl_ms": 0.326745,
+            "self_ms": 0.326745
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 59200,
+            "incl_ms": 0.411886,
+            "self_ms": 0.378555
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1167,
+            "incl_ms": 0.073797,
+            "self_ms": 0.021948
+          },
+          "results_eval_continuation": {
+            "calls": 9460,
+            "incl_ms": 3.666217,
+            "self_ms": 0.913266
+          },
+          "run_task_results": {
+            "calls": 509,
+            "incl_ms": 11.657483,
+            "self_ms": 0.602293
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 1015,
+            "incl_ms": 0.085179,
+            "self_ms": 0.085179
+          },
+          "state_field_value": {
+            "calls": 3597,
+            "incl_ms": 0.387379,
+            "self_ms": 0.291248
+          },
+          "state_field_write": {
+            "calls": 1144,
+            "incl_ms": 0.180041,
+            "self_ms": 0.128303
+          }
+        },
+        "groups": {
+          "Actor": 3.597069,
+          "Collision": 0.725652,
+          "DObj": 1.368997,
+          "ENGINE": 0.119541,
+          "GAME": 1.288424,
+          "Motion": 0.797262,
+          "PathNodes": 3.571231,
+          "SERVER": 0.012045,
+          "Sentient": 1.9467,
+          "Sound": 0.337934,
+          "VM": 6.926276,
+          "XAnim": 1.166314
+        },
+        "live_bounds": [
+          10,
+          11
+        ],
+        "live_total": 299,
+        "mean_ms": 21.859652,
+        "ticks": 29,
+        "top": [
+          "G_Cod1NavigationWorldBegin",
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldCurrent",
+          "F946EntityDispatch",
+          "run_task_results",
+          "ActorSightSame",
+          "ActorMapPathPlanning",
+          "G_Cod1EntityStorageProtected",
+          "G_Cod1MapActorRoute",
+          "ActorSightSample"
+        ],
+        "unscoped_ms": 0.002207
+      },
+      "empty": {
+        "counter_calls": {
+          "actor_storage_reads": 1822,
+          "cow_candidate_fields": 6,
+          "cow_entries": 6,
+          "cow_fields": 6,
+          "cow_frames": 6,
+          "cow_task_visit": 6,
+          "f946_cvar_calls": 206,
+          "f946_cvar_changed": 206,
+          "f946_entity_polls": 206,
+          "f946_link_sample": 1097,
+          "f946_link_sample_inert": 936,
+          "f946_loop_new": 206,
+          "f946_loop_rows": 206,
+          "f946_loop_sequence": 206,
+          "f946_outer_inuse": 206,
+          "f946_outer_slots": 206,
+          "field_lookup": 1685,
+          "gc_candidate_fields": 898,
+          "gc_containers": 898,
+          "gc_dense_direct": 885,
+          "gc_dense_entries": 885,
+          "gc_dense_forward": 885,
+          "gc_dense_pass": 885,
+          "gc_dense_repeat": 885,
+          "gc_dense_reuse_entries": 872,
+          "gc_dense_reverse": 885,
+          "gc_dense_same_graph": 885,
+          "gc_dense_same_roots": 885,
+          "gc_dense_same_size": 885,
+          "gc_dense_superset": 885,
+          "gc_entries": 898,
+          "gc_entries_removed": 13,
+          "gc_fields": 898,
+          "gc_full": 898,
+          "gc_index_entry_writes": 885,
+          "gc_index_published": 885,
+          "gc_removed": 13,
+          "gc_task_visit": 898,
+          "new_free_front": 12,
+          "pf_state_free_scan": 12,
+          "results_sleep": 411,
+          "results_wait_event": 61,
+          "st_queries": 69382
+        },
+        "counters": {
+          "actor_storage_reads": 1822,
+          "cow_candidate_fields": 296,
+          "cow_entries": 6664,
+          "cow_fields": 6144,
+          "cow_frames": 671,
+          "cow_task_visit": 469,
+          "f946_cvar_calls": 16480,
+          "f946_cvar_changed": 9,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 1097,
+          "f946_link_sample_inert": 936,
+          "f946_loop_new": 2,
+          "f946_loop_rows": 210944,
+          "f946_loop_sequence": 890,
+          "f946_outer_inuse": 91376,
+          "f946_outer_slots": 120716,
+          "field_lookup": 1685,
+          "gc_candidate_fields": 44480,
+          "gc_containers": 328327,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 983785,
+          "gc_dense_forward": 885,
+          "gc_dense_pass": 885,
+          "gc_dense_repeat": 872,
+          "gc_dense_reuse_entries": 969331,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 872,
+          "gc_dense_same_roots": 872,
+          "gc_dense_same_size": 872,
+          "gc_dense_superset": 0,
+          "gc_entries": 998260,
+          "gc_entries_removed": 25,
+          "gc_fields": 919552,
+          "gc_full": 898,
+          "gc_index_entry_writes": 983785,
+          "gc_index_published": 885,
+          "gc_removed": 14,
+          "gc_task_visit": 69929,
+          "new_free_front": 7440,
+          "pf_state_free_scan": 602,
+          "results_sleep": 411,
+          "results_wait_event": 61,
+          "st_queries": 69382
+        },
+        "functions": {
+          "CM_TraceV59Internal": {
+            "calls": 5072,
+            "incl_ms": 0.124161,
+            "self_ms": 0.124161
+          },
+          "CS_QueryTrace": {
+            "calls": 4326,
+            "incl_ms": 0.209169,
+            "self_ms": 0.078022
+          },
+          "F946ClientEnd": {
+            "calls": 206,
+            "incl_ms": 0.002399,
+            "self_ms": 0.002399
+          },
+          "F946EntityDispatch": {
+            "calls": 206,
+            "incl_ms": 0.561686,
+            "self_ms": 0.542846
+          },
+          "F946Friendly": {
+            "calls": 206,
+            "incl_ms": 0.060694,
+            "self_ms": 0.00847
+          },
+          "F946LoopSound": {
+            "calls": 206,
+            "incl_ms": 0.046704,
+            "self_ms": 0.046704
+          },
+          "F946Prepare": {
+            "calls": 206,
+            "incl_ms": 0.012481,
+            "self_ms": 0.002704
+          },
+          "F946SampleOrdinary": {
+            "calls": 1418,
+            "incl_ms": 0.008175,
+            "self_ms": 0.008053
+          },
+          "F946SampleParent": {
+            "calls": 7,
+            "incl_ms": 0.000264,
+            "self_ms": 0.000149
+          },
+          "F946Tail": {
+            "calls": 206,
+            "incl_ms": 0.069445,
+            "self_ms": 0.005212
+          },
+          "F946UpdateCvars": {
+            "calls": 206,
+            "incl_ms": 0.009777,
+            "self_ms": 0.009777
+          },
+          "F946VehicleCompass": {
+            "calls": 206,
+            "incl_ms": 0.001141,
+            "self_ms": 0.001141
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 1616,
+            "incl_ms": 0.031178,
+            "self_ms": 0.028404
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 206,
+            "incl_ms": 2.16426,
+            "self_ms": 0.272475
+          },
+          "G_RunFrameSlice": {
+            "calls": 206,
+            "incl_ms": 2.867825,
+            "self_ms": 0.008658
+          },
+          "GscVehicleGround": {
+            "calls": 1138,
+            "incl_ms": 0.380101,
+            "self_ms": 0.101701
+          },
+          "GscVehicleTouches": {
+            "calls": 1136,
+            "incl_ms": 0.153774,
+            "self_ms": 0.142752
+          },
+          "array_collect_mark_graph": {
+            "calls": 898,
+            "incl_ms": 0.163658,
+            "self_ms": 0.163658
+          },
+          "array_collect_roots": {
+            "calls": 898,
+            "incl_ms": 0.113667,
+            "self_ms": 0.113667
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 69382,
+            "incl_ms": 0.068132,
+            "self_ms": 0.068132
+          },
+          "results_eval_continuation": {
+            "calls": 8564,
+            "incl_ms": 0.30913,
+            "self_ms": 0.108759
+          },
+          "results_guard_read": {
+            "calls": 15587,
+            "incl_ms": 0.076137,
+            "self_ms": 0.074965
+          },
+          "state_field_value": {
+            "calls": 4218,
+            "incl_ms": 0.141172,
+            "self_ms": 0.065345
+          },
+          "state_field_write": {
+            "calls": 15,
+            "incl_ms": 0.00039,
+            "self_ms": 0.00017
+          }
+        },
+        "groups": {
+          "Actor": 0.087983,
+          "Collision": 0.219233,
+          "DObj": 0.049584,
+          "ENGINE": 0.005062,
+          "GAME": 1.199814,
+          "PathNodes": 0.012065,
+          "SERVER": 0.008633,
+          "Sound": 0.033124,
+          "VM": 1.197843,
+          "XAnim": 0.063117
+        },
+        "live_bounds": [
+          0,
+          0
+        ],
+        "live_total": 0,
+        "mean_ms": 2.878502,
+        "ticks": 206,
+        "top": [
+          "F946EntityDispatch",
+          "G_Cod1GameScriptSlice",
+          "array_collect_mark_graph",
+          "GscVehicleTouches",
+          "CM_TraceV59Internal",
+          "array_collect_roots",
+          "results_eval_continuation",
+          "GscVehicleGround",
+          "CS_QueryTrace",
+          "results_guard_read"
+        ],
+        "unscoped_ms": 0.002045
+      },
+      "first": {
+        "counter_calls": {
+          "actor_storage_reads": 12933,
+          "cow_candidate_fields": 754,
+          "cow_entries": 754,
+          "cow_fields": 754,
+          "cow_frames": 754,
+          "cow_task_visit": 754,
+          "f946_cvar_calls": 243,
+          "f946_cvar_changed": 243,
+          "f946_entity_polls": 243,
+          "f946_link_sample": 1354,
+          "f946_link_sample_inert": 1111,
+          "f946_loop_new": 243,
+          "f946_loop_rows": 243,
+          "f946_loop_sequence": 243,
+          "f946_outer_inuse": 243,
+          "f946_outer_slots": 243,
+          "field_lookup": 9426,
+          "gc_candidate_fields": 1661,
+          "gc_containers": 1661,
+          "gc_dense_direct": 1594,
+          "gc_dense_entries": 1594,
+          "gc_dense_forward": 1594,
+          "gc_dense_pass": 1594,
+          "gc_dense_repeat": 1594,
+          "gc_dense_reuse_entries": 1515,
+          "gc_dense_reverse": 1594,
+          "gc_dense_same_graph": 1594,
+          "gc_dense_same_roots": 1594,
+          "gc_dense_same_size": 1594,
+          "gc_dense_superset": 1594,
+          "gc_entries": 1661,
+          "gc_entries_removed": 67,
+          "gc_fields": 1661,
+          "gc_full": 1661,
+          "gc_index_entry_writes": 1594,
+          "gc_index_published": 1594,
+          "gc_removed": 67,
+          "gc_task_visit": 1661,
+          "new_free_front": 266,
+          "new_gateSlots": 104,
+          "pf_state_free_scan": 266,
+          "results_sleep": 608,
+          "results_wait_event": 717,
+          "st_issued": 112,
+          "st_pairs": 112,
+          "st_projected": 24,
+          "st_queries": 153372,
+          "st_two": 104
+        },
+        "counters": {
+          "actor_storage_reads": 12933,
+          "cow_candidate_fields": 37671,
+          "cow_entries": 858197,
+          "cow_fields": 772096,
+          "cow_frames": 115622,
+          "cow_task_visit": 60795,
+          "f946_cvar_calls": 19440,
+          "f946_cvar_changed": 12,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 1354,
+          "f946_link_sample_inert": 1111,
+          "f946_loop_new": 1,
+          "f946_loop_rows": 248832,
+          "f946_loop_sequence": 1664,
+          "f946_outer_inuse": 115437,
+          "f946_outer_slots": 146850,
+          "field_lookup": 9426,
+          "gc_candidate_fields": 82450,
+          "gc_containers": 616235,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 1795869,
+          "gc_dense_forward": 1594,
+          "gc_dense_pass": 1594,
+          "gc_dense_repeat": 1515,
+          "gc_dense_reuse_entries": 1706955,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 1515,
+          "gc_dense_same_roots": 1515,
+          "gc_dense_same_size": 1515,
+          "gc_dense_superset": 0,
+          "gc_entries": 1872136,
+          "gc_entries_removed": 870,
+          "gc_fields": 1700864,
+          "gc_full": 1661,
+          "gc_index_entry_writes": 1795869,
+          "gc_index_published": 1594,
+          "gc_removed": 121,
+          "gc_task_visit": 129839,
+          "new_free_front": 205937,
+          "new_gateSlots": 37934,
+          "pf_state_free_scan": 2731,
+          "results_sleep": 608,
+          "results_wait_event": 717,
+          "st_issued": 112,
+          "st_pairs": 112,
+          "st_projected": 24,
+          "st_queries": 153372,
+          "st_two": 76
+        },
+        "functions": {
+          "ActorControllerRealRecordUpdate": {
+            "calls": 852,
+            "incl_ms": 0.705539,
+            "self_ms": 0.229784
+          },
+          "ActorControllerScopeGraph": {
+            "calls": 34480,
+            "incl_ms": 0.687822,
+            "self_ms": 0.68767
+          },
+          "F946ClientEnd": {
+            "calls": 243,
+            "incl_ms": 0.003107,
+            "self_ms": 0.003107
+          },
+          "F946EntityDispatch": {
+            "calls": 243,
+            "incl_ms": 0.64044,
+            "self_ms": 0.597072
+          },
+          "F946Friendly": {
+            "calls": 243,
+            "incl_ms": 0.070034,
+            "self_ms": 0.009181
+          },
+          "F946LoopSound": {
+            "calls": 243,
+            "incl_ms": 0.052232,
+            "self_ms": 0.052232
+          },
+          "F946Prepare": {
+            "calls": 243,
+            "incl_ms": 0.013131,
+            "self_ms": 0.002666
+          },
+          "F946SampleOrdinary": {
+            "calls": 1797,
+            "incl_ms": 0.01067,
+            "self_ms": 0.010198
+          },
+          "F946SampleParent": {
+            "calls": 6,
+            "incl_ms": 0.000279,
+            "self_ms": 0.000204
+          },
+          "F946Tail": {
+            "calls": 243,
+            "incl_ms": 0.079829,
+            "self_ms": 0.005453
+          },
+          "F946UpdateCvars": {
+            "calls": 243,
+            "incl_ms": 0.010465,
+            "self_ms": 0.010465
+          },
+          "F946VehicleCompass": {
+            "calls": 243,
+            "incl_ms": 0.001235,
+            "self_ms": 0.001235
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 12070,
+            "incl_ms": 0.117014,
+            "self_ms": 0.107455
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 243,
+            "incl_ms": 6.045676,
+            "self_ms": 0.3057
+          },
+          "G_RunFrameSlice": {
+            "calls": 243,
+            "incl_ms": 6.848457,
+            "self_ms": 0.009542
+          },
+          "GscVehicleTouches": {
+            "calls": 1705,
+            "incl_ms": 0.200502,
+            "self_ms": 0.187012
+          },
+          "array_collect_mark_graph": {
+            "calls": 1661,
+            "incl_ms": 0.215598,
+            "self_ms": 0.215598
+          },
+          "array_collect_roots": {
+            "calls": 1661,
+            "incl_ms": 0.180515,
+            "self_ms": 0.180515
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 153116,
+            "incl_ms": 0.124631,
+            "self_ms": 0.12442
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 108,
+            "incl_ms": 0.00069,
+            "self_ms": 0.000285
+          },
+          "results_eval_continuation": {
+            "calls": 20043,
+            "incl_ms": 0.575498,
+            "self_ms": 0.258034
+          },
+          "run_task_results": {
+            "calls": 1488,
+            "incl_ms": 2.018006,
+            "self_ms": 0.199895
+          },
+          "session_controller_current": {
+            "calls": 17495,
+            "incl_ms": 0.277123,
+            "self_ms": 0.218821
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 104,
+            "incl_ms": 0.000616,
+            "self_ms": 0.000616
+          },
+          "state_field_value": {
+            "calls": 11269,
+            "incl_ms": 0.157209,
+            "self_ms": 0.104968
+          },
+          "state_field_write": {
+            "calls": 685,
+            "incl_ms": 0.024601,
+            "self_ms": 0.017184
+          }
+        },
+        "groups": {
+          "Actor": 1.903228,
+          "Collision": 0.265685,
+          "DObj": 0.265038,
+          "ENGINE": 0.031898,
+          "GAME": 1.420731,
+          "Motion": 0.128424,
+          "PathNodes": 0.012238,
+          "SERVER": 0.009637,
+          "Sentient": 0.040391,
+          "Sound": 0.079039,
+          "VM": 2.549583,
+          "XAnim": 0.152203
+        },
+        "live_bounds": [
+          1,
+          4
+        ],
+        "live_total": 856,
+        "mean_ms": 6.860314,
+        "ticks": 243,
+        "top": [
+          "ActorControllerScopeGraph",
+          "F946EntityDispatch",
+          "G_Cod1GameScriptSlice",
+          "results_eval_continuation",
+          "ActorControllerRealRecordUpdate",
+          "session_controller_current",
+          "array_collect_mark_graph",
+          "run_task_results",
+          "GscVehicleTouches",
+          "array_collect_roots"
+        ],
+        "unscoped_ms": 0.00222
+      },
+      "full": {
+        "counter_calls": {
+          "actor_storage_reads": 1032419,
+          "cow_candidate_fields": 27275,
+          "cow_entries": 27275,
+          "cow_fields": 27275,
+          "cow_frames": 27275,
+          "cow_task_visit": 27275,
+          "f946_cvar_calls": 3100,
+          "f946_cvar_changed": 3100,
+          "f946_entity_polls": 3100,
+          "f946_link_sample": 17171,
+          "f946_link_sample_inert": 14121,
+          "f946_loop_new": 3100,
+          "f946_loop_rows": 3100,
+          "f946_loop_sequence": 3100,
+          "f946_outer_inuse": 3100,
+          "f946_outer_slots": 3100,
+          "field_lookup": 204491,
+          "gc_candidate_fields": 32279,
+          "gc_containers": 32279,
+          "gc_dense_direct": 28407,
+          "gc_dense_entries": 28407,
+          "gc_dense_forward": 28407,
+          "gc_dense_pass": 28407,
+          "gc_dense_repeat": 28407,
+          "gc_dense_reuse_entries": 25240,
+          "gc_dense_reverse": 28407,
+          "gc_dense_same_graph": 28407,
+          "gc_dense_same_roots": 28407,
+          "gc_dense_same_size": 28407,
+          "gc_dense_superset": 28407,
+          "gc_entries": 32279,
+          "gc_entries_removed": 3872,
+          "gc_fields": 32279,
+          "gc_full": 32279,
+          "gc_index_entry_writes": 28407,
+          "gc_index_published": 28407,
+          "gc_removed": 3872,
+          "gc_task_visit": 32279,
+          "nav_first_bsp": 5901,
+          "nav_first_car": 11802,
+          "new_free_front": 2194,
+          "new_gateSlots": 2681,
+          "pf_state_free_scan": 2194,
+          "results_sleep": 15246,
+          "results_wait_event": 16785,
+          "sight_query_prechecked": 11356,
+          "st_issued": 2899,
+          "st_pairs": 2899,
+          "st_projected": 602,
+          "st_queries": 3671818,
+          "st_two": 2681
+        },
+        "counters": {
+          "actor_storage_reads": 1032419,
+          "cow_candidate_fields": 1940162,
+          "cow_entries": 29958765,
+          "cow_fields": 54526976,
+          "cow_frames": 4174886,
+          "cow_task_visit": 3177819,
+          "f946_cvar_calls": 248000,
+          "f946_cvar_changed": 148,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 17171,
+          "f946_link_sample_inert": 14121,
+          "f946_loop_new": 9,
+          "f946_loop_rows": 3174400,
+          "f946_loop_sequence": 25241,
+          "f946_outer_inuse": 1457104,
+          "f946_outer_slots": 1965618,
+          "field_lookup": 204491,
+          "gc_candidate_fields": 2201581,
+          "gc_containers": 11796291,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 30953702,
+          "gc_dense_forward": 28407,
+          "gc_dense_pass": 28407,
+          "gc_dense_repeat": 25237,
+          "gc_dense_reuse_entries": 27509814,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 25243,
+          "gc_dense_same_roots": 25237,
+          "gc_dense_same_size": 25243,
+          "gc_dense_superset": 3,
+          "gc_entries": 35198865,
+          "gc_entries_removed": 34448,
+          "gc_fields": 60340224,
+          "gc_full": 32279,
+          "gc_index_entry_writes": 30953702,
+          "gc_index_published": 28407,
+          "gc_removed": 10729,
+          "gc_task_visit": 3596856,
+          "nav_first_bsp": 5901,
+          "nav_first_car": 11802,
+          "new_free_front": 2532631,
+          "new_gateSlots": 1510600,
+          "pf_state_free_scan": 39187,
+          "results_sleep": 15246,
+          "results_wait_event": 16785,
+          "sight_query_prechecked": 11356,
+          "st_issued": 2899,
+          "st_pairs": 2899,
+          "st_projected": 602,
+          "st_queries": 3671818,
+          "st_two": 1193
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 278347,
+            "incl_ms": 0.427396,
+            "self_ms": 0.427102
+          },
+          "ActorSightCurrent": {
+            "calls": 126101,
+            "incl_ms": 0.60636,
+            "self_ms": 0.016753
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 140914,
+            "incl_ms": 0.144364,
+            "self_ms": 0.144364
+          },
+          "ActorSightSame": {
+            "calls": 161075,
+            "incl_ms": 0.458704,
+            "self_ms": 0.208402
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 5901,
+            "incl_ms": 0.073856,
+            "self_ms": 0.003842
+          },
+          "F946ClientEnd": {
+            "calls": 3100,
+            "incl_ms": 0.003052,
+            "self_ms": 0.003052
+          },
+          "F946EntityDispatch": {
+            "calls": 3100,
+            "incl_ms": 0.626568,
+            "self_ms": 0.558456
+          },
+          "F946Friendly": {
+            "calls": 3100,
+            "incl_ms": 0.082833,
+            "self_ms": 0.008796
+          },
+          "F946LoopSound": {
+            "calls": 3100,
+            "incl_ms": 0.051452,
+            "self_ms": 0.051452
+          },
+          "F946Prepare": {
+            "calls": 3100,
+            "incl_ms": 0.013091,
+            "self_ms": 0.002702
+          },
+          "F946SampleOrdinary": {
+            "calls": 22715,
+            "incl_ms": 0.010285,
+            "self_ms": 0.009548
+          },
+          "F946SampleParent": {
+            "calls": 65,
+            "incl_ms": 0.00027,
+            "self_ms": 0.000168
+          },
+          "F946Tail": {
+            "calls": 3100,
+            "incl_ms": 0.093024,
+            "self_ms": 0.006078
+          },
+          "F946UpdateCvars": {
+            "calls": 3100,
+            "incl_ms": 0.01039,
+            "self_ms": 0.01039
+          },
+          "F946VehicleCompass": {
+            "calls": 3100,
+            "incl_ms": 0.001061,
+            "self_ms": 0.001061
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 5901,
+            "incl_ms": 0.070014,
+            "self_ms": 0.070014
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 988159,
+            "incl_ms": 0.506986,
+            "self_ms": 0.459305
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 3100,
+            "incl_ms": 13.870209,
+            "self_ms": 0.33723
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 5901,
+            "incl_ms": 1.26708,
+            "self_ms": 0.594758
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 7532,
+            "incl_ms": 0.494014,
+            "self_ms": 0.380506
+          },
+          "G_RunFrameSlice": {
+            "calls": 3100,
+            "incl_ms": 14.672676,
+            "self_ms": 0.009864
+          },
+          "array_collect_mark_graph": {
+            "calls": 32279,
+            "incl_ms": 0.283518,
+            "self_ms": 0.283518
+          },
+          "array_collect_roots": {
+            "calls": 32279,
+            "incl_ms": 0.254314,
+            "self_ms": 0.254314
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 3666132,
+            "incl_ms": 0.225331,
+            "self_ms": 0.224515
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 2875,
+            "incl_ms": 0.002162,
+            "self_ms": 0.000553
+          },
+          "results_eval_continuation": {
+            "calls": 709031,
+            "incl_ms": 2.114329,
+            "self_ms": 0.65421
+          },
+          "results_guard_read": {
+            "calls": 1038504,
+            "incl_ms": 0.289474,
+            "self_ms": 0.285358
+          },
+          "run_task_results": {
+            "calls": 39542,
+            "incl_ms": 6.492124,
+            "self_ms": 0.382315
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 2681,
+            "incl_ms": 0.002426,
+            "self_ms": 0.002426
+          },
+          "state_field_value": {
+            "calls": 236508,
+            "incl_ms": 0.266412,
+            "self_ms": 0.176434
+          },
+          "state_field_write": {
+            "calls": 43838,
+            "incl_ms": 0.063616,
+            "self_ms": 0.048397
+          }
+        },
+        "groups": {
+          "Actor": 2.842505,
+          "Collision": 0.612431,
+          "DObj": 0.834759,
+          "ENGINE": 0.016647,
+          "GAME": 1.31353,
+          "Motion": 0.428833,
+          "PathNodes": 1.790744,
+          "SERVER": 0.009266,
+          "Sentient": 0.764767,
+          "Sound": 0.201078,
+          "VM": 4.908838,
+          "XAnim": 0.958545
+        },
+        "live_bounds": [
+          0,
+          14
+        ],
+        "live_total": 19098,
+        "mean_ms": 14.684282,
+        "ticks": 3100,
+        "top": [
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldBegin",
+          "F946EntityDispatch",
+          "G_Cod1EntityStorageProtected",
+          "ActorControllerScopeGraph",
+          "run_task_results",
+          "G_Cod1NavigationWorldCurrent",
+          "G_Cod1GameScriptSlice",
+          "results_guard_read",
+          "array_collect_mark_graph"
+        ],
+        "unscoped_ms": 0.00234
+      },
+      "landing": {
+        "counter_calls": {
+          "actor_storage_reads": 23515,
+          "cow_candidate_fields": 1322,
+          "cow_entries": 1322,
+          "cow_fields": 1322,
+          "cow_frames": 1322,
+          "cow_task_visit": 1322,
+          "f946_cvar_calls": 152,
+          "f946_cvar_changed": 152,
+          "f946_entity_polls": 152,
+          "f946_link_sample": 894,
+          "f946_link_sample_inert": 691,
+          "f946_loop_new": 152,
+          "f946_loop_rows": 152,
+          "f946_loop_sequence": 152,
+          "f946_outer_inuse": 152,
+          "f946_outer_slots": 152,
+          "field_lookup": 11255,
+          "gc_candidate_fields": 1581,
+          "gc_containers": 1581,
+          "gc_dense_direct": 1427,
+          "gc_dense_entries": 1427,
+          "gc_dense_forward": 1427,
+          "gc_dense_pass": 1427,
+          "gc_dense_repeat": 1427,
+          "gc_dense_reuse_entries": 1340,
+          "gc_dense_reverse": 1427,
+          "gc_dense_same_graph": 1427,
+          "gc_dense_same_roots": 1427,
+          "gc_dense_same_size": 1427,
+          "gc_dense_superset": 1427,
+          "gc_entries": 1581,
+          "gc_entries_removed": 154,
+          "gc_fields": 1581,
+          "gc_full": 1581,
+          "gc_index_entry_writes": 1427,
+          "gc_index_published": 1427,
+          "gc_removed": 154,
+          "gc_task_visit": 1581,
+          "nav_first_bsp": 396,
+          "nav_first_car": 792,
+          "new_free_front": 554,
+          "new_gateSlots": 1045,
+          "pf_state_free_scan": 554,
+          "results_sleep": 564,
+          "results_wait_event": 957,
+          "sight_query_prechecked": 170,
+          "st_issued": 1174,
+          "st_pairs": 1174,
+          "st_projected": 288,
+          "st_queries": 164971,
+          "st_two": 1045
+        },
+        "counters": {
+          "actor_storage_reads": 23515,
+          "cow_candidate_fields": 73749,
+          "cow_entries": 1479794,
+          "cow_fields": 2446336,
+          "cow_frames": 257681,
+          "cow_task_visit": 136227,
+          "f946_cvar_calls": 12160,
+          "f946_cvar_changed": 7,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 894,
+          "f946_link_sample_inert": 691,
+          "f946_loop_new": 0,
+          "f946_loop_rows": 155648,
+          "f946_loop_sequence": 1064,
+          "f946_outer_inuse": 78397,
+          "f946_outer_slots": 99120,
+          "field_lookup": 11255,
+          "gc_candidate_fields": 87590,
+          "gc_containers": 587022,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 1582363,
+          "gc_dense_forward": 1427,
+          "gc_dense_pass": 1427,
+          "gc_dense_repeat": 1340,
+          "gc_dense_reuse_entries": 1486085,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 1340,
+          "gc_dense_same_roots": 1340,
+          "gc_dense_same_size": 1340,
+          "gc_dense_superset": 0,
+          "gc_entries": 1753871,
+          "gc_entries_removed": 1603,
+          "gc_fields": 2822144,
+          "gc_full": 1581,
+          "gc_index_entry_writes": 1582363,
+          "gc_index_published": 1427,
+          "gc_removed": 450,
+          "gc_task_visit": 162585,
+          "nav_first_bsp": 396,
+          "nav_first_car": 792,
+          "new_free_front": 652728,
+          "new_gateSlots": 558178,
+          "pf_state_free_scan": 4477,
+          "results_sleep": 564,
+          "results_wait_event": 957,
+          "sight_query_prechecked": 170,
+          "st_issued": 1174,
+          "st_pairs": 1174,
+          "st_projected": 288,
+          "st_queries": 164971,
+          "st_two": 413
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 11059,
+            "incl_ms": 0.365703,
+            "self_ms": 0.363389
+          },
+          "ActorSightCurrent": {
+            "calls": 3203,
+            "incl_ms": 0.307354,
+            "self_ms": 0.00883
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 3992,
+            "incl_ms": 0.079486,
+            "self_ms": 0.079486
+          },
+          "ActorSightSame": {
+            "calls": 4412,
+            "incl_ms": 0.263087,
+            "self_ms": 0.112412
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 396,
+            "incl_ms": 0.142351,
+            "self_ms": 0.004662
+          },
+          "F946ClientEnd": {
+            "calls": 152,
+            "incl_ms": 0.002679,
+            "self_ms": 0.002679
+          },
+          "F946EntityDispatch": {
+            "calls": 152,
+            "incl_ms": 0.73362,
+            "self_ms": 0.633879
+          },
+          "F946Friendly": {
+            "calls": 152,
+            "incl_ms": 0.075026,
+            "self_ms": 0.008977
+          },
+          "F946LoopSound": {
+            "calls": 152,
+            "incl_ms": 0.049353,
+            "self_ms": 0.049353
+          },
+          "F946Prepare": {
+            "calls": 152,
+            "incl_ms": 0.014158,
+            "self_ms": 0.002686
+          },
+          "F946SampleOrdinary": {
+            "calls": 1223,
+            "incl_ms": 0.011264,
+            "self_ms": 0.009974
+          },
+          "F946SampleParent": {
+            "calls": 2,
+            "incl_ms": 0.000147,
+            "self_ms": 9.2e-05
+          },
+          "F946Tail": {
+            "calls": 152,
+            "incl_ms": 0.08483,
+            "self_ms": 0.006312
+          },
+          "F946UpdateCvars": {
+            "calls": 152,
+            "incl_ms": 0.011472,
+            "self_ms": 0.011472
+          },
+          "F946VehicleCompass": {
+            "calls": 152,
+            "incl_ms": 0.000813,
+            "self_ms": 0.000813
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 396,
+            "incl_ms": 0.137689,
+            "self_ms": 0.137689
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 21995,
+            "incl_ms": 0.261239,
+            "self_ms": 0.237148
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 152,
+            "incl_ms": 11.75769,
+            "self_ms": 0.337918
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 396,
+            "incl_ms": 1.695173,
+            "self_ms": 0.740534
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 448,
+            "incl_ms": 0.580361,
+            "self_ms": 0.475326
+          },
+          "G_RunFrameSlice": {
+            "calls": 152,
+            "incl_ms": 12.656318,
+            "self_ms": 0.009688
+          },
+          "SV_Cod1DObjPlayback": {
+            "calls": 19744,
+            "incl_ms": 0.360386,
+            "self_ms": 0.360386
+          },
+          "array_collect_mark_graph": {
+            "calls": 1581,
+            "incl_ms": 0.283308,
+            "self_ms": 0.283308
+          },
+          "array_collect_roots": {
+            "calls": 1581,
+            "incl_ms": 0.296843,
+            "self_ms": 0.296843
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 162583,
+            "incl_ms": 0.203636,
+            "self_ms": 0.196968
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1167,
+            "incl_ms": 0.01408,
+            "self_ms": 0.004188
+          },
+          "results_eval_continuation": {
+            "calls": 31214,
+            "incl_ms": 1.577724,
+            "self_ms": 0.57877
+          },
+          "run_task_results": {
+            "calls": 1826,
+            "incl_ms": 5.62974,
+            "self_ms": 0.423986
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 1045,
+            "incl_ms": 0.01656,
+            "self_ms": 0.01656
+          },
+          "state_field_value": {
+            "calls": 12496,
+            "incl_ms": 0.236459,
+            "self_ms": 0.168766
+          },
+          "state_field_write": {
+            "calls": 2262,
+            "incl_ms": 0.071586,
+            "self_ms": 0.050843
+          }
+        },
+        "groups": {
+          "Actor": 2.204746,
+          "Collision": 0.391158,
+          "DObj": 0.695905,
+          "ENGINE": 0.081486,
+          "GAME": 1.376609,
+          "Motion": 0.371043,
+          "PathNodes": 1.984494,
+          "SERVER": 0.009432,
+          "Sentient": 0.411459,
+          "Sound": 0.273523,
+          "VM": 4.425208,
+          "XAnim": 0.440686
+        },
+        "live_bounds": [
+          4,
+          11
+        ],
+        "live_total": 791,
+        "mean_ms": 12.667953,
+        "ticks": 152,
+        "top": [
+          "G_Cod1NavigationWorldBegin",
+          "F946EntityDispatch",
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldCurrent",
+          "run_task_results",
+          "ActorControllerScopeGraph",
+          "SV_Cod1DObjPlayback",
+          "G_Cod1GameScriptSlice",
+          "array_collect_roots",
+          "array_collect_mark_graph"
+        ],
+        "unscoped_ms": 0.002203
+      },
+      "later": {
+        "counter_calls": {
+          "actor_storage_reads": 517018,
+          "cow_candidate_fields": 15890,
+          "cow_entries": 15890,
+          "cow_fields": 15890,
+          "cow_frames": 15890,
+          "cow_task_visit": 15890,
+          "f946_cvar_calls": 1196,
+          "f946_cvar_changed": 1196,
+          "f946_entity_polls": 1196,
+          "f946_link_sample": 6719,
+          "f946_link_sample_inert": 5396,
+          "f946_loop_new": 1196,
+          "f946_loop_rows": 1196,
+          "f946_loop_sequence": 1196,
+          "f946_outer_inuse": 1196,
+          "f946_outer_slots": 1196,
+          "field_lookup": 109347,
+          "gc_candidate_fields": 16023,
+          "gc_containers": 16023,
+          "gc_dense_direct": 13758,
+          "gc_dense_entries": 13758,
+          "gc_dense_forward": 13758,
+          "gc_dense_pass": 13758,
+          "gc_dense_repeat": 13758,
+          "gc_dense_reuse_entries": 11927,
+          "gc_dense_reverse": 13758,
+          "gc_dense_same_graph": 13758,
+          "gc_dense_same_roots": 13758,
+          "gc_dense_same_size": 13758,
+          "gc_dense_superset": 13758,
+          "gc_entries": 16023,
+          "gc_entries_removed": 2265,
+          "gc_fields": 16023,
+          "gc_full": 16023,
+          "gc_index_entry_writes": 13758,
+          "gc_index_published": 13758,
+          "gc_removed": 2265,
+          "gc_task_visit": 16023,
+          "nav_first_bsp": 3151,
+          "nav_first_car": 6302,
+          "new_free_front": 657,
+          "new_gateSlots": 159,
+          "pf_state_free_scan": 657,
+          "results_sleep": 7457,
+          "results_wait_event": 9660,
+          "sight_query_prechecked": 5998,
+          "st_issued": 335,
+          "st_pairs": 335,
+          "st_projected": 24,
+          "st_queries": 1796504,
+          "st_two": 159
+        },
+        "counters": {
+          "actor_storage_reads": 517018,
+          "cow_candidate_fields": 1191229,
+          "cow_entries": 17306510,
+          "cow_fields": 32542720,
+          "cow_frames": 2529177,
+          "cow_task_visit": 1933019,
+          "f946_cvar_calls": 95680,
+          "f946_cvar_changed": 57,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 6719,
+          "f946_link_sample_inert": 5396,
+          "f946_loop_new": 0,
+          "f946_loop_rows": 1224704,
+          "f946_loop_sequence": 14352,
+          "f946_outer_inuse": 574122,
+          "f946_outer_slots": 791759,
+          "field_lookup": 109347,
+          "gc_candidate_fields": 1203969,
+          "gc_containers": 5841493,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 14786109,
+          "gc_dense_forward": 13758,
+          "gc_dense_pass": 13758,
+          "gc_dense_repeat": 11925,
+          "gc_dense_reuse_entries": 12812134,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 11928,
+          "gc_dense_same_roots": 11925,
+          "gc_dense_same_size": 11928,
+          "gc_dense_superset": 2,
+          "gc_entries": 17248581,
+          "gc_entries_removed": 19705,
+          "gc_fields": 32815104,
+          "gc_full": 16023,
+          "gc_index_entry_writes": 14786109,
+          "gc_index_published": 13758,
+          "gc_removed": 6269,
+          "gc_task_visit": 1964889,
+          "nav_first_bsp": 3151,
+          "nav_first_car": 6302,
+          "new_free_front": 872354,
+          "new_gateSlots": 101124,
+          "pf_state_free_scan": 16754,
+          "results_sleep": 7457,
+          "results_wait_event": 9660,
+          "sight_query_prechecked": 5998,
+          "st_issued": 335,
+          "st_pairs": 335,
+          "st_projected": 24,
+          "st_queries": 1796504,
+          "st_two": 131
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 94516,
+            "incl_ms": 0.375972,
+            "self_ms": 0.375534
+          },
+          "ActorSightCurrent": {
+            "calls": 47517,
+            "incl_ms": 0.538363,
+            "self_ms": 0.014788
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 53980,
+            "incl_ms": 0.146494,
+            "self_ms": 0.146494
+          },
+          "ActorSightSame": {
+            "calls": 54842,
+            "incl_ms": 0.457673,
+            "self_ms": 0.193844
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 3151,
+            "incl_ms": 0.098299,
+            "self_ms": 0.005286
+          },
+          "F946ClientEnd": {
+            "calls": 1196,
+            "incl_ms": 0.003389,
+            "self_ms": 0.003389
+          },
+          "F946EntityDispatch": {
+            "calls": 1196,
+            "incl_ms": 0.675098,
+            "self_ms": 0.586729
+          },
+          "F946Friendly": {
+            "calls": 1196,
+            "incl_ms": 0.087542,
+            "self_ms": 0.008915
+          },
+          "F946LoopSound": {
+            "calls": 1196,
+            "incl_ms": 0.054603,
+            "self_ms": 0.054603
+          },
+          "F946Prepare": {
+            "calls": 1196,
+            "incl_ms": 0.013018,
+            "self_ms": 0.002581
+          },
+          "F946SampleOrdinary": {
+            "calls": 8956,
+            "incl_ms": 0.01149,
+            "self_ms": 0.010533
+          },
+          "F946SampleParent": {
+            "calls": 18,
+            "incl_ms": 0.000268,
+            "self_ms": 0.000154
+          },
+          "F946Tail": {
+            "calls": 1196,
+            "incl_ms": 0.098305,
+            "self_ms": 0.006336
+          },
+          "F946UpdateCvars": {
+            "calls": 1196,
+            "incl_ms": 0.010438,
+            "self_ms": 0.010438
+          },
+          "F946VehicleCompass": {
+            "calls": 1196,
+            "incl_ms": 0.001038,
+            "self_ms": 0.001038
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 3151,
+            "incl_ms": 0.093013,
+            "self_ms": 0.093013
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 494896,
+            "incl_ms": 0.651624,
+            "self_ms": 0.590097
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 1196,
+            "incl_ms": 17.627914,
+            "self_ms": 0.36514
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 8442,
+            "incl_ms": 3.817732,
+            "self_ms": 0.379885
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 3151,
+            "incl_ms": 1.808157,
+            "self_ms": 0.860293
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 4171,
+            "incl_ms": 0.749688,
+            "self_ms": 0.577218
+          },
+          "G_RunFrameSlice": {
+            "calls": 1196,
+            "incl_ms": 18.488174,
+            "self_ms": 0.010241
+          },
+          "array_collect_mark_graph": {
+            "calls": 16023,
+            "incl_ms": 0.336221,
+            "self_ms": 0.336221
+          },
+          "array_collect_roots": {
+            "calls": 16023,
+            "incl_ms": 0.32642,
+            "self_ms": 0.32642
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 1795987,
+            "incl_ms": 0.276125,
+            "self_ms": 0.276026
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 331,
+            "incl_ms": 0.000746,
+            "self_ms": 0.000181
+          },
+          "results_eval_continuation": {
+            "calls": 379410,
+            "incl_ms": 2.805051,
+            "self_ms": 0.887068
+          },
+          "results_guard_read": {
+            "calls": 557708,
+            "incl_ms": 0.390972,
+            "self_ms": 0.387942
+          },
+          "run_task_results": {
+            "calls": 21296,
+            "incl_ms": 8.954218,
+            "self_ms": 0.515764
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 159,
+            "incl_ms": 0.000664,
+            "self_ms": 0.000664
+          },
+          "state_field_value": {
+            "calls": 122842,
+            "incl_ms": 0.336326,
+            "self_ms": 0.224815
+          },
+          "state_field_write": {
+            "calls": 24120,
+            "incl_ms": 0.089321,
+            "self_ms": 0.068218
+          }
+        },
+        "groups": {
+          "Actor": 3.417936,
+          "Collision": 0.692241,
+          "DObj": 1.082104,
+          "ENGINE": 0.014405,
+          "GAME": 1.334383,
+          "Motion": 0.574673,
+          "PathNodes": 2.667956,
+          "SERVER": 0.009615,
+          "Sentient": 0.784991,
+          "Sound": 0.231837,
+          "VM": 6.428173,
+          "XAnim": 1.259476
+        },
+        "live_bounds": [
+          7,
+          9
+        ],
+        "live_total": 9497,
+        "mean_ms": 18.500361,
+        "ticks": 1196,
+        "top": [
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldBegin",
+          "G_Cod1EntityStorageProtected",
+          "F946EntityDispatch",
+          "G_Cod1NavigationWorldCurrent",
+          "run_task_results",
+          "results_guard_read",
+          "G_Cod1MapActorRoute",
+          "ActorControllerScopeGraph",
+          "G_Cod1GameScriptSlice"
+        ],
+        "unscoped_ms": 0.002572
+      },
+      "spawn": {
+        "counter_calls": {
+          "actor_storage_reads": 828,
+          "cow_candidate_fields": 158,
+          "cow_entries": 158,
+          "cow_fields": 158,
+          "cow_frames": 158,
+          "cow_task_visit": 158,
+          "f946_cvar_calls": 1,
+          "f946_cvar_changed": 1,
+          "f946_entity_polls": 1,
+          "f946_link_sample": 7,
+          "f946_link_sample_inert": 6,
+          "f946_loop_new": 1,
+          "f946_loop_rows": 1,
+          "f946_loop_sequence": 1,
+          "f946_outer_inuse": 1,
+          "f946_outer_slots": 1,
+          "field_lookup": 600,
+          "gc_candidate_fields": 29,
+          "gc_containers": 29,
+          "gc_dense_direct": 22,
+          "gc_dense_entries": 22,
+          "gc_dense_forward": 22,
+          "gc_dense_pass": 22,
+          "gc_dense_repeat": 22,
+          "gc_dense_reuse_entries": 16,
+          "gc_dense_reverse": 22,
+          "gc_dense_same_graph": 22,
+          "gc_dense_same_roots": 22,
+          "gc_dense_same_size": 22,
+          "gc_dense_superset": 22,
+          "gc_entries": 29,
+          "gc_entries_removed": 7,
+          "gc_fields": 29,
+          "gc_full": 29,
+          "gc_index_entry_writes": 22,
+          "gc_index_published": 22,
+          "gc_removed": 7,
+          "gc_task_visit": 29,
+          "nav_first_bsp": 3,
+          "nav_first_car": 6,
+          "new_free_front": 182,
+          "new_gateSlots": 935,
+          "pf_state_free_scan": 182,
+          "results_sleep": 20,
+          "results_wait_event": 57,
+          "sight_query_prechecked": 2,
+          "st_issued": 1038,
+          "st_pairs": 1038,
+          "st_projected": 216,
+          "st_queries": 4059,
+          "st_two": 935
+        },
+        "counters": {
+          "actor_storage_reads": 828,
+          "cow_candidate_fields": 8532,
+          "cow_entries": 181171,
+          "cow_fields": 323584,
+          "cow_frames": 31034,
+          "cow_task_visit": 17090,
+          "f946_cvar_calls": 80,
+          "f946_cvar_changed": 0,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 7,
+          "f946_link_sample_inert": 6,
+          "f946_loop_new": 0,
+          "f946_loop_rows": 1024,
+          "f946_loop_sequence": 7,
+          "f946_outer_inuse": 519,
+          "f946_outer_slots": 655,
+          "field_lookup": 600,
+          "gc_candidate_fields": 1566,
+          "gc_containers": 10640,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 24112,
+          "gc_dense_forward": 22,
+          "gc_dense_pass": 22,
+          "gc_dense_repeat": 16,
+          "gc_dense_reuse_entries": 17536,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 16,
+          "gc_dense_same_roots": 16,
+          "gc_dense_same_size": 16,
+          "gc_dense_superset": 0,
+          "gc_entries": 31962,
+          "gc_entries_removed": 173,
+          "gc_fields": 59392,
+          "gc_full": 29,
+          "gc_index_entry_writes": 24112,
+          "gc_index_published": 22,
+          "gc_removed": 24,
+          "gc_task_visit": 2966,
+          "nav_first_bsp": 3,
+          "nav_first_car": 6,
+          "new_free_front": 211993,
+          "new_gateSlots": 496548,
+          "pf_state_free_scan": 583,
+          "results_sleep": 20,
+          "results_wait_event": 57,
+          "sight_query_prechecked": 2,
+          "st_issued": 1038,
+          "st_pairs": 1038,
+          "st_projected": 216,
+          "st_queries": 4059,
+          "st_two": 370
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 94,
+            "incl_ms": 0.3783,
+            "self_ms": 0.3783
+          },
+          "ActorFaceTagResource": {
+            "calls": 10,
+            "incl_ms": 6.262,
+            "self_ms": 1.5823
+          },
+          "ActorSightCurrent": {
+            "calls": 244,
+            "incl_ms": 5.3372,
+            "self_ms": 0.1777
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 378,
+            "incl_ms": 1.2776,
+            "self_ms": 1.2776
+          },
+          "ActorSightSame": {
+            "calls": 396,
+            "incl_ms": 2.9678,
+            "self_ms": 1.529
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 3,
+            "incl_ms": 0.0941,
+            "self_ms": 0.0056
+          },
+          "F946ClientEnd": {
+            "calls": 1,
+            "incl_ms": 0.003,
+            "self_ms": 0.003
+          },
+          "F946EntityDispatch": {
+            "calls": 1,
+            "incl_ms": 0.7227,
+            "self_ms": 0.6101
+          },
+          "F946Friendly": {
+            "calls": 1,
+            "incl_ms": 0.0774,
+            "self_ms": 0.0087
+          },
+          "F946LoopSound": {
+            "calls": 1,
+            "incl_ms": 0.0479,
+            "self_ms": 0.0479
+          },
+          "F946Prepare": {
+            "calls": 1,
+            "incl_ms": 0.013,
+            "self_ms": 0.003
+          },
+          "F946SampleOrdinary": {
+            "calls": 8,
+            "incl_ms": 0.0205,
+            "self_ms": 0.013
+          },
+          "F946Tail": {
+            "calls": 1,
+            "incl_ms": 0.0859,
+            "self_ms": 0.005
+          },
+          "F946UpdateCvars": {
+            "calls": 1,
+            "incl_ms": 0.01,
+            "self_ms": 0.01
+          },
+          "F946VehicleCompass": {
+            "calls": 1,
+            "incl_ms": 0.0005,
+            "self_ms": 0.0005
+          },
+          "G_Cod1ActorSpawnPostinitSession": {
+            "calls": 6,
+            "incl_ms": 23.7105,
+            "self_ms": 1.2931
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 3,
+            "incl_ms": 0.0885,
+            "self_ms": 0.0885
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 671,
+            "incl_ms": 1.2078,
+            "self_ms": 1.0963
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 3,
+            "incl_ms": 1.7298,
+            "self_ms": 0.8278
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 3,
+            "incl_ms": 0.4271,
+            "self_ms": 0.3561
+          },
+          "G_RunFrameSlice": {
+            "calls": 1,
+            "incl_ms": 54.4281,
+            "self_ms": 0.0229
+          },
+          "array_collect_mark_graph": {
+            "calls": 29,
+            "incl_ms": 0.6589,
+            "self_ms": 0.6589
+          },
+          "array_collect_roots": {
+            "calls": 29,
+            "incl_ms": 0.5865,
+            "self_ms": 0.5865
+          },
+          "cow_task_roots": {
+            "calls": 158,
+            "incl_ms": 2.0212,
+            "self_ms": 2.0212
+          },
+          "entity_method_invoke": {
+            "calls": 32,
+            "incl_ms": 4.3512,
+            "self_ms": 2.7172
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 1935,
+            "incl_ms": 1.3531,
+            "self_ms": 0.485
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1032,
+            "incl_ms": 1.929,
+            "self_ms": 0.5759
+          },
+          "results_eval_continuation": {
+            "calls": 1379,
+            "incl_ms": 42.8993,
+            "self_ms": 3.0358
+          },
+          "results_guard_read": {
+            "calls": 2547,
+            "incl_ms": 2.1115,
+            "self_ms": 1.9887
+          },
+          "run_task_results": {
+            "calls": 115,
+            "incl_ms": 135.9431,
+            "self_ms": 2.0633
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 935,
+            "incl_ms": 2.2212,
+            "self_ms": 2.2212
+          },
+          "state_field_value": {
+            "calls": 571,
+            "incl_ms": 1.9247,
+            "self_ms": 1.6995
+          },
+          "state_field_write": {
+            "calls": 319,
+            "incl_ms": 1.7027,
+            "self_ms": 1.1119
+          }
+        },
+        "groups": {
+          "Actor": 6.3123,
+          "Collision": 1.2747,
+          "DObj": 3.2139,
+          "ENGINE": 2.6983,
+          "GAME": 1.2456,
+          "Motion": 0.3866,
+          "PathNodes": 2.1152,
+          "SERVER": 0.0091,
+          "Sentient": 3.994,
+          "Sound": 1.5625,
+          "VM": 30.9994,
+          "XAnim": 0.6256
+        },
+        "live_bounds": [
+          10,
+          10
+        ],
+        "live_total": 10,
+        "mean_ms": 54.4391,
+        "ticks": 1,
+        "top": [
+          "results_eval_continuation",
+          "entity_method_invoke",
+          "stack_owner_depth_invalid",
+          "run_task_results",
+          "cow_task_roots",
+          "results_guard_read",
+          "state_field_value",
+          "ActorFaceTagResource",
+          "ActorSightSame",
+          "G_Cod1ActorSpawnPostinitSession"
+        ],
+        "unscoped_ms": 0.0019
+      },
+      "sustained": {
+        "counter_calls": {
+          "actor_storage_reads": 443417,
+          "cow_candidate_fields": 8641,
+          "cow_entries": 8641,
+          "cow_fields": 8641,
+          "cow_frames": 8641,
+          "cow_task_visit": 8641,
+          "f946_cvar_calls": 602,
+          "f946_cvar_changed": 602,
+          "f946_entity_polls": 602,
+          "f946_link_sample": 3381,
+          "f946_link_sample_inert": 2761,
+          "f946_loop_new": 602,
+          "f946_loop_rows": 602,
+          "f946_loop_sequence": 602,
+          "f946_outer_inuse": 602,
+          "f946_outer_slots": 602,
+          "field_lookup": 65085,
+          "gc_candidate_fields": 9170,
+          "gc_containers": 9170,
+          "gc_dense_direct": 7890,
+          "gc_dense_entries": 7890,
+          "gc_dense_forward": 7890,
+          "gc_dense_pass": 7890,
+          "gc_dense_repeat": 7890,
+          "gc_dense_reuse_entries": 6815,
+          "gc_dense_reverse": 7890,
+          "gc_dense_same_graph": 7890,
+          "gc_dense_same_roots": 7890,
+          "gc_dense_same_size": 7890,
+          "gc_dense_superset": 7890,
+          "gc_entries": 9170,
+          "gc_entries_removed": 1280,
+          "gc_fields": 9170,
+          "gc_full": 9170,
+          "gc_index_entry_writes": 7890,
+          "gc_index_published": 7890,
+          "gc_removed": 1280,
+          "gc_task_visit": 9170,
+          "nav_first_bsp": 2286,
+          "nav_first_car": 4572,
+          "new_free_front": 606,
+          "new_gateSlots": 1207,
+          "pf_state_free_scan": 606,
+          "results_sleep": 4914,
+          "results_wait_event": 5118,
+          "sight_query_prechecked": 5031,
+          "st_issued": 1188,
+          "st_pairs": 1188,
+          "st_projected": 170,
+          "st_queries": 1148881,
+          "st_two": 1207
+        },
+        "counters": {
+          "actor_storage_reads": 443417,
+          "cow_candidate_fields": 595769,
+          "cow_entries": 9559845,
+          "cow_fields": 17696768,
+          "cow_frames": 1195668,
+          "cow_task_visit": 973827,
+          "f946_cvar_calls": 48160,
+          "f946_cvar_changed": 29,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 3381,
+          "f946_link_sample_inert": 2761,
+          "f946_loop_new": 5,
+          "f946_loop_rows": 616448,
+          "f946_loop_sequence": 4967,
+          "f946_outer_inuse": 286071,
+          "f946_outer_slots": 394910,
+          "field_lookup": 65085,
+          "gc_candidate_fields": 631558,
+          "gc_containers": 3351180,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 8662991,
+          "gc_dense_forward": 7890,
+          "gc_dense_pass": 7890,
+          "gc_dense_repeat": 6814,
+          "gc_dense_reuse_entries": 7482690,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 6817,
+          "gc_dense_same_roots": 6814,
+          "gc_dense_same_size": 6817,
+          "gc_dense_superset": 1,
+          "gc_entries": 10080523,
+          "gc_entries_removed": 11159,
+          "gc_fields": 18780160,
+          "gc_full": 9170,
+          "gc_index_entry_writes": 8662991,
+          "gc_index_published": 7890,
+          "gc_removed": 3629,
+          "gc_task_visit": 1027464,
+          "nav_first_bsp": 2286,
+          "nav_first_car": 4572,
+          "new_free_front": 727925,
+          "new_gateSlots": 754268,
+          "pf_state_free_scan": 14447,
+          "results_sleep": 4914,
+          "results_wait_event": 5118,
+          "sight_query_prechecked": 5031,
+          "st_issued": 1188,
+          "st_pairs": 1188,
+          "st_projected": 170,
+          "st_queries": 1148881,
+          "st_two": 501
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 93446,
+            "incl_ms": 0.698344,
+            "self_ms": 0.698344
+          },
+          "ActorSightCurrent": {
+            "calls": 66669,
+            "incl_ms": 1.654616,
+            "self_ms": 0.04458
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 81943,
+            "incl_ms": 0.426531,
+            "self_ms": 0.426531
+          },
+          "ActorSightSame": {
+            "calls": 85386,
+            "incl_ms": 1.273585,
+            "self_ms": 0.557942
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 2286,
+            "incl_ms": 0.144959,
+            "self_ms": 0.007896
+          },
+          "F946ClientEnd": {
+            "calls": 602,
+            "incl_ms": 0.003163,
+            "self_ms": 0.003163
+          },
+          "F946EntityDispatch": {
+            "calls": 602,
+            "incl_ms": 0.637459,
+            "self_ms": 0.534047
+          },
+          "F946Friendly": {
+            "calls": 602,
+            "incl_ms": 0.0847,
+            "self_ms": 0.008779
+          },
+          "F946LoopSound": {
+            "calls": 602,
+            "incl_ms": 0.053855,
+            "self_ms": 0.053855
+          },
+          "F946Prepare": {
+            "calls": 602,
+            "incl_ms": 0.013298,
+            "self_ms": 0.002894
+          },
+          "F946SampleOrdinary": {
+            "calls": 4472,
+            "incl_ms": 0.010066,
+            "self_ms": 0.008837
+          },
+          "F946SampleParent": {
+            "calls": 9,
+            "incl_ms": 0.000323,
+            "self_ms": 0.000196
+          },
+          "F946Tail": {
+            "calls": 602,
+            "incl_ms": 0.095197,
+            "self_ms": 0.006319
+          },
+          "F946UpdateCvars": {
+            "calls": 602,
+            "incl_ms": 0.010404,
+            "self_ms": 0.010404
+          },
+          "F946VehicleCompass": {
+            "calls": 602,
+            "incl_ms": 0.001015,
+            "self_ms": 0.001015
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 2286,
+            "incl_ms": 0.137063,
+            "self_ms": 0.137063
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 425368,
+            "incl_ms": 1.0836,
+            "self_ms": 0.981244
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 6434,
+            "incl_ms": 6.134401,
+            "self_ms": 0.562209
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 2286,
+            "incl_ms": 2.433315,
+            "self_ms": 1.13392
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 2843,
+            "incl_ms": 0.887929,
+            "self_ms": 0.676178
+          },
+          "G_RunFrameSlice": {
+            "calls": 602,
+            "incl_ms": 26.190937,
+            "self_ms": 0.010164
+          },
+          "array_collect_mark_graph": {
+            "calls": 9170,
+            "incl_ms": 0.395085,
+            "self_ms": 0.395085
+          },
+          "array_collect_roots": {
+            "calls": 9170,
+            "incl_ms": 0.339156,
+            "self_ms": 0.339156
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 1146548,
+            "incl_ms": 0.363412,
+            "self_ms": 0.361318
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1181,
+            "incl_ms": 0.005354,
+            "self_ms": 0.001197
+          },
+          "results_eval_continuation": {
+            "calls": 235966,
+            "incl_ms": 4.145944,
+            "self_ms": 1.169433
+          },
+          "results_guard_read": {
+            "calls": 322432,
+            "incl_ms": 0.471268,
+            "self_ms": 0.458737
+          },
+          "run_task_results": {
+            "calls": 12742,
+            "incl_ms": 12.072067,
+            "self_ms": 0.638478
+          },
+          "stack_owner_depth_invalid": {
+            "calls": 1207,
+            "incl_ms": 0.006251,
+            "self_ms": 0.006251
+          },
+          "state_field_value": {
+            "calls": 71303,
+            "incl_ms": 0.397682,
+            "self_ms": 0.283875
+          },
+          "state_field_write": {
+            "calls": 15972,
+            "incl_ms": 0.116131,
+            "self_ms": 0.089427
+          }
+        },
+        "groups": {
+          "Actor": 5.40658,
+          "Collision": 1.048666,
+          "DObj": 1.65342,
+          "ENGINE": 0.014001,
+          "GAME": 1.256809,
+          "Motion": 0.84556,
+          "PathNodes": 3.294867,
+          "SERVER": 0.009463,
+          "Sentient": 2.057643,
+          "Sound": 0.438674,
+          "VM": 8.146459,
+          "XAnim": 2.028257
+        },
+        "live_bounds": [
+          8,
+          14
+        ],
+        "live_total": 7085,
+        "mean_ms": 26.202694,
+        "ticks": 602,
+        "top": [
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldBegin",
+          "G_Cod1EntityStorageProtected",
+          "ActorControllerScopeGraph",
+          "G_Cod1NavigationWorldCurrent",
+          "run_task_results",
+          "G_Cod1MapActorRoute",
+          "ActorSightSame",
+          "F946EntityDispatch",
+          "results_guard_read"
+        ],
+        "unscoped_ms": 0.002295
+      },
+      "think": {
+        "counter_calls": {
+          "actor_storage_reads": 960,
+          "cow_candidate_fields": 76,
+          "cow_entries": 76,
+          "cow_fields": 76,
+          "cow_frames": 76,
+          "cow_task_visit": 76,
+          "f946_cvar_calls": 1,
+          "f946_cvar_changed": 1,
+          "f946_entity_polls": 1,
+          "f946_link_sample": 5,
+          "f946_link_sample_inert": 3,
+          "f946_loop_new": 1,
+          "f946_loop_rows": 1,
+          "f946_loop_sequence": 1,
+          "f946_outer_inuse": 1,
+          "f946_outer_slots": 1,
+          "field_lookup": 723,
+          "gc_candidate_fields": 25,
+          "gc_containers": 25,
+          "gc_dense_direct": 16,
+          "gc_dense_entries": 16,
+          "gc_dense_forward": 16,
+          "gc_dense_pass": 16,
+          "gc_dense_repeat": 16,
+          "gc_dense_reuse_entries": 15,
+          "gc_dense_reverse": 16,
+          "gc_dense_same_graph": 16,
+          "gc_dense_same_roots": 16,
+          "gc_dense_same_size": 16,
+          "gc_dense_superset": 16,
+          "gc_entries": 25,
+          "gc_entries_removed": 9,
+          "gc_fields": 25,
+          "gc_full": 25,
+          "gc_index_entry_writes": 16,
+          "gc_index_published": 16,
+          "gc_removed": 9,
+          "gc_task_visit": 25,
+          "nav_first_bsp": 4,
+          "nav_first_car": 8,
+          "new_free_front": 140,
+          "pf_state_free_scan": 140,
+          "results_sleep": 10,
+          "results_wait_event": 44,
+          "sight_query_prechecked": 8,
+          "st_queries": 2255
+        },
+        "counters": {
+          "actor_storage_reads": 960,
+          "cow_candidate_fields": 4324,
+          "cow_entries": 83997,
+          "cow_fields": 155648,
+          "cow_frames": 14535,
+          "cow_task_visit": 7159,
+          "f946_cvar_calls": 80,
+          "f946_cvar_changed": 0,
+          "f946_entity_polls": 0,
+          "f946_link_sample": 5,
+          "f946_link_sample_inert": 3,
+          "f946_loop_new": 0,
+          "f946_loop_rows": 1024,
+          "f946_loop_sequence": 7,
+          "f946_outer_inuse": 519,
+          "f946_outer_slots": 655,
+          "field_lookup": 723,
+          "gc_candidate_fields": 1392,
+          "gc_containers": 9217,
+          "gc_dense_direct": 0,
+          "gc_dense_entries": 17536,
+          "gc_dense_forward": 16,
+          "gc_dense_pass": 16,
+          "gc_dense_repeat": 15,
+          "gc_dense_reuse_entries": 16440,
+          "gc_dense_reverse": 0,
+          "gc_dense_same_graph": 15,
+          "gc_dense_same_roots": 15,
+          "gc_dense_same_size": 15,
+          "gc_dense_superset": 0,
+          "gc_entries": 27533,
+          "gc_entries_removed": 109,
+          "gc_fields": 51200,
+          "gc_full": 25,
+          "gc_index_entry_writes": 17536,
+          "gc_index_published": 16,
+          "gc_removed": 40,
+          "gc_task_visit": 2361,
+          "nav_first_bsp": 4,
+          "nav_first_car": 8,
+          "new_free_front": 187810,
+          "pf_state_free_scan": 140,
+          "results_sleep": 10,
+          "results_wait_event": 44,
+          "sight_query_prechecked": 8,
+          "st_queries": 2255
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 40,
+            "incl_ms": 0.1831,
+            "self_ms": 0.1831
+          },
+          "ActorFaceTagResource": {
+            "calls": 10,
+            "incl_ms": 1.6133,
+            "self_ms": 1.5027
+          },
+          "ActorSightCurrent": {
+            "calls": 160,
+            "incl_ms": 1.6361,
+            "self_ms": 0.0436
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 148,
+            "incl_ms": 0.508,
+            "self_ms": 0.508
+          },
+          "ActorSightSame": {
+            "calls": 167,
+            "incl_ms": 1.577,
+            "self_ms": 0.6022
+          },
+          "C1NW_DefinitionPair": {
+            "calls": 4,
+            "incl_ms": 0.1557,
+            "self_ms": 0.0081
+          },
+          "F946ClientEnd": {
+            "calls": 1,
+            "incl_ms": 0.0027,
+            "self_ms": 0.0027
+          },
+          "F946EntityDispatch": {
+            "calls": 1,
+            "incl_ms": 0.6475,
+            "self_ms": 0.5249
+          },
+          "F946Friendly": {
+            "calls": 1,
+            "incl_ms": 0.0666,
+            "self_ms": 0.008
+          },
+          "F946LoopSound": {
+            "calls": 1,
+            "incl_ms": 0.0471,
+            "self_ms": 0.0471
+          },
+          "F946Prepare": {
+            "calls": 1,
+            "incl_ms": 0.0114,
+            "self_ms": 0.0027
+          },
+          "F946SampleOrdinary": {
+            "calls": 8,
+            "incl_ms": 0.0094,
+            "self_ms": 0.0072
+          },
+          "F946Tail": {
+            "calls": 1,
+            "incl_ms": 0.0747,
+            "self_ms": 0.0049
+          },
+          "F946UpdateCvars": {
+            "calls": 1,
+            "incl_ms": 0.0087,
+            "self_ms": 0.0087
+          },
+          "F946VehicleCompass": {
+            "calls": 1,
+            "incl_ms": 0.0005,
+            "self_ms": 0.0005
+          },
+          "G_Cod1ContactDefinitionPair": {
+            "calls": 4,
+            "incl_ms": 0.1476,
+            "self_ms": 0.1476
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 915,
+            "incl_ms": 1.5418,
+            "self_ms": 1.3639
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 4,
+            "incl_ms": 2.8226,
+            "self_ms": 1.4455
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 4,
+            "incl_ms": 0.6525,
+            "self_ms": 0.5464
+          },
+          "G_RunFrameSlice": {
+            "calls": 1,
+            "incl_ms": 49.5167,
+            "self_ms": 0.0091
+          },
+          "actor_animation_invoke": {
+            "calls": 78,
+            "incl_ms": 5.8512,
+            "self_ms": 1.569
+          },
+          "array_collect_mark_graph": {
+            "calls": 25,
+            "incl_ms": 0.5848,
+            "self_ms": 0.5848
+          },
+          "array_collect_roots": {
+            "calls": 25,
+            "incl_ms": 0.5863,
+            "self_ms": 0.5863
+          },
+          "cow_task_roots": {
+            "calls": 76,
+            "incl_ms": 1.3082,
+            "self_ms": 1.3082
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 2261,
+            "incl_ms": 0.4158,
+            "self_ms": 0.4158
+          },
+          "results_eval_continuation": {
+            "calls": 1702,
+            "incl_ms": 10.4637,
+            "self_ms": 4.5969
+          },
+          "results_guard_read": {
+            "calls": 2309,
+            "incl_ms": 2.007,
+            "self_ms": 2.0004
+          },
+          "run_task_results": {
+            "calls": 56,
+            "incl_ms": 36.373,
+            "self_ms": 2.732
+          },
+          "state_field_value": {
+            "calls": 679,
+            "incl_ms": 2.2898,
+            "self_ms": 1.6763
+          },
+          "state_field_write": {
+            "calls": 289,
+            "incl_ms": 1.2577,
+            "self_ms": 0.9129
+          }
+        },
+        "groups": {
+          "Actor": 8.1925,
+          "Collision": 0.8685,
+          "DObj": 3.078,
+          "GAME": 1.3125,
+          "Motion": 0.8365,
+          "PathNodes": 4.2362,
+          "SERVER": 0.0082,
+          "Sentient": 2.7004,
+          "VM": 27.2556,
+          "XAnim": 1.0365
+        },
+        "live_bounds": [
+          10,
+          10
+        ],
+        "live_total": 10,
+        "mean_ms": 49.5272,
+        "ticks": 1,
+        "top": [
+          "results_eval_continuation",
+          "run_task_results",
+          "results_guard_read",
+          "state_field_value",
+          "actor_animation_invoke",
+          "ActorFaceTagResource",
+          "G_Cod1NavigationWorldBegin",
+          "G_Cod1EntityStorageProtected",
+          "cow_task_roots",
+          "state_field_write"
+        ],
+        "unscoped_ms": 0.0023
+      }
+    },
+    "witness_sha256": "8a0786236654d9b17202286a1dcb2d41bf6f9fa31ed1d85cb07825a8ef4e3e69"
+  },
+  "before": {
+    "clock_hz": 10000000,
+    "log": {
+      "bytes": 4135948,
+      "sha256": "e24743bdb470d2435fdd6de02533c17ebf7fbbf9dbf82db160f64bc52d028f83"
+    },
+    "modules": {
+      "client_sha256": "3fbab21b6ec7dacf23f2c540bb59ab7ac3783538090b4cc600268f4015d02d11",
+      "game_sha256": "47bff6eeb6858ae11d66f396fae069d68c058567b3880dc51010b8b7fc1ef9e8",
+      "server_sha256": "33ae51b1fcb3a07b9a1b54cc4116bf61e8d2ebe3314952fe8920085fc83102ca"
+    },
+    "profile": {
+      "bytes": 359230646,
+      "sha256": "0fe05d2c247a4aba1a558941443ca49b00a0b71864d1f1754659fb3d6a07a376"
+    },
+    "run": "pf59",
+    "sites": 932,
+    "windows": {
+      "all": {
+        "counter_calls": {
+          "actor_storage_reads": 479865,
+          "cow_candidate_fields": 10717,
+          "cow_entries": 10717,
+          "cow_fields": 10717,
+          "cow_frames": 10717,
+          "cow_task_visit": 10717,
+          "field_lookup": 85766,
+          "gc_candidate_fields": 12412,
+          "gc_containers": 12412,
+          "gc_entries": 12412,
+          "gc_entries_removed": 1501,
+          "gc_fields": 12412,
+          "gc_full": 12412,
+          "gc_index_entry_writes": 10911,
+          "gc_index_published": 10911,
+          "gc_removed": 1501,
+          "gc_task_visit": 12412,
+          "nav_first_bsp": 2682,
+          "nav_first_car": 2682,
+          "pf_state_free_scan": 1426,
+          "results_sleep": 6086,
+          "results_wait_event": 6792,
+          "sight_query_prechecked": 5198,
+          "st_issued": 2631,
+          "st_pairs": 2631,
+          "st_projected": 482,
+          "st_queries": 1467611,
+          "st_two": 2482,
+          "st_walk_slots": 2482,
+          "st_walks": 2482
+        },
+        "counters": {
+          "actor_storage_reads": 479865,
+          "cow_candidate_fields": 707189,
+          "cow_entries": 11897836,
+          "cow_fields": 20915200,
+          "cow_frames": 1568971,
+          "cow_task_visit": 1170849,
+          "field_lookup": 85766,
+          "gc_candidate_fields": 801598,
+          "gc_containers": 4554437,
+          "gc_entries": 13706530,
+          "gc_entries_removed": 13632,
+          "gc_fields": 23303168,
+          "gc_full": 12412,
+          "gc_index_entry_writes": 12041223,
+          "gc_index_published": 10911,
+          "gc_removed": 4200,
+          "gc_task_visit": 1319888,
+          "nav_first_bsp": 2682,
+          "nav_first_car": 2682,
+          "pf_state_free_scan": 1608245,
+          "results_sleep": 6086,
+          "results_wait_event": 6792,
+          "sight_query_prechecked": 5198,
+          "st_issued": 2631,
+          "st_pairs": 2631,
+          "st_projected": 482,
+          "st_queries": 1467611,
+          "st_two": 998,
+          "st_walk_slots": 1448911,
+          "st_walks": 2482
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 138985,
+            "incl_ms": 0.63411,
+            "self_ms": 0.633711
+          },
+          "ActorSightCurrent": {
+            "calls": 69956,
+            "incl_ms": 1.058175,
+            "self_ms": 0.029143
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 86429,
+            "incl_ms": 0.265086,
+            "self_ms": 0.265086
+          },
+          "ActorSightSame": {
+            "calls": 90342,
+            "incl_ms": 0.803447,
+            "self_ms": 0.346932
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 459433,
+            "incl_ms": 0.759209,
+            "self_ms": 0.689406
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 997,
+            "incl_ms": 18.794184,
+            "self_ms": 0.360756
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 7006,
+            "incl_ms": 4.093714,
+            "self_ms": 0.382803
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 2682,
+            "incl_ms": 1.787129,
+            "self_ms": 0.822899
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 3291,
+            "incl_ms": 0.606988,
+            "self_ms": 0.463907
+          },
+          "G_RunFrameSlice": {
+            "calls": 997,
+            "incl_ms": 19.630426,
+            "self_ms": 0.674839
+          },
+          "array_collect_mark_graph": {
+            "calls": 12412,
+            "incl_ms": 0.200489,
+            "self_ms": 0.200489
+          },
+          "array_collect_roots": {
+            "calls": 12412,
+            "incl_ms": 0.285202,
+            "self_ms": 0.285202
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 1462320,
+            "incl_ms": 0.284956,
+            "self_ms": 0.284956
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 2613,
+            "incl_ms": 0.015078,
+            "self_ms": 0.015078
+          },
+          "results_eval_continuation": {
+            "calls": 287223,
+            "incl_ms": 2.990159,
+            "self_ms": 0.8789
+          },
+          "results_guard_read": {
+            "calls": 408188,
+            "incl_ms": 0.373323,
+            "self_ms": 0.361609
+          },
+          "run_task_results": {
+            "calls": 16056,
+            "incl_ms": 8.792354,
+            "self_ms": 0.513193
+          },
+          "state_field_value": {
+            "calls": 95068,
+            "incl_ms": 0.320526,
+            "self_ms": 0.225186
+          },
+          "state_field_write": {
+            "calls": 18919,
+            "incl_ms": 0.091831,
+            "self_ms": 0.070534
+          }
+        },
+        "groups": {
+          "Actor": 4.127384,
+          "Collision": 0.762372,
+          "DObj": 1.203508,
+          "ENGINE": 0.026904,
+          "GAME": 1.318295,
+          "Motion": 0.598865,
+          "PathNodes": 2.36417,
+          "SERVER": 0.01074,
+          "Sentient": 1.313767,
+          "Sound": 0.321678,
+          "VM": 6.217293,
+          "XAnim": 1.376191
+        },
+        "live_bounds": [
+          1,
+          14
+        ],
+        "live_total": 8732,
+        "mean_ms": 19.643499,
+        "ticks": 997,
+        "top": [
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldBegin",
+          "G_Cod1EntityStorageProtected",
+          "G_RunFrameSlice",
+          "ActorControllerScopeGraph",
+          "run_task_results",
+          "G_Cod1NavigationWorldCurrent",
+          "G_Cod1MapActorRoute",
+          "results_guard_read",
+          "G_Cod1GameScriptSlice"
+        ],
+        "unscoped_ms": 0.002334
+      },
+      "combat": {
+        "counter_calls": {
+          "actor_storage_reads": 200987,
+          "cow_candidate_fields": 3845,
+          "cow_entries": 3845,
+          "cow_fields": 3845,
+          "cow_frames": 3845,
+          "cow_task_visit": 3845,
+          "field_lookup": 27554,
+          "gc_candidate_fields": 3992,
+          "gc_containers": 3992,
+          "gc_entries": 3992,
+          "gc_entries_removed": 562,
+          "gc_fields": 3992,
+          "gc_full": 3992,
+          "gc_index_entry_writes": 3430,
+          "gc_index_published": 3430,
+          "gc_removed": 562,
+          "gc_task_visit": 3992,
+          "nav_first_bsp": 1125,
+          "nav_first_car": 1125,
+          "pf_state_free_scan": 288,
+          "results_sleep": 2219,
+          "results_wait_event": 2179,
+          "sight_query_prechecked": 2010,
+          "st_issued": 1120,
+          "st_pairs": 1120,
+          "st_projected": 152,
+          "st_queries": 462051,
+          "st_two": 1193,
+          "st_walk_slots": 1193,
+          "st_walks": 1193
+        },
+        "counters": {
+          "actor_storage_reads": 200987,
+          "cow_candidate_fields": 272005,
+          "cow_entries": 4297079,
+          "cow_fields": 7874560,
+          "cow_frames": 484929,
+          "cow_task_visit": 470426,
+          "field_lookup": 27554,
+          "gc_candidate_fields": 282524,
+          "gc_containers": 1465458,
+          "gc_entries": 4435098,
+          "gc_entries_removed": 4925,
+          "gc_fields": 8175616,
+          "gc_full": 3992,
+          "gc_index_entry_writes": 3805959,
+          "gc_index_published": 3430,
+          "gc_removed": 1580,
+          "gc_task_visit": 482723,
+          "nav_first_bsp": 1125,
+          "nav_first_car": 1125,
+          "pf_state_free_scan": 383086,
+          "results_sleep": 2219,
+          "results_wait_event": 2179,
+          "sight_query_prechecked": 2010,
+          "st_issued": 1120,
+          "st_pairs": 1120,
+          "st_projected": 152,
+          "st_queries": 462051,
+          "st_two": 412,
+          "st_walk_slots": 749204,
+          "st_walks": 1193
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 13146,
+            "incl_ms": 0.242516,
+            "self_ms": 0.242516
+          },
+          "ActorMapReviewRows": {
+            "calls": 32663,
+            "incl_ms": 0.799372,
+            "self_ms": 0.47032
+          },
+          "ActorSightCurrent": {
+            "calls": 20796,
+            "incl_ms": 0.991185,
+            "self_ms": 0.027892
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 21921,
+            "incl_ms": 0.267527,
+            "self_ms": 0.267527
+          },
+          "ActorSightSame": {
+            "calls": 23112,
+            "incl_ms": 0.890777,
+            "self_ms": 0.358405
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 192514,
+            "incl_ms": 1.191293,
+            "self_ms": 1.081348
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 2716,
+            "incl_ms": 5.927469,
+            "self_ms": 0.568689
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 1125,
+            "incl_ms": 2.768241,
+            "self_ms": 1.252043
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 1496,
+            "incl_ms": 1.096274,
+            "self_ms": 0.820267
+          },
+          "G_RunFrameSlice": {
+            "calls": 254,
+            "incl_ms": 25.332655,
+            "self_ms": 0.506561
+          },
+          "actor_look_invoke": {
+            "calls": 1599,
+            "incl_ms": 1.794661,
+            "self_ms": 0.482276
+          },
+          "array_collect_mark_graph": {
+            "calls": 3992,
+            "incl_ms": 0.246292,
+            "self_ms": 0.246292
+          },
+          "array_collect_roots": {
+            "calls": 3992,
+            "incl_ms": 0.319496,
+            "self_ms": 0.319496
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 459817,
+            "incl_ms": 0.352939,
+            "self_ms": 0.352939
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1116,
+            "incl_ms": 0.027442,
+            "self_ms": 0.027442
+          },
+          "results_eval_continuation": {
+            "calls": 104573,
+            "incl_ms": 4.641452,
+            "self_ms": 1.231212
+          },
+          "results_guard_read": {
+            "calls": 140417,
+            "incl_ms": 0.494248,
+            "self_ms": 0.486245
+          },
+          "run_task_results": {
+            "calls": 5603,
+            "incl_ms": 13.073041,
+            "self_ms": 0.664669
+          },
+          "state_field_value": {
+            "calls": 30517,
+            "incl_ms": 0.41097,
+            "self_ms": 0.290648
+          },
+          "state_field_write": {
+            "calls": 6897,
+            "incl_ms": 0.123997,
+            "self_ms": 0.095722
+          }
+        },
+        "groups": {
+          "Actor": 4.741177,
+          "Collision": 1.026633,
+          "DObj": 1.64008,
+          "ENGINE": 0.019276,
+          "GAME": 1.132955,
+          "Motion": 0.817507,
+          "PathNodes": 3.724078,
+          "SERVER": 0.010309,
+          "Sentient": 1.523425,
+          "Sound": 0.461881,
+          "VM": 8.113005,
+          "XAnim": 2.132638
+        },
+        "live_bounds": [
+          8,
+          12
+        ],
+        "live_total": 2591,
+        "mean_ms": 25.34536,
+        "ticks": 254,
+        "top": [
+          "G_Cod1NavigationWorldBegin",
+          "results_eval_continuation",
+          "G_Cod1EntityStorageProtected",
+          "G_Cod1NavigationWorldCurrent",
+          "run_task_results",
+          "G_Cod1MapActorRoute",
+          "G_RunFrameSlice",
+          "results_guard_read",
+          "actor_look_invoke",
+          "ActorMapReviewRows"
+        ],
+        "unscoped_ms": 0.002396
+      },
+      "deaths": {
+        "counter_calls": {
+          "actor_storage_reads": 4846,
+          "cow_candidate_fields": 66,
+          "cow_entries": 66,
+          "cow_fields": 66,
+          "cow_frames": 66,
+          "cow_task_visit": 66,
+          "field_lookup": 951,
+          "gc_candidate_fields": 26,
+          "gc_containers": 26,
+          "gc_entries": 26,
+          "gc_entries_removed": 7,
+          "gc_fields": 26,
+          "gc_full": 26,
+          "gc_index_entry_writes": 19,
+          "gc_index_published": 19,
+          "gc_removed": 7,
+          "gc_task_visit": 26,
+          "nav_first_bsp": 6,
+          "nav_first_car": 6,
+          "pf_state_free_scan": 4,
+          "results_sleep": 48,
+          "results_wait_event": 28,
+          "sight_query_prechecked": 4,
+          "st_queries": 2294
+        },
+        "counters": {
+          "actor_storage_reads": 4846,
+          "cow_candidate_fields": 4884,
+          "cow_entries": 75327,
+          "cow_fields": 135168,
+          "cow_frames": 8304,
+          "cow_task_visit": 7689,
+          "field_lookup": 951,
+          "gc_candidate_fields": 1924,
+          "gc_containers": 9981,
+          "gc_entries": 30470,
+          "gc_entries_removed": 257,
+          "gc_fields": 53248,
+          "gc_full": 26,
+          "gc_index_entry_writes": 22230,
+          "gc_index_published": 19,
+          "gc_removed": 45,
+          "gc_task_visit": 3005,
+          "nav_first_bsp": 6,
+          "nav_first_car": 6,
+          "pf_state_free_scan": 4507,
+          "results_sleep": 48,
+          "results_wait_event": 28,
+          "sight_query_prechecked": 4,
+          "st_queries": 2294
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 88,
+            "incl_ms": 0.5925,
+            "self_ms": 0.5925
+          },
+          "ActorSightCurrent": {
+            "calls": 63,
+            "incl_ms": 0.882,
+            "self_ms": 0.0269
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 63,
+            "incl_ms": 0.2568,
+            "self_ms": 0.2568
+          },
+          "ActorSightSame": {
+            "calls": 63,
+            "incl_ms": 0.8551,
+            "self_ms": 0.337
+          },
+          "CS_QueryTrace": {
+            "calls": 209,
+            "incl_ms": 16.8517,
+            "self_ms": 2.2568
+          },
+          "DropReadRegistration": {
+            "calls": 4,
+            "incl_ms": 3.1327,
+            "self_ms": 2.8752
+          },
+          "G_Cod1DroppedItemSpawn": {
+            "calls": 4,
+            "incl_ms": 7.6202,
+            "self_ms": 3.867
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 4816,
+            "incl_ms": 9.9995,
+            "self_ms": 9.2947
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 6,
+            "incl_ms": 6.4401,
+            "self_ms": 3.3019
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 10,
+            "incl_ms": 2.7044,
+            "self_ms": 1.9481
+          },
+          "G_RunFrameSlice": {
+            "calls": 1,
+            "incl_ms": 112.3666,
+            "self_ms": 0.8364
+          },
+          "array_collect_mark_graph": {
+            "calls": 26,
+            "incl_ms": 0.4816,
+            "self_ms": 0.4816
+          },
+          "array_collect_roots": {
+            "calls": 26,
+            "incl_ms": 0.5735,
+            "self_ms": 0.5735
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 2298,
+            "incl_ms": 0.5048,
+            "self_ms": 0.5048
+          },
+          "refresh_state_context": {
+            "calls": 1338,
+            "incl_ms": 2.6957,
+            "self_ms": 2.6957
+          },
+          "results_eval_continuation": {
+            "calls": 2108,
+            "incl_ms": 16.7885,
+            "self_ms": 5.5923
+          },
+          "results_guard_read": {
+            "calls": 3141,
+            "incl_ms": 5.7249,
+            "self_ms": 4.6833
+          },
+          "run_task_results": {
+            "calls": 135,
+            "incl_ms": 145.4353,
+            "self_ms": 4.3687
+          },
+          "state_field_value": {
+            "calls": 1038,
+            "incl_ms": 3.7239,
+            "self_ms": 3.1683
+          },
+          "state_field_write": {
+            "calls": 131,
+            "incl_ms": 0.8746,
+            "self_ms": 0.6219
+          }
+        },
+        "groups": {
+          "Actor": 21.7061,
+          "Collision": 4.7112,
+          "DObj": 7.9446,
+          "GAME": 8.5182,
+          "Motion": 1.4617,
+          "PathNodes": 9.2062,
+          "SERVER": 0.0104,
+          "Sentient": 1.6492,
+          "Sound": 5.175,
+          "VM": 44.5668,
+          "XAnim": 7.4276
+        },
+        "live_bounds": [
+          8,
+          8
+        ],
+        "live_total": 8,
+        "mean_ms": 112.3798,
+        "ticks": 1,
+        "top": [
+          "G_Cod1EntityStorageProtected",
+          "results_eval_continuation",
+          "results_guard_read",
+          "run_task_results",
+          "G_Cod1DroppedItemSpawn",
+          "G_Cod1NavigationWorldBegin",
+          "state_field_value",
+          "DropReadRegistration",
+          "refresh_state_context",
+          "CS_QueryTrace"
+        ],
+        "unscoped_ms": 0.0028
+      },
+      "early": {
+        "counter_calls": {
+          "actor_storage_reads": 11204,
+          "cow_candidate_fields": 501,
+          "cow_entries": 501,
+          "cow_fields": 501,
+          "cow_frames": 501,
+          "cow_task_visit": 501,
+          "field_lookup": 3471,
+          "gc_candidate_fields": 360,
+          "gc_containers": 360,
+          "gc_entries": 360,
+          "gc_entries_removed": 49,
+          "gc_fields": 360,
+          "gc_full": 360,
+          "gc_index_entry_writes": 311,
+          "gc_index_published": 311,
+          "gc_removed": 49,
+          "gc_task_visit": 360,
+          "nav_first_bsp": 129,
+          "nav_first_car": 129,
+          "pf_state_free_scan": 403,
+          "results_sleep": 155,
+          "results_wait_event": 268,
+          "sight_query_prechecked": 169,
+          "st_issued": 1231,
+          "st_pairs": 1231,
+          "st_projected": 252,
+          "st_queries": 61732,
+          "st_two": 1097,
+          "st_walk_slots": 1097,
+          "st_walks": 1097
+        },
+        "counters": {
+          "actor_storage_reads": 11204,
+          "cow_candidate_fields": 30553,
+          "cow_entries": 560925,
+          "cow_fields": 1026048,
+          "cow_frames": 96461,
+          "cow_task_visit": 49555,
+          "field_lookup": 3471,
+          "gc_candidate_fields": 23342,
+          "gc_containers": 134145,
+          "gc_entries": 396333,
+          "gc_entries_removed": 608,
+          "gc_fields": 737280,
+          "gc_full": 360,
+          "gc_index_entry_writes": 341868,
+          "gc_index_published": 311,
+          "gc_removed": 164,
+          "gc_task_visit": 34320,
+          "nav_first_bsp": 129,
+          "nav_first_car": 129,
+          "pf_state_free_scan": 509427,
+          "results_sleep": 155,
+          "results_wait_event": 268,
+          "sight_query_prechecked": 169,
+          "st_issued": 1231,
+          "st_pairs": 1231,
+          "st_projected": 252,
+          "st_queries": 61732,
+          "st_two": 445,
+          "st_walk_slots": 586431,
+          "st_walks": 1097
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 1299,
+            "incl_ms": 0.217045,
+            "self_ms": 0.217045
+          },
+          "ActorMapPathPlanning": {
+            "calls": 8539,
+            "incl_ms": 0.713903,
+            "self_ms": 0.611107
+          },
+          "ActorSightCurrent": {
+            "calls": 3235,
+            "incl_ms": 1.891403,
+            "self_ms": 0.052407
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 4116,
+            "incl_ms": 0.44991,
+            "self_ms": 0.44991
+          },
+          "ActorSightSame": {
+            "calls": 4566,
+            "incl_ms": 1.533593,
+            "self_ms": 0.655452
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 10555,
+            "incl_ms": 0.654155,
+            "self_ms": 0.592621
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 292,
+            "incl_ms": 7.410355,
+            "self_ms": 0.576145
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 129,
+            "incl_ms": 2.911724,
+            "self_ms": 1.316628
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 153,
+            "incl_ms": 0.992728,
+            "self_ms": 0.764631
+          },
+          "G_RunFrameSlice": {
+            "calls": 29,
+            "incl_ms": 23.596986,
+            "self_ms": 0.730469
+          },
+          "array_collect_mark_graph": {
+            "calls": 360,
+            "incl_ms": 0.207414,
+            "self_ms": 0.207414
+          },
+          "array_collect_roots": {
+            "calls": 360,
+            "incl_ms": 0.329369,
+            "self_ms": 0.329369
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 59225,
+            "incl_ms": 0.492759,
+            "self_ms": 0.492759
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1224,
+            "incl_ms": 0.197359,
+            "self_ms": 0.197359
+          },
+          "results_eval_continuation": {
+            "calls": 9460,
+            "incl_ms": 4.209148,
+            "self_ms": 0.985083
+          },
+          "run_task_results": {
+            "calls": 509,
+            "incl_ms": 12.862617,
+            "self_ms": 0.643448
+          },
+          "state_field_value": {
+            "calls": 3597,
+            "incl_ms": 0.404621,
+            "self_ms": 0.305079
+          },
+          "state_field_write": {
+            "calls": 1144,
+            "incl_ms": 0.196672,
+            "self_ms": 0.153141
+          }
+        },
+        "groups": {
+          "Actor": 3.802345,
+          "Collision": 0.783176,
+          "DObj": 1.528872,
+          "ENGINE": 0.167386,
+          "GAME": 1.346424,
+          "Motion": 0.882017,
+          "PathNodes": 3.982621,
+          "SERVER": 0.012572,
+          "Sentient": 2.10761,
+          "Sound": 0.381541,
+          "VM": 7.323562,
+          "XAnim": 1.291431
+        },
+        "live_bounds": [
+          10,
+          11
+        ],
+        "live_total": 299,
+        "mean_ms": 23.61221,
+        "ticks": 29,
+        "top": [
+          "G_Cod1NavigationWorldBegin",
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldCurrent",
+          "G_RunFrameSlice",
+          "ActorSightSame",
+          "run_task_results",
+          "ActorMapPathPlanning",
+          "G_Cod1EntityStorageProtected",
+          "G_Cod1MapActorRoute",
+          "gsc_runtime_storage_separate"
+        ],
+        "unscoped_ms": 0.002652
+      },
+      "empty": {
+        "counter_calls": {
+          "actor_storage_reads": 1822,
+          "cow_candidate_fields": 6,
+          "cow_entries": 6,
+          "cow_fields": 6,
+          "cow_frames": 6,
+          "cow_task_visit": 6,
+          "field_lookup": 1685,
+          "gc_candidate_fields": 898,
+          "gc_containers": 898,
+          "gc_entries": 898,
+          "gc_entries_removed": 13,
+          "gc_fields": 898,
+          "gc_full": 898,
+          "gc_index_entry_writes": 885,
+          "gc_index_published": 885,
+          "gc_removed": 13,
+          "gc_task_visit": 898,
+          "pf_state_free_scan": 12,
+          "results_sleep": 411,
+          "results_wait_event": 61,
+          "st_queries": 69382
+        },
+        "counters": {
+          "actor_storage_reads": 1822,
+          "cow_candidate_fields": 296,
+          "cow_entries": 6664,
+          "cow_fields": 6144,
+          "cow_frames": 671,
+          "cow_task_visit": 469,
+          "field_lookup": 1685,
+          "gc_candidate_fields": 44480,
+          "gc_containers": 328327,
+          "gc_entries": 998260,
+          "gc_entries_removed": 25,
+          "gc_fields": 919552,
+          "gc_full": 898,
+          "gc_index_entry_writes": 983785,
+          "gc_index_published": 885,
+          "gc_removed": 14,
+          "gc_task_visit": 69929,
+          "pf_state_free_scan": 8042,
+          "results_sleep": 411,
+          "results_wait_event": 61,
+          "st_queries": 69382
+        },
+        "functions": {
+          "CM_TraceV59Internal": {
+            "calls": 5072,
+            "incl_ms": 0.123191,
+            "self_ms": 0.123191
+          },
+          "CS_QueryTrace": {
+            "calls": 4326,
+            "incl_ms": 0.202423,
+            "self_ms": 0.072293
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 1616,
+            "incl_ms": 0.032105,
+            "self_ms": 0.029205
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 206,
+            "incl_ms": 2.106818,
+            "self_ms": 0.268244
+          },
+          "G_RunFrameSlice": {
+            "calls": 206,
+            "incl_ms": 2.7944,
+            "self_ms": 0.622991
+          },
+          "GscVehicleGround": {
+            "calls": 1138,
+            "incl_ms": 0.386335,
+            "self_ms": 0.105783
+          },
+          "GscVehicleTouches": {
+            "calls": 1136,
+            "incl_ms": 0.155962,
+            "self_ms": 0.144735
+          },
+          "array_collect_mark_graph": {
+            "calls": 898,
+            "incl_ms": 0.095936,
+            "self_ms": 0.095936
+          },
+          "array_collect_roots": {
+            "calls": 898,
+            "incl_ms": 0.106046,
+            "self_ms": 0.106046
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 69382,
+            "incl_ms": 0.068381,
+            "self_ms": 0.068381
+          },
+          "results_eval_continuation": {
+            "calls": 8564,
+            "incl_ms": 0.313402,
+            "self_ms": 0.109825
+          },
+          "results_guard_read": {
+            "calls": 15587,
+            "incl_ms": 0.076649,
+            "self_ms": 0.07551
+          },
+          "state_field_value": {
+            "calls": 4218,
+            "incl_ms": 0.145647,
+            "self_ms": 0.067787
+          },
+          "state_field_write": {
+            "calls": 15,
+            "incl_ms": 0.000576,
+            "self_ms": 0.000317
+          }
+        },
+        "groups": {
+          "Actor": 0.090029,
+          "Collision": 0.213052,
+          "DObj": 0.052208,
+          "ENGINE": 0.006399,
+          "GAME": 1.200266,
+          "PathNodes": 0.012179,
+          "SERVER": 0.009046,
+          "Sound": 0.036139,
+          "VM": 1.122509,
+          "XAnim": 0.06162
+        },
+        "live_bounds": [
+          0,
+          0
+        ],
+        "live_total": 0,
+        "mean_ms": 2.80555,
+        "ticks": 206,
+        "top": [
+          "G_RunFrameSlice",
+          "G_Cod1GameScriptSlice",
+          "GscVehicleTouches",
+          "CM_TraceV59Internal",
+          "results_eval_continuation",
+          "array_collect_roots",
+          "GscVehicleGround",
+          "array_collect_mark_graph",
+          "results_guard_read",
+          "CS_QueryTrace"
+        ],
+        "unscoped_ms": 0.002103
+      },
+      "first": {
+        "counter_calls": {
+          "actor_storage_reads": 12933,
+          "cow_candidate_fields": 754,
+          "cow_entries": 754,
+          "cow_fields": 754,
+          "cow_frames": 754,
+          "cow_task_visit": 754,
+          "field_lookup": 9426,
+          "gc_candidate_fields": 1661,
+          "gc_containers": 1661,
+          "gc_entries": 1661,
+          "gc_entries_removed": 67,
+          "gc_fields": 1661,
+          "gc_full": 1661,
+          "gc_index_entry_writes": 1594,
+          "gc_index_published": 1594,
+          "gc_removed": 67,
+          "gc_task_visit": 1661,
+          "pf_state_free_scan": 266,
+          "results_sleep": 608,
+          "results_wait_event": 717,
+          "st_issued": 112,
+          "st_pairs": 112,
+          "st_projected": 24,
+          "st_queries": 153372
+        },
+        "counters": {
+          "actor_storage_reads": 12933,
+          "cow_candidate_fields": 37671,
+          "cow_entries": 858197,
+          "cow_fields": 772096,
+          "cow_frames": 115622,
+          "cow_task_visit": 60795,
+          "field_lookup": 9426,
+          "gc_candidate_fields": 82450,
+          "gc_containers": 616235,
+          "gc_entries": 1872136,
+          "gc_entries_removed": 870,
+          "gc_fields": 1700864,
+          "gc_full": 1661,
+          "gc_index_entry_writes": 1795869,
+          "gc_index_published": 1594,
+          "gc_removed": 121,
+          "gc_task_visit": 129839,
+          "pf_state_free_scan": 208668,
+          "results_sleep": 608,
+          "results_wait_event": 717,
+          "st_issued": 112,
+          "st_pairs": 112,
+          "st_projected": 24,
+          "st_queries": 153372
+        },
+        "functions": {
+          "ActorControllerRealRecordUpdate": {
+            "calls": 852,
+            "incl_ms": 0.748898,
+            "self_ms": 0.282254
+          },
+          "ActorControllerScopeGraph": {
+            "calls": 34480,
+            "incl_ms": 0.667041,
+            "self_ms": 0.666833
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 12070,
+            "incl_ms": 0.119407,
+            "self_ms": 0.109448
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 243,
+            "incl_ms": 5.998736,
+            "self_ms": 0.316684
+          },
+          "G_RunFrameSlice": {
+            "calls": 243,
+            "incl_ms": 6.802529,
+            "self_ms": 0.702103
+          },
+          "GscVehicleTouches": {
+            "calls": 1705,
+            "incl_ms": 0.187334,
+            "self_ms": 0.17509
+          },
+          "SV_Cod1DObjPlayback": {
+            "calls": 12031,
+            "incl_ms": 0.162086,
+            "self_ms": 0.162086
+          },
+          "array_collect_mark_graph": {
+            "calls": 1661,
+            "incl_ms": 0.126145,
+            "self_ms": 0.126145
+          },
+          "array_collect_roots": {
+            "calls": 1661,
+            "incl_ms": 0.174554,
+            "self_ms": 0.174554
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 153116,
+            "incl_ms": 0.120719,
+            "self_ms": 0.120719
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 108,
+            "incl_ms": 0.000255,
+            "self_ms": 0.000255
+          },
+          "results_eval_continuation": {
+            "calls": 20043,
+            "incl_ms": 0.606319,
+            "self_ms": 0.270012
+          },
+          "run_task_results": {
+            "calls": 1488,
+            "incl_ms": 2.041342,
+            "self_ms": 0.207747
+          },
+          "session_controller_current": {
+            "calls": 17495,
+            "incl_ms": 0.277714,
+            "self_ms": 0.216789
+          },
+          "state_field_value": {
+            "calls": 11269,
+            "incl_ms": 0.160659,
+            "self_ms": 0.106353
+          },
+          "state_field_write": {
+            "calls": 685,
+            "incl_ms": 0.028414,
+            "self_ms": 0.020388
+          }
+        },
+        "groups": {
+          "Actor": 1.920977,
+          "Collision": 0.261008,
+          "DObj": 0.267811,
+          "ENGINE": 0.034645,
+          "GAME": 1.393718,
+          "Motion": 0.132291,
+          "PathNodes": 0.012652,
+          "SERVER": 0.009942,
+          "Sentient": 0.039265,
+          "Sound": 0.083717,
+          "VM": 2.502402,
+          "XAnim": 0.154042
+        },
+        "live_bounds": [
+          1,
+          4
+        ],
+        "live_total": 856,
+        "mean_ms": 6.814781,
+        "ticks": 243,
+        "top": [
+          "G_RunFrameSlice",
+          "ActorControllerScopeGraph",
+          "G_Cod1GameScriptSlice",
+          "ActorControllerRealRecordUpdate",
+          "results_eval_continuation",
+          "session_controller_current",
+          "run_task_results",
+          "GscVehicleTouches",
+          "array_collect_roots",
+          "SV_Cod1DObjPlayback"
+        ],
+        "unscoped_ms": 0.00231
+      },
+      "full": {
+        "counter_calls": {
+          "actor_storage_reads": 1032419,
+          "cow_candidate_fields": 27275,
+          "cow_entries": 27275,
+          "cow_fields": 27275,
+          "cow_frames": 27275,
+          "cow_task_visit": 27275,
+          "field_lookup": 204491,
+          "gc_candidate_fields": 32279,
+          "gc_containers": 32279,
+          "gc_entries": 32279,
+          "gc_entries_removed": 3872,
+          "gc_fields": 32279,
+          "gc_full": 32279,
+          "gc_index_entry_writes": 28407,
+          "gc_index_published": 28407,
+          "gc_removed": 3872,
+          "gc_task_visit": 32279,
+          "nav_first_bsp": 5901,
+          "nav_first_car": 5901,
+          "pf_state_free_scan": 2194,
+          "results_sleep": 15246,
+          "results_wait_event": 16785,
+          "sight_query_prechecked": 11352,
+          "st_issued": 3059,
+          "st_pairs": 3059,
+          "st_projected": 602,
+          "st_queries": 3672211,
+          "st_two": 2644,
+          "st_walk_slots": 2644,
+          "st_walks": 2644
+        },
+        "counters": {
+          "actor_storage_reads": 1032419,
+          "cow_candidate_fields": 1940162,
+          "cow_entries": 29958765,
+          "cow_fields": 54526976,
+          "cow_frames": 4174886,
+          "cow_task_visit": 3177819,
+          "field_lookup": 204491,
+          "gc_candidate_fields": 2201581,
+          "gc_containers": 11796291,
+          "gc_entries": 35198865,
+          "gc_entries_removed": 34448,
+          "gc_fields": 60340224,
+          "gc_full": 32279,
+          "gc_index_entry_writes": 30953702,
+          "gc_index_published": 28407,
+          "gc_removed": 10729,
+          "gc_task_visit": 3596856,
+          "nav_first_bsp": 5901,
+          "nav_first_car": 5901,
+          "pf_state_free_scan": 2571818,
+          "results_sleep": 15246,
+          "results_wait_event": 16785,
+          "sight_query_prechecked": 11352,
+          "st_issued": 3059,
+          "st_pairs": 3059,
+          "st_projected": 602,
+          "st_queries": 3672211,
+          "st_two": 1132,
+          "st_walk_slots": 1551943,
+          "st_walks": 2644
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 278347,
+            "incl_ms": 0.427779,
+            "self_ms": 0.427437
+          },
+          "ActorSightCurrent": {
+            "calls": 126188,
+            "incl_ms": 0.606623,
+            "self_ms": 0.017045
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 141455,
+            "incl_ms": 0.140477,
+            "self_ms": 0.140477
+          },
+          "ActorSightSame": {
+            "calls": 161700,
+            "incl_ms": 0.452946,
+            "self_ms": 0.202773
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 988159,
+            "incl_ms": 0.530702,
+            "self_ms": 0.481971
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 3100,
+            "incl_ms": 14.107875,
+            "self_ms": 0.342983
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 15616,
+            "incl_ms": 2.874515,
+            "self_ms": 0.279794
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 5901,
+            "incl_ms": 1.326505,
+            "self_ms": 0.616703
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 7532,
+            "incl_ms": 0.496826,
+            "self_ms": 0.377328
+          },
+          "G_RunFrameSlice": {
+            "calls": 3100,
+            "incl_ms": 14.926913,
+            "self_ms": 0.680733
+          },
+          "array_collect_mark_graph": {
+            "calls": 32279,
+            "incl_ms": 0.170409,
+            "self_ms": 0.170409
+          },
+          "array_collect_roots": {
+            "calls": 32279,
+            "incl_ms": 0.242669,
+            "self_ms": 0.242669
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 3666205,
+            "incl_ms": 0.227658,
+            "self_ms": 0.227658
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 3035,
+            "incl_ms": 0.005584,
+            "self_ms": 0.005584
+          },
+          "results_eval_continuation": {
+            "calls": 709031,
+            "incl_ms": 2.198583,
+            "self_ms": 0.680836
+          },
+          "results_guard_read": {
+            "calls": 1038504,
+            "incl_ms": 0.300381,
+            "self_ms": 0.295246
+          },
+          "run_task_results": {
+            "calls": 39542,
+            "incl_ms": 6.608035,
+            "self_ms": 0.397655
+          },
+          "state_field_value": {
+            "calls": 236508,
+            "incl_ms": 0.272434,
+            "self_ms": 0.180532
+          },
+          "state_field_write": {
+            "calls": 43838,
+            "incl_ms": 0.067587,
+            "self_ms": 0.051866
+          }
+        },
+        "groups": {
+          "Actor": 2.913262,
+          "Collision": 0.615595,
+          "DObj": 0.864915,
+          "ENGINE": 0.01689,
+          "GAME": 1.342268,
+          "Motion": 0.436365,
+          "PathNodes": 1.871838,
+          "SERVER": 0.010304,
+          "Sentient": 0.763965,
+          "Sound": 0.197013,
+          "VM": 4.910241,
+          "XAnim": 0.994561
+        },
+        "live_bounds": [
+          0,
+          14
+        ],
+        "live_total": 19098,
+        "mean_ms": 14.939663,
+        "ticks": 3100,
+        "top": [
+          "results_eval_continuation",
+          "G_RunFrameSlice",
+          "G_Cod1NavigationWorldBegin",
+          "G_Cod1EntityStorageProtected",
+          "ActorControllerScopeGraph",
+          "run_task_results",
+          "G_Cod1NavigationWorldCurrent",
+          "G_Cod1GameScriptSlice",
+          "results_guard_read",
+          "G_Cod1MapActorRoute"
+        ],
+        "unscoped_ms": 0.002445
+      },
+      "landing": {
+        "counter_calls": {
+          "actor_storage_reads": 23515,
+          "cow_candidate_fields": 1322,
+          "cow_entries": 1322,
+          "cow_fields": 1322,
+          "cow_frames": 1322,
+          "cow_task_visit": 1322,
+          "field_lookup": 11255,
+          "gc_candidate_fields": 1581,
+          "gc_containers": 1581,
+          "gc_entries": 1581,
+          "gc_entries_removed": 154,
+          "gc_fields": 1581,
+          "gc_full": 1581,
+          "gc_index_entry_writes": 1427,
+          "gc_index_published": 1427,
+          "gc_removed": 154,
+          "gc_task_visit": 1581,
+          "nav_first_bsp": 396,
+          "nav_first_car": 396,
+          "pf_state_free_scan": 554,
+          "results_sleep": 564,
+          "results_wait_event": 957,
+          "sight_query_prechecked": 169,
+          "st_issued": 1231,
+          "st_pairs": 1231,
+          "st_projected": 288,
+          "st_queries": 165110,
+          "st_two": 1127,
+          "st_walk_slots": 1127,
+          "st_walks": 1127
+        },
+        "counters": {
+          "actor_storage_reads": 23515,
+          "cow_candidate_fields": 73749,
+          "cow_entries": 1479794,
+          "cow_fields": 2446336,
+          "cow_frames": 257681,
+          "cow_task_visit": 136227,
+          "field_lookup": 11255,
+          "gc_candidate_fields": 87590,
+          "gc_containers": 587022,
+          "gc_entries": 1753871,
+          "gc_entries_removed": 1603,
+          "gc_fields": 2822144,
+          "gc_full": 1581,
+          "gc_index_entry_writes": 1582363,
+          "gc_index_published": 1427,
+          "gc_removed": 450,
+          "gc_task_visit": 162585,
+          "nav_first_bsp": 396,
+          "nav_first_car": 396,
+          "pf_state_free_scan": 657205,
+          "results_sleep": 564,
+          "results_wait_event": 957,
+          "sight_query_prechecked": 169,
+          "st_issued": 1231,
+          "st_pairs": 1231,
+          "st_projected": 288,
+          "st_queries": 165110,
+          "st_two": 445,
+          "st_walk_slots": 601821,
+          "st_walks": 1127
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 11059,
+            "incl_ms": 0.344168,
+            "self_ms": 0.341882
+          },
+          "ActorSightCurrent": {
+            "calls": 3235,
+            "incl_ms": 0.36086,
+            "self_ms": 0.009999
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 4116,
+            "incl_ms": 0.085838,
+            "self_ms": 0.085838
+          },
+          "ActorSightSame": {
+            "calls": 4566,
+            "incl_ms": 0.292593,
+            "self_ms": 0.125053
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 21995,
+            "incl_ms": 0.276505,
+            "self_ms": 0.251311
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 152,
+            "incl_ms": 11.811647,
+            "self_ms": 0.333418
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 396,
+            "incl_ms": 1.686515,
+            "self_ms": 0.762858
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 448,
+            "incl_ms": 0.539626,
+            "self_ms": 0.425211
+          },
+          "G_RunFrameSlice": {
+            "calls": 152,
+            "incl_ms": 12.69069,
+            "self_ms": 0.72336
+          },
+          "SV_Cod1DObjPlayback": {
+            "calls": 19744,
+            "incl_ms": 0.355559,
+            "self_ms": 0.355559
+          },
+          "array_collect_mark_graph": {
+            "calls": 1581,
+            "incl_ms": 0.165122,
+            "self_ms": 0.165122
+          },
+          "array_collect_roots": {
+            "calls": 1581,
+            "incl_ms": 0.284557,
+            "self_ms": 0.284557
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 162608,
+            "incl_ms": 0.215861,
+            "self_ms": 0.215861
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1224,
+            "incl_ms": 0.037654,
+            "self_ms": 0.037654
+          },
+          "results_eval_continuation": {
+            "calls": 31214,
+            "incl_ms": 1.671789,
+            "self_ms": 0.591053
+          },
+          "results_guard_read": {
+            "calls": 47763,
+            "incl_ms": 0.273961,
+            "self_ms": 0.269002
+          },
+          "run_task_results": {
+            "calls": 1826,
+            "incl_ms": 5.712393,
+            "self_ms": 0.397695
+          },
+          "state_field_value": {
+            "calls": 12496,
+            "incl_ms": 0.240489,
+            "self_ms": 0.171434
+          },
+          "state_field_write": {
+            "calls": 2262,
+            "incl_ms": 0.076382,
+            "self_ms": 0.057773
+          }
+        },
+        "groups": {
+          "Actor": 2.235852,
+          "Collision": 0.386984,
+          "DObj": 0.725863,
+          "ENGINE": 0.070383,
+          "GAME": 1.351499,
+          "Motion": 0.382911,
+          "PathNodes": 1.99593,
+          "SERVER": 0.009892,
+          "Sentient": 0.441263,
+          "Sound": 0.283626,
+          "VM": 4.336282,
+          "XAnim": 0.480098
+        },
+        "live_bounds": [
+          4,
+          11
+        ],
+        "live_total": 791,
+        "mean_ms": 12.70288,
+        "ticks": 152,
+        "top": [
+          "G_Cod1NavigationWorldBegin",
+          "G_RunFrameSlice",
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldCurrent",
+          "run_task_results",
+          "SV_Cod1DObjPlayback",
+          "ActorControllerScopeGraph",
+          "G_Cod1GameScriptSlice",
+          "array_collect_roots",
+          "results_guard_read"
+        ],
+        "unscoped_ms": 0.002297
+      },
+      "later": {
+        "counter_calls": {
+          "actor_storage_reads": 517018,
+          "cow_candidate_fields": 15890,
+          "cow_entries": 15890,
+          "cow_fields": 15890,
+          "cow_frames": 15890,
+          "cow_task_visit": 15890,
+          "field_lookup": 109347,
+          "gc_candidate_fields": 16023,
+          "gc_containers": 16023,
+          "gc_entries": 16023,
+          "gc_entries_removed": 2265,
+          "gc_fields": 16023,
+          "gc_full": 16023,
+          "gc_index_entry_writes": 13758,
+          "gc_index_published": 13758,
+          "gc_removed": 2265,
+          "gc_task_visit": 16023,
+          "nav_first_bsp": 3151,
+          "nav_first_car": 3151,
+          "pf_state_free_scan": 657,
+          "results_sleep": 7457,
+          "results_wait_event": 9660,
+          "sight_query_prechecked": 5997,
+          "st_issued": 338,
+          "st_pairs": 338,
+          "st_projected": 24,
+          "st_queries": 1796510,
+          "st_two": 162,
+          "st_walk_slots": 162,
+          "st_walks": 162
+        },
+        "counters": {
+          "actor_storage_reads": 517018,
+          "cow_candidate_fields": 1191229,
+          "cow_entries": 17306510,
+          "cow_fields": 32542720,
+          "cow_frames": 2529177,
+          "cow_task_visit": 1933019,
+          "field_lookup": 109347,
+          "gc_candidate_fields": 1203969,
+          "gc_containers": 5841493,
+          "gc_entries": 17248581,
+          "gc_entries_removed": 19705,
+          "gc_fields": 32815104,
+          "gc_full": 16023,
+          "gc_index_entry_writes": 14786109,
+          "gc_index_published": 13758,
+          "gc_removed": 6269,
+          "gc_task_visit": 1964889,
+          "nav_first_bsp": 3151,
+          "nav_first_car": 3151,
+          "pf_state_free_scan": 889108,
+          "results_sleep": 7457,
+          "results_wait_event": 9660,
+          "sight_query_prechecked": 5997,
+          "st_issued": 338,
+          "st_pairs": 338,
+          "st_projected": 24,
+          "st_queries": 1796510,
+          "st_two": 134,
+          "st_walk_slots": 103032,
+          "st_walks": 162
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 94516,
+            "incl_ms": 0.378651,
+            "self_ms": 0.378099
+          },
+          "ActorSightCurrent": {
+            "calls": 47520,
+            "incl_ms": 0.525352,
+            "self_ms": 0.014704
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 54027,
+            "incl_ms": 0.140203,
+            "self_ms": 0.140203
+          },
+          "ActorSightSame": {
+            "calls": 54889,
+            "incl_ms": 0.445599,
+            "self_ms": 0.183725
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 494896,
+            "incl_ms": 0.678651,
+            "self_ms": 0.616219
+          },
+          "G_Cod1GameScriptSlice": {
+            "calls": 1196,
+            "incl_ms": 18.022605,
+            "self_ms": 0.372414
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 8442,
+            "incl_ms": 3.948078,
+            "self_ms": 0.398358
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 3151,
+            "incl_ms": 1.910754,
+            "self_ms": 0.895481
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 4171,
+            "incl_ms": 0.771642,
+            "self_ms": 0.583155
+          },
+          "G_RunFrameSlice": {
+            "calls": 1196,
+            "incl_ms": 18.911242,
+            "self_ms": 0.732413
+          },
+          "array_collect_mark_graph": {
+            "calls": 16023,
+            "incl_ms": 0.201831,
+            "self_ms": 0.201831
+          },
+          "array_collect_roots": {
+            "calls": 16023,
+            "incl_ms": 0.310989,
+            "self_ms": 0.310989
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 1795987,
+            "incl_ms": 0.278313,
+            "self_ms": 0.278313
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 334,
+            "incl_ms": 0.001865,
+            "self_ms": 0.001865
+          },
+          "results_eval_continuation": {
+            "calls": 379410,
+            "incl_ms": 2.924907,
+            "self_ms": 0.93586
+          },
+          "results_guard_read": {
+            "calls": 557708,
+            "incl_ms": 0.406416,
+            "self_ms": 0.403094
+          },
+          "run_task_results": {
+            "calls": 21296,
+            "incl_ms": 9.12593,
+            "self_ms": 0.540496
+          },
+          "state_field_value": {
+            "calls": 122842,
+            "incl_ms": 0.342441,
+            "self_ms": 0.231091
+          },
+          "state_field_write": {
+            "calls": 24120,
+            "incl_ms": 0.095293,
+            "self_ms": 0.073155
+          }
+        },
+        "groups": {
+          "Actor": 3.510498,
+          "Collision": 0.691426,
+          "DObj": 1.124903,
+          "ENGINE": 0.015764,
+          "GAME": 1.383951,
+          "Motion": 0.592296,
+          "PathNodes": 2.81611,
+          "SERVER": 0.010698,
+          "Sentient": 0.779469,
+          "Sound": 0.227979,
+          "VM": 6.460154,
+          "XAnim": 1.308692
+        },
+        "live_bounds": [
+          7,
+          9
+        ],
+        "live_total": 9497,
+        "mean_ms": 18.924576,
+        "ticks": 1196,
+        "top": [
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldBegin",
+          "G_RunFrameSlice",
+          "G_Cod1EntityStorageProtected",
+          "G_Cod1NavigationWorldCurrent",
+          "run_task_results",
+          "results_guard_read",
+          "G_Cod1MapActorRoute",
+          "ActorControllerScopeGraph",
+          "G_Cod1GameScriptSlice"
+        ],
+        "unscoped_ms": 0.002636
+      },
+      "spawn": {
+        "counter_calls": {
+          "actor_storage_reads": 828,
+          "cow_candidate_fields": 158,
+          "cow_entries": 158,
+          "cow_fields": 158,
+          "cow_frames": 158,
+          "cow_task_visit": 158,
+          "field_lookup": 600,
+          "gc_candidate_fields": 29,
+          "gc_containers": 29,
+          "gc_entries": 29,
+          "gc_entries_removed": 7,
+          "gc_fields": 29,
+          "gc_full": 29,
+          "gc_index_entry_writes": 22,
+          "gc_index_published": 22,
+          "gc_removed": 7,
+          "gc_task_visit": 29,
+          "nav_first_bsp": 3,
+          "nav_first_car": 3,
+          "pf_state_free_scan": 182,
+          "results_sleep": 20,
+          "results_wait_event": 57,
+          "sight_query_prechecked": 2,
+          "st_issued": 1093,
+          "st_pairs": 1093,
+          "st_projected": 216,
+          "st_queries": 4194,
+          "st_two": 1015,
+          "st_walk_slots": 1015,
+          "st_walks": 1015
+        },
+        "counters": {
+          "actor_storage_reads": 828,
+          "cow_candidate_fields": 8532,
+          "cow_entries": 181171,
+          "cow_fields": 323584,
+          "cow_frames": 31034,
+          "cow_task_visit": 17090,
+          "field_lookup": 600,
+          "gc_candidate_fields": 1566,
+          "gc_containers": 10640,
+          "gc_entries": 31962,
+          "gc_entries_removed": 173,
+          "gc_fields": 59392,
+          "gc_full": 29,
+          "gc_index_entry_writes": 24112,
+          "gc_index_published": 22,
+          "gc_removed": 24,
+          "gc_task_visit": 2966,
+          "nav_first_bsp": 3,
+          "nav_first_car": 3,
+          "pf_state_free_scan": 212576,
+          "results_sleep": 20,
+          "results_wait_event": 57,
+          "sight_query_prechecked": 2,
+          "st_issued": 1093,
+          "st_pairs": 1093,
+          "st_projected": 216,
+          "st_queries": 4194,
+          "st_two": 400,
+          "st_walk_slots": 539033,
+          "st_walks": 1015
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 94,
+            "incl_ms": 0.3841,
+            "self_ms": 0.3841
+          },
+          "ActorFaceTagResource": {
+            "calls": 10,
+            "incl_ms": 9.4491,
+            "self_ms": 2.1532
+          },
+          "ActorSightCurrent": {
+            "calls": 274,
+            "incl_ms": 9.7997,
+            "self_ms": 0.2407
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 474,
+            "incl_ms": 1.8869,
+            "self_ms": 1.8869
+          },
+          "ActorSightSame": {
+            "calls": 522,
+            "incl_ms": 4.2792,
+            "self_ms": 2.2251
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 671,
+            "incl_ms": 1.2949,
+            "self_ms": 1.1772
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 3,
+            "incl_ms": 1.811,
+            "self_ms": 0.8405
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 3,
+            "incl_ms": 0.4773,
+            "self_ms": 0.3984
+          },
+          "G_RunFrameSlice": {
+            "calls": 1,
+            "incl_ms": 66.4604,
+            "self_ms": 0.6638
+          },
+          "array_collect_mark_graph": {
+            "calls": 29,
+            "incl_ms": 0.4156,
+            "self_ms": 0.4156
+          },
+          "array_collect_roots": {
+            "calls": 29,
+            "incl_ms": 0.7051,
+            "self_ms": 0.7051
+          },
+          "cow_task_roots": {
+            "calls": 158,
+            "incl_ms": 2.0581,
+            "self_ms": 2.0581
+          },
+          "entity_method_invoke": {
+            "calls": 32,
+            "incl_ms": 4.3799,
+            "self_ms": 2.2673
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 1960,
+            "incl_ms": 3.2568,
+            "self_ms": 3.2568
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1087,
+            "incl_ms": 5.0137,
+            "self_ms": 5.0137
+          },
+          "results_eval_continuation": {
+            "calls": 1379,
+            "incl_ms": 52.9208,
+            "self_ms": 3.3107
+          },
+          "results_guard_read": {
+            "calls": 2547,
+            "incl_ms": 2.1906,
+            "self_ms": 2.0547
+          },
+          "run_task_results": {
+            "calls": 115,
+            "incl_ms": 160.3523,
+            "self_ms": 2.1909
+          },
+          "state_field_value": {
+            "calls": 571,
+            "incl_ms": 1.9334,
+            "self_ms": 1.7176
+          },
+          "state_field_write": {
+            "calls": 319,
+            "incl_ms": 1.7672,
+            "self_ms": 1.3745
+          }
+        },
+        "groups": {
+          "Actor": 7.1742,
+          "Collision": 1.5681,
+          "DObj": 4.0741,
+          "ENGINE": 4.1608,
+          "GAME": 1.4181,
+          "Motion": 0.426,
+          "PathNodes": 2.1506,
+          "SERVER": 0.0111,
+          "Sentient": 5.6276,
+          "Sound": 2.0436,
+          "VM": 37.0293,
+          "XAnim": 0.788
+        },
+        "live_bounds": [
+          10,
+          10
+        ],
+        "live_total": 10,
+        "mean_ms": 66.4738,
+        "ticks": 1,
+        "top": [
+          "gsc_session_spawn_issued_owner_program",
+          "results_eval_continuation",
+          "gsc_runtime_storage_separate",
+          "entity_method_invoke",
+          "ActorSightSame",
+          "run_task_results",
+          "ActorFaceTagResource",
+          "cow_task_roots",
+          "results_guard_read",
+          "ActorSightPeerCurrent"
+        ],
+        "unscoped_ms": 0.0023
+      },
+      "sustained": {
+        "counter_calls": {
+          "actor_storage_reads": 443417,
+          "cow_candidate_fields": 8641,
+          "cow_entries": 8641,
+          "cow_fields": 8641,
+          "cow_frames": 8641,
+          "cow_task_visit": 8641,
+          "field_lookup": 65085,
+          "gc_candidate_fields": 9170,
+          "gc_containers": 9170,
+          "gc_entries": 9170,
+          "gc_entries_removed": 1280,
+          "gc_fields": 9170,
+          "gc_full": 9170,
+          "gc_index_entry_writes": 7890,
+          "gc_index_published": 7890,
+          "gc_removed": 1280,
+          "gc_task_visit": 9170,
+          "nav_first_bsp": 2286,
+          "nav_first_car": 2286,
+          "pf_state_free_scan": 606,
+          "results_sleep": 4914,
+          "results_wait_event": 5118,
+          "sight_query_prechecked": 5029,
+          "st_issued": 1288,
+          "st_pairs": 1288,
+          "st_projected": 170,
+          "st_queries": 1149129,
+          "st_two": 1355,
+          "st_walk_slots": 1355,
+          "st_walks": 1355
+        },
+        "counters": {
+          "actor_storage_reads": 443417,
+          "cow_candidate_fields": 595769,
+          "cow_entries": 9559845,
+          "cow_fields": 17696768,
+          "cow_frames": 1195668,
+          "cow_task_visit": 973827,
+          "field_lookup": 65085,
+          "gc_candidate_fields": 631558,
+          "gc_containers": 3351180,
+          "gc_entries": 10080523,
+          "gc_entries_removed": 11159,
+          "gc_fields": 18780160,
+          "gc_full": 9170,
+          "gc_index_entry_writes": 8662991,
+          "gc_index_published": 7890,
+          "gc_removed": 3629,
+          "gc_task_visit": 1027464,
+          "nav_first_bsp": 2286,
+          "nav_first_car": 2286,
+          "pf_state_free_scan": 742372,
+          "results_sleep": 4914,
+          "results_wait_event": 5118,
+          "sight_query_prechecked": 5029,
+          "st_issued": 1288,
+          "st_pairs": 1288,
+          "st_projected": 170,
+          "st_queries": 1149129,
+          "st_two": 553,
+          "st_walk_slots": 847090,
+          "st_walks": 1355
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 93446,
+            "incl_ms": 0.694026,
+            "self_ms": 0.694026
+          },
+          "ActorSightCurrent": {
+            "calls": 66721,
+            "incl_ms": 1.661378,
+            "self_ms": 0.04574
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 82313,
+            "incl_ms": 0.417348,
+            "self_ms": 0.417348
+          },
+          "ActorSightSame": {
+            "calls": 85776,
+            "incl_ms": 1.256749,
+            "self_ms": 0.542996
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 425368,
+            "incl_ms": 1.139347,
+            "self_ms": 1.034124
+          },
+          "G_Cod1MapActorRoute": {
+            "calls": 6434,
+            "incl_ms": 6.262693,
+            "self_ms": 0.574941
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 2286,
+            "incl_ms": 2.533916,
+            "self_ms": 1.170225
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 2843,
+            "incl_ms": 0.86901,
+            "self_ms": 0.660935
+          },
+          "G_RunFrameSlice": {
+            "calls": 602,
+            "incl_ms": 26.560689,
+            "self_ms": 0.651582
+          },
+          "array_collect_mark_graph": {
+            "calls": 9170,
+            "incl_ms": 0.239428,
+            "self_ms": 0.239428
+          },
+          "array_collect_roots": {
+            "calls": 9170,
+            "incl_ms": 0.330029,
+            "self_ms": 0.330029
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 1146596,
+            "incl_ms": 0.368697,
+            "self_ms": 0.368697
+          },
+          "gsc_session_spawn_issued_owner_program": {
+            "calls": 1281,
+            "incl_ms": 0.015361,
+            "self_ms": 0.015361
+          },
+          "results_eval_continuation": {
+            "calls": 235966,
+            "incl_ms": 4.285284,
+            "self_ms": 1.19736
+          },
+          "results_guard_read": {
+            "calls": 322432,
+            "incl_ms": 0.489329,
+            "self_ms": 0.472128
+          },
+          "run_task_results": {
+            "calls": 12742,
+            "incl_ms": 12.295095,
+            "self_ms": 0.66565
+          },
+          "state_field_value": {
+            "calls": 71303,
+            "incl_ms": 0.405266,
+            "self_ms": 0.286725
+          },
+          "state_field_write": {
+            "calls": 15972,
+            "incl_ms": 0.12133,
+            "self_ms": 0.093997
+          }
+        },
+        "groups": {
+          "Actor": 5.495606,
+          "Collision": 1.059532,
+          "DObj": 1.701807,
+          "ENGINE": 0.0128,
+          "GAME": 1.279466,
+          "Motion": 0.841726,
+          "PathNodes": 3.406349,
+          "SERVER": 0.011276,
+          "Sentient": 2.048525,
+          "Sound": 0.427341,
+          "VM": 8.191765,
+          "XAnim": 2.095773
+        },
+        "live_bounds": [
+          8,
+          14
+        ],
+        "live_total": 7085,
+        "mean_ms": 26.574318,
+        "ticks": 602,
+        "top": [
+          "results_eval_continuation",
+          "G_Cod1NavigationWorldBegin",
+          "G_Cod1EntityStorageProtected",
+          "ActorControllerScopeGraph",
+          "run_task_results",
+          "G_Cod1NavigationWorldCurrent",
+          "G_RunFrameSlice",
+          "G_Cod1MapActorRoute",
+          "ActorSightSame",
+          "results_guard_read"
+        ],
+        "unscoped_ms": 0.002353
+      },
+      "think": {
+        "counter_calls": {
+          "actor_storage_reads": 960,
+          "cow_candidate_fields": 76,
+          "cow_entries": 76,
+          "cow_fields": 76,
+          "cow_frames": 76,
+          "cow_task_visit": 76,
+          "field_lookup": 723,
+          "gc_candidate_fields": 25,
+          "gc_containers": 25,
+          "gc_entries": 25,
+          "gc_entries_removed": 9,
+          "gc_fields": 25,
+          "gc_full": 25,
+          "gc_index_entry_writes": 16,
+          "gc_index_published": 16,
+          "gc_removed": 9,
+          "gc_task_visit": 25,
+          "nav_first_bsp": 4,
+          "nav_first_car": 4,
+          "pf_state_free_scan": 140,
+          "results_sleep": 10,
+          "results_wait_event": 44,
+          "sight_query_prechecked": 8,
+          "st_queries": 2255
+        },
+        "counters": {
+          "actor_storage_reads": 960,
+          "cow_candidate_fields": 4324,
+          "cow_entries": 83997,
+          "cow_fields": 155648,
+          "cow_frames": 14535,
+          "cow_task_visit": 7159,
+          "field_lookup": 723,
+          "gc_candidate_fields": 1392,
+          "gc_containers": 9217,
+          "gc_entries": 27533,
+          "gc_entries_removed": 109,
+          "gc_fields": 51200,
+          "gc_full": 25,
+          "gc_index_entry_writes": 17536,
+          "gc_index_published": 16,
+          "gc_removed": 40,
+          "gc_task_visit": 2361,
+          "nav_first_bsp": 4,
+          "nav_first_car": 4,
+          "pf_state_free_scan": 187950,
+          "results_sleep": 10,
+          "results_wait_event": 44,
+          "sight_query_prechecked": 8,
+          "st_queries": 2255
+        },
+        "functions": {
+          "ActorControllerScopeGraph": {
+            "calls": 40,
+            "incl_ms": 0.1926,
+            "self_ms": 0.1926
+          },
+          "ActorFaceTagResource": {
+            "calls": 10,
+            "incl_ms": 2.6862,
+            "self_ms": 2.2804
+          },
+          "ActorSightCurrent": {
+            "calls": 160,
+            "incl_ms": 2.9776,
+            "self_ms": 0.0599
+          },
+          "ActorSightPeerCurrent": {
+            "calls": 148,
+            "incl_ms": 0.5152,
+            "self_ms": 0.5152
+          },
+          "ActorSightSame": {
+            "calls": 167,
+            "incl_ms": 2.9018,
+            "self_ms": 1.7072
+          },
+          "G_Cod1EntityStorageProtected": {
+            "calls": 915,
+            "incl_ms": 1.6184,
+            "self_ms": 1.4857
+          },
+          "G_Cod1NavigationWorldBegin": {
+            "calls": 4,
+            "incl_ms": 2.9575,
+            "self_ms": 1.4257
+          },
+          "G_Cod1NavigationWorldCurrent": {
+            "calls": 4,
+            "incl_ms": 0.6601,
+            "self_ms": 0.5515
+          },
+          "G_RunFrameSlice": {
+            "calls": 1,
+            "incl_ms": 53.6309,
+            "self_ms": 0.7633
+          },
+          "actor_animation_invoke": {
+            "calls": 78,
+            "incl_ms": 5.3664,
+            "self_ms": 1.3831
+          },
+          "array_collect_mark_graph": {
+            "calls": 25,
+            "incl_ms": 0.3375,
+            "self_ms": 0.3375
+          },
+          "array_collect_roots": {
+            "calls": 25,
+            "incl_ms": 0.506,
+            "self_ms": 0.506
+          },
+          "cow_task_roots": {
+            "calls": 76,
+            "incl_ms": 1.1779,
+            "self_ms": 1.1779
+          },
+          "gsc_runtime_storage_separate": {
+            "calls": 2261,
+            "incl_ms": 0.457,
+            "self_ms": 0.457
+          },
+          "results_eval_continuation": {
+            "calls": 1702,
+            "incl_ms": 10.1849,
+            "self_ms": 4.6239
+          },
+          "results_guard_read": {
+            "calls": 2309,
+            "incl_ms": 1.82,
+            "self_ms": 1.8144
+          },
+          "run_task_results": {
+            "calls": 56,
+            "incl_ms": 34.9619,
+            "self_ms": 2.8608
+          },
+          "state_field_value": {
+            "calls": 679,
+            "incl_ms": 2.1903,
+            "self_ms": 1.5905
+          },
+          "state_field_write": {
+            "calls": 289,
+            "incl_ms": 1.4584,
+            "self_ms": 1.1301
+          }
+        },
+        "groups": {
+          "Actor": 8.5715,
+          "Collision": 1.1949,
+          "DObj": 4.1029,
+          "GAME": 1.3428,
+          "Motion": 1.3578,
+          "PathNodes": 5.0781,
+          "SERVER": 0.0087,
+          "Sentient": 4.0395,
+          "VM": 26.6966,
+          "XAnim": 1.2468
+        },
+        "live_bounds": [
+          10,
+          10
+        ],
+        "live_total": 10,
+        "mean_ms": 53.6427,
+        "ticks": 1,
+        "top": [
+          "results_eval_continuation",
+          "run_task_results",
+          "ActorFaceTagResource",
+          "results_guard_read",
+          "ActorSightSame",
+          "state_field_value",
+          "G_Cod1EntityStorageProtected",
+          "G_Cod1NavigationWorldBegin",
+          "actor_animation_invoke",
+          "cow_task_roots"
+        ],
+        "unscoped_ms": 0.0031
+      }
+    },
+    "witness_sha256": "8a0786236654d9b17202286a1dcb2d41bf6f9fa31ed1d85cb07825a8ef4e3e69"
+  },
+  "ranges": {
+    "all": [
+      145800,
+      195650
+    ],
+    "combat": [
+      182950,
+      195650
+    ],
+    "deaths": [
+      193050,
+      193100
+    ],
+    "early": [
+      164100,
+      165550
+    ],
+    "empty": [
+      135500,
+      145800
+    ],
+    "first": [
+      145800,
+      157950
+    ],
+    "full": [
+      101450,
+      256500
+    ],
+    "landing": [
+      157950,
+      165550
+    ],
+    "later": [
+      196650,
+      256450
+    ],
+    "spawn": [
+      164100,
+      164150
+    ],
+    "sustained": [
+      165550,
+      195650
+    ],
+    "think": [
+      164150,
+      164200
+    ]
+  }
+}

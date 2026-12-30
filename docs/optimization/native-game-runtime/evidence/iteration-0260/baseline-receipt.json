@@ -1,0 +1,29 @@
+{
+  "status": "EXPECTED_EQUALITY_REFUSAL",
+  "source_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
+  "step": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0260\\run_struct_compare.py",
+      "--root",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime",
+      "--baseline",
+      "--build-dir",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\baseline-plain"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0260",
+    "exit_code": 1,
+    "timed_out": false,
+    "timeout_seconds": 300,
+    "owned_child_reaped": true,
+    "wall_seconds": 18.703617099905387,
+    "user_cpu_seconds": 0.671875,
+    "kernel_cpu_seconds": 0.484375,
+    "cpu_seconds": 1.15625,
+    "peak_working_set_bytes": 28917760,
+    "peak_pagefile_bytes": 18538496,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0260\\baseline-plain.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0260\\baseline-plain.stderr.log"
+  },
+  "error": "STRUCT frame host=1100: line 4: vector/entity comparison semantics are unsupported [maps/session_probe::consume/37] [maps/session_probe::main/28]\nphysical root line 90: ok\n"
+}

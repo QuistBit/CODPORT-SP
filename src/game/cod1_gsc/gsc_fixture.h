@@ -25,7 +25,10 @@ typedef struct {
  * one-shot event or a sound completion acknowledgement. Providers must keep
  * their own allocation/Session/resource receipts and call current around any
  * callback before committing. current and its context are call-scoped. */
-typedef struct {GscEntityRef owner;char alias[128];int stop;uint64_t runtime,operation;} GscLoopSoundRequest;
+typedef struct {
+ GscEntityRef owner;char alias[128];int stop;uint64_t runtime,operation;
+ int set_blend;char second[128];float fraction;
+} GscLoopSoundRequest;
 typedef struct {
  void *user;
  int (*invoke)(void *,const GscLoopSoundRequest *,char *,size_t,int (*current)(void *),void *);
@@ -261,8 +264,9 @@ GscProgram *gsc_program_create_with_resources(void);
 GscProgram *gsc_program_create_with_objectives(void);
 /* R110 separately selected console superset. Original print/println emit each
  * display argument separately; println emits an additional newline. This stage
- * admits ordinary strings only when the queried host gate enables output.
- * Other display-getter conversions remain an explicit original-engine boundary.
+ * admits display arguments only when the queried host gate enables output.
+ * Stateful console calls can carry a copied entity reference as a separate
+ * diagnostic event. It is never a script-visible string conversion.
  * All script argument expressions are evaluated before querying the gate.
  * print queries ARGUMENTS once. println queries ENTRY, then ARGUMENTS;
  * a suppressed inner ARGUMENTS gate still permits its final newline.
@@ -363,9 +367,10 @@ typedef int (*GscFxPlayCallback)(void *, int logical_ms, const GscFxPlayEvent *,
 typedef struct { void *user; GscFxLoadCallback load; GscFxPlayCallback play; } GscFxHost;
 /* R116 independently selected setcvar superset. Original ordered GetString0,
  * GetType1 and either ordinary GetString1 or the shared localized text builder
- * precede publication. Ordinary strings are a selected bounded subset: no
- * unproven scalar GetString coercion, no quote/@ rewriting, extras ignored after
- * normal evaluation. Localized input consumes all arguments from index 1.
+ * precede publication. Names remain ordinary strings. R232 source-float
+ * programs with exact scalars admit numeric GetString1 and, with vector
+ * arithmetic, vector GetString1. No quote/@ rewriting. Ordinary values
+ * ignore evaluated extras. Localized input consumes all operands from 1.
  * REGISTER then SET carry identical copied data and raw native flag metadata;
  * this flag is not a target-engine flag mapping. The nonzero operation_id is a
  * nonwrapping per-runtime port token, not a native argument. Undefined is port result policy.
@@ -473,9 +478,14 @@ typedef int (*GscHudCallback)(void *, int logical_ms, const GscHudEvent *,
     char *error, size_t error_size);
 typedef struct { void *user; GscHudCallback print, bold; } GscHudHost;
 enum { GSC_CONSOLE_PRINT=1, GSC_CONSOLE_PRINTLN };
-enum { GSC_CONSOLE_ARGUMENT=1, GSC_CONSOLE_NEWLINE };
+enum { GSC_CONSOLE_ARGUMENT=1, GSC_CONSOLE_NEWLINE, GSC_CONSOLE_ENTITY };
 enum { GSC_CONSOLE_GATE_ENTRY=1, GSC_CONSOLE_GATE_ARGUMENTS };
-typedef struct { int kind, phase, argument_index; size_t length; char text[128]; } GscConsoleEvent;
+typedef struct {
+    int kind, phase, argument_index;
+    size_t length;
+    char text[128];
+    GscEntityRef entity; /* GSC_CONSOLE_ENTITY only, length zero and text empty */
+} GscConsoleEvent;
 typedef int (*GscConsoleGateCallback)(void *, int logical_ms, int kind, int phase,
     int *enabled, char *error, size_t error_size);
 typedef int (*GscConsoleCallback)(void *, int logical_ms, const GscConsoleEvent *,
@@ -1661,18 +1671,26 @@ uint64_t gsc_projected_spawn_entry_program(const GscRuntime *,const GscEntityRef
 uint64_t gsc_spawn_issued_owner_program(const GscRuntime *,const GscEntityRef *,const GscEntityRef *,uint64_t);
 int gsc_execute_projected_spawn_entry(GscRuntime *,const GscInheritedEntityEntry *,
     const GscProjectedEntityEntryHost *,GscProjectedEntityEntryRun *,char *,size_t);
-/* R177 explicit same-allocation startup. Host-declared plain string values
+/* R177 explicit same-allocation startup. Host-declared private scalars
  * enter a fresh private bag as one batch, after entry/profile admission and
  * before native preparation. No textual type inference or script evaluation.
  * commit_fields is the final synchronous precommit guard; after it succeeds
  * the VM performs only callback-free field writes. prepare returns the usual
  * copied persistent component certificate. Earlier entry APIs are unchanged. */
 #define GSC_ENTITY_INITIAL_FIELDS_MAX 64
-typedef struct { char name[128],string[128]; } GscEntityInitialStringField;
+/* Type 0 retains the original zero-initialized string request. New BSP
+ * callers always supply the explicit declaration tag (1, 4 or 5). */
+typedef struct {
+    char name[128],string[128];
+    uint32_t type;
+    int32_t integer;
+    float number;
+} GscEntityInitialField;
+typedef GscEntityInitialField GscEntityInitialStringField;
 typedef struct {
     GscEntityScriptEntry entry;
     uint32_t field_count;
-    GscEntityInitialStringField fields[GSC_ENTITY_INITIAL_FIELDS_MAX];
+    GscEntityInitialField fields[GSC_ENTITY_INITIAL_FIELDS_MAX];
 } GscPreparedEntityEntry;
 typedef struct {
     void *user;
@@ -1932,7 +1950,7 @@ typedef struct {void*user;int(*invoke)(void*,const GscTurretPrecacheRequest*,cha
 int gsc_program_select_turret_precache(GscProgram*);
 int gsc_runtime_select_turret_precache(GscRuntime*,const GscTurretPrecacheHost*);
 enum {GSC_EXPR_TARGET_VEHICLE_SPAWN_NATIVE=1003};
-typedef struct {char model[128],targetname[128],definition[128];float origin[3],angles[3];int now_ms;uint64_t program;} GscVehicleSpawnRequest;
+typedef struct {char model[128],targetname[128],definition[128];float origin[3],angles[3];int now_ms;uint64_t program,precache_operation;} GscVehicleSpawnRequest;
 typedef struct {uint64_t operation,program;GscEntityRef entity;} GscVehicleSpawnTicket;
 typedef struct {void*user;
  int(*prepare)(void*,const GscVehicleSpawnRequest*,GscVehicleSpawnTicket*,char*,size_t,int(*)(void*),void*);
@@ -1940,6 +1958,7 @@ typedef struct {void*user;
 } GscVehicleSpawnHost;
 int gsc_program_select_vehicle_spawn(GscProgram*);
 int gsc_runtime_select_vehicle_spawn(GscRuntime*,const GscVehicleSpawnHost*);
+uint64_t gsc_runtime_vehicle_item(GscRuntime*);
 enum {GSC_EXPR_TARGET_TURRET_SPAWN_NATIVE=1005};
 typedef struct {char classname[128],weapon[128];float origin[3];int now_ms;uint64_t program,precache_operation;} GscTurretSpawnRequest;
 typedef struct {uint64_t operation,program;GscEntityRef entity;} GscTurretSpawnTicket;
@@ -2202,7 +2221,9 @@ enum {
     GSC_PLAYER_GET_FRACTION_MAX_AMMO,
     GSC_PLAYER_GET_STANCE,
     GSC_PLAYER_SET_NORMAL_HEALTH, GSC_PLAYER_GET_NORMAL_HEALTH, GSC_PLAYER_SET_VIEWMODEL, GSC_PLAYER_GIVE_MAX_AMMO, GSC_PLAYER_SHELLSHOCK, GSC_PLAYER_STOP_SHELLSHOCK, GSC_PLAYER_GET_SLOT_WEAPON, GSC_PLAYER_SET_ANGLES,
-    GSC_PLAYER_ALLOW_STAND, GSC_PLAYER_ALLOW_CROUCH, GSC_PLAYER_ALLOW_PRONE
+    GSC_PLAYER_ALLOW_STAND, GSC_PLAYER_ALLOW_CROUCH, GSC_PLAYER_ALLOW_PRONE,
+    GSC_PLAYER_ALLOW_LEAN_LEFT, GSC_PLAYER_ALLOW_LEAN_RIGHT, GSC_PLAYER_SET_VELOCITY,
+    GSC_PLAYER_SET_AUTO_PICKUP, GSC_PLAYER_VIEW_KICK
 };
 enum { GSC_PLAYER_RESULT_VOID=0,GSC_PLAYER_RESULT_INT,GSC_PLAYER_RESULT_STRING,
     GSC_PLAYER_RESULT_FLOAT };
@@ -2212,7 +2233,8 @@ typedef struct {
     char weapon[128];
     int32_t value;
     float number; /* Explicit numeric lane; zero for unrelated methods. */
-    uint32_t angles_bits[3]; /* setPlayerAngles only; canonical zero otherwise. */
+    /* One vector, selected by kind. All other methods carry zeroes. */
+    union {uint32_t angles_bits[3],velocity_bits[3],source_bits[3];};
 } GscPlayerNativeRequest;
 typedef struct { int kind;int32_t value;char text[128];float number; } GscPlayerNativeResult;
 /* Inputs/results are owned copies, never native engine pointers. Check the
@@ -2342,6 +2364,10 @@ int gsc_runtime_training_appearance(GscRuntime*,const GscEntityRef*,int,GscTrain
 #define COD1_ROTATE_ROLL 514
 #define COD1_LAUNCH 515
 #define COD1_ROTATE_TO 516
+#define COD1_ROTATE_PITCH 520
+#define COD1_MOVE_X 521
+#define COD1_MOVE_Y 522
+#define COD1_MOVE_Z 523
 int gsc_program_select_map_actor_goal(GscProgram*);
 int gsc_program_select_entity_goal(GscProgram *);
 typedef struct {GscEntityRef entity;union {GscNodeRef node;GscEntityRef target;};int now_ms;int positional;float position[3];} GscActorGoalRequest;
@@ -2363,11 +2389,12 @@ int gsc_runtime_select_node_queries(GscRuntime *,const GscNodeQueryHost *);
  * A successful service operation publishes actual backend state; no input
  * pointer may be retained or mutated. current() fences session retirement. */
 typedef struct {uint64_t epoch,owner;uint32_t index,generation;} GscHudElemRef;
-enum {GSC_HUDELEM_CAPACITY=8};
+enum {GSC_HUDELEM_CAPACITY=256};
 enum {GSC_HUDELEM_CREATE=1,GSC_HUDELEM_WRITE,GSC_HUDELEM_READ,
-      GSC_HUDELEM_SET_CLOCK,GSC_HUDELEM_DESTROY,GSC_HUDELEM_SET_SHADER,GSC_HUDELEM_SET_TEXT,GSC_HUDELEM_FADE};
-enum {GSC_HUDELEM_FIELD_X=1,GSC_HUDELEM_FIELD_Y,GSC_HUDELEM_FIELD_ALIGN_X,GSC_HUDELEM_FIELD_ALIGN_Y,GSC_HUDELEM_FIELD_ALPHA,GSC_HUDELEM_FIELD_FONT_SCALE,GSC_HUDELEM_FIELD_SORT};
-enum {GSC_HUDELEM_VALUE_NUMBER=1,GSC_HUDELEM_VALUE_STRING};
+      GSC_HUDELEM_SET_CLOCK,GSC_HUDELEM_DESTROY,GSC_HUDELEM_SET_SHADER,GSC_HUDELEM_SET_TEXT,GSC_HUDELEM_FADE,
+      GSC_HUDELEM_TIMER,GSC_HUDELEM_TIMER_UP,GSC_HUDELEM_TENTHS,GSC_HUDELEM_TENTHS_UP,GSC_HUDELEM_MOVE};
+enum {GSC_HUDELEM_FIELD_X=1,GSC_HUDELEM_FIELD_Y,GSC_HUDELEM_FIELD_ALIGN_X,GSC_HUDELEM_FIELD_ALIGN_Y,GSC_HUDELEM_FIELD_ALPHA,GSC_HUDELEM_FIELD_FONT_SCALE,GSC_HUDELEM_FIELD_SORT,GSC_HUDELEM_FIELD_LABEL};
+enum {GSC_HUDELEM_VALUE_NUMBER=1,GSC_HUDELEM_VALUE_STRING,GSC_HUDELEM_VALUE_LOCALIZED};
 enum {GSC_HUDELEM_RESULT_VOID=0,GSC_HUDELEM_RESULT_REF,GSC_HUDELEM_RESULT_NUMBER,GSC_HUDELEM_RESULT_STRING};
 typedef struct {
     uint64_t owner,operation_id;
@@ -2615,7 +2642,8 @@ int gsc_program_select_r216_items(GscProgram *);
 /* Explicit nonblocking yaw motion with finite typed ramp times in seconds. */
 typedef struct {
     GscEntityRef entity;
-    float yaw,seconds,accel,decel;
+    union {float yaw,distance;};
+    float seconds,accel,decel;
     int method,operandsValid;
     float velocity[3];
     int64_t now_ms;

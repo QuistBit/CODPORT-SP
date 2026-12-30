@@ -1,0 +1,2133 @@
+{
+  "status": "passed",
+  "markdown_links_checked": 531,
+  "python_sources_compiled": 2,
+  "production_unchanged": true,
+  "branch": "optimization/native-game-runtime",
+  "links": [
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/AUTOMATION.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/STATE.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "NATIVE_ACTOR_RUNTIME.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "ACTOR_ARCHITECTURE_AUDIT.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "GSC_VM_ARCHITECTURE.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "evidence/native-actor-runtime/stage-5/profile/README.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "evidence/native-actor-runtime/stage-6/cost/normal-input/README.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0003/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/STATE.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0004/provider-components.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0005/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0006/face-components.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0007/storage-components.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0009/graph-probe.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0009/engine-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0010/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0010/resource-dependency-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0010/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0011/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0011/face-resource-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0011/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0012/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0012/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0012/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0012/graph-smoke.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0013/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0013/setanim-transaction-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0013/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0014/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0014/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0014/attribution-reading.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0002/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0002/candidate.patch"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0003/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0003/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0003/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0003/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0008/original-resources.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0004/provider-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0014/next-other-attribution.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/TASKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/TASKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "evidence/native-actor-runtime/typed-faceframe/README.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/TASKS.md"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/evidence/iteration-0003/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "target": "native-game-runtime/HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "AUTOMATION.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0014/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0014/profile-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0014/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0014/attribution-reading.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0005/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0012/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0012/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0014/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0014/next-other-attribution.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0014/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0014/profile-protocol.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0013/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0013/counter-formulas.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0013/superseded-fixture.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0011/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0011/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0011/face-resource-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0010/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0010/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0010/resource-dependency-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0009/graph-probe.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0009/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0009/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0008/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0008/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0008/original-resources.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0002/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0003/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0012/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\STATE.md",
+      "target": "evidence/iteration-0008/original-resources.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "AUTOMATION.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "STATE.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0001/lock-check.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0001/components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0001/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0009/graph-probe.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0009/engine-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0009/headless-probe-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0002/components-control-verified.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0002/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0002/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0003/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0003/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0012/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0012/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0013/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0013/setanim-transaction-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0014/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0014/attribution-reading.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0014/next-other-attribution.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "../NATIVE_ACTOR_RUNTIME.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "../evidence/native-actor-runtime/stage-6/ownership/README.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "../evidence/native-actor-runtime/typed-faceframe/README.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "../GSC_VM_ARCHITECTURE.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "../ACTOR_ARCHITECTURE_AUDIT.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0002/historical-regressions.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0003/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0002/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0010/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0010/resource-regression-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\TASKS.md",
+      "target": "evidence/iteration-0014/next-other-attribution.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "AUTOMATION.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0001/components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0001/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0001/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0001/lock-check.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "../evidence/native-actor-runtime/stage-5/profile/README.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "../evidence/native-actor-runtime/stage-6/cost/normal-input/README.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/components-control-verified.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "../../../src/game/cod1_gsc/actor-float-session.inc#L64"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "../../../src/game/cod1_gsc/actor-float-vm.inc#L94"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/historical-regressions.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "../evidence/native-actor-runtime/typed-faceframe/README.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "HANDOFF.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/components-control-verified.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/candidate.patch"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0002/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "../evidence/native-actor-runtime/stage-6/cost/normal-input/README.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/components-control.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/candidate.patch"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0003/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0004/provider-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0004/provider-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0004/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0004/existing-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0004/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0004/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0004/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0004/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/candidate.patch"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/fast-path-proof.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/components-control.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/counts-control.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/counts-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0005/restored-state.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0006/face-owner-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0006/face-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0006/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0006/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0006/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0006/protocol-failure-check.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0006/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0007/controller-storage-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0007/storage-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0007/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0007/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0007/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0007/protocol-failure-check.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0007/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0008/resource-storage-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0008/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0008/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0008/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0008/geometry-drift-report.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0008/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0008/original-resources.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0008/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0009/headless-probe-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0009/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0009/graph-probe.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0009/engine-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0009/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0009/next-regression-integration.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/resource-regression-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/without-assets.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/optimized-python.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/resource-dependency-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/next-face-resource-replay.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0010/next-face-resource-replay.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/existing-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/face-resource-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0011/next-candidate.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/control-pin.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/composition-candidate-review.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/graph-smoke.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/next-setanim.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0012/next-setanim.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/setanim-transaction-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/superseded-fixture.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/setanim-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/counter-formulas.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/next-setanim-profile.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0013/next-setanim-profile.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/profile-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/profile-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/profile-protocol.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/attribution-reading.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "target": "evidence/iteration-0014/next-other-attribution.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0001/components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0001/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0001/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0001/lock-check.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/candidate.patch"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/components-control-verified.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/historical-regressions.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0002/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/candidate.patch"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/components-control.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0003/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0004/provider-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0004/existing-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0004/provider-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0004/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0004/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0004/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0004/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0004/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/candidate.patch"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/components-control.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/counts-control.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/counts-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0005/restored-state.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/face-owner-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/face-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/existing-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/protocol-failure-check.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0006/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0007/controller-storage-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0007/storage-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0007/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0007/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0007/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0007/protocol-failure-check.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0007/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0007/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/resource-storage-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/geometry-drift-report.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/geometry-drift-driver.py"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/original-resources.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0008/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0009/graph-probe.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0009/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0009/engine-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0009/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0009/headless-probe-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0010/resource-regression-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0010/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0010/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0010/resource-dependency-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0010/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0010/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0010/next-face-resource-replay.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/face-resource-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/existing-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/calibration.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/REPRODUCE.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0011/next-candidate.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/control-pin.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/graph-smoke.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0012/next-setanim.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/setanim-transaction-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/superseded-fixture.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/counter-formulas.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/benchmark-protocol.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/asset-helper-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0013/next-setanim-profile.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/profile-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/pilot.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/attribution-reading.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/profile-protocol.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "target": "evidence/iteration-0014/next-other-attribution.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "STATE.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "AUTOMATION.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0014/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0014/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0014/attribution-reading.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0014/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0014/profile-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0014/next-other-attribution.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0013/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0013/setanim-transaction-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0013/superseded-fixture.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0013/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0013/counter-formulas.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0013/next-setanim-profile.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0012/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0012/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0012/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0012/graph-smoke.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0012/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0012/next-setanim.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0011/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0011/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0011/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0011/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0011/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0011/face-resource-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0011/next-candidate.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0012/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0010/validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0010/components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0010/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0010/resource-dependency-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0010/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0010/resource-regression-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0010/next-face-resource-replay.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "TASKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0004/provider-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0004/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0004/provider-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0004/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "EXPERIMENTS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0004/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0005/decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0005/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0005/restored-state.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0006/face-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0006/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0006/baseline.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0006/face-owner-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0006/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0007/storage-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0007/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0007/controller-storage-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0007/counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0007/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0008/resource-components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0008/standalone-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0008/resource-storage-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0008/geometry-drift-report.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0008/original-resources.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0009/graph-probe.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0009/engine-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0009/protocol-checks.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0009/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0009/graph-probe.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0005/fast-path-proof.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "../../../src/qcommon/common.c#L2215"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "../../../src/server/sv_cod1_dobj.inc"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "../../../src/game/gsc_host/g_cod1_campaign_owner47.h#L38"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "../../../src/game/gsc_host/g_cod1_gsc_test.c#L2110"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "../../../src/game/gsc_host/g_cod1_gsc_test.c#L2094"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "../../../src/game/gsc_host/g_cod1_gsc_test.c#L855"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0009/headless-probe-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0008/original-resources.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0001/components.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0001/component-logs.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0001/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "BENCHMARKS.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0002/components-control-verified.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0002/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0002/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0002/historical-regressions.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "../../../src/game/cod1_gsc/actor-float-session.inc#L64"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "../../../src/game/cod1_gsc/actor-float-vm.inc#L94"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0002/candidate.patch"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0002/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0002/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0003/components-control.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0003/components-candidate.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0003/asan.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0003/paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0003/query-counts.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0003/input-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "evidence/iteration-0003/build-manifest.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "target": "AUTOMATION.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "decision.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "validation-summary.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "attribution-reading.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "paired.json"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc#L189"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc#L424"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc#L259"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc#L438"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_xanim.inc#L115"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_named_notify.inc#L30"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_xanim.inc#L282"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc#L525"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc#L531"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_locomotion_resources.inc#L335"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\next-other-attribution.md",
+      "target": "../../../../../src/game/gsc_host/g_cod1_actor_generic_host.inc#L546"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\profile-boundaries.md",
+      "target": "../iteration-0013/next-setanim-profile.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\profile-boundaries.md",
+      "target": "../iteration-0013/setanim-transaction-boundaries.md"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\profile-boundaries.md",
+      "target": "../../../../../tools/tests/actor_setanim_profile.h"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\profile-boundaries.md",
+      "target": "../../../../../tools/tests/actor_setanim_transaction_test.c"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\profile-boundaries.md",
+      "target": "../../../../../tools/tests/run_actor_setanim_transaction_test.py"
+    },
+    {
+      "document": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0014\\profile-boundaries.md",
+      "target": "../../../../../tools/tests/profile_actor_setanim_transaction.py"
+    }
+  ]
+}

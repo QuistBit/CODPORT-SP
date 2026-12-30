@@ -17,7 +17,7 @@ cp "$q/cod1_actor_ancestor_knob14.h" "$tmp/ancestor.new"
  sed -n '/^static void C1AGT37_ActivePaths(/,/^#endif/{ /^#endif/d; p; }' "$active"
  sed -n '/^static C1ATL14_NOINLINE int C1ATL14_ClearGoalInner(/,/^static int C1ATL14_ClearGoal(/{ /^static int C1ATL14_ClearGoal(/d; s/^static C1ATL14_NOINLINE int/static int/; p; }' "$clock"
 } > "$tmp/deps.inc"
-sed -n '/^\/\* The sibling clears cannot change active-path membership/,/^\/\* Only a canonical, already-cleared inactive node/{ /^\/\* Only a canonical, already-cleared inactive node/d; p; }' "$tree" > "$tmp/helper.inc"
+sed -n '/^\/\* The sibling clears cannot change active-path membership/,/^#endif/{ /^#endif/d; p; }' src/qcommon/cod1_actor_sibling_paths49.h > "$tmp/helper.inc"
 sed -n '/^static int C1AGT14_ValidScalar(/,/^\/\* Exact per-thread topology proof/{ /^\/\* Exact per-thread topology proof/d; p; }' "$tree" > "$tmp/valid.inc"
 sed -n '/^static C1ATL14_NOINLINE int C1ATL14_SetGoalInner(/,/^static C1ATL14_NOINLINE int C1ATL14_AdvanceWeightInner(/{ /^static C1ATL14_NOINLINE int C1ATL14_AdvanceWeightInner(/d; p; }' "$clock" > "$tmp/goal.inc"
 test "$(git hash-object "$tmp/knob.old")" = f52b471553f4843f2e07fd658ab4639656171f7a
@@ -28,7 +28,7 @@ test "$(git hash-object "$tmp/deps.inc")" = 50ff7cd26b964c37ddf3ad7b6e6917a7b3fc
 test "$(git hash-object "$tmp/helper.inc")" = 11f7a8ff5c920713c269a578e4866a8913b62789
 test "$(git hash-object "$tmp/valid.inc")" = a3d21be8eb923970403fd6ea4ac924c7e54578ab
 test "$(git hash-object "$tmp/goal.inc")" = be4294a25441d703d052db237d64a023907c724e
-touch "$tmp/cod1_actor_generic_tree14.h" "$tmp/cod1_actor_knob_all14.h"
+touch "$tmp/cod1_actor_generic_tree14.h" "$tmp/cod1_actor_knob_all14.h" "$tmp/cod1_actor_sibling_paths49.h"
 cp tools/tests/opt_r49c_disposable_knob_test.c "$tmp/test.c"
 cc -std=c11 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation -frounding-math "$tmp/test.c" -lm -o "$tmp/test"
 "$tmp/test"

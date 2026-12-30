@@ -1,0 +1,392 @@
+{
+  "fixed_engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "prior_engine": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "matching_E0290_spans": 10,
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "compiler_fixture": "8341a9b2f10beff55965fa1091a6a28635ba813f8b016c2e85c071631a4d465b",
+  "cases": [
+    {
+      "developer": 0,
+      "event": "damage",
+      "outputs": [
+        [
+          "amount",
+          31,
+          7
+        ],
+        [
+          "attacker",
+          39,
+          10
+        ]
+      ],
+      "restored": [
+        "object",
+        48
+      ],
+      "locals": {
+        "amount": 48,
+        "attacker": "object"
+      },
+      "dispatch": [
+        7,
+        10,
+        13,
+        14
+      ]
+    },
+    {
+      "developer": 0,
+      "event": "damage",
+      "outputs": [
+        [
+          "attacker",
+          31,
+          7
+        ],
+        [
+          "amount",
+          41,
+          10
+        ]
+      ],
+      "restored": [
+        "object",
+        48
+      ],
+      "locals": {
+        "attacker": 48,
+        "amount": "object"
+      },
+      "dispatch": [
+        7,
+        10,
+        13,
+        14
+      ]
+    },
+    {
+      "developer": 0,
+      "event": "death",
+      "outputs": [
+        [
+          "source",
+          30,
+          7
+        ]
+      ],
+      "restored": [
+        "object"
+      ],
+      "locals": {
+        "source": "object"
+      },
+      "dispatch": [
+        7,
+        10,
+        11
+      ]
+    },
+    {
+      "developer": 0,
+      "event": "pain",
+      "outputs": [],
+      "restored": [],
+      "locals": {},
+      "dispatch": [
+        7,
+        8
+      ]
+    },
+    {
+      "developer": 0,
+      "event": "damage",
+      "outputs": [
+        [
+          "first",
+          31,
+          7
+        ]
+      ],
+      "restored": [
+        "object",
+        48
+      ],
+      "locals": {
+        "first": 48
+      },
+      "dispatch": [
+        7,
+        10,
+        11
+      ]
+    },
+    {
+      "developer": 0,
+      "event": "damage",
+      "outputs": [
+        [
+          "first",
+          31,
+          7
+        ],
+        [
+          "second",
+          38,
+          10
+        ],
+        [
+          "extra",
+          46,
+          13
+        ]
+      ],
+      "restored": [
+        "object",
+        48
+      ],
+      "locals": {
+        "first": 48,
+        "second": "object",
+        "extra": null
+      },
+      "dispatch": [
+        7,
+        10,
+        13,
+        16,
+        17
+      ]
+    },
+    {
+      "developer": 0,
+      "event": "multi",
+      "outputs": [
+        [
+          "zz",
+          30,
+          7
+        ],
+        [
+          "aa",
+          34,
+          10
+        ],
+        [
+          "bb",
+          38,
+          13
+        ]
+      ],
+      "restored": [
+        33,
+        22,
+        11
+      ],
+      "locals": {
+        "zz": 11,
+        "aa": 22,
+        "bb": 33
+      },
+      "dispatch": [
+        7,
+        10,
+        13,
+        16,
+        17
+      ]
+    },
+    {
+      "developer": 1,
+      "event": "damage",
+      "outputs": [
+        [
+          "amount",
+          31,
+          7
+        ],
+        [
+          "attacker",
+          39,
+          10
+        ]
+      ],
+      "restored": [
+        "object",
+        48
+      ],
+      "locals": {
+        "amount": 48,
+        "attacker": "object"
+      },
+      "dispatch": [
+        7,
+        10,
+        13,
+        14
+      ]
+    },
+    {
+      "developer": 1,
+      "event": "damage",
+      "outputs": [
+        [
+          "attacker",
+          31,
+          7
+        ],
+        [
+          "amount",
+          41,
+          10
+        ]
+      ],
+      "restored": [
+        "object",
+        48
+      ],
+      "locals": {
+        "attacker": 48,
+        "amount": "object"
+      },
+      "dispatch": [
+        7,
+        10,
+        13,
+        14
+      ]
+    },
+    {
+      "developer": 1,
+      "event": "death",
+      "outputs": [
+        [
+          "source",
+          30,
+          7
+        ]
+      ],
+      "restored": [
+        "object"
+      ],
+      "locals": {
+        "source": "object"
+      },
+      "dispatch": [
+        7,
+        10,
+        11
+      ]
+    },
+    {
+      "developer": 1,
+      "event": "pain",
+      "outputs": [],
+      "restored": [],
+      "locals": {},
+      "dispatch": [
+        7,
+        8
+      ]
+    },
+    {
+      "developer": 1,
+      "event": "damage",
+      "outputs": [
+        [
+          "first",
+          31,
+          7
+        ]
+      ],
+      "restored": [
+        "object",
+        48
+      ],
+      "locals": {
+        "first": 48
+      },
+      "dispatch": [
+        7,
+        10,
+        11
+      ]
+    },
+    {
+      "developer": 1,
+      "event": "damage",
+      "outputs": [
+        [
+          "first",
+          31,
+          7
+        ],
+        [
+          "second",
+          38,
+          10
+        ],
+        [
+          "extra",
+          46,
+          13
+        ]
+      ],
+      "restored": [
+        "object",
+        48
+      ],
+      "locals": {
+        "first": 48,
+        "second": "object",
+        "extra": null
+      },
+      "dispatch": [
+        7,
+        10,
+        13,
+        16,
+        17
+      ]
+    },
+    {
+      "developer": 1,
+      "event": "multi",
+      "outputs": [
+        [
+          "zz",
+          30,
+          7
+        ],
+        [
+          "aa",
+          34,
+          10
+        ],
+        [
+          "bb",
+          38,
+          13
+        ]
+      ],
+      "restored": [
+        33,
+        22,
+        11
+      ],
+      "locals": {
+        "zz": 11,
+        "aa": 22,
+        "bb": 33
+      },
+      "dispatch": [
+        7,
+        10,
+        13,
+        16,
+        17
+      ]
+    }
+  ],
+  "scope": "Original parser, compiler, class-0 lookup/create, API21 and 17 pushes, VM output opcodes. Synthetic source, class root and frame. Push cells supplied as restored stack. No live subscription, archive, or retirement."
+}

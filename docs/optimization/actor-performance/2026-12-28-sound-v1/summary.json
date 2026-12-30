@@ -1,0 +1,1483 @@
+{
+  "baseline_profiles": {
+    "burnville34": {
+      "active_slices": [
+        "tick",
+        "wall_ms",
+        "resolve",
+        "resolve_ms",
+        "list",
+        "read",
+        "wav",
+        "alias_adjacent_repeat",
+        "parser_cached_absent",
+        "parser_indexed",
+        "parser_full",
+        "zip_replay",
+        "zip_start_deflate"
+      ],
+      "active_ticks": 354,
+      "counters": {
+        "GscSoundExists": {
+          "calls": 2038,
+          "sum_ms": 267.9783
+        },
+        "GscSoundList": {
+          "calls": 476,
+          "sum_ms": 169.8479
+        },
+        "GscSoundRead": {
+          "calls": 2856,
+          "sum_ms": 602.3763
+        },
+        "GscSoundResolve": {
+          "calls": 476,
+          "sum_ms": 1130.8971000000001
+        },
+        "snd_cache_absent": {
+          "calls": 2250,
+          "repeated": 0,
+          "units": 2250
+        },
+        "snd_cache_reparse": {
+          "calls": 606,
+          "repeated": 0,
+          "units": 606
+        },
+        "snd_csv_bytes": {
+          "calls": 2856,
+          "repeated": 0,
+          "units": 290912160
+        },
+        "snd_csv_count": {
+          "calls": 476,
+          "repeated": 0,
+          "units": 2856
+        },
+        "snd_indexed": {
+          "calls": 606,
+          "repeated": 0,
+          "units": 606
+        },
+        "snd_same_alias": {
+          "calls": 476,
+          "repeated": 86,
+          "units": 0
+        },
+        "snd_valid_variants": {
+          "calls": 476,
+          "repeated": 0,
+          "units": 2038
+        },
+        "snd_verified_image_bytes": {
+          "calls": 2856,
+          "repeated": 0,
+          "units": 290912160
+        },
+        "vfs_zip_replay": {
+          "calls": 2856,
+          "repeated": 0,
+          "units": 2856
+        }
+      },
+      "first": 5100,
+      "largest_resolver_totals": [
+        [
+          61400,
+          77.182,
+          1,
+          24.1086,
+          1,
+          6,
+          4,
+          0,
+          5,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          28050,
+          78.759,
+          1,
+          15.8932,
+          1,
+          6,
+          4,
+          0,
+          5,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          26600,
+          75.0154,
+          4,
+          11.0966,
+          4,
+          24,
+          16,
+          3,
+          20,
+          4,
+          0,
+          24,
+          0
+        ]
+      ],
+      "last": 65950,
+      "n": 1218,
+      "report_sha": "fe777f21ee45d6661caa1fe7f2ec6a3d8ce62f8cf5866703bf2d5c5e13ba0336",
+      "series_sha256": "f86fb4e10421c14c1df10d61d434aa2c8b550079ff74ed07eb6c8cd79327ae4c",
+      "ticks_6x_csv": 354,
+      "ticks_per_list_count": {
+        "0": 864,
+        "1": 253,
+        "2": 81,
+        "3": 19,
+        "4": 1
+      }
+    },
+    "m389": {
+      "active_slices": [
+        "tick",
+        "wall_ms",
+        "resolve",
+        "resolve_ms",
+        "list",
+        "read",
+        "wav",
+        "alias_adjacent_repeat",
+        "parser_cached_absent",
+        "parser_indexed",
+        "parser_full",
+        "zip_replay",
+        "zip_start_deflate"
+      ],
+      "active_ticks": 7,
+      "counters": {
+        "GscSoundExists": {
+          "calls": 631,
+          "sum_ms": 102.9869
+        },
+        "GscSoundList": {
+          "calls": 127,
+          "sum_ms": 40.993300000000005
+        },
+        "GscSoundRead": {
+          "calls": 762,
+          "sum_ms": 162.45940000000002
+        },
+        "GscSoundResolve": {
+          "calls": 127,
+          "sum_ms": 330.2935
+        },
+        "snd_cache_absent": {
+          "calls": 525,
+          "repeated": 0,
+          "units": 525
+        },
+        "snd_cache_reparse": {
+          "calls": 237,
+          "repeated": 0,
+          "units": 237
+        },
+        "snd_csv_bytes": {
+          "calls": 762,
+          "repeated": 0,
+          "units": 77617320
+        },
+        "snd_csv_count": {
+          "calls": 127,
+          "repeated": 0,
+          "units": 762
+        },
+        "snd_indexed": {
+          "calls": 237,
+          "repeated": 0,
+          "units": 237
+        },
+        "snd_same_alias": {
+          "calls": 127,
+          "repeated": 52,
+          "units": 0
+        },
+        "snd_valid_variants": {
+          "calls": 127,
+          "repeated": 0,
+          "units": 631
+        },
+        "snd_verified_image_bytes": {
+          "calls": 762,
+          "repeated": 0,
+          "units": 77617320
+        },
+        "vfs_zip_replay": {
+          "calls": 762,
+          "repeated": 0,
+          "units": 762
+        }
+      },
+      "first": 2100,
+      "largest_resolver_totals": [
+        [
+          4100,
+          1102.0388,
+          38,
+          121.5179,
+          38,
+          228,
+          231,
+          0,
+          125,
+          103,
+          0,
+          228,
+          0
+        ],
+        [
+          2600,
+          385.9952,
+          32,
+          97.0347,
+          32,
+          192,
+          254,
+          0,
+          125,
+          67,
+          0,
+          192,
+          0
+        ],
+        [
+          4750,
+          74.8738,
+          19,
+          37.9344,
+          19,
+          114,
+          57,
+          18,
+          95,
+          19,
+          0,
+          114,
+          0
+        ]
+      ],
+      "last": 6500,
+      "n": 89,
+      "report_sha": "3e87ebdcfc73334d2d2f724b0fe5b04f5a51a1b2cb3ace112421e2db5be2ac36",
+      "series_sha256": "97f32dfe2c24673710eeb6dae85d277ff7f6bab3236d8542e4662ab069963f9a",
+      "ticks_6x_csv": 7,
+      "ticks_per_list_count": {
+        "0": 82,
+        "19": 2,
+        "32": 1,
+        "38": 1,
+        "6": 2,
+        "7": 1
+      }
+    },
+    "pf18": {
+      "active_slices": [
+        "tick",
+        "wall_ms",
+        "resolve",
+        "resolve_ms",
+        "list",
+        "read",
+        "wav",
+        "alias_adjacent_repeat",
+        "parser_cached_absent",
+        "parser_indexed",
+        "parser_full",
+        "zip_replay",
+        "zip_start_deflate"
+      ],
+      "active_ticks": 579,
+      "counters": {
+        "GscSoundExists": {
+          "calls": 2562,
+          "sum_ms": 401.8847
+        },
+        "GscSoundList": {
+          "calls": 732,
+          "sum_ms": 266.6477
+        },
+        "GscSoundRead": {
+          "calls": 4392,
+          "sum_ms": 1084.8499000000002
+        },
+        "GscSoundResolve": {
+          "calls": 724,
+          "sum_ms": 1888.7583000000002
+        },
+        "snd_cache_absent": {
+          "calls": 3540,
+          "repeated": 0,
+          "units": 3540
+        },
+        "snd_cache_reparse": {
+          "calls": 804,
+          "repeated": 0,
+          "units": 804
+        },
+        "snd_csv_bytes": {
+          "calls": 4392,
+          "repeated": 0,
+          "units": 447369120
+        },
+        "snd_csv_count": {
+          "calls": 732,
+          "repeated": 0,
+          "units": 4392
+        },
+        "snd_fullscan": {
+          "calls": 48,
+          "repeated": 0,
+          "units": 48
+        },
+        "snd_indexed": {
+          "calls": 804,
+          "repeated": 0,
+          "units": 804
+        },
+        "snd_same_alias": {
+          "calls": 724,
+          "repeated": 98,
+          "units": 0
+        },
+        "snd_valid_variants": {
+          "calls": 724,
+          "repeated": 0,
+          "units": 2554
+        },
+        "snd_verified_image_bytes": {
+          "calls": 4344,
+          "repeated": 0,
+          "units": 442479840
+        },
+        "vfs_zip_replay": {
+          "calls": 4398,
+          "repeated": 0,
+          "units": 4398
+        }
+      },
+      "first": 174400,
+      "largest_resolver_totals": [
+        [
+          235900,
+          62.12,
+          1,
+          29.3394,
+          1,
+          6,
+          4,
+          0,
+          5,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          230650,
+          169.5974,
+          1,
+          16.3308,
+          1,
+          6,
+          4,
+          0,
+          5,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          240950,
+          74.0066,
+          2,
+          16.0618,
+          2,
+          12,
+          8,
+          1,
+          10,
+          2,
+          0,
+          12,
+          0
+        ]
+      ],
+      "last": 295350,
+      "n": 2420,
+      "report_sha": "af1ec2a3ccda75c907be37d7c7148e0158246751a9ecd89a185a011f83c9fed6",
+      "series_sha256": "c2444dc400621b9753bc2d50113ce88282ed4b112be8f64e410ee590a8ffc3ba",
+      "ticks_6x_csv": 579,
+      "ticks_per_list_count": {
+        "0": 1841,
+        "1": 459,
+        "2": 94,
+        "3": 20,
+        "4": 5,
+        "5": 1
+      }
+    }
+  },
+  "burnville": {
+    "groups": {
+      "footstep held": {
+        "accepted_tables": 1,
+        "accepted_wavs": 1,
+        "cold": 0,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "inflate_calls": 0,
+        "legacy_csv": 6,
+        "legacy_wav": 4,
+        "ready": 1,
+        "requests": 1
+      },
+      "voice profile": {
+        "accepted_tables": 45,
+        "accepted_wavs": 11,
+        "cold": 0,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "held": 34,
+        "inflate_calls": 0,
+        "legacy_csv": 150,
+        "legacy_wav": 20,
+        "ready": 11,
+        "requests": 45
+      },
+      "voice start": {
+        "accepted_tables": 51,
+        "accepted_wavs": 51,
+        "cold": 1,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "inflate_calls": 6,
+        "legacy_csv": 306,
+        "legacy_wav": 349,
+        "ready": 51,
+        "requests": 51
+      },
+      "warm duplicate": {
+        "accepted_tables": 15,
+        "accepted_wavs": 15,
+        "cold": 0,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "inflate_calls": 0,
+        "legacy_csv": 90,
+        "legacy_wav": 72,
+        "ready": 15,
+        "requests": 15
+      }
+    },
+    "total": {
+      "accepted_tables": 112,
+      "accepted_wavs": 78,
+      "cold": 1,
+      "fallback_csv": 0,
+      "fallback_wav": 0,
+      "held": 34,
+      "inflate_calls": 6,
+      "legacy_csv": 552,
+      "legacy_wav": 445,
+      "ready": 78,
+      "requests": 112
+    }
+  },
+  "clock": {
+    "hz": 10000000,
+    "loops": 12,
+    "pairs": 48,
+    "rows": [
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          34170600,
+          10750581
+        ],
+        "index": -2,
+        "order": "AB",
+        "qpc": [
+          162802,
+          49101
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          31546722,
+          15898155
+        ],
+        "index": -1,
+        "order": "BA",
+        "qpc": [
+          145375,
+          77277
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          36017180,
+          14131322
+        ],
+        "index": 0,
+        "order": "AB",
+        "qpc": [
+          175130,
+          66281
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          30184580,
+          11428574
+        ],
+        "index": 1,
+        "order": "BA",
+        "qpc": [
+          138216,
+          52275
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          33550386,
+          13931834
+        ],
+        "index": 2,
+        "order": "AB",
+        "qpc": [
+          154507,
+          65073
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          37940874,
+          12512355
+        ],
+        "index": 3,
+        "order": "BA",
+        "qpc": [
+          179516,
+          57459
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          33497219,
+          11938058
+        ],
+        "index": 4,
+        "order": "AB",
+        "qpc": [
+          158925,
+          54991
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          35508574,
+          13560980
+        ],
+        "index": 5,
+        "order": "BA",
+        "qpc": [
+          179883,
+          63690
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          34452038,
+          10972478
+        ],
+        "index": 6,
+        "order": "AB",
+        "qpc": [
+          163514,
+          56423
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          32803846,
+          11236336
+        ],
+        "index": 7,
+        "order": "BA",
+        "qpc": [
+          151614,
+          52784
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          31697875,
+          11443075
+        ],
+        "index": 8,
+        "order": "AB",
+        "qpc": [
+          145959,
+          52595
+        ]
+      },
+      {
+        "cpu_100ns": [
+          0,
+          156250
+        ],
+        "cycles": [
+          31527170,
+          10996424
+        ],
+        "index": 9,
+        "order": "BA",
+        "qpc": [
+          144556,
+          50230
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          32805825,
+          13165742
+        ],
+        "index": 10,
+        "order": "AB",
+        "qpc": [
+          150291,
+          61170
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          30882788,
+          10092578
+        ],
+        "index": 11,
+        "order": "BA",
+        "qpc": [
+          141998,
+          48557
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          32447713,
+          11658379
+        ],
+        "index": 12,
+        "order": "AB",
+        "qpc": [
+          160482,
+          55534
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          28548259,
+          11217223
+        ],
+        "index": 13,
+        "order": "BA",
+        "qpc": [
+          131860,
+          53700
+        ]
+      },
+      {
+        "cpu_100ns": [
+          0,
+          156250
+        ],
+        "cycles": [
+          28146427,
+          10072366
+        ],
+        "index": 14,
+        "order": "AB",
+        "qpc": [
+          129567,
+          46031
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          37031970,
+          13763106
+        ],
+        "index": 15,
+        "order": "BA",
+        "qpc": [
+          170463,
+          74278
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          29801645,
+          10898438
+        ],
+        "index": 16,
+        "order": "AB",
+        "qpc": [
+          136453,
+          50100
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          30991762,
+          11048715
+        ],
+        "index": 17,
+        "order": "BA",
+        "qpc": [
+          142251,
+          50629
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          30037387,
+          11325535
+        ],
+        "index": 18,
+        "order": "AB",
+        "qpc": [
+          137458,
+          51764
+        ]
+      },
+      {
+        "cpu_100ns": [
+          0,
+          156250
+        ],
+        "cycles": [
+          32319845,
+          19205953
+        ],
+        "index": 19,
+        "order": "BA",
+        "qpc": [
+          150294,
+          88805
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          31553316,
+          11387051
+        ],
+        "index": 20,
+        "order": "AB",
+        "qpc": [
+          145439,
+          51973
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          33027501,
+          13046884
+        ],
+        "index": 21,
+        "order": "BA",
+        "qpc": [
+          152325,
+          63483
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          36004875,
+          10578555
+        ],
+        "index": 22,
+        "order": "AB",
+        "qpc": [
+          165729,
+          48302
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          36777559,
+          11008507
+        ],
+        "index": 23,
+        "order": "BA",
+        "qpc": [
+          169196,
+          50372
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          35579316,
+          11982440
+        ],
+        "index": 24,
+        "order": "AB",
+        "qpc": [
+          164200,
+          55976
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          33013881,
+          9909785
+        ],
+        "index": 25,
+        "order": "BA",
+        "qpc": [
+          156431,
+          45545
+        ]
+      },
+      {
+        "cpu_100ns": [
+          0,
+          156250
+        ],
+        "cycles": [
+          28981723,
+          10416197
+        ],
+        "index": 26,
+        "order": "AB",
+        "qpc": [
+          134204,
+          47554
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          32054671,
+          10336226
+        ],
+        "index": 27,
+        "order": "BA",
+        "qpc": [
+          147474,
+          47313
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          36744162,
+          12073612
+        ],
+        "index": 28,
+        "order": "AB",
+        "qpc": [
+          171299,
+          55682
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          37162036,
+          12216419
+        ],
+        "index": 29,
+        "order": "BA",
+        "qpc": [
+          196852,
+          57399
+        ]
+      },
+      {
+        "cpu_100ns": [
+          312500,
+          156250
+        ],
+        "cycles": [
+          45251389,
+          22045359
+        ],
+        "index": 30,
+        "order": "AB",
+        "qpc": [
+          242168,
+          158354
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          40128203,
+          22821778
+        ],
+        "index": 31,
+        "order": "BA",
+        "qpc": [
+          212612,
+          125837
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          29397838,
+          11128025
+        ],
+        "index": 32,
+        "order": "AB",
+        "qpc": [
+          135348,
+          50831
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          30444709,
+          11391883
+        ],
+        "index": 33,
+        "order": "BA",
+        "qpc": [
+          139294,
+          52782
+        ]
+      },
+      {
+        "cpu_100ns": [
+          0,
+          156250
+        ],
+        "cycles": [
+          35992791,
+          13405216
+        ],
+        "index": 34,
+        "order": "AB",
+        "qpc": [
+          167281,
+          61497
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          44418070,
+          12739963
+        ],
+        "index": 35,
+        "order": "BA",
+        "qpc": [
+          258725,
+          85133
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          34733031,
+          11999136
+        ],
+        "index": 36,
+        "order": "AB",
+        "qpc": [
+          159692,
+          55472
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          34294732,
+          13145530
+        ],
+        "index": 37,
+        "order": "BA",
+        "qpc": [
+          156789,
+          60155
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          33798208,
+          17376293
+        ],
+        "index": 38,
+        "order": "AB",
+        "qpc": [
+          155395,
+          79841
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          43869040,
+          13919533
+        ],
+        "index": 39,
+        "order": "BA",
+        "qpc": [
+          201309,
+          63887
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          38365333,
+          14672006
+        ],
+        "index": 40,
+        "order": "AB",
+        "qpc": [
+          176256,
+          67954
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          46011109,
+          15201922
+        ],
+        "index": 41,
+        "order": "BA",
+        "qpc": [
+          218640,
+          69809
+        ]
+      },
+      {
+        "cpu_100ns": [
+          312500,
+          0
+        ],
+        "cycles": [
+          55102954,
+          12936375
+        ],
+        "index": 42,
+        "order": "AB",
+        "qpc": [
+          264372,
+          61699
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          37317803,
+          11264898
+        ],
+        "index": 43,
+        "order": "BA",
+        "qpc": [
+          177839,
+          51572
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          35686092,
+          12608802
+        ],
+        "index": 44,
+        "order": "AB",
+        "qpc": [
+          167906,
+          58635
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          31836944,
+          12118652
+        ],
+        "index": 45,
+        "order": "BA",
+        "qpc": [
+          151384,
+          56045
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          0
+        ],
+        "cycles": [
+          39324325,
+          12382071
+        ],
+        "index": 46,
+        "order": "AB",
+        "qpc": [
+          229798,
+          58444
+        ]
+      },
+      {
+        "cpu_100ns": [
+          156250,
+          156250
+        ],
+        "cycles": [
+          33170526,
+          9790492
+        ],
+        "index": 47,
+        "order": "BA",
+        "qpc": [
+          153979,
+          44813
+        ]
+      }
+    ],
+    "summary": {
+      "cpu_us": {
+        "baseline": {
+          "maximum": 2604.1666666666665,
+          "mean": 1220.703125,
+          "p50": 1302.0833333333333,
+          "p95": 1302.0833333333333,
+          "p99": 2604.1666666666665,
+          "p999": 2604.1666666666665
+        },
+        "candidate": {
+          "maximum": 1302.0833333333333,
+          "mean": 596.7881944444445,
+          "p50": 0.0,
+          "p95": 1302.0833333333333,
+          "p99": 1302.0833333333333,
+          "p999": 1302.0833333333333
+        },
+        "change_pct": -51.11111111111111,
+        "saved_mean": 623.9149305555555
+      },
+      "cycles": {
+        "baseline": {
+          "maximum": 4591912.833333333,
+          "mean": 2917075.5208333335,
+          "p50": 2806191.416666667,
+          "p95": 3770949.0833333335,
+          "p99": 4591912.833333333,
+          "p999": 4591912.833333333
+        },
+        "candidate": {
+          "maximum": 1901814.8333333333,
+          "mean": 1056428.9600694445,
+          "p50": 999232.3333333333,
+          "p95": 1600496.0833333333,
+          "p99": 1901814.8333333333,
+          "p999": 1901814.8333333333
+        },
+        "change_pct": -63.78465512721282,
+        "saved_mean": 1860646.560763889,
+        "speedup_p50": 2.808347291270599
+      },
+      "us": {
+        "baseline": {
+          "maximum": 2203.1,
+          "mean": 1391.4710069444445,
+          "p50": 1315.475,
+          "p95": 2018.0666666666668,
+          "p99": 2203.1,
+          "p999": 2203.1
+        },
+        "candidate": {
+          "maximum": 1319.6166666666668,
+          "mean": 510.1958333333334,
+          "p50": 465.2416666666667,
+          "p95": 740.0416666666666,
+          "p99": 1319.6166666666668,
+          "p999": 1319.6166666666668
+        },
+        "change_pct": -63.33406655351869,
+        "saved_mean": 881.2751736111111,
+        "speedup_p50": 2.8275090006985613
+      }
+    }
+  },
+  "clock_sha256": {
+    "exe": "756b952d7e69610f068d77d99371fabdf9246767bcab130b205dc20ebd0c1348",
+    "source": "1e9e6171635fda5e29e7cd500fde8a88c69afdafd09a5cfb5c3cb0cb83ab66c8"
+  },
+  "corpus_sha256": {
+    "exe": "ba60d037c162f1e607152c9bcb1f07ffc040bac8237040ab0eb502bd6971ac46",
+    "source": "12873c868337b554015e25e5e8b5a633059c09a97e2c0fddd89b1869a91fd8e3"
+  },
+  "differential_sha256": {
+    "burnville": "468cd0a462e36bd79ffcd237bae507f39308cc32401bf6b95ad15236960d0b28",
+    "pathfinder": "2d77c780d5b2f95ec5cd07e9111c30cbf1aeac4b43021daae3c73b1520cc78b5"
+  },
+  "patch_sha256": "d30471f748a4a86b3e99234368163e123aada1c54a84bc57f2f67d97d1635b83",
+  "pathfinder": {
+    "groups": {
+      "footstep held": {
+        "accepted_tables": 5,
+        "accepted_wavs": 5,
+        "cold": 1,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "inflate_calls": 6,
+        "legacy_csv": 30,
+        "legacy_wav": 20,
+        "ready": 5,
+        "requests": 5
+      },
+      "map static": {
+        "accepted_tables": 10,
+        "accepted_wavs": 9,
+        "cold": 0,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "held": 1,
+        "inflate_calls": 0,
+        "legacy_csv": 59,
+        "legacy_wav": 13,
+        "ready": 9,
+        "requests": 10
+      },
+      "voice profile": {
+        "accepted_tables": 78,
+        "accepted_wavs": 28,
+        "cold": 0,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "held": 50,
+        "inflate_calls": 0,
+        "legacy_csv": 393,
+        "legacy_wav": 85,
+        "ready": 28,
+        "requests": 78
+      },
+      "voice start": {
+        "accepted_tables": 23,
+        "accepted_wavs": 23,
+        "cold": 0,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "inflate_calls": 0,
+        "legacy_csv": 138,
+        "legacy_wav": 84,
+        "ready": 23,
+        "requests": 23
+      },
+      "warm duplicate": {
+        "accepted_tables": 30,
+        "accepted_wavs": 29,
+        "cold": 0,
+        "fallback_csv": 0,
+        "fallback_wav": 0,
+        "held": 1,
+        "inflate_calls": 0,
+        "legacy_csv": 179,
+        "legacy_wav": 75,
+        "ready": 29,
+        "requests": 30
+      }
+    },
+    "total": {
+      "accepted_tables": 146,
+      "accepted_wavs": 94,
+      "cold": 1,
+      "fallback_csv": 0,
+      "fallback_wav": 0,
+      "held": 52,
+      "inflate_calls": 6,
+      "legacy_csv": 799,
+      "legacy_wav": 277,
+      "ready": 94,
+      "requests": 146
+    }
+  },
+  "results_sha256": "07dbbb278c8de2dfd4d4bcb3889bf93dfabd3be47225a2da139d8a334ad1effc",
+  "schema": "sound-catalog-v1-replay",
+  "sources_utf8_lf_sha256": {
+    "src/game/gsc_host/g_cod1_script_sound_notify_host.inc": "7dcee1180032b93e2fe0ae85054478a6ae4c6e78651396ae7e06596b71b3000e",
+    "src/game/gsc_host/g_cod1_sound_catalog.inc": "b1d695bc0b60fedaf36bb64a4ddd992bef724682028118a8a541823cf7fdc6bc",
+    "src/qcommon/cod1_sound_catalog.h": "a8f242d13a03b043a0a6b8504ee42aa33cf509cb4b901ff1760918b3ec16af23",
+    "src/qcommon/files.c": "a7dad806c419258a83722e2b54a434e7885a97ac78b497c850e33000de3d8687",
+    "src/qcommon/fs_cod1_sound_catalog.inc": "ae56dadf9a9d71c66b9e1ccc253f1a13ccb5c9c9f44adfe92e0372a78d1c860a",
+    "tools/actor_benchmark/points/audio.json": "41d741e567d77ae21c612531d125dfe90070e3fdc84ea6514dc4577db613201c",
+    "tools/source-revisions/campaign/src/game/bg_cod1_script_sound.h": "e1ae42ae6c382df8894b34334276db5b366285a70ed567fe941292ace5220446",
+    "tools/source-revisions/campaign/src/game/g_main.c": "a60d120cd1a50e3f75902941e424a0a3927a6b88fc9e62588fa13f5b15c377c8",
+    "tools/source-revisions/campaign/src/game/g_syscalls.c": "fc2c590b2a0939295e8e06cd33c4da3319224dfbc89b01413de9f85167075586",
+    "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_gsc_test.c": "5a2699ee9091821cf1fc863a42d6841c14f0d0eee1426baf9b3df1d849642dfc",
+    "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_loop_sound_host.inc": "7a1c3bc331c3599eb98bb1688024f87a9a1113f3fc0f80fa3ff58c3bb3a6fc46",
+    "tools/source-revisions/campaign/src/server/sv_game.c": "3f975eccdf61a9a65e0efd61ca56fb1d5d7b12197e4e1f2531407b6839b9d872",
+    "tools/tests/run_opt_sound_catalog_test.py": "30b860606a1c85beca29cf43bafdf31f8cecda575f54004458781271f177e40e"
+  },
+  "tool_sha256": "8ab5472900aa083671693b6c9a5eea957050150bd8dd7b3fb160136b089ce0a0",
+  "tree": "38175ac2654da25a8307b9e048b41e40b33c4ed4"
+}

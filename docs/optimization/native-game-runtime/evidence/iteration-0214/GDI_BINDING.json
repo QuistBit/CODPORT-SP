@@ -1,0 +1,37 @@
+{
+  "method": "Captured IAT equals current named x86 export, direct export RVA or GetProcAddress; no raw export invocation",
+  "bindings": [
+    {
+      "IAT": "0x533030",
+      "name": "DeleteDC",
+      "DLL": "gdi32.dll",
+      "captured_address": "0x76d34770"
+    },
+    {
+      "IAT": "0x5332d0",
+      "name": "GetDC",
+      "DLL": "user32.dll",
+      "captured_address": "0x75d68830"
+    },
+    {
+      "IAT": "0x533020",
+      "name": "DescribePixelFormat",
+      "DLL": "gdi32.dll",
+      "captured_address": "0x76d37400"
+    },
+    {
+      "IAT": "0x533028",
+      "name": "ChoosePixelFormat",
+      "DLL": "gdi32.dll",
+      "captured_address": "0x76d357d0"
+    },
+    {
+      "IAT": "0x533040",
+      "name": "SetPixelFormat",
+      "DLL": "gdi32.dll",
+      "captured_address": "0x76d35a90"
+    }
+  ],
+  "result": "MATCH 3 gdi32.dll ChoosePixelFormat\nMATCH 0 gdi32.dll DeleteDC\nMATCH 2 gdi32.dll DescribePixelFormat\nMATCH 4 gdi32.dll SetPixelFormat\nMATCH 1 user32.dll GetDC\n",
+  "cleanup": "Native GL fallback calls DeleteDC(GetDC(window)), not ReleaseDC; actual OS cleanup correctness is unaccepted"
+}

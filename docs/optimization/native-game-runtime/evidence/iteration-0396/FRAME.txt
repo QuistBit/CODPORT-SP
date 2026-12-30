@@ -1,0 +1,38 @@
+backend=0 control=0 modes=5 lerp=2 suspended=1 failure=0 settled=1
+backend=0 control=1 modes=5 lerp=1 suspended=1 failure=0 settled=1
+expected_refusal=invalid animMode
+backend=0 control=2 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=0 control=3 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=0 control=4 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=0 control=5 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=0 control=6 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=0 control=7 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=0 control=8 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=0 control=9 modes=2 lerp=0 suspended=0 failure=1 settled=0
+backend=1 control=0 modes=5 lerp=2 suspended=1 failure=0 settled=1
+backend=1 control=1 modes=5 lerp=1 suspended=1 failure=0 settled=1
+expected_refusal=invalid animMode
+backend=1 control=2 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=1 control=3 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=1 control=4 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=1 control=5 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=1 control=6 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=1 control=7 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=1 control=8 modes=2 lerp=0 suspended=0 failure=1 settled=0
+expected_refusal=actor animation host refused
+backend=1 control=9 modes=2 lerp=0 suspended=0 failure=1 settled=0
+x86_request_bytes=992
+PASS R232 map animMode, LerpPosition, reserve and owner fences

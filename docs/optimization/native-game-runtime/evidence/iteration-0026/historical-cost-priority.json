@@ -1,0 +1,191 @@
+{
+  "status": "passed",
+  "scope": "Historical instrumented Training sample, not current VPS/gameplay/import frequency",
+  "source_files": [
+    {
+      "path": "docs/optimization/evidence/native-actor-runtime/stage-6/cost/normal-input/summary.json",
+      "sha256": "dd9b5f877d324b134e5893ec8357824a9c7e9e8880e2ad000b2502edf03a8881"
+    },
+    {
+      "path": "docs/optimization/evidence/native-actor-runtime/stage-6/cost/normal-input/per-tick.csv.gz",
+      "sha256": "05502522534deffe99fd9aefaa3344f8c79868ff1e63753b7e4c7a657b6f45e4"
+    },
+    {
+      "path": "docs/optimization/evidence/native-actor-runtime/stage-6/cost/normal-input/capture.json",
+      "sha256": "9ad0eb53746e9ae9c6e73c1799b1111fb81775a4776bdc00732eb0145a275432"
+    }
+  ],
+  "raw_csv_uncompressed_sha256": "2f32f48dcff3f5bf209906af9b75367db6fe7f476fe709352e4558d23ac1e60e",
+  "summary_pointer": "/intervals/before_m1/native/18",
+  "filter": "tick in exact285 sampled_logical_ms; scope=native_body; casefold(script)=setlookatyawlimits; count calls once per matching native-body row, not ownership/tree scope counts",
+  "sampled_ticks": 285,
+  "logical_training_ticks": 2278,
+  "logical_interval_ms": [
+    15650,
+    129500
+  ],
+  "look_yaw_calls": 30,
+  "look_yaw_nonzero_sampled_ticks": 29,
+  "sample_call_rate_per_sampled_tick": 0.10526315789473684,
+  "per_sampled_tick_calls": {
+    "20500": 1,
+    "25500": 1,
+    "26000": 1,
+    "31000": 1,
+    "36500": 1,
+    "41500": 1,
+    "42000": 1,
+    "43550": 1,
+    "44050": 1,
+    "49050": 2,
+    "54550": 1,
+    "59550": 1,
+    "60050": 1,
+    "65050": 1,
+    "70550": 1,
+    "75550": 1,
+    "76050": 1,
+    "81050": 1,
+    "86550": 1,
+    "91550": 1,
+    "92050": 1,
+    "97050": 1,
+    "102550": 1,
+    "107550": 1,
+    "108050": 1,
+    "113050": 1,
+    "118550": 1,
+    "123550": 1,
+    "124050": 1
+  },
+  "historic_native": {
+    "script": "setLookAtYawLimits",
+    "descriptor": 1203,
+    "body": "actor_look_invoke",
+    "calls": 30,
+    "attributed_ms_per_tick": 0.027261,
+    "actor_stage_subset_ms_per_tick": 0.0,
+    "body_self_ms_per_tick": 0.005007,
+    "body_inclusive_ms_per_tick": 0.027261,
+    "self_by_scope_ms_per_tick": {
+      "native_body": 0.005007,
+      "ownership": 0.01849,
+      "tree": 0.003764
+    }
+  },
+  "historic_top_commands": [
+    {
+      "body": "spatial_native_invoke",
+      "calls": 801,
+      "attributed_ms_per_tick": 1.200748,
+      "body_self_ms_per_tick": 0.109989,
+      "self_by_scope_ms_per_tick": {
+        "dobj_tags": 0.206675,
+        "native_body": 0.109989,
+        "ownership": 0.844186,
+        "tree": 0.039898
+      },
+      "script": "geteye",
+      "descriptor": 402
+    },
+    {
+      "body": "actor_animation_invoke",
+      "calls": 2060,
+      "attributed_ms_per_tick": 0.950693,
+      "body_self_ms_per_tick": 0.275782,
+      "self_by_scope_ms_per_tick": {
+        "native_body": 0.275782,
+        "ownership": 0.506095,
+        "tree": 0.162075,
+        "xanim": 0.00674
+      },
+      "script": "setanim",
+      "descriptor": 1102
+    },
+    {
+      "body": "r243_actor_float_call",
+      "calls": 420,
+      "attributed_ms_per_tick": 0.545838,
+      "body_self_ms_per_tick": 0.380805,
+      "self_by_scope_ms_per_tick": {
+        "native_body": 0.380805,
+        "ownership": 0.165033
+      },
+      "script": "getclosestenemysqdist",
+      "descriptor": 1503
+    },
+    {
+      "body": "entity_method_invoke",
+      "calls": 32,
+      "attributed_ms_per_tick": 0.465724,
+      "body_self_ms_per_tick": 0.462946,
+      "self_by_scope_ms_per_tick": {
+        "log": 0.000803,
+        "native_body": 0.462946,
+        "ownership": 0.001975
+      },
+      "script": "playsound",
+      "descriptor": 16
+    },
+    {
+      "body": "actor_look_invoke",
+      "calls": 300,
+      "attributed_ms_per_tick": 0.361299,
+      "body_self_ms_per_tick": 0.053973,
+      "self_by_scope_ms_per_tick": {
+        "dobj_tags": 0.0414,
+        "native_body": 0.053973,
+        "ownership": 0.264797,
+        "tree": 0.00113
+      },
+      "script": "gettagangles",
+      "descriptor": 1205
+    },
+    {
+      "body": "r243_stance_call",
+      "calls": 598,
+      "attributed_ms_per_tick": 0.359916,
+      "body_self_ms_per_tick": 0.255959,
+      "self_by_scope_ms_per_tick": {
+        "native_body": 0.255959,
+        "ownership": 0.103957
+      },
+      "script": "isstanceallowed",
+      "descriptor": 1501
+    },
+    {
+      "body": "actor_look_invoke",
+      "calls": 304,
+      "attributed_ms_per_tick": 0.295068,
+      "body_self_ms_per_tick": 0.051641,
+      "self_by_scope_ms_per_tick": {
+        "native_body": 0.051641,
+        "ownership": 0.184108,
+        "tree": 0.059319
+      },
+      "script": "setlookat",
+      "descriptor": 1202
+    },
+    {
+      "body": "actor_animation_invoke",
+      "calls": 232,
+      "attributed_ms_per_tick": 0.131027,
+      "body_self_ms_per_tick": 0.042434,
+      "self_by_scope_ms_per_tick": {
+        "native_body": 0.042434,
+        "ownership": 0.059768,
+        "tree": 0.025833,
+        "xanim": 0.002992
+      },
+      "script": "setflaggedanimknobrestart",
+      "descriptor": 1106
+    }
+  ],
+  "limitations": [
+    "Historical GAME qagame SHA3ec0a08a differs from current6f6faeed; profiling includes counter overhead.",
+    "285selected ticks are not all2278 logical ticks: do not infer whole-run/campaign rate from30/285.",
+    "YAW_LIMITS invocation is not evidence that every invocation causes a later import; batching/other commands/publication can change import causality.",
+    "E0027/component CPU deltas cannot be multiplied by this historic rate to claim current full-tick saving.",
+    "Finish bounded private-commit proof; before production integration reassess priority against high aggregate native/ownership costs and actual import frequency."
+  ]
+}

@@ -1,0 +1,1666 @@
+{
+  "schema": 1,
+  "experiment": "E0041",
+  "iteration": "0039",
+  "status": "PRE_IMPLEMENTATION_SOURCE_DESIGN",
+  "source_parent": "190feaacb6a189995d6807be0eeffc5e067adc91",
+  "production_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "production_changed_by_this_audit": false,
+  "native_or_compiler_jobs_invoked": 0,
+  "sources": [
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.c",
+      "bytes": 513557,
+      "sha256": "313e0da8cb1e79698b5fc410d0de48d1fea5b208137f6ab7b1acbc8e95bc3ca1",
+      "Git_blob": "aab872bb5fb5b82a38d478042ff3a174c6d2d8aa",
+      "Git_bytes": 505717,
+      "Git_LF_sha256": "33cbf755be3f3a8d8cb88e37f5e9601e9a6a030bdde7ceadc0b1faf2c4f303f3",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "randomfloat_literal_bits",
+          "raw_offset": 51583,
+          "raw_bytes": 805,
+          "raw_sha256": "8955a0a4bbadd264084d25682cacb7ea8c9b3c5e1713c3effd5e0e718e9f9851",
+          "LF_sha256": "15ea6e397bb0e6137eac0e3e0d0768c4add77f619c55657d08241e5ac9b43ecf",
+          "start_line": 733,
+          "end_line": 752
+        },
+        {
+          "function": "randomfloat_descriptor",
+          "raw_offset": 54407,
+          "raw_bytes": 585,
+          "raw_sha256": "1d38825ae2443a114787aac1e924525dc848424e17a27b993b24763e13396ced",
+          "LF_sha256": "855c50b7afab4400eaa27f16e8a1b06dcba2ef7d62326539a959938f165fbcfd",
+          "start_line": 770,
+          "end_line": 781
+        },
+        {
+          "function": "next",
+          "raw_offset": 88766,
+          "raw_bytes": 6045,
+          "raw_sha256": "6931cd787a4bd0c5cd2a0b5064a3669cb69b1901f8166b9acc7b6736227e453d",
+          "LF_sha256": "83d3279da23ad95373f2d40717ce4c6053a299f55f1dc021eced7b954ef482d7",
+          "start_line": 1230,
+          "end_line": 1351
+        },
+        {
+          "function": "new_expr",
+          "raw_offset": 98580,
+          "raw_bytes": 1570,
+          "raw_sha256": "b335ccfafb6f7a06256a0230d6c5db56602097f74afb63eb7fd8477b9936fafa",
+          "LF_sha256": "6468c1ceca28f1900ff3c9b65e0da1c830e425695882f5db4879fb274d577848",
+          "start_line": 1424,
+          "end_line": 1451
+        },
+        {
+          "function": "gsc_program_select_module_float_arithmetic",
+          "raw_offset": 158884,
+          "raw_bytes": 843,
+          "raw_sha256": "f7c812a42f80b9490dc67d03ce69fb379fb5cdd6daf9ff7e50b0a69bd3db71c5",
+          "LF_sha256": "0b9f974cf69de72ec7caf313b046a73892c0d138334e2cf38ba8109dc9ce5ef5",
+          "start_line": 2738,
+          "end_line": 2746
+        },
+        {
+          "function": "runtime_admission_preflight",
+          "raw_offset": 356101,
+          "raw_bytes": 16130,
+          "raw_sha256": "183aabad04fd921b8b99955c5e49a32c83c52cf858bea56211250a5f746e98be",
+          "LF_sha256": "198ae406ce9fe4739ce8776184e09f344cffc138357c2c61ff6c8a4be6b5dea3",
+          "start_line": 6112,
+          "end_line": 6377
+        },
+        {
+          "function": "runtime_start_capabilities",
+          "raw_offset": 459456,
+          "raw_bytes": 10772,
+          "raw_sha256": "f62b2ac951de9c17ba620c2e95b4df4543d0930a82c90fbd47dc90363bea494e",
+          "LF_sha256": "20578025e5b3ef7493372b6cebb19bc7ad0233648cfcf7fa310e434938c88b05",
+          "start_line": 7194,
+          "end_line": 7272
+        },
+        {
+          "function": "runtime_start_configured_main",
+          "raw_offset": 470286,
+          "raw_bytes": 3008,
+          "raw_sha256": "6588bb8069a0c573a5ef8ef50722375127979fbce03a05faf7d8554d191a1222",
+          "LF_sha256": "2d41d02a4d0f625c1c312b4fe9edbd61f9ccea7b5eb805605ca7c2382979b8a0",
+          "start_line": 7274,
+          "end_line": 7314
+        },
+        {
+          "function": "gsc_start",
+          "raw_offset": 473296,
+          "raw_bytes": 326,
+          "raw_sha256": "bdbf628406a491d690eead1b100aaa4a149aa4c7dfe6128dbf7b31d82b32e45c",
+          "LF_sha256": "5d31f733e80498a353354f0780bcee35bc5791aa373918158f3f193b1b074d25",
+          "start_line": 7315,
+          "end_line": 7321
+        },
+        {
+          "function": "gsc_start_with_map",
+          "raw_offset": 473624,
+          "raw_bytes": 1320,
+          "raw_sha256": "c8ad3d97c10dc5c7b1628c9a49b68f9426c121c889349785ce06c1f2f92c6926",
+          "LF_sha256": "04afb7e1d24de5fa2396aa910a248e6293c9fe53653926cda4bb8e31e6fff28c",
+          "start_line": 7322,
+          "end_line": 7340
+        },
+        {
+          "function": "gsc_start_configured_main_after_bootstrap",
+          "raw_offset": 474946,
+          "raw_bytes": 1190,
+          "raw_sha256": "c3f92780e8c976a8fca10e28e5103c291f2e7b6b30b61d8608566835cfd02552",
+          "LF_sha256": "240f21b840876b27f5432d0c4d864f264d818f2e649244af8e4815848e71d0b1",
+          "start_line": 7341,
+          "end_line": 7356
+        },
+        {
+          "function": "gsc_program_create_with_dynamic_randomfloat",
+          "raw_offset": 505411,
+          "raw_bytes": 188,
+          "raw_sha256": "451f97affb36cc1054e1aeb7bda3f3a6a51162ac2eab2f6fcaea79c91a884b3c",
+          "LF_sha256": "2d6754a53a88b184374a1fc3d954287478da623de32bfb14f32ed703223f212c",
+          "start_line": 7759,
+          "end_line": 7763
+        },
+        {
+          "function": "gsc_program_link_with_dynamic_randomfloat",
+          "raw_offset": 505601,
+          "raw_bytes": 499,
+          "raw_sha256": "c6ce9ec08a6cebe41b51c06495e18a32194b53a3512be80cea8b3235a1eaf471",
+          "LF_sha256": "afe75e9e654fd381247256435bd8c38325e48268a96cc06e0c1aa5dc09b32968",
+          "start_line": 7764,
+          "end_line": 7773
+        },
+        {
+          "function": "gsc_runtime_new_with_dynamic_randomfloat",
+          "raw_offset": 506102,
+          "raw_bytes": 3029,
+          "raw_sha256": "9c08b522b4b71a921be05936b12760f57823c9d22d101ac3885898f3684987c8",
+          "LF_sha256": "1bc6659ae8bf59833e7f2a633bb1117b422d3f10adb1683be69ff770c3219971",
+          "start_line": 7774,
+          "end_line": 7797
+        },
+        {
+          "function": "gsc_runtime_promote_bsp_dynamic_randomfloat",
+          "raw_offset": 509135,
+          "raw_bytes": 4375,
+          "raw_sha256": "1471ec161df6bdde741ced260ce5c1222e365586b277eebacdf0ab7c2bee4b00",
+          "LF_sha256": "ef20f5e7829db0a413ccca510324a0caeede03b84122ee67d19b2400a96df2c2",
+          "start_line": 7799,
+          "end_line": 7838
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.h",
+      "bytes": 193350,
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd",
+      "Git_blob": "9ca3a56420150f290e50b3290f4c9769f244f552",
+      "Git_bytes": 190593,
+      "Git_LF_sha256": "3c3993b5774b403f60572d314e8c9959ff8c3281aff330df0e3608895e38d2f6",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_dynamic_randomfloat_descriptor.inc",
+      "bytes": 1802,
+      "sha256": "06115a906a96e85efb11a73a3121ff91fd7974fdf750f999ae5fc853a3552dfc",
+      "Git_blob": "59270f4802cf1e4e4806cd28c39dccdd5d2a887d",
+      "Git_bytes": 1770,
+      "Git_LF_sha256": "73374cdda2fd447f512a4bf0c0dcee3d66c2ab12da7d914e4ce3b1118aa59897",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "dynamic_randomfloat_argument",
+          "raw_offset": 309,
+          "raw_bytes": 1491,
+          "raw_sha256": "dca8d9f35fc3b164227e788f58fcf638c00a68c003385c3d103bdedce0c9d306",
+          "LF_sha256": "767aef632c99bd89d9090a992bc1f62e58805bf83cecedd7a6daf2a4593fe1bc",
+          "start_line": 5,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_randomfloat.inc",
+      "bytes": 6049,
+      "sha256": "5738e34cf0bd3b9197efbd4cf09c2f7d54f802c5987816d6dfd744c832e7a70c",
+      "Git_blob": "2dae60db8ec9cd7f6993a89f752b90965043e990",
+      "Git_bytes": 5960,
+      "Git_LF_sha256": "da42b00f990c1f3ca13d08fdf9c0f8f9afc4f397ce9a8a370f33b091008b5cf1",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "randomfloat_runtime_preflight",
+          "raw_offset": 464,
+          "raw_bytes": 1285,
+          "raw_sha256": "b1f002c7857d6eb63236533b28df565f37f5f38812814928c2f223f648f726f9",
+          "LF_sha256": "65b6ec45a82e0615c81287f0bd36282aaf9d8e199711c85a93f3f199c2b66034",
+          "start_line": 7,
+          "end_line": 31
+        },
+        {
+          "function": "randomfloat_context",
+          "raw_offset": 1751,
+          "raw_bytes": 287,
+          "raw_sha256": "30cd027160be3e2dc9921582f6643de1cfbaee2a5ff0d3f4d13e75f4778a9eee",
+          "LF_sha256": "40dd51f7fb32e8dbc9f1f312eb5b6acffbe2ec21faa711c34b4d2729bf72e049",
+          "start_line": 32,
+          "end_line": 36
+        },
+        {
+          "function": "randomfloat_call_selected",
+          "raw_offset": 2040,
+          "raw_bytes": 3767,
+          "raw_sha256": "5a09521bf0d4d4841be3a33c835c46490a3d36239ceba8fa661ef064f38aa02c",
+          "LF_sha256": "19be7c817c369406f4972737de013b0c08bfa130366c00191171bb5ddd65fcf9",
+          "start_line": 37,
+          "end_line": 84
+        },
+        {
+          "function": "randomfloat_call",
+          "raw_offset": 5876,
+          "raw_bytes": 171,
+          "raw_sha256": "3f02f639b9f734b04bd32183bda5131707a775c7498b005027beb0581a3cad74",
+          "LF_sha256": "387e43b2f4f9291cc910bbba25732294d4b114f9d80da216357f143c04bf6903",
+          "start_line": 87,
+          "end_line": 89
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_randomfloat_payload.inc",
+      "bytes": 2660,
+      "sha256": "b122c992adb443926f220e786c3cb33d4a74dbca8c7a38d052ad6cd54dbe91c4",
+      "Git_blob": "7a39c0684308e8ffc72cf273f3bcef98ae9d42d2",
+      "Git_bytes": 2607,
+      "Git_LF_sha256": "e5f4afa15bd403b43eeeb43368b519f6fc5f639154a439eb3d8aac684c286e72",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "randomfloat_decode_bound",
+          "raw_offset": 290,
+          "raw_bytes": 715,
+          "raw_sha256": "bd0a77bc4c7c637380049b46a3ae8311e8d69fbcc9a17f9bf827cb239f105f83",
+          "LF_sha256": "620f38b19d4254e4249ab06649af4469ec9cac89680e3ce92af7352ad4bc5feb",
+          "start_line": 5,
+          "end_line": 18
+        },
+        {
+          "function": "randomfloat_integer_bits",
+          "raw_offset": 1007,
+          "raw_bytes": 602,
+          "raw_sha256": "da66072d21adaaf7bddd11832296c6a33bc8ca271e4606c38a6b3913ff80bcd6",
+          "LF_sha256": "9300312e8e516dc999d84061daa38b4f0ae3f6cabba8bf9c4ba14ad2cd9b8703",
+          "start_line": 19,
+          "end_line": 33
+        },
+        {
+          "function": "randomfloat_request_valid",
+          "raw_offset": 1611,
+          "raw_bytes": 224,
+          "raw_sha256": "c4f65ac9a69555115d873f6c7b491b4bd9c9b31dc6a16d3a8d7831c9709b7be6",
+          "LF_sha256": "0c96be3e73b4cc7dcb548cec66e2c56a3574b0188fed4671406ccb1fda60b3af",
+          "start_line": 34,
+          "end_line": 37
+        },
+        {
+          "function": "randomfloat_reply_valid",
+          "raw_offset": 1837,
+          "raw_bytes": 311,
+          "raw_sha256": "8313407620505ec63108fcdd49b252596a09c0c729cfff4ad8a85babc89af363",
+          "LF_sha256": "dd14edda88d2d652f196bb35f6703558a342ae7f0b2a49128c08c140e5fe6b82",
+          "start_line": 38,
+          "end_line": 43
+        },
+        {
+          "function": "randomfloat_project_bits",
+          "raw_offset": 2150,
+          "raw_bytes": 508,
+          "raw_sha256": "5aad0bdad380a7b5d8283b0511df755230f1947f5842d3fc2874db12a174d3e6",
+          "LF_sha256": "770400db9702347439d48e334f8ffc328a8f9a7b3ec30fce0de3dcfecb5f636c",
+          "start_line": 44,
+          "end_line": 53
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_float_arithmetic.inc",
+      "bytes": 6516,
+      "sha256": "e382f8bfc2e451cb9f60a256e7eff58cdd41ad7b7caf1748b66660354bb36119",
+      "Git_blob": "cdffd27dccce88f4602ea424b7a939c01f4cdb8f",
+      "Git_bytes": 6412,
+      "Git_LF_sha256": "02ec8d4a1e4a95ffce06fe4dedebb45344ae3fea5f560961647e6ee5e7f25b3c",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "float_arithmetic_profile_valid",
+          "raw_offset": 376,
+          "raw_bytes": 209,
+          "raw_sha256": "dd9afe97210ba9423a77e22bc2a0d6e54ee1d29e2ae3be520e61167ff1a78686",
+          "LF_sha256": "34b90b08e4121615ceba86b6fb4933f8df7a8be8e26be8686be25035a6ef1c23",
+          "start_line": 6,
+          "end_line": 8
+        },
+        {
+          "function": "float_arithmetic_bound_valid",
+          "raw_offset": 3148,
+          "raw_bytes": 181,
+          "raw_sha256": "810fa93965950d44b965816bc0b3680e979a94b7f636f208b8616025fdf12062",
+          "LF_sha256": "4483c421e4f312a82c9a3c341852effecbaeabfc024ba782b58df7d445f04078",
+          "start_line": 51,
+          "end_line": 54
+        },
+        {
+          "function": "float_arithmetic_project",
+          "raw_offset": 3331,
+          "raw_bytes": 508,
+          "raw_sha256": "c404853622429ea8f49742a7356f751d3e5092a57577905fb1ba11ef3448dfac",
+          "LF_sha256": "5742e2a853b784c2c3e7f665350a11e300ec45c3ffc2e4ba5d1ca95f998d3e04",
+          "start_line": 55,
+          "end_line": 61
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_float_arithmetic.inc",
+      "bytes": 5437,
+      "sha256": "62e90efbae3aa650dd4466559e292c422855a8b600f10e8f74835b541f7596f2",
+      "Git_blob": "10db6b6aee156d20cbc640219b00ffab164232bc",
+      "Git_bytes": 5372,
+      "Git_LF_sha256": "1506e5bc9614177e29d357892e3dcb3b6badc2f8af5d031ffa22fa58ee9f50f8",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "float_arithmetic_active",
+          "raw_offset": 0,
+          "raw_bytes": 650,
+          "raw_sha256": "7e7862629e139f55c8e2adb692a71dea69e274a7295c3485e7c62b3a0a2bfe77",
+          "LF_sha256": "09e513bace76f86c327196bc6f26a38cbace41cf1767f2755ddf2610b8f46d82",
+          "start_line": 1,
+          "end_line": 10
+        },
+        {
+          "function": "gsc_runtime_select_module_float_arithmetic",
+          "raw_offset": 652,
+          "raw_bytes": 603,
+          "raw_sha256": "4e278dc9b3ca5041db33fa05e8eef7dc2ef9717079c4d776304d7cfb59999723",
+          "LF_sha256": "9acd1bb173371e84436f3003a8f69838896543f5f0d7ff990a854c1ca0355953",
+          "start_line": 11,
+          "end_line": 17
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_source_float.inc",
+      "bytes": 4635,
+      "sha256": "31c136e663268da1313585b6d2ecd8f99c308b6ee6c2f890957edbcba76365cd",
+      "Git_blob": "67986ab134376e66ff62ebd420341d8a7d5d7af6",
+      "Git_bytes": 4575,
+      "Git_LF_sha256": "29c85bd66b5502d982960d2d9eaa91e22e3a8628ffa7d99977ea3fde2da93d7f",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "gsc_program_select_map_source_float",
+          "raw_offset": 332,
+          "raw_bytes": 446,
+          "raw_sha256": "7f02ecf33b5ddd64b38c51c41f16ca22291f207c1bf58643cdeb843407d9e241",
+          "LF_sha256": "b9bb74f1d1979f31a07381794d9cd453d41c7b8d8e9b48d7b65947b8fe17effd",
+          "start_line": 6,
+          "end_line": 10
+        },
+        {
+          "function": "gsc_runtime_select_map_source_float",
+          "raw_offset": 780,
+          "raw_bytes": 285,
+          "raw_sha256": "ade5fc8668b4b9f304919a596eedd1d6bf2475aca0bcdd9bf6e9356ed467ad62",
+          "LF_sha256": "3558da261f761c36db876237e5a50cb8e0d8202cc4dfc0fb196fab7ef1d92d09",
+          "start_line": 11,
+          "end_line": 14
+        },
+        {
+          "function": "gsc_program_select_r232_source_float_arithmetic",
+          "raw_offset": 1067,
+          "raw_bytes": 459,
+          "raw_sha256": "083b0cd4d5adc869a43f90f4df435f7a015aff7d007c38ba5f987364c82d8e7a",
+          "LF_sha256": "ba9758f485309fa111b7eb552dea741699ea840b240439e4e9e2d152cdbc9eb3",
+          "start_line": 15,
+          "end_line": 21
+        },
+        {
+          "function": "gsc_runtime_select_r232_source_float_arithmetic",
+          "raw_offset": 1528,
+          "raw_bytes": 804,
+          "raw_sha256": "2aaa435e5e535a48b73e75239e76a94899183ae4b0c432681a0dba2fd1250de9",
+          "LF_sha256": "2f4de89ec31ac99709f9b84056a5662fee0b003d15b4e99e9620fe1bd49d52bb",
+          "start_line": 22,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_random_range.inc",
+      "bytes": 4024,
+      "sha256": "f1fab15f5c9374d1df0e8a768650ab95f896f7119cd850479af896278368b159",
+      "Git_blob": "1049a6fc6af7f6d5af2d4981a27bececb548554b",
+      "Git_bytes": 3984,
+      "Git_LF_sha256": "f7b879c73ea30cc118021ffdea2d7451fe7f23120f6783c2e274c2f4e131285c",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "gsc_program_select_r232_randomfloat_range",
+          "raw_offset": 0,
+          "raw_bytes": 226,
+          "raw_sha256": "8e4c732cdb22faf2f9d6a3f00f6da629ecfcf7e4eda7444012d2824ee404776f",
+          "LF_sha256": "5010fe50148ab9e2bee03e96b7804c7611a33a87b16f5749411183f7f634516c",
+          "start_line": 1,
+          "end_line": 4
+        },
+        {
+          "function": "gsc_runtime_select_r232_randomfloat_range",
+          "raw_offset": 228,
+          "raw_bytes": 407,
+          "raw_sha256": "0cb60d38de6f4ee2a6ac13a4281c392654d3b5433a07890040ba456b2fdab56c",
+          "LF_sha256": "fb82ab129bd8735f686a22c4d1c4fb63e4754c71d5268bad503959b37c3ed2d3",
+          "start_line": 5,
+          "end_line": 10
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_resource_bootstrap.inc",
+      "bytes": 10916,
+      "sha256": "632a05b14c6832b4a068e9f72160d2ca7b64c063f79928e26dfec69ab7e259c3",
+      "Git_blob": "ad55bc256ef320364363ac5c7d61002ef2368358",
+      "Git_bytes": 10766,
+      "Git_LF_sha256": "564d529a1627f97f9766e76ec1338d83aff7471192b06b0c82d018d9b03eec6a",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "gsc_runtime_resource_bootstrap_available",
+          "raw_offset": 266,
+          "raw_bytes": 2222,
+          "raw_sha256": "dbee7804cf5f1ec4b519846617e7e05e449dcb7a96cf2aba8fa496a884309254",
+          "LF_sha256": "3416bc1a85f04df1ff24f178f4d9cb7e6ca26ae09b3041e64c6f247ef4ec1d3d",
+          "start_line": 6,
+          "end_line": 32
+        },
+        {
+          "function": "gsc_start_entity_hooks",
+          "raw_offset": 3491,
+          "raw_bytes": 6119,
+          "raw_sha256": "3256d93e382dabd3886aab385afe30ec857f66455e0af25949920b355f17bea9",
+          "LF_sha256": "12464f930a9ae6d6c76d4d2c79bc9e16f70563c8867ef4aabcc7ee3104875d70",
+          "start_line": 50,
+          "end_line": 133
+        },
+        {
+          "function": "gsc_start_resource_hooks",
+          "raw_offset": 9612,
+          "raw_bytes": 1302,
+          "raw_sha256": "021e390fce936a9b380d54b7aeb5ac800f0eb7b59d8bc207335961de3a47b679",
+          "LF_sha256": "e6bf415de8a9b8b9c2e5a2d4a89d708eddc77a49351617452643225f82abe587",
+          "start_line": 134,
+          "end_line": 150
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_postcohort.inc",
+      "bytes": 4721,
+      "sha256": "208fe73100cd4c4348b7bcbbe711a1b55b97c11fa204b5c5e9f1da5ea48b3d53",
+      "Git_blob": "bb7873eaf6e84005ccb201b5ccf4cac1d894d927",
+      "Git_bytes": 4660,
+      "Git_LF_sha256": "23ec418b4b02a092d097a05a14dad29ccfb5cbb668b751538a213579bc81d858",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "gsc_start_configured_main_after_cohort",
+          "raw_offset": 3665,
+          "raw_bytes": 1054,
+          "raw_sha256": "7332ea762b960b38c4199ea2b2253bd1e1aad1d8f4d2b478957b6b9b06834e15",
+          "LF_sha256": "686abd803cca43416df5b4c1443f2f038020aaacfbcce41b3d94079812078eb0",
+          "start_line": 45,
+          "end_line": 61
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_scalar.inc",
+      "bytes": 8834,
+      "sha256": "d9ebe110c9c924ffe8a6da9a18ca9c49273952e2db86501288b1ba0b9dc02033",
+      "Git_blob": "0a4a5f8603b55154abb138edc178388664b36763",
+      "Git_bytes": 8682,
+      "Git_LF_sha256": "dc5aecc7c307c7ffd2ebf570cc1479e88e77ffa62178cffd839a0000f766789e",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "scalar_unary",
+          "raw_offset": 2617,
+          "raw_bytes": 376,
+          "raw_sha256": "0a7de94a5e3b984fabd5c288fda7d3d02c0084314f41802829ca3a8928f46979",
+          "LF_sha256": "bbf7b05bca1359ed7f620ecea196cf871bca5c069f40a9e1d80ac255c3048bbc",
+          "start_line": 52,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_console.inc",
+      "bytes": 8839,
+      "sha256": "10f9b38d4b6fec1a4ff3b87509c920071d4097354180594aba2036f5746a8dd4",
+      "Git_blob": "02a5640094ce2a5bec888d8419c05ac610bf61b4",
+      "Git_bytes": 8700,
+      "Git_LF_sha256": "e46c6687bb0bcb03353933897edeaa5319a4000370b6b6d8fc4db6435e57f59f",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "console_context",
+          "raw_offset": 3093,
+          "raw_bytes": 272,
+          "raw_sha256": "165aed27a71ae10c8528dcc04f05dcbacf30b322acfaabd981ab5dfb1fac09cc",
+          "LF_sha256": "89aec8a85b26573301f25785cfd97a518c1d5d9fe442dd2ca2fe7d5e9aa2a2fc",
+          "start_line": 54,
+          "end_line": 61
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_state.inc",
+      "bytes": 18464,
+      "sha256": "7c7a74f66040821c1156301f10f3a84515c1e056622babed18056f7b54ceb91a",
+      "Git_blob": "76eff146ba83f6dbf6d4bdef45351aa0babb1ab7",
+      "Git_bytes": 18166,
+      "Git_LF_sha256": "1195ef360cc4e3a41d53448ee2f03574eea79ed410306ae2275378139a898233",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "entity_certificate_current",
+          "raw_offset": 560,
+          "raw_bytes": 3064,
+          "raw_sha256": "b4f1733f2afcb5b7e1f337127d3da2a8b2bdfc324c968996954f1213d1f3d1ac",
+          "LF_sha256": "870294bea47b487a6741e9f0baec073448e6e775abfb947678d48a7a50869743",
+          "start_line": 11,
+          "end_line": 57
+        },
+        {
+          "function": "entity_task_current",
+          "raw_offset": 3626,
+          "raw_bytes": 288,
+          "raw_sha256": "7621eac489f01ec3ff52659b7d23f9539f80ad78ad9f71114ac632706b4c8c39",
+          "LF_sha256": "eb702935b83a691d1c234b7665c64304442bcc4c5a2f23b2c7a51419aa913f7d",
+          "start_line": 58,
+          "end_line": 62
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_stack_host.inc",
+      "bytes": 11198,
+      "sha256": "cea70fb1c8d9455b62bc0e645c41c8ad9e84beca0c2829078a7ab31b57091dfa",
+      "Git_blob": "5c7c0d813d5261667f7c23f8ae40651651863fa9",
+      "Git_bytes": 11008,
+      "Git_LF_sha256": "5cce75334bbbbc1737b404674142b1e6f52bf72e34f6bf2c48ed2a1b9f4c4829",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "bytes": 214831,
+      "sha256": "6271a1bc7794bd203a6b73047e7d9b7d5de0e8a753c64004668fca703d0fba0a",
+      "Git_blob": "1be06ef8df43b89b0a2fc0c434d1316f942f758b",
+      "Git_bytes": 212058,
+      "Git_LF_sha256": "6c3d7cd8c1859949fa20fb4e25b0107572891553381e79118048edc178c20970",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "session_enter",
+          "raw_offset": 12168,
+          "raw_bytes": 411,
+          "raw_sha256": "2cfce6de02dbb7c67fa48bf84972bec4fa2a24ec9e48c79d44d60bfd1caf3f07",
+          "LF_sha256": "ff52fdec3b62db919b1145845ca4ca8c6acb8885282a8001fe1c01c7962aed07",
+          "start_line": 174,
+          "end_line": 183
+        },
+        {
+          "function": "session_drop",
+          "raw_offset": 13543,
+          "raw_bytes": 1891,
+          "raw_sha256": "b5f76e2ca842e65e5d6cc472e8aaa657c547c13a29efb090e3fd0d45d6296be5",
+          "LF_sha256": "1e28c535f4385b9a8cb0c21862758b987d1f88e61d499e89cfc7da0e1863f639",
+          "start_line": 202,
+          "end_line": 227
+        },
+        {
+          "function": "session_clear",
+          "raw_offset": 15436,
+          "raw_bytes": 897,
+          "raw_sha256": "048187f7ba00930a570be6ba798d31c6601f16fd63305c1e67acae7d4f1e3d2f",
+          "LF_sha256": "74e665ab65f0839c6302670743d56439cdbdcf7339a43c1c29c9a54b4df7495e",
+          "start_line": 228,
+          "end_line": 241
+        },
+        {
+          "function": "session_randomfloat_draw",
+          "raw_offset": 67073,
+          "raw_bytes": 1342,
+          "raw_sha256": "b9b38f35ec44f82e90e9dad00d6c7489bf6df4f577a7a53c97072d3f609e24c6",
+          "LF_sha256": "de8e19aa989db3ba99588ccb84220b624e0bb63fa521f50bd0a7efae48a1b546",
+          "start_line": 922,
+          "end_line": 938
+        },
+        {
+          "function": "gsc_session_destroy",
+          "raw_offset": 117028,
+          "raw_bytes": 622,
+          "raw_sha256": "d9a649a4a4c468ea9761e6b0cd9b9136e4dd2b382b7524b7ab7079ac10156877",
+          "LF_sha256": "d3cbf396449b7650b02f2f241a708a837b384275883e78b5a4ebcf0a6ba35f4d",
+          "start_line": 1655,
+          "end_line": 1667
+        },
+        {
+          "function": "gsc_session_prepare_program",
+          "raw_offset": 117652,
+          "raw_bytes": 11808,
+          "raw_sha256": "188d74da02680a8bdf0f2940e6d23338b131b36b036245dd37b481bd538e75e0",
+          "LF_sha256": "36cd9f045f7045bbaae0b2e714c7198864f263dd7780d356a34d3a4de717b63b",
+          "start_line": 1668,
+          "end_line": 1839
+        },
+        {
+          "function": "gsc_session_prepare_runtime",
+          "raw_offset": 130712,
+          "raw_bytes": 52998,
+          "raw_sha256": "a68e38bbbdd0dec913272014b7d92d1d9337798aef74a404af465f14ea659d97",
+          "LF_sha256": "b0893e8547d5b8fa2538c38d5b737566e3840b4ba46aec2735835a8411f0f3fd",
+          "start_line": 1863,
+          "end_line": 2386
+        },
+        {
+          "function": "gsc_session_start",
+          "raw_offset": 184813,
+          "raw_bytes": 2855,
+          "raw_sha256": "42765f7016da168fbe17d2bd6a01b5874f7d9e70d416c562943631c8e5d83dde",
+          "LF_sha256": "8e45b6f9a809de36362f84f801aa5d835e5741181e9fd55726b266957d8675f1",
+          "start_line": 2407,
+          "end_line": 2438
+        },
+        {
+          "function": "gsc_session_advance",
+          "raw_offset": 187670,
+          "raw_bytes": 1195,
+          "raw_sha256": "380d7cb740387b264aa09eb02c4809b734c0546d392f574052b6aeb156c180fc",
+          "LF_sha256": "a2f29fd63e9e824c31d05ffe888fa41afa13d4380168b694b08bc77c0e8d7586",
+          "start_line": 2439,
+          "end_line": 2455
+        },
+        {
+          "function": "gsc_session_select_sparse_numeric_arrays",
+          "raw_offset": 208992,
+          "raw_bytes": 510,
+          "raw_sha256": "56b242aba3a9e9fc97a1910ab15c0cc579509685b77914411c5dda54312ba291",
+          "LF_sha256": "b20bf670d7021b315d97573585b03ae1f8a4209a8eeaa9d780d5d8b8492ec9ba",
+          "start_line": 2707,
+          "end_line": 2713
+        },
+        {
+          "function": "gsc_session_create_with_dynamic_randomfloat",
+          "raw_offset": 209568,
+          "raw_bytes": 1746,
+          "raw_sha256": "a1311ce2576a182d8e8f18567a7b8f643dabe7bfce3d50db1aa1a5edac49e4c4",
+          "LF_sha256": "8a9ca06eb0cc3a97f57f7dd062d920bb02511af7a3a7edc030366a4617725859",
+          "start_line": 2716,
+          "end_line": 2726
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.h",
+      "bytes": 72887,
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc",
+      "Git_blob": "fb6b80fa0db10a63de7d36ad4e1da7d8f8fe9554",
+      "Git_bytes": 71993,
+      "Git_LF_sha256": "a2e96a7563afb9b13dc933f9977e40f53e6917a3dbbec6e87242688dcf03e90a",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "bytes": 23474,
+      "sha256": "85c63b3516e072f199aadcb45fa560640b7278c1fb39373086d3d270d50085ac",
+      "Git_blob": "619f62d6c1d8d460c6c2c6e14a4f759055394b26",
+      "Git_bytes": 23210,
+      "Git_LF_sha256": "f7a9de3b642d7b5a0829d3dead537c9b8198fc538577f728c04cd3b30d582110",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "session_load_modules_with_storage",
+          "raw_offset": 2418,
+          "raw_bytes": 20048,
+          "raw_sha256": "c664989078f1210d42b4d7ab37cff3f3fee0fff6903f0f46f813c07eea881e93",
+          "LF_sha256": "ee3eef0314fd5e7fcf0acb30bead3456c5c854fa8408816ae6b034b94a16dd58",
+          "start_line": 50,
+          "end_line": 248
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "bytes": 2049,
+      "sha256": "db39c1ecaa90299868a9c84bffd0703d00e47251ca48aaeb9f9d4018ad32460a",
+      "Git_blob": "4a224888d65da64fc1c02097182e0f1a5c207f34",
+      "Git_bytes": 2027,
+      "Git_LF_sha256": "cd04f121b7102cfb6ae6987ee6ef69c1f0f4cbc2a9ffb3acd027dd357db7bc53",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "gsc_session_select_map_source_float",
+          "raw_offset": 1332,
+          "raw_bytes": 715,
+          "raw_sha256": "e7f51a63d1b56668a5123eac4095cbbd0aa80d05de27f4c60793beb7dea7d6c7",
+          "LF_sha256": "fcc047c17f9f670d31234d5d2a313d62b1907e14700987cccac2c268e3f3bef6",
+          "start_line": 16,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_source_float.inc",
+      "bytes": 789,
+      "sha256": "9bb6aef66d7fe7b5c851082d42fcb64fe997465e022b88cbd7c904640a7c10a1",
+      "Git_blob": "fb9e1da68dac1e679e5d95432f6a3ea740ff9c58",
+      "Git_bytes": 780,
+      "Git_LF_sha256": "92d06aa1b39312627fb8caaa20e953c1f4437da656d3b54a6b8c2cd1308237c4",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "gsc_session_select_r232_source_float_arithmetic",
+          "raw_offset": 0,
+          "raw_bytes": 787,
+          "raw_sha256": "3c5c45b3c41d711cea70ade052423d5dd43e80f9cb52360de4f6b645c79bdb4f",
+          "LF_sha256": "9c156d8b1c264537655da94820747b1e07116c6df165bfe5c442df4cbd67a75e",
+          "start_line": 1,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_random_range.inc",
+      "bytes": 743,
+      "sha256": "3088e87936c5cf781c8604b89bc6e9352a5474f38548b608b801f757198cb555",
+      "Git_blob": "ba318a2d7cd9d44e8e9fd01d905fbe0ce5303cc1",
+      "Git_bytes": 734,
+      "Git_LF_sha256": "b196909b037ffc54a8e7a97fe5f450536a1c33a378ed1c06385f0830da1ff401",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "gsc_session_select_r232_randomfloat_range",
+          "raw_offset": 0,
+          "raw_bytes": 741,
+          "raw_sha256": "dfda5fe6baddd2d328c8a1aa4dc22a624663476102d53cca828a626f3d88fe6a",
+          "LF_sha256": "8e22af43276c081374a16d1c5f13adc205d666bf19f60ccdd8b416b462097bb1",
+          "start_line": 1,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_randomfloat_host.inc",
+      "bytes": 3098,
+      "sha256": "c9152e12e3266aa034a64a62136db38d7c580b790d0f30c352ce120f527116db",
+      "Git_blob": "f624a04875f7146fe09285758a8b0b938bfc07fd",
+      "Git_bytes": 3046,
+      "Git_LF_sha256": "6bd04bc3da18fe710dc0453bb46f99dcd491306645fd576e8d563ffa3612bbc7",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "GscTestRandomFloatSame",
+          "raw_offset": 387,
+          "raw_bytes": 983,
+          "raw_sha256": "00e626d9f38f10db6be067674d6563faa8dfbd4a115d7c05be7c0b96f8aa0da7",
+          "LF_sha256": "6086ae4e0ae10399dc69fa1725c18fe1b4dd18b29c0053dd68c6a1e176dde934",
+          "start_line": 7,
+          "end_line": 18
+        },
+        {
+          "function": "GscTestRandomFloatDraw",
+          "raw_offset": 1374,
+          "raw_bytes": 1722,
+          "raw_sha256": "716a0e80c284adca2e14e312f4ebc7314c72fcfecc55b1e56913765e8d0269c5",
+          "LF_sha256": "d63926912ac6a07a340262d674e7f40ff3cbd0264e7edf91ba99dd28da5c0ec8",
+          "start_line": 20,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_randomint_host.inc",
+      "bytes": 3077,
+      "sha256": "0a9122c5d16ce041f62221d9af29e502628bcbaae2cde5fc278ec1eb5a8aee2a",
+      "Git_blob": "6ec5b3f0c7b2265f9cd184b5e582881260ac16b0",
+      "Git_bytes": 3025,
+      "Git_LF_sha256": "4f1bc68a29d76cb7c03090b259416130b03533f3a2fc8db2c1d62ce2dda8f321",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "GscTestRandomIntSame",
+          "raw_offset": 383,
+          "raw_bytes": 1006,
+          "raw_sha256": "d935512f03bf887a6c12e7433230a4ba5c8dbf98d7bb7006b6ccc6565ff6a25c",
+          "LF_sha256": "b9f07c2cd45813c4665000744119d5a68d31fe418cae133c449091e0353334b6",
+          "start_line": 7,
+          "end_line": 18
+        },
+        {
+          "function": "GscTestRandomIntDraw",
+          "raw_offset": 1393,
+          "raw_bytes": 1682,
+          "raw_sha256": "b32f425aa1b509fb0bf3fcdc76bddbf821fb7c7ed5e7cafe3babde6e53309c05",
+          "LF_sha256": "49449c8cbf0f24c93886a91792f261c1ec22329e4dd03cc643f081bfa33b8519",
+          "start_line": 20,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "file": "src/game/g_cod1_rng_owner.inc",
+      "bytes": 5609,
+      "sha256": "cd652f826a740a4fb0468a0bd231cbe7b30616c2d0d0dfcd4b692391a158f4f4",
+      "Git_blob": "0bc6d18089ec1a97756db5436847298ec4caefe5",
+      "Git_bytes": 5475,
+      "Git_LF_sha256": "358b83f9fc3fb80b20a40bbc6d84093508b80eaa604968d79723f800bad5d34a",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "G_Cod1RngOwnerEnd",
+          "raw_offset": 698,
+          "raw_bytes": 264,
+          "raw_sha256": "448c15b960804b452a837acda193b9ecbe2c7638b60b2cbe4a3ac3ddef99c170",
+          "LF_sha256": "275836e557550017d789cac09a74847578b8e9328ce62c998313ff891c9c8be6",
+          "start_line": 18,
+          "end_line": 24
+        },
+        {
+          "function": "G_Cod1RngOwnerReady",
+          "raw_offset": 1038,
+          "raw_bytes": 385,
+          "raw_sha256": "72c47d91e01747a2fc952cc14e21bec461bf363a6850bdbf76aaeaa01a162b05",
+          "LF_sha256": "90cf8c9f59d58b947a7b714513b3cd53e502224df9544d8f88a04f400704e3b6",
+          "start_line": 30,
+          "end_line": 39
+        },
+        {
+          "function": "G_Cod1RngBeginSame",
+          "raw_offset": 1480,
+          "raw_bytes": 344,
+          "raw_sha256": "4f06d4221edfcf43f023e03d12ac271fa73bdac1f535748be9575fdd06a68fa5",
+          "LF_sha256": "ed6494994368307edeb1f347cfd2c5958584ec56e727af13c07d7e194663c0d4",
+          "start_line": 42,
+          "end_line": 48
+        },
+        {
+          "function": "G_Cod1RngBeginRefused",
+          "raw_offset": 1826,
+          "raw_bytes": 194,
+          "raw_sha256": "870d0fdea780f7d9f293a10c94bac9a412959148a9de73f68b3b100f822fc398",
+          "LF_sha256": "48d7599f85ff2ea7e28e6a18201c99da8e8e2d46a7bfafe5f3f258a77b870d20",
+          "start_line": 49,
+          "end_line": 52
+        },
+        {
+          "function": "G_Cod1RngOwnerBegin",
+          "raw_offset": 2032,
+          "raw_bytes": 2365,
+          "raw_sha256": "94f68bd622a2b88fbd48a41ba9d54a88660a13fe6dfb73e8296f98c71ecfbcb2",
+          "LF_sha256": "d30d9e9e52ae07aece796532b802ab6f47d3aba62e29c3eddd97ecebff74f3dd",
+          "start_line": 55,
+          "end_line": 107
+        },
+        {
+          "function": "G_Cod1RngStep",
+          "raw_offset": 4401,
+          "raw_bytes": 106,
+          "raw_sha256": "740d344c3c8dfdd1f6c6bd352a536617095f46e125739d4bf074cc7cc1aa3c98",
+          "LF_sha256": "89d18bbfb613e6b7ad39fb2b0aa462dd3acee88c0847c18e3ac5e283da0c29e5",
+          "start_line": 109,
+          "end_line": 111
+        },
+        {
+          "function": "G_Cod1RngDraw15",
+          "raw_offset": 4511,
+          "raw_bytes": 322,
+          "raw_sha256": "25763c7a886adde4ef26d0c85c8eb6ac4dd3f2d3b34d59c258d34731c981c4cf",
+          "LF_sha256": "4f4c87a32340e57b721883b9230692817dfd8f3581e913c362211f2c081df187",
+          "start_line": 113,
+          "end_line": 120
+        },
+        {
+          "function": "G_Cod1RngDrawPair",
+          "raw_offset": 4837,
+          "raw_bytes": 770,
+          "raw_sha256": "a104dcf1665fa19f596ea53ad9908bccce7905b19b76ba6bcab77964398c3b35",
+          "LF_sha256": "064a18f11a2abbdba463b797b46f203afa6dccdd9ad68760fd2a0070e1b42fba",
+          "start_line": 122,
+          "end_line": 134
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_entity_host.c",
+      "bytes": 71787,
+      "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "Git_blob": "302e68b6b8ecdc8ee49a083a4d324b06e1be1f1a",
+      "Git_bytes": 70285,
+      "Git_LF_sha256": "e816b6079277dfd7e652ad71de9ae5cc444acf8f86a6af74fb87fac0010b9ff8",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "G_Cod1EntityMapBegin",
+          "raw_offset": 10105,
+          "raw_bytes": 1563,
+          "raw_sha256": "cd85452cbd25cbd1c41ca08edb53f3e2505febc6afcaf6590bb5b969cdb9a6f5",
+          "LF_sha256": "a5ba802d2869cd5cda287b9ed23e27af79feafb8d0119e83e1c6646d65a76417",
+          "start_line": 215,
+          "end_line": 247
+        },
+        {
+          "function": "G_Cod1EntityMapEpoch",
+          "raw_offset": 16266,
+          "raw_bytes": 94,
+          "raw_sha256": "5a80ce9e4a0d665a1a9047be6b3db7bc216816d19bbbe71a242e8d44c7c81db4",
+          "LF_sha256": "6aa75a9baab95e5dea8dbb2968aaf248ddb51c0b844944d5054875a680b640ee",
+          "start_line": 342,
+          "end_line": 344
+        }
+      ]
+    },
+    {
+      "file": "src/game/g_main.c",
+      "bytes": 82497,
+      "sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b",
+      "Git_blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8",
+      "Git_bytes": 79633,
+      "Git_LF_sha256": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "G_RegisterCvars",
+          "raw_offset": 33641,
+          "raw_bytes": 1100,
+          "raw_sha256": "0672fe2a73f464c4726519f7d15bcabb39b672655e96f8c85c5114d1e7fe1d74",
+          "LF_sha256": "e6a65e50f4591c69e2cbca1a931fb7944a5b8ed4be4b9576f4b562aa881a9e41",
+          "start_line": 1078,
+          "end_line": 1115
+        },
+        {
+          "function": "G_InitGame",
+          "raw_offset": 41020,
+          "raw_bytes": 6389,
+          "raw_sha256": "d344d57b2f93ef1f07b720929a2fe3446e2b18c90f50c2f8861612e77dc73501",
+          "LF_sha256": "c5b1c70f7e816aa1b0ca11cfc4e7d33417807991b92f275ec828879391ffe73d",
+          "start_line": 1342,
+          "end_line": 1538
+        }
+      ]
+    },
+    {
+      "file": "src/game/g_syscalls.c",
+      "bytes": 35284,
+      "sha256": "b6f84a41d9d8eb9547b0ad3632e0f89a1196e894fc7e63c1d67c7cddca50e0dd",
+      "Git_blob": "c2c8099ce8f1dad7f5974b01a76c7172efb2cea6",
+      "Git_bytes": 34288,
+      "Git_LF_sha256": "2f54895e63b645455684d3b8475483a88338670f97e4a95f2b9003f9e482399f",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "trap_Milliseconds",
+          "raw_offset": 2475,
+          "raw_bytes": 74,
+          "raw_sha256": "0680e2bd91d613a44d79399f7ceabbd535d81b5bddcbe587f492c59bf9d1cd04",
+          "LF_sha256": "2f19caab9bd13e7db60448fa72c43a052124b0900252636813307922f9f12e81",
+          "start_line": 68,
+          "end_line": 70
+        },
+        {
+          "function": "trap_Cvar_Register",
+          "raw_offset": 3825,
+          "raw_bytes": 161,
+          "raw_sha256": "1ba36a40c513be754614ea67244df8601abfb36ed0c93716a1873072888d94d3",
+          "LF_sha256": "698f190dd66150f846f1e316c5c0c6fc00ba6e6f9b014d73371bf020184426de",
+          "start_line": 115,
+          "end_line": 117
+        },
+        {
+          "function": "trap_Cvar_VariableIntegerValue",
+          "raw_offset": 4187,
+          "raw_bytes": 124,
+          "raw_sha256": "e36c4131ad0a92a0604952c124ad106f9f2a20abf5d47907737b3f63995e627b",
+          "LF_sha256": "1c5878e33a19afc85f50253cad4c63998c47bcfc3fd67df34ec460a60b07644a",
+          "start_line": 127,
+          "end_line": 129
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_campaign_config47.h",
+      "bytes": 1258,
+      "sha256": "d75f689646aefee1a3a85577fb2ca791e4dab23a050240c911eab80cbb33be4c",
+      "Git_blob": "1ea80295381d0d62fc7b0f8163e29e1ba945ffaa",
+      "Git_bytes": 1228,
+      "Git_LF_sha256": "a5644820cbc8444c7532c9f74f57b91a2a26ff88a4f2a58705f080dcca747a79",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "C1CP47_KeyName",
+          "raw_offset": 426,
+          "raw_bytes": 361,
+          "raw_sha256": "f33908b790ae3aff3b8afcdaaa6eb3ca3c21e6409b4fb9db82025bd356bc8d3e",
+          "LF_sha256": "5cf12d18b3ff9aa42c5ebea4ccb1ccd6f9a02f37d317ba4b1dce876b4f387361",
+          "start_line": 12,
+          "end_line": 21
+        },
+        {
+          "function": "C1CP47_MapOwnedKey",
+          "raw_offset": 1170,
+          "raw_bytes": 78,
+          "raw_sha256": "c41a642510fedb83936a332b0d1a7d95d0c14988baeacdfe7fc5e76370aa30e1",
+          "LF_sha256": "c41a642510fedb83936a332b0d1a7d95d0c14988baeacdfe7fc5e76370aa30e1",
+          "start_line": 29,
+          "end_line": 29
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "bytes": 5997,
+      "sha256": "067ae70a8e95115c8af0b60655ba7599ede5ff933847dbb1db2f4042aac473af",
+      "Git_blob": "a5b6b207e7f82e74736862881c12aaab12d91968",
+      "Git_bytes": 5879,
+      "Git_LF_sha256": "b59564b88f4fb10d94601866159dcc8eb6f4872d3e885e709f201fb81bdd6342",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "GscTestEarlyCurrent",
+          "raw_offset": 1464,
+          "raw_bytes": 593,
+          "raw_sha256": "13366d1ad5faed41d5dc8d9817a4d8e9986d6d16b7ce12d2b37e00e3b716359f",
+          "LF_sha256": "322a80352862dca227c7614d899123a844976a277b48dcbd088adb4e1d43b0b2",
+          "start_line": 42,
+          "end_line": 53
+        },
+        {
+          "function": "GscTestEarlyCapture",
+          "raw_offset": 2059,
+          "raw_bytes": 566,
+          "raw_sha256": "c6df80bb34de32fe0c221c21d5f1fc2b42c6c7f942e9dfa480b7ca6d15582aab",
+          "LF_sha256": "c00e6d6f92ffec98cdda6d89a27de6ad9d7c992c0cc9c226188d6a79d78849a6",
+          "start_line": 54,
+          "end_line": 65
+        },
+        {
+          "function": "GscTestEarlyConsume",
+          "raw_offset": 2629,
+          "raw_bytes": 516,
+          "raw_sha256": "1e8971dff1108d6c60f373ca1670030b87c6300254737283c1dc03b53343606a",
+          "LF_sha256": "eac12643651966a154c8f6092e72160e98214db54835841e47b7a09b91322024",
+          "start_line": 67,
+          "end_line": 74
+        },
+        {
+          "function": "GscCampaignProgramSealed",
+          "raw_offset": 4466,
+          "raw_bytes": 420,
+          "raw_sha256": "19b3fe4e64569994820a59e14a9c990f48174ab0669d5229566db119456384a8",
+          "LF_sha256": "f39957514582e1b417b8b7d5f877a21d8157786f8494dd4b9bac91ff0cfd6853",
+          "start_line": 100,
+          "end_line": 104
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "bytes": 188923,
+      "sha256": "e63f50ae92ceff0c905e3cf726bb065b0d7d3b431e51602d7a4c2e3a41ad9fcf",
+      "Git_blob": "84b1fd4f2d9f1afe2e6908b883a4ad6e9e5b9e5a",
+      "Git_bytes": 186375,
+      "Git_LF_sha256": "26c8fd821da16a0f1d54a7abeeb7396068114e4921c18f8fe1491b71f43c041c",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": [
+        {
+          "function": "GscConfigString47",
+          "raw_offset": 6433,
+          "raw_bytes": 208,
+          "raw_sha256": "8fb973dffcd490cd6c04466f374bce34ba510cb8ab7362414127cb27fb23b8cf",
+          "LF_sha256": "6ecb7791540e227195e7e6f5329b6ddaf0f9abd2093ca209a0ff7e9b57a5279a",
+          "start_line": 119,
+          "end_line": 122
+        },
+        {
+          "function": "GscConfigInteger47",
+          "raw_offset": 7590,
+          "raw_bytes": 200,
+          "raw_sha256": "2bb27c44ae86d1e97f15f04c6d9ece45acd531fab0e26446d6e92e704148d24b",
+          "LF_sha256": "17eaf4cb8b6acd2f96dc0fcd0718d75cd79219d524825ae3996a8f2eb00e98a7",
+          "start_line": 140,
+          "end_line": 143
+        },
+        {
+          "function": "GscTestInitPhase",
+          "raw_offset": 79656,
+          "raw_bytes": 65308,
+          "raw_sha256": "60537cb636b703d8dfdf687a0ad1c827219c31617cbe33230bb9c5730775822b",
+          "LF_sha256": "eee506b74b2c9755d642ede7f65481a894b6870b16a61e03793f653bebc2f680",
+          "start_line": 1232,
+          "end_line": 1914
+        }
+      ]
+    },
+    {
+      "file": "src/game/bg_public.h",
+      "bytes": 54898,
+      "sha256": "dffd99877c54cd6b73b9a9f72e43de2d3ab864c7bddabc9445cdcbfef13f4a2d",
+      "Git_blob": "c3790303688bbfae6265f556d7f7329e96176877",
+      "Git_bytes": 53070,
+      "Git_LF_sha256": "bc2e1d16a919f4b5e46f68242aa936b9792b04ba30a2182b9fefdade531a95b1",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    },
+    {
+      "file": "src/game/g_public.h",
+      "bytes": 19956,
+      "sha256": "14d993aa549c626636e1ab7f3f25941db511b251365a87bda7828f6a49bfbe7f",
+      "Git_blob": "5c85ad64c934001a7b948914d57606e780da8f0d",
+      "Git_bytes": 19424,
+      "Git_LF_sha256": "f62f7e16f9c9b0c42cf1b5f81d4890099f3acefea65594a1b54b7510457b090f",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    },
+    {
+      "file": "src/game/game.def",
+      "bytes": 29,
+      "sha256": "ac1e6d04733a3ae77d8591c7b947da2205f2d31c15194f0318954467458fae5b",
+      "Git_blob": "290f8916d4d28abfdbfecd32bb6d9eecfecb2ade",
+      "Git_bytes": 26,
+      "Git_LF_sha256": "ff4af7ec062236638dbd78bbb707afc9dfefa6cc60d610db65322f5e0611791a",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    },
+    {
+      "file": "tools/source-revisions/609A/game/cod1_gsc/gsc_fixture.h",
+      "bytes": 192820,
+      "sha256": "21e37073007320c86229afd8736a262a0ed1dc75368fde069a4a40d7d1d67503",
+      "Git_blob": "d99a048bd2fbacb62fac129ad35bc3e6b28c79c1",
+      "Git_bytes": 190069,
+      "Git_LF_sha256": "6204110451b07cb57f7f234a3607d4d7e2f24f71ccf9bcdfa869f35de1fe55d1",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    },
+    {
+      "file": "tools/windows-x86.json",
+      "bytes": 52741,
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4",
+      "Git_blob": "37828f87a4f2b4a71065ef273ba40ddb6deb5899",
+      "Git_bytes": 50909,
+      "Git_LF_sha256": "b29e04d0ddebf2c34e29ea51283a98f0898a6f10a59708954d9d9557375a1bb2",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    },
+    {
+      "file": "tools/windows-headers.json",
+      "bytes": 6294,
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95",
+      "Git_blob": "3f50243368239c118683cfe446238e6af42cbe3b",
+      "Git_bytes": 6179,
+      "Git_LF_sha256": "12afd67121bd0e79def873c2abf76c257fa324b0d9cae330f4bee02abb373b55",
+      "normalization": "CRLF to LF only; exact baseline equality",
+      "body_spans": []
+    }
+  ],
+  "source_count": 36,
+  "body_span_count": 87,
+  "direct_header_consumer_inventory": {
+    "method": "literal include scan of current src C/C++/header/inc files; source graph only, not emitted compiler dependency proof",
+    "files": [
+      {
+        "file": "src/game/cod1_gsc/gsc_fixture.c",
+        "sha256": "313e0da8cb1e79698b5fc410d0de48d1fea5b208137f6ab7b1acbc8e95bc3ca1",
+        "rows": [
+          {
+            "line": 1,
+            "include": "#include \"gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/cod1_gsc/gsc_locomotion_owned.h",
+        "sha256": "d6a7865a15a12cae043056812b3a9840fde896df233981d7e0636948664db0d2",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/cod1_gsc/gsc_native_imports.h",
+        "sha256": "305f87a18866f19d2879e7b344d72ed38a1db2571c220284506d5cd3aaffda04",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/cod1_gsc/gsc_placed_cohort_private.h",
+        "sha256": "724b8827c65a3ee652436f0ad7bd85c7ca8952411a1b9de2838a7997e56a3356",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/cod1_gsc/gsc_session.c",
+        "sha256": "6271a1bc7794bd203a6b73047e7d9b7d5de0e8a753c64004668fca703d0fba0a",
+        "rows": [
+          {
+            "line": 1,
+            "include": "#include \"gsc_session.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/cod1_gsc/gsc_session.h",
+        "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc",
+        "rows": [
+          {
+            "line": 5,
+            "include": "#include \"gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor.h",
+        "sha256": "49304e7b32598e1722f3177eba0bb182e649f0f367e7c8aa809207b644fbbf5a",
+        "rows": [
+          {
+            "line": 7,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          },
+          {
+            "line": 8,
+            "include": "#include \"cod1_gsc/gsc_session.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_bootstrap.h",
+        "sha256": "6c573ed1164b1e71a37e5d58587c9dbb278a81ab228ae04c10f3f0693f9dbc38",
+        "rows": [
+          {
+            "line": 5,
+            "include": "#include \"cod1_gsc/gsc_session.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_face.h",
+        "sha256": "bf5534680275b71d3f121df6bc33385c1c26f0a4e66e0c2c58010923ed184f25",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_face_frame.h",
+        "sha256": "01663d42cbcf03084749ecec425767de1ce207a67b9d0efad3a6a217b82bffe3",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_face_tags.h",
+        "sha256": "dd5b803dc6d7e4c99fc380001134122cd452607eb3b5e4e0e99bb2a4676c3769",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_immediate.h",
+        "sha256": "0edca5735c7572b4e85e32721a1099f19fc7bd12efe34f44247ba8b9a2d119a6",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_look.h",
+        "sha256": "dd8129979f14cf1c62e34b9939a67eeca2aa704c7be25e87d7ac19c23c3c1d20",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_script_state.h",
+        "sha256": "8aa713640d9465f2bcd1e223f0b9edc10bba04292482e623e0c219141d00e8cc",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_scripted_controller.h",
+        "sha256": "985355eaf0ffe111acbaefb7539e24332a8426912217d847bcfe7d6225b3e40c",
+        "rows": [
+          {
+            "line": 6,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_scripted_prefix.h",
+        "sha256": "8d22acce49f97cc0fd5e66caefbd36024e32cc9470c095c24c9c182eac15dbb4",
+        "rows": [
+          {
+            "line": 8,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_actor_thread_authority.h",
+        "sha256": "2d6a49d5a2c35561e4ced61a5f0800b01a79b2fe4d9ef63860ff6c3ce90c5daf",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_ammo_inventory.h",
+        "sha256": "4c7baf222242ef7f9d21c1eea95cb303a4bdfb5a3626c1d8e3f27a22014a1a9d",
+        "rows": [
+          {
+            "line": 6,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_anim_data.h",
+        "sha256": "61657965d2e8843e9f3bcb6af1899405b694c0639bbf69435d6c7c419ade5e03",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_animation_length.h",
+        "sha256": "63265ee99770790eef48961790ae797b05e837945d80f550ed93251bada8f7f4",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_animation_refs.h",
+        "sha256": "4c0818b95972c29e54df21fce1be46064d265d33cd1cedd87ae10b81eebbe7bd",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_animation_start_origin_session.h",
+        "sha256": "4484676b73f5dda0b1a141b472f44f80c15f3aa187c579f484c1b7a20bcec3ac",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_dropped_item.h",
+        "sha256": "93b12afa2bcae737c3193e7324c99e6686160cd22b166c0ca2adebc835591ed2",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_entity_host.h",
+        "sha256": "1c597c5a7f98c54006187c4b09ad77a0626ba32220b494f17bd491f39502f104",
+        "rows": [
+          {
+            "line": 5,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_grenade_player.h",
+        "sha256": "b8309fe80a2262fbce17e507a8af83a2d708fe5fffca2cc040aa3223ba938eed",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_gsc_combat.h",
+        "sha256": "5371d20f9617143bf9168d37b5ea5dbd01a926919ea971a91729c2ac4e339d0a",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_gsc_event_payload.h",
+        "sha256": "0386b7c6998ca22cbe358c786ed7256954d4f1bceb1c7c3e67459a743cca890c",
+        "rows": [
+          {
+            "line": 8,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_node_host.h",
+        "sha256": "a01b8a1ae15067a5d321994305029331d4de29a5aec0d0dcbcb580c48da552ca",
+        "rows": [
+          {
+            "line": 5,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          },
+          {
+            "line": 43,
+            "include": "#include \"cod1_gsc/gsc_session.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_node_prepare.inc",
+        "sha256": "a8f956f0f032a33d097694da1c79a0438dcadb27f817255a35b0456b18350762",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_session.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_path_entity_host.h",
+        "sha256": "78e72ffc1df0ec528487667df806677fe8160447b17dc532fc03f8f2ae6471c1",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_player_lifetime.h",
+        "sha256": "11ed08808829ef2f7cd0898ae0bf63806a58bf7782370e9f1f7c44e1f23d5775",
+        "rows": [
+          {
+            "line": 8,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_r200_collision.h",
+        "sha256": "dd248f60f2bce75b8ee3d8b8cd9bc11d0516c2490501bd07fa022ce166866d7f",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_spawner.h",
+        "sha256": "ceaa6ad07b8aa6f74d407215b5d3cc339c5cf703d53f616a02e5e2e725e4d401",
+        "rows": [
+          {
+            "line": 8,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_spawner_pose.h",
+        "sha256": "dab46258489773e725c90f7aa441bb89602f18ff419354d1a3b9ac6a4acee3f3",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_turret_factory.h",
+        "sha256": "1910f5b5dd3b1b149f85c9742fa85e1cb424ce05dc64ba65afe1a2e7fffd0ae7",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_vehicle.h",
+        "sha256": "ba5486456d4ee6ee6e29e9bc05ec03212b65cb90b7d8f0088c1f1fa01be68e49",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_vehicle_nodes.h",
+        "sha256": "61b08a1021582c7a6467b38f4edc610bfa8d19d6e192ecb6585a1a1292a83f2d",
+        "rows": [
+          {
+            "line": 4,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_weapon_model.h",
+        "sha256": "fdd3e5932e560714035ac4a35bd9488430d3826fefa10a07de331489eacb951d",
+        "rows": [
+          {
+            "line": 3,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/g_cod1_yaw_motion.h",
+        "sha256": "f2f563d1a24934771a804d9e6ed4476369d23dc9b1f85eefc8a36f3b26180d2d",
+        "rows": [
+          {
+            "line": 5,
+            "include": "#include \"cod1_gsc/gsc_fixture.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/gsc_host/g_cod1_author_fog.c",
+        "sha256": "6694fabb1b4a1085b23362a8fc204904b959834afd3a4f3c8e8e8fa06697c958",
+        "rows": [
+          {
+            "line": 19,
+            "include": "#include \"../cod1_gsc/gsc_session.h\""
+          }
+        ]
+      },
+      {
+        "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+        "sha256": "e63f50ae92ceff0c905e3cf726bb065b0d7d3b431e51602d7a4c2e3a41ad9fcf",
+        "rows": [
+          {
+            "line": 66,
+            "include": "#include \"../cod1_gsc/gsc_session.h\""
+          }
+        ]
+      }
+    ],
+    "count": 41,
+    "all_under_src_game": true
+  },
+  "reused_E0040_witnesses": [
+    {
+      "file": "docs/optimization/native-game-runtime/evidence/iteration-0038/source-boundary.json",
+      "bytes": 22902,
+      "sha256": "80fa818ba133ce8d100d7f255fe8084871343d7751474df8d64b8506f415a300"
+    },
+    {
+      "file": "docs/optimization/native-game-runtime/evidence/iteration-0038/original-boundary.json",
+      "bytes": 24203,
+      "sha256": "f3be394b37f80412e84159340eb0cda7ae343f4031945d253c429bf2a269b290"
+    },
+    {
+      "file": "docs/optimization/native-game-runtime/evidence/iteration-0038/independent-final-readback.json",
+      "bytes": 652245,
+      "sha256": "65928b34e83702c63693df94ce93b1a957271eeed812a9bced1672fcaab7c65b"
+    }
+  ],
+  "proposal_contract": {
+    "new_selector_names": [
+      "gsc_program_select_float32_randomfloat",
+      "gsc_runtime_select_float32_randomfloat",
+      "gsc_session_select_float32_randomfloat"
+    ],
+    "profile": "independent copied GscModuleFloatArithmeticProfile; PC24/53/64 and four RC; exact flag/profile matching; no ambient-policy inference",
+    "typed_float_bound": "signed zero or normal binary32 biased exponent16..254",
+    "integer_domain": "unchanged R134 randomfloat_integer_bits and integer_exact",
+    "transport_bound_bits": "0x3f800000 for every new-profile draw; original bound private",
+    "existing_factories_default_unchanged": true,
+    "Value_ABI_unchanged_required": true,
+    "lexer_unchanged_required": true,
+    "original_GetFloat_conversion_proved": false,
+    "GAME_activation": "optional WIP default0 only; explicit declared53RN port policy; early configuration capture must retain map/root index positions"
+  },
+  "actual_RNG_component_boundary": {
+    "feasible_source_only": true,
+    "actual_API_sequence": [
+      "G_Cod1EntityMapBegin",
+      "trap_Cvar_Register exact g_gametype table row with faithful ENGINE reflected GT_SINGLE_PLAYER2",
+      "G_Cod1RngOwnerBegin(0)",
+      "G_Cod1RngDraw15/G_Cod1RngDrawPair",
+      "G_Cod1RngOwnerEnd"
+    ],
+    "cold_public_context": "level.time=0 and restarted=0 from static cold state; no manual RNG/entity/Actor/Generic state",
+    "ENGINE_imports_for_owner": [
+      "G_CVAR_REGISTER",
+      "G_CVAR_VARIABLE_INTEGER_VALUE savegame_loading twice",
+      "G_MILLISECONDS"
+    ],
+    "not_proved": [
+      "complete G_InitGame",
+      "GscTestRandomFloatSame live GAME host",
+      "BSP map readiness",
+      "Actor or animation authority",
+      "original ENGINE getter conversions",
+      "runtime ambient FP profile"
+    ]
+  }
+}

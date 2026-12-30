@@ -1,0 +1,15 @@
+from pathlib import Path
+import hashlib,json
+w=Path('build/native-game-runtime/iteration-0590')
+def pin(data):
+    return {'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
+def put(name,data):
+    if __name__=='verify':assert (w/name).read_bytes()==data,name
+    else:(w/name).write_bytes(data)
+skip={'g_cod1_entity_host','g_spawn','g_main','g_client'}
+for name,prefix in [('objects',''),('base-objects','../iteration-0589/')]:
+    obj=w/prefix/'game-fields/obj/game'
+    objs=sorted(p for p in obj.glob('*.obj') if p.stem not in skip)
+    assert len(objs)==56
+    put(name+'.json',(json.dumps({p.name:pin(p.read_bytes()) for p in objs},indent=1)+'\n').encode())
+    put(name+'.rsp',('\n'.join('"'+prefix+'game-fields/obj/game/'+p.name+'"' for p in objs)+'\n').encode())

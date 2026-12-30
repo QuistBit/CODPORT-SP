@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "asan": false,
+  "source_sha256": "fb5533f495e6b0e8470434adfc6adcdc17f6c7ceab8b37ea53318ad8c8768546",
+  "runner_sha256": "04480c817a7fc2f393a6c7b51645f743ad3d8a481d1dca4ac2303a68ca650fe8",
+  "prior_fixture_sha256": "5fca7863d30c94100dd92fe14968e6f977df185960c067913a642f49ee00eac4",
+  "boundary_sha256": "e3327bb7a37f8834ebb6fecf971a4a9ff4ac48dc1c62a01a4b0dffee2af215b7",
+  "relocations_sha256": "7748fdb85ba54cb13e41008034e0f7a38fea0a600e87ae8801e8c149bbbe177a",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/we4013",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/fp:strict",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\native_arena_contract.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\test.obj",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.7557579000713304,
+      "user_cpu_seconds": 1.296875,
+      "kernel_cpu_seconds": 0.359375,
+      "cpu_seconds": 1.65625,
+      "peak_working_set_bytes": 32063488,
+      "peak_pagefile_bytes": 24223744,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.13093760004267097,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 28323840,
+      "peak_pagefile_bytes": 23461888,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\run.stderr.log"
+    }
+  ],
+  "scope": "Actual native MT size table/tree/init/alloc/free composed with E0205 complete native interner/reference/bank callers. Diagnostics/oversize reporting/VM nonlocal transfer/reset/tail remain authored, outside-VM failure flag0. Original code is not ASan-instrumented. No connected port runtime or full map/server/GSC lifecycle acceptance.",
+  "result": "PASS CONFIG_OWNER groups=32 native_config_slots=2048 empty_ref_word=2047 header_bytes=4 ref_word_bias=minus1 user_mask_dedup=PASS long_hash_collision=PASS release_before_allocate=PASS fatal_no_rollback=OBSERVED retained_global_across_bank_clear=PASS full_game_initializations=0 native_MT=CONNECTED capacity_units=65535 max_request=65535 reused_ID=OBSERVED\n"
+}

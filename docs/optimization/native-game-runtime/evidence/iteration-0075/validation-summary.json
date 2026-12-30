@@ -1,0 +1,445 @@
+{
+  "iteration": 75,
+  "experiment": "E0077",
+  "parent": "1047a02da557ab20157a94fc2ff7063653e42a5c",
+  "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
+  "production_changed": false,
+  "compiler": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+    "bytes": 712592,
+    "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+  },
+  "linker": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+    "bytes": 3109216,
+    "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+  },
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0075\\native-event-boundary.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain\\native-event-boundary.exe",
+        "/link",
+        "/OPT:REF",
+        "/INCREMENTAL:NO",
+        "/STACK:8388608",
+        "/MAP:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain\\native-event-boundary.map"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 12.852967099985108,
+      "user_cpu_seconds": 36.234375,
+      "kernel_cpu_seconds": 0.53125,
+      "cpu_seconds": 36.765625,
+      "peak_working_set_bytes": 100585472,
+      "peak_pagefile_bytes": 90730496,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain\\native-event-boundary.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.09324130008462816,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 7356416,
+      "peak_pagefile_bytes": 5103616,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain\\run.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0075\\native-event-boundary.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan\\native-event-boundary.exe",
+        "/link",
+        "/OPT:REF",
+        "/INCREMENTAL:NO",
+        "/STACK:8388608",
+        "/MAP:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan\\native-event-boundary.map"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 14.279288500081748,
+      "user_cpu_seconds": 37.21875,
+      "kernel_cpu_seconds": 0.546875,
+      "cpu_seconds": 37.765625,
+      "peak_working_set_bytes": 111300608,
+      "peak_pagefile_bytes": 108777472,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan\\native-event-boundary.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.14621129992883652,
+      "user_cpu_seconds": 0.09375,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 30588928,
+      "peak_pagefile_bytes": 329773056,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan\\run.stderr.log"
+    }
+  ],
+  "results": [
+    {
+      "configuration": "plain",
+      "cases": [
+        {
+          "backend": "control",
+          "mode": 0,
+          "start": 1,
+          "host_effects": 1,
+          "outputs": 1,
+          "active": 0,
+          "sticky_error": 0
+        },
+        {
+          "backend": "control",
+          "mode": 1,
+          "start": 0,
+          "host_effects": 1,
+          "outputs": 0,
+          "active": 1,
+          "sticky_error": 1
+        },
+        {
+          "backend": "control",
+          "mode": 2,
+          "start": 1,
+          "host_effects": 1,
+          "outputs": 1,
+          "active": 0,
+          "sticky_error": 0
+        },
+        {
+          "backend": "control",
+          "mode": 3,
+          "start": 0,
+          "host_effects": 1,
+          "outputs": 0,
+          "active": 1,
+          "sticky_error": 1
+        },
+        {
+          "backend": "stack",
+          "mode": 0,
+          "start": 1,
+          "host_effects": 1,
+          "outputs": 1,
+          "active": 0,
+          "sticky_error": 0
+        },
+        {
+          "backend": "stack",
+          "mode": 1,
+          "start": 0,
+          "host_effects": 1,
+          "outputs": 0,
+          "active": 1,
+          "sticky_error": 1
+        },
+        {
+          "backend": "stack",
+          "mode": 2,
+          "start": 1,
+          "host_effects": 1,
+          "outputs": 1,
+          "active": 0,
+          "sticky_error": 0
+        },
+        {
+          "backend": "stack",
+          "mode": 3,
+          "start": 0,
+          "host_effects": 1,
+          "outputs": 0,
+          "active": 1,
+          "sticky_error": 1
+        }
+      ],
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\plain\\native-event-boundary.exe",
+        "bytes": 779776,
+        "sha256": "94aa5a36fb1927a7645033cec7583e297e1c3fa6d1617b556c84d167aa526e00"
+      }
+    },
+    {
+      "configuration": "asan",
+      "cases": [
+        {
+          "backend": "control",
+          "mode": 0,
+          "start": 1,
+          "host_effects": 1,
+          "outputs": 1,
+          "active": 0,
+          "sticky_error": 0
+        },
+        {
+          "backend": "control",
+          "mode": 1,
+          "start": 0,
+          "host_effects": 1,
+          "outputs": 0,
+          "active": 1,
+          "sticky_error": 1
+        },
+        {
+          "backend": "control",
+          "mode": 2,
+          "start": 1,
+          "host_effects": 1,
+          "outputs": 1,
+          "active": 0,
+          "sticky_error": 0
+        },
+        {
+          "backend": "control",
+          "mode": 3,
+          "start": 0,
+          "host_effects": 1,
+          "outputs": 0,
+          "active": 1,
+          "sticky_error": 1
+        },
+        {
+          "backend": "stack",
+          "mode": 0,
+          "start": 1,
+          "host_effects": 1,
+          "outputs": 1,
+          "active": 0,
+          "sticky_error": 0
+        },
+        {
+          "backend": "stack",
+          "mode": 1,
+          "start": 0,
+          "host_effects": 1,
+          "outputs": 0,
+          "active": 1,
+          "sticky_error": 1
+        },
+        {
+          "backend": "stack",
+          "mode": 2,
+          "start": 1,
+          "host_effects": 1,
+          "outputs": 1,
+          "active": 0,
+          "sticky_error": 0
+        },
+        {
+          "backend": "stack",
+          "mode": 3,
+          "start": 0,
+          "host_effects": 1,
+          "outputs": 0,
+          "active": 1,
+          "sticky_error": 1
+        }
+      ],
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0075\\retry-01\\asan\\native-event-boundary.exe",
+        "bytes": 1577984,
+        "sha256": "5653f1f9c30a0825fc0e73296f96b9744c6dbbe403816ba5f759a89780b249a8"
+      }
+    }
+  ],
+  "status": "passed",
+  "schema": 1,
+  "scope": "Diagnostic against real public parser/linker/VM and typed turret method, with authored host callbacks; not GAME/G_Damage/original execution",
+  "diagnostic_source": {
+    "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0075\\native-event-boundary.c",
+    "bytes": 4495,
+    "sha256": "a8257f5e1065b3d26a196725897ae70a3b68b5cb870fd8fed36da259aed0a6c6"
+  },
+  "source_boundary_review": [
+    {
+      "source": {
+        "path": "src\\game\\cod1_gsc\\gsc_vm_r232_turrets.inc",
+        "bytes": 6248,
+        "sha256": "5650a29d1a2e4e2bdfacb16c7cd6c0de2357deb7ae0c9ac1bf2ea5ab94f184d3"
+      },
+      "anchor_line": 20,
+      "anchor": "static int turret_scope",
+      "finding": "VM current binds Task pointer/serial, instance/time, typed host and living task; it is not permission to reenter notify.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\cod1_gsc\\gsc_session_r232_turrets.inc",
+        "bytes": 2829,
+        "sha256": "3bbcf83568ea005b21184be695e6adb2d89f7413f544df441fe511e189551fd7"
+      },
+      "anchor_line": 33,
+      "anchor": "static int session_turret_invoke",
+      "finding": "Session lease wraps VM current/context and protects copied request/reply while Session busy.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\gsc_host\\g_cod1_training_turret_host.inc",
+        "bytes": 70628,
+        "sha256": "4953dc7bf3c2ae94ffc582b039b63714824ee864c2217ce64584adeae42c6128"
+      },
+      "anchor_line": 110,
+      "anchor": "static int GscTestTurretInvoke",
+      "finding": "GAME clock adapter copies the logical request and forwards a physical-time request with another branded current/context.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\gsc_host\\g_cod1_turret_shot_host.inc",
+        "bytes": 17673,
+        "sha256": "9b2df248552c8565f5ecf4eba60d3bd0799dae898059a3a1c34f020d03eaffd9"
+      },
+      "anchor_line": 88,
+      "anchor": "if(t.hasVictim){vec3_t direction;",
+      "finding": "Existing R234 native shot conditionally calls G_Damage after commitment and before shot/impact publication; no gameplay invocation asserted.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\gsc_host\\g_cod1_gsc_test.c",
+        "bytes": 195403,
+        "sha256": "3112c489481e65ca03e3e2633e713c44f1ba3ee0cf944f68d9b29c5c7ebdd194"
+      },
+      "anchor_line": 2529,
+      "anchor": "static int GscTestCombatEvent(",
+      "finding": "Busy combat path permits only the active blast producer; otherwise requests stop and uses the refusing public Session entry.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\gsc_host\\g_cod1_blast_events.inc",
+        "bytes": 14638,
+        "sha256": "bfa69398300087fb703730ab1067b1daf3b9963a4c1abc8c7a4d988986c4c33e"
+      },
+      "anchor_line": 92,
+      "anchor": "static int GscTestBlastEventsProducerActive",
+      "finding": "Blast deferral belongs to its own Begin/End/lease/waiter-registration protocol; it is not a general native-shot grant.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\cod1_gsc\\gsc_vm_r243_controller_driver.inc",
+        "bytes": 29600,
+        "sha256": "6c7b631138079a556e6d64ccf42b562b317755e4b6d06c666568957c3527d509"
+      },
+      "anchor_line": 122,
+      "anchor": "static int r243_controller_step_notify",
+      "finding": "Phase6 own-actor string payload service is tied to a controller step; unrelated turret host cannot borrow it.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\cod1_gsc\\gsc_vm_animation_methods.inc",
+        "bytes": 8655,
+        "sha256": "13bb71335ed577e06945ea59913a0272d1d58465998ba05d3a95fa9beb8307ac"
+      },
+      "anchor_line": 14,
+      "anchor": "int gsc_runtime_animation_delivery_available",
+      "finding": "Animation tick scope requires no advancing/executing task; incompatible with active VM native method.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\cod1_gsc\\gsc_vm_delete_transactions.inc",
+        "bytes": 9726,
+        "sha256": "de93123611ae315dec3bdf2e592c3822b4de18c0894f5348a7c52c148c1e1a31"
+      },
+      "anchor_line": 22,
+      "anchor": "static int delete_transaction_current",
+      "finding": "Existing R204 operation keeps copied map identity and exact Task container/serial after own endon cancellation, without granting unrelated methods.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\cod1_gsc\\gsc_vm_delete_transactions.inc",
+        "bytes": 9726,
+        "sha256": "de93123611ae315dec3bdf2e592c3822b4de18c0894f5348a7c52c148c1e1a31"
+      },
+      "anchor_line": 38,
+      "anchor": "static int delete_transaction_owner_live",
+      "finding": "Receiver allocation validation is deliberately independent of the cancelled caller certificate, within a branded operation.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\cod1_gsc\\gsc_vm_state.inc",
+        "bytes": 18464,
+        "sha256": "7c7a74f66040821c1156301f10f3a84515c1e056622babed18056f7b54ceb91a"
+      },
+      "anchor_line": 11,
+      "anchor": "static int entity_certificate_current",
+      "finding": "A certified dead caller is not an ordinary current Task; notification continuation must have its own lifetime.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    },
+    {
+      "source": {
+        "path": "src\\game\\cod1_gsc\\gsc_fixture.c",
+        "bytes": 515448,
+        "sha256": "1dbb52885897e077a3e136ee1d82ff8989e648fe3f211d2d45f15232dd706f3a"
+      },
+      "anchor_line": 7488,
+      "anchor": "static int notify_with_payload_selected",
+      "finding": "Public runtime entry rejects advancing/guarded preparation; clearing a GAME flag cannot grant native access.",
+      "scope": "Selected source boundary, not a whole-program call graph"
+    }
+  ],
+  "GAME_reference": {
+    "path": "build\\native-game-runtime\\iteration-0074\\windows-x86\\bin\\qagamex86.dll",
+    "bytes": 4009984,
+    "sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162"
+  },
+  "correctness": "plain/ASan metadata equal; eight cases/configuration, both executors; public notify refusal is expected guard behavior; native OWNER_RELEASED reply cancels caller and wakes watcher before ordinary continuation",
+  "compile_scope": "Diagnostic plus current whole gsc_fixture.c, gsc_session.c, gsc_native_imports.c; production sources unchanged",
+  "first_link_attempt": "Diagnostic omitted its standalone G_Printf console sink; fixed only the authored driver. No production guard or stub handler changed.",
+  "limits": [
+    "No native combat services implemented yet",
+    "Host effect counter is authored, not real native damage",
+    "OWNER_RELEASED test has genuine map certificate but not a GAME entity execution certificate",
+    "R204 certified-caller continuation is a source-backed design reference here, not a newly executed proof",
+    "No game/full Training/save-load/performance acceptance"
+  ]
+}

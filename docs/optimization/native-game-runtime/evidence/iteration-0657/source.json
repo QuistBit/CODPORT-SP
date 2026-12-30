@@ -1,0 +1,65 @@
+{
+  "after": {
+    "bytes": 254859,
+    "sha256": "d2d0c8b59b33f7e9411f63bffa87b0c249a6ef9cbf80b46ec490dd4b57b74741"
+  },
+  "before": {
+    "bytes": 254858,
+    "sha256": "8ada2bd6ea09dcffc0b5b733c68814fe219dd98aa215ea1c48cc2012dc804452"
+  },
+  "changes": {
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "bytes": 543804,
+      "sha256": "41d8b25ec6b3b3d670d275e6039c0d7d819f35c4527724d602351389e442a7b3"
+    },
+    "src/game/cod1_gsc/gsc_session.c": {
+      "bytes": 242307,
+      "sha256": "3bef265423c01c50037ffff8a8c702f58d3202b5bff58cc0f10e641fc00f0cdb"
+    },
+    "src/game/g_main.c": {
+      "bytes": 102005,
+      "sha256": "2cf2091fbc31fb9a283a796a0c055dc7f0c23b7cded9ef3bd57275d8999102f8"
+    },
+    "src/game/gsc_host/g_cod1_actor_map_clock.inc": {
+      "bytes": 17371,
+      "sha256": "731d2958d6c8d4a1fce50f826efad54cf7fa991491fb58a3874631df900ca63b"
+    },
+    "src/game/gsc_host/g_cod1_actor_map_ready.inc": {
+      "bytes": 1936,
+      "sha256": "b8ad74b62b02ea92ab0f32fc8082f81c917715b96015cf1c0e0612d9c218a8b5"
+    },
+    "src/game/gsc_host/g_cod1_actor_spawn_sight.inc": {
+      "bytes": 25989,
+      "sha256": "63765f6ba46bbd1e4f8e3198fe61d55c073f11401987e537f7bf674facf97eae"
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 127721,
+      "sha256": "3f9815dace2c1295c06388f1ecda71bb6c38fd2cbaae97ca1d634d5adf2a4f60"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "bytes": 224147,
+      "sha256": "2eeb496ce8b092bc6ae445409953f574bccb4d3386528f5ffc57980c207775ed"
+    }
+  },
+  "hooks": {
+    "src/game/cod1_gsc/gsc_fixture.c": 1,
+    "src/game/cod1_gsc/gsc_session.c": 1,
+    "src/game/g_main.c": 26,
+    "src/game/gsc_host/g_cod1_actor_map_clock.inc": 1,
+    "src/game/gsc_host/g_cod1_actor_map_ready.inc": 1,
+    "src/game/gsc_host/g_cod1_actor_spawn_sight.inc": 7,
+    "src/game/gsc_host/g_cod1_entity_host.c": 1,
+    "src/game/gsc_host/g_cod1_gsc_test.c": 3
+  },
+  "reverse": 8,
+  "revision_headers": {
+    "tools/source-revisions/118C/game/q_shared.h": {
+      "bytes": 53906,
+      "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+    },
+    "tools/source-revisions/453A/game/q_shared.h": {
+      "bytes": 53906,
+      "sha256": "d9a21d49914cb041b226c0cd4d3f22ec18c6cde85a3df5b4ef0ab529aa1ceb13"
+    }
+  }
+}

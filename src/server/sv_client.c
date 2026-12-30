@@ -428,7 +428,7 @@ gotnewcl:
 
 	// RF, create the reliable commands
 	if ( newcl->netchan.remoteAddress.type != NA_BOT ) {
-		SV_InitReliableCommandsForClient( newcl, MAX_RELIABLE_COMMANDS );
+		SV_InitReliableCommandsForClient( newcl, MAX_SERVER_COMMANDS );
 	} else {
 		SV_InitReliableCommandsForClient( newcl, 0 );
 	}
@@ -477,9 +477,10 @@ or crashing -- SV_FinalMessage() will handle that
 void SV_DropClient( client_t *drop, const char *reason ) {
 	int i;
 
-	if ( drop->state == CS_ZOMBIE ) {
-		return;     // already dropped
+	if ( drop->state == CS_ZOMBIE || drop->dropInProgress ) {
+		return;     // already dropped or running disconnect callbacks
 	}
+	drop->dropInProgress = qtrue;
 	if (drop == svs.clients) SV_C1SP_Reset();
 
 	// Kill any download
@@ -493,6 +494,7 @@ void SV_DropClient( client_t *drop, const char *reason ) {
 
 	Com_DPrintf( "Going to CS_ZOMBIE for %s\n", drop->name );
 	drop->state = CS_ZOMBIE;        // become free in a few seconds
+	drop->dropInProgress = qfalse;
 
 	if ( drop->download ) {
 		FS_FCloseFile( drop->download );
@@ -1333,7 +1335,7 @@ void SV_ClientThink( client_t *cl, usercmd_t *cmd ) {
 		return;     // may have been kicked during the last usercmd
 	}
 
-	VM_Call( gvm, GAME_CLIENT_THINK, cl - svs.clients );
+	SV_Cod1GameClientThink( (int)(cl - svs.clients) );
 }
 
 /*
@@ -1378,8 +1380,8 @@ static void SV_UserMove( client_t *cl, msg_t *msg, qboolean delta ) {
 	// also use the message acknowledge
 	key ^= cl->messageAcknowledge;
 	// also use the last acknowledged server command in the key
-	//key ^= Com_HashKey(cl->reliableCommands[ cl->reliableAcknowledge & (MAX_RELIABLE_COMMANDS-1) ], 32);
-	key ^= Com_HashKey( SV_GetReliableCommand( cl, cl->reliableAcknowledge & ( MAX_RELIABLE_COMMANDS - 1 ) ), 32 );
+	//key ^= Com_HashKey(cl->reliableCommands[ cl->reliableAcknowledge & (MAX_SERVER_COMMANDS-1) ], 32);
+	key ^= Com_HashKey( SV_GetReliableCommand( cl, cl->reliableAcknowledge & ( MAX_SERVER_COMMANDS - 1 ) ), 32 );
 
 	memset( &nullcmd, 0, sizeof( nullcmd ) );
 	oldcmd = &nullcmd;
@@ -1476,7 +1478,7 @@ void SV_ExecuteClientMessage( client_t *cl, msg_t *msg ) {
 	// NOTE: when the client message is fux0red the acknowledgement numbers
 	// can be out of range, this could cause the server to send thousands of server
 	// commands which the server thinks are not yet acknowledged in SV_UpdateServerCommandsToClient
-	if ( cl->reliableAcknowledge < cl->reliableSequence - MAX_RELIABLE_COMMANDS ) {
+	if ( cl->reliableAcknowledge < cl->reliableSequence - MAX_SERVER_COMMANDS ) {
 		// usually only hackers create messages like this
 		// it is more annoying for them to let them hanging
 		//SV_DropClient( cl, "illegible client message" );

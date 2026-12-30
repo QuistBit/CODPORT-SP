@@ -1,0 +1,75 @@
+{
+  "source_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "baseline_source_pins": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_placed_return.inc",
+      "sha256": "89063f04c517b7eb009cc29795712f89a460b1e2a7da63fa83016dc9fcaaeca8",
+      "required_tokens": [
+        "placed_return_bind",
+        "frame_release(f);--t->depth",
+        "placed_return_current",
+        "l->budgetValue",
+        "l->completed=1"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_placed_init.inc",
+      "sha256": "f5db971ed3006572eda8511304803baf1f85c3e75c8edacf83994852da7f439e",
+      "required_tokens": [
+        "session_actor_capture_pop",
+        "run->entry_scope_released",
+        "session_actor_dispatch_placed_return",
+        "l->pop_borrowed=NULL"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_placed_init.inc",
+      "sha256": "b0e110e599c9d5c8ec87a9a19c8331c200b4c4330d48daf2d3388a3da60cc83c",
+      "required_tokens": [
+        "G_Cod1ActorPlacedInitReturn",
+        "ActorControllerInitReturnSelected",
+        "cell01a4=(uint32_t)f->now",
+        "cell01a8=2"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+      "sha256": "3b1834b7d51cb92d59d83e1f486e03851eb0bb36186de1502d6513aebf0cf562",
+      "required_tokens": [
+        "ActorControllerInitReturnSelected",
+        "ActorPlacedControllerAdmission",
+        "m->timer28=500",
+        "m->timer2c=input->now_ms+50",
+        "m->timer34=input->now_ms+2000"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_placed_cohort.inc",
+      "sha256": "6f2e199cfd3dd3978ac3ec5de65057d295e05d7f84cf615cf148ec4c49c0a7c6",
+      "required_tokens": [
+        "first cohort INIT must precede retained children",
+        "placed_cohort_same",
+        "gsc_session_placed_cohort_admit"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "required_tokens": [
+        "if(!api.placed_cohort)",
+        "api.postcohort_node_owners"
+      ]
+    }
+  ],
+  "original_reference_evidence": "../iteration-0278/README.md",
+  "actual_split_caller_evidence": "../iteration-0281/consumer-map.json",
+  "boundaries": [
+    "Canonical INIT root binds actual Frame/self/cert/map before interpretation.",
+    "Normal pop releases actual Frame and depth before pinned VM capture; budget/map/program/root identity remain fenced.",
+    "Native currentstate dispatch occurs after VM entry release, with copied data IDs and borrowed actual Session callback scope.",
+    "Actual GAME currentstate admission/resources/timers remain separate from authored callback behavior.",
+    "Actual GAME still requires genuine cohort and late graph owner; private selector refuses that composition."
+  ],
+  "actual_native_GAME_executed": false,
+  "callback_implementation": "Authored qualified leaf using actual VM notify/cancel and negative public-entry producers, not native Actor controller acceptance."
+}

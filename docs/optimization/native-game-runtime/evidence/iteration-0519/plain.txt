@@ -1,0 +1,163 @@
+vm=0 case=0 name=controlled-0 rc=1 state=3 reason=
+observed name=controlled-0 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=23 fault=0 injected=0
+total calls=24 accepted=24 resolved=24 cold=1 row=40 index=2576 stage=576 prefix=72 state=1568 projection=24 bad=0 expired=0
+vm=0 case=1 name=controlled-24 rc=1 state=3 reason=
+observed name=controlled-24 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=48 accepted=48 resolved=48 cold=2 row=40 index=2576 stage=576 prefix=72 state=1568 projection=48 bad=0 expired=0
+vm=0 case=2 name=controlled-48 rc=1 state=3 reason=
+observed name=controlled-48 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=72 accepted=72 resolved=72 cold=3 row=40 index=2576 stage=576 prefix=72 state=1568 projection=72 bad=0 expired=0
+vm=0 case=3 name=controlled-72 rc=1 state=3 reason=
+observed name=controlled-72 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=96 accepted=96 resolved=96 cold=4 row=40 index=2576 stage=576 prefix=72 state=1568 projection=96 bad=0 expired=0
+vm=0 case=4 name=controlled-96 rc=1 state=3 reason=
+observed name=controlled-96 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=120 accepted=120 resolved=120 cold=5 row=40 index=2576 stage=576 prefix=72 state=1568 projection=120 bad=0 expired=0
+vm=0 case=5 name=controlled-120 rc=1 state=3 reason=
+observed name=controlled-120 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=144 accepted=144 resolved=144 cold=6 row=40 index=2576 stage=576 prefix=72 state=1568 projection=144 bad=0 expired=0
+vm=0 case=6 name=controlled-144 rc=1 state=3 reason=
+observed name=controlled-144 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=168 accepted=168 resolved=168 cold=7 row=40 index=2576 stage=576 prefix=72 state=1568 projection=168 bad=0 expired=0
+vm=0 case=7 name=controlled-168 rc=1 state=3 reason=
+observed name=controlled-168 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=192 accepted=192 resolved=192 cold=8 row=40 index=2576 stage=576 prefix=72 state=1568 projection=192 bad=0 expired=0
+vm=0 case=8 name=controlled-192 rc=1 state=3 reason=
+observed name=controlled-192 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=216 accepted=216 resolved=216 cold=9 row=40 index=2576 stage=576 prefix=72 state=1568 projection=216 bad=0 expired=0
+vm=0 case=9 name=controlled-216 rc=1 state=3 reason=
+observed name=controlled-216 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=240 accepted=240 resolved=240 cold=10 row=40 index=2576 stage=576 prefix=72 state=1568 projection=240 bad=0 expired=0
+vm=0 case=10 name=controlled-240 rc=1 state=3 reason=
+observed name=controlled-240 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=264 accepted=264 resolved=264 cold=11 row=40 index=2576 stage=576 prefix=72 state=1568 projection=264 bad=0 expired=0
+vm=0 case=11 name=controlled-264 rc=1 state=3 reason=
+observed name=controlled-264 calls=6 same=6 good=6 refused=0 copies=12 repeated=6 retired=6 fault=0 injected=0
+total calls=270 accepted=270 resolved=270 cold=12 row=40 index=2576 stage=576 prefix=72 state=1568 projection=270 bad=0 expired=0
+vm=0 case=12 name=wrong-receiver rc=0 state=5 reason=line 2: player native refused: host callback failed [maps/session_probe::main/54]
+observed name=wrong-receiver calls=1 same=1 good=0 refused=1 copies=2 repeated=1 retired=1 fault=0 injected=0
+total calls=271 accepted=270 resolved=271 cold=12 row=40 index=2576 stage=576 prefix=72 state=1568 projection=270 bad=0 expired=0
+vm=0 case=13 name=unknown rc=1 state=3 reason=
+observed name=unknown calls=2 same=2 good=2 refused=0 copies=4 repeated=2 retired=2 fault=0 injected=0
+total calls=273 accepted=272 resolved=273 cold=13 row=40 index=2576 stage=576 prefix=72 state=1568 projection=272 bad=0 expired=0
+vm=0 case=14 name=fault-1 rc=0 state=5 reason=line 2: player native refused: host callback failed [maps/session_probe::main/54]
+observed name=fault-1 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=1 injected=1
+total calls=274 accepted=272 resolved=273 cold=13 row=40 index=2576 stage=576 prefix=72 state=1568 projection=273 bad=0 expired=1
+vm=0 case=15 name=fault-2 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-2 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=2 injected=1
+total calls=275 accepted=272 resolved=273 cold=14 row=40 index=2576 stage=576 prefix=72 state=1568 projection=274 bad=0 expired=1
+vm=0 case=16 name=fault-3 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-3 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=3 injected=1
+total calls=276 accepted=272 resolved=273 cold=15 row=40 index=2576 stage=576 prefix=72 state=1568 projection=275 bad=0 expired=1
+vm=0 case=17 name=fault-4 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-4 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=4 injected=1
+total calls=277 accepted=272 resolved=273 cold=16 row=40 index=2576 stage=576 prefix=72 state=1568 projection=276 bad=0 expired=1
+vm=0 case=18 name=fault-5 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-5 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=5 injected=1
+total calls=278 accepted=272 resolved=273 cold=17 row=40 index=2576 stage=576 prefix=72 state=1568 projection=277 bad=0 expired=1
+vm=0 case=19 name=fault-6 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-6 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=6 injected=1
+total calls=279 accepted=272 resolved=273 cold=17 row=40 index=2576 stage=576 prefix=72 state=1568 projection=278 bad=0 expired=1
+vm=0 case=20 name=fault-7 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-7 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=7 injected=1
+total calls=280 accepted=272 resolved=273 cold=18 row=40 index=2576 stage=576 prefix=72 state=1568 projection=279 bad=0 expired=1
+vm=0 case=21 name=fault-8 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-8 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=8 injected=1
+total calls=281 accepted=272 resolved=273 cold=19 row=40 index=2576 stage=576 prefix=72 state=1568 projection=280 bad=0 expired=1
+vm=0 case=22 name=fault-9 rc=0 state=5 reason=line 2: player native refused: host callback failed [maps/session_probe::main/54]
+observed name=fault-9 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=9 injected=1
+total calls=282 accepted=272 resolved=273 cold=19 row=40 index=2576 stage=576 prefix=72 state=1568 projection=281 bad=0 expired=2
+vm=0 case=23 name=fault-10 rc=1 state=3 reason=
+observed name=fault-10 calls=1 same=0 good=1 refused=0 copies=2 repeated=1 retired=1 fault=10 injected=1
+total calls=283 accepted=273 resolved=273 cold=20 row=40 index=2576 stage=576 prefix=72 state=1568 projection=282 bad=0 expired=2
+vm=0 case=24 name=fault-11 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-11 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=11 injected=1
+total calls=284 accepted=273 resolved=273 cold=21 row=40 index=2576 stage=576 prefix=72 state=1568 projection=283 bad=0 expired=2
+vm=0 case=25 name=fault-12 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-12 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=12 injected=1
+total calls=285 accepted=273 resolved=273 cold=22 row=40 index=2576 stage=576 prefix=72 state=1568 projection=284 bad=0 expired=2
+vm=0 case=26 name=other-cell rc=1 state=3 reason=
+observed name=other-cell calls=2 same=0 good=2 refused=0 copies=4 repeated=2 retired=2 fault=13 injected=1
+total calls=287 accepted=275 resolved=273 cold=23 row=40 index=2576 stage=576 prefix=72 state=1568 projection=286 bad=2 expired=2
+vm=1 case=0 name=controlled-0 rc=1 state=3 reason=
+observed name=controlled-0 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=311 accepted=299 resolved=297 cold=24 row=40 index=2576 stage=576 prefix=72 state=1568 projection=310 bad=2 expired=2
+vm=1 case=1 name=controlled-24 rc=1 state=3 reason=
+observed name=controlled-24 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=335 accepted=323 resolved=321 cold=25 row=40 index=2576 stage=576 prefix=72 state=1568 projection=334 bad=2 expired=2
+vm=1 case=2 name=controlled-48 rc=1 state=3 reason=
+observed name=controlled-48 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=359 accepted=347 resolved=345 cold=26 row=40 index=2576 stage=576 prefix=72 state=1568 projection=358 bad=2 expired=2
+vm=1 case=3 name=controlled-72 rc=1 state=3 reason=
+observed name=controlled-72 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=383 accepted=371 resolved=369 cold=27 row=40 index=2576 stage=576 prefix=72 state=1568 projection=382 bad=2 expired=2
+vm=1 case=4 name=controlled-96 rc=1 state=3 reason=
+observed name=controlled-96 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=407 accepted=395 resolved=393 cold=28 row=40 index=2576 stage=576 prefix=72 state=1568 projection=406 bad=2 expired=2
+vm=1 case=5 name=controlled-120 rc=1 state=3 reason=
+observed name=controlled-120 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=431 accepted=419 resolved=417 cold=29 row=40 index=2576 stage=576 prefix=72 state=1568 projection=430 bad=2 expired=2
+vm=1 case=6 name=controlled-144 rc=1 state=3 reason=
+observed name=controlled-144 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=455 accepted=443 resolved=441 cold=30 row=40 index=2576 stage=576 prefix=72 state=1568 projection=454 bad=2 expired=2
+vm=1 case=7 name=controlled-168 rc=1 state=3 reason=
+observed name=controlled-168 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=479 accepted=467 resolved=465 cold=31 row=40 index=2576 stage=576 prefix=72 state=1568 projection=478 bad=2 expired=2
+vm=1 case=8 name=controlled-192 rc=1 state=3 reason=
+observed name=controlled-192 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=503 accepted=491 resolved=489 cold=32 row=40 index=2576 stage=576 prefix=72 state=1568 projection=502 bad=2 expired=2
+vm=1 case=9 name=controlled-216 rc=1 state=3 reason=
+observed name=controlled-216 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=527 accepted=515 resolved=513 cold=33 row=40 index=2576 stage=576 prefix=72 state=1568 projection=526 bad=2 expired=2
+vm=1 case=10 name=controlled-240 rc=1 state=3 reason=
+observed name=controlled-240 calls=24 same=24 good=24 refused=0 copies=48 repeated=24 retired=24 fault=0 injected=0
+total calls=551 accepted=539 resolved=537 cold=34 row=40 index=2576 stage=576 prefix=72 state=1568 projection=550 bad=2 expired=2
+vm=1 case=11 name=controlled-264 rc=1 state=3 reason=
+observed name=controlled-264 calls=6 same=6 good=6 refused=0 copies=12 repeated=6 retired=6 fault=0 injected=0
+total calls=557 accepted=545 resolved=543 cold=35 row=40 index=2576 stage=576 prefix=72 state=1568 projection=556 bad=2 expired=2
+vm=1 case=12 name=wrong-receiver rc=0 state=5 reason=line 2: player native refused: host callback failed [maps/session_probe::main/54]
+observed name=wrong-receiver calls=1 same=1 good=0 refused=1 copies=2 repeated=1 retired=1 fault=0 injected=0
+total calls=558 accepted=545 resolved=544 cold=35 row=40 index=2576 stage=576 prefix=72 state=1568 projection=556 bad=2 expired=2
+vm=1 case=13 name=unknown rc=1 state=3 reason=
+observed name=unknown calls=2 same=2 good=2 refused=0 copies=4 repeated=2 retired=2 fault=0 injected=0
+total calls=560 accepted=547 resolved=546 cold=36 row=40 index=2576 stage=576 prefix=72 state=1568 projection=558 bad=2 expired=2
+vm=1 case=14 name=fault-1 rc=0 state=5 reason=line 2: player native refused: host callback failed [maps/session_probe::main/54]
+observed name=fault-1 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=1 injected=1
+total calls=561 accepted=547 resolved=546 cold=36 row=40 index=2576 stage=576 prefix=72 state=1568 projection=559 bad=2 expired=3
+vm=1 case=15 name=fault-2 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-2 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=2 injected=1
+total calls=562 accepted=547 resolved=546 cold=37 row=40 index=2576 stage=576 prefix=72 state=1568 projection=560 bad=2 expired=3
+vm=1 case=16 name=fault-3 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-3 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=3 injected=1
+total calls=563 accepted=547 resolved=546 cold=38 row=40 index=2576 stage=576 prefix=72 state=1568 projection=561 bad=2 expired=3
+vm=1 case=17 name=fault-4 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-4 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=4 injected=1
+total calls=564 accepted=547 resolved=546 cold=39 row=40 index=2576 stage=576 prefix=72 state=1568 projection=562 bad=2 expired=3
+vm=1 case=18 name=fault-5 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-5 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=5 injected=1
+total calls=565 accepted=547 resolved=546 cold=40 row=40 index=2576 stage=576 prefix=72 state=1568 projection=563 bad=2 expired=3
+vm=1 case=19 name=fault-6 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-6 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=6 injected=1
+total calls=566 accepted=547 resolved=546 cold=40 row=40 index=2576 stage=576 prefix=72 state=1568 projection=564 bad=2 expired=3
+vm=1 case=20 name=fault-7 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-7 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=7 injected=1
+total calls=567 accepted=547 resolved=546 cold=41 row=40 index=2576 stage=576 prefix=72 state=1568 projection=565 bad=2 expired=3
+vm=1 case=21 name=fault-8 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-8 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=8 injected=1
+total calls=568 accepted=547 resolved=546 cold=42 row=40 index=2576 stage=576 prefix=72 state=1568 projection=566 bad=2 expired=3
+vm=1 case=22 name=fault-9 rc=0 state=5 reason=line 2: player native refused: host callback failed [maps/session_probe::main/54]
+observed name=fault-9 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=9 injected=1
+total calls=569 accepted=547 resolved=546 cold=42 row=40 index=2576 stage=576 prefix=72 state=1568 projection=567 bad=2 expired=4
+vm=1 case=23 name=fault-10 rc=1 state=3 reason=
+observed name=fault-10 calls=1 same=0 good=1 refused=0 copies=2 repeated=1 retired=1 fault=10 injected=1
+total calls=570 accepted=548 resolved=546 cold=43 row=40 index=2576 stage=576 prefix=72 state=1568 projection=568 bad=2 expired=4
+vm=1 case=24 name=fault-11 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-11 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=11 injected=1
+total calls=571 accepted=548 resolved=546 cold=44 row=40 index=2576 stage=576 prefix=72 state=1568 projection=569 bad=2 expired=4
+vm=1 case=25 name=fault-12 rc=0 state=5 reason=line 2: player native refused: map inventory request lost its owner, table or counter projection [maps/session_probe::main/54]
+observed name=fault-12 calls=1 same=0 good=0 refused=1 copies=2 repeated=1 retired=1 fault=12 injected=1
+total calls=572 accepted=548 resolved=546 cold=45 row=40 index=2576 stage=576 prefix=72 state=1568 projection=570 bad=2 expired=4
+vm=1 case=26 name=other-cell rc=1 state=3 reason=
+observed name=other-cell calls=2 same=0 good=2 refused=0 copies=4 repeated=2 retired=2 fault=13 injected=1
+total calls=574 accepted=550 resolved=546 cold=46 row=40 index=2576 stage=576 prefix=72 state=1568 projection=572 bad=4 expired=4
+PASS 54

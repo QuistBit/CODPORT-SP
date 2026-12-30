@@ -1,0 +1,41 @@
+{
+  "parent": "ca75ef31dac9aca6419f5d58858f24f3e0cee607",
+  "source_before": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "source_after": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "game_after": "5a3c28f205e958dddf917448dc7931098454c76b",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [],
+  "proposal_applied": false,
+  "proposal_tree": "201f58c3cfacacac888132cf743ebd821bf9daa9",
+  "proposal_src_tree": "6f981944c4af81dbc48fdf5c6fc2dd2a08f404bd",
+  "proposal_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "caf49fdace72a882f6d886de3c75818f21baf73619da60d143c1c75333d1f7f2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "22ba17d93d63be1faa94c493aedd83a558ec91351e0ce255dcf726e87604836c"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "sha256": "5e4accad0baf0e1e56b8ff4e81641a8c50feb5273f74e0e31c06355602a4348c"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_actor_initial_private.h",
+      "sha256": "0e7b7c413aa91c1a9399c0c6ef54d5e7439fe72f0c76a6769a301ae6b855c46f"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_actor_initial_tasks.inc",
+      "sha256": "a76b58c6ff693b1823772e7012adec3579c637eeb5bffaa637ab9d0939212106"
+    }
+  ],
+  "patch": {
+    "path": "initial-actor-task-handoff-NOT_APPLIED.patch",
+    "sha256": "54a4c29dcbb95a84986a7f8737f69e21ff047b2e43d5a770d82615281387d62e"
+  },
+  "proposal_private_Runtime_layout_changed": true,
+  "proposal_private_Session_layout_changed": true,
+  "existing_public_headers_exports_unchanged": true,
+  "proposal_private_Session_VM_interface_added": true
+}

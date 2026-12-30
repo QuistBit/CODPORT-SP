@@ -1,0 +1,791 @@
+{
+  "schema": 1,
+  "experiment": "E0040",
+  "status": "verified_static_script_API_handoff",
+  "source_parent": "38d8fe1ddc901a968627181718227486d842cf8d",
+  "production_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "production_changed": false,
+  "original_GAME_executions": 0,
+  "native_component_executions_by_this_research": 0,
+  "bounded_analyst_disassembler_jobs": 3,
+  "commercial_payload_written": false,
+  "generator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0038\\original_research.py",
+    "bytes": 7607,
+    "sha256": "c771aa700942db533208ded5fea26d973db877dfc75e92440e2f857201b275ba"
+  },
+  "PE_metadata_generator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0038\\inspect_pe.py",
+    "bytes": 2337,
+    "sha256": "0d27fe6bba99b3019aac67fb557c521cce4ca0ad387776d5affebc2b41c7da2c"
+  },
+  "PE_metadata": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0038\\PE-metadata.json",
+    "bytes": 11171,
+    "sha256": "9220474381832dd362e9af3501e96daa5f872783fe6fe577c806bc2d7d18d899"
+  },
+  "prior_E0039_original_witness": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0037\\original-native-metadata.json",
+    "bytes": 617909,
+    "sha256": "b825fc6ac94f9db542bf50b784f6bb4ef6136e46356a918d62cf3b727cb02ea9"
+  },
+  "retail_GAME": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "image_base": "0x20000000",
+    "entry_point": "0x20075e1b",
+    "sections": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "virtual_bytes": 547881,
+        "raw_offset": 4096,
+        "raw_bytes": 548864,
+        "flags": "60000020"
+      },
+      {
+        "name": ".rdata",
+        "rva": 552960,
+        "virtual_bytes": 96008,
+        "raw_offset": 552960,
+        "raw_bytes": 98304,
+        "flags": "40000040"
+      },
+      {
+        "name": ".data",
+        "rva": 651264,
+        "virtual_bytes": 2365044,
+        "raw_offset": 651264,
+        "raw_bytes": 40960,
+        "flags": "c0000040"
+      },
+      {
+        "name": ".reloc",
+        "rva": 3018752,
+        "virtual_bytes": 44814,
+        "raw_offset": 692224,
+        "raw_bytes": 45056,
+        "flags": "42000040"
+      }
+    ],
+    "exports": [
+      {
+        "name": "dllEntry",
+        "ordinal": 1,
+        "rva": 272176,
+        "VA": "0x20042730"
+      },
+      {
+        "name": "vmMain",
+        "ordinal": 2,
+        "rva": 118128,
+        "VA": "0x2001cd70"
+      }
+    ],
+    "imports": [
+      {
+        "DLL": "KERNEL32.dll",
+        "symbols": [
+          {
+            "symbol": "GetCurrentThreadId",
+            "IAT_VA": "0x20087000"
+          },
+          {
+            "symbol": "TlsSetValue",
+            "IAT_VA": "0x20087004"
+          },
+          {
+            "symbol": "GetCommandLineA",
+            "IAT_VA": "0x20087008"
+          },
+          {
+            "symbol": "GetVersionExA",
+            "IAT_VA": "0x2008700c"
+          },
+          {
+            "symbol": "TlsFree",
+            "IAT_VA": "0x20087010"
+          },
+          {
+            "symbol": "SetLastError",
+            "IAT_VA": "0x20087014"
+          },
+          {
+            "symbol": "TlsGetValue",
+            "IAT_VA": "0x20087018"
+          },
+          {
+            "symbol": "GetLastError",
+            "IAT_VA": "0x2008701c"
+          },
+          {
+            "symbol": "GetCurrentThread",
+            "IAT_VA": "0x20087020"
+          },
+          {
+            "symbol": "TlsAlloc",
+            "IAT_VA": "0x20087024"
+          },
+          {
+            "symbol": "LCMapStringA",
+            "IAT_VA": "0x20087028"
+          },
+          {
+            "symbol": "WideCharToMultiByte",
+            "IAT_VA": "0x2008702c"
+          },
+          {
+            "symbol": "MultiByteToWideChar",
+            "IAT_VA": "0x20087030"
+          },
+          {
+            "symbol": "LCMapStringW",
+            "IAT_VA": "0x20087034"
+          },
+          {
+            "symbol": "ExitProcess",
+            "IAT_VA": "0x20087038"
+          },
+          {
+            "symbol": "GetProcAddress",
+            "IAT_VA": "0x2008703c"
+          },
+          {
+            "symbol": "GetModuleHandleA",
+            "IAT_VA": "0x20087040"
+          },
+          {
+            "symbol": "TerminateProcess",
+            "IAT_VA": "0x20087044"
+          },
+          {
+            "symbol": "GetCurrentProcess",
+            "IAT_VA": "0x20087048"
+          },
+          {
+            "symbol": "HeapFree",
+            "IAT_VA": "0x2008704c"
+          },
+          {
+            "symbol": "HeapAlloc",
+            "IAT_VA": "0x20087050"
+          },
+          {
+            "symbol": "SetHandleCount",
+            "IAT_VA": "0x20087054"
+          },
+          {
+            "symbol": "GetStdHandle",
+            "IAT_VA": "0x20087058"
+          },
+          {
+            "symbol": "GetFileType",
+            "IAT_VA": "0x2008705c"
+          },
+          {
+            "symbol": "GetStartupInfoA",
+            "IAT_VA": "0x20087060"
+          },
+          {
+            "symbol": "DeleteCriticalSection",
+            "IAT_VA": "0x20087064"
+          },
+          {
+            "symbol": "GetModuleFileNameA",
+            "IAT_VA": "0x20087068"
+          },
+          {
+            "symbol": "FreeEnvironmentStringsA",
+            "IAT_VA": "0x2008706c"
+          },
+          {
+            "symbol": "GetEnvironmentStrings",
+            "IAT_VA": "0x20087070"
+          },
+          {
+            "symbol": "FreeEnvironmentStringsW",
+            "IAT_VA": "0x20087074"
+          },
+          {
+            "symbol": "GetEnvironmentStringsW",
+            "IAT_VA": "0x20087078"
+          },
+          {
+            "symbol": "HeapDestroy",
+            "IAT_VA": "0x2008707c"
+          },
+          {
+            "symbol": "HeapCreate",
+            "IAT_VA": "0x20087080"
+          },
+          {
+            "symbol": "VirtualFree",
+            "IAT_VA": "0x20087084"
+          },
+          {
+            "symbol": "WriteFile",
+            "IAT_VA": "0x20087088"
+          },
+          {
+            "symbol": "SetFilePointer",
+            "IAT_VA": "0x2008708c"
+          },
+          {
+            "symbol": "EnterCriticalSection",
+            "IAT_VA": "0x20087090"
+          },
+          {
+            "symbol": "LeaveCriticalSection",
+            "IAT_VA": "0x20087094"
+          },
+          {
+            "symbol": "RaiseException",
+            "IAT_VA": "0x20087098"
+          },
+          {
+            "symbol": "FatalAppExitA",
+            "IAT_VA": "0x2008709c"
+          },
+          {
+            "symbol": "UnhandledExceptionFilter",
+            "IAT_VA": "0x200870a0"
+          },
+          {
+            "symbol": "GetACP",
+            "IAT_VA": "0x200870a4"
+          },
+          {
+            "symbol": "GetOEMCP",
+            "IAT_VA": "0x200870a8"
+          },
+          {
+            "symbol": "GetCPInfo",
+            "IAT_VA": "0x200870ac"
+          },
+          {
+            "symbol": "VirtualProtect",
+            "IAT_VA": "0x200870b0"
+          },
+          {
+            "symbol": "VirtualAlloc",
+            "IAT_VA": "0x200870b4"
+          },
+          {
+            "symbol": "GetSystemInfo",
+            "IAT_VA": "0x200870b8"
+          },
+          {
+            "symbol": "VirtualQuery",
+            "IAT_VA": "0x200870bc"
+          },
+          {
+            "symbol": "GetStringTypeA",
+            "IAT_VA": "0x200870c0"
+          },
+          {
+            "symbol": "GetStringTypeW",
+            "IAT_VA": "0x200870c4"
+          },
+          {
+            "symbol": "GetTimeFormatA",
+            "IAT_VA": "0x200870c8"
+          },
+          {
+            "symbol": "GetDateFormatA",
+            "IAT_VA": "0x200870cc"
+          },
+          {
+            "symbol": "GetUserDefaultLCID",
+            "IAT_VA": "0x200870d0"
+          },
+          {
+            "symbol": "GetLocaleInfoA",
+            "IAT_VA": "0x200870d4"
+          },
+          {
+            "symbol": "EnumSystemLocalesA",
+            "IAT_VA": "0x200870d8"
+          },
+          {
+            "symbol": "IsValidLocale",
+            "IAT_VA": "0x200870dc"
+          },
+          {
+            "symbol": "IsValidCodePage",
+            "IAT_VA": "0x200870e0"
+          },
+          {
+            "symbol": "RtlUnwind",
+            "IAT_VA": "0x200870e4"
+          },
+          {
+            "symbol": "HeapReAlloc",
+            "IAT_VA": "0x200870e8"
+          },
+          {
+            "symbol": "IsBadWritePtr",
+            "IAT_VA": "0x200870ec"
+          },
+          {
+            "symbol": "InitializeCriticalSection",
+            "IAT_VA": "0x200870f0"
+          },
+          {
+            "symbol": "LoadLibraryA",
+            "IAT_VA": "0x200870f4"
+          },
+          {
+            "symbol": "SetStdHandle",
+            "IAT_VA": "0x200870f8"
+          },
+          {
+            "symbol": "QueryPerformanceCounter",
+            "IAT_VA": "0x200870fc"
+          },
+          {
+            "symbol": "GetTickCount",
+            "IAT_VA": "0x20087100"
+          },
+          {
+            "symbol": "GetCurrentProcessId",
+            "IAT_VA": "0x20087104"
+          },
+          {
+            "symbol": "GetSystemTimeAsFileTime",
+            "IAT_VA": "0x20087108"
+          },
+          {
+            "symbol": "ReadFile",
+            "IAT_VA": "0x2008710c"
+          },
+          {
+            "symbol": "GetTimeZoneInformation",
+            "IAT_VA": "0x20087110"
+          },
+          {
+            "symbol": "HeapSize",
+            "IAT_VA": "0x20087114"
+          },
+          {
+            "symbol": "FlushFileBuffers",
+            "IAT_VA": "0x20087118"
+          },
+          {
+            "symbol": "GetLocaleInfoW",
+            "IAT_VA": "0x2008711c"
+          },
+          {
+            "symbol": "SetConsoleCtrlHandler",
+            "IAT_VA": "0x20087120"
+          },
+          {
+            "symbol": "CloseHandle",
+            "IAT_VA": "0x20087124"
+          },
+          {
+            "symbol": "CompareStringA",
+            "IAT_VA": "0x20087128"
+          },
+          {
+            "symbol": "CompareStringW",
+            "IAT_VA": "0x2008712c"
+          },
+          {
+            "symbol": "SetEnvironmentVariableA",
+            "IAT_VA": "0x20087130"
+          }
+        ]
+      }
+    ]
+  },
+  "retail_original_ENGINE": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\CoDSP.exe",
+    "bytes": 610816,
+    "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+    "image_base": "0x00400000",
+    "entry_point": "0x00401000",
+    "sections": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "virtual_bytes": 21377024,
+        "raw_offset": 1024,
+        "raw_bytes": 601088,
+        "flags": "e0000060"
+      },
+      {
+        "name": ".rsrc",
+        "rva": 21381120,
+        "virtual_bytes": 12288,
+        "raw_offset": 602112,
+        "raw_bytes": 8704,
+        "flags": "e0000020"
+      }
+    ],
+    "exports": [],
+    "imports": [
+      {
+        "DLL": "kernel32.dll",
+        "symbols": [
+          {
+            "symbol": "LoadLibraryA",
+            "IAT_VA": "0x018650a0"
+          },
+          {
+            "symbol": "GetProcAddress",
+            "IAT_VA": "0x018650a4"
+          },
+          {
+            "symbol": "VirtualAlloc",
+            "IAT_VA": "0x018650a8"
+          },
+          {
+            "symbol": "VirtualFree",
+            "IAT_VA": "0x018650ac"
+          }
+        ]
+      }
+    ]
+  },
+  "analyst_tool": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\bin\\Hostx64\\x86\\dumpbin.exe",
+    "bytes": 23424,
+    "sha256": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+  },
+  "instruction_ranges": [
+    {
+      "label": "syscall callback setter",
+      "start_inclusive": "0x20042730",
+      "end_exclusive": "0x2004273a",
+      "raw_range_sha256": "e04f2a0db2f965a25f5c46a13ff045c13e166d75f77593c81fe1570631797acb",
+      "instructions": [
+        {
+          "VA": "0x20042730",
+          "operation": "mov",
+          "operands": "eax,dword ptr [esp+4]"
+        },
+        {
+          "VA": "0x20042734",
+          "operation": "mov",
+          "operands": "dword ptr ds:[200A4834h],eax"
+        },
+        {
+          "VA": "0x20042739",
+          "operation": "ret",
+          "operands": ""
+        }
+      ],
+      "private_analyst_output": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0038\\dllEntry-bounded.txt",
+        "bytes": 5079,
+        "sha256": "8732d5849b3d867fd169adbee7321a2c8a3e328cfc7f7d89b45f8c4d3e76814b"
+      }
+    },
+    {
+      "label": "vmMain command admission/dispatch",
+      "start_inclusive": "0x2001cd70",
+      "end_exclusive": "0x2001cd88",
+      "raw_range_sha256": "52b4863854a239ff7527919bbc76ea27641157385e895b8768f4d7be80d60732",
+      "instructions": [
+        {
+          "VA": "0x2001cd70",
+          "operation": "mov",
+          "operands": "eax,dword ptr [esp+4]"
+        },
+        {
+          "VA": "0x2001cd74",
+          "operation": "push",
+          "operands": "esi"
+        },
+        {
+          "VA": "0x2001cd75",
+          "operation": "push",
+          "operands": "edi"
+        },
+        {
+          "VA": "0x2001cd76",
+          "operation": "xor",
+          "operands": "edi,edi"
+        },
+        {
+          "VA": "0x2001cd78",
+          "operation": "cmp",
+          "operands": "eax,18h"
+        },
+        {
+          "VA": "0x2001cd7b",
+          "operation": "ja",
+          "operands": "2001CF41"
+        },
+        {
+          "VA": "0x2001cd81",
+          "operation": "jmp",
+          "operands": "dword ptr [eax*4+2001CF4Ch]"
+        }
+      ],
+      "private_analyst_output": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0038\\vmMain-bounded.txt",
+        "bytes": 6561,
+        "sha256": "bada3290d8b64205300b2dc3760ea7406acf117a98dce909d4cd5403fb677d9a"
+      }
+    },
+    {
+      "label": "vmMain command13 branch",
+      "start_inclusive": "0x2001ce75",
+      "end_exclusive": "0x2001ce83",
+      "raw_range_sha256": "6a0f1385a11ce63bf51f5ca389b648d6501873c58c7fde1f7591e7a61080bb20",
+      "instructions": [
+        {
+          "VA": "0x2001ce75",
+          "operation": "mov",
+          "operands": "eax,dword ptr [esp+10h]"
+        },
+        {
+          "VA": "0x2001ce79",
+          "operation": "call",
+          "operands": "2004C010"
+        },
+        {
+          "VA": "0x2001ce7e",
+          "operation": "mov",
+          "operands": "edi,eax"
+        },
+        {
+          "VA": "0x2001ce80",
+          "operation": "pop",
+          "operands": "edi"
+        },
+        {
+          "VA": "0x2001ce81",
+          "operation": "pop",
+          "operands": "esi"
+        },
+        {
+          "VA": "0x2001ce82",
+          "operation": "ret",
+          "operands": ""
+        }
+      ],
+      "private_analyst_output": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0038\\vmMain-bounded.txt",
+        "bytes": 6561,
+        "sha256": "bada3290d8b64205300b2dc3760ea7406acf117a98dce909d4cd5403fb677d9a"
+      }
+    },
+    {
+      "label": "script API table handoff",
+      "start_inclusive": "0x2004c010",
+      "end_exclusive": "0x2004c05e",
+      "raw_range_sha256": "1fa713b70fab697a230134e1b73609f9f53d4c6bfad3eff511ff36ee433235fd",
+      "instructions": [
+        {
+          "VA": "0x2004c010",
+          "operation": "push",
+          "operands": "esi"
+        },
+        {
+          "VA": "0x2004c011",
+          "operation": "mov",
+          "operands": "esi,eax"
+        },
+        {
+          "VA": "0x2004c013",
+          "operation": "test",
+          "operands": "esi,esi"
+        },
+        {
+          "VA": "0x2004c015",
+          "operation": "je",
+          "operands": "2004C025"
+        },
+        {
+          "VA": "0x2004c017",
+          "operation": "push",
+          "operands": "edi"
+        },
+        {
+          "VA": "0x2004c018",
+          "operation": "mov",
+          "operands": "ecx,66h"
+        },
+        {
+          "VA": "0x2004c01d",
+          "operation": "mov",
+          "operands": "edi,200E9938h"
+        },
+        {
+          "VA": "0x2004c022",
+          "operation": "rep",
+          "operands": "movs    dword ptr es:[edi],dword ptr [esi]"
+        },
+        {
+          "VA": "0x2004c024",
+          "operation": "pop",
+          "operands": "edi"
+        },
+        {
+          "VA": "0x2004c025",
+          "operation": "mov",
+          "operands": "dword ptr ds:[200E9920h],20038830h"
+        },
+        {
+          "VA": "0x2004c02f",
+          "operation": "mov",
+          "operands": "dword ptr ds:[200E9924h],20038930h"
+        },
+        {
+          "VA": "0x2004c039",
+          "operation": "mov",
+          "operands": "dword ptr ds:[200E9928h],200419D0h"
+        },
+        {
+          "VA": "0x2004c043",
+          "operation": "mov",
+          "operands": "dword ptr ds:[200E992Ch],20041CA0h"
+        },
+        {
+          "VA": "0x2004c04d",
+          "operation": "mov",
+          "operands": "dword ptr ds:[200E9930h],20029830h"
+        },
+        {
+          "VA": "0x2004c057",
+          "operation": "mov",
+          "operands": "eax,200E9920h"
+        },
+        {
+          "VA": "0x2004c05c",
+          "operation": "pop",
+          "operands": "esi"
+        },
+        {
+          "VA": "0x2004c05d",
+          "operation": "ret",
+          "operands": ""
+        }
+      ],
+      "private_analyst_output": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0038\\script-api-bind-bounded.txt",
+        "bytes": 1236,
+        "sha256": "914da9dcf79b7f44e591d7a3d321ef21e2037b9554d2c82ced9033f63104621c"
+      }
+    }
+  ],
+  "command13_handoff": {
+    "actual_export": "vmMain",
+    "command": 13,
+    "jump_table_VA": "0x2001cf4c",
+    "jump_entry_VA": "0x2001cf80",
+    "jump_target_VA": "0x2001ce75",
+    "input_argument": "arg0, first stack argument after command; branch loads original caller ESP+8 via ESP+0x10 after saving ESI/EDI",
+    "custom_internal_argument": "EAX to0x2004c010",
+    "nonnull_copy": {
+      "dwords": 102,
+      "bytes": 408,
+      "destination_VA": "0x200e9938",
+      "external_callbacks": 0
+    },
+    "null_input": "skip copy, retain existing imported table",
+    "returned_GAME_export_table_VA": "0x200e9920",
+    "returned_table_dwords": 5,
+    "returned_function_VAs": [
+      "0x20038830",
+      "0x20038930",
+      "0x200419d0",
+      "0x20041ca0",
+      "0x20029830"
+    ],
+    "full_GAME_init_claim": false,
+    "GetGameAPI_export_present": false
+  },
+  "services": [
+    {
+      "slot_VA": "0x200e9948",
+      "copied_index": 4,
+      "copied_offset": 16,
+      "E0039_call_site": "0x20034a85",
+      "observed_caller_abi": "index0 stack argument, x87 return immediately stored binary32",
+      "provisional_role": "GetFloat-shaped ENGINE service",
+      "exact_ENGINE_function_or_Value_conversion_qualified": false
+    },
+    {
+      "slot_VA": "0x200e9980",
+      "copied_index": 18,
+      "copied_offset": 72,
+      "E0039_call_site": "0x20034ad4",
+      "observed_caller_abi": "final binary32 bits passed as one stack DWORD",
+      "provisional_role": "AddFloat-shaped ENGINE service",
+      "exact_ENGINE_function_or_Value_storage_qualified": false
+    }
+  ],
+  "separate_syscall_callback": {
+    "export": "dllEntry",
+    "destination_VA": "0x200a4834",
+    "not_script_API_table": true
+  },
+  "historical_decoded_image_witnesses": [
+    {
+      "name": "ENGINE-final-fixups.bin",
+      "expected_sha256": "4ab9724df2d2f85d9eeaece6982b5856ab4bab4c227d1673704eecd0c2ff2ef9",
+      "cited_local_path": "C:\\Users\\Administrator\\Documents\\CoD1-Consolidated\\research\\binaries\\ENGINE-final-fixups.bin",
+      "exists_at_cited_path": false
+    },
+    {
+      "name": "GAME-decoded.bin",
+      "expected_sha256": "36a492e2c176bfb27e200f5a81f6e66803148fa4109eff6521bb9606165263f9",
+      "cited_local_path": "C:\\Users\\Administrator\\Documents\\CoD1-Consolidated\\research\\binaries\\GAME-decoded.bin",
+      "exists_at_cited_path": false
+    }
+  ],
+  "blocker": {
+    "scope": "exact original ENGINE GetFloat/AddFloat body, int/float Value coercion/error policy and ambient original FP-state setup",
+    "reason": "Current disk CoDSP.exe has a packed/loader-style image with four kernel32 imports and much larger virtual than raw text. Required historical decoded ENGINE image is absent at its cited local path and no decoded image was found in the checked Codex workspace. No original process launch/unpacking/download was attempted.",
+    "whole_B4B_external_blocked": false,
+    "independent_progress": "Conditional original GAME randomfloat arithmetic with authored typed getter/result callbacks can be proved separately; it must not claim original getter conversion, initialized ENGINE/GAME authority or ambient FP policy."
+  },
+  "FP_boundary": {
+    "E0039_original_body": "No fldcw/fstcw in accepted bounded caller decode; x87 arithmetic consumes the current control state after the indirect getter. This says nothing about the callee or prior ENGINE setup.",
+    "existing_port_kernel": "Explicit selected profile accepts PC24/53/64 and four rounding modes; it is not an ambient FP-state witness. Nonzero admitted binary32 bounds have biased exponent>=16, below255; signed zero is admitted. Product uses at most39 significant bits and power-of-two scaling in the x87 wide exponent range supports conditional normal-result reasoning.",
+    "unproved": "Original integer-to-float getter conversion, NaN/Inf/subnormal policy, invalid-type/missing-argument errors, exact ENGINE AddFloat Value publication, and actual ambient x87 CW/MXCSR."
+  },
+  "historical_fixture_limit": "verify_retail_face_game.py explicitly stubs0x200e9948 and sets FPCW0x027f; that authored accessor/control word is not proof of actual original ENGINE getter or ambient FP policy.",
+  "source_references": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.h",
+      "bytes": 193350,
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd",
+      "line": 1837
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_randomfloat_payload.inc",
+      "bytes": 2660,
+      "sha256": "b122c992adb443926f220e786c3cb33d4a74dbca8c7a38d052ad6cd54dbe91c4",
+      "line": 1
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_float_arithmetic.inc",
+      "bytes": 6516,
+      "sha256": "e382f8bfc2e451cb9f60a256e7eff58cdd41ad7b7caf1748b66660354bb36119",
+      "line": 1
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_randomfloat.inc",
+      "bytes": 6049,
+      "sha256": "5738e34cf0bd3b9197efbd4cf09c2f7d54f802c5987816d6dfd744c832e7a70c",
+      "line": 37
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\verify_retail_face_game.py",
+      "bytes": 3630,
+      "sha256": "9b82c1d279fe7785730f6490413e4dbbab39ec574375e6d371b61e439eead2e0",
+      "line": 30
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\GSC_VM_ARCHITECTURE.md",
+      "bytes": 35453,
+      "sha256": "f61be7da5f80c09543b99e384e188686355724a2feff6c80473f5caa3c01f520",
+      "line": 90
+    }
+  ]
+}

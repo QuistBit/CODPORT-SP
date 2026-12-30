@@ -1,0 +1,49 @@
+{
+  "status": "CONFIRMED_SELECTED_SCHEDULER_YIELD_GRANULARITY_MISMATCH",
+  "source_parent": "6d99b4c7febf568723eff985457eb6153e1d753b",
+  "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+  "source_tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "production_changed": false,
+  "original_proof_reused": [
+    "docs/optimization/ACTOR_ARCHITECTURE_AUDIT.md#budget",
+    "docs/research/gsc-vm-scheduling.md#10-как-нота-анимации-становится-сценарием",
+    "tools/tests/probe_actor_budget_sp.py (not rerun)"
+  ],
+  "original_RULE": "GAME2001F41F current VM then2001F42A deadline;expired exits via2001F2E6 with same slot;next invocation rechecks busy/flag and reads live tree",
+  "current_RULE": "FoleyDispatchFrame consumes all partial steps/current buckets in do-while(resume);no deadline parameter. TrainingCourseClockSteps increments speaking cursor before dispatch and checks expired only after whole actor.",
+  "next_design": "Private typed per-row continuation must preserve prepared lease/frame/current VM boundary;return2 after partial/VM/current fences and keep same cursor. Instructor/runner prepare-resume callers require explicit ownership;do not add Training-only branch or generic busy grant.",
+  "reviewed_functions": [
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+      "signature": "static int FoleyDispatchFrame(",
+      "body_sha256": "4a59e1b1028833774adc21ac66f2153f5fd6c50ca1a587414678d1b9c5e86cc8",
+      "line": 428
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+      "signature": "static int TrainingCourseClockSteps(",
+      "body_sha256": "d5bd0c3b35ceb35b4d94d2eb70904b4e67e6127178eb67d9b22790b7a441597e",
+      "line": 643
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+      "signature": "int TrainingCourseClocksBeforeVmSlice(",
+      "body_sha256": "43784a73b65c794dd5392523e719958620451678ab2fa493fba6dfc08e3e686f",
+      "line": 688
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+      "signature": "static int ActorControllerAnimationStep(",
+      "body_sha256": "e1dfee52d20a2e9401356d754beeb10dd3c88db1b933a36894c12361bdbf4df1",
+      "line": 76
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_source_dispatch.inc",
+      "signature": "static int ActorControllerGenericSourceEnter(",
+      "body_sha256": "3f95a3ea2698e3eb777780f9cb93f51a9e2a7f342d26cdae55a566ddd0e26489",
+      "line": 31
+    }
+  ],
+  "full_scheduler_equivalence": false,
+  "original_native_execution_this_iteration": false
+}

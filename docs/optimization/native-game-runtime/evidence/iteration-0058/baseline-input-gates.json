@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "purpose": "Accepted E0050 own-process input gate scalar reads only; no candidate mapping claim",
+  "extends_without_modifying": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\proven-rvas.json",
+  "original_rvas_sha256": "57b79f8649df304f9c638d83a92ad9057615d39248e12594e9b953205ad3f147",
+  "mapping_proof": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\relink-proof.json",
+  "mapping_proof_sha256": "2643a7d16453a745572cddb3144dfd9146e959eefb675a6fb2711d52d61f410f",
+  "map": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf\\WolfSP.map",
+  "map_sha256": "45d374ce67bd47eda1b4c7a8884d97f941f8e8c9f475457da998ff2d4bb4f58c",
+  "accepted_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\WolfSP.exe",
+  "accepted_sha256": "385d5d348a9c6f8f0016e124f9959a35cd4450bea67568ed52a02777c8964abd",
+  "preferred_image_base": 4194304,
+  "symbols": {
+    "_g_wv": {
+      "rva": 15909280,
+      "rva_hex": "0xf2c1a0",
+      "map_line": " 0003:00d5f1a0       _g_wv                      0132c1a0     <common>"
+    },
+    "_in_appactive": {
+      "rva": 15948416,
+      "rva_hex": "0xf35a80",
+      "map_line": " 0003:00d68a80       _in_appactive              01335a80     <common>"
+    },
+    "_in_mouse": {
+      "rva": 15948436,
+      "rva_hex": "0xf35a94",
+      "map_line": " 0003:00d68a94       _in_mouse                  01335a94     <common>"
+    },
+    "_s_wmv": {
+      "rva": 9555608,
+      "rva_hex": "0x91ce98",
+      "map_line": " 0003:0074fe98       _s_wmv                     00d1ce98     win_input.obj"
+    },
+    "_window_center_x": {
+      "rva": 9555620,
+      "rva_hex": "0x91cea4",
+      "map_line": " 0003:0074fea4       _window_center_x           00d1cea4     win_input.obj"
+    },
+    "_window_center_y": {
+      "rva": 9555624,
+      "rva_hex": "0x91cea8",
+      "map_line": " 0003:0074fea8       _window_center_y           00d1cea8     win_input.obj"
+    },
+    "_win32MouseCentered": {
+      "rva": 9555628,
+      "rva_hex": "0x91ceac",
+      "map_line": " 0003:0074feac       _win32MouseCentered        00d1ceac     win_input.obj"
+    }
+  },
+  "read_guard": "Require exact accepted loaded module SHA256. Use actual module base + RVA. These RVAs are not qualified for a rebuilt candidate. No strings or full structs need exporting.",
+  "layouts": {
+    "pointer_bytes": 4,
+    "evidence_method": "Actual accepted COFF symbol size and disassembly operands, corroborated by isolated input C declarations; no new compilation.",
+    "actual_type_names": [
+      "WinVars_t",
+      "WinMouseVars_t"
+    ],
+    "WinVars_t": {
+      "sizeof": 176,
+      "offsetof": {
+        "reflib_library": 0,
+        "reflib_active": 4,
+        "hWnd": 8,
+        "hInstance": 12,
+        "activeApp": 16,
+        "isMinimized": 20,
+        "osversion": 24,
+        "sysMsgTime": 172
+      }
+    },
+    "WinMouseVars_t": {
+      "sizeof": 12,
+      "offsetof": {
+        "oldButtonState": 0,
+        "mouseActive": 4,
+        "mouseInitialized": 8
+      }
+    },
+    "cvar_t": {
+      "scalar_offsetof": {
+        "integer": 32
+      },
+      "in_mouse_access": "Read uint32 pointer stored at _in_mouse; reject null; read only int32 at pointer+32."
+    }
+  },
+  "object_evidence": [
+    "win_wndproc.obj _g_wv COMMON size 0xb0",
+    "win_wndproc.obj _VID_AppActivate stores _g_wv+0x14 and +0x10; event code uses _g_wv+0xac; window creation stores +8",
+    "win_input.obj _IN_ActivateMouse reads _s_wmv+8 and +4; _in_mouse dereference integer at +0x20",
+    "win_input.obj _IN_Activate stores int32 _in_appactive"
+  ],
+  "input_evidence": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\obj\\wolf\\win_input.obj",
+      "sha256": "f5fc1573d10054d733b5ba23fa3d7915dd45ce4f0925d8e09d114cb5d9a5d783"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\obj\\wolf\\win_wndproc.obj",
+      "sha256": "43a299a25dee1f74afb741edfd5a4853f4e7a0a955c639257aa43b67b004c821"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\obj\\inputs\\src\\win32\\win_local.h",
+      "sha256": "043b947762c2ba25e0d6a2d5e7ee372a06d1abc42bb904841ab73de66f55d712"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\obj\\inputs\\src\\win32\\win_input.c",
+      "sha256": "f4161ea043cfb0e7427bde5362a9c034bb222d3a11174e6cfad9bdb2fd7db0c1"
+    }
+  ],
+  "original_rvas_unchanged": true
+}

@@ -1,0 +1,266 @@
+{
+  "aim": {
+    "cases": [
+      [
+        0,
+        0,
+        1,
+        3
+      ],
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        2
+      ],
+      [
+        0,
+        3,
+        0,
+        3
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        3
+      ],
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        2
+      ],
+      [
+        1,
+        3,
+        0,
+        3
+      ],
+      [
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        1,
+        5,
+        0,
+        0
+      ]
+    ],
+    "commit": "d4d285aaf4d286c72410e37ec9e28ad0d7992c7b",
+    "differences": [
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+      "src/game/gsc_host/owner.inc",
+      "src/qcommon/cod1_actor_aim_weight14.h"
+    ],
+    "files": 199,
+    "identical_results": true,
+    "members": 124,
+    "oracle": "a09b453f1bdf9916a6488440b15f6ac94749018d6788a3e187f88bfcd97257d7",
+    "preprocessor": {
+      "bytes": 394,
+      "sha256": "f3d927f25ce9de2f66177d8701a2b13b799249a3b5006622c29c4a1ba6cf3612"
+    },
+    "private": "7b26fe284a881e1d167d649962881debe8376a88940f49b2ebb41c7b2ee5dae2",
+    "results": [
+      {
+        "compile": 0,
+        "compile_log": {
+          "bytes": 756,
+          "sha256": "f73e9c6a1b2ab937811902a62e53c5322b88ecd60eafac85f8bcd5ff94eb5c1a"
+        },
+        "driver": {
+          "bytes": 428032,
+          "sha256": "1888dd7e28e2c5447435b09b3969442268fa49fa8feb4abb442dfa539766dcb0"
+        },
+        "includes": 263,
+        "input_files": 200,
+        "local": 202,
+        "output": {
+          "bytes": 1645,
+          "sha256": "c7d67c5868ae71547dc63ed5f7ae988d54eaa8455ef1b64a98be3cb83500fbbc"
+        },
+        "run": 0,
+        "side": "stock"
+      },
+      {
+        "compile": 0,
+        "compile_log": {
+          "bytes": 762,
+          "sha256": "f868a4e1895667c7bf879f22deaf7164cd7fe5294d943f82e39e6d0bf1651a59"
+        },
+        "driver": {
+          "bytes": 428544,
+          "sha256": "a8b77e3eda0fc6c95052e94bd293283e235a93145892c01a8f3f81756a304829"
+        },
+        "includes": 263,
+        "input_files": 200,
+        "local": 202,
+        "output": {
+          "bytes": 1645,
+          "sha256": "c7d67c5868ae71547dc63ed5f7ae988d54eaa8455ef1b64a98be3cb83500fbbc"
+        },
+        "run": 0,
+        "side": "private"
+      }
+    ],
+    "runs": 24,
+    "stream": {
+      "bytes": 868541,
+      "sha256": "7cb88c6a5bfb581e2b28f4bc9f9cd6e2b8ad7f1ea4fff46a49e8973c1e7a4ebc"
+    }
+  },
+  "prone": {
+    "cases": [
+      [
+        1,
+        0,
+        1,
+        3
+      ],
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        0
+      ],
+      [
+        1,
+        3,
+        0,
+        3
+      ],
+      [
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        3
+      ],
+      [
+        2,
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        3,
+        0,
+        3
+      ],
+      [
+        2,
+        4,
+        0,
+        0
+      ]
+    ],
+    "commit": "2afe5eaa2ddbdb923242415f255649e684377351",
+    "differences": [
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+      "src/game/gsc_host/owner.inc",
+      "src/qcommon/cod1_actor_aim_weight14.h"
+    ],
+    "files": 166,
+    "identical_results": true,
+    "members": 51,
+    "oracle": "a09b453f1bdf9916a6488440b15f6ac94749018d6788a3e187f88bfcd97257d7",
+    "preprocessor": {
+      "bytes": 394,
+      "sha256": "9b1f04f6787cf685e82f07569d68ce2dcdc4de8ea4f60e7b02b5e4133741bda8"
+    },
+    "private": "7b26fe284a881e1d167d649962881debe8376a88940f49b2ebb41c7b2ee5dae2",
+    "results": [
+      {
+        "compile": 0,
+        "compile_log": {
+          "bytes": 572,
+          "sha256": "2cd285925f168797d6fd8addf8ff1019ec780bcdc5b6957128dae0cd36331d5a"
+        },
+        "driver": {
+          "bytes": 301056,
+          "sha256": "f06fde5136d9430d1dd470a8079e3e7371a0900f41c6f7909c8971f3f556984a"
+        },
+        "includes": 227,
+        "input_files": 167,
+        "local": 166,
+        "output": {
+          "bytes": 726,
+          "sha256": "2bfb1bcc8c777d7b2481bfe2150b176852d15d67ac20b40e0b5670a04ea2c212"
+        },
+        "run": 0,
+        "side": "stock"
+      },
+      {
+        "compile": 0,
+        "compile_log": {
+          "bytes": 576,
+          "sha256": "3f9db43134b42c938a90b1d10701f62ec6be9e3024900604a22cc3257658013e"
+        },
+        "driver": {
+          "bytes": 302080,
+          "sha256": "8f61169f7a5dd8a625fbbf0fc3db739579e8cd29caa271331c5c53bdfb405a5d"
+        },
+        "includes": 227,
+        "input_files": 167,
+        "local": 166,
+        "output": {
+          "bytes": 726,
+          "sha256": "2bfb1bcc8c777d7b2481bfe2150b176852d15d67ac20b40e0b5670a04ea2c212"
+        },
+        "run": 0,
+        "side": "private"
+      }
+    ],
+    "runs": 20,
+    "stream": {
+      "bytes": 139605,
+      "sha256": "8c2f6c223c16c9efac3023d23246b04e1df0975bb9fb521c5a1cc384745943dd"
+    }
+  }
+}

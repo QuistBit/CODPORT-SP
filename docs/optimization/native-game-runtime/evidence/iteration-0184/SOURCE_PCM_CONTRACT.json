@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "iteration": 184,
+  "experiment": "E0186",
+  "qualification": "FINITE ORIGINAL SOURCE-TO-PCM DIAGNOSTIC; CURRENT CACHE REUSE REJECTED",
+  "original": {
+    "name": "local mss32.dll",
+    "sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+    "ranges": [
+      {
+        "name": "source-mixer",
+        "start": "0x2112bd40",
+        "end_exclusive": "0x2112c3e4",
+        "sha256": "3451dc82c195f32da7af188e6a12395615bfd41e3f5877fc0fcd17d54b96db7d"
+      },
+      {
+        "name": "before-driver",
+        "start": "0x2112bcc0",
+        "end_exclusive": "0x2112bd39",
+        "sha256": "5a415c48a2c1ca10098a8439a4bcdb3091279f3d63b61e0f43779a0bd7dd8cfe"
+      },
+      {
+        "name": "RIB-register",
+        "start": "0x2112c650",
+        "end_exclusive": "0x2112c6fc",
+        "sha256": "181d3c1c8571d8f54a22fc1a23ed7479e012830fc144bda93a2c1ef2a1aa4e61"
+      },
+      {
+        "name": "builtin-MIXER-merge",
+        "start": "0x21140070",
+        "end_exclusive": "0x211401da",
+        "sha256": "cf9c1b998fbeafc51a8fa628244a9c78169e22f0eb566a44a125eca5480bc992"
+      },
+      {
+        "name": "builtin-MIXER-copy",
+        "start": "0x211401da",
+        "end_exclusive": "0x211402eb",
+        "sha256": "ed2bdf33276439a0f11f816648e287ab4360b923186341271cb7b9119005bcba"
+      },
+      {
+        "name": "digital-master-volume-raw-set",
+        "start": "0x21115700",
+        "end_exclusive": "0x211157b6",
+        "sha256": "86b7e6b3d6821a835f8b34906c7b75907d80f74674f9f83b2f1aac83edd4b1af"
+      }
+    ]
+  },
+  "pipeline": [
+    "original pre-driver clears build/current ring and checks original tail",
+    "actual original sample worker at2bd40 derives gains/rate and sends mono wet before dry",
+    "sample+250 builtin RIB MIXER_merge (registered40070)",
+    "original shared ring/DSP wrapper2b040 from E0184",
+    "actual original RIB MIXER_copy4001da creates signed16 output"
+  ],
+  "source_fields": {
+    "buffers": "sample+0c/+10",
+    "bytes": "sample+14/+18",
+    "consumed": "sample+1c/+20",
+    "buffer_slot": "sample+40",
+    "rate": "sample+60",
+    "fraction": "sample+34 low16",
+    "history": "sample+38/+3c",
+    "merge": "sample+250"
+  },
+  "numerical": {
+    "rate": "x87 FISTP64(rate*float65536/driverRate)low32,16.16; sample cursor/history retained by actual merger",
+    "tolerance": "global56610 authored0; actual ENGINE preference policy unqualified",
+    "filter": "global5668c tested0 and1, not asserted original ENGINE default",
+    "accumulator": "MSS Q11, port Q8; unity direct-source control matches after originalQ11 arithmetic >>3",
+    "final_copy": "signed16 output observed equal to arithmetic>>11 followed by signed16 saturation for all executed samples",
+    "master": "digital master volume setter stores raw argument at driver+10; per-sample source/master/class binding remains an actual ENGINE integration concern"
+  },
+  "vectors": {
+    "rates": [
+      11025,
+      22050,
+      33075,
+      44100,
+      12345,
+      22051
+    ],
+    "output_rates": [
+      22050,
+      44100
+    ],
+    "channels": 2,
+    "input": "authored mono16",
+    "frames_per_block": 64,
+    "control_words": 12,
+    "cases": 290,
+    "base_cases": 288,
+    "pair_cases": 2,
+    "duration_seconds": 3,
+    "compared_scalar_values": 147456,
+    "differences": 104064,
+    "unit_blocks": 192,
+    "unit_mismatches": 0,
+    "wet_output_cases": 290,
+    "tail_expiry_cases": 290,
+    "output_digest": "47a995b9dd4632eb",
+    "phase_digest": "94b11db082ec7ebb"
+  },
+  "rejection": {
+    "target": "Treat existing device-resampled sndBuffer PCM plus original C1PCMSource metadata as the original sample source for software reverb",
+    "production_route": [
+      "S_LoadSound -> ResampleSfx converts to dma.speed",
+      "original file freed; only C1PCMSource facts retained",
+      "S_Cod1LoadedSource returns facts tied to cache cookie, not original bytes",
+      "SNV_Resource and current AL upload/base paint consume device-rate soundData/soundLength"
+    ],
+    "counterexample": "Two authored44100Hz mono16 sources differ at every odd sample. Actual production ResampleSfx atDMA22050 produces byte-identical caches. Actual current S_Cod1PaintCursor atpitch.5 produces identical blocks. Actual original source rate22050 (=44100*pitch.5), shared DSP and final PCM distinguish the two inputs.",
+    "cached_digest": "fb6e3883eeb76643",
+    "cache_paint_digest": "da2a3c2a827eaf83",
+    "original_PCM_digests": [
+      "39ffa422bd0ef9a5",
+      "f39b1231416c3fe9"
+    ],
+    "result": "REJECTED: erased samples cannot be recovered from cache or metadata; resource identity/ownership proof does not restore content",
+    "next_dependency": "Owned canonical original PCM acquisition before device-rate resampling/file release, connected to a real native source/resampler/shared-bus/PCM consumer; keep legacy device cache separate"
+  },
+  "authored_leaves": [
+    "timer",
+    "allocator",
+    "profiling disabled",
+    "driver/sample prefixes and ready-source scheduling",
+    "finite buffer exhaustion/outer ready-source skip; no full status/EOF service claim",
+    "unity per-sample dry/wet/source left/right fields",
+    "pref maxbuffer1000ms/tolerance0/filter0or1",
+    "no optional RIB postmix filters",
+    "LittleShort identity on little-endian Windows and bounded SND_malloc pool for port extraction"
+  ],
+  "checks": [
+    "original source/merge/DSP/copy untouched; DLL normal loader and original CRT retained",
+    "all buffer guards",
+    "finite source exhaustion and tail expiry",
+    "final signed16 copy values",
+    "exact unity units control",
+    "actual current production cursor and exact extracted ResampleSfx body",
+    "port cache-only mode underASan; original DLL not loaded in this mode"
+  ],
+  "unqualified": [
+    "actual GAME/CG source admission/whole ENGINE audio policy",
+    "original ready-source/status/EOF/loop callbacks",
+    "native stream32..44/close",
+    "codec/device/thread/fullPCM policy",
+    "8bit/stereo source formats",
+    "full campaign/save lifecycle",
+    "original DLL/ASM ASan/UBSan",
+    "speed or full server tick"
+  ]
+}

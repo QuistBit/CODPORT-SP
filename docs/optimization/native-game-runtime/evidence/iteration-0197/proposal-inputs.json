@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "iteration": 197,
+  "experiment": "E0199",
+  "parent": "d9b8974883a97d3b83fdbfe2edbd7f8c1736f522",
+  "base_candidate_tree": "a7760594c381d574eb095ee62d50d33215b9ef21",
+  "candidate_tree": "853bedafaf459d5a570fc38370f85382c1d9df31",
+  "candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "active_source": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "active_server_core": {
+    "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32",
+    "git_blob": "c544167f937c6074a4373f76dc55bbf10e90566c"
+  },
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_digital_format.h",
+      "raw_sha256": "efff36f43f59bb6d4efa3c1a6624fffe68e8ce356196ca627028b639c7f410ab",
+      "normalized_sha256": "01a989697a4fd67e094266a0ee80e4020eea7c6bb2f23b0bbd121395e03a1c48",
+      "git_blob": "0e13886c1df113b8ac4af26a608fbda4b3c82b4e"
+    },
+    {
+      "path": "src/client/snd_cod1_menu.inc",
+      "raw_sha256": "62869472a2140be5e978d2513e02d6a7090ee6d133d44b865eb5ee98c04bd9ff",
+      "normalized_sha256": "e2e825f498eb75f72e50d951ed7510361ab76ab9b854f97ff6d9ca5b010e2e2e",
+      "git_blob": "b80154c543a85e3e924879a3fbea30e9960d8de1"
+    },
+    {
+      "path": "src/client/snd_cod1_native_source.h",
+      "raw_sha256": "4759d1a04a85bc701f7dc3c1caf82304f678f3a1199b9f3577329cc81360f68f",
+      "normalized_sha256": "355071a05641c5fd1322fa83915c3a2bc35a66a9fd60e16b643eec03d4eb09bd",
+      "git_blob": "178c7f726a729451654b7dd56dbb8312520db70d"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "raw_sha256": "d71e7b4d9465f1649bc675181098cafcf73758edb550a8ab6bbc7a2213aa5978",
+      "normalized_sha256": "959a7862d68cb8c118b632faf1244274af9f0f8d4fca382e74dd38d745263923",
+      "git_blob": "434c69ebafa278d98000a19242036f78771063c3"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "raw_sha256": "48f63774786e022f0bfb7941f703f1ccbf0deb7bde74c68ab4c9df994168faf9",
+      "normalized_sha256": "32fa7ddd3684d2274d202b689ebc03fa4a28c745d67defc72a1b46338b5f2239",
+      "git_blob": "1fb460ce5facda13f32953df425ddfc87f66fa06"
+    },
+    {
+      "path": "src/client/snd_cod1_software_bus.inc",
+      "raw_sha256": "fb67307294c046c931df77b9a414102ccbeaead9ca46cd1e6131264c6175a3af",
+      "normalized_sha256": "3f2686a998f6939e70a892280a4be18574b2a4e922ef779913908edbb1f9f3e9",
+      "git_blob": "5de0340c80641000df5827b094f50670d3b01056"
+    },
+    {
+      "path": "src/client/snd_cod1_software_core.h",
+      "raw_sha256": "c31d390a1422a0e89b41846dee09dfdac245464f28a483f2123ed9894a72769e",
+      "normalized_sha256": "2298f5394810f70e6dda27245039ec8245e8dffc56c6de1f628846b6d8da7564",
+      "git_blob": "c39e45e58106aae8d44b74f30b1a7b00a37d6ff6"
+    },
+    {
+      "path": "src/client/snd_mix.c",
+      "raw_sha256": "c0b7b81aba1bd062a6c55f50bd370604db4e97bc44d22cbf56e4195f1411e613",
+      "normalized_sha256": "5eb52b3da87199da82a274070d8c915ba941b7441b8ccc510ed82c048bdde19f",
+      "git_blob": "fd6af64ec94b02ef7b0f99999f8361a0c9b672f2"
+    }
+  ],
+  "composition_files": [
+    {
+      "path": "src/client/cl_cgame.c",
+      "sha256": "54f3323193822b53ec5035765f09678a25a4592ec9bbf88680d7d714133aaa72"
+    },
+    {
+      "path": "src/client/snd_cod1_digital_format.h",
+      "sha256": "efff36f43f59bb6d4efa3c1a6624fffe68e8ce356196ca627028b639c7f410ab"
+    },
+    {
+      "path": "src/client/snd_cod1_loaded_owner.inc",
+      "sha256": "d83596b26fbcc95a919c8fb6cfb6843599ceb9a2d280613863daaca1d9d8e722"
+    },
+    {
+      "path": "src/client/snd_cod1_menu.inc",
+      "sha256": "62869472a2140be5e978d2513e02d6a7090ee6d133d44b865eb5ee98c04bd9ff"
+    },
+    {
+      "path": "src/client/snd_cod1_native_clock.inc",
+      "sha256": "f96d5e16c6cf872562d0f069fceb24504f8d585688fcc5ec0d28c3e78c902149"
+    },
+    {
+      "path": "src/client/snd_cod1_native_levels.h",
+      "sha256": "c143f067e70404eac2238056fc86c6b62a8a60224dfca50fd32dbb43b5e4eedc"
+    },
+    {
+      "path": "src/client/snd_cod1_native_source.h",
+      "sha256": "4759d1a04a85bc701f7dc3c1caf82304f678f3a1199b9f3577329cc81360f68f"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "sha256": "d71e7b4d9465f1649bc675181098cafcf73758edb550a8ab6bbc7a2213aa5978"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "48f63774786e022f0bfb7941f703f1ccbf0deb7bde74c68ab4c9df994168faf9"
+    },
+    {
+      "path": "src/client/snd_cod1_native_wet.inc",
+      "sha256": "3795ac8b6f500a223b5dde5661139d391292f605d517f3e656d5fbc52c796847"
+    },
+    {
+      "path": "src/client/snd_cod1_original_pcm.inc",
+      "sha256": "c248448e845ed26da0a53d3e51bb8602fb00ff16ecc45f63b0c5196a6e6ad0aa"
+    },
+    {
+      "path": "src/client/snd_cod1_software.h",
+      "sha256": "3b8ee7a8da6b5743c16eac9e87f053f9c2e7d4e840873e592bf75597d5f8b8ac"
+    },
+    {
+      "path": "src/client/snd_cod1_software_bus.inc",
+      "sha256": "fb67307294c046c931df77b9a414102ccbeaead9ca46cd1e6131264c6175a3af"
+    },
+    {
+      "path": "src/client/snd_cod1_software_core.h",
+      "sha256": "c31d390a1422a0e89b41846dee09dfdac245464f28a483f2123ed9894a72769e"
+    },
+    {
+      "path": "src/client/snd_cod1_source_pcm.h",
+      "sha256": "f07a14531e1cdf11e7a2620b506e26941fa6720752081e5019e449d4898d2876"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "sha256": "c3885c8b76d086c59f248d3d28db78f12722fb0991be5ca981a7980658aa3786"
+    },
+    {
+      "path": "src/client/snd_local.h",
+      "sha256": "db2e4f1c372b862136d9ebfba65ada525de7ee8fa1a44ed2bc28bb66085b8a6e"
+    },
+    {
+      "path": "src/client/snd_mem.c",
+      "sha256": "97f7d5ca6cc7454f1c8495dfd36e5bc44e823cc9343689894c92232ec736440d"
+    },
+    {
+      "path": "src/client/snd_mix.c",
+      "sha256": "c0b7b81aba1bd062a6c55f50bd370604db4e97bc44d22cbf56e4195f1411e613"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "f3e1e2ae3150826e5c61d925cd80ccd1f2d09e420f5969c42ed10b7f70418ee3"
+    },
+    {
+      "path": "src/qcommon/cvar.c",
+      "sha256": "5439f06b51b8f3578492b4548db8af03aca4f75ed7ea2d69ecf07270d8b8b0e5"
+    },
+    {
+      "path": "src/qcommon/cvar_metadata.h",
+      "sha256": "b6624a9bc56923ac1ec3c3a52abe487b2c7e2c52316ba710ee4a4bcadeffc0fc"
+    },
+    {
+      "path": "src/win32/win_snd.c",
+      "sha256": "e88f312aa6b7ab9a1448752cff578527ddf07b9724200b34229031a411feb7a5"
+    }
+  ],
+  "patch": {
+    "path": "proposed-selected-mono-digital-runtime.patch",
+    "sha256": "e2c6f86bbf6c2a2a69d1d7f7440f9a96eb4503051dc4090ee4173b6a36741d3e",
+    "replay": "PASS exact E195->E197 tree"
+  },
+  "split_review_patches": [
+    {
+      "path": "proposed-mono-driver-prerequisites.patch",
+      "sha256": "dc3249b61b1e74d30409ff3de32362dafdc72524c71341bb14e78e60caba8a9d",
+      "paths": [
+        "src/client/snd_cod1_digital_format.h",
+        "src/client/snd_cod1_menu.inc",
+        "src/client/snd_cod1_native_source.h",
+        "src/client/snd_cod1_software_bus.inc",
+        "src/client/snd_cod1_software_core.h"
+      ],
+      "acceptance": "Review boundary only; both patches together required for connected accepted runtime. No independent mono acceptance."
+    },
+    {
+      "path": "proposed-mono-source-service-api.patch",
+      "sha256": "1396af16e5a7ef0d3a1261056e227a82b3a666cfaf0b494ce75e493be3da3f53",
+      "paths": [
+        "src/client/snd_cod1_native_voice.h",
+        "src/client/snd_mix.c",
+        "src/client/snd_cod1_native_voice.inc"
+      ],
+      "acceptance": "Review boundary only; both patches together required for connected accepted runtime. No independent mono acceptance."
+    }
+  ],
+  "split_review_replay": "PASS prerequisites+paired API/consumer equals final8file candidate; intermediate not accepted",
+  "retained_composition": "evidence/iteration-0195/proposal-inputs.json"
+}

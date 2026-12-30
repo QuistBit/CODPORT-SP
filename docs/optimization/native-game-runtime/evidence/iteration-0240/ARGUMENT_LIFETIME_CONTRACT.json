@@ -1,0 +1,24 @@
+{
+  "status": "PUBLICATION_LIFETIME_MATCHED_BOUNDED_RETAIN_ROOTS",
+  "ordinary_native": {
+    "original": "468f50 consumes input count A6CEF8 before reserving/writing first output;469e10 GetFloat requires index below that same count",
+    "port": "stack_call computes a private owned Value result; then stack_truncate consumes input cells and stack_push publishes the result. Computing the C local is not a VM publication.",
+    "mapping": "Input lifetime through host execution and consumption-before-result publication align; early truncation before host computation would move the boundary incorrectly",
+    "raw_getters_after_first_output": "Old index0 is no longer legal once input count becomes0; no original error path was executed or replaced by success"
+  },
+  "strings": {
+    "original": "tags1/2 refer to string-directory slots/refcounts;468f50 decrements live refs or uses original last-release provider",
+    "port": "classic Value owns128inline bytes; compact source atom can retire/recycle without changing expanded input/result; six real production cases verify lengths0/7/127 and ordinary/localized kinds"
+  },
+  "vectors": "Original tag3 can refer to refcounted vector storage; port owns float[3] inline. No native vector heap equivalence invented.",
+  "objects": "Original tag7 is a VM object/reference, distinct from gentity ownership. Current array handle+token roots and entity/function identities retain their existing private lifetimes; opaque original last-release not dynamically qualified.",
+  "arrays": {
+    "COW_reference_count": "actual local+operand=2, after operand retirement=1",
+    "collector_fences": 12,
+    "real_safe_point": "outside callback/pinned entry, actual compaction rewrites both owned compact roots; an old C Value borrow becomes stale",
+    "inference": "Keep host borrows inside existing fenced lifetime. No root/collector/owner guard removed or raw handle exported."
+  },
+  "events": "stack_deliver_event expands inline strings before input truncation; level payload transfer packs destination cells before cancellation, with callback/entry/collector guards. Entity method path retains operands through the call. Existing event/wait regressions reused; arbitrary external private-array mutation and complete original opaque event lifetime not claimed.",
+  "decision": "Retain production boundary. No demonstrated public semantic mismatch, measured cost or authorized lifetime reason for an early-release/ABI patch.",
+  "scope": "finite admitted native/inline string and fenced array-root domain; not arbitrary opaque original destructor or unrestricted reentry equivalence"
+}

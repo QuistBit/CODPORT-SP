@@ -1,0 +1,95 @@
+{
+  "branch": "optimization/native-game-runtime",
+  "source": "9a14f832f381e908b838ba889a1937d0de864783",
+  "checkout_during_build": "1d3ac09bcd49bd67ae8064ad5bb31e47a0731bb3",
+  "staged_sources": {
+    "count": 141,
+    "differences": []
+  },
+  "profile_map": {
+    "bytes": 40423,
+    "sha256": "4cb6e4b15a34e0b6ea8dc271d749621517da5a012d4a7ca86e948ad0f7623e16"
+  },
+  "observer": {
+    "cg_draw.c": [
+      "90cce32d6105d946ced6c6de941b4473cc5fde757bc43b0dc995f9db6f8b8359",
+      "e28f0be28f70c3da364c93b973867ad80185b85dd7e2ca153608fbc310071dbf"
+    ],
+    "cg_view.c": [
+      "62b1594c94daf9f869d474c3fc8273f48271813dece9ea4a1c14077431ef6a5e",
+      "aee9d2c708821d5e59b8c247c133347eb0a053624ac3961ade00c69d285a78f9"
+    ],
+    "route": {
+      "bytes": 7176,
+      "sha256": "d08f2d96aa04e05b9e6440153109aea59dd33107c145bc90102b5e62454354ed"
+    }
+  },
+  "modules": {
+    "cgamex86.dll": {
+      "bytes": 1370112,
+      "sha256": "9bb8bfa841e309d71cf1263dc60a99765175f8ea9e90a56dbc0fd78a8f93d34b"
+    },
+    "libgallium_wgl.dll": {
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+    },
+    "opengl32.dll": {
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+    },
+    "qagamex86.dll": {
+      "bytes": 5694976,
+      "sha256": "538950ae1b1a857f7eede977a0abdb3bef42e861caa86fdfc12cfec02ca0cd6a"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    },
+    "WolfSP.exe": {
+      "bytes": 2263552,
+      "sha256": "726c68d94c566881f692455f61887b7e4062a0cbddd003eb8d4b721cc870867e"
+    }
+  },
+  "console": {
+    "bytes": 1948618,
+    "sha256": "3b4238d0ef9a0db88452d416b65a03a7669520a2ec08a5694ce96b696a71edbb"
+  },
+  "trace": {
+    "bytes": 63597741,
+    "sha256": "da2fbee2f171b99586fae06728271af3c37d123720fb6910d367957ad1f1333b"
+  },
+  "settings": {
+    "r_cod1NativeXModel": "0",
+    "com_maxfps": "85",
+    "r_picmip": "2",
+    "r_mode": "3",
+    "r_fullscreen": "0",
+    "logfile": "1",
+    "com_introplayed": "1",
+    "com_recommendedSet": "1",
+    "r_allowSoftwareGL": "1",
+    "r_ignorehwgamma": "1",
+    "sv_fps": "20",
+    "g_skill": "1",
+    "cl_anglespeedkey": ".1",
+    "ui_e0337ClickPregame": "1",
+    "sv_gscTickProfile": "1",
+    "com_speeds": "1",
+    "ab_profile": "1",
+    "ab_from": "310000",
+    "ab_until": "360000",
+    "ab_exit": "1"
+  },
+  "renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+  "mode": "3, 640 x 480 windowed hz:60",
+  "audio": "Initialize=0x88780078",
+  "god": true,
+  "pregame": 1,
+  "swaps": 6,
+  "zero_ms": 188600,
+  "second_activate_ms": 164150,
+  "armed_interval_ms": [
+    166150,
+    213150
+  ]
+}

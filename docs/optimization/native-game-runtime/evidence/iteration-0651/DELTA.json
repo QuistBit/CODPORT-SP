@@ -1,0 +1,294 @@
+{
+  "changes": {
+    "src/client/snd_cod1_loaded_al.inc": {
+      "candidate": {
+        "bytes": 5403,
+        "sha256": "6bb37508961a61b686b7a4c6c4f838e55665c03fc9efa6ab2763335cf5a2f420"
+      },
+      "control": {
+        "bytes": 5140,
+        "sha256": "3682eaf278c2b6cefd460c565dc9f1526ef293a0bcf6a506135464935e132c9f"
+      },
+      "edits": [
+        [
+          4,
+          4,
+          "    memset(sldLanes+slot,0,sizeof(sldLanes[slot]));SLD_Bump();operation=sldRevision;\n    if(cookie)ALab_LoadedRelease(slot,cookie);return operation==sldRevision && SLD_SceneCurrent();\n",
+          "    \n#if defined(CODPORT_A07) && CODPORT_A07 == 1\nSLDLane a07Prior=sldLanes[slot];\n#endif\nmemset(sldLanes+slot,0,sizeof(sldLanes[slot]));SLD_Bump();operation=sldRevision;\n    if(cookie)ALab_LoadedRelease(slot,cookie);\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\n{int result=operation==sldRevision && SLD_SceneCurrent();\n A07_Log(\"DROP\",&a07Prior,slot,result,0,0);return result;}\n#else\nreturn operation==sldRevision && SLD_SceneCurrent();\n#endif\n\n"
+        ]
+      ]
+    },
+    "src/client/snd_cod1_loaded_owner.inc": {
+      "candidate": {
+        "bytes": 23599,
+        "sha256": "2793a1e8f282854842ef6bc10ef39f4752ff97b67e5d40953d0a13816aed4cfe"
+      },
+      "control": {
+        "bytes": 15618,
+        "sha256": "cf272c4b692a407e8489e8cd6c5d69ee7946c8d11318dc1f21bc4cb9c391b3f2"
+      },
+      "edits": [
+        [
+          78,
+          78,
+          "",
+          "\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\n\nstatic void A07_Log(const char *tag,const SLDLane *lane,int slot,int ok,int clock,int count){\n A07Event *t;const SLDLoop *r=&lane->request;\n if(!lane->active||lane->finite||r->key.entity!=A07_ENTITY)return;\n ++a09Serial;if(a07Queue.n>=16){if(a07Queue.lost!=0xffffffffu)++a07Queue.lost;return;}\n t=a07Queue.rows+a07Queue.n++;\n t->serial=a09Serial;t->tag=tag;t->entity=r->key.entity;t->gen=r->key.generation;t->slot=slot;\n t->start=lane->start;t->last=lane->last_clock;t->ok=ok;\n t->epoch=r->scene.epoch;t->inc=r->scene.incarnation;t->alloc=r->key.entity_epoch;\n t->seq=r->sequence;t->alias=r->key.alias_generation;t->resource=r->key.resource;\n t->cookie=lane->playback;t->old=sldLanes[slot].active?sldLanes[slot].playback:0;\n t->pin=sldPendingPin.active&&sldPendingSlot==slot?sldPendingPin.playback:0;\n t->rev=sldRevision;t->clock=clock;t->count=count;\n if(a07Window.valid)t->w=a07Window;else memset(&t->w,0,sizeof(t->w));\n}\nstatic void A07_Window(int active,int oldDevice,int oldPaint,unsigned end){\n a07Window.valid=active;a07Window.oldDevice=oldDevice;a07Window.oldPaint=oldPaint;\n a07Window.device=s_soundtime;a07Window.begin=s_paintedtime;a07Window.end=end;\n}\n\n#endif\n"
+        ],
+        [
+          82,
+          105,
+          "    memset(sldLanes,0,sizeof(sldLanes));\n",
+          "    \n#if defined(CODPORT_A07) && CODPORT_A07 == 1\nfor(i=0;i<MAX_CHANNELS;++i)A07_Log(\"CLEAR\",sldLanes+i,i,all,0,0);\n if(sldPendingPin.active)A07_Log(\"CANCEL\",&sldPendingPin,sldPendingSlot,all,0,0);\n#endif\nmemset(sldLanes,0,sizeof(sldLanes));\n"
+        ],
+        [
+          162,
+          190,
+          "",
+          "#if defined(CODPORT_A07) && CODPORT_A07 == 1\nint a07Change=!sldLanes[slot].active||sldLanes[slot].playback!=next.playback||\n         sldLanes[slot].request.sequence!=r.sequence;\n if(a07Change)A07_Log(\"PIN\",&sldPendingPin,slot,-1,0,0);\n#endif\n\n"
+        ],
+        [
+          163,
+          197,
+          "",
+          "        if(a01Last[r.key.entity].cookie!=next.playback)\n            memset(a01Last+r.key.entity,0,sizeof(A01Paint));\n"
+        ],
+        [
+          164,
+          200,
+          "",
+          "#if defined(CODPORT_A07) && CODPORT_A07 == 1\nif(a07Change)A07_Log(\"PUBLISH\",sldLanes+slot,slot,1,0,0);\n#endif\n\n"
+        ],
+        [
+          166,
+          206,
+          "    if(!ok && sldRevision==operation){\n",
+          "    \n#if defined(CODPORT_A07) && CODPORT_A07 == 1\nif(!ok)A07_Log(\"REJECT\",&next,slot,0,0,0);\n#endif\nif(!ok && sldRevision==operation){\n"
+        ],
+        [
+          223,
+          267,
+          "",
+          "/* The DMA writer repaints unplayed samples starting at device + preStep.\n * Only this synchronous, bounded pass can revisit the previous paint cursor.\n * Standalone calls, backward device time and the AL clock remain strict. */\nstatic struct { int previous, next, end, device; uint64_t revision; } sldPaint;\nstatic void SLD_PaintChannels(int endtime, int previousDevice, int previousPaint) {\n    int capacity = dma.channels > 0 ? dma.samples / dma.channels : 0;\n    sldPaint.revision = 0;\n    if (sldScene.incarnation && sldRevision != UINT64_MAX && !sldBusy &&\n        !ALab_MonotonicClock() && !ALab_Active() &&\n        previousDevice >= 0 && previousPaint >= previousDevice &&\n        previousPaint - previousDevice <= capacity && s_soundtime >= previousDevice &&\n        s_soundtime - previousDevice <= capacity && s_paintedtime >= s_soundtime &&\n        endtime > s_paintedtime && endtime - s_soundtime <= capacity) {\n        sldPaint.previous = previousPaint;\n        sldPaint.next = s_paintedtime;\n        sldPaint.end = endtime;\n        sldPaint.device = s_soundtime;\n        sldPaint.revision = sldRevision;\n    }\n    S_PaintChannels(endtime);\n    sldPaint.revision = 0;\n}\nstatic uint64_t A18_Tag(const char *text, size_t limit){\n    uint64_t h=UINT64_C(14695981039346656037);size_t i;\n    for(i=0;i<limit;++i){\n        unsigned char c=(unsigned char)text[i];\n        if(!c)return i?h:0;\n        h=(h^c)*UINT64_C(1099511628211);\n    }\n    return 0;\n}\nstatic void A18_Bind(A18Receipt *out,const A01Stop *o,const C1LPacket *p){\n    const A18Meter *m=&a18Meter;\n    const SCLSample *b=sclSamples+178;\n    const SLDLane *lane;\n    if(!o->matched||o->before!=1||m->invalid||!m->cookie||m->cookie!=o->paint.cookie||\n       m->slot<0||m->slot>=MAX_CHANNELS)return;\n    lane=sldLanes+m->slot;\n    if(!lane->active||lane->finite||lane->playback!=m->cookie||\n       lane->request.sequence!=p->sound.sequence||!SLD_ResourceCurrent(lane)||\n       !SLD_KeyEqual(&b->key,&lane->request.key)||m->handle!=b->key.handle||\n       m->resource!=b->key.resource||m->channel!=b->key.channel)return;\n    out->meter=*m;out->length=lane->length;out->rate=lane->rate;\n    out->path=A18_Tag(p->sound.path,sizeof(p->sound.path));\n    out->alias=A18_Tag(p->alias,sizeof(p->alias));\n    out->bound=out->path!=0&&out->alias!=0;\n}\nstatic int A01_Lanes(unsigned owner) {\n    int i, n=0;\n    for(i=0;i<MAX_CHANNELS;i++)\n        if(sldLanes[i].active && !sldLanes[i].finite && sldLanes[i].request.key.entity==owner)++n;\n    return n;\n}\nstatic void A01_Before(A01Stop *o, const C1LPacket *p) {\n    unsigned owner=p->sound.entity;\n    const SCLSample *b=sclSamples+owner;\n    const A01Paint *t=a01Last+owner;\n    o->entered=1;\n    o->floor=p->sound.sequence==sclLastSequence[owner];\n    o->packet=b->frame && !memcmp(p,&b->accepted,sizeof(*p));\n    o->matched=o->packet && t->cookie && t->incarnation==sclSampleScene.incarnation &&\n        t->generation==p->generation && t->entity_epoch==p->entity_epoch &&\n        t->resource==b->key.resource && t->sequence==p->sound.sequence;\n    if(o->matched)o->paint=*t;\n    o->before=A01_Lanes(owner);\n}\nstatic void A01_Block(const SLDLane *lane,int clock) {\n    const SLDLoop *r=&lane->request;\n    A01Paint *t=a01Last+r->key.entity;\n    if(t->cookie!=lane->playback)memset(t,0,sizeof(*t));\n    t->cookie=lane->playback;t->incarnation=r->scene.incarnation;\n    t->generation=r->key.generation;t->entity_epoch=r->key.entity_epoch;\n    t->sequence=r->sequence;t->resource=r->key.resource;\n    if(clock<lane->last_clock || clock<lane->start)++t->overlaps;\n    t->clock=clock;t->device=s_soundtime;t->start=lane->start;t->previous=lane->last_clock;\n}\n"
+        ],
+        [
+          224,
+          344,
+          "",
+          "    int previous = -1;\n"
+        ],
+        [
+          226,
+          347,
+          "",
+          "    if (sldPaint.revision == sldRevision && sldPaint.device == s_soundtime &&\n        clock == s_paintedtime && clock == sldPaint.next && clock + count <= sldPaint.end) {\n        previous = sldPaint.previous;\n        sldPaint.next = sldPaint.previous = clock + count;\n    } else sldPaint.revision = 0;\n"
+        ],
+        [
+          229,
+          355,
+          "        if(clock<lane->last_clock || clock<lane->start || !SLD_Alive(lane,clock) || !SLD_ResourceCurrent(lane)){\n            if(!SLD_Drop(i))break;continue;\n",
+          "        if(!lane->finite)A01_Block(lane,clock);\n        if(((clock<lane->last_clock || clock<lane->start) &&\n            (lane->finite || previous<0 || lane->last_clock!=previous)) ||\n           !SLD_Alive(lane,clock) || !SLD_ResourceCurrent(lane)){\n            if(!lane->finite){\n                A01Paint *t=a01Last+lane->request.key.entity;\n                t->drop=1;t->valid=SLD_ResourceCurrent(lane);\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\nA07_Log(\"MIX\",lane,i,t->valid,clock,count);\n#endif\n\n            }\n            if(!SLD_Drop(i))break;\n            /* An exact local release advances the revision. Keep a valid\n             * pass for other lanes across the following workspace split. */\n            if (previous >= 0 && sldRevision == sldPaint.revision + 1)\n                sldPaint.revision = sldRevision;\n            continue;\n"
+        ],
+        [
+          234,
+          376,
+          "        else S_Cod1LoadedPaint(ch,lane->sfx,count,clock-lane->start);lane->last_clock=clock+count;\n",
+          "        else {\n            if(lane->request.key.entity==178){\n                A18Meter *m=&a18Meter;\n                const SLDKey *key=&lane->request.key;\n                unsigned acc[2]={0,0};\n                if(m->cookie!=lane->playback){\n                    memset(m,0,sizeof(*m));m->cookie=lane->playback;\n                    m->first=lane->request.sequence;m->slot=i;\n                    m->resource=key->resource;m->handle=key->handle;m->channel=key->channel;\n                }\n                if(m->slot!=i||m->handle!=key->handle||m->resource!=key->resource||\n                   m->channel!=key->channel||ch->doppler)m->invalid=1;\n                A18_Paint(acc,ch,lane->sfx,count,clock-lane->start);\n                if(UINT64_MAX-m->seen<acc[0]||UINT64_MAX-m->nz<acc[1])m->invalid=1;\n                else {m->seen+=acc[0];m->nz+=acc[1];}\n            }else S_Cod1LoadedPaint(ch,lane->sfx,count,clock-lane->start);\n            if(lane->request.key.entity==178){\n                A01Paint *life=a01Last+178;\n                int first=clock<lane->start?lane->start:clock;\n                ++life->completed;\n                if(clock<lane->start)++life->prestart;\n                else if(clock<lane->last_clock)++life->revisit;\n                if(first<clock+count)life->eligible+=(uint64_t)(clock+count-first);\n                life->last_end=clock+count;\n            }\n        }\n        lane->last_clock=clock+count;\n"
+        ]
+      ]
+    },
+    "src/client/snd_cod1_loop_sound.inc": {
+      "candidate": {
+        "bytes": 20629,
+        "sha256": "af44af33425bac853ed7282db66a57e1cc716fe6fe80f9813e645cc4d64522c5"
+      },
+      "control": {
+        "bytes": 16387,
+        "sha256": "2832377f114ac3bbc62d84e4e0464253b06f49e43a10199b76328e5b62e6de39"
+      },
+      "edits": [
+        [
+          93,
+          93,
+          "",
+          "typedef struct {\r\n    uint64_t cookie, incarnation, entity_epoch, sequence, resource;\r\n    uint32_t generation;\r\n    unsigned overlaps;\r\n    uint64_t completed, prestart, revisit, eligible;\r\n    int last_end;\r\n    int clock, device, start, previous, drop, valid;\r\n} A01Paint;\r\ntypedef struct { A01Paint paint; int entered, floor, packet, matched, before, after; } A01Stop;\r\nstatic A01Paint a01Last[MAX_GENTITIES];\r\ntypedef struct {\r\n    uint64_t cookie, resource, first, seen, nz;\r\n    int slot, handle, channel, invalid;\r\n} A18Meter;\r\ntypedef struct {\r\n    A18Meter meter;\r\n    uint64_t path, alias;\r\n    int length, rate, bound;\r\n} A18Receipt;\r\nstatic A18Meter a18Meter;\r\nvoid A18_Paint(unsigned *,channel_t *,const sfx_t *,int,int);\r\nstatic void A18_Bind(A18Receipt *,const A01Stop *,const C1LPacket *);\r\nstatic void A01_Before(A01Stop *o, const C1LPacket *p);\r\nstatic int A01_Lanes(unsigned owner);\r\n\r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\n\r\n#ifndef A07_ENTITY\r\n#define A07_ENTITY 178\r\n#endif\r\n#if A07_ENTITY < 0 || A07_ENTITY >= MAX_GENTITIES\r\n#error invalid A07_ENTITY\r\n#endif\r\ntypedef struct {int valid,oldDevice,oldPaint,device,begin;unsigned end;} A07Window;\r\ntypedef struct {\r\n const char *tag;\r\n unsigned entity,gen;\r\n int slot,start,last,clock,count,ok;\r\n uint64_t epoch,inc,alloc,seq,alias,resource,cookie,old,pin,rev;\r\n A07Window w;\r\n uint64_t serial; } A07Event; static uint64_t a09Serial;\r\ntypedef struct {unsigned n,lost; A07Event rows[16];} A07Batch;\r\nstatic A07Batch a07Queue;\r\nstatic A07Window a07Window;\r\nstatic void A07_Take(A07Batch *b){\r\n b->n=a07Queue.n;b->lost=a07Queue.lost;\r\n if(b->n)memcpy(b->rows,a07Queue.rows,b->n*sizeof(A07Event));\r\n a07Queue.n=a07Queue.lost=0;\r\n}\r\nstatic void A07_Print(const A07Batch *b){\r\n unsigned i;\r\n for(i=0;i<b->n;++i){\r\n  const A07Event *r=b->rows+i;\r\n  Com_Printf(\"[A07] %s n=%llu j=%u total=%u lost=%u id=%u e=%llu a=%llu g=%u s=%llu inc=%llu alias=%llu res=%llu slot=%d cookie=%llu old=%llu pin=%llu rev=%llu start=%d last=%d ok=%d dma=%d dev0=%d paint0=%d dev=%d begin=%d end=%u clock=%d count=%d\\n\",\r\n   r->tag,r->serial,i+1,b->n,b->lost,r->entity,r->epoch,r->alloc,r->gen,r->seq,r->inc,r->alias,r->resource,r->slot,r->cookie,r->old,r->pin,r->rev,r->start,r->last,r->ok,r->w.valid,r->w.oldDevice,r->w.oldPaint,r->w.device,r->w.begin,r->w.end,r->clock,r->count);\r\n }\r\n if(b->lost)Com_Printf(\"[A07] overflow=%u\\n\",b->lost);\r\n}\r\n\r\n#endif\r\n"
+        ],
+        [
+          94,
+          154,
+          "",
+          " A01Stop a01={0}; A18Receipt a18={0};\r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nA07Batch a07;\r\n#endif\r\n\r\n"
+        ],
+        [
+          107,
+          172,
+          "  op=sclRevision;Sys_LeaveCriticalSection(lock);if(op!=sclRevision||!SCL_Current(&before))ok=0;sclBusy=old;return ok;\r\n",
+          "  \r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nA07_Take(&a07);\r\n#endif\r\nop=sclRevision;Sys_LeaveCriticalSection(lock);if(op!=sclRevision||!SCL_Current(&before))ok=0;\r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nA07_Print(&a07);\r\n#endif\r\nsclBusy=old;return ok;\r\n"
+        ],
+        [
+          115,
+          188,
+          "  if(r.operation==C1L_STOP)ok=SCL_SampleStop(&l,&r.packet);\r\n",
+          "  if(r.operation==C1L_STOP){\r\n   A01_Before(&a01,&r.packet);\r\n   if(r.packet.sound.entity==178)A18_Bind(&a18,&a01,&r.packet);\r\n   ok=SCL_SampleStop(&l,&r.packet);\r\n   a01.after=A01_Lanes(r.packet.sound.entity);\r\n  }\r\n"
+        ],
+        [
+          163,
+          241,
+          " done:if(file){if(begun)Sys_EndStreamedFile(file);FS_FCloseFile(file);}after=sclRevision;Sys_LeaveCriticalSection(lock);if(after!=sclRevision||!SCL_Current(&l))ok=0;sclBusy=0;return ok;\r\n",
+          " done:if(file){if(begun)Sys_EndStreamedFile(file);FS_FCloseFile(file);}\r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nA07_Take(&a07);\r\n#endif\r\nafter=sclRevision;Sys_LeaveCriticalSection(lock);if(after!=sclRevision||!SCL_Current(&l))ok=0;sclBusy=0;\r\n \r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nA07_Print(&a07);\r\n#endif\r\nif(a01.entered){\r\n  const A01Paint *t=&a01.paint;\r\n  Com_Printf(\"[A01 STOP] owner=%u gen=%u seq=%llu floor=%d packet=%d matched=%d before=%d after=%d ok=%d cookie=%llu overlap=%u drop=%d valid=%d device=%d clock=%d start=%d previous=%d\\n\",\r\n    r.packet.sound.entity,r.packet.generation,r.packet.sound.sequence,a01.floor,a01.packet,a01.matched,\r\n    a01.before,a01.after,ok,t->cookie,t->overlaps,t->drop,t->valid,t->device,t->clock,t->start,t->previous);\r\n  if(r.packet.sound.entity==178)\r\n   Com_Printf(\"[A16 LIFE] owner=%u gen=%u seq=%llu cookie=%llu res=%llu blocks=%llu pre=%llu revisit=%llu eligible=%llu end=%d\\n\",\r\n    r.packet.sound.entity,r.packet.generation,r.packet.sound.sequence,t->cookie,t->resource,\r\n    t->completed,t->prestart,t->revisit,t->eligible,t->last_end);\r\n  if(r.packet.sound.entity==178)\r\n   Com_Printf(\"[A18 ADD] owner=%u gen=%u seq=%llu first=%llu cookie=%llu res=%llu slot=%d handle=%d chan=%d rate=%d length=%d path=%016llx alias=%016llx bound=%d seen=%llu nz=%llu\\n\",\r\n    r.packet.sound.entity,r.packet.generation,r.packet.sound.sequence,a18.meter.first,\r\n    a18.meter.cookie,a18.meter.resource,a18.meter.slot,a18.meter.handle,a18.meter.channel,\r\n    a18.rate,a18.length,a18.path,a18.alias,a18.bound,a18.meter.seen,a18.meter.nz);\r\n }\r\n return ok;\r\n"
+        ]
+      ]
+    },
+    "src/client/snd_dma.c": {
+      "candidate": {
+        "bytes": 79250,
+        "sha256": "3c55bc5b0ae918c3136f12bed2569a8d79f2e57ec15747836663a1b3f020f675"
+      },
+      "control": {
+        "bytes": 78644,
+        "sha256": "99e5c016d9cbd1f6c18ed5cc0464c2588577fe33ee4252f28f561b29773b386c"
+      },
+      "edits": [
+        [
+          58,
+          58,
+          "",
+          "\r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nstatic void A07_Window(int,int,int,unsigned);\r\n#endif\r\n"
+        ],
+        [
+          59,
+          63,
+          "",
+          "static void SLD_PaintChannels(int endtime, int previousDevice, int previousPaint);\r\n"
+        ],
+        [
+          1670,
+          1675,
+          "",
+          "\tint previousDevice, previousPaint;\r\n"
+        ],
+        [
+          1698,
+          1704,
+          "",
+          "\tpreviousDevice = s_soundtime;\r\n\tpreviousPaint = s_paintedtime;\r\n\r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nint a07Device=s_soundtime,a07Paint=s_paintedtime;\r\n#endif\r\n"
+        ],
+        [
+          1753,
+          1765,
+          "\tS_PaintChannels( endtime );\r\n",
+          "\r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nA07_Window(1,a07Device,a07Paint,endtime);\r\n#endif\r\n\tSLD_PaintChannels( endtime, previousDevice, previousPaint );\r\n#if defined(CODPORT_A07) && CODPORT_A07 == 1\r\nA07_Window(0,0,0,0);\r\n#endif\r\n\r\n"
+        ]
+      ]
+    },
+    "src/client/snd_mix.c": {
+      "candidate": {
+        "bytes": 33983,
+        "sha256": "005176558e25e82b3aea6315e35af66a38e0222bd33c5dd6ea10deac9edc4f13"
+      },
+      "control": {
+        "bytes": 29152,
+        "sha256": "cb101d7c9b99aae876d192a7ec35831fcd7f30089f6563dbb117ef8299a122a5"
+      },
+      "edits": [
+        [
+          596,
+          596,
+          "",
+          "    /* A DMA repaint can straddle the original start of this loop.\r\n     * Leave the preceding part of the shared paint buffer untouched. */\r\n    if (cursor < 0) {\r\n        if (count > 0 && cursor > -count)\r\n            S_PaintChannelFrom16Cod1Loop(channel,sfx,count+cursor,0,-cursor);\r\n        return;\r\n    }\r\n"
+        ],
+        [
+          998,
+          1005,
+          "",
+          "\r\nstatic void A18_Integer(unsigned *acc, channel_t *ch, const sfx_t *sc, int count, int sampleOffset, int bufferOffset ) {\r\n\tunsigned nz=0; int data, aoff, boff;\r\n\tint leftvol, rightvol;\r\n\tint i, j;\r\n\tportable_samplepair_t   *samp;\r\n\tsndBuffer               *chunk;\r\n\tshort                   *samples;\r\n\tfloat ooff, fdata, fdiv, fleftvol, frightvol;\r\n\r\n\tsamp = &paintbuffer[ bufferOffset ];\r\n\r\n\tif ( ch->doppler ) {\r\n\t\tsampleOffset = sampleOffset * ch->oldDopplerScale;\r\n\t}\r\n\r\n\tchunk = sc->soundData;\r\n\twhile ( sampleOffset >= SND_CHUNK_SIZE ) {\r\n\t\tchunk = chunk->next;\r\n\t\tsampleOffset -= SND_CHUNK_SIZE;\r\n\t\tif ( !chunk ) {\r\n\t\t\tchunk = sc->soundData;\r\n\t\t}\r\n\t}\r\n\r\n\tif ( !ch->doppler ) {\r\n\t\tleftvol = ch->leftvol * snd_vol;\r\n\t\trightvol = ch->rightvol * snd_vol;\r\n\r\n\t\tsamples = chunk->sndChunk;\r\n\t\tfor ( i = 0; i < count; i++ ) {\r\n\t\t\tif ( sampleOffset >= SND_CHUNK_SIZE ) {\r\n\t\t\t\tchunk = chunk->next;\r\n\t\t\t\tif ( chunk == NULL ) {\r\n\t\t\t\t\tchunk = sc->soundData;\r\n\t\t\t\t}\r\n\t\t\t\tsamples = chunk->sndChunk;\r\n\t\t\t\tsampleOffset -= SND_CHUNK_SIZE;\r\n\t\t\t}\r\n\t\t\tdata  = samples[sampleOffset++];\r\n\t\t\tint dl=(data*leftvol)>>8, dr=(data*rightvol)>>8;\r\n            samp[i].left+=dl;\r\n            samp[i].right+=dr;\r\n            nz+=(dl|dr)!=0;\r\n\t\t}\r\n        acc[0]+=(unsigned)count;\r\n        acc[1]+=nz;\r\n    } else {\r\n\t\tfleftvol = ch->leftvol * snd_vol;\r\n\t\tfrightvol = ch->rightvol * snd_vol;\r\n\r\n\t\tooff = sampleOffset;\r\n\t\tsamples = chunk->sndChunk;\r\n\r\n\t\tfor ( i = 0 ; i < count ; i++ ) {\r\n\t\t\taoff = ooff;\r\n\t\t\tooff = ooff + ch->dopplerScale;\r\n\t\t\tboff = ooff;\r\n\t\t\tfdata = 0;\r\n\t\t\tfor ( j = aoff; j < boff; j++ ) {\r\n\t\t\t\tif ( j >= SND_CHUNK_SIZE ) {\r\n\t\t\t\t\tchunk = chunk->next;\r\n\t\t\t\t\tif ( !chunk ) {\r\n\t\t\t\t\t\tchunk = sc->soundData;\r\n\t\t\t\t\t}\r\n\t\t\t\t\tsamples = chunk->sndChunk;\r\n\t\t\t\t\tooff -= SND_CHUNK_SIZE;\r\n\t\t\t\t}\r\n\t\t\t\tfdata += samples[j & ( SND_CHUNK_SIZE - 1 )];\r\n\t\t\t}\r\n\t\t\tfdiv = 256 * ( boff - aoff );\r\n\t\t\tsamp[i].left += ( fdata * fleftvol ) / fdiv;\r\n\t\t\tsamp[i].right += ( fdata * frightvol ) / fdiv;\r\n\t\t}\r\n\t}\r\n}\r\nstatic void A18_Loop(unsigned *acc,channel_t *ch, const sfx_t *sc,\r\n                                       int count, int sampleOffset, int bufferOffset) {\r\n    portable_samplepair_t *out = &paintbuffer[bufferOffset];\r\n    sndBuffer *chunk = sc->soundData;\r\n    int base = 0, i, left = ch->leftvol * snd_vol, right = ch->rightvol * snd_vol;\r\n    unsigned nz=0; double position;\r\n    if (!chunk || sc->soundLength <= 0 || sampleOffset < 0 ||\r\n        !isfinite(ch->cod1Pitch) || ch->cod1Pitch <= 0) return;\r\n    /* Preserve the existing integer mixer for the live legacy adapter. No\r\n     * interpolation or floating-point work per sample at unit pitch. */\r\n    if (ch->cod1Pitch == 1.0f) {\r\n        int cursor = sampleOffset % sc->soundLength, painted = 0;\r\n        while (painted < count) {\r\n            int n = sc->soundLength - cursor;\r\n            if (n > count - painted) n = count - painted;\r\n            A18_Integer(acc,ch, sc, n, cursor, bufferOffset + painted);\r\n            painted += n;\r\n            cursor = 0;\r\n        }\r\n        return;\r\n    }\r\n    position = fmod((double)sampleOffset * ch->cod1Pitch, (double)sc->soundLength);\r\n    for (i = 0; i < count; ++i) {\r\n        int index = (int)position, offset, value;\r\n        short a, b;\r\n        if (index < base) { chunk = sc->soundData; base = 0; }\r\n        while (index >= base + SND_CHUNK_SIZE) {\r\n            chunk = chunk->next;\r\n            base += SND_CHUNK_SIZE;\r\n        }\r\n        offset = index - base;\r\n        a = chunk->sndChunk[offset];\r\n        if (index + 1 == sc->soundLength) b = sc->soundData->sndChunk[0];\r\n        else if (offset + 1 < SND_CHUNK_SIZE) b = chunk->sndChunk[offset + 1];\r\n        else b = chunk->next->sndChunk[0];\r\n        value = S_Cod1AliasLerp16(a, b, (float)(position - index));\r\n        int dl=(value*left)>>8, dr=(value*right)>>8;\r\n        out[i].left+=dl;\r\n        out[i].right+=dr;\r\n        nz+=(dl|dr)!=0;\r\n        position += ch->cod1Pitch;\r\n        if (position >= sc->soundLength) position = fmod(position, (double)sc->soundLength);\r\n    }\r\n    acc[0]+=(unsigned)count;\r\n    acc[1]+=nz;\r\n}\r\nvoid A18_Paint(unsigned *acc,channel_t *channel,const sfx_t *sfx,int count,int cursor) {\r\n    /* A DMA repaint can straddle the original start of this loop.\r\n     * Leave the preceding part of the shared paint buffer untouched. */\r\n    if (cursor < 0) {\r\n        if (count > 0 && cursor > -count)\r\n            A18_Loop(acc,channel,sfx,count+cursor,0,-cursor);\r\n        return;\r\n    }\r\n    A18_Loop(acc,channel,sfx,count,cursor,0);\r\n}\r\n"
+        ]
+      ]
+    }
+  },
+  "engine": {
+    "bytes": 2099712,
+    "sha256": "a53eb8cd88e78e91407ce730211cd6042e83683558f53c8f626b1f8f925bac88"
+  },
+  "mapping": {
+    "src/client/snd_dma.c": {
+      "src/cgame/cg_public.h": "src/cgame/cg_public.h",
+      "src/cgame/tr_types.h": "src/cgame/tr_types.h",
+      "src/client/client.h": "tools/source-revisions/118c/client/client.h",
+      "src/client/cod1_mp3.h": "src/client/cod1_mp3.h",
+      "src/client/keys.h": "src/client/keys.h",
+      "src/client/minimp3/minimp3.h": "src/client/minimp3/minimp3.h",
+      "src/client/snd_al_lab.h": "src/client/snd_al_lab.h",
+      "src/client/snd_al_lab.inc": "src/client/snd_al_lab.inc",
+      "src/client/snd_cod1_alias.h": "src/client/snd_cod1_alias.h",
+      "src/client/snd_cod1_alias_slave.inc": "src/client/snd_cod1_alias_slave.inc",
+      "src/client/snd_cod1_ambient.inc": "src/client/snd_cod1_ambient.inc",
+      "src/client/snd_cod1_loaded_al.inc": "src/client/snd_cod1_loaded_al.inc",
+      "src/client/snd_cod1_loaded_owner.h": "src/client/snd_cod1_loaded_owner.h",
+      "src/client/snd_cod1_loaded_owner.inc": "src/client/snd_cod1_loaded_owner.inc",
+      "src/client/snd_cod1_loop_sample.inc": "src/client/snd_cod1_loop_sample.inc",
+      "src/client/snd_cod1_loop_sound.inc": "src/client/snd_cod1_loop_sound.inc",
+      "src/client/snd_cod1_menu.inc": "src/client/snd_cod1_menu.inc",
+      "src/client/snd_cod1_mp3.h": "src/client/snd_cod1_mp3.h",
+      "src/client/snd_cod1_music.inc": "src/client/snd_cod1_music.inc",
+      "src/client/snd_cod1_stream_wav.h": "src/client/snd_cod1_stream_wav.h",
+      "src/client/snd_cod1_voice.inc": "src/client/snd_cod1_voice.inc",
+      "src/client/snd_dma.c": "src/client/snd_dma.c",
+      "src/client/snd_local.h": "src/client/snd_local.h",
+      "src/client/snd_public.h": "src/client/snd_public.h",
+      "src/game/bg_cod1_alias_slave.h": "src/game/bg_cod1_alias_slave.h",
+      "src/game/bg_cod1_ambient.h": "src/game/bg_cod1_ambient.h",
+      "src/game/bg_cod1_debug_line.h": "src/game/bg_cod1_debug_line.h",
+      "src/game/bg_cod1_debug_text.h": "src/game/bg_cod1_debug_text.h",
+      "src/game/bg_cod1_keybinding.h": "src/game/bg_cod1_keybinding.h",
+      "src/game/bg_cod1_loop_parameters.h": "src/game/bg_cod1_loop_parameters.h",
+      "src/game/bg_cod1_loop_sound.h": "src/game/bg_cod1_loop_sound.h",
+      "src/game/bg_cod1_music.h": "src/game/bg_cod1_music.h",
+      "src/game/bg_cod1_script_quake.h": "src/game/bg_cod1_script_quake.h",
+      "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+      "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+      "src/game/bg_cod1_sound_channel.h": "src/game/bg_cod1_sound_channel.h",
+      "src/game/bg_cod1_sound_duration.h": "src/game/bg_cod1_sound_duration.h",
+      "src/game/bg_cod1_sound_notify.h": "tools/source-revisions/118c/game/bg_cod1_sound_notify.h",
+      "src/game/bg_cod1_sound_notify_packet.h": "src/game/bg_cod1_sound_notify_packet.h",
+      "src/game/bg_cod1_soundalias.h": "src/game/bg_cod1_soundalias.h",
+      "src/game/bg_cod1_viewhands.h": "src/game/bg_cod1_viewhands.h",
+      "src/game/bg_cod1_viewprofile.h": "src/game/bg_cod1_viewprofile.h",
+      "src/game/bg_cod1_voice_stream.h": "src/game/bg_cod1_voice_stream.h",
+      "src/game/bg_cod1_weapondef.h": "tools/source-revisions/118c/game/bg_cod1_weapondef.h",
+      "src/game/bg_public.h": "tools/source-revisions/118c/game/bg_public.h",
+      "src/game/cod1_navigation_resource.h": "src/game/cod1_navigation_resource.h",
+      "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+      "src/game/surfaceflags.h": "src/game/surfaceflags.h",
+      "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+      "src/qcommon/cod1_ambient_module.h": "src/qcommon/cod1_ambient_module.h",
+      "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h",
+      "src/qcommon/qfiles.h": "src/qcommon/qfiles.h",
+      "src/renderer/cod1_turret_actor_state.h": "src/renderer/cod1_turret_actor_state.h",
+      "src/renderer/tr_public.h": "src/renderer/tr_public.h",
+      "src/ui/keycodes.h": "src/ui/keycodes.h",
+      "src/ui/ui_public.h": "src/ui/ui_public.h"
+    },
+    "src/client/snd_mix.c": {
+      "src/cgame/tr_types.h": "src/cgame/tr_types.h",
+      "src/client/snd_al_lab.h": "src/client/snd_al_lab.h",
+      "src/client/snd_cod1_alias.h": "src/client/snd_cod1_alias.h",
+      "src/client/snd_cod1_loaded_loop.inc": "src/client/snd_cod1_loaded_loop.inc",
+      "src/client/snd_cod1_loaded_owner.h": "src/client/snd_cod1_loaded_owner.h",
+      "src/client/snd_local.h": "src/client/snd_local.h",
+      "src/client/snd_mix.c": "src/client/snd_mix.c",
+      "src/client/snd_public.h": "src/client/snd_public.h",
+      "src/game/bg_cod1_loop_parameters.h": "src/game/bg_cod1_loop_parameters.h",
+      "src/game/bg_cod1_script_quake.h": "src/game/bg_cod1_script_quake.h",
+      "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+      "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+      "src/game/bg_cod1_sound_channel.h": "src/game/bg_cod1_sound_channel.h",
+      "src/game/cod1_navigation_resource.h": "src/game/cod1_navigation_resource.h",
+      "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+      "src/game/surfaceflags.h": "src/game/surfaceflags.h",
+      "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+      "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h",
+      "src/qcommon/qfiles.h": "src/qcommon/qfiles.h",
+      "src/renderer/cod1_turret_actor_state.h": "src/renderer/cod1_turret_actor_state.h"
+    }
+  }
+}

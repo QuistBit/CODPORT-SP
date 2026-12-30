@@ -74,7 +74,7 @@ static int r243_scripted_prefix_invoke(GscRuntime*r,const Value*receiver,
  capacity=r->task_count<task_directory_limit(r);
  for(i=0;!capacity&&i<r->task_count;i++){
   Task*t=task_at(r,i);
-  if(t&&t!=caller&&t->status==TASK_DEAD&&!t->host_entry_pins&&!t->retained_owner_refs)capacity=1;
+  if(t&&t!=caller&&t->status==TASK_DEAD&&!t->host_entry_pins&&!t->retained_owner_refs&&!t->retained_archive_refs)capacity=1;
  }
  if(!capacity && r->expand_map_tasks){if(!task_reserve_next(r,line))return 0;capacity=1;}
  if(!capacity)return rfail(r,line,"scripted init task capacity unavailable before native prefix");

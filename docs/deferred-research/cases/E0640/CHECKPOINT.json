@@ -1,0 +1,103 @@
+{
+  "id": "E0640",
+  "status": "PARTIAL",
+  "task": "Установить границу допустимого удаления предмета на этапе после приземления.",
+  "technical_iteration": "E0640 /0638",
+  "owner": "lead",
+  "branch": "optimization/native-game-runtime",
+  "base_sha": "b695020c1acee2de3b54f01d1243bab1c375637a",
+  "last_verified_commit": "391a1d6fe2e235753b15d2e5afc446769cdfe9bf",
+  "worktree_at_interruption": "Снимка статуса Git на момент уведомления нет. Привязка опирается на локальную отметку и соседние коммиты.",
+  "changed_files": [],
+  "last_completed": "Перед прерыванием сохранена подготовка компонента. Позднее ведущий опубликовал проверки E0640.",
+  "last_operation": {
+    "bytes": 458,
+    "exit_code": null,
+    "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+    "head": "b695020c1acee2de3b54f01d1243bab1c375637a",
+    "kind": "local",
+    "observed_utc": "2026-12-17T12:38:26.466629+00:00",
+    "operation": "Артефакт prepare_vm.py",
+    "path": "build/native-game-runtime/iteration-0638/prepare_vm.py",
+    "sha256": "f522d11bce8ff8b9850c09352cf121bdc5363b793013f5620a0608e6eb8bb187",
+    "state": "OBSERVED"
+  },
+  "interrupted_session": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-17T12:39:04.000Z",
+    "id": "E0640",
+    "marker": "2026-12-17T12:38:26.466629+00:00",
+    "owner": "lead",
+    "published": "2026-12-17T14:13:33+00:00",
+    "start": "2026-12-17T08:21:11.000Z"
+  },
+  "technical_exit_at_interruption": null,
+  "artifacts": [
+    "docs/optimization/native-game-runtime/evidence/iteration-0638/QUESTION.txt",
+    "docs/optimization/native-game-runtime/evidence/iteration-0638/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0637/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0639/README.md",
+    "docs/optimization/native-game-runtime/evidence/iteration-0665/README.md"
+  ],
+  "logs": [
+    "build/native-game-runtime/iteration-0638/prepare_vm.py"
+  ],
+  "checks": [
+    "Подтверждено различие уже завершившегося освобождения и подмены после фиксации. Повторная выдача слота проверялась отдельно. Последующие наблюдения не восстанавливают отсутствующие поля E0639."
+  ],
+  "evidence": "evidence/FINDINGS.json",
+  "evidence_sha256": "381ea59573e1f6484870b5173d39514fbfd9ccdcaeac35c6655e164b6f902e3c",
+  "next_step": "Провести документальную сверку границ доказательства под контролем пользователя. Как отделить известный отказ от гипотезы о конкретном предмете и последующей успешной работе другого состава?",
+  "dependencies": [
+    "Ссылка VM на предмет",
+    "Связь с миром",
+    "Поколение при повторном использовании"
+  ],
+  "blockers": [
+    "Точная причина исходного отказа и номер цели, приёмка на всех классах предметов. Более поздний проход прежней точки не восполняет утраченное наблюдение."
+  ],
+  "review_history": [],
+  "origin": "Documentary snapshot. Does not replace the operator checkpoint.",
+  "static_reviews": [
+    {
+      "date": "2026-12-18",
+      "commit": "e78edc6ccea414e986c9bced12bdbcd97fad24bf",
+      "report": "docs/deferred-research/CODPORT-SP_Architecture_9ac023f6.md",
+      "evidence": "docs/deferred-research/CODPORT-SP_Evidence_9ac023f6.json",
+      "verification": {
+        "path": "docs/optimization/native-game-runtime/evidence/iteration-0667/REPORT_CHECK.json",
+        "sha256": "f05400ef60949529d3393fd65e9f3ca79e3e64fbe29e22293e4c576320c8ad05",
+        "bytes": 5011
+      },
+      "assessment": "В отдельном кандидате уже проверены 26 классов предметов, три формы и шесть состояний. Новая сверка должна учитывать имеющиеся 468 сочетаний. Успех E0641 не позволяет восстановить исторические слот и поколение E0639. Их значение остаётся UNKNOWN.",
+      "references": [
+        {
+          "blob": "ecf33b64cccd2c4c5a7c1cd81411e6558e703e05",
+          "bytes": 6016,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 19,
+          "kind": "public",
+          "line": 13,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0638/README.md",
+          "range_sha256": "6840f26e484397b5c96f89997ab960707207b99f2002f293e053f28e8ea40b54",
+          "sha256": "5c5574e9acaa75af37bd34ad74e20e3331963a2f29ce9833e22b65dd315e3433",
+          "symbol": "| Стенд | E0638 | E0640 обычный | E0640 ASan |"
+        },
+        {
+          "blob": "95336bc32de442b2a0900cdfaff88668b008b979",
+          "bytes": 10123,
+          "commit": "9ac023f63f760d4de3f3733bccf8baa3caafea53",
+          "end": 10,
+          "kind": "public",
+          "line": 7,
+          "path": "docs/optimization/native-game-runtime/evidence/iteration-0639/README.md",
+          "range_sha256": "bd9c7553a0091405cd193be917ad4b41054703d9a66ae6d9005b9583d6aaf357",
+          "sha256": "80b7d8065dcb3a2c451158be0a03eb18ea8f2100a4bc1c869d24bcb5bce68d4f",
+          "symbol": "## Что проверялось"
+        }
+      ],
+      "remaining": "Расширить доказательство на другие классы. Историческую цель E0639 без нового первичного следа считать неизвестной.",
+      "line": 274
+    }
+  ]
+}

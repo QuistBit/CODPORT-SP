@@ -49,6 +49,7 @@
 #include "../g_cod1_gsc_test.h"
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "../g_cod1_gsc_combat.h"
+#include "../g_cod1_native_turret_events.h"
 #if defined(Q3_VM)
 #error R76 requires a native game DLL, not a QVM
 #endif
@@ -60,16 +61,20 @@
 #include "../g_cod1_entity_host.h"
 #include "g_cod1_frame_profile35.h"
 #include "g_cod1_campaign_config47.h"
+#include "g_cod1_declaration_trees.h"
 #include "g_cod1_campaign_lane47.h"
 #include "../g_cod1_player_lifetime.h"
 #include "../bg_cod1_direct_fog.h"
 #include "../cod1_gsc/gsc_session.h"
+#include "../cod1_gsc/gsc_actor_presence.h"
+#include "../cod1_gsc/gsc_float32_randomfloat.h"
 #include "g_cod1_vm_profile53.h"
 #include "../g_cod1_node_host.h"
 #include "../g_cod1_vehicle_nodes.h"
 #include "../g_cod1_spawner_pose.h"
 #include "../g_cod1_actor.h"
 #include "../g_cod1_gsc_event_payload.h"
+#include "../g_cod1_trigger_queue.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -94,6 +99,7 @@ static uint64_t gscTestActorPrefixEpoch; /* selected owner only; never adopts a 
 static int gscTestBusy, gscTestStopRequested, gscTestCompleted;
 static vmCvar_t gscTestEnabled, gscTestScript, gscTestEntities, gscTestAiArrays, gscTestActorPrefix, gscTestDeleteTransactions;
 static int gscTestEntityMode;
+static C1TQ gscTriggerQueue;
 static int gscTestDeleteTransactionsSelected;
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
 static int GscTestGrenadeStorageProtected(const void *,size_t);
@@ -139,6 +145,11 @@ static int GscCampaignNativeLive47(void){
 }
 static int GscConfigInteger47(unsigned key){
  if(key<C1CP47_F_COUNT)return G_Cod1GscFeature47((c1cp47Feature)key);
+ if(key==C1CP47_K_FLOAT32_RANDOMFLOAT){
+  char value[MAX_CVAR_VALUE_STRING];memset(value,0,sizeof(value));
+  GscConfigString47(key,value,sizeof(value));
+  return memchr(value,0,sizeof(value))?C1CP47_Float32RandomFloatValue(value):-1;
+ }
  return key==C1CP47_K_SAVE?trap_Cvar_VariableIntegerValue("savegame_loading"):0;
 }
 
@@ -284,6 +295,8 @@ static int GscTestModuleReadCurrent( void ) {
 #include "g_cod1_console_host.inc"
 #include "g_cod1_hud_host.inc"
 #include "g_cod1_mission_host.inc"
+#include "g_cod1_native_turret_events.inc"
+static int GscTestCombatSourceCurrent(const GscCombatEventTicket*);
 #include "g_cod1_blast_events.inc"
 #include "g_cod1_blast_host.inc"
 #include "g_cod1_quake_host.inc"
@@ -985,11 +998,12 @@ static struct {uint64_t id,epoch,receipt,string_incarnation;char owner[128];int 
  * operations are recorded here, all borrowed callbacks have unwound. */
 enum { GSC_FRAME_BEGIN, GSC_FRAME_NATIVE, GSC_FRAME_POST, GSC_FRAME_ACTORS };
 static struct {
-    int stage,nativeStage,coursePaused,nextRunner,profile;
+    int stage,nativeStage,actorClockPaused,nextRunner,profile;
     unsigned profileElapsed;
     uint64_t generation,sessionId;
 } gscFrameCursor;
 static void GscTestDrop( void ) {
+    C1TQ_Clear(&gscTriggerQueue);
     memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
     GscMapPoseReset();GscMapLengthReset();GscBulletTraceReset();GscMapDeveloperReset();
     gscVehicleFramesSelected=0;
@@ -1079,6 +1093,63 @@ static void GscTestCheckCompleted( void ) {
     }
 }
 #include "g_cod1_early_program_handoff.inc"
+#include "g_cod1_declaration_length.inc"
+#include "g_cod1_declaration_start_pose.inc"
+#include "g_cod1_declaration_namespace.inc"
+#include "g_cod1_declaration_weapon_model.inc"
+#include "g_cod1_declaration_weapon_classname.inc"
+/* This explicit WIP policy is selected once on an idle Session. It does not
+ * assert the original ENGINE's ambient FP policy or upgrade a running VM. */
+typedef struct {
+ GscEarlySeal early;GscSession*session;uint64_t epoch,id;
+ int mode,preparing,spawning,restarted,now,count,gametype;
+} GscFloat32SelectionSeal;
+static int GscTestFloat32RandomFloatScope(const GscFloat32SelectionSeal *seal){
+ return gscTestBusy&&seal->session&&seal->epoch==G_Cod1EntityMapEpoch()&&
+  seal->id==gscTestId&&seal->session==gscTestSession&&seal->mode==gscTestEntityMode&&
+  seal->preparing==gscTestPreparingEarly&&seal->spawning==level.spawning&&seal->restarted==level.restarted&&
+  seal->now==level.time&&seal->count==level.num_entities&&seal->gametype==g_gametype.integer&&!gscTestStopRequested&&
+  GscEarlySealed(&seal->early);
+}
+static int GscTestFloat32RandomFloatRead(const GscFloat32SelectionSeal *seal,char value[MAX_CVAR_VALUE_STRING]){
+ unsigned i;
+ if(!GscTestFloat32RandomFloatScope(seal)||
+    (seal->preparing&&(!GscTestEarlyCurrent()||!GscTestFloat32RandomFloatScope(seal))))return 0;
+ memset(value,0,MAX_CVAR_VALUE_STRING);
+ GscConfigString47(C1CP47_K_FLOAT32_RANDOMFLOAT,value,MAX_CVAR_VALUE_STRING);
+ if(!GscTestFloat32RandomFloatScope(seal)||!memchr(value,0,MAX_CVAR_VALUE_STRING)||
+    C1CP47_Float32RandomFloatValue(value)<0)return 0;
+ if(seal->preparing){
+  GscProgramText captured;
+  if(!GscEarlyTextCopy(&captured))return 0;
+  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++)
+   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT)return !strcmp(value,GscEarlyValue(&captured,i));
+  return 0;
+ }
+ return 1;
+}
+static int GscTestSelectFloat32RandomFloat(char *error,size_t capacity){
+ GscFloat32SelectionSeal seal;char before[MAX_CVAR_VALUE_STRING],after[MAX_CVAR_VALUE_STRING];
+ const GscModuleFloatArithmeticProfile profile={53,GSC_FLOAT_ROUND_NEAREST};int selected,accepted;
+ GscEarlySealCapture(&seal.early);seal.session=gscTestSession;seal.id=gscTestId;
+ seal.epoch=G_Cod1EntityMapEpoch();seal.mode=gscTestEntityMode;seal.preparing=gscTestPreparingEarly;
+ seal.spawning=level.spawning;seal.restarted=level.restarted;seal.gametype=g_gametype.integer;
+ seal.now=level.time;seal.count=level.num_entities;
+ if(!GscTestFloat32RandomFloatRead(&seal,before)||!GscTestFloat32RandomFloatRead(&seal,after)||strcmp(before,after))goto retired;
+ selected=C1CP47_Float32RandomFloatValue(before);
+ if(!selected)return 1;
+ if(!GscTestFloat32RandomFloatScope(&seal)||
+    (seal.preparing&&(!GscTestEarlyCurrent()||!GscTestFloat32RandomFloatScope(&seal))))goto retired;
+ /* Existing map/R232 selections make this call refuse; never fall back. */
+ accepted=gsc_session_select_float32_randomfloat(seal.session,&profile,error,capacity);
+ if(accepted==1)accepted=gsc_session_select_float32_random_range(seal.session,error,capacity);
+ if(!GscTestFloat32RandomFloatScope(&seal)||
+    (seal.preparing&&(!GscTestEarlyCurrent()||!GscTestFloat32RandomFloatScope(&seal)))||
+    !GscTestFloat32RandomFloatRead(&seal,after)||strcmp(before,after))goto retired;
+ return accepted==1;
+retired:
+ GscTestError(error,capacity,"float32 randomfloat configuration is invalid or retired");return 0;
+}
 int G_Cod1GscTestConstructBspActor(const void *owner,void *result,char*error,size_t size){int ok;
  if(!owner||!result||!gscTestSession||!level.spawning||!gscTestEarlyProgram.prepared||
     gscTestEarlyProgram.consumed||!GscTestEarlyCurrent()||!GscTestEnter())return 0;
@@ -1234,6 +1305,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     int nodeProgramSelected=0;
     GscReadOnlyContext readonlyContext={0};
     char error[GSC_SESSION_ERROR_CAP], path[MAX_CVAR_VALUE_STRING];
+    GscProgramText captured={0};
     if (!GscTestEnter()) return;
     gscTestPreparingEarly=early;
     if(!early&&gscTestEarlyProgram.epoch==G_Cod1EntityMapEpoch()&&gscTestEarlyProgram.attempted){
@@ -1243,7 +1315,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
             G_Printf("[GSC R76] early program handoff refused\n");GscTestDrop();GscTestLeave();return;
         }
         nodeProgramSelected=gscTestEarlyProgram.nodeSelected;
-        memcpy(path,gscTestEarlyProgram.path,sizeof(path));
+        if(!GscEarlyTextCopy(&captured)){GscTestDrop();GscTestLeave();return;}
+        memcpy(path,GscEarlyValue(&captured,16),sizeof(path));
         if(!GscTestObjectiveBegin()||!GscTestMissionBegin()){G_Printf("[GSC R76] late scene context refused\n");GscTestDrop();GscTestLeave();return;}
         goto admit_program;
     }
@@ -1273,6 +1346,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
     trap_Cvar_Register(NULL,"g_cod1NativeAnimTree","0",0);
     trap_Cvar_Register(NULL,"g_cod1NativeDObj","0",0);
     trap_Cvar_Register(NULL,"g_cod1GscClientStartup","0",0);
+    trap_Cvar_Register(NULL,"g_cod1GscFloat32RandomFloat","0",0);
+    trap_Cvar_Register(NULL,"g_cod1GscDeclarationTrees","",0);
     /* Compiled only into the opt-in DLL. Also identifies disabled baseline
      * runs, without reading GSC or changing fog in that mode. */
     G_Printf("[GSC R216] build=R216 grenade pickup checkpoint enabled=%d (selected test, not full mission GSC)\n",
@@ -1294,7 +1369,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
         trap_Cvar_Register(&gscTestTrainingGrenades,"g_cod1GscTrainingGrenades","0",0);
 #endif
-        if(!GscTestEarlyCapture()){GscTestDrop();GscTestLeave();return;}
+        if(!GscTestEarlyCapture()||!GscEarlyTextCopy(&captured)){GscTestDrop();GscTestLeave();return;}
     }
     memset(path, 0, sizeof(path));
     GscConfigString47(C1CP47_K_ROOT, path, sizeof(path));
@@ -1302,6 +1377,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     memset(&host, 0, sizeof(host)); host.enabled = 1;
     host.read = GscTestRead; host.release = GscTestRelease; host.fog = GscTestFog;
     gscTestEntityMode = GscTestEntityModeValue();
+    if(!GscTestDeclarationOptionAllowed(error,sizeof(error))){G_Printf("[NGR45] declaration configuration refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)!=0&&
        !(early&&G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1?
          (gscTestPreparingEarly&&level.spawning&&!level.restarted&&!gscTestStopRequested&&
@@ -1350,7 +1426,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
 #endif
     }
     if((gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))gscTestMapEpoch=G_Cod1EntityMapEpoch();
-    if(early&&(!GscTestEarlyCurrent()||strcmp(path,gscTestEarlyProgram.values[16]))){GscTestDrop();GscTestLeave();return;}
+    if(early&&(!GscTestEarlyCurrent()||strcmp(path,GscEarlyValue(&captured,16)))){GscTestDrop();GscTestLeave();return;}
     if(gscTestEntityMode==47) {
         gscTestMapEpoch=G_Cod1EntityMapEpoch();gscTestNamespaceStartOriginQueries=0;
         gscTestSession=GscTestCreateMode40(&host,error,sizeof(error));
@@ -1396,6 +1472,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     } else
     if((gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))) {
         gscTestSession=GscTestCreateMode40(&host,error,sizeof(error));
+        if(gscTestSession&&!GscTestSelectDeclarationNamespace(error,sizeof(error))){G_Printf("[NGR45] declaration namespace refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
         if((gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))&&gscTestSession&&
            (!gsc_session_select_r198_execution(gscTestSession,GSC_TEST_R216_PLAYER_HOST,error,sizeof(error)) || !gsc_session_select_player_stance_permissions(gscTestSession,error,sizeof(error))||
             !gsc_session_select_r198_entity_operations(gscTestSession,G_Cod1EntityDeleteHost(),error,sizeof(error))||
@@ -1471,9 +1548,46 @@ static void GscTestInitPhase( int levelTime,int early ) {
             if(!((!strcmp(path,"maps/pathfinder.gsc"))?gsc_session_select_map_actor_program(gscTestSession,&plan,error,sizeof(error)):gsc_session_select_actor_program(gscTestSession,&plan,error,sizeof(error)))){
                 G_Printf("[GSC R71] Actor program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
             }
+            if(gscTestPreparingEarly&&!gscTestTurret.selected&&!gscVehicleFramesSelected){
+                GscDeclarationSelectionSeal presence;
+                presence.session=gscTestSession;presence.epoch=G_Cod1EntityMapEpoch();presence.receipt=gscTestEarlyProgram.receipt;
+                presence.id=gscTestId;presence.user=gscTestEarlyProgram.user;presence.current=gscTestEarlyProgram.current;
+                presence.now=level.time;presence.count=level.num_entities;
+                if(!GscDeclarationSelectionCurrent(&presence)||
+                   !gsc_session_select_actor_presence(presence.session,G_Cod1ActorPresenceHost(),error,sizeof(error))||
+                   !GscDeclarationSelectionCurrent(&presence)){
+                    G_Printf("[NGR46] ActorPresence provider selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;
+                }
+                G_Printf("[NGR46] ActorPresence provider selected early=1\n");
+                if(!GscDeclarationSelectionCurrent(&presence)){
+                    G_Printf("[NGR46] ActorPresence owner retired after selection\n");GscTestDrop();GscTestLeave();return;
+                }
+                if(!GscDeclarationSelectionCurrent(&presence)||
+                   !gsc_session_select_model_part(presence.session,&gscMapModelPartHost,error,sizeof(error))||
+                   !GscDeclarationSelectionCurrent(&presence)){
+                    G_Printf("[NGR47] ModelPart provider selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;
+                }
+                G_Printf("[NGR47] ModelPart provider selected early=1\n");
+                if(!GscDeclarationSelectionCurrent(&presence)){
+                    G_Printf("[NGR47] ModelPart owner retired after selection\n");GscTestDrop();GscTestLeave();return;
+                }
+            }
+            if(gscTestPreparingEarly&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&captured.declarationTrees[0]){
+                GscDeclarationSelectionSeal models;GscDeclarationSelectionCapture(&models);
+                if(!GscTestSelectDeclarationWeaponModels(&models,error,sizeof(error))||
+                   !GscTestSelectDeclarationWeaponClassnames(&models,error,sizeof(error))||
+                   !GscTestSelectDeclarationStartPose(error,sizeof(error))){G_Printf("[NGR87] independent weapon metadata selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
+            }
             if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1&&
                !gsc_session_select_owned_wait_delivery(gscTestSession,error,sizeof(error))){
                 G_Printf("[GSC R113] native wait delivery selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
+            }
+            /* Shared Actor scripts compare numeric priorities with symbolic
+             * names. The turret program selects R239 in its own setup. */
+            if(!gscTestTurret.selected&&
+               !gsc_session_select_r239_mixed_scalar_equality(gscTestSession,error,sizeof(error))){
+                G_Printf("[GSC R239] mixed scalar equality selection failed: %s\n",error);
+                GscTestDrop();GscTestLeave();return;
             }
             if(!strcmp(path,"maps/pathfinder.gsc")&&!gsc_session_select_map_actor_animations(gscTestSession,G_Cod1ActorComposedAnimationHost(),error,sizeof(error))){G_Printf("[Campaign] Actor animation selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
             if(!strcmp(path,"maps/pathfinder.gsc")&&(!gsc_session_select_r233_actor_animation_end(gscTestSession,error,sizeof(error))||!gsc_session_select_map_flagged_all(gscTestSession,error,sizeof(error)))){G_Printf("[Campaign] named animation selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
@@ -1802,7 +1916,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
     {int selected=trap_Cvar_VariableIntegerValue("g_cod1GscMoveDelta");
      if(selected!=0&&selected!=1){G_Printf("[R129] invalid GetMoveDelta selector\n");GscTestDrop();GscTestLeave();return;}
      if(early&&gscTestTurret.nativeThreads&&gscTestCarbine.opening&&GscTestOriginalTrainingPath(path))selected=1;
-     if(selected&&(!early||!R243GameMoveDeltaPrepare()||!gsc_session_select_r243_move_delta(gscTestSession,R243GameMoveDeltaHost(),error,sizeof(error)))){G_Printf("[R129] GetMoveDelta bank/Session selection refused\n");GscTestDrop();GscTestLeave();return;}}
+     if(selected&&(!early||!R243GameMoveDeltaPrepare()||!gsc_session_select_r243_move_delta(gscTestSession,R243GameMoveDeltaHost(),error,sizeof(error)))){G_Printf("[R129] GetMoveDelta bank/Session selection refused\n");GscTestDrop();GscTestLeave();return;}
+     if(selected)G_Printf("[R129] GetMoveDelta bank/provider selected early=1\n");}
     {int enemy=trap_Cvar_VariableIntegerValue("g_cod1GscActorFloatQuery"),path=trap_Cvar_VariableIntegerValue("g_cod1GscApproxPathDist");unsigned methods=((enemy||gscTestTurret.nativeThreads)?2u:0u)|(path?1u:0u)|(gscTestTurret.nativeThreads?4u:0u);
      if((enemy!=0&&enemy!=1)||(path!=0&&path!=1)||(methods&&(!gscTestTurret.selected||!gscTestTurret.programSelected||!gsc_session_select_r243_actor_float_methods(gscTestSession,R243GameActorFloatHost(),methods,error,sizeof(error))))){G_Printf("[R130] Actor float Session selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}}
     /* T04: explicit Training opening admits normal health and loadout hands.
@@ -1811,6 +1926,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
         G_Printf("R243 player startup capabilities refused: %s\n",error);
         GscTestDrop();GscTestLeave();return;
     }
+    if(early&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&captured.declarationTrees[0]&&
+       !GscDeclarationItemSelect(error,sizeof(error))){G_Printf("[NGR86] independent item calls selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(gscVehicleFramesSelected&&!GscMapItemSelect(error,sizeof(error))){G_Printf("[Campaign] item services selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(gscTestEntityMode==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1){
         GscSessionNodeProgramPlan nodes;
@@ -1823,10 +1940,14 @@ static void GscTestInitPhase( int levelTime,int early ) {
     if(early){
         GscSessionScriptRootsPlan roots;memset(&roots,0,sizeof(roots));
         roots.epoch=gscTestEarlyProgram.epoch;roots.receipt=gscTestEarlyProgram.receipt;
-        roots.user=&gscTestEarlyProgram;roots.current=GscTestScriptRootsCurrent;
-        if(strlen(gscTestEarlyProgram.values[15])>=sizeof(roots.mapname)){GscTestDrop();GscTestLeave();return;}
-        strcpy(roots.mapname,gscTestEarlyProgram.values[15]);
+        roots.user=&gscEarlyRootIdentity;roots.current=GscTestScriptRootsCurrent;
+        if(strlen(GscEarlyValue(&captured,15))>=sizeof(roots.mapname)){GscTestDrop();GscTestLeave();return;}
+        strcpy(roots.mapname,GscEarlyValue(&captured,15));
         if(!gsc_session_select_script_roots(gscTestSession,&roots,error,sizeof(error))){G_Printf("[GSC R78] global/map program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
+    }
+    if(!GscTestSelectFloat32RandomFloat(error,sizeof(error))){
+        G_Printf("[GSC float32] explicit randomfloat selection refused: %s\n",error);
+        GscTestDrop();GscTestLeave();return;
     }
     if (!gsc_session_prepare_program(gscTestSession, path, 1, &gscTestId, error, sizeof(error))) {
         G_Printf("[GSC R77] load/preflight failed: %s\n", error);
@@ -1836,7 +1957,9 @@ static void GscTestInitPhase( int levelTime,int early ) {
         GscSessionSnapshot snapshot;
         if(!GscTestEarlyCurrent()||!gsc_session_snapshot(gscTestSession,&snapshot)||snapshot.state!=GSC_SESSION_COMPILED||snapshot.session_id!=gscTestId){GscTestDrop();GscTestLeave();return;}
         gscTestEarlyProgram.id=gscTestId;gscTestEarlyProgram.nodeSelected=nodeProgramSelected;
-        memcpy(gscTestEarlyProgram.path,path,sizeof(path));gscTestEarlyProgram.prepared=1;
+        if(!memchr(path,0,sizeof(path))||strcmp(path,GscEarlyValue(&captured,16))||
+           !GscProgramTextAccess(GSC_TEXT_UNCHANGED,&captured)){GscTestDrop();GscTestLeave();return;}
+        gscTestEarlyProgram.prepared=1;
         G_Printf("[GSC R76] program compiled before BSP allocation epoch=%llu id=%llu\n",(unsigned long long)gscTestEarlyProgram.epoch,(unsigned long long)gscTestId);
         GscTestLeave();return;
     }
@@ -2053,6 +2176,7 @@ int G_Cod1GscTestPrepareBeforeBsp(int levelTime){
     if(!level.spawning||level.restarted)return 0;
     plan=G_Cod1ActorProgramPlan();if(!plan||!plan->current)return 0;
     memset(&gscTestEarlyProgram,0,sizeof(gscTestEarlyProgram));
+    memset(gscEarlyLegacyFeatures,0,sizeof(gscEarlyLegacyFeatures));
     gscTestEarlyProgram.epoch=plan->epoch;gscTestEarlyProgram.receipt=plan->receipt;gscTestEarlyProgram.current=plan->current;gscTestEarlyProgram.user=plan->user;
     gscTestEarlyProgram.attempted=1;
     GscTestInitPhase(levelTime,1);gscTestPreparingEarly=0;
@@ -2334,9 +2458,12 @@ static int GscTestEntityEvent( gentity_t *owner, gentity_t *player,
          * one actor entity. Preserve the earlier modes' event-only protocol. */
         memset(&activator, 0, sizeof(activator));
         activator.kind = GSC_EVENT_ENTITY; activator.entity = playerRef;
-        accepted = gsc_session_notify_entity_with_payload(gscTestSession,
-            gscTestId, &ref, event, &activator, 1, &awakened,
-            error, sizeof(error));
+        if(GscTestTriggerQueueSelected()&&!strcmp(event,"trigger"))
+            accepted=GscTestTriggerQueueOffer(&ref,&playerRef,error,sizeof(error));
+        else
+            accepted = gsc_session_notify_entity_with_payload(gscTestSession,
+                gscTestId, &ref, event, &activator, 1, &awakened,
+                error, sizeof(error));
     } else {
         accepted = gsc_session_notify_entity(gscTestSession, gscTestId, &ref,
             event, &awakened, error, sizeof(error));
@@ -2400,93 +2527,9 @@ int G_Cod1GscTestEntityUseEvent( struct gentity_s *owner, struct gentity_s *play
     return GscTestEntityEvent(owner, player, "trigger", 1);
 }
 
-void G_Cod1GscTestCombatCapture( struct gentity_s *owner,
-    struct gentity_s *attacker, GscCombatEventTicket *ticket ) {
-    GscCombatEventTicket snapshot;
-    GscEntityRef actor;
-    if (!ticket) return;
-    memset(ticket, 0, sizeof(*ticket));
-    /* The older constructors, absent and completed sessions need no new
-     * captures or trap calls. Native combat continues through its old path. */
-    if (!gscTestSession || gscTestCompleted ||
-        (gscTestEntityMode != 16 && gscTestEntityMode != 17 && gscTestEntityMode != 18 && gscTestEntityMode != 19 && gscTestEntityMode != 20 && gscTestEntityMode != 21 && gscTestEntityMode!=22 && gscTestEntityMode!=23 && gscTestEntityMode!=24 && gscTestEntityMode!=25 && (gscTestEntityMode!=26 && gscTestEntityMode!=27 && (gscTestEntityMode!=28 && (gscTestEntityMode!=29 && (gscTestEntityMode!=30 && (gscTestEntityMode!=31 && (gscTestEntityMode!=32 && (gscTestEntityMode!=33 && (gscTestEntityMode!=34 && (gscTestEntityMode!=35 && (gscTestEntityMode!=36 && (gscTestEntityMode!=37 && (gscTestEntityMode!=38 && (gscTestEntityMode!=39 && (gscTestEntityMode!=40&&(gscTestEntityMode!=41&&(gscTestEntityMode!=42&&gscTestEntityMode!=43)))))))))))))))) && (gscTestEntityMode < 12 || gscTestEntityMode > 13))) return;
-    memset(&snapshot, 0, sizeof(snapshot));
-    if (!G_Cod1EntityCapture(owner, &snapshot.owner)) return;
-    snapshot.ownerAddress = owner; snapshot.attackerAddress = attacker;
-    snapshot.tracked = 1;
-    snapshot.attacker.kind = GSC_EVENT_UNDEFINED;
-    if (G_Cod1EntityCapture(attacker, &actor)) {
-        snapshot.attacker.kind = GSC_EVENT_ENTITY;
-        snapshot.attacker.entity = actor;
-    }
-    /* The engine's reserved world is not an allocated host entity yet.
-     * Keep that limitation explicit rather than manufacture an actor ID. */
-    *ticket = snapshot;
-}
+#include "g_cod1_combat_capture.inc"
 
-int G_Cod1GscTestCombatCurrent( const GscCombatEventTicket *ticket ) {
-    return !ticket || !ticket->tracked ||
-        G_Cod1EntitySameAllocation(&ticket->owner);
-}
-
-static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
-    const char *event, int take, int damage ) {
-    GscCombatEventTicket snapshot;
-    GscEventValue values[2];
-    char error[GSC_SESSION_ERROR_CAP];
-    int accepted = 0, awakened = 0;
-    size_t count = damage ? 2 : 1;
-    if (!ticket || !ticket->tracked) return 1;
-    /* Both the target and attacker belong to the original combat operation.
-     * Never recapture a replacement after cvar or native callbacks. */
-    snapshot = *ticket;
-    if (!G_Cod1GscTestCombatCurrent(&snapshot)) return 0;
-    if ((damage && !take) || !gscTestSession || gscTestCompleted ||
-        (gscTestEntityMode != 16 && gscTestEntityMode != 17 && gscTestEntityMode != 18 && gscTestEntityMode != 19 && gscTestEntityMode != 20 && gscTestEntityMode != 21 && gscTestEntityMode!=22 && gscTestEntityMode!=23 && gscTestEntityMode!=24 && gscTestEntityMode!=25 && (gscTestEntityMode!=26 && gscTestEntityMode!=27 && (gscTestEntityMode!=28 && (gscTestEntityMode!=29 && (gscTestEntityMode!=30 && (gscTestEntityMode!=31 && (gscTestEntityMode!=32 && (gscTestEntityMode!=33 && (gscTestEntityMode!=34 && (gscTestEntityMode!=35 && (gscTestEntityMode!=36 && (gscTestEntityMode!=37 && (gscTestEntityMode!=38 && (gscTestEntityMode!=39 && (gscTestEntityMode!=40&&(gscTestEntityMode!=41&&(gscTestEntityMode!=42&&gscTestEntityMode!=43)))))))))))))))) && (gscTestEntityMode < 12 || gscTestEntityMode > 13)))
-        return G_Cod1GscTestCombatCurrent(&snapshot);
-    memset(values, 0, sizeof(values));
-    if (damage) {
-        values[0].kind = GSC_EVENT_NUMBER; values[0].number = (float)take;
-        values[1] = snapshot.attacker;
-    } else {
-        values[0] = snapshot.attacker;
-    }
-    if (gscTestBusy) {
-        if ((gscTestEntityMode==20 || gscTestEntityMode==21 || (gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))))))) && GscTestBlastEventsProducerActive())
-            return GscTestBlastEventsCapture(&snapshot,take,damage);
-        gscTestStopRequested = 1;
-        (void)gsc_session_notify_entity_with_payload(gscTestSession, gscTestId,
-            NULL, event, values, count, &awakened, error, sizeof(error));
-        return G_Cod1GscTestCombatCurrent(&snapshot);
-    }
-    if (!GscTestEnter()) return G_Cod1GscTestCombatCurrent(&snapshot);
-    /* New combat producers use the bounded six-query lease check. It is not
-     * an atomic snapshot of arbitrary engine callback mutations. */
-    if (G_Cod1MapEntities() && g_gametype.integer == GT_SINGLE_PLAYER &&
-        GscTestModuleReadCurrent() && gscTestEntityMode >= 12 && gscTestEntityMode<=43 &&
-        !gscTestStopRequested && !level.restarted &&
-        G_Cod1GscTestCombatCurrent(&snapshot)) {
-        accepted = gsc_session_notify_entity_with_payload(gscTestSession,
-            gscTestId, &snapshot.owner, event, values, count, &awakened,
-            error, sizeof(error));
-    }
-    if (accepted && !gscTestStopRequested && awakened > 0)
-        G_Printf("[GSC R97] combat event entity=%u generation=%u name=%s awakened=%d\n",
-            (unsigned)snapshot.owner.slot, (unsigned)snapshot.owner.generation,
-            event, awakened);
-    GscTestLeave();
-    /* Even a refused/cancelled event must not allow the old combat tail to
-     * write into another object allocated in this target's former slot. */
-    return G_Cod1GscTestCombatCurrent(&snapshot);
-}
-
-int G_Cod1GscTestCombatDamageEvent( const GscCombatEventTicket *ticket, int take ) {
-    return GscTestCombatEvent(ticket, "damage", take, 1);
-}
-
-int G_Cod1GscTestCombatDeathEvent( const GscCombatEventTicket *ticket ) {
-    return GscTestCombatEvent(ticket, "death", 0, 0);
-}
+#include "g_cod1_combat_events.inc"
 
 void G_Cod1GscTestShutdown( void ) {
     G_Cod1GscCampaignRetire47();

@@ -1,0 +1,61 @@
+Configured GAME x86 and ASan
+empty
+area 3 5 -11 30 21 -4
+end
+ordered
+area 3 5 -11 30 21 -4
+contact 125
+damage 125
+queue 125 99
+contact 124
+contact 121
+damage 121
+queue 121 99
+rng 8192
+receiver 125 650 9 32000
+receiver 122 0 0 100
+receiver 123 0 0 100
+receiver 124 0 0 100
+receiver 121 800 15 32000
+end
+filter_threshold_and_pending
+area 3 5 -11 30 21 -4
+contact 125
+damage 125
+contact 124
+damage 124
+contact 123
+damage 123
+contact 122
+damage 122
+contact 121
+damage 121
+queue 121 99
+receiver 125 0 0 32000
+receiver 124 0 0 32000
+receiver 123 999 9 32000
+receiver 122 701 15 32000
+receiver 121 650 9 32000
+end
+accumulated_health
+area 3 5 -11 30 21 -4
+contact 125
+damage 125
+queue 125 99
+contact 124
+damage 124
+receiver 125 650 9 32000
+receiver 124 0 0 3000
+end
+random_delay
+area 3 5 -11 30 21 -4
+contact 125
+damage 125
+queue 125 99
+rng 8192
+receiver 125 987 15 32000
+end
+PASS native segment lifetime refusals, integer deadline, expiry and rearm
+
+GAME ABI
+PASS configured GAME ABI=78 paired location request=64 result=112 point=28 calls=0

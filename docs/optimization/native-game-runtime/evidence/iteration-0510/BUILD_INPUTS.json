@@ -1,0 +1,891 @@
+{
+  "abi": [
+    85,
+    61
+  ],
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 2051584,
+      "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224192,
+      "sha256": "f8f9851a039c85cebdad37dfec0298bb756bbae8f85fc888e64cd900b7c6408d"
+    },
+    "qagamex86.dll": {
+      "bytes": 4366848,
+      "sha256": "89e985c4f006afb7c58c2f2316b502169bf0ceb71a9db2c326afe0345abd1fef"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+    }
+  },
+  "components": {
+    "asan": {
+      "binary": {
+        "bytes": 6903808,
+        "sha256": "b99e4d4012245268e482a9e794868913c66f3b9c4e3ad85ad165cd4cc4dc54c9"
+      },
+      "by_code": {
+        "C4005": 2,
+        "C4090": 2,
+        "C4101": 11,
+        "C4102": 2070,
+        "C4244": 2,
+        "C4405": 1,
+        "C4731": 2,
+        "C5073": 2,
+        "C5287": 1
+      },
+      "compile": {
+        "bytes": 665750,
+        "sha256": "f7cb02eccdcc3646c74a28a0ada1324658a8e21250e3b4721a3b14cd9cc1076d"
+      },
+      "count": 943,
+      "inputs": {
+        "bytes": 153779,
+        "sha256": "a96a29a78e73ff1174dae711d1a962dd24bda6f85f3eb85dfcc6f16f492aa333"
+      },
+      "objects": {
+        "gsc_fixture.obj": {
+          "bytes": 6677949,
+          "sha256": "d93488d3b942e5817c4a44d5bc8b44a6433687c6e600c7ae28dd6aae7236c8f5"
+        },
+        "gsc_session.obj": {
+          "bytes": 2682429,
+          "sha256": "d1d757b69e36c05cf870dc6277f3c0203b8edf4a7a3d72b2ded67a906e3504c2"
+        },
+        "map.obj": {
+          "bytes": 196927,
+          "sha256": "8df8b9324319424d7362cc67e183b9e4deaf059dd0b008ffad6f586b00a48dbd"
+        },
+        "method.obj": {
+          "bytes": 3400690,
+          "sha256": "b1bbe7f799f102045aa9dcf8acc1a3b28ef12d2a4e81774714dbe1990f5f41e2"
+        },
+        "player.obj": {
+          "bytes": 335389,
+          "sha256": "d47240a1f07cf8dbbc30afba2ba416a2bf0073ba699f01b457dca5a5198a9050"
+        },
+        "probe.obj": {
+          "bytes": 8055154,
+          "sha256": "aa223d96e846d2be72516b0c5629850353b0d706419124d22afd88c6a3eb2269"
+        },
+        "stage.obj": {
+          "bytes": 2070982,
+          "sha256": "901dcdcd7f292a42c34bca51ebf253758e8a0136baaca8503070a3d37d3949c1"
+        }
+      },
+      "output": {
+        "bytes": 19088,
+        "sha256": "ccee9ee0c8be921fa29b69c90a2216b90a89999868229531a0a3e8d212d88d8a"
+      },
+      "warnings": 2093
+    },
+    "plain": {
+      "binary": {
+        "bytes": 4341248,
+        "sha256": "509cd7d1ee3c8ea53ad0bfe4b57736a821c301a221a3ae3e089fae88c1064a4a"
+      },
+      "by_code": {
+        "C4005": 2,
+        "C4090": 2,
+        "C4101": 11,
+        "C4102": 2070,
+        "C4244": 2,
+        "C4405": 1,
+        "C5287": 1
+      },
+      "compile": {
+        "bytes": 663610,
+        "sha256": "fd416f03685281ed2993172d93842d06e1ddb0dd59e82c050334ca4750e398b9"
+      },
+      "count": 943,
+      "inputs": {
+        "bytes": 153779,
+        "sha256": "a96a29a78e73ff1174dae711d1a962dd24bda6f85f3eb85dfcc6f16f492aa333"
+      },
+      "objects": {
+        "gsc_fixture.obj": {
+          "bytes": 1982624,
+          "sha256": "f30fa801407f2f96915adccf24b82f62e6c2a91e51f2e7e914e1ebad418a885f"
+        },
+        "gsc_session.obj": {
+          "bytes": 831085,
+          "sha256": "498a3cbe303555145f13d1af8db23a97c5d5237e205a2921d6571cb5f98db1a7"
+        },
+        "map.obj": {
+          "bytes": 56349,
+          "sha256": "4b4e4389692a182b28e654414da1c7c32268a044fdcb9df71d06c5ab25ab0349"
+        },
+        "method.obj": {
+          "bytes": 1135843,
+          "sha256": "9951a05158cd8dac829ea739d31387de5290c35e742869301a0fcdf00e623cb4"
+        },
+        "player.obj": {
+          "bytes": 108213,
+          "sha256": "543c8151d8c93f0a68cd279ec1cb1f6d6bc563879b81209789595ad9f3b6e453"
+        },
+        "probe.obj": {
+          "bytes": 2623770,
+          "sha256": "6abdb5bdf8d0f9af5645240b6544180c3328c48d9382302351f1771b9018ca6f"
+        },
+        "stage.obj": {
+          "bytes": 638719,
+          "sha256": "31377c5bed36d2549a37a7930b8c9420075d67dff20ba833e4b7c38501d5a381"
+        }
+      },
+      "output": {
+        "bytes": 19088,
+        "sha256": "ccee9ee0c8be921fa29b69c90a2216b90a89999868229531a0a3e8d212d88d8a"
+      },
+      "warnings": 2089
+    }
+  },
+  "experiment": "E0512",
+  "generated": {
+    "admit.inc": {
+      "bytes": 531,
+      "sha256": "34c8b50694db2d99d66b2429f032fcc88374e3ae05af49bd254fca6010cea0aa"
+    },
+    "entity.inc": {
+      "bytes": 2438,
+      "sha256": "ebe55858b86516601c97560863a1e5e54a2d776a87462d03a838efdbcee8a4f8"
+    },
+    "harness.inc": {
+      "bytes": 105469,
+      "sha256": "4fc4a5333cf4b580f10f2d5c57508543b4833976d382705b7a03cd75990c990f"
+    },
+    "map.c": {
+      "bytes": 7695,
+      "sha256": "a01510f8453720bb520d2fbbbe1d6990f3eae202fb528e0aeac83ea59874b849"
+    },
+    "names.inc": {
+      "bytes": 1027,
+      "sha256": "643ccfde2326a19ea9f8616a30ed8152d7c91f4082b2b26c0db5840a9df202ca"
+    },
+    "objects.json": {
+      "bytes": 6650,
+      "sha256": "4207b1862b554eda2c6a9d2bf673c092badec54e2a72a1ce25c06c88025464c6"
+    },
+    "objects.rsp": {
+      "bytes": 2059,
+      "sha256": "4a8733752fae3ef5813c2759bfeb90dcaf00898e0f168e0904bf76d19de1ae39"
+    },
+    "pair.inc": {
+      "bytes": 274,
+      "sha256": "2a8bf9f8bf596495701ee1b8b1ac3ec03150d97b7c0f809b80ef2e5730ba39be"
+    },
+    "player.c": {
+      "bytes": 63313,
+      "sha256": "73a66e65138fa5859493be7270538548b4800495f62ef1fca705be1b973e7168"
+    },
+    "refs.json": {
+      "bytes": 1143,
+      "sha256": "4d39644ef09f04533fb04c34958783c991243b3f7d06642a4f9d99d22a67e047"
+    },
+    "samples.inc": {
+      "bytes": 7528,
+      "sha256": "1f76c8da91958d9f00486471c4d93184222d0b918bf3384e2e3dce5bf474e12c"
+    },
+    "select.inc": {
+      "bytes": 1572,
+      "sha256": "e1cdbbf39ddc8e7cd1d9c281af0d655f8e77224742a1140745a007abbf453f0d"
+    },
+    "support.inc": {
+      "bytes": 6360,
+      "sha256": "e91e269f5a08dcae2c68b72c31a970cf8c363a1db885bc7e3af988b974860e49"
+    },
+    "switches.inc": {
+      "bytes": 1419,
+      "sha256": "da2907dd95a07775e5413e0328eef6f9a7dd4e4f5446766bb4a3857997030b9a"
+    },
+    "test-look.inc": {
+      "bytes": 24847,
+      "sha256": "5429d116d3f1551469aebced66a69e57342f2c56f348e76acf74854a97233daa"
+    }
+  },
+  "inputs": {
+    "abi.exe": {
+      "bytes": 136704,
+      "sha256": "99a973027a126c76b7f720827ab04270af4bdf57aa17235c447acbeb21c02a92"
+    },
+    "build_proposal_game.py": {
+      "bytes": 5745,
+      "sha256": "ded01c9cc1ce81e7eb390cf406ef8dfd497b3a711e32bd793441ae3b37f9919c"
+    },
+    "pair.exe": {
+      "bytes": 117248,
+      "sha256": "deb32dc900ba51d735dbb3a31b06c6c1467560ab4e35c10b05f4f3acda6a9d7e"
+    },
+    "tools/windows-headers.json": {
+      "bytes": 6294,
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    },
+    "tools/windows-x86.json": {
+      "bytes": 52741,
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    }
+  },
+  "observed": {
+    "action_domain": "clear or no-impact world and no matching trigger, known empty enemy or current cached Actor target",
+    "actual_selection_proved": false,
+    "api": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+    "cases": {
+      "bad-area": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "bad-end": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "bad-part": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "cached": [
+        17050,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "changed-area": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "changed-owner": [
+        17000,
+        66,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "changed-request": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "clear": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "coincident": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "cross": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "current-other": [
+        17000,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "extra": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "failed-area": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "failed-trace": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "first": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "hit-object": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "impact": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "nan-trace": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "no-asset": [
+        17000,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "no-bank": [
+        17000,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "no-eye": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "no-pose": [
+        17000,
+        4,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "no-tag": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "old-target": [
+        17000,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "other-trigger": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "player": [
+        17000,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "previous": [
+        17050,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reallocated": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "retired-area": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "retired-pose": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "retired-resource": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "retired-time": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "reused-during-trace": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "same": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "shoot-prior": [
+        17050,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "shoot-refused": [
+        17000,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "solid": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "stale-resource": [
+        17000,
+        4,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stale-row": [
+        17000,
+        4,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "surface": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "target": [
+        17050,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "trigger": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "unknown": [
+        17000,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unmapped": [
+        17000,
+        4,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "wrong-mask": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "wrong-name": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "wrong-version": [
+        17000,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    "columns": "stamp resource assets pose flash eye trace area reuse",
+    "descriptor_envelope": 59,
+    "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+    "instrumented_tu": 7,
+    "live_activation": false,
+    "negative_sessions": 68,
+    "original": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "original_counts": {
+      "area": 14,
+      "asset": 14,
+      "damage": 2,
+      "event": 5,
+      "eye": 15,
+      "flash": 14,
+      "foe": 3,
+      "index": 14,
+      "matrix": 25,
+      "nested-enter": 1,
+      "nested-return": 1,
+      "prepare": 14,
+      "publication": 14,
+      "random": 2,
+      "receiver-error": 2,
+      "segment": 14,
+      "shoot-body-boundary": 1,
+      "tag": 26,
+      "time": 15,
+      "trace": 14,
+      "world": 14
+    },
+    "original_shoot_body": false,
+    "other_game_objects": 54,
+    "positive_sessions": 26,
+    "real_actor_allocation": true,
+    "real_bank_and_pose": false,
+    "session_backends": 2,
+    "unresolved": [
+      "stopenginesound",
+      "setturrettargetent",
+      "clearturrettarget",
+      "freevehicle",
+      "maketurretunusable",
+      "setturretteam",
+      "getspeedmph",
+      "getwheelsurface"
+    ],
+    "vm_scope": true
+  },
+  "parent": "61b0b0b00ed2e7cad1fe3fce953b8d24f57c040b",
+  "protocol": 60,
+  "source": {
+    "after": {
+      "bytes": 246500,
+      "sha256": "7fdd77c91e956a4ece8f3796da32c78331f9e4550e2c66554b0f0ecb9e16e223"
+    },
+    "before": {
+      "bytes": 246364,
+      "sha256": "c66d657c37909bef969dc66bf4c680a6187a684c1bc7bd526091a8549d7df1c2"
+    },
+    "changes": {
+      "src/game/cod1_gsc/gsc_fixture.c": {
+        "bytes": 531505,
+        "sha256": "5533e5f4f430aefe1f7bc0c4b4a5990cecb92f26a8924fa6d49e0cf348c7975c"
+      },
+      "src/game/cod1_gsc/gsc_fixture.h": {
+        "bytes": 196781,
+        "sha256": "d010649a9de34029befa62f0fdc53251af0562af95b6cd47f95178235636e29d"
+      },
+      "src/game/g_cod1_actor.h": {
+        "bytes": 52095,
+        "sha256": "d058a71d729eee65a3c31322baf4069d33cda4803c9daf7da341cab23989ebb0"
+      },
+      "src/game/gsc_host/g_cod1_actor_action.inc": {
+        "bytes": 10207,
+        "sha256": "38e2b70a06ec90a3cf971b08c33132af79c5f7326ef2e58446dd205ca44921bb"
+      },
+      "src/game/gsc_host/g_cod1_actor_look_host.inc": {
+        "bytes": 24536,
+        "sha256": "ba3387414ff561b65bd47c270dbe5a0590244ed0892d9944cfc4af62ca529609"
+      },
+      "src/game/gsc_host/g_cod1_actor_shoot.inc": {
+        "bytes": 4544,
+        "sha256": "0e6b5338681223aa0642c5530c93d0e08691c535d6fc0d1b4b9b45943f7ae01d"
+      }
+    }
+  },
+  "targets": {
+    "game": {
+      "local_inputs": 1066,
+      "revision_aware_inputs": {
+        "bytes": 141925,
+        "sha256": "fdd23fd2f21b7ce345a020a44daba63dfaaa73bb1a7cd00f33b0d935adbd3f3f"
+      },
+      "tu": 60,
+      "warnings": 2090
+    }
+  },
+  "tools": {
+    "401/run_contact_entry.py": {
+      "bytes": 3248,
+      "sha256": "07b332e7d33110b71f677d0ac5dc0c30c853251489e7535d36fbfd47e8cc31c9"
+    },
+    "420/compiler.py": {
+      "bytes": 9386,
+      "sha256": "8341a9b2f10beff55965fa1091a6a28635ba813f8b016c2e85c071631a4d465b"
+    },
+    "475/REFERENCE.json": {
+      "bytes": 85114,
+      "sha256": "42f3502ea765f526f4586a4bc6944fd5d158772d653a48f2945d40cbfa223e0b"
+    },
+    "477/REFERENCE.json": {
+      "bytes": 24693,
+      "sha256": "414735e775af7ea4e5380e21ba39ba3b1ba249e828f613d00bbcba125df2eaa8"
+    },
+    "500/original.py": {
+      "bytes": 10745,
+      "sha256": "e3da0c2ed68ffb6166179cdf95eb3f6ad18176a589049b925b6e30a91f6d03c0"
+    },
+    "508/BUILD_INPUTS.json": {
+      "bytes": 13382,
+      "sha256": "f8c20f3428c1a0ae638cb843328b300661f808f4fddec5d05c5481e017f3f4b7"
+    },
+    "508/SITES.json": {
+      "bytes": 4046,
+      "sha256": "36e8676b4dd37b2d9c82c3d2bc25c959438223475c9d20e5ec0bc32104892e46"
+    },
+    "509/BUILD_INPUTS.json": {
+      "bytes": 6489,
+      "sha256": "819121762b192d76ab389445de88b2a82e5a93237663b2799c5c26e0f574375b"
+    },
+    "79/original-getfloat-contract.json": {
+      "bytes": 2931,
+      "sha256": "148640b4eb652d9fe539b5b99ffbdedc4fd427aba28ae4a363c39411052a733f"
+    }
+  },
+  "total_units": 60,
+  "warnings": 2090
+}

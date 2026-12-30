@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "experiment": "E0053",
+  "scope": "Read-only local Steam discovery audit; no game/client launch, file mutation or credential access",
+  "source_parent": "1d3e382ff5d08432ed2faf9982209052fba702a9",
+  "original_executable": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\CoDSP.exe",
+    "bytes": 610816,
+    "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+    "disk_imported_DLL_names": ["kernel32.dll"],
+    "printable_ASCII_strings_containing_steam": 0,
+    "limit": "Packed/loader-style disk image does not establish a decoded dynamic Steam load site, exact module name or initialization algorithm."
+  },
+  "local_facts": {
+    "active_steam_process_pid_at_observation": 8460,
+    "active_steam_process_image": "C:\\Program Files (x86)\\Steam\\steam.exe",
+    "HKCU_Software_Valve_Steam_SteamPath": "c:/program files (x86)/steam",
+    "HKCU_Software_Valve_Steam_SteamExe": "c:/program files (x86)/steam/steam.exe",
+    "HKLM_SOFTWARE_WOW6432Node_Valve_Steam_InstallPath": "C:\\Program Files (x86)\\Steam",
+    "inherited_PATH_contains_any_Steam_directory": false,
+    "Steam_dll": {
+      "path": "C:\\Program Files (x86)\\Steam\\Steam.dll",
+      "bytes": 545944,
+      "sha256": "f2ad0ac8ad626619b7a88dddea66caa312d29d656b2a7ff19116013d72261d3a"
+    },
+    "other_present_client_modules": ["Steam2.dll", "steamclient.dll", "steamclient64.dll"]
+  },
+  "bounded_hypothesis": "The private-copy executable lacks the normal Steam DLL discovery context available under the Steam directory or client launch environment. A child-only PATH addition of the verified legitimate Steam installation directory may restore normal module lookup.",
+  "proposed_experiment": {
+    "change": "Append verified Steam installation directory only to the new child environment PATH; retain private original runtime, original executable/resource hashes and bounded owned-process supervisor.",
+    "no_changes": ["No system/user persistent PATH edit", "No original game or Steam file edit", "No copied replacement DLL", "No DRM bypass", "No app identity spoofing"],
+    "acceptance": "Observe actual selected process window and loaded module paths/hashes. Distinguish disappearance of Failed to find Steam from successful GL/menu/map initialization. Record remaining client/account/AppID/context errors independently."
+  },
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order",
+      "supports": "Ordinary unpackaged DLL loads without full paths can search directories from PATH.",
+      "limit": "Does not establish that this packed original executable uses ordinary DLL lookup."
+    },
+    {
+      "url": "https://partner.steamgames.com/doc/api/steam_api",
+      "supports": "Current Steamworks initialization depends on a running client, app identity, matching OS user context and license availability; normal restart can select the installed library executable.",
+      "limit": "Current Steamworks API documentation is not a decoded witness for this legacy Steam.dll loader; no automatic steam_appid.txt recommendation is made."
+    },
+    {
+      "url": "https://partner.steamgames.com/doc/sdk/api%20?language=english",
+      "supports": "Current Steamworks initialization locates the active client and loads its steamclient module.",
+      "limit": "General context only; not evidence of legacy CoDSP load path."
+    }
+  ],
+  "result": "Ready for one controlled child-environment experiment; Steam discovery cause not yet proven. No new gameplay, GL, campaign or performance acceptance."
+}

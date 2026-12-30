@@ -1,0 +1,122 @@
+{
+  "game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "dispatch": "0x44A2F0",
+  "point_contents": "0x44EF60",
+  "collector": "0x41F960",
+  "cases": {
+    "mask_water": {
+      "result": 32,
+      "events": [
+        [
+          "world",
+          0
+        ],
+        [
+          "collector",
+          32
+        ],
+        [
+          "shape",
+          19
+        ],
+        [
+          "point",
+          19
+        ],
+        [
+          "shape",
+          22
+        ],
+        [
+          "point",
+          22
+        ]
+      ]
+    },
+    "exact_entity_exclusion": {
+      "result": 0,
+      "events": [
+        [
+          "world",
+          0
+        ],
+        [
+          "collector",
+          32
+        ],
+        [
+          "shape",
+          22
+        ],
+        [
+          "point",
+          22
+        ]
+      ]
+    },
+    "world_water": {
+      "result": 32,
+      "events": [
+        [
+          "world",
+          36
+        ],
+        [
+          "collector",
+          32
+        ],
+        [
+          "shape",
+          19
+        ],
+        [
+          "point",
+          19
+        ],
+        [
+          "shape",
+          22
+        ],
+        [
+          "point",
+          22
+        ]
+      ]
+    },
+    "other_mask": {
+      "result": 1,
+      "events": [
+        [
+          "world",
+          0
+        ],
+        [
+          "collector",
+          1
+        ],
+        [
+          "shape",
+          20
+        ],
+        [
+          "point",
+          20
+        ]
+      ]
+    },
+    "zero_mask": {
+      "result": 0,
+      "events": [
+        [
+          "world",
+          33
+        ],
+        [
+          "collector",
+          0
+        ]
+      ]
+    }
+  }
+}

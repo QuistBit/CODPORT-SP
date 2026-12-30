@@ -1,0 +1,23 @@
+# E0186 / iteration0184: real original source-to-PCM boundary
+
+The existing device-rate sndBuffer cache cannot serve as original PCM for the reconstructed software bus. This is a new source/resampler/content boundary; E0184 previously started at already mixed post-send input. No production or proposal change was accepted this iteration.
+
+The fixture now executes the actual original mono16 sample mixer, registered builtin RIB MIXER_merge, shared ring/DSP and actual signed16 MIXER_copy.290cases across12x87 control words/two output rates/six playback rates/filter0and1 pass, including finite authored-source exhaustion and wet tail.147456scalar values compared to the actual existing port cursor kernel:104064differ. The192unit-rate block controls match exactly after correct Q11->Q8 scaling, excluding a trivial gain-units mismatch. This does not claim that every nonunit input differs or establish actual ENGINE filter/tolerance defaults.
+
+A constructive content counterexample uses two authored44.1kHz mono16 sources differing only at odd samples. Actual production ResampleSfx atDMA22.05kHz makes their cached PCM identical. The existing actual cursor atpitch.5 therefore produces identical blocks, but the original effective22.05kHz source mixer/shared DSP/final PCM distinguishes the original inputs. Original metadata/cookies do not contain the erased samples. Direct reuse of that cache as original-source PCM is REJECTED, not a measured speed optimization.
+
+Static current source confirms S_LoadSound frees the file after device conversion and retains only original format facts; S_Cod1LoadedSource authenticates those facts, while native upload/base paint still read the converted cache. Preserve this distinction when implementing the real consumer. It requires an owned canonical PCM producer BEFORE conversion/free and a genuine native source/bus/PCM consumer together, with legacy cache kept separate.
+
+[Input/function/range hashes, law, counterexample and ownership limits](SOURCE_PCM_CONTRACT.json). [Exact commands, compiler/input/module/archive hashes and process CPU/wall/memory](validation-summary.json). Original instructions, disassembly, room table and commercial resources are not published; all PCM vectors are authored in the fixture.
+
+Reproduce from an MSVC14.52 x86 Native Tools environment with the existing iteration0181 proposal and local original MSS DLL, using a fresh directory:
+
+    python docs/optimization/native-game-runtime/evidence/iteration-0184/run_source_pcm.py --proposal-root build/native-game-runtime/iteration-0181/proposal --mss "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/mss32.dll" --build-dir build/native-game-runtime/e0186-original
+
+For the actual port-only cache counterexample add --cache-only-asan with another fresh directory. That mode does NOT load the original DLL; ASan applies to the C production extraction/cursor only. The original DLL/ASM is notASan/UBSan.
+
+Timer/allocator/profiling, sample/driver prefixes, ready-source scheduling, unity fields and preferences1000ms/tolerance0/filter0or1 are authored leaves. The original finite source/status/loop service, actor permission, full ENGINE policy, codec/device/thread/stream callbacks and campaign are not accepted. The initial observer incorrectly supplied total rather than remaining buffer bytes on later blocks and invoked an exhausted source; its authored outer caller was corrected, not an original guard. Final original/cache-ASan receipts pass.
+
+Unchanged active E0185 source and DLL/archive hashes rechecked; no rebuild or new game required. Latest OFF audio composition remains iteration0181 and needs the active E0185 Core carried forward before next implementation. No SteamDeck/client clocks/camera/frame order/renderer or shared ABI changes.
+
+Next: C2B4C2E4C4B2: implement owned canonical original PCM acquisition before S_LoadSound device-rate resampling/file release, together with the real native software2D source/resampler/shared-bus/PCM consumer. Keep legacy DMA cache separate; C1PCMSource facts or an extra unused getter cannot recover erased samples. Use E0186 original16.16/history/Q11/actual merge-copy source vectors and E0184 shared DSP/room/tail/gamma-pan laws; validate the changed implementation against these existing original consumers. Preserve resource/buffer lifetime, actual source/clock/class/PCM/currentness/reset/reentry/delete/reuse leases. Carry active E0185 Core into the next private audio composition before edits. No further unchanged setter/filter/getter/DSP or source oracle series; implement connected code in bounded reviewable parts, never an unused cache/adapter. Streams/close/190-192-193 loops separate; HOLD/selectorOFF and user E0185 unchanged.

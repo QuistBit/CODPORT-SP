@@ -1,0 +1,23 @@
+[
+  {
+    "path": "cgame/cg_cod1_viewmodel.h",
+    "name": "CG_Cod1ActorFireCue",
+    "group": "CGAME",
+    "actor": "ent && ent->otherEntityNum>=MAX_CLIENTS && ent->otherEntityNum<ENTITYNUM_WORLD ? ent->otherEntityNum : -1",
+    "metrics": [
+      {
+        "anchor": "v->actorFireRevision=revision;",
+        "after": "C1PERF_WORK(\"actor_fire_first\",1);"
+      },
+      {
+        "anchor": "if(!CG_Cod1AliasSetPlay(&v->fireAlias,NULL,ent->number,CHAN_WEAPON)){",
+        "before": "C1PERF_WORK(\"actor_fire_dispatch\",1);",
+        "after": "C1PERF_WORK(\"actor_fire_no_variant\",1);"
+      },
+      {
+        "anchor": "if(count)trap_S_StartSound(NULL,ent->number,CHAN_WEAPON,v->fireSound[rand()%count]);",
+        "before": "if(count)C1PERF_WORK(\"actor_fire_simple\",1);"
+      }
+    ]
+  }
+]

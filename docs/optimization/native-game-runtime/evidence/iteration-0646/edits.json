@@ -1,0 +1,111 @@
+{
+  "edits": {
+    "src/game/g_cod1_node_registry.inc": [
+      [
+        "static uint64_t cod1NodeEpoch,cod1NodeOwnerEpoch;",
+        "static uint64_t cod1NodeEpoch,cod1NodeOwnerEpoch;\n/* Retain the last publication stamp until registry retirement. A released\n * graph must never turn a previously placed read into a catalog lookup. */\nstatic uint64_t cod1NodePublication;"
+      ],
+      [
+        "    G_Cod1NodeGraphStageClear();",
+        "    G_Cod1NodeGraphStageClear();\n    cod1NodePublication=0;"
+      ],
+      [
+        "/* The node namespace is independent of the entity bank. Only read an\n * ordinary, untransformed pathnode at the assignment's authored origin. */\nint G_Cod1NodePathGoalCurrent(const GscNodeRef *node,const float position[3]){\n const Cod1NodeRecord *r;\n if(!position||!Cod1NodeAvailable()||!Cod1NodeRefCurrent(node))return 0;\n r=cod1Nodes+node->index;\n return r->type==1&&isfinite(position[0])&&isfinite(position[1])&&isfinite(position[2])&&\n        !memcmp(r->origin,position,sizeof(r->origin));\n}",
+        "static cod1NodeGoalSource_t Cod1PublishedNode(unsigned);\n/* Keep the existing ordinary path-node scope. A zero physical type\n * excludes a query candidate, but does not erase the script reference. */\ncod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef *node){\n    cod1NodeGoalSource_t v={0};\n    const Cod1NodeRecord *r;\n    if(!Cod1NodeAvailable()||!Cod1NodeRefCurrent(node)){v.status=-1;return v;}\n    r=cod1Nodes+node->index;\n    v=Cod1PublishedNode(node->index);\n    /* A different node kind still carries its placement identity for\n     * the field read. It does not enter the ordinary controller domain. */\n    if(r->type!=1){\n        if(v.status>0)v.status=0;\n        return v;\n    }\n    if(!v.status){\n        memcpy(v.position,r->origin,12);\n        v.yaw=-1.0f;v.status=1;\n    }\n    return v;\n}\nint G_Cod1NodePathGoalCurrent(const GscNodeRef *node,const float position[3]){\n    cod1NodeGoalSource_t v=G_Cod1NodePathGoalSource(node);\n    return position&&v.status==1&&!memcmp(v.position,position,12);\n}"
+      ],
+      [
+        "static int Cod1NodeValue(const Cod1NodeRecord *record,",
+        "static int Cod1NodeValue(const Cod1NodeRecord *record,const cod1NodeGoalSource_t *placedNode,"
+      ],
+      [
+        "        int placed=TrainingGraphOrigin(record,out->vector);",
+        "        int placed;\n        if(placedNode->status<0)return Cod1NodeError(error,size,\"published origin unavailable\");\n        if(placedNode->status){\n            memcpy(out->vector,placedNode->position,12);\n            out->kind=GSC_NODE_VALUE_VECTOR;return 1;\n        }\n        placed=TrainingGraphOrigin(record,out->vector);"
+      ],
+      [
+        "    GscNodeRef ref;GscNodeFieldValue staged;",
+        "    cod1NodeGoalSource_t start={0},finish;\n    int origin;\n    GscNodeRef ref;GscNodeFieldValue staged;"
+      ],
+      [
+        "    ref=*input;memcpy(field,inputField,length+1);epoch=cod1NodeEpoch;now=level.time;cod1NodeBusy=1;cod1NodeCancelled=0;",
+        "    ref=*input;memcpy(field,inputField,length+1);epoch=cod1NodeEpoch;now=level.time;cod1NodeBusy=1;cod1NodeCancelled=0;\n    origin=!strcmp(field,\"origin\");\n    if(origin&&Cod1NodeRefCurrent(&ref))start=Cod1PublishedNode(ref.index);"
+      ],
+      [
+        "    if(!Cod1NodeValue(&cod1Nodes[ref.index],field,&staged,error,size))goto done;",
+        "    if(!Cod1NodeValue(&cod1Nodes[ref.index],&start,field,&staged,error,size))goto done;"
+      ],
+      [
+        "    *out=staged;ok=1;goto done;\nstale:Cod1NodeError(error,size,\"node field owner or session changed\");",
+        "    if(origin){\n        finish=Cod1PublishedNode(ref.index);\n        if(memcmp(&start,&finish,sizeof(start)))goto stale;\n    }\n    *out=staged;ok=1;goto done;\nstale:Cod1NodeError(error,size,\"node field owner or session changed\");"
+      ],
+      [
+        "#include \"g_cod1_training_goal_placement.inc\"",
+        "#include \"g_cod1_training_goal_placement.inc\"\n/* Read only published DATA. The VM host is busy here: do not acquire a\n * route pin or call a Session selector. Publication and retirement share\n * this registry. No pointer into a row survives a borrowed callback. */\nstatic cod1NodeGoalSource_t Cod1PublishedNode(unsigned authored){\n    cod1NodeGoalSource_t value={0};\n    const C1DPGraphCandidate *g=cod1GraphStaged;\n    const C1NPPrepared *p=cod1GraphPrepared;\n    const unsigned char *in,*row;\n    unsigned physical;\n    float angle;\n    value.yaw=-1.0f;\n    if(trainingGoals.epoch==cod1NodeEpoch)return value;\n    if(!cod1NodePublication&&!cod1GraphPublished)return value;\n    value.status=-1;\n    if(!cod1NodePublication||cod1NodePublication!=cod1GraphReceipt||\n       !cod1GraphPublished||cod1GraphBusy||cod1GraphCancelled||cod1GraphWorld||cod1ChainRetiring||\n       !cod1GraphTopologyRevision||!p||!p->records||!p->sessionId||p->registryEpoch!=cod1NodeEpoch||\n       p->count!=(unsigned)cod1NodeCount||p->count>2048||authored>=p->count||\n       !g||!g->records||!g->authoredToPhysical||g->count!=p->count||\n       cod1GraphResource.incarnation<=cod1NodeRetiredResource||\n       memcmp(&cod1GraphResource,&cod1NodeResource,sizeof(cod1GraphResource))||\n       !Cod1NodePreparedOwner(cod1NodeEpoch))return value;\n    physical=C1NAV14_SortU16(g->authoredToPhysical+2*authored);\n    if(physical>=g->count)return value;\n    in=p->records+116*authored;\n    row=g->records+116*physical;\n    /* The placement pass can clear type and change XYZ. The alias, names,\n     * angle and its presence bit still belong to this authored record. */\n    if(C1NAV14_SortU16(row+0x28)!=authored||C1NAV14_SortU16(in+0x28)!=authored||\n       memcmp(row+0x2c,in+0x2c,8)||((row[0x2b]^in[0x2b])&0x80)||\n       memcmp(row+0x44,in+0x44,4))return value;\n    memcpy(value.position,row+0x38,12);\n    if(!isfinite(value.position[0])||!isfinite(value.position[1])||!isfinite(value.position[2]))return value;\n    if(row[0x2b]&0x80){\n        memcpy(&angle,row+0x44,4);\n        if(!C1AngleNormalize14(angle,&value.yaw))return value;\n    }\n    value.receipt=cod1NodePublication;value.physical=physical;value.status=1;\n    return value;\n}"
+      ]
+    ],
+    "src/game/g_cod1_node_path_goal.h": [
+      [
+        "int G_Cod1NodePathGoalCurrent(",
+        "/* Private copy for a single call, never a graph capability. Status -1\n * rejects a stale read, 0 leaves other types to their existing handlers. */\ntypedef struct {\n    uint64_t receipt;\n    unsigned physical;\n    int status;\n    float position[3],yaw;\n} cod1NodeGoalSource_t;\ncod1NodeGoalSource_t G_Cod1NodePathGoalSource(const GscNodeRef *);\nint G_Cod1NodePathGoalCurrent("
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_goal.inc": [
+      [
+        "     memset(&a->goal,0,sizeof(a->goal));",
+        "     memset(&a->goal,0,sizeof(a->goal));a->goalGraphReceipt=0;"
+      ],
+      [
+        "    C1MapGoalOwner owner,verified;int mapped=0,applyPosition;",
+        "    C1MapGoalOwner owner,verified;int mapped=0,applyPosition;\n    cod1NodeGoalSource_t node={0},currentNode;\n    uint64_t previousGraph;float yaw;"
+      ],
+      [
+        "    if(old.assignment==UINT64_MAX)return 0;",
+        "    if(old.assignment==UINT64_MAX)return 0;\n    previousGraph=cod1Actors[lease.actorIndex].goalGraphReceipt;"
+      ],
+      [
+        "        if(mapped<0||(mapped&&(q.now_ms!=now||!ActorGoalPosition(&lease,&prior))))return 0;",
+        "        if(mapped<0||(mapped&&(q.now_ms!=now||!ActorGoalPosition(&lease,&prior))))return 0;\n        if(mapped){\n            node=G_Cod1NodePathGoalSource(&q.node);\n            if(node.status<0||(previousGraph&&node.receipt!=previousGraph))return 0;\n        }"
+      ],
+      [
+        "       memcmp(&old,&cod1Actors[lease.actorIndex].goal,sizeof(old))||memcmp(&native,",
+        "       previousGraph!=cod1Actors[lease.actorIndex].goalGraphReceipt||\n       memcmp(&old,&cod1Actors[lease.actorIndex].goal,sizeof(old))||memcmp(&native,"
+      ],
+      [
+        "    applyPosition=placed.status==1;",
+        "    applyPosition=placed.status==1;\n    yaw=applyPosition?placed.yaw:-1.0f;"
+      ],
+      [
+        "        if(mapped&&G_Cod1NodePathGoalCurrent(&goal.node,goal.position)){\n            applied=prior;\n            if(!C1PostinitTargetApply(&applied,goal.position))goto done;\n            applyPosition=1;\n        }",
+        "        if(mapped){\n            currentNode=G_Cod1NodePathGoalSource(&goal.node);\n            if(memcmp(&node,&currentNode,sizeof(node)))goto done;\n            if(node.status==1){\n                if(memcmp(node.position,goal.position,12))goto done;\n                applied=prior;\n                if(!C1PostinitTargetApply(&applied,goal.position))goto done;\n                /* 74471 follows the position call on changed and equal XYZ. */\n                yaw=node.yaw;applyPosition=1;\n            }\n        }"
+      ],
+      [
+        "    cod1Sentients[lease.sentientIndex].defaults.cell0020=placed.status==1?placed.yaw:-1.0f;",
+        "    cod1Sentients[lease.sentientIndex].defaults.cell0020=yaw;\n    cod1Actors[lease.actorIndex].goalGraphReceipt=node.receipt;"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_registry.inc": [
+      [
+        "    cod1ActorGoalSnapshot_t goal;",
+        "    cod1ActorGoalSnapshot_t goal;\n    /* Private stamp of the placement used by the current scripted goal. */\n    uint64_t goalGraphReceipt;"
+      ]
+    ],
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": [
+      [
+        " return G_Cod1NodePathGoalCurrent(&g->node,g->position)&&ActorMapRawGoalCurrent(l,g->position);",
+        " {\n  cod1NodeGoalSource_t node=G_Cod1NodePathGoalSource(&g->node);\n  if(node.status!=1||node.receipt!=a->goalGraphReceipt||memcmp(node.position,g->position,12)||\n     !ActorMapRawGoalCurrent(l,g->position))return 0;\n  return !node.receipt||node.yaw==cod1Sentients[l->sentientIndex].defaults.cell0020;\n }"
+      ]
+    ],
+    "src/game/g_cod1_node_graph_stage.inc": [
+      [
+        "cod1GraphWorld=0;G_Cod1PathNodeWorldEnd(world);cod1GraphPublished=1;",
+        "cod1GraphWorld=0;G_Cod1PathNodeWorldEnd(world);cod1GraphPublished=1;\n  cod1NodePublication=receipt;"
+      ]
+    ],
+    "src/game/g_cod1_training_goal_placement.inc": [
+      [
+        "    if(trainingGoals.graphReceipt){\n        if(trainingGoals.epoch!=cod1NodeEpoch || trainingGoals.busy || !trainingGoals.worldReady ||",
+        "    /* A previous Training cache cannot claim a different registry's published graph. */\n    if(trainingGoals.graphReceipt&&(trainingGoals.epoch==cod1NodeEpoch||!cod1NodePublication)){\n        if(trainingGoals.epoch!=cod1NodeEpoch || trainingGoals.busy || !trainingGoals.worldReady ||"
+      ]
+    ]
+  },
+  "new": []
+}

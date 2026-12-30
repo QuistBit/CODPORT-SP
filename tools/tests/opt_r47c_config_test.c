@@ -3,7 +3,7 @@
 #include <string.h>
 #include "g_cod1_campaign_config47.h"
 static const char *const names[]={
- "g_cod1GscTest","g_cod1GscEntityTest","g_cod1GscScriptSound","g_cod1GscTrainingOpening","g_cod1GscTrainingFinale","g_cod1GscStreamedVoice","g_cod1GscSoundNotify","g_cod1GscTrainingGrenades","g_cod1GscAiArrays","g_cod1GscActorPrefix","g_cod1GscDeleteTransactions","g_cod1GscTrainingCarbine","g_cod1GscR232Turret","g_cod1GscNativeThreads","g_cod1GscPlacedInit","g_cod1GscPlacedCurrentState","g_cod1GscLoadedCaptions","g_cod1GscMoodyCharacter","g_cod1GscTrainingRigs","g_cod1GscClientStartup","g_cod1GscGraphStartup","g_cod1GscBspConstruct","g_cod1GscPlacedCohort","g_cod1GscTestScript","mapname","savegame_loading","developer_script"
+ "g_cod1GscTest","g_cod1GscEntityTest","g_cod1GscScriptSound","g_cod1GscTrainingOpening","g_cod1GscTrainingFinale","g_cod1GscStreamedVoice","g_cod1GscSoundNotify","g_cod1GscTrainingGrenades","g_cod1GscAiArrays","g_cod1GscActorPrefix","g_cod1GscDeleteTransactions","g_cod1GscTrainingCarbine","g_cod1GscR232Turret","g_cod1GscNativeThreads","g_cod1GscPlacedInit","g_cod1GscPlacedCurrentState","g_cod1GscLoadedCaptions","g_cod1GscMoodyCharacter","g_cod1GscTrainingRigs","g_cod1GscClientStartup","g_cod1GscGraphStartup","g_cod1GscBspConstruct","g_cod1GscPlacedCohort","g_cod1GscTestScript","mapname","savegame_loading","developer_script","g_cod1GscFloat32RandomFloat","g_cod1GscDeclarationTrees"
 };
 static const char *expected,*value;static unsigned calls;
 static void readLive(const char *name,char *out,int cap){size_t n=strlen(value);assert(!strcmp(name,expected)&&cap>0);calls++;if(n>=(size_t)cap)n=(size_t)cap-1;memcpy(out,value,n);out[n]=0;}

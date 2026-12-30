@@ -27,9 +27,13 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+#include "tr_cod1_range_trace.h"
+extern qboolean R_Cod1FarPlane( cplane_t *plane );
 
 /* Implemented by the BSP59 loader; only queried while a CoD1 world is active. */
 int R_Cod1ViewCell( const mnode_t *leaf );
+const cod1SurfaceMaterial_t *R_Cod1InlineMaterial( const msurface_t *surface, int *soup,
+                                                  const char **name );
 
 
 /*
@@ -289,6 +293,9 @@ static void R_AddWorldSurface( msurface_t *surf, int dlightBits ) {
 	}
 
 	surf->viewCount = tr.viewCount;
+	/* CoD flag skips share one inert sentinel. Keep the visit stamp but
+	 * never manufacture a default-shader draw for an empty backend op. */
+	if ( surf->data && *surf->data == SF_SKIP && tr.world && tr.world->isCod1 ) return;
 	// FIXME: bmodel fog?
 
 	// try to cull before dlighting or adding
@@ -365,12 +372,81 @@ int R_BmodelFogNum( trRefEntity_t *re, bmodel_t *bmodel ) {
 R_AddBrushModelSurfaces
 =================
 */
+static const char *R_RenderTestBrushEmpty(const bmodel_t *bm) {
+    int i;
+    if (!bm->numSurfaces) return "no-surfaces";
+    if (!tr.world || !tr.world->isCod1) return "brush-culled";
+    for (i=0;i<bm->numSurfaces;i++) {
+        const surfaceType_t *data=bm->firstSurface[i].data;
+        if (!data || *data!=SF_SKIP) return "brush-culled";
+    }
+    return "brush-skip";
+}
+
+static void R_RenderTestInline(int first,const trRefEntity_t *ent,const model_t *model) {
+    static int lastSerial,lastRevision,lastEntity,lastHandle,lastCount;
+    static char lastMap[MAX_QPATH];
+    static vec3_t lastOrigin,lastForward;
+    int serial,i,j,end=tr.refdef.numDrawSurfs;
+    const bmodel_t *bm=model->bmodel;
+    cvar_t *owner,*capture;
+    if (!tr.world || !tr.world->isCod1 || tr.viewParms.isPortal || first>end ||
+        first<0 || end-first>MAX_DRAWSURFS || ent->e.entityNum<=0 || model->name[0]!='*') return;
+    owner=ri.Cvar_Get("sv_rtMap","",CVAR_ROM|CVAR_TEMP);
+    if (!*owner->string || Q_stricmp(owner->string,tr.world->baseName)) return;
+    capture=ri.Cvar_Get("rt_serial","0",CVAR_TEMP);
+    serial=capture->integer;
+    if (serial<=0 || (lastSerial==serial && lastEntity==ent->e.entityNum &&
+        lastRevision==capture->modificationCount && !strcmp(lastMap,tr.world->name) &&
+        lastHandle==ent->e.hModel && lastCount==end-first &&
+        VectorCompare(lastOrigin,ent->e.origin) && VectorCompare(lastForward,ent->e.axis[0]))) return;
+    lastSerial=serial; lastEntity=ent->e.entityNum; lastHandle=ent->e.hModel; lastCount=end-first;
+    lastRevision=capture->modificationCount;
+    Q_strncpyz(lastMap,tr.world->name,sizeof(lastMap));
+    VectorCopy(ent->e.origin,lastOrigin);
+    VectorCopy(ent->e.axis[0],lastForward);
+    /* Each accepted surface is queued once, in source order. The shared
+     * SF_SKIP sentinel has no geometry or registered material of its own.
+     * Identify skipped soups by their msurface, never by that sentinel. */
+    for (i=0,j=first;i<bm->numSurfaces;i++) {
+        const msurface_t *s=bm->firstSurface+i;
+        const cod1SurfaceMaterial_t *source;
+        const shader_t *shader;
+        const char *name,*reason="queued";
+        int soup,skipped=s->data && *s->data==SF_SKIP;
+        if (!skipped) {
+            if (j>=end || tr.refdef.drawSurfs[j & DRAWSURF_MASK].surface!=s->data) continue;
+            j++;
+        }
+        source=R_Cod1InlineMaterial(s,&soup,&name);
+        shader=skipped?NULL:s->shader;
+        if (skipped) {
+            reason="unclassified";
+            if (source && source->status==COD1_SURFACE_FLAG_SKIP && source->resolvedShaderIndex==-1) {
+                if (source->surfaceFlags&SURF_NODRAW) reason="nodraw";
+                else if (source->surfaceFlags&SURF_SKIP) reason="skip";
+            } else if (source && source->status==COD1_SURFACE_SKY_SKIP && (source->surfaceFlags&SURF_SKY)) {
+                reason="sky-skip";
+            }
+        }
+        ri.Printf(PRINT_ALL,
+            "[render_test] stage=%s serial=%d map=%s ent=%d handle=%d model=%s "
+            "surface=%d xyz=%.3f,%.3f,%.3f forward=%.4f,%.4f,%.4f material=%d shader=%s "
+            "default=%d reason=%s surfaceCount=%d soup=%d bspMaterial=%d flags=%08x contents=%08x bspName=%s\n",
+            skipped?"brush_skip":"brush_draw",serial,tr.world->name,lastEntity,lastHandle,model->name,i,
+            lastOrigin[0],lastOrigin[1],lastOrigin[2],lastForward[0],lastForward[1],lastForward[2],
+            shader?shader->index:-1,shader?shader->name:"-",
+            shader?(shader==tr.defaultShader || shader->defaultShader):-1,reason,bm->numSurfaces,soup,
+            source?source->materialIndex:-1,source?source->surfaceFlags:0u,source?source->contentFlags:0u,name);
+    }
+}
+
 void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 	bmodel_t    *bmodel;
 	int clip;
 	model_t     *pModel;
 	int i;
-	int fognum;
+	int fognum,first;
 
 	pModel = R_GetModelByHandle( ent->e.hModel );
 
@@ -378,6 +454,7 @@ void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 
 	clip = R_CullLocalBox( bmodel->bounds );
 	if ( clip == CULL_OUT ) {
+		if (r_renderTestTrace && r_renderTestTrace->integer) R_RenderTestModel(ent,0,-1,"frustum");
 		return;
 	}
 
@@ -386,10 +463,25 @@ void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 //----(SA) modified
 	// determine if in fog
 	fognum = R_BmodelFogNum( ent, bmodel );
+	first = tr.refdef.numDrawSurfs;
 
 	for ( i = 0 ; i < bmodel->numSurfaces ; i++ ) {
 		( bmodel->firstSurface + i )->fogIndex = fognum;
 		R_AddWorldSurface( bmodel->firstSurface + i, tr.currentEntity->needDlights );
+	}
+	if (r_renderTestTrace && r_renderTestTrace->integer) {
+		/* Read only this brush's queued range. The first face in the
+		 * lump may have been culled or replaced with a different shader. */
+		int end=tr.refdef.numDrawSurfs;
+		if (first==end) R_RenderTestModel(ent,0,-1,R_RenderTestBrushEmpty(bmodel));
+		else if (first<0 || end<first || end-first>MAX_DRAWSURFS) R_RenderTestModel(ent,0,-1,"draw-overflow");
+		else for (i=first;i<end;i++) {
+			int owner,fog,dl,tess;
+			shader_t *sh;
+			R_DecomposeSort(tr.refdef.drawSurfs[i&DRAWSURF_MASK].sort,&owner,&sh,&fog,&dl,&tess);
+			R_RenderTestModel(ent,0,sh?sh->index:-1,"brush");
+		}
+		R_RenderTestInline(first,ent,pModel);
 	}
 //----(SA) end
 }
@@ -409,7 +501,7 @@ void R_AddBrushModelSurfaces( trRefEntity_t *ent ) {
 R_RecursiveWorldNode
 ================
 */
-static void R_RecursiveWorldNode( mnode_t *node, int planeBits, int dlightBits ) {
+static void R_RecursiveWorldNode( mnode_t *node, int planeBits, int dlightBits, cplane_t *farPlane ) {
 
 	do {
 		int newDlights[2];
@@ -425,6 +517,11 @@ static void R_RecursiveWorldNode( mnode_t *node, int planeBits, int dlightBits )
 		if ( !r_nocull->integer ) {
 			int r;
 
+			if ( farPlane ) {
+				r = BoxOnPlaneSide( node->mins, node->maxs, farPlane );
+				if ( r == 2 ) return;
+				if ( r == 1 ) farPlane = NULL;
+			}
 			if ( planeBits & 1 ) {
 				r = BoxOnPlaneSide( node->mins, node->maxs, &tr.viewParms.frustum[0] );
 				if ( r == 2 ) {
@@ -500,7 +597,7 @@ static void R_RecursiveWorldNode( mnode_t *node, int planeBits, int dlightBits )
 		}
 */
 		// recurse down the children, front side first
-		R_RecursiveWorldNode( node->children[0], planeBits, newDlights[0] );
+		R_RecursiveWorldNode( node->children[0], planeBits, newDlights[0], farPlane );
 
 		// tail recurse
 		node = node->children[1];
@@ -690,7 +787,26 @@ static void R_MarkLeaves( void ) {
 R_AddWorldSurfaces
 =============
 */
+static void R_RenderTestBspView(int first) {
+    static int lastSerial;
+    int serial;
+    cvar_t *owner=ri.Cvar_Get("sv_rtMap","",CVAR_ROM|CVAR_TEMP);
+    mnode_t *leaf;
+    vec3_t eye;
+    if (!*owner->string || Q_stricmp(owner->string,tr.world->baseName)) return;
+    if (sscanf(ri.Cvar_Get("rt_bspView","",CVAR_TEMP)->string,"%d %f %f %f",&serial,
+               &eye[0],&eye[1],&eye[2])!=4 || serial<=0 || serial==lastSerial ||
+        serial!=ri.Cvar_Get("rt_serial","0",CVAR_TEMP)->integer ||
+        DistanceSquared(eye,tr.viewParms.pvsOrigin)>.01f) return;
+    lastSerial=serial;
+    leaf=R_PointInLeaf(tr.viewParms.pvsOrigin);
+    ri.Printf(PRINT_ALL,"[render_test] stage=bsp_draw serial=%d map=%s surfaces=%d cluster=%d cell=%d "
+              "eye=%.2f,%.2f,%.2f\n",serial,tr.world->name,tr.refdef.numDrawSurfs-first,
+              leaf->cluster,R_Cod1ViewCell(leaf),eye[0],eye[1],eye[2]);
+}
+
 void R_AddWorldSurfaces( void ) {
+	cplane_t farPlane;
 	int firstDrawSurfs;
 	if ( !r_drawworld->integer ) {
 		return;
@@ -715,7 +831,13 @@ void R_AddWorldSurfaces( void ) {
 	}
 	firstDrawSurfs = tr.refdef.numDrawSurfs;
 	R_RecursiveWorldNode( tr.world->nodes, 15,
-		tr.refdef.num_dlights == 32 ? ~0u : ( 1u << tr.refdef.num_dlights ) - 1u );
+		tr.refdef.num_dlights == 32 ? ~0u : ( 1u << tr.refdef.num_dlights ) - 1u,
+		R_Cod1FarPlane( &farPlane ) ? &farPlane : NULL );
+
+	if ( r_renderTestTrace && r_renderTestTrace->integer && tr.world->isCod1 && !tr.viewParms.isPortal ) {
+		R_RenderTestStaticWorld( firstDrawSurfs );
+		R_RenderTestBspView( firstDrawSurfs );
+	}
 
 	/* One compact line per second while enabled. Count draw references after
 	 * RTCW frustum/PVS culling, then report the native BSP59 camera cell. */

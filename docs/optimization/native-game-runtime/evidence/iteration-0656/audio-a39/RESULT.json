@@ -1,0 +1,120 @@
+{
+  "inputs": [
+    {
+      "path": "g_main.c",
+      "bytes": 89168,
+      "sha256": "65caad7eb4c1fdfa87eb6b9f423e36c6c05542e61b642b53b41ca260dc76419d"
+    },
+    {
+      "path": "g_cod1_native_thread_frame.inc",
+      "bytes": 15116,
+      "sha256": "0e0775518fb7b746cfabbed4ab64de49e16013e158d0232efc73815a363437e5"
+    },
+    {
+      "path": "g_cod1_training_turret_host.inc",
+      "bytes": 70747,
+      "sha256": "91cc84bdd6b32dff7a180349ae41d476aae02c45479393eeb5c496da0be50851"
+    },
+    {
+      "path": "g_cod1_turret_host.inc",
+      "bytes": 64991,
+      "sha256": "37b25351ada0248f5d6621b7d7cd08114216dd9ac5e30c7ea2a5c25df7b5ee02"
+    },
+    {
+      "path": "g_cod1_entity_host.c",
+      "bytes": 133496,
+      "sha256": "4bf071c47835018d3c3bd3e9eef4551a4d7839deee32d0ab084430875a8d2da9"
+    },
+    {
+      "path": "g_cod1_actor_face_frame.inc",
+      "bytes": 43160,
+      "sha256": "81ac6cc6800c8e866ace62964737a94ce9b02111be213c71c1fb81a9983573df"
+    },
+    {
+      "path": "g_cod1_gsc_test.c",
+      "bytes": 219678,
+      "sha256": "1c3e068fb1239eef806bc83f7256b9cfa5ab9d793942e59a412646ff974e825d"
+    },
+    {
+      "path": "g_cod1_frame_profile35.h",
+      "bytes": 3707,
+      "sha256": "5a6075478cf18419d3442e2e0ea606325f0199c8ea08544c30ca54ec7174c86a"
+    },
+    {
+      "path": "g_cod1_anim_profile31.inc",
+      "bytes": 3242,
+      "sha256": "7e15c27ab6ce6176c67b559e721a581cf7dfe2c08c03476376bcecd66cd58d1c"
+    },
+    {
+      "path": "cod1_anim_profile31.h",
+      "bytes": 2002,
+      "sha256": "d13b8483894505c3047e672bd078a38183e98f9e4ec9c404662b2727d0b26cca"
+    },
+    {
+      "path": "g_cod1_course_profile46.h",
+      "bytes": 2634,
+      "sha256": "526ecfbe84f992614d094f7927e5b99394fe34936cd913f8099876437c959a07"
+    },
+    {
+      "path": "g_cod1_trigger_queue_host.inc",
+      "bytes": 3793,
+      "sha256": "584a60ad9e6471e2a471f15777294dfd888e2f936577c7ad5c25d1fa5a4e1de4"
+    },
+    {
+      "path": "pose-inputs.json",
+      "bytes": 170235,
+      "sha256": "dcaa5ae69ced0f4c93bcd3073411bb7c28adbd85f79ada6828cefaf9fdb86e30"
+    },
+    {
+      "path": "training38.pyz",
+      "bytes": 50756,
+      "sha256": "294801c8eb7d3db8b2952fa530275bcbe9c02ad3acb2b77a5fa3ff75291c1c9f"
+    },
+    {
+      "path": "course35.pyz",
+      "bytes": 11406,
+      "sha256": "501a27c98148adaca3df191999e72f9b344598d90be9c6df2c4aaabc41f08ac0"
+    },
+    {
+      "path": "synthetic.txt",
+      "bytes": 37550,
+      "sha256": "a72e0c1d14ab55794fb28afae8207860ea55b4ef82762281f318b38307f4b363"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "profile39-v2.pyz",
+      "bytes": 70627,
+      "sha256": "1103d7b4a61a0bf198c435f077aba340b47adb94aa9020d4a47d90bffcbeddde"
+    },
+    {
+      "path": "fixture.py",
+      "bytes": 3850,
+      "sha256": "47b672fb4f2e9ee31f7a8b4479c23e05d1ef33fa067afa9bcba4b65e3c706eea"
+    },
+    {
+      "path": "pack.py",
+      "bytes": 998,
+      "sha256": "ce4783576c4cfa11c4b84a04aee0831b37ee4527dea5b3dda1de77f957afb554"
+    },
+    {
+      "path": "profile39.py",
+      "bytes": 8766,
+      "sha256": "b89e34978f07cc8da68cbb5b86ed647d645a4089a8c4ab9a365b93506a994ce6"
+    }
+  ],
+  "checks": {
+    "synthetic": true,
+    "rejections_or_unaligned": 32,
+    "split": 35,
+    "bucket_calls": 40,
+    "optional_note_loss_undetectable": true
+  },
+  "return_codes": {
+    "pack2": 0,
+    "fixture2": 0,
+    "gate2": 0,
+    "missing": 2
+  },
+  "live": false
+}

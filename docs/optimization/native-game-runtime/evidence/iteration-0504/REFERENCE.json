@@ -1,0 +1,863 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "calls": {
+    "burnville": [
+      [
+        670,
+        28,
+        13,
+        1,
+        2
+      ],
+      [
+        513,
+        73,
+        8,
+        1,
+        2
+      ],
+      [
+        501,
+        81,
+        7,
+        1,
+        2
+      ],
+      [
+        501,
+        81,
+        7,
+        1,
+        2
+      ],
+      [
+        688,
+        20,
+        14,
+        1,
+        2
+      ]
+    ],
+    "chateau": [
+      [
+        1099,
+        0,
+        40,
+        1,
+        2
+      ],
+      [
+        239,
+        120,
+        17,
+        1,
+        2
+      ]
+    ],
+    "dawnville": [
+      [
+        211,
+        95,
+        15,
+        1,
+        2
+      ],
+      [
+        211,
+        95,
+        15,
+        1,
+        2
+      ],
+      [
+        211,
+        95,
+        15,
+        1,
+        2
+      ],
+      [
+        1298,
+        22,
+        31,
+        1,
+        2
+      ],
+      [
+        1320,
+        9,
+        32,
+        1,
+        2
+      ],
+      [
+        211,
+        95,
+        15,
+        1,
+        2
+      ],
+      [
+        239,
+        78,
+        17,
+        1,
+        2
+      ],
+      [
+        223,
+        91,
+        16,
+        1,
+        2
+      ],
+      [
+        188,
+        117,
+        11,
+        1,
+        2
+      ]
+    ],
+    "pavlov": [
+      [
+        39,
+        105,
+        7,
+        1,
+        2
+      ]
+    ],
+    "pegasusnight": [
+      [
+        862,
+        12,
+        1,
+        1,
+        2
+      ]
+    ],
+    "redsquare": [
+      [
+        51,
+        275,
+        8,
+        1,
+        2
+      ],
+      [
+        51,
+        275,
+        8,
+        1,
+        2
+      ],
+      [
+        603,
+        105,
+        32,
+        1,
+        2
+      ]
+    ],
+    "pathfinder": [
+      [
+        979,
+        3,
+        10,
+        1,
+        2
+      ],
+      [
+        939,
+        16,
+        9,
+        1,
+        2
+      ]
+    ]
+  },
+  "touch": {
+    "burnville": [
+      16,
+      0,
+      16,
+      1,
+      0
+    ],
+    "chateau": [
+      36,
+      0,
+      36,
+      1,
+      1
+    ],
+    "dawnville": [
+      9,
+      0,
+      9,
+      0,
+      0
+    ],
+    "pavlov": [
+      13,
+      0,
+      13,
+      0,
+      0
+    ],
+    "pegasusnight": [
+      2,
+      0,
+      2,
+      0,
+      0
+    ],
+    "redsquare": [
+      19,
+      0,
+      19,
+      0,
+      0
+    ],
+    "pathfinder": [
+      4,
+      0,
+      4,
+      0,
+      0
+    ]
+  },
+  "controls": {
+    "not_entity": [
+      "0x20093ce0",
+      [
+        "entity"
+      ]
+    ],
+    "no_sentient": [
+      "0x200932e0",
+      [
+        "method"
+      ]
+    ],
+    "empty": [
+      "0x20093298",
+      [
+        "argc",
+        "method"
+      ]
+    ],
+    "excess": [
+      "0x20093298",
+      [
+        "argc",
+        "method"
+      ]
+    ],
+    "class": [
+      "0x2008be90",
+      [
+        "argc",
+        "arg",
+        "parameter"
+      ]
+    ],
+    "past": [
+      "0x2008be90",
+      [
+        "argc",
+        "arg",
+        "parameter"
+      ]
+    ],
+    "negative": [
+      "0x2008be90",
+      [
+        "argc",
+        "arg",
+        "parameter"
+      ]
+    ],
+    "zero_group": [
+      "0x20093274",
+      [
+        "argc",
+        "arg",
+        "method"
+      ]
+    ],
+    "negative_group": [
+      "0x20093274",
+      [
+        "argc",
+        "arg",
+        "method"
+      ]
+    ],
+    "same_target": [
+      "0x0",
+      [
+        "lookup",
+        "queue",
+        "running"
+      ],
+      0,
+      1
+    ],
+    "inactive_vm": [
+      "0x0",
+      [
+        "lookup",
+        "queue",
+        "running"
+      ],
+      1,
+      0
+    ],
+    "full_queue": [
+      "0x0",
+      [
+        "lookup",
+        "queue",
+        "running",
+        "push",
+        "notify"
+      ],
+      1,
+      256
+    ],
+    "world_gate": [
+      "0x0",
+      [
+        "lookup",
+        "queue",
+        "running"
+      ],
+      0,
+      1
+    ],
+    "nonchain": [
+      "0x2008b920",
+      [
+        "lookup",
+        "string",
+        "map"
+      ],
+      0,
+      0
+    ],
+    "missing": [
+      "0x2008b8f4",
+      [
+        "lookup",
+        "string",
+        "map"
+      ],
+      0,
+      0
+    ],
+    "no_spawn_target": [
+      "0x2008ec30",
+      [
+        "map"
+      ]
+    ]
+  },
+  "secondary": {
+    "0": {
+      "radius": 0,
+      "state": 3,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": true,
+      "values": [
+        1136656384,
+        1209008128
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "node",
+          24,
+          4,
+          4
+        ],
+        [
+          "sentient",
+          64,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ]
+      ]
+    },
+    "-5": {
+      "radius": 3231711232,
+      "state": 3,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": true,
+      "values": [
+        1082130432,
+        1098907648
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "node",
+          24,
+          4,
+          4
+        ],
+        [
+          "sentient",
+          64,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "2": {
+      "radius": 1073741824,
+      "state": 3,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": true,
+      "values": [
+        1082130432,
+        1098907648
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "node",
+          24,
+          4,
+          4
+        ],
+        [
+          "sentient",
+          64,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "4": {
+      "radius": 1082130432,
+      "state": 3,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": true,
+      "values": [
+        1082130432,
+        1098907648
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "node",
+          24,
+          4,
+          4
+        ],
+        [
+          "sentient",
+          64,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "12.25": {
+      "radius": 1094975488,
+      "state": 3,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": true,
+      "values": [
+        1094975488,
+        1125519360
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "node",
+          24,
+          4,
+          4
+        ],
+        [
+          "sentient",
+          64,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "408.167664": {
+      "radius": 1137448310,
+      "state": 3,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": true,
+      "values": [
+        1137448310,
+        1210233398
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "node",
+          24,
+          4,
+          4
+        ],
+        [
+          "sentient",
+          64,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "same": {
+      "radius": 1090519040,
+      "state": 3,
+      "claimed": true,
+      "actor": true,
+      "same": true,
+      "release": false,
+      "values": [
+        1090519040,
+        1115684864
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "other_claim": {
+      "radius": 1090519040,
+      "state": 3,
+      "claimed": false,
+      "actor": true,
+      "same": false,
+      "release": false,
+      "values": [
+        1090519040,
+        1115684864
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "without_actor": {
+      "radius": 1090519040,
+      "state": 3,
+      "claimed": true,
+      "actor": false,
+      "same": false,
+      "release": false,
+      "values": [
+        1090519040,
+        1115684864
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "mode1": {
+      "radius": 1090519040,
+      "state": 1,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": false,
+      "values": [
+        1090519040,
+        1115684864
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "mode5": {
+      "radius": 1090519040,
+      "state": 5,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": false,
+      "values": [
+        1090519040,
+        1115684864
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    },
+    "two_owners": {
+      "radius": 1090519040,
+      "state": 3,
+      "claimed": true,
+      "actor": true,
+      "same": false,
+      "release": true,
+      "values": [
+        1090519040,
+        1115684864
+      ],
+      "writes": [
+        [
+          "sentient",
+          68,
+          4
+        ],
+        [
+          "node",
+          24,
+          4,
+          4
+        ],
+        [
+          "node",
+          25,
+          34,
+          2
+        ],
+        [
+          "node",
+          25,
+          0,
+          4
+        ],
+        [
+          "node",
+          25,
+          4,
+          4
+        ],
+        [
+          "node",
+          26,
+          34,
+          2
+        ],
+        [
+          "sentient",
+          64,
+          4
+        ],
+        [
+          "sentient",
+          76,
+          4
+        ],
+        [
+          "sentient",
+          24,
+          4
+        ],
+        [
+          "sentient",
+          28,
+          4
+        ]
+      ]
+    }
+  }
+}

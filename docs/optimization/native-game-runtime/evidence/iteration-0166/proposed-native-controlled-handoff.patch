@@ -1,0 +1,171 @@
+diff --git a/src/client/snd_al_lab.cpp b/src/client/snd_al_lab.cpp
+index e2deecc..2145a72 100644
+--- a/src/client/snd_al_lab.cpp
++++ b/src/client/snd_al_lab.cpp
+@@ -24 +24 @@ HMODULE dll;ALCdevice *device;ALCcontext *context;int sampleRate;void(*logger)(c
+-bool active=false,faulted=false,effects=true,haveData=false,defaultOnly=false;int environment=-999,loopFrame=0;
++bool active=false,faulted=false,baseOnly=false,effects=true,haveData=false,defaultOnly=false;int environment=-999,loopFrame=0;
+@@ -37,0 +38 @@ LPALSOURCEDSOFT loadedSourced;
++LPALGETSOURCEDSOFT nativeGetSourced;
+@@ -77 +78 @@ bool emptyEal(const unsigned char *p,size_t n,EAXListenerProperties &out){
+-extern "C" int ALab_Active(){return active&&!faulted;}
++extern "C" int ALab_Active(){return active&&!faulted&&!baseOnly;}
+@@ -80 +81 @@ extern "C" int ALab_Init(int rate,int hrtf,void(*output)(const char*))try {
+- if(dll||device||context)ALab_Shutdown();logger=output;sampleRate=rate;faulted=false;errors=0;char path[MAX_PATH];auto pathLength=GetModuleFileNameA(nullptr,path,MAX_PATH);if(!pathLength||pathLength>=MAX_PATH)return 0;auto slash=std::strrchr(path,'\\');if(!slash||static_cast<size_t>(slash+1-path)+sizeof("soft_oal.dll")>sizeof(path))return 0;std::memcpy(slash+1,"soft_oal.dll",sizeof("soft_oal.dll"));
++ if(dll||device||context)ALab_Shutdown();logger=output;sampleRate=rate;faulted=false;baseOnly=false;errors=0;char path[MAX_PATH];auto pathLength=GetModuleFileNameA(nullptr,path,MAX_PATH);if(!pathLength||pathLength>=MAX_PATH)return 0;auto slash=std::strrchr(path,'\\');if(!slash||static_cast<size_t>(slash+1-path)+sizeof("soft_oal.dll")>sizeof(path))return 0;std::memcpy(slash+1,"soft_oal.dll",sizeof("soft_oal.dll"));
+@@ -90,0 +92 @@ extern "C" int ALab_Init(int rate,int hrtf,void(*output)(const char*))try {
++ nativeGetSourced=reinterpret_cast<LPALGETSOURCEDSOFT>(qalGetProcAddress("alGetSourcedSOFT"));
+@@ -99 +101 @@ extern "C" void ALab_Clear(int raw,int music){if(!active)return;clearNative();cl
+-extern "C" void ALab_Shutdown(){if(loadedContext!=ULLONG_MAX)++loadedContext;if(active)ALab_Clear(1,1);active=false;loadedSourced=nullptr;if(context){qalcMakeContextCurrent(nullptr);qalcDestroyContext(context);context=nullptr;}if(device){qalcCloseDevice(device);device=nullptr;}if(dll){FreeLibrary(dll);dll=nullptr;}eal.FreeDataSet(0);}
++extern "C" void ALab_Shutdown(){if(loadedContext!=ULLONG_MAX)++loadedContext;if(active)ALab_Clear(1,1);active=false;loadedSourced=nullptr;nativeGetSourced=nullptr;if(context){qalcMakeContextCurrent(nullptr);qalcDestroyContext(context);context=nullptr;}if(device){qalcCloseDevice(device);device=nullptr;}if(dll){FreeLibrary(dll);dll=nullptr;}eal.FreeDataSet(0);}
+@@ -101 +103 @@ extern "C" int ALab_LoadEal(const void *data,int bytes,const char *name)try {
+- if(!active||faulted)return 0;haveData=false;defaultOnly=false;environment=-999;mapName=name?name:"";eal.FreeDataSet(0);
++ if(!active||faulted||baseOnly)return 0;haveData=false;defaultOnly=false;environment=-999;mapName=name?name:"";eal.FreeDataSet(0);
+@@ -108 +110 @@ extern "C" void ALab_Listener(const float *p,const float *forward,const float *u
+- if(!active||faulted)return;for(int i=0;i<3;i++)if(!std::isfinite(p[i])||!std::isfinite(forward[i])||!std::isfinite(up[i])){fault("listener coordinates",-1);return;}effects=enabled!=0;std::copy(p,p+3,listener);qalListener3f(AL_POSITION,p[0],p[1],p[2]);float orientation[6]={forward[0],forward[1],forward[2],up[0],up[1],up[2]};if(forward[0]*forward[0]+forward[1]*forward[1]+forward[2]*forward[2]<.5f){orientation[0]=1;orientation[1]=orientation[2]=orientation[3]=orientation[4]=0;orientation[5]=1;}qalListenerfv(AL_ORIENTATION,orientation);
++ if(!active||faulted||baseOnly)return;for(int i=0;i<3;i++)if(!std::isfinite(p[i])||!std::isfinite(forward[i])||!std::isfinite(up[i])){fault("listener coordinates",-1);return;}effects=enabled!=0;std::copy(p,p+3,listener);qalListener3f(AL_POSITION,p[0],p[1],p[2]);float orientation[6]={forward[0],forward[1],forward[2],up[0],up[1],up[2]};if(forward[0]*forward[0]+forward[1]*forward[1]+forward[2]*forward[2]<.5f){orientation[0]=1;orientation[1]=orientation[2]=orientation[3]=orientation[4]=0;orientation[5]=1;}qalListenerfv(AL_ORIENTATION,orientation);
+@@ -115 +117 @@ extern "C" void ALab_Listener(const float *p,const float *forward,const float *u
+-extern "C" int ALab_NeedsVoice(int slot,const void *key,int token){return active&&!faulted&&slot>=0&&slot<NVOICE&&(!voices[slot].source||voices[slot].key!=key||voices[slot].token!=token);}
++extern "C" int ALab_NeedsVoice(int slot,const void *key,int token){return active&&!faulted&&!baseOnly&&slot>=0&&slot<NVOICE&&(!voices[slot].source||voices[slot].key!=key||voices[slot].token!=token);}
+@@ -117 +119 @@ extern "C" void ALab_Voice(int slot,const void *key,int token,const short *pcm,i
+- if(!active||faulted||slot<0||slot>=NVOICE)return;auto &v=voices[slot];if(ALab_NeedsVoice(slot,key,token)){
++ if(!active||faulted||baseOnly||slot<0||slot>=NVOICE)return;auto &v=voices[slot];if(ALab_NeedsVoice(slot,key,token)){
+@@ -130 +132 @@ extern "C" void ALab_ResetStream(int index){if(active&&index>=0&&index<NSTREAM)s
+-extern "C" int ALab_LoopSlot(int entity,const void *key)try {if(!active||faulted)return -1;int slot=-1;for(int i=96;i<NVOICE;i++){auto &v=voices[i];if(v.key==key&&v.entity==entity&&v.seen!=loopFrame){slot=i;break;}if(!v.source&&slot<0)slot=i;}if(slot>=0){voices[slot].seen=loopFrame;voices[slot].entity=entity;}else fault("loop capacity",-1);return slot;} catch (...) { exceptionFault();return -1; }
++extern "C" int ALab_LoopSlot(int entity,const void *key)try {if(!active||faulted||baseOnly)return -1;int slot=-1;for(int i=96;i<NVOICE;i++){auto &v=voices[i];if(v.key==key&&v.entity==entity&&v.seen!=loopFrame){slot=i;break;}if(!v.source&&slot<0)slot=i;}if(slot>=0){voices[slot].seen=loopFrame;voices[slot].entity=entity;}else fault("loop capacity",-1);return slot;} catch (...) { exceptionFault();return -1; }
+@@ -133 +135 @@ extern "C" void ALab_Stream(int index,int start,int end,const int *raw,int mask,
+- if(!active||faulted||index<0||index>=NSTREAM)return;
++ if(!active||faulted||baseOnly||index<0||index>=NSTREAM)return;
+@@ -144 +146 @@ extern "C" void ALab_Stream(int index,int start,int end,const int *raw,int mask,
+-extern "C" void ALab_Render(int *pairs,int frames)try {if(!active||faulted||frames<=0)return;std::vector<short> out(frames*2);renderSamples(device,out.data(),frames);if(auto err=qalcGetError(device))fault("render ALC",err);if(!check("render"))return;for(int i=0;i<frames*2;i++)pairs[i]=static_cast<int>(out[i])*256;rendered+=frames;} catch (...) { exceptionFault();return; }
++extern "C" void ALab_Render(int *pairs,int frames)try {if(!active||faulted||baseOnly||frames<=0)return;std::vector<short> out(frames*2);renderSamples(device,out.data(),frames);if(auto err=qalcGetError(device))fault("render ALC",err);if(!check("render"))return;for(int i=0;i<frames*2;i++)pairs[i]=static_cast<int>(out[i])*256;rendered+=frames;} catch (...) { exceptionFault();return; }
+@@ -147,2 +149,2 @@ extern "C" void ALab_Render(int *pairs,int frames)try {if(!active||faulted||fram
+-extern "C" void ALab_Skip(int frames)try {if(!active||faulted)return;if(rendered==0&&started==0&&streamed==0)return;if(frames>sampleRate){fault("catch-up exceeds one second budget",-1);return;}short discard[2048];while(frames>0){int n=std::min(frames,1024);renderSamples(device,discard,n);if(auto err=qalcGetError(device))fault("skip ALC",err);if(!check("skip"))return;frames-=n;rendered+=n;}} catch (...) { exceptionFault();return; }
+-extern "C" const char *ALab_Info()try {description="OpenAL lab active="+std::to_string(active&&!faulted)+" faulted="+std::to_string(faulted)+" map="+mapName+" defaultOnly="+std::to_string(defaultOnly)+" voicesStarted="+std::to_string(started)+" streamsStarted="+std::to_string(streamed)+" frames="+std::to_string(rendered)+" errors="+std::to_string(errors);return description.c_str();} catch (...) { exceptionFault();return "OpenAL disabled: C++ allocation/processing failure"; }
++extern "C" void ALab_Skip(int frames)try {if(!active||faulted||baseOnly)return;if(rendered==0&&started==0&&streamed==0)return;if(frames>sampleRate){fault("catch-up exceeds one second budget",-1);return;}short discard[2048];while(frames>0){int n=std::min(frames,1024);renderSamples(device,discard,n);if(auto err=qalcGetError(device))fault("skip ALC",err);if(!check("skip"))return;frames-=n;rendered+=n;}} catch (...) { exceptionFault();return; }
++extern "C" const char *ALab_Info()try {description="OpenAL lab active="+std::to_string(active&&!faulted&&!baseOnly)+" baseOnly="+std::to_string(baseOnly)+" faulted="+std::to_string(faulted)+" map="+mapName+" defaultOnly="+std::to_string(defaultOnly)+" voicesStarted="+std::to_string(started)+" streamsStarted="+std::to_string(streamed)+" frames="+std::to_string(rendered)+" errors="+std::to_string(errors);return description.c_str();} catch (...) { exceptionFault();return "OpenAL disabled: C++ allocation/processing failure"; }
+diff --git a/src/client/snd_al_lab.h b/src/client/snd_al_lab.h
+index 23004d4..8b7b389 100644
+--- a/src/client/snd_al_lab.h
++++ b/src/client/snd_al_lab.h
+@@ -57,0 +58,8 @@ int ALab_NativePause(int slot,unsigned long long cookie,unsigned long long resou
++/* Freeze the exact physical owner and read its fractional loaded-PCM cursor.
++ * Returns PAUSED or genuine COMPLETE; otherwise output remains untouched.
++ * Instance is a backend continuation fence, never GAME playback authority. */
++unsigned long long ALab_NativeInstance(int rate);
++int ALab_NativeFreezeCursor(int slot,unsigned long long cookie,unsigned long long resource,double *cursor);
++/* Caller must revoke/transfer native logical state, then release all native
++ * sources first. Preserve the existing DMA clock/context until normal restart. */
++int ALab_NativeEnterBase(unsigned long long instance);
+diff --git a/src/client/snd_al_lab.inc b/src/client/snd_al_lab.inc
+index f913902..5061d49 100644
+--- a/src/client/snd_al_lab.inc
++++ b/src/client/snd_al_lab.inc
+@@ -6,0 +7 @@ static void S_AL_Info_f(void){Com_Printf("%s fade=%.3f target=%.3f volume=%.3f m
++static void S_AL_Base_f(void){Com_Printf("OpenAL to base: %s\n",S_Cod1NativeVoiceToBase()?"complete":"refused; no cursor guessed");}
+@@ -10 +11 @@ static void S_AL_LabInit(void){
+- Cmd_AddCommand("s_al_info",S_AL_Info_f);
++ Cmd_AddCommand("s_al_info",S_AL_Info_f);Cmd_AddCommand("s_al_base",S_AL_Base_f);
+@@ -12 +13 @@ static void S_AL_LabInit(void){
+-static void S_AL_LabShutdown(void){ALab_Shutdown();Cmd_RemoveCommand("s_al_info");}
++static void S_AL_LabShutdown(void){ALab_Shutdown();Cmd_RemoveCommand("s_al_info");Cmd_RemoveCommand("s_al_base");}
+diff --git a/src/client/snd_al_loaded.inc b/src/client/snd_al_loaded.inc
+index e54ef85..53265fa 100644
+--- a/src/client/snd_al_loaded.inc
++++ b/src/client/snd_al_loaded.inc
+@@ -14 +14 @@ bool loadedCurrent(unsigned long long revision,unsigned long long id) noexcept {
+- return loadedContextCurrent(id)&&!faulted&&!loadedClearing&&revision==loadedRevision;
++ return loadedContextCurrent(id)&&!faulted&&!baseOnly&&!loadedClearing&&revision==loadedRevision;
+@@ -53 +53 @@ extern "C" int ALab_LoadedReady(int rate) {
+- return active&&!faulted&&context&&dll&&loadedSourced&&rate==sampleRate&&rate>0&&
++ return active&&!faulted&&!baseOnly&&context&&dll&&loadedSourced&&rate==sampleRate&&rate>0&&
+diff --git a/src/client/snd_al_native.inc b/src/client/snd_al_native.inc
+index 317f1df..c383db7 100644
+--- a/src/client/snd_al_native.inc
++++ b/src/client/snd_al_native.inc
+@@ -8 +8 @@ bool nativeSlot(int slot) noexcept {return (slot>=0&&slot<32)||(slot>=45&&slot<N
+-struct NativeVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;bool loop=false,paused=false;};
++struct NativeVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;bool loop=false,paused=false;int frames=0;};
+@@ -19 +19 @@ bool nativeCurrent(unsigned long long revision,unsigned long long id) noexcept {
+- return nativeContextCurrent(id)&&!faulted&&!nativeClearing&&revision!=ULLONG_MAX&&revision==nativeRevision;
++ return nativeContextCurrent(id)&&!faulted&&!baseOnly&&!nativeClearing&&revision!=ULLONG_MAX&&revision==nativeRevision;
+@@ -61 +61 @@ extern "C" int ALab_NativeReady(int rate) {
+- return active&&!faulted&&context&&dll&&loadedSourced&&rate==sampleRate&&rate>0&&
++ return active&&!faulted&&!baseOnly&&context&&dll&&loadedSourced&&rate==sampleRate&&rate>0&&
+@@ -70 +70 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
+- auto revision=nativeRevision,id=loadedContext;NativeVoice next;next.loop=loop;float point[3];std::memcpy(point,p,sizeof(point));next.contextId=id;next.revision=revision;nativePreparing=true;
++ auto revision=nativeRevision,id=loadedContext;NativeVoice next;next.loop=loop;next.frames=frames;float point[3];std::memcpy(point,p,sizeof(point));next.contextId=id;next.revision=revision;nativePreparing=true;
+@@ -160,0 +161,25 @@ extern "C" int ALab_NativePause(int slot,unsigned long long cookie,unsigned long
++
++extern "C" unsigned long long ALab_NativeInstance(int rate){return nativeContextCurrent(loadedContext)&&!faulted&&rate>0&&rate==sampleRate?loadedContext:0;}
++extern "C" int ALab_NativeFreezeCursor(int slot,unsigned long long cookie,unsigned long long resource,double*out){
++ if(!out||!nativeSlot(slot)||!nativeGetSourced||!ALab_NativeReady(sampleRate))return ALAB_NATIVE_ERROR;
++ auto &v=nativeVoices[slot];auto revision=nativeRevision,id=loadedContext,serial=v.serial;auto source=v.voice.source;int frames=v.frames;bool loop=v.loop;
++ auto get=nativeGetSourced;
++ auto current=[&](){return nativeCurrent(revision,id)&&nativeGetSourced==get&&v.cookie==cookie&&v.resource==resource&&v.serial==serial&&v.voice.source==source&&v.frames==frames&&frames>0;};
++ if(!cookie||!resource||!source||!current())return ALAB_NATIVE_ERROR;
++ int status=ALab_NativeStatus(slot,cookie,resource);if(!current())return ALAB_NATIVE_ERROR;
++ if(status==ALAB_NATIVE_COMPLETE){*out=(double)frames;return status;}
++ if((status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)||!ALab_NativePause(slot,cookie,resource,1)||!current())return ALAB_NATIVE_ERROR;
++ /* Loopback render is serialized by the caller's actual sound critical
++  * section. Pause physically freezes the cursor before the imported read. */
++ double cursor=-1;get(source,AL_SAMPLE_OFFSET,&cursor);if(!current())return ALAB_NATIVE_ERROR;
++ auto error=qalGetError();if(!current()||error!=AL_NO_ERROR||!std::isfinite(cursor)||cursor<0||cursor>frames||(loop&&cursor==frames))return ALAB_NATIVE_ERROR;
++ if(ALab_NativeStatus(slot,cookie,resource)!=ALAB_NATIVE_PAUSED||!current())return ALAB_NATIVE_ERROR;
++ *out=cursor;return ALAB_NATIVE_PAUSED;
++}
++extern "C" int ALab_NativeEnterBase(unsigned long long instance){
++ if(!instance||instance!=loadedContext||!ALab_NativeReady(sampleRate)||nativePreparing||nativeClearing||nativePending.cookie)return 0;
++ for(const auto&v:nativeVoices)if(v.cookie||v.voice.source||v.voice.buffer)return 0;
++ /* All native physical owners are gone; this no-import step changes only
++  * the PCM provider. Existing clock ownership is retained until shutdown. */
++ baseOnly=true;return 1;
++}
+diff --git a/src/client/snd_cod1_native_voice.h b/src/client/snd_cod1_native_voice.h
+index e6cf6fd..5a5e10b 100644
+--- a/src/client/snd_cod1_native_voice.h
++++ b/src/client/snd_cod1_native_voice.h
+@@ -16,0 +17,2 @@ int S_Cod1NativeVoiceBaseOutput(int*,int);
++/* Explicit healthy-backend transition. No device-loss cursor guessing. */
++int S_Cod1NativeVoiceToBase(void);
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index cb81261..0da0b27 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -189,0 +190,36 @@ unlocked:Sys_LeaveCriticalSection(lock);return ok;
++
++/* Explicit controlled handoff while the physical context/cursor is intact.
++ * Failure keeps consumed freeze/release prefixes and retires native records;
++ * it never restarts, rolls back, fabricates EOF or infers a lost position. */
++int S_Cod1NativeVoiceToBase(void){SNVOutputLease l;double cursors[77];unsigned char transfer[77]={0};
++ void*lock;uint64_t instance;int i,status,ok=0;
++ if(!crit||snvBusy||snvRevision>=UINT64_MAX-1)return 0;lock=crit;Sys_EnterCriticalSection(lock);
++ if(snvBusy||crit!=lock)goto unlocked;
++ if(!ALab_Active()){ok=1;for(i=0;i<77;i++)if(snvRows[i].active&&snvRows[i].backend!=SNV_BASE){S_Cod1NativeVoiceClear();ok=0;break;}goto unlocked;}
++ snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.rate=dma.speed;l.al_active=1;
++ if(!s_mute||!s_volume||!S_Cod1NativeClockRead(&l.clock)||!(instance=ALab_NativeInstance(l.rate)))goto failed;
++ l.mute=s_mute->integer;l.volume=s_volume->value;l.fade=snd.volCurrent;memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
++ for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];snvPending=row;
++  if(row.backend!=SNV_AL||!SNV_OutputCurrent(&l,&row)||ALab_NativeInstance(l.rate)!=instance)goto failed;
++  status=ALab_NativeFreezeCursor(i,row.serial,row.fresh.resource,cursors+i);
++  if((status!=ALAB_NATIVE_PAUSED&&status!=ALAB_NATIVE_COMPLETE)||!SNV_OutputCurrent(&l,&row)||ALab_NativeInstance(l.rate)!=instance||cursors[i]<0||cursors[i]>row.length||(row.fresh.loop&&cursors[i]>=row.length))goto failed;
++  transfer[i]=1;memset(&snvPending,0,sizeof(snvPending));
++ }
++ if(!SNV_OutputPure(&l)||ALab_NativeInstance(l.rate)!=instance)goto failed;
++ for(i=0;i<77;i++)if(transfer[i]){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i)||ALab_NativeInstance(l.rate)!=instance)goto failed;memset(&snvPending,0,sizeof(snvPending));}
++ /* Transfer logical ownership BEFORE physical release. The actual row pin
++  * and pending copy protect loaded PCM across every imported cleanup call. */
++ for(i=0;i<77;i++)if(transfer[i]){snvRows[i].backend=SNV_BASE;snvRows[i].cursor=cursors[i];}
++ SNV_Bump();l.revision=snvRevision;
++ for(i=0;i<77;i++)if(transfer[i]){SNVRow row=snvRows[i];snvPending=row;
++  if(ALab_NativeInstance(l.rate)!=instance||!ALab_NativeRelease(i,row.serial)||!SNV_OutputCurrent(&l,&row)||ALab_NativeInstance(l.rate)!=instance)goto failed;
++  memset(&snvPending,0,sizeof(snvPending));
++ }
++ if(!SNV_OutputPure(&l)||!ALab_NativeEnterBase(instance))goto failed;l.al_active=0;
++ if(!SNV_OutputPure(&l)||ALab_NativeInstance(l.rate)!=instance)goto failed;
++ for(i=0;i<77;i++)if(transfer[i]){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i)||ALab_NativeInstance(l.rate)!=instance)goto failed;memset(&snvPending,0,sizeof(snvPending));}
++ ok=1;goto done;
++failed:S_Cod1NativeVoiceClear();
++done:memset(&snvPending,0,sizeof(snvPending));snvBusy=0;
++unlocked:Sys_LeaveCriticalSection(lock);return ok;
++}

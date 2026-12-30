@@ -1,0 +1,18 @@
+{
+  "failed_runs": [
+    {
+      "folder": "constructor-plain",
+      "receipt_sha256": "6140e2c0e3e13117117980fdb27fad60e3ea8d7e12109dfc888137c1e8aac426",
+      "reason": "Probe assumed ignored thread expression owned a nonnull initial result, unlike the actual ignored-result call. Assign the authored child result to test that genuine borrow explicitly."
+    },
+    {
+      "folder": "constructor-v2-plain",
+      "receipt_sha256": "8eed2b0059dd4dabc78145c6aab5d3d6a1756b7a1e8407f6d0f974d04c9b150c",
+      "reason": "Probe incorrectly required eager StackTask free on synchronous notify. Actual map77/root1 present; control logical death retains retired stack until safe unwind. Preserve production lifetime and assert actual archive/ref/Frame retirement instead."
+    }
+  ],
+  "rejected_hypothesis": "Missing map/physical root at this admitted constructor: actual producer has map77/certificate9/root1/2. No missing-map patch or eager free implemented.",
+  "production_changed": false,
+  "original_GSC_changed": false,
+  "failed_results_excluded": true
+}

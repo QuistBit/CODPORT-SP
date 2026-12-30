@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "original_source": {
+    "path": "animscripts/look.gsc",
+    "archive": "pak5.pk3",
+    "bytes": 17820,
+    "sha256": "46bc655a0a035d47fd57ade91f27e8ac0f7e910c896ad8c17ea99a89e9e6bead",
+    "functions": [
+      "SetLookAnims",
+      "TryToGlanceAtThePlayerNow",
+      "WaitForEyesOnlyLook",
+      "cleanUpThread",
+      "finishLookAt",
+      "lookAtTarget",
+      "lookThread",
+      "periodicallyGlanceAtThePlayer"
+    ],
+    "lexical_call_candidates": [
+      "anglestoright",
+      "anglestoup",
+      "asin",
+      "cansee",
+      "cleanupthread",
+      "endon",
+      "finishlookat",
+      "getcvarint",
+      "geteye",
+      "gettagangles",
+      "gettime",
+      "isalive",
+      "isdefined",
+      "issentient",
+      "lengthsquared",
+      "lookattarget",
+      "lookthread",
+      "notify",
+      "periodicallyglanceattheplayer",
+      "println",
+      "randomfloat",
+      "randomfloatrange",
+      "setanim",
+      "setanimknoball",
+      "setlookanims",
+      "setlookat",
+      "setlookatanimnodes",
+      "setlookatyawlimits",
+      "stoplookat",
+      "trytoglanceattheplayernow",
+      "vectordot",
+      "vectornormalize",
+      "vectortoangles",
+      "wait",
+      "waitforeyesonlylook",
+      "waittill"
+    ],
+    "original_source_published": false
+  },
+  "source_only": true,
+  "full_CFG_or_VM_execution": false,
+  "look_thread": {
+    "function": "lookThread",
+    "nodes_line": 18,
+    "spawn_cleanup_line": 21,
+    "allies_periodic_glance_line": 26,
+    "spawn_eyes_thread_line": 32,
+    "loop_wait_line": 35,
+    "stop_old_thread_notify_line": 37,
+    "spawn_target_line": 38
+  },
+  "eyes_thread": {
+    "wait_line": 47,
+    "stop_notify_line": 49,
+    "spawn_target_line": 50
+  },
+  "target": {
+    "function": "lookAtTarget",
+    "endons": [
+      "death",
+      "stop looking",
+      "never look at anything again"
+    ],
+    "initial_target_line": 161,
+    "update_period_seconds": 0.05,
+    "target_refresh_lines": [
+      178,
+      183
+    ],
+    "eye_query_line": 185,
+    "tag_query_line": 194,
+    "animation_selection_line": 210,
+    "selection_period_ms": 500,
+    "eye_animation_lines": [
+      268,
+      269,
+      274,
+      275,
+      277
+    ],
+    "wait_line": 282,
+    "finish_line": 285
+  },
+  "finish": {
+    "function": "finishLookAt",
+    "eye_resets": [
+      291,
+      292,
+      293,
+      294
+    ],
+    "stop_lines": [
+      300,
+      304
+    ],
+    "speed_roles": [
+      "defined target speed times0.75",
+      "otherwise1000"
+    ],
+    "notify_after_stop_line": 307,
+    "cleanup_calls_finish_line": 58,
+    "commented_stop_line59_is_not_active": true
+  },
+  "limits_line": 521,
+  "CanSee": {
+    "function": "TryToGlanceAtThePlayerNow",
+    "line": 105,
+    "argument": "player",
+    "earlier_source_gates": [
+      "anim_script is neither scripted nor turret",
+      "current time exceeds look end",
+      "distance below player glance limit"
+    ],
+    "status": "SOURCE_REACHABLE_UNDER_GATES_NATIVE_PERCEPTION_PROVIDER_BLOCKED",
+    "next_observed_user_failure": false
+  },
+  "limits": "No original source text/resources published; lexical line/control structure plus manual source inspection, not whole campaign reachability or proof of compiler short-circuit execution."
+}

@@ -1,0 +1,396 @@
+{
+  "schema": 1,
+  "iteration": 78,
+  "experiment": "E0080",
+  "status": "actual_original_API_binding_and_bounded_static_contract",
+  "source_parent": "d995473b7a84e28bee45bf768722009dc52ba1ed",
+  "production_src_tree": "730f35a0cce5e837a270740c46b93f67ce4e0d9e",
+  "production_changed": false,
+  "original_ENGINE_disk": {
+    "file": "CoDSP.exe",
+    "bytes": 610816,
+    "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b"
+  },
+  "original_GAME": {
+    "file": "gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "dumpbin": {
+    "file": "dumpbin.exe",
+    "bytes": 23424,
+    "sha256": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+  },
+  "actual_runtime_capture": {
+    "owned_image": "CoDSP.exe",
+    "creation_identity_guarded": true,
+    "actual_GAMEmodule_preferred_base": "0x20000000",
+    "GAME_module_file_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "table_address": "0x200e9938",
+    "table_dwords": 102,
+    "table_bytes": 408,
+    "table_sha256": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+    "table_equal_before_after_image_read": true,
+    "capture_elapsed_seconds": 8.819632799946703,
+    "ENGINE_base": "0x400000",
+    "ENGINE_image_bytes": 21393408,
+    "private_raw_image": {
+      "file": "ENGINE-memory-image.bin",
+      "bytes": 21393408,
+      "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+    },
+    "private_decoder_PE": {
+      "file": "ENGINE-memory-fixed-pe.bin",
+      "bytes": 21393408,
+      "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+    },
+    "PE_fixup_scope": "Decoder-only private copy: section raw offset=rva, raw size=aligned virtual size. No process or original file writes.",
+    "heap_or_stack_capture": false,
+    "process_writes": false,
+    "copied_actual_image_not_authored_import_table": true,
+    "capture_writes_to_original_install_or_process": false
+  },
+  "script_slots": [
+    {
+      "role": "entity_push",
+      "GAME_slot": "0x200e998c",
+      "API_base": "0x200e9938",
+      "index": 21,
+      "actual_ENGINE_target": "0x46a630"
+    },
+    {
+      "role": "integer_push",
+      "GAME_slot": "0x200e997c",
+      "API_base": "0x200e9938",
+      "index": 17,
+      "actual_ENGINE_target": "0x46a580"
+    },
+    {
+      "role": "notify",
+      "GAME_slot": "0x200e9a98",
+      "API_base": "0x200e9938",
+      "index": 88,
+      "actual_ENGINE_target": "0x468640"
+    }
+  ],
+  "functions": [
+    {
+      "role": "add_entity_number",
+      "table_index": 21,
+      "start": "0x46a630",
+      "end_exclusive": "0x46a669",
+      "bytes": 57,
+      "runtime_code_sha256": "6481bd3fa0dfddd34ad853a2d47973f8c2d5593c0d6dc8b2a8a6e3a63548f8c7",
+      "instruction_count": 17,
+      "direct_branch_targets_checked": 0,
+      "direct_calls": [
+        {
+          "site": "0x46a63b",
+          "target": "0x45fd60"
+        },
+        {
+          "site": "0x46a645",
+          "target": "0x468f50"
+        }
+      ],
+      "last_instruction_RET": true,
+      "private_decode": {
+        "file": "engine-entity-push.txt",
+        "bytes": 2347,
+        "sha256": "90baf87b63ee251dccc94ffb5069b1627ecbbe33a87eacb74923704cc6193a23"
+      }
+    },
+    {
+      "role": "add_integer",
+      "table_index": 17,
+      "start": "0x46a580",
+      "end_exclusive": "0x46a598",
+      "bytes": 24,
+      "runtime_code_sha256": "2cb76109f126ad29966df56c1c0c8fa1f9c9d0822dd4224a70954a3286384ef5",
+      "instruction_count": 6,
+      "direct_branch_targets_checked": 0,
+      "direct_calls": [
+        {
+          "site": "0x46a580",
+          "target": "0x468f50"
+        }
+      ],
+      "last_instruction_RET": true,
+      "private_decode": {
+        "file": "engine-int-push.txt",
+        "bytes": 1474,
+        "sha256": "ea168bb3aabf509206a2e593fe9feb3ec6c5a2acf8c2dab30acdb2f83ef6a9f9"
+      }
+    },
+    {
+      "role": "entity_object_get_or_create",
+      "table_index": null,
+      "start": "0x45fd60",
+      "end_exclusive": "0x45fe16",
+      "bytes": 182,
+      "runtime_code_sha256": "ba1215f6a154fba2020bbc6f75cd4dda779080377ce8690b718f89a21b6ef839",
+      "instruction_count": 53,
+      "direct_branch_targets_checked": 1,
+      "direct_calls": [
+        {
+          "site": "0x45fd6d",
+          "target": "0x45def0"
+        },
+        {
+          "site": "0x45fd9c",
+          "target": "0x45dfa0"
+        },
+        {
+          "site": "0x45fdc9",
+          "target": "0x45e8b0"
+        }
+      ],
+      "last_instruction_RET": true,
+      "private_decode": {
+        "file": "entity-object-lookup.txt",
+        "bytes": 3072,
+        "sha256": "d254cd7e964dfad86511973a0bdecadec7249b5dc9b3068915f6567dc50439a5"
+      }
+    },
+    {
+      "role": "entity_object_find",
+      "table_index": null,
+      "start": "0x45fd00",
+      "end_exclusive": "0x45fd57",
+      "bytes": 87,
+      "runtime_code_sha256": "5c4b3646d3dfa4c7d999c5495f7f3efef57ac7fb11493b69689b90d039f08435",
+      "instruction_count": 22,
+      "direct_branch_targets_checked": 1,
+      "direct_calls": [
+        {
+          "site": "0x45fd11",
+          "target": "0x45def0"
+        },
+        {
+          "site": "0x45fd2f",
+          "target": "0x45def0"
+        }
+      ],
+      "last_instruction_RET": true,
+      "private_decode": {
+        "file": "entity-object-find.txt",
+        "bytes": 1309,
+        "sha256": "bc17f94f05f87cdba4aac4fdefdb2deff03ee97a562cf6612747eb70463f8ba5"
+      }
+    },
+    {
+      "role": "Value_stack_push",
+      "table_index": null,
+      "start": "0x468f50",
+      "end_exclusive": "0x46908c",
+      "bytes": 316,
+      "runtime_code_sha256": "148607af18c6c93e4d92757ca53551ec0822e8a1bd0fb16cc45a733af8f64c8e",
+      "instruction_count": 97,
+      "direct_branch_targets_checked": 8,
+      "direct_calls": [
+        {
+          "site": "0x468fa8",
+          "target": "0x45e430"
+        },
+        {
+          "site": "0x468fae",
+          "target": "0x45eb70"
+        },
+        {
+          "site": "0x468fb8",
+          "target": "0x45e920"
+        },
+        {
+          "site": "0x468fee",
+          "target": "0x45d450"
+        },
+        {
+          "site": "0x469030",
+          "target": "0x45b8d0"
+        },
+        {
+          "site": "0x469083",
+          "target": "0x42e660"
+        }
+      ],
+      "last_instruction_RET": true,
+      "private_decode": {
+        "file": "value-stack-full.txt",
+        "bytes": 3916,
+        "sha256": "23db0670f0027db93f53d15a400edc58da217a2fb9452ff37e8aa091a9fd9a7d"
+      }
+    },
+    {
+      "role": "notify_number",
+      "table_index": 88,
+      "start": "0x468640",
+      "end_exclusive": "0x4688a3",
+      "bytes": 611,
+      "runtime_code_sha256": "d5755c4e16d538d2962edc5b75be113a58ff877afff836a196e0c79a72c683fc",
+      "instruction_count": 185,
+      "direct_branch_targets_checked": 15,
+      "direct_calls": [
+        {
+          "site": "0x468699",
+          "target": "0x45e430"
+        },
+        {
+          "site": "0x46869f",
+          "target": "0x45eb70"
+        },
+        {
+          "site": "0x4686a9",
+          "target": "0x45e920"
+        },
+        {
+          "site": "0x4686df",
+          "target": "0x45d450"
+        },
+        {
+          "site": "0x468721",
+          "target": "0x45b8d0"
+        },
+        {
+          "site": "0x46876d",
+          "target": "0x45fd00"
+        },
+        {
+          "site": "0x468798",
+          "target": "0x467f50"
+        },
+        {
+          "site": "0x4687f3",
+          "target": "0x45e430"
+        },
+        {
+          "site": "0x4687f9",
+          "target": "0x45eb70"
+        },
+        {
+          "site": "0x468803",
+          "target": "0x45e920"
+        },
+        {
+          "site": "0x46883c",
+          "target": "0x45d450"
+        },
+        {
+          "site": "0x46887e",
+          "target": "0x45b8d0"
+        }
+      ],
+      "last_instruction_RET": true,
+      "private_decode": {
+        "file": "notify-full.txt",
+        "bytes": 7259,
+        "sha256": "1ffc601645e92cb29e367fce9cf21e17eb9ad02d5f6c4d0ce0998571c2d664c5"
+      }
+    }
+  ],
+  "switch_tables": [
+    {
+      "address": "0x4688a4",
+      "entries": 7,
+      "bytes_sha256": "6b73eeecf17d09ea0c7aa96e640541e506eb7f423f83b042261dbffb169ccdfd",
+      "targets_within_closed_function": true
+    },
+    {
+      "address": "0x4688c0",
+      "entries": 7,
+      "bytes_sha256": "acaae85fc0f8aaf1caef7b0104e506566a2af5225ca57dfc506e17ae6b7a557f",
+      "targets_within_closed_function": true
+    },
+    {
+      "address": "0x46908c",
+      "entries": 7,
+      "bytes_sha256": "53e7bacdc8fd5f298b8f204c79ad7d6465f3491e46194ad29a9797eedae96584",
+      "targets_within_closed_function": true
+    }
+  ],
+  "source_contract": {
+    "Value_bytes": 8,
+    "Value_object_reference_tag": 7,
+    "Value_integer_tag": 5,
+    "entity_object_uncached_metadata": "(class_number << 8) | 0x6d",
+    "entity_number_storage_bits": 16,
+    "entity_key_formula": "(entity_number - 0x800000) & 0xffffff",
+    "world2046_class0_key": "0x8007fe",
+    "factory_world_specific_branch_observed": false,
+    "entity_push_always_publishes_object_reference_tag7": true,
+    "VM_object_refcount_increment_observed": true,
+    "separate_native_Gentity_allocation_generation_not_in_this_Value": true,
+    "lookup_existing_object_or_allocate_VM_object": true,
+    "complete_cached_world_object_type_and_map_retirement_proved": false,
+    "logical_waittill_payload_argument_order_proved": false,
+    "notify_uses_current_top_and_count_times_8_base_then_releases_arguments": true
+  },
+  "newly_available_followup": {
+    "mechanism": "Real ENGINE GetFloat body (not decoded this iteration)",
+    "API_index": 4,
+    "address": "0x469e10",
+    "available_in_pinned_private_image": true,
+    "previous_material_availability_blocker_changed": true,
+    "numeric_coercion_or_original_FP_semantics_claim": false,
+    "priority_reason": "Resolve E0048 integer randomfloat graph frontier before optional world VM expansion"
+  },
+  "reused_prior_proof": [
+    {
+      "id": "E0040",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0038/original-boundary.md",
+      "purpose": "Existing command13/102-DWORD binder, not a new finding"
+    },
+    {
+      "id": "E0074",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0072/static-review.json",
+      "purpose": "Existing world-source2046 and bullet-trigger pushes; no new caller/backend decode"
+    }
+  ],
+  "runtime_outcome": {
+    "case": "one addressed original import/image capture; not full Training",
+    "requested_variant": "+set dedicated 1 +spmap training",
+    "actual_headless_claim": false,
+    "GUI_or_RDP_input_used": false,
+    "raw_report": {
+      "file": "report.json",
+      "bytes": 50682,
+      "sha256": "a0dd4ece96dcdd8b3c0df08f87321780098c00dc0e0fed660086994d22bf35a3"
+    },
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": false,
+      "wall_seconds": 71.30430179997347,
+      "user_cpu_seconds": 173.046875,
+      "kernel_cpu_seconds": 27.078125,
+      "cpu_seconds": 200.125,
+      "peak_working_set_bytes": 234127360,
+      "peak_pagefile_bytes": 261046272
+    },
+    "process_outcome": "natural_nonzero_exit",
+    "termination_reason": null,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "Steam_Mesa_inputs_unchanged": true,
+    "capture_before_natural_nonzero_exit": true,
+    "exit_reason_diagnosed": false,
+    "full_campaign_or_gameplay_acceptance": false,
+    "stdin_completion_stop_failed_closed": true,
+    "external_termination_performed": false
+  },
+  "port_build": {
+    "not_rebuilt": "No production dependency changed",
+    "reference_GAME": {
+      "bytes": 4026880,
+      "sha256": "4054c37e5bb71f1a9dd950fd4840a169c126c76f088b8464329cb44979008bbc"
+    },
+    "reference_evidence": "evidence/iteration-0077/validation-summary.json"
+  },
+  "limits": [
+    "Runtime table handoff observed; individual ENGINE helpers were not called through authored API oracles",
+    "Function bodies are static evidence from captured code, not dynamic world/notify semantic execution",
+    "No original code/data/image/resource payloads published; only hashes/addresses/manual contract",
+    "Original process exited1 after data capture and was reaped; no successful original functional test claim",
+    "Complete parent/child storage, map shutdown/retirement and waittill argument binding order still open",
+    "No new production code, compilation/component reruns, performance A/B or full Training acceptance"
+  ]
+}

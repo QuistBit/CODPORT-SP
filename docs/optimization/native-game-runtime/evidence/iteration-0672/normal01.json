@@ -1,0 +1,36 @@
+{
+  "base": "a00b3465f9dcedb377c1be44769faafba3cedfd8",
+  "base_game": {
+    "bytes": 4080128,
+    "sha256": "6a04823ad380c81f05eb6d3800ce28c103f646547e15b4e800a74b5f34a5095b"
+  },
+  "src_tree": "f2590505d7d86f5f2361e5ae9f2df4cf32ce04da",
+  "abi": [
+    77,
+    59
+  ],
+  "tests": {
+    "ABI": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device"
+  },
+  "inputs": {
+    "bytes": 31586,
+    "sha256": "b2d0591858e2e6cabbd66aa04f5262a3e9b623296ffb81c3a95d6b2bbd592614"
+  },
+  "compiled": "src/game/gsc_host/g_cod1_gsc_test.c",
+  "active": "e41dd9834c9efe0cbaf3bdb6cd37fefee535b6eaf27f7ccd038ac0db7bb95e3b",
+  "source": {
+    "bytes": 191031,
+    "sha256": "b603f14138facce840cfda850dc21803f0ba06cefd34a9c3030e5f59b8078680"
+  },
+  "retained": 59,
+  "objects": {
+    "bytes": 6621,
+    "sha256": "ed35711561ba1ee94855dc94ec9e61e8596d8f81faaf6746c5041ae2e6b9a935"
+  },
+  "result": {
+    "bytes": 4079616,
+    "sha256": "b51ee4bea39ce1c62995e6389e5593f0d4ac4d160bbc168bdc5429250b9f4711"
+  },
+  "warnings": 1,
+  "shared": "f64c4d4fb6342acd2faed67d02ab39b16cbf7199b872c309a235b27ea016a1d3"
+}

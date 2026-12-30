@@ -1,0 +1,2844 @@
+{
+  "schema": "actor-damage-frame-split-v1",
+  "summary": {
+    "damage-04-00": {
+      "baseline": {
+        "death": {
+          "high": [],
+          "sample_count": 8,
+          "median_else": 18.175449999999998,
+          "max_else": 24.346899999999994,
+          "max_frame": {
+            "frame": 118,
+            "t": 4100,
+            "wall_ms": 79.1364,
+            "cycles": 140326999,
+            "ticks": [
+              {
+                "t": 4100,
+                "ms": 54.789500000000004,
+                "cycles": 119826796
+              }
+            ],
+            "simulation_ms": 54.789500000000004,
+            "other_ms": 24.346899999999994,
+            "service_ms": 0.0,
+            "residual_cycles": 20500203
+          },
+          "matrix": 570,
+          "median_service": 0.0
+        },
+        "worst": {
+          "high": [],
+          "sample_count": 8,
+          "median_else": 18.70225,
+          "max_else": 65.3747,
+          "max_frame": {
+            "frame": 132,
+            "t": 4150,
+            "wall_ms": 79.4772,
+            "cycles": 142319021,
+            "ticks": [
+              {
+                "t": 4150,
+                "ms": 14.102500000000001,
+                "cycles": 30453056
+              }
+            ],
+            "simulation_ms": 14.102500000000001,
+            "other_ms": 65.3747,
+            "service_ms": 0.0,
+            "residual_cycles": 111865965
+          },
+          "matrix": 564,
+          "median_service": 0.0
+        }
+      },
+      "candidate": {
+        "death": {
+          "high": [],
+          "sample_count": 8,
+          "median_else": 17.264399999999995,
+          "max_else": 21.804100000000005,
+          "max_frame": {
+            "frame": 124,
+            "t": 4100,
+            "wall_ms": 73.3548,
+            "cycles": 127965804,
+            "ticks": [
+              {
+                "t": 4100,
+                "ms": 51.5507,
+                "cycles": 112339424
+              }
+            ],
+            "simulation_ms": 51.5507,
+            "other_ms": 21.804100000000005,
+            "service_ms": 0.0,
+            "residual_cycles": 15626380
+          },
+          "matrix": 566,
+          "median_service": 0.0
+        },
+        "worst": {
+          "high": [],
+          "sample_count": 8,
+          "median_else": 17.264399999999995,
+          "max_else": 21.804100000000005,
+          "max_frame": {
+            "frame": 124,
+            "t": 4100,
+            "wall_ms": 73.3548,
+            "cycles": 127965804,
+            "ticks": [
+              {
+                "t": 4100,
+                "ms": 51.5507,
+                "cycles": 112339424
+              }
+            ],
+            "simulation_ms": 51.5507,
+            "other_ms": 21.804100000000005,
+            "service_ms": 0.0,
+            "residual_cycles": 15626380
+          },
+          "matrix": 566,
+          "median_service": 0.0
+        }
+      }
+    },
+    "damage-16-00": {
+      "baseline": {
+        "death": {
+          "high": [],
+          "sample_count": 8,
+          "median_else": 31.5773,
+          "max_else": 42.609399999999994,
+          "max_frame": {
+            "frame": 73,
+            "t": 4150,
+            "wall_ms": 254.4822,
+            "cycles": 520594522,
+            "ticks": [
+              {
+                "t": 4100,
+                "ms": 205.6085,
+                "cycles": 447929190
+              },
+              {
+                "t": 4150,
+                "ms": 15.4246,
+                "cycles": 33717361
+              }
+            ],
+            "simulation_ms": 221.03310000000002,
+            "other_ms": 33.44910000000001,
+            "service_ms": 0.0,
+            "residual_cycles": 38947971
+          },
+          "matrix": 570,
+          "median_service": 0.0
+        },
+        "worst": {
+          "high": [
+            563,
+            564,
+            570,
+            574
+          ],
+          "sample_count": 8,
+          "median_else": 117.04705,
+          "max_else": 244.31080000000003,
+          "max_frame": {
+            "frame": 74,
+            "t": 4350,
+            "wall_ms": 303.2459,
+            "cycles": 625953627,
+            "ticks": [
+              {
+                "t": 4200,
+                "ms": 15.311200000000001,
+                "cycles": 33330029
+              },
+              {
+                "t": 4250,
+                "ms": 10.7247,
+                "cycles": 23503066
+              },
+              {
+                "t": 4300,
+                "ms": 9.087,
+                "cycles": 19800463
+              },
+              {
+                "t": 4350,
+                "ms": 23.8122,
+                "cycles": 51782628
+              }
+            ],
+            "simulation_ms": 58.9351,
+            "other_ms": 244.31080000000003,
+            "service_ms": 0.0,
+            "residual_cycles": 497537441
+          },
+          "matrix": 570,
+          "median_service": 0.0,
+          "min_high_cycles": 376285446,
+          "max_high_cycles": 497537441
+        }
+      },
+      "candidate": {
+        "death": {
+          "high": [],
+          "sample_count": 8,
+          "median_else": 41.8422,
+          "max_else": 94.07889999999999,
+          "max_frame": {
+            "frame": 81,
+            "t": 4100,
+            "wall_ms": 291.7715,
+            "cycles": 591817517,
+            "ticks": [
+              {
+                "t": 4100,
+                "ms": 203.5555,
+                "cycles": 428030294
+              }
+            ],
+            "simulation_ms": 203.5555,
+            "other_ms": 88.21600000000001,
+            "service_ms": 0.0,
+            "residual_cycles": 163787223
+          },
+          "matrix": 566,
+          "median_service": 0.0
+        },
+        "worst": {
+          "high": [],
+          "sample_count": 8,
+          "median_else": 41.8422,
+          "max_else": 94.07889999999999,
+          "max_frame": {
+            "frame": 81,
+            "t": 4100,
+            "wall_ms": 291.7715,
+            "cycles": 591817517,
+            "ticks": [
+              {
+                "t": 4100,
+                "ms": 203.5555,
+                "cycles": 428030294
+              }
+            ],
+            "simulation_ms": 203.5555,
+            "other_ms": 88.21600000000001,
+            "service_ms": 0.0,
+            "residual_cycles": 163787223
+          },
+          "matrix": 566,
+          "median_service": 0.0
+        }
+      }
+    },
+    "damage-32-00": {
+      "baseline": {
+        "death": {
+          "high": [
+            563,
+            567,
+            573
+          ],
+          "sample_count": 8,
+          "median_else": 46.104750000000024,
+          "max_else": 386.93140000000005,
+          "max_frame": {
+            "frame": 54,
+            "t": 4200,
+            "wall_ms": 824.6723000000001,
+            "cycles": 1743116933,
+            "ticks": [
+              {
+                "t": 4100,
+                "ms": 390.6578,
+                "cycles": 851234899
+              },
+              {
+                "t": 4150,
+                "ms": 26.6391,
+                "cycles": 57665537
+              },
+              {
+                "t": 4200,
+                "ms": 20.444,
+                "cycles": 43261127
+              }
+            ],
+            "simulation_ms": 437.7409,
+            "other_ms": 386.93140000000005,
+            "service_ms": 0.0,
+            "residual_cycles": 790955370
+          },
+          "matrix": 567,
+          "median_service": 0.0,
+          "min_high_cycles": 710340630,
+          "max_high_cycles": 790955370
+        },
+        "worst": {
+          "high": [
+            563,
+            567,
+            573
+          ],
+          "sample_count": 8,
+          "median_else": 46.104750000000024,
+          "max_else": 386.93140000000005,
+          "max_frame": {
+            "frame": 54,
+            "t": 4200,
+            "wall_ms": 824.6723000000001,
+            "cycles": 1743116933,
+            "ticks": [
+              {
+                "t": 4100,
+                "ms": 390.6578,
+                "cycles": 851234899
+              },
+              {
+                "t": 4150,
+                "ms": 26.6391,
+                "cycles": 57665537
+              },
+              {
+                "t": 4200,
+                "ms": 20.444,
+                "cycles": 43261127
+              }
+            ],
+            "simulation_ms": 437.7409,
+            "other_ms": 386.93140000000005,
+            "service_ms": 0.0,
+            "residual_cycles": 790955370
+          },
+          "matrix": 567,
+          "median_service": 0.0,
+          "min_high_cycles": 710340630,
+          "max_high_cycles": 790955370
+        }
+      },
+      "candidate": {
+        "death": {
+          "high": [
+            566,
+            575
+          ],
+          "sample_count": 8,
+          "median_else": 47.22195000000001,
+          "max_else": 149.7597,
+          "max_frame": {
+            "frame": 46,
+            "t": 4100,
+            "wall_ms": 573.9977,
+            "cycles": 1201322885,
+            "ticks": [
+              {
+                "t": 4050,
+                "ms": 154.33079999999998,
+                "cycles": 333971461
+              },
+              {
+                "t": 4100,
+                "ms": 382.019,
+                "cycles": 824551012
+              }
+            ],
+            "simulation_ms": 536.3498000000001,
+            "other_ms": 37.64789999999991,
+            "service_ms": 0.0,
+            "residual_cycles": 42800412
+          },
+          "matrix": 568,
+          "median_service": 0.0,
+          "min_high_cycles": 249072792,
+          "max_high_cycles": 283639958
+        },
+        "worst": {
+          "high": [
+            566,
+            575
+          ],
+          "sample_count": 8,
+          "median_else": 47.22195000000001,
+          "max_else": 149.7597,
+          "max_frame": {
+            "frame": 46,
+            "t": 4100,
+            "wall_ms": 573.9977,
+            "cycles": 1201322885,
+            "ticks": [
+              {
+                "t": 4050,
+                "ms": 154.33079999999998,
+                "cycles": 333971461
+              },
+              {
+                "t": 4100,
+                "ms": 382.019,
+                "cycles": 824551012
+              }
+            ],
+            "simulation_ms": 536.3498000000001,
+            "other_ms": 37.64789999999991,
+            "service_ms": 0.0,
+            "residual_cycles": 42800412
+          },
+          "matrix": 568,
+          "median_service": 0.0,
+          "min_high_cycles": 249072792,
+          "max_high_cycles": 283639958
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "matrix": 560,
+      "trial": "damage-04-00",
+      "side": "baseline",
+      "source_sha256": "82282dc51c3a1793168b724563209fecb1de36315c242332d59dbf18ac357412",
+      "death": {
+        "frame": 123,
+        "t": 4100,
+        "wall_ms": 68.6129,
+        "cycles": 126663422,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 50.8928,
+            "cycles": 110605107
+          }
+        ],
+        "simulation_ms": 50.8928,
+        "other_ms": 17.72009999999999,
+        "service_ms": 0.0,
+        "residual_cycles": 16058315
+      },
+      "worst": {
+        "frame": 123,
+        "t": 4100,
+        "wall_ms": 68.6129,
+        "cycles": 126663422,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 50.8928,
+            "cycles": 110605107
+          }
+        ],
+        "simulation_ms": 50.8928,
+        "other_ms": 17.72009999999999,
+        "service_ms": 0.0,
+        "residual_cycles": 16058315
+      }
+    },
+    {
+      "matrix": 560,
+      "trial": "damage-16-00",
+      "side": "baseline",
+      "source_sha256": "496dd0942c3010d9cea95f549a90dc4b432c8fa575a7785ebd30fed49bb6d2a0",
+      "death": {
+        "frame": 82,
+        "t": 4150,
+        "wall_ms": 211.19420000000002,
+        "cycles": 430169742,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 171.1129,
+            "cycles": 372751366
+          },
+          {
+            "t": 4150,
+            "ms": 11.2985,
+            "cycles": 24786113
+          }
+        ],
+        "simulation_ms": 182.4114,
+        "other_ms": 28.78280000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 32632263
+      },
+      "worst": {
+        "frame": 82,
+        "t": 4150,
+        "wall_ms": 211.19420000000002,
+        "cycles": 430169742,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 171.1129,
+            "cycles": 372751366
+          },
+          {
+            "t": 4150,
+            "ms": 11.2985,
+            "cycles": 24786113
+          }
+        ],
+        "simulation_ms": 182.4114,
+        "other_ms": 28.78280000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 32632263
+      }
+    },
+    {
+      "matrix": 560,
+      "trial": "damage-32-00",
+      "side": "baseline",
+      "source_sha256": "5f3d1930089b7e7d194ceb79baba687e7051ec8d580c8e489c2b5bb2aa69e6cb",
+      "death": {
+        "frame": 58,
+        "t": 4200,
+        "wall_ms": 428.6486,
+        "cycles": 891049601,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 344.0113,
+            "cycles": 746642984
+          },
+          {
+            "t": 4150,
+            "ms": 22.534200000000002,
+            "cycles": 49276514
+          },
+          {
+            "t": 4200,
+            "ms": 16.922700000000003,
+            "cycles": 37074816
+          }
+        ],
+        "simulation_ms": 383.4682,
+        "other_ms": 45.18039999999996,
+        "service_ms": 0.0,
+        "residual_cycles": 58055287
+      },
+      "worst": {
+        "frame": 58,
+        "t": 4200,
+        "wall_ms": 428.6486,
+        "cycles": 891049601,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 344.0113,
+            "cycles": 746642984
+          },
+          {
+            "t": 4150,
+            "ms": 22.534200000000002,
+            "cycles": 49276514
+          },
+          {
+            "t": 4200,
+            "ms": 16.922700000000003,
+            "cycles": 37074816
+          }
+        ],
+        "simulation_ms": 383.4682,
+        "other_ms": 45.18039999999996,
+        "service_ms": 0.0,
+        "residual_cycles": 58055287
+      }
+    },
+    {
+      "matrix": 563,
+      "trial": "damage-04-00",
+      "side": "baseline",
+      "source_sha256": "f9ffeabc1778da7f485c8d8b9a07c2340a558e52b550d16d5648d8899824e086",
+      "death": {
+        "frame": 121,
+        "t": 4100,
+        "wall_ms": 60.6771,
+        "cycles": 108834103,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 42.5791,
+            "cycles": 92512371
+          }
+        ],
+        "simulation_ms": 42.5791,
+        "other_ms": 18.098,
+        "service_ms": 0.0,
+        "residual_cycles": 16321732
+      },
+      "worst": {
+        "frame": 121,
+        "t": 4100,
+        "wall_ms": 60.6771,
+        "cycles": 108834103,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 42.5791,
+            "cycles": 92512371
+          }
+        ],
+        "simulation_ms": 42.5791,
+        "other_ms": 18.098,
+        "service_ms": 0.0,
+        "residual_cycles": 16321732
+      }
+    },
+    {
+      "matrix": 563,
+      "trial": "damage-16-00",
+      "side": "baseline",
+      "source_sha256": "9f12637591192348652b1d7f60f77907ad5d1f976e53c4039739996785c28b5b",
+      "death": {
+        "frame": 77,
+        "t": 4150,
+        "wall_ms": 228.8134,
+        "cycles": 462646022,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 181.81470000000002,
+            "cycles": 389590057
+          },
+          {
+            "t": 4150,
+            "ms": 16.204700000000003,
+            "cycles": 34588250
+          }
+        ],
+        "simulation_ms": 198.0194,
+        "other_ms": 30.794,
+        "service_ms": 0.0,
+        "residual_cycles": 38467715
+      },
+      "worst": {
+        "frame": 78,
+        "t": 4350,
+        "wall_ms": 230.5552,
+        "cycles": 463162312,
+        "ticks": [
+          {
+            "t": 4200,
+            "ms": 11.0784,
+            "cycles": 23627417
+          },
+          {
+            "t": 4250,
+            "ms": 8.8224,
+            "cycles": 19178050
+          },
+          {
+            "t": 4300,
+            "ms": 9.1171,
+            "cycles": 19808152
+          },
+          {
+            "t": 4350,
+            "ms": 10.0526,
+            "cycles": 21884536
+          }
+        ],
+        "simulation_ms": 39.0705,
+        "other_ms": 191.4847,
+        "service_ms": 0.0,
+        "residual_cycles": 378664157
+      }
+    },
+    {
+      "matrix": 563,
+      "trial": "damage-32-00",
+      "side": "baseline",
+      "source_sha256": "59bc0cf84e0c00b1cd90611d37579e80915be7b9cbf8786b799c1a4f80d21295",
+      "death": {
+        "frame": 51,
+        "t": 4200,
+        "wall_ms": 767.1159,
+        "cycles": 1611338046,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 351.6132,
+            "cycles": 759978563
+          },
+          {
+            "t": 4150,
+            "ms": 30.199900000000003,
+            "cycles": 65701724
+          },
+          {
+            "t": 4200,
+            "ms": 25.9268,
+            "cycles": 56010537
+          }
+        ],
+        "simulation_ms": 407.73990000000003,
+        "other_ms": 359.37600000000003,
+        "service_ms": 0.0,
+        "residual_cycles": 729647222
+      },
+      "worst": {
+        "frame": 51,
+        "t": 4200,
+        "wall_ms": 767.1159,
+        "cycles": 1611338046,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 351.6132,
+            "cycles": 759978563
+          },
+          {
+            "t": 4150,
+            "ms": 30.199900000000003,
+            "cycles": 65701724
+          },
+          {
+            "t": 4200,
+            "ms": 25.9268,
+            "cycles": 56010537
+          }
+        ],
+        "simulation_ms": 407.73990000000003,
+        "other_ms": 359.37600000000003,
+        "service_ms": 0.0,
+        "residual_cycles": 729647222
+      }
+    },
+    {
+      "matrix": 564,
+      "trial": "damage-04-00",
+      "side": "baseline",
+      "source_sha256": "4068674cec7b69afa4a05af397395fb219d58a33ccf97ded2688bb44c9ebb8e0",
+      "death": {
+        "frame": 131,
+        "t": 4100,
+        "wall_ms": 55.630900000000004,
+        "cycles": 99393820,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 38.2856,
+            "cycles": 83753597
+          }
+        ],
+        "simulation_ms": 38.2856,
+        "other_ms": 17.3453,
+        "service_ms": 0.0,
+        "residual_cycles": 15640223
+      },
+      "worst": {
+        "frame": 132,
+        "t": 4150,
+        "wall_ms": 79.4772,
+        "cycles": 142319021,
+        "ticks": [
+          {
+            "t": 4150,
+            "ms": 14.102500000000001,
+            "cycles": 30453056
+          }
+        ],
+        "simulation_ms": 14.102500000000001,
+        "other_ms": 65.3747,
+        "service_ms": 0.0,
+        "residual_cycles": 111865965
+      }
+    },
+    {
+      "matrix": 564,
+      "trial": "damage-16-00",
+      "side": "baseline",
+      "source_sha256": "f191240bfff1d86c3db36ab924c30f9ea316e70fd357ed68555ee5b2124178cb",
+      "death": {
+        "frame": 84,
+        "t": 4150,
+        "wall_ms": 206.97,
+        "cycles": 413617998,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 163.5687,
+            "cycles": 354903832
+          },
+          {
+            "t": 4150,
+            "ms": 13.3007,
+            "cycles": 29003255
+          }
+        ],
+        "simulation_ms": 176.86939999999998,
+        "other_ms": 30.100600000000007,
+        "service_ms": 0.0,
+        "residual_cycles": 29710911
+      },
+      "worst": {
+        "frame": 85,
+        "t": 4350,
+        "wall_ms": 232.913,
+        "cycles": 463570061,
+        "ticks": [
+          {
+            "t": 4200,
+            "ms": 8.6385,
+            "cycles": 18946707
+          },
+          {
+            "t": 4250,
+            "ms": 11.7285,
+            "cycles": 22756088
+          },
+          {
+            "t": 4300,
+            "ms": 12.4138,
+            "cycles": 27163709
+          },
+          {
+            "t": 4350,
+            "ms": 8.3919,
+            "cycles": 18418111
+          }
+        ],
+        "simulation_ms": 41.1727,
+        "other_ms": 191.7403,
+        "service_ms": 0.0,
+        "residual_cycles": 376285446
+      }
+    },
+    {
+      "matrix": 564,
+      "trial": "damage-32-00",
+      "side": "baseline",
+      "source_sha256": "f0605e4adc86a25670eb0deb192702c700e406b284f582dead63ab61fd32e518",
+      "death": {
+        "frame": 45,
+        "t": 4250,
+        "wall_ms": 442.6879,
+        "cycles": 938590269,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 356.8494,
+            "cycles": 777886078
+          },
+          {
+            "t": 4150,
+            "ms": 18.107200000000002,
+            "cycles": 39345419
+          },
+          {
+            "t": 4200,
+            "ms": 13.744299999999999,
+            "cycles": 30144378
+          },
+          {
+            "t": 4250,
+            "ms": 16.377,
+            "cycles": 35930399
+          }
+        ],
+        "simulation_ms": 405.07790000000006,
+        "other_ms": 37.61,
+        "service_ms": 0.0,
+        "residual_cycles": 55283995
+      },
+      "worst": {
+        "frame": 45,
+        "t": 4250,
+        "wall_ms": 442.6879,
+        "cycles": 938590269,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 356.8494,
+            "cycles": 777886078
+          },
+          {
+            "t": 4150,
+            "ms": 18.107200000000002,
+            "cycles": 39345419
+          },
+          {
+            "t": 4200,
+            "ms": 13.744299999999999,
+            "cycles": 30144378
+          },
+          {
+            "t": 4250,
+            "ms": 16.377,
+            "cycles": 35930399
+          }
+        ],
+        "simulation_ms": 405.07790000000006,
+        "other_ms": 37.61,
+        "service_ms": 0.0,
+        "residual_cycles": 55283995
+      }
+    },
+    {
+      "matrix": 567,
+      "trial": "damage-04-00",
+      "side": "baseline",
+      "source_sha256": "e6c3b2b01852282a52bab2b9c26fdf190ce0398fd56ff4aa1554ef2b05f2636c",
+      "death": {
+        "frame": 116,
+        "t": 4100,
+        "wall_ms": 66.9587,
+        "cycles": 119383666,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 47.8071,
+            "cycles": 104788552
+          }
+        ],
+        "simulation_ms": 47.8071,
+        "other_ms": 19.1516,
+        "service_ms": 0.0,
+        "residual_cycles": 14595114
+      },
+      "worst": {
+        "frame": 116,
+        "t": 4100,
+        "wall_ms": 66.9587,
+        "cycles": 119383666,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 47.8071,
+            "cycles": 104788552
+          }
+        ],
+        "simulation_ms": 47.8071,
+        "other_ms": 19.1516,
+        "service_ms": 0.0,
+        "residual_cycles": 14595114
+      }
+    },
+    {
+      "matrix": 567,
+      "trial": "damage-16-00",
+      "side": "baseline",
+      "source_sha256": "56974e02b372ce95e9db8f57966b81b3af50b8bcb61471ae7acccf367e73c382",
+      "death": {
+        "frame": 83,
+        "t": 4150,
+        "wall_ms": 213.9059,
+        "cycles": 405722626,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 161.8547,
+            "cycles": 347442589
+          },
+          {
+            "t": 4150,
+            "ms": 9.441799999999999,
+            "cycles": 20738580
+          }
+        ],
+        "simulation_ms": 171.2965,
+        "other_ms": 42.609399999999994,
+        "service_ms": 0.0,
+        "residual_cycles": 37541457
+      },
+      "worst": {
+        "frame": 83,
+        "t": 4150,
+        "wall_ms": 213.9059,
+        "cycles": 405722626,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 161.8547,
+            "cycles": 347442589
+          },
+          {
+            "t": 4150,
+            "ms": 9.441799999999999,
+            "cycles": 20738580
+          }
+        ],
+        "simulation_ms": 171.2965,
+        "other_ms": 42.609399999999994,
+        "service_ms": 0.0,
+        "residual_cycles": 37541457
+      }
+    },
+    {
+      "matrix": 567,
+      "trial": "damage-32-00",
+      "side": "baseline",
+      "source_sha256": "a682cd09e754621d016a83dad794b733b5928ccebc01123db2aeefedccbc13bb",
+      "death": {
+        "frame": 54,
+        "t": 4200,
+        "wall_ms": 824.6723000000001,
+        "cycles": 1743116933,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 390.6578,
+            "cycles": 851234899
+          },
+          {
+            "t": 4150,
+            "ms": 26.6391,
+            "cycles": 57665537
+          },
+          {
+            "t": 4200,
+            "ms": 20.444,
+            "cycles": 43261127
+          }
+        ],
+        "simulation_ms": 437.7409,
+        "other_ms": 386.93140000000005,
+        "service_ms": 0.0,
+        "residual_cycles": 790955370
+      },
+      "worst": {
+        "frame": 54,
+        "t": 4200,
+        "wall_ms": 824.6723000000001,
+        "cycles": 1743116933,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 390.6578,
+            "cycles": 851234899
+          },
+          {
+            "t": 4150,
+            "ms": 26.6391,
+            "cycles": 57665537
+          },
+          {
+            "t": 4200,
+            "ms": 20.444,
+            "cycles": 43261127
+          }
+        ],
+        "simulation_ms": 437.7409,
+        "other_ms": 386.93140000000005,
+        "service_ms": 0.0,
+        "residual_cycles": 790955370
+      }
+    },
+    {
+      "matrix": 569,
+      "trial": "damage-04-00",
+      "side": "baseline",
+      "source_sha256": "921e51bedc36a5480e7c84fa9856e7b41c879f183fd1788a46baab4781400af8",
+      "death": {
+        "frame": 128,
+        "t": 4100,
+        "wall_ms": 54.3633,
+        "cycles": 102475114,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 39.0482,
+            "cycles": 85590070
+          }
+        ],
+        "simulation_ms": 39.0482,
+        "other_ms": 15.315100000000006,
+        "service_ms": 0.0,
+        "residual_cycles": 16885044
+      },
+      "worst": {
+        "frame": 128,
+        "t": 4100,
+        "wall_ms": 54.3633,
+        "cycles": 102475114,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 39.0482,
+            "cycles": 85590070
+          }
+        ],
+        "simulation_ms": 39.0482,
+        "other_ms": 15.315100000000006,
+        "service_ms": 0.0,
+        "residual_cycles": 16885044
+      }
+    },
+    {
+      "matrix": 569,
+      "trial": "damage-16-00",
+      "side": "baseline",
+      "source_sha256": "bddf218fec22fa583aae108e80c3623da693ef679c01234f2b504e3b48575938",
+      "death": {
+        "frame": 78,
+        "t": 4150,
+        "wall_ms": 211.16729999999998,
+        "cycles": 429625115,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 175.5728,
+            "cycles": 375233985
+          },
+          {
+            "t": 4150,
+            "ms": 10.884200000000002,
+            "cycles": 23823829
+          }
+        ],
+        "simulation_ms": 186.457,
+        "other_ms": 24.71029999999999,
+        "service_ms": 0.0,
+        "residual_cycles": 30567301
+      },
+      "worst": {
+        "frame": 78,
+        "t": 4150,
+        "wall_ms": 211.16729999999998,
+        "cycles": 429625115,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 175.5728,
+            "cycles": 375233985
+          },
+          {
+            "t": 4150,
+            "ms": 10.884200000000002,
+            "cycles": 23823829
+          }
+        ],
+        "simulation_ms": 186.457,
+        "other_ms": 24.71029999999999,
+        "service_ms": 0.0,
+        "residual_cycles": 30567301
+      }
+    },
+    {
+      "matrix": 569,
+      "trial": "damage-32-00",
+      "side": "baseline",
+      "source_sha256": "44767f043deeeeffc9921b2db527021d72cc1f7f6551c4e3ce53ed6f161b4692",
+      "death": {
+        "frame": 43,
+        "t": 4250,
+        "wall_ms": 536.5418000000001,
+        "cycles": 1112582764,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 417.67379999999997,
+            "cycles": 903604340
+          },
+          {
+            "t": 4150,
+            "ms": 25.2743,
+            "cycles": 53666113
+          },
+          {
+            "t": 4200,
+            "ms": 25.0224,
+            "cycles": 42585112
+          },
+          {
+            "t": 4250,
+            "ms": 23.037,
+            "cycles": 49029575
+          }
+        ],
+        "simulation_ms": 491.0075,
+        "other_ms": 45.534300000000044,
+        "service_ms": 0.0,
+        "residual_cycles": 63697624
+      },
+      "worst": {
+        "frame": 43,
+        "t": 4250,
+        "wall_ms": 536.5418000000001,
+        "cycles": 1112582764,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 417.67379999999997,
+            "cycles": 903604340
+          },
+          {
+            "t": 4150,
+            "ms": 25.2743,
+            "cycles": 53666113
+          },
+          {
+            "t": 4200,
+            "ms": 25.0224,
+            "cycles": 42585112
+          },
+          {
+            "t": 4250,
+            "ms": 23.037,
+            "cycles": 49029575
+          }
+        ],
+        "simulation_ms": 491.0075,
+        "other_ms": 45.534300000000044,
+        "service_ms": 0.0,
+        "residual_cycles": 63697624
+      }
+    },
+    {
+      "matrix": 570,
+      "trial": "damage-04-00",
+      "side": "baseline",
+      "source_sha256": "36dd1261d82ae818f46ac28f6d16fca46ba9e26591e7069f9b0fb70a472213e0",
+      "death": {
+        "frame": 118,
+        "t": 4100,
+        "wall_ms": 79.1364,
+        "cycles": 140326999,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 54.789500000000004,
+            "cycles": 119826796
+          }
+        ],
+        "simulation_ms": 54.789500000000004,
+        "other_ms": 24.346899999999994,
+        "service_ms": 0.0,
+        "residual_cycles": 20500203
+      },
+      "worst": {
+        "frame": 118,
+        "t": 4100,
+        "wall_ms": 79.1364,
+        "cycles": 140326999,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 54.789500000000004,
+            "cycles": 119826796
+          }
+        ],
+        "simulation_ms": 54.789500000000004,
+        "other_ms": 24.346899999999994,
+        "service_ms": 0.0,
+        "residual_cycles": 20500203
+      }
+    },
+    {
+      "matrix": 570,
+      "trial": "damage-16-00",
+      "side": "baseline",
+      "source_sha256": "e5f952c44dfa2d71c55886be123d0a6bd58ebe0323aec7bb1f9fee386a902786",
+      "death": {
+        "frame": 73,
+        "t": 4150,
+        "wall_ms": 254.4822,
+        "cycles": 520594522,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 205.6085,
+            "cycles": 447929190
+          },
+          {
+            "t": 4150,
+            "ms": 15.4246,
+            "cycles": 33717361
+          }
+        ],
+        "simulation_ms": 221.03310000000002,
+        "other_ms": 33.44910000000001,
+        "service_ms": 0.0,
+        "residual_cycles": 38947971
+      },
+      "worst": {
+        "frame": 74,
+        "t": 4350,
+        "wall_ms": 303.2459,
+        "cycles": 625953627,
+        "ticks": [
+          {
+            "t": 4200,
+            "ms": 15.311200000000001,
+            "cycles": 33330029
+          },
+          {
+            "t": 4250,
+            "ms": 10.7247,
+            "cycles": 23503066
+          },
+          {
+            "t": 4300,
+            "ms": 9.087,
+            "cycles": 19800463
+          },
+          {
+            "t": 4350,
+            "ms": 23.8122,
+            "cycles": 51782628
+          }
+        ],
+        "simulation_ms": 58.9351,
+        "other_ms": 244.31080000000003,
+        "service_ms": 0.0,
+        "residual_cycles": 497537441
+      }
+    },
+    {
+      "matrix": 570,
+      "trial": "damage-32-00",
+      "side": "baseline",
+      "source_sha256": "dd59500c536c49844df21f41188c4d10b87e06cc45724b8492bd460eeb2ebb5a",
+      "death": {
+        "frame": 45,
+        "t": 4250,
+        "wall_ms": 507.1392,
+        "cycles": 1052196022,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 384.7805,
+            "cycles": 830837504
+          },
+          {
+            "t": 4150,
+            "ms": 32.9797,
+            "cycles": 71757095
+          },
+          {
+            "t": 4200,
+            "ms": 20.6112,
+            "cycles": 42336413
+          },
+          {
+            "t": 4250,
+            "ms": 22.092599999999997,
+            "cycles": 48135392
+          }
+        ],
+        "simulation_ms": 460.464,
+        "other_ms": 46.67520000000001,
+        "service_ms": 0.0,
+        "residual_cycles": 59129618
+      },
+      "worst": {
+        "frame": 45,
+        "t": 4250,
+        "wall_ms": 507.1392,
+        "cycles": 1052196022,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 384.7805,
+            "cycles": 830837504
+          },
+          {
+            "t": 4150,
+            "ms": 32.9797,
+            "cycles": 71757095
+          },
+          {
+            "t": 4200,
+            "ms": 20.6112,
+            "cycles": 42336413
+          },
+          {
+            "t": 4250,
+            "ms": 22.092599999999997,
+            "cycles": 48135392
+          }
+        ],
+        "simulation_ms": 460.464,
+        "other_ms": 46.67520000000001,
+        "service_ms": 0.0,
+        "residual_cycles": 59129618
+      }
+    },
+    {
+      "matrix": 573,
+      "trial": "damage-04-00",
+      "side": "baseline",
+      "source_sha256": "0e167cb9297e37f0d0a682eb8ad1958621d13f460a9151e71d37d6fcc83fb6db",
+      "death": {
+        "frame": 124,
+        "t": 4100,
+        "wall_ms": 59.642300000000006,
+        "cycles": 107354646,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 39.9722,
+            "cycles": 87534410
+          }
+        ],
+        "simulation_ms": 39.9722,
+        "other_ms": 19.670100000000005,
+        "service_ms": 0.0,
+        "residual_cycles": 19820236
+      },
+      "worst": {
+        "frame": 125,
+        "t": 4150,
+        "wall_ms": 62.137699999999995,
+        "cycles": 112914599,
+        "ticks": [
+          {
+            "t": 4150,
+            "ms": 3.9010000000000002,
+            "cycles": 8528314
+          }
+        ],
+        "simulation_ms": 3.9010000000000002,
+        "other_ms": 58.2367,
+        "service_ms": 0.0,
+        "residual_cycles": 104386285
+      }
+    },
+    {
+      "matrix": 573,
+      "trial": "damage-16-00",
+      "side": "baseline",
+      "source_sha256": "02a725833042db95bbfb936b07a4b9bf2d2568947ec75f7f5dee327749cefa40",
+      "death": {
+        "frame": 84,
+        "t": 4150,
+        "wall_ms": 243.7572,
+        "cycles": 487202549,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 188.23510000000002,
+            "cycles": 409271882
+          },
+          {
+            "t": 4150,
+            "ms": 16.05,
+            "cycles": 34166647
+          }
+        ],
+        "simulation_ms": 204.2851,
+        "other_ms": 39.472100000000005,
+        "service_ms": 0.0,
+        "residual_cycles": 43764020
+      },
+      "worst": {
+        "frame": 84,
+        "t": 4150,
+        "wall_ms": 243.7572,
+        "cycles": 487202549,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 188.23510000000002,
+            "cycles": 409271882
+          },
+          {
+            "t": 4150,
+            "ms": 16.05,
+            "cycles": 34166647
+          }
+        ],
+        "simulation_ms": 204.2851,
+        "other_ms": 39.472100000000005,
+        "service_ms": 0.0,
+        "residual_cycles": 43764020
+      }
+    },
+    {
+      "matrix": 573,
+      "trial": "damage-32-00",
+      "side": "baseline",
+      "source_sha256": "1b6a6eabb08c5b8637ad43c47d731a2f7605d5104162f26811c36d3c036bab1d",
+      "death": {
+        "frame": 55,
+        "t": 4200,
+        "wall_ms": 756.5948000000001,
+        "cycles": 1575390703,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 365.2892,
+            "cycles": 785120357
+          },
+          {
+            "t": 4150,
+            "ms": 19.4408,
+            "cycles": 42509315
+          },
+          {
+            "t": 4200,
+            "ms": 17.229,
+            "cycles": 37420401
+          }
+        ],
+        "simulation_ms": 401.959,
+        "other_ms": 354.6358000000001,
+        "service_ms": 0.0,
+        "residual_cycles": 710340630
+      },
+      "worst": {
+        "frame": 55,
+        "t": 4200,
+        "wall_ms": 756.5948000000001,
+        "cycles": 1575390703,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 365.2892,
+            "cycles": 785120357
+          },
+          {
+            "t": 4150,
+            "ms": 19.4408,
+            "cycles": 42509315
+          },
+          {
+            "t": 4200,
+            "ms": 17.229,
+            "cycles": 37420401
+          }
+        ],
+        "simulation_ms": 401.959,
+        "other_ms": 354.6358000000001,
+        "service_ms": 0.0,
+        "residual_cycles": 710340630
+      }
+    },
+    {
+      "matrix": 574,
+      "trial": "damage-04-00",
+      "side": "baseline",
+      "source_sha256": "63b9b01da8ae7503510ea0e6ce0aa21bd35fb8da1f5e53937cf1baf475508d7f",
+      "death": {
+        "frame": 129,
+        "t": 4100,
+        "wall_ms": 64.785,
+        "cycles": 117148217,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 46.5321,
+            "cycles": 99498839
+          }
+        ],
+        "simulation_ms": 46.5321,
+        "other_ms": 18.2529,
+        "service_ms": 0.0,
+        "residual_cycles": 17649378
+      },
+      "worst": {
+        "frame": 129,
+        "t": 4100,
+        "wall_ms": 64.785,
+        "cycles": 117148217,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 46.5321,
+            "cycles": 99498839
+          }
+        ],
+        "simulation_ms": 46.5321,
+        "other_ms": 18.2529,
+        "service_ms": 0.0,
+        "residual_cycles": 17649378
+      }
+    },
+    {
+      "matrix": 574,
+      "trial": "damage-16-00",
+      "side": "baseline",
+      "source_sha256": "3664ae3fef297ef567bb62bd09ba16cf4be29f9932a793392e1713ee78db0666",
+      "death": {
+        "frame": 74,
+        "t": 4150,
+        "wall_ms": 242.4147,
+        "cycles": 484667641,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 195.0625,
+            "cycles": 419989494
+          },
+          {
+            "t": 4150,
+            "ms": 14.9916,
+            "cycles": 29976090
+          }
+        ],
+        "simulation_ms": 210.0541,
+        "other_ms": 32.360600000000005,
+        "service_ms": 0.0,
+        "residual_cycles": 34702057
+      },
+      "worst": {
+        "frame": 75,
+        "t": 4350,
+        "wall_ms": 251.3063,
+        "cycles": 509856706,
+        "ticks": [
+          {
+            "t": 4200,
+            "ms": 12.212100000000001,
+            "cycles": 26523721
+          },
+          {
+            "t": 4250,
+            "ms": 11.9502,
+            "cycles": 26112885
+          },
+          {
+            "t": 4300,
+            "ms": 11.915700000000001,
+            "cycles": 25786633
+          },
+          {
+            "t": 4350,
+            "ms": 9.459100000000001,
+            "cycles": 20728255
+          }
+        ],
+        "simulation_ms": 45.5371,
+        "other_ms": 205.76919999999998,
+        "service_ms": 0.0,
+        "residual_cycles": 410705212
+      }
+    },
+    {
+      "matrix": 574,
+      "trial": "damage-32-00",
+      "side": "baseline",
+      "source_sha256": "75f130b96e835134c1ded0ecb1cd118d59334db83fcc6b52a4e4522203be9dff",
+      "death": {
+        "frame": 48,
+        "t": 4100,
+        "wall_ms": 579.7301,
+        "cycles": 1178643063,
+        "ticks": [
+          {
+            "t": 4050,
+            "ms": 119.1438,
+            "cycles": 258591736
+          },
+          {
+            "t": 4100,
+            "ms": 432.96000000000004,
+            "cycles": 885726273
+          }
+        ],
+        "simulation_ms": 552.1038000000001,
+        "other_ms": 27.62629999999993,
+        "service_ms": 0.0,
+        "residual_cycles": 34325054
+      },
+      "worst": {
+        "frame": 48,
+        "t": 4100,
+        "wall_ms": 579.7301,
+        "cycles": 1178643063,
+        "ticks": [
+          {
+            "t": 4050,
+            "ms": 119.1438,
+            "cycles": 258591736
+          },
+          {
+            "t": 4100,
+            "ms": 432.96000000000004,
+            "cycles": 885726273
+          }
+        ],
+        "simulation_ms": 552.1038000000001,
+        "other_ms": 27.62629999999993,
+        "service_ms": 0.0,
+        "residual_cycles": 34325054
+      }
+    },
+    {
+      "matrix": 561,
+      "trial": "damage-04-00",
+      "side": "candidate",
+      "source_sha256": "f5095890d68e0de5307842722a84610e5470f77e2f8b7375c2457c43c184803f",
+      "death": {
+        "frame": 116,
+        "t": 4100,
+        "wall_ms": 71.9107,
+        "cycles": 133901436,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 52.999300000000005,
+            "cycles": 115404454
+          }
+        ],
+        "simulation_ms": 52.999300000000005,
+        "other_ms": 18.911399999999993,
+        "service_ms": 0.0,
+        "residual_cycles": 18496982
+      },
+      "worst": {
+        "frame": 116,
+        "t": 4100,
+        "wall_ms": 71.9107,
+        "cycles": 133901436,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 52.999300000000005,
+            "cycles": 115404454
+          }
+        ],
+        "simulation_ms": 52.999300000000005,
+        "other_ms": 18.911399999999993,
+        "service_ms": 0.0,
+        "residual_cycles": 18496982
+      }
+    },
+    {
+      "matrix": 561,
+      "trial": "damage-16-00",
+      "side": "candidate",
+      "source_sha256": "a1dfc5565eccb2e7af5c02b22b9a4909f3a0464ab8f7acf7dc4bc1f025d32e6f",
+      "death": {
+        "frame": 82,
+        "t": 4150,
+        "wall_ms": 259.3848,
+        "cycles": 524600751,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 167.06,
+            "cycles": 360699498
+          },
+          {
+            "t": 4150,
+            "ms": 9.9843,
+            "cycles": 21405810
+          }
+        ],
+        "simulation_ms": 177.0443,
+        "other_ms": 82.3405,
+        "service_ms": 0.0,
+        "residual_cycles": 142495443
+      },
+      "worst": {
+        "frame": 82,
+        "t": 4150,
+        "wall_ms": 259.3848,
+        "cycles": 524600751,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 167.06,
+            "cycles": 360699498
+          },
+          {
+            "t": 4150,
+            "ms": 9.9843,
+            "cycles": 21405810
+          }
+        ],
+        "simulation_ms": 177.0443,
+        "other_ms": 82.3405,
+        "service_ms": 0.0,
+        "residual_cycles": 142495443
+      }
+    },
+    {
+      "matrix": 561,
+      "trial": "damage-32-00",
+      "side": "candidate",
+      "source_sha256": "c2b33d456e0f9c7b78c7cac68c0a1820458bbc598d733878cb44b666c7f8475a",
+      "death": {
+        "frame": 56,
+        "t": 4250,
+        "wall_ms": 443.4657,
+        "cycles": 923331857,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 332.7807,
+            "cycles": 724895743
+          },
+          {
+            "t": 4150,
+            "ms": 23.778000000000002,
+            "cycles": 51397934
+          },
+          {
+            "t": 4200,
+            "ms": 17.9987,
+            "cycles": 39060683
+          },
+          {
+            "t": 4250,
+            "ms": 19.6444,
+            "cycles": 43004298
+          }
+        ],
+        "simulation_ms": 394.2018,
+        "other_ms": 49.26390000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 64973199
+      },
+      "worst": {
+        "frame": 56,
+        "t": 4250,
+        "wall_ms": 443.4657,
+        "cycles": 923331857,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 332.7807,
+            "cycles": 724895743
+          },
+          {
+            "t": 4150,
+            "ms": 23.778000000000002,
+            "cycles": 51397934
+          },
+          {
+            "t": 4200,
+            "ms": 17.9987,
+            "cycles": 39060683
+          },
+          {
+            "t": 4250,
+            "ms": 19.6444,
+            "cycles": 43004298
+          }
+        ],
+        "simulation_ms": 394.2018,
+        "other_ms": 49.26390000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 64973199
+      }
+    },
+    {
+      "matrix": 562,
+      "trial": "damage-04-00",
+      "side": "candidate",
+      "source_sha256": "0124269c9ac0c94fcc2752d44acd9cd8db5014fa1c29eb68cf941a994f428245",
+      "death": {
+        "frame": 125,
+        "t": 4100,
+        "wall_ms": 54.6664,
+        "cycles": 101313557,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 40.2305,
+            "cycles": 88113320
+          }
+        ],
+        "simulation_ms": 40.2305,
+        "other_ms": 14.435900000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 13200237
+      },
+      "worst": {
+        "frame": 125,
+        "t": 4100,
+        "wall_ms": 54.6664,
+        "cycles": 101313557,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 40.2305,
+            "cycles": 88113320
+          }
+        ],
+        "simulation_ms": 40.2305,
+        "other_ms": 14.435900000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 13200237
+      }
+    },
+    {
+      "matrix": 562,
+      "trial": "damage-16-00",
+      "side": "candidate",
+      "source_sha256": "fd5e494e839933202e81b0e12fc895831057dfe367afbd2ff329697931e207e6",
+      "death": {
+        "frame": 75,
+        "t": 4150,
+        "wall_ms": 205.63270000000003,
+        "cycles": 414302133,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 169.4249,
+            "cycles": 362911233
+          },
+          {
+            "t": 4150,
+            "ms": 9.767100000000001,
+            "cycles": 21397901
+          }
+        ],
+        "simulation_ms": 179.192,
+        "other_ms": 26.440700000000014,
+        "service_ms": 0.0,
+        "residual_cycles": 29992999
+      },
+      "worst": {
+        "frame": 75,
+        "t": 4150,
+        "wall_ms": 205.63270000000003,
+        "cycles": 414302133,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 169.4249,
+            "cycles": 362911233
+          },
+          {
+            "t": 4150,
+            "ms": 9.767100000000001,
+            "cycles": 21397901
+          }
+        ],
+        "simulation_ms": 179.192,
+        "other_ms": 26.440700000000014,
+        "service_ms": 0.0,
+        "residual_cycles": 29992999
+      }
+    },
+    {
+      "matrix": 562,
+      "trial": "damage-32-00",
+      "side": "candidate",
+      "source_sha256": "c83742e3fb609ae0440140cbfe26fa935c493c61036200e98663b3a3c7f35a4c",
+      "death": {
+        "frame": 51,
+        "t": 4200,
+        "wall_ms": 416.4279,
+        "cycles": 869529766,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 335.0851,
+            "cycles": 729937215
+          },
+          {
+            "t": 4150,
+            "ms": 20.561799999999998,
+            "cycles": 44669623
+          },
+          {
+            "t": 4200,
+            "ms": 18.667099999999998,
+            "cycles": 40457536
+          }
+        ],
+        "simulation_ms": 374.314,
+        "other_ms": 42.11390000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 54465392
+      },
+      "worst": {
+        "frame": 51,
+        "t": 4200,
+        "wall_ms": 416.4279,
+        "cycles": 869529766,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 335.0851,
+            "cycles": 729937215
+          },
+          {
+            "t": 4150,
+            "ms": 20.561799999999998,
+            "cycles": 44669623
+          },
+          {
+            "t": 4200,
+            "ms": 18.667099999999998,
+            "cycles": 40457536
+          }
+        ],
+        "simulation_ms": 374.314,
+        "other_ms": 42.11390000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 54465392
+      }
+    },
+    {
+      "matrix": 565,
+      "trial": "damage-04-00",
+      "side": "candidate",
+      "source_sha256": "34c7764a96fa782af51d7df29e97c8890f1aa1e184f239d3040d8ae8dbd6b94c",
+      "death": {
+        "frame": 124,
+        "t": 4100,
+        "wall_ms": 58.5516,
+        "cycles": 104911801,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 41.770900000000005,
+            "cycles": 90954040
+          }
+        ],
+        "simulation_ms": 41.770900000000005,
+        "other_ms": 16.780699999999996,
+        "service_ms": 0.0,
+        "residual_cycles": 13957761
+      },
+      "worst": {
+        "frame": 124,
+        "t": 4100,
+        "wall_ms": 58.5516,
+        "cycles": 104911801,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 41.770900000000005,
+            "cycles": 90954040
+          }
+        ],
+        "simulation_ms": 41.770900000000005,
+        "other_ms": 16.780699999999996,
+        "service_ms": 0.0,
+        "residual_cycles": 13957761
+      }
+    },
+    {
+      "matrix": 565,
+      "trial": "damage-16-00",
+      "side": "candidate",
+      "source_sha256": "775708aeb1ee4d87a13158daf2a9b7bd8725449b90b6d0497722ae57f6dd33d5",
+      "death": {
+        "frame": 85,
+        "t": 4150,
+        "wall_ms": 189.582,
+        "cycles": 374138338,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 148.68570000000003,
+            "cycles": 320442782
+          },
+          {
+            "t": 4150,
+            "ms": 9.8444,
+            "cycles": 21566411
+          }
+        ],
+        "simulation_ms": 158.5301,
+        "other_ms": 31.051899999999996,
+        "service_ms": 0.0,
+        "residual_cycles": 32129145
+      },
+      "worst": {
+        "frame": 85,
+        "t": 4150,
+        "wall_ms": 189.582,
+        "cycles": 374138338,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 148.68570000000003,
+            "cycles": 320442782
+          },
+          {
+            "t": 4150,
+            "ms": 9.8444,
+            "cycles": 21566411
+          }
+        ],
+        "simulation_ms": 158.5301,
+        "other_ms": 31.051899999999996,
+        "service_ms": 0.0,
+        "residual_cycles": 32129145
+      }
+    },
+    {
+      "matrix": 565,
+      "trial": "damage-32-00",
+      "side": "candidate",
+      "source_sha256": "3f9d7b6833e139d1ffe7374534cbf30900e167e4143fb0d0215a670502122781",
+      "death": {
+        "frame": 52,
+        "t": 4200,
+        "wall_ms": 510.952,
+        "cycles": 1062643420,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 415.9756,
+            "cycles": 884493528
+          },
+          {
+            "t": 4150,
+            "ms": 27.3873,
+            "cycles": 59895713
+          },
+          {
+            "t": 4200,
+            "ms": 25.8717,
+            "cycles": 56041297
+          }
+        ],
+        "simulation_ms": 469.2346,
+        "other_ms": 41.717400000000026,
+        "service_ms": 0.0,
+        "residual_cycles": 62212882
+      },
+      "worst": {
+        "frame": 52,
+        "t": 4200,
+        "wall_ms": 510.952,
+        "cycles": 1062643420,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 415.9756,
+            "cycles": 884493528
+          },
+          {
+            "t": 4150,
+            "ms": 27.3873,
+            "cycles": 59895713
+          },
+          {
+            "t": 4200,
+            "ms": 25.8717,
+            "cycles": 56041297
+          }
+        ],
+        "simulation_ms": 469.2346,
+        "other_ms": 41.717400000000026,
+        "service_ms": 0.0,
+        "residual_cycles": 62212882
+      }
+    },
+    {
+      "matrix": 566,
+      "trial": "damage-04-00",
+      "side": "candidate",
+      "source_sha256": "3012c52e19c74a338d007f90ab84294b9a7ef7dde0212eaf449d9168a6dc07b6",
+      "death": {
+        "frame": 124,
+        "t": 4100,
+        "wall_ms": 73.3548,
+        "cycles": 127965804,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 51.5507,
+            "cycles": 112339424
+          }
+        ],
+        "simulation_ms": 51.5507,
+        "other_ms": 21.804100000000005,
+        "service_ms": 0.0,
+        "residual_cycles": 15626380
+      },
+      "worst": {
+        "frame": 124,
+        "t": 4100,
+        "wall_ms": 73.3548,
+        "cycles": 127965804,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 51.5507,
+            "cycles": 112339424
+          }
+        ],
+        "simulation_ms": 51.5507,
+        "other_ms": 21.804100000000005,
+        "service_ms": 0.0,
+        "residual_cycles": 15626380
+      }
+    },
+    {
+      "matrix": 566,
+      "trial": "damage-16-00",
+      "side": "candidate",
+      "source_sha256": "4f29392093b3e5c9d53dff4453678f52c951b5f697a055df8c220924a5663b8e",
+      "death": {
+        "frame": 81,
+        "t": 4100,
+        "wall_ms": 291.7715,
+        "cycles": 591817517,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 203.5555,
+            "cycles": 428030294
+          }
+        ],
+        "simulation_ms": 203.5555,
+        "other_ms": 88.21600000000001,
+        "service_ms": 0.0,
+        "residual_cycles": 163787223
+      },
+      "worst": {
+        "frame": 81,
+        "t": 4100,
+        "wall_ms": 291.7715,
+        "cycles": 591817517,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 203.5555,
+            "cycles": 428030294
+          }
+        ],
+        "simulation_ms": 203.5555,
+        "other_ms": 88.21600000000001,
+        "service_ms": 0.0,
+        "residual_cycles": 163787223
+      }
+    },
+    {
+      "matrix": 566,
+      "trial": "damage-32-00",
+      "side": "candidate",
+      "source_sha256": "c522c474b6de8a32ee86103e56005af5b815e808f8807e4705991f20b7e5f31a",
+      "death": {
+        "frame": 54,
+        "t": 4200,
+        "wall_ms": 512.798,
+        "cycles": 1076068622,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 341.4958,
+            "cycles": 736965407
+          },
+          {
+            "t": 4150,
+            "ms": 19.5418,
+            "cycles": 42865229
+          },
+          {
+            "t": 4200,
+            "ms": 22.0382,
+            "cycles": 47165194
+          }
+        ],
+        "simulation_ms": 383.0758,
+        "other_ms": 129.72220000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 249072792
+      },
+      "worst": {
+        "frame": 54,
+        "t": 4200,
+        "wall_ms": 512.798,
+        "cycles": 1076068622,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 341.4958,
+            "cycles": 736965407
+          },
+          {
+            "t": 4150,
+            "ms": 19.5418,
+            "cycles": 42865229
+          },
+          {
+            "t": 4200,
+            "ms": 22.0382,
+            "cycles": 47165194
+          }
+        ],
+        "simulation_ms": 383.0758,
+        "other_ms": 129.72220000000002,
+        "service_ms": 0.0,
+        "residual_cycles": 249072792
+      }
+    },
+    {
+      "matrix": 568,
+      "trial": "damage-04-00",
+      "side": "candidate",
+      "source_sha256": "058459a0da08a733839cc14133f3cbe32a47fdd01d201ad78a825b9516524186",
+      "death": {
+        "frame": 132,
+        "t": 4100,
+        "wall_ms": 66.0642,
+        "cycles": 123284877,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 48.3161,
+            "cycles": 105427002
+          }
+        ],
+        "simulation_ms": 48.3161,
+        "other_ms": 17.748099999999997,
+        "service_ms": 0.0,
+        "residual_cycles": 17857875
+      },
+      "worst": {
+        "frame": 132,
+        "t": 4100,
+        "wall_ms": 66.0642,
+        "cycles": 123284877,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 48.3161,
+            "cycles": 105427002
+          }
+        ],
+        "simulation_ms": 48.3161,
+        "other_ms": 17.748099999999997,
+        "service_ms": 0.0,
+        "residual_cycles": 17857875
+      }
+    },
+    {
+      "matrix": 568,
+      "trial": "damage-16-00",
+      "side": "candidate",
+      "source_sha256": "99343568eb8ea89525609dfff17142427e8bb29b7b9d633f58f525323d1c2f0c",
+      "death": {
+        "frame": 83,
+        "t": 4150,
+        "wall_ms": 232.70589999999999,
+        "cycles": 469422895,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 172.84720000000002,
+            "cycles": 371865767
+          },
+          {
+            "t": 4150,
+            "ms": 11.959,
+            "cycles": 26181210
+          }
+        ],
+        "simulation_ms": 184.80620000000002,
+        "other_ms": 47.89969999999998,
+        "service_ms": 0.0,
+        "residual_cycles": 71375918
+      },
+      "worst": {
+        "frame": 83,
+        "t": 4150,
+        "wall_ms": 232.70589999999999,
+        "cycles": 469422895,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 172.84720000000002,
+            "cycles": 371865767
+          },
+          {
+            "t": 4150,
+            "ms": 11.959,
+            "cycles": 26181210
+          }
+        ],
+        "simulation_ms": 184.80620000000002,
+        "other_ms": 47.89969999999998,
+        "service_ms": 0.0,
+        "residual_cycles": 71375918
+      }
+    },
+    {
+      "matrix": 568,
+      "trial": "damage-32-00",
+      "side": "candidate",
+      "source_sha256": "5b9f93b6e8b38832e7301092843b06aef15dcc88611565fcd05f04e2360301be",
+      "death": {
+        "frame": 46,
+        "t": 4100,
+        "wall_ms": 573.9977,
+        "cycles": 1201322885,
+        "ticks": [
+          {
+            "t": 4050,
+            "ms": 154.33079999999998,
+            "cycles": 333971461
+          },
+          {
+            "t": 4100,
+            "ms": 382.019,
+            "cycles": 824551012
+          }
+        ],
+        "simulation_ms": 536.3498000000001,
+        "other_ms": 37.64789999999991,
+        "service_ms": 0.0,
+        "residual_cycles": 42800412
+      },
+      "worst": {
+        "frame": 46,
+        "t": 4100,
+        "wall_ms": 573.9977,
+        "cycles": 1201322885,
+        "ticks": [
+          {
+            "t": 4050,
+            "ms": 154.33079999999998,
+            "cycles": 333971461
+          },
+          {
+            "t": 4100,
+            "ms": 382.019,
+            "cycles": 824551012
+          }
+        ],
+        "simulation_ms": 536.3498000000001,
+        "other_ms": 37.64789999999991,
+        "service_ms": 0.0,
+        "residual_cycles": 42800412
+      }
+    },
+    {
+      "matrix": 571,
+      "trial": "damage-04-00",
+      "side": "candidate",
+      "source_sha256": "937aba6cf07dc063b20fa2df329601c244614dc0c80dd8dce134aec27aa8c031",
+      "death": {
+        "frame": 126,
+        "t": 4100,
+        "wall_ms": 60.3841,
+        "cycles": 109983795,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 43.7016,
+            "cycles": 95185681
+          }
+        ],
+        "simulation_ms": 43.7016,
+        "other_ms": 16.6825,
+        "service_ms": 0.0,
+        "residual_cycles": 14798114
+      },
+      "worst": {
+        "frame": 126,
+        "t": 4100,
+        "wall_ms": 60.3841,
+        "cycles": 109983795,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 43.7016,
+            "cycles": 95185681
+          }
+        ],
+        "simulation_ms": 43.7016,
+        "other_ms": 16.6825,
+        "service_ms": 0.0,
+        "residual_cycles": 14798114
+      }
+    },
+    {
+      "matrix": 571,
+      "trial": "damage-16-00",
+      "side": "candidate",
+      "source_sha256": "0e3effcf248db76b6e0d56b498d9dd922cd397ee163304a1528e198630cef310",
+      "death": {
+        "frame": 82,
+        "t": 4100,
+        "wall_ms": 248.2303,
+        "cycles": 491150782,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 154.1514,
+            "cycles": 335749718
+          }
+        ],
+        "simulation_ms": 154.1514,
+        "other_ms": 94.07889999999999,
+        "service_ms": 0.0,
+        "residual_cycles": 155401064
+      },
+      "worst": {
+        "frame": 82,
+        "t": 4100,
+        "wall_ms": 248.2303,
+        "cycles": 491150782,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 154.1514,
+            "cycles": 335749718
+          }
+        ],
+        "simulation_ms": 154.1514,
+        "other_ms": 94.07889999999999,
+        "service_ms": 0.0,
+        "residual_cycles": 155401064
+      }
+    },
+    {
+      "matrix": 571,
+      "trial": "damage-32-00",
+      "side": "candidate",
+      "source_sha256": "36a4aa8d8660f90052cb82c81b7e6316dfbb43eaed7d5ba738a6dec9dd15037f",
+      "death": {
+        "frame": 48,
+        "t": 4200,
+        "wall_ms": 486.59520000000003,
+        "cycles": 1002567128,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 384.92190000000005,
+            "cycles": 831608451
+          },
+          {
+            "t": 4150,
+            "ms": 24.8744,
+            "cycles": 54086184
+          },
+          {
+            "t": 4200,
+            "ms": 22.6023,
+            "cycles": 49428326
+          }
+        ],
+        "simulation_ms": 432.3986,
+        "other_ms": 54.19660000000004,
+        "service_ms": 0.0,
+        "residual_cycles": 67444167
+      },
+      "worst": {
+        "frame": 48,
+        "t": 4200,
+        "wall_ms": 486.59520000000003,
+        "cycles": 1002567128,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 384.92190000000005,
+            "cycles": 831608451
+          },
+          {
+            "t": 4150,
+            "ms": 24.8744,
+            "cycles": 54086184
+          },
+          {
+            "t": 4200,
+            "ms": 22.6023,
+            "cycles": 49428326
+          }
+        ],
+        "simulation_ms": 432.3986,
+        "other_ms": 54.19660000000004,
+        "service_ms": 0.0,
+        "residual_cycles": 67444167
+      }
+    },
+    {
+      "matrix": 572,
+      "trial": "damage-04-00",
+      "side": "candidate",
+      "source_sha256": "30c1402ee1331bc92d8255b9c5d16e8a1d27fca7c4b705e55ebe983297728121",
+      "death": {
+        "frame": 128,
+        "t": 4100,
+        "wall_ms": 52.030699999999996,
+        "cycles": 94960707,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 37.073800000000006,
+            "cycles": 81184202
+          }
+        ],
+        "simulation_ms": 37.073800000000006,
+        "other_ms": 14.956899999999994,
+        "service_ms": 0.0,
+        "residual_cycles": 13776505
+      },
+      "worst": {
+        "frame": 128,
+        "t": 4100,
+        "wall_ms": 52.030699999999996,
+        "cycles": 94960707,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 37.073800000000006,
+            "cycles": 81184202
+          }
+        ],
+        "simulation_ms": 37.073800000000006,
+        "other_ms": 14.956899999999994,
+        "service_ms": 0.0,
+        "residual_cycles": 13776505
+      }
+    },
+    {
+      "matrix": 572,
+      "trial": "damage-16-00",
+      "side": "candidate",
+      "source_sha256": "d4d560e3c8e4c9b53879ee297f8473c49a1eb976fc44f02dbfa21cc4b512e99d",
+      "death": {
+        "frame": 76,
+        "t": 4150,
+        "wall_ms": 209.9985,
+        "cycles": 411830503,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 162.0746,
+            "cycles": 346852474
+          },
+          {
+            "t": 4150,
+            "ms": 12.1392,
+            "cycles": 26375864
+          }
+        ],
+        "simulation_ms": 174.2138,
+        "other_ms": 35.784700000000015,
+        "service_ms": 0.0,
+        "residual_cycles": 38602165
+      },
+      "worst": {
+        "frame": 76,
+        "t": 4150,
+        "wall_ms": 209.9985,
+        "cycles": 411830503,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 162.0746,
+            "cycles": 346852474
+          },
+          {
+            "t": 4150,
+            "ms": 12.1392,
+            "cycles": 26375864
+          }
+        ],
+        "simulation_ms": 174.2138,
+        "other_ms": 35.784700000000015,
+        "service_ms": 0.0,
+        "residual_cycles": 38602165
+      }
+    },
+    {
+      "matrix": 572,
+      "trial": "damage-32-00",
+      "side": "candidate",
+      "source_sha256": "424c766f9ac9477d87fad13f618d391a1ccc1dfe924f42c82d443122aa3efc31",
+      "death": {
+        "frame": 48,
+        "t": 4200,
+        "wall_ms": 411.73290000000003,
+        "cycles": 845267169,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 328.5116,
+            "cycles": 710680704
+          },
+          {
+            "t": 4150,
+            "ms": 20.1397,
+            "cycles": 43792799
+          },
+          {
+            "t": 4200,
+            "ms": 17.9016,
+            "cycles": 38923810
+          }
+        ],
+        "simulation_ms": 366.5529,
+        "other_ms": 45.18,
+        "service_ms": 0.0,
+        "residual_cycles": 51869856
+      },
+      "worst": {
+        "frame": 48,
+        "t": 4200,
+        "wall_ms": 411.73290000000003,
+        "cycles": 845267169,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 328.5116,
+            "cycles": 710680704
+          },
+          {
+            "t": 4150,
+            "ms": 20.1397,
+            "cycles": 43792799
+          },
+          {
+            "t": 4200,
+            "ms": 17.9016,
+            "cycles": 38923810
+          }
+        ],
+        "simulation_ms": 366.5529,
+        "other_ms": 45.18,
+        "service_ms": 0.0,
+        "residual_cycles": 51869856
+      }
+    },
+    {
+      "matrix": 575,
+      "trial": "damage-04-00",
+      "side": "candidate",
+      "source_sha256": "a86e4533c98196a44f28af1d67a3781509465617ce1cb5e765182c096bbdfdc4",
+      "death": {
+        "frame": 120,
+        "t": 4100,
+        "wall_ms": 67.3956,
+        "cycles": 117561694,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 45.6245,
+            "cycles": 99858705
+          }
+        ],
+        "simulation_ms": 45.6245,
+        "other_ms": 21.771100000000008,
+        "service_ms": 0.0,
+        "residual_cycles": 17702989
+      },
+      "worst": {
+        "frame": 120,
+        "t": 4100,
+        "wall_ms": 67.3956,
+        "cycles": 117561694,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 45.6245,
+            "cycles": 99858705
+          }
+        ],
+        "simulation_ms": 45.6245,
+        "other_ms": 21.771100000000008,
+        "service_ms": 0.0,
+        "residual_cycles": 17702989
+      }
+    },
+    {
+      "matrix": 575,
+      "trial": "damage-16-00",
+      "side": "candidate",
+      "source_sha256": "910fa98ad47ab2e99c53d1bcbca94f539b4bbff1b562c461b9c5c1a9c930f732",
+      "death": {
+        "frame": 75,
+        "t": 4150,
+        "wall_ms": 216.8005,
+        "cycles": 438105298,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 172.0575,
+            "cycles": 371579260
+          },
+          {
+            "t": 4150,
+            "ms": 12.2337,
+            "cycles": 26462423
+          }
+        ],
+        "simulation_ms": 184.2912,
+        "other_ms": 32.50929999999999,
+        "service_ms": 0.0,
+        "residual_cycles": 40063615
+      },
+      "worst": {
+        "frame": 75,
+        "t": 4150,
+        "wall_ms": 216.8005,
+        "cycles": 438105298,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 172.0575,
+            "cycles": 371579260
+          },
+          {
+            "t": 4150,
+            "ms": 12.2337,
+            "cycles": 26462423
+          }
+        ],
+        "simulation_ms": 184.2912,
+        "other_ms": 32.50929999999999,
+        "service_ms": 0.0,
+        "residual_cycles": 40063615
+      }
+    },
+    {
+      "matrix": 575,
+      "trial": "damage-32-00",
+      "side": "candidate",
+      "source_sha256": "c0d0e9a5e24d28cf4260a21cfee564d8d6b8fa6fe8c0443c31b74e26f94931d5",
+      "death": {
+        "frame": 55,
+        "t": 4200,
+        "wall_ms": 532.3234,
+        "cycles": 1115873883,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 340.8796,
+            "cycles": 741621954
+          },
+          {
+            "t": 4150,
+            "ms": 24.4369,
+            "cycles": 52910133
+          },
+          {
+            "t": 4200,
+            "ms": 17.2472,
+            "cycles": 37701838
+          }
+        ],
+        "simulation_ms": 382.56370000000004,
+        "other_ms": 149.7597,
+        "service_ms": 0.0,
+        "residual_cycles": 283639958
+      },
+      "worst": {
+        "frame": 55,
+        "t": 4200,
+        "wall_ms": 532.3234,
+        "cycles": 1115873883,
+        "ticks": [
+          {
+            "t": 4100,
+            "ms": 340.8796,
+            "cycles": 741621954
+          },
+          {
+            "t": 4150,
+            "ms": 24.4369,
+            "cycles": 52910133
+          },
+          {
+            "t": 4200,
+            "ms": 17.2472,
+            "cycles": 37701838
+          }
+        ],
+        "simulation_ms": 382.56370000000004,
+        "other_ms": 149.7597,
+        "service_ms": 0.0,
+        "residual_cycles": 283639958
+      }
+    }
+  ]
+}

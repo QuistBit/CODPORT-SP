@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "experiment": "E0045",
+  "source_parent": "36b87b1aae11124c17909a903f05f91da68b670b",
+  "control_src_tree": "e370a91fbdd0a1867ff5d4a0568aaa389c631a68",
+  "frozen_before_new_test_source_or_native_jobs": true,
+  "header": "src/game/gsc_host/g_cod1_declaration_trees.h",
+  "API": "C1DT45_Parse(raw,capacity,GscMapAnimationNames*out)",
+  "MAX_RAW": 511,
+  "READ_CAPACITY": 514,
+  "groups_per_configuration": 32,
+  "configurations": ["plain", "asan"],
+  "total_groups": 64,
+  "cases": [
+    "empty_cap1", "empty_cap514", "single_generic", "single_digit",
+    "single63", "single64_refused", "two_names", "eight_short",
+    "max511_cap512", "max511_cap514", "ninth_refused", "duplicate_adjacent",
+    "duplicate_nonadjacent", "leading_comma", "trailing_comma", "double_comma",
+    "uppercase", "hyphen", "slash", "dot", "space", "tab", "non_ascii",
+    "capacity0", "capacity515", "null_raw", "null_out", "unterminated514",
+    "max511_cap511_refused", "oversize512", "oversize513", "raw_out_overlap"
+  ],
+  "scope": "Actual static-inline production parser header and existing public typed names, no copied parser implementation. All invalid returns preserve whole caller output sentinel, valid empty returns zero/count0 only, other valid cases compare every name and zero tail. No GameInit, callbacks, private GAME/Actor/epoch/MapReady state, resource reads or capability grants.",
+  "maximum": "Eight distinct63-byte lowercase names separated by seven commas: exactly511 payload bytes. NUL at511 accepted with capacity512/514 and refused with capacity511. Payload512/513 and no NUL within514 refuse; extra read capacity prevents an overlong transport string silently becoming an accepted511-byte prefix.",
+  "alias": "raw points into an allocated output.names field containing a valid bounded token; API must refuse before any output write. NULL output has explicit output_checked=false, never a fabricated whole-output observation.",
+  "existing_regressions_per_configuration": ["opt_r47c_config_test", "opt_r47e_campaign_lane_test", "opt_r47d_campaign_owner_test", "opt_r47i_campaign_default_test"],
+  "existing_regression_scope": "Four actual existing header-unit mains compiled and executed with asserts ENABLED, plain and ASan. Config expected names appends the preexisting omitted float32 spelling and new declaration key only; this repairs a stale parent test, not a new production regression. Before source retained with SHA.",
+  "ASan_scope": "New unit main including actual parser header and four existing regression mains only; no full GAME/VM instrumentation claim",
+  "production_speed_claim": false
+}

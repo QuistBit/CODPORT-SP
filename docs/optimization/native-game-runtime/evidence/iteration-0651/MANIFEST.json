@@ -1,0 +1,183 @@
+{
+  "experiment": "E0653",
+  "iteration": 651,
+  "status": "PATHFINDER_OWNER_CONTEXT_AND_RETAINED_MIX_BEFORE_READY_REFUSAL",
+  "source_head": "8ebc011c324d2f73d86721bbc8b26447bca6fcd4",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "active_tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "evidence_digest_basis": "canonical LF Git blobs",
+  "files": {
+    "ABI_GAME.txt": {
+      "bytes": 83,
+      "sha256": "bfc706d1494741a75c200bf7da7989b79148903925a8eb33bde6c29632c58215"
+    },
+    "ABI_OBSERVER.txt": {
+      "bytes": 63,
+      "sha256": "e05bebb2bcb519de103a7ecc219dbfe991b2de78961c152b03d29e6b370be7d7"
+    },
+    "ABI_PAIR.txt": {
+      "bytes": 63,
+      "sha256": "e05bebb2bcb519de103a7ecc219dbfe991b2de78961c152b03d29e6b370be7d7"
+    },
+    "audio-a14/trace.py": {
+      "bytes": 11670,
+      "sha256": "51357e35e9523458669d5279ea6958c9fa055a95d9224b1448c75c35c5c9e4f8"
+    },
+    "audio-a16/life.py": {
+      "bytes": 5785,
+      "sha256": "04efaaba1d08882d308de16de879b093d4b16f5a686e2f19cc7abcbc3fc6926c"
+    },
+    "audio-a18/add.py": {
+      "bytes": 2697,
+      "sha256": "fbbb3ec565c8340a0070f4cf2321836785f2ad544b9077048762bcbfbbf9661e"
+    },
+    "audio-a18/overlay18.py": {
+      "bytes": 7276,
+      "sha256": "9266340491bc2a08ebe67e20b40eb64ff7c51be7d138797ac124de110853bbb2"
+    },
+    "audio-a19/receive.py": {
+      "bytes": 4631,
+      "sha256": "736f8be04baced5daed654d1cbe728f18c968fc76d36c641ecd8e09631926fd6"
+    },
+    "audio-a19/RESULT.json": {
+      "bytes": 4132,
+      "sha256": "c6ddbcd0db34de099ef9d9e6dbb2ca3366c0e35e7b2c61352b1246ea5f564c01"
+    },
+    "audio-a19/verify.py": {
+      "bytes": 2807,
+      "sha256": "36f45f80fba7d0bd5653b09623057adbe056cdbdaa2bcc3389888f1474611159"
+    },
+    "audio_delta.py": {
+      "bytes": 3937,
+      "sha256": "20ed927b242ed8607a14b08cb6a27f74b3b427c36520113593dd63e0fc33323c"
+    },
+    "BUILD_INPUTS.json": {
+      "bytes": 25030,
+      "sha256": "00292ac0c9549fe75eb207464dc306b4bdeed5fc80fdb15e12374beeacf0bb68"
+    },
+    "CHECKS.json": {
+      "bytes": 2241,
+      "sha256": "3c619ff7e2b75b42d5468707a7c9fa37b3032862cc7e5e60a8c1249824f8620b"
+    },
+    "checks.py": {
+      "bytes": 6183,
+      "sha256": "1513fd728c68b78d93446d97c15f10af1ccb3fdbd9c2e54274545cfdc6100b11"
+    },
+    "context.py": {
+      "bytes": 4564,
+      "sha256": "fd16c5d6dd1394f20af9cdd911f6d1c31e6d129ceb888975750843669bb823ef"
+    },
+    "DELTA.json": {
+      "bytes": 30099,
+      "sha256": "265e6375d33042624e2248bc0a323200fa6e3ab07e7403492c96049dbbc68c6a"
+    },
+    "ENTRY.json": {
+      "bytes": 225155,
+      "sha256": "f5460ec174d92e96deef4454fbcce004e164478ae536c1868a81dc3dfa74389d"
+    },
+    "game.cmd": {
+      "bytes": 295,
+      "sha256": "03f7ebf2dc4c43645eab83b4887569e92b8d064784b49137c1dc4442b4a330bf"
+    },
+    "GAME.json": {
+      "bytes": 6614,
+      "sha256": "624e1f73fc5c0e2ae406693a5038bcc35ddb3e5e4b276c617011f5d2a53e6286"
+    },
+    "game.py": {
+      "bytes": 9949,
+      "sha256": "86e94df4d934ffea278f774d3473ad54387be39efbc36a957c015d980434b356"
+    },
+    "gate.inc": {
+      "bytes": 1952,
+      "sha256": "fa6dff261a7fb78af0917ccb6e7f2b03661a4dbafb50988e666ed31f7a596016"
+    },
+    "inputs.py": {
+      "bytes": 5036,
+      "sha256": "cc46b1033e86d2f92eb6001d8ffd2908be2af039ab6c257d224fec16b60a4e98"
+    },
+    "live.py": {
+      "bytes": 4894,
+      "sha256": "a2d7fddbc022ccde80d1a7bcc023703d382f487b90ae3010490bebfa06a9ce85"
+    },
+    "mixer.py": {
+      "bytes": 3430,
+      "sha256": "d8a69ea0a694c9c1beecdb178f15c22bf0c0f1da0080bf70a8fe39d4cd942db8"
+    },
+    "motion-m20/observer.py": {
+      "bytes": 10621,
+      "sha256": "bb989da84dc90b7359b87c446a781fb63036dea15426619d06e786ce80774581"
+    },
+    "motion-m21/evaluate.inc": {
+      "bytes": 4219,
+      "sha256": "162beb5b6ddb459ea1b0d8697dbe0de2295718f251a5a2439d4f2d0f3fd486c2"
+    },
+    "motion-m22/after.inc": {
+      "bytes": 5941,
+      "sha256": "68cd8ec2f32646e1b4b4b93b90f076d7d779828792b4398ca6b848a4937f49e6"
+    },
+    "motion-m22/before.inc": {
+      "bytes": 4971,
+      "sha256": "d325cd759a331d5e40b34f901507341d616942dc43bed4f99c2be06c9bed5229"
+    },
+    "motion-m22/player.inc": {
+      "bytes": 710,
+      "sha256": "6290e6f7c29eff09078f947bc03073799680ef5f077a5eef3314f9df4952d7ab"
+    },
+    "motion-m22/pose.inc": {
+      "bytes": 3146,
+      "sha256": "dac557eef584c8f15e216e0fb9cad2596339131710f7a063c830dbf7f2bf3134"
+    },
+    "motion-m22/session.inc": {
+      "bytes": 1611,
+      "sha256": "bd02a99543973ff6bbc427563253873bda5203c8b0845b2f8c4b4cb0cb04d75f"
+    },
+    "motion-m22/verify.py": {
+      "bytes": 3804,
+      "sha256": "3028c51465b840b56e1f5b6deeb715ed20e41ac5d24064a37bc349f6fbc0bc68"
+    },
+    "motion-m24/observer.inc": {
+      "bytes": 5489,
+      "sha256": "3f6f18f30a52753864c7c70318f04c62dd3a4f3db507d2dd28b01534bbe0950e"
+    },
+    "motion-m24/verify.py": {
+      "bytes": 5455,
+      "sha256": "8efa014541ff3c78a4de931476ab8d4f2ae6ce9dcfa67e89f6082571910564d5"
+    },
+    "PAIR.json": {
+      "bytes": 25030,
+      "sha256": "00292ac0c9549fe75eb207464dc306b4bdeed5fc80fdb15e12374beeacf0bb68"
+    },
+    "prepare.py": {
+      "bytes": 6864,
+      "sha256": "10ef1b9249070b79b6116f0b9c4827d047a3cd8ee828c30b07e3dc80f0016782"
+    },
+    "QUESTION.txt": {
+      "bytes": 1287,
+      "sha256": "fdbbf48afee40a01fe61a3b41d015d28fca5dfc078ecf36f31e8713ad97701c0"
+    },
+    "README.md": {
+      "bytes": 12590,
+      "sha256": "056509a835647d7d1ee9535c03c31d079225192a4fa67e2f27629508b0691a33"
+    },
+    "receipt.py": {
+      "bytes": 46173,
+      "sha256": "434cf3bb7e2cdbb0c48cdd19a08ed703c56122d75c7620fedf8f1a8ea8b83468"
+    },
+    "seals.py": {
+      "bytes": 4134,
+      "sha256": "5b87bf9275e8bdbc1af208662aa3d4205181aea655dd47aa54c2916e77cc58b5"
+    },
+    "source.json": {
+      "bytes": 2543,
+      "sha256": "6991f3c2d7baf94757e45186cb87f850917e78583186bf1831f80d44d1dc6ed8"
+    },
+    "timeline.py": {
+      "bytes": 3557,
+      "sha256": "813e742e4660e4391cd7d1a3086c9beab7e4f342326dabedeb653d8aec8d0b00"
+    },
+    "TRANSFER.json": {
+      "bytes": 7884,
+      "sha256": "f198cf42f9192fc960a1f619aff7c12b363043e8e80305de761fb370a51644db"
+    }
+  }
+}

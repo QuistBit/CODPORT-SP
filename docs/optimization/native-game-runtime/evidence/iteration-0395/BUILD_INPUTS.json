@@ -1,0 +1,164 @@
+{
+  "source_count": 1907,
+  "source_hash_set": {
+    "bytes": 242312,
+    "sha256": "e85db1752ff96765c33e41dd94738f4b6068f3366d4bae093e1f6029f23d5a4a"
+  },
+  "changed": {
+    "src/game/cod1_gsc/gsc_fixture.c": {
+      "bytes": 512264,
+      "sha256": "081633a0b915d55916951943045da4d41a2a574812baac1d34575476056ca532"
+    },
+    "src/game/cod1_gsc/gsc_fixture.h": {
+      "bytes": 192507,
+      "sha256": "2305ca73d8dd72b312b8e3b2bc41ec09953295e704916359e5c1d5c00d2f69dd"
+    },
+    "src/game/cod1_gsc/gsc_vm_actor_methods.inc": {
+      "bytes": 9415,
+      "sha256": "488e1d52f2efebb26f3ac99a840ad67460c9b5b0519ac951e135395fe014d324"
+    },
+    "src/game/gsc_host/g_cod1_actor_methods_game.inc": {
+      "bytes": 4888,
+      "sha256": "2e43bc254ce5fb240f3592f6e0d1bd412d67d3e484a1d9ce0a764813028e095c"
+    },
+    "src/game/gsc_host/g_cod1_actor_reserve.inc": {
+      "bytes": 22074,
+      "sha256": "e0a99df27f7229340164ec87b38197061aebdfa5100ce3849bf4f2d2e3c31fc5"
+    }
+  },
+  "physics_headers": {
+    "src/game/bg_cod1_actor_move.h": {
+      "bytes": 2309,
+      "sha256": "b66e46f9d7ed3d4814c115deda4f4fbace8270482d1848c1bfaaf017dab5053c"
+    },
+    "src/game/bg_cod1_actor_move_api.h": {
+      "bytes": 2218,
+      "sha256": "e0d723435a4049b57cde51a2d753f45b7227c9ef39d2109f04c5d69eba5eb187"
+    },
+    "src/game/bg_cod1_actor_physics.h": {
+      "bytes": 6764,
+      "sha256": "3f12eb3d74b2fb2457693cf8ff7b3826f1a866530a52927c34209c42730af442"
+    },
+    "src/game/bg_cod1_actor_slide.h": {
+      "bytes": 4230,
+      "sha256": "2f32dd6e71bc9782109cb14b418bbf50b8067c17d75f05725fb419573949dd7a"
+    },
+    "src/game/bg_cod1_actor_step.h": {
+      "bytes": 1483,
+      "sha256": "0ded7d28368f3d584979efc403059dc692beb59bc9e49204ef0e7714c303dfcc"
+    }
+  },
+  "parent": "922213a007a7d4bed697881d73fdf4cc75d9c411",
+  "translation_units": 60,
+  "compiler_input_count": 1032,
+  "compiler_input_hash_set": {
+    "bytes": 137247,
+    "sha256": "ae8cf176b7c5cc6a5921840602a68df8e5228cdd10af19d44fcdb627d7bce40f"
+  },
+  "compiler_warnings": 2090,
+  "C4013": 0,
+  "logs": {
+    "compile-0.log": {
+      "bytes": 765,
+      "sha256": "6dc334b8094dfa0eb2180cedb954861ec8f2cd2474da459e008ecc6e8c3e005a"
+    },
+    "compile-1.log": {
+      "bytes": 1033914,
+      "sha256": "9ba2a92bd27e42b75d4e31c7a019eabbeeebd236270355c3ad1003f818e41357"
+    },
+    "compile-2.log": {
+      "bytes": 1450,
+      "sha256": "a4d23b2da5b9ad485f0b9fad45babfe4343a813337a21d7df36b922b3982ada7"
+    },
+    "link.log": {
+      "bytes": 419,
+      "sha256": "5f70621e07f1e6ae20ef6ca0de4151cbf000a082ae9fb290b281f369fde8de39"
+    }
+  },
+  "artifacts": {
+    "game-verified/bin/qagamex86.dll": {
+      "bytes": 4191744,
+      "sha256": "c9dae0a1a8ac9b337388a967e59250b2f42c6701688804b773eade1d21f370e1"
+    },
+    "plain/frame.exe": {
+      "bytes": 783872,
+      "sha256": "58b98758e0651289af1b8a35fbd935c0b70e825d8e9670a681c3f6002edad21f"
+    },
+    "asan/frame.exe": {
+      "bytes": 1571328,
+      "sha256": "a5d788c65891a749519897ecb03560b64a343d9f58f0a1de841dafa9b560e8a4"
+    },
+    "plain/prior.exe": {
+      "bytes": 786432,
+      "sha256": "842367e53180a5010e28f7dc1d35e33b5c7494b976e3ea3b4c943d42e260a6ee"
+    },
+    "asan/prior.exe": {
+      "bytes": 1574400,
+      "sha256": "6612b2993d0354f0aa3eae41668bce50e6c9835ec0339c86515f8f9822e90334"
+    },
+    "plain/physics.exe": {
+      "bytes": 21504,
+      "sha256": "3395155a8c1ed28f5aa7d270d1fdec64c3764902a0bfc31953881319ae134554"
+    },
+    "asan/physics.exe": {
+      "bytes": 51200,
+      "sha256": "934bbe71469e1950edba23f49853c8d8c792540a348da630cb5c073eab9a7d68"
+    },
+    "PLAIN.txt": {
+      "bytes": 1520,
+      "sha256": "e5168db30e2ddf91bb29034071dc9e31e713b007d9b03495d5841ecced71b1a7"
+    },
+    "ASAN.txt": {
+      "bytes": 1520,
+      "sha256": "e5168db30e2ddf91bb29034071dc9e31e713b007d9b03495d5841ecced71b1a7"
+    },
+    "PREVIOUS.txt": {
+      "bytes": 1226,
+      "sha256": "d3129adb4c8c30ec1da061d3b5f589bd9796c05218e927bf30b171d4da7aefb8"
+    },
+    "SAN_PREVIOUS.txt": {
+      "bytes": 1226,
+      "sha256": "d3129adb4c8c30ec1da061d3b5f589bd9796c05218e927bf30b171d4da7aefb8"
+    },
+    "PHYSICS.txt": {
+      "bytes": 643,
+      "sha256": "c34c47b95a11405d93df4655e8afe654e89a729c0afefe16798059d07741140e"
+    },
+    "SAN_PHYSICS.txt": {
+      "bytes": 643,
+      "sha256": "c34c47b95a11405d93df4655e8afe654e89a729c0afefe16798059d07741140e"
+    },
+    "physics.local": {
+      "bytes": 5244,
+      "sha256": "ca5137975e263088ea5ed8913d1f705042b57014fe387f34ade9a69e237ad7e8"
+    },
+    "physics.c": {
+      "bytes": 1455,
+      "sha256": "6ef66b2d99fa909370a200dcb7e65be45555816718c8474179f4681895a721ce"
+    },
+    "prior_frame.c": {
+      "bytes": 12283,
+      "sha256": "2c29710c15f24c53eb409f08947b2ab645ba6cb451ab64de9d212f08e0a3d1c5"
+    },
+    "prior_session.c": {
+      "bytes": 3723,
+      "sha256": "8250d0caf8f32dc471dcf6ae038f8d227ab8739a02ec4163416c9bc67aea7e60"
+    },
+    "frame_bodies.inc": {
+      "bytes": 29132,
+      "sha256": "54f130c7b37ffa0895dca99701696b3d88fdfb0feac4d95a1f8203b521b4377c"
+    },
+    "frame_probe.c": {
+      "bytes": 12011,
+      "sha256": "c2116313bda04fd636d8aa94df96e5c8f9818a2ba26817be1ab74696d5520545"
+    },
+    "session_probe.c": {
+      "bytes": 3620,
+      "sha256": "6d87e4cd0422b696e189d0acab928a14de56ca72922a8a0117d9b2f97c90929f"
+    },
+    "../iteration-0386/location_abi_probe.exe": {
+      "bytes": 136704,
+      "sha256": "f5c3b53a111a9f503388b0a18ba750e61a45191ef1b11bd96f1137684579ab49"
+    }
+  }
+}

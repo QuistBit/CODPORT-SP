@@ -1,0 +1,349 @@
+{
+  "both_trace_match": 14,
+  "distance": {
+    "hi": 1106.6568603515625,
+    "lo": 1106.65673828125,
+    "wrong_predictions": {
+      "all_double": 16,
+      "all_float_delta": 31,
+      "rounded_sum": 18,
+      "strict": 12,
+      "xy_only": 237
+    },
+    "xy": 1106.623922728098,
+    "xyz": 1106.6568326647655
+  },
+  "flow": {
+    "pathfinder-flag0": {
+      "accesses": 123,
+      "blocks": 106
+    },
+    "reset_look": {
+      "accesses": 123,
+      "blocks": 105
+    },
+    "uninitialized": {
+      "accesses": 126,
+      "blocks": 107
+    }
+  },
+  "observations": 1256,
+  "rejected": [
+    "node_arg.node",
+    "applied.range",
+    "outer.assigned_yaw",
+    "task_alive.alive",
+    "free_record.record",
+    "resume4.count",
+    "think4.state",
+    "perception.now",
+    "range.flag",
+    "consider_path.timeout",
+    "nearest.found",
+    "trace.skip",
+    "trace.fraction",
+    "trace.observed",
+    "locomotion.far",
+    "locomotion.kind",
+    "classified.result",
+    "selector.requested",
+    "notify.source",
+    "unref.handle",
+    "clear_string.handle",
+    "time.time",
+    "entry.token",
+    "step.handle",
+    "step.path",
+    "step.op"
+  ],
+  "route_match": 15,
+  "scenarios": 23,
+  "slices": {
+    "classify": 120,
+    "distance": 517,
+    "selector": 336
+  },
+  "totals": {
+    "run": 12,
+    "stop": 7,
+    "walk": 4
+  },
+  "variants": [
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "pathfinder-flag0",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "flag1",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "long",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "walk",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "zero",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "flat",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "lo",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "hi",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "walk",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "above",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "walk",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "neglo",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "neghi",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "walk",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "expired",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "exact",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": false,
+      "category": 7,
+      "class_code": null,
+      "events": 46,
+      "name": "future",
+      "nearest_calls": 0,
+      "path_calls": 0,
+      "request": "stop",
+      "same_path": false,
+      "traces_match": false
+    },
+    {
+      "built": false,
+      "category": 7,
+      "class_code": null,
+      "events": 46,
+      "name": "defer",
+      "nearest_calls": 0,
+      "path_calls": 0,
+      "request": "stop",
+      "same_path": false,
+      "traces_match": false
+    },
+    {
+      "built": false,
+      "category": 7,
+      "class_code": null,
+      "events": 46,
+      "name": "occupied",
+      "nearest_calls": 0,
+      "path_calls": 0,
+      "request": "stop",
+      "same_path": false,
+      "traces_match": false
+    },
+    {
+      "built": false,
+      "category": 7,
+      "class_code": null,
+      "events": 52,
+      "name": "gap",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "stop",
+      "same_path": false,
+      "traces_match": false
+    },
+    {
+      "built": false,
+      "category": 7,
+      "class_code": null,
+      "events": 49,
+      "name": "no_start",
+      "nearest_calls": 1,
+      "path_calls": 1,
+      "request": "stop",
+      "same_path": false,
+      "traces_match": false
+    },
+    {
+      "built": false,
+      "category": 7,
+      "class_code": null,
+      "events": 51,
+      "name": "no_goal",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "stop",
+      "same_path": false,
+      "traces_match": false
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 55,
+      "name": "old_dead",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "no_support",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": false
+    },
+    {
+      "built": true,
+      "category": 7,
+      "class_code": 1,
+      "events": 56,
+      "name": "uninitialized",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "stop",
+      "same_path": false,
+      "traces_match": false
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "deadline",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": true,
+      "traces_match": true
+    },
+    {
+      "built": true,
+      "category": 1,
+      "class_code": 0,
+      "events": 57,
+      "name": "reset_look",
+      "nearest_calls": 2,
+      "path_calls": 1,
+      "request": "run",
+      "same_path": false,
+      "traces_match": false
+    }
+  ]
+}

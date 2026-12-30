@@ -1,0 +1,275 @@
+{
+  "status": "passed",
+  "source_parent": "6cf792c2a629955c5f2fb43f70b947c186f3d9b2",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "performance_experiment": false,
+  "experiment_completed": false,
+  "full_acceptance": false,
+  "collection_scope": "Checkpoint only, not full E0035 acceptance",
+  "acceptance_sha256": "1f64e3df01afbb2603a26e7c12aeb72bea67d049746e1bac473f6cf443536845",
+  "reused_E0033_proof": {
+    "published_evidence_commit": "6cf792c2a629955c5f2fb43f70b947c186f3d9b2",
+    "input_manifest": {
+      "file": "../iteration-0031/input-manifest.json",
+      "sha256": "ba8393c86631ff59f2b35386c7fc35745a8cddabc8fd3847bc9278bfbe16a420"
+    },
+    "validation": {
+      "file": "../iteration-0031/validation-summary.json",
+      "sha256": "bce65fe4a551746d5b5be373d2208bc3c3d6609894f2eb7233624e31df0e611f"
+    },
+    "original_GAME_compile_head": "4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da",
+    "common_production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a"
+  },
+  "builds": [
+    {
+      "configuration": "plain",
+      "DLL_build_id": "cb2b084316be2632a3eda26d6d9462395a423a5acdeefc1180817dda22bb3d95",
+      "DLL_manifest_sha256": "9dc58021c656dc7e3aa81eae319d734a305cee1376c6637adc1f4d5c718bc364",
+      "forwarding_manifest_sha256": "e4209655f449d3a544e2496d5d3a594acdcd0af3f491a0a8a473bf55da076d68",
+      "reused_game_objects": 60,
+      "fresh_GAME_compilations": 0,
+      "fresh_observer_compilations": 1,
+      "fresh_forwarding_compilations": 2,
+      "forwarding_result": {
+        "schema": 1,
+        "build_id": "cb2b084316be2632a3eda26d6d9462395a423a5acdeefc1180817dda22bb3d95",
+        "forward_calls": 65,
+        "argument_words": 8,
+        "checksum": 12880971482521250432,
+        "console_command": 9,
+        "refusals": 5,
+        "cold_observations": 1,
+        "argv_reads": 12,
+        "argc_reads": 6,
+        "cvar_reads": 1,
+        "print_calls": 6,
+        "unit_wire_only": true,
+        "actual_game_init_called": false
+      },
+      "parent_manifest_sha256": "09ec0037da6d7fc4af9f56c64afebea38f4b238919bb0e7c25bbe2da89df15b2"
+    },
+    {
+      "configuration": "asan",
+      "DLL_build_id": "c62918d348642119b3cf0c0b1ce8456e888794b0c493511a3593bc09926e67a6",
+      "DLL_manifest_sha256": "07acd66404f6f1af574ee343d2040a53434720649f3c73933b86e810d7283d34",
+      "forwarding_manifest_sha256": "85ee4f38058caec0336f7577dd1e5bfdb0397e7e96c1a3139c1410b3d0e16204",
+      "reused_game_objects": 60,
+      "fresh_GAME_compilations": 0,
+      "fresh_observer_compilations": 1,
+      "fresh_forwarding_compilations": 2,
+      "forwarding_result": {
+        "schema": 1,
+        "build_id": "c62918d348642119b3cf0c0b1ce8456e888794b0c493511a3593bc09926e67a6",
+        "forward_calls": 65,
+        "argument_words": 8,
+        "checksum": 12880971482521250432,
+        "console_command": 9,
+        "refusals": 5,
+        "cold_observations": 1,
+        "argv_reads": 12,
+        "argc_reads": 6,
+        "cvar_reads": 1,
+        "print_calls": 6,
+        "unit_wire_only": true,
+        "actual_game_init_called": false
+      },
+      "parent_manifest_sha256": "a99739f3b564152e60924e70530598cd3de2943c621245ad51cfb5396c4222b7"
+    }
+  ],
+  "binaries": [
+    {
+      "role": "actual GAME observer DLL",
+      "configuration": "plain",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\qagamex86.dll",
+      "sha256": "3be57cfdaf5505cf871148f7beec59167315317ced131a54d586ca7c4ccc82be",
+      "bytes": 3977728
+    },
+    {
+      "role": "forwarding unit EXE",
+      "configuration": "plain",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\observer-forwarding.exe",
+      "sha256": "69a3cf5b1ece38bd2099f637fda4048fd1265aebda040e424a4de6c0f3de744b"
+    },
+    {
+      "role": "actual GAME observer DLL",
+      "configuration": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\qagamex86.dll",
+      "sha256": "472ac3a71bdc44fac5ad53ec452584d525a13a5462b0425c7d768088b0b16860",
+      "bytes": 8471552
+    },
+    {
+      "role": "forwarding unit EXE",
+      "configuration": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\observer-forwarding.exe",
+      "sha256": "bdf89103a12eada40bb13e74b72ac80858db41813f2567bb034d5c2dfd2c4bc2"
+    }
+  ],
+  "objects": [
+    {
+      "role": "fresh observer",
+      "configuration": "plain",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\actor_engine_observer.obj",
+      "sha256": "56e5db2f52117959376bd2d23c96799013381f8a3a5d22a5e0bd7bdeab08f517"
+    },
+    {
+      "role": "fresh forwarding object",
+      "configuration": "plain",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\observer-forward.obj",
+      "sha256": "0da2f11c1f04cdea86a978de8afba25437e53d9096e8365ed4cab1cfcf7cea53"
+    },
+    {
+      "role": "fresh forwarding object",
+      "configuration": "plain",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\observer-forward-main.obj",
+      "sha256": "c6d6780048d91f7418a12b6d491dc1647ce071071c3ffe78efbf7787a6fda92f"
+    },
+    {
+      "role": "fresh observer",
+      "configuration": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\actor_engine_observer.obj",
+      "sha256": "6b9d278f45dba3e91ee07503adc84f812c97e75b3d8ba3fc5add88d3c728d527"
+    },
+    {
+      "role": "fresh forwarding object",
+      "configuration": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\observer-forward.obj",
+      "sha256": "2026d50c9c999318959fc07b03f99270efca2820ca065de95e0d4d98e22c422f"
+    },
+    {
+      "role": "fresh forwarding object",
+      "configuration": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\observer-forward-main.obj",
+      "sha256": "f7ab8d58b6bef13afcc629bbdd1e4551f03659c7792bcfb15b0148dd66375672"
+    }
+  ],
+  "protocols": [
+    {
+      "configuration": "plain",
+      "wire_only": false,
+      "actual_ENGINE_configuration": "plain",
+      "actual_ASan_ENGINE_acceptance": false,
+      "file": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0033\\protocol-plain.json",
+      "sha256": "efc095410aa4497e399eda05c9e48dd866474d3913ee175956d94bd263170ff3",
+      "typed_negatives": 822,
+      "forwarding_negatives": 127,
+      "native_cli_refusals": 1,
+      "input_negatives": 8
+    },
+    {
+      "configuration": "asan",
+      "wire_only": true,
+      "actual_ENGINE_configuration": "plain",
+      "actual_ASan_ENGINE_acceptance": false,
+      "file": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0033\\protocol-asan.json",
+      "sha256": "362ea19770ae82aa85752bacfa66e2e642f011b4b2fa9158c2526141a2c7719b",
+      "typed_negatives": 0,
+      "forwarding_negatives": 127,
+      "native_cli_refusals": 1,
+      "input_negatives": 8
+    }
+  ],
+  "scoped_equivalence": {
+    "file": "scoped-engine-equivalence.json",
+    "sha256": "d429f428c4f2aa4df340af5d87b6ebdb799526be4cb3f2062dc82c12ebc1a2e9",
+    "bytes": 12370
+  },
+  "legacy_E0029_manifest_bridge": {
+    "file": "legacy-E0029-manifest-bridge.json",
+    "sha256": "bfb1412dc45d16a7a3b5a73bd51fb2eeea153e96d84e549c8beb6906c0f1d515",
+    "bytes": 7504
+  },
+  "collection_attempts": {
+    "file": "collection-attempts.json",
+    "sha256": "abadc13b4806b6208c8da8074d65a4a861036f29dab3ccb738b72ad920ee97bb"
+  },
+  "new_manifests": [
+    {
+      "file": "new-manifests-01.json",
+      "sha256": "c803863908d3572908d279c949b125c0a3cfb2400c401152584d493548962efa",
+      "bytes": 43195,
+      "records": 4
+    }
+  ],
+  "new_dependency_records": [
+    {
+      "file": "new-dependencies-01.json",
+      "sha256": "3b4faccdb6408f985d4e5cd9dfe4b5944bc33773c30b30b77cc2dbf2f2b861f6",
+      "bytes": 88866,
+      "records": 6
+    }
+  ],
+  "new_link_maps": [
+    {
+      "file": "new-link-maps-01.json",
+      "sha256": "e2f292cd5a90f957454df3d76e9b0accd058b7fda20184b53692e25c26904a86",
+      "bytes": 1069317,
+      "records": 4
+    }
+  ],
+  "lossless_report_projections": [
+    {
+      "file": "lossless-report-projections-01.json",
+      "sha256": "247f0994a9c7e806903819011d95b389350dac2e1ff7820da742dea7328b2c0a",
+      "bytes": 264532,
+      "records": 4
+    }
+  ],
+  "raw_process_records": [
+    {
+      "file": "raw-process-records-01.json",
+      "sha256": "0e5d0290cbe694a968d39f03cf945232e535a48a6ec84aecf8654c2480075ade",
+      "bytes": 130347,
+      "records": 23
+    }
+  ],
+  "actual_ENGINE_runs": [
+    {
+      "file": "actual-engine-runs-01.json",
+      "sha256": "92efa0a9a2a166f8199ea0b2a6aff7976f87e37bb40628b659ee691a50cad3c6",
+      "bytes": 40486,
+      "records": 1
+    }
+  ],
+  "superseded_attempts": [
+    {
+      "file": "superseded-attempts-01.json",
+      "sha256": "fbc95618b7edb410218b11c12297a8b5a9b75e46d98e32699c9ec4a7a6b5563a",
+      "bytes": 525259,
+      "records": 6
+    }
+  ],
+  "current_reused_source_bridge": [
+    {
+      "file": "current-reused-source-bridge-01.json",
+      "sha256": "8dff9c04e13c9a37623a16cba82146208374e643ebb9ed157f05cab5ad83e207",
+      "bytes": 183228,
+      "records": 978
+    }
+  ],
+  "fresh_input_inventory": [
+    {
+      "file": "fresh-inputs-01.json",
+      "sha256": "e532737031e724b9e8344a0bd52fa17fe346e15565fc5021765d2f4ba13c33fc",
+      "bytes": 13604,
+      "records": 65
+    }
+  ],
+  "orchestrator_sources": [
+    {
+      "file": "orchestrator-sources-01.json",
+      "sha256": "5a8038363091e3b1f5ae167b89355c36ed88fd6ba46e244baf1162ac196160a7",
+      "bytes": 82260,
+      "records": 9
+    }
+  ],
+  "diagnostic_attachments": [
+    {
+      "file": "diagnostic-attachments-01.json",
+      "sha256": "2af2fe021994d7ad63f9988d1b9d48fa8215587ec1050e9681f6daf507181814",
+      "bytes": 9418,
+      "records": 3
+    }
+  ],
+  "scope": "Incomplete E0035 checkpoint: both compiled observer/ABI units and completed plain ENGINE public authorities only. Both ASan ENGINE watchdog attempts failed; no ASan graph/equivalence acceptance. General refusals retained, no DObj/Generic/warm provider/tick/campaign or cost acceptance. Implicit CRT/system DLL bytes not individually pinned."
+}

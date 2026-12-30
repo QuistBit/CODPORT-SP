@@ -1,0 +1,97 @@
+{
+  "parent": "1b8f00abfb8e59e3a622cd4895868c8e3aed646a",
+  "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "candidate_source_inputs": 1899,
+  "composition": "E0382 plus separate E0384 native Actor bounce route candidate",
+  "changed_input_raw_bytes": {
+    "src/game/g_missile.c": {
+      "bytes": 47113,
+      "sha256": "7d66559248da195a525699c42228217fc2e7c5132d815ae555a0c302433358b6"
+    },
+    "src/game/g_cod1_native_grenade.h": {
+      "bytes": 5095,
+      "sha256": "f6ffaeb4d787266fcdea575a3c41ff44964338d0ce65efe417b2dfa165ca2c14"
+    },
+    "src/game/g_cod1_native_grenade_forecast.inc": {
+      "bytes": 15175,
+      "sha256": "c45696557f433e1a57f5145ab6b8eb540f58e567b5d238c95d530407dc5a6b32"
+    },
+    "src/game/g_cod1_native_grenade_step.inc": {
+      "bytes": 5745,
+      "sha256": "0af94312fb172f92df198c0cb272aba5c817e8125cb9929028657481436466e0"
+    },
+    "src/game/g_cod1_native_grenade_terminal.inc": {
+      "bytes": 9345,
+      "sha256": "42aa666cedd99363e8b270ada407a8169718df42ddd6c27dd461b95d3344a578"
+    },
+    "src/game/g_cod1_actor_grenade.h": {
+      "bytes": 1798,
+      "sha256": "51de1acc04fde3111a519d29521b65dccf9e552f7a60718757972963feb4704e"
+    },
+    "src/game/g_cod1_navigation_route.h": {
+      "bytes": 1518,
+      "sha256": "158ab61e616e0a179c87d6a8a9a97fd66e164ead8ad2d0ad358760ac431b76ca"
+    },
+    "src/game/gsc_host/g_cod1_actor_grenade.inc": {
+      "bytes": 34582,
+      "sha256": "6eaa47dc90512fede355bc608bee1fbfb45a9e0f82125f2a9b42b6b144c81fa9"
+    },
+    "src/game/gsc_host/g_cod1_actor_registry.inc": {
+      "bytes": 37783,
+      "sha256": "0653d88baadf259432f5c6335693d78a26be715527d6acca343ffe13e25c9d54"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "bytes": 191934,
+      "sha256": "48eb84b55f673f82345f50340b215cbbfa6d219b8046d360933ff33a888c51ce"
+    }
+  },
+  "retail_claim_source_cases": 4,
+  "actor_bounce_route_cases_per_configuration": 14,
+  "game": {
+    "units": 60,
+    "project_count": 1024,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 155628,
+      "sha256": "2a8e34706c78d5e9249ec6820f861e6f6dfe875f8305b9da74cfb882763ea914"
+    },
+    "abi": 78,
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "dll": {
+      "bytes": 4134912,
+      "sha256": "6c1db8f20e79393f6c35f083dd90a6b1508fd74dce5bc9231ea1f234b077b661"
+    }
+  },
+  "components": {
+    "turn-plain": {
+      "units": 1,
+      "project_count": 56,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 8835,
+        "sha256": "1be0d8138b60430c7becd45799795e67634644a85e11b899ff4ef2359e142dc6"
+      },
+      "binary": {
+        "bytes": 71168,
+        "sha256": "cebf3d1ff6b7e4aee40aa9dff12d11cf9f9804e2e7f06e238fdb0a12f3412cc7"
+      }
+    },
+    "turn-asan": {
+      "units": 1,
+      "project_count": 56,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 8835,
+        "sha256": "1be0d8138b60430c7becd45799795e67634644a85e11b899ff4ef2359e142dc6"
+      },
+      "binary": {
+        "bytes": 162304,
+        "sha256": "c2f9120238a6dd7d9097b8356cf66ecf363e31eae621297283e7a1f580db9ce5"
+      }
+    }
+  },
+  "game_rerun": false,
+  "hardware_game_fps": null
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "experiment": "E0069",
+  "status": "passed",
+  "runner_sha256": "6a445ea7b539af28f0857cbdb9456b211609d97d5705bde07122ab3581e93ea1",
+  "previous_profile_header_byte_identity_with_parent": {
+    "corner": [
+      "plain",
+      "asan"
+    ],
+    "exposedcombat": [
+      "plain",
+      "asan"
+    ]
+  },
+  "corner_import_and_restore": "passed",
+  "cross_profile_reuse": {
+    "attempt": "ladder-up build as exposedcombat",
+    "exit_code": 1,
+    "status": "refused",
+    "at": "Frozen unchanged production source identity",
+    "native_steps": 0,
+    "resource_access": false,
+    "report_sha256": "3d1f4621b9254d1bfe05fb3b93f04ea9523c927cc31536faf585edccc2f52eb0"
+  },
+  "production_changes": false
+}

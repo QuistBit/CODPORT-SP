@@ -1,0 +1,101 @@
+diff --git a/src/server/sv_cod1_config_owner.inc b/src/server/sv_cod1_config_owner.inc
+index 6a133d11052c663d21a147cd2ab152049f94ee7f..6ab74ca30234566d7439eef8c14e6b3c6e4e01a7 100644
+--- a/src/server/sv_cod1_config_owner.inc
++++ b/src/server/sv_cod1_config_owner.inc
+@@ -5,39 +5,46 @@
+ #include "../qcommon/cod1_native_string_pool.h"
+ static c1nsPool_t c1ConfigPool;
+ static uint16_t c1ConfigIDs[MAX_CONFIGSTRINGS];
+-static uint64_t c1ConfigEpoch;
++static uint64_t c1ConfigEpoch, c1ConfigMapEpoch;
+ static int c1ConfigReady;
+-typedef struct { uint16_t id; uint64_t epoch; } c1ConfigStage_t;
++typedef struct { uint16_t id; uint64_t epoch, map_epoch; } c1ConfigStage_t;
+ static int C1ConfigCurrent(int index) {
+     return index>=0&&index<MAX_CONFIGSTRINGS&&c1ConfigReady&&c1ConfigIDs[index]&&
+         sv.configstrings[index]==C1NS_Text(&c1ConfigPool,c1ConfigIDs[index]);
+ }
+ static int C1ConfigPrepare(int index,const char *value,c1ConfigStage_t *stage) {
+-    size_t n;stage->id=0;stage->epoch=0;
++    size_t n;stage->id=0;stage->epoch=0;stage->map_epoch=0;
+     if(!value||!C1ConfigCurrent(index)||c1ConfigEpoch==UINT64_MAX)return 0;
+     n=strlen(value)+1;if(n>65531)return 0;
+-    stage->id=C1NS_Intern(&c1ConfigPool,value,0,(unsigned)n);stage->epoch=c1ConfigEpoch;
++    stage->id=C1NS_Intern(&c1ConfigPool,value,0,(unsigned)n);stage->epoch=c1ConfigEpoch;stage->map_epoch=c1ConfigMapEpoch;
+     return stage->id!=0;
+ }
+ static void C1ConfigDiscard(c1ConfigStage_t *stage) {
+-    if(stage->id){C1NS_Release(&c1ConfigPool,stage->id);stage->id=0;}
++    if(stage->id){if(stage->map_epoch==c1ConfigMapEpoch)C1NS_Release(&c1ConfigPool,stage->id);stage->id=0;}
+ }
+ static int C1ConfigCommit(int index,c1ConfigStage_t *stage) {
+     uint16_t old;
+-    if(!stage->id||stage->epoch!=c1ConfigEpoch||!C1ConfigCurrent(index)||c1ConfigEpoch==UINT64_MAX)return 0;
++    if(!stage->id||stage->map_epoch!=c1ConfigMapEpoch||stage->epoch!=c1ConfigEpoch||!C1ConfigCurrent(index)||c1ConfigEpoch==UINT64_MAX)return 0;
+     old=c1ConfigIDs[index];c1ConfigIDs[index]=stage->id;sv.configstrings[index]=C1NS_Text(&c1ConfigPool,stage->id);
+     stage->id=0;c1ConfigEpoch++;C1NS_Release(&c1ConfigPool,old);return 1;
+ }
+ static void C1ConfigClear(void) {
+     int i;
+-    /* A pending transaction can outlive a reentrant clear. Its retained row
+-     * stays alive until Discard; the epoch prevents adoption into a new map. */
+-    if(c1ConfigEpoch==UINT64_MAX)Com_Error(ERR_FATAL,"config-string epoch exhausted");
+-    c1ConfigEpoch++;
++    /* This namespace is exclusively server-map-owned. Clear revokes every
++     * private pending/streaming lease before storage can be reused. No local
++     * stack cleanup is assumed after Com_Error performs a nonlocal exit. */
++    if(c1ConfigEpoch==UINT64_MAX||c1ConfigMapEpoch==UINT64_MAX)Com_Error(ERR_FATAL,"config-string epoch exhausted");
++    c1ConfigEpoch++;c1ConfigMapEpoch++;
+     for(i=0;i<MAX_CONFIGSTRINGS;i++){
+         if(c1ConfigIDs[i])C1NS_Release(&c1ConfigPool,c1ConfigIDs[i]);
+         c1ConfigIDs[i]=0;sv.configstrings[i]=NULL;
+     }
++    if(c1ConfigReady)C1NS_Init(&c1ConfigPool);
++}
++/* A retained row cannot be freed/reused within this map. Other-slot writes
++ * can continue; target replacement or map revocation cancels the old send. */
++static int C1ConfigPublishedCurrent(int index,const c1ConfigStage_t *hold) {
++    return hold->id&&hold->map_epoch==c1ConfigMapEpoch&&C1ConfigCurrent(index)&&c1ConfigIDs[index]==hold->id;
+ }
+ static void C1ConfigInit(void) {
+     int i;
+diff --git a/src/server/sv_init.c b/src/server/sv_init.c
+index b40c6a632d6cce4ba4bf881ae700b5d6de56b548..0978919d7e52e5978356923222293e82ee48c8c6 100644
+--- a/src/server/sv_init.c
++++ b/src/server/sv_init.c
+@@ -49,6 +49,7 @@ void SV_SetConfigstring( int index, const char *val ) {
+ 	int len, i;
+ 	int maxChunkSize = MAX_STRING_CHARS - 24;
+ 	client_t    *client;
++	c1ConfigStage_t hold;
+ 
+ 	if ( index < 0 || index >= MAX_CONFIGSTRINGS ) {
+ 		Com_Error( ERR_DROP, "SV_SetConfigstring: bad index %i\n", index );
+@@ -70,6 +71,7 @@ void SV_SetConfigstring( int index, const char *val ) {
+ 	// send it to all the clients if we aren't
+ 	// spawning a new server
+ 	if ( sv.state == SS_GAME || sv.restarting ) {
++		if(!C1ConfigPrepare(index,val,&hold))Com_Error(ERR_DROP,"SV_SetConfigstring: broadcast owner refusal");
+ //		SV_SendServerCommand( NULL, "cs %i \"%s\"\n", index, val );
+ 
+ 		// send the data to all relevent clients
+@@ -107,6 +109,7 @@ void SV_SetConfigstring( int index, const char *val ) {
+ 					Q_strncpyz( buf, &val[sent], maxChunkSize );
+ 
+ 					SV_SendServerCommand( client, "%s %i \"%s\"\n", cmd, index, buf );
++					if(!C1ConfigPublishedCurrent(index,&hold))goto config_broadcast_done;
+ 
+ 					sent += ( maxChunkSize - 1 );
+ 					remaining -= ( maxChunkSize - 1 );
+@@ -114,8 +117,11 @@ void SV_SetConfigstring( int index, const char *val ) {
+ 			} else {
+ 				// standard cs, just send it
+ 				SV_SendServerCommand( client, "cs %i \"%s\"\n", index, val );
++				if(!C1ConfigPublishedCurrent(index,&hold))goto config_broadcast_done;
+ 			}
+ 		}
++config_broadcast_done:
++		C1ConfigDiscard(&hold);
+ 	}
+ }
+ 

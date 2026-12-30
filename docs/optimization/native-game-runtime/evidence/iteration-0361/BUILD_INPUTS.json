@@ -1,0 +1,135 @@
+{
+  "parent": "8fce2a9e624083f8b3e379543ea243cf26b98444",
+  "source_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "configuration": "MSVC 14.52.37025 x86, configured GAME and 2 configured ENGINE TUs",
+  "engine_units": 2,
+  "engine_warnings": 0,
+  "game_units": 60,
+  "game_warnings": 2090,
+  "game_c4013_warnings": 0,
+  "engine_dependencies": {
+    "project_count": 99,
+    "toolchain_count": 30,
+    "project_file_sha256_index": {
+      "bytes": 14084,
+      "sha256": "462d6023a9b51c8a832e8e2e454f7a2dfaa34de53287458045f02f14b2e96499"
+    },
+    "direct_project_inputs": {
+      "candidate-src/src/game/cod1_location_trace.h": {
+        "bytes": 1525,
+        "sha256": "f9c8d1d880bb4feceadb38dd6fa0b092a084942d712ea21c30d6f8cf2a4f4457"
+      },
+      "candidate-src/src/server/sv_cod1_location_trace.h": {
+        "bytes": 782,
+        "sha256": "4ebe7e870551652fa06559d5ee119f125544909b5860d4315b2546d3595a18af"
+      },
+      "candidate-src/src/server/sv_game.c": {
+        "bytes": 39567,
+        "sha256": "ce39502a248395ddbf42a4e6d5a3b9b344c3a35fcad8c4f612dbaf3b0297161d"
+      },
+      "engine-541a/src/game/cod1_location_trace.h": {
+        "bytes": 1525,
+        "sha256": "f9c8d1d880bb4feceadb38dd6fa0b092a084942d712ea21c30d6f8cf2a4f4457"
+      },
+      "engine-541a/src/server/sv_cod1_location_game.inc": {
+        "bytes": 3933,
+        "sha256": "9f98c41f8e8ba8a14713437d2238a160bab661417d68f196f738ddd72307afbc"
+      },
+      "engine-541a/src/server/sv_cod1_location_trace.h": {
+        "bytes": 782,
+        "sha256": "4ebe7e870551652fa06559d5ee119f125544909b5860d4315b2546d3595a18af"
+      },
+      "engine-541a/src/server/sv_cod1_location_trace.inc": {
+        "bytes": 11202,
+        "sha256": "690985eee6660375699ac8ebb43c6e2bdf44726b978ca92be747c00a647e6f25"
+      },
+      "engine-541a/src/server/sv_world.c": {
+        "bytes": 23456,
+        "sha256": "00602e0ad70f9f94315d49c810cb8c1ee345501ba7e92561f7d08433d6fcfef3"
+      }
+    }
+  },
+  "game_dependencies": {
+    "project_count": 1016,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 164573,
+      "sha256": "7a16e5d1ff0fb1a693d33e88d8218e8675bdbc41e4fc551c84dbbc9f6d551b85"
+    },
+    "direct_project_inputs": {
+      "game-checked/obj/inputs/src/game/cod1_location_trace.h": {
+        "bytes": 1525,
+        "sha256": "f9c8d1d880bb4feceadb38dd6fa0b092a084942d712ea21c30d6f8cf2a4f4457"
+      },
+      "game-checked/obj/inputs/src/game/g_cod1_native_grenade.h": {
+        "bytes": 1171,
+        "sha256": "f0b86108b4fa9aa051b0aeb92d22045e2c7490c8d66ea2638c6f38c31213ae15"
+      },
+      "game-checked/obj/inputs/src/game/g_cod1_native_grenade.inc": {
+        "bytes": 13275,
+        "sha256": "039bfe6735da07267082b93c1133bc8155521c887452774c26ec6729d8ba2bcd"
+      },
+      "game-checked/obj/inputs/src/game/g_cod1_native_grenade_forecast.inc": {
+        "bytes": 5341,
+        "sha256": "bf62e25f67fc570685de8e525d6c9611370820debbbc98799227935f455081ec"
+      },
+      "game-checked/obj/inputs/src/game/g_cod1_native_grenade_ray.inc": {
+        "bytes": 6330,
+        "sha256": "40b960363fb8a7e59e86be90c534da5096e7e3031e618397331eb8deb147bd4e"
+      },
+      "game-checked/obj/inputs/src/game/g_main.c": {
+        "bytes": 80470,
+        "sha256": "58f903f7642b222ddc03b687ca657ef70ea98b1fb41a6bd5c9e8eaf40739fa40"
+      },
+      "game-checked/obj/inputs/src/game/g_missile.c": {
+        "bytes": 45940,
+        "sha256": "c617964eb0745e011268d633ea178aecb349ff74011bf3beb7c73d56330da55c"
+      },
+      "game-checked/obj/inputs/src/game/g_syscalls.c": {
+        "bytes": 35331,
+        "sha256": "a07a70e2cd3cae0096deaa259c6315ffaa990857c577e4553f05200da27775de"
+      },
+      "game-checked/obj/inputs/src/game/gsc_host/g_cod1_actor_spawn_allocation.inc": {
+        "bytes": 4025,
+        "sha256": "7613211350a872399098433b569a7877d3833aef42b77ed66ce674aba0664bf5"
+      }
+    }
+  },
+  "raw_binary_sha256": {
+    "game-checked/bin/qagamex86.dll": {
+      "bytes": 4083200,
+      "sha256": "2738673784774ad6e262060130e4ababf94ea07836e5906d7fa34ab617ff005d"
+    },
+    "location_abi_probe.exe": {
+      "bytes": 136704,
+      "sha256": "50c4151313826b89227921492c3adb24b98e9f5beebd4b864b9523349bdb4fb3"
+    },
+    "location_engine_probe.exe": {
+      "bytes": 205312,
+      "sha256": "8d481f449c040d8d02072ba8f20b1a7efca7754f4ecfe2ad6dcde99c18f8aceb"
+    },
+    "location_engine_probe_asan.exe": {
+      "bytes": 569856,
+      "sha256": "75e72fcbf48b5598c30f66fb772c0eb2438583b9055edb572db0b10bb3f55171"
+    },
+    "location_game_probe.exe": {
+      "bytes": 167424,
+      "sha256": "e69be8bef51c1b40e2c5c0d6557a354c2db835960ceae15856d7e6ecdfc0eb3c"
+    },
+    "location_game_probe_asan.exe": {
+      "bytes": 506880,
+      "sha256": "180b6158e2a2da1e6f6b7bdade12394fb868621cf6140c8c758fce56971c69fa"
+    },
+    "sv_game.obj": {
+      "bytes": 42433,
+      "sha256": "4cbf549303f67f65b0a5f6c326fd849e1671213d590e985dbb0f59511a40e37d"
+    },
+    "sv_world.obj": {
+      "bytes": 178059,
+      "sha256": "3cccda979e2f12d2785afcc219c6abcfaf30f67187b4fe3d2dde147cd8d74d7e"
+    }
+  },
+  "qualifying_runtime_games": 0,
+  "performance_timing": false
+}

@@ -7,6 +7,8 @@
  * Depth32 is a bounded port policy, not an original VM limit. */
 static int run_task(GscRuntime *,Task *,int *);
 static int run_task_results(GscRuntime *,Task *,int *);
+static int stack_wait_queue_suspend_child(GscRuntime*,Task*,uint64_t,Task*,uint64_t,uint64_t);
+static int stack_event_queue_suspend_child(GscRuntime*,Task*,uint64_t,Task*,uint64_t,uint64_t);
 int gsc_program_select_r243_thread_start(GscProgram*g){
  if(!g||g->invalid||g->linked||g->r243_thread_start_selected||!g->r237_frame_buckets_selected||!g->lifetime_syntax)return 0;
  g->r243_thread_start_selected=1;return 1;
@@ -69,15 +71,44 @@ static int r243_thread_target(GscRuntime*r,Task*parent,const GscEntityRef*target
   return rfail(r,line,"R243 thread target returned invalid allocation authority");
  *out=result;return 1;
 }
+/* Borrowed prepared-entry descriptor, minted only by its actual native phase.
+ * It describes C request/certificate storage, never child execution storage. */
+struct PreparedEntryScriptScope {
+ GscRuntime *runtime;const GscProgram *program;
+ const GscEntityScriptEntry *entry;const GscEntityExecutionCertificate *certificate;
+ GscEntityScriptEntry entry_seal;GscEntityExecutionCertificate certificate_seal;
+ uint64_t instance,time_root;int fn;
+};
+static int prepared_entry_script_scope_private(const GscRuntime*r,const void*p,size_t n){
+ const struct PreparedEntryScriptScope*s=r->prepared_entry_script_scope;
+ return s&&(Cod1ModelStringOverlap(p,n,s,sizeof(*s))||
+  Cod1ModelStringOverlap(p,n,s->entry,sizeof(*s->entry))||
+  Cod1ModelStringOverlap(p,n,s->certificate,sizeof(*s->certificate)));
+}
+/* Only the actual first-level prepared root, after its child's temporary pin
+ * and thread depth unwind. Other sequence/placed/cohort contexts stay held. */
+static int prepared_entry_script_scope_current(const GscRuntime*r,const Task*parent){
+ const struct PreparedEntryScriptScope*s=r->prepared_entry_script_scope;
+ return s&&s->runtime==r&&s->program==r->program&&s->instance==r->array_token&&
+  r->entity_sequence_busy&&r->entity_entry_depth==1&&!r->r243_thread_start_depth&&
+  r237_owner_current(r,s->time_root)&&s->fn>=0&&s->fn<r->program->func_count&&
+  !memcmp(s->entry,&s->entry_seal,sizeof(s->entry_seal))&&
+  !memcmp(s->certificate,&s->certificate_seal,sizeof(s->certificate_seal))&&
+  parent&&parent==r->executing_task&&parent->status==TASK_READY&&parent->host_entry_pins==1&&
+  !parent->initial_thread_result&&parent->depth>0&&parent->frames[0].fn==s->fn&&
+  parent->initial_self.kind==V_ENTITY&&state_ref_equal(&parent->initial_self.entity,&s->entry_seal.entity)&&
+  !memcmp(&parent->certificate,&s->certificate_seal,sizeof(parent->certificate));
+}
 static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,const Value*self,int line,Value *initial_result){
  Task*parent=r->executing_task,*child=NULL;Value owned_args[MAX_PARAMS],owned_self;
  GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;
- unsigned joined=0;int ok=0,ran=0;uint64_t time_root=r237_owner_stamp(r);
+ unsigned joined=0;int ok=0,ran=0;uint64_t parent_serial,child_serial=0,time_root=r237_owner_stamp(r);
  if(!parent||parent->status!=TASK_READY||!r->advancing||!r->execution_budget||
     argc<0||argc>MAX_PARAMS||(!args&&argc)||!self)return rfail(r,line,"R243 thread start requires active owned arguments");
  if(r->r243_thread_start_depth>=32||parent->host_entry_pins==UINT_MAX)
   return rfail(r,line,"R243 thread start depth/pin limit");
  if(!r237_owner_current(r,time_root))return rfail(r,line,"R243 child entry has no current time-root");
+ parent_serial=parent->serial;
  owned_self=*self;if(argc)memcpy(owned_args,args,(size_t)argc*sizeof(*args));
  map=parent->map_certificate;memset(&entity,0,sizeof(entity));
  ++parent->host_entry_pins;++r->r243_thread_start_depth;
@@ -98,7 +129,7 @@ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,cons
  }
  if(!r237_owner_current(r,time_root)){rfail(r,line,"R243 time-root changed before child acquisition");goto done;}
  child=task_acquire(r,line);if(!child)goto done;
- ++child->host_entry_pins;child->status=TASK_READY;child->serial=r->next_serial++;
+ ++child->host_entry_pins;child->status=TASK_READY;child->serial=r->next_serial++;child_serial=child->serial;
  child->certificate=entity;child->map_certificate=map;child->initial_self=owned_self;
  /* Formal binding may validate opaque anim data: the newborn is already the
   * executing target, while both stable task/continuation allocations are pinned. */
@@ -127,5 +158,9 @@ done:
  /* A dead parent may still own the outer ResultsPending stack pointer. Its
   * normal interpreter/scheduler unwind, not this nested helper, releases it. */
  if(!r237_owner_current(r,time_root))return rfail(r,line,"R243 time-root changed during child entry");
+ /* Child result/host/bytecode borrows are released; the real parent and its
+  * ResultsPending/stack operands remain borrowed until normal caller unwind. */
+ if(ok&&child&&(!stack_wait_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root)||
+               !stack_event_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root)))ok=0;
  return ok||(!r->error[0]&&parent->status==TASK_DEAD);
 }

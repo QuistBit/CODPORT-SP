@@ -11,6 +11,10 @@ import subprocess
 import time
 import zipfile
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from console_log import console_log_path
+
 ROOT = Path(__file__).resolve().parents[3]
 EVIDENCE = ROOT / "docs/optimization/evidence/native-actor-runtime/stage-1"
 MARKERS = {"training": b"server: training", "diary": b"openpregamemenu",
@@ -122,7 +126,7 @@ class Sampler:
     def record(self, proc, output):
         cpu, mem, pids, markers = [], [], [], {}
         pending, offset = b"", 0
-        log = output / "profile/main/rtcwconsole.log"
+        log = console_log_path(output / "profile")
         h = self.open_process(0x410, False, proc.pid)  # QUERY_INFORMATION | VM_READ
         if not h:
             raise c.WinError(c.get_last_error())
@@ -140,6 +144,9 @@ class Sampler:
                 if self.memory(h, c.byref(counters), counters.cb):
                     mem.append([stamp, counters.ws, counters.peak_ws, counters.private,
                                 counters.peak_commit])
+                selected_log = console_log_path(output / "profile")
+                if selected_log != log:
+                    log, pending, offset = selected_log, b"", 0
                 if log.exists():
                     with log.open("rb") as stream:
                         stream.seek(offset)

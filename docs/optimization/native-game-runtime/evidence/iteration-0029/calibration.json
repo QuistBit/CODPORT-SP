@@ -1,0 +1,36 @@
+{
+  "status": "calibrated",
+  "started_utc": "2026-12-03T13:29:02.943046+00:00",
+  "source_parent": "669ea3ec11970a2f851611711f406d8da83741dc",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "start_queries": 32768,
+  "pilot_minimum_cpu_seconds": 1.5,
+  "minimum_formal_cpu_seconds": 1,
+  "target_for_scaling_seconds": 1.65,
+  "maximum_queries": 10000000,
+  "multiple": 32,
+  "owners": [
+    1,
+    32
+  ],
+  "backends": [
+    "native",
+    "dense"
+  ],
+  "formal_pairs_per_owner": 8,
+  "rule": "Common N for all4 cells. If minCPU<1.5, N=32*ceil(N*1.65/minCPU/32); zero CPU uses4N. Never select by mode ratios.",
+  "acceptance_sha256": "c0711c2c94e67a7941a8f60935f2d6e3549292cd1f13d745ead00677acc3ccc1",
+  "driver_sha256": "b66dabb1f67296a08c785cc594e307ff7cb728450ea9d03aa1459732a7a8b77b",
+  "calibrator_sha256": "a1f61ad87af04fa3c2d9233db7c8a25a8fc4c61ae307cd0e9e28587962b19c3f",
+  "pilots": [
+    {
+      "number": 1,
+      "queries": 32768,
+      "minimum_cpu_seconds": 1.578125,
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0029\\baseline\\pilot-01.json",
+      "sha256": "2bb2a778de68825273a3d25847491166f463c858e5023ca855709a245334bb48"
+    }
+  ],
+  "fixed_queries": 32768,
+  "frozen_before_formal_utc": "2026-12-03T13:29:19.312489+00:00"
+}

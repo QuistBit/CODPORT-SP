@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "source_parent": "2bd1c3f3ede2678336942ecbb159e3c69820be59",
+  "production_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+  "build_source_root_tree": "e7d7d7c709dec0a8d5c38c6d6b947d9af534035a",
+  "production_changed": false,
+  "fresh_compile_requested_by_user": true,
+  "production_ready": false,
+  "production_speed_claim": false,
+  "experimental_wrapper_in_production": false,
+  "production_inputs": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+    }
+  ],
+  "configuration": [
+    {
+      "path": "tools/build_windows.ps1",
+      "sha256": "098a803f26b7bc754215b657bd53daf95084f73c08247b50d079b040a9605561"
+    },
+    {
+      "path": "tools/windows-x86.json",
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    },
+    {
+      "path": "tools/windows-headers.json",
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    }
+  ],
+  "command": [
+    "powershell.exe",
+    "-NoLogo",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\build_windows.ps1",
+    "-Output",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\windows-x86"
+  ],
+  "build_driver_sha256": "872431e827797599138639e0e8b693cbb103149cf12d4650cbfec3942083d3cc",
+  "source_role": "fresh compile requested by user; unchanged accepted E0026 production source",
+  "measurement_scope": "fullbuild parent process CPU excludes compiler children; not server CPU",
+  "archive_basename": "CODPORT-SP-native-game-runtime-E0027-windows-x86.zip",
+  "commercial_resources_in_archive": false,
+  "process": {
+    "command": [
+      "powershell.exe",
+      "-NoLogo",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\build_windows.ps1",
+      "-Output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime",
+    "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025",
+    "exit_code": 0,
+    "wall_seconds": 164.42154240002856,
+    "user_cpu_seconds": 4.03125,
+    "kernel_cpu_seconds": 4.59375,
+    "cpu_seconds": 8.625,
+    "peak_working_set_bytes": 110915584,
+    "peak_pagefile_bytes": 95973376,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\fullbuild.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\fullbuild.stderr.log"
+  },
+  "copied_production_inputs": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11",
+      "copied_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+      "copied_sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39",
+      "copied_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "copied_sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+    }
+  ],
+  "actual_game_dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\windows-x86\\obj\\game\\dependencies\\g_cod1_entity_host.c.json",
+      "sha256": "962b730bb66c5f61fe0b4e50bb26c78ce6b0d7a491a4b8164ac9bb8ed08918f8",
+      "source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+      "source_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "include_count": 598,
+      "compiled_production_inputs": [
+        "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+      ]
+    }
+  ],
+  "binaries": [
+    {
+      "name": "WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "92b2e9a158ff0f9c49cfba7f09a9c2790ff572b5d2a2335555de2349945b04f8"
+    },
+    {
+      "name": "qagamex86.dll",
+      "bytes": 3973120,
+      "sha256": "6f6faeed8dc07e5a1ff2e8ba48fc79ffdb7f5f1ebc16ba89ca49ad2558e02f22"
+    },
+    {
+      "name": "cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "2ae0720bab503c287121fb781fd9189b83c54473421a220a0da58ef80225ab67"
+    },
+    {
+      "name": "uix86.dll",
+      "bytes": 318976,
+      "sha256": "22325a2eb2c3735fa4cd01a7cb17628c398da31654a81fc40d9f7bd3ecedb5c3"
+    }
+  ],
+  "gameplay_parameters": "+set sv_fps 20 +set g_cod1GscStackVm 1 +set sv_framerate_smoothing 1 +set g_cod1FrameProfile 1 +set sv_gscTickProfile 1 +set logfile 2 +set com_asyncLog 1",
+  "required_gameplay_checks": [
+    "Normal Look YAW_LIMITS at ready0/ready1, unchanged limits and original numeric outcomes",
+    "Look64-only publication, full AnimTree/notify/names preservation and stale sparse import",
+    "Callback refusal/reentry, owner retirement/reset/reuse, resource/frame guards and cleanup",
+    "Campaign transitions/save-restore, full active server tick and client integration separately"
+  ]
+}

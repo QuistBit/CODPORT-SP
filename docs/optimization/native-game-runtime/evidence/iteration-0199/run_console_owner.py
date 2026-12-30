@@ -1,0 +1,27 @@
+from pathlib import Path
+import argparse,sys,shutil,json,hashlib,py_compile,ast
+p=argparse.ArgumentParser();p.add_argument('--root',required=True,type=Path);p.add_argument('--build-dir',required=True,type=Path);p.add_argument('--asan',action='store_true');a=p.parse_args();R=a.root.resolve();sys.path.insert(0,str(R/'tools/tests'));import run_gsc_float32_randomfloat_test as w
+from test_startup_logging import function
+from console_log import console_log_path
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False);source=Path(__file__).with_name('console_owner_test.c');common=(R/'src/qcommon/common.c').read_text();fragment='\n'.join(function(common,x)for x in ['void Com_BeginRedirect(','void Com_EndRedirect(','static void Com_FlushLog(','static void Com_PublishLog(','static void Com_WriteLog(','void QDECL Com_Printf(']);(d/'actual_logger.inc').write_text(fragment)
+# Real supported path resolver, including its polling transition and preservation.
+profile=d/'profile';(profile/'main').mkdir(parents=True);canonical=profile/'main/console.log';legacy=profile/'main/rtcwconsole.log';assert console_log_path(profile)==canonical;legacy.write_text('old sentinel');assert console_log_path(profile)==legacy;canonical.write_text('new sentinel');assert console_log_path(profile)==canonical and legacy.read_text()=='old sentinel';print('RESOLVER none/latelegacy/canonical/both read-only PASS')
+paths=['tools/tests/console_log.py','tools/check_training_log.py','tools/tests/analyze_server_ticks.py',*['tools/tests/'+x for x in ['run_native_game_probe.py','run_actor_module_engine_probe.py','run_actor_engine_observer_probe.py','run_actor_engine_graph_diagnostic.py','actor_owner_observer/capture.py','actor_owner_observer/report.py','actor_owner_observer/silent_frames.py']]]
+for i,path in enumerate(paths):py_compile.compile(str(R/path),cfile=str(d/('tool-'+str(i)+'.pyc')),doraise=True)
+# Extract current production reader functions, keeping historical fixture inputs.
+for name,filename,param in [('report','report.py','folder'),('route_receipt','silent_frames.py','run')]:
+ raw=(R/'tools/tests/actor_owner_observer'/filename).read_text();tree=ast.parse(raw);node=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name==name);first=node.body[0];code=ast.Module(body=[ast.FunctionDef(name='read_current',args=node.args,body=[first,ast.Return(value=ast.Name(id=first.targets[0].id,ctx=ast.Load()))],decorator_list=[])],type_ignores=[]);env={'console_log_path':console_log_path};exec(compile(ast.fix_missing_locations(code),filename,'exec'),env)
+ if name=='report':assert env['read_current'](d)==canonical
+ else:assert env['read_current'](d)==b'new sentinel'
+# Execute the actual changed capture polling block: late legacy appearance,
+# partial line carry, then canonical replacement must reset offset/pending.
+raw=(R/'tools/tests/actor_owner_observer/capture.py').read_text();tree=ast.parse(raw);loop=next(n for n in ast.walk(tree)if isinstance(n,ast.While)and any(isinstance(x,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='selected_log'for t in x.targets)for x in n.body));at=next(i for i,x in enumerate(loop.body)if isinstance(x,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='selected_log'for t in x.targets));poll=compile(ast.fix_missing_locations(ast.Module(body=loop.body[at:at+3],type_ignores=[])),'actual_capture_poll','exec')
+folder=d/'tail-reader';(folder/'profile/main').mkdir(parents=True);new=folder/'profile/main/console.log';old=folder/'profile/main/rtcwconsole.log';env=dict(console_log_path=console_log_path,output=folder,log=new,pending=b'',offset=0,markers={},stamp=100,MARKERS={'seen':b'marker'});old.write_bytes(b'mark');exec(poll,env);assert env['log']==old and env['pending']==b'mark'and env['offset']==4 and not env['markers'];old.write_bytes(b'marker\n');env['stamp']=200;exec(poll,env);assert env['markers']=={'seen':200}and not env['pending'];new.write_bytes(b'marker\n');env['markers']={};env['stamp']=300;exec(poll,env);assert env['log']==new and env['markers']=={'seen':300}and env['offset']==7 and old.read_bytes()==b'marker\n';print('ACTUAL_CAPTURE dynamic legacy/canonical/partial-line/cursor reset PASS')
+cc=Path(shutil.which('cl.exe'));flags=['/nologo','/W4','/O2','/MT','/Gy','/Oy-','/std:c11','/DWIN32','/D_CRT_SECURE_NO_WARNINGS',*['/I'+str(R/x)for x in ['src/game','src/qcommon']],'/I'+str(d)]
+if a.asan:flags+=['/fsanitize=address','/Zi'];shutil.copyfile(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
+r=dict(status='running',asan=a.asan,source_sha256=sha(source),production_inputs=[dict(path=x,sha256=sha(R/x))for x in ['src/qcommon/common.c','src/qcommon/qcommon.h','src/game/q_shared.h','src/game/q_shared.c',*paths]],steps=[])
+try:
+ for label,cmd in [('compile',[str(cc),*flags,str(source),str(R/'src/game/q_shared.c'),'/Fe:'+str(d/'test.exe'),'/Fo:'+str(d)+'\\','/link','/OPT:REF']),('run',[str(d/'test.exe')])]:
+  x=w.measure(cmd,d,label,w.windows_api(),120);r['steps'].append(x);assert not x['exit_code']and not x['timed_out']and x['owned_child_reaped']and not Path(x['stderr']).read_bytes()
+ r['result']=(d/'run.stdout.log').read_text();assert 'PASS CONSOLE_OWNER groups=9'in r['result'];assert 'C4013'not in(d/'compile.stdout.log').read_text(errors='replace');r['status']='passed';print(r['result'])
+finally:(d/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')

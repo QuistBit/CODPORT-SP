@@ -42,9 +42,21 @@ If you have questions concerning this license or the applicable additional terms
  * Preserve each call's copied actor identity until its callback returns. */
 typedef struct GscCombatContext_s {
 	const GscCombatEventTicket *ticket;
+	int radius;
+    float selfYaw;
 	struct GscCombatContext_s *previous;
 } GscCombatContext;
 static GscCombatContext *gscCombatContext;
+#if defined(COD1_LOCATION_TRACE_VERSION)
+int G_Cod1PlayerRadiusDeath( const GscCombatEventTicket *ticket );
+int G_Cod1PlayerSourceDeath( const GscCombatEventTicket *ticket, int direct, float selfYaw );
+int G_Cod1GscNativeCampaignActive( void );
+#include "g_cod1_entity_host.h"
+#include "gsc_host/g_cod1_actor_bullet.h"
+#define COD1_PLAYER_BLAST 1
+static int Cod1PlayerBlastActor(const GscEntityRef *, const cod1ActorBlastTarget_t *,
+                               const vec3_t, float, float, float);
+#endif
 #endif
 
 /*
@@ -96,6 +108,11 @@ void TossClientItems( gentity_t *self ) {
 	float angle;
 	int i;
 	gentity_t   *drop = 0;
+
+	/* This is the RTCW client and cast inventory path. Campaign actors
+	 * use DropWeapon, including their own queue, pose and ammunition.
+	 * Disconnecting a player cannot grant a new weapon to the map. */
+	if ( g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1MapEntities() ) return;
 
 	// drop the weapon if not a gauntlet or machinegun
 	weapon = self->s.weapon;
@@ -382,6 +399,22 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	/* The original client death producer follows its admission guards. */
 	if ( !G_Cod1GscTestCombatDeathEvent( ticket ) ) return;
+#if defined(COD1_LOCATION_TRACE_VERSION)
+	/* Damage and death have already been dispatched for this ticket.
+	 * The ordinary campaign keeps its player allocated for the death menu. */
+	if ( self == g_entities && g_gametype.integer == GT_SINGLE_PLAYER ) {
+		int ownedDamage = gscCombatContext && ticket == gscCombatContext->ticket;
+		int handled = 0;
+		if ( ownedDamage && gscCombatContext->radius )
+			handled = G_Cod1PlayerRadiusDeath( ticket );
+		if ( !handled && ownedDamage && (attacker == self || attacker == g_entities + ENTITYNUM_WORLD) )
+			handled = G_Cod1PlayerSourceDeath( ticket, 0, gscCombatContext->selfYaw );
+		if ( !handled && !gscCombatContext && attacker == self && inflictor == self && meansOfDeath == MOD_SUICIDE )
+			handled = G_Cod1PlayerSourceDeath( ticket, 1, 0 );
+		if ( handled < 0 ) G_Error( "Campaign player death lost its damage owner at %d", level.time );
+		if ( handled ) return;
+	}
+#endif
 #endif
 
 //----(SA) commented out as we have no hook
@@ -931,8 +964,25 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	GscCombatEventTicket ticket;
 	GscCombatContext context;
 	qboolean cod1HeadShot;
+	context.radius = ( dflags & DAMAGE_RADIUS ) != 0;
 	G_Cod1GscTestCombatCapture( targ,
 		attacker ? attacker : &g_entities[ENTITYNUM_WORLD], &ticket );
+#if defined(COD1_LOCATION_TRACE_VERSION)
+	context.selfYaw = 0;
+	if ( targ == g_entities && attacker == targ && ticket.tracked && ticket.sourceTracked == 1 &&
+		 g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1GscNativeCampaignActive() ) {
+		/* Preserve LookAtKiller's self-hit direction before any damage
+		 * callback can retire the projectile. A null inflictor is WORLD. */
+		const gentity_t *hit = inflictor ? inflictor : &g_entities[ENTITYNUM_WORLD];
+		if ( hit == targ ) {
+			context.selfYaw = targ->s.angles[YAW];
+		} else {
+			vec3_t dir;
+			VectorSubtract( hit->s.pos.trBase, targ->s.pos.trBase, dir );
+			context.selfYaw = vectoyaw( dir );
+		}
+	}
+#endif
 #endif
 
 	if ( !targ->takedamage ) {
@@ -1531,7 +1581,7 @@ G_RadiusDamage
 ============
 */
 static qboolean G_RadiusDamageEx( vec3_t origin, gentity_t *attacker, float damage, float outerDamage, float radius,
-						 gentity_t *ignore, int mod ) {
+						 gentity_t *ignore, int mod, int nativeProjectile ) {
 	float points, dist;
 	gentity_t   *ent;
 	int entityList[MAX_GENTITIES];
@@ -1547,7 +1597,28 @@ static qboolean G_RadiusDamageEx( vec3_t origin, gentity_t *attacker, float dama
 	trace_t tr;
 	vec3_t midpoint;
 // jpw
-
+#ifdef COD1_PLAYER_BLAST
+    cod1ActorBlastTarget_t targets[MAX_GENTITIES];
+    unsigned char seen[MAX_GENTITIES];
+    GscEntityRef blastOwner;
+    int ignorePlayer = 0;
+    const int blastTime = level.time;
+    const int playerBlast = nativeProjectile && attacker == g_entities && attacker->client &&
+        g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1ActorShotActive();
+    if (playerBlast) {
+        if (!G_Cod1EntityCapture(attacker, &blastOwner)) {
+            G_Error("CoD player blast has no firing allocation");
+            return qfalse;
+        }
+        ignorePlayer = G_Cod1MapBlastPlayerFilter(blastOwner.epoch);
+        if (ignorePlayer < 0) {
+            G_Error("CoD player blast lost the current map damage filter");
+            return qfalse;
+        }
+        memset(targets, 0, sizeof(targets));
+        memset(seen, 0, sizeof(seen));
+    }
+#endif
 
 	if ( radius < 1 ) {
 		radius = 1;
@@ -1561,6 +1632,24 @@ static qboolean G_RadiusDamageEx( vec3_t origin, gentity_t *attacker, float dama
 	}
 
 	numListedEntities = trap_EntitiesInBox( mins, maxs, entityList, MAX_GENTITIES );
+#ifdef COD1_PLAYER_BLAST
+    if (playerBlast) {
+        if (numListedEntities < 0 || numListedEntities > MAX_GENTITIES ||
+            level.time != blastTime || !G_Cod1EntitySameAllocation(&blastOwner)) {
+            G_Error("CoD player blast area lost its owner");
+            return qfalse;
+        }
+        for (i=0;i<numListedEntities;i++) {
+            int slot = entityList[i];
+            if (slot < 0 || slot >= level.num_entities || slot >= ENTITYNUM_WORLD ||
+                seen[slot] || G_Cod1ActorBlastTarget(slot, &targets[i]) < 0) {
+                G_Error("CoD player blast area contains an invalid target");
+                return qfalse;
+            }
+            seen[slot] = 1;
+        }
+    }
+#endif
 
 	for ( e = 0 ; e < numListedEntities ; e++ ) {
 		ent = &g_entities[entityList[ e ]];
@@ -1568,6 +1657,17 @@ static qboolean G_RadiusDamageEx( vec3_t origin, gentity_t *attacker, float dama
 		if ( ent == ignore ) {
 			continue;
 		}
+#ifdef COD1_PLAYER_BLAST
+        if (playerBlast && ignorePlayer && ent == g_entities) continue;
+        if (playerBlast && targets[e].serial) {
+            if (level.time != blastTime ||
+                !Cod1PlayerBlastActor(&blastOwner, &targets[e], origin, damage, outerDamage, radius)) {
+                G_Error("CoD player blast could not resolve the current Actor contact");
+                return hitClient;
+            }
+            continue;
+        }
+#endif
 		if ( !ent->takedamage ) {
 			continue;
 		}
@@ -1648,12 +1748,82 @@ static qboolean G_RadiusDamageEx( vec3_t origin, gentity_t *attacker, float dama
 
 qboolean G_RadiusDamage( vec3_t origin, gentity_t *attacker, float damage, float radius,
                          gentity_t *ignore, int mod ) {
-    return G_RadiusDamageEx( origin, attacker, damage, 0.0f, radius, ignore, mod );
+    return G_RadiusDamageEx( origin, attacker, damage, 0.0f, radius, ignore, mod, 0 );
 }
 
 qboolean G_Cod1RadiusDamage( vec3_t origin, gentity_t *attacker, float innerDamage, float outerDamage, float radius,
                              gentity_t *ignore, int mod ) {
-    return G_RadiusDamageEx( origin, attacker, innerDamage, outerDamage, radius, ignore, mod );
+    return G_RadiusDamageEx( origin, attacker, innerDamage, outerDamage, radius, ignore, mod, 1 );
 }
 
 #include "g_cod1_script_blast.inc"
+
+#ifdef COD1_PLAYER_BLAST
+/* A mapped Actor's spatial entity is often non-damageable in the donor
+ * runtime. Native health, flags and the damage/death queue belong to the
+ * Actor. Use the existing non-client radius probes and opaque GAME mask
+ * while holding both allocations and the exact linked geometry. */
+typedef struct {
+    GscEntityRef source;
+    cod1ActorBlastTarget_t receiver;
+    cod1ScriptBlastTarget_t shape;
+    int now, health;
+} cod1PlayerBlast_t;
+
+static int Cod1PlayerBlastCurrent(void *context) {
+    const cod1PlayerBlast_t *b = context;
+    const GscEntityRef *ref = &b->receiver.entity;
+    const gentity_t *e = &g_entities[ref->slot];
+    cod1ActorBlastTarget_t actual;
+    return level.time == b->now && G_Cod1ActorShotActive() &&
+        G_Cod1EntitySameAllocation(&b->source) &&
+        G_Cod1ActorBlastTarget((int)ref->slot, &actual) == 1 &&
+        actual.serial == b->receiver.serial && actual.damageable == b->receiver.damageable &&
+        !memcmp(&actual.entity, ref, sizeof(*ref)) &&
+        e->health == b->health && !e->client && !e->r.bmodel && e->r.linked &&
+        VectorCompare(e->r.currentOrigin, b->shape.origin) &&
+        VectorCompare(e->r.absmin, b->shape.absmin) &&
+        VectorCompare(e->r.absmax, b->shape.absmax);
+}
+
+static int Cod1PlayerBlastActor(const GscEntityRef *player, const cod1ActorBlastTarget_t *target,
+                               const vec3_t origin, float inner, float outer, float radius) {
+    cod1PlayerBlast_t b = {0};
+    const gentity_t *ent = &g_entities[target->entity.slot];
+    vec3_t direction;
+    float distance;
+    int i, amount;
+    b.source = *player;
+    b.receiver = *target;
+    b.now = level.time;
+    b.health = ent->health;
+    b.shape.entity = target->entity;
+    VectorCopy(ent->r.currentOrigin, b.shape.origin);
+    VectorCopy(ent->r.absmin, b.shape.absmin);
+    VectorCopy(ent->r.absmax, b.shape.absmax);
+    if (!Cod1PlayerBlastCurrent(&b)) return 0;
+    if (!b.receiver.damageable) return 1;
+    for (i=0;i<3;i++) {
+        if (!isfinite(b.shape.absmin[i]) || !isfinite(b.shape.absmax[i]) ||
+            b.shape.absmin[i] > b.shape.absmax[i]) return 0;
+        direction[i] = b.shape.origin[i] - origin[i];
+    }
+    distance = Cod1ScriptBlastDistance(direction);
+    if (!isfinite(distance)) return 0;
+    if (distance >= radius) return 1;
+    if (!Cod1ScriptBlastPoints(inner, outer, radius, distance, &amount)) return 0;
+    b.shape.eligible=3;
+    if(!G_Cod1ActorBlastEye(&b.receiver,b.shape.eye,Cod1PlayerBlastCurrent,&b)||
+       !Cod1PlayerBlastCurrent(&b))return 0;
+    /* This caller has one native Actor receipt in its guard, with no
+     * unrelated script targets. Refresh it before and after each ray. */
+    if (!Cod1ScriptBlastVisible(origin, &b.shape, Cod1PlayerBlastCurrent, &b,
+                                player->epoch, NULL, 0, 0) || !Cod1PlayerBlastCurrent(&b)) return 0;
+    if (g_debugMove.integer > 1)
+        G_Printf("[player blast] tick=%d target=%u distance=%.2f damage=%d visible=%d\n",
+                 b.now, target->entity.slot, distance, amount, b.shape.visible);
+    if (!b.shape.visible) return 1;
+    direction[2] += 24.0f;
+    return G_Cod1ActorBlastDamage(&b.source, &b.receiver, origin, direction, amount);
+}
+#endif

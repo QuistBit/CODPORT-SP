@@ -1,0 +1,30 @@
+{
+  "status": "READER_ABI_AND_PREFIX_COMPONENT_PASS",
+  "entry": "0x4226a0",
+  "ABI": "cdecl filename/outputHandle/unique/policy; EAX length/bool/-1",
+  "main_wrapper": "0x422d90 EDX filename/ECX output/EAX unique; forwards policy0",
+  "other_wrapper": "0x422d80 same registers; forwards policy1",
+  "policy": "fourth argument independent of unique; nonzero selects51..63 and soft path failure, zero selects1..50 and fatal path failure; original allocator error1 on exhaustion",
+  "exists": "NULL output branches before prefix normalization; boolean real CRT open/close and no handle reservation",
+  "normal": "all leading slash/backslash removed before guard/search; caller buffer and actual read length preserved",
+  "counts": {
+    "groups": 35,
+    "normal_reads": 22,
+    "mode_checks": 3,
+    "bounds": 4,
+    "allocator": 6,
+    "cookie_checks": 27,
+    "opens": 27,
+    "closes": 23,
+    "VFS_groups": 44,
+    "control_prefix_differences": 4,
+    "candidate_prefix_differences": 0
+  },
+  "production_delta": "only normal leading-prefix if becomes while, current pure/path/key/deletion/owner guards otherwise byte-identical; no new threaded API",
+  "scope": "full functions loaded unmodified, loose-file/allocator paths executed; does not accept ZIP/pure/copy or real worker integration",
+  "control_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\proposal\\src\\qcommon\\files.c",
+    "sha256": "cf75ab019653179f91e279316da40a4df6640dc4e6b2a94bd4b16f474cdaa1c1"
+  },
+  "no_performance_or_game_claim": true
+}

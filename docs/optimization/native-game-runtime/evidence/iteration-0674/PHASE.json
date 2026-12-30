@@ -1,0 +1,209 @@
+{
+  "trial": "e0676-phase",
+  "parent": "3cba5a91960fe4058d84650bfc611c52c863afbb",
+  "src": "1642d8af19249ca6f2633c565f18058f1f776796",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4549632,
+      "sha256": "d08fcc683ec673b6bbf62d0752bf851ff596e2ace2e48400f8310ccdef63cd4e"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "loaded_samples": 7,
+  "observed": [
+    120.624,
+    276.635
+  ],
+  "assets_unchanged": true,
+  "log": {
+    "bytes": 565846,
+    "sha256": "da2b4b1ec389e29d42dc3472bc8a75df36d3e0503b9b46aff82217d4af599cfc"
+  },
+  "report": {
+    "bytes": 34213,
+    "sha256": "2f414f5bbf8d7164301990ec34ed12b8fa01493a138b01a94fa14d9fed0da543"
+  },
+  "events": {
+    "bytes": 6290,
+    "sha256": "ad310574d37409c19e3f2f5cb5ee8925c84f9b8512b60b351526848e1094149b"
+  },
+  "process": {
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "terminated": false,
+    "wall_seconds": 293.2369820000022,
+    "user_cpu_seconds": 402.8125,
+    "kernel_cpu_seconds": 8.96875,
+    "cpu_seconds": 411.78125,
+    "peak_working_set_bytes": 822202368,
+    "peak_pagefile_bytes": 1040879616
+  },
+  "commands": {
+    "bytes": 790,
+    "sha256": "dbc4f6b81d90e07276815b84e755f69f5a52a4e808920815f470de1cfdd54476"
+  },
+  "plans": {
+    "bytes": 628,
+    "sha256": "58a32d6b8aa320ef42787983a2bf74596d245a3a17124dfffeddec33f18a106d"
+  },
+  "input_exits": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "submitted": 158,
+  "answered": 158,
+  "released": 50,
+  "unanswered": [],
+  "missing_release": [],
+  "landing": 8450,
+  "poses": [
+    {
+      "seq": 1,
+      "snap": 9250,
+      "cmd": 9179,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 29.998
+    },
+    {
+      "seq": 4,
+      "snap": 10900,
+      "cmd": 10841,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 14.782
+    },
+    {
+      "seq": 6,
+      "snap": 11800,
+      "cmd": 11744,
+      "xyz": [
+        -853.56,
+        -123.48,
+        -167.87
+      ],
+      "yaw": 14.782
+    },
+    {
+      "seq": 158,
+      "snap": 94850,
+      "cmd": 94820,
+      "xyz": [
+        175.68,
+        3842.94,
+        27.52
+      ],
+      "yaw": 108.281
+    }
+  ],
+  "forward_delta": 124.3149,
+  "triggers": [
+    [
+      283,
+      1,
+      1
+    ],
+    [
+      282,
+      1,
+      1
+    ],
+    [
+      212,
+      1,
+      1
+    ],
+    [
+      176,
+      1,
+      1
+    ],
+    [
+      284,
+      1,
+      2
+    ],
+    [
+      185,
+      6,
+      1
+    ]
+  ],
+  "errors": [],
+  "saves_refused": 3,
+  "fx_refused": 0,
+  "display_release_failed": true,
+  "face_trace": [
+    "[sound completion] owner=536 tick=81400 seq=3 event=animscript facesound woken=1",
+    "[map face] tick=81400 slot=536 ordinal=1616 name=animscript faceanim",
+    "[map face] tick=85450 slot=537 ordinal=1615 name=animscript faceanim",
+    "[map face end] tick=85600 slot=536 ordinal=1616 awakened=0 result=1 ",
+    "[map face end] tick=89750 slot=536 ordinal=1616 awakened=0 result=1 ",
+    "[map face end] tick=90450 slot=537 ordinal=1615 awakened=1 result=1 ",
+    "[map face] tick=90450 slot=537 ordinal=1615 name=animscript faceanim",
+    "[map face end] tick=93900 slot=536 ordinal=1616 awakened=0 result=1 ",
+    "[map face end] tick=95400 slot=537 ordinal=1615 awakened=1 result=1 ",
+    "[map face] tick=95400 slot=537 ordinal=1615 name=animscript faceanim",
+    "[sound completion] owner=536 tick=96700 seq=5 event=animscript facesound woken=1",
+    "[map face] tick=96700 slot=536 ordinal=1617 name=animscript faceanim",
+    "[map face end] tick=99400 slot=536 ordinal=1617 awakened=1 result=1 ",
+    "[map face] tick=99400 slot=536 ordinal=1615 name=animscript faceanim",
+    "[map face] tick=100000 slot=537 ordinal=1616 name=animscript faceanim",
+    "[map face end] tick=104200 slot=537 ordinal=1616 awakened=1 result=1 ",
+    "[map face] tick=104200 slot=537 ordinal=1615 name=animscript faceanim",
+    "[map face end] tick=104350 slot=536 ordinal=1615 awakened=0 result=1 ",
+    "[sound completion] owner=536 tick=107300 seq=8 event=animscript facesound woken=1",
+    "[map face] tick=107300 slot=536 ordinal=1616 name=animscript faceanim",
+    "[map face end] tick=109150 slot=537 ordinal=1615 awakened=1 result=1 ",
+    "[map face] tick=109150 slot=537 ordinal=1617 name=animscript faceanim"
+  ],
+  "build": {
+    "parent": "3cba5a91960fe4058d84650bfc611c52c863afbb",
+    "base_game": {
+      "bytes": 4546560,
+      "sha256": "c4696c983d52d1a5c307b5a6f160357523afe4de4a6f463c40f5e4220d8596f5"
+    },
+    "inputs": {
+      "bytes": 98236,
+      "sha256": "f179276add9d64abbda22f12bbc3c5a6133125776032ef9c66ed0025bfbbafd9"
+    },
+    "retained": 58,
+    "reused": {
+      "bytes": 6386,
+      "sha256": "b355ff6cc4193e0555e1403408a3601ce23a852572a18dab5e3ed4b7b9e051c4"
+    },
+    "tests": {
+      "GAME": "PASS configured GAME ABI=85 paired location request=64 result=112 point=28 calls=0",
+      "PAIR": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+      "OBSERVER": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+    },
+    "abi": [
+      85,
+      61
+    ],
+    "warnings": {
+      "face02": 2077,
+      "dialog01": 1
+    }
+  }
+}

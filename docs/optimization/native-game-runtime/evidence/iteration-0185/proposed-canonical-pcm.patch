@@ -1,0 +1,359 @@
+diff --git a/src/client/snd_cod1_loaded_owner.inc b/src/client/snd_cod1_loaded_owner.inc
+index 71b42e5071f1060bd7cc48b8459b468a70b54f9b..cb9f254b8c1a40a879d0709e3864a0f8a74150cd 100644
+--- a/src/client/snd_cod1_loaded_owner.inc
++++ b/src/client/snd_cod1_loaded_owner.inc
+@@ -89,7 +89,10 @@ void S_Cod1LoadedClear(int all) {
+     sldBusy=previous; /* in-flight pin belongs to its returning stack */
+ }
+ void S_Cod1LoadedCacheReset(void) {
++    int originalIndex;
++    S_Cod1OriginalAbort();
+     S_Cod1NativeAliasClear();S_Cod1LoadedClear(1);memset(sldResources,0,sizeof(sldResources));memset(sldResourceRates,0,sizeof(sldResourceRates));memset(sldSourceInfo,0,sizeof(sldSourceInfo));
++    for(originalIndex=0;originalIndex<MAX_SFX;originalIndex++)S_Cod1OriginalRetire(s_knownSfx+originalIndex);
+ }
+ void S_Cod1LoadedLoaded(const sfx_t *sfx) {
+     int i;
+diff --git a/src/client/snd_cod1_original_pcm.inc b/src/client/snd_cod1_original_pcm.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..2bcd209300117546c1eef9d911cc552d66e7e042
+--- /dev/null
++++ b/src/client/snd_cod1_original_pcm.inc
+@@ -0,0 +1,92 @@
++/* Original PCM is acquired once before device conversion, consumed by the
++ * real loader, and retained independently of its lossy DMA cache. Pending
++ * allocation belongs to this resident ENGINE operation, never a VM stack. */
++#if defined(_MSC_VER)
++#include <intrin.h>
++#define C1_ORIGINAL_THREAD __declspec(thread)
++#define C1_ORIGINAL_ALIGN8 __declspec(align(8))
++#elif defined(__GNUC__)
++#define C1_ORIGINAL_THREAD __thread
++#define C1_ORIGINAL_ALIGN8 __attribute__((aligned(8)))
++#else
++#error Original PCM staging needs native thread-local storage
++#endif
++/* Loaded resource mutation already holds the sound critical section. Its
++ * serial is module-wide; error cleanup owns only the calling thread's stage. */
++static C1_ORIGINAL_ALIGN8 volatile uint64_t c1OriginalSerial;
++static uint64_t C1OriginalNext(void){
++ uint64_t old,next;
++#if defined(_MSC_VER)
++ old=(uint64_t)_InterlockedCompareExchange64((volatile __int64*)&c1OriginalSerial,0,0);
++ for(;;){uint64_t actual;if(old==UINT64_MAX)return 0;next=old+1;
++  actual=(uint64_t)_InterlockedCompareExchange64((volatile __int64*)&c1OriginalSerial,(__int64)next,(__int64)old);
++  if(actual==old)return next;old=actual;}
++#else
++ old=__atomic_load_n(&c1OriginalSerial,__ATOMIC_SEQ_CST);
++ do{if(old==UINT64_MAX)return 0;next=old+1;}while(!__atomic_compare_exchange_n(&c1OriginalSerial,&old,next,0,__ATOMIC_SEQ_CST,__ATOMIC_SEQ_CST));
++ return next;
++#endif
++}
++static void*C1OriginalWriter(sfx_t*sfx,void*expected,void*next){
++#if defined(_MSC_VER)
++ return _InterlockedCompareExchangePointer((void*volatile*)&sfx->cod1OriginalWriter,next,expected);
++#else
++ __atomic_compare_exchange_n(&sfx->cod1OriginalWriter,&expected,next,0,__ATOMIC_SEQ_CST,__ATOMIC_SEQ_CST);return expected;
++#endif
++}
++static C1_ORIGINAL_THREAD struct {
++ uint64_t serial;
++ int busy;
++ sfx_t *target;
++ C1PCMOriginal *data;
++ char name[MAX_QPATH];
++} c1OriginalOperation;
++
++int S_Cod1OriginalCurrent(const sfx_t*sfx,uint64_t serial){
++ return sfx&&serial&&serial==c1OriginalOperation.serial&&c1OriginalOperation.busy&&
++  c1OriginalOperation.target==sfx&&C1OriginalWriter((sfx_t*)sfx,NULL,NULL)==&c1OriginalOperation&&!memcmp(sfx->soundName,c1OriginalOperation.name,MAX_QPATH);
++}
++uint64_t S_Cod1OriginalBegin(sfx_t*sfx){
++ uint64_t serial;
++ if(!sfx||c1OriginalOperation.busy||!memchr(sfx->soundName,0,MAX_QPATH))return 0;
++ serial=C1OriginalNext();if(!serial||C1OriginalWriter(sfx,NULL,&c1OriginalOperation))return 0;
++ c1OriginalOperation.serial=serial;c1OriginalOperation.busy=1;c1OriginalOperation.target=sfx;
++ c1OriginalOperation.data=NULL;memcpy(c1OriginalOperation.name,sfx->soundName,MAX_QPATH);
++ return c1OriginalOperation.serial;
++}
++void S_Cod1OriginalAbort(void){
++ C1PCMOriginal*old=c1OriginalOperation.data;sfx_t*target=c1OriginalOperation.target;
++ /* Invalidate the operation before releasing memory. A nested new load must
++  * neither inherit this staged buffer nor be cleared by its old caller. */
++ c1OriginalOperation.data=NULL;c1OriginalOperation.target=NULL;c1OriginalOperation.busy=0;
++ if(target)(void)C1OriginalWriter(target,&c1OriginalOperation,NULL);
++ free(old);
++}
++void S_Cod1OriginalEnd(sfx_t*sfx,uint64_t serial){
++ if(sfx&&serial&&c1OriginalOperation.busy&&c1OriginalOperation.target==sfx&&c1OriginalOperation.serial==serial)S_Cod1OriginalAbort();
++}
++void S_Cod1OriginalRetire(sfx_t*sfx){
++ C1PCMOriginal*old;if(!sfx)return;old=sfx->cod1Original;
++ sfx->cod1Original=NULL;memset(&sfx->cod1Source,0,sizeof(sfx->cod1Source));free(old);
++}
++static int C1OriginalBuild(sfx_t*sfx,uint64_t serial,const C1PCMSource*source,const byte*data){
++ C1PCMOriginal*next;size_t bytes;
++ if(!S_Cod1OriginalCurrent(sfx,serial)||!C1PCM_Valid(source)||!data||
++    c1OriginalOperation.data||sfx->cod1Original)return 0;
++ bytes=source->data_bytes;if(bytes>SIZE_MAX-sizeof(*next))return 0;
++ next=malloc(sizeof(*next)+bytes);if(!next)return 0;
++ next->serial=serial;next->source=*source;next->bytes=(uint32_t)bytes;memcpy(next->data,data,bytes);
++ if(!S_Cod1OriginalCurrent(sfx,serial)){free(next);return 0;}
++ c1OriginalOperation.data=next;return 1;
++}
++static const byte*C1OriginalInput(sfx_t*sfx,uint64_t serial){
++ return S_Cod1OriginalCurrent(sfx,serial)&&c1OriginalOperation.data?
++  c1OriginalOperation.data->data:NULL;
++}
++static int C1OriginalPublish(sfx_t*sfx,uint64_t serial){
++ C1PCMOriginal*next;
++ if(!S_Cod1OriginalCurrent(sfx,serial)||sfx->cod1Original||
++    !(next=c1OriginalOperation.data)||next->serial!=serial||!C1PCM_Valid(&next->source)||
++    next->bytes!=next->source.data_bytes)return 0;
++ c1OriginalOperation.data=NULL;sfx->cod1Source=next->source;sfx->cod1Original=next;return 1;
++}
+diff --git a/src/client/snd_cod1_source_pcm.h b/src/client/snd_cod1_source_pcm.h
+index 541ea7995bd9bb1bf47fc1ddcb61575369b861de..6dd42b277cee28a2cc1415161b9f1e9b84cd89c7 100644
+--- a/src/client/snd_cod1_source_pcm.h
++++ b/src/client/snd_cod1_source_pcm.h
+@@ -7,6 +7,15 @@
+ typedef struct {
+  uint32_t format, samples, rate, bits, channels, block_align, data_bytes;
+ } C1PCMSource;
++/* Immutable original-domain bytes, owned by the loaded sound registry.
++ * The legacy device cache remains a separate representation. No borrowed
++ * FS buffer, callback or device-rate position is stored here. */
++typedef struct {
++ uint64_t serial;
++ C1PCMSource source;
++ uint32_t bytes;
++ unsigned char data[1];
++} C1PCMOriginal;
+ static int C1PCM_Valid(const C1PCMSource*s){
+  uint32_t width;
+  if(!s||s->format!=1||!s->samples||!s->rate||s->channels!=1||(s->bits!=8&&s->bits!=16))return 0;
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index d6d74bf3a4e3aaac81364ce7e1450bc7e0d0e21c..58c6e6c3326be62c84842abe01153d13d574382e 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -326,6 +326,7 @@ void S_Shutdown( void ) {
+ 
+ 	Sys_EnterCriticalSection( crit );
+ 
++    S_Cod1OriginalAbort();
+     S_Cod1NativeClockRetire();
+     S_AL_LabShutdown();
+ 	SNDDMA_Shutdown();
+@@ -550,14 +551,20 @@ S_memoryLoad
+ =================
+ */
+ void S_memoryLoad( sfx_t *sfx ) {
+-	if(!S_Cod1LoadedInvalidate(sfx)){Com_Error(ERR_DROP,"Reload of pinned loaded PCM");return;}
++	uint64_t serial=S_Cod1OriginalBegin(sfx);int loaded;
++	if(!serial)return;
++	if(!S_Cod1LoadedInvalidate(sfx)){S_Cod1OriginalEnd(sfx,serial);Com_Error(ERR_DROP,"Reload of pinned loaded PCM");return;}
++	S_Cod1OriginalRetire(sfx);
+ 	// load the sound file
+-	if ( !S_LoadSound( sfx ) ) {
++	loaded=S_LoadSound(sfx);
++	if(!S_Cod1OriginalCurrent(sfx,serial)){S_Cod1OriginalEnd(sfx,serial);return;}
++	if ( !loaded ) {
+ //		Com_Printf( S_COLOR_YELLOW "WARNING: couldn't load sound: %s\n", sfx->soundName );
+ 		sfx->defaultSound = qtrue;
+ 	}
+ 	sfx->inMemory = qtrue;
+ 	S_Cod1LoadedLoaded(sfx);
++	S_Cod1OriginalEnd(sfx,serial);
+ }
+ 
+ //=============================================================================
+@@ -2741,6 +2748,7 @@ void S_FreeOldestSound( void ) {
+ 	sfx = &s_knownSfx[used];
+ 	if(!used && S_Cod1LoadedUsesSfx(NULL)){Com_Error(ERR_DROP,"No unpinned loaded PCM for eviction");return;}
+ 	if(!S_Cod1LoadedInvalidate(sfx)){Com_Error(ERR_DROP,"No unpinned loaded PCM for eviction");return;}
++	S_Cod1OriginalRetire(sfx);
+ 
+ 	Com_DPrintf( "S_FreeOldestSound: freeing sound %s\n", sfx->soundName );
+ 
+diff --git a/src/client/snd_local.h b/src/client/snd_local.h
+index fcbd164c2239d66d83aca7dc43aec083e7780123..09351f71d141518999235338a4e42cfc46fd29f9 100644
+--- a/src/client/snd_local.h
++++ b/src/client/snd_local.h
+@@ -72,6 +72,8 @@ typedef struct sfx_s {
+ 	int soundCompressionMethod;
+ 	int soundLength;
+ 	C1PCMSource cod1Source; /* raw source facts; never device soundLength */
++	C1PCMOriginal *cod1Original; /* immutable original bytes; registry-owned */
++	void *cod1OriginalWriter; /* atomic private loader admission, never dereferenced */
+ 	char soundName[MAX_QPATH];
+ 	int lastTimeUsed;
+ 	struct sfx_s    *next;
+@@ -284,6 +286,11 @@ extern cvar_t   *s_currentMusic;    //----(SA)	added
+ extern cvar_t   *s_debugMusic;      //----(SA)	added
+ 
+ qboolean S_LoadSound( sfx_t *sfx );
++uint64_t S_Cod1OriginalBegin(sfx_t*);
++int S_Cod1OriginalCurrent(const sfx_t*,uint64_t);
++void S_Cod1OriginalEnd(sfx_t*,uint64_t);
++void S_Cod1OriginalAbort(void);
++void S_Cod1OriginalRetire(sfx_t*);
+ 
+ void        SND_free( sndBuffer *v );
+ sndBuffer*  SND_malloc();
+diff --git a/src/client/snd_mem.c b/src/client/snd_mem.c
+index aa2e0e227b5f4fe9cd70b30c5b573541d2db44e1..7cf40bb237d12eb90d953a7282b17ebc6fe4bbea 100644
+--- a/src/client/snd_mem.c
++++ b/src/client/snd_mem.c
+@@ -58,6 +58,7 @@ const sfx_t *sfxScratchPointer = NULL;
+ int sfxScratchIndex = 0;
+ 
+ extern cvar_t   *s_nocompressed;
++#include "snd_cod1_original_pcm.inc"
+ 
+ /*
+ ================
+@@ -277,7 +278,7 @@ ResampleSfx
+ resample / decimate to the current source rate
+ ================
+ */
+-static void ResampleSfx( sfx_t *sfx, int inrate, int inwidth, byte *data, qboolean compressed ) {
++static int ResampleSfx( sfx_t *sfx, int inrate, int inwidth, const byte *data, qboolean compressed, uint64_t serial ) {
+ 	int outcount;
+ 	int srcsample;
+ 	float stepscale;
+@@ -286,6 +287,7 @@ static void ResampleSfx( sfx_t *sfx, int inrate, int inwidth, byte *data, qboole
+ 	int part;
+ 	sndBuffer   *chunk;
+ 
++	if(!S_Cod1OriginalCurrent(sfx,serial)||C1OriginalInput(sfx,serial)!=data)return 0;
+ 	stepscale = (float)inrate / dma.speed;  // this is usually 0.5, 1, or 2
+ 
+ 	outcount = sfx->soundLength / stepscale;
+@@ -307,7 +309,10 @@ static void ResampleSfx( sfx_t *sfx, int inrate, int inwidth, byte *data, qboole
+ 		part  = ( i & ( SND_CHUNK_SIZE - 1 ) );
+ 		if ( part == 0 ) {
+ 			sndBuffer   *newchunk;
++			/* Allocation is the only external boundary in this pure decode loop. */
+ 			newchunk = SND_malloc();
++			if(!newchunk)return 0;
++			if(!S_Cod1OriginalCurrent(sfx,serial)||C1OriginalInput(sfx,serial)!=data){SND_free(newchunk);return 0;}
+ 			if ( chunk == NULL ) {
+ 				sfx->soundData = newchunk;
+ 			} else {
+@@ -318,6 +323,7 @@ static void ResampleSfx( sfx_t *sfx, int inrate, int inwidth, byte *data, qboole
+ 
+ 		chunk->sndChunk[part] = sample;
+ 	}
++	return S_Cod1OriginalCurrent(sfx,serial);
+ }
+ 
+ /*
+@@ -367,11 +373,15 @@ of a forced fallback of a player specific sound
+ ==============
+ */
+ qboolean S_LoadSound( sfx_t *sfx ) {
+-	byte    *data;
+-	short   *samples;
++	byte    *data=NULL;
++	const byte *originalPCM=NULL;
++	short   *samples=NULL;
++	uint64_t serial=c1OriginalOperation.serial;
++	int converted=1;
+ 	wavinfo_t info;
+ 	int size;
+ 
++	if(!S_Cod1OriginalCurrent(sfx,serial))return qfalse;
+ 	memset(&sfx->cod1Source,0,sizeof(sfx->cod1Source));
+ 
+ 	// player specific sounds are never directly loaded
+@@ -384,6 +394,7 @@ qboolean S_LoadSound( sfx_t *sfx ) {
+ 	if ( !data ) {
+ 		return qfalse;
+ 	}
++	if(!S_Cod1OriginalCurrent(sfx,serial)){FS_FreeFile(data);return qfalse;}
+ 
+ 	info = GetWavinfo( sfx->soundName, data, size );
+ 	if ( info.channels != 1 ) {
+@@ -406,7 +417,11 @@ qboolean S_LoadSound( sfx_t *sfx ) {
+         FS_FreeFile(data);return qfalse;
+     }
+ 
++	if(!S_Cod1OriginalCurrent(sfx,serial)){FS_FreeFile(data);return qfalse;}
+ 	samples = Hunk_AllocateTempMemory( info.samples * sizeof( short ) * 2 );
++	if(!S_Cod1OriginalCurrent(sfx,serial)||!samples||
++	   !C1OriginalBuild(sfx,serial,&info.cod1Source,data+info.dataofs))goto originalDone;
++	originalPCM=C1OriginalInput(sfx,serial);if(!originalPCM)goto originalDone;
+ 
+ 	sfx->lastTimeUsed = Sys_Milliseconds() + 1;
+ 
+@@ -421,37 +436,36 @@ qboolean S_LoadSound( sfx_t *sfx ) {
+ 		sfx->soundCompressionMethod = 0;
+ 		sfx->soundLength = info.samples;
+ 		sfx->soundData = NULL;
+-		ResampleSfx( sfx, info.rate, info.width, data + info.dataofs, qfalse );
++		converted=ResampleSfx( sfx, info.rate, info.width, originalPCM, qfalse, serial );
+ 	} else if ( sfx->soundCompressed == qtrue )     {
+ 		sfx->soundCompressionMethod = 1;
+ 		sfx->soundData = NULL;
+-		sfx->soundLength = ResampleSfxRaw( samples, info.rate, info.width, info.samples, ( data + info.dataofs ) );
++		sfx->soundLength = ResampleSfxRaw( samples, info.rate, info.width, info.samples, (byte*)originalPCM );
+ 		S_AdpcmEncodeSound( sfx, samples );
+ #ifdef COMPRESSION
+ 	} else if ( info.samples > ( SND_CHUNK_SIZE * 16 ) && info.width > 1 ) {
+ 		sfx->soundCompressionMethod = 3;
+ 		sfx->soundData = NULL;
+-		sfx->soundLength = ResampleSfxRaw( samples, info.rate, info.width, info.samples, ( data + info.dataofs ) );
++		sfx->soundLength = ResampleSfxRaw( samples, info.rate, info.width, info.samples, (byte*)originalPCM );
+ 		encodeMuLaw( sfx, samples );
+ 	} else if ( info.samples > ( SND_CHUNK_SIZE * 6400 ) && info.width > 1 ) {
+ 		sfx->soundCompressionMethod = 2;
+ 		sfx->soundData = NULL;
+-		sfx->soundLength = ResampleSfxRaw( samples, info.rate, info.width, info.samples, ( data + info.dataofs ) );
++		sfx->soundLength = ResampleSfxRaw( samples, info.rate, info.width, info.samples, (byte*)originalPCM );
+ 		encodeWavelet( sfx, samples );
+ #endif
+ 	} else {
+ 		sfx->soundCompressionMethod = 0;
+ 		sfx->soundLength = info.samples;
+ 		sfx->soundData = NULL;
+-		ResampleSfx( sfx, info.rate, info.width, data + info.dataofs, qfalse );
++		converted=ResampleSfx( sfx, info.rate, info.width, originalPCM, qfalse, serial );
+ 	}
+-	Hunk_FreeTempMemory( samples );
++originalDone:
++	if(samples)Hunk_FreeTempMemory( samples );
+ 	FS_FreeFile( data );
+-
+-	/* Publish only accepted source metadata after all loader callbacks.
+-	 * The existing loader cookie is issued separately by S_memoryLoad. */
+-	if(C1PCM_Valid(&info.cod1Source))sfx->cod1Source=info.cod1Source;
+-	return qtrue;
++	/* Original bytes/facts commit only after all loader callbacks. The outer
++	 * memoryLoad operation issues the actual resource cookie afterward. */
++	return converted&&originalPCM&&C1OriginalPublish(sfx,serial)?qtrue:qfalse;
+ }
+ 
+ /*
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index 0875a197ba159ea828f991c9499b92e9eb8be43a..0b2e0c55bc4ba1d63c4ae4b29171774eaf8bf6ad 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -32,6 +32,9 @@ If you have questions concerning this license or the applicable additional terms
+ #include "qcommon.h"
+ /* Internal VM scope cleanup before any error path can abandon its stack. */
+ void VM_Cod1InvocationAbort(void);
++#ifndef DEDICATED
++void S_Cod1OriginalAbort(void);
++#endif
+ #include "cod1_client_trace_r241.h"
+ #include "cod1_client_frame_scopes.h"
+ #include <setjmp.h>
+@@ -333,6 +336,9 @@ void QDECL Com_Error( int code, const char *fmt, ... ) {
+ 		Sys_Error( "recursive error after: %s", com_errorMessage );
+ 	}
+ 	com_errorEntered = qtrue;
++#ifndef DEDICATED
++	S_Cod1OriginalAbort();
++#endif
+ 	VM_Cod1InvocationAbort();
+ 	Com_FlushLog();
+ 

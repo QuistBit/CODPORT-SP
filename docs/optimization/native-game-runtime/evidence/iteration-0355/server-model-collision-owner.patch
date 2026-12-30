@@ -1,0 +1,507 @@
+diff --git a/src/qcommon/cod1_model_resource.h b/src/qcommon/cod1_model_resource.h
+--- a/src/qcommon/cod1_model_resource.h
++++ b/src/qcommon/cod1_model_resource.h
+@@ -1,6 +1,6 @@
+ /* Owned, headless CoD1 v14 model and LOD0 skeleton source records.
+  * This decoder creates neither a renderer model nor a DObj/animated pose.
+- * Collision records are bounded and skipped; their counts are metadata only.
++ * Collision records are bounded; optional readers may retain the section.
+  */
+ #ifndef COD1_MODEL_RESOURCE_H
+ #define COD1_MODEL_RESOURCE_H
+@@ -132,13 +132,13 @@
+  * Serialized bounds retain their binary32 bits, including exceptional values;
+  * a later geometry consumer must validate them before arithmetic/collision.
+  */
+-static int C1MR_DecodeModel(const void *data, size_t size,
+-                           c1mrModelHeader_t *out) {
++static int C1MR_ReadModel(const void *data, size_t size,
++                         c1mrModelHeader_t *out, size_t *collisionStart) {
+     c1mrReader_t r;
+     c1mrModelHeader_t result;
+     char ignored[C1MR_NAME_MAX];
+     unsigned int i, j, count, primitives;
+-    size_t remaining;
++    size_t remaining, firstGroup;
+     if (!data || !out || sizeof(unsigned int) != 4 || sizeof(float) != 4)
+         return 0;
+     memset(&result, 0, sizeof(result));
+@@ -153,6 +153,7 @@
+     count = C1MR_U32(&r);
+     if (!r.ok || count > size / 40) return 0;
+     result.collisionGroupCount = count;
++    firstGroup = r.at;
+     for (i = 0; i < count; ++i) {
+         primitives = C1MR_U32(&r);
+         if (!r.ok || r.at > r.size) return 0;
+@@ -171,7 +172,13 @@
+     if (!r.ok || r.at != r.size || !result.lodName[0][0] ||
+         !result.surfaceCount[0]) return 0;
+     *out = result;
+-    return 1;
++    if (collisionStart) *collisionStart = firstGroup;
++    return 1;
++}
++
++static int C1MR_DecodeModel(const void *data, size_t size,
++                            c1mrModelHeader_t *out) {
++    return C1MR_ReadModel(data, size, out, NULL);
+ }
+ 
+ /* Owned local skeleton only: no current/world transforms or source pointers.
+@@ -221,6 +228,16 @@
+     return 1;
+ }
+ 
++/* Finish a private resource whose model header has already been decoded.
++ * A server candidate can admit the parts without walking the XModel twice. */
++static int C1MR_CompleteResource(const char *modelName, const char *partsName,
++    const void *partsData, size_t partsSize, c1mrResource_t *resource) {
++    return C1MR_CopyName(modelName, resource->modelName) &&
++        C1MR_CopyName(partsName, resource->partsName) &&
++        !strcmp(resource->partsName, resource->model.lodName[0]) &&
++        C1MR_DecodeParts(partsData, partsSize, &resource->skeleton);
++}
++
+ static int C1MR_DecodeResource(const char *modelName,
+                               const void *modelData, size_t modelSize,
+                               const char *partsName,
+@@ -229,11 +246,9 @@
+     c1mrResource_t result;
+     if (!out) return 0;
+     memset(&result, 0, sizeof(result));
+-    if (!C1MR_CopyName(modelName, result.modelName) ||
+-        !C1MR_CopyName(partsName, result.partsName) ||
+-        !C1MR_DecodeModel(modelData, modelSize, &result.model) ||
+-        strcmp(result.partsName, result.model.lodName[0]) ||
+-        !C1MR_DecodeParts(partsData, partsSize, &result.skeleton)) return 0;
++    if (!C1MR_DecodeModel(modelData, modelSize, &result.model) ||
++        !C1MR_CompleteResource(modelName, partsName, partsData, partsSize, &result))
++        return 0;
+     *out = result;
+     return 1;
+ }
+diff --git a/src/server/server.h b/src/server/server.h
+--- a/src/server/server.h
++++ b/src/server/server.h
+@@ -485,8 +485,9 @@
+                                 cod1ModelResourceReference_t *out);
+ int SV_Cod1ModelBounds(const cod1ModelResourceReference_t*,cod1ModelBounds_t*);
+ int SV_Cod1ModelPartName(const cod1ModelResourceReference_t*,int32_t,cod1ModelPartNameResult_t*);
++struct svC1ModelCollision_s;
+ int SV_Cod1CopyRegisteredModel(const cod1ModelResourceReference_t *reference,
+-    c1mrResource_t *out);
++    c1mrResource_t *out, struct svC1ModelCollision_s **collision);
+ int SV_Cod1ActorModelApply(const cod1ActorModelApply_t *request,
+     cod1ActorModelApplyResult_t *out);
+ int SV_Cod1ActorRegisteredModelsApply(const cod1ActorRegisteredModelsApply_t *request,
+diff --git a/src/server/sv_cod1_actor_model_apply.inc b/src/server/sv_cod1_actor_model_apply.inc
+--- a/src/server/sv_cod1_actor_model_apply.inc
++++ b/src/server/sv_cod1_actor_model_apply.inc
+@@ -33,6 +33,7 @@
+     const c1mrResource_t **resourceOut) {
+     cod1DObjResourceEntry_t *entry;
+     c1mrResource_t *resource;
++    svC1ModelCollision_t *collision = NULL;
+     int i,freeSlot=-1;
+     if (!CD_TransactionValid(key,entity,mutation) || !CAM_Reference(reference,index,name,path))
+         return COD1_DOBJ_STALE;
+@@ -50,15 +51,19 @@
+     resource=(c1mrResource_t *)Z_Malloc((int)sizeof(*resource));
+     if (!resource) return COD1_DOBJ_UNAVAILABLE;
+     if (!CD_TransactionValid(key,entity,mutation) ||
+-        SV_Cod1CopyRegisteredModel(reference,resource)!=1 ||
++        SV_Cod1CopyRegisteredModel(reference,resource,&collision)!=1 ||
+         !CAM_Reference(reference,index,name,path) ||
+-        !CD_TransactionValid(key,entity,mutation)) {Z_Free(resource);return COD1_DOBJ_STALE;}
++        !CD_TransactionValid(key,entity,mutation)) {
++        SV_C1CollisionRelease(collision);
++        Z_Free(resource);
++        return COD1_DOBJ_STALE;
++    }
+     /* Resource content is the admitted decoded bank object; the DObj path is
+      * canonical VFS spelling while nativeName keeps exact CS spelling. */
+     strcpy(resource->modelName,path);
+     entry=&cod1DObjResources[freeSlot]; memset(entry,0,sizeof(*entry));
+     entry->identity=++cod1DObjResourceIdentity; entry->references=1;
+-    entry->resource=resource; entry->registeredBase=*reference;
++    entry->resource=resource; entry->collision=collision; entry->registeredBase=*reference;
+     strcpy(entry->path,path);
+     out->slot=freeSlot;out->identity=entry->identity;*resourceOut=resource;
+     return COD1_DOBJ_OK;
+diff --git a/src/server/sv_cod1_dobj.inc b/src/server/sv_cod1_dobj.inc
+--- a/src/server/sv_cod1_dobj.inc
++++ b/src/server/sv_cod1_dobj.inc
+@@ -102,6 +102,8 @@
+     int i, freeSlot, modelSize, partsSize, status;
+     void *modelData, *partsData;
+     c1mrResource_t *resource;
++    svC1ModelCollision_t *collision = NULL;
++    size_t collisionStart;
+     char partsPath[sizeof("xmodelparts/") + C1MR_NAME_MAX];
+     cod1DObjResourceEntry_t *entry;
+     freeSlot = -1;
+@@ -127,7 +129,7 @@
+     if (!CD_TransactionValid(key, entity, mutation)) { status = COD1_DOBJ_STALE; goto finished; }
+     if (modelSize <= 0 || modelSize > CD_BLOB_MAX || !modelData) goto finished;
+     status = COD1_DOBJ_INVALID;
+-    if (!C1MR_DecodeModel(modelData, (size_t)modelSize, &resource->model) ||
++    if (!C1MR_ReadModel(modelData, (size_t)modelSize, &resource->model, &collisionStart) ||
+         !CD_Path(resource->model.lodName[0], C1MR_NAME_MAX)) goto finished;
+     strcpy(partsPath, "xmodelparts/");
+     strcat(partsPath, resource->model.lodName[0]);
+@@ -136,11 +138,14 @@
+     if (!CD_TransactionValid(key, entity, mutation)) { status = COD1_DOBJ_STALE; goto finished; }
+     if (partsSize <= 0 || partsSize > CD_BLOB_MAX || !partsData) goto finished;
+     status = COD1_DOBJ_INVALID;
+-    if (!C1MR_DecodeResource(path, modelData, (size_t)modelSize,
+-        resource->model.lodName[0], partsData, (size_t)partsSize, resource)) goto finished;
++    if (!C1MR_CompleteResource(path, resource->model.lodName[0], partsData,
++        (size_t)partsSize, resource)) goto finished;
+     if (resource->skeleton.boneCount >= C1MR_BONES_MAX) {
+         status = COD1_DOBJ_OVERFLOW; goto finished;
+     }
++    status = COD1_DOBJ_UNAVAILABLE;
++    collision = SV_C1CollisionCreate(modelData, (size_t)modelSize, collisionStart, resource);
++    if (!collision) goto finished;
+     status = COD1_DOBJ_OK;
+ finished:
+     if (partsData) FS_FreeFile(partsData);
+@@ -149,16 +154,24 @@
+      * bridge. A cancelled candidate retains its own refs until this rollback;
+      * reset never frees memory underneath the in-flight loader. */
+     if (!CD_TransactionValid(key, entity, mutation)) status = COD1_DOBJ_STALE;
+-    if (status != COD1_DOBJ_OK) { Z_Free(resource); return status; }
++    if (status != COD1_DOBJ_OK) {
++        SV_C1CollisionRelease(collision);
++        Z_Free(resource);
++        return status;
++    }
+     /* Nested Build is refused, so only frees/resets could change the bank.
+      * Re-select a currently free slot rather than using a stale reservation. */
+     for (i = 0; i < CD_RESOURCE_MAX; ++i)
+         if (!cod1DObjResources[i].references) break;
+-    if (i == CD_RESOURCE_MAX) { Z_Free(resource); return COD1_DOBJ_OVERFLOW; }
++    if (i == CD_RESOURCE_MAX) {
++        SV_C1CollisionRelease(collision);
++        Z_Free(resource);
++        return COD1_DOBJ_OVERFLOW;
++    }
+     entry = &cod1DObjResources[i];
+     memset(entry, 0, sizeof(*entry));
+     entry->identity = ++cod1DObjResourceIdentity;
+-    entry->references = 1; entry->resource = resource;
++    entry->references = 1; entry->resource = resource; entry->collision = collision;
+     strcpy(entry->path, path);
+     out->slot = i; out->identity = entry->identity;
+     *resourceOut = resource;
+diff --git a/src/server/sv_cod1_dobj_pool.h b/src/server/sv_cod1_dobj_pool.h
+--- a/src/server/sv_cod1_dobj_pool.h
++++ b/src/server/sv_cod1_dobj_pool.h
+@@ -1,7 +1,7 @@
+ #ifndef SV_COD1_DOBJ_POOL_H
+ #define SV_COD1_DOBJ_POOL_H
+ 
+-#include "../qcommon/cod1_dobj_topology.h"
++#include "sv_cod1_model_collision.h"
+ 
+ #define CD_RESOURCE_MAX 255
+ 
+@@ -15,6 +15,7 @@
+     uint64_t identity;
+     char path[COD1_DOBJ_NAME_MAX];
+     c1mrResource_t *resource;
++    svC1ModelCollision_t *collision;
+     cod1ModelResourceReference_t registeredBase;
+ } cod1DObjResourceEntry_t;
+ 
+@@ -48,6 +49,7 @@
+         --entry->references;
+         if (!entry->references) {
+             if (entry->resource) Z_Free(entry->resource);
++            SV_C1CollisionRelease(entry->collision);
+             memset(entry, 0, sizeof(*entry));
+         }
+     }
+diff --git a/src/server/sv_cod1_dobj_query.inc b/src/server/sv_cod1_dobj_query.inc
+--- a/src/server/sv_cod1_dobj_query.inc
++++ b/src/server/sv_cod1_dobj_query.inc
+@@ -82,9 +82,13 @@
+             CD_ExportOverlap(out, bytes, cod1DObjInstances[i]->entity,
+                              sizeof(*cod1DObjInstances[i]->entity))) return 1;
+     }
+-    for (i = 0; i < CD_RESOURCE_MAX; ++i) if (cod1DObjResources[i].resource &&
+-        CD_ExportOverlap(out, bytes, cod1DObjResources[i].resource,
+-                         sizeof(*cod1DObjResources[i].resource))) return 1;
++    for (i = 0; i < CD_RESOURCE_MAX; ++i) {
++        const cod1DObjResourceEntry_t *entry = &cod1DObjResources[i];
++        if ((entry->resource && CD_ExportOverlap(out, bytes, entry->resource,
++                                                sizeof(*entry->resource))) ||
++            (entry->collision && CD_ExportOverlap(out, bytes, entry->collision,
++                                                 (size_t)entry->collision->bytes))) return 1;
++    }
+     return 0;
+ }
+ 
+diff --git a/src/server/sv_cod1_model_bounds.inc b/src/server/sv_cod1_model_bounds.inc
+--- a/src/server/sv_cod1_model_bounds.inc
++++ b/src/server/sv_cod1_model_bounds.inc
+@@ -5,7 +5,11 @@
+ #define BP(v) if(CP_PartOverlap(p,bytes,&v,sizeof(v)))return 1
+  BP(cod1PrecacheBank);BP(cod1PrecacheMutation);BP(cod1PrecacheBusy);BP(cod1PrecacheCancelled);
+ #undef BP
+- for(i=0;i<COD1_PRECACHE_MODELS;i++)if(cod1PrecacheBank[i].resource&&CP_PartOverlap(p,bytes,cod1PrecacheBank[i].resource,sizeof(c1mrResource_t)))return 1;
++ for(i=0;i<COD1_PRECACHE_MODELS;i++){
++  const cod1PrecacheEntry_t *entry=&cod1PrecacheBank[i];
++  if(CP_PartOverlap(p,bytes,entry->resource,sizeof(c1mrResource_t))||
++     (entry->collision&&CP_PartOverlap(p,bytes,entry->collision,entry->collision->bytes)))return 1;
++ }
+  return 0;
+ }
+ int SV_Cod1ModelBounds(const cod1ModelResourceReference_t*input,cod1ModelBounds_t*out){
+diff --git a/src/server/sv_cod1_model_collision.h b/src/server/sv_cod1_model_collision.h
+new file mode 100644
+--- /dev/null
++++ b/src/server/sv_cod1_model_collision.h
+@@ -0,0 +1,128 @@
++/* Immutable model collision geometry. Precache and the DObj resource pool
++ * retain the same registered geometry; it contains no FS or pose pointers. */
++#ifndef SV_COD1_MODEL_COLLISION_H
++#define SV_COD1_MODEL_COLLISION_H
++
++#include <limits.h>
++#include "../qcommon/cod1_dobj_box_trace.h"
++
++typedef struct {
++    float row[3][4]; /* plane, first edge, second edge */
++} svC1CollisionPrimitive_t;
++
++typedef struct {
++    c1mBounds_t bounds;
++    unsigned int firstPrimitive, primitiveCount, bone, contents, surfaceFlags;
++} svC1CollisionGroup_t;
++
++typedef struct svC1ModelCollision_s {
++    unsigned int references, groupCount, primitiveCount, boneCount, contents;
++    int bytes, boxesValid, surfacesValid;
++    svC1CollisionPrimitive_t *primitives;
++    c1dlBoneSphere_t *spheres;
++    svC1CollisionGroup_t groups[];
++} svC1ModelCollision_t;
++
++static void SV_C1CollisionRelease(svC1ModelCollision_t *model) {
++    if (model && !--model->references)
++        Z_Free(model);
++}
++
++static int SV_C1CollisionRetain(svC1ModelCollision_t *model) {
++    if (!model || model->references == UINT_MAX)
++        return 0;
++    ++model->references;
++    return 1;
++}
++
++static svC1ModelCollision_t *SV_C1CollisionCreate(const void *modelData,
++    size_t modelSize, size_t collisionStart, const c1mrResource_t *resource) {
++    svC1ModelCollision_t *model;
++    svC1CollisionGroup_t *group;
++    c1mrReader_t reader;
++    size_t bytes, primitiveBytes, sphereBytes;
++    unsigned int i, j, first = 0, bones = resource->skeleton.boneCount;
++    unsigned int groups = resource->model.collisionGroupCount;
++    unsigned int primitives = resource->model.collisionPrimitiveCount;
++
++    if (!modelData || collisionStart > modelSize || !bones ||
++        bones >= C1MR_BONES_MAX || groups > (modelSize - collisionStart) / 40 ||
++        primitives > (modelSize - collisionStart) / 48)
++        return NULL;
++    bytes = sizeof(*model) + bones * sizeof(*model->spheres);
++    if (groups > (INT_MAX - bytes) / sizeof(*model->groups))
++        return NULL;
++    bytes += groups * sizeof(*model->groups);
++    if (primitives > (INT_MAX - bytes) / sizeof(*model->primitives))
++        return NULL;
++    primitiveBytes = primitives * sizeof(*model->primitives);
++    sphereBytes = bones * sizeof(*model->spheres);
++    bytes += primitiveBytes;
++    model = Z_Malloc((int)bytes);
++    if (!model)
++        return NULL;
++    memset(model, 0, sizeof(*model));
++    model->references = 1;
++    model->bytes = (int)bytes;
++    model->groupCount = groups;
++    model->primitiveCount = primitives;
++    model->boneCount = bones;
++    model->primitives = (void *)(model->groups + groups);
++    model->spheres = (void *)(model->primitives + primitives);
++    memset(model->spheres, 0, sphereBytes);
++    model->boxesValid = model->surfacesValid = 1;
++    for (i = 0; i < bones; ++i)
++        if (!C1DL_BoneSphere(&resource->skeleton.metadata[i].bounds, &model->spheres[i]))
++            model->boxesValid = 0;
++
++    reader.data = modelData; reader.size = modelSize;
++    reader.at = collisionStart; reader.ok = 1;
++    for (i = 0; i < groups; ++i) {
++        group = &model->groups[i];
++        group->firstPrimitive = first;
++        group->primitiveCount = C1MR_U32(&reader);
++        if (!reader.ok || group->primitiveCount > primitives - first ||
++            !C1MR_Take(&reader, group->primitiveCount * sizeof(*model->primitives)))
++            goto invalid;
++        /* CoD1 ENGINE is little-endian and the complete v14 decoder validated
++         * binary32 layout. Preserve every coefficient, including signed zero. */
++        if (group->primitiveCount)
++            memcpy(model->primitives + first,
++                reader.data + reader.at - group->primitiveCount * sizeof(*model->primitives),
++                group->primitiveCount * sizeof(*model->primitives));
++        first += group->primitiveCount;
++        if (!C1M_ReadBounds(reader.data, reader.size, &reader.at, &group->bounds))
++            goto invalid;
++        group->bone = C1MR_U32(&reader);
++        group->contents = C1MR_U32(&reader) & 0xDFFF7FFBu;
++        group->surfaceFlags = C1MR_U32(&reader);
++        if (!reader.ok)
++            goto invalid;
++        model->contents |= group->contents;
++        if (group->bone >= bones && group->primitiveCount && group->contents)
++            model->surfacesValid = 0;
++        for (j = 0; j < 3; ++j) {
++            float low = group->bounds.mins[j], high = group->bounds.maxs[j];
++            if (!isfinite(low) || !isfinite(high) || low > high)
++                model->surfacesValid = 0;
++            group->bounds.mins[j] = (float)((double)low - 0.001f);
++            group->bounds.maxs[j] = (float)((double)high + 0.001f);
++        }
++    }
++    if (first != primitives)
++        goto invalid;
++    for (i = 0; i < primitives; ++i) {
++        for (j = 0; j < 3; ++j) {
++            const float *row = model->primitives[i].row[j];
++            if (!isfinite(row[0]) || !isfinite(row[1]) || !isfinite(row[2]) || !isfinite(row[3]))
++                model->surfacesValid = 0;
++        }
++    }
++    return model;
++
++invalid:
++    SV_C1CollisionRelease(model);
++    return NULL;
++}
++
++#endif
+diff --git a/src/server/sv_cod1_model_part.inc b/src/server/sv_cod1_model_part.inc
+--- a/src/server/sv_cod1_model_part.inc
++++ b/src/server/sv_cod1_model_part.inc
+@@ -6,7 +6,11 @@
+ int SV_Cod1ModelPartName(const cod1ModelResourceReference_t*input,int32_t index,cod1ModelPartNameResult_t*out){
+  cod1ModelResourceReference_t request,reference;cod1ModelPartNameResult_t result;const c1mrResource_t*resource;unsigned i;
+  if(!input||!out||CP_PartOverlap(input,sizeof(*input),out,sizeof(*out))||CP_PartOverlap(out,sizeof(*out),cod1PrecacheBank,sizeof(cod1PrecacheBank))||CP_PartOverlap(out,sizeof(*out),&cod1PrecacheMutation,sizeof(cod1PrecacheMutation))||CP_PartOverlap(out,sizeof(*out),&cod1PrecacheBusy,sizeof(cod1PrecacheBusy))||CP_PartOverlap(out,sizeof(*out),&cod1PrecacheCancelled,sizeof(cod1PrecacheCancelled)))return COD1_PRECACHE_INVALID;
+- for(i=0;i<COD1_PRECACHE_MODELS;i++)if(cod1PrecacheBank[i].resource&&CP_PartOverlap(out,sizeof(*out),cod1PrecacheBank[i].resource,sizeof(c1mrResource_t)))return COD1_PRECACHE_INVALID;
++ for(i=0;i<COD1_PRECACHE_MODELS;i++){
++  const cod1PrecacheEntry_t *entry=&cod1PrecacheBank[i];
++  if(CP_PartOverlap(out,sizeof(*out),entry->resource,sizeof(c1mrResource_t))||
++     (entry->collision&&CP_PartOverlap(out,sizeof(*out),entry->collision,entry->collision->bytes)))return COD1_PRECACHE_INVALID;
++ }
+  request=*input;request.operation=COD1_MODEL_RESOURCE_VALIDATE;
+  if(SV_Cod1ModelResourceReference(&request,&reference)!=1||memcmp(&request,&reference,sizeof(request)))return COD1_PRECACHE_STALE;
+  resource=cod1PrecacheBank[reference.slot-1].resource;memset(&result,0,sizeof(result));
+diff --git a/src/server/sv_cod1_precache.inc b/src/server/sv_cod1_precache.inc
+--- a/src/server/sv_cod1_precache.inc
++++ b/src/server/sv_cod1_precache.inc
+@@ -2,11 +2,12 @@
+  * A candidate remains private across FS callbacks; reset cancels acquisition
+  * without freeing its in-flight storage. Missing assets are refused here,
+  * unlike retail's optional warning/default-model fallback. */
+-#include "../qcommon/cod1_model_resource.h"
++#include "sv_cod1_model_collision.h"
+ #define CP_BLOB_MAX (16 * 1024 * 1024)
+ typedef struct {
+     char name[MAX_QPATH];
+     c1mrResource_t *resource;
++    svC1ModelCollision_t *collision;
+ } cod1PrecacheEntry_t;
+ static cod1PrecacheEntry_t cod1PrecacheBank[COD1_PRECACHE_MODELS];
+ static uint64_t cod1PrecacheMutation;
+@@ -18,6 +19,7 @@
+     if (cod1PrecacheBusy) cod1PrecacheCancelled=1;
+     for (i=0;i<COD1_PRECACHE_MODELS;++i) {
+         if (cod1PrecacheBank[i].resource) Z_Free(cod1PrecacheBank[i].resource);
++        SV_C1CollisionRelease(cod1PrecacheBank[i].collision);
+         memset(&cod1PrecacheBank[i],0,sizeof(cod1PrecacheBank[i]));
+     }
+ }
+@@ -34,6 +36,8 @@
+ int SV_Cod1ModelPrecache(const cod1ModelPrecache_t *input) {
+     cod1ModelPrecache_t request;
+     c1mrResource_t *resource=NULL;
++    svC1ModelCollision_t *collision=NULL;
++    size_t collisionStart;
+     void *modelData=NULL,*partsData=NULL;
+     char modelPath[MAX_QPATH],partsPath[sizeof("xmodelparts/")+C1MR_NAME_MAX];
+     int i,slot=-1,modelSize,partsSize,status=COD1_PRECACHE_UNAVAILABLE;
+@@ -60,7 +64,7 @@
+     if (!CP_Current(mutation,serverId)) {status=COD1_PRECACHE_STALE;goto finished;}
+     if (modelSize<=0 || modelSize>CP_BLOB_MAX || !modelData) goto finished;
+     status=COD1_PRECACHE_INVALID;
+-    if (!C1MR_DecodeModel(modelData,(size_t)modelSize,&resource->model) ||
++    if (!C1MR_ReadModel(modelData,(size_t)modelSize,&resource->model,&collisionStart) ||
+         !Cod1PrecacheName(resource->model.lodName[0],0)) goto finished;
+     strcpy(partsPath,"xmodelparts/");
+     CP_FSPath(partsPath+strlen(partsPath),resource->model.lodName[0]);
+@@ -69,9 +73,12 @@
+     if (!CP_Current(mutation,serverId)) {status=COD1_PRECACHE_STALE;goto finished;}
+     if (partsSize<=0 || partsSize>CP_BLOB_MAX || !partsData) goto finished;
+     status=COD1_PRECACHE_INVALID;
+-    if (!C1MR_DecodeResource(request.name,modelData,(size_t)modelSize,
+-        resource->model.lodName[0],partsData,(size_t)partsSize,resource) ||
++    if (!C1MR_CompleteResource(request.name,resource->model.lodName[0],
++        partsData,(size_t)partsSize,resource) ||
+         resource->skeleton.boneCount>=C1MR_BONES_MAX) goto finished;
++    status=COD1_PRECACHE_UNAVAILABLE;
++    collision=SV_C1CollisionCreate(modelData,(size_t)modelSize,collisionStart,resource);
++    if (!collision) goto finished;
+     status=1;
+ finished:
+     if (partsData) FS_FreeFile(partsData);
+@@ -79,9 +86,12 @@
+     if (!CP_Current(mutation,serverId)) status=COD1_PRECACHE_STALE;
+     if(status==1) {
+         cod1PrecacheBank[slot].resource=resource;
++        cod1PrecacheBank[slot].collision=collision;
++        collision=NULL;
+         strcpy(cod1PrecacheBank[slot].name,request.name);
+         resource=NULL;status=slot+1;
+     }
++    SV_C1CollisionRelease(collision);
+     if(resource)Z_Free(resource);
+     cod1PrecacheBusy=0;cod1PrecacheCancelled=0;
+     return status;
+@@ -127,16 +137,20 @@
+     return 1;
+ }
+ 
+-/* Private engine-to-engine copy. The bank is never borrowed across an FS,
+- * allocator or GAME callback. DObj owns the destination independently. */
++/* The metadata copy remains independently owned by DObj. The immutable
++ * collision storage is retained under the same registration check. */
+ int SV_Cod1CopyRegisteredModel(const cod1ModelResourceReference_t *input,
+-                              c1mrResource_t *out) {
++    c1mrResource_t *out, svC1ModelCollision_t **collision) {
+     cod1ModelResourceReference_t request, result;
+-    if (!input || !out) return COD1_PRECACHE_INVALID;
++    cod1PrecacheEntry_t *entry;
++    if (!input || !out || !collision) return COD1_PRECACHE_INVALID;
+     request = *input; request.operation = COD1_MODEL_RESOURCE_VALIDATE;
+     if (SV_Cod1ModelResourceReference(&request, &result) != 1 ||
+         memcmp(&request, &result, sizeof(request))) return COD1_PRECACHE_STALE;
+-    *out = *cod1PrecacheBank[result.slot-1].resource;
++    entry = &cod1PrecacheBank[result.slot-1];
++    if (!SV_C1CollisionRetain(entry->collision)) return COD1_PRECACHE_UNAVAILABLE;
++    *out = *entry->resource;
++    *collision = entry->collision;
+     return 1;
+ }
+ 

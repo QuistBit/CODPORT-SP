@@ -1,0 +1,85 @@
+{
+  "status": "ORIGINAL_STRINGED_ADMISSION_QUALIFIED_CENTRAL_STORAGE_PENDING",
+  "task": "P9M2A5E3B1",
+  "native_functions": [
+    {
+      "name": "match",
+      "address": "0x4a0100",
+      "bytes": 77,
+      "sha256": "853b02109502e516dff6f57cf1f65b14c492f49a6248b3837e0569b3c6372399"
+    },
+    {
+      "name": "escape",
+      "address": "0x4a0150",
+      "bytes": 292,
+      "sha256": "7dfeaacf39882461b0843315a0af80fdab2965c037f178df2946b5f7707ba575"
+    },
+    {
+      "name": "comment",
+      "address": "0x4a0280",
+      "bytes": 144,
+      "sha256": "3a8fc8167be72fb270e2bc57b274bb2b5a471310e395bb88748acbb1fb4dd8c6"
+    },
+    {
+      "name": "line",
+      "address": "0x4a0310",
+      "bytes": 228,
+      "sha256": "2e928b14dedb111670edafc8d81c6148699c25ac806530574bb5baa42807c5dd"
+    },
+    {
+      "name": "value",
+      "address": "0x4a0400",
+      "bytes": 479,
+      "sha256": "ef5bca1ddc1d3abf28e8c366e865b169ab21bd6375b38bb9c0279139a0b23528"
+    },
+    {
+      "name": "grammar",
+      "address": "0x4a0880",
+      "bytes": 783,
+      "sha256": "8963bef134adeef96511073a93b10fab0140eb8b63d8ad344de0ac0176578840"
+    },
+    {
+      "name": "file",
+      "address": "0x4a1050",
+      "bytes": 264,
+      "sha256": "99139ba811d26d5e94c7f02f255af4402ae542f51586969e53cc2c7f36b744b5"
+    },
+    {
+      "name": "overlay",
+      "address": "0x4a11f0",
+      "bytes": 164,
+      "sha256": "872d316bf24d22101d78310a410d82dc4886059375eb2f6cd85e52fcfa94366d"
+    },
+    {
+      "name": "probe",
+      "address": "0x524810",
+      "bytes": 61,
+      "sha256": "f36f56e85a3b8f0b9f0aaa3f1a49f9bda1143c728ff69d6c27517e4f359a69b8"
+    }
+  ],
+  "line": "split on LF, advance over CR/LF runs, trim trailing CRT whitespace; remove // comments only outside odd quote parity; no leading indentation removal",
+  "keyword": "case-insensitive prefix match, then skip space/tab; token boundary is not required",
+  "grammar": "VERSION must atoi to1; CONFIG/FILENOTES/NOTES ignored; REFERENCE sets current; FLAGS require current and uppercase individual space/tab-delimited tokens; LANG requires current; ENDMARKER sets completed; unknown line errors",
+  "value": "strip leading spaces/tabs and at most one leading quote; trim trailing space/tab, then at most one trailing quote; keep inner literal quotes; replace each literal backslash-n with LF, no generic escape decoder",
+  "language": "English file accepts LANG channels as selected; non-English file marks LANG_ENGLISH as fallback and admits its matching folder language, rejects other language names",
+  "file": "positive read and nonnull buffer required; invoke context, complete original line/grammar, stop at first error, free buffer; require ENDMARKER if no earlier error; optional suppresses missing-read error only",
+  "overlay": "after successful required .str parse, replace exactly4byte extension in63byte local path buffer with .ste and parse it as optional; initial read/parse error prevents overlay attempt; this is optional overlay, not fallback for failed .str",
+  "original_resource_parse": {
+    "records": 57,
+    "bytes": 373359,
+    "errors": 0,
+    "missing_end": 0,
+    "UI_value_mismatches": 106,
+    "literal_backslash_n_records": 106,
+    "trace_digest": "c4c4c1672f50eff8",
+    "language": "english"
+  },
+  "actual_UI_consumer": "unchanged CoD_UIReadLanguageValue body from src/ui/ui_cod1_resources.h plus actual COM_ParseExt in qualified q_shared object",
+  "confirmed_gap": "actual UI language value helper preserves literal backslash-n; original central parser decodes LF on106 actual source records; no full displayed text/CG/UI module acceptance claim",
+  "catalog_storage": "NOT EXECUTED: reference/flags/language mutations recorded leaves; #same/default/duplicates/flag metadata/map commit/reset/getter lifetime still require original storage proof",
+  "production_changed": false,
+  "review_changed": false,
+  "full_catalog_success_not_claimed": true,
+  "game_run": false,
+  "performance_claim": false
+}

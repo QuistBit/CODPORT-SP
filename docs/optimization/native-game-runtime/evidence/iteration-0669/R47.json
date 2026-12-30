@@ -1,0 +1,207 @@
+{
+  "asan": {
+    "bytes": 1427320,
+    "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+  },
+  "compiler": {
+    "files": {
+      "c1.dll": {
+        "bytes": 3088184,
+        "sha256": "0ad86b7d86548281752956f9a453a561c00f914f8479a8156b8989dd0c524372"
+      },
+      "c2.dll": {
+        "bytes": 8948024,
+        "sha256": "f5dd8aaf29eb1963b0ecc863a58b96949b5889f602221ccdab633c5c227c0822"
+      },
+      "cl.exe": {
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "kernel32.lib": {
+        "bytes": 329914,
+        "sha256": "262dceec3f47a036887c3c9934452d1fc529514619f9148ce212e5264df0f310"
+      },
+      "libcmt.lib": {
+        "bytes": 6532556,
+        "sha256": "4ab8d99a7605861133f5ae6323d9717580eed1d986197b6592a247980b07104b"
+      },
+      "libucrt.lib": {
+        "bytes": 40600518,
+        "sha256": "6fb648f9cd48347011a175cff7f097d3eb22455993e6d31b935f95e790b8c061"
+      },
+      "libvcruntime.lib": {
+        "bytes": 2031016,
+        "sha256": "7457d24ccf39587d3374e2bb7d78bed6f6f29e94a0d69c69a856fea7d06131d8"
+      },
+      "link.exe": {
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "mspdbcore.dll": {
+        "bytes": 1292128,
+        "sha256": "7f8eb26c93c133ffdc6a97a1a230b0139eab230a08894d33848467ec20a65ea3"
+      },
+      "oldnames.lib": {
+        "bytes": 150794,
+        "sha256": "f57934ad981cfc08558a41f8f8d12f088871eae4f6a1fdad7f9542f75b630fdc"
+      },
+      "winmm.lib": {
+        "bytes": 42736,
+        "sha256": "549fb561414304d3f48665497247d3c82c0fe6f0c127ac08aab0e4497e44dc71"
+      }
+    },
+    "sdk": "10.0.26100.0",
+    "vctools": "14.52.37025"
+  },
+  "inputs": {
+    "bytes": 78695,
+    "sha256": "ba120affa110b08cba9fa6b204cc5b465bd01c5ea9ded714b12900f28d84df65"
+  },
+  "parent": "ac1e34c646884d38b09a506803e1b15213ea0c71",
+  "tests": {
+    "asan/a_campaign_entry": {
+      "exe": {
+        "bytes": 472576,
+        "sha256": "4d7001c9e59377c6bbb9f74f7c5464de88b4f8eb56cbc170a8073456b10b5b77"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "tools/tests/opt_r47a_campaign_entry_test.c"
+      ],
+      "outcome": "R47A campaign entry: 208 pairs PASS",
+      "warnings": 0
+    },
+    "asan/b_campaign_features": {
+      "exe": {
+        "bytes": 475136,
+        "sha256": "f25dd75f0d6b439db50055d0854d8641dc51cb69589de321db5718663ca91523"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "tools/tests/opt_r47b_campaign_features_test.c"
+      ],
+      "outcome": "R47B feature gateway: 161 live reads, 69 profile values PASS",
+      "warnings": 0
+    },
+    "asan/d_campaign_owner": {
+      "exe": {
+        "bytes": 489984,
+        "sha256": "66e4c5579c1e06d2b019b09aebc37240ea55d1feb56164dee1028cd49bedd8c4"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_config47.h",
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "src/game/gsc_host/g_cod1_campaign_owner47.h",
+        "tools/tests/opt_r47d_campaign_owner_test.c"
+      ],
+      "outcome": "R47D map owner: 10368 cases PASS",
+      "warnings": 1
+    },
+    "asan/e_campaign_lane": {
+      "exe": {
+        "bytes": 491008,
+        "sha256": "3f6eb10a2368a0fdaa96896b5f1781d65ec7764583cd38040e15df2ebb50fb99"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_config47.h",
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "src/game/gsc_host/g_cod1_campaign_lane47.h",
+        "src/game/gsc_host/g_cod1_campaign_owner47.h",
+        "tools/tests/opt_r47e_campaign_lane_test.c"
+      ],
+      "outcome": "R47E lane: 2853 cases PASS",
+      "warnings": 2
+    },
+    "asan/i_campaign_default": {
+      "exe": {
+        "bytes": 481280,
+        "sha256": "6a5954a02fb3e04624d12c03f31e6eecbf147284f063e742f8c2b2f0993e857b"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_config47.h",
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "src/game/gsc_host/g_cod1_campaign_lane47.h",
+        "src/game/gsc_host/g_cod1_campaign_owner47.h",
+        "tools/tests/opt_r47i_campaign_default_test.c"
+      ],
+      "outcome": "R47I automatic campaign: 3584 cases PASS",
+      "warnings": 0
+    },
+    "plain/a_campaign_entry": {
+      "exe": {
+        "bytes": 140800,
+        "sha256": "7dda07ff0a53d320c84fefea4119001cf470af3679e9ee989625e7cf7ce0e2f8"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "tools/tests/opt_r47a_campaign_entry_test.c"
+      ],
+      "outcome": "R47A campaign entry: 208 pairs PASS",
+      "warnings": 0
+    },
+    "plain/b_campaign_features": {
+      "exe": {
+        "bytes": 143360,
+        "sha256": "5a2ae3e8ad0381297da88119241b3bbae785ca74808415b1874729d0f4e9872c"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "tools/tests/opt_r47b_campaign_features_test.c"
+      ],
+      "outcome": "R47B feature gateway: 161 live reads, 69 profile values PASS",
+      "warnings": 0
+    },
+    "plain/d_campaign_owner": {
+      "exe": {
+        "bytes": 144896,
+        "sha256": "e7185fa2a39cb12669fc65c3b4c12cd0bca6a6d0ef14e52e2e359ba4a819f4a5"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_config47.h",
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "src/game/gsc_host/g_cod1_campaign_owner47.h",
+        "tools/tests/opt_r47d_campaign_owner_test.c"
+      ],
+      "outcome": "R47D map owner: 10368 cases PASS",
+      "warnings": 1
+    },
+    "plain/e_campaign_lane": {
+      "exe": {
+        "bytes": 158208,
+        "sha256": "71ab0994238fe291f229997491b5db338ad231ddf9180dde49d2cc6f71c62383"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_config47.h",
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "src/game/gsc_host/g_cod1_campaign_lane47.h",
+        "src/game/gsc_host/g_cod1_campaign_owner47.h",
+        "tools/tests/opt_r47e_campaign_lane_test.c"
+      ],
+      "outcome": "R47E lane: 2853 cases PASS",
+      "warnings": 2
+    },
+    "plain/i_campaign_default": {
+      "exe": {
+        "bytes": 146432,
+        "sha256": "6cc069c5b7b872e8cf483284009d0b9c232d05f5575e7187bf78414663d1ffff"
+      },
+      "includes": [
+        "src/game/gsc_host/g_cod1_campaign_config47.h",
+        "src/game/gsc_host/g_cod1_campaign_entry47.h",
+        "src/game/gsc_host/g_cod1_campaign_features47.h",
+        "src/game/gsc_host/g_cod1_campaign_lane47.h",
+        "src/game/gsc_host/g_cod1_campaign_owner47.h",
+        "tools/tests/opt_r47i_campaign_default_test.c"
+      ],
+      "outcome": "R47I automatic campaign: 3584 cases PASS",
+      "warnings": 0
+    }
+  }
+}

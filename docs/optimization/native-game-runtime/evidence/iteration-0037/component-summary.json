@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "status": "PASS_BOUNDED_COMPILER_CAPABILITY_PROOF",
+  "iteration": 37,
+  "experiment": "E0039",
+  "source_parent": "7263dd1a79c7f2c479b833f9df597d49f2be6ecb",
+  "production_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "production_changed": false,
+  "builds": 2,
+  "compiler_TUs": 8,
+  "links": 2,
+  "functional_children": 2,
+  "authored_cases_per_child": 32,
+  "whole_stock_modules_per_child": 2,
+  "authored_case_executions": 64,
+  "stock_module_diagnostic_executions": 4,
+  "runtime_constructions": 0,
+  "draw_callbacks": 0,
+  "original_GAME_executions": 0,
+  "cross_configuration_metadata_equal": true,
+  "equality_normalized_fields": [
+    "source.build_id",
+    "source.configuration"
+  ],
+  "rows": [
+    {
+      "configuration": "plain",
+      "build_id": "d0f4a5917b0d08f1ef505dbb1660cd5ed05eb67a30b2c06096d96d1333a22b7b",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\components\\plain\\gsc-native-capability-manifest.json",
+        "bytes": 216219,
+        "sha256": "0247f51f56b3496e9a265e193d6ed38892efbd6f93c36aeb8f8de2793bbf9394"
+      },
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\components\\plain\\gsc-native-capability.exe",
+        "bytes": 132096,
+        "sha256": "aa848d69c733708da05357558e1f0e644c38d7052a30faca219f5304afe1aa36"
+      },
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "linker": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "compiler_TUs": [
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\tools\\tests\\gsc_native_capability_test.c",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c"
+      ],
+      "compiler_dependency_records": 4,
+      "compiler_input_records": 480,
+      "functional_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\functional\\plain\\report.json",
+        "bytes": 397141,
+        "sha256": "61e43779f0cb85d0c75df553c51513cbe2fe0c3117c98d8d310f796b3967de46"
+      },
+      "native": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\components\\plain\\gsc-native-capability.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-gsc-capability-3mlcw5p7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\functional\\plain",
+        "exit_code": 0,
+        "wall_seconds": 0.10901750007178634,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.078125,
+        "peak_working_set_bytes": 8171520,
+        "peak_pagefile_bytes": 4767744,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\functional\\plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\functional\\plain\\native.stderr.log",
+        "phase": "native"
+      },
+      "stock_sites": [
+        {
+          "name": "stock_combat",
+          "module": "animscripts/combat",
+          "function": "RechamberThread",
+          "line": 350,
+          "offset": 11633,
+          "argc": 1,
+          "root_kinds": [
+            1
+          ],
+          "compile_ok": true,
+          "partial_graph_link_ok": false,
+          "partial_graph_diagnostic_line": 9,
+          "runtime_permission": false
+        },
+        {
+          "name": "stock_burnville",
+          "module": "maps/burnville",
+          "function": "temp_bullet",
+          "line": 563,
+          "offset": 14284,
+          "argc": 3,
+          "root_kinds": [
+            2,
+            6,
+            6
+          ],
+          "compile_ok": true,
+          "partial_graph_link_ok": false,
+          "partial_graph_diagnostic_line": 13,
+          "runtime_permission": false
+        }
+      ],
+      "private_resource_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-gsc-capability-3mlcw5p7",
+      "private_resource_cleanup": true
+    },
+    {
+      "configuration": "asan",
+      "build_id": "f925c10e3968624337d4c89cfaf1bc1812c282313b9fb7aebe40860ac8a18954",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\components\\asan\\gsc-native-capability-manifest.json",
+        "bytes": 216565,
+        "sha256": "0326f547a28734cfee6e6993a90b013fd38839d70121a52c5a9f05fb43f2ec64"
+      },
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\components\\asan\\gsc-native-capability.exe",
+        "bytes": 341504,
+        "sha256": "ad926b8e423d9c4b2ee12b39aa97e20ca0614a4e8981947758f39a36c5c2a16f"
+      },
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "linker": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "compiler_TUs": [
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\tools\\tests\\gsc_native_capability_test.c",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c"
+      ],
+      "compiler_dependency_records": 4,
+      "compiler_input_records": 480,
+      "functional_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\functional\\asan\\report.json",
+        "bytes": 397515,
+        "sha256": "441c88ea09c8c0520f753b7d2a29f781624b93f5e16fdf4f29231cd5762cdb52"
+      },
+      "native": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\components\\asan\\gsc-native-capability.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-gsc-capability-56c4wz81",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\functional\\asan",
+        "exit_code": 0,
+        "wall_seconds": 0.29899889999069273,
+        "user_cpu_seconds": 0.203125,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.25,
+        "peak_working_set_bytes": 33300480,
+        "peak_pagefile_bytes": 311574528,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\functional\\asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0037\\functional\\asan\\native.stderr.log",
+        "phase": "native"
+      },
+      "stock_sites": [
+        {
+          "name": "stock_combat",
+          "module": "animscripts/combat",
+          "function": "RechamberThread",
+          "line": 350,
+          "offset": 11633,
+          "argc": 1,
+          "root_kinds": [
+            1
+          ],
+          "compile_ok": true,
+          "partial_graph_link_ok": false,
+          "partial_graph_diagnostic_line": 9,
+          "runtime_permission": false
+        },
+        {
+          "name": "stock_burnville",
+          "module": "maps/burnville",
+          "function": "temp_bullet",
+          "line": 563,
+          "offset": 14284,
+          "argc": 3,
+          "root_kinds": [
+            2,
+            6,
+            6
+          ],
+          "compile_ok": true,
+          "partial_graph_link_ok": false,
+          "partial_graph_diagnostic_line": 13,
+          "runtime_permission": false
+        }
+      ],
+      "private_resource_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-gsc-capability-56c4wz81",
+      "private_resource_cleanup": true
+    }
+  ],
+  "scope": "Actual complete TUs compiled; public compile/link/audit/syntax APIs executed. Stock profile is a declared parser-capability projection with an authored empty entry bridge; no dependency stubs. Incomplete stock graph link refusals at lines9/13 do not reproduce the actual general Session target failures or supply runtime module IDs.",
+  "performance_claim": false,
+  "startup_acceptance": false,
+  "full_game_tick_acceptance": false,
+  "full_campaign_acceptance": false
+}

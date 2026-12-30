@@ -1,0 +1,339 @@
+{
+  "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+  "brief_replayed": 0,
+  "clean_handover": true,
+  "client_normalized": {
+    "bytes": 1224704,
+    "sha256": "88ade198a8cd75a9f848ba21c1b20ddca297019c9cab0eb310f398578f205356"
+  },
+  "component": [
+    "same instance held switch: opens=1 reads=1 commands=2 samples=0",
+    "fresh intro: extra opens=0 reads=0 commands=0 samples=0 (no inherited release)",
+    "fresh training reopens step 1; total opens=9 reads=7 closes=8 commands=7 samples=3"
+  ],
+  "console": {
+    "bytes": 15259964,
+    "sha256": "7b34a194f7802c44a8e732dbd8969229ae44f001937a0fcaa370cc778a2ff464"
+  },
+  "control": {
+    "bytes": 1224704,
+    "sha256": "953a9e149a312c946cbedb654065bfa25cec0365f9c8ff0560ba83145a510d0f"
+  },
+  "course": {
+    "seq": 283,
+    "state": [
+      3,
+      3,
+      3,
+      3,
+      4,
+      1
+    ],
+    "tick": 148500
+  },
+  "experiment": "E0667",
+  "files": [],
+  "first": {
+    "lines": {
+      "await_begin": 161384,
+      "fade": 161232,
+      "player": 161237,
+      "prepared_intro": 161383,
+      "prepared_training": 568,
+      "profile_intro": 161373,
+      "profile_training": 248,
+      "queued": 161288,
+      "server_intro": 161293,
+      "server_training": 167,
+      "spawn": 161292,
+      "started_intro": 161744,
+      "started_training": 1528,
+      "victory": 161281,
+      "voice": 161748,
+      "wake": 161754
+    },
+    "profile_intro": 1,
+    "profile_training": 1,
+    "refusals": {
+      "intro": 2,
+      "training": 5,
+      "transition": 0
+    },
+    "seq": 1549,
+    "sequence": 2,
+    "snap": 761300,
+    "started_intro": 763050,
+    "started_training": 950,
+    "status": "first_wake",
+    "voice_tick": 764050,
+    "wake_tick": 766000,
+    "woken": 1
+  },
+  "flags": [
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": "609A",
+      "units": 54
+    },
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": null,
+      "units": 5
+    },
+    {
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/Isrc/game"
+      ],
+      "headers": "713A",
+      "units": 1
+    }
+  ],
+  "game": {
+    "bytes": 4078592,
+    "sha256": "7917dfa1c225fb0d071ccf9ce3a00e03967b2b71fa69ad75e85907ff55399060"
+  },
+  "game_inputs": {
+    "bytes": 134520,
+    "sha256": "33d1d5c582381344ff0d2e65e0fe391936afaa0c2ca43f650a36cc904c63af4a"
+  },
+  "gameplay_performance_accepted": false,
+  "guard": {
+    "after": "58061a00bd8707dc884bed2bb76847e5b51263db775dd1f517030739ce48251f",
+    "before": "06a0159de0af6e32c8bf1928237833ef6a7c78d3701e23192a68435599f275d2",
+    "names": [
+      "e0330route/step0001.bin",
+      "e0330route/step9999.bin",
+      "e0330route/step10000.bin",
+      "e0330route/step4294967295.bin"
+    ],
+    "setting": "maps/training.bsp",
+    "unit": [
+      "cg_view.c.json"
+    ]
+  },
+  "guarded_client": {
+    "bytes": 1224704,
+    "sha256": "d98d4dcc753ca74e80778797aefb7590e2a7c82d3a837dda857b3c305f6e9178"
+  },
+  "instructor": {
+    "first": {
+      "gen": 228,
+      "goal": 3,
+      "line": 125624,
+      "motion": 3,
+      "slot": 199,
+      "tick": 252500
+    },
+    "lease": [
+      199,
+      228
+    ],
+    "line": 125641,
+    "tick": 252500,
+    "transaction": 2
+  },
+  "iteration": 665,
+  "live": {
+    "after_last_marker": 20,
+    "completions": 20,
+    "intro": {
+      "paired": 0,
+      "requests": 0,
+      "samples": 0,
+      "steps": 0
+    },
+    "last_control_line": null,
+    "matched_prefix": 0,
+    "pf_script_failure": 0,
+    "pf_script_start": 0,
+    "times": {
+      "deadline": 882100,
+      "fade": 881100,
+      "last_wake": 880600,
+      "queue": 882150
+    },
+    "training": {
+      "paired": 487,
+      "requests": 8,
+      "samples": 1054,
+      "steps": 1549
+    }
+  },
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "d98d4dcc753ca74e80778797aefb7590e2a7c82d3a837dda857b3c305f6e9178"
+    },
+    "qagamex86.dll": {
+      "bytes": 4078592,
+      "sha256": "7917dfa1c225fb0d071ccf9ce3a00e03967b2b71fa69ad75e85907ff55399060"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "observed_only": true,
+  "parent": "fec10e0ab8d566401efcc79c91af0cceeef19648",
+  "parent_game_evidence": {
+    "bytes": 8174,
+    "sha256": "f74bf163d7e85f4a5e17ae7a345baf63f99054d719b0996065f3548b93b2d271"
+  },
+  "pathfinder_gsc": false,
+  "previous_client": {
+    "bytes": 1224704,
+    "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+  },
+  "range_passed": true,
+  "receipts": {
+    "BASE.json": {
+      "bytes": 7296,
+      "sha256": "d01b35860f67487aee04fb29e3df96a0a78a603ca84e7da17d920a1e82c2ab3a"
+    },
+    "CGAME.json": {
+      "bytes": 8451,
+      "sha256": "5480621d13de3f267e0524a2fdd3049bc41e349db124e78e97eabcc6a6238fb8"
+    },
+    "CONTROL.json": {
+      "bytes": 2064,
+      "sha256": "b7686d1eca052b4d100478c308a1e1124e540e9a28dd725edfbe2c776ab6e635"
+    },
+    "GUARD_ASAN.json": {
+      "bytes": 2790,
+      "sha256": "d3e70881cf8099a7e3c2f38c659b5e7eea6b25109e4445bc6f29bcee02a851dc"
+    },
+    "REVIEW_INPUTS.json": {
+      "bytes": 4188,
+      "sha256": "d3ea54eaa007ae5f6fa0c4bb69e5ed8eaabfad575576b5d616b80db66d08c16d"
+    },
+    "candidate/ENTRY.json": {
+      "bytes": 83885,
+      "sha256": "d5314bc2365378c951bde6ecf512696ed4940fcb747967854238176878cdf142"
+    },
+    "candidate/PAIR.json": {
+      "bytes": 3437,
+      "sha256": "8827fd35ac1ccc1bf12f395d980c4888af0daee07a4436fecbf65a8bbdcd0385"
+    }
+  },
+  "reused": 32,
+  "save_refusals": 4,
+  "source_sha256": {
+    "bytes": 237442,
+    "sha256": "eb6b818b2b27dd15fd96ac60969a2f1376bb519f018450fefa41c34973b6aa70"
+  },
+  "src_tree": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
+  "toolchain": {
+    "bytes": 1228,
+    "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+  },
+  "tools_tree": "64114127239f95ea5791c6d63b043c0b4ff78b53",
+  "transition": [
+    1548,
+    761150,
+    12,
+    0,
+    20,
+    "12,42",
+    12,
+    12,
+    12
+  ],
+  "trial": "e0667-training-bound",
+  "unit": "src/cgame/cg_view.c",
+  "whole_training": true
+}

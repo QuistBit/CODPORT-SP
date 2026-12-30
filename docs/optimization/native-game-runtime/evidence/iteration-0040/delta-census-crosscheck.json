@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "experiment": "E0042",
+  "status": "passed_read_only_metadata_cross_check",
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0040\\delta_census_crosscheck.py",
+    "bytes": 3559,
+    "sha256": "00360d5420f7e2e19afacb3c159036c6417c90ea78e62c79679e7c31de496302"
+  },
+  "extractor": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0040\\delta_census.py",
+    "bytes": 11373,
+    "sha256": "e8c248c9810577273d21be8a8bf89318e4af76aa958120fa5d13c96cdea478f6"
+  },
+  "census": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\delta-census.json",
+    "bytes": 40557,
+    "sha256": "7145aa77530bd463ff567ff004d3bb24d985bab713f396f1bcb2cb4abfb4f66a"
+  },
+  "effective_GSC_keys": 809,
+  "same_archive_case_separator_duplicate_keys": [],
+  "independent_comment_string_strip_candidate_sites": 11,
+  "exact_candidate_line_set_equal": true,
+  "GetMoveDelta_script_definitions": [],
+  "name_spellings": {
+    "GetMoveDelta": 11
+  },
+  "authored_boundary_cases": [
+    {
+      "name": "comments_and_strings",
+      "passed": true
+    },
+    {
+      "name": "definition_excluded",
+      "passed": true
+    },
+    {
+      "name": "qualified_candidate_is_not_binding",
+      "passed": true
+    },
+    {
+      "name": "dynamic_is_not_leafclosure",
+      "passed": true
+    }
+  ],
+  "native_GAME_ENGINE_jobs": 0,
+  "original_GSC_text_published": false,
+  "original_payloads_written": false,
+  "claim": "Lexical site metadata only; no script binding, active closure, phase/dataflow or runtime coverage proof."
+}

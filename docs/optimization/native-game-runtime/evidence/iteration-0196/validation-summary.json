@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "iteration": 196,
+  "experiment": "E0198",
+  "parent": "551d50ff606e41897ac9e2909e221782488b5e7e",
+  "status": "ORIGINAL_MONO_CONTRACT_QUALIFIED_NO_PRODUCTION_CHANGE",
+  "active_code": "34f3d38d7a46fb948ba5db35820b27e065f53186",
+  "active_src_unchanged": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "proposal_unchanged": {
+    "tree": "a7760594c381d574eb095ee62d50d33215b9ef21",
+    "src": "88f52b28ae7076ab69d01162367e58242e0ea757",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "composition": "evidence/iteration-0195/proposal-inputs.json"
+  },
+  "diagnostic_source_sha256": "fa7f4023e84f0b8d5504b5f7d8f42b4d829e4fab079b50f9a85f43f06e6fb536",
+  "runner_sha256": "e617a23721bbe1ad1c0dd529a50bd1e4c96f1caa4fb6e73d2dfc34beec400de0",
+  "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+  "mono": {
+    "cases": 60,
+    "x87_modes": 12,
+    "profiles_per_mode": 5,
+    "source_full_phase_checks": 3072,
+    "source_phase_differences": 0,
+    "pre_DSP_dry_checks": 158976,
+    "pre_DSP_dry_differences": 0,
+    "mono_send_checks": 85632,
+    "stereo_control_send_differences": 73425,
+    "stereo_left_final_different_cases": 36,
+    "stereo_left_final_Q11_differences": 61926,
+    "isolated_original_mono_send_DSP_checks": 158976,
+    "isolated_stereo_DSP_left_differences": 0,
+    "mono16_copy_checks": 158976,
+    "mono16_copy_suffix_guard": "PASS",
+    "actual_copy_calls": 3072,
+    "infinite_source_stops": 0,
+    "original_mono_PCM_digest": "d4877c1093ca1ad5"
+  },
+  "results": {
+    "plain": {
+      "status": "passed",
+      "host_asan": false,
+      "control": true,
+      "source_sha256": "fa7f4023e84f0b8d5504b5f7d8f42b4d829e4fab079b50f9a85f43f06e6fb536",
+      "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+      "production_inputs": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client\\snd_cod1_software_core.h",
+          "sha256": "e5473a2475e54de244185fefebef9f4c453f6a91c015fea738a18a4bcbc3ceb3"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client\\snd_cod1_native_source.h",
+          "sha256": "72702825b3c77832f7f604f999c83b68f6009dae79405d0cbf9a22e2f0ec55f5"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client\\snd_cod1_native_levels.h",
+          "sha256": "c143f067e70404eac2238056fc86c6b62a8a60224dfca50fd32dbb43b5e4eedc"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client\\snd_cod1_source_pcm.h",
+          "sha256": "f07a14531e1cdf11e7a2620b506e26941fa6720752081e5019e449d4898d2876"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/Oy-",
+            "/MT",
+            "/std:c11",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0196\\original_mono_service.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain\\test.obj"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.1934794000117108,
+          "user_cpu_seconds": 0.828125,
+          "kernel_cpu_seconds": 0.328125,
+          "cpu_seconds": 1.15625,
+          "peak_working_set_bytes": 32194560,
+          "peak_pagefile_bytes": 24948736,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain\\test.exe",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.22715799999423325,
+          "user_cpu_seconds": 0.15625,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.1875,
+          "peak_working_set_bytes": 7892992,
+          "peak_pagefile_bytes": 1871872,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-plain\\run.stderr.log"
+        }
+      ],
+      "result": "DIFF output=22050 input=44100 frames=8 length=1 room=22 cw=007f block=82 scalar=0 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=007f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=007f block=10 scalar=24 native=-40925212 original=-40928876\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=007f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=007f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=007f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=007f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=007f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=047f block=81 scalar=7 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=047f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=047f block=10 scalar=23 native=-41304093 original=-41307757\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=047f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=047f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=047f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=047f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=047f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=087f block=82 scalar=0 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=087f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=087f block=10 scalar=24 native=-40919067 original=-40922731\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=087f bits=16 profile=0 dry_differences=0 wet_differences=1656 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=087f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=087f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=087f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=087f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0c7f block=81 scalar=7 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0c7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0c7f block=10 scalar=23 native=-41304091 original=-41307755\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0c7f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0c7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0c7f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0c7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0c7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=027f block=82 scalar=0 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=027f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=027f block=10 scalar=24 native=-40925212 original=-40928876\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=027f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=027f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=027f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=027f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=027f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=067f block=81 scalar=7 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=067f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=067f block=10 scalar=23 native=-41304093 original=-41307757\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=067f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=067f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=067f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=067f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=067f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0a7f block=82 scalar=0 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0a7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0a7f block=10 scalar=24 native=-40919067 original=-40922731\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0a7f bits=16 profile=0 dry_differences=0 wet_differences=1656 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0a7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0a7f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0a7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0a7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0e7f block=81 scalar=7 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0e7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0e7f block=10 scalar=23 native=-41304091 original=-41307755\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0e7f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0e7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0e7f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0e7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0e7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=037f block=82 scalar=0 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=037f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=037f block=10 scalar=24 native=-40925212 original=-40928876\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=037f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=037f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=037f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=037f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=037f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=077f block=81 scalar=7 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=077f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=077f block=10 scalar=23 native=-41304093 original=-41307757\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=077f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=077f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=077f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=077f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=077f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0b7f block=82 scalar=0 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0b7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0b7f block=10 scalar=24 native=-40919067 original=-40922731\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0b7f bits=16 profile=0 dry_differences=0 wet_differences=1656 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0b7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0b7f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0b7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0b7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0f7f block=81 scalar=7 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0f7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0f7f block=10 scalar=23 native=-41304091 original=-41307755\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0f7f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0f7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0f7f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0f7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0f7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nPASS MONO_SERVICE cases=60 different_cases=36 source_or_DSP_scalar_differences=61926 phase_differences=0 stopped=0 copies=3072\nchecks=158976 phase_checks=3072 PCM_digest=d4877c1093ca1ad5\nBOUNDARIES dry_checks=158976 dry_differences=0 wet_checks=85632 wet_differences=73425 mono16_copy_checks=158976 guard_suffix=PASS\nISOLATED_DSP original_mono_send_checks=158976 left_projection_differences=0 final_allpass_factor=.25 right_decor=.15\n"
+    },
+    "asan": {
+      "status": "passed",
+      "host_asan": true,
+      "control": true,
+      "source_sha256": "fa7f4023e84f0b8d5504b5f7d8f42b4d829e4fab079b50f9a85f43f06e6fb536",
+      "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+      "production_inputs": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client\\snd_cod1_software_core.h",
+          "sha256": "e5473a2475e54de244185fefebef9f4c453f6a91c015fea738a18a4bcbc3ceb3"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client\\snd_cod1_native_source.h",
+          "sha256": "72702825b3c77832f7f604f999c83b68f6009dae79405d0cbf9a22e2f0ec55f5"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client\\snd_cod1_native_levels.h",
+          "sha256": "c143f067e70404eac2238056fc86c6b62a8a60224dfca50fd32dbb43b5e4eedc"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client\\snd_cod1_source_pcm.h",
+          "sha256": "f07a14531e1cdf11e7a2620b506e26941fa6720752081e5019e449d4898d2876"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/Oy-",
+            "/MT",
+            "/std:c11",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\proposal\\src\\client",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0196\\original_mono_service.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan\\test.obj"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.355511200032197,
+          "user_cpu_seconds": 0.953125,
+          "kernel_cpu_seconds": 0.203125,
+          "cpu_seconds": 1.15625,
+          "peak_working_set_bytes": 35061760,
+          "peak_pagefile_bytes": 30793728,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan\\test.exe",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.4481800999492407,
+          "user_cpu_seconds": 0.25,
+          "kernel_cpu_seconds": 0.140625,
+          "cpu_seconds": 0.390625,
+          "peak_working_set_bytes": 35799040,
+          "peak_pagefile_bytes": 316743680,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0196\\mono-final-control-asan\\run.stderr.log"
+        }
+      ],
+      "result": "DIFF output=22050 input=44100 frames=8 length=1 room=22 cw=007f block=82 scalar=0 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=007f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=007f block=10 scalar=24 native=-40925212 original=-40928876\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=007f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=007f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=007f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=007f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=007f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=047f block=81 scalar=7 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=047f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=047f block=10 scalar=23 native=-41304093 original=-41307757\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=047f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=047f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=047f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=047f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=047f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=087f block=82 scalar=0 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=087f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=087f block=10 scalar=24 native=-40919067 original=-40922731\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=087f bits=16 profile=0 dry_differences=0 wet_differences=1656 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=087f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=087f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=087f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=087f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0c7f block=81 scalar=7 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0c7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0c7f block=10 scalar=23 native=-41304091 original=-41307755\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0c7f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0c7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0c7f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0c7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0c7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=027f block=82 scalar=0 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=027f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=027f block=10 scalar=24 native=-40925212 original=-40928876\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=027f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=027f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=027f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=027f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=027f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=067f block=81 scalar=7 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=067f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=067f block=10 scalar=23 native=-41304093 original=-41307757\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=067f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=067f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=067f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=067f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=067f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0a7f block=82 scalar=0 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0a7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0a7f block=10 scalar=24 native=-40919067 original=-40922731\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0a7f bits=16 profile=0 dry_differences=0 wet_differences=1656 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0a7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0a7f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0a7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0a7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0e7f block=81 scalar=7 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0e7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0e7f block=10 scalar=23 native=-41304091 original=-41307755\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0e7f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0e7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0e7f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0e7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0e7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=037f block=82 scalar=0 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=037f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=037f block=10 scalar=24 native=-40925212 original=-40928876\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=037f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=037f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=037f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=037f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=037f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=077f block=81 scalar=7 native=-40988498 original=-40995826\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=077f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=077f block=10 scalar=23 native=-41304093 original=-41307757\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=077f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=077f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=077f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=077f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=077f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0b7f block=82 scalar=0 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0b7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=368\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0b7f block=10 scalar=24 native=-40919067 original=-40922731\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0b7f bits=16 profile=0 dry_differences=0 wet_differences=1656 final_Q11_differences=1384\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0b7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0b7f block=5 scalar=22 native=38028457 original=38032959\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0b7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3407\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0b7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=8 length=1 room=22 cw=0f7f block=81 scalar=7 native=-40988497 original=-40995825\nCASE output=22050 input=44100 frames=8 length=1 room=22 cw=0f7f bits=16 profile=0 dry_differences=0 wet_differences=512 final_Q11_differences=369\nDIFF output=22050 input=12345 frames=64 length=5 room=22 cw=0f7f block=10 scalar=23 native=-41304091 original=-41307755\nCASE output=22050 input=12345 frames=64 length=5 room=22 cw=0f7f bits=16 profile=0 dry_differences=0 wet_differences=1665 final_Q11_differences=1385\nCASE output=44100 input=22050 frames=127 length=5 room=0 cw=0f7f bits=8 profile=0 dry_differences=0 wet_differences=0 final_Q11_differences=0\nDIFF output=22050 input=44100 frames=127 length=5 room=22 cw=0f7f block=5 scalar=21 native=10765480 original=10769982\nCASE output=22050 input=44100 frames=127 length=5 room=22 cw=0f7f bits=8 profile=1 dry_differences=0 wet_differences=3944 final_Q11_differences=3408\nCASE output=22050 input=22050 frames=64 length=5 room=0 cw=0f7f bits=16 profile=2 dry_differences=0 wet_differences=0 final_Q11_differences=0\nPASS MONO_SERVICE cases=60 different_cases=36 source_or_DSP_scalar_differences=61926 phase_differences=0 stopped=0 copies=3072\nchecks=158976 phase_checks=3072 PCM_digest=d4877c1093ca1ad5\nBOUNDARIES dry_checks=158976 dry_differences=0 wet_checks=85632 wet_differences=73425 mono16_copy_checks=158976 guard_suffix=PASS\nISOLATED_DSP original_mono_send_checks=158976 left_projection_differences=0 final_allpass_factor=.25 right_decor=.15\n"
+    }
+  },
+  "prior_modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\modules-owned\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 2138624,
+      "sha256": "a36394027e1507c393dbc5603aecaf72aadd8cc2e09ac87c1ca1de3f157ee6e2"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\modules-owned\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4084224,
+      "sha256": "58b1f4af26483ee46a083cd572cee69ecae13b5f0ef2e5022b0b916f06401533"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\modules-owned\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1243648,
+      "sha256": "56d782ce8cd1963693a98fba613aacc0cdb3417c26ad2588a245fdb7627af3cc"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0195\\modules-owned\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "aee70af6964c1b59724d12bda736dec60f417dfb67a5a499ac00aff29100bc87"
+    }
+  },
+  "prior_build_evidence": "evidence/iteration-0195/validation-summary.json",
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "environment": {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "compiler": "MSVC14.52 HostX86/x86 /O2 /MT /W4 /Oy- /std:c11; host ASan in second configuration",
+    "device": "No hardware output attempt; original installed DLL serviced through owned authored state/allocation/time/PCM leaves"
+  },
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "next_concrete_step": "C2B4C2E4C4B2B2C4B2B: implement the now-qualified mono digital format through the actual accepted OFF source/driver/PCM consumer. Separate filteredness from destination width in C1PCMNativeWorker and pass channel count through ready-service dry offsets and literal wet BYTE offsets; retain stereo wrappers/semantics and full carry/zero-dry/no-progress rules. Keep shared DSP .25 final allpass history; mono publishes one scalar, stereo retains .15 right decor. Connect actual mss_stereo1 archive+latch33 startup selection to an immutable software-driver format owned by audio incarnation/map and checked by SWS staging/current/commit. Real AL/BASE software output must consume mono with explicit sealed mapping into the existing physical stereo owner; preserve native3D/EAL/streams/legacy/cache domain and never average stereo as a substitute. Use E0198 original mono fixture as changed candidate acceptance after removing diagnostic ring substitution; extend actual caller format/restart/phase/tail/pause/reentry/abort tests and build/ASan. No unused setting/kernel. Mono original semantics are qualified; selected-format implementation remains internal IN_PROGRESS, not externally blocked. mss_bits/live8bit and hardware-selected quantum remain separate. No unchanged math grid, hardware/RDP retry or full game repetition.",
+  "limitations": [
+    "No native selected-mono production consumer yet; native diagnostic remains accepted stereo-left projection.",
+    "Isolated DSP uses captured ORIGINAL mono sends to isolate DSP from source-layout differences; not a native mono implementation.",
+    "Original MSS is not ASan-instrumented; ASan covers host/authored fixture and included native production code.",
+    "Original digital driver state is authored around actual ready-service/merger/DSP/final-copy, not a successful hardware open or ENGINE live mono run.",
+    "Full physical backend/profile, native3D/streams, mss_bits8 and actual UI/device/save/campaign acceptance remain pending."
+  ]
+}

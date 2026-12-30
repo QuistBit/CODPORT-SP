@@ -1,0 +1,47 @@
+{
+  "parent": "6355ca3dddde3d828a8f31e156694e8f6067dc5b",
+  "base_candidate_tree": "80b7e185da7354c3706eba9fe558e889611ad3d1",
+  "base_candidate_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
+  "before": [
+    {
+      "path": "src/cgame/cg_event.c",
+      "sha256": "4ac4e407db049bdb0fc3bc38f0f24491fcab68c3a28d8e3d17948b5acd318439"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "sha256": "3d7600092e978854bc0039d7c6dc875e3e3662b06aae27bbba0c52d075d49e3b"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Explicit typed-source native32 common event consumer. Ordinary CG snapshot/provenance/cross-invocation owner binding and current/binding selection remain pending; no activation.",
+  "candidate_tree": "fb942bf1908cf198f00c2b910f1bdf595826fa4f",
+  "candidate_src_tree": "5fabaf5c8fac396161fc30afaf6567b0c258cbf4",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/cgame/cg_event.c",
+      "proposal_sha256": "e0447fee419ea7f1ad8554f01304c8c8ff5d08de75aeece2aee34c29990fca57",
+      "proposal_git_blob_sha256": "646267e5006f35e9ea04b6d7ab8b880e1c353961ac2c4d566f165d9db57ab070",
+      "normalized_sha256": "646267e5006f35e9ea04b6d7ab8b880e1c353961ac2c4d566f165d9db57ab070"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "proposal_sha256": "ead5261211ae75bf04ed6d2d98c6d6d6a9b7b2557ea576df427904a69457f17f",
+      "proposal_git_blob_sha256": "966ec3820b1917902f746a8a26ddf72321abe333aef6d20ca2d5473c31c2ef6e",
+      "normalized_sha256": "966ec3820b1917902f746a8a26ddf72321abe333aef6d20ca2d5473c31c2ef6e"
+    }
+  ],
+  "patch_sha256": "558e4a835b5851872ce3d3f8ccab3298f8bf5c5d7347a48819f7908a59f76c4e",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

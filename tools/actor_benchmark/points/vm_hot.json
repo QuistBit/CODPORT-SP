@@ -1,0 +1,266 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_entity_fields.inc",
+    "name": "entity_field_classify_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "       checked&&*checked==1)*checked=EVAL_RUN;",
+        "after": "\n        if(checked&&*checked==EVAL_RUN)C1PERF_WORK(\"eval_dynamic\",1);\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    if((!held||!entity_field_classification_known(r,native))&&!entity_task_current(r))return r->error[0]?-1:-2;",
+        "before": "    if(entry){if(checked){C1PERF_WORK(\"field_read_entry\",1);}else{C1PERF_WORK(\"field_write_entry\",1);}}\n    if(held&&entity_field_classification_known(r,native)){if(checked){C1PERF_WORK(\"field_read_native\",1);}else{C1PERF_WORK(\"field_write_native\",1);}}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "    r->entity_field_busy=0;error[sizeof(error)-1]=0;",
+        "before": "#if C1_ACTOR_FIELDS\n    if(dispatched){\n        C1PERF_WORK(\"field_index_bytes\",n+1);\n        if(native<0){C1PERF_WORK(\"field_index_refused\",1);}\n        else if(native==GSC_ENTITY_FIELD_DYNAMIC){C1PERF_WORK(\"field_index_dynamic\",1);}\n        else if(native==GSC_ENTITY_FIELD_VALUE){C1PERF_WORK(\"field_index_value\",1);}\n        else {C1PERF_WORK(\"field_index_reference\",1);}\n    }else if(held){C1PERF_WORK(\"field_index_other_binding\",1);}\n#endif\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_entity_fields.inc",
+    "name": "entity_field_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_anim_owner.inc",
+    "name": "anim_data_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_animation_namespace.inc",
+    "name": "animation_namespace_reference_value",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+    "name": "session_actor_classify",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+    "name": "session_actor_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+    "name": "session_actor_ready",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+    "name": "Cod1CampaignFieldRead",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+    "name": "Cod1CampaignFieldCurrent",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_script_state.inc",
+    "name": "ActorScriptStateHostRead",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_script_fields.inc",
+    "name": "ActorScriptClassify",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_script_fields.inc",
+    "name": "ActorScriptFieldReadSelected",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_script_fields.inc",
+    "name": "ActorScriptLease",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_script_fields.inc",
+    "name": "ActorPoseLease",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_weapon_fields.inc",
+    "name": "ActorTrainingRead",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_goal.inc",
+    "name": "ActorGoalLease",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_dobj.inc",
+    "name": "ActorTopologyStageValid",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/gsc_host/g_cod1_actor_registry.inc",
+    "name": "ActorClaimRead",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "eval_inner",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "        if(direct)*direct=owned;else *out=*owned;",
+        "after": "\n        if(direct){\n            C1PERF_WORK(\"rs_delivery_prior_zero\",sizeof(*out));\n            C1PERF_WORK(\"rs_delivery_prior_copy\",owned==&missing||owned==&yes||owned==&no||owned==&world?0:sizeof(*out));\n        }"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "find_func",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "entity_method_descriptor",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_entity_controls.inc",
+    "name": "control_property_descriptor",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results_binary56.inc",
+    "name": "results_binary56",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r232_source_float.inc",
+    "name": "r232_source_float_value",
+    "implementation": "r232_source_float_value_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_r232_source_float.inc",
+    "name": "r232_source_float_cast",
+    "implementation": "r232_source_float_cast_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_vector_math.inc",
+    "name": "vector_math_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_arrays.inc",
+    "name": "array_index_read",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_function_refs.inc",
+    "name": "function_target",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/actor-float-vm.inc",
+    "name": "r243_actor_float_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/animtime-vm.inc",
+    "name": "r243_animtime_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/stance-vm.inc",
+    "name": "r243_stance_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_animation_length.inc",
+    "name": "animation_length_call",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_actor_presence.inc",
+    "name": "actor_presence_expression",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_predicates.inc",
+    "name": "predicate_expression",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true
+  }
+]

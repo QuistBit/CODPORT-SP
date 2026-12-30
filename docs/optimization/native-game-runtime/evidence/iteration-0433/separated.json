@@ -1,0 +1,355 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "nodes": 3,
+  "events": [
+    {
+      "step": "empty pool",
+      "events": [],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "initial model without tree",
+      "events": [
+        94,
+        92,
+        66
+      ],
+      "server": 2,
+      "client": 0,
+      "server_flags": 2,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0,
+      "model": 3,
+      "lookups": [
+        1,
+        2,
+        3
+      ],
+      "next_bank": null,
+      "offset": 0
+    },
+    {
+      "step": "model-only transfer",
+      "events": [
+        146
+      ],
+      "server": 2,
+      "client": 2,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "attach",
+      "events": [
+        145,
+        89,
+        94,
+        92
+      ],
+      "server": 3,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "repeat selection",
+      "events": [
+        145,
+        95
+      ],
+      "server": 3,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "transfer",
+      "events": [
+        146
+      ],
+      "server": 3,
+      "client": 3,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 1
+    },
+    {
+      "step": "same model",
+      "events": [
+        94,
+        92,
+        66
+      ],
+      "server": 4,
+      "client": 3,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 1,
+      "model": 3,
+      "lookups": [
+        1,
+        2,
+        3
+      ],
+      "next_bank": 0,
+      "offset": 24
+    },
+    {
+      "step": "detach",
+      "events": [
+        94,
+        92
+      ],
+      "server": 5,
+      "client": 3,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 2
+    },
+    {
+      "step": "transfer detached",
+      "events": [
+        146,
+        105,
+        90
+      ],
+      "server": 5,
+      "client": 5,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 3
+    },
+    {
+      "step": "clear model without tree",
+      "events": [
+        94,
+        66
+      ],
+      "server": 0,
+      "client": 5,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 3,
+      "model": 0,
+      "lookups": [],
+      "next_bank": null
+    },
+    {
+      "step": "dispose",
+      "events": [
+        146
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 4
+    }
+  ],
+  "row_sha256": "4f4585dfb0aa267c45252415a699dd21d05805c85558ece368b7ce65b69cd83c",
+  "reads": [
+    {
+      "stage": "model",
+      "server": 2,
+      "client": 0,
+      "tree": false,
+      "stamp": 12,
+      "storage": 1,
+      "mask": 5,
+      "calls": [
+        120,
+        124,
+        125,
+        126,
+        132
+      ],
+      "tree_visits": 0,
+      "compose": 1
+    },
+    {
+      "stage": "repeat",
+      "server": 2,
+      "client": 0,
+      "tree": false,
+      "stamp": 12,
+      "storage": 1,
+      "mask": 5,
+      "calls": [
+        120,
+        132
+      ],
+      "tree_visits": 0,
+      "compose": 0
+    },
+    {
+      "stage": "after model transfer",
+      "server": 2,
+      "client": 2,
+      "tree": false,
+      "stamp": 12,
+      "storage": 1,
+      "mask": 5,
+      "calls": [
+        120,
+        132
+      ],
+      "tree_visits": 0,
+      "compose": 0
+    },
+    {
+      "stage": "attach",
+      "server": 3,
+      "client": 2,
+      "tree": true,
+      "stamp": 12,
+      "storage": 2,
+      "mask": 5,
+      "calls": [
+        120,
+        124,
+        125,
+        126,
+        132
+      ],
+      "tree_visits": 1,
+      "compose": 1
+    },
+    {
+      "stage": "same definition",
+      "server": 3,
+      "client": 2,
+      "tree": true,
+      "stamp": 12,
+      "storage": 2,
+      "mask": 5,
+      "calls": [
+        120,
+        132
+      ],
+      "tree_visits": 0,
+      "compose": 0
+    },
+    {
+      "stage": "after tree transfer",
+      "server": 3,
+      "client": 3,
+      "tree": true,
+      "stamp": 12,
+      "storage": 2,
+      "mask": 5,
+      "calls": [
+        120,
+        132
+      ],
+      "tree_visits": 0,
+      "compose": 0
+    },
+    {
+      "stage": "replace model",
+      "server": 4,
+      "client": 3,
+      "tree": true,
+      "stamp": 12,
+      "storage": 3,
+      "mask": 5,
+      "calls": [
+        120,
+        124,
+        125,
+        126,
+        132
+      ],
+      "tree_visits": 1,
+      "compose": 1
+    },
+    {
+      "stage": "detach",
+      "server": 5,
+      "client": 3,
+      "tree": false,
+      "stamp": 12,
+      "storage": 4,
+      "mask": 5,
+      "calls": [
+        120,
+        124,
+        125,
+        126,
+        132
+      ],
+      "tree_visits": 0,
+      "compose": 1
+    },
+    {
+      "stage": "after detach transfer",
+      "server": 5,
+      "client": 5,
+      "tree": false,
+      "stamp": 12,
+      "storage": 4,
+      "mask": 5,
+      "calls": [
+        120,
+        132
+      ],
+      "tree_visits": 0,
+      "compose": 0
+    }
+  ],
+  "created": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "disposed": [
+    2,
+    4,
+    3,
+    5
+  ],
+  "unique_rows": 1,
+  "allocations": 4,
+  "controlled": "VM inputs, definition, allocator, inactive leaves, duplicate table ID, model geometry after bank selection, link boundary, fixed physical stamp. No animation commands."
+}

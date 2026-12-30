@@ -1,0 +1,69 @@
+{
+  "source": "User-supplied rtcwconsole.log; raw attachment remains private",
+  "bytes": 678961,
+  "sha256": "d49b2a83b710e7e7f1bc26c905d7285a60a17bfbff3b53c923b9c8760aef3978",
+  "lines": 4684,
+  "platform": "User reports Proton, no PowerShell; exact compatibility-layer version not established",
+  "module_hashes": "UNVERIFIED; render compile stamp and diagnostics correlate with delivered E0090 family but no user binary hashes",
+  "observed": [
+    "OpenGL context successful (Mesa zink/Turnip Adreno840)",
+    "OpenAL Soft1.25.2 initialized",
+    "Training server/resources/GSC startup observed",
+    "Legacy selected test mode43/Training profile; not independent native campaign",
+    "Two GSC starts at game times750/37500ms, each followed by the same refusal",
+    "Later GSC frame failed in animscripts/look::lookAtTarget",
+    "Orderly server/client shutdown at end of log; not proof of cause/user quit"
+  ],
+  "failure": {
+    "log_line": 1404,
+    "message": "[GSC R77] frame failed: line 161: actor look host refused or changed request: generic core line=463 [animscripts/look::lookAtTarget/8305]",
+    "source_correlated_path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "source_correlated_line": 463,
+    "source_sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11",
+    "predicate": "ActorFaceClockSelected(lease.actorIndex) && stage.tick != now",
+    "meaning": "Current source refuses generic mutation when selected face-clock row has not reached request time; actual mismatching values/first divergence unrecorded",
+    "causality": "No proof this is specific to Proton, ARM, multithreading, user launch or a regression; do not disable the guard",
+    "same_failure_log_lines": [
+      1404,
+      3445
+    ]
+  },
+  "full_training_pass": false,
+  "us_intro_transition_observed": false,
+  "VPS_E0071_unblocked": false,
+  "next": "Reproduce real generic/face-clock scheduling mismatch with existing actual-source components, identify original phase/order and repair owner-preserving sequencing; no unconditional clock bypass or original GSC edit",
+  "timeline": [
+    {
+      "line": 174,
+      "event": "Training server initialization"
+    },
+    {
+      "line": 1391,
+      "event": "GSC started",
+      "game_time_ms": 750
+    },
+    {
+      "line": 1404,
+      "event": "GSC frame refused",
+      "source_correlated_guard": 463
+    },
+    {
+      "line": 2222,
+      "event": "Training server initialization"
+    },
+    {
+      "line": 3432,
+      "event": "GSC started",
+      "game_time_ms": 37500
+    },
+    {
+      "line": 3445,
+      "event": "same GSC frame refusal",
+      "source_correlated_guard": 463
+    },
+    {
+      "line": 4672,
+      "event": "orderly shutdown begins"
+    }
+  ]
+}

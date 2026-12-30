@@ -1,0 +1,35 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index 9ef9e24..afe07ea 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -45,6 +45,11 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
+        * the next entity in that slot, or become an archive-time host call. */
+       case V_ENTITY:
+         return r->entities_enabled&&v->u.entity.epoch&&v->u.entity.generation;
++      /* Read-only map nodes retain a complete provider epoch/index/generation,
++       * not a pointer into its registry. Preserve stale identity too; existing
++       * query/dereference/definedness paths still validate the live provider. */
++      case V_NODE:
++        return node_identity_valid(r,&v->u.node);
+       case V_STRING:case V_LOCALIZED_STRING:
+         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
+       /* Structure IDs and their field records belong to this Runtime until
+diff --git a/src/game/cod1_gsc/gsc_vm_node_queries.inc b/src/game/cod1_gsc/gsc_vm_node_queries.inc
+index fc92f74..59f3398 100644
+--- a/src/game/cod1_gsc/gsc_vm_node_queries.inc
++++ b/src/game/cod1_gsc/gsc_vm_node_queries.inc
+@@ -6,9 +6,12 @@ typedef struct {GscRuntime *runtime;int now_ms;GscNodeQueryHost host;} NodeQuery
+ static int node_ref_equal(const GscNodeRef *a,const GscNodeRef *b) {
+     return a->epoch==b->epoch&&a->index==b->index&&a->generation==b->generation;
+ }
++static int node_identity_valid(const GscRuntime *r,const GscNodeRef *ref) {
++    return r&&r->node_queries_enabled&&ref&&
++        ref->epoch&&ref->generation&&ref->index<GSC_NODE_QUERY_CAPACITY;
++}
+ static int node_value_valid(const GscRuntime *r,const Value *value) {
+-    return r&&r->node_queries_enabled&&value&&value->kind==V_NODE&&
+-        value->node.epoch&&value->node.generation&&value->node.index<GSC_NODE_QUERY_CAPACITY;
++    return value&&value->kind==V_NODE&&node_identity_valid(r,&value->node);
+ }
+ static int node_query_current(void *context) {
+     NodeQueryLease *lease=context;GscRuntime *r=lease->runtime;

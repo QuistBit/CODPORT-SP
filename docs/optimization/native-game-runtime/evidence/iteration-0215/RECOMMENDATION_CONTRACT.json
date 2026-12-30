@@ -1,0 +1,32 @@
+{
+  "status": "CONNECTED_RECOMMENDATION_REVIEW_COMPONENT_PASS",
+  "producer": "Real WinMain after existing marker and before Com_Init captures actual CPU/system/video; private read-only getter consumed by common",
+  "consumer": "After startup config Cbuf_Execute and before Com_StartupVariable, first recommended/checksum decision then acknowledged hardware-profile decision; late Windows RTCW recipe removed",
+  "ownership": "Selected names/values owned by stack before original resource free; parse failure frees source before Com_Error; configure.cfg executes before forced selected values and archive marking",
+  "Cvar": "Actual Cvar_Set2 force=true returned owner OR archive bit, no re-registration/latched-value consumption; sys_cpuMHz/sys_sysMB/sys_vidMB default0 flags65 and ordered forced profile writes",
+  "interfaces": [
+    "cod1_recommended_hardware.h private paired getter/prompt and forced archive setter"
+  ],
+  "changed_production_files": [
+    "src/qcommon/cod1_recommended_config.inc",
+    "src/qcommon/cod1_recommended_hardware.h",
+    "src/qcommon/common.c",
+    "src/qcommon/cvar.c",
+    "src/win32/win_cod1_recommended_hardware.inc",
+    "src/win32/win_main.c"
+  ],
+  "common_groups": 70,
+  "Windows_groups": 194,
+  "ENGINE_fresh_TUs": 3,
+  "DLLs_reused": 3,
+  "limits": [
+    "Paired private Windows/common/Cvar review only; active src and other branches unchanged",
+    "Actual OS hardware/COM/WGL/window/dialog/file/profile disk and full CFG/Com_Init/game execution not accepted by recording boundaries",
+    "Authored English early/recommendation dialogs; original pre-VFS localization remains pending",
+    "Explicit safe extensions: bounded/unmatched quote and finite threshold guards, timer failure refusal, failed status fallback, checked graphics exports/handles, ReleaseDC for owned GetDC, owned marker cleanup after capture refusal",
+    "Non-Windows keeps its preexisting RTCW recommendation path; Windows is the reconstructed target",
+    "Local private CSV ownership replaces global parser context for this consumer; it does not reconstruct the generic shared lexer",
+    "Native machine instructions are not ASan-instrumented; changed C and observers are",
+    "No speed, full original default.cfg functional coverage, binary interoperability, device or campaign claim"
+  ]
+}

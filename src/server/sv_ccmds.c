@@ -166,6 +166,11 @@ static qboolean SV_ReadSaveGameHeader( const char *filename, const byte *buffer,
 		Com_Printf( "Invalid map name in savegame %s\n", filename );
 		return qfalse;
 	}
+	/* Diagnostic sims never own save slots, including imported checkpoints. */
+	if ( !Q_stricmp( savedMap, "actor_benchmark" ) ) {
+		Com_Printf( "[ActorBench] a saved game cannot select this world\n" );
+		return qfalse;
+	}
 	if ( mapname ) {
 		Q_strncpyz( mapname, savedMap, MAX_QPATH );
 	}
@@ -238,6 +243,30 @@ static qboolean SV_CopyCurrentSave( const char *save, const byte *buffer, int si
 	return qtrue;
 }
 
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+#include "../game/gsc_host/g_cod1_campaign_entry47.h"
+
+/* Console commands are case insensitive. Only a complete registered BSP
+ * name can select a campaign world. Pass its exact spelling to the VFS
+ * and GAME so the map, profile and script root agree. */
+static qboolean SV_Cod1CampaignMap( char *mapname ) {
+	unsigned i;
+#ifdef C1CP47_HAS_BENCHMARK
+	if ( !Q_stricmp( mapname, c1cp47Benchmark.map ) ) {
+		Q_strncpyz( mapname, c1cp47Benchmark.map, MAX_QPATH );
+		return qtrue;
+	}
+#endif
+	for ( i = 0; i < sizeof( c1cp47Routes ) / sizeof( c1cp47Routes[0] ); i++ ) {
+		if ( !Q_stricmp( mapname, c1cp47Routes[i].map ) ) {
+			Q_strncpyz( mapname, c1cp47Routes[i].map, MAX_QPATH );
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+#endif
+
 /*
 ==================
 SV_Map_f
@@ -245,13 +274,16 @@ SV_Map_f
 Restart the server on a different map
 ==================
 */
+#include "sv_cod1_render_bsp.inc"
+
 static void SV_Map_f( void ) {
 	char command[MAX_QPATH], mapname[MAX_QPATH], savemap[MAX_QPATH];
 	const char *cmd;
 	const char *arg = Cmd_Argv( 1 );
 	byte *buffer = NULL;
 	int size = 0, savegameTime = -1;
-	qboolean killBots, cheat, buildScript;
+	qboolean killBots, cheat, buildScript, singlePlayer;
+	char rtCrc[9] = "";
 
 	if ( !arg || !*arg || strlen( arg ) >= sizeof( mapname ) ) {
 		return;
@@ -262,7 +294,27 @@ static void SV_Map_f( void ) {
 	if ( !buildScript && sv_reloading->integer && sv_reloading->integer != RELOAD_NEXTMAP ) {
 		return;
 	}
+	if ( !Q_stricmp(command,"sprtmap") ) {
+		if ( !SV_RenderBspAdmit(mapname,Cmd_Argv(2)) ) {
+			Com_Printf("[render_test] stage=batch reason=private-bsp-admission\n");
+			return;
+		}
+		Q_strncpyz(rtCrc,Cmd_Argv(2),sizeof(rtCrc));
+	}
+	cmd = command;
+	singlePlayer = ( Q_stricmpn( cmd, "sp", 2 ) == 0 );
+	if ( singlePlayer ) cmd += 2;
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	/* Dedicated, asset-building and save-header paths retain their existing
+	 * mode selection. The local map/devmap aliases share normal SP admission. */
+	if ( !buildScript && ( !com_dedicated || !com_dedicated->integer ) &&
+		 ( !Q_stricmp( cmd, "map" ) || !Q_stricmp( cmd, "devmap" ) ) &&
+		 SV_Cod1CampaignMap( mapname ) ) {
+		singlePlayer = qtrue;
+	}
+#endif
 	if ( strstr( mapname, ".svg" ) ) {
+		if (SV_RenderBatchBlocksLoad()) return;
 		if ( !strncmp( mapname, "save/", 5 ) ) {
 			Q_strncpyz( savemap, mapname, sizeof( savemap ) );
 		} else {
@@ -311,13 +363,11 @@ static void SV_Map_f( void ) {
 
 	Cvar_SetValue( "g_episode", 0 ); //----(SA) added
 
-	cmd = command;
-	if ( Q_stricmpn( cmd, "sp", 2 ) == 0 ) {
+	if ( singlePlayer ) {
 		Cvar_SetValue( "g_gametype", GT_SINGLE_PLAYER );
 		Cvar_SetValue( "g_doWarmup", 0 );
 		// may not set sv_maxclients directly, always set latched
 		Cvar_SetLatched( "sv_maxclients", "32" ); // Ridah, modified this
-		cmd += 2;
 		killBots = qtrue;
 		if ( !Q_stricmp( cmd, "devmap" ) ) {
 			cheat = qtrue;
@@ -337,6 +387,10 @@ static void SV_Map_f( void ) {
 		}
 	}
 
+
+	// The entire next server, including a subsequent normal spmap, owns a fresh binding.
+	if ( *rtCrc || (sv_rtMap && *sv_rtMap->string) )
+		SV_RenderBspBind(*rtCrc ? mapname : "",rtCrc);
 
 	// start up the map
 	SV_SpawnServer( mapname, killBots );
@@ -454,6 +508,8 @@ static void SV_MapRestart_f( void ) {
 	int delay, savegameTime = -1;
 	char activeMap[MAX_QPATH], savedMap[MAX_QPATH];
 
+	if ( SV_RenderBspActive() ||
+	     (SV_RenderBatchBlocksLoad() && Cvar_VariableIntegerValue("savegame_loading")) ) return;
 	// make sure we aren't restarting twice in the same frame
 	if ( com_frameTime == sv.serverId ) {
 		return;
@@ -479,6 +535,10 @@ static void SV_MapRestart_f( void ) {
 		}
 	}
 	Q_strncpyz( activeMap, Cvar_VariableString( "mapname" ), sizeof( activeMap ) );
+	if ( sv_gametype->integer == GT_SINGLE_PLAYER && !Q_stricmp( activeMap, "actor_benchmark" ) ) {
+		Com_Printf( "[ActorBench] use spmap actor_benchmark for a fresh run\n" );
+		return;
+	}
 	if ( Cvar_VariableIntegerValue( "savegame_loading" ) ) {
 		const char *save = "save/current.svg";
 		byte *buffer;
@@ -512,6 +572,7 @@ void    SV_LoadGame_f( void ) {
 	byte *buffer;
 	int size, savegameTime;
 
+	if (SV_RenderBatchBlocksLoad()) return;
 	// dont allow command if another loadgame is pending
 	if ( Cvar_VariableIntegerValue( "savegame_loading" ) ) {
 		return;
@@ -981,6 +1042,11 @@ void SV_AddOperatorCommands( void ) {
 	Cmd_AddCommand( "dumpuser", SV_DumpUser_f );
 	Cmd_AddCommand( "map_restart", SV_MapRestart_f );
 	Cmd_AddCommand( "sectorlist", SV_SectorList_f );
+	sv_rtMap=Cvar_Get("sv_rtMap","",CVAR_ROM|CVAR_TEMP);
+	Cvar_Get("sv_rtCrc","",CVAR_ROM|CVAR_TEMP);
+	Cvar_Get("sv_rtCount","0",CVAR_ROM|CVAR_TEMP);
+	SV_RenderBspBind("","");
+	Cmd_AddCommand( "sprtmap", SV_Map_f );
 	Cmd_AddCommand( "spmap", SV_Map_f );
 #ifndef WOLF_SP_DEMO
 	Cmd_AddCommand( "map", SV_Map_f );

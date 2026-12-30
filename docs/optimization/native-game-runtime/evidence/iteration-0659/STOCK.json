@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "tools/tests/run_xanim_commands_test.py"
+  ],
+  "exit_code": 0,
+  "index": {
+    "files": [
+      "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+      "src/qcommon/cod1_actor_aim_weight14.h",
+      "tools/tests/xanim_game_command_test.c"
+    ],
+    "parent": "3783b4f67fa11f67f9269726a6442b6203378b70",
+    "source_index": "a92c129829a5ccdee41900d7559dddc0e33d5a7f",
+    "src": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+    "tools": "9e010f493cc7c59cb460b787ce3d5fddffbe8698"
+  },
+  "output": {
+    "bytes": 648,
+    "sha256": "73121467013913a83c12e5c12ab6816fd00aeed70dbce9157099005232752420"
+  },
+  "parent": "3783b4f67fa11f67f9269726a6442b6203378b70",
+  "results": [
+    "xanim_commands_test.c",
+    "dense oracle: 1296 accepted, 0 rejected, 12960 paired-clock and registration rows",
+    "sparse materialization, order ties, endpoint cursors, rollback and client fades passed",
+    "xanim_game_command_test.c",
+    "Positive subthreshold named knob: absent target preserves sibling/ancestor effects without a generation; present target registers at zero goal",
+    "Specialized SET: unnamed target, named child, exact reached-clock cancellation, external fence and reversible asset rejection",
+    "GAME GSC staged and direct dispatch: same names, generation, cancellation and resource/revision/lifetime rejection; live read view unchanged until publish"
+  ],
+  "retail": false
+}

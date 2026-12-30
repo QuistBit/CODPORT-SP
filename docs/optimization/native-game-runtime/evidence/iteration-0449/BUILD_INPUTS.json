@@ -1,0 +1,294 @@
+{
+  "abi": [
+    85,
+    61
+  ],
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 2050560,
+      "sha256": "0e5b21fa1e83e5a1abbe9634a4fe57ac57b24d2f167b044392ed88675cdd104d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1223680,
+      "sha256": "29378dd00fd5422e41fe14cc1c574c00005be7027dcfabfa84d3760940bba8f1"
+    },
+    "qagamex86.dll": {
+      "bytes": 4278784,
+      "sha256": "0d88c4643c04731a444af4c1c6e4f03b6a225ee0ea43711a64eaaeabd8a7e9d3"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "0f7081acc3c3f2b6b5885b8cbf3855b0c004bdb7208e1c5bad362ead2c57ec50"
+    }
+  },
+  "components": {
+    "asan": {
+      "binary": {
+        "bytes": 61952,
+        "sha256": "616d24967777103cc2e99b61b81c983bce485c1151483a0828f260ba1819c288"
+      },
+      "count": 20,
+      "inputs": {
+        "bytes": 2434,
+        "sha256": "5ad7db98ab00d2e683d76960b202bb8bbb9782a86093ebeae38f1cc209dde740"
+      },
+      "log": {
+        "bytes": 10793,
+        "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+      },
+      "warnings": 0
+    },
+    "cgame": {
+      "binary": {
+        "bytes": 25600,
+        "sha256": "683fce6742d0bdc0dc5c2436cbad013f0f8266d4c40a152d22775be3b120fac5"
+      },
+      "count": 20,
+      "inputs": {
+        "bytes": 2434,
+        "sha256": "5ad7db98ab00d2e683d76960b202bb8bbb9782a86093ebeae38f1cc209dde740"
+      },
+      "log": {
+        "bytes": 10793,
+        "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+      },
+      "warnings": 0
+    },
+    "edge": {
+      "binary": {
+        "bytes": 23552,
+        "sha256": "a6edcbfc9ce6cf84daaad4d8c2dffa890ec6a44ada989c52108bd99348af41ed"
+      },
+      "count": 20,
+      "inputs": {
+        "bytes": 2438,
+        "sha256": "e8ca82503aa8df1b1d8f93464d96fe35c2694ac0fc035e3f68f9fd719487bd62"
+      },
+      "log": {
+        "bytes": 1806,
+        "sha256": "6b9be4f6943925f0b267c6c7075671acedb109ede9bf150de1275d9e4f3e13d1"
+      },
+      "warnings": 0
+    },
+    "plain": {
+      "binary": {
+        "bytes": 25600,
+        "sha256": "8795f78340078d5079328d394513568acf5d48c089fd7e99f5b02f4b03a98ea5"
+      },
+      "count": 20,
+      "inputs": {
+        "bytes": 2434,
+        "sha256": "5ad7db98ab00d2e683d76960b202bb8bbb9782a86093ebeae38f1cc209dde740"
+      },
+      "log": {
+        "bytes": 10793,
+        "sha256": "9772b1e241b99532f2649efad2a0261f9b3a156f3ff49f050d9f0a869200e790"
+      },
+      "warnings": 0
+    },
+    "wire-asan": {
+      "binary": {
+        "bytes": 92672,
+        "sha256": "00c994c315d07508caee6ff80c2648385441560c3d042430ceca3a1f4b293ea2"
+      },
+      "count": 40,
+      "inputs": {
+        "bytes": 5106,
+        "sha256": "4d16b2afe75bced082efa0550a5046b646f5a1c47ef5709050849c79ee592fca"
+      },
+      "log": {
+        "bytes": 2774,
+        "sha256": "a9a9797449424b738e6e8e2c1f225c948d7f74bcecac54bc1eb7d49ec64b4e12"
+      },
+      "warnings": 1
+    },
+    "wire-plain": {
+      "binary": {
+        "bytes": 34816,
+        "sha256": "f07da3bb85b8c3fa86ce27ddd94410bb0d26646532dfbf75cf8b3e101a5d0991"
+      },
+      "count": 40,
+      "inputs": {
+        "bytes": 5106,
+        "sha256": "4d16b2afe75bced082efa0550a5046b646f5a1c47ef5709050849c79ee592fca"
+      },
+      "log": {
+        "bytes": 2774,
+        "sha256": "a9a9797449424b738e6e8e2c1f225c948d7f74bcecac54bc1eb7d49ec64b4e12"
+      },
+      "warnings": 1
+    }
+  },
+  "experiment": "E0451",
+  "inputs": {
+    "../iteration-0386/location_abi_probe.c": {
+      "bytes": 1853,
+      "sha256": "dadbcb40ac25562d1ade07fcca01c381f1a0cbf31ae050e0d1681e9c07b64e6c"
+    },
+    "../iteration-0443/abi_pair.c": {
+      "bytes": 2151,
+      "sha256": "48b793b011d7c9460ba494d2e01b75f5e96babbc9fa9a66338902264ad1442d2"
+    },
+    "../iteration-0443/layout.c": {
+      "bytes": 392,
+      "sha256": "46bfa5208b146f191205cee4ff3dd9de3e177781de6af3fe4ed67e2c0b8fd01d"
+    },
+    "abi.exe": {
+      "bytes": 136704,
+      "sha256": "c00c2de3356bbbfa061045d55c0b5ef42fd5de9c51d8373de2350b365b4a65f1"
+    },
+    "abi_pair.c": {
+      "bytes": 2299,
+      "sha256": "ec822c46261f23edc947dc8535a05b99bcb17a1de7ec56e129092de7ce219234"
+    },
+    "layout.c": {
+      "bytes": 392,
+      "sha256": "46bfa5208b146f191205cee4ff3dd9de3e177781de6af3fe4ed67e2c0b8fd01d"
+    },
+    "pair.exe": {
+      "bytes": 117248,
+      "sha256": "94c4b12e091faa2bfae94073a8c0438dd8ee2c4ee42fae4db65a15f3edbea070"
+    },
+    "src/game/bg_misc.c": {
+      "bytes": 118643,
+      "sha256": "6572197d86ea8904798206ac12f750ffc96c11138c94429e21a8cbaa9fcaf7f6"
+    },
+    "src/game/bg_pmove.c": {
+      "bytes": 137010,
+      "sha256": "03ae36bf64389fc7572446c7c794125c688995fbabf84c6b51f5077b5f67e3af"
+    },
+    "src/game/g_cod1_player_lifetime.inc": {
+      "bytes": 20449,
+      "sha256": "af8409ce6f7ed2a5176b04f559cfea6f0c771c2591061e3811061429c7bbdee4"
+    },
+    "src/game/g_save.c": {
+      "bytes": 63020,
+      "sha256": "770ad9991376f4627dc9799d79dcdfbd652ef7468f72c3ad9fc8caee78593c8b"
+    },
+    "src/game/q_math.c": {
+      "bytes": 35421,
+      "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+    },
+    "src/qcommon/msg.c": {
+      "bytes": 75889,
+      "sha256": "d6fb280f926484a20ebb514a618e8f8225ed51d75da7e60bd8bf2926b0d8290d"
+    },
+    "tools/windows-headers.json": {
+      "bytes": 6294,
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    },
+    "tools/windows-x86.json": {
+      "bytes": 52741,
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    }
+  },
+  "observed": "exchanges=60 restores=360",
+  "parent": "dd381b5a5623ff544ec4d35096f0b2e2763e263c",
+  "protocol": 60,
+  "source": {
+    "changed": {
+      "src/game/bg_cod1_actor_runtime.h": {
+        "bytes": 1234,
+        "sha256": "b34c1a2a28db00d1c4a954cbfb6eadf587a9aa579d911c579b26576ce1da8d00"
+      },
+      "src/game/bg_cod1_prone_pitch.h": {
+        "bytes": 3224,
+        "sha256": "909f01b511c24f5dd9663b1a8811deff9210dc4b7264904ee252b1fbac46d7c9"
+      },
+      "src/game/g_save.c": {
+        "bytes": 63020,
+        "sha256": "770ad9991376f4627dc9799d79dcdfbd652ef7468f72c3ad9fc8caee78593c8b"
+      },
+      "src/game/q_shared.h": {
+        "bytes": 53873,
+        "sha256": "e8b624434657665ec7463cac90a7ef2e724402aae9aeb2cefc71b9e8d76e7699"
+      },
+      "src/qcommon/msg.c": {
+        "bytes": 75889,
+        "sha256": "d6fb280f926484a20ebb514a618e8f8225ed51d75da7e60bd8bf2926b0d8290d"
+      }
+    },
+    "revision_headers": {
+      "tools/source-revisions/118C/game/q_shared.h": {
+        "bytes": 53873,
+        "sha256": "e8b624434657665ec7463cac90a7ef2e724402aae9aeb2cefc71b9e8d76e7699"
+      },
+      "tools/source-revisions/453A/game/q_shared.h": {
+        "bytes": 53873,
+        "sha256": "e8b624434657665ec7463cac90a7ef2e724402aae9aeb2cefc71b9e8d76e7699"
+      }
+    },
+    "source_count": 1912,
+    "source_hash_set": {
+      "bytes": 243001,
+      "sha256": "65fdb79c0c2fdd8db765c861ece69101b3a7be3957d454ce6fd6062e22c3657e"
+    }
+  },
+  "targets": {
+    "botlib": {
+      "local_inputs": 66,
+      "revision_aware_inputs": {
+        "bytes": 7775,
+        "sha256": "4c1655272eb7065a5ebacf5110b8f7bb83fc4b07474300df1330e424d040dd92"
+      },
+      "tu": 29,
+      "warnings": 16
+    },
+    "cgame": {
+      "local_inputs": 262,
+      "revision_aware_inputs": {
+        "bytes": 32663,
+        "sha256": "809c789ea1dc2c45acfbde16b472d43626cd0ffc9e1f3316c3dac19136d14461"
+      },
+      "tu": 33,
+      "warnings": 3
+    },
+    "game": {
+      "local_inputs": 1041,
+      "revision_aware_inputs": {
+        "bytes": 138554,
+        "sha256": "91b592a681660e929bbf909377c2ed40a673f59117fd38c5eb5bce75f205c05f"
+      },
+      "tu": 60,
+      "warnings": 2090
+    },
+    "renderer": {
+      "local_inputs": 299,
+      "revision_aware_inputs": {
+        "bytes": 36034,
+        "sha256": "ebaab6c970a883511c555a00fc55a809761764194f56220c58e81d2bd71e1e53"
+      },
+      "tu": 97,
+      "warnings": 13
+    },
+    "splines": {
+      "local_inputs": 17,
+      "revision_aware_inputs": {
+        "bytes": 2030,
+        "sha256": "d1756b257a7d0a5cc8d029656b6f19e613c1667e2c95b6552306ead06afa1e2b"
+      },
+      "tu": 8,
+      "warnings": 0
+    },
+    "ui": {
+      "local_inputs": 21,
+      "revision_aware_inputs": {
+        "bytes": 2429,
+        "sha256": "b5105029edec5f10b4303689c6a448b4bb7ecc9d857396f4442f4c621ae3d31b"
+      },
+      "tu": 10,
+      "warnings": 0
+    },
+    "wolf": {
+      "local_inputs": 293,
+      "revision_aware_inputs": {
+        "bytes": 36681,
+        "sha256": "509ac088cdb61ba1916f7c9ea0cbd1a36ea42206b67e5494924f2fbc266ec2a9"
+      },
+      "tu": 62,
+      "warnings": 11
+    }
+  },
+  "total_units": 299,
+  "warnings": 2133
+}

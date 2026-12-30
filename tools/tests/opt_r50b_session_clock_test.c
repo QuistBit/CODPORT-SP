@@ -14,9 +14,11 @@ static int gsc_runtime_fog_native_stats(const GscRuntime *r,int *out){++stats;*o
 #include "snapshot.inc"
 #include "clock.inc"
 typedef struct {GscSession *session;uint64_t id,operation_id;uint32_t registry_revision,fingerprint;int mode,failed;unsigned char registered[8],complete[8];char published[32];} GscTestItemScene;
-typedef struct {GscTestItemScene scene;uint64_t serial;int logical_ms,server_time;} WeaponRegistrationLease;
-typedef struct {int active,cancelled;uint64_t serial;} Guard;
 typedef struct {uint32_t descriptorFingerprint,registryRevision;} Registry;
+typedef Registry cod1AmmoRegistryReceipt_t;
+typedef struct {GscTestItemScene scene;uint64_t serial;int logical_ms,server_time,privateReads;
+ const cod1AmmoRegistryReceipt_t *publication;} WeaponRegistrationLease;
+typedef struct {int active,cancelled;uint64_t serial;} Guard;
 static GscTestItemScene gscTestItem;
 static GscSession *gscTestSession;
 static int gscTestItemInitialization,gscTestItemBusy,gscTestEntityMode,gscTestCompleted,gscTestStopRequested;
@@ -74,7 +76,7 @@ static void check(WeaponRegistrationLease *lease,int logical){
 int main(void){
  int times[]={-1,0,100,INT32_MAX};
  for(int state=0;state<=GSC_SESSION_COMPILED;state++)for(unsigned t=0;t<sizeof(times)/sizeof(times[0]);t++)for(unsigned m=0;m<1024;m++){
-  init(state,times[t]);WeaponRegistrationLease lease={gscTestItem,12,times[t],900};
+  init(state,times[t]);WeaponRegistrationLease lease={gscTestItem,12,times[t],900,0,NULL};
   if(m&1)session.view.session_id=8;
   if(m&2)session.view.error[0]='e';
   if(m&4)gscTestItem.failed=1;
@@ -88,11 +90,11 @@ int main(void){
   check(&lease,times[t]);
  }
  for(int k=0;k<19;k++){
-  init(GSC_SESSION_RUNNING,100);WeaponRegistrationLease lease={gscTestItem,12,100,900};
+  init(GSC_SESSION_RUNNING,100);WeaponRegistrationLease lease={gscTestItem,12,100,900,0,NULL};
   switch(k){case 0:gscTestSession=&other;break;case 1:lease.scene.session=NULL;break;case 2:lease.scene.id++;break;case 3:lease.scene.fingerprint++;break;case 4:lease.scene.mode=27;break;case 5:gscTestEntityMode=42;break;case 6:gscTestStopRequested=1;break;case 7:map_current=0;break;case 8:g_gametype.integer=0;break;case 9:gscTestItemBusy=1;break;case 10:registry_current=0;break;case 11:lease.scene.registry_revision++;break;case 12:lease.scene.registered[2]=0;break;case 13:lease.scene.complete[2]=0;break;case 14:lease.scene.published[0]='X';break;case 15:lease.server_time++;break;case 16:lease.logical_ms++;break;case 17:gscTestItemInitialization=0;break;case 18:weaponRegistrationSerial=UINT64_MAX;weaponRegistrationGuard.active=0;break;}
   check(&lease,100);
  }
- init(GSC_SESSION_RUNNING,100);WeaponRegistrationLease lease={gscTestItem,12,100,900};
+ init(GSC_SESSION_RUNNING,100);WeaponRegistrationLease lease={gscTestItem,12,100,900,0,NULL};
  scans=stats=0;assert(old_scope(&lease));assert(scans==160&&stats==4);unsigned old_scans=scans,old_stats=stats;
  scans=stats=0;assert(WeaponRegistrationScope(&lease));assert(!scans&&!stats);
  printf("%u cases PASS (%u admitted Begin); successful Scope task inspections %u -> %u; diagnostics %u -> %u\n",cases,accepted,old_scans,scans,old_stats,stats);

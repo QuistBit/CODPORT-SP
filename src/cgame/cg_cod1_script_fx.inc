@@ -110,7 +110,8 @@ static int CFS_Acquire(const cod1ScriptFxResource_t *resource) {
         CFS_Advance(&cgCod1ScriptFx.ticket);entry->ticket=cgCod1ScriptFx.ticket;
     }
     if(entry->cache_id)return entry->cache_id>0?entry->cache_id:0;
-    strcpy(copied,entry->name);entry->registering=1;
+    if(!CF_ScriptPath(entry->name,copied,sizeof(copied)))return 0;
+    entry->registering=1;
     lease=CFS_Lease(index);
     id=CG_Cod1EfxScriptRegister(copied,CFS_Current,&lease);
     /* Registration may have replaced this namespace or reset the cache.

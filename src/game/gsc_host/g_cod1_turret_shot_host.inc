@@ -52,7 +52,7 @@ static void TurretShotPacket(gentity_t*event,const C1TSRecord*s,int now,unsigned
  event->s.eType=ET_EVENTS+EV_COD1_TURRET_SHOT;event->s.otherEntityNum=s->owner.slot;event->s.cod1TurretEpochLo=(int)(uint32_t)s->owner.epoch;event->s.cod1TurretEpochHi=(int)(uint32_t)(s->owner.epoch>>32);event->s.cod1TurretGeneration=s->owner.generation;event->s.effect1Time=s->serial;event->s.time=now;event->s.time2=(int)(C1TS_WIRE_MAGIC|kind);VectorCopy(point,event->s.origin);VectorCopy(forward,event->s.origin2);VectorCopy(up,event->s.angles2);event->r.svFlags&=~SVF_NOCLIENT;
 }
 static int TurretShotInvoke(const GscTurretRequest*input,GscTurretReply*out,char*error,size_t size,int(*current)(void*),void*context){
- C1TSTicket t;C1TRecord*r;C1TSRecord next;GscEntityRef actor,events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;trace_t trace;cod1SpatialTraceQuery_t query;c1tsPlan_t plan;float fx[3][3],bullet[3][3],angles[3],axis[3][3],zero[3]={0,0,0},halfWidth=15;unsigned i,k;int status=-1,damage=0,committed=0,index,refusalLine=0;
+ C1TSTicket t;C1TRecord*r;C1TSRecord next;GscEntityRef actor,events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;trace_t trace;cod1SpatialTraceQuery_t query;c1tsPlan_t plan;float fx[3][3],bullet[3][3],angles[3],axis[3][3],zero[3]={0,0,0},halfWidth=15;unsigned i,k;int status=-1,damage=0,committed=0,index,refusalLine=0,nativeHit=0;
  memset(&trace,0,sizeof(trace));
  if(!input||!out||!current||cod1TurretShotBusyEpoch||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,size)){G_Printf("[R234] MG42 early refusal line=%d time=%d\n",__LINE__,level.time);return 0;}memset(&t,0,sizeof(t));t.input=input;t.request=*input;t.out=out;t.error=error;t.capacity=size;t.current=current;t.context=context;t.epoch=cod1EntityEpoch;
  if(t.request.kind!=GSC_TURRET_SHOOT||t.request.now_ms!=level.time||!(r=TurretFind(&t.request.entity))||!TurretMountOwnerCurrent(r,level.time,&actor)||!TurretMountLease(&actor,&t.lease)||!TurretPrepare(r,level.time)||!r->animated||r->poseTick!=level.time||cod1TurretShotEpoch!=t.epoch){G_Printf("[R234] MG42 early refusal line=%d time=%d\n",__LINE__,level.time);return 0;}
@@ -82,14 +82,17 @@ static int TurretShotInvoke(const GscTurretRequest*input,GscTurretReply*out,char
  break;
  }
  if(!TurretShotTicketCurrent(&t,1)){refusalLine=__LINE__;goto done;}
+ if(t.hasVictim){nativeHit=G_Cod1NativeTurretHitBegin(&t.victim,&t.lease.entity);
+  if(nativeHit<0||(nativeHit==1&&(!TurretShotTicketCurrent(&t,1)||!G_Cod1NativeTurretHitArm()))){refusalLine=__LINE__;goto done;}}
  next=t.state;next.serial++;next.loopRemaining=3*cod1TurretWeapon.fireMs;next.lastFrame=t.request.now_ms;cod1TurretShots[index]=next;cod1TurretShotRandom=plan.random;r=TurretFind(&t.request.entity);r->tracking.flags=plan.nativeFlags;g_entities[t.request.entity.slot].s.loopSound=1;memset(out,0,sizeof(*out));out->kind=GSC_TURRET_RESULT_VOID;committed=1;
  /* Native bullet damage precedes eventA8. No callback is inserted between
-  * final preflight and the irreversible G_Damage call. */
+  * final preflight/Arm and the irreversible G_Damage call. */
  if(t.hasVictim){vec3_t direction;VectorCopy(plan.forward,direction);G_Damage(&g_entities[t.victim.slot],&g_entities[t.request.entity.slot],&g_entities[t.lease.entity.slot],direction,trace.endpos,damage,DAMAGE_NO_ARMOR,MOD_MACHINEGUN);}
+ if(nativeHit==1){(void)G_Cod1NativeTurretHitEnd();nativeHit=0;}
  if(t.epoch==cod1EntityEpoch&&G_Cod1EntitySameAllocation(&events[0])&&G_Cod1EntitySameAllocation(&t.request.entity)){shotEvent=&g_entities[events[0].slot];TurretShotPacket(shotEvent,&next,t.request.now_ms,C1TS_EVENT_SHOT,t.gun.flash.position,fx[0],fx[2]);shotEvent->s.otherEntityNum2=t.lease.entity.slot;trap_LinkEntity(shotEvent);}
  if(t.epoch==cod1EntityEpoch&&G_Cod1EntitySameAllocation(&events[1])){if(trace.fraction<1&&!t.hasVictim&&G_Cod1EntitySameAllocation(&t.request.entity)){impactEvent=&g_entities[events[1].slot];impactEvent->s.eType=ET_EVENTS+EV_COD1_TURRET_IMPACT;G_SetOrigin(impactEvent,trace.endpos);CI_WriteEvent(&impactEvent->s,&trace,trace.endpos,t.gun.flash.position,plan.end,C1TS_WEAPON_CLASS,t.state.rifle);impactEvent->s.otherEntityNum=t.request.entity.slot;impactEvent->r.svFlags&=~SVF_NOCLIENT;trap_LinkEntity(impactEvent);}else TurretShotDrop(&events[1]);}
 
- done:if(!committed){G_Printf("[R234] MG42 shot refusal line=%d time=%d priorSerial=%u traceStatus=%d fraction=%g contents=%08x victim=%d startsolid=%d allsolid=%d skips=%d\n",refusalLine,level.time,t.state.serial,status,(double)trace.fraction,trace.contents,trace.entityNum,trace.startsolid,trace.allsolid,t.skipCount);TurretShotDrop(&events[0]);TurretShotDrop(&events[1]);}if(cod1TurretShotBusyEpoch==t.epoch)cod1TurretShotBusyEpoch=0;return committed;
+ done:if(nativeHit==1)(void)G_Cod1NativeTurretHitEnd();if(!committed){G_Printf("[R234] MG42 shot refusal line=%d time=%d priorSerial=%u traceStatus=%d fraction=%g contents=%08x victim=%d startsolid=%d allsolid=%d skips=%d\n",refusalLine,level.time,t.state.serial,status,(double)trace.fraction,trace.contents,trace.entityNum,trace.startsolid,trace.allsolid,t.skipCount);TurretShotDrop(&events[0]);TurretShotDrop(&events[1]);}if(cod1TurretShotBusyEpoch==t.epoch)cod1TurretShotBusyEpoch=0;return committed;
 }
 
 /* Native20B10 sound-tail counter: one decrement50 per unique50ms frame,

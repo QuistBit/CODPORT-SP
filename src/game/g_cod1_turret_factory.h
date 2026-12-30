@@ -5,4 +5,7 @@ int G_Cod1TurretFactoryMapCleanup(void);
 int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*);
 int G_Cod1TurretFactoryThreadRead(const GscEntityRef*,GscEntityExecutionCertificate*);
 int G_Cod1TurretFactoryPrivate(const void*,size_t);
+/* -1: not this factory's allocation; 0: owned but refused; 1: assigned.
+ * Registration is not a DObj/current-pose receipt. */
+int G_Cod1TurretFactorySetModel(const GscEntityRef*,const char*,char*,size_t);
 #endif

@@ -2,7 +2,7 @@
 #include "../bg_cod1_impact.h"
 static int gscBulletTraceBusy,gscBulletTraceCancelled;
 static void GscBulletTraceReset(void){if(gscBulletTraceBusy)gscBulletTraceCancelled=1;}
-static int GscBulletTracePrivate(const void*p,size_t n){return C1V14_Overlap(p,n,&gscBulletTraceBusy,sizeof(gscBulletTraceBusy))||C1V14_Overlap(p,n,&gscBulletTraceCancelled,sizeof(gscBulletTraceCancelled))||GscMapPosePrivate(p,n);}
+static int GscBulletTracePrivate(const void*p,size_t n){return C1V14_Overlap(p,n,&gscBulletTraceBusy,sizeof(gscBulletTraceBusy))||C1V14_Overlap(p,n,&gscBulletTraceCancelled,sizeof(gscBulletTraceCancelled))||GscMapLengthPrivate(p,n);}
 static int GscBulletTraceQuery(void*user,const GscBulletTraceRequest*input,GscBulletTraceReply*out,char*error,size_t cap,int(*current)(void*),void*ctx){
  GscBulletTraceRequest q;GscBulletTraceReply result;cod1SpatialTraceQuery_t traceQuery,expected;trace_t trace;GscSession*session;uint64_t epoch;int time,status,bits,ok=0;
  (void)user;if(gscBulletTraceBusy){gscBulletTraceCancelled=1;return 0;}

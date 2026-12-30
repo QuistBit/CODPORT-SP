@@ -1,0 +1,56 @@
+diff --git a/src/game/cod1_gsc/gsc_vm_delete_transactions.inc b/src/game/cod1_gsc/gsc_vm_delete_transactions.inc
+index a40aa758a03963be94389bd9292fa2ec38932458..7bcaff33aa355762d5fe268786ac4b7929e28ad1 100644
+--- a/src/game/cod1_gsc/gsc_vm_delete_transactions.inc
++++ b/src/game/cod1_gsc/gsc_vm_delete_transactions.inc
+@@ -144,6 +144,9 @@ static int delete_transaction_invoke(GscRuntime *r,const Value *receiver,int lin
+     if(alive<0)goto done;
+     if(alive){rfail(r,line,"delete transaction host left the receiver alive");goto done;}
+     ok=delete_transaction_release_main(r,&lease.owner,line);
++    /* Host/death/current/absence proofs and owner-thread retirement finished.
++     * No borrowed host state or provider call crosses this field-root commit. */
++    if(ok)state_fields_retire_entity(r,&lease.owner);
+ done:
+     lease.active=0;r->delete_transaction_scope=NULL;r->entity_method_busy=0;
+     if(ok&&r->executing_task&&!refresh_state_context(r,r->executing_task))return 0;
+diff --git a/src/game/cod1_gsc/gsc_vm_state.inc b/src/game/cod1_gsc/gsc_vm_state.inc
+index 76eff146ba83f6dbf6d4bdef45351aa0babb1ab7..fc886cf1a7e86a51f6920af4fa0958e29f299ede 100644
+--- a/src/game/cod1_gsc/gsc_vm_state.inc
++++ b/src/game/cod1_gsc/gsc_vm_state.inc
+@@ -1,5 +1,6 @@
+ /* R88 private VM state. No engine pointers, raw-slot identity or native tags.
+- * Fixed records own inline values; stale records remain until runtime free. */
++ * Fixed records own inline values; proved entity deletion retires its fields.
++ * Other stale owners keep their existing Runtime lifetime. */
+ static int state_ref_equal(const GscEntityRef *a,const GscEntityRef *b) {
+     return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
+ }
+@@ -147,6 +148,17 @@ static int state_field_index(GscRuntime *r,const Value *receiver,const char *nam
+     }
+     return -1;
+ }
++/* A committed deletion owns this callback-free retirement boundary. Keep
++ * indices/high-water storage stable: removing the exact old incarnation's
++ * fields also drops its array roots, without touching live aliases or Tasks. */
++static void state_fields_retire_entity(GscRuntime *r,const GscEntityRef *owner) {
++    int n,end=state_fields_scan_end(r);
++    for(n=0;n<end;n++) {
++        StateField *field=r->state_fields+n;
++        if(field->used&&field->owner_kind==V_ENTITY&&state_ref_equal(&field->owner,owner))
++            memset(field,0,sizeof(*field));
++    }
++}
+ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name,
+                             int line,Value *out) {
+     int index,property=control_property_descriptor(r->program,name);
+diff --git a/src/game/cod1_gsc/gsc_vm_state_arena.inc b/src/game/cod1_gsc/gsc_vm_state_arena.inc
+index d354e6609004192b8fd350d9a24adcf7008ecf4b..ef1d3b8b0a5dfda678c0731e070423b1fee9099f 100644
+--- a/src/game/cod1_gsc/gsc_vm_state_arena.inc
++++ b/src/game/cod1_gsc/gsc_vm_state_arena.inc
+@@ -1,5 +1,6 @@
+ /* Private storage policy only. Slots never move relative to their indices,
+- * stale owners are never reclaimed, and capacity is not native pool parity. */
++ * only proved exact-entity deletion reclaims owner fields. Other stale owners
++ * keep their existing lifetime; capacity is not native pool parity. */
+ #include "gsc_vm_state_bound55.inc"
+ static uint32_t state_fields_limit(const GscRuntime*r){return r->state_field_limit?r->state_field_limit:GSC_STATE_FIELD_CAPACITY;}
+ static size_t state_fields_used(const GscRuntime*r){int n;size_t used=0;for(n=0;n<r->state_field_capacity;n++)used+=r->state_fields[n].used!=0;return used;}

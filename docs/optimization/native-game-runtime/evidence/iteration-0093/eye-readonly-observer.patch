@@ -1,0 +1,27 @@
+diff --git a/src/game/gsc_host/g_cod1_actor_look_host.inc b/src/game/gsc_host/g_cod1_actor_look_host.inc
+--- a/src/game/gsc_host/g_cod1_actor_look_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_look_host.inc
+@@ -203,7 +203,22 @@
+  cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);
+  if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;
+  memset(&reply,0,sizeof(reply));
+- if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,"TAG_EYE",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
++ /* Read-only failure observer. Preserve all original calls/short circuits;
++  * captured scalar clocks are sampled only after the first owner snapshot. */
++ {
++  int observedGeneric=-1,observedFace=-1,observedSelected=-1,observedScripted=-1,observedOpen=-1,observedNotes=-1;
++#define E95_EYE_CHECK(expression,label) do { if(!(expression)) { G_Printf("[E95 eye] refused=%s slot=%u actor=%u now=%d generic=%d face=%d selected=%d scripted=%d open=%d notes=%d\n",label,q.receiver.slot,c.lease.actorIndex,q.now_ms,observedGeneric,observedFace,observedSelected,observedScripted,observedOpen,observedNotes);goto done; } } while(0)
++  E95_EYE_CHECK(ActorEyeSnapshots(&c,s),"before_snapshot");
++  observedGeneric=cod1GenericActors[c.lease.actorIndex].tick;
++  observedFace=cod1FaceFrames[c.lease.actorIndex].tick;observedSelected=cod1FaceFrames[c.lease.actorIndex].selected;
++  observedScripted=cod1FaceFrames[c.lease.actorIndex].scripted;observedOpen=cod1FaceFrames[c.lease.actorIndex].open;observedNotes=(int)cod1FaceFrames[c.lease.actorIndex].count;
++  E95_EYE_CHECK(ActorLookPreparePose(&c),"prepare_pose");
++  E95_EYE_CHECK(ActorLookTagMatrix(&c,"TAG_EYE",matrix),"tag_matrix");
++  E95_EYE_CHECK(ActorEyeMatrixOrigin(matrix,reply.vector),"matrix_range");
++  E95_EYE_CHECK(ActorLookFence(&c),"after_fence");
++  E95_EYE_CHECK(ActorEyeSnapshots(&c,s),"after_snapshot");
++#undef E95_EYE_CHECK
++ }
+  if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;
+  reply.kind=GSC_SPATIAL_RESULT_VECTOR;
+  if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;

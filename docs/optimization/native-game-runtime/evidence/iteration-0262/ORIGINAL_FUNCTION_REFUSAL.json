@@ -1,0 +1,58 @@
+{
+  "image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "function_literal": {
+    "start": "0x463daf",
+    "end": "0x463dcb",
+    "Value_tag": 9,
+    "payload": "32-bit script code position copied from bytecode, cursor +=4",
+    "type_name": "function"
+  },
+  "equality": {
+    "tag9_target": "0x463805",
+    "behavior": "0x463805 calls common pair mismatch0x463500, then helper returns false at0x46380c; no payload comparison"
+  },
+  "inequality": {
+    "tag9_target": "0x4663d6",
+    "behavior": "0x4663d6 enters interpreter pair-type error/operand cleanup; no payload comparison"
+  },
+  "tag11": {
+    "type_name": "animation",
+    "EQ": "0x4637ec",
+    "NE": "0x465efe",
+    "function_comparison": false,
+    "literal_range": "0x463d86..0x463da2",
+    "literal_tag": 11,
+    "literal_payload": "32-bit animation value copied from bytecode"
+  },
+  "mixed_types": "tag9 versus other Value tags is also rejected by pair cast0x463550",
+  "new_original_executions": 0,
+  "reused_native_evidence": "../iteration-0260/ORIGINAL_COMPARISON.json",
+  "private_function_hashes": [
+    {
+      "start": "0x463daf",
+      "end": "0x463dcb",
+      "sha256": "4c782af5de2b647eda8146eddd301867924cbdcacf0e4c6b22a929d0c97dc64f"
+    },
+    {
+      "start": "0x4636a0",
+      "end": "0x463844",
+      "sha256": "a64fa48c5557430b72c19d1cc7d90bd6bf4760cfc52953ab563a6442d0962878"
+    },
+    {
+      "start": "0x4663d6",
+      "end": "0x466415",
+      "sha256": "15e627494e97e1bcd342a4d2ca921d1b05aef665ffd8cd300f1e1fe87a5a5195"
+    },
+    {
+      "start": "0x463500",
+      "end": "0x46354a",
+      "sha256": "521b4a6ccb32ae518a9ebb153b698b582ab33dec8a1bc3317933730de849605d"
+    },
+    {
+      "start": "0x463d86",
+      "end": "0x463da2",
+      "sha256": "7f62397ec07b6ee40163e05507d9bf3a8cb5928e42be6dead8000ddc25f9484e"
+    }
+  ],
+  "conclusion": "Do not implement Function equality: original function tag9 refuses EQ/NE, even aliases. Tag11 belongs to animation. Existing port strict refusal is correct for this operator boundary."
+}

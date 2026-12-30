@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "production_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "source_parent": "190feaacb6a189995d6807be0eeffc5e067adc91",
+  "full_manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\build-manifest.json",
+    "bytes": 594761,
+    "sha256": "eb2555afc26c9fc27e3b5180ce337705cbe6263d56cb798c6e4f47c5da9eef02"
+  },
+  "source_receipt": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-source.json",
+    "bytes": 9327,
+    "sha256": "e1f8682292b62381c6f36b732d71613652eaa06382532dfb48cbce2183688299"
+  },
+  "configuration": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\build_windows.py",
+      "bytes": 5695,
+      "sha256": "bfe8bc02318ea3ddeffa8dfedd46e362c14776ff8928c4a803ea75222c45248e",
+      "file": "tools/build_windows.py"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\windows-x86.json",
+      "bytes": 52741,
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4",
+      "file": "tools/windows-x86.json"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\windows-headers.json",
+      "bytes": 6294,
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95",
+      "file": "tools/windows-headers.json"
+    }
+  ],
+  "compiler_tools": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+      "bytes": 712592,
+      "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d",
+      "name": "cl.exe"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+      "bytes": 3109216,
+      "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae",
+      "name": "link.exe"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\lib.exe",
+      "bytes": 21328,
+      "sha256": "784b6f43791e394385f04cd00aee183b68527b17262e8ce58a594cc96c395c5c",
+      "name": "lib.exe"
+    }
+  ],
+  "binaries": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "6296cb3cd90cb888e55268f55b2391d6f4c153772840fca0afc9bcc3cbe88079",
+      "name": "WolfSP.exe",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 3976704,
+      "sha256": "468fbbaf2a2be20b6c0a81b37440f160eb0ddd64ee7a64258294f8bba3ea5bc0",
+      "name": "qagamex86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "3fa737d76cf9b03635a1bdabe2caa7144369b027b8aaef0fdcbad2f2c734b543",
+      "name": "cgamex86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "7bd5208c0eac0b9678b1c685c062ddb2894800d9759f138dd7137a89a79e6f70",
+      "name": "uix86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    }
+  ],
+  "actual_compiler_dependencies": {
+    "GAME_TUs": 60,
+    "historical609A_TUs": 54,
+    "current_header_TUs": 5,
+    "historical713A_TUs": 1,
+    "private_header_actual_Include_sources": [
+      "src/game/cod1_gsc/gsc_fixture.c",
+      "src/game/cod1_gsc/gsc_session.c",
+      "src/game/gsc_host/g_cod1_gsc_test.c"
+    ]
+  },
+  "GAME_groups": [
+    54,
+    5,
+    1
+  ],
+  "compiler_input_inventory_count": 1119,
+  "build_events": 39,
+  "process": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "-B",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0039\\fullbuild_e41.py",
+      "build",
+      "--build-dir",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\windows-x86",
+      "--candidate-source",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-source.json",
+      "--candidate-src-tree",
+      "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\build-manifest.json"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\fullbuild",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 1200,
+    "owned_child_reaped": true,
+    "wall_seconds": 150.20039629994426,
+    "user_cpu_seconds": 4.65625,
+    "kernel_cpu_seconds": 14.671875,
+    "cpu_seconds": 19.328125,
+    "peak_working_set_bytes": 30867456,
+    "peak_pagefile_bytes": 21807104,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\fullbuild\\four-module-build.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\fullbuild\\four-module-build.stderr.log"
+  },
+  "CPU_scope": "Direct Python supervisor only; excludes compiler/linker descendants; wall includes whole build. Not performance/tick CPU.",
+  "commercial_assets_included": false
+}

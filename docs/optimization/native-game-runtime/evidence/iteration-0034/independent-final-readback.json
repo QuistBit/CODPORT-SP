@@ -1,0 +1,636 @@
+{
+  "status": "passed",
+  "scope": "independent retained-byte and pure metadata readback; no native jobs",
+  "source_parent": "73610916329bc2f6bd6a74c88006e552d4b25911",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "script_sha256": "6f4caf73950d4a9c491b943227b2e78ba957ed6243c2cb8a61171dd86de7e8fa",
+  "script_source": {
+    "bytes": 17818,
+    "sha256": "6f4caf73950d4a9c491b943227b2e78ba957ed6243c2cb8a61171dd86de7e8fa",
+    "encoding": "utf-8",
+    "content": "\"\"\"Pure E0036 retained-byte/readback audit; --go is required, no native jobs.\"\"\"\nimport argparse,base64,collections,hashlib,importlib.util,json,struct,subprocess,sys,zlib\nfrom pathlib import Path\nROOT=Path(r'C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime')\nE=ROOT/'docs/optimization/native-game-runtime/evidence/iteration-0034'\nBASE=ROOT/'build/native-game-runtime/iteration-0034'\nPARENT='73610916329bc2f6bd6a74c88006e552d4b25911'\nSRC='5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a'\n\ndef req(c,m):\n    if not c:raise ValueError(m)\ndef digest(b):return hashlib.sha256(b).hexdigest()\ndef read(p):return Path(p).read_bytes()\ndef unique(pairs):\n    d={}\n    for k,v in pairs:\n        req(k not in d,'duplicate JSON key '+k);d[k]=v\n    return d\ndef load(p):return json.loads(read(p),object_pairs_hook=unique,parse_constant=lambda x:(_ for _ in()).throw(ValueError('nonfinite JSON '+x)))\ndef git(*args):return subprocess.check_output(['git',*args],cwd=ROOT)\n\ndef pdb_identity(path):\n    b=read(path);req(b.startswith(b'Microsoft C/C++ MSF 7.00'), 'PDB MSF7 signature')\n    page,free,blocks,sz,reserved,blockmap=struct.unpack_from('<6I',b,32);req(page in (512,1024,2048,4096,8192) and blocks*page<=len(b),'PDB page bounds')\n    n=(sz+page-1)//page;indices=struct.unpack_from('<'+'I'*n,b,blockmap*page)\n    directory=b''.join(b[i*page:(i+1)*page] for i in indices)[:sz];count=struct.unpack_from('<I',directory)[0];sizes=struct.unpack_from('<'+'I'*count,directory,4);pos=4+count*4;streams=[]\n    for size in sizes:\n        if size==0xffffffff:streams.append(b'');continue\n        pages=(size+page-1)//page;idx=struct.unpack_from('<'+'I'*pages,directory,pos);pos+=4*pages\n        streams.append(b''.join(b[i*page:(i+1)*page] for i in idx)[:size])\n    req(len(streams)>1 and len(streams[1])>=28,'PDB info stream');info=streams[1]\n    return {'guid_raw':info[12:28].hex(),'age':struct.unpack_from('<I',info,8)[0]}\ndef pe_identity(path):\n    b=read(path);off=struct.unpack_from('<I',b,60)[0];req(b[off:off+4]==b'PE\\0\\0','PE signature');cnt=struct.unpack_from('<H',b,off+6)[0];op=off+24;os=struct.unpack_from('<H',b,off+20)[0];req(struct.unpack_from('<H',b,op)[0]==0x10b,'PE32')\n    sections=[]\n    for i in range(cnt):\n        a=op+os+i*40;vs,rva,rs,rp=struct.unpack_from('<4I',b,a+8);sections.append((rva,max(vs,rs),rp))\n    def raw(rva):\n        for start,size,rp in sections:\n            if start<=rva<start+size:return rp+rva-start\n        raise ValueError('PE RVA absent')\n    drva,dsize=struct.unpack_from('<2I',b,op+96+6*8);base=raw(drva);ident=[]\n    for a in range(base,base+dsize,28):\n        typ,sz,adr,ptr=struct.unpack_from('<4I',b,a+12)\n        if typ==2 and b[ptr:ptr+4]==b'RSDS':ident.append({'guid_raw':b[ptr+4:ptr+20].hex(),'age':struct.unpack_from('<I',b,ptr+20)[0]})\n    req(len(ident)==1,'one CodeView identity');return ident[0]\n\ndef main():\n    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--go',action='store_true');a=parser.parse_args();req(a.go,'Root GO required')\n    req(git('rev-parse','HEAD').decode().strip()==PARENT,'parent changed')\n    req(git('rev-parse','HEAD:src').decode().strip()==SRC and not git('diff','HEAD','--','src') and not git('ls-files','--others','--exclude-standard','--','src'),'production changed')\n    manifests={};physical={};raws={};containers={};published={};chunk_count=0\n    def exact(b,row,kind):\n        req(type(row['bytes'])is int and row['bytes']==len(b),kind+' bytes')\n        req(row['sha256']==digest(b),kind+' SHA')\n    def walk(v):\n        nonlocal chunk_count\n        if isinstance(v,list):\n            for x in v:walk(x)\n            return\n        if not isinstance(v,dict):return\n        encoding=v.get('encoding')\n        if encoding=='zlib+base64':\n            b=zlib.decompress(base64.b64decode(v['content'],validate=True));exact(b,v,'retained raw')\n            if 'path'in v:\n                p=Path(v['path']);req(read(p)==b,'retained raw exact physical bytes '+str(p));raws[str(p)]={'bytes':len(b),'sha256':digest(b)}\n        elif encoding=='ordered-chunks-zlib+base64':\n            blocks=[];next_offset=0;ordinal=0\n            for ref in v['chunk_files']:\n                p=E/ref['file'];b=read(p);exact(b,ref,'chunk container');containers[str(p)]={'sha256':digest(b),'bytes':len(b)}\n                for block in load(p):\n                    req(block['ordinal']==ordinal and block['offset']==next_offset,'ordered exact chunks')\n                    piece=zlib.decompress(base64.b64decode(block['content'],validate=True));exact(piece,block,'chunk')\n                    req(0<len(piece)<=262144,'bounded chunk');blocks.append(piece);next_offset+=len(piece);ordinal+=1;chunk_count+=1\n            b=b''.join(blocks);req(ordinal==v['chunk_count'],'chunk count');exact(b,v,'reassembled raw');req(read(v['path'])==b,'reassembled raw physical bytes');raws[v['path']]={'bytes':len(b),'sha256':digest(b)}\n        if set(('file','sha256','bytes')).issubset(v) and encoding is None:\n            p=E/v['file'];b=read(p);exact(b,v,'reference');containers[str(p)]={'sha256':digest(b),'bytes':len(b)}\n            if p.suffix=='.json' and str(p) not in manifests:\n                manifests[str(p)]=True;walk(load(p))\n        if set(('path','sha256','bytes')).issubset(v):\n            p=Path(v['path']);b=read(p);exact(b,v,'physical pin');physical[str(p)]={'sha256':digest(b),'bytes':len(b)}\n        if set(('commit','repository_path','path','sha256','bytes')).issubset(v):\n            b=git('show',v['commit']+':'+v['repository_path']);exact(b,v,'published raw witness');req(b==read(v['path']),'published raw bytes equal physical');published[v['repository_path']]={'commit':v['commit'],'sha256':digest(b),'bytes':len(b)}\n        for k,x in v.items():\n            if k not in ('content','chunk_files'):walk(x)\n    summary=load(E/'validation-summary.json');decision=load(E/'decision.json');im=load(E/'input-manifest.json')\n    for d in(summary,decision,im):walk(d)\n    req(summary['status']=='passed' and summary['decision']==decision['decision']=='ACCEPTED_LIVE_GRAPH_DIAGNOSTIC_EVIDENCE','accepted diagnostic decision')\n    for k in ('production_changed','production_ready','speed_claim','production_speed_claim','measured_component_gain','full_game_tick_acceptance','full_E0035_acceptance','graph_completion_claim'):\n        req(summary[k] is False and decision[k] is False,'claim '+k)\n    req(summary['tasks']=={'NGR-0117B2B1':'DONE','NGR-0117B2B2':'TESTING','E0035_full_acceptance':'INCOMPLETE'},'next task boundaries')\n    req(im['actual_GAME_compilations']==0 and im['actual_fixture_compilations_this_iteration']==4 and im['accepted_fixture_compilations']==1,'compile scope')\n    sys.path.insert(0,str(ROOT/'tools/tests'));import validate_native_game_diagnostic as validator\n    positive=validator.validate_diagnostic(BASE/'live-graph-probe-v2/report.json',check_files=True)\n    req(summary['independent_receipt_validation']==positive,'summary independent positive result')\n    protocol=load(E/'capture-protocol.json');core={k:v for k,v in positive.items() if k not in ('report_sha256','file_pins','validator_sha256')}\n    req(protocol['status']=='passed' and protocol['positive']==core and protocol['negative_case_count']==62 and len(protocol['negative_cases'])==62,'62 protocol source semantics')\n    req(protocol['actual_file_mutations']is False and protocol['original_files_unchanged']is True and protocol['input_restoration_required']is False and protocol['native_jobs_invoked']==0,'pure record mutation scope')\n    req(all(r['rejected']is True for r in protocol['negative_cases']),'all refusal cases')\n    req(protocol['validator_sha256']==digest(read(ROOT/'tools/tests/validate_native_game_diagnostic.py')),'validator source pin')\n    req(positive['contexts']==15 and positive['bursts']==3,'15 in3')\n    req(positive['bursts_with_GAME_sites']==3 and positive['resolved_GAME_sites']==347,'actual Game attribution finite count')\n    run=load(BASE/'live-graph-probe-v2/report.json');fixture=load(BASE/'final-sampler-fixture-v3/report.json')\n    req(run['owner']['pid']==11840 and run['owner']['creation_time100ns']==134407967129709842,'owned process birth')\n    req(run['process']['exit_code']==1 and run['process']['stop_reason']=='diagnostic_capture_complete','intentional diagnostic stop')\n    req(len(fixture['samples']['samples'])==10 and len(fixture['negatives'])==6 and len(fixture['exception_faults'])==2,'native fixture finite matrix')\n    step=sum(any(x.get('symbol')=='_Wow64SamplingStep' for x in s['stack'][1:]) for s in fixture['samples']['samples']);req(step==10,'ten actual Step returnframes')\n    req(all(all(n['receipt']['counters'][k]==0 for k in('suspend_attempts','successful_suspends','resume_attempts','successful_resumes'))for n in fixture['negatives']),'six preflight no suspend')\n    for n,count in zip(fixture['exception_faults'],(0,1)):\n        req(all(n['receipt']['counters'][k]==count for k in('suspend_attempts','successful_suspends','resume_attempts','successful_resumes')),'exception cleanup counts')\n        req(n['receipt']['balanced_suspends']is True and n['receipt']['all_threads_resumed']is True,'exception cleanup balanced')\n    req(fixture['child']['exit_code']==0 and fixture['architecture_child']['exit_code']==0,'fixture children exit')\n    fixture_builds=[]\n    retained_sha={r['sha256'] for r in raws.values()}\n    for directory in ('sampler-fixture','final-sampler-fixture','final-sampler-fixture-v2','final-sampler-fixture-v3'):\n        m=load(BASE/directory/'sampling-fixture-manifest.json');identity=m['identity']\n        req(identity['source_head']==PARENT and identity['production_src_tree']==SRC,'fixture build identity')\n        for row in identity['sources']:\n            now=read(row['path']);req((digest(now)==row['sha256'] and len(now)==row['bytes'])or row['sha256']in retained_sha,'old/current exact source bytes retained')\n        for key in ('compiler','linker','explicit_library','reference_manifest'):\n            row=identity[key];exact(read(row['path']),row,'fixture compiler/library/reference')\n        captures=m['compiler_capture'];req(len(captures)==1,'one fresh native fixture compilation')\n        for capture in captures:\n            exact(read(capture['record']['path']),capture['record'],'actual compiler dependency record')\n            req(load(capture['record']['path'])==capture['data'],'actual compiler dependency content')\n            actual=collections.Counter(str(Path(x).resolve()).casefold() for x in [capture['data']['Data']['Source'],*capture['data']['Data']['Includes']])\n            inventory=collections.Counter(str(Path(x['path']).resolve()).casefold() for x in capture['inputs'])\n            req(actual==inventory,'compiler input multiset exact')\n            for row in capture['inputs']:exact(read(row['path']),row,'actual pinned compiler input')\n        for key in ('object','binary','map'):exact(read(m[key]['path']),m[key],'fixture generated output')\n        req(identity['fresh_fixture_compilations']==1 and identity['reused_game_objects']==0,'no Game compile in fixture')\n        fixture_builds.append({'directory':directory,'manifest_sha256':digest(read(BASE/directory/'sampling-fixture-manifest.json')),'compiler_captures':len(captures),'actual_compiler_inputs':len(captures[0]['inputs']),'unique_compiler_inputs':len(inventory),'status':'exact bytes passed; superseded classifications preserved'})\n    game=load(E/'actual-pdb-resolution.json');runtime=load(E/'actual-asan-runtime-resolution.json');observations=[];runtimeobs=[]\n    for bi,ref in enumerate(run['bursts']):\n        b=load(ref['path'])\n        for ci,context in enumerate(b['samples']):\n            for si,site in enumerate(context['stack']):\n                if site.get('module')=='qagamex86.dll':observations.append({'burst':bi,'context':ci,'stack_index':si,'sampled_tid':b['sampled_tid'],'kind':site['kind'],'raw_address':site['address'],'lookup_address':site['lookup_address'],'actual_module_base':site['module_base'],'rva':site['rva'],'map_symbol':site['symbol'],'map_symbol_offset':site['symbol_offset'],'map_symbol_aliases':site['symbol_aliases']})\n                if si==0 and site.get('module')=='clang_rt.asan_dynamic-i386.dll':runtimeobs.append({'burst':bi,'context':ci,'kind':'eip','address':site['address'],'actual_module_base':site['module_base'],'rva':site['rva']})\n    req(game['observations']==observations and len(observations)==347 and len({x['rva']for x in observations})==59,'PDB actual347 sites/59RVAs exact')\n    req(runtime['observations']==runtimeobs and len(runtimeobs)==12 and len({x['rva']for x in runtimeobs})==11,'runtime12 actual EIPs/11RVAs exact')\n    for output,source in ((game,'resolve_captured_pdb.py'),(runtime,'resolve_asan_runtime_pdb.py')):\n        req(output['game_entry_points_called']is False and output['target_process_opened']is False and output['inline_frames_expanded']is False and output['cleanup_ok']is True,'offline only')\n        req(output['source_sha256']==digest(read(Path(__file__).parent/source)) and output['actual_diagnostic_report']['sha256']==positive['report_sha256'],'offline source/sealedreport')\n    dll=ROOT/'build/native-game-runtime/iteration-0033/final/asan/qagamex86.dll';pdb=dll.with_suffix('.pdb')\n    game_id=pdb_identity(pdb);req(pe_identity(dll)==game_id,'actual GAME CodeView/PDB identity independent bytes')\n    req(all(game['identity'][k]['guid_raw']==game_id['guid_raw'] and game['identity'][k]['age']==game_id['age'] for k in ('codeview','pdb')),'GAME GUID/Age metadata')\n    for row in game['pins']:req(digest(read(dll.parent/row['name']))==row['sha256'],'GAME PDB/file pin')\n    strong=0;weaker=[]\n    req({q['rva']for q in game['queries']}=={x['rva']for x in observations},'GAME query coverage exact')\n    for q in game['queries']:\n        req(q['offline_namespace_address']==game['identity']['preferred_base']+q['rva'],'offline namespace distinct from live base')\n        req(q['symbol_resolved']is True and q['symbol_extent_contains_query']is True and q['symbol_rva']+q['symbol_displacement']==q['rva'] and 0<=q['symbol_displacement']<q['symbol_size'],'offline symbol extent arithmetic')\n        w=q['source_witness'];req(digest(read(w['path']))==w['compiled_source_raw_sha256'],'actual compiled line source witness')\n        if q['strong_current_source_line_claim']:\n            strong+=1;current=ROOT/w['current_path'];actual=read(current);req(w['current_source_match']is True and actual==read(w['path']) and digest(actual)==w['current_raw_sha256'],'compiled/current source bytes')\n            publishedraw=git('show',PARENT+':'+w['current_path']);req(actual.replace(b'\\r\\n',b'\\n')==publishedraw and digest(publishedraw)==w['published_LF_sha256'],'source exact declared CRLF/LF bridge')\n        else:weaker.append({'symbol':q['symbol'],'file':q['file'],'line':q['line'],'strong_current_source_line_claim':False})\n    req(strong==58 and len(weaker)==1 and weaker[0]['symbol']=='ObserverVmMain','GAME58source/1testobserver boundary')\n    for row in runtime['inputs']:exact(read(row['path']),row,'ASan runtime input')\n    runtime_id=pdb_identity(runtime['inputs'][1]['path']);req(pe_identity(runtime['inputs'][0]['path'])==runtime_id,'actual ASan runtime CodeView/PDB identity')\n    req(all(runtime['identity'][k]['guid_raw']==runtime_id['guid_raw'] and runtime['identity'][k]['age']==runtime_id['age'] for k in ('codeview','pdb')),'runtime GUID/Age metadata')\n    req({q['rva']for q in runtime['queries']}=={x['rva']for x in runtimeobs},'runtime query coverage exact')\n    offline={'GAME_observations':347,'GAME_unique_RVAs':59,'GAME_strong_current_source_line_queries':strong,'non_GAME_source_queries':weaker,'runtime_EIP_observations':12,'runtime_unique_RVAs':11,'GAME_GUID_Age':game_id,'runtime_GUID_Age':runtime_id,'actual_observations_exact':True,'independent_CodeView_PDB_binary_identity':True,'DbgHelp_rerun':False,'target_process_opened':False,'CPU_attribution_claim':False,'inline_frames_expanded':False}\n    ownsource=read(__file__)\n    out={'status':'passed' ,'scope':'independent retained-byte and pure metadata readback; no native jobs','source_parent':PARENT,'production_src_tree':SRC,'production_changed':False,'script_sha256':digest(ownsource),'script_source':{'bytes':len(ownsource),'sha256':digest(ownsource),'encoding':'utf-8','content':ownsource.decode('utf-8')},'fixture_builds':fixture_builds,'offline_metadata_validation':offline,'validator_sha256':digest(read(ROOT/'tools/tests/validate_native_game_diagnostic.py')),'sealed_report_sha256':positive['report_sha256'],'positive':positive,'protocol_negative_cases':62,'native_fixture':{'normal_contexts':10,'Step_return_contexts':step,'identity_refusals':6,'preallocation_exception_suspends':0,'post_suspend_exception_balanced_pairs':1,'both_children_exit_code':0},'retention':{'raw_artifacts':len(raws),'opaque_chunks':chunk_count,'reference_containers':len(containers),'physical_pin_paths':len(physical),'published_raw_witnesses':len(published),'raws':raws,'containers':containers,'published':published},'claims':{'full_E0035_acceptance':False,'graph_completion':False,'CPU_time_attribution':False,'production_speed_gain':False},'checker_development':{'prior_metadata_only_failure':'Checker initially required duplicate-free Includes; actual MSVC record is a 128-row multiset with100 unique paths. Final check compares exact Counter plus all bytes. No artifacts were modified.'},'native_jobs_invoked':0,'actual_file_mutations':False}\n    dest=E/'independent-final-readback.json';dest.write_text(json.dumps(out,indent=2,ensure_ascii=True)+'\\n',encoding='utf-8',newline='\\n');print(json.dumps({'status':'passed','file':str(dest),'bytes':dest.stat().st_size,'sha256':digest(read(dest)),'retention':{k:v for k,v in out['retention'].items()if not isinstance(v,dict)}}))\nif __name__=='__main__':main()\n"
+  },
+  "fixture_builds": [
+    {
+      "directory": "sampler-fixture",
+      "manifest_sha256": "8c12c3504ae22de30b974f171e07ab356a1a1a0d7474b634dad33fdc6e1b4f87",
+      "compiler_captures": 1,
+      "actual_compiler_inputs": 128,
+      "unique_compiler_inputs": 100,
+      "status": "exact bytes passed; superseded classifications preserved"
+    },
+    {
+      "directory": "final-sampler-fixture",
+      "manifest_sha256": "2927aa7b713a7567fd09e61e614dd72ff01e83dde71abcd98d93509b2de21043",
+      "compiler_captures": 1,
+      "actual_compiler_inputs": 128,
+      "unique_compiler_inputs": 100,
+      "status": "exact bytes passed; superseded classifications preserved"
+    },
+    {
+      "directory": "final-sampler-fixture-v2",
+      "manifest_sha256": "56ffad2017ac015b3147c16d909b87983e3d2399cefa0ec4454a138728e193e1",
+      "compiler_captures": 1,
+      "actual_compiler_inputs": 128,
+      "unique_compiler_inputs": 100,
+      "status": "exact bytes passed; superseded classifications preserved"
+    },
+    {
+      "directory": "final-sampler-fixture-v3",
+      "manifest_sha256": "d6845f281e81764365275da84212bc36f39b17047494a793c2f32cafe34ee4da",
+      "compiler_captures": 1,
+      "actual_compiler_inputs": 128,
+      "unique_compiler_inputs": 100,
+      "status": "exact bytes passed; superseded classifications preserved"
+    }
+  ],
+  "offline_metadata_validation": {
+    "GAME_observations": 347,
+    "GAME_unique_RVAs": 59,
+    "GAME_strong_current_source_line_queries": 58,
+    "non_GAME_source_queries": [
+      {
+        "symbol": "ObserverVmMain",
+        "file": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_engine_observer.c",
+        "line": 45,
+        "strong_current_source_line_claim": false
+      }
+    ],
+    "runtime_EIP_observations": 12,
+    "runtime_unique_RVAs": 11,
+    "GAME_GUID_Age": {
+      "guid_raw": "b9d7dfaaa1d0684390d21107b494851c",
+      "age": 1
+    },
+    "runtime_GUID_Age": {
+      "guid_raw": "a8d2b1760423361f668d8157db09a38a",
+      "age": 2
+    },
+    "actual_observations_exact": true,
+    "independent_CodeView_PDB_binary_identity": true,
+    "DbgHelp_rerun": false,
+    "target_process_opened": false,
+    "CPU_attribution_claim": false,
+    "inline_frames_expanded": false
+  },
+  "validator_sha256": "79b285af85fe149e91ab1e8210466637c4376e5bc57238c55b2ebb6475c18b0c",
+  "sealed_report_sha256": "8c284b8469cb67b721fc19ce10213832470cfa9ba57ccdbd125c1b668c5e2af6",
+  "positive": {
+    "schema": 1,
+    "status": "passed",
+    "diagnostic_only": true,
+    "full_E0035_acceptance": false,
+    "graph_completion_claim": false,
+    "performance_claim": false,
+    "owner": {
+      "pid": 11840,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\runtime\\WolfSP.exe",
+      "creation_time": 134407967129709842,
+      "creation_time100ns": 134407967129709842,
+      "creation_time_unit": "Windows FILETIME 100ns",
+      "image_sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e",
+      "machine": 332,
+      "python_bitness": 64,
+      "ownership": "Exact live subprocess.Popen handle creation identity at bind"
+    },
+    "bursts": 3,
+    "contexts": 15,
+    "successful_suspends": 15,
+    "successful_resumes": 15,
+    "max_pause_seconds": 0.0059148999862372875,
+    "resolved_GAME_sites": 347,
+    "bursts_with_GAME_sites": 3,
+    "actual_GAME_base": 456327168,
+    "thread_id": 15588,
+    "method": "Exact owner/control/EBP-chain records; independent PE+f CODE MAP predecessor resolution, not source-line or CPU percentage",
+    "report_sha256": "8c284b8469cb67b721fc19ce10213832470cfa9ba57ccdbd125c1b668c5e2af6",
+    "file_pins": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\report.json",
+        "sha256": "8c284b8469cb67b721fc19ce10213832470cfa9ba57ccdbd125c1b668c5e2af6"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\observer.map",
+        "sha256": "377979c28594376f7b511bb6662e666633089a623d3b76071a231e5e0e08b279"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\windows-x86\\bin\\WolfSP.exe",
+        "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\qagamex86.dll",
+        "sha256": "472ac3a71bdc44fac5ad53ec452584d525a13a5462b0425c7d768088b0b16860"
+      },
+      {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\clang_rt.asan_dynamic-i386.dll",
+        "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\runtime\\WolfSP.exe",
+        "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\runtime\\qagamex86.dll",
+        "sha256": "472ac3a71bdc44fac5ad53ec452584d525a13a5462b0425c7d768088b0b16860"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\runtime\\clang_rt.asan_dynamic-i386.dll",
+        "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-1.json",
+        "sha256": "42f091d1b9dd146d257b525016ce3f89300dcd95630fcc1d44ecbcc1e2184a9b"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-2.json",
+        "sha256": "17890aad847e90b9494d6ee9e33724c38c7c8e77bcaa96907738d86ed5c6bdc1"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-3.json",
+        "sha256": "faa00b1b4f190e1ddc1fe98695778589c930dc79b5c316a10897296d2facaaf0"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_graph_diagnostic.py",
+        "sha256": "090630ae3e4c56084573972651dd2c685b95315da8da46985e13260b6fca0b36"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\native_game_wow64_sampler.py",
+        "sha256": "9486eb6d11a323b923e54f92799bfea43acec8060f0dfd706ae1f1dd358a0c40"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_test.py",
+        "sha256": "adb2a729d6c2c8cc2e7e43307f5ee5ece3ac2848dfd119c848f8873d93911f55"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_probe.py",
+        "sha256": "7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_wow64_sampling_test.py",
+        "sha256": "b8e0ee7b18656dc9c0701e4e47ae7b7b12f245411d9de517da9c14c963aa9430"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\report.json",
+        "sha256": "20e6469cdaeb2da0819be70c330a1eb3696d0d71c5c4a2d0ec27f817575e5683"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\profile\\main\\rtcwconsole.log",
+        "sha256": "63aabd2aa06feb97ae296ab3f216ba5fb5b348b7c9c01461e8f4bf0bfaa63c39"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\profile\\main\\ngr_graph_diagnostic.cfg",
+        "sha256": "cc57c767298163c7635023ad8e2efa76851949916ecfc9348e47f67b5236e52c"
+      }
+    ],
+    "validator_sha256": "79b285af85fe149e91ab1e8210466637c4376e5bc57238c55b2ebb6475c18b0c"
+  },
+  "protocol_negative_cases": 62,
+  "native_fixture": {
+    "normal_contexts": 10,
+    "Step_return_contexts": 10,
+    "identity_refusals": 6,
+    "preallocation_exception_suspends": 0,
+    "post_suspend_exception_balanced_pairs": 1,
+    "both_children_exit_code": 0
+  },
+  "retention": {
+    "raw_artifacts": 94,
+    "opaque_chunks": 0,
+    "reference_containers": 6,
+    "physical_pin_paths": 101,
+    "published_raw_witnesses": 3,
+    "raws": {
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\report.json": {
+        "bytes": 152269,
+        "sha256": "20e6469cdaeb2da0819be70c330a1eb3696d0d71c5c4a2d0ec27f817575e5683"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\sampling-fixture-manifest.json": {
+        "bytes": 51010,
+        "sha256": "d6845f281e81764365275da84212bc36f39b17047494a793c2f32cafe34ee4da"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\sampling-fixture.obj": {
+        "bytes": 4017,
+        "sha256": "c5c7959282384bb5aab14831d43a35db8f81185d11300f601593127cf2404163"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\sampling-fixture.exe": {
+        "bytes": 9728,
+        "sha256": "33c24ad362ffeb4d85d2ddaec50dc3e1765ca6f01646ea8be7df83a5930ce6d0"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\sampling-fixture.map": {
+        "bytes": 23937,
+        "sha256": "c7ad8a04c9d89366592b11017ccd62a09d672d95c66e018b930e22443d9e77f8"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\dependencies\\wow64_sampling_fixture.c.json": {
+        "bytes": 13189,
+        "sha256": "f9b3da8b2d0af2125ac2f5b13bd21d8016fda1142bcf4720fe255161fa69bd2b"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\compile.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\compile.stdout.log": {
+        "bytes": 26,
+        "sha256": "22b6e07d934cd20d7b91e28b91906976e2a101bc1b58b230abe509921e4d5517"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\fixture.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\fixture.stdout.log": {
+        "bytes": 416,
+        "sha256": "627838e358f41d7e05ad1700e77de05772cda47933d7418aaf7a33ef005519ec"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\link.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\link.stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\x64.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\x64.stdout.log": {
+        "bytes": 9,
+        "sha256": "b50c53be65d744a1593213eab4c3dd89dcf8e16582da9112b25f1d82243452cb"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\wow64_sampling_fixture.c": {
+        "bytes": 2293,
+        "sha256": "a3b05974cff077e4c212ea82b876b819bd3235c4d540157e091570c64cbcbc20"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_wow64_sampling_test.py": {
+        "bytes": 16999,
+        "sha256": "b8e0ee7b18656dc9c0701e4e47ae7b7b12f245411d9de517da9c14c963aa9430"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\native_game_wow64_sampler.py": {
+        "bytes": 27727,
+        "sha256": "9486eb6d11a323b923e54f92799bfea43acec8060f0dfd706ae1f1dd358a0c40"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_graph_diagnostic.py": {
+        "bytes": 15131,
+        "sha256": "090630ae3e4c56084573972651dd2c685b95315da8da46985e13260b6fca0b36"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\validate_native_game_diagnostic.py": {
+        "bytes": 29191,
+        "sha256": "79b285af85fe149e91ab1e8210466637c4376e5bc57238c55b2ebb6475c18b0c"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_native_game_runtime.py": {
+        "bytes": 19169,
+        "sha256": "72b37f8720b0d9f782417b3f145d6d8610770c8194c9d236d97e340ff01372ca"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_test.py": {
+        "bytes": 15385,
+        "sha256": "adb2a729d6c2c8cc2e7e43307f5ee5ece3ac2848dfd119c848f8873d93911f55"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_probe.py": {
+        "bytes": 21587,
+        "sha256": "7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0034\\collect.py": {
+        "bytes": 16617,
+        "sha256": "753d2cc0bc3c8a973ce33451402d27314331430db552cf760a03d45f31731371"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\report.json": {
+        "bytes": 17040,
+        "sha256": "8c284b8469cb67b721fc19ce10213832470cfa9ba57ccdbd125c1b668c5e2af6"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-1.json": {
+        "bytes": 194662,
+        "sha256": "42f091d1b9dd146d257b525016ce3f89300dcd95630fcc1d44ecbcc1e2184a9b"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-2.json": {
+        "bytes": 193832,
+        "sha256": "17890aad847e90b9494d6ee9e33724c38c7c8e77bcaa96907738d86ed5c6bdc1"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-3.json": {
+        "bytes": 203093,
+        "sha256": "faa00b1b4f190e1ddc1fe98695778589c930dc79b5c316a10897296d2facaaf0"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\profile\\main\\rtcwconsole.log": {
+        "bytes": 43706,
+        "sha256": "63aabd2aa06feb97ae296ab3f216ba5fb5b348b7c9c01461e8f4bf0bfaa63c39"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\profile\\main\\ngr_graph_diagnostic.cfg": {
+        "bytes": 1487,
+        "sha256": "cc57c767298163c7635023ad8e2efa76851949916ecfc9348e47f67b5236e52c"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\report.json": {
+        "bytes": 3608,
+        "sha256": "cb67dbda4dc96648e0f459b522eb49c162fb1241667026ad31f93fba5de7a0a2"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\sampling-fixture-manifest.json": {
+        "bytes": 50929,
+        "sha256": "8c12c3504ae22de30b974f171e07ab356a1a1a0d7474b634dad33fdc6e1b4f87"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\sampling-fixture.obj": {
+        "bytes": 4005,
+        "sha256": "ac46dd282e5abcf88e8371ec7b32885d05e79a1a2fd69447a50257d15487f423"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\sampling-fixture.exe": {
+        "bytes": 9728,
+        "sha256": "57542a18c6550fa2c89387e007228e76c420dcc313af7ac1f00784ede6e7b418"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\sampling-fixture.map": {
+        "bytes": 23937,
+        "sha256": "59509068207ab840ae55c3bccddd0c7a513a43fe1f98da265f79c378bc93c6f8"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\compile.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\compile.stdout.log": {
+        "bytes": 26,
+        "sha256": "22b6e07d934cd20d7b91e28b91906976e2a101bc1b58b230abe509921e4d5517"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\link.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\link.stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\superseded-runner-source.py": {
+        "bytes": 14485,
+        "sha256": "679edd20d287e3deb3dc26621d815b7a55c4408570d1a18e07ce28872f5284f3"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\sampler-fixture\\dependencies\\wow64_sampling_fixture.c.json": {
+        "bytes": 13189,
+        "sha256": "f9b3da8b2d0af2125ac2f5b13bd21d8016fda1142bcf4720fe255161fa69bd2b"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\report.json": {
+        "bytes": 63993,
+        "sha256": "5deda1ec6ad3039b458b3a0e0a5c29c98c7e0bf3f09419ce4036c02938dce4e5"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\sampling-fixture-manifest.json": {
+        "bytes": 50983,
+        "sha256": "2927aa7b713a7567fd09e61e614dd72ff01e83dde71abcd98d93509b2de21043"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\sampling-fixture.obj": {
+        "bytes": 4013,
+        "sha256": "7bad3e83d5faf7a053464958b329aebf058855f1a6b8c4f3d718e50b4b8d4096"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\sampling-fixture.exe": {
+        "bytes": 9728,
+        "sha256": "aaddde9f9e1a04e211e19ed4bd1301ab972a3a822acca7eaeebf6a9984f92d82"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\sampling-fixture.map": {
+        "bytes": 23937,
+        "sha256": "36465a17d3af0866c585e7d841769cd78327b179fcd70a950f69eef989c5e519"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\compile.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\compile.stdout.log": {
+        "bytes": 26,
+        "sha256": "22b6e07d934cd20d7b91e28b91906976e2a101bc1b58b230abe509921e4d5517"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\fixture.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\fixture.stdout.log": {
+        "bytes": 413,
+        "sha256": "6fa3b169ce27e3473bbb240241f1345d4eb079c40300340f74018b1e667a0ae2"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\link.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\link.stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\x64.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\x64.stdout.log": {
+        "bytes": 9,
+        "sha256": "b50c53be65d744a1593213eab4c3dd89dcf8e16582da9112b25f1d82243452cb"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\superseded-runner-source.py": {
+        "bytes": 14585,
+        "sha256": "eac851d3c808f56cacb1b9a7e4adc6d976f8938be55f7b20228ac350dcdff2f0"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\superseded-sampler-source.py": {
+        "bytes": 25796,
+        "sha256": "e25b5b028200d54483b107ebf9ee3f3e940ffb0334be72eae316b547b7cc710a"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture\\dependencies\\wow64_sampling_fixture.c.json": {
+        "bytes": 13189,
+        "sha256": "f9b3da8b2d0af2125ac2f5b13bd21d8016fda1142bcf4720fe255161fa69bd2b"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\report.json": {
+        "bytes": 147212,
+        "sha256": "6d9d4734cc2e1162fa4d46bf867e25e81d9d1162b517d1d914cf83543aab56d7"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\sampling-fixture-manifest.json": {
+        "bytes": 51010,
+        "sha256": "56ffad2017ac015b3147c16d909b87983e3d2399cefa0ec4454a138728e193e1"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\sampling-fixture.obj": {
+        "bytes": 4017,
+        "sha256": "bbb6f76904281c9548ba564348c61c59a32ff4ce73f64d7ef66f574898eb1292"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\sampling-fixture.exe": {
+        "bytes": 9728,
+        "sha256": "6a85a904ec4a56f59fb7e5ed41cb57848eace5db1b5225c157372e8f34c9d289"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\sampling-fixture.map": {
+        "bytes": 23937,
+        "sha256": "ad393d44cd45bca485818c026328895bb6e2fef220a492c4846d19a6a281884d"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\compile.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\compile.stdout.log": {
+        "bytes": 26,
+        "sha256": "22b6e07d934cd20d7b91e28b91906976e2a101bc1b58b230abe509921e4d5517"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\fixture.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\fixture.stdout.log": {
+        "bytes": 416,
+        "sha256": "ecf25421511b3ff412b1299789a97b773414552d4582b760e30d2b434406d691"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\link.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\link.stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\x64.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\x64.stdout.log": {
+        "bytes": 9,
+        "sha256": "b50c53be65d744a1593213eab4c3dd89dcf8e16582da9112b25f1d82243452cb"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\superseded-runner-source.py": {
+        "bytes": 14670,
+        "sha256": "d6f742be45789ddd482b0272bed4fce5bab786605e8241e6bbd744dcdf6d1b55"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v2\\dependencies\\wow64_sampling_fixture.c.json": {
+        "bytes": 13189,
+        "sha256": "f9b3da8b2d0af2125ac2f5b13bd21d8016fda1142bcf4720fe255161fa69bd2b"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\module-enum-diagnostic\\inline-command-reconstruction.json": {
+        "bytes": 1811,
+        "sha256": "436af499d8d8a0363b1bc6c2d2f84eac821c0056c6816c9c2850492b32296afa"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\module-enum-diagnostic\\report.json": {
+        "bytes": 3236,
+        "sha256": "32f5a65dee6dd4018e174cc456e90833e9e53668e265c7d59743d6fbbb7a83e5"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\module-enum-diagnostic\\stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\module-enum-diagnostic\\stdout.log": {
+        "bytes": 409,
+        "sha256": "4024f8332e75c7fe8282e7c65db82f66a730179a7b02f97ac3d6eb1babf2fcfa"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\report.json": {
+        "bytes": 10890,
+        "sha256": "f13001c255e3bb752d742f82c4d94b1eca52e09638c02ee332164c2821136eab"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\pre-capture-abort.json": {
+        "bytes": 2872,
+        "sha256": "59eed54cab6f1d666f13fb82c0bc20de054c4fc5d03c4789622024e77cf6aed6"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\pre-abort-native_game_wow64_sampler.py": {
+        "bytes": 26547,
+        "sha256": "c85aa98ee2f7ed6803e6305c71dd7114d477b18641711d417892bda83d8c63fc"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\pre-abort-run_actor_engine_graph_diagnostic.py": {
+        "bytes": 14972,
+        "sha256": "8abfcc1c3530e7ca0b0b557b8ae7f2fa2f686d94d50d2fbd4d2d1b947b5a92f8"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\pre-abort-run_actor_engine_observer_probe.py": {
+        "bytes": 21587,
+        "sha256": "7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\pre-abort-run_actor_engine_observer_test.py": {
+        "bytes": 15385,
+        "sha256": "adb2a729d6c2c8cc2e7e43307f5ee5ece3ac2848dfd119c848f8873d93911f55"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\pre-abort-run_wow64_sampling_test.py": {
+        "bytes": 14670,
+        "sha256": "d6f742be45789ddd482b0272bed4fce5bab786605e8241e6bbd744dcdf6d1b55"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe\\profile\\main\\rtcwconsole.log": {
+        "bytes": 32485,
+        "sha256": "f96d5a4018cda80d0f14623e220ce46819f26195b44eca20b7312daab042f167"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\capture-protocol.json": {
+        "bytes": 16829,
+        "sha256": "9aef9845d3454a30b2a380d8b7464629b4f9195bc123525189f5a469771eb196"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0034\\resolve_pdb_offline.py": {
+        "bytes": 4760,
+        "sha256": "389ffc9da6dfbf7f8416c1212606d4c63c1b95d4ff17fc9974ca0d1575e452c0"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0034\\offline-pdb-sanity.json": {
+        "bytes": 3428,
+        "sha256": "a94ee42d0e1402e5cf8af925ca7f7d68b18a978efe46df562bcf6dba94526f8c"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0034\\resolve_captured_pdb.py": {
+        "bytes": 11049,
+        "sha256": "a441601bd119387d49c214d170dca495f83d3816d7a5cd9209ac4f71e28b1f87"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0034\\resolve_asan_runtime_pdb.py": {
+        "bytes": 6895,
+        "sha256": "152a49d600a05e42bf11a2acb0196d000dbb00c378e30d8b995052b754cf1223"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\actual-pdb-resolution.json": {
+        "bytes": 274160,
+        "sha256": "8be24856d05e32a1331b995998e60cc32d3b3cf997e80c00c5614feef1f62d96"
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\actual-asan-runtime-resolution.json": {
+        "bytes": 7713,
+        "sha256": "0b26c947c330403a91360475c14ce9fe268e30ca43cb1ee22b2ccc4850ef013a"
+      }
+    },
+    "containers": {
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\input-manifest.json": {
+        "sha256": "9c06316b3feea2764c31b51327f37ac038fd288c0678f16fc29e5fff8f797fc6",
+        "bytes": 5889
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\accepted-fixture-01.json": {
+        "sha256": "94efe302ff7dc4f651272a81e55700a4c1d0440a1b7a8bdd072e3a634ee58568",
+        "bytes": 50039
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\source-witnesses-01.json": {
+        "sha256": "e35ec2c27d33a40e534359475ee16d79c511cccf4bbf0838178e2dbb4f3143da",
+        "bytes": 72990
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\live-capture-01.json": {
+        "sha256": "b8cec9edc9961bc130be265cf59c2457f7a63c52bacdf4739b4a52b7a9ec5358",
+        "bytes": 69377
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\superseded-and-preflight-01.json": {
+        "sha256": "0020c85de8a6fe4cd4371bded53c9cf55fe69d048cea1ebfb3fc0cb31a96a055",
+        "bytes": 223017
+      },
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0034\\protocol-and-offline-01.json": {
+        "sha256": "c75c3671d7080c34b302508779a7a3ac77adb6293cebdb239973c730be02edeb",
+        "bytes": 40179
+      }
+    },
+    "published": {
+      "docs/optimization/native-game-runtime/evidence/iteration-0033/input-manifest.json": {
+        "commit": "73610916329bc2f6bd6a74c88006e552d4b25911",
+        "sha256": "3b6e3dd2a7e350b0b3cf74693b80b1c67ee3463b1f7b3ad7941ad0ea6e1182d0",
+        "bytes": 10986
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0033/new-manifests-01.json": {
+        "commit": "73610916329bc2f6bd6a74c88006e552d4b25911",
+        "sha256": "c803863908d3572908d279c949b125c0a3cfb2400c401152584d493548962efa",
+        "bytes": 43195
+      },
+      "docs/optimization/native-game-runtime/evidence/iteration-0033/new-link-maps-01.json": {
+        "commit": "73610916329bc2f6bd6a74c88006e552d4b25911",
+        "sha256": "e2f292cd5a90f957454df3d76e9b0accd058b7fda20184b53692e25c26904a86",
+        "bytes": 1069317
+      }
+    }
+  },
+  "claims": {
+    "full_E0035_acceptance": false,
+    "graph_completion": false,
+    "CPU_time_attribution": false,
+    "production_speed_gain": false
+  },
+  "checker_development": {
+    "prior_metadata_only_failure": "Checker initially required duplicate-free Includes; actual MSVC record is a 128-row multiset with100 unique paths. Final check compares exact Counter plus all bytes. No artifacts were modified."
+  },
+  "native_jobs_invoked": 0,
+  "actual_file_mutations": false
+}

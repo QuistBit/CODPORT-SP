@@ -1,0 +1,22 @@
+    CHECK(GscTreeModelCurrent(model,&seal,NULL,s,q,current,ctx,now,frame,1));
+    if(q->method==GSC_ENTITY_NORMAL_START){
+        CHECK(!starts&&index==2&&q->tree_index==(unsigned)(backend+1));
+        accessKey.key=seal.key;accessKey.topology=seal.topology;accessKey.revision=seal.revision;
+        accessKey.definition=q->definition_identity;accessKey.runtime=q->runtime_identity;
+        accessKey.program=q->program_identity;accessKey.catalog=q->catalog_identity;accessKey.index=q->tree_index;
+        receiver=q->entity;
+        a.clip=q->clip;a.root=q->root;
+        memcpy(a.origin,q->origin_bits,12);memcpy(a.angles,q->angles_bits,12);
+        memcpy(a.current,entity->r.currentOrigin,12);memcpy(a.facing,entity->r.currentAngles,12);
+        CHECK(issue(&accessKey,&catalog,now,&gameRecord,&a,q->notify)&&gameRecord.present);
+        ++starts;
+    }else{
+        CHECK(q->method==GSC_ENTITY_NORMAL_STOP&&starts==1&&!stops);
+        CHECK(q->runtime_identity==accessKey.runtime&&q->program_identity==accessKey.program);
+        CHECK(!memcmp(&q->entity,&receiver,sizeof(receiver)));
+        CHECK(issue(&accessKey,&catalog,now,&gameRecord,NULL,NULL));
+        ++stops;
+    }
+    CHECK(GscTreeModelCurrent(model,&seal,NULL,s,q,current,ctx,now,frame,0));
+    return 1;
+}

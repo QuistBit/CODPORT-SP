@@ -23,6 +23,7 @@ typedef struct {
     char path[CEFX_PATH]; int mode,state; /* 1 loading, 2 ready, -1 failed */
     uint64_t scriptTicket;
     ceDefinition *def;
+    struct ceScriptSound_s *sound;
     qhandle_t shaders[CEFX_PRIMS][CEFX_MEDIA];
     qhandle_t models[CEFX_PRIMS][CEFX_MEDIA];
     int child[CEFX_PRIMS][CEFX_MEDIA], emitted[CEFX_PRIMS][CEFX_MEDIA];
@@ -42,7 +43,7 @@ typedef struct {
     float rotation,rotationDelta,emitDistance;
     int script;
     uint64_t scriptCacheGeneration,scriptSceneGeneration,scriptSerial;
-    int worldOwner;uint64_t worldEpoch;uint32_t worldGeneration;
+    int worldOwner,scheduled;uint64_t worldEpoch;uint32_t worldGeneration;
     vec3_t worldLocal,worldBasis[3];
 } ceLive;
 /* Nonzero only during the no-callback mode7 primitive commit. */
@@ -56,6 +57,7 @@ static struct {
     ceCached cache[CE_CACHE]; ceLive live[CE_LIVE];
     int cacheCount,prepared,tableOK,present[CE_MATERIALS],effect[CE_MATERIALS];
     int budget,budgetTime,allocCursor,clockValid,clock,warnedRenderer;
+    int held,holdTime,holdAge,holdNoise;
     unsigned int random,dropped,spawned,collided,played;
     char paths[CE_MATERIALS][CEFX_PATH];
 } ceState;
@@ -77,6 +79,7 @@ void CG_Cod1RocketReset(void);
  * can reset the module/cache while a script registrar owns unpublished data. */
 static uint64_t ceScriptCacheGeneration=1,ceScriptSceneGeneration=1;
 static uint64_t ceScriptTicket,ceScriptSerial;
+static uint32_t ceScriptSoundRandom=1;
 static void ceScriptAdvance(uint64_t *value) { if(!++*value)++*value; }
 static int ceScriptLiveCurrent(const ceLive *l,uint64_t cache,uint64_t scene,uint64_t serial) {
     return !serial || (l->used && l->script && l->scriptSerial==serial &&
@@ -116,6 +119,7 @@ void CG_Cod1EfxClear(void) {
     ceScriptAdvance(&ceScriptSceneGeneration);
     memset(ceState.live,0,sizeof(ceState.live));
     ceMuzzle.count=0;ceMuzzle.view.valid=0;
+    ceState.held=0;
     ceState.clockValid=0;ceState.budget=CE_BUDGET;ceState.budgetTime=INT_MIN;ceState.allocCursor=0;
 }
 void CG_Cod1EfxShutdown(void) {
@@ -123,7 +127,11 @@ void CG_Cod1EfxShutdown(void) {
     ceScriptAdvance(&ceScriptCacheGeneration);
     ceScriptAdvance(&ceScriptSceneGeneration);
     CG_Cod1ImpactReset();CG_Cod1RocketReset();
-    for(i=0;i<ceState.cacheCount;++i) free(ceState.cache[i].def);
+    for(i=0;i<ceState.cacheCount;++i) {
+        free(ceState.cache[i].sound);
+        free(ceState.cache[i].def);
+    }
+    ceScriptSoundRandom=1;
     memset(&ceState,0,sizeof(ceState));memset(&ceMuzzle,0,sizeof(ceMuzzle));
 }
 void CG_Cod1EfxReset(void) {
@@ -169,11 +177,13 @@ static int ceRegisterMode(const char *name,int depth,int mode) {
         }
         for(j=0;j<p->playCount;++j) { c->child[i][j]=ceRegisterMode(p->play[j],depth+1,mode);if(!c->child[i][j])ok=0; }
         for(j=0;j<p->emitCount;++j) { c->emitted[i][j]=ceRegisterMode(p->emit[j],depth+1,mode);if(!c->emitted[i][j])ok=0; }
-        if(mode==4) {
+        if(mode==2 || mode==4) {
             for(j=0;j<p->modelCount;++j) {
                 c->models[i][j]=trap_R_RegisterModel(p->models[j]);
                 if(!c->models[i][j]) { ok=0;CG_Printf("CoD1 NATIVE_EFX_R1: missing model %s in %s\n",p->models[j],path); }
             }
+        }
+        if(mode==4) {
             for(j=0;j<p->impactCount;++j) {
                 c->impactFx[i][j]=ceRegisterMode(p->impact[j],depth+1,mode);
                 if(!c->impactFx[i][j])ok=0;
@@ -243,29 +253,79 @@ static void ceCheckClock(void) {
     ceState.clock=cg.time;ceState.clockValid=1;
     if(ceState.budgetTime!=cg.time) { ceState.budget=CE_BUDGET;ceState.budgetTime=cg.time; }
 }
-static ceLive *ceAlloc(void) {
+#define CE_RANGE_PAGE 32
+typedef struct {
+    ceLive *rows;
+    int count,capacity;
+    /* Script samples own their budget and serial. The scheduler alone
+     * needs pages. View attachments keep their existing shot accounting. */
+    ceLive **pages;
+    int failed,cursor,budget,work;
+    double now;
+    uint64_t serial;
+    struct ceRangeTrace_s *trace;
+    unsigned *draw;
+} ceRangeBatch;
+static int ceRangeTrace(ceRangeBatch *q,trace_t *hit,const vec3_t start,const vec3_t end);
+static void ceRangeProject(ceRangeBatch *q,const ceLive *copy,const trace_t *trace,int life);
+static ceLive *ceFrameSlot(ceRangeBatch *q,int i) {
+    return q?q->pages[i/CE_RANGE_PAGE]+i%CE_RANGE_PAGE:ceState.live+i;
+}
+static int ceRangeCharge(ceRangeBatch *q,int cost) {
+    if(q->failed || q->work<cost) { q->failed=1;return 0; }
+    q->work-=cost;
+    return 1;
+}
+static ceLive *ceAlloc(ceRangeBatch *q) {
+    int *cursor=q?&q->cursor:&ceState.allocCursor;
+    int *budget=q?&q->budget:&ceState.budget;
     int i,index;
-    if(ceState.budget<=0) { ++ceState.dropped;return NULL; }
-    --ceState.budget;
+    if(*budget<=0)goto full;
+    --*budget;
     for(i=0;i<CE_LIVE;++i) {
-        index=(ceState.allocCursor+i)%CE_LIVE;
-        if(!ceState.live[index].used) {
-            ceLive *l=&ceState.live[index];memset(l,0,sizeof(*l));l->used=1;
-            ceState.allocCursor=(index+1)%CE_LIVE;++ceState.spawned;return l;
+        index=(*cursor+i)%CE_LIVE;
+        /* Grow private storage in cursor order. Pages keep an emitting
+         * parent stable across child allocation, without reallocating it. */
+        if((q && index==q->count) || !ceFrameSlot(q,index)->used) {
+            ceLive *l;
+            if(q) {
+                if(!ceRangeCharge(q,i))return NULL;
+                if(index==q->count) {
+                    if(!(index%CE_RANGE_PAGE)) {
+                        ceLive *page=(ceLive *)malloc(CE_RANGE_PAGE*sizeof(*page));
+                        if(!page)goto full;
+                        q->pages[index/CE_RANGE_PAGE]=page;
+                    }
+                    ++q->count;
+                }
+            } else ++ceState.spawned;
+            l=ceFrameSlot(q,index);memset(l,0,sizeof(*l));l->used=1;
+            *cursor=(index+1)%CE_LIVE;return l;
         }
     }
-    ++ceState.dropped;return NULL;
+full:
+    if(q)q->failed=1;else ++ceState.dropped;
+    return NULL;
 }
 static float ceEmitterStep(const cePrimitive *p) {
     /* Provisional distance interpretation, not particles/second. */
-    return fmaxf(0.25f,fabsf(ceSample(p->density)+(2*ceUnit()-1)*ceSample(p->variance)));
+    /* Keep the port's /Ob1 draw order. These reads share one stream,
+     * so inlining must not change the selected density or variance. */
+    float unit=ceUnit();
+    float density=ceSample(p->density);
+    float variance=ceSample(p->variance);
+    return fmaxf(0.25f,fabsf(density+(2*unit-1)*variance));
 }
 static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth);
-static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],double at,int depth,
-    const ceViewAttachment *attach) {
+static void ceSpawnInto(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth,ceRangeBatch *range);
+static void ceMakeInto(int id,int primId,const vec3_t origin,const vec3_t basis[3],double at,int depth,
+    const ceViewAttachment *attach,ceRangeBatch *range) {
     ceCached *c=&ceState.cache[id-1];const cePrimitive *p=&c->def->prim[primId];
     ceLive *l;vec3_t axis[3],offset,raw,pos,shape;float a,b,r,h,life,linked;int i,j;
-    float cull=fabsf(ceSample(p->cull));
+    ceRangeBatch *q=range && range->pages?range:NULL;
+    float cull;
+    if(q && !ceRangeCharge(q,1))return;
+    cull=fabsf(ceSample(p->cull));
     if(cull>0 && DistanceSquared(origin,cg.refdef.vieworg)>cull*cull) return;
     memcpy(axis,basis,sizeof(axis));
     /* Relative primitives integrate in attachment-local coordinates. The tag
@@ -288,8 +348,9 @@ static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],d
         if(p->spawn&CE_AXIS) ceBasis(shape,axis);
     }
     if(p->type==CE_RUNNER) {
-        if(ceState.budget<=0) { ++ceState.dropped;return; }
-        --ceState.budget;
+        int *budget=q?&q->budget:&ceState.budget;
+        if(*budget<=0) { if(q)q->failed=1;else ++ceState.dropped;return; }
+        --*budget;
         j=(int)(ceRandom()%(unsigned)p->playCount);
         if((p->spawn&CE_RAND_FWD) && (c->mode==4 || c->mode==6)) {
             vec3_t rotated[3];float a=ceUnit()*6.28318530718f,co=cosf(a),si=sinf(a);int k;
@@ -298,13 +359,24 @@ static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],d
                 rotated[1][k]=co*axis[1][k]+si*axis[2][k];
                 rotated[2][k]=-si*axis[1][k]+co*axis[2][k];
             }
-            ceSpawn(c->child[primId][j],pos,rotated,at,depth+1);
-        } else ceSpawn(c->child[primId][j],pos,axis,at,depth+1);
+            ceSpawnInto(c->child[primId][j],pos,rotated,at,depth+1,q);
+        } else ceSpawnInto(c->child[primId][j],pos,axis,at,depth+1,q);
         return;
     }
     life=ceSample(p->life);
-    if(at+(double)life<=(double)cg.time) return;
-    l=ceAlloc();if(!l)return;
+    if(at+(double)life<=(q?q->now:(double)cg.time))return;
+    if(range && !q) {
+        int *budget=c->mode==6?&range->budget:&ceState.budget;
+        if(range->count>=range->capacity || *budget<=0) {
+            if(c->mode==6)range->failed=1;
+            return;
+        }
+        --*budget;
+        l=range->rows+range->count++;
+        l->used=1;
+    } else {
+        l=ceAlloc(q);if(!l)return;
+    }
     l->type=p->type;l->defId=id;l->primId=primId;l->flags=p->flags;l->depth=depth;
     l->start=at;l->end=at+life;l->last=at;l->emitTick=at;
     l->muzzle=attach!=NULL;l->relative=attach && (p->flags&CE_RELATIVE);
@@ -312,7 +384,8 @@ static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],d
     l->script=c->mode==6||c->mode==7;
     if(c->mode==7&&ceWorldSpawning.owner&&(p->flags&CE_RELATIVE)){l->worldOwner=ceWorldSpawning.owner;l->worldEpoch=ceWorldSpawning.epoch;l->worldGeneration=ceWorldSpawning.generation;VectorCopy(pos,l->worldLocal);}
     if(l->script) {
-        ceScriptAdvance(&ceScriptSerial);l->scriptSerial=ceScriptSerial;
+        uint64_t *serial=range && c->mode==6?&range->serial:&ceScriptSerial;
+        ceScriptAdvance(serial);l->scriptSerial=*serial;
         l->scriptCacheGeneration=ceScriptCacheGeneration;
         l->scriptSceneGeneration=ceScriptSceneGeneration;
     }
@@ -335,12 +408,14 @@ static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],d
     l->rgbLinear=p->rgb.linear;l->alphaLinear=p->alpha.linear;l->sizeLinear=p->size.linear;l->size2Linear=p->size2.linear;
     l->rotation=ceSample(p->rotation);l->rotationDelta=ceSample(p->rotationDelta);l->nonUniform=p->nonUniform;
     if(p->shaderCount) l->shader=c->shaders[primId][ceRandom()%(unsigned)p->shaderCount];
-    if((l->rocket || l->script) && p->modelCount) {
+    /* ENGINE 48A5F2..48A62B stores equal bounce endpoints directly. */
+    if(c->mode==6 && ceScriptParticleBounce(p))l->bounce=p->bounce.a;
+    if((l->impact || l->script) && p->modelCount) {
         l->model=c->models[primId][ceRandom()%(unsigned)p->modelCount];
         if(p->impactCount)l->impactFx=c->impactFx[primId][ceRandom()%(unsigned)p->impactCount];
         ceSampleVector(p->angle,l->angles);ceSampleVector(p->angleDelta,l->spin);l->bounce=ceSample(p->bounce);
     }
-    if(l->rocket && p->deathCount)
+    if((l->rocket || c->mode==6) && p->deathCount)
         l->deathFx=c->deathFx[primId][ceRandom()%(unsigned)p->deathCount];
     if(p->type==CE_EMITTER && !l->model) l->emitDistance=ceEmitterStep(p);
     if(p->type==CE_LINE) {
@@ -355,26 +430,64 @@ static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],d
         l->length0=ceSample(p->length.start[0]);l->length1=ceSample(p->length.end[0]);l->lengthLinear=p->length.linear;
     }
 }
-static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth) {
+static void ceMake(int id,int primId,const vec3_t origin,const vec3_t basis[3],double at,int depth,
+                   const ceViewAttachment *attach) {
+    ceMakeInto(id,primId,origin,basis,at,depth,attach,NULL);
+}
+static void ceSpawnAttached(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth,
+                            const ceViewAttachment *attach,ceRangeBatch *range) {
     ceCached *c;int i,j,count;float delay;
-    if(id<=0||id>ceState.cacheCount||depth>CE_DEPTH) { ++ceState.dropped;return; }
+    if(id<=0||id>ceState.cacheCount||depth>CE_DEPTH) {
+        if(range && range->pages)range->failed=1;else ++ceState.dropped;
+        return;
+    }
     c=&ceState.cache[id-1];if(c->state!=2) return;
     for(i=0;i<c->def->count;++i) {
         const cePrimitive *p=&c->def->prim[i];
+        /* A script root's terminal audio cue commits outside this
+         * callback-free visual loop. It has no count or delay draws. */
+        if(c->mode==6 && p->type==CE_SOUND)continue;
         count=(int)floorf(ceSample(p->count)+0.5f);
         for(j=0;j<count;++j) {
             if(p->spawn&CE_EVEN) delay=fminf(p->delay.a,p->delay.b)+fabsf(p->delay.b-p->delay.a)*j/count;
             else delay=ceSample(p->delay);
-            ceMake(id,i,origin,basis,at+delay,depth,NULL);
+            ceMakeInto(id,i,origin,basis,at+delay,depth,attach,range);
+            if(range && range->failed)return;
         }
     }
+}
+static void ceSpawnInto(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth,ceRangeBatch *range) {
+    ceSpawnAttached(id,origin,basis,at,depth,NULL,range);
+}
+static void ceSpawn(int id,const vec3_t origin,const vec3_t basis[3],double at,int depth) {
+    ceSpawnInto(id,origin,basis,at,depth,NULL);
 }
 static void cePosition(const ceLive *l,double at,vec3_t out) {
     double t=(at-l->start)*0.001;int i;
     for(i=0;i<3;++i) out[i]=(float)(l->base[i]+l->vel[i]*t+0.5*l->acc[i]*t*t);
 }
+/* ENGINE 482F88 has integrated velocity before the trace. On contact
+ * 483238 applies the additional fractional acceleration, then 483282
+ * reflects and scales the result. The signed upward speed test at
+ * 4832F0 is specific to Particle. Advance along the original segment
+ * only up to the hit (48333F), with no second trace in this update. */
+static void ceParticleContact(ceLive *l,double at,const trace_t *hit,vec3_t end) {
+    const float *normal=hit->plane.normal;
+    float dt=(float)((at-l->last)*0.001),fraction=hit->fraction;
+    float dot;
+    int i;
+    for(i=0;i<3;i++) {
+        l->vel[i]+=l->acc[i]*(dt*fraction);
+        end[i]=l->pos[i]+(end[i]-l->pos[i])*fraction;
+    }
+    dot=DotProduct(l->vel,normal);
+    for(i=0;i<3;i++)l->vel[i]=(l->vel[i]-2.0f*dot*normal[i])*l->bounce;
+    if(normal[2]>0 && l->vel[2]<4.0f) {
+        VectorClear(l->vel);VectorClear(l->acc);l->flags&=~CE_PHYSICS;
+    }
+}
 /* Swept cosmetic collisions only. No damage, grenade entities or pmove data. */
-static int ceMove(ceLive *l,double at) {
+static int ceMoveScheduled(ceLive *l,double at,const ceViewAttachment *view,ceRangeBatch *q) {
     vec3_t end;trace_t trace;int i;
     uint64_t cache=l->script?l->scriptCacheGeneration:0;
     uint64_t scene=l->script?l->scriptSceneGeneration:0;
@@ -394,13 +507,13 @@ static int ceMove(ceLive *l,double at) {
     if(l->type==CE_LINE) {
         if(l->relative) {
             vec3_t world;
-            if(!ceMuzzle.view.valid || ceMuzzle.view.generation!=l->attachment) {
+            if(!view->valid || view->generation!=l->attachment) {
                 l->used=0;return 0;
             }
-            ceTransform(l->base,ceMuzzle.view.tag.axis,world);
-            VectorAdd(ceMuzzle.view.tag.origin,world,l->pos);
-            ceTransform(l->lineEndBase,ceMuzzle.view.tag.axis,world);
-            VectorAdd(ceMuzzle.view.tag.origin,world,l->lineEnd);
+            ceTransform(l->base,view->tag.axis,world);
+            VectorAdd(view->tag.origin,world,l->pos);
+            ceTransform(l->lineEndBase,view->tag.axis,world);
+            VectorAdd(view->tag.origin,world,l->lineEnd);
         } else {
             VectorCopy(l->base,l->pos);VectorCopy(l->lineEndBase,l->lineEnd);
         }
@@ -417,16 +530,18 @@ static int ceMove(ceLive *l,double at) {
     else cePosition(l,at,end);
     if(l->relative) {
         vec3_t world;
-        if(!ceMuzzle.view.valid || ceMuzzle.view.generation!=l->attachment) { l->used=0;return 0; }
-        ceTransform(end,ceMuzzle.view.tag.axis,world);VectorAdd(ceMuzzle.view.tag.origin,world,end);
+        if(!view->valid || view->generation!=l->attachment) { l->used=0;return 0; }
+        ceTransform(end,view->tag.axis,world);VectorAdd(view->tag.origin,world,end);
     }
     if((l->flags&CE_PHYSICS) && at>l->last) {
         if(l->script) {
             vec3_t start;VectorCopy(l->pos,start);
-            CG_Trace(&trace,start,NULL,NULL,end,ENTITYNUM_NONE,MASK_SOLID);
+            if(q) {
+                if(!ceRangeTrace(q,&trace,start,end))return 0;
+            } else CG_Trace(&trace,start,NULL,NULL,end,ENTITYNUM_NONE,MASK_SOLID);
         } else CG_Trace(&trace,l->pos,NULL,NULL,end,ENTITYNUM_NONE,MASK_SOLID);
         if(!ceScriptLiveCurrent(l,cache,scene,serial))return 0;
-        if((l->rocket || l->script) && l->model) {
+        if((l->impact || l->script) && l->model) {
             if(trace.startsolid||trace.allsolid) {
                 /* Model debris born on an impact plane may initially overlap it.
                  * Do not manufacture a second impact at an undefined normal. */
@@ -435,8 +550,10 @@ static int ceMove(ceLive *l,double at) {
             if(trace.fraction<1.0f) {
                 const cePrimitive *p=&ceState.cache[l->defId-1].def->prim[l->primId];
                 vec3_t hitBasis[3];float dot;int k;
-                ++ceState.collided;ceBasis(trace.plane.normal,hitBasis);
-                if((l->flags&CE_IMPACTFX) && l->impactFx)ceSpawn(l->impactFx,trace.endpos,hitBasis,at,l->depth+1);
+                if(!q)++ceState.collided;
+                ceBasis(trace.plane.normal,hitBasis);
+                if((l->flags&CE_IMPACTFX) && l->impactFx)
+                    ceSpawnInto(l->impactFx,trace.endpos,hitBasis,at,l->depth+1,q);
                 if(l->flags&CE_IMPACT_KILLS) { l->used=0;return 0; }
                 dot=DotProduct(l->vel,trace.plane.normal);
                 for(k=0;k<3;k++)l->vel[k]=(l->vel[k]-2.0f*dot*trace.plane.normal[k])*l->bounce;
@@ -446,8 +563,16 @@ static int ceMove(ceLive *l,double at) {
                 }
                 l->last=at;return 1;
             }
+        } else if(l->script && l->type==CE_PARTICLE && l->flags==(CE_ALPHA|CE_PHYSICS) &&
+                  l->bounce>0) {
+            /* Starting inside a solid gives no contact normal. The
+             * attempted movement and the rotation both still complete. */
+            if(!trace.startsolid && !trace.allsolid && trace.fraction<1.0f) {
+                if(!q)++ceState.collided;
+                ceParticleContact(l,at,&trace,end);
+            }
         } else if(trace.startsolid||trace.allsolid||trace.fraction<1.0f) {
-            l->used=0;++ceState.collided;return 0;
+            l->used=0;if(!q)++ceState.collided;return 0;
         }
     }
     /* CoDSP 0x483a20: frame delta in ms, x0.01 rotation and x0.00065
@@ -455,45 +580,53 @@ static int ceMove(ceLive *l,double at) {
      * integrate spin twice. The old non-muzzle path deliberately stays intact. */
     if((l->muzzle||l->impact||l->script) && (l->type==CE_PARTICLE||l->type==CE_ORIENTED) && at>l->last)
         ceMuzzleRotate(&l->rotation,&l->rotationDelta,(float)(at-l->last));
-    if((l->rocket || l->script) && l->model && at>l->last) {
+    if((l->impact || l->script) && l->model && at>l->last) {
         float ms=(float)(at-l->last);for(i=0;i<3;i++)l->angles[i]+=ms*.01f*l->spin[i];
     }
     VectorCopy(end,l->pos);l->last=at;return 1;
 }
-static void ceExpire(ceLive *l) {
+static int ceMoveInView(ceLive *l,double at,const ceViewAttachment *view) {
+    return ceMoveScheduled(l,at,view,NULL);
+}
+static int ceMove(ceLive *l,double at) { return ceMoveInView(l,at,&ceMuzzle.view); }
+static void ceExpire(ceLive *l,ceRangeBatch *q) {
     if((l->flags&CE_DEATHFX) && l->deathFx) {
         int child=l->deathFx,depth=l->depth+1,previous=ceImpactNoMarks;
         vec3_t pos,basis[3];double when=l->end;
-        /* The supported snow particle is nonphysical. Evaluate its natural
+        /* The supported particle is nonphysical. Evaluate its natural
          * end position at the exact death timestamp, then launch deathFx. */
-        if(l->last<when && !ceMove(l,when)) { l->used=0;return; }
+        if(l->last<when && !ceMoveScheduled(l,when,&ceMuzzle.view,q)) { l->used=0;return; }
         VectorCopy(l->pos,pos);memcpy(basis,l->axis,sizeof(basis));
         l->used=0;
         if(l->impact)ceImpactNoMarks=l->noMarks;
-        ceSpawn(child,pos,basis,when,depth);
+        ceSpawnInto(child,pos,basis,when,depth,q);
         ceImpactNoMarks=previous;
         return;
     }
     l->used=0;
 }
-static void ceDecal(ceLive *l) {
+static void ceDecalScheduled(ceLive *l,ceRangeBatch *q) {
     vec3_t a,b;trace_t trace;
     if(l->script) {
         ceLive copy=*l;
         int life;
         if(!ceScriptLiveCurrent(l,copy.scriptCacheGeneration,copy.scriptSceneGeneration,copy.scriptSerial))return;
         VectorMA(copy.base,8,copy.axis[0],a);VectorMA(copy.base,-32,copy.axis[0],b);
-        CG_Trace(&trace,a,NULL,NULL,b,ENTITYNUM_NONE,MASK_SOLID);
+        if(q) {
+            if(!ceRangeTrace(q,&trace,a,b))return;
+        } else CG_Trace(&trace,a,NULL,NULL,b,ENTITYNUM_NONE,MASK_SOLID);
         if(!ceScriptLiveCurrent(l,copy.scriptCacheGeneration,copy.scriptSceneGeneration,copy.scriptSerial))return;
-        life=(int)(copy.end-(double)cg.time);
+        life=(int)(copy.end-(q?q->now:(double)cg.time));
         /* Retire before the external mark submission; a callback can reuse
          * this slot, and the old owner must not clear its replacement. */
         l->used=0;
         if(!trace.startsolid&&!trace.allsolid&&trace.fraction<1 &&
-           !(trace.surfaceFlags&(SURF_SKY|SURF_NOIMPACT|SURF_NOMARKS)) && copy.size0>0 && life>0)
-            CG_ImpactMark(copy.shader,trace.endpos,trace.plane.normal,copy.rotation,
+           !(trace.surfaceFlags&(SURF_SKY|SURF_NOIMPACT|SURF_NOMARKS)) && copy.size0>0 && life>0) {
+            if(q)ceRangeProject(q,&copy,&trace,life);
+            else CG_Cod1ScriptImpactMark(copy.shader,trace.endpos,trace.plane.normal,copy.rotation,
                 ceClamp(copy.rgb0[0],0,1),ceClamp(copy.rgb0[1],0,1),ceClamp(copy.rgb0[2],0,1),
                 ceClamp(copy.alpha0,0,1),qtrue,ceClamp(copy.size0,0,8192),qfalse,life);
+        }
         return;
     }
     if(l->impact) {
@@ -516,41 +649,52 @@ static void ceDecal(ceLive *l) {
     }
     l->used=0;
 }
-static void ceTickEmitter(ceLive *l,double now) {
+static void ceTickEmitter(ceLive *l,double now,ceRangeBatch *q) {
     const cePrimitive *p=&ceState.cache[l->defId-1].def->prim[l->primId];
     int ticks=0,j;double end=fmin(now,l->end);
     /* Fixed temporal sampling plus distance threshold. Catch-up is bounded;
      * old effects aren't replayed indefinitely after a pause/time jump. */
     while(l->emitTick+8<=end && ticks++<128) {
         double t=l->emitTick+8;vec3_t delta;
-        if(!ceMove(l,t))return;
+        if(q && !ceRangeCharge(q,1))return;
+        if(!ceMoveScheduled(l,t,&ceMuzzle.view,q))return;
         l->emitTick=t;VectorSubtract(l->pos,l->emitOrigin,delta);
         if(VectorLengthSquared(delta)>=l->emitDistance*l->emitDistance) {
             j=(int)(ceRandom()%(unsigned)p->emitCount);
             {
                 int previous=ceImpactNoMarks;
                 if(l->impact)ceImpactNoMarks=l->noMarks;
-                ceSpawn(ceState.cache[l->defId-1].emitted[l->primId][j],l->pos,l->axis,t,l->depth+1);
+                ceSpawnInto(ceState.cache[l->defId-1].emitted[l->primId][j],l->pos,l->axis,t,l->depth+1,q);
+                if(q && q->failed) { ceImpactNoMarks=previous;return; }
                 ceImpactNoMarks=previous;
             }
             VectorCopy(l->pos,l->emitOrigin);l->emitDistance=ceEmitterStep(p);
         }
     }
-    if(ticks>=128) { l->used=0;++ceState.dropped; }
+    if(ticks>=128) { l->used=0;if(q)q->failed=1;else ++ceState.dropped; }
     if(now>=l->end) l->used=0;
 }
 /* RGB/size/length random flags multiply the start blend weight. The
  * arithmetic is checked against CoDSP instructions; RNG order remains ours. */
-static float ceCurveBias(const ceLive *l,const ceCurve *curve,float t,unsigned salt) {
+static float ceCurveBias(const ceLive *l,const ceCurve *curve,float t,unsigned salt,unsigned clock) {
     /* R200 explicit PORT interpolation policy, not a recovered CoDSP formula.
      * The original fire_emitter1 size supplies end=133 and no parm/start.
      * Preserve sampled endpoint values and use a bounded smooth transition.
      * Parser admission limits this to mode6 Particle.size without mixed flags. */
     if(l->script&&curve->nonlinear){t=ceClamp(t,0.0f,1.0f);return t*t*(3.0f-2.0f*t);}
     return ceMuzzleCurveBias(curve->linear,curve->random,t,
-        ceMuzzleRandomUnit(l->noise,(unsigned)cg.time,salt));
+        ceMuzzleRandomUnit(l->noise,clock,salt));
 }
-static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,const vec3_t up,const byte color[4]) {
+/* The two isolated range samplers already supply the local age to
+ * ceDrawInView. Keep start delays in that domain for RT_POLY stages.
+ * Do not change the live particle, trajectory or attachment clock. */
+static float ceQuadShaderStart(const ceLive *l,unsigned clock) {
+    double start=l->start;
+    if ((cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK) && clock!=(unsigned)cg.time)
+        start+=(double)clock-cg.time;
+    return (float)(start*0.001);
+}
+static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,const vec3_t up,const byte color[4],unsigned clock) {
     if(l->script && !ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))return;
     if(l->muzzle) {
         refEntity_t e;memset(&e,0,sizeof(e));e.reType=RT_POLY;e.customShader=l->shader;
@@ -559,7 +703,7 @@ static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,c
         VectorScale(cg.refdef.viewaxis[0],-1,e.axis[0]);
         e.radius=VectorLength(left)+VectorLength(up);memcpy(e.shaderRGBA,color,4);
         e.renderfx=RF_FIRST_PERSON|((l->relative || (l->flags&CE_DEPTHHACK))?RF_DEPTHHACK:0);
-        e.shaderTime=(float)(l->start*0.001);trap_R_AddRefEntityToScene(&e);
+        e.shaderTime=ceQuadShaderStart(l,clock);trap_R_AddRefEntityToScene(&e);
     } else if(l->flags&CE_SHADER_TIME) {
         /* CoD EFX setShaderTime: restart shader animation at FX spawn time.
          * refEntity.shaderTime is subtracted from refdef time by the renderer. */
@@ -568,7 +712,7 @@ static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,c
         VectorCopy(left,e.axis[1]);VectorCopy(up,e.axis[2]);
         VectorScale(cg.refdef.viewaxis[0],-1,e.axis[0]);
         e.radius=VectorLength(left)+VectorLength(up);memcpy(e.shaderRGBA,color,4);
-        e.shaderTime=(float)(l->start*0.001);
+        e.shaderTime=ceQuadShaderStart(l,clock);
         trap_R_AddRefEntityToScene(&e);
     } else {
         polyVert_t v[4];int i,k;
@@ -582,21 +726,35 @@ static void ceSubmitQuad(const ceLive *l,const vec3_t center,const vec3_t left,c
         trap_R_AddPolyToScene(l->shader,4,v);
     }
 }
-static void ceDraw(const ceLive *l) {
+/* ENGINE 48F75F, 494629..494640, 48387D..483966. A nonlinear alpha
+ * parameter is the end of the initial hold, as a percentage of life.
+ * The admitted form has no parameter, so the hold ends at birth. Keep
+ * the rounded remaining weight distinct from a rounded elapsed fraction.
+ * The active scheduler already includes delay and any range clock shift. */
+static float ceScriptAlphaNoHold(const ceLive *l,double elapsed) {
+    float remaining=elapsed>0.0?(float)(1.0-elapsed):1.0f;
+    return ceClamp((float)((double)remaining*l->alpha0+(1.0-remaining)*l->alpha1),0,1);
+}
+/* A paused range keeps the last evaluated random curve values, but
+ * binds shader starts to the held view clock. Every regular draw and
+ * deterministic replay uses one clock for both. */
+static void ceDrawClocks(const ceLive *l,unsigned clock,unsigned noise,const ceViewAttachment *view) {
     if(l->script && !ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial))return;
-    float t=(float)(((double)cg.time-l->start)/(l->end-l->start));
+    double elapsed=((double)cg.time-l->start)/(l->end-l->start);
+    float t=(float)elapsed;
     float size=ceMix(l->size0,l->size1,l->sizeLinear?t:0);
     float size2=l->nonUniform?ceMix(l->size20,l->size21,l->size2Linear?t:0):size;
     float alpha=ceClamp(ceMix(l->alpha0,l->alpha1,l->alphaLinear?t:0),0,1);
     const cePrimitive *p=&ceState.cache[l->defId-1].def->prim[l->primId];
     vec3_t rgb;int i;
     if(l->muzzle||l->impact||l->script) {
-        size=ceMix(l->size0,l->size1,ceCurveBias(l,&p->size,t,1));
-        size2=l->nonUniform?ceMix(l->size20,l->size21,ceCurveBias(l,&p->size2,t,2)):size;
-        alpha=ceMuzzleAlpha(l->alpha0,l->alpha1,p->alpha.linear,p->alpha.random,t,
-            ceMuzzleRandomUnit(l->noise,(unsigned)cg.time,3));
+        size=ceMix(l->size0,l->size1,ceCurveBias(l,&p->size,t,1,noise));
+        size2=l->nonUniform?ceMix(l->size20,l->size21,ceCurveBias(l,&p->size2,t,2,noise)):size;
+        if(l->script && p->alpha.nonlinear)alpha=ceScriptAlphaNoHold(l,elapsed);
+        else alpha=ceMuzzleAlpha(l->alpha0,l->alpha1,p->alpha.linear,p->alpha.random,t,
+            ceMuzzleRandomUnit(l->noise,noise,3));
     }
-    for(i=0;i<3;++i)rgb[i]=ceClamp(ceMix(l->rgb0[i],l->rgb1[i],(l->muzzle||l->impact||l->script)?ceCurveBias(l,&p->rgb,t,4):(l->rgbLinear?t:0)),0,1);
+    for(i=0;i<3;++i)rgb[i]=ceClamp(ceMix(l->rgb0[i],l->rgb1[i],(l->muzzle||l->impact||l->script)?ceCurveBias(l,&p->rgb,t,4,noise):(l->rgbLinear?t:0)),0,1);
     size=ceClamp(size,0,8192);size2=ceClamp(size2,0,8192);
     if(l->model && size>0) {
         refEntity_t e;memset(&e,0,sizeof(e));e.reType=RT_MODEL;e.hModel=l->model;e.nonNormalizedAxes=qtrue;
@@ -611,16 +769,16 @@ static void ceDraw(const ceLive *l) {
         if(!ceMuzzleLineQuad(l->pos,l->lineEnd,cg.refdef.vieworg,size,center,left,up))return;
         for(i=0;i<3;i++)color[i]=(byte)(255*rgb[i]*((l->flags&CE_ALPHA)?1:alpha));
         color[3]=(byte)(255*((l->flags&CE_ALPHA)?alpha:1));
-        ceSubmitQuad(l,center,left,up,color);
+        ceSubmitQuad(l,center,left,up,color,clock);
     } else if(l->type==CE_TAIL && l->shader && size>0) {
         vec3_t direction,eye,side,half,center,raw;byte color[4];float length;
         float elapsed=(float)(((double)cg.time-l->start)*0.001);
         for(i=0;i<3;i++)raw[i]=l->vel[i]+((l->impact||l->script)?0:l->acc[i]*elapsed);
-        if(l->worldOwner)ceTransform(raw,l->worldBasis,direction);else if(l->relative)ceTransform(raw,ceMuzzle.view.tag.axis,direction);else VectorCopy(raw,direction);
+        if(l->worldOwner)ceTransform(raw,l->worldBasis,direction);else if(l->relative)ceTransform(raw,view->tag.axis,direction);else VectorCopy(raw,direction);
         if(VectorNormalize(direction)<0.0001f) {
-            if(l->worldOwner)VectorCopy(l->worldBasis[0],direction);else if(l->relative)VectorCopy(ceMuzzle.view.tag.axis[0],direction);else VectorCopy(l->axis[0],direction);
+            if(l->worldOwner)VectorCopy(l->worldBasis[0],direction);else if(l->relative)VectorCopy(view->tag.axis[0],direction);else VectorCopy(l->axis[0],direction);
         }
-        length=ceClamp(ceMix(l->length0,l->length1,ceCurveBias(l,&p->length,t,5)),0,8192);
+        length=ceClamp(ceMix(l->length0,l->length1,ceCurveBias(l,&p->length,t,5,noise)),0,8192);
         if(length<=0)return;
         VectorMA(l->pos,-0.5f*length,direction,center);
         VectorSubtract(cg.refdef.vieworg,center,eye);CrossProduct(direction,eye,side);
@@ -632,7 +790,7 @@ static void ceDraw(const ceLive *l) {
         for(i=0;i<3;i++)color[i]=(byte)(255*rgb[i]*((l->flags&CE_ALPHA)?1:alpha));
         color[3]=(byte)(255*((l->flags&CE_ALPHA)?alpha:1));
         /* U runs along the streak; original material handles its own UV scale. */
-        ceSubmitQuad(l,center,half,side,color);
+        ceSubmitQuad(l,center,half,side,color,clock);
     } else if(l->type==CE_ORIENTED && l->shader && size>0 && size2>0) {
         /* CoD OrientedParticle: keep the quad in the effect-local plane
          * instead of billboarding it to the camera. axisFromSphere can
@@ -645,7 +803,7 @@ static void ceDraw(const ceLive *l) {
             color[i]=(byte)(255*rgb[i]*((l->flags&CE_ALPHA)?1:alpha));
         }
         color[3]=(byte)(255*((l->flags&CE_ALPHA)?alpha:1));
-        ceSubmitQuad(l,l->pos,left,up,color);
+        ceSubmitQuad(l,l->pos,left,up,color,clock);
     } else if(l->type==CE_PARTICLE && l->shader && size>0 && size2>0) {
         /* Muzzle spin was integrated once in ceMove. Legacy grenade spin
          * remains the accepted R1 absolute-time expression. */
@@ -660,25 +818,66 @@ static void ceDraw(const ceLive *l) {
             color[i]=(byte)(255*rgb[i]*((l->flags&CE_ALPHA)?1:alpha));
         }
         color[3]=(byte)(255*((l->flags&CE_ALPHA)?alpha:1));
-        ceSubmitQuad(l,l->pos,left,up,color);
+        ceSubmitQuad(l,l->pos,left,up,color,clock);
+    }
+}
+static void ceDrawInView(const ceLive *l,unsigned clock,const ceViewAttachment *view) {
+    ceDrawClocks(l,clock,clock,view);
+}
+static void ceDrawAt(const ceLive *l,unsigned clock) { ceDrawInView(l,clock,&ceMuzzle.view); }
+static void ceDraw(const ceLive *l) { ceDrawAt(l,(unsigned)cg.time); }
+static int ceRangeLive(const ceLive *l) {
+    return l->used && l->script && !l->muzzle && l->defId>0 &&
+           l->defId<=ceState.cacheCount && ceState.cache[l->defId-1].mode==6 &&
+           ceScriptLiveCurrent(l,l->scriptCacheGeneration,l->scriptSceneGeneration,l->scriptSerial);
+}
+/* Both clocks use the same slot order. During a range replay the private
+ * array grows in place, and the final pass submits only the requested age.
+ * Only the pinned static-world trace may call out during replay. */
+static void ceScheduleFrame(double now,ceRangeBatch *q) {
+    int i,end=q?q->count:CE_LIVE;
+    int held=ceState.held && !q && ceState.holdTime==cg.time && (cg.refdef.rdflags&RDF_COD1_RANGE_CLOCK);
+    for(i=0;i<end;++i) {
+        ceLive *l=ceFrameSlot(q,i);
+        if(l->used && !l->muzzle && l->type==CE_EMITTER && !l->model && now>=l->start) {
+            if(held && ceRangeLive(l))continue;
+            ceTickEmitter(l,now,q);
+            if(q) {
+                if(q->failed)return;
+                end=q->count;
+            }
+        }
+    }
+    for(i=0;i<end;++i) {
+        ceLive *l=ceFrameSlot(q,i);
+        if(!l->used || l->muzzle || now<l->start || (l->type==CE_EMITTER && !l->model))continue;
+        if(held && ceRangeLive(l)) {
+            /* A child allocated below the current slot can already have
+             * last==now without having reached its first draw. */
+            if(l->scheduled && now<l->end && now==l->last)
+                ceDrawClocks(l,(unsigned)ceState.holdAge,(unsigned)ceState.holdNoise,&ceMuzzle.view);
+            continue;
+        }
+        if(now>=l->end)ceExpire(l,q);
+        else if(l->type==CE_DECAL)ceDecalScheduled(l,q);
+        else if(ceMoveScheduled(l,now,&ceMuzzle.view,q)) {
+            if(!q) { l->scheduled=1;ceDraw(l); }
+            else if(q->draw)q->draw[i/32]|=1u<<(i%32);
+        }
+        /* Children appended by deathFx/impactFx above this slot run now.
+         * A reused lower slot waits until the next live scheduler pass. */
+        if(q) {
+            if(q->failed)return;
+            end=q->count;
+        }
     }
 }
 void CG_Cod1EfxAdd(void) {
-    int i;double now=(double)cg.time;
+    double now=(double)cg.time;
     trap_Cvar_Update(&ceEnabled);ceCheckClock();
     if(!ceEnabled.integer) { CG_Cod1EfxClear();return; }
-    /* Emitters first so their new children can be updated and drawn this frame. */
-    for(i=0;i<CE_LIVE;++i) {
-        ceLive *l=&ceState.live[i];
-        if(l->used && !l->muzzle && l->type==CE_EMITTER && !l->model && now>=l->start) ceTickEmitter(l,now);
-    }
-    for(i=0;i<CE_LIVE;++i) {
-        ceLive *l=&ceState.live[i];
-        if(!l->used || l->muzzle || now<l->start || (l->type==CE_EMITTER && !l->model))continue;
-        if(now>=l->end) { ceExpire(l);continue; }
-        if(l->type==CE_DECAL) { ceDecal(l);continue; }
-        if(ceMove(l,now))ceDraw(l);
-    }
+    ceScheduleFrame(now,NULL);
+    ceState.held=0;
 }
 void CG_Cod1EfxPrecacheWeapon(const char *effect) {
     if(effect && *effect && ceRendererReady()) (void)ceRegister(effect,0);

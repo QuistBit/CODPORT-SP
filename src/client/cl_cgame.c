@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "client.h"
 #include "cl_cod1_snapshot_slice.h"
 #include "../server/sv_cod1_local_clock_api.h"
+#include "cl_cod1_mode.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_load_profile.h"
@@ -55,6 +56,10 @@ extern qboolean SV_GetModelInfo( int clientNum, char *modelName, animModelInfo_t
 
 /* Renderer is a static library linked into WolfSP.exe; keep this typed entry
  * outside refexport_t so the established renderer API layout is unchanged. */
+extern void RE_Cod1SetCullDist( float distance );
+#include "../game/bg_cod1_script_reverb.h"
+extern void S_Cod1SetReverb(const cod1ReverbRequest_t *request);
+extern void S_Cod1ReverbReset(void);
 extern int RE_AddCod1NativeView( const refEntity_t *re,
                                 const cod1NativeAnimState_t *state,
                                 cod1NativeViewTags_t *tags );
@@ -314,7 +319,7 @@ qboolean CL_GetServerCommand( int serverCommandNumber ) {
 	static char bigConfigString[BIG_INFO_STRING];
 
 	// if we have irretrievably lost a reliable command, drop the connection
-	if ( serverCommandNumber <= clc.serverCommandSequence - MAX_RELIABLE_COMMANDS ) {
+	if ( serverCommandNumber <= clc.serverCommandSequence - MAX_SERVER_COMMANDS ) {
 		// when a demo record was started after the client got a whole bunch of
 		// reliable commands then the client never got those first reliable commands
 		if ( clc.demoplaying ) {
@@ -329,7 +334,7 @@ qboolean CL_GetServerCommand( int serverCommandNumber ) {
 		return qfalse;
 	}
 
-	s = clc.serverCommands[ serverCommandNumber & ( MAX_RELIABLE_COMMANDS - 1 ) ];
+	s = clc.serverCommands[ serverCommandNumber & ( MAX_SERVER_COMMANDS - 1 ) ];
 	clc.lastExecutedServerCommand = serverCommandNumber;
 
 	Com_DPrintf( "serverCommand: %i : %s\n", serverCommandNumber, s );
@@ -443,7 +448,10 @@ CL_ShutdonwCGame
 void CL_ShutdownCGame( void ) {
     CL_LocalClockClear();
     CL_ResetSnapshotPartial();
+    S_Cod1ReverbReset();
+    RE_Cod1SetCullDist( 0.0f );
     CL_R241TraceMapReset();
+    CL_Cod1ModeStop();
     CL_Cod1KeyBindingStop();
 	cls.keyCatchers &= ~KEYCATCH_CGAME;
 	cls.cgameStarted = qfalse;
@@ -572,6 +580,9 @@ int CL_CgameSystemCalls( int *args ) {
 //----(SA)	added
 	case CG_S_STARTSOUNDEX:
 		S_StartSoundEx( VMA( 1 ), args[2], args[3], args[4], args[5] );
+		return 0;
+	case CG_COD1_SET_REVERB:
+		S_Cod1SetReverb( VMA( 1 ) );
 		return 0;
 	case CG_COD1_ALIAS_SLAVE:
         S_Cod1AliasSlave(VMA(1));return 0;
@@ -731,6 +742,9 @@ int CL_CgameSystemCalls( int *args ) {
 //		return 0;
 	case CG_R_ADDCORONATOSCENE:
 		re.AddCoronaToScene( VMA( 1 ), VMF( 2 ), VMF( 3 ), VMF( 4 ), VMF( 5 ), args[6], args[7] );
+		return 0;
+	case CG_COD1_SET_CULL_DIST:
+		RE_Cod1SetCullDist( VMF( 1 ) );
 		return 0;
 	case CG_R_SETFOG:
 		re.SetFog( args[1], args[2], args[3], VMF( 4 ), VMF( 5 ), VMF( 6 ), VMF( 7 ) );
@@ -1075,6 +1089,7 @@ void CL_InitCGame( void ) {
 
 	Cod1LoadProfileBegin( &loadProfile );
     CL_R241TraceMapReset();
+    CL_Cod1ModeStop();
     CL_Cod1KeyBindingStop();
     S_Cod1AmbientModuleReset();
     S_Cod1VoiceModuleReset();
@@ -1082,7 +1097,7 @@ void CL_InitCGame( void ) {
 
 	t1 = Sys_Milliseconds();
     Cvar_Get("com_cod1ImpactProtocol","0",CVAR_ROM);
-    Cvar_Set("com_cod1ImpactProtocol","1");
+    Cvar_Set("com_cod1ImpactProtocol",COD1_IMPACT_WAV_PROTOCOL);
     Cvar_Get("com_cod1BrassProtocol","0",CVAR_ROM);
     Cvar_Set("com_cod1BrassProtocol","1");
 
@@ -1120,6 +1135,10 @@ void CL_InitCGame( void ) {
 	VM_Call( cgvm, CG_INIT, clc.serverMessageSequence, clc.lastExecutedServerCommand, clc.clientNum );
     CL_Cod1KeyBindingStart();
 	Cod1LoadProfileMark( &loadProfile, "cg_init_keybindings" );
+#ifdef C1_AMBIENT_WARM
+    S_Cod1WarmAmbient(loadProfile.enabled);
+    Cod1LoadProfileMark( &loadProfile, "ambient_pcm" );
+#endif
 //	VM_Call( cgvm, CG_INIT, clc.serverMessageSequence, clc.serverCommandSequence );
 
 	// we will send a usercmd this frame, which
@@ -1162,6 +1181,7 @@ qboolean CL_GameCommand( void ) {
 		return qfalse;
 	}
 
+	if ( !Q_stricmp( Cmd_Argv(0), "weapalt" ) && CL_Cod1ModePulse() ) return qtrue;
 	return VM_Call( cgvm, CG_CONSOLE_COMMAND );
 }
 

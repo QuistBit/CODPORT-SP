@@ -1,0 +1,19 @@
+diff --git a/src/win32/win_snd.c b/src/win32/win_snd.c
+index 8b3336d719752578c2fd1a3e635efe84e0dad3f1..09662cb1bf04fdcd4fac86a06ee62625b0a958f2 100644
+--- a/src/win32/win_snd.c
++++ b/src/win32/win_snd.c
+@@ -192,10 +192,11 @@ int SNDDMA_InitDS() {
+ 
+ 	if ( s_khz->integer == 44 ) {
+ 		dma.speed = 44100;
+-	} else if ( s_khz->integer == 22 ) {
+-		dma.speed = 22050;
+-	} else {
++	} else if ( s_khz->integer == 11 ) {
+ 		dma.speed = 11025;
++	} else {
++		/* Match CoDSP's mss_khz fallback for this legacy backend setting. */
++		dma.speed = 22050;
+ 	}
+ 
+ 	memset( &format, 0, sizeof( format ) );

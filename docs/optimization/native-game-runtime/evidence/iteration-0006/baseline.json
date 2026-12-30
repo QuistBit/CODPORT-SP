@@ -1,0 +1,1104 @@
+{
+  "status": "passed",
+  "started_utc": "2026-12-02T18:18:21.747255+00:00",
+  "source_parent": "f8bd0f5dad02f1305eebc2e66f09c96a1e8b653e",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0006/\n?? tools/tests/actor_face_owner_test.c\n?? tools/tests/benchmark_actor_face_owner.py\n?? tools/tests/run_actor_face_owner_test.py",
+  "binary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+  "binary_sha256": "a79556313c08ab07e5df40f4cf8b84c7de939ba2ee7c4b1c449b6b4b9c175b36",
+  "drivers": [
+    {
+      "path": "tools\\tests\\benchmark_actor_face_owner.py",
+      "sha256": "89deba455755e6ef4b552382626df1d2134b1e061ba137331b786d1fe1ef6b49"
+    },
+    {
+      "path": "tools\\tests\\benchmark_actor_eye_query.py",
+      "sha256": "0c37b4d2091cdb00f6c5cadc09fe74ad44aa10a763526fec07b03fac702d6fb1"
+    },
+    {
+      "path": "tools\\tests\\run_native_game_runtime.py",
+      "sha256": "3f6a17f0f27e2c36fbbafea7980754481cebca2783e80f8574f2f49041a05f61"
+    }
+  ],
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+  },
+  "iterations_per_process": 500000,
+  "rounds": 8,
+  "actor_counts": [
+    1,
+    32
+  ],
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.5574588000308722,
+      "user_cpu_seconds": 0.515625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.546875,
+      "peak_working_set_bytes": 9154560,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-01-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-01-actors-01-current.stderr.log",
+      "round": 1,
+      "mode": "current",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.09375e-06,
+      "wall_seconds_per_query": 1.1149176000617445e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.146952799987048,
+      "user_cpu_seconds": 1.125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.140625,
+      "peak_working_set_bytes": 9162752,
+      "peak_pagefile_bytes": 10395648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-01-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-01-actors-01-fence.stderr.log",
+      "round": 1,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.28125e-06,
+      "wall_seconds_per_query": 2.2939055999740958e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.9260487999999896,
+      "user_cpu_seconds": 0.921875,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.921875,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-01-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-01-actors-32-current.stderr.log",
+      "round": 1,
+      "mode": "current",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.84375e-06,
+      "wall_seconds_per_query": 1.852097599999979e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.4773550999816507,
+      "user_cpu_seconds": 1.40625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.421875,
+      "peak_working_set_bytes": 13627392,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-01-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-01-actors-32-fence.stderr.log",
+      "round": 1,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.84375e-06,
+      "wall_seconds_per_query": 2.9547101999633015e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.4681457000551745,
+      "user_cpu_seconds": 1.390625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.40625,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-02-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-02-actors-32-fence.stderr.log",
+      "round": 2,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.8125e-06,
+      "wall_seconds_per_query": 2.9362914001103492e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8608787000412121,
+      "user_cpu_seconds": 0.796875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.84375,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-02-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-02-actors-32-current.stderr.log",
+      "round": 2,
+      "mode": "current",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.6875e-06,
+      "wall_seconds_per_query": 1.7217574000824244e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.2008945000125095,
+      "user_cpu_seconds": 1.125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.15625,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10383360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-02-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-02-actors-01-fence.stderr.log",
+      "round": 2,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.3125e-06,
+      "wall_seconds_per_query": 2.401789000025019e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.5546520999632776,
+      "user_cpu_seconds": 0.484375,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.546875,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10383360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-02-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-02-actors-01-current.stderr.log",
+      "round": 2,
+      "mode": "current",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.09375e-06,
+      "wall_seconds_per_query": 1.1093041999265552e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.5707560000009835,
+      "user_cpu_seconds": 0.515625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.53125,
+      "peak_working_set_bytes": 9162752,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-03-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-03-actors-01-current.stderr.log",
+      "round": 3,
+      "mode": "current",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.0625e-06,
+      "wall_seconds_per_query": 1.141512000001967e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.164847300038673,
+      "user_cpu_seconds": 1.125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.140625,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10383360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-03-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-03-actors-01-fence.stderr.log",
+      "round": 3,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.28125e-06,
+      "wall_seconds_per_query": 2.3296946000773458e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8682869999902323,
+      "user_cpu_seconds": 0.8125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.828125,
+      "peak_working_set_bytes": 13627392,
+      "peak_pagefile_bytes": 10379264,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-03-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-03-actors-32-current.stderr.log",
+      "round": 3,
+      "mode": "current",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.65625e-06,
+      "wall_seconds_per_query": 1.7365739999804646e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.4094274999806657,
+      "user_cpu_seconds": 1.359375,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 1.359375,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-03-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-03-actors-32-fence.stderr.log",
+      "round": 3,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.71875e-06,
+      "wall_seconds_per_query": 2.8188549999613313e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.3515018000034615,
+      "user_cpu_seconds": 1.28125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.3125,
+      "peak_working_set_bytes": 13623296,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-04-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-04-actors-32-fence.stderr.log",
+      "round": 4,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.625e-06,
+      "wall_seconds_per_query": 2.703003600006923e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.937191600096412,
+      "user_cpu_seconds": 0.90625,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.90625,
+      "peak_working_set_bytes": 13627392,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-04-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-04-actors-32-current.stderr.log",
+      "round": 4,
+      "mode": "current",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.8125e-06,
+      "wall_seconds_per_query": 1.874383200192824e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.1370243999408558,
+      "user_cpu_seconds": 1.0625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.09375,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10383360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-04-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-04-actors-01-fence.stderr.log",
+      "round": 4,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.1875e-06,
+      "wall_seconds_per_query": 2.2740487998817116e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.5929355999687687,
+      "user_cpu_seconds": 0.5625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.59375,
+      "peak_working_set_bytes": 9154560,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-04-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-04-actors-01-current.stderr.log",
+      "round": 4,
+      "mode": "current",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.1875e-06,
+      "wall_seconds_per_query": 1.1858711999375373e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.6345867000054568,
+      "user_cpu_seconds": 0.546875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.578125,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-05-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-05-actors-01-current.stderr.log",
+      "round": 5,
+      "mode": "current",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.15625e-06,
+      "wall_seconds_per_query": 1.2691734000109135e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.1107904000673443,
+      "user_cpu_seconds": 1.078125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.109375,
+      "peak_working_set_bytes": 9162752,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-05-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-05-actors-01-fence.stderr.log",
+      "round": 5,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.21875e-06,
+      "wall_seconds_per_query": 2.2215808001346887e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8713730999734253,
+      "user_cpu_seconds": 0.78125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.8125,
+      "peak_working_set_bytes": 13623296,
+      "peak_pagefile_bytes": 10383360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-05-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-05-actors-32-current.stderr.log",
+      "round": 5,
+      "mode": "current",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.625e-06,
+      "wall_seconds_per_query": 1.7427461999468505e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.4287406000075862,
+      "user_cpu_seconds": 1.375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.40625,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-05-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-05-actors-32-fence.stderr.log",
+      "round": 5,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.8125e-06,
+      "wall_seconds_per_query": 2.8574812000151722e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.4325914999935776,
+      "user_cpu_seconds": 1.328125,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 1.40625,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-06-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-06-actors-32-fence.stderr.log",
+      "round": 6,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.8125e-06,
+      "wall_seconds_per_query": 2.865182999987155e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8605384000111371,
+      "user_cpu_seconds": 0.8125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.828125,
+      "peak_working_set_bytes": 13619200,
+      "peak_pagefile_bytes": 10395648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-06-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-06-actors-32-current.stderr.log",
+      "round": 6,
+      "mode": "current",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.65625e-06,
+      "wall_seconds_per_query": 1.7210768000222743e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.1074812000151724,
+      "user_cpu_seconds": 1.078125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.09375,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-06-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-06-actors-01-fence.stderr.log",
+      "round": 6,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.1875e-06,
+      "wall_seconds_per_query": 2.214962400030345e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.5899898000061512,
+      "user_cpu_seconds": 0.546875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.578125,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-06-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-06-actors-01-current.stderr.log",
+      "round": 6,
+      "mode": "current",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.15625e-06,
+      "wall_seconds_per_query": 1.1799796000123023e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.5762578999856487,
+      "user_cpu_seconds": 0.5625,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.5625,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-07-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-07-actors-01-current.stderr.log",
+      "round": 7,
+      "mode": "current",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.125e-06,
+      "wall_seconds_per_query": 1.1525157999712973e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.130848899949342,
+      "user_cpu_seconds": 1.09375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.125,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-07-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-07-actors-01-fence.stderr.log",
+      "round": 7,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.25e-06,
+      "wall_seconds_per_query": 2.2616977998986842e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8512602000264451,
+      "user_cpu_seconds": 0.8125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.84375,
+      "peak_working_set_bytes": 13623296,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-07-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-07-actors-32-current.stderr.log",
+      "round": 7,
+      "mode": "current",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.6875e-06,
+      "wall_seconds_per_query": 1.7025204000528901e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.4549457000102848,
+      "user_cpu_seconds": 1.40625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.421875,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10395648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-07-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-07-actors-32-fence.stderr.log",
+      "round": 7,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.84375e-06,
+      "wall_seconds_per_query": 2.9098914000205694e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.4038262999383733,
+      "user_cpu_seconds": 1.390625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.40625,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10395648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-08-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-08-actors-32-fence.stderr.log",
+      "round": 8,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.8125e-06,
+      "wall_seconds_per_query": 2.8076525998767464e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.8610157000366598,
+      "user_cpu_seconds": 0.8125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.84375,
+      "peak_working_set_bytes": 13631488,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-08-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-08-actors-32-current.stderr.log",
+      "round": 8,
+      "mode": "current",
+      "actors": 32,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.6875e-06,
+      "wall_seconds_per_query": 1.7220314000733198e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 1.1018589999293908,
+      "user_cpu_seconds": 1.0625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.09375,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10387456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-08-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-08-actors-01-fence.stderr.log",
+      "round": 8,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 2.1875e-06,
+      "wall_seconds_per_query": 2.2037179998587816e-06
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-timing\\actor-face-owner.exe",
+        "benchmark",
+        "500000",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline",
+      "exit_code": 0,
+      "wall_seconds": 0.5301012001000345,
+      "user_cpu_seconds": 0.515625,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.515625,
+      "peak_working_set_bytes": 9158656,
+      "peak_pagefile_bytes": 10395648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-08-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\baseline\\run-08-actors-01-current.stderr.log",
+      "round": 8,
+      "mode": "current",
+      "actors": 1,
+      "queries": 500000,
+      "receipt": {
+        "iterations": 500000,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 500000,
+        "checksum": 550336875421770656
+      },
+      "cpu_seconds_per_query": 1.03125e-06,
+      "wall_seconds_per_query": 1.060202400200069e-06
+    }
+  ],
+  "limitations": [
+    "One source/binary baseline, no optimization candidate.",
+    "Readiness/clock/storage authority leaves are controlled fixture services.",
+    "No FS acquisition, ActorFaceQueryBones, original GSC or full provider chain.",
+    "CPU and wall include setup, context selection and validation.",
+    "Actor counts vary the working set at the same total query count.",
+    "VPS scheduling affects wall time; CPU accounting has finite resolution.",
+    "No complete GAME tick or original-engine performance is measured."
+  ],
+  "finished_utc": "2026-12-02T18:18:54.622680+00:00",
+  "summary": {
+    "1/current": {
+      "cpu_seconds": 0.5546875,
+      "wall_seconds": 0.5735069499933161,
+      "cpu_seconds_per_query": 1.1093749999999999e-06,
+      "wall_seconds_per_query": 1.1470138999866321e-06,
+      "peak_working_set_bytes": 9158656.0,
+      "peak_pagefile_bytes": 10389504.0
+    },
+    "1/fence": {
+      "cpu_seconds": 1.1171875,
+      "wall_seconds": 1.133936649945099,
+      "cpu_seconds_per_query": 2.234375e-06,
+      "wall_seconds_per_query": 2.267873299890198e-06,
+      "peak_working_set_bytes": 9158656.0,
+      "peak_pagefile_bytes": 10387456.0
+    },
+    "32/current": {
+      "cpu_seconds": 0.84375,
+      "wall_seconds": 0.8646513500134461,
+      "cpu_seconds_per_query": 1.6875e-06,
+      "wall_seconds_per_query": 1.7293027000268922e-06,
+      "peak_working_set_bytes": 13627392.0,
+      "peak_pagefile_bytes": 10389504.0
+    },
+    "32/fence": {
+      "cpu_seconds": 1.40625,
+      "wall_seconds": 1.430666050000582,
+      "cpu_seconds_per_query": 2.8125e-06,
+      "wall_seconds_per_query": 2.861332100001164e-06,
+      "peak_working_set_bytes": 13631488.0,
+      "peak_pagefile_bytes": 10391552.0
+    }
+  }
+}

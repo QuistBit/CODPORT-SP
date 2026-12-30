@@ -285,8 +285,10 @@ static int Cod1DirectFogNativeTarget( const char *wire, float *farDist, float *d
  * with density>=1 update them. x87 retains the unrounded far*0.828 product
  * while multiplying by the stored float32 distance for the squared cell.
  * Decode the actually retained target so formatting is already reflected.
- * Empty fresh-map state and explicit clear mean no fog cutoff. An unrelated
- * RTCW string or malformed tagged value is a refusal, not unlimited sight. */
+ * CG_SetInitialSnapshot sends "fogswitch 0" on entry. G_LoadGame also
+ * restores that exact no-fog value. Like an empty slot or a tagged clear,
+ * it has no cutoff. Preserve the original wire for the second snapshot.
+ * Reject every other untagged value and malformed tagged state. */
 static int Cod1DirectFogVisibilityFromCache( const char *wire,
 		cod1DirectFogVisibility_t *out ) {
 	cod1DirectFogVisibility_t next;
@@ -298,7 +300,7 @@ static int Cod1DirectFogVisibilityFromCache( const char *wire,
 	if ( !wire || !out || strlen( wire ) >= sizeof( next.retained ) ) return 0;
 	memset( &next, 0, sizeof( next ) );
 	next.distance = next.squared = FLT_MAX;
-	if ( *wire ) {
+	if ( *wire && strcmp( wire, "0" ) ) {
 		kind = Cod1FogDecodeRetained( wire, &event );
 		if ( kind != COD1_FOG_CLEAR && kind != COD1_FOG_SET ) return 0;
 		if ( kind == COD1_FOG_SET &&

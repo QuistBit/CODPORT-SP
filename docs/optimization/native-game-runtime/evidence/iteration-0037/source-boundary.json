@@ -1,0 +1,644 @@
+{
+  "schema": 1,
+  "status": "SOURCE_BOUNDARY_LOCALIZED_NO_PRODUCTION_PATCH",
+  "source_head": "7263dd1a79c7f2c479b833f9df597d49f2be6ecb",
+  "production_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "production_changed": false,
+  "native_or_compiler_jobs_invoked": 0,
+  "resource_payloads_written": false,
+  "original_GSC_text_published": false,
+  "sources": [
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+      "bytes": 513557,
+      "sha256": "313e0da8cb1e79698b5fc410d0de48d1fea5b208137f6ab7b1acbc8e95bc3ca1",
+      "Git_blob": "aab872bb5fb5b82a38d478042ff3a174c6d2d8aa",
+      "Git_LF_sha256": "33cbf755be3f3a8d8cb88e37f5e9601e9a6a030bdde7ceadc0b1faf2c4f303f3",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "randomfloat_decimal_bits",
+          "raw_offset": 49856,
+          "raw_bytes": 1725,
+          "raw_sha256": "50b93d81b3e96bcc83e43ea47c4c106b40ec241480cd11f0823f69fae2aa0d2a",
+          "LF_sha256": "4dd6b93d7c9f54b71875b11580974ed382f85c08f1cb62198a13a48711c23a8d",
+          "start_line": 692,
+          "end_line": 732
+        },
+        {
+          "function": "randomfloat_literal_bits",
+          "raw_offset": 51583,
+          "raw_bytes": 805,
+          "raw_sha256": "8955a0a4bbadd264084d25682cacb7ea8c9b3c5e1713c3effd5e0e718e9f9851",
+          "LF_sha256": "15ea6e397bb0e6137eac0e3e0d0768c4add77f619c55657d08241e5ac9b43ecf",
+          "start_line": 733,
+          "end_line": 752
+        },
+        {
+          "function": "randomfloat_descriptor",
+          "raw_offset": 54407,
+          "raw_bytes": 585,
+          "raw_sha256": "1d38825ae2443a114787aac1e924525dc848424e17a27b993b24763e13396ced",
+          "LF_sha256": "855c50b7afab4400eaa27f16e8a1b06dcba2ef7d62326539a959938f165fbcfd",
+          "start_line": 770,
+          "end_line": 781
+        },
+        {
+          "function": "float_arithmetic_literal_bits",
+          "raw_offset": 54994,
+          "raw_bytes": 815,
+          "raw_sha256": "edeadccc2d9de8fe7171adb30d4e5b38a8eb878478c2cbfa441e59a4795c8d15",
+          "LF_sha256": "65dd8c966b8fa017395135f0cd8785f76c8f2b4baf8dbe883628c63f087d3efc",
+          "start_line": 782,
+          "end_line": 796
+        },
+        {
+          "function": "new_expr",
+          "raw_offset": 98580,
+          "raw_bytes": 1570,
+          "raw_sha256": "b335ccfafb6f7a06256a0230d6c5db56602097f74afb63eb7fd8477b9936fafa",
+          "LF_sha256": "6468c1ceca28f1900ff3c9b65e0da1c830e425695882f5db4879fb274d577848",
+          "start_line": 1424,
+          "end_line": 1451
+        },
+        {
+          "function": "blast_descriptor",
+          "raw_offset": 60414,
+          "raw_bytes": 161,
+          "raw_sha256": "c66514c39fd5bbf12a45e12b3821c05e9578f13e9e7c9b10e7c229a28c030d1b",
+          "LF_sha256": "2ede68c9ea3b41d2984f7daca080e8f674e35f3a4466daaf19400b515e931b61",
+          "start_line": 880,
+          "end_line": 882
+        },
+        {
+          "function": "program_link_strict",
+          "raw_offset": 188144,
+          "raw_bytes": 35540,
+          "raw_sha256": "b2ec1320252d5c322f54ec512f25b8dafffcb3d99c9ae54773342551f101c90e",
+          "LF_sha256": "fa2c401bf5c187d3980b52541122e131d95152278f48d787f0f23a8dd62ed5e8",
+          "start_line": 3289,
+          "end_line": 3797
+        },
+        {
+          "function": "gsc_program_create_with_dynamic_randomfloat",
+          "raw_offset": 505411,
+          "raw_bytes": 188,
+          "raw_sha256": "451f97affb36cc1054e1aeb7bda3f3a6a51162ac2eab2f6fcaea79c91a884b3c",
+          "LF_sha256": "2d6754a53a88b184374a1fc3d954287478da623de32bfb14f32ed703223f212c",
+          "start_line": 7759,
+          "end_line": 7763
+        },
+        {
+          "function": "gsc_program_link_with_dynamic_randomfloat",
+          "raw_offset": 505601,
+          "raw_bytes": 499,
+          "raw_sha256": "c6ce9ec08a6cebe41b51c06495e18a32194b53a3512be80cea8b3235a1eaf471",
+          "LF_sha256": "afe75e9e654fd381247256435bd8c38325e48268a96cc06e0c1aa5dc09b32968",
+          "start_line": 7764,
+          "end_line": 7773
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_expression_bind.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_expression_bind.inc",
+      "bytes": 14045,
+      "sha256": "8ac2c636899c923588b786849788e584d796507ba33ef7129cb07d6a21560a9d",
+      "Git_blob": "7131154f195047eeb2d5c628c8ed002da54d1292",
+      "Git_LF_sha256": "b117bdec335f50e63926352b2130817bec200e90f55ed5509b955fb53e872544",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "resolve_expression_binding",
+          "raw_offset": 243,
+          "raw_bytes": 12164,
+          "raw_sha256": "74934334baf65e40b71493463fe70c8f4e3e6a38921fd4a4d6d6fcffa18bcde5",
+          "LF_sha256": "3b7bf9aa85532febc0dfdca3c53b81a7811dd9b8a6336c3c538f428aded205d6",
+          "start_line": 4,
+          "end_line": 190
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_dynamic_randomfloat_descriptor.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_dynamic_randomfloat_descriptor.inc",
+      "bytes": 1802,
+      "sha256": "06115a906a96e85efb11a73a3121ff91fd7974fdf750f999ae5fc853a3552dfc",
+      "Git_blob": "59270f4802cf1e4e4806cd28c39dccdd5d2a887d",
+      "Git_LF_sha256": "73374cdda2fd447f512a4bf0c0dcee3d66c2ab12da7d914e4ce3b1118aa59897",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "dynamic_randomfloat_argument",
+          "raw_offset": 309,
+          "raw_bytes": 1491,
+          "raw_sha256": "dca8d9f35fc3b164227e788f58fcf638c00a68c003385c3d103bdedce0c9d306",
+          "LF_sha256": "767aef632c99bd89d9090a992bc1f62e58805bf83cecedd7a6daf2a4593fe1bc",
+          "start_line": 5,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_float_arithmetic.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_float_arithmetic.inc",
+      "bytes": 6516,
+      "sha256": "e382f8bfc2e451cb9f60a256e7eff58cdd41ad7b7caf1748b66660354bb36119",
+      "Git_blob": "cdffd27dccce88f4602ea424b7a939c01f4cdb8f",
+      "Git_LF_sha256": "02ec8d4a1e4a95ffce06fe4dedebb45344ae3fea5f560961647e6ee5e7f25b3c",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "float_arithmetic_decimal_nearest",
+          "raw_offset": 1939,
+          "raw_bytes": 1207,
+          "raw_sha256": "0c80f5925584f16dcbc3a687209aa2b318a37f3be8e7712297785661f5899311",
+          "LF_sha256": "20e2d9c22e32249d7d8e23269355f128ee1c63d82f1f8a5ce758247276c28d4f",
+          "start_line": 30,
+          "end_line": 50
+        },
+        {
+          "function": "float_arithmetic_bound_valid",
+          "raw_offset": 3148,
+          "raw_bytes": 181,
+          "raw_sha256": "810fa93965950d44b965816bc0b3680e979a94b7f636f208b8616025fdf12062",
+          "LF_sha256": "4483c421e4f312a82c9a3c341852effecbaeabfc024ba782b58df7d445f04078",
+          "start_line": 51,
+          "end_line": 54
+        },
+        {
+          "function": "float_arithmetic_project",
+          "raw_offset": 3331,
+          "raw_bytes": 508,
+          "raw_sha256": "c404853622429ea8f49742a7356f751d3e5092a57577905fb1ba11ef3448dfac",
+          "LF_sha256": "5742e2a853b784c2c3e7f665350a11e300ec45c3ffc2e4ba5d1ca95f998d3e04",
+          "start_line": 55,
+          "end_line": 61
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_randomfloat_payload.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_randomfloat_payload.inc",
+      "bytes": 2660,
+      "sha256": "b122c992adb443926f220e786c3cb33d4a74dbca8c7a38d052ad6cd54dbe91c4",
+      "Git_blob": "7a39c0684308e8ffc72cf273f3bcef98ae9d42d2",
+      "Git_LF_sha256": "e5f4afa15bd403b43eeeb43368b519f6fc5f639154a439eb3d8aac684c286e72",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "randomfloat_decode_bound",
+          "raw_offset": 290,
+          "raw_bytes": 715,
+          "raw_sha256": "bd0a77bc4c7c637380049b46a3ae8311e8d69fbcc9a17f9bf827cb239f105f83",
+          "LF_sha256": "620f38b19d4254e4249ab06649af4469ec9cac89680e3ce92af7352ad4bc5feb",
+          "start_line": 5,
+          "end_line": 18
+        },
+        {
+          "function": "randomfloat_request_valid",
+          "raw_offset": 1611,
+          "raw_bytes": 224,
+          "raw_sha256": "c4f65ac9a69555115d873f6c7b491b4bd9c9b31dc6a16d3a8d7831c9709b7be6",
+          "LF_sha256": "0c96be3e73b4cc7dcb548cec66e2c56a3574b0188fed4671406ccb1fda60b3af",
+          "start_line": 34,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_randomfloat.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_randomfloat.inc",
+      "bytes": 6049,
+      "sha256": "5738e34cf0bd3b9197efbd4cf09c2f7d54f802c5987816d6dfd744c832e7a70c",
+      "Git_blob": "2dae60db8ec9cd7f6993a89f752b90965043e990",
+      "Git_LF_sha256": "da42b00f990c1f3ca13d08fdf9c0f8f9afc4f397ce9a8a370f33b091008b5cf1",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "randomfloat_runtime_preflight",
+          "raw_offset": 464,
+          "raw_bytes": 1285,
+          "raw_sha256": "b1f002c7857d6eb63236533b28df565f37f5f38812814928c2f223f648f726f9",
+          "LF_sha256": "65b6ec45a82e0615c81287f0bd36282aaf9d8e199711c85a93f3f199c2b66034",
+          "start_line": 7,
+          "end_line": 31
+        },
+        {
+          "function": "randomfloat_call_selected",
+          "raw_offset": 2040,
+          "raw_bytes": 3767,
+          "raw_sha256": "5a09521bf0d4d4841be3a33c835c46490a3d36239ceba8fa661ef064f38aa02c",
+          "LF_sha256": "19be7c817c369406f4972737de013b0c08bfa130366c00191171bb5ddd65fcf9",
+          "start_line": 37,
+          "end_line": 84
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_source_float.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_r232_source_float.inc",
+      "bytes": 4635,
+      "sha256": "31c136e663268da1313585b6d2ecd8f99c308b6ee6c2f890957edbcba76365cd",
+      "Git_blob": "67986ab134376e66ff62ebd420341d8a7d5d7af6",
+      "Git_LF_sha256": "29c85bd66b5502d982960d2d9eaa91e22e3a8628ffa7d99977ea3fde2da93d7f",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "gsc_program_select_map_source_float",
+          "raw_offset": 332,
+          "raw_bytes": 446,
+          "raw_sha256": "7f02ecf33b5ddd64b38c51c41f16ca22291f207c1bf58643cdeb843407d9e241",
+          "LF_sha256": "b9bb74f1d1979f31a07381794d9cd453d41c7b8d8e9b48d7b65947b8fe17effd",
+          "start_line": 6,
+          "end_line": 10
+        },
+        {
+          "function": "gsc_runtime_select_map_source_float",
+          "raw_offset": 780,
+          "raw_bytes": 285,
+          "raw_sha256": "ade5fc8668b4b9f304919a596eedd1d6bf2475aca0bcdd9bf6e9356ed467ad62",
+          "LF_sha256": "3558da261f761c36db876237e5a50cb8e0d8202cc4dfc0fb196fab7ef1d92d09",
+          "start_line": 11,
+          "end_line": 14
+        },
+        {
+          "function": "gsc_program_select_r232_source_float_arithmetic",
+          "raw_offset": 1067,
+          "raw_bytes": 459,
+          "raw_sha256": "083b0cd4d5adc869a43f90f4df435f7a015aff7d007c38ba5f987364c82d8e7a",
+          "LF_sha256": "ba9758f485309fa111b7eb552dea741699ea840b240439e4e9e2d152cdbc9eb3",
+          "start_line": 15,
+          "end_line": 21
+        },
+        {
+          "function": "gsc_runtime_select_r232_source_float_arithmetic",
+          "raw_offset": 1528,
+          "raw_bytes": 804,
+          "raw_sha256": "2aaa435e5e535a48b73e75239e76a94899183ae4b0c432681a0dba2fd1250de9",
+          "LF_sha256": "2f4de89ec31ac99709f9b84056a5662fee0b003d15b4e99e9620fe1bd49d52bb",
+          "start_line": 22,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_r232_source_float_payload.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_r232_source_float_payload.inc",
+      "bytes": 2394,
+      "sha256": "d1c305cefbf878a4868b9b70273708ad2810a3b5ce75ca8efa48a8eb544af4d7",
+      "Git_blob": "30097e251e3a3b276b62b3eea21d864348caa7ad",
+      "Git_LF_sha256": "91b2d117b55973f59928da0fb85fda8572c1ecf239932ea56b5ce674c42a06c3",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "r232_source_float_module",
+          "raw_offset": 240,
+          "raw_bytes": 468,
+          "raw_sha256": "b8c2dc67067dd3bda15da4c50616fd650580115ae78d8de7d233b75268187b07",
+          "LF_sha256": "1e605b2794dc3ade5bd4270dd60297ee17b784ae8e2892d9a76290ea2fc4e0d6",
+          "start_line": 4,
+          "end_line": 6
+        },
+        {
+          "function": "r232_source_float_bits",
+          "raw_offset": 710,
+          "raw_bytes": 116,
+          "raw_sha256": "d16d98c19eebcf0ca2e5617869d6e65281b72c0dc6900f8d2682b16b6be1389e",
+          "LF_sha256": "a748a14298bc08d509bd04cb143dfe9fd63721e61579a194a0989afe52094b1e",
+          "start_line": 7,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 214831,
+      "sha256": "6271a1bc7794bd203a6b73047e7d9b7d5de0e8a753c64004668fca703d0fba0a",
+      "Git_blob": "1be06ef8df43b89b0a2fc0c434d1316f942f758b",
+      "Git_LF_sha256": "6c3d7cd8c1859949fa20fb4e25b0107572891553381e79118048edc178c20970",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "gsc_session_create_with_randomfloat",
+          "raw_offset": 60873,
+          "raw_bytes": 1638,
+          "raw_sha256": "a8fe45da4785c1988e131ae302ae6138b47af91b23954e90ede55424b24025ec",
+          "LF_sha256": "4c1ebb07d289ca81c2707a03c266ba330613ca299d56fda412cc52fcf45d5133",
+          "start_line": 864,
+          "end_line": 874
+        },
+        {
+          "function": "gsc_session_create_with_dynamic_randomfloat",
+          "raw_offset": 209568,
+          "raw_bytes": 1746,
+          "raw_sha256": "a1311ce2576a182d8e8f18567a7b8f643dabe7bfce3d50db1aa1a5edac49e4c4",
+          "LF_sha256": "8a9ca06eb0cc3a97f57f7dd062d920bb02511af7a3a7edc030366a4617725859",
+          "start_line": 2716,
+          "end_line": 2726
+        },
+        {
+          "function": "session_randomfloat_draw",
+          "raw_offset": 67073,
+          "raw_bytes": 1342,
+          "raw_sha256": "b9b38f35ec44f82e90e9dad00d6c7489bf6df4f577a7a53c97072d3f609e24c6",
+          "LF_sha256": "de8e19aa989db3ba99588ccb84220b624e0bb63fa521f50bd0a7efae48a1b546",
+          "start_line": 922,
+          "end_line": 938
+        },
+        {
+          "function": "gsc_session_prepare_program",
+          "raw_offset": 117652,
+          "raw_bytes": 11808,
+          "raw_sha256": "188d74da02680a8bdf0f2940e6d23338b131b36b036245dd37b481bd538e75e0",
+          "LF_sha256": "36cd9f045f7045bbaae0b2e714c7198864f263dd7780d356a34d3a4de717b63b",
+          "start_line": 1668,
+          "end_line": 1839
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_modules.inc",
+      "bytes": 23474,
+      "sha256": "85c63b3516e072f199aadcb45fa560640b7278c1fb39373086d3d270d50085ac",
+      "Git_blob": "619f62d6c1d8d460c6c2c6e14a4f759055394b26",
+      "Git_LF_sha256": "f7a9de3b642d7b5a0829d3dead537c9b8198fc538577f728c04cd3b30d582110",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "session_load_modules_with_storage",
+          "raw_offset": 2418,
+          "raw_bytes": 20048,
+          "raw_sha256": "c664989078f1210d42b4d7ab37cff3f3fee0fff6903f0f46f813c07eea881e93",
+          "LF_sha256": "ee3eef0314fd5e7fcf0acb30bead3456c5c854fa8408816ae6b034b94a16dd58",
+          "start_line": 50,
+          "end_line": 248
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_source_float.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_r232_source_float.inc",
+      "bytes": 789,
+      "sha256": "9bb6aef66d7fe7b5c851082d42fcb64fe997465e022b88cbd7c904640a7c10a1",
+      "Git_blob": "fb9e1da68dac1e679e5d95432f6a3ea740ff9c58",
+      "Git_LF_sha256": "92d06aa1b39312627fb8caaa20e953c1f4437da656d3b54a6b8c2cd1308237c4",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "gsc_session_select_r232_source_float_arithmetic",
+          "raw_offset": 0,
+          "raw_bytes": 787,
+          "raw_sha256": "3c5c45b3c41d711cea70ade052423d5dd43e80f9cb52360de4f6b645c79bdb4f",
+          "LF_sha256": "9c156d8b1c264537655da94820747b1e07116c6df165bfe5c442df4cbd67a75e",
+          "start_line": 1,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_root_map.inc",
+      "bytes": 2049,
+      "sha256": "db39c1ecaa90299868a9c84bffd0703d00e47251ca48aaeb9f9d4018ad32460a",
+      "Git_blob": "4a224888d65da64fc1c02097182e0f1a5c207f34",
+      "Git_LF_sha256": "cd04f121b7102cfb6ae6987ee6ef69c1f0f4cbc2a9ffb3acd027dd357db7bc53",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "gsc_session_select_map_source_float",
+          "raw_offset": 1332,
+          "raw_bytes": 715,
+          "raw_sha256": "e7f51a63d1b56668a5123eac4095cbbd0aa80d05de27f4c60793beb7dea7d6c7",
+          "LF_sha256": "fcc047c17f9f670d31234d5d2a313d62b1907e14700987cccac2c268e3f3bef6",
+          "start_line": 16,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_random_range.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_r232_random_range.inc",
+      "bytes": 743,
+      "sha256": "3088e87936c5cf781c8604b89bc6e9352a5474f38548b608b801f757198cb555",
+      "Git_blob": "ba318a2d7cd9d44e8e9fd01d905fbe0ce5303cc1",
+      "Git_LF_sha256": "b196909b037ffc54a8e7a97fe5f450536a1c33a378ed1c06385f0830da1ff401",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "gsc_session_select_r232_randomfloat_range",
+          "raw_offset": 0,
+          "raw_bytes": 741,
+          "raw_sha256": "dfda5fe6baddd2d328c8a1aa4dc22a624663476102d53cca828a626f3d88fe6a",
+          "LF_sha256": "8e22af43276c081374a16d1c5f13adc205d666bf19f60ccdd8b416b462097bb1",
+          "start_line": 1,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_actor_bootstrap.inc",
+      "bytes": 38706,
+      "sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3",
+      "Git_blob": "9a0b9521b117d92ab4166e1741d9c4067f83b2e0",
+      "Git_LF_sha256": "0c8b02919de07da431b1e3bbecc8e79ef2f40ded861627d0876bd15fcd937767",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "gsc_session_select_actor_program",
+          "raw_offset": 7853,
+          "raw_bytes": 2187,
+          "raw_sha256": "c21d280e954e9ebe828dedd363b083898bffaa16e6b79b95be2a2141f87209ef",
+          "LF_sha256": "2ebf5e17857989f6e9aafbfcffa9e8e8846f49fd4263a7aadfa8037710213a6b",
+          "start_line": 93,
+          "end_line": 115
+        },
+        {
+          "function": "gsc_session_select_map_actor_program",
+          "raw_offset": 10196,
+          "raw_bytes": 1144,
+          "raw_sha256": "5382f7f35c7f8a50c254b41067f46395b1ea565d5b94026e7e05f2b52375a11e",
+          "LF_sha256": "63517e5330482c612ee5d982966bcb50310af4952d93b8bd6d21a26d8bad7dd0",
+          "start_line": 118,
+          "end_line": 129
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 188923,
+      "sha256": "e63f50ae92ceff0c905e3cf726bb065b0d7d3b431e51602d7a4c2e3a41ad9fcf",
+      "Git_blob": "84b1fd4f2d9f1afe2e6908b883a4ad6e9e5b9e5a",
+      "Git_LF_sha256": "26c8fd821da16a0f1d54a7abeeb7396068114e4921c18f8fe1491b71f43c041c",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "GscTestCreateMode40",
+          "raw_offset": 51386,
+          "raw_bytes": 4599,
+          "raw_sha256": "fdeaa7fbe60b8f6ca67304c7e701e9250a47f031f8584919225866eea6992d4c",
+          "LF_sha256": "2a7a017d3d871f8854294731d4699a6d7fd5fea8570516a969e4294f4347c86c",
+          "start_line": 770,
+          "end_line": 826
+        },
+        {
+          "function": "GscTestInitPhase",
+          "raw_offset": 79656,
+          "raw_bytes": 65308,
+          "raw_sha256": "60537cb636b703d8dfdf687a0ad1c827219c31617cbe33230bb9c5730775822b",
+          "LF_sha256": "eee506b74b2c9755d642ede7f65481a894b6870b16a61e03793f653bebc2f680",
+          "start_line": 1232,
+          "end_line": 1914
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_randomfloat_host.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_randomfloat_host.inc",
+      "bytes": 3098,
+      "sha256": "c9152e12e3266aa034a64a62136db38d7c580b790d0f30c352ce120f527116db",
+      "Git_blob": "f624a04875f7146fe09285758a8b0b938bfc07fd",
+      "Git_LF_sha256": "6bd04bc3da18fe710dc0453bb46f99dcd491306645fd576e8d563ffa3612bbc7",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "GscTestRandomFloatSame",
+          "raw_offset": 387,
+          "raw_bytes": 983,
+          "raw_sha256": "00e626d9f38f10db6be067674d6563faa8dfbd4a115d7c05be7c0b96f8aa0da7",
+          "LF_sha256": "6086ae4e0ae10399dc69fa1725c18fe1b4dd18b29c0053dd68c6a1e176dde934",
+          "start_line": 7,
+          "end_line": 18
+        },
+        {
+          "function": "GscTestRandomFloatDraw",
+          "raw_offset": 1374,
+          "raw_bytes": 1722,
+          "raw_sha256": "716a0e80c284adca2e14e312f4ebc7314c72fcfecc55b1e56913765e8d0269c5",
+          "LF_sha256": "d63926912ac6a07a340262d674e7f40ff3cbd0264e7edf91ba99dd28da5c0ec8",
+          "start_line": 20,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_training_turret_host.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_training_turret_host.inc",
+      "bytes": 70628,
+      "sha256": "4953dc7bf3c2ae94ffc582b039b63714824ee864c2217ce64584adeae42c6128",
+      "Git_blob": "04ddc536ae1b517300dc03c43d921eb2498fa1c3",
+      "Git_LF_sha256": "6c87b506c36d5624503a0a3a453c72d13fdce674362803d71eb39f8c60d3a494",
+      "normalization": "CRLF to LF only",
+      "body_spans": [
+        {
+          "function": "GscTestTurretSelect",
+          "raw_offset": 15755,
+          "raw_bytes": 6569,
+          "raw_sha256": "878cfdb7dadcf8ee1de283e79ae34de192c7b2acdeba251121194c7f4ee01f67",
+          "LF_sha256": "f23be4d7535f3116f10b8995174565513b967f2a4ea9398d91b832a6ff04b4a6",
+          "start_line": 145,
+          "end_line": 217
+        }
+      ]
+    }
+  ],
+  "source_file_count": 17,
+  "source_body_count": 39,
+  "registry_name_search": {
+    "directories": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host"
+    ],
+    "file_suffixes": [
+      ".c",
+      ".h",
+      ".inc"
+    ],
+    "files_checked": 555,
+    "case_insensitive_magicbullet_matches": 0,
+    "scope": "Restored GAME GSC implementation/hosts only; not a claim about original GAME support"
+  },
+  "stock_sites": [
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/combat.gsc",
+      "member_bytes": 28037,
+      "member_sha256": "0af12f2ccebba5eaa2b0e970c869b691cf54b06228ad8231e65e3dc2bd6fc60e",
+      "line": 350,
+      "line_sha256": "47626c152879c80c9bc36eb2b50cd61a4c153ba00705901c5c602b43f27e8b59",
+      "call": "randomfloat",
+      "argc_balanced_single_line_static": 1,
+      "argument_classes": [
+        "numeric_literal"
+      ],
+      "enclosing_function_static_regex_inference": "RechamberThread",
+      "runtime_module_ID_observed": false,
+      "original_line_text_published": false,
+      "numeric_literal": "0.2",
+      "nearest_binary32_bits": "0x3e4ccccd",
+      "odd_significand": 13421773,
+      "exact_dyadic_odd_limit": 511
+    },
+    {
+      "archive": "pak4.pk3",
+      "member": "maps/burnville.gsc",
+      "member_bytes": 54680,
+      "member_sha256": "91bdabbbf0a5f539c8406ef37582596a447db00afa106200bb647f2d735e948c",
+      "line": 563,
+      "line_sha256": "8270177414c32c5b9e9e29c9d2bef359cb450dbe62166004b6b5d22d04af6125",
+      "call": "magicbullet",
+      "argc_balanced_single_line_static": 3,
+      "argument_classes": [
+        "string_literal",
+        "nested_call_or_expression",
+        "nested_call_or_expression"
+      ],
+      "enclosing_function_static_regex_inference": "temp_bullet",
+      "runtime_module_ID_observed": false,
+      "original_line_text_published": false
+    }
+  ],
+  "history_read": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0033\\bootstrap-blockers.md",
+      "bytes": 6994,
+      "sha256": "0842b4fa6f44c9012d5bcf7a89257fc57f9663fa6cc50ce350406ef19c4934e4"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0033\\reference-attempt.md",
+      "bytes": 1983,
+      "sha256": "591671195a5fa067bdd3be12b0d2b41c04df16b2b64a65a614c41f23c3dd7f49"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0036\\engine-boundary.json",
+      "bytes": 9998,
+      "sha256": "ea67b929ea317c09795301434ddd95c0fe38e5999a60c3be2475e619d93b01bf"
+    }
+  ],
+  "decisions": {
+    "missing_RNG_host_explanation_rejected_by_source": true,
+    "exact_numeric_domain_is_not_general_GetFloat": true,
+    "R232_flag_bundle_is_not_a_drop_in_general_numeric_fix": true,
+    "magicbullet_requires_separate_original_semantics_and_real_host": true,
+    "blind_flag_retry_performed": false,
+    "descriptor_only_numeric_relaxation_safe": false,
+    "parser_acceptance_is_not_descriptor_admission": true,
+    "dynamic_variable_link_admission_does_not_authorize_nondyadic_runtime": true
+  },
+  "next_proof": {
+    "numeric": "Whole actual GSC TUs/public factories/link audits plus wire .2/exact-bound/type/refusal tests; separately prove existing rounded projection and current shared-RNG reply/FP/owner semantics before any new general numeric capability",
+    "bullet": "Preserve unknown native refusal. Obtain original typed arity/getter/order/weapon/trace/damage ownership witness before adding a real server host; bulletTrace/radiusDamage are distinct operations",
+    "runtime_module_identity": "Existing diagnostics report line/name without module ID; static stock-member localization remains inference until actual typed link audit verifies owner/site"
+  },
+  "original_native_binary_witness": "Not established by this source audit; delegated reviewer evidence must remain distinct",
+  "script_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0037\\audit-source.py",
+    "bytes": 10874,
+    "sha256": "bd83fcb0946357ad4cc495e313614778c14ec9a86805daf055af53e02dc24740"
+  }
+}

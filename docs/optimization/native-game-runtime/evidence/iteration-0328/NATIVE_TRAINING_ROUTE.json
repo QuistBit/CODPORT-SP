@@ -1,0 +1,5500 @@
+{
+  "experiment": "E0330",
+  "parent": "c7b7c543737f932a28f9bbea9f6ae7327cf00ae8",
+  "source_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "input_profile": "ordinary client buttons",
+  "full_Training_pass": false,
+  "no_production_change": true,
+  "arms": {
+    "look_trace": {
+      "variant": "existing_E0315_look_observer",
+      "gsc_start_host_ms": 950,
+      "commands": [
+        {
+          "sequence": 2,
+          "game_ms": 16413,
+          "action": "R",
+          "requested_ms": 100
+        },
+        {
+          "sequence": 5,
+          "game_ms": 64478,
+          "action": "R",
+          "requested_ms": 60
+        },
+        {
+          "sequence": 7,
+          "game_ms": 65332,
+          "action": "U",
+          "requested_ms": 120
+        },
+        {
+          "sequence": 10,
+          "game_ms": 79207,
+          "action": "L",
+          "requested_ms": 290
+        },
+        {
+          "sequence": 12,
+          "game_ms": 80196,
+          "action": "D",
+          "requested_ms": 90
+        },
+        {
+          "sequence": 15,
+          "game_ms": 81812,
+          "action": "R",
+          "requested_ms": 550
+        },
+        {
+          "sequence": 17,
+          "game_ms": 82984,
+          "action": "L",
+          "requested_ms": 30
+        },
+        {
+          "sequence": 20,
+          "game_ms": 84911,
+          "action": "R",
+          "requested_ms": 240
+        },
+        {
+          "sequence": 22,
+          "game_ms": 85957,
+          "action": "U",
+          "requested_ms": 90
+        },
+        {
+          "sequence": 25,
+          "game_ms": 87950,
+          "action": "R",
+          "requested_ms": 250
+        },
+        {
+          "sequence": 27,
+          "game_ms": 89012,
+          "action": "D",
+          "requested_ms": 80
+        },
+        {
+          "sequence": 30,
+          "game_ms": 109312,
+          "action": "L",
+          "requested_ms": 500
+        },
+        {
+          "sequence": 32,
+          "game_ms": 110957,
+          "action": "F",
+          "requested_ms": 780
+        },
+        {
+          "sequence": 34,
+          "game_ms": 119754,
+          "action": "F",
+          "requested_ms": 820
+        },
+        {
+          "sequence": 37,
+          "game_ms": 149533,
+          "action": "R",
+          "requested_ms": 1050
+        },
+        {
+          "sequence": 39,
+          "game_ms": 151184,
+          "action": "F",
+          "requested_ms": 2900
+        },
+        {
+          "sequence": 41,
+          "game_ms": 154665,
+          "action": "F",
+          "requested_ms": 2900
+        },
+        {
+          "sequence": 43,
+          "game_ms": 158062,
+          "action": "L",
+          "requested_ms": 30
+        },
+        {
+          "sequence": 45,
+          "game_ms": 159001,
+          "action": "F",
+          "requested_ms": 1870
+        },
+        {
+          "sequence": 47,
+          "game_ms": 161355,
+          "action": "L",
+          "requested_ms": 1270
+        },
+        {
+          "sequence": 49,
+          "game_ms": 163333,
+          "action": "F",
+          "requested_ms": 350
+        },
+        {
+          "sequence": 51,
+          "game_ms": 164377,
+          "action": "L",
+          "requested_ms": 1260
+        },
+        {
+          "sequence": 54,
+          "game_ms": 225339,
+          "action": "R",
+          "requested_ms": 50
+        },
+        {
+          "sequence": 56,
+          "game_ms": 226432,
+          "action": "F",
+          "requested_ms": 300
+        },
+        {
+          "sequence": 58,
+          "game_ms": 227324,
+          "action": "R",
+          "requested_ms": 140
+        }
+      ],
+      "snapshots": [
+        {
+          "sequence": 1,
+          "event": "sample",
+          "game_ms": 2000,
+          "snapshot_ms": 2000,
+          "player_command_ms": 800,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -82.002,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 2,
+          "event": "release",
+          "game_ms": 16513,
+          "snapshot_ms": 16500,
+          "player_command_ms": 16483,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -93.477,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 3,
+          "event": "sample",
+          "game_ms": 16784,
+          "snapshot_ms": 16750,
+          "player_command_ms": 16730,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -96.559,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 4,
+          "event": "sample",
+          "game_ms": 63850,
+          "snapshot_ms": 63850,
+          "player_command_ms": 63819,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -96.559,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 5,
+          "event": "release",
+          "game_ms": 64542,
+          "snapshot_ms": 64500,
+          "player_command_ms": 64478,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -98.097,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 6,
+          "event": "sample",
+          "game_ms": 64699,
+          "snapshot_ms": 64650,
+          "player_command_ms": 64637,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -105.238,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 7,
+          "event": "release",
+          "game_ms": 65456,
+          "snapshot_ms": 65450,
+          "player_command_ms": 65435,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.815,
+          "player_yaw": -105.238,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 8,
+          "event": "sample",
+          "game_ms": 65613,
+          "snapshot_ms": 65600,
+          "player_command_ms": 65583,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -17.358,
+          "player_yaw": -105.238,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 9,
+          "event": "sample",
+          "game_ms": 78557,
+          "snapshot_ms": 78550,
+          "player_command_ms": 78512,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -17.358,
+          "player_yaw": -105.238,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 10,
+          "event": "release",
+          "game_ms": 79497,
+          "snapshot_ms": 79450,
+          "player_command_ms": 79433,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -17.358,
+          "player_yaw": -72.202,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 11,
+          "event": "sample",
+          "game_ms": 79655,
+          "snapshot_ms": 79650,
+          "player_command_ms": 79631,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -17.358,
+          "player_yaw": -64.506,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 12,
+          "event": "release",
+          "game_ms": 80304,
+          "snapshot_ms": 80300,
+          "player_command_ms": 80248,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -8.679,
+          "player_yaw": -64.506,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 13,
+          "event": "sample",
+          "game_ms": 80456,
+          "snapshot_ms": 80450,
+          "player_command_ms": 80422,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -64.506,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 14,
+          "event": "sample",
+          "game_ms": 81114,
+          "snapshot_ms": 81100,
+          "player_command_ms": 81051,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -64.506,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 15,
+          "event": "release",
+          "game_ms": 82393,
+          "snapshot_ms": 82350,
+          "player_command_ms": 82314,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -137.439,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 16,
+          "event": "sample",
+          "game_ms": 82552,
+          "snapshot_ms": 82550,
+          "player_command_ms": 82510,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -145.421,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 17,
+          "event": "release",
+          "game_ms": 83014,
+          "snapshot_ms": 83000,
+          "player_command_ms": 82984,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -143.877,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 18,
+          "event": "sample",
+          "game_ms": 83291,
+          "snapshot_ms": 83250,
+          "player_command_ms": 83209,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -140.801,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 19,
+          "event": "sample",
+          "game_ms": 84265,
+          "snapshot_ms": 84250,
+          "player_command_ms": 84214,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -140.801,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 20,
+          "event": "release",
+          "game_ms": 85159,
+          "snapshot_ms": 85150,
+          "player_command_ms": 85113,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -172.859,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 21,
+          "event": "sample",
+          "game_ms": 85309,
+          "snapshot_ms": 85300,
+          "player_command_ms": 85276,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.236,
+          "player_yaw": -175.941,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 22,
+          "event": "release",
+          "game_ms": 86055,
+          "snapshot_ms": 86050,
+          "player_command_ms": 86013,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -13.997,
+          "player_yaw": -175.941,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 23,
+          "event": "sample",
+          "game_ms": 86213,
+          "snapshot_ms": 86200,
+          "player_command_ms": 86183,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.535,
+          "player_yaw": -175.941,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 24,
+          "event": "sample",
+          "game_ms": 87192,
+          "snapshot_ms": 87150,
+          "player_command_ms": 87127,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.535,
+          "player_yaw": -175.941,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 25,
+          "event": "release",
+          "game_ms": 88206,
+          "snapshot_ms": 88200,
+          "player_command_ms": 88162,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.535,
+          "player_yaw": 149.623,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 26,
+          "event": "sample",
+          "game_ms": 88357,
+          "snapshot_ms": 88350,
+          "player_command_ms": 88310,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.535,
+          "player_yaw": 148.079,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 27,
+          "event": "release",
+          "game_ms": 89102,
+          "snapshot_ms": 89100,
+          "player_command_ms": 89051,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -8.817,
+          "player_yaw": 148.079,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 28,
+          "event": "sample",
+          "game_ms": 89258,
+          "snapshot_ms": 89250,
+          "player_command_ms": 89214,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 148.079,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 29,
+          "event": "sample",
+          "game_ms": 108682,
+          "snapshot_ms": 108650,
+          "player_command_ms": 108633,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 148.079,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 30,
+          "event": "release",
+          "game_ms": 109835,
+          "snapshot_ms": 109800,
+          "player_command_ms": 109753,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -149.2,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 31,
+          "event": "sample",
+          "game_ms": 109997,
+          "snapshot_ms": 109950,
+          "player_command_ms": 109903,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -138.977,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 32,
+          "event": "release",
+          "game_ms": 111737,
+          "snapshot_ms": 111700,
+          "player_command_ms": 111665,
+          "player_origin": [
+            4191.41,
+            -4693.14,
+            -64.06
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -138.977,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 33,
+          "event": "sample",
+          "game_ms": 111891,
+          "snapshot_ms": 111850,
+          "player_command_ms": 111826,
+          "player_origin": [
+            4173.32,
+            -4708.88,
+            -63.58
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -138.977,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 34,
+          "event": "release",
+          "game_ms": 120585,
+          "snapshot_ms": 120550,
+          "player_command_ms": 120499,
+          "player_origin": [
+            4069.1,
+            -4799.53,
+            -62.13
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -138.977,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 35,
+          "event": "sample",
+          "game_ms": 120758,
+          "snapshot_ms": 120750,
+          "player_command_ms": 120686,
+          "player_origin": [
+            4057.65,
+            -4809.25,
+            -63.37
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -138.977,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 36,
+          "event": "sample",
+          "game_ms": 148884,
+          "snapshot_ms": 148850,
+          "player_command_ms": 148827,
+          "player_origin": [
+            4057.65,
+            -4809.25,
+            -63.37
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -138.977,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 37,
+          "event": "release",
+          "game_ms": 150590,
+          "snapshot_ms": 150550,
+          "player_command_ms": 150536,
+          "player_origin": [
+            4057.65,
+            -4809.25,
+            -63.37
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 79.2,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 38,
+          "event": "sample",
+          "game_ms": 150746,
+          "snapshot_ms": 150700,
+          "player_command_ms": 150677,
+          "player_origin": [
+            4057.65,
+            -4809.25,
+            -63.37
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 73.043,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 39,
+          "event": "release",
+          "game_ms": 154092,
+          "snapshot_ms": 154050,
+          "player_command_ms": 154038,
+          "player_origin": [
+            4211.8,
+            -4303.22,
+            -75.68
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 73.043,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 40,
+          "event": "sample",
+          "game_ms": 154248,
+          "snapshot_ms": 154200,
+          "player_command_ms": 154179,
+          "player_origin": [
+            4218.17,
+            -4282.28,
+            -76.72
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 73.043,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 41,
+          "event": "release",
+          "game_ms": 157576,
+          "snapshot_ms": 157550,
+          "player_command_ms": 157534,
+          "player_origin": [
+            4377.35,
+            -3764.5,
+            -64.31
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 73.043,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 42,
+          "event": "sample",
+          "game_ms": 157732,
+          "snapshot_ms": 157700,
+          "player_command_ms": 157675,
+          "player_origin": [
+            4383.39,
+            -3744.56,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 73.043,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 43,
+          "event": "release",
+          "game_ms": 158098,
+          "snapshot_ms": 158050,
+          "player_command_ms": 158029,
+          "player_origin": [
+            4385.92,
+            -3736.22,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 73.043,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 44,
+          "event": "sample",
+          "game_ms": 158359,
+          "snapshot_ms": 158350,
+          "player_command_ms": 158338,
+          "player_origin": [
+            4385.92,
+            -3736.22,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 77.662,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 45,
+          "event": "release",
+          "game_ms": 160872,
+          "snapshot_ms": 160850,
+          "player_command_ms": 160827,
+          "player_origin": [
+            4457.56,
+            -3408.76,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 77.662,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 46,
+          "event": "sample",
+          "game_ms": 161025,
+          "snapshot_ms": 161000,
+          "player_command_ms": 160983,
+          "player_origin": [
+            4462.38,
+            -3386.73,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 77.662,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 47,
+          "event": "release",
+          "game_ms": 162625,
+          "snapshot_ms": 162600,
+          "player_command_ms": 162580,
+          "player_origin": [
+            4463.88,
+            -3379.32,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -109.297,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 48,
+          "event": "sample",
+          "game_ms": 162784,
+          "snapshot_ms": 162750,
+          "player_command_ms": 162727,
+          "player_origin": [
+            4463.88,
+            -3379.32,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -104.678,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 49,
+          "event": "release",
+          "game_ms": 163684,
+          "snapshot_ms": 163650,
+          "player_command_ms": 163627,
+          "player_origin": [
+            4452.69,
+            -3422.02,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -104.678,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 50,
+          "event": "sample",
+          "game_ms": 163837,
+          "snapshot_ms": 163800,
+          "player_command_ms": 163783,
+          "player_origin": [
+            4446.69,
+            -3444.95,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": -104.678,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 51,
+          "event": "release",
+          "game_ms": 165645,
+          "snapshot_ms": 165600,
+          "player_command_ms": 165576,
+          "player_origin": [
+            4444.48,
+            -3453.39,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 64.995,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 52,
+          "event": "sample",
+          "game_ms": 165801,
+          "snapshot_ms": 165800,
+          "player_command_ms": 165777,
+          "player_origin": [
+            4444.48,
+            -3453.39,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 72.697,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 53,
+          "event": "sample",
+          "game_ms": 225009,
+          "snapshot_ms": 225000,
+          "player_command_ms": 224988,
+          "player_origin": [
+            4444.48,
+            -3453.39,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 72.697,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 54,
+          "event": "release",
+          "game_ms": 225396,
+          "snapshot_ms": 225350,
+          "player_command_ms": 225327,
+          "player_origin": [
+            4444.48,
+            -3453.39,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 72.697,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 55,
+          "event": "sample",
+          "game_ms": 225772,
+          "snapshot_ms": 225750,
+          "player_command_ms": 225727,
+          "player_origin": [
+            4444.48,
+            -3453.39,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 64.995,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 56,
+          "event": "release",
+          "game_ms": 226741,
+          "snapshot_ms": 226700,
+          "player_command_ms": 226687,
+          "player_origin": [
+            4460.01,
+            -3420.09,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 64.995,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 57,
+          "event": "sample",
+          "game_ms": 226897,
+          "snapshot_ms": 226850,
+          "player_command_ms": 226828,
+          "player_origin": [
+            4464.87,
+            -3408.13,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 64.995,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 58,
+          "event": "release",
+          "game_ms": 227465,
+          "snapshot_ms": 227450,
+          "player_command_ms": 227435,
+          "player_origin": [
+            4464.87,
+            -3408.13,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 48.054,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 59,
+          "event": "sample",
+          "game_ms": 227729,
+          "snapshot_ms": 227700,
+          "player_command_ms": 227687,
+          "player_origin": [
+            4464.87,
+            -3408.13,
+            -63.87
+          ],
+          "player_pitch": -3.076,
+          "player_yaw": 44.978,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4061,
+                -4791,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        }
+      ],
+      "first_objective_sequence": {
+        "4:1:1:1": 1,
+        "3:4:1:1": 27,
+        "3:3:4:1": 34
+      },
+      "final_objective_states": [
+        3,
+        3,
+        4,
+        1
+      ],
+      "selected_obj2_origin": [
+        4061,
+        -4791,
+        -70
+      ],
+      "gate_trace": [],
+      "existing_Look_notifications_from_go_gate": 0,
+      "startup_native_menu_acknowledged": true,
+      "directsound_initialization_failed": true,
+      "elder_voice_start": null,
+      "elder_dialog_done": false,
+      "sound_drain_timeout_present": true,
+      "isolated_binaries": {
+        "WolfSP.exe": {
+          "bytes": 1985536,
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "process_module_hash_verified": false
+        },
+        "cgamex86.dll": {
+          "bytes": 1223168,
+          "sha256": "da0e7611c8722b2f29606fed6b795b3051a6391b15bde5877a73a118f7a737bb",
+          "process_module_hash_verified": true
+        },
+        "qagamex86.dll": {
+          "bytes": 4106240,
+          "sha256": "1be31f0451c8e8d3464669724868c8a76415f79d20324496a6c76abdaa03919d",
+          "process_module_hash_verified": true
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "process_module_hash_verified": true
+        }
+      },
+      "supervisor_flags": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "reason": "owned supervisor request",
+      "private_raw_local": {
+        "supervisor": {
+          "bytes": 33482,
+          "sha256": "3980a9ea1bb95a2c17ad71368672dcac710cb5e52ab234f4da64e0888d0b5b21"
+        },
+        "console": {
+          "bytes": 486485,
+          "sha256": "44768d7a93253079587fd69515292f26614791065f720745d5369a3185b8c495"
+        },
+        "script_stderr": {
+          "bytes": 48491,
+          "sha256": "556c398fac8a106b8af3a5402f7f7d33a958a4531867df36e5bbe8ea630a69c1"
+        }
+      }
+    },
+    "gate_trace": {
+      "variant": "active_tree_gate_trace",
+      "gsc_start_host_ms": 950,
+      "commands": [
+        {
+          "sequence": 3,
+          "game_ms": 9437,
+          "action": "R",
+          "requested_ms": 170
+        },
+        {
+          "sequence": 5,
+          "game_ms": 10412,
+          "action": "U",
+          "requested_ms": 120
+        },
+        {
+          "sequence": 8,
+          "game_ms": 12205,
+          "action": "L",
+          "requested_ms": 300
+        },
+        {
+          "sequence": 10,
+          "game_ms": 13096,
+          "action": "D",
+          "requested_ms": 110
+        },
+        {
+          "sequence": 13,
+          "game_ms": 14555,
+          "action": "R",
+          "requested_ms": 560
+        },
+        {
+          "sequence": 16,
+          "game_ms": 16453,
+          "action": "R",
+          "requested_ms": 220
+        },
+        {
+          "sequence": 18,
+          "game_ms": 17361,
+          "action": "U",
+          "requested_ms": 90
+        },
+        {
+          "sequence": 21,
+          "game_ms": 19209,
+          "action": "R",
+          "requested_ms": 250
+        },
+        {
+          "sequence": 23,
+          "game_ms": 20154,
+          "action": "D",
+          "requested_ms": 80
+        },
+        {
+          "sequence": 27,
+          "game_ms": 22258,
+          "action": "R",
+          "requested_ms": 30
+        },
+        {
+          "sequence": 29,
+          "game_ms": 23206,
+          "action": "F",
+          "requested_ms": 1720
+        },
+        {
+          "sequence": 31,
+          "game_ms": 25532,
+          "action": "L",
+          "requested_ms": 1210
+        },
+        {
+          "sequence": 33,
+          "game_ms": 27437,
+          "action": "F",
+          "requested_ms": 220
+        },
+        {
+          "sequence": 37,
+          "game_ms": 29516,
+          "action": "L",
+          "requested_ms": 820
+        },
+        {
+          "sequence": 39,
+          "game_ms": 31126,
+          "action": "F",
+          "requested_ms": 2900
+        },
+        {
+          "sequence": 41,
+          "game_ms": 34802,
+          "action": "F",
+          "requested_ms": 2900
+        }
+      ],
+      "snapshots": [
+        {
+          "sequence": 1,
+          "event": "sample",
+          "game_ms": 2754,
+          "snapshot_ms": 2750,
+          "player_command_ms": 2730,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -82.002,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 2,
+          "event": "sample",
+          "game_ms": 8689,
+          "snapshot_ms": 8650,
+          "player_command_ms": 8623,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -82.002,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 3,
+          "event": "release",
+          "game_ms": 9612,
+          "snapshot_ms": 9600,
+          "player_command_ms": 9579,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -103.42,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 4,
+          "event": "sample",
+          "game_ms": 9762,
+          "snapshot_ms": 9750,
+          "player_command_ms": 9706,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": 0.0,
+          "player_yaw": -106.501,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 5,
+          "event": "release",
+          "game_ms": 10560,
+          "snapshot_ms": 10550,
+          "player_command_ms": 10489,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -12.036,
+          "player_yaw": -106.501,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 6,
+          "event": "sample",
+          "game_ms": 10712,
+          "snapshot_ms": 10700,
+          "player_command_ms": 10679,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -20.435,
+          "player_yaw": -106.501,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 7,
+          "event": "sample",
+          "game_ms": 11575,
+          "snapshot_ms": 11550,
+          "player_command_ms": 11513,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -20.435,
+          "player_yaw": -106.501,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 8,
+          "event": "release",
+          "game_ms": 12513,
+          "snapshot_ms": 12500,
+          "player_command_ms": 12483,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -20.435,
+          "player_yaw": -66.044,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 9,
+          "event": "sample",
+          "game_ms": 12664,
+          "snapshot_ms": 12650,
+          "player_command_ms": 12634,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -20.435,
+          "player_yaw": -62.963,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 10,
+          "event": "release",
+          "game_ms": 13225,
+          "snapshot_ms": 13200,
+          "player_command_ms": 13156,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -10.355,
+          "player_yaw": -62.963,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 11,
+          "event": "sample",
+          "game_ms": 13385,
+          "snapshot_ms": 13350,
+          "player_command_ms": 13332,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -1.956,
+          "player_yaw": -62.963,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 12,
+          "event": "sample",
+          "game_ms": 14236,
+          "snapshot_ms": 14200,
+          "player_command_ms": 14166,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -1.956,
+          "player_yaw": -62.963,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 13,
+          "event": "release",
+          "game_ms": 15137,
+          "snapshot_ms": 15100,
+          "player_command_ms": 15078,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -1.956,
+          "player_yaw": -137.862,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 14,
+          "event": "sample",
+          "game_ms": 15293,
+          "snapshot_ms": 15250,
+          "player_command_ms": 15213,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -1.956,
+          "player_yaw": -144.437,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 15,
+          "event": "sample",
+          "game_ms": 16139,
+          "snapshot_ms": 16100,
+          "player_command_ms": 16082,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -1.956,
+          "player_yaw": -144.437,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 16,
+          "event": "release",
+          "game_ms": 16676,
+          "snapshot_ms": 16650,
+          "player_command_ms": 16611,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -1.956,
+          "player_yaw": -170.338,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 17,
+          "event": "sample",
+          "game_ms": 16839,
+          "snapshot_ms": 16800,
+          "player_command_ms": 16788,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -1.956,
+          "player_yaw": -175.66,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 18,
+          "event": "release",
+          "game_ms": 17459,
+          "snapshot_ms": 17450,
+          "player_command_ms": 17408,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -12.596,
+          "player_yaw": -175.66,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 19,
+          "event": "sample",
+          "game_ms": 17709,
+          "snapshot_ms": 17700,
+          "player_command_ms": 17663,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.677,
+          "player_yaw": -175.66,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 20,
+          "event": "sample",
+          "game_ms": 18695,
+          "snapshot_ms": 18650,
+          "player_command_ms": 18633,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.677,
+          "player_yaw": -175.66,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 21,
+          "event": "release",
+          "game_ms": 19462,
+          "snapshot_ms": 19450,
+          "player_command_ms": 19429,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.677,
+          "player_yaw": 152.001,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 22,
+          "event": "sample",
+          "game_ms": 19613,
+          "snapshot_ms": 19600,
+          "player_command_ms": 19583,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -15.677,
+          "player_yaw": 148.92,
+          "objectives": {
+            "1": {
+              "state": 4,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 1,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 23,
+          "event": "release",
+          "game_ms": 20248,
+          "snapshot_ms": 20200,
+          "player_command_ms": 20163,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -10.778,
+          "player_yaw": 148.92,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 24,
+          "event": "sample",
+          "game_ms": 20503,
+          "snapshot_ms": 20500,
+          "player_command_ms": 20460,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 148.92,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 25,
+          "event": "sample",
+          "game_ms": 21113,
+          "snapshot_ms": 21100,
+          "player_command_ms": 21083,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 148.92,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 26,
+          "event": "sample",
+          "game_ms": 21949,
+          "snapshot_ms": 21900,
+          "player_command_ms": 21855,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 148.92,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 27,
+          "event": "release",
+          "game_ms": 22291,
+          "snapshot_ms": 22250,
+          "player_command_ms": 22214,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 148.92,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 28,
+          "event": "sample",
+          "game_ms": 22552,
+          "snapshot_ms": 22550,
+          "player_command_ms": 22515,
+          "player_origin": [
+            4283.85,
+            -4612.83,
+            -66.66
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 144.443,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 4,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 1,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 29,
+          "event": "release",
+          "game_ms": 24927,
+          "snapshot_ms": 24900,
+          "player_command_ms": 24864,
+          "player_origin": [
+            4038.54,
+            -4436.96,
+            -58.32
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 144.443,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 30,
+          "event": "sample",
+          "game_ms": 25077,
+          "snapshot_ms": 25050,
+          "player_command_ms": 25013,
+          "player_origin": [
+            4028.12,
+            -4423.93,
+            -57.88
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 144.443,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 31,
+          "event": "release",
+          "game_ms": 26751,
+          "snapshot_ms": 26750,
+          "player_command_ms": 26727,
+          "player_origin": [
+            4028.12,
+            -4421.82,
+            -57.8
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": -47.285,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 32,
+          "event": "sample",
+          "game_ms": 26909,
+          "snapshot_ms": 26900,
+          "player_command_ms": 26876,
+          "player_origin": [
+            4028.12,
+            -4421.82,
+            -57.8
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": -45.747,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 33,
+          "event": "release",
+          "game_ms": 27665,
+          "snapshot_ms": 27650,
+          "player_command_ms": 27632,
+          "player_origin": [
+            4047.69,
+            -4441.88,
+            -58.45
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": -45.747,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 34,
+          "event": "sample",
+          "game_ms": 27829,
+          "snapshot_ms": 27800,
+          "player_command_ms": 27767,
+          "player_origin": [
+            4061.18,
+            -4455.7,
+            -58.43
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": -45.747,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 35,
+          "event": "sample",
+          "game_ms": 28462,
+          "snapshot_ms": 28450,
+          "player_command_ms": 28429,
+          "player_origin": [
+            4066.98,
+            -4461.64,
+            -58.26
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": -45.747,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 36,
+          "event": "sample",
+          "game_ms": 29201,
+          "snapshot_ms": 29200,
+          "player_command_ms": 29164,
+          "player_origin": [
+            4066.98,
+            -4461.64,
+            -58.26
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": -45.747,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 37,
+          "event": "release",
+          "game_ms": 30346,
+          "snapshot_ms": 30300,
+          "player_command_ms": 30255,
+          "player_origin": [
+            4066.98,
+            -4461.64,
+            -58.26
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 62.617,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 38,
+          "event": "sample",
+          "game_ms": 30496,
+          "snapshot_ms": 30450,
+          "player_command_ms": 30413,
+          "player_origin": [
+            4066.98,
+            -4461.64,
+            -58.26
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 70.593,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 39,
+          "event": "release",
+          "game_ms": 34034,
+          "snapshot_ms": 34000,
+          "player_command_ms": 33984,
+          "player_origin": [
+            4248.78,
+            -3984.33,
+            -55.84
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 70.593,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 40,
+          "event": "sample",
+          "game_ms": 34186,
+          "snapshot_ms": 34150,
+          "player_command_ms": 34128,
+          "player_origin": [
+            4255.97,
+            -3964.86,
+            -55.97
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 70.593,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 4,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 1,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 41,
+          "event": "release",
+          "game_ms": 37705,
+          "snapshot_ms": 37700,
+          "player_command_ms": 37672,
+          "player_origin": [
+            4434.3,
+            -3453.77,
+            -63.87
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 70.593,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 3,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 4,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 42,
+          "event": "sample",
+          "game_ms": 37858,
+          "snapshot_ms": 37850,
+          "player_command_ms": 37825,
+          "player_origin": [
+            4441.27,
+            -3434.0,
+            -63.87
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 70.593,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 3,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 4,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 43,
+          "event": "sample",
+          "game_ms": 38493,
+          "snapshot_ms": 38450,
+          "player_command_ms": 38415,
+          "player_origin": [
+            4443.41,
+            -3427.93,
+            -63.87
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 70.593,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 3,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 4,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        },
+        {
+          "sequence": 44,
+          "event": "sample",
+          "game_ms": 218198,
+          "snapshot_ms": 218150,
+          "player_command_ms": 218129,
+          "player_origin": [
+            4443.41,
+            -3427.93,
+            -63.87
+          ],
+          "player_pitch": -2.379,
+          "player_yaw": 70.593,
+          "objectives": {
+            "1": {
+              "state": 3,
+              "origin": [
+                4330,
+                -4623,
+                -52
+              ]
+            },
+            "2": {
+              "state": 3,
+              "origin": [
+                4043,
+                -4450,
+                -70
+              ]
+            },
+            "3": {
+              "state": 3,
+              "origin": [
+                4479,
+                -3434,
+                -50
+              ]
+            },
+            "4": {
+              "state": 4,
+              "origin": [
+                4772,
+                -5868,
+                -60
+              ]
+            }
+          }
+        }
+      ],
+      "first_objective_sequence": {
+        "4:1:1:1": 1,
+        "3:4:1:1": 23,
+        "3:3:4:1": 29,
+        "3:3:3:4": 41
+      },
+      "final_objective_states": [
+        3,
+        3,
+        3,
+        4
+      ],
+      "selected_obj2_origin": [
+        4043,
+        -4450,
+        -70
+      ],
+      "gate_trace": [
+        {
+          "kind": "ORIGIN",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "950",
+            "eligible": "1",
+            "old": "4479.0,-3434.0,-50.0",
+            "request": "4479.0,-3434.0,-10050.0"
+          }
+        },
+        {
+          "kind": "LINK",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "950",
+            "at": "4479.0,-3434.0,-10050.0",
+            "mins": "4411.0,-3477.0,-10077.0",
+            "maxs": "4483.0,-3393.0,-10023.0"
+          }
+        },
+        {
+          "kind": "ORIGIN",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "24550",
+            "eligible": "1",
+            "old": "4479.0,-3434.0,-10050.0",
+            "request": "4479.0,-3434.0,-50.0"
+          }
+        },
+        {
+          "kind": "LINK",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "24550",
+            "at": "4479.0,-3434.0,-50.0",
+            "mins": "4411.0,-3477.0,-77.0",
+            "maxs": "4483.0,-3393.0,-23.0"
+          }
+        },
+        {
+          "kind": "CONTACT",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "37350",
+            "player": "4412.5,-3515.6,-63.9",
+            "contact": "0"
+          }
+        },
+        {
+          "kind": "CONTACT",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "37500",
+            "player": "4422.8,-3486.6,-63.9",
+            "contact": "1"
+          }
+        },
+        {
+          "kind": "TOUCH",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "37500",
+            "admission": "1"
+          }
+        },
+        {
+          "kind": "ORIGIN",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "37550",
+            "eligible": "1",
+            "old": "4479.0,-3434.0,-50.0",
+            "request": "4479.0,-3434.0,-10050.0"
+          }
+        },
+        {
+          "kind": "LINK",
+          "source": "GAME",
+          "values": {
+            "slot": "202",
+            "tick": "37550",
+            "at": "4479.0,-3434.0,-10050.0",
+            "mins": "4411.0,-3477.0,-10077.0",
+            "maxs": "4483.0,-3393.0,-10023.0"
+          }
+        },
+        {
+          "kind": "WAIT",
+          "source": "VM",
+          "values": {
+            "task": "198",
+            "logical": "0",
+            "line": "287",
+            "owner": "-1",
+            "event": "objective2_complete",
+            "admitted": "1"
+          }
+        },
+        {
+          "kind": "LEVEL",
+          "source": "VM",
+          "values": {
+            "logical": "23600",
+            "line": "115",
+            "woke": "1"
+          }
+        },
+        {
+          "kind": "WAIT",
+          "source": "VM",
+          "values": {
+            "task": "198",
+            "logical": "23600",
+            "line": "292",
+            "owner": "202",
+            "event": "trigger",
+            "admitted": "1"
+          }
+        },
+        {
+          "kind": "WAIT",
+          "source": "VM",
+          "values": {
+            "task": "198",
+            "logical": "36800",
+            "line": "309",
+            "owner": "223",
+            "event": "dialog_done",
+            "admitted": "1"
+          }
+        }
+      ],
+      "existing_Look_notifications_from_go_gate": 0,
+      "startup_native_menu_acknowledged": true,
+      "directsound_initialization_failed": true,
+      "elder_voice_start": {
+        "owner": 223,
+        "game_ms": 37750,
+        "sequence": 100,
+        "alias": "training_elder1"
+      },
+      "elder_dialog_done": false,
+      "sound_drain_timeout_present": true,
+      "isolated_binaries": {
+        "WolfSP.exe": {
+          "bytes": 1985536,
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "process_module_hash_verified": false
+        },
+        "cgamex86.dll": {
+          "bytes": 1223168,
+          "sha256": "da0e7611c8722b2f29606fed6b795b3051a6391b15bde5877a73a118f7a737bb",
+          "process_module_hash_verified": true
+        },
+        "qagamex86.dll": {
+          "bytes": 4084224,
+          "sha256": "e00e47bec3c965e812bb27e1cb37502f11239ec647335c76cfdc0b3e6d92b88d",
+          "process_module_hash_verified": true
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "process_module_hash_verified": true
+        }
+      },
+      "supervisor_flags": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "reason": "owned supervisor request",
+      "private_raw_local": {
+        "supervisor": {
+          "bytes": 33494,
+          "sha256": "20dd8763652e45e19facd31bab70ae55c3b04c53dd5c63bad20482b125e5a583"
+        },
+        "console": {
+          "bytes": 239886,
+          "sha256": "8b60cc677e1fc6895327be3c2c1976903ebc12b23cd0b2b2ca88337d0fa6bdf3"
+        },
+        "script_stderr": {
+          "bytes": 319,
+          "sha256": "b27d0fc0c6165a77b9b9b697a21bc3b2e04f499ca721f755c1fe2434be891d22"
+        }
+      }
+    }
+  }
+}

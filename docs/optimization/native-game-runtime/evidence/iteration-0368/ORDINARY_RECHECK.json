@@ -1,0 +1,29 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "matched": [
+    "empty",
+    "ordered",
+    "filter_threshold_and_pending",
+    "accumulated_health",
+    "random_delay"
+  ],
+  "original_only": [
+    "retains_special_think25"
+  ],
+  "ordered_calls": {
+    "area": 5,
+    "contact": 11,
+    "damage": 10,
+    "queue": 5,
+    "rng": 2
+  },
+  "x86_and_asan_stdout_identical": true,
+  "port_controls": [
+    "missile replacement after area",
+    "second receiver replacement during notify",
+    "missile replacement during notify",
+    "integer time after float precision limit",
+    "deferred free at deadline",
+    "positive-delay rearm"
+  ]
+}

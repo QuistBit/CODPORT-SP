@@ -1,0 +1,894 @@
+{
+  "experiment": "E0331",
+  "parent": "bdd861614980f885348791168310930f5b4dbeca",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "port": true,
+  "hardware_output": false,
+  "full_training": false,
+  "original_resources_changed": false,
+  "script_origin_game_ms": 950,
+  "default_sound_route_unchanged": true,
+  "source_binaries": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7",
+      "runtime_dll_hash_verified": false
+    },
+    "qagamex86.dll": {
+      "bytes": 4086272,
+      "sha256": "18cad29285d9e4ccf4606bc26514bc2838fa653e68dc3920e9fb40a2c2f99464",
+      "runtime_dll_hash_verified": true
+    },
+    "cgamex86.dll": {
+      "bytes": 1223168,
+      "sha256": "1a60d97e0f3a25908a11feda0fe1a8e279a7ba66dc5cab3328f82d66c736c9de",
+      "runtime_dll_hash_verified": true
+    },
+    "uix86.dll": {
+      "bytes": 320000,
+      "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+      "runtime_dll_hash_verified": true
+    }
+  },
+  "point_of_failure": [],
+  "final_objective_states": [
+    3,
+    3,
+    3,
+    4
+  ],
+  "pcm_played_checkpoints": [
+    {
+      "played": "110464",
+      "committed": "117993",
+      "nonzero": "973",
+      "digest": "f7b7f3594de593f2"
+    },
+    {
+      "played": "220813",
+      "committed": "225818",
+      "nonzero": "973",
+      "digest": "822cbc06d0984156"
+    },
+    {
+      "played": "331072",
+      "committed": "339248",
+      "nonzero": "19031",
+      "digest": "6ca13d1a0f43ba28"
+    },
+    {
+      "played": "441840",
+      "committed": "446375",
+      "nonzero": "40339",
+      "digest": "40f89dec0ba0be1d"
+    },
+    {
+      "played": "552549",
+      "committed": "559231",
+      "nonzero": "40339",
+      "digest": "c98d05d1f5b5af77"
+    },
+    {
+      "played": "662904",
+      "committed": "667913",
+      "nonzero": "41312",
+      "digest": "b664b43355db20a"
+    },
+    {
+      "played": "773348",
+      "committed": "778946",
+      "nonzero": "42285",
+      "digest": "948536b560af153b"
+    },
+    {
+      "played": "883867",
+      "committed": "888554",
+      "nonzero": "43258",
+      "digest": "b65d17f13e2edb8e"
+    },
+    {
+      "played": "994701",
+      "committed": "1000440",
+      "nonzero": "43258",
+      "digest": "6873cc49ed64ac3e"
+    },
+    {
+      "played": "1105385",
+      "committed": "1113362",
+      "nonzero": "44231",
+      "digest": "d8555027072f90af"
+    },
+    {
+      "played": "1215825",
+      "committed": "1223944",
+      "nonzero": "44231",
+      "digest": "3e328b3c6c26970f"
+    },
+    {
+      "played": "1326218",
+      "committed": "1328401",
+      "nonzero": "44231",
+      "digest": "51c177fc22a399dd"
+    },
+    {
+      "played": "1436486",
+      "committed": "1438878",
+      "nonzero": "44231",
+      "digest": "5a5901db50cb1d8d"
+    },
+    {
+      "played": "1546785",
+      "committed": "1548977",
+      "nonzero": "44231",
+      "digest": "5546283d248abfcf"
+    },
+    {
+      "played": "1657036",
+      "committed": "1659203",
+      "nonzero": "44231",
+      "digest": "6d58e2e02152b065"
+    },
+    {
+      "played": "1767405",
+      "committed": "1769816",
+      "nonzero": "44231",
+      "digest": "6fde45c619cf0f1f"
+    },
+    {
+      "played": "1877676",
+      "committed": "1880325",
+      "nonzero": "44231",
+      "digest": "7a0d7e9e9606d5e5"
+    },
+    {
+      "played": "1988101",
+      "committed": "1990514",
+      "nonzero": "44231",
+      "digest": "a5c9f0dc23ec98bf"
+    }
+  ],
+  "voice_chains": {
+    "training_foley_start1": {
+      "owner": 199,
+      "sequence": 4,
+      "start_game_ms": 4000,
+      "original_pcm": {
+        "archive": "localized_english_pak0.pk3",
+        "path": "sound/Voiceovers/US/Training/Training_Foley_01.wav",
+        "bytes": 241028,
+        "sha256": "3f0cdebacab9f8558f28fb72086e7a28022f1163e98d0ed0ee6fec0ef0b0c238",
+        "frames": 120187,
+        "rate": 22050,
+        "width": 2,
+        "channels": 1
+      },
+      "stages": {
+        "CG_RECEIVE": [
+          {
+            "owner": "199",
+            "generation": "228",
+            "sequence": "4",
+            "time": "3962",
+            "scope": "1"
+          }
+        ],
+        "ENGINE_START": [
+          {
+            "owner": "199",
+            "generation": "228",
+            "sequence": "4",
+            "frames": "120187",
+            "rate": "22050",
+            "duration": "5451",
+            "clock": "95711"
+          }
+        ],
+        "GAME_DURATION": [
+          {
+            "owner": "199",
+            "generation": "228",
+            "sequence": "4",
+            "duration": "5451",
+            "admitted": "1",
+            "tick": "4050"
+          }
+        ],
+        "ENGINE_DRAIN": [
+          {
+            "owner": "199",
+            "generation": "228",
+            "sequence": "4",
+            "clock": "218727"
+          }
+        ],
+        "CG_FINISH": [
+          {
+            "owner": "199",
+            "generation": "228",
+            "sequence": "4",
+            "time": "9536",
+            "duration": "5451",
+            "result": "f"
+          }
+        ],
+        "GAME_DRAIN": [
+          {
+            "owner": "199",
+            "generation": "228",
+            "sequence": "4",
+            "duration": "5451",
+            "tick": "9550"
+          }
+        ],
+        "GAME_TIMEOUT": [],
+        "GAME_VOICE_FAILED": []
+      },
+      "game_sound_events": [
+        {
+          "game_ms": 9500,
+          "logical_ms": 8550,
+          "event": "sounddone",
+          "woken": 1
+        }
+      ]
+    },
+    "training_elder1": {
+      "owner": 223,
+      "sequence": 113,
+      "start_game_ms": 38750,
+      "original_pcm": {
+        "archive": "localized_english_pak0.pk3",
+        "path": "sound/Voiceovers/US/Training/Training_Elder_001.wav",
+        "bytes": 195750,
+        "sha256": "6781ed39acfe2a766063975882221450bda72e745882971a3602d06db976cc8d",
+        "frames": 97279,
+        "rate": 22050,
+        "width": 2,
+        "channels": 1
+      },
+      "stages": {
+        "CG_RECEIVE": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "113",
+            "time": "38709",
+            "scope": "1"
+          }
+        ],
+        "ENGINE_START": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "113",
+            "frames": "97279",
+            "rate": "22050",
+            "duration": "4412",
+            "clock": "861783"
+          }
+        ],
+        "GAME_DURATION": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "113",
+            "duration": "4412",
+            "admitted": "1",
+            "tick": "38750"
+          }
+        ],
+        "ENGINE_DRAIN": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "113",
+            "clock": "961918"
+          }
+        ],
+        "CG_FINISH": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "113",
+            "time": "43241",
+            "duration": "4412",
+            "result": "f"
+          }
+        ],
+        "GAME_DRAIN": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "113",
+            "duration": "4412",
+            "tick": "43250"
+          }
+        ],
+        "GAME_TIMEOUT": [],
+        "GAME_VOICE_FAILED": []
+      },
+      "game_sound_events": [
+        {
+          "game_ms": 43300,
+          "logical_ms": 42350,
+          "event": "animscript facesound",
+          "woken": 1
+        }
+      ]
+    },
+    "training_elder2": {
+      "owner": 223,
+      "sequence": 125,
+      "start_game_ms": 43300,
+      "original_pcm": {
+        "archive": "localized_english_pak0.pk3",
+        "path": "sound/Voiceovers/US/Training/Training_Elder_002.wav",
+        "bytes": 89254,
+        "sha256": "0bd44eeeff56292b7a14fbdbbf0395775ad397a9f1ecd345fe6134117fcc7290",
+        "frames": 44031,
+        "rate": 22050,
+        "width": 2,
+        "channels": 1
+      },
+      "stages": {
+        "CG_RECEIVE": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "125",
+            "time": "43262",
+            "scope": "1"
+          }
+        ],
+        "ENGINE_START": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "125",
+            "frames": "44031",
+            "rate": "22050",
+            "duration": "1997",
+            "clock": "962214"
+          }
+        ],
+        "GAME_DURATION": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "125",
+            "duration": "1997",
+            "admitted": "1",
+            "tick": "43350"
+          }
+        ],
+        "ENGINE_DRAIN": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "125",
+            "clock": "1009240"
+          }
+        ],
+        "CG_FINISH": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "125",
+            "time": "45387",
+            "duration": "1997",
+            "result": "f"
+          }
+        ],
+        "GAME_DRAIN": [
+          {
+            "owner": "223",
+            "generation": "1",
+            "sequence": "125",
+            "duration": "1997",
+            "tick": "45400"
+          }
+        ],
+        "GAME_TIMEOUT": [],
+        "GAME_VOICE_FAILED": []
+      },
+      "game_sound_events": [
+        {
+          "game_ms": 45450,
+          "logical_ms": 44500,
+          "event": "animscript facesound",
+          "woken": 1
+        }
+      ]
+    }
+  },
+  "gate_waits": [
+    {
+      "task": "198",
+      "logical": "0",
+      "line": "287",
+      "owner": "-1",
+      "event": "objective2_complete",
+      "admitted": "1"
+    },
+    {
+      "task": "198",
+      "logical": "23950",
+      "line": "292",
+      "owner": "202",
+      "event": "trigger",
+      "admitted": "1"
+    },
+    {
+      "task": "198",
+      "logical": "37800",
+      "line": "309",
+      "owner": "223",
+      "event": "dialog_done",
+      "admitted": "1"
+    },
+    {
+      "task": "198",
+      "logical": "42350",
+      "line": "315",
+      "owner": "223",
+      "event": "dialog_done",
+      "admitted": "1"
+    }
+  ],
+  "go_gate_look": [
+    {
+      "owner": "223/1",
+      "task": "198",
+      "root": "maps/training::go_gate",
+      "sender": "animscripts/shared::LookAtEntity",
+      "line": "110",
+      "frame": "752",
+      "tick": "37600",
+      "open": "1",
+      "woken": "1"
+    },
+    {
+      "owner": "223/1",
+      "task": "198",
+      "root": "maps/training::go_gate",
+      "sender": "animscripts/shared::LookAtEntity",
+      "line": "110",
+      "frame": "890",
+      "tick": "44500",
+      "open": "1",
+      "woken": "1"
+    }
+  ],
+  "go_gate_wakes": [
+    {
+      "owner": "223/1",
+      "task": "57",
+      "root": "animscripts/look::lookThread",
+      "frame": "752",
+      "tick": "37600",
+      "open": "1",
+      "event": "look now"
+    },
+    {
+      "owner": "223/1",
+      "task": "198",
+      "root": "maps/training::go_gate",
+      "frame": "847",
+      "tick": "42350",
+      "open": "1",
+      "event": "dialog_done"
+    },
+    {
+      "owner": "223/1",
+      "task": "198",
+      "root": "maps/training::go_gate",
+      "frame": "890",
+      "tick": "44500",
+      "open": "1",
+      "event": "dialog_done"
+    },
+    {
+      "owner": "223/1",
+      "task": "57",
+      "root": "animscripts/look::lookThread",
+      "frame": "890",
+      "tick": "44500",
+      "open": "1",
+      "event": "look now"
+    }
+  ],
+  "look_children": [
+    {
+      "parent": "57",
+      "child": "1772",
+      "owner": "223/1",
+      "frame": "752",
+      "tick": "37600",
+      "open": "1"
+    },
+    {
+      "parent": "57",
+      "child": "2189",
+      "owner": "223/1",
+      "frame": "890",
+      "tick": "44500",
+      "open": "1"
+    }
+  ],
+  "eye_commits": [
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "760",
+      "tick": "38000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "760",
+      "tick": "38000",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "770",
+      "tick": "38500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "770",
+      "tick": "38500",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "780",
+      "tick": "39000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "780",
+      "tick": "39000",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "790",
+      "tick": "39500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "790",
+      "tick": "39500",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "800",
+      "tick": "40000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "800",
+      "tick": "40000",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "810",
+      "tick": "40500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "810",
+      "tick": "40500",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "820",
+      "tick": "41000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "820",
+      "tick": "41000",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "830",
+      "tick": "41500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "830",
+      "tick": "41500",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "840",
+      "tick": "42000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "840",
+      "tick": "42000",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "850",
+      "tick": "42500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "850",
+      "tick": "42500",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "860",
+      "tick": "43000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "860",
+      "tick": "43000",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "870",
+      "tick": "43500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "870",
+      "tick": "43500",
+      "open": "1"
+    },
+    {
+      "receiver": "0/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "880",
+      "tick": "44000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "1772",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "880",
+      "tick": "44000",
+      "open": "1"
+    },
+    {
+      "receiver": "199/228",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "142",
+      "frame": "890",
+      "tick": "44500",
+      "open": "1"
+    },
+    {
+      "receiver": "199/228",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "890",
+      "tick": "44500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "890",
+      "tick": "44500",
+      "open": "1"
+    },
+    {
+      "receiver": "199/228",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "900",
+      "tick": "45000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "900",
+      "tick": "45000",
+      "open": "1"
+    },
+    {
+      "receiver": "199/228",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "910",
+      "tick": "45500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "910",
+      "tick": "45500",
+      "open": "1"
+    },
+    {
+      "receiver": "199/228",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "920",
+      "tick": "46000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "920",
+      "tick": "46000",
+      "open": "1"
+    },
+    {
+      "receiver": "199/228",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "930",
+      "tick": "46500",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "930",
+      "tick": "46500",
+      "open": "1"
+    },
+    {
+      "receiver": "199/228",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "176",
+      "frame": "940",
+      "tick": "47000",
+      "open": "1"
+    },
+    {
+      "receiver": "223/1",
+      "task": "2189",
+      "owner": "223/1",
+      "line": "185",
+      "frame": "940",
+      "tick": "47000",
+      "open": "1"
+    }
+  ],
+  "raw_private_pins": {
+    "supervisor": {
+      "bytes": 33572,
+      "sha256": "2b6989a926c50f6b0a04ae4263bf91bb920875eff3f8a4a707bdc055c9f3a6fc"
+    },
+    "console": {
+      "bytes": 271977,
+      "sha256": "7892c144c976269e79e097ae25702adeef33a5e1fd7fee7207a7dc7fd1bd3203"
+    },
+    "stderr": {
+      "bytes": 30200,
+      "sha256": "1461d68d122ea03e4c621724ceb02bb6a5273c1154b80ddc812cf1ece034a1e0"
+    }
+  },
+  "reap": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  }
+}

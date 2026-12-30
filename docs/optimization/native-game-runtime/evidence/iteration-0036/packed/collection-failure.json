@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "status": "failed_before_packing",
+  "attempt": "original collector v1",
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0036\\collect-v1.py",
+    "bytes": 14502,
+    "sha256": "f75a0898b53c98ac3b786ecdeb4327b8a1f9a70f479c7393520bbe8244c92966"
+  },
+  "error_type": "ValueError",
+  "error": "Private files metadata only, removed",
+  "diagnosis": "Recorded private directory uses Win32 short alias ADMINI~1; removed private file descriptors were canonicalized to Administrator. Literal parent spelling differs; existing Temp ancestor resolution proves the same directory.",
+  "packed_raw_files": 0,
+  "raw_containers_written": 0,
+  "native_children_launched": 0,
+  "compilations_launched": 0,
+  "source_or_asset_changes": false,
+  "original_failed_attempt_preserved": true,
+  "next_output": "packed-v2",
+  "original_invocation_and_trace_scope": "Root tool invocation/exception; no independent process timing inferred"
+}

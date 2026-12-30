@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "status": "SOURCE_MAPPING_ACCEPTED_INTERFACE_NOT_IMPLEMENTED",
+  "source_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
+  "inventory_scope": "112 direct call occurrences,36 indirect references,2 declarations,1 definition in44 source files; no claim all routes dynamically executed",
+  "routes": [
+    {
+      "id": "R204-primary",
+      "source": "g_cod1_gsc_test.c:1591 -> GscTestLoopFxDelete -> GscVehicleDelete -> DeleteTransactionInvoke",
+      "phase": "Session busy; VM/native-method transaction; current() independent of death-canceled Task status",
+      "identity": "copied request.entity",
+      "VM_field_commit": "Existing E0257 after host/death/current/absence/MAIN proofs; primary only"
+    },
+    {
+      "id": "R198-legacy",
+      "source": "g_cod1_gsc_test.c:1474 -> session_entity_delete -> EntityDeleteInvoke -> G_FreeEntity",
+      "phase": "Session busy; borrowed SessionPlayerLease/current()",
+      "identity": "copied receiver/host ref",
+      "VM_field_commit": "MISSING: no death/MAIN/field service on legacy branch; modes41/42 and43 without selected DELETE"
+    },
+    {
+      "id": "R204-vehicle-helper",
+      "source": "g_cod1_vehicle_delete.inc:78 via GscVehicleDeleteResources",
+      "phase": "nested G_FreeEntity during primary transaction; not a new public Session entry",
+      "identity": "l->refs[1..2] and per-child phase/postcondition",
+      "VM_field_commit": "MISSING: primary no-argument notify_death and lease.owner cannot name child; visible sound_blend classname has no VM-invisibility guarantee"
+    },
+    {
+      "id": "GAME-world",
+      "source": "g_main.c freeAfterEvent; g_items.c -> ScriptLaunchFrame; dropped item frame/pickup/eviction",
+      "phase": "world stage after script frame, or typed host callback; classify actual caller, never infer idle from function name",
+      "identity": "G_FreeEntity captures full cod1FreeRef before first trap",
+      "VM_field_commit": "MISSING shared owner bridge; no Session/Runtime pointer in G_FreeEntity or G_Cod1EntityFree"
+    },
+    {
+      "id": "native-frame",
+      "source": "g_cod1_native_thread_frame.inc -> GscVehicleSessionAdvance",
+      "phase": "Session idle (!s.busy), VM frame still open with generation; distinct from active VM callback",
+      "identity": "Session id/epoch/physical host time/frame generation + per-entity ref",
+      "VM_field_commit": "No blanket busy==false permission; resource and frame certificate required"
+    },
+    {
+      "id": "rollback-teardown",
+      "source": "actor/item/turret/vehicle/loop reset, failed construction and GscTestDrop",
+      "phase": "may free before gsc_session_destroy, during preparation callback, or after Runtime already retired",
+      "identity": "existing factory/receipt refs and common cod1FreeRef; map birth has previous generation before increment",
+      "VM_field_commit": "Do not synthesize normal gameplay death on unpublished rollback or destroyed Runtime; keep actual teardown owner"
+    },
+    {
+      "id": "Actor-component-only",
+      "source": "G_Cod1ActorRelease/ActorRetireEntity; also G_Cod1EntityBorn and G_Cod1EntityFree sidecar cleanup",
+      "phase": "component retirement may precede actual entity free or preserve live gentity",
+      "identity": "Actor lease.entity plus component serial",
+      "VM_field_commit": "MUST NOT treat sidecar retirement as entity absence; Actor release does not clear gentity or VM fields"
+    }
+  ],
+  "acceptance_boundary": [
+    "G_FreeEntity captures exact allocation before trap_UnlinkEntity. It has neverFree and later fallible sidecar/loop/vehicle guards; entry or G_Cod1EntityFree success alone is not final body-free commit.",
+    "Actual E0257 field helper has exactly one caller, in delete_transaction_invoke, bound to lease.owner. Same R204 host can free other identities without reaching that caller for them.",
+    "GscDeleteTransactionServices notify_death has no entity parameter and borrows only invoke lifetime; cannot retain it for later world/Frame work or reuse it to notify a child.",
+    "Session public reentry sets abort_requested and terminal error. Internal borrowed service is required while busy; idle native Frame needs its real frame/resource certificate.",
+    "Removing exact fields drops only direct GC/COW roots. Arrays/Task/Frame/archive aliases and other generations remain independently owned; opaque/recursive object GC is not accepted."
+  ],
+  "proposed_next_task": "NCR-100A4E6 / P1/P4: prepare a separate reviewable per-entity invalidation facade patch for the demonstrated R204 vehicle helper free gap. Use E0258 owner map: real sound_blend children are visible through current classname collection, but current R204 request/services bind only the primary owner. First qualify a real GAME collection/free consumer with Session/root/array-field owners, then add a borrowed capability for exact child death and committed field/MAIN retirement under the current transaction. Preserve primary one-shot death, notify before free, full epoch/slot/generation, child/primary partial-failure rules, current map/clock/Task serial and callback-free/no-allocation field commit after proved free. Compile actual VM/Session/GAME consumers and check helper/primary/unrelated/same-slot replacement roots, observer/endon, reentry/refusal and OOM. Keep the interface change in its own patch until qualified; no public busy Session reentry, fabricated readiness/flags, global stale scan, automatic generic-hook activation or fixture-only implementation. Legacy R198, external world frees and teardown remain mapped distinct follow-ups; component Actor release is not entity deletion. Queue off/raw SAVE/frozen FS-server-owner-OFF unchanged; other opaque/recursive owners, R203 surviving children and full native armed graph pending.",
+  "production_patch_created": false,
+  "facade_changed": false,
+  "global_hook_activated": false,
+  "limits": [
+    "Source path/owner evidence only, not a new real GAME/Session integration execution",
+    "Remaining legacy source calls are inventoried, not campaign-reachability qualified",
+    "Original native API50 order reused from E0255; no repeated native run",
+    "Full controller/armed original notify graph and Training -> us_intro remain unaccepted"
+  ]
+}

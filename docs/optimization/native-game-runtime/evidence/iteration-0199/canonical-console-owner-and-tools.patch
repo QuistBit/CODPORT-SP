@@ -1,0 +1,254 @@
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index 2dce7914647569801c59fa1957877685b2378225..812dc784302ac32841b50d375c2b89c55df81216 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -221,8 +221,8 @@ void QDECL Com_Printf( const char *fmt, ... ) {
+ 
+ 	// logfile
+ 	if ( com_logfile && com_logfile->integer ) {
+-		// TTimo: only open the qconsole.log if the filesystem is in an initialized state
+-		//   also, avoid recursing in the qconsole.log opening (i.e. if fs_debug is on)
++		// TTimo: only open the console.log if the filesystem is in an initialized state
++		//   also, avoid recursing in the console.log opening (i.e. if fs_debug is on)
+ 		if ( !logfile && FS_Initialized() && !opening_qconsole ) {
+ 			struct tm *newtime;
+ 			time_t aclock;
+@@ -239,12 +239,12 @@ void QDECL Com_Printf( const char *fmt, ... ) {
+ 				_fcreator = 'R*ch';
+ 			}
+ #endif
+-			logfile = FS_FOpenFileWrite( "rtcwconsole.log" );    //----(SA)	changed name for Wolf
++			logfile = FS_FOpenFileWrite( "console.log" );
+ 
+ 			if ( logfile ) {
+ 				Com_Printf( "logfile opened on %s\n", asctime( newtime ) );
+ 			} else {
+-				Sys_Print( "WARNING: cannot create rtcwconsole.log in the writable game directory\n" );
++				Sys_Print( "WARNING: cannot create console.log in the writable game directory\n" );
+ 			}
+ 
+ 			opening_qconsole = qfalse;
+diff --git a/tools/check_training_log.py b/tools/check_training_log.py
+index 05656e4198b91bb0a29cc4045ca2d6fcbfea8946..2e92fc4e73d2d3e83ffd88da24479251cbebe769 100644
+--- a/tools/check_training_log.py
++++ b/tools/check_training_log.py
+@@ -68,7 +68,7 @@ def check(log):
+ 
+ if __name__ == "__main__":
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("log", type=Path, help="Path to profile/main/rtcwconsole.log")
++    parser.add_argument("log", type=Path, help="Path to profile/main/console.log (legacy rtcwconsole.log also accepted)")
+     args = parser.parse_args()
+     try:
+         print(check(args.log.read_text(encoding="latin1")))
+diff --git a/tools/tests/actor_owner_observer/capture.py b/tools/tests/actor_owner_observer/capture.py
+index 76736009bc8fa4c569820891af0fbbd9251d0890..0233b7107c1f5330a4309aaccab6410f6e5c23c8 100644
+--- a/tools/tests/actor_owner_observer/capture.py
++++ b/tools/tests/actor_owner_observer/capture.py
+@@ -11,6 +11,10 @@ import subprocess
+ import time
+ import zipfile
+ 
++import sys
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from console_log import console_log_path
++
+ ROOT = Path(__file__).resolve().parents[3]
+ EVIDENCE = ROOT / "docs/optimization/evidence/native-actor-runtime/stage-1"
+ MARKERS = {"training": b"server: training", "diary": b"openpregamemenu",
+@@ -122,7 +126,7 @@ class Sampler:
+     def record(self, proc, output):
+         cpu, mem, pids, markers = [], [], [], {}
+         pending, offset = b"", 0
+-        log = output / "profile/main/rtcwconsole.log"
++        log = console_log_path(output / "profile")
+         h = self.open_process(0x410, False, proc.pid)  # QUERY_INFORMATION | VM_READ
+         if not h:
+             raise c.WinError(c.get_last_error())
+@@ -140,6 +144,9 @@ class Sampler:
+                 if self.memory(h, c.byref(counters), counters.cb):
+                     mem.append([stamp, counters.ws, counters.peak_ws, counters.private,
+                                 counters.peak_commit])
++                selected_log = console_log_path(output / "profile")
++                if selected_log != log:
++                    log, pending, offset = selected_log, b"", 0
+                 if log.exists():
+                     with log.open("rb") as stream:
+                         stream.seek(offset)
+diff --git a/tools/tests/actor_owner_observer/report.py b/tools/tests/actor_owner_observer/report.py
+index fcb409e365b19bfd10294b71562a5107e4f659d1..fbde1512deaaca05edb34c6982331bd690822885 100644
+--- a/tools/tests/actor_owner_observer/report.py
++++ b/tools/tests/actor_owner_observer/report.py
+@@ -12,6 +12,7 @@ from types import SimpleNamespace
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ from analyze_server_ticks import read_interval
++from console_log import console_log_path
+ 
+ HEADER, ITEM = struct.Struct("<Iiiiq"), struct.Struct("<qIii")
+ 
+@@ -76,7 +77,7 @@ def check_route(log):
+ 
+ 
+ def report(folder):
+-    log_path = folder / "profile/main/rtcwconsole.log"
++    log_path = console_log_path(folder / "profile")
+     log = log_path.read_bytes().decode("latin1")
+     check_route(log)
+     count, hz, spans, swaps = read_trace(folder / "timestamps.bin")
+diff --git a/tools/tests/actor_owner_observer/silent_frames.py b/tools/tests/actor_owner_observer/silent_frames.py
+index 7564df636a6779dd966f5fa811b8c13309bb6cf8..fab2bf6a52978dc5b656e2a9c19937d28e12647a 100644
+--- a/tools/tests/actor_owner_observer/silent_frames.py
++++ b/tools/tests/actor_owner_observer/silent_frames.py
+@@ -9,6 +9,10 @@ import json
+ 
+ from slice_intervals import HEADER, RECORD, dist, integrated_time, outside, parse, union
+ 
++import sys
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from console_log import console_log_path
++
+ 
+ def decode(raw, *, include_cadence=False):
+     version, count, capacity, stride, hz = HEADER.unpack_from(raw)
+@@ -130,7 +134,7 @@ def sampled(result, memory, cpu):
+ 
+ 
+ def route_receipt(run):
+-    raw_log = (run / "profile/main/rtcwconsole.log").read_bytes()
++    raw_log = console_log_path(run / "profile").read_bytes()
+     lines = raw_log.decode("latin1").splitlines()
+     if any("[GSC_TICK]" in row or "[OPT_FRAME]" in row for row in lines):
+         raise ValueError("Text profiling occurred during the route")
+diff --git a/tools/tests/analyze_server_ticks.py b/tools/tests/analyze_server_ticks.py
+index 08ef92d720b1cefae9aada10a770a33e6e22a7c2..b83b4a28ebbe2270425a5a7f8194b5a5879824d9 100644
+--- a/tools/tests/analyze_server_ticks.py
++++ b/tools/tests/analyze_server_ticks.py
+@@ -1,4 +1,4 @@
+-"""Summarize sv_gscTickProfile rows in one or more rtcwconsole.log files.
++"""Summarize sv_gscTickProfile rows in one or more console.log files (legacy filenames also accepted).
+ 
+ Use separate logs and identical marker/time windows for the two executors.
+ An end marker includes the next completed tick. tick_ms measures due server
+diff --git a/tools/tests/console_log.py b/tools/tests/console_log.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ff149fc85f178e9885ffe58b8dee2a1eb3c2ef4
+--- /dev/null
++++ b/tools/tests/console_log.py
+@@ -0,0 +1,12 @@
++"""Locate a console log without modifying current or historical artifacts.
++
++Fresh owned profiles write console.log. Older builds may write rtcwconsole.log;
++when both are present the canonical file wins. Resolve again when polling.
++"""
++from pathlib import Path
++
++
++def console_log_path(profile: Path) -> Path:
++    canonical = Path(profile) / "main/console.log"
++    legacy = Path(profile) / "main/rtcwconsole.log"
++    return canonical if canonical.is_file() or not legacy.is_file() else legacy
+diff --git a/tools/tests/run_actor_engine_graph_diagnostic.py b/tools/tests/run_actor_engine_graph_diagnostic.py
+index 115a32ccf1ee83c3c13d2d847eeff52f02b68ee0..dc0e055db8fe7f45fb18bcbc2aedb7217f0f6673 100644
+--- a/tools/tests/run_actor_engine_graph_diagnostic.py
++++ b/tools/tests/run_actor_engine_graph_diagnostic.py
+@@ -3,6 +3,7 @@
+ This diagnostic stops its owned child after planned samples or a watchdog.
+ It does not accept a completed GAME graph, campaign or performance result.
+ """
++from console_log import console_log_path
+ import argparse
+ import base64
+ import ctypes
+@@ -122,7 +123,7 @@ def main():
+         'watchdog_seconds':240,'planned_bursts':3,'samples_per_burst':5,'burst_interval_seconds':12,
+         'graph_completion_claim':False,'actual_context_samples':0,'bursts':[]}
+     save(output/'report.json',report)
+-    console=profile/'main/rtcwconsole.log';kernel,psapi=windows_api();handle=None;process=None;begin=time.perf_counter();stop_reason=None;failure=None
++    console=console_log_path(profile);kernel,psapi=windows_api();handle=None;process=None;begin=time.perf_counter();stop_reason=None;failure=None
+     startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
+     module_maps={'qagamex86.dll':{'map_path':manifest['link_map']['path'],'map_sha256':manifest['link_map']['sha256'],'image_sha256':manifest['binary']['sha256']}}
+     try:
+@@ -135,6 +136,7 @@ def main():
+             while process.poll()is None:
+                 now=time.perf_counter()
+                 if now-begin>=240:stop_reason='watchdog';break
++                console=console_log_path(profile)
+                 current=console.read_text(encoding='utf-8',errors='strict')if console.exists()else''
+                 if MARKER in current and marker_at is None:
+                     states=[previous.json_object(line.removeprefix('NGR_OBSERVER_STATE '))for line in current.splitlines()if line.startswith('NGR_OBSERVER_STATE ')]
+@@ -177,6 +179,7 @@ def main():
+             finally:kernel.CloseHandle(handle)
+         report['status']='capture_pending_verification'if stop_reason=='diagnostic_capture_complete'and failure is None else'diagnostic_incomplete'
+         if failure:report['failure']=failure
++        console=console_log_path(profile)
+         report['console']={'path':str(console),'sha256':sha(console)if console.exists()else None}
+         save(output/'report.json',report)
+     # Validate current frozen artifacts after the owned child has been reaped.
+diff --git a/tools/tests/run_actor_engine_observer_probe.py b/tools/tests/run_actor_engine_observer_probe.py
+index b486b2ab6b2f80fbdc1f7f03a3a67036148c554e..ae7ac5e4ed07e6f6cf954ec67dc3637ce2a456a1 100644
+--- a/tools/tests/run_actor_engine_observer_probe.py
++++ b/tools/tests/run_actor_engine_observer_probe.py
+@@ -3,6 +3,7 @@
+ Each output is new and isolated; original PK3 are read only. Timings describe
+ whole functional children, not provider cost or performance improvement.
+ """
++from console_log import console_log_path
+ import argparse
+ import ctypes
+ from ctypes import wintypes
+@@ -303,7 +304,7 @@ def main():
+               'status': 'PREPARED', 'full_tick_acceptance': False, 'campaign_acceptance': False}
+     save(output / 'report.json', report)
+     report['process'] = run_process(command, runtime, output, args.timeout)
+-    console = profile / 'main/rtcwconsole.log'
++    console = console_log_path(profile)
+     report['console'] = {'path': str(console), 'sha256': sha(console) if console.exists() else None}
+     report['status'] = 'EXECUTED'
+     save(output / 'report.json', report)
+diff --git a/tools/tests/run_actor_module_engine_probe.py b/tools/tests/run_actor_module_engine_probe.py
+index 666c009548fabcce1e55547ea8fcfd39410c9ed7..2129cc0bdd2a829fbe90f504c9a70bb520c8cf10 100644
+--- a/tools/tests/run_actor_module_engine_probe.py
++++ b/tools/tests/run_actor_module_engine_probe.py
+@@ -4,6 +4,7 @@ This records execution, not startup/graph/campaign acceptance. Original resource
+ remain read-only. Raw console streams require review before publication because
+ an existing script diagnostic may contain original resource snippets.
+ """
++from console_log import console_log_path
+ import argparse
+ import base64
+ import ctypes
+@@ -328,10 +329,10 @@ def main():
+     except BaseException as error:
+         report.update(status="FAILED", failure=type(error).__name__ + ": " + str(error))
+     finally:
+-        log_paths = [output / "stdout.log", output / "stderr.log", profile / "main/rtcwconsole.log"]
++        log_paths = [output / "stdout.log", output / "stderr.log", console_log_path(profile)]
+         report["raw_logs"] = [{**file_pin(p), "requires_original_snippet_review_before_publication": True}
+                               for p in log_paths if p.is_file()]
+-        console = profile / "main/rtcwconsole.log"
++        console = console_log_path(profile)
+         text = console.read_bytes() if console.is_file() else b""
+         report["test_command_markers"] = {mark: mark.encode("ascii") in text for mark in MARKERS}
+         report["qualification_scope"] = "Raw execution/timeout only; root must source-qualify any later refusal. Marker presence or absence is not startup acceptance."
+diff --git a/tools/tests/run_native_game_probe.py b/tools/tests/run_native_game_probe.py
+index 374aa106b8c7f1fcc071e18157bb7db7b6fc40bf..0433737886b66e28c586e85cb22e9fcd2c144027 100644
+--- a/tools/tests/run_native_game_probe.py
++++ b/tools/tests/run_native_game_probe.py
+@@ -5,6 +5,7 @@ all generated files go into a new --output directory. A stage receipt is separat
+ from process exit status and does not attest a full campaign or GAME tick.
+ """
+ 
++from console_log import console_log_path
+ import argparse
+ import ctypes
+ from ctypes import wintypes
+@@ -149,7 +150,7 @@ def main():
+             process.wait()
+         if handle:
+             kernel.CloseHandle(handle)
+-    console = profile / "main/rtcwconsole.log"
++    console = console_log_path(profile)
+     text = console.read_text(encoding="utf-8", errors="replace") if console.exists() else ""
+     result = stages(text)
+     status, completed = outcome(result, process.returncode, timed_out)

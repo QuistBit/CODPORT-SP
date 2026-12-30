@@ -1,0 +1,844 @@
+{
+  "schema": "campaign-audio-order-v1",
+  "status": "FUNCTIONAL_ONLY",
+  "recording": {
+    "map": "pathfinder",
+    "seed": 2003,
+    "streams": {
+      "client": {
+        "rows": 10229,
+        "first": 0,
+        "last": 256450,
+        "sha256": "b346179b4a096013fb28e232c8b2fb95cd11687d7a72152eaf31ae3928226f56"
+      },
+      "server": {
+        "rows": 20457,
+        "first": 750,
+        "last": 256450,
+        "sha256": "c451801b965496c78de6884c0d355d3d4e1c159dce890170689b5dc76bd3dae9"
+      }
+    }
+  },
+  "runs": {
+    "21": {
+      "source": "479079dbeb6c4ba76bec9fa2f4407bb616284e8a",
+      "executor": "results",
+      "modules": {
+        "cgamex86.dll": {
+          "bytes": 1381376,
+          "sha256": "fe38510fd8d41c814fe5f98e6ac2ace719797cc2b1d9e4be33523fa6a23d2be4"
+        },
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "qagamex86.dll": {
+          "bytes": 5793280,
+          "sha256": "c9fc5a8243b155804b2a68d7a9852e113949f3d91b8210fa2ab607c2257dbe93"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+        },
+        "WolfSP.exe": {
+          "bytes": 2274304,
+          "sha256": "3a3d947e7fa22a3e6799d58573ff33af101185d62cc8751943ae10f31af0b371"
+        }
+      },
+      "cfg_sha256": "3988e4233e3d7b76ec5bac4ca150ac2db912b7a71b159cab08edd914130cef96",
+      "audio": {
+        "state": "DIRECTSOUND_READY",
+        "format": {
+          "rate": 22050,
+          "channels": 2,
+          "bits": 16,
+          "frames": 16384
+        },
+        "errors": {}
+      },
+      "log": {
+        "bytes": 2484012,
+        "sha256": "d6b24d1d4077ec3cf49fba4f488c3908c9a812149710e00d3fef89442d9a8352"
+      },
+      "events": 8128,
+      "active": 5114,
+      "from_ms": 450,
+      "until_ms": 256450,
+      "swaps_ms": [
+        157950,
+        158950,
+        159350,
+        161350,
+        177800,
+        178900,
+        182950,
+        183950,
+        184350,
+        217800
+      ],
+      "first_completion": {
+        "tick": 9300,
+        "owner": 416,
+        "sequence": 2,
+        "woken": 1
+      }
+    },
+    "22": {
+      "source": "479079dbeb6c4ba76bec9fa2f4407bb616284e8a",
+      "executor": "stack",
+      "modules": {
+        "cgamex86.dll": {
+          "bytes": 1381376,
+          "sha256": "fe38510fd8d41c814fe5f98e6ac2ace719797cc2b1d9e4be33523fa6a23d2be4"
+        },
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "qagamex86.dll": {
+          "bytes": 5793280,
+          "sha256": "c9fc5a8243b155804b2a68d7a9852e113949f3d91b8210fa2ab607c2257dbe93"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+        },
+        "WolfSP.exe": {
+          "bytes": 2274304,
+          "sha256": "3a3d947e7fa22a3e6799d58573ff33af101185d62cc8751943ae10f31af0b371"
+        }
+      },
+      "cfg_sha256": "93eee1ffd1d2a6b0191ae3a0d3b2a64a6d642795c32ca0d984659b38f51013ee",
+      "audio": {
+        "state": "DIRECTSOUND_READY",
+        "format": {
+          "rate": 22050,
+          "channels": 2,
+          "bits": 16,
+          "frames": 16384
+        },
+        "errors": {}
+      },
+      "log": {
+        "bytes": 2127428,
+        "sha256": "701aa51f3f15af087eb0579ccbe9dae35415cefcbae06900a0ac9e5261584e60"
+      },
+      "events": 8128,
+      "active": 5114,
+      "from_ms": 450,
+      "until_ms": 256450,
+      "swaps_ms": [
+        157950,
+        158950,
+        159350,
+        161350,
+        177800,
+        178900,
+        182950,
+        183950,
+        184350,
+        217800
+      ],
+      "first_completion": {
+        "tick": 9300,
+        "owner": 416,
+        "sequence": 2,
+        "woken": 1
+      }
+    },
+    "23": {
+      "source": "c4c39c1fb799011877f163428252fa8421728232",
+      "executor": "results",
+      "modules": {
+        "cgamex86.dll": {
+          "bytes": 1382912,
+          "sha256": "604657c81a8467bcc3049043030d4c4abc8e30bd2ba5bd62f9ab658347753153"
+        },
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "qagamex86.dll": {
+          "bytes": 5814784,
+          "sha256": "0d8ce0363b8ec778a1684f437615da0085ffdcd3fe5939c1f60087248eafd51e"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+        },
+        "WolfSP.exe": {
+          "bytes": 2300416,
+          "sha256": "ccb73b62b86d09cbf8bbbedf9297d8031604632c35929eb27707f292ed7fda67"
+        }
+      },
+      "cfg_sha256": "77528fba1bd06a438daf093293c18c4f3ad102f83555a37c08a190832508c5f8",
+      "audio": {
+        "state": "DIRECTSOUND_FAILED",
+        "errors": {
+          "Initialize": "0x88780078",
+          "SetCooperativeLevel": "0x887800aa"
+        }
+      },
+      "log": {
+        "bytes": 2176918,
+        "sha256": "d76cb03461efbb208e550e217d4c4a781fc70c73395de3dfa2fa56028f5a383f"
+      },
+      "events": 8604,
+      "active": 5114,
+      "from_ms": 450,
+      "until_ms": 256450,
+      "swaps_ms": [
+        157950,
+        158950,
+        159350,
+        161350,
+        177800,
+        178900,
+        182950
+      ],
+      "first_completion": {
+        "tick": 7650,
+        "owner": 416,
+        "sequence": 2,
+        "woken": 1
+      }
+    },
+    "24": {
+      "source": "a55fc0a52c31fb5164e5a4831f0161be2e586992",
+      "executor": "results",
+      "modules": {
+        "cgamex86.dll": {
+          "bytes": 1382912,
+          "sha256": "13191077456e2644419e257522797e6b1aaadedbcece81d722229d920492e558"
+        },
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "qagamex86.dll": {
+          "bytes": 5814784,
+          "sha256": "8fb6c99e5cb756b429f2d2199ca2304d8c9e349bf0d198265f4a8578695b79ae"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+        },
+        "WolfSP.exe": {
+          "bytes": 2300416,
+          "sha256": "6cc628dd32f40ca03d719f9b5805c87444adf7bedacc7aac8dc837a7202ad161"
+        }
+      },
+      "cfg_sha256": "77528fba1bd06a438daf093293c18c4f3ad102f83555a37c08a190832508c5f8",
+      "audio": {
+        "state": "DIRECTSOUND_FAILED",
+        "errors": {
+          "Initialize": "0x88780078",
+          "SetCooperativeLevel": "0x887800aa"
+        }
+      },
+      "log": {
+        "bytes": 2176795,
+        "sha256": "85970810a6d6a3725262e722a8cd41707bfd4ad095c06a36f30da5cfcc7d9e65"
+      },
+      "events": 8604,
+      "active": 5114,
+      "from_ms": 450,
+      "until_ms": 256450,
+      "swaps_ms": [
+        157950,
+        158950,
+        159350,
+        161350,
+        177800,
+        178900,
+        182950
+      ],
+      "first_completion": {
+        "tick": 7650,
+        "owner": 416,
+        "sequence": 2,
+        "woken": 1
+      }
+    },
+    "25": {
+      "source": "c4c39c1fb799011877f163428252fa8421728232",
+      "executor": "results",
+      "modules": {
+        "cgamex86.dll": {
+          "bytes": 1382912,
+          "sha256": "604657c81a8467bcc3049043030d4c4abc8e30bd2ba5bd62f9ab658347753153"
+        },
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "qagamex86.dll": {
+          "bytes": 5814784,
+          "sha256": "0d8ce0363b8ec778a1684f437615da0085ffdcd3fe5939c1f60087248eafd51e"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+        },
+        "WolfSP.exe": {
+          "bytes": 2300416,
+          "sha256": "ccb73b62b86d09cbf8bbbedf9297d8031604632c35929eb27707f292ed7fda67"
+        }
+      },
+      "cfg_sha256": "77528fba1bd06a438daf093293c18c4f3ad102f83555a37c08a190832508c5f8",
+      "audio": {
+        "state": "PCM_MIXING",
+        "format": {
+          "rate": 22050,
+          "channels": 2,
+          "bits": 16,
+          "frames": 16384
+        },
+        "pulses": 92
+      },
+      "log": {
+        "bytes": 2134501,
+        "sha256": "0fda5bf5e2e38f725597cfdf66f507d3cf5308578af9a412d2ffd9384ffc416a"
+      },
+      "events": 8128,
+      "active": 5114,
+      "from_ms": 450,
+      "until_ms": 256450,
+      "swaps_ms": [
+        157950,
+        158950,
+        159350,
+        161350,
+        177800,
+        178900,
+        182950,
+        183950,
+        184350,
+        217800
+      ],
+      "first_completion": {
+        "tick": 9300,
+        "owner": 416,
+        "sequence": 2,
+        "woken": 1
+      }
+    },
+    "27": {
+      "source": "a55fc0a52c31fb5164e5a4831f0161be2e586992",
+      "executor": "results",
+      "modules": {
+        "cgamex86.dll": {
+          "bytes": 1382912,
+          "sha256": "13191077456e2644419e257522797e6b1aaadedbcece81d722229d920492e558"
+        },
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "qagamex86.dll": {
+          "bytes": 5814784,
+          "sha256": "8fb6c99e5cb756b429f2d2199ca2304d8c9e349bf0d198265f4a8578695b79ae"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+        },
+        "WolfSP.exe": {
+          "bytes": 2300416,
+          "sha256": "6cc628dd32f40ca03d719f9b5805c87444adf7bedacc7aac8dc837a7202ad161"
+        }
+      },
+      "cfg_sha256": "77528fba1bd06a438daf093293c18c4f3ad102f83555a37c08a190832508c5f8",
+      "audio": {
+        "state": "PCM_MIXING",
+        "format": {
+          "rate": 22050,
+          "channels": 2,
+          "bits": 16,
+          "frames": 16384
+        },
+        "pulses": 91
+      },
+      "log": {
+        "bytes": 2134172,
+        "sha256": "529a02d6e3b17e9a0b40cf44e4b153f4a8e31d566e21fa194ed2e9c2c856e83b"
+      },
+      "events": 8128,
+      "active": 5114,
+      "from_ms": 450,
+      "until_ms": 256450,
+      "swaps_ms": [
+        157950,
+        158950,
+        159350,
+        161350,
+        177800,
+        178900,
+        182950,
+        183950,
+        184350,
+        217800
+      ],
+      "first_completion": {
+        "tick": 9300,
+        "owner": 416,
+        "sequence": 2,
+        "woken": 1
+      }
+    }
+  },
+  "pairs": [
+    {
+      "a": 21,
+      "b": 22,
+      "setup": "SAME_SETUP",
+      "status": "MATCHED_EVENTS",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "MATCHED"
+      },
+      "differences": []
+    },
+    {
+      "a": 21,
+      "b": 23,
+      "setup": "DIFFERENT_STARTUP",
+      "status": "DIVERGED",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "status": "DIVERGED",
+        "first_row": 1034,
+        "before_channel": "GSC_TICK",
+        "after_channel": "sound completion",
+        "before_line": 2649,
+        "after_line": 2566
+      },
+      "differences": [
+        "map face",
+        "vehicle path",
+        "Foley private",
+        "464 owned MAIN",
+        "395 MAIN cleanup",
+        "sound completion",
+        "map MAIN cleanup",
+        "378 client arrived",
+        "voice start",
+        "Training standing node",
+        "voice/body",
+        "SWAP PARACHUTES",
+        "ordered"
+      ]
+    },
+    {
+      "a": 21,
+      "b": 24,
+      "setup": "DIFFERENT_STARTUP",
+      "status": "DIVERGED",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "status": "DIVERGED",
+        "first_row": 1034,
+        "before_channel": "GSC_TICK",
+        "after_channel": "sound completion",
+        "before_line": 2649,
+        "after_line": 2566
+      },
+      "differences": [
+        "map face",
+        "vehicle path",
+        "Foley private",
+        "464 owned MAIN",
+        "395 MAIN cleanup",
+        "sound completion",
+        "map MAIN cleanup",
+        "378 client arrived",
+        "voice start",
+        "Training standing node",
+        "voice/body",
+        "SWAP PARACHUTES",
+        "ordered"
+      ]
+    },
+    {
+      "a": 21,
+      "b": 25,
+      "setup": "DIFFERENT_BACKENDS",
+      "status": "MATCHED_EVENTS",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "MATCHED"
+      },
+      "differences": []
+    },
+    {
+      "a": 21,
+      "b": 27,
+      "setup": "DIFFERENT_BACKENDS",
+      "status": "MATCHED_EVENTS",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "MATCHED"
+      },
+      "differences": []
+    },
+    {
+      "a": 22,
+      "b": 23,
+      "setup": "DIFFERENT_STARTUP",
+      "status": "DIVERGED",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "status": "DIVERGED",
+        "first_row": 1034,
+        "before_channel": "GSC_TICK",
+        "after_channel": "sound completion",
+        "before_line": 2650,
+        "after_line": 2566
+      },
+      "differences": [
+        "map face",
+        "vehicle path",
+        "Foley private",
+        "464 owned MAIN",
+        "395 MAIN cleanup",
+        "sound completion",
+        "map MAIN cleanup",
+        "378 client arrived",
+        "voice start",
+        "Training standing node",
+        "voice/body",
+        "SWAP PARACHUTES",
+        "ordered"
+      ]
+    },
+    {
+      "a": 22,
+      "b": 24,
+      "setup": "DIFFERENT_STARTUP",
+      "status": "DIVERGED",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "status": "DIVERGED",
+        "first_row": 1034,
+        "before_channel": "GSC_TICK",
+        "after_channel": "sound completion",
+        "before_line": 2650,
+        "after_line": 2566
+      },
+      "differences": [
+        "map face",
+        "vehicle path",
+        "Foley private",
+        "464 owned MAIN",
+        "395 MAIN cleanup",
+        "sound completion",
+        "map MAIN cleanup",
+        "378 client arrived",
+        "voice start",
+        "Training standing node",
+        "voice/body",
+        "SWAP PARACHUTES",
+        "ordered"
+      ]
+    },
+    {
+      "a": 22,
+      "b": 25,
+      "setup": "DIFFERENT_BACKENDS",
+      "status": "MATCHED_EVENTS",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "MATCHED"
+      },
+      "differences": []
+    },
+    {
+      "a": 22,
+      "b": 27,
+      "setup": "DIFFERENT_BACKENDS",
+      "status": "MATCHED_EVENTS",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "MATCHED"
+      },
+      "differences": []
+    },
+    {
+      "a": 23,
+      "b": 24,
+      "setup": "UNAVAILABLE",
+      "status": "MATCHED_EVENTS",
+      "order": {
+        "before": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "after": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "status": "MATCHED"
+      },
+      "differences": []
+    },
+    {
+      "a": 23,
+      "b": 25,
+      "setup": "DIFFERENT_STARTUP",
+      "status": "DIVERGED",
+      "order": {
+        "before": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "DIVERGED",
+        "first_row": 1034,
+        "before_channel": "sound completion",
+        "after_channel": "GSC_TICK",
+        "before_line": 2566,
+        "after_line": 2651
+      },
+      "differences": [
+        "map face",
+        "vehicle path",
+        "Foley private",
+        "464 owned MAIN",
+        "395 MAIN cleanup",
+        "sound completion",
+        "map MAIN cleanup",
+        "378 client arrived",
+        "voice start",
+        "Training standing node",
+        "voice/body",
+        "SWAP PARACHUTES",
+        "ordered"
+      ]
+    },
+    {
+      "a": 23,
+      "b": 27,
+      "setup": "DIFFERENT_STARTUP",
+      "status": "DIVERGED",
+      "order": {
+        "before": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "DIVERGED",
+        "first_row": 1034,
+        "before_channel": "sound completion",
+        "after_channel": "GSC_TICK",
+        "before_line": 2566,
+        "after_line": 2651
+      },
+      "differences": [
+        "map face",
+        "vehicle path",
+        "Foley private",
+        "464 owned MAIN",
+        "395 MAIN cleanup",
+        "sound completion",
+        "map MAIN cleanup",
+        "378 client arrived",
+        "voice start",
+        "Training standing node",
+        "voice/body",
+        "SWAP PARACHUTES",
+        "ordered"
+      ]
+    },
+    {
+      "a": 24,
+      "b": 25,
+      "setup": "DIFFERENT_STARTUP",
+      "status": "DIVERGED",
+      "order": {
+        "before": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "DIVERGED",
+        "first_row": 1034,
+        "before_channel": "sound completion",
+        "after_channel": "GSC_TICK",
+        "before_line": 2566,
+        "after_line": 2651
+      },
+      "differences": [
+        "map face",
+        "vehicle path",
+        "Foley private",
+        "464 owned MAIN",
+        "395 MAIN cleanup",
+        "sound completion",
+        "map MAIN cleanup",
+        "378 client arrived",
+        "voice start",
+        "Training standing node",
+        "voice/body",
+        "SWAP PARACHUTES",
+        "ordered"
+      ]
+    },
+    {
+      "a": 24,
+      "b": 27,
+      "setup": "DIFFERENT_STARTUP",
+      "status": "DIVERGED",
+      "order": {
+        "before": {
+          "count": 8604,
+          "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "DIVERGED",
+        "first_row": 1034,
+        "before_channel": "sound completion",
+        "after_channel": "GSC_TICK",
+        "before_line": 2566,
+        "after_line": 2651
+      },
+      "differences": [
+        "map face",
+        "vehicle path",
+        "Foley private",
+        "464 owned MAIN",
+        "395 MAIN cleanup",
+        "sound completion",
+        "map MAIN cleanup",
+        "378 client arrived",
+        "voice start",
+        "Training standing node",
+        "voice/body",
+        "SWAP PARACHUTES",
+        "ordered"
+      ]
+    },
+    {
+      "a": 25,
+      "b": 27,
+      "setup": "SAME_SETUP",
+      "status": "MATCHED_EVENTS",
+      "order": {
+        "before": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "after": {
+          "count": 8128,
+          "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+        },
+        "status": "MATCHED"
+      },
+      "differences": []
+    }
+  ],
+  "excluded": [
+    {
+      "id": 26,
+      "reason": "missing closed capture and process result"
+    }
+  ]
+}

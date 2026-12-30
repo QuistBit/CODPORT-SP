@@ -1,0 +1,116 @@
+{
+  "parent": "9483facb24476243ac1f174fe183fc3c076bce2b",
+  "base_candidate_src": "3b6160971777d400d24885d2c5e4a2ed68f1b52a",
+  "base_candidate_tree": "8489f253ea9b7cba44b658354dd88a6ae9eb6ce4",
+  "before": [
+    {
+      "path": "src/game/bg_cod1_native_sound_entity.h",
+      "sha256": null
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_bank.h",
+      "sha256": "96f1447bacf32295b5e31229ab56b54c7f7a4f10a410a6cd6ed54f2fbf48e036"
+    },
+    {
+      "path": "src/game/g_local.h",
+      "sha256": "b15828167985d5cc324bb71ea4ebe8601b92dca779c6c06aeaead637806d7b05"
+    },
+    {
+      "path": "src/game/g_syscalls.c",
+      "sha256": "637eda9cb0f47d3349514aad0d56aa8a398e560e5a09c9f5e4e0cca0734e2083"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "sha256": "fa16e3e9dea7b3f3fbd8c23728d0a4bf76121e14d3c147b51ba19508f9e69118"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory_entity.inc",
+      "sha256": "4a1191c257ec48adb6c26ddcb3bb519619ef17eea238b49e450a608fa264cc78"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "sha256": "4a381344fc5e1977ee3defe75e49ec52b2395a31781b2c2943a42d0b9221fd30"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_bank.inc",
+      "sha256": "8045a293e0e96ef0572451b04080dd7abf3ef776b10e92d262819721a1806efa"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "sha256": null
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "candidate_tree": "88b575779fa3d856c668b9e4a30f781f49b6b48d",
+  "candidate_src_tree": "fe69c12c8367b9d7a8573e9258886c6468722a76",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/game/bg_cod1_native_sound_entity.h",
+      "proposal_sha256": "08a74abb1aa35dc0b5fecb0b647574cbadbbce2d8bab7d7b55b3aa47c74bbd0c",
+      "proposal_git_blob_sha256": "767927d7cce97c1d81c48abc57dfc2d3450c4fa6856d1e7995af87b47b4ccf54",
+      "normalized_sha256": "767927d7cce97c1d81c48abc57dfc2d3450c4fa6856d1e7995af87b47b4ccf54"
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_bank.h",
+      "proposal_sha256": "646b7dd51670354d4f62ba36383429056913b86d7326c796b80615b9a4d59558",
+      "proposal_git_blob_sha256": "023415a5b24fd6c20898a58d5cde77a4fbc66c91d29ab7cc9836f4b46daf1d9c",
+      "normalized_sha256": "023415a5b24fd6c20898a58d5cde77a4fbc66c91d29ab7cc9836f4b46daf1d9c"
+    },
+    {
+      "path": "src/game/g_local.h",
+      "proposal_sha256": "6304644464d24bfb0fc0418ce021ad7068bd5779656a0e8b46b4dd666d11685e",
+      "proposal_git_blob_sha256": "6304644464d24bfb0fc0418ce021ad7068bd5779656a0e8b46b4dd666d11685e",
+      "normalized_sha256": "ad9c1a2fcc087129844ca73f104671be4a485137ce110bf88e2a7d92a418d7b5"
+    },
+    {
+      "path": "src/game/g_syscalls.c",
+      "proposal_sha256": "c616ec7d227e79596047bd8e0881e0bb7f8a710ef29e3ea89ee9a75a00c4b2ee",
+      "proposal_git_blob_sha256": "c616ec7d227e79596047bd8e0881e0bb7f8a710ef29e3ea89ee9a75a00c4b2ee",
+      "normalized_sha256": "d1049b4a978b0dad3375a17d59a97c6a8a12bc77560c217a064cd6e1ba6cad53"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "proposal_sha256": "e7a9cf68bd4beefe4631615f8db01d43a90561017790f8f43121407b860e55ef",
+      "proposal_git_blob_sha256": "e7a9cf68bd4beefe4631615f8db01d43a90561017790f8f43121407b860e55ef",
+      "normalized_sha256": "cbb50d02441c7a816920f2b90ef93bdd1ecc15f8a4155a182aeee6c07c9ced1b"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory_entity.inc",
+      "proposal_sha256": "ad1738139b05a19387700a01f96eb8c7389ccc202c72e03ea3ca3c62918c6436",
+      "proposal_git_blob_sha256": "ad1738139b05a19387700a01f96eb8c7389ccc202c72e03ea3ca3c62918c6436",
+      "normalized_sha256": "cd8c025473b9948eb6e08ac280c33be92c89c84e92ea923684c81a26109c30a6"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "proposal_sha256": "d570d1d8eb21dde7961a6a68bc662078ed9a73eae0071569364e139d937668cd",
+      "proposal_git_blob_sha256": "d570d1d8eb21dde7961a6a68bc662078ed9a73eae0071569364e139d937668cd",
+      "normalized_sha256": "fc11b9776a435103ca30ec2d3038090a5f4aa96dd25dc17b52aecfc4a5bff409"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_bank.inc",
+      "proposal_sha256": "d1db1ec1cec52b7ba81c3bae5fed1fb8d99c47a821fe4b68cbcf8618a54705a0",
+      "proposal_git_blob_sha256": "37b0cb875585d0f59842d7d88fd1ffb613a36a2a61dedd27c1fea6da78240667",
+      "normalized_sha256": "37b0cb875585d0f59842d7d88fd1ffb613a36a2a61dedd27c1fea6da78240667"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "proposal_sha256": "1f730c8af879c55ec68fd72ef56d66c0e357e8a6fe46de74ad65a1e77eefcf8f",
+      "proposal_git_blob_sha256": "34b3992a9828a3d89d8cd2d48d8c4619d269e9ac4318aec4b24378ba3f888c41",
+      "normalized_sha256": "34b3992a9828a3d89d8cd2d48d8c4619d269e9ac4318aec4b24378ba3f888c41"
+    }
+  ],
+  "patch_sha256": "ce665f69d4015d13752b0341a881c7ecdd5f94384b56ee40630c0fd390fb7350",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

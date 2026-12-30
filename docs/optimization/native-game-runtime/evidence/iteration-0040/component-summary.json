@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "classification": "ACTUAL_GAME_OWNER_PRIMITIVE_WITH_TYPED_DIAGNOSTIC_SESSION_ADAPTER",
+  "source_parent": "ac7b9d0a6a82ebc449d5b745267b75c85d546305",
+  "production_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "production_changed": false,
+  "builds": [
+    {
+      "configuration": "plain",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\plain\\gsc-game-rng-owner-manifest.json",
+        "bytes": 69603,
+        "sha256": "f853dff2a518c5e0eb9e1882e8720c68ac8ae905d3c76faaa0a91e1ac268a873"
+      },
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\plain\\report.json",
+        "bytes": 114095,
+        "sha256": "9915e156e2c50e64649bebdccd0bbbd4b83ab752879d796b51d3374d6341d7ac"
+      },
+      "new_main_compiles": 1,
+      "links": 1,
+      "source_record": {
+        "schema": 1,
+        "build_id": "7665f2c956f478cf289082820e659f5567e767e3e335566480f72ea212e9623a",
+        "configuration": "plain",
+        "harness_sanitized": false,
+        "GAME_objects": 60,
+        "GAME_source_ASan_recompile": false,
+        "whole_GAME_ASan_coverage": false,
+        "GAME_recompiled": false,
+        "public_cvar_bytes": 272,
+        "pointer_bytes": 4,
+        "private_owner_access": false,
+        "MapReady_or_Actor_authority": false,
+        "live_GscTestRandomFloatSame": false,
+        "GameInit_calls": 0,
+        "original_asset_access": false
+      },
+      "per_child_totals": {
+        "owner_transitions": 43,
+        "adapter_commits": 16,
+        "public_API_refusals": 19,
+        "adapter_callbacks": 18
+      },
+      "native_accounting": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\plain\\gsc-game-rng-owner.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\plain",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.3733583999564871,
+        "user_cpu_seconds": 0.265625,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.3125,
+        "peak_working_set_bytes": 42528768,
+        "peak_pagefile_bytes": 92966912,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\plain\\native.stderr.log",
+        "phase": "native"
+      },
+      "reused_Game_object_count": 60
+    },
+    {
+      "configuration": "asan",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\asan\\gsc-game-rng-owner-manifest.json",
+        "bytes": 69889,
+        "sha256": "00c6ae892fe9851270888d8f6152e0fd279f3bc5e347e9b6c8e200ec9274e85d"
+      },
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\asan\\report.json",
+        "bytes": 114436,
+        "sha256": "2064f705dec0ab656303dd74f4d4c5c279bc7152c6f96ced35b1e981974ae5d3"
+      },
+      "new_main_compiles": 1,
+      "links": 1,
+      "source_record": {
+        "schema": 1,
+        "build_id": "8e4e090a6f856beb5c0f84ff5211b9ef903812d65fa949c1618668e7a0eb5c37",
+        "configuration": "asan",
+        "harness_sanitized": true,
+        "GAME_objects": 60,
+        "GAME_source_ASan_recompile": false,
+        "whole_GAME_ASan_coverage": false,
+        "GAME_recompiled": false,
+        "public_cvar_bytes": 272,
+        "pointer_bytes": 4,
+        "private_owner_access": false,
+        "MapReady_or_Actor_authority": false,
+        "live_GscTestRandomFloatSame": false,
+        "GameInit_calls": 0,
+        "original_asset_access": false
+      },
+      "per_child_totals": {
+        "owner_transitions": 43,
+        "adapter_commits": 16,
+        "public_API_refusals": 19,
+        "adapter_callbacks": 18
+      },
+      "native_accounting": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\asan\\gsc-game-rng-owner.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\asan",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.6000900999642909,
+        "user_cpu_seconds": 0.375,
+        "kernel_cpu_seconds": 0.109375,
+        "cpu_seconds": 0.484375,
+        "peak_working_set_bytes": 75866112,
+        "peak_pagefile_bytes": 447324160,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0040\\asan\\native.stderr.log",
+        "phase": "native"
+      },
+      "reused_Game_object_count": 60
+    }
+  ],
+  "totals": {
+    "builds": 2,
+    "new_main_compiles": 2,
+    "links": 2,
+    "functional_children": 2,
+    "case_executions": 58,
+    "owner_rows": 30,
+    "Session_rows": 28,
+    "owner_transitions": 86,
+    "accepted_public_Draw_API_calls": 80,
+    "accepted_Draw15_calls": 74,
+    "accepted_DrawPair_calls": 6,
+    "adapter_commits": 32,
+    "public_API_refusals": 38,
+    "adapter_callbacks": 36,
+    "VM_result_values": 20,
+    "unique_reused_Game_objects": 60,
+    "GAME_recompiles": 0,
+    "GameInit_calls": 0
+  },
+  "cross_configuration_equal": true,
+  "normalized_fields": [
+    "source.build_id",
+    "source.configuration",
+    "source.harness_sanitized"
+  ],
+  "ASan_scope": "Fresh test main compile only; reused GAME objects compiled without ASan. Whole-GAME coverage not claimed; /LTCG may re-emit bodies, this is production source/object evidence, not identical E41 DLL instruction-image execution.",
+  "actual_Game_clock": "Cold level.time0/restarted0; diagnostic Session uses logical0/50 independently",
+  "private_owner_reads_or_writes": false,
+  "seed_source": "Only public Begin via diagnostic milliseconds service; complete returned DWORD retained",
+  "real_owner_transitions_observed": true,
+  "unready_refusal_limit": "Public output sentinels and latch/import facts checked; retained private state after irreversible retirement is not directly observed. Alias no-consumption and late Session consumption are witnessed through next successful public draws.",
+  "live_GscTestRandomFloatSame_executed": false,
+  "original_DLL_or_Engine_getter_executed": false,
+  "MapReady_or_Actor_authority": false,
+  "full_GAME_startup_or_campaign_or_tick_acceptance": false,
+  "production_speed_claim": false,
+  "original_assets_used_by_component": false
+}

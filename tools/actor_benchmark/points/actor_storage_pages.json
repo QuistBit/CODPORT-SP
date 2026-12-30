@@ -1,0 +1,28 @@
+[
+  {
+    "path": "game/gsc_host/g_cod1_actor_generic_host.inc",
+    "name": "ActorGenericPrivate",
+    "group": "XAnim",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " if(ActorMapReviewPrivate(p,n))return 1;",
+        "before": " C1PERF_WORK(\"actor_storage_reads\",1);\n"
+      },
+      {
+        "anchor": " if(ActorReservePrivate(p,n)||",
+        "before": " if(scan){C1PERF_WORK(\"actor_storage_slow\",1);}else{C1PERF_WORK(\"actor_storage_clear\",1);}\n"
+      },
+      {
+        "anchor": " if(ActorMapTreeStorageRanges(p,n,scan)||",
+        "before": " if(cod1MapTrees.ready&&p&&n){if(scan){C1PERF_WORK(\"actor_storage_map_walk\",1);}else{C1PERF_WORK(\"actor_storage_map_skip\",1);}}\n"
+      },
+      {
+        "anchor": " if(scan)for(i=0;i<COD1_ACTOR_CAPACITY;i++)if((checkXAnim",
+        "before": " if(scan){C1PERF_WORK(\"actor_storage_dense_walk\",1);}else{C1PERF_WORK(\"actor_storage_dense_skip\",1);}\n"
+      }
+    ]
+  }
+]

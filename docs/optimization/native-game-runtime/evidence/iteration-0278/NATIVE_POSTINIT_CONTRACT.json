@@ -1,0 +1,245 @@
+{
+  "schema": 1,
+  "iteration": 278,
+  "experiment": "E0280",
+  "status": "BOUNDED_NATIVE_CALLER_AND_PUBLIC_CONSTRUCTOR_OWNER",
+  "inputs": {
+    "GAME": {
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "ENGINE": {
+      "bytes": 21393408,
+      "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+    },
+    "API102": {
+      "bytes": 408,
+      "sha256": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588"
+    }
+  },
+  "functions": [
+    {
+      "image": "GAME",
+      "role": "ordinary_aitype_and_INIT_postinit",
+      "start": "0x2004d7e0",
+      "end_exclusive": "0x2004d8b0",
+      "bytes": 208,
+      "sha256": "203876bea93afe2949d99c4fc5dd7895aba6cf65587f957298309c9921706eb3",
+      "terminal": "RET"
+    },
+    {
+      "image": "GAME",
+      "role": "old_retained_MAIN_notify_release_clear",
+      "start": "0x20057080",
+      "end_exclusive": "0x200570d0",
+      "bytes": 80,
+      "sha256": "dac7ce2aec9a884c4f7cc3b79ba10359ba4278ba163a2a5471bde913984bfc72",
+      "terminal": "RET"
+    },
+    {
+      "image": "GAME",
+      "role": "new_retained_MAIN_selection",
+      "start": "0x200570d0",
+      "end_exclusive": "0x20057226",
+      "bytes": 342,
+      "sha256": "16118211d2b41d4e31c9bb8cd76bd0f5a850e9143364964a1e3f14b8e46ca307",
+      "terminal": "RET4"
+    },
+    {
+      "image": "ENGINE",
+      "role": "entity_thread_execute_API43",
+      "start": "0x4693f0",
+      "end_exclusive": "0x46945b",
+      "bytes": 107,
+      "sha256": "dfdc8e6c7b7071fbecc9e525a7e9b6974a5838448e73c48374c2796a37cbd4f9",
+      "terminal": "RET"
+    },
+    {
+      "image": "ENGINE",
+      "role": "thread_reference_release_API83",
+      "start": "0x469560",
+      "end_exclusive": "0x4695a3",
+      "bytes": 67,
+      "sha256": "5c37f0599932a5dd1986b18bdf95e0a8df1383c89ac463fa6259e343004a0991",
+      "terminal": "TAIL_RELEASE"
+    },
+    {
+      "image": "ENGINE",
+      "role": "thread_create_execute_core",
+      "start": "0x4690b0",
+      "end_exclusive": "0x46933c",
+      "bytes": 652,
+      "sha256": "a83a73dc4016ddca1de14c481bce3c028167fbe99af02352361361dd1c4b4a36",
+      "terminal": "RET"
+    },
+    {
+      "image": "ENGINE",
+      "role": "VM_active_API39",
+      "start": "0x469a60",
+      "end_exclusive": "0x469a6d",
+      "bytes": 13,
+      "sha256": "0b91a6b89e6be32dc0d88d474b05c07a5a947a1a6a22e7516026632dfa0096b0",
+      "terminal": "RET"
+    }
+  ],
+  "edges": [
+    {
+      "image": "GAME",
+      "instruction": "0x2004d818",
+      "kind": "API102",
+      "index": 43,
+      "target": "0x4693f0"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x2004d81f",
+      "kind": "API102",
+      "index": 83,
+      "target": "0x469560"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x2004d877",
+      "kind": "API102",
+      "index": 43,
+      "target": "0x4693f0"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x2004d87e",
+      "kind": "API102",
+      "index": 83,
+      "target": "0x469560"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x2005708c",
+      "kind": "API102",
+      "index": 39,
+      "target": "0x469a60"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x200570ad",
+      "kind": "API102",
+      "index": 88,
+      "target": "0x468640"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x200570bd",
+      "kind": "API102",
+      "index": 83,
+      "target": "0x469560"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x200571d9",
+      "kind": "API102",
+      "index": 43,
+      "target": "0x4693f0"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x2006af08",
+      "kind": "direct",
+      "target": "0x2004fd10"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x2006af23",
+      "kind": "direct",
+      "target": "0x2004d7e0"
+    },
+    {
+      "image": "GAME",
+      "instruction": "0x2005718d",
+      "kind": "direct",
+      "target": "0x20057080"
+    },
+    {
+      "image": "ENGINE",
+      "instruction": "0x46941f",
+      "kind": "direct",
+      "target": "0x45fd60"
+    },
+    {
+      "image": "ENGINE",
+      "instruction": "0x469428",
+      "kind": "direct",
+      "target": "0x4690b0"
+    },
+    {
+      "image": "ENGINE",
+      "instruction": "0x469437",
+      "kind": "direct",
+      "target": "0x45d9a0"
+    },
+    {
+      "image": "ENGINE",
+      "instruction": "0x4691e4",
+      "kind": "direct",
+      "target": "0x45e8b0"
+    },
+    {
+      "image": "ENGINE",
+      "instruction": "0x46924c",
+      "kind": "direct",
+      "target": "0x463850"
+    },
+    {
+      "image": "ENGINE",
+      "instruction": "0x46958d",
+      "kind": "direct",
+      "target": "0x45e430"
+    },
+    {
+      "image": "ENGINE",
+      "instruction": "0x469593",
+      "kind": "direct",
+      "target": "0x45eb70"
+    }
+  ],
+  "core_cleanup_tables": [
+    {
+      "address": "0x46933c",
+      "entries": 7,
+      "targets": [
+        "0x469124",
+        "0x469124",
+        "0x46915d",
+        "0x46919a",
+        "0x46919a",
+        "0x46919a",
+        "0x4690e0"
+      ],
+      "sha256": "c8221def19e3d7d3d43024ff2d5dbc94666f60d885d55084a551dc551b18c90e"
+    },
+    {
+      "address": "0x469358",
+      "entries": 7,
+      "targets": [
+        "0x4692b2",
+        "0x4692b2",
+        "0x4692bd",
+        "0x4692f8",
+        "0x4692f8",
+        "0x4692f8",
+        "0x4692a7"
+      ],
+      "sha256": "07c739bd526be1f6a67b6420a1250879b7be18ad9bc848eba1b1cc49bda11ce8"
+    }
+  ],
+  "ordinary_postinit": "GAME4D7E0 calls API43(entity number WORD,class0,cached function offset,argc0), immediately releases returned reference via API83, continues positioning/optional target, then repeats the transient reference sequence for INIT before the current-state callback and timestamp stores. No thread handle is retained in Actor+238 for these two calls; no native all-children-empty check is added by these call sites.",
+  "retained_MAIN": "Separate GAME570D0 calls the same API43 then stores AX to Actor+238 at571E1 before1EEB0 and time restoration. Old57080 checks nonzero handle and live VM, notifies the actor, releases throughAPI83 and clears WORD238. This is separate from dropping the ordinary postinit result reference.",
+  "ENGINE": "API43 converts cached function offset using actual program base13F9D78, resolves entity object45FD60 and calls4690B0. The core retains self object, allocates actual thread row through45E8B0, initializes low kind12/self and calls463850. API43 disposes its transient VM return Value and returns low16thread ID. API83 decrements extra-reference word when nonzero; zero case clears thread children/releases owner and tail-recycles. No claim that a reference release cancels a scheduler-owned waiter.",
+  "port": "Existing R166 entity entry and R243 MAIN transfer/release already distinguish these references. Prepared legacy facade intentionally requires RETURNED and no active children. The new convergent public Actor-plan constructor witness supplies real map/certificate/physical root and cancellation/storage behavior, not permission to remove this facade guard.",
+  "original_execution": false,
+  "original_bytes_published": false,
+  "limits": [
+    "Seven complete selected boundary spans and18verified call edges do not close the entire GAME4FD10 constructor, full cohort body or every callback/allocator/exception path",
+    "No new execution of original thread code or VM heap parity. Original API code requires original program-code heap/loader owner, not a guessed codebase or fake object rows",
+    "Authored constructor host/certificate is not native GAME Actor/Sentient/ENGINE scene allocation; current public ownership only",
+    "R203 surviving-child integration remains unqualified; no guard or public ABI change"
+  ]
+}

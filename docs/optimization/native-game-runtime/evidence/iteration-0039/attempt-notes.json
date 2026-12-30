@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "notes_are_not_raw_process_logs": true,
+  "attempts": [
+    {
+      "stage": "control source snapshot v1",
+      "result": "tar root-directory guard rejected exact src directory before extraction",
+      "native_children": 0,
+      "fix": "fresh v2 target; exact src directory accepted under resolved owned root; archive/extraction inputs preserved"
+    },
+    {
+      "stage": "component-summary first Python source draft",
+      "result": "source-only SyntaxError else0 before execution",
+      "native_children": 0,
+      "fix": "corrected source; v1 retained"
+    },
+    {
+      "stage": "ENGINE launcher first invocation",
+      "result": "ModuleNotFoundError run_native_game_runtime before output/ENGINE child",
+      "native_children": 0,
+      "fix": "PYTHONPATH set to actual tools/tests; frozen launcher source unchanged"
+    }
+  ],
+  "native_component_build_or_run_failures": 0,
+  "candidate_rollback_or_reseed": false
+}

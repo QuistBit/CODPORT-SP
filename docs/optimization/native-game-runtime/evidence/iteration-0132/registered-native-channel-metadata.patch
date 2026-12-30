@@ -1,0 +1,86 @@
+diff --git a/src/client/snd_cod1_loaded_owner.h b/src/client/snd_cod1_loaded_owner.h
+index 572dc08..133bff1 100644
+--- a/src/client/snd_cod1_loaded_owner.h
++++ b/src/client/snd_cod1_loaded_owner.h
+@@ -7,0 +8 @@
++#include "../game/bg_cod1_sound_channel.h"
+diff --git a/src/client/snd_cod1_loaded_owner.inc b/src/client/snd_cod1_loaded_owner.inc
+index 4bd1ba0..b0a3697 100644
+--- a/src/client/snd_cod1_loaded_owner.inc
++++ b/src/client/snd_cod1_loaded_owner.inc
+@@ -72,2 +72,2 @@ static int SLD_Request(const SLDLoop*r){int i;
+-       !C1L_RangeValid(&r->range) || r->spatial>1 || r->mix_mode>2 || r->native_channel>255 ||
+-       r->spatial==(r->native_channel==1 || (r->native_channel>=5 && r->native_channel<=9)) ||
++       !C1L_RangeValid(&r->range) || r->spatial>1 || r->mix_mode>2 || !C1SC_Valid(r->native_channel) ||
++       r->spatial!=(unsigned)C1SC_Spatial(r->native_channel) ||
+diff --git a/src/game/bg_cod1_script_sound.h b/src/game/bg_cod1_script_sound.h
+index 49d602c..2edd36d 100644
+--- a/src/game/bg_cod1_script_sound.h
++++ b/src/game/bg_cod1_script_sound.h
+@@ -12,0 +13 @@
++#include "bg_cod1_sound_channel.h"
+@@ -36 +37 @@ typedef struct {
+- unsigned streamed,mix_mode;float slave_cap;char subtitle[COD1_SS_TEXT_BYTES];
++ unsigned streamed,mix_mode,native_channel;float slave_cap;char subtitle[COD1_SS_TEXT_BYTES];
+@@ -225,0 +227,4 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
++  /* Preserve the original ordinal at registration. The legacy six-name
++   * profile gate above remains unchanged; the native table is not permission
++   * to admit a new channel, loaded master/slave, transport or playback. */
++  {int channel=C1SC_Index(v.channel);if(channel<0)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);v.native_channel=(unsigned)channel;}
+diff --git a/src/game/bg_cod1_sound_channel.h b/src/game/bg_cod1_sound_channel.h
+new file mode 100644
+index 0000000..2e1b388
+--- /dev/null
++++ b/src/game/bg_cod1_sound_channel.h
+@@ -0,0 +1,20 @@
++#ifndef BG_COD1_SOUND_CHANNEL_H
++#define BG_COD1_SOUND_CHANNEL_H
++/* Original ENGINE42B6E0/56DA1C alias channel ordinal. These values are NOT
++ * RTCW CHAN_* or the six-value script-sound wire adapter. No admission or
++ * entity/resource authority is inferred from a valid channel. */
++enum { C1SC_AUTO=0,C1SC_MENU=1,C1SC_WEAPON=2,C1SC_VOICE=3,C1SC_ITEM=4,
++       C1SC_BODY=5,C1SC_LOCAL=6,C1SC_MUSIC=7,C1SC_ANNOUNCER=8,
++       C1SC_SHELLSHOCK=9,C1SC_COUNT=10 };
++static int C1SC_Valid(unsigned value){return value<C1SC_COUNT;}
++static int C1SC_Spatial(unsigned value){return C1SC_Valid(value) && value!=C1SC_MENU && value<C1SC_BODY;}
++static int C1SC_Index(const char *text){
++    static const char *names[C1SC_COUNT]={"auto","menu","weapon","voice","item","body","local","music","announcer","shellshock"};
++    unsigned i;if(!text || !*text)return -1;
++    for(i=0;i<C1SC_COUNT;i++){
++        const char *a=text,*b=names[i];unsigned x,y;
++        do{x=(unsigned char)*a++;y=(unsigned char)*b++;if(x>='A'&&x<='Z')x+=32;if(y>='A'&&y<='Z')y+=32;if(x!=y)break;}while(x);
++        if(!x && !y)return (int)i;
++    }return -1;
++}
++#endif
+diff --git a/tools/tests/cod1_loaded_owner_test.c b/tools/tests/cod1_loaded_owner_test.c
+index dc45f39..da2428b 100644
+--- a/tools/tests/cod1_loaded_owner_test.c
++++ b/tools/tests/cod1_loaded_owner_test.c
+@@ -85,0 +86,9 @@ int main(void){
++    {const char*names[]={"auto","menu","weapon","voice","item","body","local","music","announcer","shellshock"};
++     const char*admitted[]={"auto","body","weapon","voice","item","local"};int ordinals[]={0,5,2,3,4,6};
++     char csv[256];Cod1SSPlan plan;Cod1SSDiagnostic diag;
++     for(i=0;i<10;i++){assert(C1SC_Index(names[i])==i && C1SC_Valid(i));assert(C1SC_Spatial(i)==(i==0 || (i>=2 && i<=4)));}
++     assert(C1SC_Index("VoIcE")==3 && C1SC_Index("weapons")==-1 && C1SC_Index("")==-1 && C1SC_Index(NULL)==-1 && !C1SC_Valid(10) && !C1SC_Valid(255));
++     for(i=0;i<6;i++){sprintf(csv,"name,file,channel\ntest,test.wav,%s\n",admitted[i]);memset(&plan,0,sizeof(plan));
++       assert(Cod1ScriptSoundParseTable(csv,strlen(csv),"test","training",&plan,&diag)==COD1_SS_RESOURCE_READY && plan.count==1 && plan.variants[0].native_channel==(unsigned)ordinals[i]);}
++     sprintf(csv,"name,file,channel\ntest,test.wav,menu\n");assert(Cod1ScriptSoundParseTable(csv,strlen(csv),"test","training",&plan,&diag)==COD1_SS_RESOURCE_HELD);
++    }++groups;
+@@ -86,0 +96 @@ int main(void){
++    b=a;b.native_channel=10;assert(!S_Cod1LoadedOneShot(&b)&&draws==2);b.native_channel=255;assert(!S_Cod1LoadedLoop(&b)&&draws==2);++groups;
+diff --git a/tools/tests/run_cod1_loaded_bridge_test.py b/tools/tests/run_cod1_loaded_bridge_test.py
+index 644334c..708fb5f 100644
+--- a/tools/tests/run_cod1_loaded_bridge_test.py
++++ b/tools/tests/run_cod1_loaded_bridge_test.py
+@@ -15,0 +16 @@ def main():
++    extra += ['src/game/bg_cod1_sound_channel.h','src/game/bg_cod1_script_sound.h']
+diff --git a/tools/tests/run_cod1_loaded_owner_test.py b/tools/tests/run_cod1_loaded_owner_test.py
+index ae32e84..86c51ce 100644
+--- a/tools/tests/run_cod1_loaded_owner_test.py
++++ b/tools/tests/run_cod1_loaded_owner_test.py
+@@ -22,0 +23 @@ def main():
++    inputs += [ROOT/'src/game/bg_cod1_sound_channel.h',ROOT/'src/game/bg_cod1_script_sound.h']
+@@ -25 +26 @@ def main():
+-    exe=d/'loaded-owner.exe';cmds=[('compile',[str(cc),*flags,str(inputs[-1]),str(inputs[-3]),str(inputs[-2]),'/Fe:'+str(exe),'/Fo:'+str(d)+'\\','/link',*(['/DEBUG']if a.asan else[])]),('run',[str(exe)])]
++    exe=d/'loaded-owner.exe';cmds=[('compile',[str(cc),*flags,str(ROOT/'tools/tests/cod1_loaded_owner_test.c'),str(ROOT/'src/game/q_math.c'),str(ROOT/'src/game/q_shared.c'),'/Fe:'+str(exe),'/Fo:'+str(d)+'\\','/link',*(['/DEBUG']if a.asan else[])]),('run',[str(exe)])]

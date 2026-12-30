@@ -1,0 +1,1520 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Independent pure-read incomplete E0035 checkpoint/opaque chunks/exact parent restore; no native jobs",
+  "task_decision": "INCOMPLETE_ACTUAL_ENGINE_PUBLIC_OBSERVER_PROOF",
+  "full_acceptance": false,
+  "experiment_completed": false,
+  "source_parent": "6cf792c2a629955c5f2fb43f70b947c186f3d9b2",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "performance_claim": false,
+  "warm_provider_acceptance": false,
+  "ENGINE_sanitized": false,
+  "legacy_ENGINE_manifest_text_bridge": {
+    "file": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0027\\build-manifest.json",
+    "physical_sha256": "18936dfdf41e00871992c56fd62755fb22e052dcc3889b869a26b3967858abf0",
+    "physical_bytes": 9116,
+    "physical_CRLF": 172,
+    "published_sha256": "24421ad413bd8728b3299534ac5e8b9a0029e5d29544713a5a20836d9c0c77eb",
+    "published_bytes": 8944,
+    "normalization": "Only CRLF->LF on historical E0029 text file; exact bytes after normalization",
+    "E0033_and_new_raw_evidence_unchanged_strict": true
+  },
+  "input_manifest_sha256": "3b6e3dd2a7e350b0b3cf74693b80b1c67ee3463b1f7b3ad7941ad0ea6e1182d0",
+  "validation_summary_sha256": "0d3b54fb55b0cad60675578d7ab7f7181e6d3ab20b0681300f45673a48dba039",
+  "frozen_tools": {
+    "actor_engine_observer.c": "059c947e3c091558302cd4e2311c825704320c64991ef118226b410e846ebded",
+    "run_actor_engine_observer_test.py": "adb2a729d6c2c8cc2e7e43307f5ee5ece3ac2848dfd119c848f8873d93911f55",
+    "actor_engine_observer_forwarding_test.c": "cb35b8b292abfbb1f7968b8451dd3b2c7e39bad9f290a622c7e75a41976a3f12",
+    "run_actor_engine_observer_forwarding_test.py": "cec14bc9f5816df0e7b56f44d3fc0d2b993af1222bc36597cfdd54a3c21eca80",
+    "run_actor_engine_observer_probe.py": "7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375"
+  },
+  "reused_GAME_objects": 120,
+  "reused_GAME_dependencies": 120,
+  "reused_GAME_context_inputs": 2620,
+  "current_source_bridge_unique": 978,
+  "fresh_objects": 6,
+  "fresh_dependencies": 6,
+  "fresh_compiler_context_inputs": 362,
+  "new_linked_binaries": 4,
+  "new_GAME_compilations": 0,
+  "cross_configuration_equivalence": "not_comparable; neither ASan ENGINE graph completed",
+  "builds": {
+    "plain": {
+      "build_id": "cb2b084316be2632a3eda26d6d9462395a423a5acdeefc1180817dda22bb3d95",
+      "manifest_sha256": "9dc58021c656dc7e3aa81eae319d734a305cee1376c6637adc1f4d5c718bc364",
+      "binary_sha256": "3be57cfdaf5505cf871148f7beec59167315317ced131a54d586ca7c4ccc82be",
+      "export_rvas": {
+        "ObserverVmMain": 3197744,
+        "vmMain": 2728256,
+        "dllEntry": 3089696
+      }
+    },
+    "asan": {
+      "build_id": "c62918d348642119b3cf0c0b1ce8456e888794b0c493511a3593bc09926e67a6",
+      "manifest_sha256": "07acd66404f6f1af574ee343d2040a53434720649f3c73933b86e810d7283d34",
+      "binary_sha256": "472ac3a71bdc44fac5ad53ec452584d525a13a5462b0425c7d768088b0b16860",
+      "export_rvas": {
+        "ObserverVmMain": 5778304,
+        "vmMain": 4932160,
+        "dllEntry": 5580384
+      }
+    }
+  },
+  "forwarding_unit_results": {
+    "plain": {
+      "schema": 1,
+      "build_id": "cb2b084316be2632a3eda26d6d9462395a423a5acdeefc1180817dda22bb3d95",
+      "forward_calls": 65,
+      "argument_words": 8,
+      "checksum": 12880971482521250432,
+      "console_command": 9,
+      "refusals": 5,
+      "cold_observations": 1,
+      "argv_reads": 12,
+      "argc_reads": 6,
+      "cvar_reads": 1,
+      "print_calls": 6,
+      "unit_wire_only": true,
+      "actual_game_init_called": false
+    },
+    "asan": {
+      "schema": 1,
+      "build_id": "c62918d348642119b3cf0c0b1ce8456e888794b0c493511a3593bc09926e67a6",
+      "forward_calls": 65,
+      "argument_words": 8,
+      "checksum": 12880971482521250432,
+      "console_command": 9,
+      "refusals": 5,
+      "cold_observations": 1,
+      "argv_reads": 12,
+      "argc_reads": 6,
+      "cvar_reads": 1,
+      "print_calls": 6,
+      "unit_wire_only": true,
+      "actual_game_init_called": false
+    }
+  },
+  "projection_restorations": [
+    {
+      "role": "plain final DLL",
+      "bytes": 4279388,
+      "sha256": "42ee434ee138ca460fbc45ce14d8fd463bebff5bfd1fa81195614d4a8c71016b",
+      "parent_build_id": "f5d6f73ba0355f1b481dc49e9f4ad6100fab20616e1b413978363806f3f8fb5e",
+      "exact_original_bytes": true
+    },
+    {
+      "role": "asan final DLL",
+      "bytes": 4269283,
+      "sha256": "16b8524282ea67482f26eaf4a79bece5491cd0df665b3432e51d98e3962d7abb",
+      "parent_build_id": "b68157ed75fe2e52bf40289d51bf44d09fbeadd588cf9959d06e9c1185a82249",
+      "exact_original_bytes": true
+    },
+    {
+      "role": "dev-v1",
+      "bytes": 4279022,
+      "sha256": "0f0af5c173562af5ec7f217a095f936c95337676c2ffd9b271ad5b7296948e07",
+      "parent_build_id": "f5d6f73ba0355f1b481dc49e9f4ad6100fab20616e1b413978363806f3f8fb5e",
+      "exact_original_bytes": true
+    },
+    {
+      "role": "dev-v2",
+      "bytes": 4279188,
+      "sha256": "8320aa6c2d4edbe61607eb671138d53520ad617a25796fb4471fb40345705503",
+      "parent_build_id": "f5d6f73ba0355f1b481dc49e9f4ad6100fab20616e1b413978363806f3f8fb5e",
+      "exact_original_bytes": true
+    }
+  ],
+  "decoded_raw_records": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0031\\final\\plain\\actor-storage-manifest.json",
+      "git_ref": null,
+      "sha256": "09ec0037da6d7fc4af9f56c64afebea38f4b238919bb0e7c25bbe2da89df15b2",
+      "bytes": 4251136,
+      "chunks": 0,
+      "published_parent": true
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0031\\final\\asan\\actor-storage-manifest.json",
+      "git_ref": null,
+      "sha256": "a99739f3b564152e60924e70530598cd3de2943c621245ad51cfb5396c4222b7",
+      "bytes": 4240932,
+      "chunks": 0,
+      "published_parent": true
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\actor-engine-observer-manifest.json",
+      "git_ref": null,
+      "sha256": "9dc58021c656dc7e3aa81eae319d734a305cee1376c6637adc1f4d5c718bc364",
+      "bytes": 54862,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\observer.def",
+      "git_ref": null,
+      "sha256": "7af570561569e482511a9aba2dcf7357e0b409ad5d1b009ffc66f2db4a8513fb",
+      "bytes": 41,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\actor_engine_observer_build.h",
+      "git_ref": null,
+      "sha256": "6ffbf8f88e23c93cfc1634588b18eed6e12035c0b5ec0af5a6316aed2e197633",
+      "bytes": 93,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\observer-forwarding-manifest.json",
+      "git_ref": null,
+      "sha256": "e4209655f449d3a544e2496d5d3a594acdcd0af3f491a0a8a473bf55da076d68",
+      "bytes": 82406,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\actor-engine-observer-manifest.json",
+      "git_ref": null,
+      "sha256": "07acd66404f6f1af574ee343d2040a53434720649f3c73933b86e810d7283d34",
+      "bytes": 54852,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\observer.def",
+      "git_ref": null,
+      "sha256": "7af570561569e482511a9aba2dcf7357e0b409ad5d1b009ffc66f2db4a8513fb",
+      "bytes": 41,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\actor_engine_observer_build.h",
+      "git_ref": null,
+      "sha256": "713f446c7301791117c11d25d18a6540011e64748c33321b2b28c1518c534fbf",
+      "bytes": 93,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\observer-forwarding-manifest.json",
+      "git_ref": null,
+      "sha256": "85ee4f38058caec0336f7577dd1e5bfdb0397e7e96c1a3139c1410b3d0e16204",
+      "bytes": 82430,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\dependencies-observer\\actor_engine_observer.c.json",
+      "git_ref": null,
+      "sha256": "c696392bd24fdf8d29937005a6c194ebed761ddd528aa82208b3389d898e59a5",
+      "bytes": 7924,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\dependencies-forward\\actor_engine_observer.c.json",
+      "git_ref": null,
+      "sha256": "5f580eaeb64d980837949413143bf98e35e5b4c509a1a6779dc8de856f67f3d0",
+      "bytes": 7932,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\dependencies-main\\actor_engine_observer_forwarding_test.c.json",
+      "git_ref": null,
+      "sha256": "404debecde172a57faaef842759f87ee9d76934cf8a2cffc76d07251112018e3",
+      "bytes": 5511,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\dependencies-observer\\actor_engine_observer.c.json",
+      "git_ref": null,
+      "sha256": "c0f7eeb38960ca0a91a0734111d3f84cdc1a94fe1703db34acef019156587f2d",
+      "bytes": 7923,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\dependencies-forward\\actor_engine_observer.c.json",
+      "git_ref": null,
+      "sha256": "cad543fce2ec4928f545a83190dcdc9a8802d9795e95ef6ca6411c5617a6b972",
+      "bytes": 7931,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\dependencies-main\\actor_engine_observer_forwarding_test.c.json",
+      "git_ref": null,
+      "sha256": "9d05abd3ca3bff44d6eacd532d31590262d6394166a59096d261a1ca75b96cf5",
+      "bytes": 5510,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\observer.map",
+      "git_ref": null,
+      "sha256": "aba4d2e896c7402a0e1912a63d6bce70eff74ea936f79d26c036ea73c7c96eb2",
+      "bytes": 1911401,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\observer-forwarding.map",
+      "git_ref": null,
+      "sha256": "6ff26f9153651b943777831bffc93d3ed2382a7a48993a12863421a8a694f71a",
+      "bytes": 1928067,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\observer.map",
+      "git_ref": null,
+      "sha256": "377979c28594376f7b511bb6662e666633089a623d3b76071a231e5e0e08b279",
+      "bytes": 7041540,
+      "chunks": 14,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\observer-forwarding.map",
+      "git_ref": null,
+      "sha256": "eb58fcde23aa0607d655e35e1d1c8dc30d946172ea12c43bfb77e36916244fad",
+      "bytes": 7059843,
+      "chunks": 14,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\report.json",
+      "git_ref": null,
+      "sha256": "f0d44bfce5114b962d9924c2ee0dbe9cc9649d8dd6a16a3f213f2f7f1b7c4d32",
+      "bytes": 108468,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\report.json",
+      "git_ref": null,
+      "sha256": "6735abf754ab9062cf40ada29c912ccd4b44a5994e3ed05821d4b191c5d037b7",
+      "bytes": 108545,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\compile-observer.stdout.log",
+      "git_ref": null,
+      "sha256": "323566c10b025d85edda3fceed4b33a0f79fb8db18da566f225ba09128d6f4db",
+      "bytes": 25,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\compile-observer.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\link-observer.stdout.log",
+      "git_ref": null,
+      "sha256": "824c617929f460cd529b1d1f1790ad551e776aba0afd32d22e6b3ca52a66bfe6",
+      "bytes": 407,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\link-observer.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\compile-forward-proxy.stdout.log",
+      "git_ref": null,
+      "sha256": "323566c10b025d85edda3fceed4b33a0f79fb8db18da566f225ba09128d6f4db",
+      "bytes": 25,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\compile-forward-proxy.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\compile-forward-main.stdout.log",
+      "git_ref": null,
+      "sha256": "085caff4f79ea0f25cfb3515e89e75cc625b3005e21f7e098e0f4ec1537a6c62",
+      "bytes": 41,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\compile-forward-main.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\link-forwarding.stdout.log",
+      "git_ref": null,
+      "sha256": "48aad67e2efd960845f98c20cc9a76231dd8655fefd58a79f24426150a6070cc",
+      "bytes": 443,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\link-forwarding.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\functional.stdout.log",
+      "git_ref": null,
+      "sha256": "456bbec8d1ba71a135b956809a4e9803bb7c55563f5954ecd6ad22a358363231",
+      "bytes": 1515,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\functional.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-plain-engine\\stdout.log",
+      "git_ref": null,
+      "sha256": "712f33af552be779c64c5c03e2515388d3537e97cb332f1ae128ac74ba9bfd73",
+      "bytes": 336,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-plain-engine\\stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\compile-observer.stdout.log",
+      "git_ref": null,
+      "sha256": "323566c10b025d85edda3fceed4b33a0f79fb8db18da566f225ba09128d6f4db",
+      "bytes": 25,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\compile-observer.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\link-observer.stdout.log",
+      "git_ref": null,
+      "sha256": "7261bb6c3f0e02e599fe5ed244157d748597093680338d128cd452270f4d3374",
+      "bytes": 332,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\link-observer.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\compile-forward-proxy.stdout.log",
+      "git_ref": null,
+      "sha256": "323566c10b025d85edda3fceed4b33a0f79fb8db18da566f225ba09128d6f4db",
+      "bytes": 25,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\compile-forward-proxy.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\compile-forward-main.stdout.log",
+      "git_ref": null,
+      "sha256": "085caff4f79ea0f25cfb3515e89e75cc625b3005e21f7e098e0f4ec1537a6c62",
+      "bytes": 41,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\compile-forward-main.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\link-forwarding.stdout.log",
+      "git_ref": null,
+      "sha256": "902900131c73927e5885ca937619df14fe4c0a12a59e5118f440de1b0a2bd9f8",
+      "bytes": 368,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\link-forwarding.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\functional.stdout.log",
+      "git_ref": null,
+      "sha256": "ed591649d59916c0db00bd98808aca51773bd2643c484377a363d4ab5446c3f1",
+      "bytes": 1515,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\functional.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\protocol-cli.stdout.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\plain\\protocol-cli.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\protocol-cli.stdout.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-forward\\asan\\protocol-cli.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-engine\\stdout.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-engine\\stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-reference-engine\\stdout.log",
+      "git_ref": null,
+      "sha256": "712f33af552be779c64c5c03e2515388d3537e97cb332f1ae128ac74ba9bfd73",
+      "bytes": 336,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-reference-engine\\stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\stdout.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\stdout.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v1\\compile-observer.stdout.log",
+      "git_ref": null,
+      "sha256": "323566c10b025d85edda3fceed4b33a0f79fb8db18da566f225ba09128d6f4db",
+      "bytes": 25,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v1\\compile-observer.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v1\\link-observer.stdout.log",
+      "git_ref": null,
+      "sha256": "bfdb0d62fa9848481215697fd4ab4bb2ffa243a3a46cb83185944873334fb2ee",
+      "bytes": 397,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v1\\link-observer.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v2\\compile-observer.stdout.log",
+      "git_ref": null,
+      "sha256": "323566c10b025d85edda3fceed4b33a0f79fb8db18da566f225ba09128d6f4db",
+      "bytes": 25,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v2\\compile-observer.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v2\\link-observer.stdout.log",
+      "git_ref": null,
+      "sha256": "692b71b0eab77015081f2ad81cf0a384161c05f984aff52e39c90dd2ca71da4d",
+      "bytes": 397,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v2\\link-observer.stderr.log",
+      "git_ref": null,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-plain-engine\\report.json",
+      "git_ref": null,
+      "sha256": "1a55bd3d4c762fb503491fbbc41330a7f7f19803c93727f5426e66a7ad51176f",
+      "bytes": 78266,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-plain-engine\\profile\\main\\rtcwconsole.log",
+      "git_ref": null,
+      "sha256": "4864f0aaffb9cd6cdf8edbcbc12a57c15915b4aacf9dfd435a9158e9fd872d6c",
+      "bytes": 47042,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-engine\\report.json",
+      "git_ref": null,
+      "sha256": "92efd0bff1dfc9e62d0661bb776320a0430a6d7d15cf5b063976c06d3dcf9c91",
+      "bytes": 64176,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-engine\\superseded-launcher-source.py",
+      "git_ref": null,
+      "sha256": "52fed9339de8de6e9e11d01695a769ec52811546ecfd7058802f3dbc0c874692",
+      "bytes": 20141,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-engine\\profile\\main\\rtcwconsole.log",
+      "git_ref": null,
+      "sha256": "6f4ce6cf9388e62cd3f40a713842d464f8744de2da390b4b37be9a165004da30",
+      "bytes": 14087,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-reference-engine\\report.json",
+      "git_ref": null,
+      "sha256": "e0d698938f06f7aa9d64846449d9597dd7dee8df4300decebfdbc36223f86897",
+      "bytes": 77548,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-reference-engine\\superseded-launcher-source.py",
+      "git_ref": null,
+      "sha256": "28254a5052061bc30f9edbdc3c978d96734529c2df304abb8a50c12fba2cdda9",
+      "bytes": 20769,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-reference-engine\\profile\\main\\rtcwconsole.log",
+      "git_ref": null,
+      "sha256": "51d4be551e568726355ffa53a2464ed478c31f1dbe7e0c5b53c3220f1d94d7ee",
+      "bytes": 47048,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\report.json",
+      "git_ref": null,
+      "sha256": "afb33db412fb17565666822bc3d31a360569138a18eeadf0ed53b5c3e172f7fa",
+      "bytes": 65877,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\superseded-launcher-source.py",
+      "git_ref": null,
+      "sha256": "7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375",
+      "bytes": 21587,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\profile\\main\\rtcwconsole.log",
+      "git_ref": null,
+      "sha256": "a948ba3bb347fb81eaed37e88c9f6da3b951d2894b2110b91febad765a196305",
+      "bytes": 43670,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\report.json",
+      "git_ref": null,
+      "sha256": "98a364a22226f59e2df5138d77d4b62a02199d6dd9c5978aeb6bb51690f1ac4e",
+      "bytes": 65891,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\superseded-launcher-source.py",
+      "git_ref": null,
+      "sha256": "7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375",
+      "bytes": 21587,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\profile\\main\\rtcwconsole.log",
+      "git_ref": null,
+      "sha256": "1517de259f7aff97cee4a1af63f6bf88787b78523781bc3f34132af937280d51",
+      "bytes": 43679,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v1\\actor-engine-observer-manifest.json",
+      "git_ref": null,
+      "sha256": "54961b968fbdee4a46f4e06b0b67de84b6e41a9b3818b97f782f63e00b8fd921",
+      "bytes": 54624,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_engine_observer.c",
+      "git_ref": null,
+      "sha256": "059c947e3c091558302cd4e2311c825704320c64991ef118226b410e846ebded",
+      "bytes": 7026,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v1\\superseded-builder-source.py",
+      "git_ref": null,
+      "sha256": "69a3c787e3bd522e3d72e8ca9c56fe929d16df8c890cf4ea323f77830282c26b",
+      "bytes": 14004,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_entity_lifecycle_test.py",
+      "git_ref": null,
+      "sha256": "38116096ea108169e73139e73a4f2dbcaa363744e539bfced07b6140aeb3d234",
+      "bytes": 14714,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\g_main.c",
+      "git_ref": null,
+      "sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b",
+      "bytes": 82497,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\g_public.h",
+      "git_ref": null,
+      "sha256": "14d993aa549c626636e1ab7f3f25941db511b251365a87bda7828f6a49bfbe7f",
+      "bytes": 19956,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\game.def",
+      "git_ref": null,
+      "sha256": "ac1e6d04733a3ae77d8591c7b947da2205f2d31c15194f0318954467458fae5b",
+      "bytes": 29,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\dev-v2\\actor-engine-observer-manifest.json",
+      "git_ref": null,
+      "sha256": "5419531ddf3c605406eb1ca979552d2bb7040c368ec8e80b00fec85663db99f2",
+      "bytes": 54778,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_test.py",
+      "git_ref": null,
+      "sha256": "adb2a729d6c2c8cc2e7e43307f5ee5ece3ac2848dfd119c848f8873d93911f55",
+      "bytes": 15385,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\collect.py",
+      "git_ref": null,
+      "sha256": "525393e3ce7c08dd902f5aefd186b1cb13b0b25cf5e31cadb9a234d9016668ff",
+      "bytes": 47305,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_engine_observer_forwarding_test.c",
+      "git_ref": null,
+      "sha256": "cb35b8b292abfbb1f7968b8451dd3b2c7e39bad9f290a622c7e75a41976a3f12",
+      "bytes": 3636,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_forwarding_test.py",
+      "git_ref": null,
+      "sha256": "cec14bc9f5816df0e7b56f44d3fc0d2b993af1222bc36597cfdd54a3c21eca80",
+      "bytes": 8526,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_probe.py",
+      "git_ref": null,
+      "sha256": "7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375",
+      "bytes": 21587,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\protocol_checks.py",
+      "git_ref": null,
+      "sha256": "667909162ccd7ed423a977cebaa694e299ff7bd2633f43dd80e84fb991f2fb8d",
+      "bytes": 9561,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\collect-attempt1.py",
+      "git_ref": null,
+      "sha256": "c34b528c37481e223bc2f7b14f18941b46962ed19b135c013adeb12f93330f20",
+      "bytes": 44778,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\collect-attempt2.py",
+      "git_ref": null,
+      "sha256": "3c9573c6a708f69e57f6f4eaf0cbaf624b970a5aca4d86725fef9fc536ebaee7",
+      "bytes": 45191,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\sampler-open-failure.json",
+      "git_ref": null,
+      "sha256": "517e09f6b2c454019d6a0a5a2e521a68034e0cd4dfa49a01a23fbdff2309a0da",
+      "bytes": 1296,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\sample_wow64-executed-open-failure.py",
+      "git_ref": null,
+      "sha256": "5afa7c86b451906e5c4e7b9f3a38498c298b893b051f34cf9f3821b27adc0ba5",
+      "bytes": 8120,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\sample_wow64.py",
+      "git_ref": null,
+      "sha256": "0b25839fecc10f5da4f2d0eb5e76c4fc982222007222cc50b45ff81c32104581",
+      "bytes": 8373,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0027\\build-manifest.json",
+      "git_ref": null,
+      "sha256": "18936dfdf41e00871992c56fd62755fb22e052dcc3889b869a26b3967858abf0",
+      "bytes": 9116,
+      "chunks": 0,
+      "published_parent": false
+    },
+    {
+      "path": null,
+      "git_ref": "6cf792c2a629955c5f2fb43f70b947c186f3d9b2:docs/optimization/native-game-runtime/evidence/iteration-0027/build-manifest.json",
+      "sha256": "24421ad413bd8728b3299534ac5e8b9a0029e5d29544713a5a20836d9c0c77eb",
+      "bytes": 8944,
+      "chunks": 0,
+      "published_parent": false
+    }
+  ],
+  "lossless_process_records": 23,
+  "ENGINE_runs": [
+    {
+      "configuration": "plain",
+      "report_sha256": "1a55bd3d4c762fb503491fbbc41330a7f7f19803c93727f5426e66a7ad51176f",
+      "states": [
+        {
+          "schema": 1,
+          "label": "training_before",
+          "build_id": "cb2b084316be2632a3eda26d6d9462395a423a5acdeefc1180817dda22bb3d95",
+          "mapname": "training",
+          "map_epoch": 1,
+          "map_available": true,
+          "collection_ready": true,
+          "entity_count": 233,
+          "captured_entities": 105,
+          "validated_entities": 105,
+          "collect_status": true,
+          "lease_count": 10,
+          "pool_read_status": true,
+          "pool_actors": 10,
+          "pool_sentients": 10,
+          "actors": [
+            {
+              "slot": 141,
+              "generation": 1,
+              "actor_index": 0,
+              "lease_serial": 1,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 174,
+              "generation": 1,
+              "actor_index": 1,
+              "lease_serial": 2,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 199,
+              "generation": 228,
+              "actor_index": 2,
+              "lease_serial": 3,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 208,
+              "generation": 1,
+              "actor_index": 3,
+              "lease_serial": 4,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 220,
+              "generation": 1,
+              "actor_index": 4,
+              "lease_serial": 5,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 221,
+              "generation": 1,
+              "actor_index": 5,
+              "lease_serial": 6,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 222,
+              "generation": 1,
+              "actor_index": 6,
+              "lease_serial": 7,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 223,
+              "generation": 1,
+              "actor_index": 7,
+              "lease_serial": 8,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 224,
+              "generation": 1,
+              "actor_index": 8,
+              "lease_serial": 9,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 225,
+              "generation": 1,
+              "actor_index": 9,
+              "lease_serial": 10,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            }
+          ],
+          "lease_current_count": 10,
+          "lease_read_count": 10,
+          "snapshots_unchanged": true,
+          "read_only_scope": "public-lease-pool-snapshots"
+        },
+        {
+          "schema": 1,
+          "label": "training_after",
+          "build_id": "cb2b084316be2632a3eda26d6d9462395a423a5acdeefc1180817dda22bb3d95",
+          "mapname": "training",
+          "map_epoch": 1,
+          "map_available": true,
+          "collection_ready": true,
+          "entity_count": 233,
+          "captured_entities": 105,
+          "validated_entities": 105,
+          "collect_status": true,
+          "lease_count": 10,
+          "pool_read_status": true,
+          "pool_actors": 10,
+          "pool_sentients": 10,
+          "actors": [
+            {
+              "slot": 141,
+              "generation": 1,
+              "actor_index": 0,
+              "lease_serial": 1,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 174,
+              "generation": 1,
+              "actor_index": 1,
+              "lease_serial": 2,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 199,
+              "generation": 228,
+              "actor_index": 2,
+              "lease_serial": 3,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 208,
+              "generation": 1,
+              "actor_index": 3,
+              "lease_serial": 4,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 220,
+              "generation": 1,
+              "actor_index": 4,
+              "lease_serial": 5,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 221,
+              "generation": 1,
+              "actor_index": 5,
+              "lease_serial": 6,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 222,
+              "generation": 1,
+              "actor_index": 6,
+              "lease_serial": 7,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 223,
+              "generation": 1,
+              "actor_index": 7,
+              "lease_serial": 8,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 224,
+              "generation": 1,
+              "actor_index": 8,
+              "lease_serial": 9,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            },
+            {
+              "slot": 225,
+              "generation": 1,
+              "actor_index": 9,
+              "lease_serial": 10,
+              "lease_current": true,
+              "lease_read": true,
+              "alive": 1,
+              "initialized": 0,
+              "native_data_initialized": 1,
+              "dobj_present": 0,
+              "dobj_busy": 0,
+              "dobj_models": 0,
+              "dobj_topology": 0,
+              "generic_present": 0
+            }
+          ],
+          "lease_current_count": 10,
+          "lease_read_count": 10,
+          "snapshots_unchanged": true,
+          "read_only_scope": "public-lease-pool-snapshots"
+        }
+      ],
+      "graph_publications": [
+        {
+          "receipt": 1,
+          "nodes": 199,
+          "links": 2234,
+          "begin_refs": 20
+        }
+      ],
+      "runtime": [
+        {
+          "source": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\windows-x86\\bin\\WolfSP.exe",
+          "name": "WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+        },
+        {
+          "source": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\plain\\qagamex86.dll",
+          "name": "qagamex86.dll",
+          "bytes": 3977728,
+          "sha256": "3be57cfdaf5505cf871148f7beec59167315317ced131a54d586ca7c4ccc82be"
+        }
+      ],
+      "ENGINE_sanitized": false
+    }
+  ],
+  "protocols": [
+    {
+      "configuration": "plain",
+      "typed_negatives": 822,
+      "forwarding_negatives": 127,
+      "native_cli_refusals": 1,
+      "input_negatives": 8
+    },
+    {
+      "configuration": "asan",
+      "typed_negatives": 0,
+      "forwarding_negatives": 127,
+      "native_cli_refusals": 1,
+      "input_negatives": 8
+    }
+  ],
+  "general_two_map_failures": [
+    {
+      "attempt": "dev-engine",
+      "status": "BOUNDARY_FAILED",
+      "observer_receipts": 0,
+      "not_accepted_as_warm_or_acrossmap": true
+    }
+  ],
+  "superseded_watchdog_attempts": [
+    {
+      "attempt": "final-asan-engine",
+      "status": "BOUNDARY_FAILED",
+      "accepted_final": false,
+      "valid_partial_states": 1,
+      "timed_out": true,
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\runtime\\WolfSP.exe",
+          "+set",
+          "dedicated",
+          "1",
+          "+set",
+          "fs_basepath",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\profile",
+          "+set",
+          "fs_homepath",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\profile",
+          "+set",
+          "fs_cdpath",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+          "+set",
+          "fs_game",
+          "main",
+          "+set",
+          "vm_game",
+          "0",
+          "+set",
+          "logfile",
+          "2",
+          "+set",
+          "com_introplayed",
+          "1",
+          "+exec",
+          "ngr_observer.cfg"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine\\runtime",
+        "pid": 17240,
+        "exit_code": 1,
+        "timed_out": true,
+        "cpu_seconds": 176.0625,
+        "user_cpu_seconds": 173.46875,
+        "kernel_cpu_seconds": 2.59375,
+        "wall_seconds": 180.17156360007357,
+        "peak_working_set_bytes": 649551872,
+        "peak_pagefile_bytes": 1071034368
+      },
+      "pre_retry_protocol": {
+        "file": "asan-watchdog-attempt.md",
+        "sha256": "f73aed37b4fdfab111bf2ba15c4b8d6ca1a611f5d66784cc4c521d43f3748f34"
+      }
+    },
+    {
+      "attempt": "final-asan-engine-v2",
+      "status": "BOUNDARY_FAILED",
+      "accepted_final": false,
+      "valid_partial_states": 1,
+      "timed_out": true,
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\runtime\\WolfSP.exe",
+          "+set",
+          "dedicated",
+          "1",
+          "+set",
+          "fs_basepath",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\profile",
+          "+set",
+          "fs_homepath",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\profile",
+          "+set",
+          "fs_cdpath",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+          "+set",
+          "fs_game",
+          "main",
+          "+set",
+          "vm_game",
+          "0",
+          "+set",
+          "logfile",
+          "2",
+          "+set",
+          "com_introplayed",
+          "1",
+          "+exec",
+          "ngr_observer.cfg"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final-asan-engine-v2\\runtime",
+        "pid": 11240,
+        "exit_code": 1,
+        "timed_out": true,
+        "cpu_seconds": 584.28125,
+        "user_cpu_seconds": 580.5,
+        "kernel_cpu_seconds": 3.78125,
+        "wall_seconds": 600.1331737999571,
+        "peak_working_set_bytes": 650711040,
+        "peak_pagefile_bytes": 1072082944
+      },
+      "pre_retry_protocol": {
+        "file": "asan-watchdog-attempt.md",
+        "sha256": "f73aed37b4fdfab111bf2ba15c4b8d6ca1a611f5d66784cc4c521d43f3748f34"
+      }
+    }
+  ],
+  "source_bodies": 71,
+  "source_files": 23,
+  "actual_context_samples": 0,
+  "reported_sampler_open_failure": {
+    "status": "diagnostic-process-open-failed",
+    "pid": 11240,
+    "expected_image": "C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/build/native-game-runtime/iteration-0033/final-asan-engine-v2/runtime/WolfSP.exe",
+    "reported_exit_code": 1,
+    "reported_error": "OSError: [Errno 87] OpenProcess",
+    "phase": "before SuspendThread/ReadProcessMemory/context sampling",
+    "thread_suspensions": 0,
+    "context_samples": 0,
+    "target_memory_writes": 0,
+    "new_native_builds": 0,
+    "raw_native_log_claim": false,
+    "executed_source_reconstructed_from_only_recorded_owner_check_addition": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\sample_wow64-executed-open-failure.py",
+      "sha256": "5afa7c86b451906e5c4e7b9f3a38498c298b893b051f34cf9f3821b27adc0ba5"
+    },
+    "subsequent_unexecuted_source": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\sample_wow64.py",
+      "sha256": "0b25839fecc10f5da4f2d0eb5e76c4fc982222007222cc50b45ff81c32104581"
+    },
+    "limitation": "No target liveness/progress/cause inference; no actual stack obtained. The reported failure text comes from the tool result, not a retained raw native stderr file."
+  },
+  "audit_script": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0033\\independent_readback.py",
+    "sha256": "d3a309c09a1d412b13ac03f6852453a14959ff90cb87ad17346b02f675dcd36d",
+    "source": "\"\"\"Independent E0035 readback. Pure reads; run only after root collector GO.\n\nNo compiler, GAME, ENGINE, tamper or collector invocation. Only read-only git\nand frozen Python validators are used. Writes just its own final JSON after\nall checks pass. The complete script is embedded there for reproducibility.\n\"\"\"\nimport argparse\nimport base64\nimport copy\nimport hashlib\nimport json\nfrom pathlib import Path\nimport struct\nimport subprocess\nimport sys\nimport zlib\n\nsys.dont_write_bytecode = True\n\nREPO = Path(r'C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime')\nE = REPO / 'docs/optimization/native-game-runtime/evidence/iteration-0033'\nPARENT = '6cf792c2a629955c5f2fb43f70b947c186f3d9b2'\nIR_HEAD = '4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da'\nSRC = '5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a'\nTOOLS = {\n    'actor_engine_observer.c': '059c947e3c091558302cd4e2311c825704320c64991ef118226b410e846ebded',\n    'run_actor_engine_observer_test.py': 'adb2a729d6c2c8cc2e7e43307f5ee5ece3ac2848dfd119c848f8873d93911f55',\n    'actor_engine_observer_forwarding_test.c': 'cb35b8b292abfbb1f7968b8451dd3b2c7e39bad9f290a622c7e75a41976a3f12',\n    'run_actor_engine_observer_forwarding_test.py': 'cec14bc9f5816df0e7b56f44d3fc0d2b993af1222bc36597cfdd54a3c21eca80',\n    'run_actor_engine_observer_probe.py': '7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375',\n}\n\n\ndef require(value, message):\n    if not value:\n        raise ValueError(message)\n\n\ndef H(data):\n    return hashlib.sha256(data).hexdigest()\n\n\ndef sha(path):\n    with Path(path).open('rb') as stream:\n        return hashlib.file_digest(stream, 'sha256').hexdigest()\n\n\ndef unique(pairs):\n    result = {}\n    for key, value in pairs:\n        require(key not in result, 'Duplicate JSON key: ' + key)\n        result[key] = value\n    return result\n\n\ndef load(path):\n    return json.loads(Path(path).read_bytes(), object_pairs_hook=unique)\n\n\ndef canonical_identity(value):\n    return H(json.dumps(value, sort_keys=True).encode())\n\n\ndef git(*args):\n    return subprocess.check_output(['git', *args], cwd=REPO)\n\n\ndef published(path):\n    path = Path(path).resolve()\n    data = git('show', PARENT + ':' + path.relative_to(REPO).as_posix())\n    require(data == path.read_bytes(), 'Published parent bytes: ' + str(path))\n    return data\n\n\ndef file_record(row):\n    p = Path(row['path'])\n    require(sha(p) == row['sha256'], 'Current artifact SHA: ' + str(p))\n    if 'bytes' in row:\n        require(p.stat().st_size == row['bytes'], 'Current artifact bytes: ' + str(p))\n\n\ndef refs(rows, directory=E, old=False):\n    result = []\n    for ref in rows:\n        p = directory / ref['file']\n        data = published(p) if old else p.read_bytes()\n        require(H(data) == ref['sha256'], 'Reference-file SHA: ' + str(p))\n        if 'bytes' in ref:\n            require(len(data) == ref['bytes'], 'Reference-file bytes: ' + str(p))\n        body = json.loads(data, object_pairs_hook=unique)\n        require(type(body) is list, 'Expected split JSON array')\n        if 'records' in ref:\n            require(len(body) == ref['records'], 'Reference-file record count')\n        result.extend(body)\n    return result\n\n\ndecoded = {}\nopaque = []\nprojected = []\n\n\ndef raw(record, directory=E, old=False):\n    \"\"\"Independent lossless decoder, without collector functions.\"\"\"\n    require(('path' in record) != ('git_ref' in record), 'Raw descriptor has exactly one physical/Git source')\n    origin = record.get('path', 'git:'+record.get('git_ref', ''))\n    key = (str(directory), origin, record['sha256'], old)\n    if key in decoded:\n        return decoded[key]\n    if record['encoding'] == 'zlib+base64':\n        data = zlib.decompress(base64.b64decode(record['content'], validate=True))\n        chunks = 0\n    else:\n        require(record['encoding'] == 'ordered-chunks-zlib+base64', 'Unknown raw encoding')\n        rows = refs(record['chunk_files'], directory, old)\n        require(len(rows) == record['chunk_count'], 'Raw chunk count')\n        blocks, offset = [], 0\n        for n, row in enumerate(rows):\n            require(type(row['ordinal']) is int and row['ordinal'] == n\n                    and type(row['offset']) is int and row['offset'] == offset\n                    and row['encoding'] == 'zlib+base64', 'Raw chunk order/offset/encoding')\n            block = zlib.decompress(base64.b64decode(row['content'], validate=True))\n            require(len(block) == row['bytes'] and H(block) == row['sha256'], 'Raw chunk bytes/SHA')\n            blocks.append(block)\n            offset += len(block)\n        data, chunks = b''.join(blocks), len(rows)\n    require(len(data) == record['bytes'] and H(data) == record['sha256'], 'Raw total bytes/SHA')\n    if 'path' in record:\n        require(Path(record['path']).read_bytes() == data, 'Raw retained/current byte equality')\n    else:\n        require(git('show', record['git_ref']) == data, 'Raw retained/published Git bytes exact')\n    decoded[key] = data\n    opaque.append({'path': record.get('path'), 'git_ref': record.get('git_ref'), 'sha256': record['sha256'],\n                   'bytes': len(data), 'chunks': chunks, 'published_parent': old})\n    return data\n\n\ndef walk_raw(value, directory=E, old=False):\n    if isinstance(value, dict):\n        if value.get('encoding') == 'JSON projection with immutable parent restoration':\n            projected.append(value)\n        if value.get('encoding') in ('zlib+base64', 'ordered-chunks-zlib+base64'):\n            require({'bytes', 'sha256'} <= set(value) and ('path' in value or 'git_ref' in value), 'Incomplete raw descriptor')\n            raw(value, directory, old)\n            return\n        for item in value.values():\n            walk_raw(item, directory, old)\n    elif isinstance(value, list):\n        for item in value:\n            walk_raw(item, directory, old)\n\n\ndef capture(record, source):\n    require(len(record['dependencies']) == 1, 'One fresh compiler Source per capture')\n    row = record['dependencies'][0]\n    file_record(row)\n    dep = load(row['path'])\n    require(dep == row['data'] and Path(dep['Data']['Source']).resolve() == Path(source).resolve(),\n            'Actual fresh compiler Source/readback')\n    paths = [dep['Data']['Source'], *dep['Data']['Includes']]\n    require([str(Path(p).resolve()).casefold() for p in paths]\n            == [str(Path(p['path']).resolve()).casefold() for p in row['compiler_inputs']],\n            'Actual fresh Source/Includes exact order')\n    for item in row['compiler_inputs']:\n        file_record(item)\n    return len(paths)\n\n\ndef x86(path):\n    data = Path(path).read_bytes()\n    require(data[:2] == b'MZ', 'Expected native PE file')\n    at = struct.unpack_from('<I', data, 60)[0]\n    require(data[at:at+4] == b'PE\\0\\0' and struct.unpack_from('<H', data, at+4)[0] == 0x14c\n            and struct.unpack_from('<H', data, at+24)[0] == 0x10b, 'Expected PE32 x86')\n\n\ndef verify():\n    require(git('rev-parse', 'HEAD').decode().strip() == PARENT\n            and git('rev-parse', 'HEAD:src').decode().strip() == SRC\n            and not git('diff', 'HEAD', '--', 'src')\n            and not git('ls-files', '--others', '--exclude-standard', '--', 'src'), 'Current production boundary')\n    for name, value in TOOLS.items():\n        require(sha(REPO/'tools/tests'/name) == value, 'Frozen tool changed: ' + name)\n    m, summary, decision = (load(E/name) for name in ('input-manifest.json', 'validation-summary.json', 'decision.json'))\n    require(summary == decision and m['status'] == summary['status'] == 'passed'\n            and m['source_parent'] == summary['source_parent'] == PARENT\n            and m['production_src_tree'] == summary['production_src_tree'] == SRC\n            and m['production_changed'] is summary['production_changed'] is False\n            and summary['performance_experiment'] is summary['warmed_provider_cost_acceptance'] is False,\n            'Final verified checkpoint metadata/source/qualified scope')\n    require(summary['decision'] == 'INCOMPLETE_ACTUAL_ENGINE_PUBLIC_OBSERVER_PROOF'\n            and summary['full_acceptance'] is summary['experiment_completed'] is False\n            and m['full_acceptance'] is m['experiment_completed'] is False\n            and summary['task_status'] == summary['subtask_B2B_status'] == 'TESTING'\n            and summary['subtask_B2A_status'] == 'DONE', 'Literal incomplete task/checkpoint namespace')\n    parent_e = E.parent/'iteration-0031'\n    pi = json.loads(published(parent_e/'input-manifest.json'))\n    ps = json.loads(published(parent_e/'validation-summary.json'))\n    require(pi['source_parent'] == IR_HEAD and pi['production_src_tree'] == SRC\n            and ps['decision'] == 'ACCEPTED_FULL_GAME_COLD_PRIVACY_ROOT_PROOF', 'Published E0033 ancestry')\n    parent_rows = refs(pi['raw_build_reports'], parent_e, True)\n    parents = {}\n    reused_objects, reused_deps, reused_input_rows, bridge = 0, 0, 0, set()\n    for row in parent_rows:\n        conf = row['configuration']\n        parent = json.loads(raw(row['raw_manifest_json'], parent_e, True))\n        identity = parent['identity']\n        require(canonical_identity(identity) == parent['build_id'] and identity['source_head'] == IR_HEAD\n                and identity['production_src_tree'] == SRC and len(identity['objects']) == 60, 'Parent canonical identity')\n        parents[conf] = parent\n        for obj in identity['objects']:\n            file_record(obj)\n            reused_objects += 1\n        for group in identity['groups']:\n            cap = group['capture']\n            for dep in cap['dependencies']:\n                file_record(dep)\n                require(load(dep['path']) == dep['data'], 'Reused actual dependency JSON')\n                reused_deps += 1\n            for item in cap['compiler_inputs']:\n                require(sha(item.get('captured_path', item['path'])) == item['sha256'], 'Reused compiler input')\n                reused_input_rows += 1\n                if item.get('source_path'):\n                    require(sha(REPO/item['source_path']) == item['source_sha256'] == item['sha256'],\n                            'Current exact original source/header bridge')\n                    bridge.add((item['source_path'].casefold(), item['sha256']))\n    require(set(parents) == {'plain', 'asan'} and reused_objects == reused_deps == 120, 'Complete reused GAME domain')\n    arrays = {}\n    for key in ('new_manifests', 'new_dependency_records', 'new_link_maps', 'lossless_report_projections',\n                'raw_process_records', 'actual_ENGINE_runs', 'superseded_attempts',\n                'current_reused_source_bridge', 'fresh_input_inventory', 'orchestrator_sources', 'diagnostic_attachments'):\n        arrays[key] = refs(m[key])\n        walk_raw(arrays[key])\n    require(len(arrays['diagnostic_attachments']) == 3, 'Retain metadata and both sampler source versions')\n    diagnostic = json.loads(raw(arrays['diagnostic_attachments'][0]['raw']))\n    require(diagnostic['reported_error'] == 'OSError: [Errno 87] OpenProcess'\n            and diagnostic['thread_suspensions'] == diagnostic['context_samples']\n            == diagnostic['target_memory_writes'] == diagnostic['new_native_builds'] == 0\n            and diagnostic['raw_native_log_claim'] is False, 'No invented context/progress/native-log evidence')\n    new = {}\n    for row in arrays['new_manifests']:\n        data = json.loads(raw(row['raw_manifest']))\n        new[row['role']] = data\n    sys.path.insert(0, str(REPO/'tools/tests'))\n    import run_actor_engine_observer_test as suite\n    import run_actor_engine_observer_forwarding_test as forward\n    import run_actor_engine_observer_probe as probe\n    engine_manifest_path = Path(probe.ENGINE_MANIFEST)\n    engine_raw = engine_manifest_path.read_bytes()\n    engine_published = git('show', PARENT+':'+engine_manifest_path.relative_to(REPO).as_posix())\n    require(H(engine_raw) == '18936dfdf41e00871992c56fd62755fb22e052dcc3889b869a26b3967858abf0'\n            and H(engine_published) == '24421ad413bd8728b3299534ac5e8b9a0029e5d29544713a5a20836d9c0c77eb'\n            and engine_raw.replace(b'\\r\\n', b'\\n') == engine_published\n            and json.loads(engine_raw) == json.loads(engine_published), 'Exact historical E0029 TEXT CRLF-to-LF bridge; no semantic-only substitute')\n    engine_bridge = {'file': str(engine_manifest_path), 'physical_sha256': H(engine_raw),\n        'physical_bytes': len(engine_raw), 'physical_CRLF': engine_raw.count(b'\\r\\n'),\n        'published_sha256': H(engine_published), 'published_bytes': len(engine_published),\n        'normalization': 'Only CRLF->LF on historical E0029 text file; exact bytes after normalization',\n        'E0033_and_new_raw_evidence_unchanged_strict': True}\n    engine_pin = next(row for row in json.loads(engine_raw)['binaries'] if row['name'] == 'WolfSP.exe')\n    legacy_ref = m['legacy_E0029_manifest_bridge']\n    require(sha(E/legacy_ref['file']) == legacy_ref['sha256'], 'Retained legacy TEXT bridge JSON')\n    legacy = load(E/legacy_ref['file'])\n    walk_raw(legacy)\n    require(legacy['json_content_equal'] is True and legacy['historical_file_modified'] is False, 'Legacy bridge does not modify or weaken content')\n    build_results, unit_results = {}, {}\n    fresh_contexts = 0\n    for conf in ('plain', 'asan'):\n        dll = new[conf+' DLL']\n        directory = Path(dll['binary']['path']).parent\n        v = suite.verify_inputs(directory)\n        require(v['manifest'] == dll, 'Actual final DLL verifier identity')\n        require(dll['identity']['parent_manifest_sha256'] == H(Path(\n            dll['identity']['parent_directory'], 'actor-storage-manifest.json').read_bytes())\n            and dll['identity']['parent_build_id'] == parents[conf]['build_id'], 'DLL parent bridge')\n        require(v['reused_game_objects'] == parents[conf]['identity']['objects']\n                and v['reused_game_groups'] == parents[conf]['identity']['groups'], 'Exact reused arrays')\n        fresh_contexts += capture(dll['observer_capture'], suite.SOURCE)\n        unit = new[conf+' forwarding']\n        unit_dir = Path(unit['binary']['path']).parent\n        uv = forward.verify_inputs(unit_dir)\n        require(uv['manifest'] == unit, 'Actual final forwarding verifier identity')\n        fresh_contexts += capture(unit['proxy_capture'], suite.SOURCE)\n        fresh_contexts += capture(unit['main_capture'], forward.SOURCE)\n        ur = load(unit_dir/'report.json')\n        parsed = forward.validate_output(Path(ur['steps'][-1]['stdout']).read_text(), dll)\n        require(parsed == ur['validation'] and parsed['forwarding']['forward_calls'] == 65\n                and parsed['forwarding']['actual_game_init_called'] is False, 'Finite ABI spy scope')\n        unit_results[conf] = parsed['forwarding']\n        build_results[conf] = {'build_id': dll['build_id'], 'manifest_sha256': v['manifest_sha256'],\n                               'binary_sha256': dll['binary']['sha256'], 'export_rvas': v['export_symbol_rvas']}\n    projection_results = []\n    for row in projected:\n        matching = [p for p in parents.values() if p['build_id'] == row['parent_identity_build_id']]\n        require(len(matching) == 1, 'Every final/superseded projection has exact immutable parent')\n        parent = matching[0]\n        require(row['parent_identity_build_id'] == parent['build_id'], 'Projection exact parent digest')\n        fields = row['removed_fields_parent_identity_keys']\n        require(fields == {'reused_game_objects': 'objects', 'reused_game_groups': 'groups'}, 'Projection only two parent fields')\n        restored = copy.deepcopy(row['projection'])\n        values = dict(restored['inputs'])\n        for key, parent_key in fields.items():\n            require(key not in values, 'Projected field was not removed')\n            values[key] = parent['identity'][parent_key]\n        require(set(values) == set(row['inputs_key_order']), 'Exact input key restoration domain')\n        restored['inputs'] = {key: values[key] for key in row['inputs_key_order']}\n        data = (json.dumps(restored, indent=2, ensure_ascii=True)+'\\n').encode()\n        require(data == Path(row['path']).read_bytes() and len(data) == row['bytes']\n                and H(data) == row['sha256'], 'Independent exact original report byte reassembly')\n        projection_results.append({'role': row['role'], 'bytes': len(data), 'sha256': H(data),\n                                   'parent_build_id': parent['build_id'], 'exact_original_bytes': True})\n    require(sum(row['role'].endswith('final DLL') for row in projection_results) == 2, 'Exactly two final DLL projections; all retained superseded projections also restored')\n    for row in m['objects']+m['binaries']:\n        file_record(row)\n    require(len(m['objects']) == len(arrays['new_dependency_records']) == 6 and len(m['binaries']) == 4,\n            'Two observer plus four unit objects/dependencies; four linked binaries')\n    for row in m['binaries']:\n        x86(row['path'])\n    engines, comparable = [], []\n    for row in arrays['actual_ENGINE_runs']:\n        conf = row['configuration']\n        run = json.loads(raw(row['raw_report']))\n        console = raw(row['raw_console']).decode('utf-8')\n        require(run['status'] == 'OBSERVER_BOUNDARY_PASSED' and run['profile'] == 'legacy-reference'\n                and run['maps'] == ['training'] and run['production_changed'] is False\n                and run['performance_claim'] is False and run['full_tick_acceptance'] is False\n                and run['campaign_acceptance'] is False, 'Actual reference profile/scope')\n        require(run['engine_manifest_sha256'] == H(engine_raw), 'Executed ENGINE historical physical receipt')\n        parsed = probe.parse_receipts(console, run['maps'], run['observer_manifest']['build_id'])\n        require(parsed == row['map_results'] == run['map_results'], 'Actual raw console receipt association')\n        require(len(parsed) == 1 and parsed[0]['early_program_compiled']\n                and parsed[0]['native_constructors_complete'] and parsed[0]['publications'] == [\n                    {'receipt': 1, 'nodes': 199, 'links': 2234, 'begin_refs': 20}], 'Actual graph boundary')\n        states = parsed[0]['states']\n        for state in states:\n            require(state['map_available'] and state['collection_ready'] and state['collect_status']\n                    and state['pool_read_status'] and state['lease_count'] > 0\n                    and state['lease_current_count'] == state['lease_read_count'] == state['lease_count']\n                    and state['snapshots_unchanged'], 'Positive actual allocation/lease reads')\n            for actor in state['actors']:\n                require(actor['alive'] == actor['native_data_initialized'] == 1\n                        and actor['initialized'] == actor['dobj_present'] == actor['dobj_busy']\n                        == actor['dobj_models'] == actor['dobj_topology'] == actor['generic_present'] == 0,\n                        'Current measured boundary is NOT initialized/DObj/Generic/warm provider')\n        clean = copy.deepcopy(parsed)\n        del clean[0]['diagnostics']  # Per-run text retained; semantic typed fields compare separately.\n        for state in clean[0]['states']:\n            del state['build_id']\n        for refusal in clean[0]['refusals']:\n            del refusal['build_id']\n        comparable.append(clean)\n        for dependency in run['runtime']:\n            if dependency['name'] == 'WolfSP.exe':\n                require(dependency['sha256'] == engine_pin['sha256'] and dependency['bytes'] == engine_pin['bytes'], 'Actual accepted ENGINE EXE pin')\n            file_record({'path': dependency['source'], 'sha256': dependency['sha256'], 'bytes': dependency['bytes']})\n            target = Path(run['process']['cwd'])/dependency['name']\n            require(sha(target) == dependency['sha256'] and target.stat().st_size == dependency['bytes'], 'Actual runtime source/copy')\n        require(run['process']['exit_code'] == 0 and not run['process']['timed_out'], 'Actual ENGINE completion')\n        engines.append({'configuration': conf, 'report_sha256': row['report_sha256'],\n                        'states': states, 'graph_publications': parsed[0]['publications'],\n                        'runtime': run['runtime'], 'ENGINE_sanitized': False})\n    require(len(engines) == 1 and engines[0]['configuration'] == 'plain', 'Only completed plain ENGINE accepted')\n    eqref = m['scoped_equivalence']\n    require(sha(E/eqref['file']) == eqref['sha256'], 'Scoped equivalence file bytes')\n    eq = load(E/eqref['file'])\n    require(eq['status'] == 'not_comparable' and eq['equal'] is eq['differences'] is None\n            and set(eq['projections']) == {'plain'}, 'No completed ASan ENGINE equivalence or mismatch claim')\n    plain_state = copy.deepcopy(engines[0]['states'])\n    for state in plain_state: del state['build_id']\n    parsed_plain = arrays['actual_ENGINE_runs'][0]['map_results'][0]\n    expected_projection = {'map': parsed_plain['map'], 'states': plain_state,\n        'publications': parsed_plain['publications'], 'graph_checks': parsed_plain['graph_checks'],\n        'early_program_compiled': parsed_plain['early_program_compiled'],\n        'native_constructors_complete': parsed_plain['native_constructors_complete']}\n    require(eq['projections']['plain'] == expected_projection\n            and eq['projection_sha256']['plain'] == canonical_identity(expected_projection), 'Plain-only scoped projection exact')\n    protocols = []\n    for row in m['protocols']:\n        require(sha(row['file']) == row['sha256'], 'Protocol raw JSON bytes')\n        pr = load(row['file'])\n        require(pr['status'] == 'passed' and pr.get('wire_only', False) is (row['configuration'] == 'asan')\n                and pr.get('actual_ASan_ENGINE_acceptance', False) is False\n                and pr['positive_readback_equal']\n                and pr['input_restoration_verified'] and len(pr['input_negatives']) == 8\n                and len(pr['steps']) == 1 and pr['steps'][0]['exit_code'] == 2, 'Protocol actual restoration/CLI')\n        if row['configuration'] == 'asan':\n            require(pr['actual_ENGINE_configuration'] == 'plain' and not pr['typed_negatives'], 'ASan wire-only protocol, not actual ASan graph')\n        require(pr['run_report_sha256'] == engines[0]['report_sha256'], 'Both protocol lanes bind completed plain ENGINE')\n        for item in pr['input_negatives']:\n            require(sha(item['path']) == item['restored_sha256'], 'Each actual tamper restored')\n        protocols.append({k: row[k] for k in ('configuration', 'typed_negatives', 'forwarding_negatives',\n                                             'native_cli_refusals', 'input_negatives')})\n    require(len(protocols) == 2, 'Both final protocol lanes')\n    general, watchdogs = [], []\n    for row in arrays['superseded_attempts']:\n        if 'raw_report' not in row:\n            continue\n        report = json.loads(raw(row['raw_report']))\n        if row.get('attempt') in ('final-asan-engine', 'final-asan-engine-v2'):\n            console = raw(row['console']).decode('utf-8')\n            require(row['accepted_final'] is False and row['status'] == report['status'] == 'BOUNDARY_FAILED'\n                    and report['profile'] == 'legacy-reference' and report['maps'] == ['training']\n                    and report['observer_manifest']['identity']['asan'] is True\n                    and report['process']['timed_out'] is True and report['process']['exit_code'] != 0,\n                    'Original ASan watchdog attempt must remain failed/incomplete')\n            states = [json.loads(line[len('NGR_OBSERVER_STATE '):], object_pairs_hook=unique)\n                      for line in console.splitlines() if line.startswith('NGR_OBSERVER_STATE ')]\n            require(len(states) == 1 and states[0]['label'] == 'training_before'\n                    and 'NGR_OBSERVER_COMPLETED' not in console, 'One partial state is not completion')\n            suite.validate_state(states[0], report['observer_manifest'])\n            require(row['pre_retry_protocol']['sha256'] == sha(E/row['pre_retry_protocol']['file']),\n                    'Pre-retry watchdog protocol bytes')\n            require(row['complete_graph_acceptance'] is False and row['partial_observer_states'] == states\n                    and 'pre-player graph published receipt=' not in console, 'No completed ASan graph/publication')\n            for item in row['runtime_sources']:\n                file_record({'path': item['source'], 'sha256': item['sha256'], 'bytes': item['bytes']})\n                target = Path(report['process']['cwd'])/item['name']\n                require(sha(target) == item['sha256'], 'Failed attempt runtime/source unchanged')\n            watchdogs.append({'attempt': row['attempt'], 'status': report['status'],\n                              'accepted_final': False, 'valid_partial_states': 1,\n                              'timed_out': True, 'process': report['process'],\n                              'pre_retry_protocol': row['pre_retry_protocol']})\n        if row.get('attempt') != 'dev-engine':\n            continue\n        require(report.get('profile') in (None, 'general') and report.get('maps') == ['training', 'burnville']\n                and report['settings']['sha256'] == sha(E/'settings.json')\n                and report['settings']['values'] == load(E/'settings.json'),\n                'Exact preserved earliest general-profile input; old report predates profile field')\n        console = raw(row['console']).decode('utf-8')\n        require(report['status'] == 'BOUNDARY_FAILED' and 'NGR_OBSERVER_STATE ' not in console\n                and 'unresolved/unsupported native expression call randomfloat' in console\n                and 'early actor module declaration is outside supported canonical domain' in console,\n                'General two-map route remains exact observed failure')\n        general.append({'attempt': row['attempt'], 'status': report['status'],\n                        'observer_receipts': 0, 'not_accepted_as_warm_or_acrossmap': True})\n    require({row['attempt'] for row in watchdogs} == {'final-asan-engine', 'final-asan-engine-v2'} and len(watchdogs) == 2, 'Preserve both ASan watchdog failures separately')\n    require(general and summary['general_two_map_bootstrap_passed'] is False\n            and summary['reference_Training_public_authority_passed'] is True, 'Honest namespace separation')\n    for record in arrays['raw_process_records']:\n        step = record['process']\n        require(step['cpu_seconds'] == step['user_cpu_seconds']+step['kernel_cpu_seconds'], 'Functional accounting arithmetic')\n        raw(record['stdout']); raw(record['stderr'])\n    census = load(E/'source-census.json')\n    for row in census['functions']:\n        path = REPO/row['file']\n        require(sha(path) == row['source_raw_sha256'], 'Actual census raw source')\n        lines = path.read_text(encoding=row['source_encoding']).splitlines()\n        body = '\\n'.join(lines[row['start_line']-1:row['end_line']]).strip()\n        require(H(body.encode()) == row['body_lf_utf8_sha256'], 'Actual census normalized function')\n    require(len(census['functions']) == 71 and len({r['file'] for r in census['functions']}) == 23,\n            'Source-only finite census domain')\n    require(not git('diff', 'HEAD', '--', 'src'), 'Production unchanged after readback')\n    script = Path(__file__).read_bytes()\n    return {'schema': 1, 'status': 'passed', 'scope': 'Independent pure-read incomplete E0035 checkpoint/opaque chunks/exact parent restore; no native jobs', 'task_decision': summary['decision'], 'full_acceptance': False, 'experiment_completed': False,\n            'source_parent': PARENT, 'production_src_tree': SRC, 'production_changed': False,\n            'performance_claim': False, 'warm_provider_acceptance': False, 'ENGINE_sanitized': False,\n            'legacy_ENGINE_manifest_text_bridge': engine_bridge, 'input_manifest_sha256': sha(E/'input-manifest.json'), 'validation_summary_sha256': sha(E/'validation-summary.json'),\n            'frozen_tools': TOOLS, 'reused_GAME_objects': reused_objects, 'reused_GAME_dependencies': reused_deps,\n            'reused_GAME_context_inputs': reused_input_rows, 'current_source_bridge_unique': len(bridge),\n            'fresh_objects': len(m['objects']), 'fresh_dependencies': len(arrays['new_dependency_records']),\n            'fresh_compiler_context_inputs': fresh_contexts, 'new_linked_binaries': len(m['binaries']),\n            'new_GAME_compilations': 0, 'cross_configuration_equivalence': 'not_comparable; neither ASan ENGINE graph completed', 'builds': build_results, 'forwarding_unit_results': unit_results,\n            'projection_restorations': projection_results, 'decoded_raw_records': opaque,\n            'lossless_process_records': len(arrays['raw_process_records']), 'ENGINE_runs': engines,\n            'protocols': protocols, 'general_two_map_failures': general, 'superseded_watchdog_attempts': watchdogs, 'source_bodies': 71, 'source_files': 23, 'actual_context_samples': 0, 'reported_sampler_open_failure': diagnostic,\n            'audit_script': {'path': str(Path(__file__)), 'sha256': H(script), 'source': script.decode('utf-8')},\n            'limitations': ['E0035 incomplete: plain Training public world/allocation/lease only; general two-map route failed; both ASan ENGINE watchdog attempts failed',\n                            'no Actor initialized/DObj/Generic/GetEye or VM/player authority',\n                            'ABI spy is separate from actual ENGINE bootstrap',\n                            'default CRT/system DLL bytes not individually pinned',\n                            'no speed/full-tick/full-campaign/new four-module build/archive claim']}\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('--go', action='store_true')\n    args = parser.parse_args()\n    require(args.go, 'Explicit root collector-PASS GO required; this script never runs native jobs')\n    out = E/'independent-final-readback.json'\n    require(not out.exists(), 'Refuse to replace an already frozen audit artifact')\n    result = verify()\n    out.write_text(json.dumps(result, indent=2, ensure_ascii=True)+'\\n', encoding='utf-8', newline='\\n')\n    print(json.dumps({'status': result['status'], 'path': str(out), 'sha256': sha(out),\n                      'decoded_raw_records': len(result['decoded_raw_records']),\n                      'objects': result['reused_GAME_objects']+result['fresh_objects'],\n                      'new_GAME_compilations': 0}))\n\n\nif __name__ == '__main__':\n    main()\n"
+  },
+  "limitations": [
+    "E0035 incomplete: plain Training public world/allocation/lease only; general two-map route failed; both ASan ENGINE watchdog attempts failed",
+    "no Actor initialized/DObj/Generic/GetEye or VM/player authority",
+    "ABI spy is separate from actual ENGINE bootstrap",
+    "default CRT/system DLL bytes not individually pinned",
+    "no speed/full-tick/full-campaign/new four-module build/archive claim"
+  ]
+}

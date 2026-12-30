@@ -1,0 +1,394 @@
+{
+  "schema": "actor-campaign-channels-v1",
+  "recording": {
+    "map": "pathfinder",
+    "seed": 2003,
+    "streams": {
+      "client": {
+        "rows": 10229,
+        "first": 0,
+        "last": 256450,
+        "sha256": "b346179b4a096013fb28e232c8b2fb95cd11687d7a72152eaf31ae3928226f56"
+      },
+      "server": {
+        "rows": 20457,
+        "first": 750,
+        "last": 256450,
+        "sha256": "c451801b965496c78de6884c0d355d3d4e1c159dce890170689b5dc76bd3dae9"
+      }
+    }
+  },
+  "before": {
+    "mode": 2,
+    "console_sha256": "85970810a6d6a3725262e722a8cd41707bfd4ad095c06a36f30da5cfcc7d9e65",
+    "first": 450,
+    "last": 256450,
+    "active_ticks": 5114,
+    "stack": false,
+    "audio": {
+      "state": "DIRECTSOUND_FAILED",
+      "errors": {
+        "Initialize": "0x88780078",
+        "SetCooperativeLevel": "0x887800aa"
+      }
+    },
+    "swap_next_tick_ms": [
+      157950,
+      158950,
+      159350,
+      161350,
+      177800,
+      178900,
+      182950
+    ],
+    "god_on": 1,
+    "god_off": 0
+  },
+  "after": {
+    "mode": 2,
+    "console_sha256": "529a02d6e3b17e9a0b40cf44e4b153f4a8e31d566e21fa194ed2e9c2c856e83b",
+    "first": 450,
+    "last": 256450,
+    "active_ticks": 5114,
+    "stack": false,
+    "audio": {
+      "state": "PCM_MIXING",
+      "format": {
+        "rate": 22050,
+        "channels": 2,
+        "bits": 16,
+        "frames": 16384
+      },
+      "pulses": 91
+    },
+    "swap_next_tick_ms": [
+      157950,
+      158950,
+      159350,
+      161350,
+      177800,
+      178900,
+      182950,
+      183950,
+      184350,
+      217800
+    ],
+    "god_on": 1,
+    "god_off": 0
+  },
+  "audio_relation": "DIFFERENT_STARTUP",
+  "channels": {
+    "GSC R77": {
+      "before": {
+        "count": 3,
+        "sha256": "1437bf7d50dfe1c027c52e73567b8017c2b78d10abbeb701a9fd83675548c8ac"
+      },
+      "after": {
+        "count": 3,
+        "sha256": "1437bf7d50dfe1c027c52e73567b8017c2b78d10abbeb701a9fd83675548c8ac"
+      },
+      "status": "MATCHED"
+    },
+    "GSC R97": {
+      "before": {
+        "count": 4,
+        "sha256": "1049ead16e2aa8eda12957633890ca6013b7bdd632a8e77354fcb85922b4751d"
+      },
+      "after": {
+        "count": 4,
+        "sha256": "1049ead16e2aa8eda12957633890ca6013b7bdd632a8e77354fcb85922b4751d"
+      },
+      "status": "MATCHED"
+    },
+    "GSC R203": {
+      "before": {
+        "count": 3,
+        "sha256": "ff32364192c494d97fea84afa85c6ec6536fb421143c1cd3c2f016281faea993"
+      },
+      "after": {
+        "count": 3,
+        "sha256": "ff32364192c494d97fea84afa85c6ec6536fb421143c1cd3c2f016281faea993"
+      },
+      "status": "MATCHED"
+    },
+    "Campaign": {
+      "before": {
+        "count": 5,
+        "sha256": "49316ec0b35799118ceff9550289b25e37e42a92c147491ef3b7687b411d336c"
+      },
+      "after": {
+        "count": 5,
+        "sha256": "49316ec0b35799118ceff9550289b25e37e42a92c147491ef3b7687b411d336c"
+      },
+      "status": "MATCHED"
+    },
+    "Actor catalog": {
+      "before": {
+        "count": 4,
+        "sha256": "5fc7586c8f62ffc34948cba605628268c04a679747e19d0e27e8027d7a28093b"
+      },
+      "after": {
+        "count": 4,
+        "sha256": "5fc7586c8f62ffc34948cba605628268c04a679747e19d0e27e8027d7a28093b"
+      },
+      "status": "MATCHED"
+    },
+    "map face": {
+      "before": {
+        "count": 1303,
+        "sha256": "a12bd358f1c315ef139cab057babeccc462e6b6a72726abe8cb3cfc5e6813ffb"
+      },
+      "after": {
+        "count": 870,
+        "sha256": "00ed027dda0793f65fef1964aa53f2f12a9be2f6d433e046eac6e679f449ea9b"
+      },
+      "status": "DIVERGED",
+      "first_row": 1,
+      "before_channel": "map face",
+      "after_channel": "map face",
+      "before_line": 5517,
+      "after_line": 5482
+    },
+    "377 locomotion resource": {
+      "before": {
+        "count": 824,
+        "sha256": "157f110d725668ab2d39a7988d755ff04cb81d09ebfc42afa325a2de71e3c8d0"
+      },
+      "after": {
+        "count": 824,
+        "sha256": "157f110d725668ab2d39a7988d755ff04cb81d09ebfc42afa325a2de71e3c8d0"
+      },
+      "status": "MATCHED"
+    },
+    "E0595 SCENE": {
+      "before": {
+        "count": 384,
+        "sha256": "450cd35927973285e730cfce38cf3fac2610baf3f2a2aa12988733f5c552aa94"
+      },
+      "after": {
+        "count": 384,
+        "sha256": "450cd35927973285e730cfce38cf3fac2610baf3f2a2aa12988733f5c552aa94"
+      },
+      "status": "MATCHED"
+    },
+    "vehicle path": {
+      "before": {
+        "count": 209,
+        "sha256": "759122db7ee3f16e51d9fcd32394ff80d6be70ce9112fa4e30bfac67eefb21ae"
+      },
+      "after": {
+        "count": 219,
+        "sha256": "1672294ed6e06639d1217e793c0405a50f92d0d72546487ceab3dbb8f6f16f00"
+      },
+      "status": "DIVERGED",
+      "first_row": 16,
+      "before_channel": "vehicle path",
+      "after_channel": "vehicle path",
+      "before_line": 11830,
+      "after_line": 11894
+    },
+    "Foley private": {
+      "before": {
+        "count": 172,
+        "sha256": "8d9b9c64cb3e3f45f2ecb5909b3e2d1ac0b53b63c55cc39c0a27185fe6b6d770"
+      },
+      "after": {
+        "count": 198,
+        "sha256": "2108b2589eca1bba646d2b5914cdc484557c7495f4d08351f580411ba754c915"
+      },
+      "status": "DIVERGED",
+      "first_row": 12,
+      "before_channel": "Foley private",
+      "after_channel": "Foley private",
+      "before_line": 2662,
+      "after_line": 2746
+    },
+    "464 owned MAIN": {
+      "before": {
+        "count": 196,
+        "sha256": "c3e45ce712e22f81692790d2f53b4004c8d422693a16210e296e6644df2df6bc"
+      },
+      "after": {
+        "count": 171,
+        "sha256": "71ef63268748307c093db3b9c2ef3619bfe152c70aec3edd46aa0ec43149b914"
+      },
+      "status": "DIVERGED",
+      "first_row": 2,
+      "before_channel": "464 owned MAIN",
+      "after_channel": "464 owned MAIN",
+      "before_line": 7915,
+      "after_line": 7970
+    },
+    "395 MAIN cleanup": {
+      "before": {
+        "count": 136,
+        "sha256": "38d7e140f0ac50004ec1a0f5cf08a3d6273db53229d623d0337f9a2fc0a668ce"
+      },
+      "after": {
+        "count": 118,
+        "sha256": "b8de11c9e6ed030b929d40d2298b3afe79ceeeeafffb16640eee3aa54816c4db"
+      },
+      "status": "DIVERGED",
+      "first_row": 1,
+      "before_channel": "395 MAIN cleanup",
+      "after_channel": "395 MAIN cleanup",
+      "before_line": 8137,
+      "after_line": 8188
+    },
+    "sound completion": {
+      "before": {
+        "count": 94,
+        "sha256": "1e575464e9f9e3c061d0b0eb0d3a9f105ef52227a8bba39862f968a2c6b85d77"
+      },
+      "after": {
+        "count": 93,
+        "sha256": "a4b4511648ba70fed7ec46137d6da0ec8c8351bc4149ccf846ec23a9b4fdddbe"
+      },
+      "status": "DIVERGED",
+      "first_row": 1,
+      "before_channel": "sound completion",
+      "after_channel": "sound completion",
+      "before_line": 2566,
+      "after_line": 2765
+    },
+    "map MAIN cleanup": {
+      "before": {
+        "count": 38,
+        "sha256": "d0443015705f89b00c0f55b8fc11a04f88a9676fc964b80377e58657c3649129"
+      },
+      "after": {
+        "count": 29,
+        "sha256": "24a06f7989a905a6f8f00a200f8b144a79dede6d783b551bf85697332a33251a"
+      },
+      "status": "DIVERGED",
+      "first_row": 1,
+      "before_channel": "map MAIN cleanup",
+      "after_channel": "map MAIN cleanup",
+      "before_line": 8179,
+      "after_line": 8229
+    },
+    "378 client arrived": {
+      "before": {
+        "count": 24,
+        "sha256": "c0ec35bf5f70b860bbfe5758193f3211ac6f2dfb4a2fa8d82a432229d669098b"
+      },
+      "after": {
+        "count": 28,
+        "sha256": "3f53dd033fba29ed68d4844165a601e53ae0444a5b2aa3c26e5c51498cfc7a83"
+      },
+      "status": "DIVERGED",
+      "first_row": 2,
+      "before_channel": "378 client arrived",
+      "after_channel": "378 client arrived",
+      "before_line": 2672,
+      "after_line": 2756
+    },
+    "voice start": {
+      "before": {
+        "count": 30,
+        "sha256": "c3629be6db5ae7114f916fe19279c4e5fc979cb96b8304bae854362b07e4db6b"
+      },
+      "after": {
+        "count": 20,
+        "sha256": "a6c2c9d8aa28c930b6f1fa297db8132dda78f27d3a4f1b27fa9431df3288f947"
+      },
+      "status": "DIVERGED",
+      "first_row": 3,
+      "before_channel": "voice start",
+      "after_channel": "voice start",
+      "before_line": 5518,
+      "after_line": 5483
+    },
+    "Training standing node": {
+      "before": {
+        "count": 14,
+        "sha256": "8d52f63693c641bdb2bbe78797fa37044da646e8a76e7bdea663a0fa44fb2514"
+      },
+      "after": {
+        "count": 18,
+        "sha256": "5fa00d9371098a45da7a972ee64fd52571532a139a2d3c3062a6a3eef53dd37d"
+      },
+      "status": "DIVERGED",
+      "first_row": 2,
+      "before_channel": "Training standing node",
+      "after_channel": "Training standing node",
+      "before_line": 12788,
+      "after_line": 12777
+    },
+    "voice/body": {
+      "before": {
+        "count": 33,
+        "sha256": "c26ab4779a1ec6b5241cf7f580a90b8ece54931970f669dcbe50f115e329075f"
+      },
+      "after": {
+        "count": 6,
+        "sha256": "a5121a902fe07e6029efac1c0deaa41d39b738fe4e20ecb0cd843ed43a28ebed"
+      },
+      "status": "DIVERGED",
+      "first_row": 1,
+      "before_channel": "voice/body",
+      "after_channel": "voice/body",
+      "before_line": 3485,
+      "after_line": 13043
+    },
+    "SWAP PARACHUTES": {
+      "before": {
+        "count": 7,
+        "sha256": "42448465dddb3447592c65fd328f39062d45f03bb1b427e9c4bdbea40f88b27e"
+      },
+      "after": {
+        "count": 10,
+        "sha256": "149d8e54489a8ff742275fbf88574dbc414c42aa86ecf133471bc5ba62fdb74d"
+      },
+      "status": "DIVERGED",
+      "first_row": 8,
+      "before_channel": null,
+      "after_channel": "SWAP PARACHUTES",
+      "before_line": null,
+      "after_line": 14427
+    },
+    "GSC_TICK": {
+      "before": {
+        "count": 5121,
+        "sha256": "9fc378cef7ffac376e76ffdbf25666c10701cb9defaef8606f8cb4b16ba59578"
+      },
+      "after": {
+        "count": 5121,
+        "sha256": "9fc378cef7ffac376e76ffdbf25666c10701cb9defaef8606f8cb4b16ba59578"
+      },
+      "status": "MATCHED"
+    },
+    "ordered": {
+      "before": {
+        "count": 8604,
+        "sha256": "fd15202a83394436ea4634f0fb9745950696f8cde5cfdbada250045481410973"
+      },
+      "after": {
+        "count": 8128,
+        "sha256": "0146a1927f3e056bed80695dcd34c36976d7a86b594615d742be0af66f026735"
+      },
+      "status": "DIVERGED",
+      "first_row": 1034,
+      "before_channel": "sound completion",
+      "after_channel": "GSC_TICK",
+      "before_line": 2566,
+      "after_line": 2651
+    }
+  },
+  "differences": [
+    "map face",
+    "vehicle path",
+    "Foley private",
+    "464 owned MAIN",
+    "395 MAIN cleanup",
+    "sound completion",
+    "map MAIN cleanup",
+    "378 client arrived",
+    "voice start",
+    "Training standing node",
+    "voice/body",
+    "SWAP PARACHUTES",
+    "ordered"
+  ],
+  "status": "DIVERGED"
+}

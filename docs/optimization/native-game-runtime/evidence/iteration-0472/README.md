@@ -1,0 +1,30 @@
+# E0474 / 0472 · Actor state 6 support and controller ownership
+
+Parent 021be50611dfb6d123604036bffdcc19ae195243. Unapplied header, independent of mission and Actor role. No change to active code or E0471 candidate. The question and chosen component level are in [QUESTION.txt](QUESTION.txt).
+
+## Which operation owns the pose?
+
+The field at Actor +18C disables ordinary active prone evaluation. That same value enables the terrain adjustment at the end of state 6 Think. Replacing both calls with the current active prone frame path would reverse this test and use the wrong collision query. Neither operation in this sample starts an animation.
+
+* GAME 2004E170 dispatched the queued transition on each of 19 synthetic actors prepared independently through the original scheduler and VM. The state transition owns +24. At 20059450, +25C equal to 8 or nonzero entity +294 bypasses the initial check. Otherwise the existing port C1APR14_Active gives the original branch and expiry writes. At either signed deadline equality still qualifies as active. One millisecond later positive duration becomes zero and the state stays active. An expired negative interval allows initialization.
+* On initialization, set +18C to 1, +190 to now, +194 to 500, clear the two pitch values and call 2004D310 with zero. Entry always writes +28 = 400, +2C = now + 50, +34 = now + 550. Execution reached 200595B0 and stopped before motion at 200530C0.
+* Twelve separate continuations start at 2005967D with EDI restored and the previously sampled state. Only +18C controls refresh here, including when mode 8 skipped initialization. On reaching the tail at or after +24 plus 500, GAME sets entity +C4 to 0x04000000 and issues link 66, including at 500 and 550 on the same actor. Entering the tail at the same clock is a controlled input. Frequency in a complete frame remains unknown. An exploratory motion pass encountered a separate collision request at return PC 20066541. Its results are excluded.
+* After each observation run the actual 20051A30 controller to return or the first tag request. Five requests and 26 skips. The attached, expired positive interval still has duration 100 immediately after entry. Only the controller clears it here. The port controller evaluated a copy and matched all 31 decisions and six-cell poststates. Tag responses, bone transforms and client rendering are outside this result.
+
+## Cost and data flow
+
+Original 2004D120 and 2004CE20 sent 211 capsule queries in 22 samples. Nine other observations sent none. Each sample has one central vertical trace and four horizontal then downward pairs along two local axes. The center ignores startsolid on a hit. For sides a blocked vertical start or a miss selects the center. A shortened horizontal changes the next starting point. The mask is entity +13C AND 0xFDFF3FFF. The comparison covers start, bounds, destination, pass entity and mask in order, including the optional tenth trace, on two masks.
+
+The paired slope uses the existing C1AP14_Pitch and C1AP14_AngleNormalize. The first mean rounds to float before combining with the second. Even flat ground at z=8 yields 1.1920928955078125e-7. Negative offset triggers a separate one-unit probe, with a miss clearing the offset. Entry takes the result directly. Refresh approaches it by at most 0.6 in height and 6 degrees per axis per call. The slope example changed from approximately (-2.68, -7.081, -9.987) to (-2.08, -1.081, -3.987) on the first controlled refresh. Counts do not measure throughput or hardware FPS.
+
+## Scope of the proposal
+
+[g_cod1_actor_ground6.h](g_cod1_actor_ground6.h) stages the six cells, timer writes and relink intent for a normal Actor, finite selected ranges, nonwrapping time and synchronous, immutable input. The output must be separate storage. Original writes are interleaved with trace calls. The staged form requires evidence that callbacks cannot observe an intermediate write before binding it to GAME. The host must enforce current allocation, state, time, world and callback lifetime. The six controls refuse late expiry, a nonfinite reply, a changed request, provider refusal, final expiry and a changed capsule. Output stayed untouched. No release or actual link is delegated to the query.
+
+The E0471 host stores these six cells at zeroCells + 3 in ActorProneRead/Write. A state 6 write must preserve nodes, inverse, +188, unrelated provenance and the ordinary animation owner. ActorProneGround calls C1AP14_QueryRaw with a different shape and fit semantics. Do not feed this plan through UPDATE_PRONE or invent a GSC caller. Entity kind 13, full motion, live collision, state 7 exit, deferred dispatch, script completion, destruction, missing direction and other receivers remain open. No inference about the two Training transitions follows from this state 6 path.
+
+## Reproduction on the private checkout
+
+Use the E0472 Python environment and private image arguments. Copy this evidence to ignored build/native-game-runtime/iteration-0472 for a fresh component run. Retain the exact iteration-0469 candidate-src and game-fields tree. From checkout root run original.py in that build directory with fixed ENGINE, prior ENGINE and GAME arguments as in E0472, then vectors.py, probe.cmd plain, probe.cmd asan and check.py. Scripts assume Windows x86 MSVC and the local Unicorn setup. No image, map, resource or executable is distributed.
+
+[REFERENCE.json](REFERENCE.json) records controlled rays and raw cells. [BUILD_INPUTS.json](BUILD_INPUTS.json) pins inputs, compiler dependencies and results. The final 31 comparisons and six rejection controls passed per configuration. Only existing unused labels in bg_cod1_actor_prone14.h produced warnings (1282 C4102 per configuration). ASan coverage excludes naked assembly. The E0471 1936 source files and internal DLL were rehashed. Existing 60 TU and ABI 85/61 protocol 60 results apply only to that unchanged candidate. No live retry, no change to the E0462 preparation failure at maps/pathfinder:1338.

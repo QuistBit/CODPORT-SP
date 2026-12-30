@@ -1,0 +1,306 @@
+{
+  "binary": {
+    "frame-asan": {
+      "bytes": 53248,
+      "sha256": "fb30fb6a3237e5df24a9c1feccd2201e85950de7c1d5687d61475e80c6c1555c"
+    },
+    "frame-plain": {
+      "bytes": 19968,
+      "sha256": "10c03cf189ece38481a8bc2b558a361216f6608b1a97b832c64bb64caff7f9ab"
+    },
+    "probe-asan": {
+      "bytes": 55296,
+      "sha256": "cd1d3ccb20ec3dc8c0ff29cab961fa0098353a6d5854fc75a139f9c54cdfddb1"
+    },
+    "probe-plain": {
+      "bytes": 23040,
+      "sha256": "c5e17efb3f8a0c97c21c091c998b5e96e2d742564a729f4eb2af56cb110bbb77"
+    }
+  },
+  "components": {
+    "frame-asan": {
+      "digest": {
+        "bytes": 4000,
+        "sha256": "12133492d1cf0d8ecdf1c108ffa60d58269b16e303e19238739c7a19cde012bc"
+      },
+      "local_inputs": 33,
+      "warnings": 0
+    },
+    "frame-plain": {
+      "digest": {
+        "bytes": 4000,
+        "sha256": "12133492d1cf0d8ecdf1c108ffa60d58269b16e303e19238739c7a19cde012bc"
+      },
+      "local_inputs": 33,
+      "warnings": 0
+    },
+    "probe-asan": {
+      "digest": {
+        "bytes": 3897,
+        "sha256": "a862573019f414042fad0582c9b64ee3a69d832885426315945f59b7b516c8a9"
+      },
+      "local_inputs": 32,
+      "warnings": 0
+    },
+    "probe-plain": {
+      "digest": {
+        "bytes": 3897,
+        "sha256": "a862573019f414042fad0582c9b64ee3a69d832885426315945f59b7b516c8a9"
+      },
+      "local_inputs": 32,
+      "warnings": 0
+    }
+  },
+  "compressed": {
+    "directories": 32,
+    "files": 65286,
+    "saved": 759389200
+  },
+  "experiment": "E0430",
+  "inputs": {
+    "bg_public.h": {
+      "bytes": 53157,
+      "sha256": "a01f023e2ed2e9d60ea3ad06d020f9c40a8a6e6086f6483dca228bb18ef2733f"
+    },
+    "frame.cmd": {
+      "bytes": 802,
+      "sha256": "ca793fdfc8e392aae6a17d1885437ea2a9851cc4a8d732f2f36b6d932b1d572d"
+    },
+    "g_active.c": {
+      "bytes": 52588,
+      "sha256": "e295a99fa74b7aa21bc4c1e9de9953d48fe9a2fedec625d32386f6dbc3b858d9"
+    },
+    "g_main.c": {
+      "bytes": 83832,
+      "sha256": "2d14c677c55ed05ba08a864a416d195e81daf4723611443f3e6be71277dd2920"
+    },
+    "g_utils.c": {
+      "bytes": 26620,
+      "sha256": "bebbb8c35ec7a479e14ea7dda305668526beb34b2333997e247f113f72a5396f"
+    },
+    "gsc_host/g_cod1_actor_registry.inc": {
+      "bytes": 39346,
+      "sha256": "c209a58a09e6390adc08d5437eebe034a3077464ba7ae5b4b70393976a99dd27"
+    },
+    "gsc_host/g_cod1_entity_host.c": {
+      "bytes": 74137,
+      "sha256": "d8e685a1171de8aefd56ab8c42042a462e78bca8cc4201c9b7a85a2f154dbd47"
+    },
+    "gsc_host/g_cod1_entity_links.inc": {
+      "bytes": 9347,
+      "sha256": "f62869a5cdd28a653646ac360e9dc9ea4f77c0eb3646a57211789a5500e75c58"
+    },
+    "gsc_host/g_cod1_entity_playback.inc": {
+      "bytes": 9870,
+      "sha256": "3227b7f716173ded26017550a470fb59662e0fae610db51cc95a6197864037ca"
+    },
+    "gsc_host/g_cod1_training_turret_host.inc": {
+      "bytes": 71410,
+      "sha256": "57faeb4167d328880e0df0e80d8bd03624973139e3fe3088c20d44dca598d9d4"
+    },
+    "probe.cmd": {
+      "bytes": 802,
+      "sha256": "a507c4b832f383cae4d0358f2b286d7c03e912ca953e7cec156b486c4bd79a34"
+    }
+  },
+  "measurements": {
+    "chain_sliced": {
+      "different": 1,
+      "original_X": [
+        {
+          "144": 0.0,
+          "145": 0.0
+        },
+        {
+          "144": 5.0,
+          "145": 5.0
+        }
+      ],
+      "paused_after_144": 2,
+      "port_X": [
+        {
+          "144": 0,
+          "145": 0
+        },
+        {
+          "144": 0,
+          "145": 5
+        }
+      ],
+      "port_due": [
+        144,
+        145,
+        146,
+        144,
+        145,
+        146
+      ]
+    },
+    "chain_whole": {
+      "different": 1,
+      "original_X": [
+        {
+          "144": 0.0,
+          "145": 0.0
+        },
+        {
+          "144": 5.0,
+          "145": 5.0
+        }
+      ],
+      "paused_after_144": 0,
+      "port_X": [
+        {
+          "144": 0,
+          "145": 0
+        },
+        {
+          "144": 0,
+          "145": 5
+        }
+      ],
+      "port_due": [
+        144,
+        145,
+        146,
+        144,
+        145,
+        146
+      ]
+    },
+    "higher_sliced": {
+      "different": 4,
+      "original_X": [
+        {
+          "144": 5.0,
+          "145": 5.0
+        },
+        {
+          "144": 10.0,
+          "145": 10.0
+        }
+      ],
+      "paused_after_144": 2,
+      "port_X": [
+        {
+          "144": 0,
+          "145": 0
+        },
+        {
+          "144": 5,
+          "145": 5
+        }
+      ],
+      "port_due": [
+        144,
+        145,
+        146,
+        144,
+        145,
+        146
+      ]
+    },
+    "higher_whole": {
+      "different": 4,
+      "original_X": [
+        {
+          "144": 5.0,
+          "145": 5.0
+        },
+        {
+          "144": 10.0,
+          "145": 10.0
+        }
+      ],
+      "paused_after_144": 0,
+      "port_X": [
+        {
+          "144": 0,
+          "145": 0
+        },
+        {
+          "144": 5,
+          "145": 5
+        }
+      ],
+      "port_due": [
+        144,
+        145,
+        146,
+        144,
+        145,
+        146
+      ]
+    },
+    "lower_sliced": {
+      "different": 0,
+      "original_X": [
+        {
+          "145": 5.0,
+          "146": 5.0
+        },
+        {
+          "145": 10.0,
+          "146": 10.0
+        }
+      ],
+      "paused_after_144": 2,
+      "port_X": [
+        {
+          "145": 5,
+          "146": 5
+        },
+        {
+          "145": 10,
+          "146": 10
+        }
+      ],
+      "port_due": [
+        144,
+        145,
+        146,
+        144,
+        145,
+        146
+      ]
+    },
+    "lower_whole": {
+      "different": 0,
+      "original_X": [
+        {
+          "145": 5.0,
+          "146": 5.0
+        },
+        {
+          "145": 10.0,
+          "146": 10.0
+        }
+      ],
+      "paused_after_144": 0,
+      "port_X": [
+        {
+          "145": 5,
+          "146": 5
+        },
+        {
+          "145": 10,
+          "146": 10
+        }
+      ],
+      "port_due": [
+        144,
+        145,
+        146,
+        144,
+        145,
+        146
+      ]
+    }
+  },
+  "original_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "parent": "af94e7961ffb378eefdc2f1f9331f3c09ed6006c",
+  "source": {
+    "bytes": 242999,
+    "sha256": "d439d5f3276416e035054b14d9e4566e9cf831fc3e8ad02b9149d720b98deb00"
+  }
+}

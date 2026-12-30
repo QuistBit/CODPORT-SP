@@ -1,0 +1,58 @@
+{
+  "parent": "1604bb2c653d04de5b69335cfc4c6c5d30fd57cf",
+  "source_before": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "source_after": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "game_after": "5a3c28f205e958dddf917448dc7931098454c76b",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [],
+  "proposal_applied": false,
+  "proposal_tree": "47ba6b5c4bc60211a37f1ba4fccf1fcb2cf7f8a3",
+  "proposal_src_tree": "f6486a5a02a901b3cb57ec9ef2a8995b4b1500a7",
+  "proposal_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "e49b420d8c51fabcb3ff24f3373da2f1d52476038f4788db499294ea36b26646"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "40d20b44f6e7e8873e513c31fa25dd6c1d04855138eb4eede6b44989b4774df8"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "sha256": "994c1cd8cdbd964fc8eb0550f4ea2e9ca68457b374de14f088051de131b72595"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_actor_initial_private.h",
+      "sha256": "ba6f5998de1e92c245523e990430302d58aaf47c415ea4293f46b8953149ed84"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_actor_initial_tasks.inc",
+      "sha256": "8cc478d6a04eb2b4b358d3bda97119ca92f28b497e5f24186b7637921e42f4e1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "sha256": "39114f9677bd8b3ef3ecd4717c2e05e280ba976db4e185f65be650346feefd3b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "db6a5cd00a7447a4f09dc3c55e4808a2cad3e0d24add1afb48f54231bfda33c0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_placed_init.inc",
+      "sha256": "cf2ba8d2b0c778c4496b257fac1fda7524dc4b9adb8a9559c22403e8c28ce5cb"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_placed_init.inc",
+      "sha256": "1fa2cfa7fbc72885bfb5a934ea6e676e965a3cb2de943477c710e829f529f191"
+    }
+  ],
+  "patch": {
+    "path": "placed-INIT-task-provenance-NOT_APPLIED.patch",
+    "sha256": "cf5244930ffdc143a8c3490281f3dd02791c4266bdb4599299d5a666c77e242e"
+  },
+  "proposal_private_Runtime_layout_changed": true,
+  "proposal_private_Session_layout_changed": true,
+  "existing_public_headers_exports_unchanged": true,
+  "proposal_private_Session_VM_interface_added": true,
+  "consumer_contract_sha256": "fd0860332895f69d0dd9b605ba40e793fa8e3048a5c04e13c554a88fc58aafde"
+}

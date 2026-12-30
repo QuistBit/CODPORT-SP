@@ -1,0 +1,292 @@
+--- a/src/game/gsc_host/g_cod1_campaign_entry47.h
++++ b/src/game/gsc_host/g_cod1_campaign_entry47.h
+@@ -1,19 +1,25 @@
+ #ifndef COD1_CAMPAIGN_ENTRY47_H
+ #define COD1_CAMPAIGN_ENTRY47_H
+ #include <string.h>
+-/* Map identity and root identity are different inputs. This table describes
+- * known entry paths, not a certificate of completed map support. In R47A
+- * no native profile is activated and no cvar is synthesized from this table. */
++#include "g_cod1_campaign_features47.h"
++/* The descriptor associates the exact BSP identity, original VFS root and
++ * the existing provider configuration selected at fresh map admission. */
+ typedef enum { C1CP47_NONE, C1CP47_TRAINING, C1CP47_US_INTRO, C1CP47_PATHFINDER } c1cp47Entry;
+-typedef struct {c1cp47Entry id;const char *map,*root;} c1cp47Route;
++typedef struct {c1cp47Entry id;const char *map,*root;c1cp47Profile profile;} c1cp47Route;
+ static const c1cp47Route c1cp47Routes[]={
+- {C1CP47_TRAINING,"training","maps/training.gsc"},
+- {C1CP47_US_INTRO,"us_intro","maps/us_intro.gsc"},
+- {C1CP47_PATHFINDER,"pathfinder","maps/pathfinder.gsc"}
++ {C1CP47_TRAINING,"training","maps/training.gsc",C1CP47_PROFILE_TRAINING},
++ {C1CP47_US_INTRO,"us_intro","maps/us_intro.gsc",C1CP47_PROFILE_US_INTRO},
++ {C1CP47_PATHFINDER,"pathfinder","maps/pathfinder.gsc",C1CP47_PROFILE_PATHFINDER}
+ };
+ static const c1cp47Route *C1CP47_FindMap(const char *map){
+  unsigned i;if(!map)return NULL;
+  for(i=0;i<sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0]);i++)if(!strcmp(map,c1cp47Routes[i].map))return c1cp47Routes+i;
++ return NULL;
++}
++static inline const c1cp47Route *C1CP47_FindProfile(c1cp47Profile profile){
++ unsigned i;
++ if(profile==C1CP47_PROFILE_NONE)return NULL;
++ for(i=0;i<sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0]);i++)if(profile==c1cp47Routes[i].profile)return c1cp47Routes+i;
+  return NULL;
+ }
+ static int C1CP47_IsRoot(c1cp47Entry id,const char *path){
+--- a/src/game/gsc_host/g_cod1_campaign_features47.h
++++ b/src/game/gsc_host/g_cod1_campaign_features47.h
+@@ -5,39 +5,40 @@
+  * Legacy callers still perform exactly one live cvar read per invocation. */
+ #include <stddef.h>
+ #define C1CP47_FEATURES(X) \
+- X(ENABLE,g_cod1GscTest,1,1) \
+- X(MODE,g_cod1GscEntityTest,43,43) \
+- X(SOUND,g_cod1GscScriptSound,1,1) \
+- X(OPENING,g_cod1GscTrainingOpening,1,0) \
+- X(FINALE,g_cod1GscTrainingFinale,1,0) \
+- X(VOICE,g_cod1GscStreamedVoice,1,1) \
+- X(SOUND_NOTIFY,g_cod1GscSoundNotify,1,1) \
+- X(GRENADES,g_cod1GscTrainingGrenades,1,0) \
+- X(AI_ARRAYS,g_cod1GscAiArrays,1,0) \
+- X(ACTOR_PREFIX,g_cod1GscActorPrefix,1,0) \
+- X(DELETE,g_cod1GscDeleteTransactions,1,0) \
+- X(CARBINE,g_cod1GscTrainingCarbine,1,0) \
+- X(TURRET,g_cod1GscR232Turret,1,0) \
+- X(NATIVE_THREADS,g_cod1GscNativeThreads,1,0) \
+- X(PLACED_INIT,g_cod1GscPlacedInit,1,0) \
+- X(PLACED_STATE,g_cod1GscPlacedCurrentState,1,0) \
+- X(CAPTIONS,g_cod1GscLoadedCaptions,1,1) \
+- X(MOODY,g_cod1GscMoodyCharacter,1,0) \
+- X(RIGS,g_cod1GscTrainingRigs,1,0) \
+- X(CLIENT_STARTUP,g_cod1GscClientStartup,1,1) \
+- X(GRAPH_STARTUP,g_cod1GscGraphStartup,1,0) \
+- X(BSP_CONSTRUCT,g_cod1GscBspConstruct,1,0) \
+- X(PLACED_COHORT,g_cod1GscPlacedCohort,1,0)
++ X(ENABLE,g_cod1GscTest,1,1,1) \
++ X(MODE,g_cod1GscEntityTest,43,43,43) \
++ X(SOUND,g_cod1GscScriptSound,1,1,1) \
++ X(OPENING,g_cod1GscTrainingOpening,1,0,0) \
++ X(FINALE,g_cod1GscTrainingFinale,1,0,0) \
++ X(VOICE,g_cod1GscStreamedVoice,1,1,1) \
++ X(SOUND_NOTIFY,g_cod1GscSoundNotify,1,1,1) \
++ X(GRENADES,g_cod1GscTrainingGrenades,1,0,0) \
++ X(AI_ARRAYS,g_cod1GscAiArrays,1,0,1) \
++ X(ACTOR_PREFIX,g_cod1GscActorPrefix,1,0,1) \
++ X(DELETE,g_cod1GscDeleteTransactions,1,0,1) \
++ X(CARBINE,g_cod1GscTrainingCarbine,1,0,0) \
++ X(TURRET,g_cod1GscR232Turret,1,0,0) \
++ X(NATIVE_THREADS,g_cod1GscNativeThreads,1,0,0) \
++ X(PLACED_INIT,g_cod1GscPlacedInit,1,0,0) \
++ X(PLACED_STATE,g_cod1GscPlacedCurrentState,1,0,0) \
++ X(CAPTIONS,g_cod1GscLoadedCaptions,1,1,1) \
++ X(MOODY,g_cod1GscMoodyCharacter,1,0,0) \
++ X(RIGS,g_cod1GscTrainingRigs,1,0,0) \
++ X(CLIENT_STARTUP,g_cod1GscClientStartup,1,1,1) \
++ X(GRAPH_STARTUP,g_cod1GscGraphStartup,1,0,1) \
++ X(BSP_CONSTRUCT,g_cod1GscBspConstruct,1,0,1) \
++ X(PLACED_COHORT,g_cod1GscPlacedCohort,1,0,0)
+ typedef enum {
+-#define C1CP47_ENUM(id,name,training,intro) C1CP47_F_##id,
++#define C1CP47_ENUM(id,name,training,intro,pathfinder) C1CP47_F_##id,
+  C1CP47_FEATURES(C1CP47_ENUM)
+ #undef C1CP47_ENUM
+  C1CP47_F_COUNT
+ } c1cp47Feature;
+-typedef enum { C1CP47_PROFILE_TRAINING=1,C1CP47_PROFILE_US_INTRO=2 } c1cp47Profile;
+-typedef struct {const char *name;int training,intro;} c1cp47FeatureSpec;
++typedef enum { C1CP47_PROFILE_NONE, C1CP47_PROFILE_TRAINING, C1CP47_PROFILE_US_INTRO,
++ C1CP47_PROFILE_PATHFINDER, C1CP47_PROFILE_COUNT } c1cp47Profile;
++typedef struct {const char *name;int values[C1CP47_PROFILE_COUNT-1];} c1cp47FeatureSpec;
+ static const c1cp47FeatureSpec c1cp47Features[C1CP47_F_COUNT]={
+-#define C1CP47_ROW(id,name,training,intro) {#name,training,intro},
++#define C1CP47_ROW(id,name,training,intro,pathfinder) {#name,{training,intro,pathfinder}},
+  C1CP47_FEATURES(C1CP47_ROW)
+ #undef C1CP47_ROW
+ };
+@@ -49,14 +50,12 @@
+  const char *name=C1CP47_FeatureName(feature);
+  return name&&read?read(name):0;
+ }
+-/* Values mirror the accepted Training CFG and its explicit us_intro
+- * transition, including retained captions. No Pathfinder profile: it is
+- * not yet admitted as normal campaign gameplay. */
++/* Values describe existing GAME providers for each admitted map-root
++ * descriptor. Constructors and ClientBegin still prove the live grants. */
+ static inline int C1CP47_ExpectedFeature(c1cp47Profile profile,c1cp47Feature feature,int *out){
+- if(!out||(unsigned)feature>=C1CP47_F_COUNT)return 0;
+- if(profile==C1CP47_PROFILE_TRAINING)*out=c1cp47Features[feature].training;
+- else if(profile==C1CP47_PROFILE_US_INTRO)*out=c1cp47Features[feature].intro;
+- else return 0;
++ if(!out||(unsigned)feature>=C1CP47_F_COUNT||profile<=C1CP47_PROFILE_NONE||
++    profile>=C1CP47_PROFILE_COUNT)return 0;
++ *out=c1cp47Features[feature].values[profile-1];
+  return 1;
+ }
+ #endif
+--- a/src/game/gsc_host/g_cod1_campaign_lane47.h
++++ b/src/game/gsc_host/g_cod1_campaign_lane47.h
+@@ -32,7 +32,7 @@
+  if(lane<0||!C1CP47_MapOwnedKey(key)){C1CP47_ReadLegacyString(key,out,cap,read);return;}
+  if(lane==1){
+   if(key==C1CP47_K_ROOT){
+-   const c1cp47Route *route=C1CP47_FindMap(C1CP47_ProfileMap(profile));
++   const c1cp47Route *route=C1CP47_FindProfile(profile);
+    if(route)value=route->root;
+   }else if(C1CP47_ExpectedFeature(profile,(c1cp47Feature)key,&number)){
+    value=number==43?"43":number==1?"1":"0";
+--- a/src/game/gsc_host/g_cod1_campaign_owner47.h
++++ b/src/game/gsc_host/g_cod1_campaign_owner47.h
+@@ -20,8 +20,8 @@
+  return o&&epoch&&o->epoch==epoch&&o->phase==C1CP47_O_ARMED;
+ }
+ static inline const char *C1CP47_ProfileMap(c1cp47Profile profile){
+- switch(profile){case C1CP47_PROFILE_TRAINING:return "training";
+- case C1CP47_PROFILE_US_INTRO:return "us_intro";default:return NULL;}
++ const c1cp47Route *route=C1CP47_FindProfile(profile);
++ return route?route->map:NULL;
+ }
+ /* Strict default-only admission for the prospective normal lane. Preserve
+  * explicit legacy configurations even if a noncanonical value parses as 0. */
+@@ -36,10 +36,9 @@
+  if(!C1CP47_OwnerPending(o,epoch))return 0;
+  o->phase=C1CP47_O_REFUSED;
+  if(!singlePlayer||!bsp59||restarted||saveLoading||dedicated||legacy||blocked||
+-    !probed||!live||strcmp(probed,live)||(route=C1CP47_FindMap(probed))==NULL)return 0;
+- if(route->id==C1CP47_TRAINING)o->profile=C1CP47_PROFILE_TRAINING;
+- else if(route->id==C1CP47_US_INTRO)o->profile=C1CP47_PROFILE_US_INTRO;
+- else return 0;
++    !probed||!live||strcmp(probed,live)||(route=C1CP47_FindMap(probed))==NULL||
++    route->profile==C1CP47_PROFILE_NONE)return 0;
++ o->profile=route->profile;
+  o->phase=C1CP47_O_CANDIDATE;return 1;
+ }
+ static inline int C1CP47_OwnerCurrent(const c1cp47Owner *o,uint64_t epoch,
+--- a/src/game/gsc_host/g_cod1_gsc_test.c
++++ b/src/game/gsc_host/g_cod1_gsc_test.c
+@@ -167,6 +167,7 @@
+  char value[MAX_CVAR_VALUE_STRING],live[MAX_QPATH];
+  unsigned i;int save,dedicated,requested,legacy=0;
+  const char *conflict=NULL;
++ const c1cp47Route *route=C1CP47_FindMap(probed);
+  if(!GscCampaignPending47(epoch))return;
+  /* The engine returns an empty string for an unregistered cvar. An
+   * integer read would collapse absence and an explicit diagnostic opt-out. */
+@@ -176,9 +177,9 @@
+  requested=memchr(value,0,sizeof(value))!=NULL&&C1CP47_NativeRequested(value);
+  if(!probed||!G_Cod1MapEntities()||g_gametype.integer!=GT_SINGLE_PLAYER||
+     level.restarted||gscTestSession||gscTestBusy||
+-    (strcmp(probed,"training")&&strcmp(probed,"us_intro"))){
++    !route||route->profile==C1CP47_PROFILE_NONE){
+   (void)C1CP47_OwnerAdmit(&gscCampaignOwner47,epoch,NULL,NULL,0,0,0,0,0,0,1);
+-  if(requested==1&&(value[0]||(probed&&(!strcmp(probed,"training")||!strcmp(probed,"us_intro")))))
++  if(requested==1&&(value[0]||(route&&route->profile!=C1CP47_PROFILE_NONE)))
+    G_Printf("[Campaign R47I] native profile not admitted: map/format/SP or Session boundary\n");
+   return;
+  }
+--- a/tools/tests/opt_r47b_campaign_features_test.c
++++ b/tools/tests/opt_r47b_campaign_features_test.c
+@@ -14,6 +14,7 @@
+  "g_cod1GscBspConstruct","g_cod1GscPlacedCohort"
+ };
+ static const int intro[]={1,43,1,0,0,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0};
++static const int pathfinder[]={1,43,1,0,0,1,1,0,1,1,1,0,0,0,0,0,1,0,0,1,1,1,0};
+ static const int live[]={-7,0,1,2,43,47,99};
+ static const char *expected;static int value,calls;
+ static int readLive(const char *name){assert(!strcmp(name,expected));calls++;return value;}
+@@ -21,12 +22,14 @@
+  unsigned i,j,cases=0;int out;
+  assert(sizeof(names)/sizeof(names[0])==C1CP47_F_COUNT);
+  assert(sizeof(intro)/sizeof(intro[0])==C1CP47_F_COUNT);
++ assert(sizeof(pathfinder)/sizeof(pathfinder[0])==C1CP47_F_COUNT);
+  for(i=0;i<C1CP47_F_COUNT;i++){
+   c1cp47Feature feature=(c1cp47Feature)i;
+   assert(!strcmp(C1CP47_FeatureName(feature),names[i]));
+   for(j=0;j<i;j++)assert(strcmp(names[j],names[i]));
+   assert(C1CP47_ExpectedFeature(C1CP47_PROFILE_TRAINING,feature,&out)&&out==(i==1?43:1));
+   assert(C1CP47_ExpectedFeature(C1CP47_PROFILE_US_INTRO,feature,&out)&&out==intro[i]);
++  assert(C1CP47_ExpectedFeature(C1CP47_PROFILE_PATHFINDER,feature,&out)&&out==pathfinder[i]);
+   expected=names[i];
+   for(j=0;j<sizeof(live)/sizeof(live[0]);j++){
+    value=live[j];calls=0;assert(C1CP47_ReadLegacy(feature,readLive)==value&&calls==1);++cases;
+@@ -39,6 +42,6 @@
+  assert(!C1CP47_ReadLegacy(C1CP47_F_COUNT,readLive)&&!calls);
+  assert(!C1CP47_ExpectedFeature(C1CP47_PROFILE_TRAINING,C1CP47_F_COUNT,&out)&&out==123);
+  assert(!C1CP47_ExpectedFeature(C1CP47_PROFILE_TRAINING,C1CP47_F_ENABLE,NULL));
+- printf("R47B feature gateway: %u live reads, %u profile values PASS\n",cases,2u*C1CP47_F_COUNT);
++ printf("R47B feature gateway: %u live reads, %u profile values PASS\n",cases,3u*C1CP47_F_COUNT);
+  return 0;
+ }
+--- a/tools/tests/opt_r47d_campaign_owner_test.c
++++ b/tools/tests/opt_r47d_campaign_owner_test.c
+@@ -9,15 +9,16 @@
+   int restart=(mask>>0)&1,sp=(mask>>1)&1,bsp=(mask>>2)&1,save=(mask>>3)&1,dedicated=(mask>>4)&1,legacy=(mask>>5)&1,blocked=(mask>>6)&1;
+   assert(C1CP47_OwnerArm(&o,7,restart)==!restart);
+   admitted=C1CP47_OwnerAdmit(&o,7,maps[a],maps[b],sp,bsp,0,save,dedicated,legacy,blocked);
+-  expected=!restart&&sp&&bsp&&!save&&!dedicated&&!legacy&&!blocked&&a==b&&(a==2||a==3);
++  expected=!restart&&sp&&bsp&&!save&&!dedicated&&!legacy&&!blocked&&a==b&&(a>=2&&a<=4);
+   assert(admitted==expected);
+   assert(o.epoch==7&&o.phase==(expected?C1CP47_O_CANDIDATE:C1CP47_O_REFUSED));
+   assert(C1CP47_OwnerCurrent(&o,7,maps[b],sp,bsp,0,save)==expected);
+   if(expected){
+-   int v;assert(o.profile==(a==2?C1CP47_PROFILE_TRAINING:C1CP47_PROFILE_US_INTRO));
++   const c1cp47Profile profiles[]={C1CP47_PROFILE_TRAINING,C1CP47_PROFILE_US_INTRO,C1CP47_PROFILE_PATHFINDER};
++   int v;assert(o.profile==profiles[a-2]);
+    assert(C1CP47_ExpectedFeature(o.profile,C1CP47_F_MODE,&v)&&v==43);
+    assert(!C1CP47_OwnerCurrent(&o,8,maps[b],1,1,0,0));
+-   assert(!C1CP47_OwnerCurrent(&o,7,"pathfinder",1,1,0,0));
++   assert(!C1CP47_OwnerCurrent(&o,7,"dam",1,1,0,0));
+    assert(!C1CP47_OwnerCurrent(&o,7,maps[b],1,1,1,0));
+    assert(!C1CP47_OwnerCurrent(&o,7,maps[b],1,1,0,1));
+    assert(!C1CP47_OwnerCurrent(&o,7,maps[b],0,1,0,0));
+--- a/tools/tests/opt_r47e_campaign_lane_test.c
++++ b/tools/tests/opt_r47e_campaign_lane_test.c
+@@ -5,8 +5,10 @@
+ static int rawInt(const char *name){assert(name);++calls;return 77;}
+ static void rawString(const char *name,char *out,int cap){assert(name&&cap>0);++calls;out[0]='x';if(cap>1)out[1]=0;else out[0]=0;}
+ int main(void){
+- const char *maps[]={"training","us_intro"};unsigned m,i,j,cases=0;
+- for(m=0;m<2;m++){
++ const char *maps[]={"training","us_intro","pathfinder"};
++ const char *roots[]={"maps/training.gsc","maps/us_intro.gsc","maps/pathfinder.gsc"};
++ unsigned m,i,j,cases=0;
++ for(m=0;m<sizeof(maps)/sizeof(maps[0]);m++){
+   c1cp47Owner o={0};assert(C1CP47_OwnerArm(&o,7,0));
+   assert(C1CP47_OwnerAdmit(&o,7,maps[m],maps[m],1,1,0,0,0,0,0));
+   assert(C1CP47_Lane(&o,7,1,1,0)==-1);
+@@ -29,7 +31,7 @@
+    memset(a,0xa5,sizeof(a));memset(b,0xa5,sizeof(b));calls=0;
+    C1CP47_LaneString(1,o.profile,i,a,(int)j,rawString);
+    if(i<C1CP47_F_COUNT){assert(C1CP47_ExpectedFeature(o.profile,(c1cp47Feature)i,&n));expected=n==43?"43":n==1?"1":"0";}
+-   else if(i==C1CP47_K_ROOT)expected=m?"maps/us_intro.gsc":"maps/training.gsc";
++   else if(i==C1CP47_K_ROOT)expected=roots[m];
+    else expected="x";
+    len=strlen(expected);if(len>=j)len=j-1;memcpy(b,expected,len);b[len]=0;
+    assert(calls==(i>C1CP47_K_ROOT)&&!memcmp(a,b,sizeof(a)));
+--- a/tools/tests/opt_r47i_campaign_default_test.c
++++ b/tools/tests/opt_r47i_campaign_default_test.c
+@@ -7,6 +7,7 @@
+ static void rawString(const char *name,char *out,int cap){assert(name&&cap>0);++reads;out[0]=0;}
+ int main(void){
+  const char *maps[]={"training","us_intro","pathfinder","dam"};
++ const char *roots[]={"maps/training.gsc","maps/us_intro.gsc","maps/pathfinder.gsc"};
+  const char *selectors[]={"","1","0","01","1.0","abc",NULL};
+  unsigned m,s,mask,i,cases=0;
+  for(m=0;m<4;m++)for(s=0;s<7;s++)for(mask=0;mask<128;mask++){
+@@ -17,7 +18,7 @@
+   (void)C1CP47_OwnerArm(&o,1,restart);
+   admitted=C1CP47_OwnerAdmit(&o,1,maps[m],maps[m],sp,bsp,restart,save,dedicated,legacy,blocked);
+   active=admitted&&C1CP47_OwnerActivate(&o,1,maps[m],sp,bsp,restart,save,requested);
+-  expected=m<2&&s<2&&!mask;assert(active==expected);
++  expected=m<3&&s<2&&!mask;assert(active==expected);
+   assert(C1CP47_Lane(&o,1,sp,bsp,restart)==(expected?1:-1));
+   if(expected){
+    reads=0;
+@@ -26,7 +27,7 @@
+     assert(C1CP47_LaneInteger(1,o.profile,(c1cp47Feature)i,rawInt)==v);
+    }
+    C1CP47_LaneString(1,o.profile,C1CP47_K_ROOT,root,sizeof(root),rawString);
+-   assert(!strcmp(root,m?"maps/us_intro.gsc":"maps/training.gsc")&&!reads);
++   assert(!strcmp(root,roots[m])&&!reads);
+    C1CP47_OwnerRetire(&o);assert(C1CP47_Lane(&o,1,1,1,0)==0);
+    assert(C1CP47_OwnerArm(&o,2,0));
+    assert(C1CP47_OwnerAdmit(&o,2,"us_intro","us_intro",1,1,0,0,0,0,0));

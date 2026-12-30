@@ -1,0 +1,195 @@
+{
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "world": {
+    "burnville": {
+      "candidate": "78954f3c773d3c850ec0fe289c3615210a985c0c4aa6b16842821b65421f7c3c",
+      "cases": {
+        "brush_cold": 4695,
+        "brush_previous": 4695,
+        "curve_cold": 966,
+        "curve_previous": 966,
+        "oblique": 384,
+        "terrain_cold": 2074,
+        "terrain_previous": 2074
+      },
+      "controls": {
+        "curve_cold": 2
+      },
+      "geometry": "7458c826aecbccc7e1586284221e74c7805037228019e506f36f5a09fee4a3b8",
+      "geometry_counts": [
+        5381,
+        1624,
+        17914,
+        2798,
+        3227,
+        14174,
+        4764,
+        428
+      ],
+      "input": "2bbb87ae846037f7c7cf7b59d470bc2f9cc26c4cfc727aaaf6ef90aa0faab9df",
+      "map_sha256": "a137d5e9c0ba09b592aa45dc4ed87e278aba3388e28b56b2ef1f1e0a82c51c84",
+      "original": "78954f3c773d3c850ec0fe289c3615210a985c0c4aa6b16842821b65421f7c3c",
+      "outcomes": {
+        "brush": 12293,
+        "clear": 1398,
+        "curve": 417,
+        "terrain": 1746
+      },
+      "queries": 15854,
+      "regression": {
+        "input": "7bb260d943eec6e56862473128032f532bf8a0dadf9c16e7f2df0d6bf71a8e7e",
+        "output": "236db70b8741c4531356e19a85076dd0c8c831a487273bfd16ce2257eea22c9e",
+        "pairs": 3184
+      },
+      "visits": {
+        "bounds": 54306,
+        "brush": 103787,
+        "bsp": 9142,
+        "curve": 2363,
+        "leaf": 12287,
+        "mesh": 6479,
+        "prepared": 15854,
+        "sector": 1398,
+        "world": 15854
+      }
+    },
+    "fixture": {
+      "candidate": "e2ec7dd5236990d86cdce3eacbeca697ba6de310288df6351fe19d926fe418c5",
+      "cases": {
+        "after_corner": 1,
+        "bary_inside": 1,
+        "bary_outside": 1,
+        "before_corner": 1,
+        "bounds_miss": 3,
+        "brush_end": 1,
+        "brush_miss_rescan": 1,
+        "brush_start": 1,
+        "cached_brush": 3,
+        "cold": 35,
+        "corner_entry_precision": 1,
+        "curve_back": 1,
+        "curve_edge": 1,
+        "edges": 1170,
+        "end_on_mesh": 1,
+        "oblique": 2600,
+        "separating_axis": 3,
+        "start_on_mesh": 1,
+        "surface_hit_new_brush": 3,
+        "surface_hit_rescan": 3,
+        "surface_miss": 3,
+        "terrain_front": 1,
+        "terrain_reverse": 1,
+        "tilt_negative": 1,
+        "tilt_positive": 1
+      },
+      "controls": {
+        "after_corner": 1,
+        "bary_inside": 1,
+        "bary_outside": 1,
+        "before_corner": 1,
+        "bounds_miss": 3,
+        "brush_end": 1,
+        "brush_miss_rescan": 1,
+        "brush_start": 1,
+        "cached_brush": 3,
+        "cold": 35,
+        "corner_entry_precision": 1,
+        "curve_back": 1,
+        "curve_edge": 1,
+        "end_on_mesh": 1,
+        "separating_axis": 3,
+        "start_on_mesh": 1,
+        "surface_hit_new_brush": 3,
+        "surface_hit_rescan": 3,
+        "surface_miss": 3,
+        "terrain_front": 1,
+        "terrain_reverse": 1,
+        "tilt_negative": 1,
+        "tilt_positive": 1
+      },
+      "geometry": "a2d7f4c82b0fffd7831b4f57cebabdd63e5974f92d22c70353704729801ada67",
+      "geometry_counts": [
+        3,
+        3,
+        1,
+        1,
+        2,
+        6,
+        6,
+        1
+      ],
+      "input": "02a1b2669e50de0a888a62aea95abecf510af76bafdfb9f185663b83fa34baf8",
+      "map_sha256": null,
+      "original": "e2ec7dd5236990d86cdce3eacbeca697ba6de310288df6351fe19d926fe418c5",
+      "outcomes": {
+        "brush": 2284,
+        "clear": 1396,
+        "curve": 81,
+        "terrain": 78
+      },
+      "queries": 3839,
+      "regression": {},
+      "visits": {
+        "bounds": 1898,
+        "brush": 1889,
+        "bsp": 2536,
+        "curve": 858,
+        "leaf": 3084,
+        "mesh": 455,
+        "prepared": 3839,
+        "sector": 1396,
+        "world": 3839
+      }
+    },
+    "pathfinder": {
+      "candidate": "1aa8e8c1eaabe5097c2375b47feb84e96e21f1a97f1850df8f51805f9cf21de2",
+      "cases": {
+        "brush_cold": 3384,
+        "brush_previous": 3384,
+        "curve_cold": 274,
+        "curve_previous": 274,
+        "oblique": 384,
+        "terrain_cold": 5350,
+        "terrain_previous": 5350
+      },
+      "controls": {},
+      "geometry": "5a03e88d58acafcd64c2eabec90ca9d84c0bf946ddb825374dcfb42c8e348d12",
+      "geometry_counts": [
+        4109,
+        2981,
+        11040,
+        2608,
+        2792,
+        9470,
+        5703,
+        183
+      ],
+      "input": "94ff842695b7c5b11d6d5369f40674a3e1cf8ce9f6e1624e00cb39b002807b13",
+      "map_sha256": "64afbf1369e174745630af4688548558838302af2c68151b6bedebade6e125c0",
+      "original": "1aa8e8c1eaabe5097c2375b47feb84e96e21f1a97f1850df8f51805f9cf21de2",
+      "outcomes": {
+        "brush": 11089,
+        "clear": 1730,
+        "curve": 230,
+        "terrain": 5351
+      },
+      "queries": 18400,
+      "regression": {
+        "input": "797e6ce9da697253247dead421c7e7782cb11d4926cdccc016927f18fb782d25",
+        "output": "cb339c645ed58f67e815368750a49b1c2aed56a52684b14aaccd8cb1de21c3bb",
+        "pairs": 6046
+      },
+      "visits": {
+        "bounds": 168678,
+        "brush": 143046,
+        "bsp": 11489,
+        "curve": 990,
+        "leaf": 14442,
+        "mesh": 16499,
+        "prepared": 18400,
+        "sector": 1730,
+        "world": 18400
+      }
+    }
+  }
+}

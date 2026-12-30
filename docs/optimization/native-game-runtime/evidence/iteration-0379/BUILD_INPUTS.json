@@ -1,0 +1,71 @@
+{
+  "parent": "5e376bd7561348ff83812a80eacd7596011325c5",
+  "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "candidate_source_inputs": 1899,
+  "composition": "E0380 plus separate E0381 Actor/Sentient proposal",
+  "changed_input_raw_bytes": {
+    "src/game/g_cod1_navigation_route.h": {
+      "bytes": 1325,
+      "sha256": "1a7760c20e974b2b9308b9248679fad9edc4fcf09f33b0042403d754d70a607c"
+    },
+    "src/game/gsc_host/g_cod1_actor_registry.inc": {
+      "bytes": 37716,
+      "sha256": "914b8a59e4e764ce21d113b98235297f28cabe54633498b47bc09f233ce5af3a"
+    },
+    "src/game/gsc_host/g_cod1_actor_route.inc": {
+      "bytes": 8237,
+      "sha256": "c46bef453b46860d65ec371f5f995905f809cfbb7ee59c255209829b314e904d"
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 70735,
+      "sha256": "5cf4a8d23a31ae42d40bbe519a7b0717334020f07661ab2887d6a032fdc925f8"
+    }
+  },
+  "actor_storage_cases_per_configuration": 12,
+  "game": {
+    "units": 60,
+    "project_count": 1024,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 141289,
+      "sha256": "c0924beae8ac1f63e1b6d1ffd50e371668edb402557428e8b0f314e4c77e0d70"
+    },
+    "abi": 78,
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "dll": {
+      "bytes": 4088320,
+      "sha256": "2d456e17655fd5b9bc93b4cecc4e5b7984f4f33ae04831932b6b6ff763f040c6"
+    }
+  },
+  "components": {
+    "actor-plain": {
+      "units": 1,
+      "project_count": 46,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 8468,
+        "sha256": "3b048c94ccfb39beb4577b7aa1484b08d03c199bb91f401510a18a909e4580a2"
+      },
+      "binary": {
+        "bytes": 48640,
+        "sha256": "9838dd4cf33e6b67835e99a8782ed608deaf7c7b25184a29a636c73da2fc4737"
+      }
+    },
+    "actor-asan": {
+      "units": 1,
+      "project_count": 46,
+      "toolchain_count": 30,
+      "project_file_sha256_index": {
+        "bytes": 8468,
+        "sha256": "3b048c94ccfb39beb4577b7aa1484b08d03c199bb91f401510a18a909e4580a2"
+      },
+      "binary": {
+        "bytes": 109568,
+        "sha256": "432b988cf3bfd6324b561b74a1eee1b9ade76d977d473394e9d9d1bea6a418eb"
+      }
+    }
+  },
+  "hardware_game_fps": null
+}

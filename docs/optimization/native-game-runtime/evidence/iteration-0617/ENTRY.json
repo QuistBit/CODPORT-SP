@@ -1,0 +1,382 @@
+{
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_build": "iteration-0617",
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "complete_mission": false,
+  "deadline_seconds": 900,
+  "diagnostic_output": 114,
+  "experiment": "E0619",
+  "failed": {
+    "line": 2108,
+    "shutdown": 2114,
+    "slot": 536,
+    "terminal": 2112,
+    "text": "[Foley private] init rejected ActorControllerMapCapture(o)",
+    "tick": 1200
+  },
+  "first_failure_changed": true,
+  "full_transition": false,
+  "maps": [
+    "pathfinder"
+  ],
+  "module_observations": [
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "uix86.dll"
+    ]
+  ],
+  "natural_entry_before": true,
+  "observations": {
+    "first_visible": {
+      "cgame": {
+        "line": 2061,
+        "observed_ms": 44552
+      },
+      "clock": {
+        "line": 2105,
+        "observed_ms": 223949
+      },
+      "coverage": {
+        "line": 303,
+        "observed_ms": 11794
+      },
+      "fields": {
+        "line": 2064,
+        "observed_ms": 46064
+      },
+      "late": {
+        "line": 2065,
+        "observed_ms": 132761
+      },
+      "main": {
+        "line": 2104,
+        "observed_ms": 223949
+      },
+      "map": {
+        "line": 2083,
+        "observed_ms": 132761
+      },
+      "reject": {
+        "line": 2109,
+        "observed_ms": 224959
+      },
+      "shutdown": {
+        "line": 2114,
+        "observed_ms": 224959
+      }
+    },
+    "game_cpu": false,
+    "graph_interval_ms": {
+      "maximum": 87204,
+      "minimum": 86195
+    },
+    "scope": "First sightings in the flushed local log at half-second intervals, including scheduling and output latency."
+  },
+  "observed_source": {
+    "bytes": 252408,
+    "sha256": "7e4fcf7c9bf2281a9b8ab65aa6738860006320778409e9719f0563229909752c"
+  },
+  "observer_cgame_module_observed": true,
+  "original_roots": {
+    "maps/pathfinder.gsc": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984",
+    "maps/training.gsc": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+    "maps/us_intro.gsc": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894"
+  },
+  "parent": "d5592db7345eb328404a7124e624d3be10026e66",
+  "pathfinder": {
+    "ambience_refused": [],
+    "client_observer": {
+      "bytes": 74004,
+      "sha256": "31ca5d69fefbb51db0b0fe2baa3d2ec06958b6498876407792eec9d3462803ed"
+    },
+    "clock_samples": [
+      {
+        "frame": 1,
+        "line": 2105,
+        "serial": 1,
+        "slot": 178,
+        "t": 1200
+      },
+      {
+        "frame": 1,
+        "line": 2106,
+        "serial": 3,
+        "slot": 536,
+        "t": 1200
+      },
+      {
+        "frame": 1,
+        "line": 2107,
+        "serial": 4,
+        "slot": 537,
+        "t": 1200
+      }
+    ],
+    "comparison_with_retail": false,
+    "complete_pathfinder": false,
+    "controller": {
+      "clip": 928,
+      "compound_guard": 17,
+      "frontier": "ActorControllerMapCapture on UPDATE",
+      "phase6_guard": 49,
+      "positive_contact_reached": false,
+      "record_relink_returned": false,
+      "scope_proven_by_message": false,
+      "serial": 3,
+      "sight_reached": false,
+      "slot": 536,
+      "tick": 1200
+    },
+    "controller_samples": [],
+    "events": [],
+    "exact_assignment_traced_in_live_run": false,
+    "field_preparation": 2064,
+    "first_client_delay": null,
+    "first_ground": null,
+    "fx_refusals": 0,
+    "ground_samples": 0,
+    "idle_inputs": [
+      {
+        "actor": "sit",
+        "fps": 30,
+        "frames": 25,
+        "intervals": 25,
+        "loop": true,
+        "model_tracks": 54,
+        "note_frame": 1,
+        "ordinal": 928,
+        "resource": {
+          "bytes": 1833,
+          "sha256": "c6d0e2e18f8d7c1a5ad177bdbd55bdf67896ff980d11e082be0d9a434e3d5603"
+        },
+        "slot": 0
+      },
+      {
+        "actor": "stand",
+        "fps": 30,
+        "frames": 25,
+        "intervals": 25,
+        "loop": true,
+        "model_tracks": 54,
+        "note_frame": 1,
+        "ordinal": 919,
+        "resource": {
+          "bytes": 1478,
+          "sha256": "2cbd81665d41abd05357baeb0b00a71ddcf1e636beac3521e9ce74535730d110"
+        },
+        "slot": 0
+      },
+      {
+        "actor": "sit",
+        "fps": 30,
+        "frames": 76,
+        "intervals": 75,
+        "loop": false,
+        "model_tracks": 54,
+        "note_frame": null,
+        "ordinal": 927,
+        "resource": {
+          "bytes": 3032,
+          "sha256": "8fe62a6ae25c76266e5ad1c16d5e80137282ba7178d911a000dcce744172dc88"
+        },
+        "slot": 1
+      },
+      {
+        "actor": "stand",
+        "fps": 30,
+        "frames": 76,
+        "intervals": 75,
+        "loop": false,
+        "model_tracks": 54,
+        "note_frame": 1,
+        "ordinal": 918,
+        "resource": {
+          "bytes": 3495,
+          "sha256": "bc3e7eaa98df1f8777b455b9c8e71f7c7d493dfb46f5badce19465bcae12fb11"
+        },
+        "slot": 1
+      }
+    ],
+    "input_tested": false,
+    "last_client_delay": null,
+    "last_ground": null,
+    "late_owners_line": 2065,
+    "level_script": 2083,
+    "loader": {
+      "bytes": 45878,
+      "sha256": "b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff"
+    },
+    "loader_first": 2068,
+    "loader_last": 2082,
+    "loader_star_size": 5,
+    "map_coverage": {
+      "collmap_not_spawned": 2,
+      "friendly_not_spawned": 4,
+      "line": 303,
+      "matched": 182,
+      "records": 4479,
+      "sealed": true
+    },
+    "objective": null,
+    "old_failure_reached": false,
+    "opening_ambient": null,
+    "ordered": [
+      253,
+      260,
+      1097,
+      1099,
+      1100,
+      1101,
+      1102,
+      1267,
+      2061,
+      2067
+    ],
+    "ordinals": 782,
+    "original_controller_inits": [
+      [
+        2099,
+        536,
+        50,
+        928
+      ],
+      [
+        2100,
+        537,
+        1,
+        919
+      ]
+    ],
+    "owners_dynamic_links_traces_blocked_tick": [
+      536,
+      3,
+      5655,
+      16965,
+      20,
+      1150
+    ],
+    "pixels_read_back": false,
+    "placed_return": 2066,
+    "player_transitions": [],
+    "post_draw": [],
+    "refusals": [
+      {
+        "a": 928,
+        "b": 0,
+        "c": 0,
+        "clear": 0,
+        "clock": 0,
+        "contacts": 0,
+        "current": 0,
+        "finish": 0,
+        "guard": 0,
+        "init": 0,
+        "line": 2109,
+        "link": 0,
+        "near": 0,
+        "phase": "prefix",
+        "phase6": 49,
+        "scan": 0,
+        "select": 0,
+        "slot": 536,
+        "start": 0,
+        "t": 1200,
+        "tail": 9,
+        "update": 17
+      }
+    ],
+    "save_refusals": 0,
+    "script_choices": [
+      {
+        "bytes": 9397,
+        "sha256": "758311517645a5d7906b5299d10a84525d9119a067e7aa46b3a8bc516c9c6fd1"
+      },
+      {
+        "bytes": 26623,
+        "sha256": "47ff164b8e5e3f65100129fd904058434bca13ec10eabc2f0216f5de07e879b7"
+      }
+    ],
+    "sight_checks": [],
+    "snapshots": 0,
+    "stop_observed": false,
+    "triggers": [],
+    "vehicle_catalog": 1090
+  },
+  "performance_measured": false,
+  "private_hashes": {
+    "console.log": {
+      "bytes": 284298,
+      "sha256": "d737c23159fba749edfe3c55b1f8ac6679bd30052c29cb0780d483fbb616d8e9"
+    },
+    "plan.txt": {
+      "bytes": 7997,
+      "sha256": "1bf974460ef30d82f5733fd8633d9bcf72ed4f809da4348357a35c64ec36944b"
+    },
+    "report.json": {
+      "bytes": 33551,
+      "sha256": "690fe8fc5e7e7d1fd9272fde6c3ee1b81ad59e8c9f4b8226216f06b43e96d937"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "startup.jsonl": {
+      "bytes": 2273,
+      "sha256": "76477e738da9acb2430bf0a3a541f2f7363d41a54a259d8e428f8ccfe04f50d4"
+    }
+  },
+  "reaped": true,
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4606976,
+      "sha256": "98bf6adb3192649e89c79ca11772464358d0a7feeaba59a44b8ca17811eef8b4"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "source_set": {
+    "bytes": 252408,
+    "sha256": "5cd3d54f0d28ecd637b94e26be353eaa4eb959343ee219c54af8e81fb22eaf24"
+  },
+  "starts": [
+    [
+      2104,
+      1150
+    ]
+  ],
+  "status": "PATHFINDER_IDLE_VARIANT_UPDATE_CAPTURE_BEFORE_PERCEPTION",
+  "stock_buttons": [],
+  "stop": "controlled shutdown after pregame map UPDATE refusal",
+  "termination": "owned supervisor request",
+  "watchdog_extensions": []
+}

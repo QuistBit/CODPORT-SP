@@ -1,6 +1,7 @@
 uint64_t gsc_runtime_instance_identity(const GscRuntime *r){return r&&r->array_token?r->array_token:0;}
 int gsc_program_select_animation_references(GscProgram *g){if(!g||g->invalid||g->linked||!g->anim_data_selected||g->animation_refs_selected||g->animation_namespace_selected)return 0;g->animation_refs_selected=1;return 1;}
-static int animation_value_valid(const GscRuntime *r,const Value *v){int n;if(!r||!r->animation_refs_enabled||!v||v->kind!=V_ANIMATION||v->object_token!=r->animation_catalog_token)return 0;for(n=0;n<r->animation_ref_count;++n)if(r->animation_bindings[n].entry==v->object)return 1;return 0;}
+static int animation_identity_valid(const GscRuntime *r,uint32_t entry,uint64_t token){int n;if(!r||!r->animation_refs_enabled||token!=r->animation_catalog_token)return 0;for(n=0;n<r->animation_ref_count;++n)if(r->animation_bindings[n].entry==entry)return 1;return 0;}
+static int animation_value_valid(const GscRuntime *r,const Value *v){return v&&v->kind==V_ANIMATION&&animation_identity_valid(r,v->object,v->object_token);}
 static int animation_references_current(GscRuntime *r,Task *task){GscMapExecutionCertificate copy;int current;uint64_t time_root=0;
  if(!r->animation_refs_enabled){return 1;}
  if(task){time_root=r237_owner_stamp(r);if(!r237_owner_current(r,time_root))return rfail(r,0,"animation references Task has no current time-root");}

@@ -1,0 +1,161 @@
+{
+  "consumer": "src/game/gsc_host/g_cod1_entity_host.c",
+  "instrumented_pairs": [
+    [
+      333445,
+      101782
+    ],
+    [
+      260807,
+      103046
+    ],
+    [
+      249921,
+      124989
+    ],
+    [
+      257820,
+      120109
+    ],
+    [
+      274565,
+      103658
+    ],
+    [
+      264974,
+      111088
+    ],
+    [
+      264866,
+      109209
+    ],
+    [
+      286855,
+      128151
+    ]
+  ],
+  "kernel": "pairs=682 passes=286 denials=396 batches=12 hz=10000000",
+  "mode": "private",
+  "src_tree": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "steps": {
+    "kernel": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1350,
+            "sha256": "81f378040bc3c527813db92b7de3bdfca998f8aee275e94a8ec245f618f0e6d4"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "kernel.exe": {
+            "bytes": 189952,
+            "sha256": "e136c4b59d6c44f2c37ca62a6a62494db26618050f0195b67ba09f5cc869f963"
+          },
+          "kernel.log": {
+            "bytes": 83,
+            "sha256": "b32f8beff5a6d2ea4bf9332dfdb116d97ac41215139d7c19973d2690e19abb74"
+          },
+          "kernel.obj": {
+            "bytes": 305771,
+            "sha256": "eb60eea77c6e7a9f91e634fd8a786316f328fc6e43b55808b1b71958e16dd978"
+          },
+          "kernel.rsp": {
+            "bytes": 2438,
+            "sha256": "101d17df16952688238506b98286d01c815dd61caf57ef44c71f6a7e336c64fa"
+          }
+        }
+      },
+      "warnings": []
+    },
+    "kernel-run": {
+      "exit_code": 0,
+      "inputs": {
+        "exe": {
+          "bytes": 189952,
+          "sha256": "e136c4b59d6c44f2c37ca62a6a62494db26618050f0195b67ba09f5cc869f963"
+        },
+        "mode": "private"
+      },
+      "output": {
+        "bytes": 177,
+        "sha256": "8bb66fb6e0ef8bd9767600e4c94d206bbaa4955999772eba66d03455f50f15bf"
+      }
+    },
+    "owner": {
+      "receipt": {
+        "exit_code": 0,
+        "inputs": {
+          "argv": {
+            "bytes": 1359,
+            "sha256": "5044a3843965adb0702661fdf0458b1aac57b699697af747728320dca0a83675"
+          },
+          "data": {
+            "fixtures": {
+              "bytes": 718,
+              "sha256": "99baf673db4e4beec504741e6e9fde9244bf41ad2d1b3927f3d490bfff65ac25"
+            },
+            "stage": {
+              "bytes": 62703,
+              "sha256": "66a1a682a7871061130fec7797f5f849644f729c6d8b2c9f04aab36e937a57e1"
+            }
+          },
+          "tool": "cl.exe",
+          "toolchain": {
+            "bytes": 1228,
+            "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+          }
+        },
+        "outputs": {
+          "owner.exe": {
+            "bytes": 174592,
+            "sha256": "d59f5378b199f0b973e45341b6a01ab9ef991136584fbb921d0ee81b59727c66"
+          },
+          "owner.log": {
+            "bytes": 82,
+            "sha256": "8c5180fa72d83efe284fa641927a1bca998d57369a51b3156727d6856c5f1dc2"
+          },
+          "owner.obj": {
+            "bytes": 209837,
+            "sha256": "1487f85b74dae0a90996d0d0660687cf5b89444be0ab03c6403a5d06b1dc27f7"
+          },
+          "owner.rsp": {
+            "bytes": 2452,
+            "sha256": "95a94811124647f063b05034f6687672444e2a6f0d07a017347ee25b768f970e"
+          }
+        }
+      },
+      "warnings": []
+    },
+    "owner-run": {
+      "exit_code": 0,
+      "inputs": {
+        "exe": {
+          "bytes": 174592,
+          "sha256": "d59f5378b199f0b973e45341b6a01ab9ef991136584fbb921d0ee81b59727c66"
+        },
+        "mode": "private"
+      },
+      "output": {
+        "bytes": 72,
+        "sha256": "c50669a8d3a46632490ef422acf10d1d01a1c718506f67a2d78b0dbf5d6e7fa8"
+      }
+    }
+  },
+  "transaction": "cases=532 commits=24 refusals=484 synthetic_epoch_only=24 block=266008"
+}

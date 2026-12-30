@@ -1,0 +1,276 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "row": [
+    537450984,
+    204,
+    0,
+    0,
+    0
+  ],
+  "table_call": "2001e38f",
+  "entry": "2004e6e8",
+  "stop": "2004e743",
+  "cases": [
+    {
+      "name": "base9",
+      "initial": 1,
+      "allow": 0,
+      "first": 0,
+      "after": [
+        9
+      ],
+      "live": 0,
+      "health": 1,
+      "events": [],
+      "flow": [],
+      "flag": 1,
+      "end": [
+        1,
+        77,
+        2,
+        9,
+        0
+      ]
+    },
+    {
+      "name": "middle11",
+      "initial": 1,
+      "allow": 0,
+      "first": 99,
+      "after": [
+        2,
+        11,
+        7
+      ],
+      "live": 0,
+      "health": 1,
+      "events": [],
+      "flow": [],
+      "flag": 1,
+      "end": [
+        1,
+        99,
+        2,
+        7,
+        0
+      ]
+    },
+    {
+      "name": "changed9",
+      "initial": 1,
+      "allow": 0,
+      "first": 99,
+      "after": [
+        2,
+        9
+      ],
+      "live": 1,
+      "health": 1,
+      "events": [],
+      "flow": [],
+      "flag": 1,
+      "end": [
+        1,
+        99,
+        2,
+        9,
+        0
+      ]
+    },
+    {
+      "name": "changed11",
+      "initial": 1,
+      "allow": 0,
+      "first": 99,
+      "after": [
+        11
+      ],
+      "live": 1,
+      "health": 17,
+      "events": [],
+      "flow": [],
+      "flag": 1,
+      "end": [
+        17,
+        99,
+        2,
+        11,
+        0
+      ]
+    },
+    {
+      "name": "released9",
+      "initial": 1,
+      "allow": 0,
+      "first": 99,
+      "after": [
+        2
+      ],
+      "live": 0,
+      "health": 1,
+      "events": [
+        [
+          "damage",
+          [
+            [
+              "entity",
+              2046
+            ],
+            [
+              "amount",
+              8
+            ]
+          ],
+          -7
+        ],
+        [
+          "death",
+          [
+            [
+              "entity",
+              2046
+            ]
+          ],
+          -7
+        ]
+      ],
+      "flow": [
+        "deferred_apply",
+        "adjust",
+        "subtract",
+        "damage",
+        "death",
+        "deferred_handler",
+        "request_set"
+      ],
+      "flag": 1,
+      "end": [
+        -7,
+        8,
+        2,
+        6,
+        1
+      ]
+    },
+    {
+      "name": "released11",
+      "initial": 1,
+      "allow": 0,
+      "first": 0,
+      "after": [
+        2
+      ],
+      "live": 0,
+      "health": 25,
+      "events": [
+        [
+          "damage",
+          [
+            [
+              "entity",
+              2046
+            ],
+            [
+              "amount",
+              104
+            ]
+          ],
+          -79
+        ],
+        [
+          "death",
+          [
+            [
+              "entity",
+              2046
+            ]
+          ],
+          -79
+        ]
+      ],
+      "flow": [
+        "deferred_apply",
+        "adjust",
+        "subtract",
+        "damage",
+        "death",
+        "deferred_handler",
+        "request_set"
+      ],
+      "flag": 1,
+      "end": [
+        -79,
+        104,
+        2,
+        6,
+        1
+      ]
+    },
+    {
+      "name": "allow_after",
+      "initial": 1,
+      "allow": 0,
+      "first": 0,
+      "after": [
+        2
+      ],
+      "live": -1,
+      "health": 100,
+      "events": [
+        [
+          "damage",
+          [
+            [
+              "entity",
+              2046
+            ],
+            [
+              "amount",
+              404
+            ]
+          ],
+          -304
+        ],
+        [
+          "death",
+          [
+            [
+              "entity",
+              2046
+            ]
+          ],
+          -304
+        ]
+      ],
+      "flow": [
+        "deferred_apply",
+        "adjust",
+        "subtract",
+        "damage",
+        "death",
+        "deferred_handler",
+        "request_set"
+      ],
+      "flag": 1,
+      "end": [
+        -304,
+        404,
+        2,
+        6,
+        1
+      ]
+    },
+    {
+      "name": "allow_negative",
+      "initial": 0,
+      "allow": -1,
+      "take": 1200
+    },
+    {
+      "name": "allow_nonbool",
+      "initial": 0,
+      "allow": 2,
+      "take": 1200
+    }
+  ]
+}

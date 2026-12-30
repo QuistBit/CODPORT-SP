@@ -1,6 +1,6 @@
-/* R116 selected ordinary-string getter domain and shared localized builder.
- * No generic native import. Raw 0x1000 describes original registration only;
- * the game host owns target flags/name policy. Undefined is port result policy. */
+/* R116 typed cvar publication. The selected campaign VM also supplies
+ * the ordinary value getter through R165. The name domain, the localized
+ * builder and GAME authority over flags and accepted names are unchanged. */
 static int cvar_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscCvarHost *host,char *error,size_t size) {
     int n,kind;
     for(n=range->code_start;n<range->code_end;n++) {
@@ -34,6 +34,27 @@ static int cvar_runtime_preflight(const GscProgram *g,const GscPreflightRange *r
     }
     return 1;
 }
+/* Only the value getter can widen here. Its caller has already checked
+ * the ordinary name and GetType(1). Read a private copy of argument 1
+ * through CastString, never a later operand or a localized segment.
+ * Drop the argument frame before either publication can enter the host. */
+static int cvar_numeric_value(GscRuntime *r,const Value *args,int line,GscCvarEvent *event) {
+    StringArguments scope;
+    const char *text;
+    int ok;
+    if(!r->program||!r->program->r232_source_float_selected||!r->scalar_switch_enabled||
+       (args[1].kind!=V_NUMBER&&!(args[1].kind==V_VECTOR&&r->vector_arithmetic_enabled)))
+        return rfail(r,line,"setcvar GetString argument 1 requires selected ordinary string domain");
+    if(!string_arguments_begin(r,args,2,line,&scope))return 0;
+    ok=string_arguments_get(r,&scope,1,line,&text);
+    if(ok) {
+        size_t length=strlen(text);
+        if(length>=sizeof(event->value))ok=rfail(r,line,"setcvar oversized value");
+        else memcpy(event->value,text,length+1);
+    }
+    string_arguments_end(&scope);
+    return ok;
+}
 static int cvar_call(GscRuntime *r,int kind,const Value *args,int argc,int line,Value *out) {
     GscCvarEvent event,copy;char error[256];const char *end;size_t length;int accepted,context,logical_ms;
     if(!r->cvars_enabled||!r->names_enabled||r->error[0]||!out||
@@ -50,13 +71,12 @@ static int cvar_call(GscRuntime *r,int kind,const Value *args,int argc,int line,
     if(argc<2)return rfail(r,line,"setcvar missing GetType argument 1");
     if(args[1].kind==V_LOCALIZED_STRING) {
         if(!hud_text_compose(r,args+1,argc-1,line,event.value))return 0;
-    } else {
-        if(args[1].kind!=V_STRING)return rfail(r,line,"setcvar GetString argument 1 requires selected ordinary string domain");
+    } else if(args[1].kind==V_STRING) {
         end=memchr(args[1].str,0,sizeof(args[1].str));
         if(!end)return rfail(r,line,"setcvar unterminated value");
         length=(size_t)(end-args[1].str);
         memcpy(event.value,args[1].str,length+1);
-    }
+    } else if(!cvar_numeric_value(r,args,line,&event))return 0;
     event.length=strlen(event.value);event.native_flags=GSC_CVAR_NATIVE_FLAGS;
     if(!r->cvars.publish)return rfail(r,line,"cvar publish host capability is unavailable");
     if(!r->next_cvar_operation)return rfail(r,line,"cvar operation token exhausted");

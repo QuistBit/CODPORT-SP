@@ -17,13 +17,26 @@ static int DeleteTransactionOwnerCurrent(uint64_t epoch,const cod1ActorDeleteOwn
         !memcmp(owner,&cod1DeleteOwnerHooks,sizeof(*owner));
 }
 static struct {
-    int active,checking,isActor,hostTime,runtimeActor,stage;GscEntityRef entity;cod1ActorLease_t lease;
+    int active,checking,isActor,hostTime,runtimeActor,stage,trigger;GscEntityRef entity;cod1ActorLease_t lease;
     gentity_t runtimeBody;cod1ActorRecord_t runtimeOwner;
     const GscDeleteTransactionRequest *input;const GscDeleteTransactionServices *services;
     GscDeleteTransactionRequest request;GscDeleteTransactionServices api;
     cod1ActorDeleteOwnerHooks_t owner;
 } cod1DeleteFreeFence;
 static int DeleteTransactionTopology(const GscEntityRef *,const cod1ActorLease_t *);
+/* Admission and the death callback require a linked trigger. The server
+ * unlinks it before both component release guards. Only that one field may
+ * change. Recheck the live allocation, actor ownership and incoming tags,
+ * and the original trigger contract including its model and callbacks. */
+static int DeleteTransactionOrdinaryCurrent(const GscEntityRef *entity) {
+    gentity_t expected;
+    if(!cod1DeleteFreeFence.trigger)return EntityDeleteEligible(entity);
+    if(!EntityDeleteTopology(entity))return 0;
+    memcpy(&expected,&cod1DeleteFreeFence.runtimeBody,sizeof(expected));
+    expected.r.linked=qfalse;
+    return !memcmp(&expected,&g_entities[entity->slot],sizeof(expected))&&
+        EntityTriggerOriginEligible(&cod1DeleteFreeFence.runtimeBody);
+}
 static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
     gentity_t before;cod1ActorRecord_t actor,expected;int live,result;
     if(!cod1DeleteFreeFence.active||!ActorRefEqual(entity,&cod1DeleteFreeFence.entity))return 1;
@@ -44,7 +57,7 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
                memcmp(&expected,&cod1Actors[cod1DeleteFreeFence.lease.actorIndex],sizeof(expected)))return 0;
         }
         actor=cod1Actors[cod1DeleteFreeFence.lease.actorIndex];
-    } else if(!EntityDeleteEligible(entity))return 0;
+    } else if(!DeleteTransactionOrdinaryCurrent(entity))return 0;
     before=g_entities[entity->slot];cod1DeleteFreeFence.checking=1;
     /* Recheck the Session/map transaction after each engine callback, while
      * the original component still exists. Expected death-canceled tasks do
@@ -63,7 +76,7 @@ static int DeleteTransactionFreeGuard(const GscEntityRef *entity) {
         if(result&&cod1DeleteFreeFence.runtimeActor)cod1DeleteFreeFence.stage++;
         return result;
     }
-    return EntityDeleteEligible(entity);
+    return DeleteTransactionOrdinaryCurrent(entity);
 }
 /* Pure range check shared by all host storage fences; no host callbacks or
  * global storage recursion. These transaction witnesses must remain immutable. */
@@ -204,6 +217,10 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         cod1DeleteFreeFence.runtimeActor=1;cod1DeleteFreeFence.stage=0;
         cod1DeleteFreeFence.runtimeBody=g_entities[request.entity.slot];cod1DeleteFreeFence.runtimeBody.r.linked=qfalse;
         cod1DeleteFreeFence.runtimeOwner=cod1Actors[actor.actorIndex];
+    }
+    if(!isActor&&EntityTriggerOriginEligible(&before)){
+        cod1DeleteFreeFence.trigger=1;
+        memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
     }
     G_FreeEntity(&g_entities[request.entity.slot]);
     memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));

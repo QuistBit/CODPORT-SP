@@ -1,0 +1,590 @@
+{
+  "original_engine_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "constants": {
+    "bounds_margin": 0.0010000000474974513,
+    "plane_bias": 0.125,
+    "edge_lower": -0.0010000000474974513,
+    "edge_upper": 1.0010000467300415
+  },
+  "cases": {
+    "front": {
+      "fraction": 0.2874999940395355,
+      "bone": 0,
+      "contents": 1,
+      "surface": 10,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "back": {
+      "fraction": 1.0,
+      "bone": -1,
+      "contents": 0,
+      "surface": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "barycentric_sum_outside": {
+      "fraction": 1.0,
+      "bone": -1,
+      "contents": 0,
+      "surface": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "barycentric_inside_margin": {
+      "fraction": 0.2874999940395355,
+      "bone": 0,
+      "contents": 1,
+      "surface": 10,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "barycentric_outside_margin": {
+      "fraction": 1.0,
+      "bone": -1,
+      "contents": 0,
+      "surface": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "retains_world_limit": {
+      "fraction": 0.10000000149011612,
+      "bone": -1,
+      "contents": 0,
+      "surface": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "nearest_in_group": {
+      "fraction": 0.2874999940395355,
+      "bone": 0,
+      "contents": 1,
+      "surface": 10,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        144
+      ]
+    },
+    "nearest_across_groups": {
+      "fraction": 0.2874999940395355,
+      "bone": 1,
+      "contents": 1,
+      "surface": 12,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        88,
+        48,
+        48
+      ]
+    },
+    "first_on_equal_fraction": {
+      "fraction": 0.2874999940395355,
+      "bone": 0,
+      "contents": 1,
+      "surface": 11,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        88,
+        48,
+        48
+      ]
+    },
+    "masked_group": {
+      "fraction": 0.6875,
+      "bone": 0,
+      "contents": 1,
+      "surface": 10,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        88,
+        48,
+        48
+      ]
+    },
+    "posed_group": {
+      "fraction": 0.2874999940395355,
+      "bone": 1,
+      "contents": 1,
+      "surface": 10,
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "zero_geometry": {
+      "fraction": 1.0,
+      "bone": -1,
+      "contents": 0,
+      "surface": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 0,
+      "allocations": []
+    },
+    "near_plane_bias": {
+      "fraction": -0.01640513725578785,
+      "bone": 0,
+      "contents": 1,
+      "surface": 10,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "surface_dobj_mapping": {
+      "fraction": 0.2874999940395355,
+      "part": 201,
+      "surface": 44,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "surface_dobj_keeps_negative": {
+      "fraction": -0.01640513725578785,
+      "part": 201,
+      "surface": 10,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "surface_server_keeps_negative": {
+      "fraction": -0.01640513725578785,
+      "entity": 19,
+      "part": 201,
+      "surface": 10,
+      "endpos": [
+        2.875,
+        0.20000000298023224,
+        0.20000000298023224
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "surface_full_server_keeps_negative": {
+      "fraction": -0.01640513725578785,
+      "entity": 19,
+      "part": 201,
+      "surface": 10,
+      "endpos": [
+        2.875,
+        0.20000000298023224,
+        0.20000000298023224
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "start_on_plane": {
+      "fraction": 1.0,
+      "bone": -1,
+      "contents": 0,
+      "surface": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    },
+    "end_on_plane": {
+      "fraction": 1.0,
+      "bone": -1,
+      "contents": 0,
+      "surface": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh_calls": 1,
+      "aggregate_contents": 1,
+      "allocations": [
+        44,
+        48
+      ]
+    }
+  },
+  "resources": {
+    "xmodel/ammo_panzerfaust_box1": {
+      "sha256": "43d646a351289e0c3fa75c3b6fffbdce836cc2ba9387e49c973194dfb01de54c",
+      "groups": 2,
+      "primitives": 28,
+      "aggregate_contents": 1,
+      "pose": "identity per bone",
+      "cases": [
+        {
+          "primitive": 0,
+          "bone": 0,
+          "fraction": 0.46875,
+          "surface": 22020096,
+          "contents": 1
+        },
+        {
+          "primitive": 5,
+          "bone": 0,
+          "fraction": 0.4687500298023224,
+          "surface": 22020096,
+          "contents": 1
+        },
+        {
+          "primitive": 10,
+          "bone": 0,
+          "fraction": 0.46875,
+          "surface": 22020096,
+          "contents": 1
+        },
+        {
+          "primitive": 16,
+          "bone": 0,
+          "fraction": 0.4687500596046448,
+          "surface": 22020096,
+          "contents": 1
+        },
+        {
+          "primitive": 21,
+          "bone": 0,
+          "fraction": 0.1596582680940628,
+          "surface": 22020096,
+          "contents": 1
+        },
+        {
+          "primitive": 27,
+          "bone": 0,
+          "fraction": 0.15965868532657623,
+          "surface": 22020096,
+          "contents": 1
+        }
+      ]
+    },
+    "xmodel/artillery_flakvierling": {
+      "sha256": "c22ff77930e9fdf36e3a0ba9bfa104b9187e7516c00827c14316cc1d267b3072",
+      "groups": 40,
+      "primitives": 2080,
+      "aggregate_contents": 1,
+      "pose": "identity per bone",
+      "cases": [
+        {
+          "primitive": 0,
+          "bone": 20,
+          "fraction": 0.4687499403953552,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 415,
+          "bone": 24,
+          "fraction": 0.46874991059303284,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 831,
+          "bone": 13,
+          "fraction": 0.05325903370976448,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 1247,
+          "bone": 4,
+          "fraction": 0.46874991059303284,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 1663,
+          "bone": 30,
+          "fraction": 0.4687499403953552,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 2079,
+          "bone": 24,
+          "fraction": 0.4687500596046448,
+          "surface": 13631488,
+          "contents": 1
+        }
+      ]
+    },
+    "xmodel/barrel_benzin": {
+      "sha256": "668e8648993f03be3c3fceb5153226a7b240b2fd67e490335ce2e1143699a010",
+      "groups": 1,
+      "primitives": 28,
+      "aggregate_contents": 1,
+      "pose": "identity per bone",
+      "cases": [
+        {
+          "primitive": 0,
+          "bone": 0,
+          "fraction": 0.4687499403953552,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 5,
+          "bone": 0,
+          "fraction": 0.4687499403953552,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 10,
+          "bone": 0,
+          "fraction": 0.46875008940696716,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 16,
+          "bone": 0,
+          "fraction": 0.46875,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 21,
+          "bone": 0,
+          "fraction": 0.46875,
+          "surface": 13631488,
+          "contents": 1
+        },
+        {
+          "primitive": 27,
+          "bone": 0,
+          "fraction": 0.46875,
+          "surface": 13631488,
+          "contents": 1
+        }
+      ]
+    },
+    "xmodel/bed_bunk": {
+      "sha256": "aaa10078b42104c117fa73c409ad612ba8d52c5d44526f16d413811db2d8862e",
+      "groups": 1,
+      "primitives": 320,
+      "aggregate_contents": 1,
+      "pose": "identity per bone",
+      "cases": [
+        {
+          "primitive": 0,
+          "bone": 0,
+          "fraction": 0.46874961256980896,
+          "surface": 4194304,
+          "contents": 1
+        },
+        {
+          "primitive": 63,
+          "bone": 0,
+          "fraction": 0.4687495529651642,
+          "surface": 4194304,
+          "contents": 1
+        },
+        {
+          "primitive": 127,
+          "bone": 0,
+          "fraction": 0.46875,
+          "surface": 4194304,
+          "contents": 1
+        },
+        {
+          "primitive": 191,
+          "bone": 0,
+          "fraction": 0.4687500298023224,
+          "surface": 4194304,
+          "contents": 1
+        },
+        {
+          "primitive": 255,
+          "bone": 0,
+          "fraction": 0.46874988079071045,
+          "surface": 4194304,
+          "contents": 1
+        },
+        {
+          "primitive": 319,
+          "bone": 0,
+          "fraction": 0.4687499403953552,
+          "surface": 4194304,
+          "contents": 1
+        }
+      ]
+    },
+    "xmodel/crossfence": {
+      "sha256": "580a89fbd74f22102369a8fa0d2540bf201b3ca53893676c2ac6a42811145949",
+      "groups": 2,
+      "primitives": 84,
+      "aggregate_contents": 1,
+      "pose": "identity per bone",
+      "cases": [
+        {
+          "primitive": 0,
+          "bone": 0,
+          "fraction": 0.4687502384185791,
+          "surface": 0,
+          "contents": 1
+        },
+        {
+          "primitive": 16,
+          "bone": 0,
+          "fraction": 0.46875011920928955,
+          "surface": 0,
+          "contents": 1
+        },
+        {
+          "primitive": 33,
+          "bone": -1,
+          "fraction": 1.0,
+          "surface": 0,
+          "contents": 0
+        },
+        {
+          "primitive": 49,
+          "bone": -1,
+          "fraction": 1.0,
+          "surface": 0,
+          "contents": 0
+        },
+        {
+          "primitive": 66,
+          "bone": -1,
+          "fraction": 1.0,
+          "surface": 0,
+          "contents": 0
+        },
+        {
+          "primitive": 83,
+          "bone": -1,
+          "fraction": 1.0,
+          "surface": 0,
+          "contents": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "parent": "a5bdf31c12311f766cdfad8323a6f8074524eb37",
+  "base_candidate_tree": "cf3c776553e4a9805623a943fbd03bad5f28bc3a",
+  "base_candidate_src_tree": "b4043434f658abdfe6c55b4f240eb30d563cf656",
+  "before": [
+    {
+      "path": "src/game/bg_cod1_shock_resource.h",
+      "sha256": null
+    },
+    {
+      "path": "src/client/cod1_shock_parse.h",
+      "sha256": null
+    },
+    {
+      "path": "src/client/cl_cod1_shock_resource.inc",
+      "sha256": null
+    },
+    {
+      "path": "src/cgame/cg_cod1_shock_resource.inc",
+      "sha256": null
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "sha256": "2ce8abfaa2b6eb7b373931a824384e70bf84593c2c2d03a69df3ff1f24bb2fb1"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "sha256": "b268aad608507d7db0f6c168b325c4b1c5158c5289370a77cf039df8bfafd453"
+    },
+    {
+      "path": "src/cgame/cg_syscalls.c",
+      "sha256": "2872a9d8128db7b965cb955f22cd896198c76aeeb6be26f39c43a66200a21239"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "c7082f7876e2d26818877055f87ac4cd629097a28fe2f37f0d532100e2047904"
+    },
+    {
+      "path": "src/cgame/cg_view.c",
+      "sha256": "67490e3a889f74f61fec4ee0b04cdeb18c38d03dfc8933213a17827fae7272bd"
+    },
+    {
+      "path": "src/cgame/cg_servercmds.c",
+      "sha256": "75cd4a804d39d3f81d4eb9879e653ef3111dcd6682205f8c8d2f6f20a2240521"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_shellshock_host.inc",
+      "sha256": "aec1079286816970a37062550a941d553c4697d43ae82be838312fc6068173f8"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Typed current registered .shock sound-resource acquisition/constructor and actual CG lazy registration cache. No dynamic nonunit submission/player authority or view/mouse implementation. Full tagged player source/lifecycle remains next. OFF review patch.",
+  "candidate_tree": "8ab7d80eead88e1a352578b6d766781135eb9fac",
+  "candidate_src_tree": "490e70e7589518b643185b49e44fc74fb280daff",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "incremental_files": [
+    {
+      "path": "src/game/bg_cod1_shock_resource.h",
+      "proposal_sha256": "f39cd540a717fc50395e4e182214c2d28b9eabbeba2d85b37ebcb5477e73027f",
+      "proposal_git_blob_sha256": "f39cd540a717fc50395e4e182214c2d28b9eabbeba2d85b37ebcb5477e73027f",
+      "normalized_sha256": "f39cd540a717fc50395e4e182214c2d28b9eabbeba2d85b37ebcb5477e73027f"
+    },
+    {
+      "path": "src/client/cod1_shock_parse.h",
+      "proposal_sha256": "23376e0273e9a52343bb0566fb38dd49d9a07b966639c6a2d896aa2db87ce665",
+      "proposal_git_blob_sha256": "23376e0273e9a52343bb0566fb38dd49d9a07b966639c6a2d896aa2db87ce665",
+      "normalized_sha256": "23376e0273e9a52343bb0566fb38dd49d9a07b966639c6a2d896aa2db87ce665"
+    },
+    {
+      "path": "src/client/cl_cod1_shock_resource.inc",
+      "proposal_sha256": "7ed84c4d8ca07b6ccfad24ccdc558f462899c0a862296ebdc92ea4efc559d69b",
+      "proposal_git_blob_sha256": "7ed84c4d8ca07b6ccfad24ccdc558f462899c0a862296ebdc92ea4efc559d69b",
+      "normalized_sha256": "7ed84c4d8ca07b6ccfad24ccdc558f462899c0a862296ebdc92ea4efc559d69b"
+    },
+    {
+      "path": "src/cgame/cg_cod1_shock_resource.inc",
+      "proposal_sha256": "0cf0ae2492b20fe77e47429e1be8779de42c057b1a782791647d6e091bd46748",
+      "proposal_git_blob_sha256": "0cf0ae2492b20fe77e47429e1be8779de42c057b1a782791647d6e091bd46748",
+      "normalized_sha256": "0cf0ae2492b20fe77e47429e1be8779de42c057b1a782791647d6e091bd46748"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "proposal_sha256": "8e85088d343104433370972f9f868a1546f7a357673bda9428d0336ee2571ff1",
+      "proposal_git_blob_sha256": "66e343fb1f5ef78f88dc68109faf70d3e30d2c302774d08a6331feecdf4039aa",
+      "normalized_sha256": "66e343fb1f5ef78f88dc68109faf70d3e30d2c302774d08a6331feecdf4039aa"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "proposal_sha256": "9b57df50768477f158afc5bda8c1e07b7dcd6800a7fc319980077a630864bd99",
+      "proposal_git_blob_sha256": "04a6e8295d0b5471f2f08752cf8f519a5b76b96a6788ccf847df7d126cb03adb",
+      "normalized_sha256": "04a6e8295d0b5471f2f08752cf8f519a5b76b96a6788ccf847df7d126cb03adb"
+    },
+    {
+      "path": "src/cgame/cg_syscalls.c",
+      "proposal_sha256": "0543c2368f6e339722c801bfea85e6644850cd5de985974aec4a2c993cf58c33",
+      "proposal_git_blob_sha256": "891d64ef92fb25320b1c98861df70e270e1f9a88ee1e2ac9d25302bb4e59aa14",
+      "normalized_sha256": "891d64ef92fb25320b1c98861df70e270e1f9a88ee1e2ac9d25302bb4e59aa14"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "proposal_sha256": "66c6ae9ecc15e8316996ae364a84e1ada9200764908a8deb6695fb5127b3be52",
+      "proposal_git_blob_sha256": "ba939211a44ac776f26189930228d0f4ee81e381f88a99fb0d4810e668f7a795",
+      "normalized_sha256": "ba939211a44ac776f26189930228d0f4ee81e381f88a99fb0d4810e668f7a795"
+    },
+    {
+      "path": "src/cgame/cg_view.c",
+      "proposal_sha256": "828eaed4cb622c371fb03cf584b8af2edec2261369861bd684e3c848b64e4142",
+      "proposal_git_blob_sha256": "34b9b05e6c5622cbfbfbfe1ae12260cb2013a94d0e82947391cef30eef617f63",
+      "normalized_sha256": "34b9b05e6c5622cbfbfbfe1ae12260cb2013a94d0e82947391cef30eef617f63"
+    },
+    {
+      "path": "src/cgame/cg_servercmds.c",
+      "proposal_sha256": "531f51815effb859fcc7628e6723e2861c19208adf6d2b5d99105210a674b99a",
+      "proposal_git_blob_sha256": "5a50fe5127219dca562111841d89bed31da09de11f5bde5ba08abce59798b512",
+      "normalized_sha256": "5a50fe5127219dca562111841d89bed31da09de11f5bde5ba08abce59798b512"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_shellshock_host.inc",
+      "proposal_sha256": "5588a32c819bee248bd9101bc6f97bc0212cb78cf18bd28ed5abb66fc30be7dc",
+      "proposal_git_blob_sha256": "d70dcb1d2a31438a0e8b455ab24f680e99f98ac393d75021f22e7104b43c20e0",
+      "normalized_sha256": "d70dcb1d2a31438a0e8b455ab24f680e99f98ac393d75021f22e7104b43c20e0"
+    }
+  ],
+  "patch_sha256": "c7bf5d3257f105ed592690ed639a6bbd9e66f92c8e3a3e27fa68a30fb7e95368",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

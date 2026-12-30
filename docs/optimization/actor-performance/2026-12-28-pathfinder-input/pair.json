@@ -1,0 +1,85 @@
+{
+  "schema": "actor-campaign-input-v1",
+  "branch": "experimental/actor-runtime-architecture",
+  "source": "479079dbeb6c4ba76bec9fa2f4407bb616284e8a",
+  "profile": {
+    "bytes": 42253,
+    "sha256": "2b265f1352b91469ae38117837bea925414f6f0d9b5b04cffe7bbd057006a176"
+  },
+  "observer": {
+    "cg_draw.c": [
+      "368151be8c044024d8706e70c875aab5b793f0d233bfb4471c7c2397b9a9b295",
+      "0874512713716099e8861ad3601febc25c324c06f4946ccbffadbef40873afb6"
+    ],
+    "cg_view.c": [
+      "dfcf3fdc80209f866aa3e74070008bb34542782f1a5dd4d65bdbdce25e3f36d7",
+      "cfa33106e5b8e56fbab14002932bf0fce87854ce51ff75b8d3d79819c9c4443b"
+    ],
+    "route": {
+      "bytes": 7830,
+      "sha256": "81dc6ac1006a9d7efe0921f797c239450bdd0872d7f6313e03e74c48229bcb6f"
+    }
+  },
+  "enabled": {
+    "sha256": "626dbdc161f13ab3a1a754a0da19cf3834ed3dbd7b3e23e623c5d05c095ce133",
+    "step": 25,
+    "version": 1
+  },
+  "inputs": {
+    "count": 143,
+    "differences": []
+  },
+  "modules": {
+    "cgamex86.dll": {
+      "bytes": 1381376,
+      "sha256": "fe38510fd8d41c814fe5f98e6ac2ace719797cc2b1d9e4be33523fa6a23d2be4"
+    },
+    "libgallium_wgl.dll": {
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+    },
+    "opengl32.dll": {
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+    },
+    "qagamex86.dll": {
+      "bytes": 5793280,
+      "sha256": "c9fc5a8243b155804b2a68d7a9852e113949f3d91b8210fa2ab607c2257dbe93"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    },
+    "WolfSP.exe": {
+      "bytes": 2274304,
+      "sha256": "3a3d947e7fa22a3e6799d58573ff33af101185d62cc8751943ae10f31af0b371"
+    }
+  },
+  "equal_inputs": {
+    "map": "pathfinder",
+    "seed": 2003,
+    "streams": {
+      "client": {
+        "rows": 10229,
+        "first": 0,
+        "last": 256450,
+        "sha256": "b346179b4a096013fb28e232c8b2fb95cd11687d7a72152eaf31ae3928226f56"
+      },
+      "server": {
+        "rows": 20457,
+        "first": 750,
+        "last": 256450,
+        "sha256": "c451801b965496c78de6884c0d355d3d4e1c159dce890170689b5dc76bd3dae9"
+      }
+    }
+  },
+  "clock_step_ms": 25,
+  "activate_ms": 133450,
+  "profile_window_ms": [
+    135450,
+    256450
+  ],
+  "status": "MATCHED_INPUT",
+  "elapsed_comparison": null,
+  "reason": "simultaneous work on the host and distinct recording and replay hooks"
+}

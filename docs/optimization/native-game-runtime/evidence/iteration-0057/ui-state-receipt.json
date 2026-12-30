@@ -1,0 +1,161 @@
+{
+  "source_head": "ae049ddaeda25079b37085de655cd2eaf5af64fd",
+  "src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "owner": {
+    "pid": 15856,
+    "creation_filetime": 134408689921270699,
+    "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-port-input-state-002\\runtime\\WolfSP.exe"
+  },
+  "read_only": true,
+  "process_writes": false,
+  "strings_or_payloads_exported": false,
+  "symbols_sha256": "57b79f8649df304f9c638d83a92ad9057615d39248e12594e9b953205ad3f147",
+  "layout_sha256": "26ea65d8b589242177bfe7d8e0f0d6318c1a27e3e5bb1ffa8ce0cbcecf71748f",
+  "loaded_modules": {
+    "wolf": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-port-input-state-002\\runtime\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "385d5d348a9c6f8f0016e124f9959a35cd4450bea67568ed52a02777c8964abd",
+      "base": 4194304,
+      "image_bytes": 25731072
+    },
+    "ui": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-port-input-state-002\\runtime\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+      "base": 1073741824,
+      "image_bytes": 4124672
+    }
+  },
+  "completed": true,
+  "wall_seconds": 60.06416949990671,
+  "raw_scalar_metadata": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-ui-state-live-002.json",
+    "bytes": 320697,
+    "sha256": "fafec2d0661b38293f57770ce3d809b1eb6cabd3c96269d6994a83618bdafb18"
+  },
+  "sample_count": 418,
+  "cursor_sample_counts": {
+    "0,0": 364,
+    "305,0": 54
+  },
+  "cursor_transitions": [
+    {
+      "t_seconds": 0.18235939997248352,
+      "catchers": 2,
+      "client_state": 1,
+      "menu_count": 37,
+      "cursor": [
+        0,
+        0
+      ],
+      "dc_matches_uiInfo": true,
+      "ui_time": 11770,
+      "open_menu_count": 0,
+      "waiting_for_key": 0,
+      "editing_field": 0,
+      "visible_menus": [
+        {
+          "index": 0,
+          "flags": 6,
+          "focused": true,
+          "rect": [
+            0.0,
+            0.0,
+            640.0,
+            480.0
+          ],
+          "item_count": 19,
+          "cursor_item": -1,
+          "items": []
+        }
+      ],
+      "bracket_equal": true,
+      "atomic_snapshot_claim": false,
+      "configured_action_is_execution": false
+    },
+    {
+      "t_seconds": 51.286729399929754,
+      "catchers": 2,
+      "client_state": 1,
+      "menu_count": 37,
+      "cursor": [
+        305,
+        0
+      ],
+      "dc_matches_uiInfo": true,
+      "ui_time": 62876,
+      "open_menu_count": 0,
+      "waiting_for_key": 0,
+      "editing_field": 0,
+      "visible_menus": [
+        {
+          "index": 0,
+          "flags": 6,
+          "focused": true,
+          "rect": [
+            0.0,
+            0.0,
+            640.0,
+            480.0
+          ],
+          "item_count": 19,
+          "cursor_item": -1,
+          "items": []
+        }
+      ],
+      "bracket_equal": true,
+      "atomic_snapshot_claim": false,
+      "configured_action_is_execution": false
+    }
+  ],
+  "last": {
+    "t_seconds": 59.902097899932414,
+    "catchers": 2,
+    "client_state": 1,
+    "menu_count": 37,
+    "cursor": [
+      305,
+      0
+    ],
+    "dc_matches_uiInfo": true,
+    "ui_time": 71500,
+    "open_menu_count": 0,
+    "waiting_for_key": 0,
+    "editing_field": 0,
+    "visible_menus": [
+      {
+        "index": 0,
+        "flags": 6,
+        "focused": true,
+        "rect": [
+          0.0,
+          0.0,
+          640.0,
+          480.0
+        ],
+        "item_count": 19,
+        "cursor_item": -1,
+        "items": []
+      }
+    ],
+    "bracket_equal": true,
+    "atomic_snapshot_claim": false,
+    "configured_action_is_execution": false
+  },
+  "non_atomic": true,
+  "configured_action_is_execution": false,
+  "controlled_actions": [
+    {
+      "action": "Sky NewGame click430,252",
+      "result": "No transition; post-action UI cursor still0,0",
+      "queue_delivery": "UNVERIFIED"
+    },
+    {
+      "action": "Sky titlebar-close attempt626,15",
+      "result": "No normal exit; later UI cursor305,0",
+      "queue_delivery": "UNVERIFIED"
+    }
+  ],
+  "timing_correlation": "Action API receipt/screenshot and sampled state only; no exact key-down timestamp correlation"
+}

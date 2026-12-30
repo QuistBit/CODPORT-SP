@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "pointer_bytes": 4,
+  "int_bytes": 4,
+  "compiler_msc_ver": 1952,
+  "compiler_msc_full_ver": 195237029,
+  "client": {
+  "sizeof": {
+    "clientStatic_t": 412212
+  },
+  "offsetof": {
+    "clientStatic_t.state": 0,
+    "clientStatic_t.keyCatchers": 4,
+    "clientStatic_t.realtime": 300
+  },
+  "field_bytes": {
+    "clientStatic_t.state": 4,
+    "clientStatic_t.keyCatchers": 4
+  },
+  "constants": {
+    "KEYCATCH_CONSOLE": 1,
+    "KEYCATCH_UI": 2,
+    "KEYCATCH_MESSAGE": 4,
+    "KEYCATCH_CGAME": 8
+  }
+  },
+  "event": {
+  "sizeof": {
+    "sysEvent_t": 24
+  },
+  "offsetof": {
+    "sysEvent_t.evTime": 0,
+    "sysEvent_t.evType": 4,
+    "sysEvent_t.evValue": 8,
+    "sysEvent_t.evValue2": 12,
+    "sysEvent_t.evPtrLength": 16,
+    "sysEvent_t.evPtr": 20
+  },
+  "constants": {
+    "SE_NONE": 0,
+    "SE_KEY": 1,
+    "SE_MOUSE": 3,
+    "SE_CHAR": 2,
+    "SE_CONSOLE": 5,
+    "SE_PACKET": 6,
+    "K_MOUSE1": 178,
+    "K_F8": 152,
+    "K_F11": 155
+  }
+  },
+  "ui": {
+  "sizeof": {
+    "uiInfo_t": 193236,
+    "displayContextDef_t": 89916,
+    "menuDef_t": 2312,
+    "itemDef_t": 600,
+    "windowDef_t": 184,
+    "rectDef_t": 16
+  },
+  "offsetof": {
+    "uiInfo_t.uiDC": 0,
+    "uiInfo_t.uiDC.cursorx": 232,
+    "uiInfo_t.uiDC.cursory": 236,
+    "uiInfo_t.uiDC.realTime": 224,
+    "displayContextDef_t.cursorx": 232,
+    "displayContextDef_t.cursory": 236,
+    "displayContextDef_t.realTime": 224,
+    "displayContextDef_t.frameTime": 228,
+    "menuDef_t.window": 0,
+    "menuDef_t.window.flags": 72,
+    "menuDef_t.window.name": 32,
+    "menuDef_t.window.rect": 0,
+    "menuDef_t.items": 1288,
+    "menuDef_t.itemCount": 192,
+    "menuDef_t.cursorItem": 200,
+    "itemDef_t.window": 0,
+    "itemDef_t.window.flags": 72,
+    "itemDef_t.window.name": 32,
+    "itemDef_t.window.rect": 0,
+    "itemDef_t.textRect": 184,
+    "itemDef_t.type": 200,
+    "itemDef_t.parent": 240,
+    "itemDef_t.action": 264
+  },
+  "field_bytes": {
+    "displayContextDef_t.cursorx": 4,
+    "displayContextDef_t.cursory": 4,
+    "displayContextDef_t.realTime": 4,
+    "menuDef_t.window.flags": 4,
+    "menuDef_t.window.name": 4,
+    "menuDef_t.window.rect": 16,
+    "menuDef_t.items": 1024,
+    "menuDef_t.items[0]": 4,
+    "menuDef_t.itemCount": 4,
+    "menuDef_t.cursorItem": 4,
+    "itemDef_t.type": 4,
+    "itemDef_t.parent": 4,
+    "itemDef_t.action": 4
+  },
+  "constants": {
+    "WINDOW_HASFOCUS": 2,
+    "WINDOW_VISIBLE": 4,
+    "WINDOW_DECORATION": 16,
+    "WINDOW_MOUSEOVER": 1,
+    "WINDOW_MOUSEOVERTEXT": 128,
+    "WINDOW_FORCED": 1048576,
+    "WINDOW_POPUP": 2097152,
+    "MAX_MENUS": 64,
+    "MAX_MENUITEMS": 256,
+    "MAX_OPEN_MENUS": 16
+  }
+  }
+}

@@ -1,0 +1,102 @@
+sentient=176 at=4 serial=8 actor=13768
+vm=0 case=0 name=word_144 rc=1 state=3 reason=
+observed name=word_144 calls=37 same=37 reads=19 writes=18 changed=14 refused=0 checks=3070 malloc=0 aliases=14 fault=0 injected=0
+vm=0 case=1 name=undefined_144 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=undefined_144 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=810 malloc=0 aliases=0 fault=0 injected=0
+vm=0 case=2 name=string_144 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=string_144 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=810 malloc=0 aliases=0 fault=0 injected=0
+vm=0 case=3 name=word_0 rc=1 state=3 reason=
+observed name=word_0 calls=37 same=37 reads=19 writes=18 changed=14 refused=0 checks=3078 malloc=0 aliases=14 fault=0 injected=0
+vm=0 case=4 name=undefined_0 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=undefined_0 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=0 injected=0
+vm=0 case=5 name=string_0 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=string_0 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=0 injected=0
+vm=0 case=6 name=word_145 rc=1 state=3 reason=
+observed name=word_145 calls=37 same=37 reads=19 writes=18 changed=14 refused=0 checks=3078 malloc=0 aliases=14 fault=0 injected=0
+vm=0 case=7 name=undefined_145 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=undefined_145 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=0 injected=0
+vm=0 case=8 name=string_145 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=string_145 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=0 injected=0
+vm=0 case=9 name=missing_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=146) [maps/session_probe::main/53]
+observed name=missing_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=780 malloc=0 aliases=0 fault=0 injected=0
+vm=0 case=10 name=invalid_1_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=0) [maps/session_probe::main/53]
+observed name=invalid_1_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=780 malloc=0 aliases=0 fault=1 injected=1
+vm=0 case=11 name=invalid_2_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=0) [maps/session_probe::main/53]
+observed name=invalid_2_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=780 malloc=0 aliases=0 fault=2 injected=1
+vm=0 case=12 name=invalid_3_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=0) [maps/session_probe::main/53]
+observed name=invalid_3_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=780 malloc=0 aliases=0 fault=3 injected=1
+vm=0 case=13 name=invalid_4_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=145) [maps/session_probe::main/53]
+observed name=invalid_4_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=780 malloc=0 aliases=0 fault=4 injected=1
+vm=0 case=14 name=invalid_5_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=145) [maps/session_probe::main/53]
+observed name=invalid_5_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=780 malloc=0 aliases=0 fault=5 injected=1
+vm=0 case=15 name=invalid_6_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=145) [maps/session_probe::main/53]
+observed name=invalid_6_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=780 malloc=0 aliases=0 fault=6 injected=1
+vm=0 case=16 name=invalid_7_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=145) [maps/session_probe::main/53]
+observed name=invalid_7_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=780 malloc=0 aliases=0 fault=7 injected=1
+vm=0 case=17 name=missing_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=missing_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=0 injected=0
+vm=0 case=18 name=invalid_1_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_1_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=1 injected=1
+vm=0 case=19 name=invalid_2_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_2_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=2 injected=1
+vm=0 case=20 name=invalid_3_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_3_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=3 injected=1
+vm=0 case=21 name=invalid_4_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_4_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=4 injected=1
+vm=0 case=22 name=invalid_5_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_5_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=5 injected=1
+vm=0 case=23 name=invalid_6_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_6_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=6 injected=1
+vm=0 case=24 name=invalid_7_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_7_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=818 malloc=0 aliases=0 fault=7 injected=1
+vm=1 case=0 name=word_144 rc=1 state=3 reason=
+observed name=word_144 calls=37 same=37 reads=19 writes=18 changed=14 refused=0 checks=649 malloc=0 aliases=14 fault=0 injected=0
+vm=1 case=1 name=undefined_144 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=undefined_144 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=30 malloc=0 aliases=0 fault=0 injected=0
+vm=1 case=2 name=string_144 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=string_144 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=30 malloc=0 aliases=0 fault=0 injected=0
+vm=1 case=3 name=word_0 rc=1 state=3 reason=
+observed name=word_0 calls=37 same=37 reads=19 writes=18 changed=14 refused=0 checks=651 malloc=0 aliases=14 fault=0 injected=0
+vm=1 case=4 name=undefined_0 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=undefined_0 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=0 injected=0
+vm=1 case=5 name=string_0 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=string_0 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=0 injected=0
+vm=1 case=6 name=word_145 rc=1 state=3 reason=
+observed name=word_145 calls=37 same=37 reads=19 writes=18 changed=14 refused=0 checks=651 malloc=0 aliases=14 fault=0 injected=0
+vm=1 case=7 name=undefined_145 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=undefined_145 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=0 injected=0
+vm=1 case=8 name=string_145 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires a numeric int32 value [maps/session_probe::main/53]
+observed name=string_145 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=0 injected=0
+vm=1 case=9 name=missing_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=146) [maps/session_probe::main/53]
+observed name=missing_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=0 injected=0
+vm=1 case=10 name=invalid_1_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=0) [maps/session_probe::main/53]
+observed name=invalid_1_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=1 injected=1
+vm=1 case=11 name=invalid_2_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=0) [maps/session_probe::main/53]
+observed name=invalid_2_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=2 injected=1
+vm=1 case=12 name=invalid_3_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=0) [maps/session_probe::main/53]
+observed name=invalid_3_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=3 injected=1
+vm=1 case=13 name=invalid_4_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=145) [maps/session_probe::main/53]
+observed name=invalid_4_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=4 injected=1
+vm=1 case=14 name=invalid_5_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=145) [maps/session_probe::main/53]
+observed name=invalid_5_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=5 injected=1
+vm=1 case=15 name=invalid_6_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=145) [maps/session_probe::main/53]
+observed name=invalid_6_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=6 injected=1
+vm=1 case=16 name=invalid_7_read rc=0 state=5 reason=line 2: native field read refused: ignoreme requires the current sentient (field=ignoreme slot=145) [maps/session_probe::main/53]
+observed name=invalid_7_read calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=7 injected=1
+vm=1 case=17 name=missing_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=missing_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=0 injected=0
+vm=1 case=18 name=invalid_1_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_1_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=1 injected=1
+vm=1 case=19 name=invalid_2_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_2_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=2 injected=1
+vm=1 case=20 name=invalid_3_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_3_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=3 injected=1
+vm=1 case=21 name=invalid_4_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_4_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=4 injected=1
+vm=1 case=22 name=invalid_5_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_5_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=5 injected=1
+vm=1 case=23 name=invalid_6_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_6_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=6 injected=1
+vm=1 case=24 name=invalid_7_1 rc=0 state=5 reason=line 2: native field write refused: ignoreme requires the current sentient [maps/session_probe::main/53]
+observed name=invalid_7_1 calls=1 same=0 reads=0 writes=0 changed=0 refused=1 checks=32 malloc=0 aliases=0 fault=7 injected=1
+PASS 50

@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "slot": "0x5331f8",
+      "same_boot_export_match": "GetCurrentProcessId"
+    },
+    {
+      "slot": "0x533198",
+      "same_boot_export_match": "CreateFileA"
+    },
+    {
+      "slot": "0x5331f4",
+      "same_boot_export_match": "CloseHandle"
+    },
+    {
+      "slot": "0x5332d4",
+      "same_boot_export_match": "UNRESOLVED"
+    },
+    {
+      "slot": "0x5331c8",
+      "same_boot_export_match": "ReadFile"
+    },
+    {
+      "slot": "0x5331b8",
+      "same_boot_export_match": "WriteFile"
+    },
+    {
+      "slot": "0x533200",
+      "same_boot_export_match": "DeleteFileA"
+    }
+  ],
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/WX",
+        "/MT",
+        "/O2",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2\\resolve.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2\\resolve.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2\\"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.0539920998271555,
+      "user_cpu_seconds": 0.5625,
+      "kernel_cpu_seconds": 0.203125,
+      "cpu_seconds": 0.765625,
+      "peak_working_set_bytes": 26378240,
+      "peak_pagefile_bytes": 19144704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2\\resolve.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.13106280006468296,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 28946432,
+      "peak_pagefile_bytes": 22863872,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\import-owner-v2\\run.stderr.log"
+    }
+  ],
+  "status": "SIX_CURRENT_X86_EXPORT_ADDRESSES_MATCH_RECORDED_IAT",
+  "source": "resolve_windows_imports.c",
+  "source_sha256": "01850d07a982f3a88c32cccb25b6a3b8b8fadc3e7f7f944ba88bd319b2142c7e",
+  "limits": "Same-current-boot address match only. Message/dialog import UNRESOLVED; no dialog or original marker routine executed. No automatic files, settings or session changes."
+}

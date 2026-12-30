@@ -1,0 +1,25 @@
+archives=0
+notice vm=0 case=0 t=17100 event=damage awakened=1
+partial mode=0 frame=2 t=17100 n=48
+notice vm=0 case=0 t=17100 event=damage awakened=1
+notice vm=0 case=0 t=17150 event=death awakened=1
+notice vm=0 case=19 t=17050 event=damage awakened=1
+notice vm=0 case=19 t=17100 event=death awakened=1
+PASS mode=0 refusals=18 none=1 entity=1 endon=1
+archives=0
+notice vm=1 case=0 t=17100 event=damage awakened=1
+partial mode=1 frame=2 t=17100 n=48
+notice vm=1 case=0 t=17100 event=damage awakened=1
+notice vm=1 case=0 t=17150 event=death awakened=1
+notice vm=1 case=19 t=17050 event=damage awakened=1
+notice vm=1 case=19 t=17100 event=death awakened=1
+PASS mode=1 refusals=18 none=1 entity=1 endon=1
+archives=1
+notice vm=2 case=0 t=17100 event=damage awakened=1
+partial mode=2 frame=2 t=17100 n=48
+notice vm=2 case=0 t=17100 event=damage awakened=1
+notice vm=2 case=0 t=17150 event=death awakened=1
+notice vm=2 case=19 t=17050 event=damage awakened=1
+notice vm=2 case=19 t=17100 event=death awakened=1
+PASS mode=2 refusals=18 none=1 entity=1 endon=1
+PASS world

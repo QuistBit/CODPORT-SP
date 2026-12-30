@@ -1,0 +1,26 @@
+{
+  "VK": 87,
+  "scan": [
+    0,
+    0
+  ],
+  "lparam": [
+    1,
+    3221225473
+  ],
+  "queued_mask": [
+    4,
+    0
+  ],
+  "async_mask": [
+    0,
+    0
+  ],
+  "receipt_gap_us": 26340,
+  "dropped": 0,
+  "scope": "Actual own-window W down/up messages, not physical hold or game command consumption",
+  "source_fact": "Port MapKey consumes lParam scan bits; scan0 mapskey0",
+  "inference": "This actuator path is incompatible with scan-dependent port input. One short W in each game had no obvious visual displacement, not a proof of held duration or original translation internals",
+  "not_generalized_to_all_keys": true,
+  "next": "Use an existing purpose-built input path (e.g. Windows OSK via Sky) and verify scan-preserving W/release in this fixed-key witness before game movement"
+}

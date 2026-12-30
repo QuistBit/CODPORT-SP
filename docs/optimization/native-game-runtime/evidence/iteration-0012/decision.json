@@ -1,0 +1,64 @@
+{
+  "decision": "ARCHITECTURAL_ONLY",
+  "semantic_checks_passed": true,
+  "build_checks_passed": true,
+  "source_review": "composition-candidate-review.md",
+  "control_call_bytes": 19736,
+  "candidate_call_bytes": 17688,
+  "call_reduction_bytes": 2048,
+  "duplicate_member_bytes": 2052,
+  "alignment_effect_documented": true,
+  "all_counts_and_bindings_preserved": true,
+  "each_cell_no_regression_gate_passed": true,
+  "speed_claim_gate_passed": false,
+  "reason_speed_claim_denied": "warm1 wins 5/8 below predeclared 6/8, despite 12/16 aggregate warm wins",
+  "paired_summary": [
+    {
+      "mode": "warm",
+      "actors": 1,
+      "queries_per_process": 200000,
+      "pairs": 8,
+      "median_cpu_delta_percent": -5.810028929604627,
+      "median_wall_delta_percent": -7.233880130478349,
+      "wins": 5,
+      "ties": 1,
+      "losses": 2
+    },
+    {
+      "mode": "cold",
+      "actors": 1,
+      "queries_per_process": 400,
+      "pairs": 8,
+      "median_cpu_delta_percent": -1.4381635060339348,
+      "median_wall_delta_percent": -2.7371946424267604,
+      "wins": 5,
+      "ties": 0,
+      "losses": 3
+    },
+    {
+      "mode": "warm",
+      "actors": 32,
+      "queries_per_process": 200000,
+      "pairs": 8,
+      "median_cpu_delta_percent": -6.77982083922678,
+      "median_wall_delta_percent": -7.248724866019879,
+      "wins": 7,
+      "ties": 1,
+      "losses": 0
+    },
+    {
+      "mode": "cold",
+      "actors": 32,
+      "queries_per_process": 400,
+      "pairs": 8,
+      "median_cpu_delta_percent": -1.010101010101011,
+      "median_wall_delta_percent": -0.05019436206169514,
+      "wins": 4,
+      "ties": 1,
+      "losses": 3
+    }
+  ],
+  "warm_aggregate_median_cpu_delta_percent": -5.911473500291208,
+  "basis": "confirmed redundant immutable private snapshot copy removed, measured allocation footprint reduction and all no-regression gates passed; user charter section8",
+  "full_game_tick_acceptance": false
+}

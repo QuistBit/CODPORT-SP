@@ -1,0 +1,3675 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source_parent": "5b08f2e37e083799553437326b48bf6c88087058",
+  "driver_sha256": "a4007100c050e2032425fda2dfa26321aa6dc2db5485f4c7049c3b66dac24f89",
+  "validator_sha256": "bbe1e493cd391905f390c0b1d35b9bc23571ab85c645c6ba92d9f7ac7fd6759e",
+  "queries": 100000,
+  "pairs": 8,
+  "pilot_only": false,
+  "counted": false,
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+  },
+  "binaries": {
+    "control": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+      "sha256": "75b860205639da16da5de3e6ba46b794d25c7c403830522dc0fe2769ad7de3f3",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate-manifest.json",
+      "manifest_sha256": "a362cca2003e8a3470a40c8c2d1bff39be43a52b5441cbf5f0d84935c368488c",
+      "data": {
+        "schema": 1,
+        "candidate": false,
+        "mode": "benchmark",
+        "timing": true,
+        "asan": false,
+        "configuration": "cpu-quiet",
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+          "/DACTOR_FLOAT_QUERY_TIMING=1",
+          "/nologo",
+          "/std:c11",
+          "/O2",
+          "/Ob2",
+          "/Oy-",
+          "/MT",
+          "/Gy",
+          "/fp:precise",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DCOD1_GSC_TEST_WIP=1",
+          "/Isrc/game",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_look_candidate_test.c",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate-includes.json",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+          "/DLP_PROPOSED=0",
+          "/link",
+          "/OPT:REF",
+          "/STACK:8388608"
+        ],
+        "compiler": {
+          "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+          "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+        },
+        "source_head": "5b08f2e37e083799553437326b48bf6c88087058",
+        "source_tree": "eae7fc69f713d46159eed88441b5c9c26d36d975",
+        "production_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_mode": "actual-production",
+        "production_overlay_applied": false,
+        "sources": [
+          {
+            "path": "tools\\tests\\actor_look_candidate_test.c",
+            "sha256": "89164bfc29848181928e277a5c2539717bcf6e4581e81e16f56788b155072a88"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_candidate_test.py",
+            "sha256": "bbe1e493cd391905f390c0b1d35b9bc23571ab85c645c6ba92d9f7ac7fd6759e"
+          },
+          {
+            "path": "tools\\tests\\actor_look_state_test.c",
+            "sha256": "d8c78b61ece1aaecf78d27b9627c10b482f70f7c1fe0792793a3e77f5fdecdda"
+          },
+          {
+            "path": "tools\\tests\\actor_look_proposal_test.c",
+            "sha256": "22e68cdb933937fe32ec18d1714ffaa807b57d7ec29c2fc5d0ff3f1ecb834598"
+          },
+          {
+            "path": "tools\\tests\\actor_setanim_transaction_test.c",
+            "sha256": "2da8545a6f0d61efe60f41f3046b13374f7596472f1cf8f75043d8b364b00fe6"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_state_test.py",
+            "sha256": "9448bdef8268acbfa0ab11a9bfd38cc8567d7cb9c4a8ad529dd9eb7db15c86df"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_proposal_test.py",
+            "sha256": "293963cb05fa23399d432edebfb5efe21c9b4dec006a1284b54c833dd64edb0a"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+            "sha256": "c0d15b3b9cf676a97039bea92d8552396f8c6edd301bfb18bc5fe507cfeffde9"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+            "sha256": "f9f5b05dfa0ec816a1ede091d1f0c10d9e59aca6206766326c7be5bd71581ead"
+          },
+          {
+            "path": "src\\game\\bg_cod1_actor_look14.h",
+            "sha256": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362"
+          }
+        ],
+        "parent_manifest": "actor-look-state-source-manifest.json",
+        "parent_manifest_sha256": "57f7ae491f4c217a2f01653be736e58eddbdbd52f53c1182c6390ca86cbccfd3",
+        "parent_manifest_role": "intermediate fixture generation from actual source; final compiler fragments and command are below",
+        "fragments": [
+          {
+            "path": "actor_eye_functions.inc",
+            "sha256": "bc3e5f44573edeca767d42dadafae7d7db60c05003c1666e51738cfb48b6b84f"
+          },
+          {
+            "path": "actor_eye_goals.inc",
+            "sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d"
+          },
+          {
+            "path": "actor_eye_layout.inc",
+            "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+          },
+          {
+            "path": "actor_eye_world.inc",
+            "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+          },
+          {
+            "path": "actor_float_core.inc",
+            "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+          },
+          {
+            "path": "actor_float_layout.inc",
+            "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+          },
+          {
+            "path": "actor_float_query.inc",
+            "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+          },
+          {
+            "path": "look_candidate_body.inc",
+            "sha256": "a2060dca523d49e12061f59f162a79176ced012ac6b75fed17aa6d27da36274b"
+          },
+          {
+            "path": "look_functions.inc",
+            "sha256": "e0c2d61a1ed3dfabee5ee57b7b7da68fcc87e8a0d3f93a832a5f8f77a54e5b0a"
+          },
+          {
+            "path": "look_setanim_fixture.inc",
+            "sha256": "3cc3f226d4dedabd1270acad94752887d0e5d76953811d4c80acce062fd7d811"
+          },
+          {
+            "path": "setanim_ActorDismountTrees.inc",
+            "sha256": "abf8bbf51df0f0daa763d26a5de2d6635f2c66df7bbd5e8dbda1c7b103292524"
+          },
+          {
+            "path": "setanim_ActorGenericActiveAssets.inc",
+            "sha256": "19f3169ba16333696281aec5c9c8d38025da8d0fd2ab6c200bb2005c726e0715"
+          },
+          {
+            "path": "setanim_ActorGenericBinding.inc",
+            "sha256": "cf2db7df6ba377f4044046e44ce4038124b2f49ee0d3240403490471db480fd1"
+          },
+          {
+            "path": "setanim_ActorGenericBuild.inc",
+            "sha256": "b7dff458666629532d7a8b4685fab91b1c4d69867541993cab21c6eab8ef88aa"
+          },
+          {
+            "path": "setanim_ActorGenericDt.inc",
+            "sha256": "c1c07e605b9b9f3558b8558fc80e398af939b30667845e7807ecc333c6973999"
+          },
+          {
+            "path": "setanim_ActorGenericFresh.inc",
+            "sha256": "5523c673fb66d77478a3cfef00a9d0037f69f9015abbb84a670f44ad959d9f0c"
+          },
+          {
+            "path": "setanim_ActorGenericInvoke.inc",
+            "sha256": "7bfd3aeee0d62f0d910a6264ea764a33d9f8cbca286f2d3a4e99a7598ab5fbc2"
+          },
+          {
+            "path": "setanim_ActorGenericMGMap.inc",
+            "sha256": "048e8e443726fedb163b94c9b95754b1da29b7487e5dab29d45087bed2115ac9"
+          },
+          {
+            "path": "setanim_ActorGenericMutate.inc",
+            "sha256": "51144affeb843e940919314dec26178242700906aff3f8b699a9d25dab442bed"
+          },
+          {
+            "path": "setanim_ActorGenericOrdinal.inc",
+            "sha256": "064a20638208d11203cd9ab18e2237c096017a295f51fd26ddcd3edc9316334e"
+          },
+          {
+            "path": "setanim_ActorGenericPrivate.inc",
+            "sha256": "dd710da0226db09f1d3882b7ea315f14baf549029ba98f2b31e181e777d9bd2d"
+          },
+          {
+            "path": "setanim_ActorGenericReset.inc",
+            "sha256": "bedf1da5f474ee90b97eab44391ba710b933ee39a9b0c63445a977ab44a2f0ae"
+          },
+          {
+            "path": "setanim_ActorGenericShuffleIndex.inc",
+            "sha256": "cc21ae5892906fd3da2cd314b4840ba7b65c618f95956ec001fdc4bbd69cd02c"
+          },
+          {
+            "path": "setanim_ActorGenericTransaction.inc",
+            "sha256": "f8947ea839aa86d6032fb2c9bb6b559e8fe305c97a645b35f85d5fd5db7ef18a"
+          },
+          {
+            "path": "setanim_ActorGenericTransactionCore.inc",
+            "sha256": "aac7dc46e77d9ecb55721ef025d599a95a6e72f262f8636dcd58665aa904f64c"
+          },
+          {
+            "path": "setanim_ActorIndependentIdleLook.inc",
+            "sha256": "60a7b0eb3cbc34b764bb9bb15a64208023d7d53a8029a3d0990d71aeef71c5fe"
+          },
+          {
+            "path": "setanim_ActorIndependentNamedKnob.inc",
+            "sha256": "c5c0cc1fb5ad4ff19054c57bf14b7efae02bf61da73f994cf9d642dab1d2c4a0"
+          },
+          {
+            "path": "setanim_ActorIndependentNamedSet.inc",
+            "sha256": "8589e12704f300fb1241eba63e4d278275b18a7bdee05a079f256cdebe19b8ce"
+          },
+          {
+            "path": "setanim_ActorLocomotionClosure.inc",
+            "sha256": "f5677554efa7694072f289f7b9191a3ad95245a9d1551bc79098bc1906e5dff1"
+          },
+          {
+            "path": "setanim_ActorLocomotionClosureView.inc",
+            "sha256": "3528600ad46421f3c978e4175b3de5abb278ebe0a3f30abb37f7e951930b5e3c"
+          },
+          {
+            "path": "setanim_ActorLocomotionCommandClosure.inc",
+            "sha256": "67d19fe1b3bec867cfdb0053fe0d8e440c6b1736b014c6cbbcdb0b9e593f0d80"
+          },
+          {
+            "path": "setanim_ActorLocomotionFourInactive.inc",
+            "sha256": "460a44c43c0956608c595038ebe0f4e4ba2ae27683025f57b41b9428204d1924"
+          },
+          {
+            "path": "setanim_ActorLocomotionMutate.inc",
+            "sha256": "87052b162df4cc7e765051052ad135b8ab772fa7153c67a410f9ef0624506718"
+          },
+          {
+            "path": "setanim_ActorSpecializedSetCanStage.inc",
+            "sha256": "ce0a407b640f30055d84908e2093139d6dee076e5fdfd105bec09e9019b99eb1"
+          },
+          {
+            "path": "setanim_ActorSpecializedSetCurrent.inc",
+            "sha256": "56ae5c594e79cf94a458bf435502f1104ed95184f24386bb77abbfd74e7fd7ac"
+          },
+          {
+            "path": "setanim_ActorXAnimFinishSpecialized.inc",
+            "sha256": "a9718beeb6e7b339b5ace6cd793fe706de23b5694734b6d02c7a75b6aca74b0d"
+          },
+          {
+            "path": "setanim_ActorXAnimStageSpecializedSet.inc",
+            "sha256": "d56f0698c403eb82525d7ed02adb636d852406ed23606e54e8c1cfd47e520a53"
+          },
+          {
+            "path": "setanim_layout.inc",
+            "sha256": "b821496e0c80f9bd7a925a6bb385a267b051e29b9c7fd53867d39c40f52b492a"
+          },
+          {
+            "path": "setanim_named.inc",
+            "sha256": "2057050865db225dd93c8388f1302d74df9ced3b6de3c865c4a92066041a49ea"
+          },
+          {
+            "path": "setanim_names.inc",
+            "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+          },
+          {
+            "path": "setanim_profile_build.inc",
+            "sha256": "2d1e3c91f1051859944d517aa08dd76088dc314c8aa7eb3bd7941793c2bbac38"
+          },
+          {
+            "path": "setanim_xanim.inc",
+            "sha256": "740383c5c509743981363bc7574ed4dd466598f919b0ee2dd3e53c36d9cbf737"
+          }
+        ],
+        "actual_helper": "",
+        "helper_normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "actual_look_functions": {
+          "binding": "cb5b2030b7f1196409c26f81d0f5ed6b7be84e540ac3ee8e9c3626569ce110c7",
+          "apply": "fe6963d6c5930309700fec08ea0510506375757e18771673701abb6c92044776"
+        },
+        "scaffold_prototype_observer": null,
+        "parent_observer_edits": [
+          [
+            "cod1GenericOperation.stage!=cod1GenericActors[actor].nodes",
+            "(LC_CANDIDATE?cod1GenericOperation.stage==cod1GenericActors[actor].nodes:cod1GenericOperation.stage!=cod1GenericActors[actor].nodes)"
+          ],
+          [
+            "int main(int argc,char**argv){",
+            "int LCCaseMain(int argc,char**argv){"
+          ]
+        ],
+        "parent_include_relocations": [
+          [
+            "#include \"../../src/game/bg_cod1_actor_look14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/bg_cod1_actor_look14.h\""
+          ]
+        ],
+        "proof_body_observer_edits": [],
+        "proof_body_include_relocations": [],
+        "fixture_proofs": [
+          {
+            "fragment": "look_candidate_body.inc",
+            "source": "tools\\tests\\actor_look_state_test.c",
+            "source_raw_sha256": "d8c78b61ece1aaecf78d27b9627c10b482f70f7c1fe0792793a3e77f5fdecdda",
+            "source_normalized_sha256": "d8c78b61ece1aaecf78d27b9627c10b482f70f7c1fe0792793a3e77f5fdecdda",
+            "final_raw_sha256": "a2060dca523d49e12061f59f162a79176ced012ac6b75fed17aa6d27da36274b",
+            "reversed_normalized_sha256": "d8c78b61ece1aaecf78d27b9627c10b482f70f7c1fe0792793a3e77f5fdecdda",
+            "exact_reverse": true,
+            "observer_edits": [
+              [
+                "cod1GenericOperation.stage!=cod1GenericActors[actor].nodes",
+                "(LC_CANDIDATE?cod1GenericOperation.stage==cod1GenericActors[actor].nodes:cod1GenericOperation.stage!=cod1GenericActors[actor].nodes)"
+              ],
+              [
+                "int main(int argc,char**argv){",
+                "int LCCaseMain(int argc,char**argv){"
+              ]
+            ],
+            "include_relocations": [
+              [
+                "#include \"../../src/game/bg_cod1_actor_look14.h\"",
+                "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/bg_cod1_actor_look14.h\""
+              ]
+            ]
+          }
+        ],
+        "normalization": "UTF-8 universal-newline body proofs; raw source and fragment hashes retained",
+        "scope": "same bounded E15/E24/E25 authority leaves; actual production classifier/Core/layout/private; no full outer LookInvoke, VM/Session, campaign or fulltick",
+        "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd"
+      }
+    },
+    "candidate": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+      "sha256": "95d07f21f6efb19ff216985504c0586661449afc33900db5f3d5c1b4093be3f9",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate-manifest.json",
+      "manifest_sha256": "98434f3da828f9a13961be1c9ad85627a04eb4dd17a430f025f98a23f2ed5c6f",
+      "data": {
+        "schema": 1,
+        "candidate": true,
+        "mode": "benchmark",
+        "timing": true,
+        "asan": false,
+        "configuration": "cpu-quiet",
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+          "/DACTOR_FLOAT_QUERY_TIMING=1",
+          "/nologo",
+          "/std:c11",
+          "/O2",
+          "/Ob2",
+          "/Oy-",
+          "/MT",
+          "/Gy",
+          "/fp:precise",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DCOD1_GSC_TEST_WIP=1",
+          "/Isrc/game",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_look_candidate_test.c",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate-includes.json",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+          "/DLP_PROPOSED=1",
+          "/link",
+          "/OPT:REF",
+          "/STACK:8388608"
+        ],
+        "compiler": {
+          "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+          "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+        },
+        "source_head": "5b08f2e37e083799553437326b48bf6c88087058",
+        "source_tree": "eae7fc69f713d46159eed88441b5c9c26d36d975",
+        "production_diff_sha256": "6279e1db90c408db0eccd79cb4250bd6d96c8eae0df96240921fbdb5a3cca2f9",
+        "source_mode": "actual-production",
+        "production_overlay_applied": false,
+        "sources": [
+          {
+            "path": "tools\\tests\\actor_look_candidate_test.c",
+            "sha256": "89164bfc29848181928e277a5c2539717bcf6e4581e81e16f56788b155072a88"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_candidate_test.py",
+            "sha256": "bbe1e493cd391905f390c0b1d35b9bc23571ab85c645c6ba92d9f7ac7fd6759e"
+          },
+          {
+            "path": "tools\\tests\\actor_look_state_test.c",
+            "sha256": "d8c78b61ece1aaecf78d27b9627c10b482f70f7c1fe0792793a3e77f5fdecdda"
+          },
+          {
+            "path": "tools\\tests\\actor_look_proposal_test.c",
+            "sha256": "22e68cdb933937fe32ec18d1714ffaa807b57d7ec29c2fc5d0ff3f1ecb834598"
+          },
+          {
+            "path": "tools\\tests\\actor_setanim_transaction_test.c",
+            "sha256": "2da8545a6f0d61efe60f41f3046b13374f7596472f1cf8f75043d8b364b00fe6"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_state_test.py",
+            "sha256": "9448bdef8268acbfa0ab11a9bfd38cc8567d7cb9c4a8ad529dd9eb7db15c86df"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_proposal_test.py",
+            "sha256": "293963cb05fa23399d432edebfb5efe21c9b4dec006a1284b54c833dd64edb0a"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+            "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+            "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+          },
+          {
+            "path": "src\\game\\bg_cod1_actor_look14.h",
+            "sha256": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362"
+          }
+        ],
+        "parent_manifest": "actor-look-state-source-manifest.json",
+        "parent_manifest_sha256": "24cb39ed230bf52ba987a5d9635bd36f7b40b2ce80a6abe92894035d1ca178e4",
+        "parent_manifest_role": "intermediate fixture generation from actual source; final compiler fragments and command are below",
+        "fragments": [
+          {
+            "path": "actor_eye_functions.inc",
+            "sha256": "bc3e5f44573edeca767d42dadafae7d7db60c05003c1666e51738cfb48b6b84f"
+          },
+          {
+            "path": "actor_eye_goals.inc",
+            "sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d"
+          },
+          {
+            "path": "actor_eye_layout.inc",
+            "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+          },
+          {
+            "path": "actor_eye_world.inc",
+            "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+          },
+          {
+            "path": "actor_float_core.inc",
+            "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+          },
+          {
+            "path": "actor_float_layout.inc",
+            "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+          },
+          {
+            "path": "actor_float_query.inc",
+            "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+          },
+          {
+            "path": "look_candidate_body.inc",
+            "sha256": "a2060dca523d49e12061f59f162a79176ced012ac6b75fed17aa6d27da36274b"
+          },
+          {
+            "path": "look_functions.inc",
+            "sha256": "9cd9e587fc25512828bc778cea943cd6a04428a7771a1b846f511a4024a6b378"
+          },
+          {
+            "path": "look_setanim_fixture.inc",
+            "sha256": "5a8369e9ddbc0fdc69f8446b5d776f75ae83d248bf58b88d266b66bb9c2a74c6"
+          },
+          {
+            "path": "setanim_ActorDismountTrees.inc",
+            "sha256": "abf8bbf51df0f0daa763d26a5de2d6635f2c66df7bbd5e8dbda1c7b103292524"
+          },
+          {
+            "path": "setanim_ActorGenericActiveAssets.inc",
+            "sha256": "19f3169ba16333696281aec5c9c8d38025da8d0fd2ab6c200bb2005c726e0715"
+          },
+          {
+            "path": "setanim_ActorGenericBinding.inc",
+            "sha256": "cf2db7df6ba377f4044046e44ce4038124b2f49ee0d3240403490471db480fd1"
+          },
+          {
+            "path": "setanim_ActorGenericBuild.inc",
+            "sha256": "b7dff458666629532d7a8b4685fab91b1c4d69867541993cab21c6eab8ef88aa"
+          },
+          {
+            "path": "setanim_ActorGenericDt.inc",
+            "sha256": "c1c07e605b9b9f3558b8558fc80e398af939b30667845e7807ecc333c6973999"
+          },
+          {
+            "path": "setanim_ActorGenericFresh.inc",
+            "sha256": "5523c673fb66d77478a3cfef00a9d0037f69f9015abbb84a670f44ad959d9f0c"
+          },
+          {
+            "path": "setanim_ActorGenericInvoke.inc",
+            "sha256": "7bfd3aeee0d62f0d910a6264ea764a33d9f8cbca286f2d3a4e99a7598ab5fbc2"
+          },
+          {
+            "path": "setanim_ActorGenericMGMap.inc",
+            "sha256": "048e8e443726fedb163b94c9b95754b1da29b7487e5dab29d45087bed2115ac9"
+          },
+          {
+            "path": "setanim_ActorGenericMutate.inc",
+            "sha256": "51144affeb843e940919314dec26178242700906aff3f8b699a9d25dab442bed"
+          },
+          {
+            "path": "setanim_ActorGenericOrdinal.inc",
+            "sha256": "064a20638208d11203cd9ab18e2237c096017a295f51fd26ddcd3edc9316334e"
+          },
+          {
+            "path": "setanim_ActorGenericPrivate.inc",
+            "sha256": "f8041e39559983dc790bfc1cab44a1321975e58d5175f1a4023106320ace8f6c"
+          },
+          {
+            "path": "setanim_ActorGenericReset.inc",
+            "sha256": "bedf1da5f474ee90b97eab44391ba710b933ee39a9b0c63445a977ab44a2f0ae"
+          },
+          {
+            "path": "setanim_ActorGenericShuffleIndex.inc",
+            "sha256": "cc21ae5892906fd3da2cd314b4840ba7b65c618f95956ec001fdc4bbd69cd02c"
+          },
+          {
+            "path": "setanim_ActorGenericTransaction.inc",
+            "sha256": "f8947ea839aa86d6032fb2c9bb6b559e8fe305c97a645b35f85d5fd5db7ef18a"
+          },
+          {
+            "path": "setanim_ActorGenericTransactionCore.inc",
+            "sha256": "1d7ed3141d954a9457c16290b7238f158261a4d27ef59d6fb134bde3fdbce475"
+          },
+          {
+            "path": "setanim_ActorIndependentIdleLook.inc",
+            "sha256": "60a7b0eb3cbc34b764bb9bb15a64208023d7d53a8029a3d0990d71aeef71c5fe"
+          },
+          {
+            "path": "setanim_ActorIndependentNamedKnob.inc",
+            "sha256": "c5c0cc1fb5ad4ff19054c57bf14b7efae02bf61da73f994cf9d642dab1d2c4a0"
+          },
+          {
+            "path": "setanim_ActorIndependentNamedSet.inc",
+            "sha256": "8589e12704f300fb1241eba63e4d278275b18a7bdee05a079f256cdebe19b8ce"
+          },
+          {
+            "path": "setanim_ActorLocomotionClosure.inc",
+            "sha256": "f5677554efa7694072f289f7b9191a3ad95245a9d1551bc79098bc1906e5dff1"
+          },
+          {
+            "path": "setanim_ActorLocomotionClosureView.inc",
+            "sha256": "3528600ad46421f3c978e4175b3de5abb278ebe0a3f30abb37f7e951930b5e3c"
+          },
+          {
+            "path": "setanim_ActorLocomotionCommandClosure.inc",
+            "sha256": "67d19fe1b3bec867cfdb0053fe0d8e440c6b1736b014c6cbbcdb0b9e593f0d80"
+          },
+          {
+            "path": "setanim_ActorLocomotionFourInactive.inc",
+            "sha256": "460a44c43c0956608c595038ebe0f4e4ba2ae27683025f57b41b9428204d1924"
+          },
+          {
+            "path": "setanim_ActorLocomotionMutate.inc",
+            "sha256": "87052b162df4cc7e765051052ad135b8ab772fa7153c67a410f9ef0624506718"
+          },
+          {
+            "path": "setanim_ActorSpecializedSetCanStage.inc",
+            "sha256": "ce0a407b640f30055d84908e2093139d6dee076e5fdfd105bec09e9019b99eb1"
+          },
+          {
+            "path": "setanim_ActorSpecializedSetCurrent.inc",
+            "sha256": "56ae5c594e79cf94a458bf435502f1104ed95184f24386bb77abbfd74e7fd7ac"
+          },
+          {
+            "path": "setanim_ActorXAnimFinishSpecialized.inc",
+            "sha256": "a9718beeb6e7b339b5ace6cd793fe706de23b5694734b6d02c7a75b6aca74b0d"
+          },
+          {
+            "path": "setanim_ActorXAnimStageSpecializedSet.inc",
+            "sha256": "d56f0698c403eb82525d7ed02adb636d852406ed23606e54e8c1cfd47e520a53"
+          },
+          {
+            "path": "setanim_layout.inc",
+            "sha256": "e6ebac99b1d6b5cfe675f0961a49ebc6cfd53f8342fd7059537333b1ea63ffd4"
+          },
+          {
+            "path": "setanim_named.inc",
+            "sha256": "2057050865db225dd93c8388f1302d74df9ced3b6de3c865c4a92066041a49ea"
+          },
+          {
+            "path": "setanim_names.inc",
+            "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+          },
+          {
+            "path": "setanim_profile_build.inc",
+            "sha256": "faa2fef70548da5ed75f5c033dedaf9ba7b822bf6c9b8d416f67ed2f8b121812"
+          },
+          {
+            "path": "setanim_xanim.inc",
+            "sha256": "740383c5c509743981363bc7574ed4dd466598f919b0ee2dd3e53c36d9cbf737"
+          }
+        ],
+        "actual_helper": "static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user){\n const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS;\n}\n",
+        "helper_normalized_sha256": "ae0729f6ceb80b780f6c4ae15ff418ac00ce887787c9cc04e9cbff5f3b57ba09",
+        "actual_look_functions": {
+          "binding": "cb5b2030b7f1196409c26f81d0f5ed6b7be84e540ac3ee8e9c3626569ce110c7",
+          "apply": "fe6963d6c5930309700fec08ea0510506375757e18771673701abb6c92044776"
+        },
+        "scaffold_prototype_observer": {
+          "source": "#define ActorGenericTransactionCore SAOriginalCore",
+          "generated": "static int ActorLookStateOnlyProposal(int(*)(C1GARecord*,void*),void*);\n#define ActorGenericTransactionCore SAOriginalCore",
+          "before_normalized_sha256": "d8f32ea90c668a128addf7799d4c06a9eb5663021a1468a224cf405f62e9ea3d",
+          "after_raw_sha256": "5a8369e9ddbc0fdc69f8446b5d776f75ae83d248bf58b88d266b66bb9c2a74c6",
+          "exact_reverse": true
+        },
+        "parent_observer_edits": [
+          [
+            "cod1GenericOperation.stage!=cod1GenericActors[actor].nodes",
+            "(LC_CANDIDATE?cod1GenericOperation.stage==cod1GenericActors[actor].nodes:cod1GenericOperation.stage!=cod1GenericActors[actor].nodes)"
+          ],
+          [
+            "int main(int argc,char**argv){",
+            "int LCCaseMain(int argc,char**argv){"
+          ]
+        ],
+        "parent_include_relocations": [
+          [
+            "#include \"../../src/game/bg_cod1_actor_look14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/bg_cod1_actor_look14.h\""
+          ]
+        ],
+        "proof_body_observer_edits": [],
+        "proof_body_include_relocations": [],
+        "fixture_proofs": [
+          {
+            "fragment": "look_candidate_body.inc",
+            "source": "tools\\tests\\actor_look_state_test.c",
+            "source_raw_sha256": "d8c78b61ece1aaecf78d27b9627c10b482f70f7c1fe0792793a3e77f5fdecdda",
+            "source_normalized_sha256": "d8c78b61ece1aaecf78d27b9627c10b482f70f7c1fe0792793a3e77f5fdecdda",
+            "final_raw_sha256": "a2060dca523d49e12061f59f162a79176ced012ac6b75fed17aa6d27da36274b",
+            "reversed_normalized_sha256": "d8c78b61ece1aaecf78d27b9627c10b482f70f7c1fe0792793a3e77f5fdecdda",
+            "exact_reverse": true,
+            "observer_edits": [
+              [
+                "cod1GenericOperation.stage!=cod1GenericActors[actor].nodes",
+                "(LC_CANDIDATE?cod1GenericOperation.stage==cod1GenericActors[actor].nodes:cod1GenericOperation.stage!=cod1GenericActors[actor].nodes)"
+              ],
+              [
+                "int main(int argc,char**argv){",
+                "int LCCaseMain(int argc,char**argv){"
+              ]
+            ],
+            "include_relocations": [
+              [
+                "#include \"../../src/game/bg_cod1_actor_look14.h\"",
+                "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/bg_cod1_actor_look14.h\""
+              ]
+            ]
+          }
+        ],
+        "normalization": "UTF-8 universal-newline body proofs; raw source and fragment hashes retained",
+        "scope": "same bounded E15/E24/E25 authority leaves; actual production classifier/Core/layout/private; no full outer LookInvoke, VM/Session, campaign or fulltick",
+        "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093"
+      }
+    }
+  },
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.774904299993068,
+      "user_cpu_seconds": 3.703125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 3.734375,
+      "peak_working_set_bytes": 10727424,
+      "peak_pagefile_bytes": 16089088,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-01-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-01-1-control.stderr.log",
+      "pair": 1,
+      "actors": 1,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 2.552003899938427,
+      "user_cpu_seconds": 2.46875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 2.5,
+      "peak_working_set_bytes": 10526720,
+      "peak_pagefile_bytes": 15826944,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-01-1-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-01-1-candidate.stderr.log",
+      "pair": 1,
+      "actors": 1,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 5.551799200009555,
+      "user_cpu_seconds": 5.46875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 5.484375,
+      "peak_working_set_bytes": 24530944,
+      "peak_pagefile_bytes": 24514560,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-01-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-01-32-control.stderr.log",
+      "pair": 1,
+      "actors": 32,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.388085799990222,
+      "user_cpu_seconds": 3.234375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 3.28125,
+      "peak_working_set_bytes": 24354816,
+      "peak_pagefile_bytes": 24244224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-01-32-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-01-32-candidate.stderr.log",
+      "pair": 1,
+      "actors": 32,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.246679999982007,
+      "user_cpu_seconds": 3.171875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 3.203125,
+      "peak_working_set_bytes": 24354816,
+      "peak_pagefile_bytes": 24244224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-02-32-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-02-32-candidate.stderr.log",
+      "pair": 2,
+      "actors": 32,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 4.856524599948898,
+      "user_cpu_seconds": 4.734375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 4.78125,
+      "peak_working_set_bytes": 24526848,
+      "peak_pagefile_bytes": 24514560,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-02-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-02-32-control.stderr.log",
+      "pair": 2,
+      "actors": 32,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 2.734306100057438,
+      "user_cpu_seconds": 2.671875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 2.703125,
+      "peak_working_set_bytes": 10534912,
+      "peak_pagefile_bytes": 15839232,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-02-1-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-02-1-candidate.stderr.log",
+      "pair": 2,
+      "actors": 1,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.641443599946797,
+      "user_cpu_seconds": 3.609375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 3.625,
+      "peak_working_set_bytes": 10670080,
+      "peak_pagefile_bytes": 16097280,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-02-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-02-1-control.stderr.log",
+      "pair": 2,
+      "actors": 1,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.7473862000042573,
+      "user_cpu_seconds": 3.65625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 3.6875,
+      "peak_working_set_bytes": 10727424,
+      "peak_pagefile_bytes": 16093184,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-03-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-03-1-control.stderr.log",
+      "pair": 3,
+      "actors": 1,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 2.5532489999895915,
+      "user_cpu_seconds": 2.5,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 2.53125,
+      "peak_working_set_bytes": 10530816,
+      "peak_pagefile_bytes": 15822848,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-03-1-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-03-1-candidate.stderr.log",
+      "pair": 3,
+      "actors": 1,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 4.891479399986565,
+      "user_cpu_seconds": 4.78125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 4.828125,
+      "peak_working_set_bytes": 24530944,
+      "peak_pagefile_bytes": 24514560,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-03-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-03-32-control.stderr.log",
+      "pair": 3,
+      "actors": 32,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.1791991000063717,
+      "user_cpu_seconds": 3.09375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 3.125,
+      "peak_working_set_bytes": 24358912,
+      "peak_pagefile_bytes": 24252416,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-03-32-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-03-32-candidate.stderr.log",
+      "pair": 3,
+      "actors": 32,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.1728887000354007,
+      "user_cpu_seconds": 3.125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 3.15625,
+      "peak_working_set_bytes": 24358912,
+      "peak_pagefile_bytes": 24244224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-04-32-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-04-32-candidate.stderr.log",
+      "pair": 4,
+      "actors": 32,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 5.417861900059506,
+      "user_cpu_seconds": 5.265625,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 5.34375,
+      "peak_working_set_bytes": 24518656,
+      "peak_pagefile_bytes": 24506368,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-04-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-04-32-control.stderr.log",
+      "pair": 4,
+      "actors": 32,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 2.6603137000929564,
+      "user_cpu_seconds": 2.609375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 2.625,
+      "peak_working_set_bytes": 10530816,
+      "peak_pagefile_bytes": 15831040,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-04-1-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-04-1-candidate.stderr.log",
+      "pair": 4,
+      "actors": 1,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.9185846999753267,
+      "user_cpu_seconds": 3.859375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 3.890625,
+      "peak_working_set_bytes": 10723328,
+      "peak_pagefile_bytes": 16093184,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-04-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-04-1-control.stderr.log",
+      "pair": 4,
+      "actors": 1,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 4.280392599990591,
+      "user_cpu_seconds": 4.203125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 4.203125,
+      "peak_working_set_bytes": 10727424,
+      "peak_pagefile_bytes": 16084992,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-05-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-05-1-control.stderr.log",
+      "pair": 5,
+      "actors": 1,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 2.9521113999653608,
+      "user_cpu_seconds": 2.890625,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 2.890625,
+      "peak_working_set_bytes": 10534912,
+      "peak_pagefile_bytes": 15835136,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-05-1-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-05-1-candidate.stderr.log",
+      "pair": 5,
+      "actors": 1,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 6.4327696999534965,
+      "user_cpu_seconds": 6.234375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 6.28125,
+      "peak_working_set_bytes": 24530944,
+      "peak_pagefile_bytes": 24510464,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-05-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-05-32-control.stderr.log",
+      "pair": 5,
+      "actors": 32,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 4.004362500039861,
+      "user_cpu_seconds": 3.921875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 3.96875,
+      "peak_working_set_bytes": 24317952,
+      "peak_pagefile_bytes": 24244224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-05-32-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-05-32-candidate.stderr.log",
+      "pair": 5,
+      "actors": 32,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.9984221999766305,
+      "user_cpu_seconds": 3.890625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 3.9375,
+      "peak_working_set_bytes": 24354816,
+      "peak_pagefile_bytes": 24248320,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-06-32-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-06-32-candidate.stderr.log",
+      "pair": 6,
+      "actors": 32,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 6.115757999941707,
+      "user_cpu_seconds": 5.890625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 5.90625,
+      "peak_working_set_bytes": 24526848,
+      "peak_pagefile_bytes": 24510464,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-06-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-06-32-control.stderr.log",
+      "pair": 6,
+      "actors": 32,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 2.939247800037265,
+      "user_cpu_seconds": 2.859375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 2.875,
+      "peak_working_set_bytes": 10534912,
+      "peak_pagefile_bytes": 15826944,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-06-1-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-06-1-candidate.stderr.log",
+      "pair": 6,
+      "actors": 1,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 4.258678200072609,
+      "user_cpu_seconds": 4.046875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 4.078125,
+      "peak_working_set_bytes": 10731520,
+      "peak_pagefile_bytes": 16089088,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-06-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-06-1-control.stderr.log",
+      "pair": 6,
+      "actors": 1,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 4.393021699972451,
+      "user_cpu_seconds": 4.265625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 4.296875,
+      "peak_working_set_bytes": 10727424,
+      "peak_pagefile_bytes": 16101376,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-07-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-07-1-control.stderr.log",
+      "pair": 7,
+      "actors": 1,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.1309022000059485,
+      "user_cpu_seconds": 3.03125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 3.078125,
+      "peak_working_set_bytes": 10530816,
+      "peak_pagefile_bytes": 15831040,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-07-1-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-07-1-candidate.stderr.log",
+      "pair": 7,
+      "actors": 1,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 6.347533699939959,
+      "user_cpu_seconds": 6.21875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 6.234375,
+      "peak_working_set_bytes": 24530944,
+      "peak_pagefile_bytes": 24510464,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-07-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-07-32-control.stderr.log",
+      "pair": 7,
+      "actors": 32,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.92193650000263,
+      "user_cpu_seconds": 3.734375,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 3.8125,
+      "peak_working_set_bytes": 24354816,
+      "peak_pagefile_bytes": 24252416,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-07-32-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-07-32-candidate.stderr.log",
+      "pair": 7,
+      "actors": 32,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 4.010423099971376,
+      "user_cpu_seconds": 3.84375,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 3.921875,
+      "peak_working_set_bytes": 24354816,
+      "peak_pagefile_bytes": 24244224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-08-32-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-08-32-candidate.stderr.log",
+      "pair": 8,
+      "actors": 32,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 6.311293300008401,
+      "user_cpu_seconds": 5.984375,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 6.0625,
+      "peak_working_set_bytes": 24526848,
+      "peak_pagefile_bytes": 24510464,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-08-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-08-32-control.stderr.log",
+      "pair": 8,
+      "actors": 32,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 32,
+          "accepted": 100000,
+          "checksum": 1832227059007488,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 32,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\candidate\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 3.017056299955584,
+      "user_cpu_seconds": 2.859375,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 2.921875,
+      "peak_working_set_bytes": 10534912,
+      "peak_pagefile_bytes": 15826944,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-08-1-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-08-1-candidate.stderr.log",
+      "pair": 8,
+      "actors": 1,
+      "side": "candidate",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": true,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "d225b898811b4644185aa3e3fc4a4885453729959de90fd0ec6ac2e409ee6093",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\control\\benchmark\\cpu-quiet\\actor-look-candidate.exe",
+        "benchmark",
+        "100000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "exit_code": 0,
+      "wall_seconds": 4.561944799963385,
+      "user_cpu_seconds": 4.421875,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 4.484375,
+      "peak_working_set_bytes": 10727424,
+      "peak_pagefile_bytes": 16093184,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-08-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired\\pair-08-1-control.stderr.log",
+      "pair": 8,
+      "actors": 1,
+      "side": "control",
+      "queries": 100000,
+      "validation": {
+        "source": {
+          "schema": 1,
+          "candidate": false,
+          "configuration": "cpu-quiet",
+          "mode": "benchmark",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "source_mode": "actual-production",
+          "overlay_applied": false
+        },
+        "result": {
+          "schema": 1,
+          "configuration": "cpu-quiet",
+          "build_id": "69e8cf80929cad949b619fc5d147b0fa93bab65cf392d88b1014de4c0ab6b2bd",
+          "queries": 100000,
+          "actors": 1,
+          "accepted": 100000,
+          "checksum": 111044198400000,
+          "native": true,
+          "ready": 0,
+          "ordinals": 2078,
+          "semantic_names": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 0,
+          "dense_validation_rows": 0,
+          "callbacks": 0,
+          "transactions": 0,
+          "accepted": 0,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "reconcile": {
+          "actors": 1,
+          "imports": 0,
+          "rows": 0,
+          "revision_current": true
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 584,
+          "look_state": 64,
+          "clone_block": 266008,
+          "ordinals": 2078,
+          "name_capacity": 2078,
+          "native_on": true
+        }
+      }
+    }
+  ],
+  "resource_inputs": [
+    {
+      "suite": "actor-setanim-transaction",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-ex08nvdz",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0024\\paired",
+      "status": "completed",
+      "temporary_assets_removed": true,
+      "commercial_bytes_in_build_directory": false,
+      "helper_sha256": "0d02e06fea8e7234f3d7c110ad635371221c75c220c9d4a8cff85f3ffc26d6f8",
+      "archive_pin": {
+        "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "resources": [
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ]
+    }
+  ],
+  "scope": "actual production Transaction/Core/LookApply/whole x86 kernel; native-on same-tick ready0 YAW_LIMITS; original2078ATR/5clips; controlled E15 authorities; no outerLookInvoke/VM/Session/fulltick",
+  "measurement": "whole direct-child CPU/wall/peak memory includes parsing/setup/prime/request formation/loop/checksum/final state oracle/follow-up import/cleanup; PK3 extraction outside child",
+  "summary": [
+    {
+      "actors": 1,
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "cpu_delta_percent": -33.05439330543933,
+          "wall_delta_percent": -32.39553384325231,
+          "cpu_win": true
+        },
+        {
+          "pair": 2,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "cpu_delta_percent": -25.43103448275862,
+          "wall_delta_percent": -24.91148015865501,
+          "cpu_win": true
+        },
+        {
+          "pair": 3,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "cpu_delta_percent": -31.355932203389834,
+          "wall_delta_percent": -31.86586960301314,
+          "cpu_win": true
+        },
+        {
+          "pair": 4,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "cpu_delta_percent": -32.53012048192772,
+          "wall_delta_percent": -32.110343305589204,
+          "cpu_win": true
+        },
+        {
+          "pair": 5,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "cpu_delta_percent": -31.226765799256505,
+          "wall_delta_percent": -31.031760965761656,
+          "cpu_win": true
+        },
+        {
+          "pair": 6,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "cpu_delta_percent": -29.501915708812266,
+          "wall_delta_percent": -30.9821577975262,
+          "cpu_win": true
+        },
+        {
+          "pair": 7,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "cpu_delta_percent": -28.363636363636367,
+          "wall_delta_percent": -28.730099374979577,
+          "cpu_win": true
+        },
+        {
+          "pair": 8,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "cpu_delta_percent": -34.84320557491289,
+          "wall_delta_percent": -33.86469077881434,
+          "cpu_win": true
+        }
+      ],
+      "cpu_wins": 8,
+      "median_cpu_delta_percent": -31.29134900132317,
+      "median_wall_delta_percent": -31.4488152843874,
+      "control": {
+        "median_cpu_us_per_operation": 39.84375,
+        "median_wall_us_per_operation": 40.88631450023968,
+        "minimum_cpu_seconds": 3.625,
+        "maximum_working_set_bytes": 10731520,
+        "maximum_pagefile_bytes": 16101376
+      },
+      "candidate": {
+        "median_cpu_us_per_operation": 27.890625,
+        "median_wall_us_per_operation": 28.367769500473514,
+        "minimum_cpu_seconds": 2.5,
+        "maximum_working_set_bytes": 10534912,
+        "maximum_pagefile_bytes": 15839232
+      },
+      "memory_gate": true,
+      "speed_gate": true,
+      "no_regression_gate": true
+    },
+    {
+      "actors": 32,
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "cpu_delta_percent": -40.17094017094017,
+          "wall_delta_percent": -38.97319269067962,
+          "cpu_win": true
+        },
+        {
+          "pair": 2,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "cpu_delta_percent": -33.00653594771242,
+          "wall_delta_percent": -33.14807877188206,
+          "cpu_win": true
+        },
+        {
+          "pair": 3,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "cpu_delta_percent": -35.27508090614887,
+          "wall_delta_percent": -35.00536667873724,
+          "cpu_win": true
+        },
+        {
+          "pair": 4,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "cpu_delta_percent": -40.93567251461988,
+          "wall_delta_percent": -41.43651575909397,
+          "cpu_win": true
+        },
+        {
+          "pair": 5,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "cpu_delta_percent": -36.81592039800995,
+          "wall_delta_percent": -37.750569555306654,
+          "cpu_win": true
+        },
+        {
+          "pair": 6,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "cpu_delta_percent": -33.333333333333336,
+          "wall_delta_percent": -34.62098729193107,
+          "cpu_win": true
+        },
+        {
+          "pair": 7,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "cpu_delta_percent": -38.847117794486216,
+          "wall_delta_percent": -38.2132228767887,
+          "cpu_win": true
+        },
+        {
+          "pair": 8,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "cpu_delta_percent": -35.30927835051546,
+          "wall_delta_percent": -36.45639793089575,
+          "cpu_win": true
+        }
+      ],
+      "cpu_wins": 8,
+      "median_cpu_delta_percent": -36.0625993742627,
+      "median_wall_delta_percent": -37.1034837431012,
+      "control": {
+        "median_cpu_us_per_operation": 56.953125,
+        "median_wall_us_per_operation": 58.337785999756306,
+        "minimum_cpu_seconds": 4.78125,
+        "maximum_working_set_bytes": 24530944,
+        "maximum_pagefile_bytes": 24514560
+      },
+      "candidate": {
+        "median_cpu_us_per_operation": 35.46875,
+        "median_wall_us_per_operation": 36.55011149996426,
+        "minimum_cpu_seconds": 3.125,
+        "maximum_working_set_bytes": 24358912,
+        "maximum_pagefile_bytes": 24252416
+      },
+      "memory_gate": true,
+      "speed_gate": true,
+      "no_regression_gate": true
+    }
+  ],
+  "cpu_intervals_sufficient": true,
+  "decision": "PERFORMANCE_GATE_PASS"
+}

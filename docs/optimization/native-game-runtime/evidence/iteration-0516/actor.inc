@@ -1,0 +1,124 @@
+static int StanceOwner(R243StanceGameFrame*f){
+ cod1ActorLease_t after;
+ return f&&r243StanceGameActive==f&&f->nonce==r243StanceGameNonce&&f->epoch==cod1EntityEpoch&&
+  ActorMapAvailable()&&cod1EntityReady&&!level.spawning&&!level.restarted&&f->hostNow==level.time&&
+  f->previous==level.previousTime&&f->frame==level.framenum&&
+  ActorStanceLease(&f->source->entity,&after)&&!memcmp(&after,&f->lease,sizeof(after))&&
+  cod1Actors[after.actorIndex].nativeData.actor.cell0234==f->mask;
+}
+static int StanceCurrent(R243StanceGameFrame*f){
+ return R243StanceSessionCurrent(f->source,f->hostNow)&&StanceOwner(f);
+}
+/* 200682B0 clears before GetConstString(0). Each successful parameter,
+ * including duplicates, has its own store. Classification carries a zero
+ * at the first conversion or name error. No rollback or calls in this span. */
+static int StanceWrite(volatile uint32_t*mask,const uint8_t*codes,unsigned count){
+ unsigned i;
+ if(!count)return 0;
+ *mask=0;
+ for(i=0;i<count;i++){
+  unsigned k=codes[i];
+  if(k!=1&&k!=2&&k!=4)return 0;
+  *mask|=k;
+ }
+ return 1;
+}
+/* Canonical path at Actor+374. Only inspect the coordinates and indices
+ * the selector needs. -1 is no node, -2 is a malformed nonempty path. */
+static int StancePhysical(const unsigned char*p){
+ int count=C1PFShort(p,0x380),low=C1PFShort(p,0x386),i,k,last,match=1;
+ int32_t index;float a,b;
+ if(count<1||count>32||low<0||low>=count)return -2;
+ last=count-1;
+ for(k=0;k<3;k++){
+  a=C1PFFloat(p,0x3c8+k*4);b=C1PFFloat(p,last*28+k*4);
+  if(!C1APS14_Finite(&a)||!C1APS14_Finite(&b))return -2;
+  if(!C1APS14_Equal(&a,&b))match=0;
+ }
+ for(i=match?last:last-1;i>=low;i--){
+  memcpy(&index,p+28*i+24,4);if(index>=0)return index;
+ }
+ memcpy(&index,p+28*last+24,4);return index<0?-1:index;
+}
+int G_Cod1StanceNodeCurrent(const R243StanceRequest*q,uint64_t receipt,int physical){
+ R243StanceGameFrame*f=r243StanceGameActive;
+ const cod1ActorRecord_t*a;
+ if(!f||!f->reading||f->source!=q||f->receipt!=receipt||physical!=f->physical||!StanceOwner(f))return 0;
+ a=cod1Actors+f->lease.actorIndex;
+ return !a->pathPlanning&&a->pathGraphReceipt==receipt&&StancePhysical((const unsigned char*)a->defaults.pathWords)==physical;
+}
+int G_Cod1TrainingJumperPathFlags(const GscEntityRef*,const GscNodeRef*,const float[6][3],uint16_t[6],uint64_t*);
+/* Preserve the previously admitted, separately owned six-point route only
+ * in the absence of a canonical path. Borrow just its consumed coordinates. */
+typedef struct {
+ uint64_t assignment;
+ GscNodeRef goal;
+ int length,cursor,phase;
+ float base[3],points[6][3];
+} StanceLocal;
+static int StanceLocalRead(R243StanceGameFrame*f,StanceLocal*v){
+ const cod1ActorRecord_t*a=cod1Actors+f->lease.actorIndex;
+ const cod1ActorMotion_t*m=&a->motion;const cod1LocalRoute_t*r=&m->route;
+ if(!a->goal.assigned||!m->active||m->busy||m->model||m->assignment!=a->goal.assignment||
+    (r->phase!=1&&r->phase!=2)||r->tower.length<1||r->tower.length>6||r->cursor<0||r->cursor>=r->tower.length||
+    a->pathPlanning||C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0||
+    cod1Sentients[f->lease.sentientIndex].rawGoal.node0040||!TrainingJumperAllocation(&f->lease.entity))return 0;
+ memset(v,0,sizeof(*v));v->assignment=m->assignment;v->goal=a->goal.node;
+ v->phase=r->phase;v->length=r->tower.length;v->cursor=r->cursor;
+ memcpy(v->base,r->tower.base,sizeof(v->base));memcpy(v->points,r->points,sizeof(v->points));return 1;
+}
+static int StanceLocalMask(R243StanceGameFrame*f){
+ const int32_t indices[6]={0,1,2,3,4,5};uint16_t flags[6],after[6];uint64_t receipt,again;int32_t selected;
+ StanceLocal v,w;
+ if(!StanceLocalRead(f,&v)||!G_Cod1TrainingJumperPathFlags(&f->lease.entity,&v.goal,v.points,flags,&receipt)||
+    !C1APS14_SelectNode(v.length,v.cursor,v.base,v.points,indices,6,&selected)||
+    !StanceCurrent(f)||!StanceLocalRead(f,&w)||memcmp(&v,&w,sizeof(v))||
+    !G_Cod1TrainingJumperPathFlags(&f->lease.entity,&w.goal,w.points,after,&again)||
+    receipt!=again||memcmp(flags,after,sizeof(flags))||!StanceOwner(f)||
+    !StanceLocalRead(f,&w)||memcmp(&v,&w,sizeof(v)))return -1;
+ return selected<0?7:(int)C1APS14_NodeMask(flags[selected]);
+}
+static int StancePathMask(R243StanceGameFrame*f){
+ const cod1ActorRecord_t*a=cod1Actors+f->lease.actorIndex;
+ const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ int result;
+ if(a->pathPlanning)return -1;
+ if(C1PFShort(p,0x380)>0){
+  if(!(f->receipt=a->pathGraphReceipt))return -1;
+  f->physical=StancePhysical(p);
+  if(f->physical< -1)return -1;
+  f->reading=1;
+  result=G_Cod1NodeGraphStance(f->source,f->receipt,f->physical);
+  f->reading=0;return result;
+ }
+ /* +44 and +4c do not authorize a +40 occupied-node read. */
+ if(cod1Sentients[f->lease.sentientIndex].rawGoal.node0040)return -1;
+ return a->goal.assigned?StanceLocalMask(f):7;
+}
+static int r243_stance_game_query(void*u,const R243StanceRequest*q,R243StanceReply*out,char*error,size_t cap,int(*current)(void*),void*context){
+ R243StanceGameFrame f={0};cod1ActorRecord_t*a;int ok=0,allowed=1,pathMask;(void)u;
+ if(!q||!out||!current||r243StanceGameActive||r243StanceGameNonce==UINT64_MAX||
+    !R243StanceSessionTake(q,out,error,cap,current,context,level.time)||
+    ActorStancePrivate(q,sizeof(*q))||ActorStancePrivate(out,sizeof(*out))||ActorStancePrivate(error,cap)||
+    !q->program||!q->runtime||!q->catalog||!q->call||q->writeCount>sizeof(q->codes)||
+    !ActorStanceLease(&q->entity,&f.lease))return 0;
+ a=cod1Actors+f.lease.actorIndex;
+ f.source=q;f.hostNow=level.time;f.previous=level.previousTime;f.frame=level.framenum;f.epoch=cod1EntityEpoch;
+ f.mask=a->nativeData.actor.cell0234;f.nonce=++r243StanceGameNonce;r243StanceGameActive=&f;
+ if(!StanceCurrent(&f))goto done;
+ if(q->writeCount){
+  if(!StanceWrite(&a->nativeData.actor.cell0234,q->codes,q->writeCount)){
+   if(error&&cap)snprintf(error,cap,"allowedStances requires stand, crouch or prone");goto done;
+  }
+ }else if(!Cod1StanceIndependentOfPath(f.mask,q->bit,&allowed)){
+  pathMask=StancePathMask(&f);
+  if(pathMask<0||!C1APS14_Allowed(f.mask,(unsigned)pathMask,q->bit,&allowed)){
+   if(error&&cap)snprintf(error,cap,"isStanceAllowed requires the active path or occupied node owner");goto done;
+  }
+ }
+ out->allowed=allowed;ok=1;
+done:
+ r243StanceGameActive=NULL;return ok;
+}
+static const R243StanceHost r243StanceGameHost={NULL,r243_stance_game_validate,r243_stance_game_query,1};
+const R243StanceHost*R243GameStanceHost(void){return &r243StanceGameHost;}

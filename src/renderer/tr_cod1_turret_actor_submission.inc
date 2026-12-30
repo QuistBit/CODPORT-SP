@@ -9,11 +9,14 @@ int R_CaptureCod1TurretActorLods(const cod1TurretActorRenderState_t*input,trRefE
     state.boneCount<1||state.boneCount>COD1_TURRET_ACTOR_BONES)return 0;
  for(i=0;i<3;i++)if(!C1TP_Finite(state.origin[i],1000000)||!C1TP_Finite(state.baseAngles[i],3600))return 0;
  for(i=0;i<(unsigned)state.boneCount;i++){memcpy(body[i].q,state.q[i],16);memcpy(body[i].p,state.p[i],12);if(!C1AA14_TransformValid(&body[i]))return 0;}
- model=R_GetModelByHandle(state.hModel);if(model->type!=MOD_COD1_TURRET_ACTOR||!model->cod1TurretActor||!model->cod1TurretActor->resource)return 0;
+ model=R_GetModelByHandle(state.hModel);if(model->type!=MOD_COD1_TURRET_ACTOR||!model->cod1TurretActor||model->cod1TurretActor->retired||!R_ActorCount(model->cod1TurretActor))return 0;
  frame=backEndData[tr.smpFrame];if(!frame)return 0;before=frame->cod1TurretArena.used;
  CNS_Reset(&cod1ActorSkinScratch);
- compact=model->cod1TurretActor->sealed.storage!=NULL;
- if(compact)
+ compact=model->cod1TurretActor->parts!=NULL||model->cod1TurretActor->sealed.storage!=NULL;
+ if(model->cod1TurretActor->parts)
+  capture=C1AA14_CaptureParts(model->cod1TurretActor->parts,body,state.boneCount,&cod1ActorSkinScratch,
+   &frame->cod1TurretArena,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,levels,model->cod1TurretActor->enabled);
+ else if(compact)
   capture=C1AA14_CaptureSealedGeometry(&model->cod1TurretActor->sealed,model->cod1TurretActor->resource,body,state.boneCount,&cod1ActorSkinScratch,&frame->cod1TurretArena,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,levels);
  else
   capture=C1AA14_CaptureRegisteredLods(&model->cod1TurretActor->sealed,model->cod1TurretActor->resource,body,state.boneCount,&cod1ActorSkinScratch,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,levels);
@@ -74,12 +77,15 @@ int RE_AddCod1TurretActorToScene(const cod1TurretActorRenderState_t*input){
     state.boneCount<1||state.boneCount>COD1_TURRET_ACTOR_BONES||r_numentities>=ENTITYNUM_WORLD)return 0;
  for(i=0;i<3;i++)if(!C1TP_Finite(state.origin[i],1000000)||!C1TP_Finite(state.baseAngles[i],3600))return 0;
  for(i=0;i<(unsigned)state.boneCount;i++){memcpy(body[i].q,state.q[i],16);memcpy(body[i].p,state.p[i],12);if(!C1AA14_TransformValid(body+i))return 0;}
- model=R_GetModelByHandle(state.hModel);if(model->type!=MOD_COD1_TURRET_ACTOR||!(resource=model->cod1TurretActor)||resource->retired||!resource->resource)return 0;
+ model=R_GetModelByHandle(state.hModel);if(model->type!=MOD_COD1_TURRET_ACTOR||!(resource=model->cod1TurretActor)||resource->retired||!R_ActorCount(resource))return 0;
  frame=backEndData[tr.smpFrame];if(!frame)return 0;
  selectLod=R_Cod1ActorLodEnabled();
- hasBounds=(selectLod || (lazy->integer && resource->sealed.storage)) &&
-    C1AA575_PoseBounds(selectLod ? &resource->lodBounds : &resource->poseBounds,
-                     resource->resource,body,state.boneCount,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,bounds);
+ hasBounds=(selectLod || (lazy->integer && (resource->parts||resource->sealed.storage))) &&
+    (resource->parts?
+     C1AA575_ViewBounds(selectLod?&resource->lodBounds:&resource->poseBounds,&resource->parts->view,
+                       body,state.boneCount,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,bounds):
+     C1AA575_PoseBounds(selectLod?&resource->lodBounds:&resource->poseBounds,resource->resource,
+                       body,state.boneCount,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,bounds));
  if(!selectLod && !hasBounds){
   if(!R_CaptureCod1TurretActor(&state,&entity))return 0;
  }else{

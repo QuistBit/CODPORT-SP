@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "patch_sha256": "b8ccbb15887111bf5eaf382e78caed5228883c3e31b57246abfa06c5fc20e5a9",
+  "cpu": "native x86 MSVC O2",
+  "counter": "QueryThreadCycleTime",
+  "sample": "Alternating AB and BA, 40 pairs x 96 calls per batch x 3 batches per mode. Each pair uses the same source and captured snapshot in a single process.",
+  "unit": "thread cycles per call",
+  "fields": [
+    "old_median",
+    "new_median",
+    "paired_gain_pct",
+    "BA_gain_pct",
+    "AB_gain_pct",
+    "wins",
+    "pairs"
+  ],
+  "chains": [
+    "CAR_Current",
+    "Cod1WeaponMaskCurrent",
+    "Cod1WeaponMaskCurrent twice then CAR_Current"
+  ],
+  "modes": {
+    "avx2": [
+      [
+        48066.5,
+        45082.5,
+        5.2,
+        4.67,
+        6.23,
+        91,
+        120
+      ],
+      [
+        45747.5,
+        43198,
+        5.43,
+        4.7,
+        7.06,
+        96,
+        120
+      ],
+      [
+        142647.5,
+        134623,
+        6.64,
+        8.14,
+        5.77,
+        88,
+        120
+      ]
+    ],
+    "sse2": [
+      [
+        58960,
+        54263,
+        6.53,
+        6.78,
+        6.02,
+        89,
+        120
+      ],
+      [
+        56207,
+        51420,
+        6.66,
+        5.21,
+        7.56,
+        91,
+        120
+      ],
+      [
+        175663,
+        160775,
+        6.9,
+        5.62,
+        8.38,
+        88,
+        120
+      ]
+    ]
+  },
+  "scope": "Raw code paths only. No full frame or emulator measurements."
+}

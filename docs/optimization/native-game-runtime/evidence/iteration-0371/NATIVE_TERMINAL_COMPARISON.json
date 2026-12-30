@@ -1,0 +1,38 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "matched_retail_terminal": [
+    "type0_dry",
+    "type1_wet",
+    "type2_floor",
+    "type2_no_floor",
+    "type3_without_splash",
+    "special",
+    "type0",
+    "type1_marked",
+    "type2",
+    "type3_without_damage"
+  ],
+  "composed_physical_cases": [
+    "moving_clear",
+    "stationary_pending",
+    "stationary_due",
+    "moving_noimpact",
+    "moving_bounce",
+    "moving_direct_impact",
+    "moving_support_impact",
+    "nested_dispatch",
+    "blast_retires_launcher",
+    "retired_launcher",
+    "retired_missile_during_floor",
+    "retired_target_during_segment",
+    "signed_fuse_boundary"
+  ],
+  "additional_controls": [
+    "PASS native observer selector and exact lifecycle clearing",
+    "PASS native type-2 oblique reflection",
+    "PASS native terminal lifetime and wire"
+  ],
+  "x86_and_asan_stdout_identical": true,
+  "paired_snapshot_delta": "118C",
+  "committed_terminal_packets": 14
+}

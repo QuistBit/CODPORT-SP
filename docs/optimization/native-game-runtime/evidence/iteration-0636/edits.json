@@ -1,0 +1,19 @@
+{
+ "new": [],
+ "edits": {
+  "src/game/gsc_host/g_cod1_actor_script_fields.inc": [
+   [
+    "/* R168 native field namespaces:",
+    "#include \"../bg_cod1_surface14.h\"\n/* R168 native field namespaces:"
+   ],
+   [
+    "    if(runtime && !Q_stricmp(name,\"groundtype\")){\n        /* GAME 5B960 leaves the result undefined for the zero phys cell.\n         * Read the owned +294 word, shared with the actor physics record. */\n        if(cod1Actors[lease.actorIndex].defaults.lifeWords[(0x294-0x26c)/4]){\n            EntityError(error,size,\"ground material configstring lookup unavailable\");return 0;\n        }\n        *out=copy;return 1;\n    }",
+    "    if(groundType){\n        /* GAME 5B960 reads the material index at actor+294, not surface flags.\n         * Zero leaves the VM result undefined. Other values use the same\n         * signed index lookup as ENGINE operation 80 (4317F0). */\n        int32_t material;\n        memcpy(&material,cod1Actors[lease.actorIndex].defaults.lifeWords+\n               (0x294-0x26c)/4,sizeof(material));\n        if(material){\n            const char *surface=C1Surface14_Name(material);\n            size_t length=strlen(surface);\n            if(length>=sizeof(copy.string))return 0;\n            copy.type=1;\n            memcpy(copy.string,surface,length+1);\n        }\n        *out=copy;return 1;\n    }"
+   ],
+   [
+    "    /* GAME 2008A420/430: native type 4 fields, independent of Actor",
+    "    const int groundType=!Q_stricmp(name,\"groundtype\");\n    if(groundType&&(ScriptSentientProtected(out,sizeof(*out))||\n                    ScriptSentientProtected(error,size)))return 0;\n    /* GAME 2008A420/430: native type 4 fields, independent of Actor"
+   ]
+  ]
+ }
+}

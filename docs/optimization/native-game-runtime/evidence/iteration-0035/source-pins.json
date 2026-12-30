@@ -1,0 +1,602 @@
+{
+  "schema": 1,
+  "status": "source_boundaries_readback_passed",
+  "source_parent": "7eea153f6da40a9f8c7814768ab14178475874c7",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "native_jobs_invoked": 0,
+  "scope": "New bounded registry-predicate source audit; not runtime/cost or complete GAME closure proof",
+  "files": [
+    {
+      "file": "src/game/bg_cod1_weapondef.h",
+      "bytes": 11118,
+      "raw_sha256": "f1d40da4477d84a273d4f20a29b502a52546632b68988ec557f182972eb0bed9",
+      "published_Git_LF_sha256": "459a7b02e9cfa87b1fb463e572871f3d5dabc4caafad3dabf940f372ed71bf4f",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "CW_RegistryChanged",
+          "start_line": 66,
+          "end_line": 71,
+          "byte_offset": 3119,
+          "bytes": 177,
+          "raw_sha256": "bac359aa716380a0f45e3380c614365b68454eabee15c87b7abf9dfcc68e0ad6",
+          "LF_sha256": "0fa79dc2a24e45302e93b9b0e54990f9eb60a51c67acc4b0cf444c12adef9b03",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_RegistryRevision",
+          "start_line": 72,
+          "end_line": 72,
+          "byte_offset": 3298,
+          "bytes": 95,
+          "raw_sha256": "f85f11ede7ffc8e802e627b75f77a4a2461b1117541e472a1aa56ec2a5765778",
+          "LF_sha256": "f85f11ede7ffc8e802e627b75f77a4a2461b1117541e472a1aa56ec2a5765778",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_Parse",
+          "start_line": 118,
+          "end_line": 169,
+          "byte_offset": 4999,
+          "bytes": 2456,
+          "raw_sha256": "d4082f247e0f2cd0fe05c5c6b84bc08bc36b0603af6c80569710cf07249ce9d8",
+          "LF_sha256": "894f59ec5c1c58288e1a309221065e3e572195dceea7369b36c0abbcd41d5f60",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_FamilyRoot",
+          "start_line": 179,
+          "end_line": 181,
+          "byte_offset": 7853,
+          "bytes": 99,
+          "raw_sha256": "d15eeddfacafd6e2947a576119f1cc104bdbc28e9377793e05b93302d3c62ce8",
+          "LF_sha256": "bcf93517b7cdb7af8441fc4bfa541aa213d6889b3af12df3041c91717c404aef",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_ResetRegistry",
+          "start_line": 182,
+          "end_line": 182,
+          "byte_offset": 7954,
+          "bytes": 111,
+          "raw_sha256": "e4f0bddfe439d78a2d3f54edeaf98a6d08ca3e1cb20423901ce0c1a5b9106616",
+          "LF_sha256": "e4f0bddfe439d78a2d3f54edeaf98a6d08ca3e1cb20423901ce0c1a5b9106616",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_AddFamily",
+          "start_line": 222,
+          "end_line": 230,
+          "byte_offset": 9986,
+          "bytes": 390,
+          "raw_sha256": "d9d4a111f5bb35a251c043d6f017941bd11c5530c146f2547f1605a8808faf7f",
+          "LF_sha256": "d09992c71a55d766902f933b7120dacb4e61d4e095130e9a3f77140f73646e90",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_LoadRegistry",
+          "start_line": 231,
+          "end_line": 236,
+          "byte_offset": 10378,
+          "bytes": 280,
+          "raw_sha256": "ca6f01b5fe9b688e5e22b5705b8b1cd6e20ade31d9c252847e2cff6e4f0f0a03",
+          "LF_sha256": "e9367921e10402178471490ed08bf127bc0ce02b0d1af34c4a35a4b54e017d07",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_Get",
+          "start_line": 238,
+          "end_line": 238,
+          "byte_offset": 10699,
+          "bytes": 94,
+          "raw_sha256": "29729467f8c75d0a096eaa3b0b717caa245edd5d6c9d1296b7ba6655eba7ab0c",
+          "LF_sha256": "29729467f8c75d0a096eaa3b0b717caa245edd5d6c9d1296b7ba6655eba7ab0c",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_Count",
+          "start_line": 239,
+          "end_line": 239,
+          "byte_offset": 10795,
+          "bytes": 38,
+          "raw_sha256": "e3617b3f4fbe0aca4b43d31cc42cb89d9c9c7267a3261afb4a6999c3435a784f",
+          "LF_sha256": "e3617b3f4fbe0aca4b43d31cc42cb89d9c9c7267a3261afb4a6999c3435a784f",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/bg_cod1_weapon_table14.inc",
+      "bytes": 7002,
+      "raw_sha256": "bd7c95d39ecea710997d28e2f5a3acc9d899f7e78fbe75645fe664c46849661f",
+      "published_Git_LF_sha256": "7001f25970dceb1be21f3ed1689fddb65f6916505ef4c2ba514392a5ea3d0adc",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "CW_TableDirect",
+          "start_line": 17,
+          "end_line": 17,
+          "byte_offset": 1886,
+          "bytes": 220,
+          "raw_sha256": "cef4e9547a08d4c0857188e60bd8933c1138c5e848be2f87043030b4c1d08114",
+          "LF_sha256": "cef4e9547a08d4c0857188e60bd8933c1138c5e848be2f87043030b4c1d08114",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_TableCurrent",
+          "start_line": 18,
+          "end_line": 18,
+          "byte_offset": 2108,
+          "bytes": 297,
+          "raw_sha256": "e2b9635b15fddcac7a8ca04e2fcd1c5f00f4451ef6ef09d4bb1a63970ecbed6e",
+          "LF_sha256": "e2b9635b15fddcac7a8ca04e2fcd1c5f00f4451ef6ef09d4bb1a63970ecbed6e",
+          "readback_exact": true
+        },
+        {
+          "name": "CW_LoadOriginalTable",
+          "start_line": 59,
+          "end_line": 82,
+          "byte_offset": 4438,
+          "bytes": 2562,
+          "raw_sha256": "a59b5fb18273e415af8907b0b824f60273b69fb82028492f117f04d2d45a69dd",
+          "LF_sha256": "0bc21c2ab68057e9cce34715378d18c339d64a9ce589fd0301e41f89ef18da2f",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/bg_cod1_ammo_registry.h",
+      "bytes": 13749,
+      "raw_sha256": "e6ad15811463277f147bbd01b6855072fd310761a42dbf2c0eb41ec93c33e228",
+      "published_Git_LF_sha256": "7df74d292d20a5a526b2af2c02ad53a483515cbfd58ff35b854d9611fdce908d",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "CAR_Metadata",
+          "start_line": 132,
+          "end_line": 155,
+          "byte_offset": 6092,
+          "bytes": 1184,
+          "raw_sha256": "c75a8b664ff2af35e3d2d8db277c283e127493db8191a80c2fd81b0f9b54c3cd",
+          "LF_sha256": "afcd178878cd5c2451861dbd2d20ac7551859c611881cbb16881593494f0554a",
+          "readback_exact": true
+        },
+        {
+          "name": "CAR_CacheMatches",
+          "start_line": 210,
+          "end_line": 221,
+          "byte_offset": 11033,
+          "bytes": 570,
+          "raw_sha256": "e740f88ba9cdd535fde4646737974537ff6386af9b6a08e58a25590b400903db",
+          "LF_sha256": "520c727f67ba7f835ad6bfd64b8d56191ac80979100d785c638c5c23d982e94a",
+          "readback_exact": true
+        },
+        {
+          "name": "CAR_Build",
+          "start_line": 227,
+          "end_line": 232,
+          "byte_offset": 11987,
+          "bytes": 242,
+          "raw_sha256": "54f8d09e634b87c526128419896837ff3bb3f10ac9e9c56dc9a67c3009d4b678",
+          "LF_sha256": "ea28de136cd4a6776e21b412b4203ccba31e21e6bff635d589b49a8af92e8133",
+          "readback_exact": true
+        },
+        {
+          "name": "CAR_Current",
+          "start_line": 233,
+          "end_line": 251,
+          "byte_offset": 12231,
+          "bytes": 1087,
+          "raw_sha256": "ae1848258c70cbc4b17a78b66a8437556edfc6b483da2608be42e69453e9dd6e",
+          "LF_sha256": "7bae0d8d991990cbd3bd7e76bdd6bf66b4678113b2f50fbc8dcb0bf11c19eb90",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/g_cod1_weapon_mask.inc",
+      "bytes": 4251,
+      "raw_sha256": "bde2d2ed73c9437ca95fce7e9fc44f8ac77e5ed49a5dabbf1ebdcd013b064d34",
+      "published_Git_LF_sha256": "9d8d50c6848b1abb1f93b3c3ae3e049b4b5a5de2fb08b1b2b5b6b10dde5e524c",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "Cod1WeaponRegistrySnapshot",
+          "start_line": 11,
+          "end_line": 25,
+          "byte_offset": 702,
+          "bytes": 782,
+          "raw_sha256": "6264954ec1059c5651da8303edea37ef07666eac972a7109eb880327e2604199",
+          "LF_sha256": "bc1254bdfe64cdead9942cdaf811e1f585f20344a5dbfed8a153e6891bfa7507",
+          "readback_exact": true
+        },
+        {
+          "name": "Cod1WeaponMaskCurrent",
+          "start_line": 34,
+          "end_line": 43,
+          "byte_offset": 1954,
+          "bytes": 692,
+          "raw_sha256": "04bb0a531a69959a1c6a9382e73347ca20ab57cc5ae5aab176212c1919ebbc99",
+          "LF_sha256": "486fb0aa62a8a6653330528b1518f8248ed93a81b66505ea989c557170b37b11",
+          "readback_exact": true
+        },
+        {
+          "name": "Cod1WeaponMaskCapture",
+          "start_line": 44,
+          "end_line": 67,
+          "byte_offset": 2648,
+          "bytes": 1601,
+          "raw_sha256": "2cc11b48057845531249ea2d1a9faf09d149b5529c07f3013f9bc98170971ac6",
+          "LF_sha256": "42da9ced828860e1278dd15c71feba4081ba915f2db7b42fcb779910a35114a1",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/g_cod1_health_mask.inc",
+      "bytes": 9446,
+      "raw_sha256": "524093188e2a2857ac7fcecaa3cad135ff36ab2b9c50c9748a259be0b718631e",
+      "published_Git_LF_sha256": "648a9b8c1e2fbbca70c45dc4f3a423ddb46dd5aa6c480aab1e464ebd5a068b79",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "Cod1HealthResource",
+          "start_line": 39,
+          "end_line": 50,
+          "byte_offset": 2012,
+          "bytes": 953,
+          "raw_sha256": "5a8c23abbd1cc10be57be9aaba5de3e1460f4a64f7530ce12c67e67ed10cf4c9",
+          "LF_sha256": "b227120dd154ac6e880eebd05ca5aa6f0576d8d52cab8a7d0f91556e7a27f4ce",
+          "readback_exact": true
+        },
+        {
+          "name": "Cod1HealthCurrent",
+          "start_line": 119,
+          "end_line": 141,
+          "byte_offset": 7248,
+          "bytes": 1557,
+          "raw_sha256": "6d9e565b4ea1ff5b112ce3b52245df0ff0160b8313b7e7027323d0cd790c3891",
+          "LF_sha256": "71ffef71a81fd8ca82cc3609e9a3290f4ee3a53e145100aef99e843b5cdba704",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_item_lifecycle.inc",
+      "bytes": 38534,
+      "raw_sha256": "d3eabf0532f095f0ffb05ff748bb712924f9cb3baef3b14b93d00d743dd7fb75",
+      "published_Git_LF_sha256": "cc25d57ddb83632f875fe856499fd53cfcd3b0c7ff45b0dfa587c72450ce2063",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "LiveItemBody",
+          "start_line": 145,
+          "end_line": 147,
+          "byte_offset": 7603,
+          "bytes": 156,
+          "raw_sha256": "2a1610761bcb55c6d0b24191cfb5fb745f6c949a9cad5957b5d2ffb887e326a6",
+          "LF_sha256": "547c538d354b7da83d0b6375cf5f940f843e88ec8408b8fe48d07140ad0e17ba",
+          "readback_exact": true
+        },
+        {
+          "name": "LiveItemBodyWithCurrentRegistry",
+          "start_line": 150,
+          "end_line": 152,
+          "byte_offset": 7917,
+          "bytes": 135,
+          "raw_sha256": "8fdadffbfc48290d2469f6d4d7f2b1b152ca5ddb00c444e3a911b51fdd919f59",
+          "LF_sha256": "a8449d64f21f45b8a5a2d4aa344f690730f2ab07522f1189020b6dfa43704ea7",
+          "readback_exact": true
+        },
+        {
+          "name": "LiveItemScope",
+          "start_line": 153,
+          "end_line": 179,
+          "byte_offset": 8054,
+          "bytes": 2454,
+          "raw_sha256": "5103a3f424ea84f18544aa3defd6dbf47104e8c9f8baf6dc46c63b111d185968",
+          "LF_sha256": "5b4fb1d6eb7350e4e5373af2de9606129abdc8bb9e09bf5e0851c0f022e1b563",
+          "readback_exact": true
+        },
+        {
+          "name": "LiveItemCurrent",
+          "start_line": 180,
+          "end_line": 188,
+          "byte_offset": 10510,
+          "bytes": 385,
+          "raw_sha256": "3632c7a54209fe953bd68fcce1075e780677877b10a4b907271569e9c00485ee",
+          "LF_sha256": "193bbf26012b946dc5e5bcf1eda2b9aabdae58f3df76723f4166670045f84755",
+          "readback_exact": true
+        },
+        {
+          "name": "G_Cod1ItemLifecycleMaskCurrent",
+          "start_line": 314,
+          "end_line": 330,
+          "byte_offset": 19718,
+          "bytes": 989,
+          "raw_sha256": "f4ff21ab12a59d7183151942865b1965d1000ea1cafd0c952aafe6ee64865013",
+          "LF_sha256": "cc41c944166c71cb87377713bc74b39471fb9996a943048f9960c2add0d3da4d",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/qcommon/cod1_exact_bytes_r242.h",
+      "bytes": 4701,
+      "raw_sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf",
+      "published_Git_LF_sha256": "7a3ea2e72922b9e004935ec81db2e541bfe857ec675bf2ff78fe6abd9b6a0092",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "R325_HasAvx2",
+          "start_line": 43,
+          "end_line": 55,
+          "byte_offset": 2252,
+          "bytes": 517,
+          "raw_sha256": "d9f3d5345731b6ee5ab2b0545e50f72585c2b0a174f9d7bf4b5bd6edba941bd6",
+          "LF_sha256": "dbb716ffdb03cf8cdb1f6972b4b4c25752d1948457537fabb340702702bdeacb",
+          "readback_exact": true
+        },
+        {
+          "name": "R242ExactATRBytesEqual",
+          "start_line": 81,
+          "end_line": 86,
+          "byte_offset": 4381,
+          "bytes": 310,
+          "raw_sha256": "e86ddba8392075c9d3fd337051db37397f545b979b4a042a2cb9943cdb50d741",
+          "LF_sha256": "0e02566cdc113c7c338deddaf604d30ae9b550e7bdf8b79de7631d18ee515d2a",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/bg_cod1_weapon_io.h",
+      "bytes": 5962,
+      "raw_sha256": "a5eee3ebec9d5477e8cb1401fc6af1e0087b29393c53ea8c6fcbf7d9fcbe5694",
+      "published_Git_LF_sha256": "b337a36f3f58925815a8845dc6be70a550c7d0cb01b750da3840e18d00434145",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "CW_InitEngineWeapons",
+          "start_line": 61,
+          "end_line": 118,
+          "byte_offset": 2217,
+          "bytes": 3735,
+          "raw_sha256": "07c14043bada20590b6d495d5a2a6b23feaaf8ccc1f309a24c594a0177300f63",
+          "LF_sha256": "57a554c71945ae02a0795938ccc1145208912ab6cf93ae4e23a83164a0a02f5d",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/qcommon/files.c",
+      "bytes": 95260,
+      "raw_sha256": "454fb92f8db5e037028e578b2f77b77714dd4aff5495c41b8f7ad4e291ddcaea",
+      "published_Git_LF_sha256": "d8f4a1975da03da5ba1c3275d01b9189d1832746890cd0d82bac65dfd334f57b",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "FS_LoadZipFile",
+          "start_line": 1865,
+          "end_line": 1964,
+          "byte_offset": 51725,
+          "bytes": 3157,
+          "raw_sha256": "e67289749850d73794149375efd8dca97c2a22dbb13fcb30047d274df506a4ad",
+          "LF_sha256": "e2efb3c85dd69e695e94f35d845644919744803b14f6c2cdb4cf28674b8f30a0",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/q_shared.c",
+      "bytes": 26221,
+      "raw_sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a",
+      "published_Git_LF_sha256": "195ee2abdc47984bbe948594f85167ee7520fac0b77595dc3dfdb02e0a0a7b1c",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "Q_islower",
+          "start_line": 715,
+          "end_line": 720,
+          "byte_offset": 14411,
+          "bytes": 96,
+          "raw_sha256": "c1da6e057d149c2eaeecdc0caca45e7c5c66ec4112904e93da8d9214cec4bf64",
+          "LF_sha256": "03c379c858f2cc2c670fd007689ebac1d980956df3366154622eaa2c76ea6b46",
+          "readback_exact": true
+        },
+        {
+          "name": "Q_stricmpn",
+          "start_line": 801,
+          "end_line": 826,
+          "byte_offset": 15801,
+          "bytes": 461,
+          "raw_sha256": "936becc5ff6aee6cb2e87357a7d14c43336490da991041a8bf20d21eaedb71c0",
+          "LF_sha256": "34ac479a423f4b4db1797c865b2389688a4bbf0534e056c2df028bb61f2b61f0",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/bg_pmove.c",
+      "bytes": 137010,
+      "raw_sha256": "03ae36bf64389fc7572446c7c794125c688995fbabf84c6b51f5077b5f67e3af",
+      "published_Git_LF_sha256": "7334195e2aa13035b6505847317575f3d31b4e3eed05a08e9cf22cc04b9017e0",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": []
+    },
+    {
+      "file": "src/game/q_shared.h",
+      "bytes": 53473,
+      "raw_sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd",
+      "published_Git_LF_sha256": "36628a60c882d8bec816a0197bd4c9e7c82d4cad12103d8451975409c31648f0",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": []
+    },
+    {
+      "file": "src/game/g_cod1_path_entity_registry.inc",
+      "bytes": 28431,
+      "raw_sha256": "6e64b5c0033aeb502089e6addf9fc7e8faae9b2d084f12009249ee590d87dd20",
+      "published_Git_LF_sha256": "da312ef269c5f435c80be36711be4df0ef33c305bc9c60989566e62ec01fdd5d",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": [
+        {
+          "name": "G_Cod1PathEntityRead",
+          "start_line": 190,
+          "end_line": 208,
+          "byte_offset": 12035,
+          "bytes": 1134,
+          "raw_sha256": "fedef54f604d65d1e6d82daf8e3374fdd21e3c76be0e6c036ee1ba53d5d27513",
+          "LF_sha256": "a284d6d8b8e4588b2fd1b2d5d3d538f453c85abf5274633a2a69cda8f09ced8a",
+          "readback_exact": true
+        }
+      ]
+    },
+    {
+      "file": "src/game/bg_cod1_item_precache.h",
+      "bytes": 17098,
+      "raw_sha256": "d1071cdb9ed4067b921581c7da99b10cfd99a1b5c33fe81c2b9ae947eb60606f",
+      "published_Git_LF_sha256": "3e46d9aeba2f23e1dd4db993021bf7a6372c5d6fed56fcea1b561ad66272c048",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": []
+    },
+    {
+      "file": "src/game/bg_cod1_ammo_pickup.h",
+      "bytes": 5316,
+      "raw_sha256": "2bc1faf67bfcf87f4206d621c9359515a694138325ad6e4080ff12b3fe657927",
+      "published_Git_LF_sha256": "88726003f97dc9e58bf8a7e33aecd319616d7a9be6ed698412123769cf7bc264",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": []
+    },
+    {
+      "file": "src/game/g_main.c",
+      "bytes": 82497,
+      "raw_sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b",
+      "published_Git_LF_sha256": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": []
+    },
+    {
+      "file": "src/cgame/cg_main.c",
+      "bytes": 92602,
+      "raw_sha256": "2a30edbce76bec3e694dc8d8f36c4eb8dac8e07e1c784a4ae9d286b4ab97921b",
+      "published_Git_LF_sha256": "40e500fd00af7f6ec76911df8d5a57b4514c65daf777b4150683bb27df1b4d7d",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": []
+    },
+    {
+      "file": "src/renderer/tr_cod1_viewmodel.h",
+      "bytes": 29157,
+      "raw_sha256": "3df55d08d427305ab6dab324d32b4f4c345c9aa487e0da1435179c182e79cdb2",
+      "published_Git_LF_sha256": "5cab9c75b9a796c26560ccae6c4278a0c1aad9c540ed576eb903d23ea232af70",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": []
+    },
+    {
+      "file": "src/game/game.vcxproj",
+      "bytes": 14230,
+      "raw_sha256": "83f89ad2c834a94546dd6f0376a57152317616db5a7ac916d06acaf24c7fd885",
+      "published_Git_LF_sha256": "46b24aa561feb09dbf5186990a0d1cce09988bcbcf33933227575dfd28c3ccff",
+      "normalization": "CRLF->LF only; exact equality to parent Git blob",
+      "function_spans": []
+    }
+  ],
+  "source_file_count": 19,
+  "exact_function_spans": 33,
+  "x86_layout": {
+    "source_derived_cwDef_t_bytes": 19440,
+    "field_offsets": {
+      "name": 0,
+      "text": 64,
+      "value": 16448,
+      "number": 17440,
+      "count": 19424,
+      "unknown": 19428,
+      "altIndex": 19432,
+      "hash": 19436
+    },
+    "C1WeaponDefinition_bytes": 19456,
+    "C1WeaponDefinition_snapshot_offset": 16,
+    "cod1AmmoRegistryCache_t_bytes": 1244544,
+    "receipt_bytes": 19300,
+    "actual_selected_bank_count": 48,
+    "bank_count_origin": "Published E0036 actual ENGINE bootstrap console, not a source constant",
+    "bank_count_witness": {
+      "path": "build/native-game-runtime/iteration-0034/live-graph-probe-v2/profile/main/rtcwconsole.log",
+      "sha256": "63aabd2aa06feb97ae296ab3f216ba5fb5b348b7c9c01461e8f4bf0bfaa63c39",
+      "line": 99,
+      "text": "CoD1 original ordered weapon bank: 48 definitions, 43 families, registry 443-56ad0aa0"
+    },
+    "requested_definition_compare_bytes_per_successful_fullbank_call": 933120,
+    "comparison_traffic_or_CPU_claim": false,
+    "PDB_corroboration": {
+      "file": "type-size.json",
+      "sha256": "c32d5501cfbae52c1d665c104050ce24839fc2ff1e2d7f10c2f70f2c619392b2",
+      "GUID": "aadfd7b9-d0a1-4368-90d2-1107b494851c",
+      "age": 1
+    }
+  },
+  "predicate_contracts": {
+    "Cod1WeaponMaskCurrent": {
+      "callbacks": false,
+      "resource_writes": false,
+      "checks_all_loaded_definitions": true,
+      "checks_family_roots": false,
+      "caller_valid_slot_required": true,
+      "source_count_domain": [
+        1,
+        63
+      ]
+    },
+    "CAR_CacheMatches": {
+      "callbacks": false,
+      "resource_writes": false,
+      "checks_all_loaded_definitions": true,
+      "checks_family_roots": true,
+      "checks_valid_flag_itself": false,
+      "source_count_domain_via_populated_cache": [
+        1,
+        63
+      ]
+    },
+    "R242_backend": {
+      "callbacks": false,
+      "first_use_lazy_CPU_dispatch_write": true,
+      "warm_measurement_precondition": "Prime unchanged real backend; no bypass/override"
+    },
+    "CAR_Current": {
+      "callbacks": false,
+      "cache_may_be_populated_on_miss": true
+    },
+    "Cod1HealthCurrent": {
+      "not_same_pure_component": true,
+      "crosses_resource_or_lifecycle_callbacks": true,
+      "lifetime_reuse_across_whole_chain_proven": false
+    }
+  },
+  "same_revision_obligations": [
+    "all19440 object bytes incl token pointers/doubles/unused text",
+    "owner pointer/count/revision",
+    "CAR family roots separately; mask root-only result intentionally differs",
+    "bad pointer bytes are compared without dereferencing snapshot tokens",
+    "public reset/reload/in-flight mutation invalidates receipts even when static slot addresses repeat"
+  ],
+  "resource_list_contract": {
+    "ENGINE_pak_entry_normalization": "FS_LoadZipFile Q_strlwr(filename_inzip) at files.c1942",
+    "original_ZIP_member_case_is_not_loaded_CW_name_case": true,
+    "C1WN14_Build": "sorts case-insensitively and preserves supplied spelling",
+    "faithful_declared_host_list": "lowercase basenames; retain original-case member metadata separately"
+  },
+  "interface_constraints": [
+    "weapondef implementation in bg_pmove is shared GAME/CGAME parser API",
+    "no shared layout/signature/cvar/client change in baseline",
+    "no revision-only replacement or weakened same-revision guard"
+  ],
+  "excluded": [
+    "currentness source call count",
+    "CPU cost attribution",
+    "full HealthCurrent/Game bootstrap execution",
+    "campaign/GraphPrepare completion",
+    "production candidate or speed gain"
+  ]
+}

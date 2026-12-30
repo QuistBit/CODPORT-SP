@@ -134,6 +134,7 @@ typedef struct
 	FILE* file;                 /* io structore of the zipfile */
 	unsigned long compression_method;   /* compression method (0==store) */
 	unsigned long byte_before_the_zipfile; /* unsigned char before the zipfile, (>0 for sfx)*/
+	int deferred_sound_read;    /* unique sound member, before normal decoding */
 } file_in_zip_read_info_s;
 
 
@@ -286,6 +287,8 @@ extern int unzGetCurrentFileInfo( unzFile file, unz_file_info *pfile_info, char 
    */
 
 extern int unzOpenCurrentFile( unzFile file );
+/* Validate the same member now. Allocate input and decoder on demand. */
+int unzOpenSoundFile( unzFile file );
 
 /*
   Open for reading data the current file in the zipfile.
@@ -301,6 +304,9 @@ extern int unzCloseCurrentFile( unzFile file );
 
 
 extern int unzReadCurrentFile( unzFile file, void* buf, unsigned len );
+/* Engine-internal, for complete reads of uniquely opened packed sound tables. */
+int unzReadSoundAliasTable( unzFile file, void* buf, unsigned len );
+void unzResetSoundAliasTables( void );
 
 /*
   Read unsigned chars from the current file (opened by unzOpenCurrentFile)

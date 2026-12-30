@@ -1,0 +1,123 @@
+{
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "executed_functions": [
+    {
+      "name": "parse",
+      "address": "0x42ea30",
+      "bytes": 67,
+      "source_sha256": "216dae76756dcef66b394a2e0f0228feede886f73290b8b6b1a92636a77f20e2"
+    },
+    {
+      "name": "safe",
+      "address": "0x42ea80",
+      "bytes": 152,
+      "source_sha256": "7a4b42622c69438102082f6bec40c5a12e3747749ee5a42c444f25182d639742"
+    },
+    {
+      "name": "tokenizer",
+      "address": "0x421260",
+      "bytes": 339,
+      "source_sha256": "b0fa750ec3437c78979ca3d311fbd5b4ab3d383ec14ba4c341794d697cdb404b"
+    },
+    {
+      "name": "compare",
+      "address": "0x4406f0",
+      "bytes": 83,
+      "source_sha256": "65aa93cd7b6935b72a42e0d7e9c041a43a9b4c5e2cb63a0cb846ab3977a94ab3"
+    },
+    {
+      "name": "setter",
+      "address": "0x42eb20",
+      "bytes": 11,
+      "source_sha256": "9d4f4c18321fc12cbd3863393541b7bf666820e00e971ff29790972601a0e480"
+    },
+    {
+      "name": "startup",
+      "address": "0x42ff07",
+      "bytes": 64,
+      "source_sha256": "6573c419d8c17c2f323be1207225c56710e4f2c88d18a7c70b0a1b812331008a"
+    }
+  ],
+  "scan": {
+    "commands": [
+      "safe",
+      "cvar_restart"
+    ],
+    "case_insensitive": true,
+    "uses_actual_native_tokenizer": true,
+    "first_match_only": true,
+    "clears_matching_line_first_byte": true,
+    "does_not_set_persistent_latch": true,
+    "no_match_returns": "persistent13f9e20",
+    "setter": "42eb20 writes1; no direct rel32 caller observed in scanned first0x140000image bytes, not global dead-code proof"
+  },
+  "startup": {
+    "normal": [
+      "default.cfg",
+      "language.cfg",
+      "selected user config",
+      "autoexec.cfg"
+    ],
+    "safe_appends": "safemode.cfg",
+    "port_commandline_order_paired": true,
+    "FS_restart_safe_gate_retained": true,
+    "early_and_post_commandline_override_calls_unchanged": true,
+    "whole_Cbuf_or_Cvar_execution": false
+  },
+  "Windows_static": {
+    "entry": "452c10",
+    "WinMain_call": "452da5 before Com_Init",
+    "latch_write": "452cb1 writes1 only on result6 from IAT5332d4",
+    "matched_imports": [
+      {
+        "slot": "0x5331f8",
+        "same_boot_export_match": "GetCurrentProcessId"
+      },
+      {
+        "slot": "0x533198",
+        "same_boot_export_match": "CreateFileA"
+      },
+      {
+        "slot": "0x5331f4",
+        "same_boot_export_match": "CloseHandle"
+      },
+      {
+        "slot": "0x5332d4",
+        "same_boot_export_match": "UNRESOLVED"
+      },
+      {
+        "slot": "0x5331c8",
+        "same_boot_export_match": "ReadFile"
+      },
+      {
+        "slot": "0x5331b8",
+        "same_boot_export_match": "WriteFile"
+      },
+      {
+        "slot": "0x533200",
+        "same_boot_export_match": "DeleteFileA"
+      }
+    ],
+    "unresolved_import": "IAT5332d4 does not match current same-boot tested MessageBoxA export; do not infer full dialog ABI",
+    "process_marker": "existing four-byte PID; read failure/short read skips prompt; current PID or dead-process route reaches dialog; another live matching instance refuses startup; creates/truncates marker and writes current PID before success",
+    "execution_status": "STATIC_ONLY_NOT_EXECUTED",
+    "port_owner": "MISSING; no borrowed existing Cvar or unused setter introduced"
+  },
+  "recommended_static": {
+    "entry": "42f5d0",
+    "configure_queue": "42fd1e queues exec configure.cfg,42fd28 executes before restoring saved archived settings; conditional snd_restart afterwards",
+    "startup_calls": [
+      "42ff71",
+      "42ff9a"
+    ],
+    "post_commandline_overrides": "42ffa3 after recommended calls",
+    "execution_status": "UNQUALIFIED; complete recommendation parser/hardware/configure.cfg consumers not accepted"
+  },
+  "limits": [
+    "Command-line safe ordering only; Windows persistent crash marker/controller still absent in port",
+    "Whole startup/recommended policy, actual VFS/Cbuf/Cvar file execution and profile persistence not accepted",
+    "Recording execution/Cvar leaves test ordering and override placement, not genuine settings semantics",
+    "Native instructions not ASan-instrumented; authored observers and actual C proposal are",
+    "No activation, GAME/client/frame/renderer/resource edit, speed or campaign claim"
+  ]
+}

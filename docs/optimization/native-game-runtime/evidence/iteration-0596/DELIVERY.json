@@ -1,0 +1,114 @@
+{
+  "abi": [
+    "PASS configured GAME ABI=85 paired location request=64 result=112 point=28 calls=0",
+    "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+    "PASS x86 UI load, dllEntry and vmMain"
+  ],
+  "archive": "CODPORT-SP-E0596-Proton-Windows-x86.zip",
+  "bytes": 5548676,
+  "candidate": {
+    "bytes": 247062,
+    "sha256": "66d7d8f84208f508b52ba672c0aa5e038b9d8c2f660f68ee743e5d0ec51877b5"
+  },
+  "commercial_assets": false,
+  "crc": true,
+  "engine_cgame_ui": "E0591",
+  "evidence_revision": "17dbda62073b56958489f2115c84062816f0a82d",
+  "files": 17,
+  "game": "E0596",
+  "game_started_for_packaging": false,
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "cgamex86.dll": {
+      "bytes": 1226240,
+      "sha256": "7bf003956306ec02af50602906607904a1e1d01de53d87948175368accde8dc6"
+    },
+    "qagamex86.dll": {
+      "bytes": 4534272,
+      "sha256": "65c12b8aa298387785e4f952ac1683769d112d0e6e4f050868b3a2cd26670008"
+    },
+    "soft_oal.dll": {
+      "bytes": 4071950,
+      "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "ed101e2ce1f29a1fd1bc1399943451505e6e63608ba780f518dfd83ede3aee60"
+    }
+  },
+  "openal": "1.25.2",
+  "private_preview": true,
+  "proton_tested": false,
+  "public_download": false,
+  "sha256": "bf53eb9ef0c5e21faf160e42a0d9f68a7f2f9c99eb70fd34199e68f938b6e2ce",
+  "targets": {
+    "botlib": {
+      "local_inputs": 66,
+      "revision_aware_inputs": {
+        "bytes": 7775,
+        "sha256": "270aacbe7b4e45faec2d53928a32a4a8a17abe64e6738b5e832cf00250dc1c4b"
+      },
+      "tu": 29,
+      "warnings": 16
+    },
+    "cgame": {
+      "local_inputs": 262,
+      "revision_aware_inputs": {
+        "bytes": 32664,
+        "sha256": "df8f5f0c1f9af25d2aaaa5b0062fd300e94056dee96f28c913e24c171c2f7d92"
+      },
+      "tu": 33,
+      "warnings": 3
+    },
+    "game": {
+      "local_inputs": 1070,
+      "revision_aware_inputs": {
+        "bytes": 142487,
+        "sha256": "9fea919697b1d50abc74f2767441e67ac42b922bd8d90b9eb1c520df43e2aa7a"
+      },
+      "tu": 60,
+      "warnings": 2084
+    },
+    "renderer": {
+      "local_inputs": 299,
+      "revision_aware_inputs": {
+        "bytes": 36035,
+        "sha256": "7070d7f13349667fb37d67e0f6cb6d81b33d9c1a8e3055fac82c336ff1ade6c6"
+      },
+      "tu": 97,
+      "warnings": 13
+    },
+    "splines": {
+      "local_inputs": 17,
+      "revision_aware_inputs": {
+        "bytes": 2030,
+        "sha256": "d1756b257a7d0a5cc8d029656b6f19e613c1667e2c95b6552306ead06afa1e2b"
+      },
+      "tu": 8,
+      "warnings": 0
+    },
+    "ui": {
+      "local_inputs": 21,
+      "revision_aware_inputs": {
+        "bytes": 2429,
+        "sha256": "10cfeef38cf4ca13c35932484fcdfbddb37e9c0858c16b7c2a5a4ecd68f87a98"
+      },
+      "tu": 10,
+      "warnings": 0
+    },
+    "wolf": {
+      "local_inputs": 294,
+      "revision_aware_inputs": {
+        "bytes": 36810,
+        "sha256": "d375fad5775fc86c1afa9bea4cf67bf4a0c39d26e5e5cd29641e40bd9dd66ad9"
+      },
+      "tu": 62,
+      "warnings": 11
+    }
+  },
+  "tu": 299,
+  "unpacked_equal": true
+}

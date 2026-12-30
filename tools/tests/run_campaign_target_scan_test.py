@@ -1,0 +1,97 @@
+"""Exercise the dynamic target's synchronous sight and threat owner."""
+from pathlib import Path
+import argparse
+import subprocess
+import tempfile
+
+GAME = Path(__file__).resolve().parents[2] / "tools/source-revisions/campaign/src/game/gsc_host"
+TEST = r"""
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+typedef struct {int api,session,id,program,frame;} ActorTargetScope;
+typedef struct {uint64_t serial; unsigned sentientIndex;} cod1ActorLease_t;
+typedef struct {int status;uint32_t physicalIndex,authoredIndex,type;float origin[3];} GscActorBootstrapNodeTarget;
+static struct {struct {float position[3];}rawGoal;}cod1Sentients[2];
+static int cod1PlacedTargetBusy,cod1PlacedTargetCancelled,mode,sight,threat;
+static ActorTargetScope scope;
+static cod1ActorLease_t lease;
+static GscActorBootstrapNodeTarget node;
+static int ActorTargetPhaseCurrent(const ActorTargetScope*c,const cod1ActorLease_t*l,int used){
+    return used&&l->serial==lease.serial&&l->sentientIndex==1&&c->program==scope.program&&c->frame==scope.frame;
+}
+static int ActorSpawnNative6AA70(const cod1ActorLease_t*,char*,size_t);
+static int ActorSpawnNative6BA60(const cod1ActorLease_t*,char*,size_t);
+@SCAN@
+static int ActorSpawnNative6AA70(const cod1ActorLease_t*l,char*e,size_t size){
+    cod1ActorLease_t wrong=*l;
+    assert(ActorTargetScanCurrent(cod1TargetScan,l));
+    ++wrong.serial;assert(!ActorTargetScanCurrent(cod1TargetScan,&wrong));
+    ++sight;assert(!threat);
+    if(mode==1)return 0;
+    if(mode==2)++scope.program;
+    if(mode==3)++cod1Sentients[1].rawGoal.position[0];
+    if(mode==4)cod1PlacedTargetCancelled=1;
+    if(mode==5)assert(!ActorTargetScanNode(&scope,l,&node,e,size));
+    if(mode==6)++scope.frame;
+    if(mode==7)++lease.serial;
+    return 1;
+}
+static int ActorSpawnNative6BA60(const cod1ActorLease_t*l,char*e,size_t size){
+    assert(ActorTargetScanCurrent(cod1TargetScan,l));
+    ++threat;assert(sight==1);
+    if(mode==8)return 0;
+    if(mode==9)cod1PlacedTargetBusy=0;
+    if(mode==10)++scope.frame;
+    return 1;
+}
+static void reset(void){
+    scope=(ActorTargetScope){0,1,7,9,420};
+    lease=(cod1ActorLease_t){UINT64_C(0x100000007),1};
+    node=(GscActorBootstrapNodeTarget){2,47,19,3,{100,210,41}};
+    memcpy(cod1Sentients[1].rawGoal.position,node.origin,12);
+    cod1PlacedTargetBusy=1;cod1PlacedTargetCancelled=sight=threat=0;
+}
+static int drive(void){
+    cod1ActorLease_t local=lease;
+    int ok=ActorTargetScanNode(&scope,&local,&node,NULL,0);
+    assert(!cod1TargetScan && !ActorTargetScanCurrent(NULL,&local));
+    return ok;
+}
+int main(void){
+    unsigned j;
+    for(j=0;j<=17;++j){
+        reset();node.type=j;
+        assert(drive()==(j>=2&&j<=12));
+        assert(sight==threat && sight==(j>=2&&j<=12));
+    }
+    reset();node.status=1;assert(!drive()&&!sight);
+    reset();scope.id=0;assert(!drive()&&!sight);
+    reset();scope.api=1;assert(!drive()&&!sight);
+    for(mode=1;mode<=10;++mode){
+        reset();assert(!drive()&&sight==1&&threat==(mode>=8));
+    }
+    puts("PASS issued node range, visibility before ranking, stale goal and lease, frame change, reentry and cancellation");
+    return 0;
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
+    src = (GAME / "g_cod1_actor_postinit_placed_target.inc").read_text(encoding="utf-8")
+    scan = src[src.index("/* 73941 runs inside"):src.index("/* Only fields that determine")]
+    with tempfile.TemporaryDirectory() as output:
+        path = Path(output)
+        (path / "scan.c").write_text(TEST.replace("@SCAN@", scan), encoding="utf-8")
+        subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W2", *flags, "scan.c",
+                        "/link", "/incremental:no"], check=True, cwd=path)
+        subprocess.run([path / "scan.exe"], check=True, cwd=path)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "complete_native_functions": 3,
+  "native_bytes": 788,
+  "loaded_bytes": 665,
+  "clear_bytes": 62,
+  "real_stack_probe_bytes": 61,
+  "absolute_operands": 27,
+  "direct_call_sites": 15,
+  "conditional_instructions": 39,
+  "all_nonoperand_bytes_unchanged": true,
+  "stack_abi": "cdecl sums/names on stack; original524810 performs actual guard-page probes and stack allocation, not a RET/no-op shim",
+  "tokenizer_boundary": "unchanged actual-port Cmd leaf/mirrored argv; original tokenizer/capacity not qualified",
+  "helper_boundary": "4458a0 argument8 is recorded/required at commit, not run against live MSS/audio; not a production replacement",
+  "allocators": "tracked native malloc/free/memset/memcpy and host zone baseline; no heap-cost/OOM/error-path identity",
+  "native_instruction_bytes_not_published": true
+}

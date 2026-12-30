@@ -1,0 +1,66 @@
+{
+ "new": [
+  "src/game/gsc_host/g_cod1_actor_map_finish.inc",
+  "src/game/gsc_host/g_cod1_actor_map_finish_commit.inc"
+ ],
+ "edits": {
+  "src/game/gsc_host/g_cod1_actor_scripted_record.inc": [
+   [
+    " c1asr14Record_t value;",
+    " c1asr14Record_t value;\n /* Only GAME owns these fields. The numeric record remains exactly 104 bytes. */\n unsigned endOrdinal;\n uint64_t endFrame,endSlot,endSelection,endTree,endRegistration;"
+   ],
+   [
+    "static int ActorNormalUpdateScope(const C1NormalUpdate*u){",
+    "static int ActorMapFinishMark(C1NormalRecord*,unsigned);\nstatic int ActorMapFinishPublish(C1FaceFrameCall*,unsigned,C1NormalRecord*);\nstatic int ActorNormalUpdateScope(const C1NormalUpdate*u){"
+   ],
+   [
+    "unsigned clip;int finished,ok=0;",
+    "unsigned clip;int finished=0,ok=0;"
+   ],
+   [
+    "   if(cod1GenericMapOwner.program)goto done; /* Requires joint retirement of the sparse registration. */",
+    "   if(!cod1GenericMapOwner.program){"
+   ],
+   [
+    "   if(!ActorFaceFrameStage(c)||!C1AGT14_SetAnim(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,clip,1,.2f,1,0))goto done;",
+    "    if(!ActorFaceFrameStage(c)||!C1AGT14_SetAnim(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,clip,1,.2f,1,0))goto done;"
+   ],
+   [
+    "   ActorGenericNamedCancelSubtree(&c->stage,clip);next.value.clip=0;",
+    "    ActorGenericNamedCancelSubtree(&c->stage,clip);next.value.clip=0;\n   }"
+   ],
+   [
+    " if(c->stage.nodes){if(!ActorFaceFrameCommit(c,&c->frame))goto done;}",
+    " if(finished&&cod1GenericMapOwner.program){\n  if(!ActorMapFinishPublish(c,clip,&next))goto done;\n }else if(c->stage.nodes){if(!ActorFaceFrameCommit(c,&c->frame))goto done;}"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": [
+   [
+    "   if(!ActorControllerExpectedOwnTree(e)||!C1AGT14_SetAnim(cod1GenericDefinitions,e->generic.nodes,C1GA_COUNT,clip,1,.2f,1,0))return 0;",
+    "   if(o->map.bank.program&&!ActorMapFinishMark(n,clip))return 0;\n   if(!ActorControllerExpectedOwnTree(e)||!C1AGT14_SetAnim(cod1GenericDefinitions,e->generic.nodes,C1GA_COUNT,clip,1,.2f,1,0))return 0;"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_update.inc": [
+   [
+    "/* Nonempty registrations require the actual active record on a later",
+    "#include \"g_cod1_actor_map_finish.inc\"\n/* Nonempty registrations require the actual active record on a later"
+   ],
+   [
+    " if(!p)return o->kind!=C1CTRL_UPDATE&&!r->notify->nameCount&&!r->notify->serial;",
+    " const int freed=!p;\n if(freed){\n  if(o->kind!=C1CTRL_UPDATE)return !r->notify->nameCount&&!r->notify->serial;\n  p=&o->recordBefore;\n }"
+   ],
+   [
+    "a->scriptedAux.record!=FRESH_AUX_OWNED||",
+    "a->scriptedAux.record!=(freed?FRESH_AUX_EMPTY:FRESH_AUX_OWNED)||"
+   ],
+   [
+    " if(!n||n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n]||",
+    " if(!n)return ActorMapFinishedRegistration(o,r,p,freed);\n if(freed||p->endOrdinal||p->endFrame||p->endSlot||p->endSelection||p->endTree||p->endRegistration||\n    n>=C1GA_COUNT||p->clipNative!=cod1GenericSourceOrder.order[n]||"
+   ],
+   [
+    "static int ActorRecordUpdateSample(unsigned n,unsigned native,const c1atl14Node_t*clock,c1arc14Result_t*out){",
+    "#include \"g_cod1_actor_map_finish_commit.inc\"\nstatic int ActorRecordUpdateSample(unsigned n,unsigned native,const c1atl14Node_t*clock,c1arc14Result_t*out){"
+   ]
+  ]
+ }
+}

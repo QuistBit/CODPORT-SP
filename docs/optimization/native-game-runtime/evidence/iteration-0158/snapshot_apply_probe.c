@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Actual complete CG reader/initial/next/transition/current/bind/event routes.
+ * ENGINE snapshot/source/current/binding/console services are authored leaves. */
+#define C1EventProbe C1UnusedArgumentRegression
+#include "event_dispatch_probe.c"
+#undef C1EventProbe
+#include "game/bg_cod1_native_sound_bind.h"
+snapshot_t*C1SnapshotReadFixture(void);int C1SnapshotInitialFixture(snapshot_t*);int C1SnapshotNextFixture(snapshot_t*);void C1SnapshotTransitionFixture(void);void C1SnapshotResetFixture(centity_t*);unsigned C1SnapshotStorageBytes(void);
+static snapshot_t seed;static c1nfSource_t authority;static int message,nativePresent,sourceFault,allowCurrent,sourceCalls,currentCalls,bindCalls,eventAction,eventDone;
+static uint32_t sequence,generation;static uint64_t serial,publication;
+static const char marker[]="c1n 1 0000000000000001 00000001 0000000000000001";
+static int current_request(const c1ncRequest_t*q){return allowCurrent&&nativePresent&&C1NC_Valid(q)&&q->source_kind==C1NC_NATIVE_SOURCE&&q->source_message==message&&!memcmp(&q->state,&authority.state,sizeof(q->state))&&!memcmp(&q->source_owner,&authority.owner,sizeof(q->source_owner));}
+static intptr_t QDECL ApplyTrap(intptr_t code,...){va_list ap;intptr_t r=0;va_start(ap,code);
+ if(code==CG_GETSNAPSHOT){int n=va_arg(ap,int);snapshot_t*s=va_arg(ap,snapshot_t*);message=n;*s=seed;r=1;}
+ else if(code==CG_GETSERVERCOMMAND){int at=cgs.gameState.dataCount;cgs.gameState.stringOffsets[CS_SOUNDS]=at;strcpy(cgs.gameState.stringData+at,marker);cgs.gameState.dataCount+=49;r=0;}
+ else if(code==C1NF_SYSCALL){const c1nfQuery_t*q=va_arg(ap,const c1nfQuery_t*);c1nfSource_t*v=va_arg(ap,c1nfSource_t*);int i;++sourceCalls;
+  if(sourceFault==1&&q->entity==MAX_CLIENTS){va_end(ap);return 0;}
+  memset(v,0,sizeof(*v));v->publication_revision=publication+(sourceFault==2&&q->entity==MAX_CLIENTS+1);v->kind=nativePresent&&q->entity==MAX_CLIENTS?C1NF_NATIVE:C1NF_UNOWNED;
+  if(v->kind==C1NF_NATIVE){v->owner.module_revision=1;v->owner.epoch=1;v->owner.serial=serial;v->owner.entity=q->entity;v->owner.generation=generation;v->owner.time=q->server_time;for(i=0;i<seed.numEntities;i++)if(seed.entities[i].number==(int)q->entity)v->state=seed.entities[i];v->state.eventSequence=(int)sequence;v->state.time=4321;v->state.pos.trBase[0]=42;authority=*v;}
+  r=1;
+ }else if(code==C1NC_SYSCALL){const c1ncRequest_t*q=va_arg(ap,const c1ncRequest_t*);++currentCalls;r=current_request(q);}
+ else if(code==C1NB_SYSCALL){const c1nbRequest_t*q=va_arg(ap,const c1nbRequest_t*);++bindCalls;r=C1NB_Valid(q)&&current_request(&q->entity)&&q->resource.index==16&&!strcmp(q->resource.alias,"fixture_alias");}
+ else if(code==CG_S_STARTSOUND||code==CG_COD1_STARTALIASESOUND){const void*o=va_arg(ap,const void*);int e=va_arg(ap,int),c=va_arg(ap,int),h=va_arg(ap,int);(void)o;(void)c;if(soundCount<32)handles[soundCount]=h;++soundCount;
+  if(e==MAX_CLIENTS&&eventAction&&!eventDone){eventDone=1;if(eventAction==1)CG_CheckEvents(cg_entities+MAX_CLIENTS);if(eventAction==2)C1SnapshotResetFixture(cg_entities+MAX_CLIENTS);}
+ }else if(code==CG_CVAR_VARIABLESTRINGBUFFER){const char*n=va_arg(ap,const char*);char*b=va_arg(ap,char*);int len=va_arg(ap,int);(void)n;if(len>0)*b=0;}
+ else if(code==CG_ERROR||code==CG_PRINT){const char*t=va_arg(ap,const char*);r=probeTrap(code,t);}else r=probeTrap(code);
+ va_end(ap);return r;
+}
+static void frame_seed(int number,int visible,uint32_t end){int i;sequence=end;memset(&seed,0,sizeof(seed));seed.serverTime=1200+number*50;seed.serverCommandSequence=number;seed.numEntities=visible?2:1;
+ for(i=0;i<seed.numEntities;i++){entityState_t*s=seed.entities+i;s->number=visible?MAX_CLIENTS+i:MAX_CLIENTS+1;s->pos.trType=TR_STATIONARY;s->eventSequence=s->number==MAX_CLIENTS?(int)(end&255):1;s->events[0]=s->events[1]=s->events[2]=s->events[3]=EV_GENERAL_SOUND;s->eventParms[0]=1;s->eventParms[1]=2;s->eventParms[2]=3;s->eventParms[3]=4;}
+ cg.latestSnapshotNum=number;
+}
+static int next_frame(int n,int visible,uint32_t end){snapshot_t*s;frame_seed(n,visible,end);s=C1SnapshotReadFixture();return s&&C1SnapshotNextFixture(s);}
+__declspec(dllexport)int C1EventProbe(void){snapshot_t*s,*old;c1nfQuery_t q;c1nfSource_t v;int groups=0,n;
+ begin();cgs.gameState.stringOffsets[CS_SOUNDS+16]=cgs.gameState.dataCount;strcpy(cgs.gameState.stringData+cgs.gameState.dataCount,"fixture_alias");cgs.gameState.dataCount+=14;CG_Cod1NativeSnapshotClear(0);cg.snap=NULL;cgs.processedSnapshotNum=0;nativePresent=allowCurrent=1;sourceFault=eventAction=eventDone=sourceCalls=currentCalls=bindCalls=0;generation=1;serial=1;publication=99;dllEntry(ApplyTrap);
+ frame_seed(1,1,256);s=C1SnapshotReadFixture();sourceFault=1;check(s&&!C1SnapshotInitialFixture(s)&&!cg.snap&&!soundCount,"initial owned refusal restores previous empty current context");sourceFault=0;check(s&&C1SnapshotInitialFixture(s),"actual initial snapshot commits classified full sources");check(cg_entities[MAX_CLIENTS].currentState.eventSequence==256&&cg_entities[MAX_CLIENTS].currentState.time==4321&&cg_entities[MAX_CLIENTS].currentState.pos.trBase[0]==42&&s->entities[0].eventSequence==256,"complete source fields installed, not counter overlay");check(soundCount==5&&cg_entities[MAX_CLIENTS].previousEventSequence==256,"ordinary initial routes native clamp4 plus legacy unowned event");++groups;
+ check(CG_Cod1NativeSoundEntityCurrent(cg_entities+MAX_CLIENTS)&&CG_Cod1NativeSoundBind(cg_entities+MAX_CLIENTS,16)&&bindCalls==1,"ordinary current and binding use native exact context");n=currentCalls;check(!CG_Cod1NativeSoundEntityCurrent(cg_entities+MAX_CLIENTS+1)&&!CG_Cod1NativeSoundBind(cg_entities+MAX_CLIENTS+1,16)&&currentCalls==n&&bindCalls==1,"unowned namespace cannot acquire native current/bind authority");++groups;
+ soundCount=0;CG_Cod1NativeSnapshotClear(1);check(CG_Cod1NativeSnapshotPrepared(s,MAX_CLIENTS,&q,&v)==-1&&s->entities[0].eventSequence==0,"restart clear restores complete raw phase");CG_CheckEvents(cg_entities+MAX_CLIENTS);check(!soundCount,"invalid native history never falls into legacy wrap");check(C1SnapshotInitialFixture(s)&&!soundCount&&cg_entities[MAX_CLIENTS].previousEventSequence==256,"same owner restart/reprepare preserves consumed cursor");++groups;
+ soundCount=0;publication++;check(next_frame(2,1,257)&&cg_entities[MAX_CLIENTS].currentState.eventSequence==256&&cg_entities[MAX_CLIENTS].nextState.eventSequence==257,"next staging does not change current owner/cursor");C1SnapshotTransitionFixture();check(soundCount==1&&cg_entities[MAX_CLIENTS].previousEventSequence==257,"actual same-owner transition dispatches only new native suffix");++groups;
+ soundCount=0;publication++;serial=2;generation=2;check(next_frame(3,1,257),"replacement prepared");C1SnapshotTransitionFixture();check(soundCount==4&&cg_entities[MAX_CLIENTS].previousEventSequence==257,"byte-identical entity state with new owner resets cursor");++groups;
+ soundCount=0;publication++;check(next_frame(4,0,257),"PVS omission prepared");C1SnapshotTransitionFixture();check(!cg_entities[MAX_CLIENTS].currentValid&&!soundCount,"invisible actor history retained without dispatch");publication++;check(next_frame(5,1,258),"PVS return prepared");C1SnapshotTransitionFixture();check(soundCount==1&&cg_entities[MAX_CLIENTS].previousEventSequence==258,"same invisible owner resumes suffix without replay");++groups;
+ soundCount=0;publication++;nativePresent=0;check(next_frame(6,1,1),"verified unowned replacement prepared");C1SnapshotTransitionFixture();check(soundCount==1&&cg_entities[MAX_CLIENTS].previousEventSequence==1&&!CG_Cod1NativeSoundEntityCurrent(cg_entities+MAX_CLIENTS),"native-to-unowned transition retires identity and retains legacy semantics");++groups;
+ soundCount=0;publication++;nativePresent=1;serial=3;generation=3;check(next_frame(7,1,1),"new native owner prepared");C1SnapshotTransitionFixture();check(soundCount==1&&cg_entities[MAX_CLIENTS].previousEventSequence==1,"legacy-to-new-native owner cannot inherit cursor");++groups;
+ soundCount=0;old=cg.snap;sourceFault=1;check(!next_frame(8,1,2)&&cg.snap==old&&!cg.nextSnap&&!soundCount&&cg_entities[MAX_CLIENTS].previousEventSequence==1,"owned refusal drops candidate, cannot later transition raw native record");sourceFault=0;publication++;check(next_frame(9,1,2),"recovery prepared");C1SnapshotTransitionFixture();check(soundCount==1&&cg_entities[MAX_CLIENTS].previousEventSequence==2,"recovery preserves same owner prefix");++groups;
+ soundCount=0;old=cg.snap;sourceFault=2;check(!next_frame(10,1,3)&&cg.snap==old&&!cg.nextSnap,"mixed publication bank cannot commit");sourceFault=0;publication++;eventAction=1;eventDone=0;check(next_frame(11,1,3),"ordinary reentry source prepared");C1SnapshotTransitionFixture();check(soundCount==1&&cg_entities[MAX_CLIENTS].previousEventSequence==3,"ordinary mixed-callsite reentry stays native and consumes once");++groups;
+ soundCount=0;publication++;eventAction=2;eventDone=0;check(next_frame(12,1,5),"reset callback source prepared");C1SnapshotTransitionFixture();check(soundCount==1&&cg_entities[MAX_CLIENTS].previousEventSequence==4,"actual reset invalidates ordinary native outer continuation");CG_CheckEvents(cg_entities+MAX_CLIENTS);check(soundCount==2&&cg_entities[MAX_CLIENTS].previousEventSequence==5,"ordinary wrapper resumes native suffix after reset");++groups;
+ check(CG_Cod1NativeSnapshotPrepared(cg.snap,MAX_CLIENTS,&q,&v)==C1NF_NATIVE&&!memcmp(&v.state,&cg_entities[MAX_CLIENTS].currentState,sizeof(v.state)),"full applied-record comparison phase retained");cg.snap->entities[0].time++;n=currentCalls;check(!CG_Cod1NativeSoundEntityCurrent(cg_entities+MAX_CLIENTS)&&currentCalls==n,"complete applied native source mutation refuses before engine query");++groups;
+ printf("APPLY cases=%d checks=%d failures=%d storage_bytes=%u\n",groups,checks,trapFailures,C1SnapshotStorageBytes());return trapFailures?1:0;
+}

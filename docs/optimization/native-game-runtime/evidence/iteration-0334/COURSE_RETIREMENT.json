@@ -1,0 +1,184 @@
+{
+  "experiment": "E0336",
+  "source_parent": "bd3368338c569f201287d26abceff254d017a467",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "tick_msec": 50,
+  "plain_and_asan": [
+    {
+      "status": "passed",
+      "asan": false,
+      "output": "COURSE_RETIREMENT_RESULT cases=12 producer=controlled receipt_and_cursor=actual",
+      "components": {
+        "retirement_receipt_actual.inc": {
+          "bytes": 3234,
+          "sha256": "52e8e4763663eaaf66e3c2ed5fed9d25d03c77204fb350719816fc1a6e45a52b"
+        },
+        "course_cursor_actual.inc": {
+          "bytes": 197,
+          "sha256": "d3c2a87b1f2597fbb71e2c5a7f0cc15bd2dcce31b9e6b96440b51402cab89519"
+        },
+        "course_steps_actual.inc": {
+          "bytes": 4075,
+          "sha256": "bc9577197e8278d6e8156b6bacf047c14e9c1f265da7acc4f452fbb35a66e20b"
+        },
+        "course_entry_actual.inc": {
+          "bytes": 1518,
+          "sha256": "3eaecc0b3b86186dea9a28afcce5e24aedda169213d80f20d623b94840ba348e"
+        }
+      },
+      "executable": {
+        "bytes": 133632,
+        "sha256": "6666f04788214cc1d25eb07e5395f9f143e9f45aa60ce81849f7d7b70b4b25f6"
+      }
+    },
+    {
+      "status": "passed",
+      "asan": true,
+      "output": "COURSE_RETIREMENT_RESULT cases=12 producer=controlled receipt_and_cursor=actual",
+      "components": {
+        "retirement_receipt_actual.inc": {
+          "bytes": 3234,
+          "sha256": "52e8e4763663eaaf66e3c2ed5fed9d25d03c77204fb350719816fc1a6e45a52b"
+        },
+        "course_cursor_actual.inc": {
+          "bytes": 197,
+          "sha256": "d3c2a87b1f2597fbb71e2c5a7f0cc15bd2dcce31b9e6b96440b51402cab89519"
+        },
+        "course_steps_actual.inc": {
+          "bytes": 4075,
+          "sha256": "bc9577197e8278d6e8156b6bacf047c14e9c1f265da7acc4f452fbb35a66e20b"
+        },
+        "course_entry_actual.inc": {
+          "bytes": 1518,
+          "sha256": "3eaecc0b3b86186dea9a28afcce5e24aedda169213d80f20d623b94840ba348e"
+        }
+      },
+      "executable": {
+        "bytes": 473600,
+        "sha256": "59f8ebe15e3d87dc2f877fdbafc5afc650ee2ed2b0aa2074ded593fdfb5be5da"
+      }
+    }
+  ],
+  "build": {
+    "translation_units": 60,
+    "warnings": 2090,
+    "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+    "raw_binary": {
+      "bytes": 4086272,
+      "sha256": "da9cebb05c56ede91f19a080cdbf7f062fcf0c55a96898664ab770c156b2607e",
+      "loaded_module_hash_verified": true
+    }
+  },
+  "unapplied_patch_sha256": "bcbb9a81b0a0dfc698b00e9a33965dcd8a86ff8fd14e3bcd6d193a0c18be9810",
+  "combined_prone_patch_sha256": "69b639ea93c24e4aa37578bfc6bf6676a6f3617503bf5c652b8e29ccb790c92e",
+  "profile": "dense",
+  "observed_modules": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7",
+      "loaded_module_hash_verified": false
+    },
+    "qagamex86.dll": {
+      "bytes": 4086272,
+      "sha256": "da9cebb05c56ede91f19a080cdbf7f062fcf0c55a96898664ab770c156b2607e",
+      "loaded_module_hash_verified": true
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "238dac987f48338ebbf3438f5c693c409cff858d91bc16a2cebe123bdb47fc28",
+      "loaded_module_hash_verified": true
+    },
+    "uix86.dll": {
+      "bytes": 320000,
+      "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+      "loaded_module_hash_verified": true
+    }
+  },
+  "gsc_origin_ms": 950,
+  "pickups": [
+    {
+      "seq": 303,
+      "time_ms": 160812,
+      "duration_ms": 160,
+      "item_slot": 171
+    },
+    {
+      "seq": 336,
+      "time_ms": 222252,
+      "duration_ms": 160,
+      "item_slot": 152
+    }
+  ],
+  "retired_actor": {
+    "entity": 199,
+    "allocation": 228,
+    "host_ms": 160950,
+    "transaction": 2
+  },
+  "actual_voice_after_second": {
+    "owner": 174,
+    "host_ms": 230650,
+    "sequence": 467,
+    "woken": 1
+  },
+  "aim_attack": {
+    "seq": 358,
+    "client_time_ms": 349035,
+    "duration_ms": 110,
+    "snapshot": {
+      "time_ms": 349300,
+      "weapon": 0,
+      "clip": 0,
+      "reserve": 0
+    }
+  },
+  "confirmed_hits": 0,
+  "reload_not_reached": true,
+  "save_request": true,
+  "playable_save_verified": false,
+  "goals_1_to_6": [
+    3,
+    3,
+    3,
+    3,
+    4,
+    1
+  ],
+  "native_frame_failed": false,
+  "natural_us_intro": false,
+  "stop_reason": "owned supervisor request",
+  "cleanup": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "private_logs": {
+    "report.json": {
+      "bytes": 34664,
+      "sha256": "df10a414a8a74368729aeb325efe1d06c0dd20b640c20003d16194259c7846a0"
+    },
+    "profile/main/console.log": {
+      "bytes": 656215,
+      "sha256": "e48b9e043e5edfb938a23ab12181420b29cd670b15911e4dc10c9bd983c3301b"
+    }
+  },
+  "original_engine_game_inputs": {
+    "CoDSP.exe": {
+      "bytes": 610816,
+      "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b"
+    },
+    "gamex86.dll": {
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    }
+  },
+  "original_training_gsc": {
+    "bytes": 61690,
+    "sha256": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315"
+  },
+  "original_comparison_scope": "Original image and instruction evidence, current source and stage attribution. No equivalent present-day original/port timing pair."
+}

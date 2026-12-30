@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "complete_native_functions": 6,
+  "native_bytes": 2264,
+  "absolute_operands": 67,
+  "direct_call_sites": 57,
+  "conditional_instructions": 86,
+  "all_nonoperand_bytes_unchanged": true,
+  "scope": "complete native reader/wrappers/allocator/builder/filelength reused; newly executed loose restriction and checksum-gate branches, no ZIP/copy success claim",
+  "host_ASan": "fixture and actual production VFS instrumented; original instructions uninstrumented; native/control short references use defined padded objects; candidate gets exact-size owned C strings",
+  "fail_closed_uncovered_calls": true,
+  "native_instruction_bytes_not_published": true
+}

@@ -1,0 +1,196 @@
+{
+  "src/game/g_main.c": [
+    [
+      128,
+      128,
+      "",
+      "static vmCvar_t e0656Foliage[5];\n"
+    ],
+    [
+      146,
+      147,
+      "",
+      "#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\nstatic vmCvar_t g_cod1AI = { -1 };\n#endif\n"
+    ],
+    [
+      173,
+      177,
+      "",
+      "    { &e0656Foliage[0], \"bg_foliagesnd_minspeed\", \"40\", CVAR_CHEAT, 0, qfalse },\n    { &e0656Foliage[1], \"bg_foliagesnd_maxspeed\", \"180\", CVAR_CHEAT, 0, qfalse },\n    { &e0656Foliage[2], \"bg_foliagesnd_slowinterval\", \"1500\", CVAR_CHEAT, 0, qfalse },\n    { &e0656Foliage[3], \"bg_foliagesnd_fastinterval\", \"500\", CVAR_CHEAT, 0, qfalse },\n    { &e0656Foliage[4], \"bg_foliagesnd_resetinterval\", \"500\", CVAR_CHEAT, 0, qfalse },\n"
+    ],
+    [
+      268,
+      277,
+      "",
+      "\t#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\t{ &g_cod1AI, \"g_ai\", \"1\", CVAR_CHEAT, 0, qfalse, qfalse },\n#endif\n"
+    ],
+    [
+      2677,
+      2689,
+      "",
+      "#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n/* GAME-private WIP interface, after g_cod1_entity_host.h. */\ntypedef struct {\n    GscEntityRef outer,subject;\n    uint64_t serial,identity,task,runtime,catalog,revision,row,tree,program,bank;\n    unsigned actor,sentient;\n    int now,previous,frame;\n} M47Identity;\n/* -1 checks before the queue callback, >=0 checks its actual occupied slot. */\nint M47Identify(int cursor,int slot,M47Identity *result);\n\n/* GAME-private. Place after identity.h. No ownership token leaves the host. */\ntypedef struct {\n    int status,valid,bodyTick,clockActive,clockTick;\n    uint64_t clockLease,clockRuntime,clockCatalog;\n    uint32_t f4,f8,oldPitch,oldYaw,copy,goal,body;\n    uint32_t nextBody,nextPitch,nextYaw;\n} M48Value;\nM48Value M48Preview(M47Identity,uint64_t);\n\n/* Private to g_main.c. G_RunFrameOwner must remain file-local. */\nstatic void G_RunFrameOwner(int,gentity_t *);\ntypedef struct {\n    M47Identity id;\n    uint64_t stamp;\n    int aiHandle,aiMod,phase;\n} M47Turn;\nstatic M47Turn m47;\nint X42Identify(int);\nstatic int M47InFrame(int cursor){\n    if(!(g_linkSliceRunning))return X42Identify(600);\n    if(!(g_linkReadPhysical))return X42Identify(601);\n    if(!(!g_scriptSliceEntered))return X42Identify(602);\n    if(!(g_frameSliceStage==G_FRAME_ENTITIES))return X42Identify(603);\n    if(!(g_frameSliceCursor==cursor))return X42Identify(604);\n    if(!(g_frameSliceTime==level.time))return X42Identify(605);\n    if(!(!level.spawning))return X42Identify(606);\n    if(!(!level.restarted))return X42Identify(607);\n    if(!(g_gametype.integer==GT_SINGLE_PLAYER))return X42Identify(608);\n    if(!(g_cod1AI.handle>=0))return X42Identify(609);\n    if(!(g_cod1AI.integer==1))return X42Identify(610);\n    return 1;\n}\n/* Replacement for just G_Cod1EntityFrameSlot(i,G_RunFrameOwner) in the loop. */\nstatic int M47Slot(int cursor){\n    X42Identify(0);\n    int ok;\n    if(m47.phase && m47.stamp==g_linkReadPhysical){\n        X42Identify(620);m47.phase=0; /* cancel a nested read, preserve the normal scheduler */\n    }else{\n        memset(&m47,0,sizeof(m47));\n        if(g_frameSliceEntity<0 && M47InFrame(cursor) &&\n           M47Identify(cursor,-1,&m47.id)){\n            m47.stamp=g_linkReadPhysical;\n            m47.aiHandle=g_cod1AI.handle;m47.aiMod=g_cod1AI.modificationCount;\n            m47.phase=1;\n        }\n    }\n    ok=G_Cod1EntityFrameSlot(cursor,G_RunFrameOwner);\n    memset(&m47,0,sizeof(m47));\n    return ok;\n}\nstatic int M47Check(const gentity_t *e){\n    M47Identity fresh;\n    int slot=g_frameSliceEntity,cursor=g_frameSliceCursor;\n    if(!((unsigned)slot<MAX_GENTITIES))return X42Identify(611);\n    if(!(e==g_entities+slot))return X42Identify(612);\n    if(!((unsigned)cursor==m47.id.outer.slot))return X42Identify(613);\n    if(!((unsigned)slot==m47.id.subject.slot))return X42Identify(614);\n    if(!(M47InFrame(cursor)))return 0;\n    if(!(m47.stamp==g_linkReadPhysical))return X42Identify(615);\n    if(!(g_cod1AI.handle==m47.aiHandle))return X42Identify(616);\n    if(!(g_cod1AI.modificationCount==m47.aiMod))return X42Identify(617);\n    if(!(G_Cod1LinkReadStamp(&m47.id.subject)==m47.stamp))return X42Identify(618);\n    if(!(M47Identify(cursor,slot,&fresh)))return 0;\n    if(!(!memcmp(&fresh,&m47.id,sizeof(fresh))))return X42Identify(619);\n    return 1;\n}\n/* Immediately after g_frameSliceEntity=slot and before G_RunFrameEntity. */\nstatic void M47Enter(const gentity_t *e){\n    if(m47.phase==1 && M47Check(e))m47.phase=2;\n    else m47.phase=0;\n}\n/* Only at the normal terminal call, after script and before the legacy timer.\n * 0 refused, 1 direct, 2 direct parent. No grant to modify the entity. */\nstatic int M47Take(const gentity_t *e){\n    if(m47.phase!=2)return 0;\n    m47.phase=0;\n    if(!M47Check(e))return 0;\n    /* Inside M47Take after the successful M47Check, before returning the route.\n * Save the role before any output. Do not retain or consume a result after logging. */\n{\n    M47Identity held=m47.id;\n    uint64_t stamp=m47.stamp;\n    M48Value v=M48Preview(held,stamp);\n    int role=held.outer.slot==held.subject.slot?1:2;\n    if(stamp!=m47.stamp || memcmp(&held,&m47.id,sizeof(held)) || !M47Check(e))return 0;\n    G_Printf(\"[M48] t=%d outer=%u slot=%u role=%d serial=%llu status=%d input=%08x,%08x base=%08x,%08x,%08x world=%08x goal=%08x clock=%d,%d,%llu,%llu,%llu bodyTick=%d valid=%d projected=%08x,%08x,%08x grant=0\\n\",\n       held.now,held.outer.slot,held.subject.slot,role,(unsigned long long)held.serial,\n       v.status,v.f4,v.f8,v.oldPitch,v.oldYaw,v.copy,v.body,v.goal,v.clockActive,v.clockTick,\n       (unsigned long long)v.clockLease,(unsigned long long)v.clockRuntime,\n       (unsigned long long)v.clockCatalog,v.bodyTick,v.valid,v.nextBody,v.nextPitch,v.nextYaw);\n    return role;\n}\n\n}\n\ntypedef struct {\n GscEntityRef ref;\n int previous,now,gameFrame;\n uint64_t session,early,program,runtime,catalog,actor,identity,controller,aux,tree,record,init;\n} C141Seal;\nint C141Read(C141Seal*);\n#define X42_SLOT 178\n/* Observer only, no receipt can be consumed here. */\nextern int X42Started(int);\nstatic int x42OpenP,x42OpenH,x42OpenFrame,x42Miss,x42Visits,x42Seen;\nstatic struct {\n int active,edge,slot,outer,entered,terminal,motion,record,link,check[2],passed,event[2],phase[2],rc[2],miss[2],taken,prior,entry;\n C141Seal row[2];\n} x42;\nint X42Identify(int code){x42Miss=code;return 0;}\nstatic void X42Begin(int slot){\n if(slot!=X42_SLOT||!X42Started(level.framenum))return;\n memset(&x42,0,sizeof x42);\n ++x42Visits;\n x42.active=1;x42.slot=slot;x42.outer=g_frameSliceCursor;\n x42.prior=x42Miss;x42.entry=m47.phase;\n x42.record=x42.motion=x42.link=-1;\n}\nstatic void X42Sample(gentity_t*e,int n,int check,int passed){\n C141Seal*p=&x42.row[n];\n if(!x42.active||e!=g_entities+x42.slot)return;\n x42.phase[n]=m47.phase;x42.check[n]=check;x42.event[n]=e->scriptStatus.scriptEventIndex;\n x42.miss[n]=x42Miss;\n if(n)x42.passed=passed;\n p->previous=level.previousTime;p->now=level.time;p->gameFrame=level.framenum;\n if(!G_Cod1EntityCapture(e,&p->ref)){x42.rc[n]=-1;return;}\n if(p->ref.slot!=(unsigned)x42.slot||g_frameSliceEntity!=x42.slot){x42.rc[n]=-2;return;}\n if(g_frameSliceStage!=G_FRAME_ENTITIES||g_frameSliceTime!=p->now){x42.rc[n]=-3;return;}\n if(!e->inuse||e->think||e->nextthink){x42.rc[n]=-4;return;}\n if(x42OpenP!=p->previous||x42OpenH!=p->now||x42OpenFrame!=p->gameFrame){x42.rc[n]=-5;return;}\n if(p->previous<0||p->now<50||p->now>0xffffff||p->now-p->previous!=50){x42.rc[n]=-6;return;}\n x42.rc[n]=C141Read(p);\n}\nstatic void X42End(void){\n int n;\n if(!x42.active)return;\n x42.active=0;\n for(n=0;n<2;n++){\n  const C141Seal*p=x42.row+n;\n  G_Printf(\"[X42] sample slot=%d n=%d rc=%d phase=%d check=%d miss=%d event=%d p=%d h=%d f=%d epoch=%llu alloc=%u session=%llu early=%llu program=%llu runtime=%llu catalog=%llu actor=%llu identity=%llu controller=%llu aux=%llu init=%llu tree=%llu record=%llu\\n\",\n   x42.slot,n,x42.rc[n],x42.phase[n],x42.check[n],x42.miss[n],x42.event[n],\n   p->previous,p->now,p->gameFrame,(unsigned long long)p->ref.epoch,(unsigned)p->ref.generation,\n   p->session,p->early,p->program,p->runtime,p->catalog,p->actor,p->identity,p->controller,p->aux,p->init,p->tree,p->record);\n }\n G_Printf(\"[X42] route slot=%d outer=%d edge=%d prior=%d entry=%d entered=%d record=%d motion=%d link=%d terminal=%d passed=%d role=%d ai=%d openP=%d openH=%d openF=%d grant=0\\n\",\n  x42.slot,x42.outer,x42.edge,x42.prior,x42.entry,x42.entered,x42.record,x42.motion,x42.link,x42.terminal,x42.passed,x42.taken,g_cod1AI.integer,x42OpenP,x42OpenH,x42OpenFrame);\n}\n\nstatic void M49Think(gentity_t *ent,int terminal) {\n    int check=0,passed=0;\n    M47Turn before;\n    if(!terminal && m47.phase==2)m47.phase=0;\n\tfloat thinktime;\n\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if (ent->think==G_Cod1NativeDamageTriggerThink) {\n        if (ent->nextthink>0 && ent->nextthink<=level.time) {\n            ent->nextthink=0;\n            G_Cod1NativeDamageTriggerThink(ent);\n        }\n        return;\n    }\n#endif\n\t// RF, run scripting\n\tif ( ent->s.number >= MAX_CLIENTS ) {\n\t\tent->scriptStatusCurrent = ent->scriptStatus;\n\t\tif(terminal && m47.phase==2 && (G_Cod1MapEntities() || X42Identify(621)) && M47Check(ent)){\n            memcpy(&before,&m47,sizeof(before));check=1;\n        }\n        if(terminal)X42Sample(ent,0,check,0);\n        passed=G_Script_ScriptRun(ent);\n        if(check && (!passed || ent->scriptStatus.scriptEventIndex!=-1 ||\n           !(G_Cod1MapEntities() || X42Identify(622)) || (memcmp(&before,&m47,sizeof(before)) && !X42Identify(623)) || !M47Check(ent)))check=0;\n        if(terminal)X42Sample(ent,1,check,passed);\n\t}\n\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n /* Retail1E8F0 compares signed integer time. Keep the legacy float lane\n  * for other RTCW thinks; it rounds these exact native due times above2^24. */\n if(ent->think==G_Cod1SpawnPointThink||G_Cod1PathDoorScheduled(ent)){\n  if(ent->nextthink<=0||ent->nextthink>level.time)return;\n  ent->nextthink=0;ent->think(ent);return;\n }\n#endif\n\tif(check){int role=M47Take(ent);if(x42.active)x42.taken=role;}\n    thinktime = ent->nextthink;\n\tif ( thinktime <= 0 ) {\n\t\treturn;\n\t}\n\tif ( thinktime > level.time ) {\n\t\treturn;\n\t}\n\n\tent->nextthink = 0;\n\tif ( !ent->think ) {\n\t\tG_Error( \"NULL ent->think\" );\n\t}\n\tent->think( ent );\n}\nvoid G_RunThink(gentity_t *ent){M49Think(ent,0);}\n#else\n"
+    ],
+    [
+      2717,
+      2942,
+      "",
+      "#endif\n"
+    ],
+    [
+      2740,
+      2966,
+      "",
+      "#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    x42Seen=-1;x42Visits=0;x42OpenP=level.previousTime;x42OpenH=level.time;x42OpenFrame=level.framenum;\n#endif\n"
+    ],
+    [
+      2795,
+      3024,
+      "",
+      "#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n#define X42_EXIT(i) do {if(x42.active)x42.edge=(i);} while(0)\n#else\n#define X42_EXIT(i) ((void)0)\n#endif\n"
+    ],
+    [
+      2835,
+      3069,
+      "\t\t\treturn;\n",
+      "\t\t\t{X42_EXIT(624);return;}\n"
+    ],
+    [
+      2853,
+      3087,
+      "\t\treturn;\n",
+      "\t\t{X42_EXIT(625);return;}\n"
+    ],
+    [
+      2857,
+      3091,
+      "\t\treturn;\n",
+      "\t\t{X42_EXIT(626);return;}\n"
+    ],
+    [
+      2872,
+      3106,
+      "        return;\n",
+      "        {X42_EXIT(627);return;}\n"
+    ],
+    [
+      2877,
+      3111,
+      "\t\treturn;\n",
+      "\t\t{X42_EXIT(628);return;}\n"
+    ],
+    [
+      2882,
+      3116,
+      "\t\treturn;\n",
+      "\t\t{X42_EXIT(629);return;}\n"
+    ],
+    [
+      2887,
+      3121,
+      "\t\t\treturn;\n",
+      "\t\t\t{X42_EXIT(630);return;}\n"
+    ],
+    [
+      2890,
+      3124,
+      "\t\treturn;\n",
+      "\t\t{X42_EXIT(631);return;}\n"
+    ],
+    [
+      2895,
+      3129,
+      "\t\treturn;\n",
+      "\t\t{X42_EXIT(632);return;}\n"
+    ],
+    [
+      2900,
+      3134,
+      "\t\treturn;\n",
+      "\t\t{X42_EXIT(633);return;}\n"
+    ],
+    [
+      2906,
+      3140,
+      "        if(record<0){G_Error(\"CoD script record lost its current owner\");return;}\n        if(record){G_RunThink(ent);return;}\n",
+      "    if(x42.active)x42.record=record;\n        if(record<0){G_Error(\"CoD script record lost its current owner\");{X42_EXIT(634);return;}}\n        if(record){G_RunThink(ent);{X42_EXIT(635);return;}}\n"
+    ],
+    [
+      2909,
+      3144,
+      "    if(G_Cod1ScriptMotionFrame(ent)==2)return;\n\tif(!G_Cod1EntityLinkRunEntity(ent)){G_Error(\"CoD structural link frame lost its current owner\");return;}\n",
+      "    int motion=G_Cod1ScriptMotionFrame(ent);\n    if(x42.active)x42.motion=motion;\n    if(motion==2){X42_EXIT(636);return;}\n\tif(!G_Cod1EntityLinkRunEntity(ent)){G_Error(\"CoD structural link frame lost its current owner\");{X42_EXIT(637);return;}}\n    if(x42.active){x42.link=1;x42.terminal=(motion==0);}\n    M49Think(ent,motion==0);\n#else\n    G_RunThink( ent );\n"
+    ],
+    [
+      2912,
+      3153,
+      "\tG_RunThink( ent );\n",
+      ""
+    ],
+    [
+      2918,
+      3158,
+      "",
+      "    X42Begin(slot);\n    M47Enter(ent);\n    if(x42.active)x42.entered=m47.phase;\n"
+    ],
+    [
+      2919,
+      3162,
+      "",
+      "    X42End();\n"
+    ],
+    [
+      2962,
+      3206,
+      "",
+      "#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n            if(i==X42_SLOT)x42Seen=!!ent->inuse;\n#endif\n"
+    ],
+    [
+      2967,
+      3214,
+      "            if (!G_Cod1EntityFrameSlot(i,G_RunFrameOwner) ||\n",
+      "            if (!M47Slot(i) ||\n"
+    ],
+    [
+      2982,
+      3229,
+      "",
+      "#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n        if(X42Started(level.framenum))G_Printf(\"[X42] finish slot=%d p=%d h=%d f=%d visits=%d inuse=%d grant=0\\n\",\n         X42_SLOT,level.previousTime,level.time,level.framenum,x42Visits,x42Seen);\n#endif\n"
+    ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_map_clock.inc": [
+    [
+      67,
+      67,
+      "",
+      "}\ntypedef struct {\n GscEntityRef ref;\n int previous,now,gameFrame;\n uint64_t session,early,program,runtime,catalog,actor,identity,controller,aux,tree,record,init;\n} C141Seal;\nint C141Read(C141Seal*);\nstatic int C141Owner(const C1MCBinding*k,const C1MCPrepared*row){\n    const cod1ActorLease_t*l=&row->lease;\n    unsigned i=l->actorIndex;\n    C1MCResources resources=G_Cod1ActorMapClockResources();\n    const cod1ActorRecord_t*a;\n    const cod1ActorScriptedController_t*m;\n    const C1GARecord*r;\n    const C1ActorXAnim*x;\n    const C1FaceFrame*f;\n    cod1ActorLease_t current;\n    if(i>=COD1_ACTOR_CAPACITY)return -100;\n    if(!row->identity)return -101;\n    if(!cod1EntityActive)return -102;\n    if(!cod1EntityReady)return -103;\n    if(level.restarted)return -104;\n    if(level.spawning)return -105;\n    if(cod1NativeAnimEnabled)return -106;\n    if(cod1NativeDObjEnabled)return -107;\n    if(!ActorPlacedMapDataBound(&(*k).bank,C1GA_COUNT-1))return -108;\n    if((*k).bank.program!=(*k).key.program)return -109;\n    if(!C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,cod1EntityEpoch,(*k).key.program))return -110;\n    if(!resources.bankGeneration)return -111;\n    if(memcmp(&resources,&(*k).resources,sizeof(resources)))return -112;\n    if(cod1MapTrees.closing)return -113;\n    if(cod1MapTrees.poseBusy)return -114;\n    if(cod1MapTrees.moving)return -115;\n    if(cod1MapTrees.deferred[i].used)return -116;\n    if(cod1MapReview)return -117;\n    if(cod1DisplacedReview)return -118;\n    if(cod1ActorLookOperation.busy)return -119;\n    if(!G_Cod1ActorReserveSettled())return -120;\n    if(cod1ControllerOperation.busy)return -121;\n    if(cod1ActorCriticalBusy)return -122;\n    if(cod1NormalOperation.busy)return -123;\n    if(cod1NormalUpdate.busy)return -124;\n    if(cod1TurretAnimationOperation.busy)return -125;\n    if(freshOperation.busy)return -126;\n    if(!ActorGoalLease(&l->entity,&current))return -127;\n    if(memcmp(l,&current,sizeof(current)))return -128;\n    if(!ActorCriticalReady(l))return -129;\n    if(!ActorInheritedCertificate(&l->entity,l->serial))return -130;\n    a=cod1Actors+i;m=&a->scriptedController;\n    r=cod1GenericActors+i;f=cod1FaceFrames+i;x=cod1ActorXAnim+i;\n    if(!m->initialized)return -131;\n    if(!m->entered)return -132;\n    if(!m->initTask)return -133;\n    if(m->invalid)return -134;\n    if(m->actorSerial!=l->serial)return -135;\n    if(m->runtime!=(*k).key.runtime)return -136;\n    if(m->catalog!=(*k).key.catalog)return -137;\n    if(!f->selected)return -138;\n    if(!f->scripted)return -139;\n    if(f->poisoned)return -140;\n    if(f->runtime!=m->runtime)return -141;\n    if(f->catalog!=m->catalog)return -142;\n    if(f->identity!=row->identity)return -143;\n    if(memcmp(&f->lease,l,sizeof(*l)))return -144;\n    if(a->turretMount.mounted)return -145;\n    if(!ActorMapLookModel(l,a))return -146;\n    if(!r->used)return -147;\n    if(r->detachedMG)return -148;\n    if(r->tick!=f->tick)return -149;\n    if(r->runtime!=m->runtime)return -150;\n    if(r->catalog!=m->catalog)return -151;\n    if(memcmp(&r->lease,l,sizeof(*l)))return -152;\n    if(!r->nodes)return -153;\n    if(!r->names)return -154;\n    if(!r->notify)return -155;\n    if(r->notify->ownerIdentity!=row->identity)return -156;\n    if(x->identity!=row->identity)return -157;\n    if(x->importChecked)return -158;\n    if(x->importedRevision)return -159;\n    if(x->commandBaseValid)return -160;\n    if(x->closureBaseValid)return -161;\n    if(!ActorReserveProjection(r))return -162;\n    if(ActorMapTreeForLease(l)!=&x->tree)return -163;\n    if(!x->tree.revision)return -164;\n    if(x->tree.revision!=cod1MapTrees.projection[i].tree)return -165;\n    if(!r->revision)return -166;\n    if(r->revision!=cod1MapTrees.projection[i].record)return -167;\n    if(a->spawnCompletion.operation){\n     if(a->spawnCompletion.program!=k->key.program)return -90;\n     return ActorFactoryCompletedTarget(l,m->runtime,m->catalog)?1:-91;\n    }\n    return FreshBootstrapTarget(l)?1:-92;\n}\nint C141Actor(const C1MCBinding*k,C141Seal*p){\n C1MCPrepared row={0};\n unsigned i;\n const C1FaceFrame*f;\n const cod1ActorRecord_t*a;\n const cod1ActorScriptedController_t*m;\n if(!k)return -200;\n    if(!p)return -201;\n    if(cod1MapActorCall)return -202;\n    if(!ActorGoalLease(&p->ref,&row.lease))return -203;\n i=row.lease.actorIndex;\n if(i>=COD1_ACTOR_CAPACITY)return -204;\n f=cod1FaceFrames+i;a=cod1Actors+i;m=&a->scriptedController;\n row.identity=f->identity;\n p->actor=row.lease.serial;p->identity=f->identity;p->controller=m->revision;\n p->aux=a->scriptedAux.revision;p->init=m->initTask;\n p->tree=cod1ActorXAnim[i].tree.revision;p->record=cod1GenericActors[i].revision;\n {int rc=C141Owner(k,&row);if(rc!=1)return rc;}\n if(f->open)return -205;\n    if(f->done)return -206;\n    if(f->frame)return -207;\n    if(f->count)return -208;\n    if(f->nextNote)return -209;\n    if(f->tick!=p->now)return -210;\n    if(f->gameFrame!=p->gameFrame)return -211;\n    if(m->entered_ms!=p->now)return -212;\n    if(m->selectionSerial)return -213;\n    if(m->lastSelectionFrame)return -214;\n    if(m->currentSource)return -215;\n    if(m->invalid)return -216;\n    if(cod1NormalRecords[i])return -217;\n    if(cod1MapTrees.projection[i].queued.selection)return -218;\n    if(a->scriptedAux.actorSerial!=row.lease.serial)return -219;\n    if(a->scriptedAux.link!=FRESH_LINK_UNATTACHED)return -220;\n    if(a->scriptedAux.record!=FRESH_AUX_EMPTY)return -221;\n    if(a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED)return -222;\n return 1;\n"
+    ]
+  ],
+  "src/game/gsc_host/g_cod1_entity_host.c": [
+    [
+      1756,
+      1756,
+      "",
+      "/* GAME-private WIP interface, after g_cod1_entity_host.h. */\ntypedef struct {\n    GscEntityRef outer,subject;\n    uint64_t serial,identity,task,runtime,catalog,revision,row,tree,program,bank;\n    unsigned actor,sentient;\n    int now,previous,frame;\n} M47Identity;\n/* -1 checks before the queue callback, >=0 checks its actual occupied slot. */\nint M47Identify(int cursor,int slot,M47Identity *result);\n\n/* GAME-private. Place after identity.h. No ownership token leaves the host. */\ntypedef struct {\n    int status,valid,bodyTick,clockActive,clockTick;\n    uint64_t clockLease,clockRuntime,clockCatalog;\n    uint32_t f4,f8,oldPitch,oldYaw,copy,goal,body;\n    uint32_t nextBody,nextPitch,nextYaw;\n} M48Value;\nM48Value M48Preview(M47Identity,uint64_t);\n\n/* Include after the map clock definitions. No script, timer or queue operations.\n * Internal caller supplies a private stack output. */\nextern int X42Identify(int);\nint M47Identify(int cursor,int slot,M47Identity *result){\n    const C1EntityLink *edge;\n    const gentity_t *e;\n    const cod1ActorRecord_t *a;\n    const cod1ActorScriptedController_t *m;\n    const C1GARecord *r;\n    const C1FaceFrame *f;\n    const c1XAnimTree_t *tree;\n    const EntityVisit *v;\n    cod1ActorLease_t lease;\n    M47Identity x;\n    unsigned i,k;\n    if(!result)return X42Identify(400);\n    if((unsigned)cursor>=MAX_GENTITIES)return X42Identify(401);\n    if(slot< -1)return X42Identify(402);\n    if(!cod1EntityReady)return X42Identify(403);\n    if(level.restarted)return X42Identify(404);\n    if(level.spawning)return X42Identify(405);\n    if(level.time<=0)return X42Identify(406);\n    if(cod1EntityLinkBusy)return X42Identify(407);\n    if(!cod1GenericMapOwner.program)return X42Identify(408);\n    if(!cod1MapTrees.generation)return X42Identify(409);\n    if(cod1NativeAnimEnabled)return X42Identify(410);\n    if(cod1NativeDObjEnabled)return X42Identify(411);\n    if(cod1GenericEpoch)return X42Identify(412);\n    if(cod1GenericReceipt)return X42Identify(413);\n    if(!G_Cod1ActorReserveSettled())return X42Identify(414);\n    memset(&x,0,sizeof(x));\n    if(!G_Cod1EntityCapture(g_entities+cursor,&x.outer))return X42Identify(415);\n    edge=cod1EntityLinks+cursor;\n    if(edge->parent.epoch){\n        if(!ActorRefEqual(&x.outer,&edge->owner))return X42Identify(416);\n    if(edge->parent.slot==(unsigned)cursor)return X42Identify(417);\n    if(!G_Cod1EntitySameAllocation(&edge->parent))return X42Identify(418);\n        x.subject=edge->parent;\n    }else x.subject=x.outer;\n    k=x.subject.slot;\n    if(k<MAX_CLIENTS)return X42Identify(419);\n    if(k>=MAX_GENTITIES)return X42Identify(420);\n    if((slot>=0 && k!=(unsigned)slot))return X42Identify(421);\n    if(!cod1ActorByEntity[k])return X42Identify(422);\n    if(cod1EntityLinks[k].parent.epoch)return X42Identify(423);\n    if(!ActorGoalLease(&x.subject,&lease))return X42Identify(424);\n    v=entityVisits+k;\n    if((v->frame==level.framenum && v->generation==x.subject.generation && !v->vacant)\n          !=(slot>=0))return X42Identify(425);\n    i=lease.actorIndex;\n    a=cod1Actors+i;m=&a->scriptedController;e=g_entities+k;\n    f=cod1FaceFrames+i;r=cod1GenericActors+i;\n    if(!e->r.linked)return X42Identify(426);\n    if(e->r.bmodel)return X42Identify(427);\n    if(e->tagParent)return X42Identify(428);\n    if(e->client)return X42Identify(429);\n    if(e->physicsObject)return X42Identify(430);\n    if(e->s.eType!=ET_GENERAL)return X42Identify(431);\n    if(e->eventTime)return X42Identify(432);\n    if(e->freeAfterEvent)return X42Identify(433);\n    if(e->unlinkAfterEvent)return X42Identify(434);\n    if(e->health<=0)return X42Identify(435);\n    if(e->aiInactive)return X42Identify(436);\n    if(e->think)return X42Identify(437);\n    if(e->nextthink)return X42Identify(438);\n    if(e->scriptEvents)return X42Identify(439);\n    if(level.scriptEntity)return X42Identify(440);\n    if(recordVisiting)return X42Identify(441);\n    if(scriptModelThreads[k].playback.recordLive)return X42Identify(442);\n    if(scriptMotion[k][0].owner.epoch)return X42Identify(443);\n    if(scriptMotion[k][1].owner.epoch)return X42Identify(444);\n    if(!a->dataInitialized)return X42Identify(445);\n    if(!a->placedInitAttempted)return X42Identify(446);\n    if(!a->placedTargetApplied)return X42Identify(447);\n    if(!a->positionPostinit)return X42Identify(448);\n    if(a->activation<0)return X42Identify(449);\n    if(cod1Sentients[lease.sentientIndex].activation<0)return X42Identify(450);\n    if(a->nativeData.entity.nativeKind!=11)return X42Identify(451);\n    if((a->nativeData.entity.nativeEntityFlags&0x10000u))return X42Identify(452);\n    if(a->nativeData.entity.cell01a8!=2)return X42Identify(453);\n    if(a->nativeData.entity.cell01a4!=(uint32_t)level.time)return X42Identify(454);\n    if(a->critical.command_count)return X42Identify(455);\n    if(a->critical.top)return X42Identify(456);\n    if(a->critical.stack[0]!=4)return X42Identify(457);\n    if(a->turretMount.currentTop)return X42Identify(458);\n    if(a->turretMount.currentStack[0]!=4)return X42Identify(459);\n    if(a->turretMount.mounted)return X42Identify(460);\n    if(!m->initialized)return X42Identify(461);\n    if(m->invalid)return X42Identify(462);\n    if(!m->entered)return X42Identify(463);\n    if(!m->initTask)return X42Identify(464);\n    if(!m->revision)return X42Identify(465);\n    if(m->entered_ms!=level.time)return X42Identify(466);\n    if(m->actorSerial!=lease.serial)return X42Identify(467);\n    if(!m->runtime)return X42Identify(468);\n    if(!m->catalog)return X42Identify(469);\n    if(m->resumed4)return X42Identify(470);\n    if(m->currentSource)return X42Identify(471);\n    if(m->selectionSerial)return X42Identify(472);\n    if(m->lastSelectionFrame)return X42Identify(473);\n    if(!ActorScriptedClockSelected(i))return X42Identify(474);\n    if(f->frame)return X42Identify(475);\n    if(f->done)return X42Identify(476);\n    if(f->open)return X42Identify(477);\n    if(f->count)return X42Identify(478);\n    if(f->nextNote)return X42Identify(479);\n    if(f->poisoned)return X42Identify(480);\n    if(f->tick!=level.time)return X42Identify(481);\n    if(f->gameFrame!=level.framenum)return X42Identify(482);\n    if(f->runtime!=m->runtime)return X42Identify(483);\n    if(f->catalog!=m->catalog)return X42Identify(484);\n    if(memcmp(&f->lease,&lease,sizeof(lease)))return X42Identify(485);\n    if(!f->identity)return X42Identify(486);\n    if(f->identity!=cod1ActorXAnim[i].identity)return X42Identify(487);\n    if(!r->used)return X42Identify(488);\n    if(!r->nodes)return X42Identify(489);\n    if(!r->notify)return X42Identify(490);\n    if(r->detachedMG)return X42Identify(491);\n    if(r->tick!=f->tick)return X42Identify(492);\n    if(r->runtime!=m->runtime)return X42Identify(493);\n    if(r->catalog!=m->catalog)return X42Identify(494);\n    if(memcmp(&r->lease,&lease,sizeof(lease)))return X42Identify(495);\n    if(r->notify->ownerIdentity!=f->identity)return X42Identify(496);\n    if(!ActorReserveProjection(r))return X42Identify(497);\n    if(cod1MapTrees.closing)return X42Identify(498);\n    if(cod1MapTrees.moving)return X42Identify(499);\n    if(cod1MapTrees.poseBusy)return X42Identify(500);\n    if(cod1MapTrees.deferred[i].used)return X42Identify(501);\n    if(cod1GenericOperation.busy)return X42Identify(502);\n    if(cod1ControllerOperation.busy)return X42Identify(503);\n    if(!(tree=ActorMapTreeForLease(&lease)))return X42Identify(504);\n    if(!r->revision)return X42Identify(505);\n    if(!tree->revision)return X42Identify(506);\n    if(cod1MapTrees.projection[i].record!=r->revision)return X42Identify(507);\n    if(cod1MapTrees.projection[i].tree!=tree->revision)return X42Identify(508);\n    x.serial=lease.serial;x.actor=i;x.sentient=lease.sentientIndex;\n    x.identity=f->identity;x.task=m->initTask;x.runtime=m->runtime;x.catalog=m->catalog;\n    x.revision=m->revision;x.row=r->revision;x.tree=tree->revision;\n    x.program=cod1GenericMapOwner.program;x.bank=cod1MapTrees.generation;\n    x.now=level.time;x.previous=level.previousTime;x.frame=level.framenum;\n    memcpy(result,&x,sizeof(x));X42Identify(0);return 1;\n}\n\n/* Include privately after g_cod1_actor_orientation.inc. No publication.\n * Caller holds the first fresh entity visitor throughout. This returns\n * a conditional 5/7 value only and cannot establish the choice. */\nenum { M44_OWNER=1, M44_PHASE, M44_CLOCK, M44_POSE, M44_TARGET, M44_AIM, M44_OK };\ntypedef struct {\n    int status;\n    uint32_t movementMode, request[3], primary[3], desired;\n    c1abt14Result_t body;\n    c1ao14Result_t aim;\n} M44Projection;\n\nstatic M44Projection M44FirstHeld(const cod1ActorLease_t *held,int now,int frame) {\n    M44Projection p={0};\n    cod1ActorLease_t live;\n    const cod1ActorRecord_t *a;\n    const cod1ActorOrientationDefaults_t *o;\n    const C1AOClock *clock;\n    const gentity_t *e;\n    uint32_t bits,q[5];\n    float target[2],look[2];\n    p.status=M44_OWNER;\n    if(!held || now<=0 || now!=level.time || frame!=level.framenum ||\n       !G_Cod1ActorReserveSettled() || cod1OrientationCall || cod1OrientationSerial==UINT64_MAX ||\n       !ActorGoalLease(&held->entity,&live) || memcmp(&live,held,sizeof(live)))return p;\n    a=cod1Actors+live.actorIndex;\n    o=&a->nativeData.orientation;\n    clock=cod1OrientationClocks+live.actorIndex;\n    e=g_entities+live.entity.slot;\n    p.status=M44_PHASE;\n    if(!a->dataInitialized || !a->placedInitAttempted || !a->placedTargetApplied ||\n       !a->positionPostinit || !a->scriptedController.entered ||\n       !a->scriptedController.initialized || a->scriptedController.invalid ||\n       a->scriptedController.selectionSerial || a->critical.command_count ||\n       a->critical.top || a->critical.stack[0]!=4 || a->turretMount.mounted ||\n       a->defaults.allocation.cell0120!=1 || a->defaults.allocation.cell0134 ||\n       a->defaults.allocation.cell025c || a->defaults.pathWords[(0x6f4-0x374)/4] ||\n       a->motion.busy || a->motion.active || a->motion.moving ||\n       a->nativeData.actor.zeroCells[3] || a->nativeData.actor.zeroCells[4] ||\n       a->nativeData.actor.zeroCells[5])return p;\n    p.status=M44_CLOCK;\n    if(a->orientBodyTick || clock->active || clock->tick || clock->runtime || clock->catalog ||\n       clock->lease.serial || clock->lease.kind || clock->lease.entity.epoch ||\n       clock->lease.entity.generation || clock->lease.entity.slot ||\n       clock->lease.actorIndex || clock->lease.sentientIndex)return p;\n    p.status=M44_POSE;\n    if(!e->r.linked || e->r.bmodel || e->r.currentAngles[0]!=0 || e->r.currentAngles[2]!=0 ||\n       memcmp(e->r.currentAngles,a->nativeData.entity.angles,12) ||\n       memcmp(e->s.apos.trBase,a->nativeData.entity.angleTrajectory,12) ||\n       memcmp(e->r.currentAngles,e->s.apos.trBase,12))return p;\n    p.status=M44_TARGET;\n    memcpy(&bits,&cod1Sentients[live.sentientIndex].defaults.cell0020,4);\n    if(!C1AI14_OrientAngle(bits,q))return p;\n    /* +120 remains 5 in the projected selection. Use only +124/+128/+12C. */\n    memcpy(target,q+1,8);\n    if(!C1ABT14_Apply(e->r.currentAngles[1],target[1],0,0,0,now,&p.body))return p;\n    p.status=M44_AIM;\n    look[0]=o->lookPitch;look[1]=o->lookYaw;\n    if(!C1AO14_Apply(look,target,1,&p.aim))return p;\n    p.movementMode=1; /* +2AC. +298..+2A0 all zero in the initialized result. */\n    memcpy(p.primary,q+1,12);\n    p.desired=q[3];\n    p.status=M44_OK;\n    return p;\n}\n\n/* Private synchronous value. Include after M44 first.inc and M47 host.inc. */\ntypedef struct {\n    cod1ActorLease_t lease;\n    C1AOClock clock;\n    uint64_t serial;\n    int bodyTick;\n    uint32_t pair[2],base[3],goal,angles[3],trajectory[3],flags;\n} M48Read;\n\nstatic int M48Sample(const M47Identity *id,uint64_t stamp,M48Read *v){\n    const cod1ActorRecord_t *a;\n    const cod1ActorOrientationDefaults_t *o;\n    const gentity_t *e;\n    const uint32_t *b;\n    M47Identity live;\n    unsigned i=id->actor;\n    memset(v,0,sizeof(*v));\n    if(!stamp || !M47Identify((int)id->outer.slot,(int)id->subject.slot,&live) ||\n       memcmp(id,&live,sizeof(live)) || G_Cod1LinkReadStamp(&id->subject)!=stamp ||\n       !ActorGoalLease(&id->subject,&v->lease) ||\n       i!=v->lease.actorIndex || id->serial!=v->lease.serial ||\n       id->sentient!=v->lease.sentientIndex || id->now!=level.time ||\n       id->frame!=level.framenum || cod1ActorLookOperation.busy)return 0;\n    a=cod1Actors+i;o=&a->nativeData.orientation;\n    e=g_entities+id->subject.slot;b=a->defaults.lifeWords;\n    /* M38 short stationary input subset only. No contact or peer decision. */\n    if((b[6]&65535u)!=2046 || b[60]!=2047 || b[27] || b[16] || b[17] || b[65] ||\n       b[3] || b[4] || b[5] || b[11] || b[12] || b[13] ||\n       (a->nativeData.entity.nativeEntityFlags&12u) ||\n       !ActorContactCurrent(2046,&a->contacts.ground) ||\n       !ActorContactCurrent(2047,&a->contacts.hit))return 0;\n    v->flags=a->nativeData.entity.nativeEntityFlags;\n    memcpy(&v->clock,cod1OrientationClocks+i,sizeof(v->clock));\n    v->serial=cod1OrientationSerial;v->bodyTick=a->orientBodyTick;\n    memcpy(v->pair,&o->lookPitch,4);memcpy(v->pair+1,&o->lookYaw,4);\n    memcpy(v->base,&o->pitch,4);memcpy(v->base+1,&o->yaw,4);\n    memcpy(v->base+2,&o->yawCopy,4);\n    memcpy(&v->goal,&cod1Sentients[id->sentient].defaults.cell0020,4);\n    memcpy(v->angles,e->r.currentAngles,12);\n    memcpy(v->trajectory,e->s.apos.trBase,12);\n    return 1;\n}\nM48Value M48Preview(M47Identity id,uint64_t stamp){\n    M48Read x,y;\n    M44Projection p;\n    M48Value v={0};\n    v.status=-1;\n    if(!M48Sample(&id,stamp,&x))return v;\n    p=M44FirstHeld(&x.lease,id.now,id.frame);\n    v.status=-2;\n    if(!M48Sample(&id,stamp,&y)||memcmp(&x,&y,sizeof(x)))return v;\n    v.status=p.status;\n    v.clockActive=x.clock.active;v.clockTick=x.clock.tick;\n    v.clockLease=x.clock.lease.serial;v.clockRuntime=x.clock.runtime;\n    v.clockCatalog=x.clock.catalog;v.bodyTick=x.bodyTick;\n    v.f4=x.pair[0];v.f8=x.pair[1];v.oldPitch=x.base[0];v.oldYaw=x.base[1];\n    v.copy=x.base[2];v.goal=x.goal;v.body=x.angles[1];\n    if(p.status==M44_OK){\n        v.valid=1;\n        memcpy(&v.nextBody,&p.body.yaw,4);\n        memcpy(&v.nextPitch,p.aim.look,4);memcpy(&v.nextYaw,p.aim.look+1,4);\n    }\n    return v;\n}\n\n"
+    ]
+  ],
+  "src/game/gsc_host/g_cod1_gsc_test.c": [
+    [
+      2421,
+      2421,
+      "",
+      "static struct {\n uint64_t epoch,session;\n int frame,previous,now;\n} c141Start;\nstatic void C141Started(int now){\n memset(&c141Start,0,sizeof c141Start);\n if(!gscTestSession||!gscTestId||gscTestCompleted||gscTestStopRequested||\n    level.spawning||level.restarted||now!=level.time)return;\n c141Start.epoch=G_Cod1EntityMapEpoch();\n c141Start.session=gscTestId;c141Start.frame=level.framenum;\n c141Start.previous=level.previousTime;c141Start.now=level.time;\n}\n"
+    ],
+    [
+      2531,
+      2543,
+      "    GscTestCheckCompleted(); GscTestLeave();\n",
+      "    GscTestCheckCompleted(); C141Started(levelTime);\n    G_Printf(\"[X42] start slot=%d p=%d h=%d f=%d epoch=%llu session=%llu grant=0\\n\",\n             178,level.previousTime,level.time,level.framenum,c141Start.epoch,c141Start.session); GscTestLeave();\n"
+    ],
+    [
+      2752,
+      2766,
+      "",
+      "typedef struct {\n GscEntityRef ref;\n int previous,now,gameFrame;\n uint64_t session,early,program,runtime,catalog,actor,identity,controller,aux,tree,record,init;\n} C141Seal;\nint C141Read(C141Seal*);\nextern int C141Actor(const C1MCBinding*,C141Seal*);\nint C141Read(C141Seal*p){\n const C1MCBinding*k=&gscMapClockBinding;\n const cod1ActorBankOwner_t*b=&k->bank;\n GscMapExecutionCertificate map;\n GscSessionSnapshot s;\n GscR237FrameView v;\n if(!p)return -300;\n    if(!c141Start.session)return -301;\n    if(c141Start.session!=gscTestId)return -302;\n    if(c141Start.epoch!=b->epoch)return -303;\n    if(c141Start.frame!=level.framenum)return -304;\n    if(c141Start.previous!=level.previousTime)return -305;\n    if(c141Start.now!=level.time)return -306;\n map=(GscMapExecutionCertificate){G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};\n if(!gscTestSession)return -307;\n    if(gscTestBusy)return -308;\n    if(gscTestCompleted)return -309;\n    if(gscTestStopRequested)return -310;\n    if(level.spawning)return -311;\n    if(level.restarted)return -312;\n    if(p->now!=level.time)return -313;\n    if(p->previous!=level.previousTime)return -314;\n    if(p->gameFrame!=level.framenum)return -315;\n    if(p->ref.epoch!=b->epoch)return -316;\n    if(b->epoch!=gscVehicleBankEpoch)return -317;\n    if(!GscMapReceiverScope(b,map))return -318;\n    if(!GscCampaignProgramCurrent(b->epoch))return -319;\n    if(!gsc_session_snapshot(gscTestSession,&s))return -320;\n    if(s.busy)return -321;\n    if(s.error[0])return -322;\n    if(s.session_id!=b->id)return -323;\n    if(s.state!=GSC_SESSION_RUNNING)return -324;\n    if(s.logical_ms)return -325;\n    if(s.origin_host_ms!=p->now)return -326;\n    if(s.last_host_ms!=p->now)return -327;\n    if(!gsc_session_r237_frame_view(gscTestSession,b->id,&v))return -328;\n    if(v.frame_generation)return -329;\n    if(v.frame_open)return -330;\n    if(v.host_now_ms)return -331;\n    if(v.vm_bucket_ms)return -332;\n p->session=b->id;p->early=b->early;p->program=b->program;\n p->runtime=k->key.runtime;p->catalog=k->key.catalog;\n return C141Actor(k,p);\n}\nint X42Started(int frame){return c141Start.session&&frame==c141Start.frame;}\n\n\n"
+    ]
+  ]
+}

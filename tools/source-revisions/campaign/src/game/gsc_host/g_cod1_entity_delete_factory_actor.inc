@@ -1,0 +1,144 @@
+/* A spawned Actor owns its factory receipt independently of its spawner.
+ * A running scripted animation also owns a heap record and a parent edge.
+ * Retire them in that order, after the VM has delivered the real death. */
+static int FactoryRetireEdge(const GscEntityRef *child,const GscEntityRef *parent){
+ uint32_t cursor,steps=0;
+ int found=0;
+ if(!parent->epoch||parent->slot>=MAX_GENTITIES||child->slot>=MAX_GENTITIES||
+    child->slot==parent->slot||cod1EntityLinkHeads[child->slot]||
+    !EntityLinkSame(parent,cod1EntityLinkParents+parent->slot))return 0;
+ cursor=cod1EntityLinkHeads[parent->slot];
+ while(cursor){
+  const C1EntityLink *edge;
+  if(cursor>MAX_GENTITIES||++steps>MAX_GENTITIES)return 0;
+  edge=cod1EntityLinks+cursor-1;
+  if(edge->owner.slot!=cursor-1||!EntityLinkSame(&edge->parent,parent))return 0;
+  if(cursor==child->slot+1){
+   if(found||!EntityLinkSame(child,&edge->owner))return 0;
+   found=1;
+  }
+  cursor=edge->next;
+ }
+ return found;
+}
+static int FactoryRetireCandidate(const GscEntityRef *ref,cod1ActorLease_t *lease){
+ return ActorGoalLease(ref,lease)&&cod1Actors[lease->actorIndex].spawnCompletion.operation!=0;
+}
+/* A native MAIN can be deleted without ever owning a state-9 record.
+ * Reuse the live path owner proof, including a pending goal assignment.
+ * A cover claim belongs to this allocation until ActorRetireSentient
+ * releases it through the ordinary free path. */
+static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1ActorLease_t *l){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t *a=cod1Actors+i;
+ const cod1SentientRecord_t *s=cod1Sentients+l->sentientIndex;
+ const C1EntityLink *edge=cod1EntityLinks+ref->slot;
+ const C1FaceFrame *frame=cod1FaceFrames+i;
+ const char *why;
+ C1AC14Node claim;
+ if(!GscMapOrdinarySource(a->scriptedController.currentSource)||
+    a->scriptedController.currentSource==GSC_MAP_DEATH)return "route MAIN";
+ if(a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    cod1NormalRecords[i])return "route scripted record";
+ if(edge->owner.epoch||edge->parent.epoch||edge->next||edge->actorSerial||edge->named)
+    return "route parent link";
+ if(cod1EntityLinkHeads[ref->slot])return "route child links";
+ /* Phase 3 prepares all clocks before running any of the current
+  * scripts. A goal waiter can resume after another actor's note or its
+  * own drained note. Only this tick's suspended bucket may release an
+  * open row. The goal proof below also checks the actual cursor, lease,
+  * generation and tree, and refuses unread notes or an active step. */
+ if(frame->open&&(frame->open!=1||frame->done||frame->suppressed||
+    frame->tick!=level.time||frame->gameFrame!=level.framenum||
+    frame->frame<=a->mapPath.frame||frame->frame-a->mapPath.frame!=1))
+    return "route partial clock";
+ why=ActorMapRunningGoalProblem(l,0);
+ if(why)return why;
+ if(s->rawGoal.node0040)
+    return level.time<=INT_MAX-5000&&ActorClaimRead(l,level.time,&claim)?NULL:"route node owner";
+ return s->claimGraph||a->turretMount.claimedNode40?"route stale claim":NULL;
+}
+static const char*FactoryRetireProblem(const GscEntityRef *ref,const cod1ActorLease_t *l){
+ const cod1ActorRecord_t *a;
+ const cod1ActorScriptedAux_t *aux;
+ const C1NormalRecord *record;
+ const C1GARecord *graph;
+ unsigned i;
+ if(!DeleteTransactionTopology(ref,l))return "entity topology";
+ if(!RuntimeActorDeleteIdle()||
+    cod1EntityLinkBusy||cod1NormalOperation.busy||cod1NormalUpdate.busy||actorStop.busy||
+    cod1ControllerOperation.busy||cod1ControllerAnimation.busy||cod1FaceFrameOperation||
+    cod1MapTrees.poseBusy||cod1MapTrees.moving||cod1MapTrees.closing)return "active actor operation";
+ i=l->actorIndex;a=cod1Actors+i;aux=&a->scriptedAux;
+ graph=cod1GenericActors+i;record=cod1NormalRecords[i];
+ if(!cod1GenericMapOwner.program||a->spawnCompletion.program!=cod1GenericMapOwner.program||
+    !ActorFactoryCompletedTarget(l,graph->runtime,graph->catalog))return "spawn owner";
+ if(!a->alive||!a->spatial.linked||!g_entities[ref->slot].r.linked||!a->dobj.present)return "actor world link";
+ if(a->motion.active||a->motion.busy||a->pathPlanning||a->turretMount.mounted||
+    a->turretMount.requestedGun.epoch||a->turretMount.occupiedGun.epoch)return "motion or turret";
+ if(a->scriptedController.invalid||a->scriptedController.actorSerial!=l->serial||
+    !a->scriptedController.selectionSerial||
+    a->scriptedController.runtime!=graph->runtime||a->scriptedController.catalog!=graph->catalog)return "actor controller";
+ if(!graph->nodes||!graph->notify||cod1MapTrees.deferred[i].used||
+    !ActorMapTreeForLease(l)||!cod1ActorXAnim[i].identity)return "animation tree";
+ if(aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED)return "scripted prefix";
+ if(a->scriptedController.currentSource!=4)return FactoryRetireRouteProblem(ref,l);
+ return aux->revision<UINT64_MAX-1&&aux->record==FRESH_AUX_OWNED&&
+    aux->link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a)&&
+    record&&record->present&&record->revision&&!memcmp(&record->lease,l,sizeof(*l))&&
+    record->runtime==graph->runtime&&record->catalog==graph->catalog&&
+    record->resources==cod1ScriptedResources.revision&&
+    record->mapSelection==a->scriptedController.selectionSerial&&
+    record->mapIdentity==cod1ActorXAnim[i].identity&&
+    EntityLinkSame(&record->parent,&cod1EntityLinks[ref->slot].parent)&&
+    FactoryRetireEdge(ref,&record->parent)?NULL:"linked MAIN";
+}
+static int FactoryRetireEntry(const GscEntityRef *ref,const cod1ActorLease_t *l){
+ return !FactoryRetireProblem(ref,l);
+}
+static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,cod1ActorDeleteReceipt_t *out){
+ const C1NormalRecord *record;
+ if(!cod1EntityDeleteBusy||!FactoryRetireEntry(ref,l))return 0;
+ record=cod1NormalRecords[l->actorIndex];
+ memset(out,0,sizeof(*out));
+ out->entity=*ref;out->lease=*l;out->epoch=ref->epoch;
+ out->receipt=cod1Actors[l->actorIndex].spawnCompletion.operation;
+ /* A parent edge can never reference its own child. The actor slot
+  * therefore separates an ordinary selection from a record revision. */
+ if(record){out->transaction=record->revision;out->row=record->parent.slot;}
+ else{
+  out->transaction=cod1Actors[l->actorIndex].scriptedController.selectionSerial;
+  out->row=ref->slot;
+ }
+ return 1;
+}
+static int FactoryRetireCurrent(const cod1ActorDeleteReceipt_t *r){
+ cod1ActorDeleteReceipt_t live;
+ return FactoryRetireAdmit(&r->entity,&r->lease,&live)&&!memcmp(&live,r,sizeof(live));
+}
+static int FactoryRetireQuiesce(const GscEntityRef *ref,const cod1ActorLease_t *l,
+                                int(*current)(void*),void *context){
+ cod1ActorScriptedAux_t *aux;
+ if(!current||current(context)!=1||!FactoryRetireEntry(ref,l))return 0;
+ /* A routed actor owns neither a heap record nor a link. Leave the
+  * active MAIN and its tree intact for the two-stage production free. */
+ if(!cod1NormalRecords[l->actorIndex])return 1;
+ aux=&cod1Actors[l->actorIndex].scriptedAux;
+ /* No callback between the last check and the two owner releases.
+  * The generic free fence takes its before-image after the unlink. */
+ ActorNormalReleaseOwned(l->actorIndex,aux);
+ return EntityLinkDetach(ref,1)&&!EntityLinkOwner(ref)&&!cod1NormalRecords[l->actorIndex]&&
+        aux->link==FRESH_LINK_UNATTACHED&&aux->record==FRESH_AUX_EMPTY;
+}
+static int FactoryRetireCommit(const cod1ActorDeleteReceipt_t *r){
+ unsigned i=r->lease.actorIndex;
+ return cod1EntityDeleteBusy&&r->epoch==cod1EntityEpoch&&r->transaction&&r->receipt&&
+    G_Cod1EntityDeleteRetiredIdentity(&r->entity,&r->lease)&&
+    !EntityLinkOwner(&r->entity)&&!cod1NormalRecords[i]&&!cod1GenericActors[i].used&&
+    !cod1ActorXAnim[i].identity;
+}
+static void FactoryRetireFail(const cod1ActorDeleteReceipt_t *r){(void)r;}
+static const cod1ActorDeleteOwnerHooks_t factoryRetireHooks={
+ FactoryRetireCandidate,FactoryRetireAdmit,FactoryRetireCurrent,FactoryRetireCurrent,
+ FactoryRetireCommit,FactoryRetireFail
+};

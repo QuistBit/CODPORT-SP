@@ -65,7 +65,8 @@ static ExpressionBinding resolve_expression_binding(const GscProgram *g,const Ex
             int32_t flags;
             r.arity=3;r.issues=0;
             if(!entity_spawn_flags_class(g,e->args[0])||
-               !entity_spawn_flags_literal(g,e->args[2],&flags))
+               !entity_spawn_flags_literal(g,e->args[2],&flags)||
+               (g->declaration_items_selected&&entity_spawn_declared_item_class(g,e->args[0])&&(flags<0||flags>1)))
                 r.issues|=GSC_LINK_ISSUE_BUILTIN_LITERAL;
         }
         if(!r.issues)for(k=0;k<argc&&k<2;k++) {

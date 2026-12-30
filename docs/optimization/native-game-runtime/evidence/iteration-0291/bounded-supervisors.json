@@ -1,0 +1,127 @@
+{
+  "control": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0291\\run_look_state_sequence.py",
+        "--main",
+        "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/Main",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\control-v4-plain",
+        "--expect-accept",
+        "0",
+        "--control-ref",
+        "52ae59c1c55738031e87706b342ca2dfbdb06a53"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 240,
+      "owned_child_reaped": true,
+      "wall_seconds": 7.656047299969941,
+      "user_cpu_seconds": 2.765625,
+      "kernel_cpu_seconds": 0.953125,
+      "cpu_seconds": 3.71875,
+      "peak_working_set_bytes": 47964160,
+      "peak_pagefile_bytes": 38150144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\control-v4-supervisor-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\control-v4-supervisor-plain.stderr.log"
+    }
+  ],
+  "candidate": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0291\\run_look_state_sequence.py",
+        "--main",
+        "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/Main",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\sequence-v4-plain",
+        "--expect-accept",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 240,
+      "owned_child_reaped": true,
+      "wall_seconds": 7.940428099827841,
+      "user_cpu_seconds": 3.0,
+      "kernel_cpu_seconds": 1.03125,
+      "cpu_seconds": 4.03125,
+      "peak_working_set_bytes": 47939584,
+      "peak_pagefile_bytes": 37990400,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\sequence-v4-supervisor-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\sequence-v4-supervisor-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0291\\run_look_state_sequence.py",
+        "--main",
+        "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/Main",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\sequence-v4-asan",
+        "--expect-accept",
+        "1",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 240,
+      "owned_child_reaped": true,
+      "wall_seconds": 7.2230885999742895,
+      "user_cpu_seconds": 3.03125,
+      "kernel_cpu_seconds": 1.03125,
+      "cpu_seconds": 4.0625,
+      "peak_working_set_bytes": 48111616,
+      "peak_pagefile_bytes": 38334464,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\sequence-v4-supervisor-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\sequence-v4-supervisor-asan.stderr.log"
+    }
+  ],
+  "GAME": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0101\\build_proposal_game.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\game\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 420,
+    "owned_child_reaped": true,
+    "wall_seconds": 62.40258140000515,
+    "user_cpu_seconds": 0.484375,
+    "kernel_cpu_seconds": 2.953125,
+    "cpu_seconds": 3.4375,
+    "peak_working_set_bytes": 21405696,
+    "peak_pagefile_bytes": 12947456,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\game-build.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\game-build.stderr.log"
+  },
+  "ABI": {
+    "command": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\abi\\abi.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\game\\windows-x86\\bin\\qagamex86.dll",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\cgamex86.dll",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\uix86.dll",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\soft_oal.dll"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 30,
+    "owned_child_reaped": true,
+    "wall_seconds": 0.09424769994802773,
+    "user_cpu_seconds": 0.0,
+    "kernel_cpu_seconds": 0.046875,
+    "cpu_seconds": 0.046875,
+    "peak_working_set_bytes": 10256384,
+    "peak_pagefile_bytes": 89128960,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\paired-abi.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\paired-abi.stderr.log"
+  }
+}

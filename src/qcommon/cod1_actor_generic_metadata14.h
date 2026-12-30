@@ -16,9 +16,11 @@ static int C1AGM14_Valid(const c1anm14Metadata_t*m){
  }
  return m->notes[m->count-1].phase==1&&!strcmp(m->payload[m->count-1],"end");
 }
-static int C1AGM14_BuildInner(const c1ar14Root_t*r,c1anm14Metadata_t*m){
+static int C1AGM14_BuildInner(const c1ar14Root_t*r,c1anm14Metadata_t*m,int allowDeltaOnly){
  unsigned i;const char*end;
- if(r->magic!=C1AR14_MAGIC||!r->frames||r->frames>4095||!r->bones||r->bones>128||
+ if(r->magic!=C1AR14_MAGIC||!r->frames||r->frames>4095||r->bones>128||
+    (!r->bones&&(!allowDeltaOnly||!(r->flags&2u)||(!r->rotationKeys&&!r->translationKeys)||
+      r->rotationKeys>r->serializedFrames||r->translationKeys>r->serializedFrames))||
     (r->flags&~3u)||!r->fps||r->fps>120||r->serializedFrames!=r->frames+(r->flags&1u)||
     r->intervals+1!=r->serializedFrames||(!r->intervals&&r->noteCount)||r->noteCount>C1AR14_NOTES||r->noteCount>=C1ANC14_MAX_NOTES)return 0;
  for(i=0;i<r->noteCount;i++){
@@ -34,7 +36,7 @@ static int C1AGM14_BuildInner(const c1ar14Root_t*r,c1anm14Metadata_t*m){
  m->notes[i].token=(uint16_t)(i+1);m->notes[i].phase=1;strcpy(m->payload[i],"end");m->magic=C1ANM14_MAGIC;
  return C1AGM14_Valid(m);
 }
-static int C1AGM14_Build(const c1ar14Root_t*r,c1anm14Metadata_t*out){
+static int C1AGM14_BuildTracks(const c1ar14Root_t*r,c1anm14Metadata_t*out,int allowDeltaOnly){
  c1anm14Metadata_t value;int ok;
  if(!r||!out||C1ANC14_Overlap(r,sizeof(*r),out,sizeof(*out)))return 0;
 #if defined(_MSC_VER)&&defined(_M_IX86)
@@ -43,13 +45,21 @@ static int C1AGM14_Build(const c1ar14Root_t*r,c1anm14Metadata_t*out){
  __asm stmxcsr mx
  __asm fldcw cw
  __asm ldmxcsr nearest
- ok=C1AGM14_BuildInner(r,&value);
+ ok=C1AGM14_BuildInner(r,&value,allowDeltaOnly);
  __asm ldmxcsr mx
  __asm frstor saved
  }
 #else
- ok=C1AGM14_BuildInner(r,&value);
+ ok=C1AGM14_BuildInner(r,&value,allowDeltaOnly);
 #endif
  if(!ok)return 0;*out=value;return 1;
+}
+static int C1AGM14_Build(const c1ar14Root_t*r,c1anm14Metadata_t*out){
+ return C1AGM14_BuildTracks(r,out,0);
+}
+/* A dynamic clock reads delta movement and authored timing independently
+ * of the body's skeleton. This entry does not supply a pose or bone map. */
+static int C1AGM14_BuildClock(const c1ar14Root_t*r,c1anm14Metadata_t*out){
+ return C1AGM14_BuildTracks(r,out,1);
 }
 #endif

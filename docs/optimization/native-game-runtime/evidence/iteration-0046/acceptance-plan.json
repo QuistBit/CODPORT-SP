@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "iteration": "0046",
+  "task": "NGR-0117B4D2B2D",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "control_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "hypothesis": "The actual unresolved randomfloat site can expose bounded typed admission facts while its live Program modes and explicit Float32 profile still exist, without changing any admission decision or runtime behavior.",
+  "production_change_scope": "Failure-only diagnostic text in GAME-private preflight; no API/layout/Value/Session/RNG/clock/gate/domain changes. Exact paths freeze after design review.",
+  "required_checks": [
+    "Source review of exact failure-only call and copied bounded diagnostic; no original GSC snippets or literal values.",
+    "Fresh Windows x86 ENGINE/GAME/CGAME/UI; actual changed-source readsets and binary pins.",
+    "Authored actual Program failures before link reset versus subsequent audit; missing/default/selected profiles, recursive classes, local shadow and successful admission, small buffers.",
+    "Existing E0041 typed-float32 VM/Session correctness fixture on same actual GSC TUs, legacy and stack; plain and ASan.",
+    "Existing broad GSC compare/value/storage/frame, 4 compiles and 5 runs.",
+    "Three actual ENGINE provider observations: accepted E0047 GAME control and E0048 candidate twice, same E0029 transport/Float321/R1291/generic/original asset pins. Preserve original call/line and actual typed receipt only."
+  ],
+  "performance_hypothesis": false,
+  "comparative_speed_measurement_required": false,
+  "metrics": "Per-child CPU time, wall time and peak memory kept separately; no active-tick/speed inference from preflight startup.",
+  "rejection": [
+    "Any altered admission/runtime/native draw/ownership semantics",
+    "Metadata reports unknown as measured or re-resolves after reset",
+    "Original source snippets/literal text or commercial resources published",
+    "Unexpected input mutation, compiler failure or test regression"
+  ],
+  "preserve": [
+    "50ms/20Hz",
+    "all genuine GAME lifecycle/owner/resource/clock guards",
+    "client and Pathfinder",
+    "original GSC",
+    "dynamic link mode reset",
+    "script-local shadow precedence"
+  ],
+  "native_jobs_at_plan": 0,
+  "utc": "2026-12-04T06:46:21.330220+00:00"
+}

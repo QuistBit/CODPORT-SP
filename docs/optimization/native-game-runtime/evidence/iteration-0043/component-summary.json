@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "experiment": "E0045",
+  "status": "passed",
+  "source_parent": "36b87b1aae11124c17909a903f05f91da68b670b",
+  "production_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "decision": "ACCEPTED_EXPLICIT_GAME_DECLARATION_INTAKE_BOUNDED",
+  "final_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0043\\final-readback.json",
+    "bytes": 35518,
+    "sha256": "f32c3229cafd8346535a734b5c5bb4368d600c92bc69547a70a2fbbf94add7ad"
+  },
+  "parser_units": [
+    {
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\declaration-trees-plain\\report.json",
+        "bytes": 116552,
+        "sha256": "1783827c701823490c5cf1fe549facf37cf8b483519a0669c6156797260ca673"
+      },
+      "groups": 32,
+      "existing_header_completions": [
+        {
+          "unit": "config",
+          "completion": "R47C configuration string gateway: 2320 cases PASS"
+        },
+        {
+          "unit": "lane",
+          "completion": "R47E lane: 1902 cases PASS"
+        },
+        {
+          "unit": "owner",
+          "completion": "R47D map owner: 10368 cases PASS"
+        },
+        {
+          "unit": "default",
+          "completion": "R47I automatic campaign: 3584 cases PASS"
+        }
+      ]
+    },
+    {
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\declaration-trees-asan\\report.json",
+        "bytes": 117030,
+        "sha256": "2d983ad22a6e476b84200d27686709a22d9f7d8105dd66a16ec2a769f5f42e6c"
+      },
+      "groups": 32,
+      "existing_header_completions": [
+        {
+          "unit": "config",
+          "completion": "R47C configuration string gateway: 2320 cases PASS"
+        },
+        {
+          "unit": "lane",
+          "completion": "R47E lane: 1902 cases PASS"
+        },
+        {
+          "unit": "owner",
+          "completion": "R47D map owner: 10368 cases PASS"
+        },
+        {
+          "unit": "default",
+          "completion": "R47I automatic campaign: 3584 cases PASS"
+        }
+      ]
+    }
+  ],
+  "parser_groups": 64,
+  "existing_header_main_runs": 8,
+  "namespace_groups": 104,
+  "query_groups": 96,
+  "owner_cases": 58,
+  "ENGINE_observations": 5,
+  "early_namespace_selections": 2,
+  "separate_R129_provider_selections": 1,
+  "successful_ENGINE_delta_queries_observed": 0,
+  "broader_compile_steps": 4,
+  "broader_run_steps": 5,
+  "protocol": {
+    "parser_groups": 64,
+    "output_rejections": 20,
+    "generated_exact_restores": 6,
+    "CLI_exit2": 2,
+    "semantic_comparisons": 2
+  },
+  "native_child_metrics": [
+    {
+      "kind": "header-unit",
+      "label": "plain/parser",
+      "cpu_seconds": 0.03125,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.07565050001721829,
+      "peak_working_set_bytes": 5926912,
+      "peak_pagefile_bytes": 1220608
+    },
+    {
+      "kind": "header-unit",
+      "label": "plain/config",
+      "cpu_seconds": 0.03125,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.08297500002663583,
+      "peak_working_set_bytes": 5935104,
+      "peak_pagefile_bytes": 1216512
+    },
+    {
+      "kind": "header-unit",
+      "label": "plain/lane",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.08987300004810095,
+      "peak_working_set_bytes": 5926912,
+      "peak_pagefile_bytes": 1220608
+    },
+    {
+      "kind": "header-unit",
+      "label": "plain/owner",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.07737809990067035,
+      "peak_working_set_bytes": 5910528,
+      "peak_pagefile_bytes": 1220608
+    },
+    {
+      "kind": "header-unit",
+      "label": "plain/default",
+      "cpu_seconds": 0.03125,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.08138440002221614,
+      "peak_working_set_bytes": 5931008,
+      "peak_pagefile_bytes": 1208320
+    },
+    {
+      "kind": "namespace",
+      "label": "plain",
+      "cpu_seconds": 0.171875,
+      "user_cpu_seconds": 0.15625,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.22809659992344677,
+      "peak_working_set_bytes": 10801152,
+      "peak_pagefile_bytes": 8183808
+    },
+    {
+      "kind": "query",
+      "label": "plain",
+      "cpu_seconds": 0.140625,
+      "user_cpu_seconds": 0.09375,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.19324910000432283,
+      "peak_working_set_bytes": 11227136,
+      "peak_pagefile_bytes": 9084928
+    },
+    {
+      "kind": "owner",
+      "label": "plain",
+      "cpu_seconds": 0.34375,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.078125,
+      "wall_seconds": 0.3934059999883175,
+      "peak_working_set_bytes": 42549248,
+      "peak_pagefile_bytes": 92966912
+    },
+    {
+      "kind": "header-unit",
+      "label": "asan/parser",
+      "cpu_seconds": 0.09375,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.154628699994646,
+      "peak_working_set_bytes": 20762624,
+      "peak_pagefile_bytes": 297218048
+    },
+    {
+      "kind": "header-unit",
+      "label": "asan/config",
+      "cpu_seconds": 0.0625,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.12848930002655834,
+      "peak_working_set_bytes": 20844544,
+      "peak_pagefile_bytes": 297140224
+    },
+    {
+      "kind": "header-unit",
+      "label": "asan/lane",
+      "cpu_seconds": 0.078125,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.13474349991884083,
+      "peak_working_set_bytes": 20840448,
+      "peak_pagefile_bytes": 296083456
+    },
+    {
+      "kind": "header-unit",
+      "label": "asan/owner",
+      "cpu_seconds": 0.109375,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.14926009997725487,
+      "peak_working_set_bytes": 20819968,
+      "peak_pagefile_bytes": 296161280
+    },
+    {
+      "kind": "header-unit",
+      "label": "asan/default",
+      "cpu_seconds": 0.09375,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.09375,
+      "wall_seconds": 0.1356614000396803,
+      "peak_working_set_bytes": 20877312,
+      "peak_pagefile_bytes": 296169472
+    },
+    {
+      "kind": "namespace",
+      "label": "asan",
+      "cpu_seconds": 0.28125,
+      "user_cpu_seconds": 0.203125,
+      "kernel_cpu_seconds": 0.078125,
+      "wall_seconds": 0.3320067999884486,
+      "peak_working_set_bytes": 98779136,
+      "peak_pagefile_bytes": 467103744
+    },
+    {
+      "kind": "query",
+      "label": "asan",
+      "cpu_seconds": 0.21875,
+      "user_cpu_seconds": 0.140625,
+      "kernel_cpu_seconds": 0.078125,
+      "wall_seconds": 0.28065630001947284,
+      "peak_working_set_bytes": 138141696,
+      "peak_pagefile_bytes": 568414208
+    },
+    {
+      "kind": "owner",
+      "label": "asan",
+      "cpu_seconds": 0.578125,
+      "user_cpu_seconds": 0.515625,
+      "kernel_cpu_seconds": 0.0625,
+      "wall_seconds": 0.654732400085777,
+      "peak_working_set_bytes": 75816960,
+      "peak_pagefile_bytes": 446275584
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-compare/control",
+      "cpu_seconds": 0.234375,
+      "user_cpu_seconds": 0.15625,
+      "kernel_cpu_seconds": 0.078125,
+      "wall_seconds": 0.272205000044778,
+      "peak_working_set_bytes": 7540736,
+      "peak_pagefile_bytes": 7217152
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-compare/stack",
+      "cpu_seconds": 0.078125,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.12432619999162853,
+      "peak_working_set_bytes": 6230016,
+      "peak_pagefile_bytes": 6217728
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-value/None",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.09206579998135567,
+      "peak_working_set_bytes": 5947392,
+      "peak_pagefile_bytes": 7213056
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-storage/None",
+      "cpu_seconds": 0.03125,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.09832389990333468,
+      "peak_working_set_bytes": 5627904,
+      "peak_pagefile_bytes": 4022272
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-frame/None",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.09304299997165799,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4497408
+    },
+    {
+      "kind": "ENGINE",
+      "label": "baseline",
+      "wall_seconds": 6.645866999984719,
+      "user_cpu_seconds": 4.828125,
+      "kernel_cpu_seconds": 1.46875,
+      "cpu_seconds": 6.296875,
+      "peak_working_set_bytes": 294227968,
+      "peak_pagefile_bytes": 456572928
+    },
+    {
+      "kind": "ENGINE",
+      "label": "namespace",
+      "wall_seconds": 6.780013800016604,
+      "user_cpu_seconds": 4.984375,
+      "kernel_cpu_seconds": 1.578125,
+      "cpu_seconds": 6.5625,
+      "peak_working_set_bytes": 294256640,
+      "peak_pagefile_bytes": 456916992
+    },
+    {
+      "kind": "ENGINE",
+      "label": "provider",
+      "wall_seconds": 5.869939099997282,
+      "user_cpu_seconds": 4.484375,
+      "kernel_cpu_seconds": 1.203125,
+      "cpu_seconds": 5.6875,
+      "peak_working_set_bytes": 297328640,
+      "peak_pagefile_bytes": 459640832
+    },
+    {
+      "kind": "ENGINE",
+      "label": "invalid",
+      "wall_seconds": 2.780328099965118,
+      "user_cpu_seconds": 1.578125,
+      "kernel_cpu_seconds": 1.09375,
+      "cpu_seconds": 2.671875,
+      "peak_working_set_bytes": 260087808,
+      "peak_pagefile_bytes": 406237184
+    },
+    {
+      "kind": "ENGINE",
+      "label": "missing",
+      "wall_seconds": 2.9573716999730095,
+      "user_cpu_seconds": 1.625,
+      "kernel_cpu_seconds": 1.03125,
+      "cpu_seconds": 2.65625,
+      "peak_working_set_bytes": 260071424,
+      "peak_pagefile_bytes": 406032384
+    }
+  ],
+  "ASan_scope": {
+    "parser_ASan": "five standalone mains and actual inline headers only",
+    "namespace_and_query_ASan": "fresh main plus all3 GSC TUs",
+    "owner_ASan": "fresh main only,60 fresh plain GAME objects reused",
+    "successful_ENGINE_delta_queries_observed": 0,
+    "Actor_world_or_full_startup_acceptance": false,
+    "full_campaign_or_tick_acceptance": false,
+    "production_speed_claim": false,
+    "raw_ENGINE_logs_embed_allowed": false
+  },
+  "cost_note": "Additional live raw-setting reads/comparisons and larger early snapshots remain even with empty selection. Default installs no namespace/VFS; no zero-cost/speed claim."
+}

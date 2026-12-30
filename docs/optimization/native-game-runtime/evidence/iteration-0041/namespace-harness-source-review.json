@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "experiment": "E0043",
+  "iteration": "0041",
+  "review_kind": "independent-pre-native-source-review",
+  "review_status": "source-clear-for-root-native-validation",
+  "native_jobs_by_reviewer": 0,
+  "source_parent": "b87c3f469655a537f4d0df3fc740443f53635340",
+  "candidate_src_tree": "9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25",
+  "inputs": [
+    {
+      "path": "tools/tests/gsc_declaration_namespace_test.c",
+      "bytes": 19886,
+      "sha256": "52e79727cd163d07fd672dc85c899f953e60d74b9f940d2dad0eac422f471997"
+    },
+    {
+      "path": "tools/tests/run_gsc_declaration_namespace_test.py",
+      "bytes": 27277,
+      "sha256": "89b01580911010da110e69ef18a33a12d5e5ea982c81a29511499d2cd1a042fc"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0041/namespace-case-plan.json",
+      "bytes": 3849,
+      "sha256": "bd292cc1c0158c3c662d8bbf0225c0188d8495d81294d996f76028c2e955ddbd"
+    }
+  ],
+  "source_findings": [
+    "Candidate 52 / control 12 finite identities and native-output oracle align with frozen v2 plan.",
+    "Ordinary unselected finite scalar addition is preserved as 0.25 + 0.25 = binary32 0.5. Strict module/profile dispatch is selected only by explicit e.float_arithmetic 1/2; map_source_float still refuses.",
+    "New declaration namespace followed by public RootMap selection is required to reject before any start. Reverse RootMap then new namespace is source-only guard review, not an executed positive RootMap setup.",
+    "ActorProgram plans use only public typed diagnostic declaration metadata in both orders. Prepared Program success then Runtime refusal does not establish genuine Actor construction/start or cohort admission.",
+    "MoveDelta binds the existing typed rejecting provider and completes preparation without starting, querying or fabricating a delta.",
+    "Caller descriptor/payload copies, invalid inputs, callback retirement/reentry, old R211 control behavior and unload/reload are finite independent native groups.",
+    "Runner compiles whole actual fixture/session/native-import translation units and main, verifies actual Source/Include readsets and complete immutable parent control source; no Game-global/private struct writes or source overlays.",
+    "Transitive imports use the unchanged randomfloat helper chain and do not import the modified RNG-owner runner."
+  ],
+  "limits": [
+    "No native compile or runtime acceptance supplied by this review.",
+    "Diagnostic metadata certificates do not establish original Game bank, Actor, MapReady, clip decoding or full tick authority.",
+    "No performance claim or full gameplay acceptance."
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4544000,
+      "sha256": "cdf31323238f61d26133852d53491915a6e7cf97712bb860ee797120de99409a"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "candidate": "92f2cb52dd3d02bb2e7b5f108cf990b857d916ed051d4e9e903049ba43120a8c",
+  "diagnostic_engine": true,
+  "diagnostic_record": {
+    "bytes": 2507,
+    "sha256": "2bbd337346815f088475e28b43bbeb2906403ed1be39e0bc787a678bc1ba245b"
+  },
+  "experiment": "E0607",
+  "game_iteration": "iteration-0605",
+  "observer_iteration": "iteration-0605",
+  "overlay": {
+    "after": {
+      "bytes": 248077,
+      "sha256": "f7d572f705d37217a0972c984bbc165c622b033d1a14196be9c3359ed8407baf"
+    },
+    "before": {
+      "bytes": 247955,
+      "sha256": "92f2cb52dd3d02bb2e7b5f108cf990b857d916ed051d4e9e903049ba43120a8c"
+    },
+    "changes": {
+      "src/cgame/cg_cod1_ambient.inc": {
+        "bytes": 10206,
+        "sha256": "7c1ec4f067496ec3acea1dadfd62b06dd09ed4979eab3f22231aa86463a506c1"
+      },
+      "src/cgame/cg_cod1_loop_sound.inc": {
+        "bytes": 8449,
+        "sha256": "ad48b295e82cd815d3566fa2c73384d39de8dae830610f9de527e4796e290237"
+      },
+      "src/cgame/cg_cod1_voice.inc": {
+        "bytes": 8478,
+        "sha256": "7781cee5544b5771c2c46a9526f6e13e67a2e2d918c789e26fd220beb99835b7"
+      },
+      "src/cgame/cg_draw.c": {
+        "bytes": 74004,
+        "sha256": "31ca5d69fefbb51db0b0fe2baa3d2ec06958b6498876407792eec9d3462803ed"
+      },
+      "src/cgame/cg_e0330_route.inc": {
+        "bytes": 6470,
+        "sha256": "58061a00bd8707dc884bed2bb76847e5b51263db775dd1f517030739ce48251f"
+      },
+      "src/cgame/cg_view.c": {
+        "bytes": 53154,
+        "sha256": "a9f3de725dbfe630abeaddd8df245fb35ac232880c5897b696dc283816034d35"
+      },
+      "src/ui/ui_main.c": {
+        "bytes": 232439,
+        "sha256": "fdb7461f7f5480587f1e21200bd3a6fceda839b220511a889d3e3c94e2fa75e2"
+      }
+    }
+  },
+  "parent": "41c79ea146271f636cc721438353ee5218b1eb59",
+  "previous": {
+    "bytes": 247955,
+    "sha256": "40972f945320609cf8705ba0a53fd32fbce13299ec6c9b7d2d26e1b0499a2741"
+  },
+  "targets": {
+    "cgame": {
+      "local_inputs": 263,
+      "revision_aware_inputs": {
+        "bytes": 32786,
+        "sha256": "9051e986cb10c14ebd44550c25fab69549da26150dc9d916ab49eb76d4ac0b11"
+      },
+      "tu": 33,
+      "warnings": 3
+    },
+    "ui": {
+      "local_inputs": 21,
+      "revision_aware_inputs": {
+        "bytes": 2429,
+        "sha256": "1715c49ab1d1c71136955a9dbd96d03dd0fe16101c283dcd92d07141977ac804"
+      },
+      "tu": 10,
+      "warnings": 0
+    }
+  },
+  "trial": "e0607-ambient-loop"
+}

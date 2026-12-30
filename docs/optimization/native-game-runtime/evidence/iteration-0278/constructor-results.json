@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "Sessions": 4,
+  "results": {
+    "plain": {
+      "path": "constructor-plain-receipt.json",
+      "sha256": "5fdaad8828a0a2be75d9ec7f11912009761fbe2ae941db3e3cc1173f77cdf865",
+      "Sessions": 2
+    },
+    "asan": {
+      "path": "constructor-asan-receipt.json",
+      "sha256": "413f91937139ecef576c6e336b796f56fa603870acda5c0994d7db6a8bbd3dae",
+      "Sessions": 2
+    }
+  },
+  "real_public_Actor_plan_and_cohort": true,
+  "physical_roots": [
+    1,
+    2
+  ],
+  "map_receipt": 77,
+  "execution_certificate": 9,
+  "returned_root_cancels_child_before_facade_return": true,
+  "control_cancel_retains_retired_stack_until_unwind": true,
+  "selected_cancel_releases_archive": true,
+  "no_new_production_code": true
+}

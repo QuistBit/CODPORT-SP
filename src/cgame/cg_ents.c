@@ -35,9 +35,12 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "cg_local.h"
+#include "cg_cod1_render_test.h"
 #include "../game/bg_cod1_inventory.h"
 #include "../game/bg_cod1_script_entity.h"
+#include "../game/bg_cod1_vehicle_ordnance.h"
 #include "cg_cod1_entity_visibility.h"
+#include "cg_cod1_weapon_flight.h"
 #include <float.h>
 
 ///////////////////////
@@ -559,6 +562,7 @@ static void CG_EntityEffects( centity_t *cent ) {
 
 }
 
+static void CG_RenderTestObserved(const centity_t *,const char *,int,int);
 #include "cg_cod1_ammo_entity.inc"
 
 /*
@@ -568,8 +572,12 @@ CG_General
 */
 #include "cg_cod1_actor_scene_entity.inc"
 
+#include "cg_cod1_script_trace.inc"
 #include "cg_cod1_turret.inc"
 #include "cg_cod1_turret_actor.inc"
+#include "cg_cod1_render_rig.inc"
+#include "cg_cod1_script_pose.inc"
+#include "cg_cod1_render_test.inc"
 static void CG_General( centity_t *cent ) {
 	refEntity_t ent;
 	entityState_t       *s1;
@@ -585,14 +593,13 @@ static void CG_General( centity_t *cent ) {
 	}
 
 	if ( CG_Cod1EntityHidden( s1 ) ) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"hidden",0,0,NULL);
 		return;
 	}
 
 	// if set to invisible, skip
-	if ( !s1->modelindex ) {
-		return;
-	}
 	if ( s1->modelindex < 1 || s1->modelindex >= MAX_MODELS ) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"model-index",0,0,NULL);
 		return;
 	}
 
@@ -625,8 +632,15 @@ static void CG_General( centity_t *cent ) {
 		!Q_strncmp( CG_ConfigString( CS_MODELS + s1->modelindex ), "xmodel/", 7 );
 	/* A retained script_model with unavailable visual assets remains a real
 	 * server entity. Do not submit renderer handle 0 as diagnostic axes. */
-    if(cod1WorldModel && CG_TrainingRig(cent))return;
+    if(cod1WorldModel && CG_Cod1ScriptPose(cent)) return;
+	if(cod1WorldModel && CG_RenderTestRig(cent)) return;
+    if(cod1WorldModel && (CG_TrainingRig(cent)||CG_VehicleBody(cent))) {
+        if (cg_renderTestActive) CG_RenderTestObserved(cent,"skeleton",ent.hModel,1);
+        return;
+    }
 	if ( cod1WorldModel && !ent.hModel ) {
+        if (cgScriptTraceSerial) CG_ScriptTrace(cent,"no-handle",0,0,NULL);
+		if (cg_renderTestActive) CG_RenderTestObserved(cent,"no-handle",0,0);
 		return;
 	}
     if(CG_Cod1ActorSceneEntity(cent,&ent))return;
@@ -679,7 +693,12 @@ static void CG_General( centity_t *cent ) {
 	}
 
 	// add to refresh list
+	if (cg_renderTestActive || (cgScriptTraceSerial && cod1WorldModel)) ent.entityNum=s1->number;
 	trap_R_AddRefEntityToScene( &ent );
+	if (cg_renderTestActive) CG_RenderTestObserved(cent,"model",ent.hModel,1);
+    /* AddRefEntity has no acceptance result. The renderer independently
+     * reports the material or cull against entityNum. */
+    if (cgScriptTraceSerial && cod1WorldModel) CG_ScriptTrace(cent,"model",1,ent.hModel,NULL);
 
 	memcpy( &cent->refEnt, &ent, sizeof( refEntity_t ) );
 }
@@ -1020,13 +1039,51 @@ static qboolean CG_Cod1HealthKit(const gitem_t *item) {
 		  !Q_stricmp(item->classname,"item_health_large") );
 }
 
+/* The CoD world item already owns its origin, angular trajectory and
+ * placement. otherEntityNum2 is a drop flag, not a switch to an RTCW
+ * weapon presentation. An explicit CS_MODELS entry is authoritative,
+ * including its absence when registration failed. */
+static void CG_Cod1WeaponItem( centity_t *cent, const gitem_t *item ) {
+	const entityState_t *es = &cent->currentState;
+	const char *path = es->otherEntityNum2 ? "weapon-drop" : "weapon-world";
+	refEntity_t ent;
+	qhandle_t model = 0;
+	if ( es->modelindex2 ) {
+		if ( es->modelindex2 > 0 && es->modelindex2 < MAX_MODELS ) {
+			const char *name = CG_ConfigString( CS_MODELS + es->modelindex2 );
+			if ( name && !Q_stricmpn( name, "xmodel/", 7 ) && name[7] ) {
+				model = cgs.gameModels[es->modelindex2];
+			}
+		}
+		if ( model <= 0 ) path = "weapon-slot-missing";
+	} else if ( item->giTag > WP_NONE && item->giTag < WP_NUM_WEAPONS && CW_WeaponDef( item->giTag ) ) {
+		/* Inventory exchange creates a new entity. Its weapon may
+		 * never have appeared in the initial CS_ITEMS list. */
+		if ( !cg_items[es->modelindex].registered ) CG_RegisterItemVisuals( es->modelindex );
+		model = cg_items[es->modelindex].models[0];
+		if ( model <= 0 ) path = "weapon-model-missing";
+	} else {
+		path = "weapon-definition-missing";
+	}
+	if ( model > 0 ) {
+		memset( &ent, 0, sizeof( ent ) );
+		ent.hModel = model;
+		ent.entityNum = es->number;
+		VectorCopy( cent->lerpOrigin, ent.origin );
+		VectorCopy( cent->lerpOrigin, ent.oldorigin );
+		AnglesToAxis( cent->lerpAngles, ent.axis );
+		trap_R_AddRefEntityToScene( &ent );
+	}
+	if ( cg_renderTestActive || cg_actorDropTrace ) CG_RenderTestObserved( cent, path, model, model > 0 );
+}
+
 static void CG_Item( centity_t *cent ) {
 	refEntity_t ent;
 	entityState_t       *es;
 	gitem_t             *item;
 	float scale;
 	qboolean hasStand, highlight;
-	qboolean cod1HealthKit;
+	qboolean cod1HealthKit, nativeKit;
 	float highlightFadeScale = 1.0f;
 
 	es = &cent->currentState;
@@ -1036,8 +1093,9 @@ static void CG_Item( centity_t *cent ) {
 
 	// (item index is stored in es->modelindex for item)
 
-	if ( es->modelindex >= bg_numItems ) {
+	if ( es->modelindex < 0 || es->modelindex >= bg_numItems ) {
 		CG_Error( "Bad item index %i on entity", es->modelindex );
+		return;
 	}
 
 	// if set to invisible, skip
@@ -1046,12 +1104,28 @@ static void CG_Item( centity_t *cent ) {
 	}
 
 	item = &bg_itemlist[ es->modelindex ];
+	if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER && item->giType == IT_WEAPON ) {
+		CG_Cod1WeaponItem( cent, item );
+		return;
+	}
 	cod1HealthKit = cg_gameType.integer == GT_SINGLE_PLAYER &&
 		cgs.cod1MapEntities && CG_Cod1HealthKit(item);
+	nativeKit = cgs.gametype == GT_SINGLE_PLAYER && cgs.cod1MapEntities &&
+		item->giType == IT_HEALTH && CG_Cod1HealthItemModel(es->modelindex) != NULL;
+	/* A script-spawned kit need not have appeared in CS_ITEMS. Explicit
+	 * model slots still belong to the snapshot, including failed slots. */
+	if ( nativeKit && ( cg_simpleItems.integer || !es->modelindex2 ) &&
+	     !cg_items[es->modelindex].registered ) {
+		CG_RegisterItemVisuals( es->modelindex );
+	}
 
 	/* A simple item is an unlit sprite. Its optional RTCW presentation has no
 	 * model surface on which to show the CoD health-kit light flash. */
 	if ( cg_simpleItems.integer && item->giType != IT_TEAM ) {
+		if ( nativeKit && cg_items[es->modelindex].icons[0] <= 0 ) {
+			if ( cg_renderTestActive ) CG_RenderTestObserved( cent, "health-icon-missing", 0, 0 );
+			return;
+		}
 		memset( &ent, 0, sizeof( ent ) );
 		ent.reType = RT_SPRITE;
 		VectorCopy( cent->lerpOrigin, ent.origin );
@@ -1062,6 +1136,7 @@ static void CG_Item( centity_t *cent ) {
 		ent.shaderRGBA[2] = 255;
 		ent.shaderRGBA[3] = 255;
 		trap_R_AddRefEntityToScene( &ent );
+		if ( nativeKit && cg_renderTestActive ) CG_RenderTestObserved( cent, "health-icon", ent.customShader, 1 );
 		return;
 	}
 
@@ -1113,20 +1188,17 @@ static void CG_Item( centity_t *cent ) {
 			ent.nonNormalizedAxes = qtrue;
 
 		} else {                                // then default to laying it on it's side
-            qboolean cod1MapItem=CW_WeaponDef(item->giTag) && !es->otherEntityNum2;
-			if ( !cod1MapItem && !cg_items[es->modelindex].models[2] ) {
+			if ( !cg_items[es->modelindex].models[2] ) {
 				cent->lerpAngles[2] += 90;
 			}
 
 			AnglesToAxis( cent->lerpAngles, ent.axis );
 
 			// increase the size of the weapons when they are presented as items
-            if(!cod1MapItem) {
-				VectorScale( ent.axis[0], 1.5, ent.axis[0] );
-				VectorScale( ent.axis[1], 1.5, ent.axis[1] );
-				VectorScale( ent.axis[2], 1.5, ent.axis[2] );
-				ent.nonNormalizedAxes = qtrue;
-            }
+			VectorScale( ent.axis[0], 1.5, ent.axis[0] );
+			VectorScale( ent.axis[1], 1.5, ent.axis[1] );
+			VectorScale( ent.axis[2], 1.5, ent.axis[2] );
+			ent.nonNormalizedAxes = qtrue;
 
 			VectorCopy( cent->lerpOrigin, ent.origin );
 			VectorCopy( cent->lerpOrigin, ent.oldorigin );
@@ -1153,12 +1225,27 @@ static void CG_Item( centity_t *cent ) {
 	}
 
 
-	if ( es->modelindex2 ) {   // modelindex2 was specified for the ent, meaning it probably has an alternate model (as opposed to the one in the itemlist)
+	if ( nativeKit ) {
+		if ( es->modelindex2 ) {
+			if ( es->modelindex2 > 0 && es->modelindex2 < MAX_MODELS ) {
+				const char *name = CG_ConfigString( CS_MODELS + es->modelindex2 );
+				if ( name && !Q_stricmpn( name, "xmodel/", 7 ) && name[7] ) {
+					ent.hModel = cgs.gameModels[es->modelindex2];
+				}
+			}
+		} else if ( !es->density || es->density >= ( 1 << 9 ) ) {
+			ent.hModel = cg_items[es->modelindex].models[0];
+		}
+		if ( ent.hModel <= 0 ) {
+			if ( cg_renderTestActive ) CG_RenderTestObserved( cent,
+				es->modelindex2 ? "health-slot-missing" : "health-model-missing", 0, 0 );
+			return;
+		}
+		ent.entityNum = es->number;
+	} else if ( es->modelindex2 ) {   // modelindex2 was specified for the ent, meaning it probably has an alternate model (as opposed to the one in the itemlist)
 							   // try to load it first, and if it fails, default to the itemlist model
 		ent.hModel = cgs.gameModels[ es->modelindex2 ];
-		/* CoD map entities specify the health XModel directly.  The map can
-		 * reference small and large kits when their retail meshes have not
-		 * been supplied: use the registered item model (native or fallback). */
+		/* Other health items keep the legacy alternate-model policy. */
 		if ( !ent.hModel && cgs.cod1MapEntities && item->giType == IT_HEALTH ) {
 			ent.hModel = cg_items[es->modelindex].models[0];
 		}
@@ -1265,6 +1352,7 @@ static void CG_Item( centity_t *cent ) {
 
 	// add to refresh list
 	trap_R_AddRefEntityToScene( &ent );
+	if ( nativeKit && cg_renderTestActive ) CG_RenderTestObserved( cent, "health-kit", ent.hModel, 1 );
 }
 
 //============================================================================
@@ -1285,6 +1373,10 @@ static void CG_Missile( centity_t *cent ) {
     qboolean cod1Grenade,cod1Projectile;
 
 	s1 = &cent->currentState;
+    /* These registered SP shells explicitly have neither model nor trail.
+     * Their terminal still arrives on the normal rocket event channel. */
+    if(cgs.cod1MapEntities&&s1->eType==ET_MISSILE&&s1->weapon==WP_NONE&&
+       C1VO14_Item(s1->time2,0))return;
 	if ( s1->weapon > WP_NUM_WEAPONS ) {
 		s1->weapon = 0;
 	}
@@ -1351,9 +1443,18 @@ static void CG_Missile( centity_t *cent ) {
 		ent.hModel = 0;
 	} else if ( cent->currentState.eType == ET_RAMJET ) {
 		ent.hModel = 0;
-	}
-	// ent.hModel = cgs.gameModels[cent->currentState.modelindex];
-	else {
+	} else if ( cod1Grenade && cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER && s1->modelindex ) {
+		/* NativeGrenadeModel publishes the projectile in CS_MODELS.
+		 * An actor can throw it before the local weapon is registered. */
+		int slot = s1->modelindex;
+		const char *name;
+		if ( slot < 1 || slot >= MAX_MODELS ) return;
+		name = CG_ConfigString( CS_MODELS + slot );
+		if ( !name || Q_stricmpn( name, "xmodel/", 7 ) || !name[7] ||
+		     Q_stricmp( name, CW_String( cod1Def, "projectileModel" ) ) ||
+		     cgs.gameModels[slot] <= 0 ) return;
+		ent.hModel = cgs.gameModels[slot];
+	} else {
 		ent.hModel = weapon->missileModel;
 	}
 	ent.renderfx = weapon->missileRenderfx | RF_NOSHADOW;
@@ -1986,9 +2087,7 @@ static void CG_Mover( centity_t *cent ) {
 	} else {
 		ent.hModel = cgs.gameModels[s1->modelindex];
 	}
-
-	// add to refresh list
-	//trap_R_AddRefEntityToScene(&ent);
+	if (cg_renderTestActive) ent.entityNum=s1->number;
 
 
 	// Rafael
@@ -2027,6 +2126,7 @@ static void CG_Mover( centity_t *cent ) {
 		trap_R_AddRefEntityToScene( &ent );
 	}
 
+	if (cg_renderTestActive) CG_RenderTestObserved(cent,"brush",ent.hModel,ent.hModel!=0);
 	// add propeller and sfx to me109
 	if ( cent->currentState.density == 7 || cent->currentState.density == 8 ) {
 		refEntity_t propeller;
@@ -2392,6 +2492,9 @@ CG_CalcEntityLerpPositions
 ===============
 */
 static void CG_CalcEntityLerpPositions( centity_t *cent ) {
+	if ( cent->currentState.eType == ET_ITEM && CG_Cod1WeaponFlight( cent ) ) {
+		return;
+	}
 	if ( cent->interpolate && cent->currentState.pos.trType == TR_INTERPOLATE ) {
 		CG_InterpolateEntityPosition( cent );
 		return;
@@ -2520,6 +2623,8 @@ static void CG_AddCEntity( centity_t *cent ) {
 
 	// calculate the current origin
 	CG_CalcEntityLerpPositions( cent );
+	if (cg_renderTestActive)
+		CG_RenderTestObserved(cent,CG_Cod1EntityHidden(&cent->currentState)?"hidden":"unhandled",0,0);
 
 	// add automatic effects
 	CG_EntityEffects( cent );

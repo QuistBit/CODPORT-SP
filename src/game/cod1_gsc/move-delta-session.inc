@@ -22,6 +22,7 @@ int R243MoveDeltaSessionHostTimeCurrent(const R243MoveDeltaRequest*q,int hostNow
  * tokens. Called only during the named Session query; no packed native IDs. */
 int R243MoveDeltaSessionCatalogCurrent(const R243MoveDeltaRequest*q,const GscAnimationCatalog*loaded){R243MoveDeltaSessionFrame*f=r243MoveDeltaSessionActive;GscAnimationCatalog*owned;GscAnimationCatalogEntry a,b;size_t n,count;int slot;
  if(!f||!q||!loaded||memcmp(q,&f->seal.q,sizeof(*q))||!r243_move_delta_session_current(f))return 0;
+ if(f->seal.s->map_animation_names.count){slot=-1;for(n=0;n<f->seal.s->map_animation_names.count;n++)if(!strcmp(f->seal.q.tree,f->seal.s->map_animation_names.names[n])){slot=(int)n;break;}}else
  slot=!strcmp(q->tree,"generic_human")?0:!strcmp(q->tree,"animation_rig_gear_trainingjump")?1:!strcmp(q->tree,"animation_rig_wire_trainingjump")?2:-1;
  if(slot<0||(owned=f->seal.s->animation_namespace_catalogs[slot])==NULL)return 0;
  count=gsc_animation_catalog_count(owned);if(!count||count!=gsc_animation_catalog_count(loaded))return 0;

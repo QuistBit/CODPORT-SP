@@ -1,0 +1,27 @@
+from pathlib import Path
+import argparse,sys,shutil,json,hashlib,zipfile
+p=argparse.ArgumentParser(description='Bounded complete production files.c ZIP/disk config boundary; original assets stay private')
+for n in ['root','build-dir','steam','resources']:p.add_argument('--'+n,type=Path,required=True)
+p.add_argument('--asan',action='store_true');a=p.parse_args();R=a.root.resolve();d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False);E=Path(__file__).parent;P=R/'build/native-game-runtime/iteration-0219/proposal';O=R/'build/native-game-runtime/iteration-0215/engine-v2-windows-x86/obj/wolf';sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+sys.path.insert(0,str(R/'tools/tests'));import run_gsc_float32_randomfloat_test as w;from run_actor_eye_query_test import function
+win=(P/'src/win32/win_main.c').read_text(encoding='latin1');names=['void Sys_Mkdir(','void Sys_ListFilteredFiles(','static qboolean strgtr(','char **Sys_ListFiles(','void    Sys_FreeFileList('];oscode='#define MAX_FOUND_FILES 0x1000\n'+'\n'.join(function(win[win.rindex(n):],n)for n in names)
+f=d/'test.c';f.write_text((E/'vfs_test.c').read_text(encoding='utf-8-sig').replace('/* GENERATED_OS_LIST */',oscode))
+cc=Path(shutil.which('cl.exe'));objects=[R/'build/native-game-runtime/iteration-0216/engine-windows-x86/obj/wolf/cvar.obj',O/'cmd.obj',O/'q_shared.obj',O/'md4.obj',O/'unzip.obj'];steps=[]
+flags=['/nologo','/W3','/WX','/O2','/MT','/Gy','/Oy-','/std:c11','/DWIN32','/I'+str(P/'src'),'/D_CRT_SECURE_NO_WARNINGS'];asan=['/fsanitize=address','/Zi']if a.asan else[]
+if a.asan:
+ shutil.copyfile(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
+ for index,source in [(0,'src/qcommon/cvar.c'),(3,'src/qcommon/md4.c'),(4,'src/qcommon/unzip.c')]:
+  obj=d/(Path(source).stem+'-asan.obj');x=w.measure([str(cc),*flags,*asan,'/c',str(P/source),'/Fo:'+str(obj)],d,'compile-'+Path(source).stem,w.windows_api(),120);steps.append(x);assert not x['exit_code']and not x['timed_out']and x['owned_child_reaped'];objects[index]=obj
+for root in ['base/main','base/mod','home/main','home/mod','base/locale']:(d/root).mkdir(parents=True)
+(d/'base/main/priority.cfg').write_bytes(b'loose\n');(d/'home/main/priority.cfg').write_bytes(b'home\n');(d/'base/mod/priority.cfg').write_bytes(b'mod\n');(d/'home/main/wolfconfig.cfg').write_bytes(b'seta vfs_owner "legacy"\n')
+for i in [0,1]:
+ with zipfile.ZipFile(d/f'base/main/pak{i}.pk3','w',compression=zipfile.ZIP_DEFLATED)as z:z.writestr('priority.cfg',f'pak{i}\n')
+for language in ['english','french']:
+ with zipfile.ZipFile(d/f'base/locale/localized_{language}_pak0.pk3','w',compression=zipfile.ZIP_DEFLATED)as z:
+  z.writestr('locale.cfg',language+'\n')
+  if language=='french':z.writestr('french_only.cfg','foreign\n')
+legacy_sha=sha(d/'home/main/wolfconfig.cfg');r=dict(status='running',asan=a.asan,runner_sha256=sha(__file__),fixture_sha256=sha(E/'vfs_test.c'),generated_source_sha256=sha(f),source_files=[dict(path=n,sha256=sha(P/n))for n in ['src/qcommon/files.c','src/qcommon/cod1_fs_localized_owner.inc','src/win32/win_main.c','src/qcommon/cod1_log_win.inc','src/qcommon/cod1_user_config_owner.h','src/qcommon/cvar.c','src/qcommon/unzip.c']],steps=steps,scope='Actual complete production files.c + native ZIP/CRT and exact OS list functions; authored mount initialization/temp-memory adapter, no whole Com_Init/Windows/original VFS equivalence')
+try:
+ cmd=[str(cc),*flags,*asan,str(f),*[str(o)for o in objects],'/Fe:'+str(d/'test.exe'),'/Fo:'+str(d)+'\\','/link','/OPT:REF'];x=w.measure(cmd,d,'compile',w.windows_api(),120);steps.append(x);assert not x['exit_code']and not x['timed_out']and x['owned_child_reaped'],x
+ x=w.measure([str(d/'test.exe'),str(a.steam.resolve()),str(a.resources.resolve()),str(d)],d,'run',w.windows_api(),120);steps.append(x);assert not x['exit_code']and not x['timed_out']and x['owned_child_reaped']and not Path(x['stderr']).read_bytes(),x;r['result']=Path(x['stdout']).read_text();assert 'PASS VFS'in r['result'];assert sha(d/'home/main/wolfconfig.cfg')==legacy_sha and not(d/'base/main/config.cfg').exists()and not(d/'base/mod/config.cfg').exists()and (d/'home/main/config.cfg').is_file()and(d/'home/mod/config.cfg').is_file();assert 'groups=15'in r['result']and 'native_PK3_localization=PASS'in r['result'];r['native_PK3_localization_equivalent']=True;r['scope_remaining']='game_language directories, full native mount/bootstrap/export/reference policy remain pending';r['legacy_unchanged']=True;r['status']='passed';print(r['result'].strip())
+finally:(d/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')

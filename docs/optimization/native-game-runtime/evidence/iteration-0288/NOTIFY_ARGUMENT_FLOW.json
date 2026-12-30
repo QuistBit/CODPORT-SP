@@ -1,0 +1,738 @@
+{
+  "schema": 1,
+  "iteration": 288,
+  "experiment": "E0290",
+  "status": "NATIVE_NOTIFY_ARCHIVE_OUTPUT_FLOW_QUALIFIED_SOURCE_LIST_ORDER_OPEN",
+  "parent": "4b6f92d832601e4edbe1d5c9204d0dd2ac10694f",
+  "active_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "production_changed": false,
+  "original_bytes_published": false,
+  "original_ENGINE_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_GAME_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "ENGINE_spans": [
+    {
+      "role": "inner_notify",
+      "address": "0x467f50",
+      "end_exclusive": "0x4683af",
+      "bytes": 1119,
+      "sha256": "01649abceb3bcecede4c7c2e943f8f882dbdab78b880cd0c43a71c0e0578e877",
+      "closed_function": true,
+      "instruction_count": 312,
+      "direct_branches": [
+        {
+          "site": "0x467f7a",
+          "target": "0x4683a8"
+        },
+        {
+          "site": "0x467faf",
+          "target": "0x4683a8"
+        },
+        {
+          "site": "0x467fdb",
+          "target": "0x467fe0"
+        },
+        {
+          "site": "0x468013",
+          "target": "0x46839b"
+        },
+        {
+          "site": "0x468070",
+          "target": "0x46816f"
+        },
+        {
+          "site": "0x468095",
+          "target": "0x46822e"
+        },
+        {
+          "site": "0x4680b4",
+          "target": "0x468224"
+        },
+        {
+          "site": "0x4680c2",
+          "target": "0x46815d"
+        },
+        {
+          "site": "0x4680d7",
+          "target": "0x468224"
+        },
+        {
+          "site": "0x468117",
+          "target": "0x46812c"
+        },
+        {
+          "site": "0x46811f",
+          "target": "0x46815d"
+        },
+        {
+          "site": "0x46812a",
+          "target": "0x4680b2"
+        },
+        {
+          "site": "0x46816a",
+          "target": "0x468010"
+        },
+        {
+          "site": "0x46819b",
+          "target": "0x4681c8"
+        },
+        {
+          "site": "0x4681b9",
+          "target": "0x4681c8"
+        },
+        {
+          "site": "0x4681e6",
+          "target": "0x4681f5"
+        },
+        {
+          "site": "0x46821f",
+          "target": "0x467fe0"
+        },
+        {
+          "site": "0x46822c",
+          "target": "0x46823a"
+        },
+        {
+          "site": "0x468258",
+          "target": "0x468285"
+        },
+        {
+          "site": "0x468276",
+          "target": "0x468285"
+        },
+        {
+          "site": "0x4682c2",
+          "target": "0x4682d3"
+        },
+        {
+          "site": "0x4682d9",
+          "target": "0x467fe0"
+        },
+        {
+          "site": "0x4682fa",
+          "target": "0x4682f0"
+        },
+        {
+          "site": "0x468315",
+          "target": "0x46835e"
+        },
+        {
+          "site": "0x468394",
+          "target": "0x468374"
+        },
+        {
+          "site": "0x468396",
+          "target": "0x467fe0"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x467f64",
+          "target": "       0045DEF0"
+        },
+        {
+          "site": "0x467f99",
+          "target": "       0045DEF0"
+        },
+        {
+          "site": "0x468047",
+          "target": "       0045EDB0"
+        },
+        {
+          "site": "0x468065",
+          "target": "       0045ED90"
+        },
+        {
+          "site": "0x4680e9",
+          "target": "       0045EC70"
+        },
+        {
+          "site": "0x468100",
+          "target": "       0045EC70"
+        },
+        {
+          "site": "0x468110",
+          "target": "       004636A0"
+        },
+        {
+          "site": "0x468149",
+          "target": "       0045C5D0"
+        },
+        {
+          "site": "0x468161",
+          "target": "       0045F6B0"
+        },
+        {
+          "site": "0x468171",
+          "target": "       0045E550"
+        },
+        {
+          "site": "0x46818a",
+          "target": "       0045F080"
+        },
+        {
+          "site": "0x4681a5",
+          "target": "       0045F030"
+        },
+        {
+          "site": "0x4681c3",
+          "target": "       0045F030"
+        },
+        {
+          "site": "0x4681ce",
+          "target": "       0045F080"
+        },
+        {
+          "site": "0x4681f0",
+          "target": "       0045F080"
+        },
+        {
+          "site": "0x468204",
+          "target": "       0045E5C0"
+        },
+        {
+          "site": "0x46820a",
+          "target": "       0045EB70"
+        },
+        {
+          "site": "0x468211",
+          "target": "       00467DC0"
+        },
+        {
+          "site": "0x468217",
+          "target": "       0045EB70"
+        },
+        {
+          "site": "0x46823c",
+          "target": "       0045E550"
+        },
+        {
+          "site": "0x468247",
+          "target": "       0045F080"
+        },
+        {
+          "site": "0x468262",
+          "target": "       0045F030"
+        },
+        {
+          "site": "0x468280",
+          "target": "       0045F030"
+        },
+        {
+          "site": "0x468292",
+          "target": "       0045EFF0"
+        },
+        {
+          "site": "0x468297",
+          "target": "       0045F750"
+        },
+        {
+          "site": "0x4682a3",
+          "target": "       0045F010"
+        },
+        {
+          "site": "0x4682ae",
+          "target": "       0045F080"
+        },
+        {
+          "site": "0x4682ce",
+          "target": "       0045F080"
+        },
+        {
+          "site": "0x46830e",
+          "target": "       0045B9C0"
+        },
+        {
+          "site": "0x46831a",
+          "target": "       0045B980"
+        },
+        {
+          "site": "0x468340",
+          "target": "       0042B0A0"
+        },
+        {
+          "site": "0x46834e",
+          "target": "       0045B9A0"
+        },
+        {
+          "site": "0x46837e",
+          "target": "       0045EC70"
+        },
+        {
+          "site": "0x4683a0",
+          "target": "       0045EB70"
+        }
+      ]
+    },
+    {
+      "role": "compile_waittill",
+      "address": "0x458ec0",
+      "end_exclusive": "0x458f38",
+      "bytes": 120,
+      "sha256": "fda0485fc69fe6f54429d091ec1ae2053419d041e9e5fc9833f7666b0778ba1d",
+      "closed_function": true,
+      "instruction_count": 43,
+      "direct_branches": [
+        {
+          "site": "0x458ecd",
+          "target": "0x458edd"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x458ed5",
+          "target": "       0045C460"
+        },
+        {
+          "site": "0x458eeb",
+          "target": "       00457F20"
+        },
+        {
+          "site": "0x458ef5",
+          "target": "       00457BA0"
+        },
+        {
+          "site": "0x458f00",
+          "target": "       00455E20"
+        },
+        {
+          "site": "0x458f06",
+          "target": "       0045BCF0"
+        },
+        {
+          "site": "0x458f11",
+          "target": "       0045BCF0"
+        },
+        {
+          "site": "0x458f1b",
+          "target": "       0045BCF0"
+        },
+        {
+          "site": "0x458f22",
+          "target": "       00458DE0"
+        },
+        {
+          "site": "0x458f2d",
+          "target": "       00455E20"
+        }
+      ]
+    },
+    {
+      "role": "compile_output_walk",
+      "address": "0x458de0",
+      "end_exclusive": "0x458eb7",
+      "bytes": 215,
+      "sha256": "4d118691e85e21b63f035ddf5c427a48d96f02eaebacdbc2203360e45871f1e4",
+      "closed_function": true,
+      "instruction_count": 62,
+      "direct_branches": [
+        {
+          "site": "0x458de6",
+          "target": "0x458eb5"
+        },
+        {
+          "site": "0x458dfe",
+          "target": "0x458e15"
+        },
+        {
+          "site": "0x458e07",
+          "target": "0x458e15"
+        },
+        {
+          "site": "0x458e20",
+          "target": "0x458e27"
+        },
+        {
+          "site": "0x458e4a",
+          "target": "0x458e61"
+        },
+        {
+          "site": "0x458eac",
+          "target": "0x458df0"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x458e10",
+          "target": "       00459AA0"
+        },
+        {
+          "site": "0x458e4c",
+          "target": "       0042A510"
+        },
+        {
+          "site": "0x458e59",
+          "target": "       0042E660"
+        },
+        {
+          "site": "0x458e9a",
+          "target": "       0045BCF0"
+        },
+        {
+          "site": "0x458ea2",
+          "target": "       00455D20"
+        }
+      ]
+    },
+    {
+      "role": "emit_local_operand",
+      "address": "0x455d20",
+      "end_exclusive": "0x455dc6",
+      "bytes": 166,
+      "sha256": "fd355ad6c076a72eeb022feda5086b23c54ed0a7051dbe9cff112d7685a2a437",
+      "closed_function": true,
+      "instruction_count": 53,
+      "direct_branches": [
+        {
+          "site": "0x455d54",
+          "target": "0x455d66"
+        },
+        {
+          "site": "0x455d58",
+          "target": "0x455dc3"
+        },
+        {
+          "site": "0x455d68",
+          "target": "0x455d7a"
+        },
+        {
+          "site": "0x455d7c",
+          "target": "0x455d8b"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x455d2b",
+          "target": "       0042AF00"
+        },
+        {
+          "site": "0x455d5b",
+          "target": "       0045D530"
+        },
+        {
+          "site": "0x455d80",
+          "target": "       0045AA10"
+        },
+        {
+          "site": "0x455d90",
+          "target": "       0042A480"
+        }
+      ]
+    },
+    {
+      "role": "native_output_opcode_1e",
+      "address": "0x463fe5",
+      "end_exclusive": "0x464073",
+      "bytes": 142,
+      "sha256": "dd23eec295501a9b7745d337d61c462b68737489f2454cc273063b9422e2bec5",
+      "closed_function": false,
+      "instruction_count": 37,
+      "direct_branches": [
+        {
+          "site": "0x463fed",
+          "target": "0x46401e"
+        },
+        {
+          "site": "0x464019",
+          "target": "0x463887"
+        },
+        {
+          "site": "0x46402c",
+          "target": "0x464068"
+        },
+        {
+          "site": "0x46406e",
+          "target": "0x463887"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x463ff3",
+          "target": "       0045DFA0"
+        },
+        {
+          "site": "0x464008",
+          "target": "       0045F430"
+        },
+        {
+          "site": "0x464021",
+          "target": "       0045DEF0"
+        },
+        {
+          "site": "0x46405b",
+          "target": "       0045E2C0"
+        },
+        {
+          "site": "0x464063",
+          "target": "       0045EAD0"
+        }
+      ]
+    },
+    {
+      "role": "resume_copy_and_interpreter_call",
+      "address": "0x468ccd",
+      "end_exclusive": "0x468d82",
+      "bytes": 181,
+      "sha256": "e6534be59a974c4acf17952b7d7dde069ce05180857dff0e8677cc273317ff37",
+      "closed_function": false,
+      "instruction_count": 52,
+      "direct_branches": [
+        {
+          "site": "0x468ce6",
+          "target": "0x468d1d"
+        },
+        {
+          "site": "0x468d09",
+          "target": "0x468d15"
+        },
+        {
+          "site": "0x468d19",
+          "target": "0x468cf2"
+        },
+        {
+          "site": "0x468d1b",
+          "target": "0x468d23"
+        },
+        {
+          "site": "0x468d6a",
+          "target": "0x468e54"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x468d48",
+          "target": "       0045B8D0"
+        },
+        {
+          "site": "0x468d7d",
+          "target": "       00463850"
+        }
+      ]
+    },
+    {
+      "role": "notify_outer_window",
+      "address": "0x468746",
+      "end_exclusive": "0x4687a3",
+      "bytes": 93,
+      "sha256": "4235548b2fbd776e300d35657730b5302961fc6b99894489dd2f620e4405ade3",
+      "closed_function": false,
+      "instruction_count": 23,
+      "direct_branches": [
+        {
+          "site": "0x468775",
+          "target": "0x4687a3"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x46876d",
+          "target": "       0045FD00"
+        },
+        {
+          "site": "0x468798",
+          "target": "       00467F50"
+        }
+      ]
+    },
+    {
+      "role": "compiler_wait_AST_dispatch",
+      "address": "0x459896",
+      "end_exclusive": "0x4598b0",
+      "bytes": 26,
+      "sha256": "335fe46fc4e52beffba3d0300098f3cb4cb0a102843be575f3968517524377f4",
+      "closed_function": false,
+      "instruction_count": 12,
+      "direct_branches": [],
+      "calls": [
+        {
+          "site": "0x4598a6",
+          "target": "       00458EC0"
+        }
+      ]
+    },
+    {
+      "role": "compiler_statement_dispatch",
+      "address": "0x459730",
+      "end_exclusive": "0x459751",
+      "bytes": 33,
+      "sha256": "4abb64312389e790978c88ceaa14358ed67837c5797894a494de7be3ee9bb998",
+      "closed_function": false,
+      "instruction_count": 8,
+      "direct_branches": [
+        {
+          "site": "0x45973d",
+          "target": "0x459833"
+        }
+      ],
+      "calls": []
+    },
+    {
+      "role": "VM_opcode_dispatch",
+      "address": "0x463887",
+      "end_exclusive": "0x4638a7",
+      "bytes": 32,
+      "sha256": "0a2ec22227800fd6b9202f7e4860d2404c03a56fc7085661c2f5cd102e96d422",
+      "closed_function": false,
+      "instruction_count": 9,
+      "direct_branches": [
+        {
+          "site": "0x46389a",
+          "target": "0x4663d6"
+        }
+      ],
+      "calls": []
+    }
+  ],
+  "selected_VM_opcodes": [
+    {
+      "opcode": "0x1e",
+      "table_address": "0x4676b8",
+      "target": "0x463fe5"
+    },
+    {
+      "opcode": "0x1f",
+      "table_address": "0x4676bc",
+      "target": "0x464073"
+    },
+    {
+      "opcode": "0x4f",
+      "table_address": "0x46777c",
+      "target": "0x466432"
+    },
+    {
+      "opcode": "0x50",
+      "table_address": "0x467780",
+      "target": "0x466432"
+    }
+  ],
+  "statement_AST_dispatch": {
+    "wait_kind": 54,
+    "notify_kind": 56,
+    "type_map_address": "0x4599b4",
+    "type_map_entries": 61,
+    "type_map_sha256": "6e9c655557b829986b84dad4f1b264a13a9249b2f61b8c052d6c5fde84e57fad",
+    "jump_table_address": "0x459950",
+    "jump_table_entries": 25,
+    "jump_table_sha256": "8300c6db50d64fe7793698908d6e1553bdffa7838539b0558c4cf68e1b21d794"
+  },
+  "event_name_bindings": [
+    {
+      "name": "damage",
+      "literal_address": "0x2009810c",
+      "name_push": "0x2002f04d",
+      "string_API_call": "0x2002f058",
+      "result_store": "0x2002f065",
+      "slot": "0x202e0594",
+      "span": {
+        "address": "0x2002f04b",
+        "end_exclusive": "0x2002f06b",
+        "sha256": "5ef3b5d37ed59c05945a51c33dfd39b8af9fa6724b3744e8098cc8f3f385291b"
+      }
+    },
+    {
+      "name": "trigger",
+      "literal_address": "0x20094038",
+      "name_push": "0x2002f709",
+      "string_API_call": "0x2002f714",
+      "result_store": "0x2002f721",
+      "slot": "0x202e0646",
+      "span": {
+        "address": "0x2002f707",
+        "end_exclusive": "0x2002f727",
+        "sha256": "9544c5e53bfeffe25370d273ed80c3106f3bb1220c733369a3dad9c38ade8373"
+      }
+    }
+  ],
+  "GAME_spans": [
+    {
+      "role": "immediate_damage_then_activation",
+      "address": "0x2004423d",
+      "end_exclusive": "0x20044297",
+      "sha256": "463693b74db056b3c3af5f128c9833f524eddeb82737962ae4d976004278d301"
+    },
+    {
+      "role": "activation_overflow_trigger_source",
+      "address": "0x2004382d",
+      "end_exclusive": "0x20043857",
+      "sha256": "1b4e3e57734567ad98e36af69162571fcd50d69bc7e1bc4c97ba0e8e445099f4"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    {
+      "path": "src/game/g_cod1_trigger_damage.inc",
+      "sha256": "f4b6acc4a01077cb126978e3dbd9e19348173b66b9dc8d158543a6310e5edfc7"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_combat_events.inc",
+      "sha256": "be41cec4b9848c66d08999ce6090527f882597df912fde22a3a8bb1aecea1ca7"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_trigger_queue_host.inc",
+      "sha256": "d73ccb319f1876ae31108c433e1c2b8b840b3812863ba1b687fa847f4393b2e5"
+    }
+  ],
+  "flow": {
+    "native_outer": "API88 passes current actual top; writes tag6 at top-count*8 bottom while inner notify runs.",
+    "inner_append": "682df..68396 scans backwards to sentinel then appends five-byte values forward from bottom+8; retains each actual value. Physical push order is preserved in the archive.",
+    "resume": "468ccd..468d82 reconstructs eight-byte values forward, so the last pushed actual is the restored top; frees the archive before interpreter reentry.",
+    "compiled_outputs": "458de0 follows next links and emits1e+name per visited output, then458ec0 emits1f cleanup. Opcode1e stores current top to its named local and pops8; missing sentinel removes prior local rather than reading a nonexistent actual.",
+    "qualified_mapping": "Last native push reaches first actually visited compiler output node. This does not yet bind the parser-created output-node order to lexical GSC formal names.",
+    "missing_source_order": "Need real parser/list-constructor or an already qualified compiled source witness tying wait AST kind54/+8 argument shape to source output names. Do not invent an AST/Frame/heap oracle."
+  },
+  "producer_boundary": {
+    "original_two_argument_event": "damage",
+    "original_later_one_argument_activation": "trigger",
+    "original_damage_physical_pushes": [
+      "source entity API21",
+      "damage integer API17"
+    ],
+    "original_damage_binding_slot": "0x202e0594",
+    "original_trigger_binding_slot": "0x202e0646",
+    "current_legacy_R222": "Immediate trigger(player,damage) behind its separate deadline; this is a partial fused path, not the original damage+activation transaction.",
+    "current_combat": "DamageEvent already publishes logical values[take,attacker].",
+    "current_grenade_touch": "damage vector already built [missile damage,shot]; no global payload reversal is justified.",
+    "existing_queue": "Explicit idle native-thread activation lane only; its own contract grants neither damage/timer nor world authority.",
+    "production_changed": false
+  },
+  "rejected": [
+    {
+      "candidate": "Reverse all port event vectors",
+      "reason": "Port public vectors and waiter slots are already logical declaration order; raw native stack conversion is a producer boundary. No complete source-name mismatch is proved."
+    },
+    {
+      "candidate": "Rename/reverse the fused R222 immediate event alone",
+      "reason": "Original damage notification precedes separately gated activation. Contact/deadline/wave/source ownership and later trigger path must be preserved together."
+    },
+    {
+      "candidate": "Use460c20 as the wait opcode emitter",
+      "reason": "Targeted direct refs did not establish that role. Actual wait compiler writes1e inline; do not repeat the empty emitter search."
+    }
+  ],
+  "limits": [
+    "Static closed functions and selected source/data slices, not original armed notify execution or formal full CFG proof.",
+    "Parser output list to source-name order remains open; no full logical GSC parameter equivalence claim.",
+    "No production/ABI/port WORLD payload, full map/Training/SAVE/performance acceptance.",
+    "No native heap/Frame/AST/ready state was fabricated and no callback stub added."
+  ],
+  "reused": [
+    {
+      "path": "evidence/iteration-0078/original-world-object-contract.json",
+      "sha256": "673fd6e30084f862b500e386ae27bd1beb9d4a382cfca5ebce1ae38bfdcb717c"
+    },
+    {
+      "path": "evidence/iteration-0072/static-review.json",
+      "sha256": "b3c21c51c765bf42c7c51ed41abc2b2cf981bb354d3e55507da2b64050629918"
+    },
+    {
+      "path": "evidence/iteration-0241/NATIVE_ARCHIVE_CONTRACT.json",
+      "sha256": "468af6e39879d2273d1b682fe0987902f77a60adbbe019f7c942df5a7ea52e70"
+    },
+    {
+      "path": "evidence/iteration-0287/NATIVE_WORLD_FIELDS.json",
+      "sha256": "bb2a1d65b699d3db71c4fab8360d6824358786d96b7c95076ac4d4cc693a4771"
+    }
+  ]
+}

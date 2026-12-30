@@ -1,0 +1,312 @@
+"""Check the real prior-pose, command, transition and Session gates on x86.
+The external actor pool, active VM family and XAnim writer are controlled peers.
+run_campaign_thread_test and run_campaign_prone_test exercise those last two internals.
+"""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "tools/source-revisions/campaign/src/game"
+BASE = ROOT / "src/game"
+
+CHECK = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+#include "cod1_gsc/gsc_fixture.h"
+#include "cod1_gsc/gsc_map_ordinary_source.h"
+#include "bg_cod1_active_prone14.h"
+#define G_Printf(...) ((void)0)
+enum {C1GA_COUNT=12,NATIVE_TRIGGERS=1};
+typedef struct {GscEntityRef entity;uint64_t serial;unsigned actorIndex;} cod1ActorLease_t;
+typedef struct {uint64_t ownerIdentity,serial;unsigned pending[12],pendingTick[12],nameCount;} Notes;
+typedef struct {cod1ActorLease_t lease;int tick,used,detachedMG;uint64_t revision,runtime,catalog;
+ Notes*notify;int *nodes,*names;} C1GARecord;
+#include "gsc_host/g_cod1_actor_pose_read.h"
+typedef struct {int selected,done,open,count,nextNote,poisoned,scripted,tick,gameFrame;
+ uint64_t frame,identity,runtime,catalog;cod1ActorLease_t lease;} C1FaceFrame;
+typedef struct {int entered,invalid,currentSource,resumed4;uint64_t actorSerial,selectionSerial,lastSelectionFrame;} cod1ActorScriptedController_t;
+enum { FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0 };
+typedef struct {int alive;struct{int mounted;}turretMount;
+ struct{int busy;}motion;struct{int record,link;}scriptedAux;
+ struct{uint64_t frame,goal;int source;}mapPath;cod1ActorScriptedController_t scriptedController;
+ struct{uint64_t assignment;}goal;} cod1ActorRecord_t;
+typedef struct {uint64_t identity;struct{unsigned live,revision;}tree;} C1ActorXAnim;
+typedef struct {cod1ActorLease_t lease;const C1ActorPoseRead*triggerPose;
+ const GscActorAnimationRequest*q;const GscActorLookRequest*lookNodes;
+ int(*current)(void*);void*ctx;int now;struct{uint64_t epoch,program;}bank;
+ struct{uint64_t instance,space;}view;} C1ActorMapCommand;
+static cod1ActorRecord_t cod1Actors[1];
+static C1GARecord cod1GenericActors[1];
+static C1ActorXAnim cod1ActorXAnim[1];
+static C1FaceFrame cod1FaceFrames[1];
+static int cod1NormalRecords[1],cells;
+static uint64_t cod1EntityEpoch=13;
+static struct {uint64_t epoch;int busy;}cod1LocoResources={13};
+static struct {int time,framenum;}level={129500,74};
+static struct {int busy;}cod1GenericOperation;
+static struct {void*session;uint64_t generation,id,epoch;int now;}bucket={&cells,611,5,13,129500};
+static cod1ActorReadPhase_t phase;
+static int settled,available,bound,receipt,vm,checked,edits,commits,mutation;
+static Notes notes;
+static cod1ActorLease_t lease={{13,165,4},23};
+static int ActorLeaseValid(const cod1ActorLease_t*l){return !memcmp(l,&lease,sizeof(lease));}
+static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){
+ *l=lease;return cod1Actors->alive&&!memcmp(e,&lease.entity,sizeof(*e));}
+int G_Cod1ActorReserveSettled(void){return settled;}
+int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*p){*p=phase;return available;}
+#define gscMapTriggerBucket (receipt?&bucket:NULL)
+@prior@
+typedef struct {GscActorAnimationRequest q;int weightsChanged,update;
+ c1apr14State_t state;float weights[3];} C1ProneMutation;
+typedef struct {int tree;} TestTx;
+typedef struct {TestTx tx;int local[4],*items;uint64_t identity,revision,serial;
+ uintptr_t clocks,notify,strings;} C1MapSetReview;
+typedef struct {C1ActorXAnim*owner;C1GARecord*source,*stage;TestTx tx;char name[64];} C1ActorXAnimCommand;
+static C1MapSetReview *cod1MapReview;
+static int ActorMapFaceBound(unsigned i){return !i&&bound&&cod1FaceFrames->tick==cod1GenericActors->tick;}
+static int ActorMapCommandOwned(C1ActorMapCommand*m,const GscActorAnimationRequest*q,
+ const GscActorLookRequest*n,const cod1ActorLease_t*l,int(*fn)(void*),void*c){
+ return m->q==q&&!n&&ActorLeaseValid(l)&&m->current==fn&&m->ctx==c&&m->now==level.time;}
+#define ActorMapFacialPose(q) 0
+#define ActorMapTriggerAim(m) 0
+#define ActorMapTriggerFaceEdit(m,r) 0
+#define ActorMapTriggerInterrupt(m) 0
+#define ActorMapSuppressedDeath(a,f) 0
+#define G_Cod1GscMapPathPartial(l,id,f) 0
+@review@
+typedef struct GscSession {int r243_controller_enabled,r237_frame_buckets_enabled,actor_construct_complete,
+ actor_cache_ready,script_roots_ready,actor_cache_program,script_roots_program,map_flagged_all_enabled,
+ actor_animation_end_enabled;struct{int map_certificate;}actor_bootstrap;} GscSession;
+typedef struct {GscSession*s;void*r;int id,hostNow,origin,generation,serial;GscEntityRef owner;
+ struct{int runtime,catalog;}key;} SessionMapControllerCall;
+typedef struct {GscSession*s;void*r;int id,hostNow,origin,taken,checking,initialSetTaken;
+ uintptr_t nonce;GscActorAnimationRequest q;const GscActorAnimationRequest*borrowed;
+ int(*current)(void*);void*context;} SessionMapActorAnimationLease;
+static SessionMapActorAnimationLease call,*sessionMapValidation=&call,*sessionMapCommandActive;
+static SessionMapControllerCall controller,*sessionMapControllerCall;
+static GscSession session={1,1,1,1,1,7,7,0,0,{44}};
+static GscActorAnimationRequest original;
+static int session_map_validation_current(void*p){return (uintptr_t)p==71;}
+static int session_map_actor_animation_scope(const SessionMapActorAnimationLease*l){
+ return l==&call&&!memcmp(&l->q,&original,sizeof(original));}
+#define R243MapPathFlagged(...) 0
+#define R243MapPathCommand(...) 0
+static int R243MapPathResume(void*r,const GscActorAnimationRequest*q,int(*f)(void*),void*c,
+ uint64_t s,uint64_t sel,uint64_t frame,int source,uint64_t selected,int proof){
+ if(!vm||q!=&original||s!=23||sel!=8||frame!=611||source!=GSC_MAP_COMBAT||selected!=610||proof!=44)return 0;
+ ++checked;return 1;
+}
+@session@
+#define ActorLocomotionControllerCurrent(a,s) 1
+#define ActorMapMovementBeforePush(...) 0
+#define ActorMapPendingCommand(...) 0
+#define ActorMapPendingAim(...) 0
+#define ActorMapRouteGoal(...) 1
+#define MapSessionPathAim(...) 0
+@path@
+typedef struct {cod1ActorLease_t lease;C1ActorMapCommand*mapCommand;const void*source;} TestCall;
+typedef struct {struct{TestCall*call;cod1ActorRecord_t actor;}owner;} C1CheckProneCall;
+typedef struct {struct{struct{cod1ActorLease_t lease;}owner;}clock;uint64_t record,tree;} C1MapPoseCall;
+typedef int C1MapGoalOwner;
+#define ActorMapScriptedProne(cmd,sel,f) ((void)(sel),0)
+#define ActorMapLookFrameCurrent(...) 0
+#define ActorMapReviewRows(...) (mutation!=16)
+#define ActorMapInitialNodes(...) 1
+#define C1XAnimApply(...) (mutation!=17)
+#define C1XAnimDiscard(...) ((void)0)
+#define ActorXAnimPublishRows(e) (++commits)
+#define ActorMapFaceProject(i) ((void)0)
+static int ActorMapProneStage(C1MapSetReview*a,C1ActorXAnim*x,const C1ProneMutation*v){
+ assert(v->q.method==GSC_ACTOR_ANIMATION_UPDATE_PRONE&&v->update&&v->weightsChanged);
+ ++edits;a->tx.tree=1;return 1;
+}
+static int ActorProneFence(C1CheckProneCall*m){
+ assert(cod1MapReview&&checked==1&&!call.initialSetTaken);
+ switch(mutation){
+ case 1:return 0;
+ case 2:++phase.generation;break;
+ case 3:++cod1GenericActors->revision;break;
+ case 4:++lease.entity.generation;break;
+ case 5:++notes.ownerIdentity;break;
+ case 6:++cod1FaceFrames->nextNote;break;
+ case 7:vm=0;break;
+ case 8:receipt=0;break;
+ case 9:settled=0;break;
+ case 10:++call.q.scalar_bits[0];break;
+ case 11:++cod1FaceFrames->gameFrame;break;
+ case 12:++cod1ActorXAnim->identity;break;
+ case 13:++cod1Actors->scriptedController.selectionSerial;break;
+ case 14:++cod1FaceFrames->frame;break;
+ case 15:++phase.session;break;
+ case 18:m->owner.call->mapCommand->triggerPose=NULL;break;
+ case 19:++cod1FaceFrames->tick;break;
+ case 20:++cod1Actors->mapPath.frame;break;
+ case 21:++notes.serial;break;
+ }
+ return 1;
+}
+@transition@
+static C1ActorMapCommand cmd;
+static int denied;
+static void setup(unsigned method){
+ lease.entity.generation=4;
+ memset(&call,0,sizeof(call));call.taken=2;call.hostNow=level.time;call.nonce=71;call.s=&session;
+ call.q.entity=lease.entity;call.q.precision_bits=53;call.q.method=method;call.q.now_ms=level.time;
+ call.q.scalar_bits[0]=0x3e800000u;
+ call.q.runtime_identity=4;call.q.catalog_identity=6;
+ if(method==3){
+  call.q.animation[0].ordinal=3;call.q.animation[1].ordinal=4;call.q.animation[2].ordinal=5;
+  call.q.scalar_bits[0]=0xc2340000u;call.q.scalar_bits[1]=0x42340000u;
+ }
+ if(method==9){call.q.animation[0].ordinal=3;call.q.animation[1].ordinal=4;call.q.scalar_bits[2]=0x3f800000;}
+ original=call.q;call.borrowed=&original;sessionMapControllerCall=NULL;
+ memset(&cmd,0,sizeof(cmd));cmd.lease=lease;cmd.q=&call.q;cmd.now=level.time;
+ cmd.current=session_map_validation_current;cmd.ctx=(void*)71;cmd.view.instance=4;cmd.view.space=6;
+ phase=(cod1ActorReadPhase_t){&cells,13,5,611,0,129500,129450,74,129500,NATIVE_TRIGGERS};
+ notes=(Notes){19,2};
+ *cod1GenericActors=(C1GARecord){lease,129450,1,0,27,4,6,&notes,&cells,&cells};
+ *cod1ActorXAnim=(C1ActorXAnim){19,{1,22}};
+ *cod1FaceFrames=(C1FaceFrame){1,1,0,0,0,0,1,129450,73,610,19,4,6,lease};
+ *cod1Actors=(cod1ActorRecord_t){0};
+ cod1Actors->alive=1;cod1Actors->mapPath.frame=610;cod1Actors->mapPath.goal=cod1Actors->goal.assignment=42;
+ cod1Actors->mapPath.source=GSC_MAP_COMBAT;
+ cod1Actors->scriptedController=(cod1ActorScriptedController_t){1,0,GSC_MAP_COMBAT,0,23,8,610};
+ settled=available=bound=receipt=vm=1;
+ checked=edits=commits=mutation=0;
+}
+static int attempt(int active){
+ TestCall t={lease,&cmd,&call.q};
+ C1CheckProneCall m={0};
+ C1ProneMutation v={0};
+ const C1ActorPoseRead*initial=cmd.triggerPose;
+ int ok,query,taken=call.initialSetTaken;
+ m.owner.call=&t;m.owner.actor=*cod1Actors;v.q=call.q;
+ if(active){v.state.start=128000;v.state.duration=0;}
+ if(v.q.method==9)v.update=C1APR14_Active(&v.state,level.time);
+ if(v.q.method==3||v.q.method==4||v.q.method==5||v.q.method==9){
+  if(!ActorProneMath(&v,0,&query,1)){
+   assert(v.q.method==3&&!commits);
+   ++denied;return 0;
+  }
+  assert(query==(!active&&v.q.method==4));
+  if(query)assert(v.state.start==level.time&&v.state.duration==250);
+  if(v.q.method==3)assert(v.state.nodes[2]==call.q.animation[2].ordinal&&v.state.inverse[0]<0&&v.state.inverse[1]>0);
+  if(active&&v.q.method==5&&v.q.scalar_bits[0]==0x3e800000u)
+   assert(v.state.start==129500&&v.state.duration==-250);
+ }
+ ok=ActorMapProneChange(&cmd,NULL,&m,&v);
+ assert(!cod1MapReview&&cmd.triggerPose==initial);
+ if(!ok){
+  assert(!commits&&(mutation==17||taken==call.initialSetTaken));++denied;
+ }else{
+  assert(checked==2&&call.initialSetTaken&&edits==(active&&v.q.method==9)&&commits==edits);
+ }
+ return ok;
+}
+int main(void){
+ int n,active,method;
+ C1ActorPoseRead alien={0};
+ assert(GSC_ACTOR_ANIMATION_PRONE_NODES==3&&GSC_ACTOR_ANIMATION_ENTER_PRONE==4);
+ assert(GSC_ACTOR_ANIMATION_EXIT_PRONE==5&&GSC_ACTOR_ANIMATION_UPDATE_PRONE==9);
+ setup(5);
+ if(!attempt(1)){puts("NEGATIVE: preceding trigger exit rejected");return 71;}
+ assert(cod1GenericActors->tick==129450&&cod1FaceFrames->frame==610&&!edits&&!commits);
+ assert(!attempt(1));
+ for(method=3;method<=9;method++){
+  if(method>5&&method<9)continue;
+  for(active=0;active<=1;active++){
+   setup(method);cod1GenericActors->tick=cod1FaceFrames->tick=level.time;
+   cod1FaceFrames->gameFrame=level.framenum;cod1FaceFrames->frame=611;
+   available=receipt=0;
+   assert(attempt(active)&&cod1GenericActors->tick==129500);
+   setup(method);
+   assert(attempt(active));
+   assert(cod1GenericActors->tick==129450&&cod1FaceFrames->tick==129450&&cod1FaceFrames->frame==610);
+  }
+  setup(method);cod1GenericActors->tick=cod1FaceFrames->tick=level.time;
+  cod1FaceFrames->gameFrame=level.framenum;cod1FaceFrames->frame=611;
+  cmd.triggerPose=&alien;assert(!attempt(1)&&!checked);
+#define REFUSE(bad) do{setup(method);bad;original=call.q;assert(!attempt(1));}while(0)
+  REFUSE(phase.instance=NULL);REFUSE(phase.session++);REFUSE(phase.epoch++);REFUSE(phase.nativeStage++);
+  REFUSE(phase.generation++);REFUSE(phase.now++);REFUSE(phase.previousTime++);REFUSE(phase.gameFrame++);
+  REFUSE(available=0);REFUSE(receipt=0);REFUSE(bound=0);REFUSE(settled=0);REFUSE(vm=0);
+  REFUSE(cod1Actors->alive=0);REFUSE(cod1Actors->turretMount.mounted=1);REFUSE(cod1Actors->mapPath.frame=0);
+  REFUSE(cod1Actors->mapPath.frame--);REFUSE(cod1Actors->scriptedController.lastSelectionFrame--);
+  REFUSE(cod1Actors->scriptedController.invalid=1);REFUSE(cod1Actors->scriptedController.actorSerial++);
+  REFUSE(cmd.triggerPose=&alien);REFUSE(cmd.lease.entity.generation++);REFUSE(cmd.now--);
+  REFUSE(cod1FaceFrames->open=1);REFUSE(cod1FaceFrames->count=1);REFUSE(cod1FaceFrames->nextNote=1);
+  REFUSE(cod1FaceFrames->done=0);REFUSE(cod1FaceFrames->poisoned=1);REFUSE(cod1FaceFrames->selected=0);
+  REFUSE(cod1FaceFrames->scripted=0);REFUSE(cod1FaceFrames->identity++);REFUSE(cod1FaceFrames->gameFrame--);
+  REFUSE(cod1FaceFrames->tick++);REFUSE(cod1FaceFrames->lease.entity.generation++);
+  REFUSE(cod1GenericActors->runtime++);REFUSE(cod1GenericActors->tick--);REFUSE(cod1GenericActors->revision=0);
+  REFUSE(notes.ownerIdentity++);REFUSE(call.taken=0);REFUSE(call.nonce++);
+  REFUSE(sessionMapControllerCall=&controller);REFUSE(call.q.notify[0]='x');REFUSE(call.q.notify[59]='x');
+  for(n=(method==3?3:method==9?2:0);n<6;n++)REFUSE(call.q.animation[n].ordinal=5);
+  for(n=1;n<=15;n++)REFUSE(mutation=n);
+  for(n=18;n<=21;n++)REFUSE(mutation=n);
+  if(method==4||method==5){
+   REFUSE(call.q.scalar_bits[1]=1);REFUSE(call.q.scalar_bits[2]=1);
+   setup(method);call.q.scalar_bits[0]=0x80000000u;original=call.q;assert(attempt(1));
+  }else{
+   REFUSE(call.q.animation[0].ordinal=0);REFUSE(call.q.animation[1].ordinal=12);
+   REFUSE(notes.pending[3]=1);REFUSE(notes.pendingTick[4]=1);
+   if(method==9){REFUSE(mutation=16);REFUSE(mutation=17);}
+   else{
+    REFUSE(call.q.animation[2].ordinal=12);REFUSE(call.q.scalar_bits[2]=1);
+    REFUSE(notes.pending[5]=1);REFUSE(notes.pendingTick[5]=1);REFUSE(call.q.scalar_bits[0]=0);
+   }
+  }
+ }
+ for(n=1;n<=22;n++)if((n<3||n>5)&&n!=9){setup((unsigned)n);assert(!attempt(0));}
+ printf("PASS prior and current prone nodes, enter, exit, update, two fences, %d refusals\n",denied);
+ return 0;
+}
+"""
+
+
+def run(work, load, asan, expected=0):
+    def part(text, name):
+        import re
+        m = re.search(r"^(?:static )?(?:int|uint64_t|__declspec\(noinline\) int) " +
+                      name + r"\([^;]*\)\s*\{", text, re.M)
+        assert m, name
+        return text[m.start():text.index("\n}", m.start()) + 2]
+
+    def parts(text, *names):
+        return "\n".join(part(text, n) for n in names)
+
+    host = GAME / "gsc_host"
+    base = BASE / "gsc_host"
+    placed = load(host / "g_cod1_actor_placed_init.inc")
+    prone = load(host / "g_cod1_actor_active_prone.inc")
+    route = load(base / "g_cod1_actor_map_route.inc")
+    prior = part(load(host / "g_cod1_actor_generic_host.inc"), "ActorGenericReadOwnerCurrent")
+    prior += "\n" + load(base / "g_cod1_actor_pose_read.inc")
+    prior += "\n" + part(load(host / "g_cod1_native_thread_frame.inc"), "G_Cod1GscMapTriggerPhase")
+    review = parts(placed, "ActorMapTriggerPathEdit", "ActorMapTriggerPoseCurrent",
+                   "ActorMapReviewRecord", "ActorMapReviewCore", "ActorMapReviewOwner")
+    main = load(BASE / "cod1_gsc/gsc_session_map_main.inc")
+    path = parts(route, "ActorMapBlendClock", "ActorMapPathDispatch", "ActorMapPathCommandCurrent")
+    code = CHECK.replace("@prior@", prior).replace("@review@", review)
+    code = code.replace("@session@", part(main, "MapSessionPathCommand")).replace("@path@", path)
+    code = code.replace("@transition@", parts(prone, "ActorProneMath", "ActorMapProneChange"))
+    (work / "trigger.c").write_text(code, encoding="utf-8")
+    flags = ["/Od", "/Zi", "/fsanitize=address"] if asan else ["/O2"]
+    includes = ["/I" + str(k) for k in (GAME, BASE, GAME / "cod1_gsc", BASE / "cod1_gsc", ROOT / "src/qcommon")]
+    subprocess.run(["cl", "/nologo", "/std:c11", "/W3", "/MT", "/fp:precise", *includes,
+                    *flags, "trigger.c", "/link", "/incremental:no"], check=True, cwd=work)
+    status = subprocess.run([work / "trigger.exe"], cwd=work)
+    if status.returncode != expected:
+        raise SystemExit(f"trigger returned {status.returncode}, expected {expected}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asan", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as folder:
+        run(Path(folder), lambda p: p.read_text(encoding="utf-8"), args.asan)

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "experiment": "E0047",
+  "status": "passed",
+  "source_parent": "0238dee39591de0569b1cf0743cf3a360f5dc8ca",
+  "control_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "production_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "genuine_GetPartName_invocation_acceptance": false,
+  "genuine_isAI_invocation_acceptance": false,
+  "paired_ABI74_execution_acceptance": false,
+  "raw_ENGINE_logs_embed_allowed": false,
+  "build_wrapper": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\fullbuild\\report.json",
+    "bytes": 2607,
+    "sha256": "bfdd1ca3785325564789f83eeea5645fc87fb68b221e3745e38c0f181a168717"
+  },
+  "normal_passed_wrapper": true,
+  "new_getter_current_only_contract_baseline": true,
+  "new_VM_API_or_getter_implementation": false,
+  "new_original_order_research_or_P4_task": false,
+  "current_reports": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\model-part-plain\\report.json",
+      "bytes": 510885,
+      "sha256": "cfeee5c88a34aef67a1500d551505557a0552d44c3928e5011eb2a7e38e8bfaa"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\model-part-asan\\report.json",
+      "bytes": 511355,
+      "sha256": "527033e33213153201758911d6989a77cb6c7896b1df19523a395ca5609135ee"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\owner-plain\\report.json",
+      "bytes": 113799,
+      "sha256": "485907b16e66e761ccd841f2fa7d7162fd92f556f964a1aa600fd38ebeb41217"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\owner-asan\\report.json",
+      "bytes": 114126,
+      "sha256": "1a244ac5157d2fbf4445f1910ef22ad29b3092e54b18fe0d7a572beaf4397ae9"
+    }
+  ],
+  "note": "Getter diagnostic leaves establish transport/value/lifetime behavior only. Every actual repository-src GSC Source/Include is parent-byte-equal (raw or explicit CRLF-only transport). The changed GAME binding TU is excluded from that component closure and covered separately by fresh four-module build plus genuine ENGINE observations. Prior E0046 matrices are references; not relabelled as fresh E0047 runs."
+}

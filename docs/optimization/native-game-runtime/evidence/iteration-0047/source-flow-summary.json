@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "experiment": "E0049",
+  "status": "passed",
+  "source_parent": "460d19f9d804fd879207614ae7cd4e5b707399a5",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "flow": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\corner-value-flow.json",
+    "bytes": 17294,
+    "sha256": "4eb3e5e2280870bbe8c6da5e98d5eb87931d4a3053b0e78c8fa34ee296ef2245"
+  },
+  "independent_review": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\flow-source-review.json",
+    "bytes": 4294,
+    "sha256": "f865b142799c25f0480b01098adef88a0e05113a31b66dc8834fc45567bdf13d"
+  },
+  "target": {
+    "module": "animscripts/corner.gsc",
+    "line": 270,
+    "function": "CornerRambo",
+    "argc": 3,
+    "arg0": "unchanged formal parameter0",
+    "interval": "whole normalized clip: literal_zero to literal_one",
+    "tree": "generic_human"
+  },
+  "conditional_animation_leaf_set": [
+    "corner2rambo_left",
+    "corner2rambo_right"
+  ],
+  "proof_scope": "Conditional first incoming producer/local-caller edge only: the four identified stock cover-left/right SubState edges through ChooseAnimArray constructors. If the known target slot retains its constructor value when CornerBehavior passes it to CornerRambo, its animation reference is one of these two leaves. This is not a closed reaching-value set for repeated CornerBehavior execution, its exported entry, or a GAME bank grant.",
+  "critical_scope_facts": {
+    "CornerBehavior": {
+      "loop_headers": [
+        {
+          "line": 17
+        }
+      ],
+      "loop_iteration_closure_proven": false,
+      "guard_observations": [
+        {
+          "line": 37,
+          "exact_rambo_key_in_condition": true,
+          "isdefined_call": true,
+          "contains_logical_or": false,
+          "contains_negation": true
+        }
+      ],
+      "exact_key_guard_dominance_claim": false,
+      "target_name_string_contexts": [
+        {
+          "line": 265,
+          "surrounding_callee": "trackScriptState",
+          "function_reference_escape": null,
+          "literal_payload_published": false
+        }
+      ],
+      "no_local_function_named_isdefined": true
+    },
+    "animscripts/cover_left.gsc": {
+      "producer_parameter_counts": {
+        "Anims_CrouchingPanzerfaust": 0,
+        "Anims_CrouchingPistol": 0,
+        "Anims_CrouchingRifleA": 0,
+        "Anims_CrouchingRifleB": 0,
+        "Anims_StandingPistol": 0,
+        "Anims_StandingRifleA": 0,
+        "Anims_StandingRifleB": 0
+      },
+      "producer_local_root_alias_assignments": 0,
+      "producer_dynamic_index_write_lines": [],
+      "producer_bare_container_escapes": [],
+      "chooser_result_assignment_kinds": [
+        "local_function_result",
+        "local_function_result",
+        "local_function_result",
+        "local_function_result",
+        "local_function_result",
+        "local_function_result",
+        "local_function_result"
+      ],
+      "chooser_bare_container_escapes": []
+    },
+    "animscripts/cover_right.gsc": {
+      "producer_parameter_counts": {
+        "Anims_CrouchingPanzerfaust": 0,
+        "Anims_CrouchingPistol": 0,
+        "Anims_CrouchingRifleA": 0,
+        "Anims_CrouchingRifleB": 0,
+        "Anims_StandingPistol": 0,
+        "Anims_StandingRifleA": 0,
+        "Anims_StandingRifleB": 0
+      },
+      "producer_local_root_alias_assignments": 0,
+      "producer_dynamic_index_write_lines": [],
+      "producer_bare_container_escapes": [],
+      "chooser_result_assignment_kinds": [
+        "local_function_result",
+        "local_function_result",
+        "local_function_result",
+        "local_function_result",
+        "local_function_result",
+        "local_function_result",
+        "local_function_result"
+      ],
+      "chooser_bare_container_escapes": []
+    }
+  },
+  "table_construction_semantics": "Each selected Anims_* producer has zero formal parameters, no local-root alias assignment, only constant-string index writes and returns that local table. Construction uses ordinary unqualified function-local array/index semantics, not an explicit empty-array literal; no GAME/private readiness or runtime value observation is inferred.",
+  "limits": [
+    "CornerBehavior and CornerRambo are exported; arbitrary non-stock/external callers and dynamically constructed/reflected function identities are not excluded.",
+    "CornerBehavior passes the whole table to CornerAttack at43 after the Rambo call39. CornerAttack mutation/escape and any later loop iteration have not been closed; this proof does not cover them.",
+    "Exact-key guard dominance is not established by this bounded lexical extractor; no such dominance claim is used for the producer set.",
+    "Target-name string atCornerRambo265 is passed to trackScriptState; its interpretation is not resolved here, so no function-reference or reflection exclusion is claimed.",
+    "The two leaf values are source-proven constructor results on these bounded stock edges, not observed native invocation, full runtime reachability, actor lifecycle or campaign completion.",
+    "Other seven saved dynamic GetMoveDelta sites remain unproved; D3 stays IN_PROGRESS.",
+    "Catalog membership, binary decoder acceptance and numerical DATA behavior are independent component checks; provider21/GAME bank is unchanged."
+  ],
+  "D3_complete": false,
+  "source_GSC_payload_published": false
+}

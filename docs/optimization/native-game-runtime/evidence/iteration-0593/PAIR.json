@@ -1,0 +1,77 @@
+{
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 2054144,
+      "sha256": "66b4f8439b505cf9c110b1ad400ea41e5fb56e2dfef94e1c2ad921b3c335a2fe"
+    },
+    "cgamex86.dll": {
+      "bytes": 1230848,
+      "sha256": "bb31411a98f4c3ff9fa32d067703944702e1b339c8652cb014d94e730cc7ce67"
+    },
+    "qagamex86.dll": {
+      "bytes": 4534784,
+      "sha256": "b31b998bfd6a3411c9c8d3c5aedb3de9f1f25c517e143cfd99577e646fde29aa"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "226b954f542a9e5aa9f5d9bc4725a5641fdb8d4a78c4e0159c75918c8fc04fb5"
+    }
+  },
+  "candidate": "b97685fa32bacb53714467ca0a4011ae9a2978a8b14dc6e6b2da849446a36c7e",
+  "experiment": "E0595",
+  "game_iteration": "iteration-0592",
+  "overlay": {
+    "after": {
+      "bytes": 247184,
+      "sha256": "c1dac554725098df9c396048c1cefed93fc04567af213e1447c67b51878c4c2f"
+    },
+    "before": {
+      "bytes": 247062,
+      "sha256": "b97685fa32bacb53714467ca0a4011ae9a2978a8b14dc6e6b2da849446a36c7e"
+    },
+    "changes": {
+      "src/cgame/cg_cod1_voice.inc": {
+        "bytes": 8478,
+        "sha256": "7781cee5544b5771c2c46a9526f6e13e67a2e2d918c789e26fd220beb99835b7"
+      },
+      "src/cgame/cg_draw.c": {
+        "bytes": 73749,
+        "sha256": "4bae3e985dcf3cc7e6b79143472785205b56ae7d1e4c5bc370334175ce821333"
+      },
+      "src/cgame/cg_e0330_route.inc": {
+        "bytes": 6470,
+        "sha256": "58061a00bd8707dc884bed2bb76847e5b51263db775dd1f517030739ce48251f"
+      },
+      "src/cgame/cg_view.c": {
+        "bytes": 53154,
+        "sha256": "a9f3de725dbfe630abeaddd8df245fb35ac232880c5897b696dc283816034d35"
+      },
+      "src/ui/ui_main.c": {
+        "bytes": 232439,
+        "sha256": "fdb7461f7f5480587f1e21200bd3a6fceda839b220511a889d3e3c94e2fa75e2"
+      }
+    }
+  },
+  "parent": "d1cd991e9ac9d7d8ca103e202e1389a4d24ca281",
+  "targets": {
+    "cgame": {
+      "local_inputs": 263,
+      "revision_aware_inputs": {
+        "bytes": 32786,
+        "sha256": "80026fa61f65580c56f5a1a8c28ce733420ac22385e430486a08e88e4f89cef2"
+      },
+      "tu": 33,
+      "warnings": 3
+    },
+    "ui": {
+      "local_inputs": 21,
+      "revision_aware_inputs": {
+        "bytes": 2429,
+        "sha256": "1715c49ab1d1c71136955a9dbd96d03dd0fe16101c283dcd92d07141977ac804"
+      },
+      "tu": 10,
+      "warnings": 0
+    }
+  },
+  "trial": "e0595-natural-entry"
+}

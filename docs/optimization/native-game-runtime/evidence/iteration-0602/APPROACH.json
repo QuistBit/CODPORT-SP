@@ -1,0 +1,350 @@
+{
+  "additional_notifications": 42,
+  "boundaries": 60,
+  "complete_original_move_call": false,
+  "complete_path_following": false,
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "game_components": {
+    "animscripts/SetPoseMovement.gsc": {
+      "bytes": 41454,
+      "sha256": "bfbda770825e513c19be2d0cd5200bf70a9421e2ec70bd9c0fe40b593e78bb56"
+    },
+    "maps/training.bsp": {
+      "bytes": 18429320,
+      "sha256": "578de844172916ab49949bb3ccadd67eeaf2589e7ce800d320116d22d0aca665"
+    },
+    "maps/training.gsc": {
+      "bytes": 61690,
+      "sha256": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315"
+    },
+    "xanim/crouchrun2prone_straight": {
+      "bytes": 9353,
+      "sha256": "ad4a0c9f6a0cfa9df7f07ac142785876406d6b9a383e823fd4485109b04c8e3f"
+    }
+  },
+  "gate_inside": 13,
+  "gates": 1039,
+  "labeled_control": "straight approach to node 13 with no enforced facing, then 14 assigned",
+  "movement_length": 109.1486514,
+  "observer": {
+    "bytes": 18815,
+    "sha256": "1783745497c4669e8685ff20f8a5a7fe545f72805d295e778c00cf3ecfd04cce"
+  },
+  "old_port_endpoints": [
+    {
+      "elapsed_since_arrival_ms": 50,
+      "port_move_result": 1,
+      "separation_to_next_xy": 100.1076,
+      "slot": 141
+    },
+    {
+      "elapsed_since_arrival_ms": 50,
+      "port_move_result": 1,
+      "separation_to_next_xy": 100.10848,
+      "slot": 220
+    },
+    {
+      "elapsed_since_arrival_ms": 100,
+      "port_move_result": 1,
+      "separation_to_next_xy": 100.78104,
+      "slot": 221
+    },
+    {
+      "elapsed_since_arrival_ms": 200,
+      "port_move_result": 1,
+      "separation_to_next_xy": 98.82814,
+      "slot": 222
+    },
+    {
+      "elapsed_since_arrival_ms": 200,
+      "port_move_result": 1,
+      "separation_to_next_xy": 98.82814,
+      "slot": 223
+    },
+    {
+      "elapsed_since_arrival_ms": 100,
+      "port_move_result": 1,
+      "separation_to_next_xy": 100.78104,
+      "slot": 224
+    },
+    {
+      "elapsed_since_arrival_ms": 100,
+      "port_move_result": 1,
+      "separation_to_next_xy": 100.78104,
+      "slot": 225
+    }
+  ],
+  "origin_held_for_angle_trials": true,
+  "original_234_change": [
+    {
+      "delta_ms": 100,
+      "first_new_mask_ms": 62250,
+      "first_new_mask_xy": 123.55164,
+      "last_old_mask_xy": 136.20548,
+      "name": "Ambrose",
+      "next_clearance": 94.22014,
+      "slot": 92,
+      "trial": "stock-pipe-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 100,
+      "first_new_mask_ms": 62000,
+      "first_new_mask_xy": 122.42214,
+      "last_old_mask_xy": 133.11869,
+      "name": "Cline",
+      "next_clearance": 89.39022,
+      "slot": 93,
+      "trial": "stock-pipe-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 100,
+      "first_new_mask_ms": 63100,
+      "first_new_mask_xy": 125.27337,
+      "last_old_mask_xy": 130.53197,
+      "name": "Davis",
+      "next_clearance": 93.10449,
+      "slot": 9,
+      "trial": "stock-pipe-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 150,
+      "first_new_mask_ms": 62950,
+      "first_new_mask_xy": 122.37618,
+      "last_old_mask_xy": 129.00705,
+      "name": "Elder",
+      "next_clearance": 93.2274,
+      "slot": 91,
+      "trial": "stock-pipe-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 100,
+      "first_new_mask_ms": 61200,
+      "first_new_mask_xy": 127.31805,
+      "last_old_mask_xy": 134.75891,
+      "name": "Lawrence",
+      "next_clearance": 97.98327,
+      "slot": 88,
+      "trial": "stock-pipe-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 50,
+      "first_new_mask_ms": 63600,
+      "first_new_mask_xy": 119.44552,
+      "last_old_mask_xy": 131.74436,
+      "name": "Mantarro",
+      "next_clearance": 90.29674,
+      "slot": 89,
+      "trial": "stock-pipe-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 50,
+      "first_new_mask_ms": 61250,
+      "first_new_mask_xy": 119.00216,
+      "last_old_mask_xy": 134.70041,
+      "name": "Murphy",
+      "next_clearance": 89.85338,
+      "slot": 90,
+      "trial": "stock-pipe-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 100,
+      "first_new_mask_ms": 62850,
+      "first_new_mask_xy": 117.22598,
+      "last_old_mask_xy": 136.20548,
+      "name": "Ambrose",
+      "next_clearance": 87.89715,
+      "slot": 92,
+      "trial": "stock-wire-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 100,
+      "first_new_mask_ms": 62850,
+      "first_new_mask_xy": 126.90012,
+      "last_old_mask_xy": 136.74903,
+      "name": "Cline",
+      "next_clearance": 95.62875,
+      "slot": 93,
+      "trial": "stock-wire-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 150,
+      "first_new_mask_ms": 63700,
+      "first_new_mask_xy": 127.56132,
+      "last_old_mask_xy": 132.41981,
+      "name": "Davis",
+      "next_clearance": 95.73137,
+      "slot": 9,
+      "trial": "stock-wire-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 100,
+      "first_new_mask_ms": 62450,
+      "first_new_mask_xy": 122.37618,
+      "last_old_mask_xy": 129.00705,
+      "name": "Elder",
+      "next_clearance": 93.2274,
+      "slot": 91,
+      "trial": "stock-wire-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 100,
+      "first_new_mask_ms": 62150,
+      "first_new_mask_xy": 112.43991,
+      "last_old_mask_xy": 127.31805,
+      "name": "Lawrence",
+      "next_clearance": 83.10962,
+      "slot": 88,
+      "trial": "stock-wire-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 50,
+      "first_new_mask_ms": 64300,
+      "first_new_mask_xy": 119.44552,
+      "last_old_mask_xy": 131.74436,
+      "name": "Mantarro",
+      "next_clearance": 90.29674,
+      "slot": 89,
+      "trial": "stock-wire-pose.jsonl.gz"
+    },
+    {
+      "delta_ms": 50,
+      "first_new_mask_ms": 62050,
+      "first_new_mask_xy": 111.15304,
+      "last_old_mask_xy": 126.85128,
+      "name": "Murphy",
+      "next_clearance": 82.00425,
+      "slot": 90,
+      "trial": "stock-wire-pose.jsonl.gz"
+    }
+  ],
+  "original_client_273_rows": [
+    {
+      "game_ms": 63250,
+      "name": "Ambrose",
+      "phase": 0.9960000514984131,
+      "render_ms": 63180,
+      "trial": "stock-pipe-pose.jsonl.gz",
+      "weight": 0.3999999463558197
+    },
+    {
+      "game_ms": 62900,
+      "name": "Cline",
+      "phase": 0.914400041103363,
+      "render_ms": 62812,
+      "trial": "stock-pipe-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 63200,
+      "name": "Davis",
+      "phase": 0.12000000476837158,
+      "render_ms": 63100,
+      "trial": "stock-pipe-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 63550,
+      "name": "Davis",
+      "phase": 0.5820000171661377,
+      "render_ms": 63485,
+      "trial": "stock-pipe-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 61750,
+      "name": "Lawrence",
+      "phase": 0.4872000217437744,
+      "render_ms": 61656,
+      "trial": "stock-pipe-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 61750,
+      "name": "Murphy",
+      "phase": 0.36720001697540283,
+      "render_ms": 61656,
+      "trial": "stock-pipe-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 63350,
+      "name": "Ambrose",
+      "phase": 0.36720001697540283,
+      "render_ms": 63256,
+      "trial": "stock-wire-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 63350,
+      "name": "Cline",
+      "phase": 0.4872000217437744,
+      "render_ms": 63256,
+      "trial": "stock-wire-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 62350,
+      "name": "Lawrence",
+      "phase": 0.17399999499320984,
+      "render_ms": 62295,
+      "trial": "stock-wire-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 62850,
+      "name": "Lawrence",
+      "phase": 0.7320000529289246,
+      "render_ms": 62760,
+      "trial": "stock-wire-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 64550,
+      "name": "Mantarro",
+      "phase": 0.0828000083565712,
+      "render_ms": 64469,
+      "trial": "stock-wire-pose.jsonl.gz",
+      "weight": 1.0
+    },
+    {
+      "game_ms": 65300,
+      "name": "Mantarro",
+      "phase": 0.992400050163269,
+      "render_ms": 65227,
+      "trial": "stock-wire-pose.jsonl.gz",
+      "weight": 0.4599999785423279
+    }
+  ],
+  "selected": {
+    "src/game/cod1_gsc/move-delta-data.h": {
+      "bytes": 1188,
+      "sha256": "2aa97bb0a20c1c01f11a156b2c436d3799c53cefdbb3261d2c5326dc7c8bdefa"
+    },
+    "src/game/g_cod1_node_registry.inc": {
+      "bytes": 25490,
+      "sha256": "3b9ecc77b5cac7c4cf030d2c2001c2a534194d9dbe2925ce04a7f47a2eceb1ed"
+    },
+    "src/game/gsc_host/g_cod1_actor_may_move.inc": {
+      "bytes": 7182,
+      "sha256": "110001efba79a7fbe73623efc6593194dd85c1f0314751cfd4c150b16c494615"
+    },
+    "src/game/gsc_host/g_cod1_actor_motion.inc": {
+      "bytes": 88059,
+      "sha256": "88ab3013e847a56d0fc9179e85d4a26b80cf5428e1b78d0a767ca7aad34788e3"
+    },
+    "src/qcommon/cod1_actor_may_move14.h": {
+      "bytes": 5801,
+      "sha256": "c8aaccecd5963f8fc90edcd8b66c7a526d6819eb66ff59bab06368519b99ff57"
+    },
+    "src/qcommon/cod1_actor_root14.h": {
+      "bytes": 9405,
+      "sha256": "010af2392af99040741b91ab317bc30bbe3d30e942be4093bcaf9091c837d8b9"
+    },
+    "src/qcommon/cod1_actor_root_interval14.h": {
+      "bytes": 6723,
+      "sha256": "19289850189dace598486a1602d2aae2473e857edd898d280be901e3bfd36b0b"
+    }
+  },
+  "unrecorded_original_calls_inferred": false
+}

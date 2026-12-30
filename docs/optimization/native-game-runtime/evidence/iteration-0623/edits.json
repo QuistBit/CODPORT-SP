@@ -1,0 +1,62 @@
+{
+ "new": [
+  "src/qcommon/cm_cod1_point_sight.h",
+  "src/server/sv_cod1_point_sight.inc"
+ ],
+ "edits": {
+  "src/qcommon/v59/v59_collision.h": [
+   [
+    "/* Event kinds:",
+    "/* The world result is never used as a prior for an inline model. */\nV59_API int v59_point_inline_sight(v59_context *,const float start[3],const float end[3],\n const float origin[3],const float angles[3],uint32_t mask,int model,int *result);\n\n/* Event kinds:"
+   ]
+  ],
+  "src/qcommon/v59/v59_path_query.inc": [
+   [
+    "  if(model_id||angles)return 0;",
+    "  if((model_id!=0)!=(angles!=NULL)||(model_id&&previous))return 0;"
+   ],
+   [
+    " if(box==C1VS_POINT)return C1VPWorld(",
+    " if(box==C1VS_POINT&&!model_id)return C1VPWorld("
+   ],
+   [
+    "V59_API int v59_point_sight(",
+    "V59_API int v59_point_inline_sight(v59_context *context,const float *start,const float *end,\n const float *origin,const float *angles,uint32_t mask,int model,int *out){\n static const float zero[3]={0,0,0};\n if(!model||!angles)return 0;\n return v59_sight(context,start,end,zero,zero,origin,angles,mask,model,C1VS_POINT,0,out);\n}\nV59_API int v59_point_sight("
+   ]
+  ],
+  "src/qcommon/cm_cod1_path_world_sight.inc": [
+   [
+    "qboolean CM_Cod1PathNativeSight(",
+    "#include \"cm_cod1_point_sight.h\"\nqboolean CM_Cod1PointSight(const vec3_t start, const vec3_t end,\n    const vec3_t origin, const vec3_t angles, int model, unsigned mask, int previous, int *out) {\n    if (!codWorld || !codContext || !origin || model < 0 || model >= CAPSULE_MODEL_HANDLE)\n        return qfalse;\n    if (model) {\n        if (!angles || previous) return qfalse;\n        return v59_point_inline_sight(codContext, start, end, origin, angles, mask, model, out)\n            ? qtrue : qfalse;\n    }\n    if (angles || origin[0] != 0 || origin[1] != 0 || origin[2] != 0) return qfalse;\n    return v59_point_sight(codContext, start, end, mask, previous, out) ? qtrue : qfalse;\n}\n\nqboolean CM_Cod1PathNativeSight("
+   ]
+  ],
+  "src/server/server.h": [
+   [
+    "int SV_Cod1BoxSight(const cod1SpatialTraceQuery_t *, int *);",
+    "int SV_Cod1BoxSight(const cod1SpatialTraceQuery_t *, int *);\nint SV_Cod1PointSight(const cod1SpatialTraceQuery_t *, int previous, int *out);"
+   ]
+  ],
+  "src/server/sv_cod1_path_world_sight.inc": [
+   [
+    "static int CS_RunPathSight(const cod1SpatialTraceQuery_t *q, int *out, qboolean box) {",
+    "#include \"sv_cod1_point_sight.inc\"\ntypedef enum { C1_SIGHT_PATH, C1_SIGHT_BOX, C1_SIGHT_POINT } c1SightKind;\nstatic int CS_SightNative(const cod1SpatialTraceQuery_t *q, int *out, c1SightKind kind, int previous) {\n if (kind == C1_SIGHT_POINT) return CS_PointSightNative(q, previous, out);\n return kind == C1_SIGHT_BOX ? CS_BoxSightNative(q, out) : CS_PathWorldNative(q, out);\n}\nstatic int CS_RunPathSight(const cod1SpatialTraceQuery_t *q, int *out, c1SightKind kind, int previous) {"
+   ],
+   [
+    " status = box ? CS_BoxSightNative(q, out) : CS_PathWorldNative(q, out);\n __asm fnsave discard",
+    " status = CS_SightNative(q, out, kind, previous);\n __asm fnsave discard"
+   ],
+   [
+    " status = box ? CS_BoxSightNative(q, out) : CS_PathWorldNative(q, out);\n#endif",
+    " status = CS_SightNative(q, out, kind, previous);\n#endif"
+   ],
+   [
+    "return CS_RunPathSight(q, out, qfalse);",
+    "return CS_RunPathSight(q, out, C1_SIGHT_PATH, 0);"
+   ],
+   [
+    "return CS_RunPathSight(q, out, qtrue);",
+    "return CS_RunPathSight(q, out, C1_SIGHT_BOX, 0);\n}\n\nint SV_Cod1PointSight(const cod1SpatialTraceQuery_t *q, int previous, int *out) {\n    return CS_RunPathSight(q, out, C1_SIGHT_POINT, previous);"
+   ]
+  ]
+ }
+}

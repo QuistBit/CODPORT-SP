@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "iteration": 293,
+  "experiment": "E0295",
+  "status": "LOOK_NODES_PHASE_COMMAND_COMPONENT_PASS",
+  "parent": "2878f7c7bf1b5268e5d8019dc0ab10e48f164e3b",
+  "source_before": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+  "source_after": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
+  "tools_before": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "tools_after": "41e491171826e9391e0c8c6192b84d9dd5b43668",
+  "production_changed": true,
+  "shared_interface_changed": false,
+  "methods": [
+    "NODES"
+  ],
+  "ownership": "Existing ActorPhaseCommand lease, actual deep clone, real active assets/validity/current fences and final same owner checks. Additional exact notify/initialized names and every live named node/ancestor comparison; no phase/weight/clock step.",
+  "results": {
+    "control": {
+      "cases": 6,
+      "path": "control-receipt.json",
+      "sha256": "0dcf945169bf78346d3e0d7602b809d7a358d45db411a28b3d173ca89b59fde0",
+      "binary_sha256": "0005025a1c977dd578112ddb450674de8b6c107bafc8073f7bd97a83069659c8"
+    },
+    "nodes_plain": {
+      "cases": 45,
+      "path": "nodes_plain-receipt.json",
+      "sha256": "a293b08083f7548812033bea086b0b7527625df8351bb56151fa11c7432fb527",
+      "binary_sha256": "362c4191f4de658ac7f8f4f22f542d1347aa2658f76addb614a88fb3bbff2a1e"
+    },
+    "nodes_asan": {
+      "cases": 45,
+      "path": "nodes_asan-receipt.json",
+      "sha256": "a0f29287bd69e23852ac34fdf6fb013b6a4010be2a67bad51fa71dc9db516ceb",
+      "binary_sha256": "15eac4eb6bd09295ed35dd2b95aac3b277337ecce5cd46f84beca5377d0d586d"
+    },
+    "family_plain": {
+      "cases": 149,
+      "path": "family_plain-receipt.json",
+      "sha256": "6321dcb96ea95d09f972aacdc23a7fafa224a3d97ca4db97cb3fc34048b023c3",
+      "binary_sha256": "fab5327863e39251b8b5baf53760e770d69296641c23870bfe94ba137908fd5a"
+    },
+    "family_asan": {
+      "cases": 149,
+      "path": "family_asan-receipt.json",
+      "sha256": "7b3ae87845b664cfe969950c9fa94cec9843f8fcfba2a1c8eafe5fac928b08e1",
+      "binary_sha256": "758751e9401db4bdec4aefbdad1182c3a265d7c0548f077b3bda95c1313221f2"
+    },
+    "named_plain": {
+      "cases": 38,
+      "path": "named_plain-receipt.json",
+      "sha256": "376ebd95c1756c38b31e8f846488e7038a7537162ce1fc7f07c8477c11ddde4e",
+      "binary_sha256": "ff6741dd37500a2e6df4cf8674c461b5bf879cf0deea57ff6b1d6b91364ffdc7"
+    },
+    "named_asan": {
+      "cases": 38,
+      "path": "named_asan-receipt.json",
+      "sha256": "2b5f843fea4d3915272c5f75b889ac390244a2a822edf12d3220563c4b2312d9",
+      "binary_sha256": "480bec3e0fca25095dd6b397760beb7306f51e665e5a938ce97b0f34b0222233"
+    },
+    "phase_plain": {
+      "cases": 43,
+      "path": "phase_plain-receipt.json",
+      "sha256": "7a40c0cda4fa0a1e8bb0ef57a019cd8648139b4ad6eac63a9ca0859ce6f62c60",
+      "binary_sha256": "6c979cefff686d2b85defe18a40ed6354e5d1cb1f7bcd22e50acbe46ce17ad31"
+    },
+    "phase_asan": {
+      "cases": 43,
+      "path": "phase_asan-receipt.json",
+      "sha256": "f66c64960ba2725d7b40edecfd713afa9e6590ba145b36cb4fc58cfc5560ab5e",
+      "binary_sha256": "a3152b510c4d847f9154311347676edca103a16b908c8586d936578657c9aaf4"
+    }
+  },
+  "final_cases_per_configuration": 275,
+  "control_cases": 6,
+  "control_prephase_refusals": 3,
+  "candidate_corresponding_admissions": 3,
+  "original_contract": "evidence/iteration-0292/NODES_FRAME_CONTRACT.json",
+  "shared_ancestor_counterexample": {
+    "registered_named_clip": 1647,
+    "ancestor": 4,
+    "before_current": 0.001,
+    "before_goal": 1,
+    "before_remaining": 0.125,
+    "after_NODES_current": 1,
+    "after_remaining": 0,
+    "status": "REAL_KERNEL_CHANGE_REPRODUCED_AND_PREPHASE_CANDIDATE_REFUSED",
+    "scope": "Actual ScriptedInvoke registration before Look initialization; independent positive cases use actual earlier NODES initialization and TARGET. No direct numeric ancestor snap/guard removal in production."
+  },
+  "unchanged_inputs": {
+    "ActorLookApply": "fe6963d6c5930309700fec08ea0510506375757e18771673701abb6c92044776",
+    "ActorLookBinding": "cb5b2030b7f1196409c26f81d0f5ed6b7be84e540ac3ee8e9c3626569ce110c7",
+    "ActorLookStateOnlyProposal": "49b327a324874f3b8890a167c3df8045969e6de1a6d29ed8f4462ea22d5dc395",
+    "ActorLookInvokeCore": "d68d406c6827b5e8a70a2a9798ba7d71df6955769474f2fafc2dbabb68a9a119",
+    "G_Cod1ActorLookFrame": "26eef00b9bbfb08196b07742f55eddf977de64334cac17b6f8ea8d5452b4d636",
+    "src/game/bg_cod1_actor_look14.h": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362",
+    "src/game/gsc_host/g_cod1_actor_phase_command.inc": "040994166505639ded8fc9f634b49ebe8ac265a0cd067b22861d728b5ef336e9",
+    "src/game/gsc_host/g_cod1_actor_phase_command.h": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+  },
+  "limits": [
+    "Actual production registered named/NODES/transaction/phase functions with original assets; VM/Session/controller/resource lifecycle classifiers and some outer closure/current services remain authored boundary leaves.",
+    "Typed outer LookInvokeCore/constructor LookClock, actual dedicated frame/eye/tag/pose and notify cancellation not executed. No original VM/AI same-tick order acceptance.",
+    "Existing three-name restriction unchanged and still under review; no arbitrary typed binding or full native API acceptance.",
+    "Same-tick old path is retained; new unchanged-named admission applies to the selected prephase extension.",
+    "No original code/game/audio/GUI execution, A/B or full Training/us_intro/family acceptance."
+  ],
+  "attempts": [
+    "First parent fixture with freshly registered face changed actual shared ancestor4 current.001/remaining.125 to1/0. It is not independent; preserve this as a negative case, use actual prior NODES initialization for independent positives.",
+    "Diagnostic mistakenly referenced a nonexistent allocated field; corrected to actual remaining field. No production change.",
+    "Earlier42cases/config passed before adding three genuine no-named initializations; final45/config controls/candidates are authoritative."
+  ],
+  "distributed": false,
+  "performance_claim": false
+}

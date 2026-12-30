@@ -1,0 +1,97 @@
+{
+  "iteration": 149,
+  "experiment": "E0151",
+  "status": "QUALIFIED_ORIGINAL_EVENT_PRODUCER_AND_CURSOR",
+  "original_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "original_CGAME": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll",
+    "bytes": 462848,
+    "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b"
+  },
+  "spans": [
+    {
+      "role": "GAME_event_append",
+      "address": "0x20046610",
+      "bytes": 137,
+      "sha256": "428a2862095e9bedc22ff9db35425188dea9376338547f71f3e8ab540a71e2f9"
+    },
+    {
+      "role": "CG_event_cursor",
+      "address": "0x300177a0",
+      "bytes": 243,
+      "sha256": "34920be039df4eb8b4c4833d2899285103fa174c1c0c6e02cf974dce2e8462d4"
+    }
+  ],
+  "producer": {
+    "function": "0x20046610",
+    "cooldown_caller": "0x20020b59, event0xAC and nonzero stop alias (retained E0124/E0127)",
+    "entity": {
+      "client_pointer": 260,
+      "sequence": 132,
+      "events": 136,
+      "parameters": 140,
+      "eventTime": 256
+    },
+    "player_state": {
+      "sequence": 116,
+      "events": 120,
+      "parameters": 136
+    },
+    "semantics": [
+      "Use preincrement sequence&3 as ring slot, truncate event/parameter inputs to unsigned bytes. Nonclient arrays are byte[4]; playerState arrays are int[4] storing zero-extended bytes.",
+      "Increment full32-bit memory sequence modulo2^32 and write current GAME level time to entity eventTime. No native emitter callback or separate sound-only queue.",
+      "Emitter itself also appends code0; cooldown caller independently requires nonzero stop alias, so this does not permit alias0 playback."
+    ]
+  },
+  "CG_cursor": {
+    "function": "0x300177a0",
+    "ordinary_type_max": 17,
+    "sequence": 132,
+    "previous_cursor": 320,
+    "events": 136,
+    "parameters": 140,
+    "temporary_parameter": 4,
+    "semantics": [
+      "Ordinary entity sequence0 resets previous cursor to0 with no event. Negative signed modular difference resets previous cursor to0; clamp backlog to last4. Dispatch forward through ring and update previous to full observed sequence.",
+      "Each ordinary event code is passed in EDI to handler169E0; only parameter byte+4 is temporarily written. The original parameter is saved before dispatch and restored afterwards, including multi-event loops. No persistent event-code write into public entity state.",
+      "Event-only type>17 dispatches type-17 once, previous flag1 prevents second dispatch. This is separate from ordinary ring semantics."
+    ]
+  },
+  "native_execution": {
+    "producer_cases": 96,
+    "cursor_cases": 146,
+    "digest": "bef4d4614e21ccf2",
+    "full_buffer_side_effect_comparison": true,
+    "parameter_restore_checked": true
+  },
+  "wire": {
+    "status": "ENTITY_COUNTER_ENCODING_UNVERIFIED",
+    "engine_capture": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+      "bytes": 21393408,
+      "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+    },
+    "PS_descriptor": {
+      "address": "0x537b0c",
+      "name": "eventSequence",
+      "offset": 116,
+      "bits": 32
+    },
+    "limits": "This descriptor is playerState+0x74, not packed entity+0x84. Full32-bit producer/consumer memory is not proof of original entity packet width or receiver expansion. Port NETF entitySequence8 must not be changed from this PS witness."
+  },
+  "port_gap": [
+    "Port G_AddEvent uses a common4-ring too, but generic code0 is rejected and values are stored as full ints. Original cooldown nonzero byte inputs are a strict subset, not a reason to bypass admission.",
+    "Port CG_CheckEvents temporarily writes currentState.event and eventParm, then sets event to previousEvent and leaves the last eventParm. Existing exact CG snapshot/current GAME proofs therefore need a real stable event-argument/cursor boundary.",
+    "Prefer native common event flow and explicit event arguments/owned scoped dispatch. Do not invent a separate per-cooldown queue, fake centity, skip full-state equality, adopt a CG counter as GAME identity or call registration/choice played sound."
+  ],
+  "limits": [
+    "Original machine code runs with authored CG position-preparation/event-effect observers and supplied raw entity/playerState/centity storage plus level time. No original DLL entry, GAME/CG main frame, event resource/audio effects, engine packet decoder, reentrant event handler or full campaign executes.",
+    "Both original functions are copied into owned executable buffers; exact relative-call and level-time operands asserted/rebound. No original executable bytes/disassembly/resources are published. Original code is not ASan-instrumented.",
+    "Memory arithmetic near signed/wrap boundaries is tested, not a blanket grant for negative logical server clocks or a reconstruction of packet identity.",
+    "Active production, private proposal sources and user archive unchanged; no game/fullTraining/us_intro/Proton/performance acceptance."
+  ]
+}

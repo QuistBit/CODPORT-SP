@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "asan": false,
+  "fixture_sha256": "bdb1223f84ddb3eee32e638a47628877725ac2882e27c0b437d63968ea3d46a2",
+  "relocations_sha256": "a87b3fa2945b6b7dc215c3e6b9d8d9eadbfd62c653fe2bf84c2878ba185fe867",
+  "runner_sha256": "9ee08d6d18231d59ddded0f22d131a3213b45b975bdbec6fb265b9f5454ecb75",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_bytes_published": false,
+  "native_code_ASan_instrumented": false,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/MT",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0287\\native_world_fields_test.c",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain\\native.exe",
+        "/link",
+        "/BASE:0x10000000",
+        "/DYNAMICBASE:NO",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.9823559999931604,
+      "user_cpu_seconds": 0.484375,
+      "kernel_cpu_seconds": 0.203125,
+      "cpu_seconds": 0.6875,
+      "peak_working_set_bytes": 26214400,
+      "peak_pagefile_bytes": 19984384,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain\\native.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.11953199980780482,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 27095040,
+      "peak_pagefile_bytes": 22245376,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0287\\fields-v3-plain\\run.stderr.log"
+    }
+  ],
+  "result": "NATIVE_ENTITY original_image=private exact_operand_relocation=PASS native_control_flow_unchanged=1\nNATIVE_WORLD_FIELD create_read_update_clear=PASS old_field_survives_class_retire=PASS rebuilt_world_field_distinct=PASS old99_new123=PASS object_field_retains_native_peer=PASS getter_returns_owned_reference=PASS old_peer_not_retargeted=PASS last_old_release_recycles_row=PASS fresh_field_preserved=PASS canonical_table_still_captured=1\nPASS native_world_fields cases=1 real_initializers=1 native_control_flow_unchanged=1 registered_native_fields=UNTESTED armed_notify=UNTESTED full_map_shutdown=UNTESTED\n",
+  "exe_sha256": "407e005cbe8050a6d2fdea6b0f9c5f92e0b1a2bab7b17eca850c6b6a7a5d939b",
+  "compiled_relocation_table_exact": true,
+  "raw_runner_receipt_sha256": "70315f09a3fc338decde3f30873dd784b19ba3224ff44681595f532ed97a8f02"
+}

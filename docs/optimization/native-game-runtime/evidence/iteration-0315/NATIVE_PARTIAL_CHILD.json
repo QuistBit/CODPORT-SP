@@ -1,0 +1,299 @@
+{
+  "experiment": "E0317",
+  "controlled_script_caller": true,
+  "active_production_changed": false,
+  "original_scripts_changed": false,
+  "scope": "native issued partial window with controlled GetEye caller",
+  "cases": {
+    "child": {
+      "experiment": "E0317",
+      "source_head": "9fb83ea010be84980be7d11f58224813d65d0606",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope_question": "Can a controlled GetEye child use the actual partial Actor controller window, and is a committed cold foreign ASB receiver naturally available there?",
+      "scope_expected": "Observe the real partial step and native queued task, controlled child, same-tick owner cache and, if naturally ready, a cold foreign read through the real VM/Session/GAME and resume.",
+      "scope_outside": "This launch supplies no gameplay input. It qualifies only the reached native window with a controlled script caller. It cannot certify Elder/Foley or natural full Training/us_intro.",
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33734,
+        "sha256": "35774c594e089324e630e3d3ec3e76564b0c30b10697ed450ef8d854aa0a1fce"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 216682,
+          "sha256": "a40c9ec7fca5866b4104d04435611320bd77a93e9a8214fa6030dc2f6b174321"
+        },
+        "stderr.log": {
+          "bytes": 142,
+          "sha256": "54b931e26e2f20d4dca3ad0fad164fddbf42db1a4cb6be1d7b50dc0e89dcd045"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "5387e3c189c027fc5d83ba4363c059234517a9d32a31691ee06c988c9c9aea39",
+          "bytes": 4104192
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "5387e3c189c027fc5d83ba4363c059234517a9d32a31691ee06c988c9c9aea39",
+          "bytes": 4104192
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "wall_seconds_watchdog_only": 152.5596020000521,
+      "host_session_started": [
+        {
+          "line": 1465,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "game_events": [
+        {
+          "line": 1593,
+          "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+        },
+        {
+          "line": 1594,
+          "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+        },
+        {
+          "line": 1595,
+          "text": "[E0313 UI] pause=0 catcher=0"
+        },
+        {
+          "line": 1607,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1608,
+          "text": "[E0317 ROWS] owner=199 frame=61 tick=4000 prior=0 current=9 asb=0 cold=0 target=199"
+        },
+        {
+          "line": 1609,
+          "text": "[E0317 EYE] receiver=199 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1610,
+          "text": "[E0317 EYE] receiver=199 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1611,
+          "text": "[E0317 RESUME] owner=199 frame=61 tick=4000 iteration=1"
+        }
+      ],
+      "vm_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=366 owner=199 target=199 frame=61 tick=3050 bucket=3000 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0317 RETURN] parent=366 owner=199 target=199 result=3"
+        }
+      ],
+      "frame_failures": [],
+      "measured_performance": false,
+      "full_training_attempt": false,
+      "campaign_acceptance": false,
+      "post_resume_event": {
+        "line": 1666,
+        "text": "[384 jumper] original run main started owner=233/3 tick=44550"
+      },
+      "partial_game_time_ms": 4000,
+      "partial_actor_slot": 199,
+      "same_tick_cached_calls": 2,
+      "cache_write_observed": false,
+      "prepared_owner_read": null,
+      "source_pose_selected": null,
+      "owner_matrix_sampled": false,
+      "final_receipt_observed_for_matrix": false,
+      "foreign_rows": {
+        "prior": 0,
+        "current": 9,
+        "asb": 0,
+        "source": null,
+        "invalid": null
+      }
+    },
+    "inspect": {
+      "experiment": "E0317",
+      "source_head": "9fb83ea010be84980be7d11f58224813d65d0606",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope_question": "Can the real issued owner window read its ASB matrix and revalidate the final receipt while returning its unchanged cached value?",
+      "scope_expected": "Observe the real partial step and native queued task, controlled child, same-tick owner cache and, if naturally ready, a cold foreign read through the real VM/Session/GAME and resume.",
+      "scope_outside": "This launch supplies no gameplay input. It qualifies only the reached native window with a controlled script caller. It cannot certify Elder/Foley or natural full Training/us_intro.",
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33549,
+        "sha256": "d943018976bcc3ac07a49059ac912ed575db4ac3f2da5a9b9e9e85816955123f"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 213248,
+          "sha256": "0b24ab6ae350caa233de2d1a11e6285ef6a4f07e40fd80eaae9e0d64e959cc89"
+        },
+        "stderr.log": {
+          "bytes": 142,
+          "sha256": "3b79fc7233597360d99abc83d63269b65c81f0fad8b5dc0997f588a111cf426a"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "c2d17b9e8dfba8bafa180ce32b1d98ec0a1c411f6e87da490b440a8fe7d79577",
+          "bytes": 4104704
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "c2d17b9e8dfba8bafa180ce32b1d98ec0a1c411f6e87da490b440a8fe7d79577",
+          "bytes": 4104704
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "wall_seconds_watchdog_only": 114.7833075998351,
+      "host_session_started": [
+        {
+          "line": 1465,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "game_events": [
+        {
+          "line": 1593,
+          "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+        },
+        {
+          "line": 1594,
+          "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+        },
+        {
+          "line": 1595,
+          "text": "[E0313 UI] pause=0 catcher=0"
+        },
+        {
+          "line": 1607,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1608,
+          "text": "[E0317 ROWS] owner=199 frame=61 tick=4000 prior=0 current=9 asb=0 source=9 invalid=0 cold=0 target=199"
+        },
+        {
+          "line": 1609,
+          "text": "[E0317 EYE] receiver=199 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1610,
+          "text": "[E0317 INSPECT] receiver=199 tick=4000 path=1 prepared=1 sampled=0"
+        },
+        {
+          "line": 1611,
+          "text": "[E0317 EYE] receiver=199 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1612,
+          "text": "[E0317 RESUME] owner=199 frame=61 tick=4000 iteration=1"
+        }
+      ],
+      "vm_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=370 owner=199 target=199 frame=61 tick=3050 bucket=3000 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0317 RETURN] parent=370 owner=199 target=199 result=3"
+        }
+      ],
+      "frame_failures": [],
+      "measured_performance": false,
+      "full_training_attempt": false,
+      "campaign_acceptance": false,
+      "post_resume_event": {
+        "line": 1644,
+        "text": "[Training tower] note owner=239/1 host=18750 event=single anim payload=end woken=2 result=1"
+      },
+      "partial_game_time_ms": 4000,
+      "partial_actor_slot": 199,
+      "same_tick_cached_calls": 2,
+      "cache_write_observed": false,
+      "prepared_owner_read": true,
+      "source_pose_selected": true,
+      "owner_matrix_sampled": false,
+      "final_receipt_observed_for_matrix": false,
+      "foreign_rows": {
+        "prior": 0,
+        "current": 9,
+        "asb": 0,
+        "source": 9,
+        "invalid": 0
+      }
+    }
+  }
+}

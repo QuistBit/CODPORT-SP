@@ -1,0 +1,23 @@
+{
+ "new": [
+  "src/game/gsc_host/g_cod1_actor_map_record_link.inc"
+ ],
+ "edits": {
+  "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": [
+   [
+    "#include \"foley_state9_tail.inc\"",
+    "#include \"foley_state9_tail.inc\"\n#include \"g_cod1_actor_map_record_link.inc\""
+   ],
+   [
+    "  int result=ActorState9Tail(o,changed,error,cap);",
+    "  if(o->map.bank.program&&!ActorMapRecordLink(o,changed))goto done;\n  int result=ActorState9Tail(o,changed,error,cap);"
+   ]
+  ],
+  "src/game/gsc_host/foley_state9_tail.inc": [
+   [
+    " if(!TrainingRecordLink(o,changed)||a->towerTouch.frame || !ActorState9Contacts(o,team,&hit))return TrainingContactRefused(o,__LINE__,-1);",
+    " if((!o->map.bank.program&&!TrainingRecordLink(o,changed))||a->towerTouch.frame||!ActorState9Contacts(o,team,&hit))return TrainingContactRefused(o,__LINE__,-1);"
+   ]
+  ]
+ }
+}

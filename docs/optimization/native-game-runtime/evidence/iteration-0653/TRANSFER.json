@@ -1,0 +1,281 @@
+{
+  "carried": [
+    "audio-a22/fix.py",
+    "audio-a22/RESULT.json",
+    "audio-a23/prepare.py",
+    "audio-a23/pins.json",
+    "audio-a23/verify.py",
+    "audio-a23/RESULT.json",
+    "audio-a23/controls.py",
+    "motion-m33/visit.inc"
+  ],
+  "commits": {
+    "audio": "3d83fbef441ff98664994c34eb963de29b6299d2",
+    "motion": "e578379bec4136332cfb8c72508590130318d5b3"
+  },
+  "engine": {
+    "bytes": 2094592,
+    "sha256": "d94f9cd4050911cb20237f3fb52ddafcf7145a50b42279f24466f850f5586e63"
+  },
+  "git_lf": {
+    "audio-a22/RESULT.json": {
+      "bytes": 3722,
+      "sha256": "48bd9448452975e127da3c82a5c663518aff0f1acef0c03f20021596f6af1690"
+    },
+    "audio-a22/fix.py": {
+      "bytes": 8561,
+      "sha256": "eac1a2ab24e4df1b39deb4a3c5a277150d906597a36d09040ccd482da761cfce"
+    },
+    "audio-a23/RESULT.json": {
+      "bytes": 19271,
+      "sha256": "e37c02f0d759f94de0805b57fc902232495e411fa065059501b93afccd0a6d2f"
+    },
+    "audio-a23/controls.py": {
+      "bytes": 1432,
+      "sha256": "67cec5bab22aefbdea857c1c322be06eab18f9338c7ace51cb296bb1f654d153"
+    },
+    "audio-a23/pins.json": {
+      "bytes": 1429,
+      "sha256": "04fab7bcc95e541c9a240a0467f8c222f6dc35b71f7a12138f35e6d8d3667d82"
+    },
+    "audio-a23/prepare.py": {
+      "bytes": 8523,
+      "sha256": "e389b89cd471afb920d7469a2d2babbd83e1deab0385e384e846429ce6979c91"
+    },
+    "audio-a23/verify.py": {
+      "bytes": 6266,
+      "sha256": "a1764256e24df759cb1811860c205772dc417b8428d6a97d1bb059d980f3daec"
+    },
+    "motion-m25/owner.inc": {
+      "bytes": 7904,
+      "sha256": "4c380e3383cd86a7fa3586450251bf7ae98adf80e59cdfb04566044340015d81"
+    },
+    "motion-m26/stationary.inc": {
+      "bytes": 4325,
+      "sha256": "88ebb057178a331e6aa043f4be5e16c0e95991a07bbaf944e4fbb98da3d21977"
+    },
+    "motion-m30/live.inc": {
+      "bytes": 3620,
+      "sha256": "958565950516fdd10488cc87bdaaccd1dc13ae5732bad51666af02cd04d9d47f"
+    },
+    "motion-m30/motion.inc": {
+      "bytes": 4387,
+      "sha256": "97fdf9b7dbafc686ac20eb91d004a8ada17607adbef9ac464fb7ea11ccdd1d9d"
+    },
+    "motion-m31/assemble.py": {
+      "bytes": 3124,
+      "sha256": "fd59992c441e918267926f6f0d12285ac8026b4cc45a1d35793dbabaf87c2963"
+    },
+    "motion-m31/observer.inc": {
+      "bytes": 6005,
+      "sha256": "1899a5558e8c21767c12d0b909420ea464b13dab0d1df3b489434ad22c5f3c59"
+    },
+    "motion-m32/check.py": {
+      "bytes": 6332,
+      "sha256": "359261ab04254c1ff23540c31261342340eb104408247fb3b4205f01c27b0d9e"
+    },
+    "motion-m33/prepare.py": {
+      "bytes": 1325,
+      "sha256": "90cb38cfe0f97dff3653df06e8b0a5b3436dc9877d4074b51a06ddadb191d25c"
+    },
+    "motion-m33/visit.inc": {
+      "bytes": 6220,
+      "sha256": "2cb5a63d06de229324cbd61e9f35bd6c5513d6c21b3540790866df66681e6b86"
+    }
+  },
+  "pinned": {
+    "m31/m31.inc": {
+      "bytes": 11177,
+      "sha256": "24ba00ad6c4c710c8134f886c208450febf539cd7b8829eb4d70d8439db7a856"
+    },
+    "motion-m33/visit.inc": {
+      "bytes": 6221,
+      "sha256": "59995861e45dee2258f81fe4115d9dd8fd7eb75f273ac4b582c4e57a5ba4f97f"
+    }
+  },
+  "return_codes": {
+    "abi-GAME": 0,
+    "abi-PAIR": 0,
+    "before": 0,
+    "compile-snd_dma": 0,
+    "compile-snd_mix": 0,
+    "compiled": 0,
+    "link": 0,
+    "linked": 0,
+    "symbols-snd_dma": 0,
+    "symbols-snd_mix": 0
+  },
+  "units": {
+    "src/client/snd_dma.c": {
+      "after": {
+        "bytes": 6824,
+        "sha256": "42ac4da266f6acb4837545164300d0cac0e8158a34acf7d71b7bef2e08aab0e7"
+      },
+      "before": {
+        "bytes": 6824,
+        "sha256": "c0c9be3e0ed2991050f664bd942f8d12239afbe56dff8e9c73f657bab279a2d9"
+      },
+      "consumes": [
+        "src/client/snd_cod1_loaded_owner.inc",
+        "src/client/snd_dma.c"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/W3",
+        "/fp:precise",
+        "/TC",
+        "/std:c11",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D__USEA3D",
+        "/D__A3D_GEOM",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/D_MBCS",
+        "/MP1"
+      ],
+      "inputs": 56,
+      "mapping": {
+        "src/cgame/cg_public.h": "src/cgame/cg_public.h",
+        "src/cgame/tr_types.h": "src/cgame/tr_types.h",
+        "src/client/client.h": "tools/source-revisions/118c/client/client.h",
+        "src/client/cod1_mp3.h": "src/client/cod1_mp3.h",
+        "src/client/keys.h": "src/client/keys.h",
+        "src/client/minimp3/minimp3.h": "src/client/minimp3/minimp3.h",
+        "src/client/snd_al_lab.h": "src/client/snd_al_lab.h",
+        "src/client/snd_al_lab.inc": "src/client/snd_al_lab.inc",
+        "src/client/snd_cod1_alias.h": "src/client/snd_cod1_alias.h",
+        "src/client/snd_cod1_alias_slave.inc": "src/client/snd_cod1_alias_slave.inc",
+        "src/client/snd_cod1_ambient.inc": "src/client/snd_cod1_ambient.inc",
+        "src/client/snd_cod1_loaded_al.inc": "src/client/snd_cod1_loaded_al.inc",
+        "src/client/snd_cod1_loaded_owner.h": "src/client/snd_cod1_loaded_owner.h",
+        "src/client/snd_cod1_loaded_owner.inc": "src/client/snd_cod1_loaded_owner.inc",
+        "src/client/snd_cod1_loop_sample.inc": "src/client/snd_cod1_loop_sample.inc",
+        "src/client/snd_cod1_loop_sound.inc": "src/client/snd_cod1_loop_sound.inc",
+        "src/client/snd_cod1_menu.inc": "src/client/snd_cod1_menu.inc",
+        "src/client/snd_cod1_mp3.h": "src/client/snd_cod1_mp3.h",
+        "src/client/snd_cod1_music.inc": "src/client/snd_cod1_music.inc",
+        "src/client/snd_cod1_stream_wav.h": "src/client/snd_cod1_stream_wav.h",
+        "src/client/snd_cod1_voice.inc": "src/client/snd_cod1_voice.inc",
+        "src/client/snd_dma.c": "src/client/snd_dma.c",
+        "src/client/snd_local.h": "src/client/snd_local.h",
+        "src/client/snd_public.h": "src/client/snd_public.h",
+        "src/game/bg_cod1_alias_slave.h": "src/game/bg_cod1_alias_slave.h",
+        "src/game/bg_cod1_ambient.h": "src/game/bg_cod1_ambient.h",
+        "src/game/bg_cod1_debug_line.h": "src/game/bg_cod1_debug_line.h",
+        "src/game/bg_cod1_debug_text.h": "src/game/bg_cod1_debug_text.h",
+        "src/game/bg_cod1_keybinding.h": "src/game/bg_cod1_keybinding.h",
+        "src/game/bg_cod1_loop_parameters.h": "src/game/bg_cod1_loop_parameters.h",
+        "src/game/bg_cod1_loop_sound.h": "src/game/bg_cod1_loop_sound.h",
+        "src/game/bg_cod1_music.h": "src/game/bg_cod1_music.h",
+        "src/game/bg_cod1_script_quake.h": "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+        "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+        "src/game/bg_cod1_sound_channel.h": "src/game/bg_cod1_sound_channel.h",
+        "src/game/bg_cod1_sound_duration.h": "src/game/bg_cod1_sound_duration.h",
+        "src/game/bg_cod1_sound_notify.h": "tools/source-revisions/118c/game/bg_cod1_sound_notify.h",
+        "src/game/bg_cod1_sound_notify_packet.h": "src/game/bg_cod1_sound_notify_packet.h",
+        "src/game/bg_cod1_soundalias.h": "src/game/bg_cod1_soundalias.h",
+        "src/game/bg_cod1_viewhands.h": "src/game/bg_cod1_viewhands.h",
+        "src/game/bg_cod1_viewprofile.h": "src/game/bg_cod1_viewprofile.h",
+        "src/game/bg_cod1_voice_stream.h": "src/game/bg_cod1_voice_stream.h",
+        "src/game/bg_cod1_weapondef.h": "tools/source-revisions/118c/game/bg_cod1_weapondef.h",
+        "src/game/bg_public.h": "tools/source-revisions/118c/game/bg_public.h",
+        "src/game/cod1_navigation_resource.h": "src/game/cod1_navigation_resource.h",
+        "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+        "src/game/surfaceflags.h": "src/game/surfaceflags.h",
+        "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+        "src/qcommon/cod1_ambient_module.h": "src/qcommon/cod1_ambient_module.h",
+        "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h",
+        "src/qcommon/qfiles.h": "src/qcommon/qfiles.h",
+        "src/renderer/cod1_turret_actor_state.h": "src/renderer/cod1_turret_actor_state.h",
+        "src/renderer/tr_public.h": "src/renderer/tr_public.h",
+        "src/ui/keycodes.h": "src/ui/keycodes.h",
+        "src/ui/ui_public.h": "src/ui/ui_public.h"
+      }
+    },
+    "src/client/snd_mix.c": {
+      "after": {
+        "bytes": 2435,
+        "sha256": "9aeeee35e4d30db270e7f520943508399d9acf74c4a71b4ec3dee60fec9e295b"
+      },
+      "before": {
+        "bytes": 2435,
+        "sha256": "12d0c2a4068bec473b09029c9540dc50f2af51c0231b9b647059b24158ca4dab"
+      },
+      "consumes": [
+        "src/client/snd_mix.c"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/W3",
+        "/fp:precise",
+        "/TC",
+        "/std:c11",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D__USEA3D",
+        "/D__A3D_GEOM",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/D_MBCS",
+        "/MP1"
+      ],
+      "inputs": 20,
+      "mapping": {
+        "src/cgame/tr_types.h": "src/cgame/tr_types.h",
+        "src/client/snd_al_lab.h": "src/client/snd_al_lab.h",
+        "src/client/snd_cod1_alias.h": "src/client/snd_cod1_alias.h",
+        "src/client/snd_cod1_loaded_loop.inc": "src/client/snd_cod1_loaded_loop.inc",
+        "src/client/snd_cod1_loaded_owner.h": "src/client/snd_cod1_loaded_owner.h",
+        "src/client/snd_local.h": "src/client/snd_local.h",
+        "src/client/snd_mix.c": "src/client/snd_mix.c",
+        "src/client/snd_public.h": "src/client/snd_public.h",
+        "src/game/bg_cod1_loop_parameters.h": "src/game/bg_cod1_loop_parameters.h",
+        "src/game/bg_cod1_script_quake.h": "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+        "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+        "src/game/bg_cod1_sound_channel.h": "src/game/bg_cod1_sound_channel.h",
+        "src/game/cod1_navigation_resource.h": "src/game/cod1_navigation_resource.h",
+        "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+        "src/game/surfaceflags.h": "src/game/surfaceflags.h",
+        "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+        "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h",
+        "src/qcommon/qfiles.h": "src/qcommon/qfiles.h",
+        "src/renderer/cod1_turret_actor_state.h": "src/renderer/cod1_turret_actor_state.h"
+      }
+    }
+  }
+}

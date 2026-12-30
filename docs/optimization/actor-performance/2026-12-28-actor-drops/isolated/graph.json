@@ -1,0 +1,216 @@
+{
+  "scope": "Production C1PSRunQuery and C1NQQuery against deterministic lattice with the published PF17 node and link counts. Real queries, synthetic graph. No game or FPS measurement. Interest paths, ordinary paths and negative controls are distinct cases.",
+  "revisions": {
+    "baseline": {
+      "bg_cod1_path_search.h": "9e98e35c666b090be95e771ad9a9ef1f635f2f147c15ea7b87f10526190a10f5",
+      "bg_cod1_node_candidates.h": "ca285e86aa2f6a271527f8aca66f55c4cf291a4e29d46a2e7a7e5c1422dc83fa"
+    },
+    "candidate_sha256": "1e8c43ef63252c299978938723948ad0af8e4ca0c332e568894248efa8153045",
+    "case_sha256": "17ef5396214ceb96b7b58fc154d5516d330878b6ee30d63b8f77e26b9f6086cb",
+    "a_binary": "3ad2fdc1e8ba2fb27e98a39b8358eef339e5bbe02bc8a73dd45687564fc62fea",
+    "b_binary": "a1149a79c52eeb406a9ab2d6ff8b2108704b60597097d4b67af5f9e3248bf25e",
+    "data_sha256": "bc28dcbe5c4fa0e5a993bb76d7fae02a66c49bc66a77e2874c261c19df73542c"
+  },
+  "settings": {
+    "optimization": "MSVC x86 /O2 /fp:precise /MT",
+    "pairs": 32,
+    "warmup_pairs": 2,
+    "order": "AB / BA alternating",
+    "one_core_affinity": true,
+    "seed": 2003,
+    "nodes": 1057,
+    "links": 5655,
+    "warmups_per_scenario": 5,
+    "clock": "QueryPerformanceCounter and QueryThreadCycleTime",
+    "percentages": "median of 32 pairwise reductions relative to A",
+    "criterion": "mechanism only"
+  },
+  "cases": [
+    {
+      "name": "tree",
+      "operations": 320,
+      "tree_used": 659,
+      "totals": {
+        "candidates": 2759,
+        "relaxed": 0,
+        "reopened": 0,
+        "checksum": 10736526565797797490
+      },
+      "microseconds": {
+        "a_median": 27.4095,
+        "b_median": 10.9853,
+        "delta_median": 16.7428,
+        "percent": 59.786,
+        "mad_pct": 4.072,
+        "ab_percent": 59.1581,
+        "ba_percent": 60.374,
+        "faster": 32
+      },
+      "cycles": {
+        "a_median": 59222.8812,
+        "b_median": 23731.3766,
+        "delta_median": 34896.2594,
+        "percent": 59.6747,
+        "mad_pct": 3.0912,
+        "ab_percent": 59.2932,
+        "ba_percent": 60.4452,
+        "faster": 32
+      }
+    },
+    {
+      "name": "valid_search",
+      "operations": 120,
+      "tree_used": 659,
+      "totals": {
+        "expanded": 0,
+        "relaxed": 0,
+        "reopened": 0,
+        "checksum": 6663315371336036880
+      },
+      "microseconds": {
+        "a_median": 58.5617,
+        "b_median": 11.9462,
+        "delta_median": 46.2537,
+        "percent": 79.346,
+        "mad_pct": 2.3993,
+        "ab_percent": 79.6355,
+        "ba_percent": 79.1951,
+        "faster": 32
+      },
+      "cycles": {
+        "a_median": 126337.5708,
+        "b_median": 26198.3083,
+        "delta_median": 99845.4083,
+        "percent": 79.2124,
+        "mad_pct": 1.895,
+        "ab_percent": 79.3108,
+        "ba_percent": 79.008,
+        "faster": 32
+      }
+    },
+    {
+      "name": "interest",
+      "operations": 110,
+      "tree_used": 659,
+      "totals": {
+        "expanded": 34682,
+        "relaxed": 51911,
+        "reopened": 0,
+        "checksum": 15574236497964242634
+      },
+      "microseconds": {
+        "a_median": 143.895,
+        "b_median": 86.7832,
+        "delta_median": 58.0386,
+        "percent": 39.6268,
+        "mad_pct": 8.6728,
+        "ab_percent": 35.0554,
+        "ba_percent": 43.5884,
+        "faster": 32
+      },
+      "cycles": {
+        "a_median": 296253.4727,
+        "b_median": 184135.5591,
+        "delta_median": 110390.2545,
+        "percent": 37.0234,
+        "mad_pct": 4.6022,
+        "ab_percent": 35.2209,
+        "ba_percent": 37.9788,
+        "faster": 32
+      }
+    },
+    {
+      "name": "ordinary",
+      "operations": 60,
+      "tree_used": 659,
+      "totals": {
+        "expanded": 14200,
+        "relaxed": 24741,
+        "reopened": 2092,
+        "checksum": 17744442986885580141
+      },
+      "microseconds": {
+        "a_median": 108.9492,
+        "b_median": 64.1142,
+        "delta_median": 46.1833,
+        "percent": 42.8722,
+        "mad_pct": 4.4924,
+        "ab_percent": 43.9583,
+        "ba_percent": 41.1501,
+        "faster": 32
+      },
+      "cycles": {
+        "a_median": 236320.3083,
+        "b_median": 139734.7,
+        "delta_median": 100298.5667,
+        "percent": 41.4127,
+        "mad_pct": 3.9961,
+        "ab_percent": 41.4238,
+        "ba_percent": 41.4127,
+        "faster": 32
+      }
+    },
+    {
+      "name": "invalid_tree",
+      "operations": 140,
+      "tree_used": 659,
+      "totals": {
+        "candidates": 0,
+        "relaxed": 0,
+        "reopened": 0,
+        "checksum": 0
+      },
+      "microseconds": {
+        "a_median": 20.6861,
+        "b_median": 4.3318,
+        "delta_median": 16.3071,
+        "percent": 79.4125,
+        "mad_pct": 3.3898,
+        "ab_percent": 79.6514,
+        "ba_percent": 79.0762,
+        "faster": 32
+      },
+      "cycles": {
+        "a_median": 44627.35,
+        "b_median": 9531.0571,
+        "delta_median": 35100.2143,
+        "percent": 78.9121,
+        "mad_pct": 2.5441,
+        "ab_percent": 78.806,
+        "ba_percent": 78.9575,
+        "faster": 32
+      }
+    },
+    {
+      "name": "invalid_search",
+      "operations": 90,
+      "tree_used": 659,
+      "totals": {
+        "expanded": 0,
+        "relaxed": 0,
+        "reopened": 0,
+        "checksum": 0
+      },
+      "microseconds": {
+        "a_median": 61.095,
+        "b_median": 10.7222,
+        "delta_median": 49.2439,
+        "percent": 81.5727,
+        "mad_pct": 3.426,
+        "ab_percent": 83.1461,
+        "ba_percent": 81.1399,
+        "faster": 31
+      },
+      "cycles": {
+        "a_median": 127849.5333,
+        "b_median": 23522.5389,
+        "delta_median": 100618.9444,
+        "percent": 80.8026,
+        "mad_pct": 3.1914,
+        "ab_percent": 81.4582,
+        "ba_percent": 80.6632,
+        "faster": 32
+      }
+    }
+  ]
+}

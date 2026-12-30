@@ -48,51 +48,27 @@ If the ammo has gone low enough to generate the warning, play a sound
 ==============
 */
 void CG_CheckAmmo( void ) {
-	int i;
-	int total;
-	int weapons[MAX_WEAPONS / ( sizeof( int ) * 8 )];
+	const playerState_t *ps = &cg.snap->ps;
+	qboolean counted[MAX_WEAPONS] = { qfalse };
+	int i, total = 0;
 
-	// see about how many seconds of ammo we have remaining
-	memcpy( weapons, cg.snap->ps.weapons, sizeof( weapons ) );
-
-	if ( !weapons[0] && !weapons[1] ) { // (SA) we start out with no weapons, so don't make a click on startup
+	if ( !ps->weapons[0] && !ps->weapons[1] ) { // no click on startup
 		return;
 	}
 
-	total = 0;
-
-	// first weap now WP_LUGER
-	for ( i = WP_FIRST ; i < WP_NUM_WEAPONS ; i++ )
-	{
-		if ( !( weapons[0] & ( 1 << i ) ) ) {
+	for ( i = WP_FIRST ; i < WP_NUM_WEAPONS ; i++ ) {
+		int reserve;
+		if ( !COM_BitCheck( ps->weapons, i ) ) {
 			continue;
 		}
-		switch ( i )
-		{
-		case WP_PANZERFAUST:
-		case WP_GRENADE_LAUNCHER:
-		case WP_GRENADE_PINEAPPLE:
-		case WP_LUGER:
-		case WP_COLT:
-		case WP_AKIMBO:
-		case WP_SILENCER:
-		case WP_FG42:
-		case WP_FG42SCOPE:
-		case WP_MP40:
-		case WP_THOMPSON:
-		case WP_STEN:
-		case WP_VENOM:
-		case WP_TESLA:
-		case WP_MAUSER:
-		case WP_GARAND:
-		default:
-			total += cg.snap->ps.ammo[BG_FindAmmoForWeapon( i )] * 1000;
-//				break;
-//			default:
-//				total += cg.snap->ps.ammo[BG_FindAmmoForWeapon(i)] * 200;
-//				break;
+		/* Match the reserve used by GAME and the CoD HUD. A variant
+		 * sharing that reserve does not add another supply of rounds. */
+		reserve = BG_PlayerAmmoIndex( ps, i );
+		if ( counted[reserve] && !ps->aiChar && CW_WeaponDef( i ) ) {
+			continue;
 		}
-
+		counted[reserve] = qtrue;
+		total += ps->ammo[reserve] * 1000;
 		if ( total >= 5000 ) {
 			cg.lowAmmoWarning = 0;
 			return;
@@ -246,6 +222,17 @@ void CG_Respawn( void ) {
     /* A new player lifetime may reset the producer counter without rewinding
      * render time. Do not carry casing identities across that boundary. */
     CG_Cod1BrassClear();
+    if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER ) {
+        /* The first snapshot of a new lifetime is the baseline. Its
+         * existing ring must not sound like corrected prediction. */
+        const playerState_t *ps = cg.snap ? &cg.snap->ps : NULL;
+        int i;
+        memset( cg.predictableEvents, 0, sizeof( cg.predictableEvents ) );
+        cg.eventSequence = ps && ps->eventSequence > 0 ? ps->eventSequence : 0;
+        for ( i = cg.eventSequence - MAX_EVENTS; i < cg.eventSequence; ++i )
+            if ( i >= 0 ) cg.predictableEvents[i & (MAX_PREDICTED_EVENTS - 1)] =
+                ps->events[i & (MAX_EVENTS - 1)];
+    }
 	CG_Cod1DamageReset();
 	CG_Cod1HudModeReset();
 	// no error decay on player movement
@@ -313,6 +300,8 @@ void CG_CheckPlayerstateEvents_wolf( playerState_t *ps, playerState_t *ops ) {
 		if ( ps->events[i & ( MAX_EVENTS - 1 )] != ops->events[i & ( MAX_EVENTS - 1 )]
 			 || i >= ops->eventSequence ) {
 			event = ps->events[ i & ( MAX_EVENTS - 1 ) ];
+            if ( event == EV_NONE && cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+                 !ps->aiChar && ps->clientNum == cg.clientNum ) continue;
 
 			cent->currentState.event = event;
 			cent->currentState.eventParm = ps->eventParms[ i & ( MAX_EVENTS - 1 ) ];
@@ -327,6 +316,8 @@ void CG_CheckPlayerstateEvents( playerState_t *ps, playerState_t *ops ) {
 	int i;
 	int event;
 	centity_t   *cent;
+    const int native = cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+                       !ps->aiChar && ps->clientNum == cg.clientNum;
 
 	if ( ps->externalEvent && ps->externalEvent != ops->externalEvent ) {
 		cent = &cg_entities[ ps->clientNum ];
@@ -338,6 +329,15 @@ void CG_CheckPlayerstateEvents( playerState_t *ps, playerState_t *ops ) {
 	cent = &cg.predictedPlayerEntity; // cg_entities[ ps->clientNum ];
 	// go through the predictable events buffer
 	for ( i = ps->eventSequence - MAX_EVENTS ; i < ps->eventSequence ; i++ ) {
+        /* GAME may retire the payload of an old slot without restarting
+         * the producer. Absence is neither a new event nor a correction. */
+        if ( native ) {
+            if ( i < 0 ) continue;
+            if ( ps->events[i & (MAX_EVENTS - 1)] == EV_NONE ) {
+                cg.predictableEvents[i & (MAX_PREDICTED_EVENTS - 1)] = EV_NONE;
+                continue;
+            }
+        }
 		// if we have a new predictable event
 		if ( i >= ops->eventSequence
 			 // or the server told us to play another event instead of a predicted event we already issued
@@ -353,9 +353,12 @@ void CG_CheckPlayerstateEvents( playerState_t *ps, playerState_t *ops ) {
 
 			cg.predictableEvents[ i & ( MAX_PREDICTED_EVENTS - 1 ) ] = event;
 
-			cg.eventSequence++;
+            if ( !native ) cg.eventSequence++;
 		}
 	}
+    /* Corrections don't consume a new sequence number. Skipping an
+     * expired slot should not shift the numbers of subsequent shots. */
+    if ( native ) cg.eventSequence = ps->eventSequence;
 }
 
 /*
@@ -382,6 +385,11 @@ void CG_CheckChangedPredictableEvents( playerState_t *ps ) {
 				{
 					int oldEvent = cg.predictableEvents[ i & ( MAX_PREDICTED_EVENTS - 1 ) ];
 					event = ps->events[ i & ( MAX_EVENTS - 1 ) ];
+                    if ( event == EV_NONE && cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER &&
+                         !ps->aiChar && ps->clientNum == cg.clientNum ) {
+                        if ( i >= 0 ) cg.predictableEvents[i & (MAX_PREDICTED_EVENTS - 1)] = EV_NONE;
+                        continue;
+                    }
 					cent->currentState.event = event;
 					cent->currentState.eventParm = ps->eventParms[ i & ( MAX_EVENTS - 1 ) ];
                     CG_Cod1BrassCorrectionEvent(cent,oldEvent,event,i);

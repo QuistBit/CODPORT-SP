@@ -1,0 +1,19 @@
+mode=0 late=0 stop=0 live=4 order=312 again=17 pending=0 archives=0
+mode=0 late=1 stop=0 live=4 order=321 again=17 pending=0 archives=0
+mode=0 late=1 stop=1 live=4 order=21 again=-1 pending=0 archives=0
+notice vm=0 case=4 t=17100 event=damage awakened=6
+group mode=0 order=246135 partial=6 archives=0
+mixed mode=0 first=12 final=123
+mode=1 late=0 stop=0 live=4 order=312 again=17 pending=0 archives=0
+mode=1 late=1 stop=0 live=4 order=321 again=17 pending=0 archives=0
+mode=1 late=1 stop=1 live=4 order=21 again=-1 pending=0 archives=0
+notice vm=1 case=4 t=17100 event=damage awakened=6
+group mode=1 order=246135 partial=6 archives=0
+mixed mode=1 first=12 final=123
+mode=2 late=0 stop=0 live=4 order=312 again=17 pending=0 archives=0
+mode=2 late=1 stop=0 live=4 order=321 again=17 pending=0 archives=0
+mode=2 late=1 stop=1 live=4 order=21 again=-1 pending=0 archives=0
+notice vm=2 case=4 t=17100 event=damage awakened=6
+group mode=2 order=246135 partial=6 archives=1
+mixed mode=2 first=12 final=123
+PASS compare

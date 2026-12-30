@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "experiment": "E0045",
+  "status": "SOURCE_OUTLINE_PENDING_FINAL_ROOT_ACCEPTANCE",
+  "source_parent": "36b87b1aae11124c17909a903f05f91da68b670b",
+  "production_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "preconditions": "Root independent final readback must PASS current inputs. Every accepted component report must PASS; all ENGINE reports must EXECUTED/e0/notimeout/reaped/post-inputs/original16 unchanged and receive separate source qualification. Do not promote pending counts from this outline.",
+  "expected_inputs": {
+    "build": "build/native-game-runtime/iteration-0043/build-manifest.json",
+    "parser": ["declaration-trees-plain/report.json", "declaration-trees-asan/report.json"],
+    "engine": ["engine-baseline/report.json", "engine-namespace/report.json", "engine-provider/report.json", "engine-invalid/report.json", "engine-missing/report.json"],
+    "regressions": ["namespace-regression-plain/report.json", "namespace-regression-asan/report.json", "catalog-regression-plain/report.json", "catalog-regression-asan/report.json", "owner-plain/report.json", "owner-asan/report.json"],
+    "protocol": "S43/parser-protocol/protocol.json"
+  },
+  "expected_finite_totals_if_passed": {"parser_groups":64,"existing_header_main_runs":8,"namespace_groups":104,"query_groups":96,"owner_cases":58,"ENGINE_processes":5,"protocol_output_rejections":20,"protocol_generated_exact_restores":6,"protocol_parser_CLI_exit2":2,"protocol_semantic_comparisons":2},
+  "known_ENGINE_observations": {
+    "all_five": {"status":"EXECUTED","exit_code":0,"timed_out":false,"reaped":true,"post_input_verification":true,"original_PK3_before_equals_after":true},
+    "baseline": {"namespace_markers":0,"resource_markers":0,"provider_marker":false,"source_qualified_boundary":"GetMoveDelta preflight line752, root observed"},
+    "namespace": {"namespace_markers":1,"resource_tree":"generic_human","resource_bytes":82787,"resource_fnv":"89d4545e","epoch":1,"receipt":1,"early":1,"provider_marker":false,"source_qualified_boundary":"GetMoveDelta preflight line752, root observed"},
+    "provider": {"namespace_markers":1,"resource_tree":"generic_human","resource_bytes":82787,"resource_fnv":"89d4545e","epoch":1,"receipt":1,"early":1,"provider_marker":true,"actual_next_boundary":"isAI preflight line96; actual runtime module unspecified"},
+    "invalid": {"success_markers":0,"refusal_reason":"PENDING_SOURCE_QUALIFICATION"},
+    "missing": {"success_markers":0,"ATR_absent_from_all16_archives":true,"refusal_reason":"PENDING_SOURCE_QUALIFICATION"}
+  },
+  "summary_outputs": ["component-summary.json", "build-summary.json", "engine-summary.json", "parser-protocol-summary.json", "regression-summary.json", "environment.json", "attempt-notes.json", "decision.json", "S43/final-doc-results.json"],
+  "derive_from_actual_reports": "Actual parser outputs, header completion counts, safe namespace/resource/provider markers, native CPU/user/kernel/wall/peak-memory, source/build hashes, all source/compile/header contexts. Six old regressions must bind this exact current source or fresh GAME object set; old executables alone do not qualify it.",
+  "attempt_note": "Existing config fixture had27 expected names for28 parent keys, omitting the already-existing float32 key. Only that name and new declaration key were appended; full before/inverse proof retained. No rejected production optimization or fake Game state was introduced.",
+  "publication_policy": {"engine_directory_prefix":"engine-","safe_text_allowlist":["report.json","profile/main/ngr_declaration_probe.cfg"],"raw_ENGINE_logs_embed_allowed":false,"raw_ENGINE_logs_compress_allowed":false,"runtime_binaries_embed_allowed":false,"all_other_ENGINE_files":"opaque bytes/sha256 descriptors only, including stdout/stderr/rtcwconsole and wolfconfig regardless of snippet review","original_asset_payloads":false},
+  "acceptance_scope": "Genuine early GAME declaration metadata intake and separately observed existing bank/provider selection only. Real ENGINE tree set tested is generic_human; 1..8 syntax verified in isolated parser. No delta query execution, Actor/world/cohort/client/bootstrap/campaign/full tick/speed or full GAME ASan claim.",
+  "remaining": "Source-localize actual AI96 native preflight boundary and continue genuine Actor construct/start and required catalog/domain closure. Eight dynamic GetMoveDelta argument domains remain separate; no GSC rewrite, fake zero delta or broad capability grant.",
+  "archive": "A new E0045 test ZIP is planned after source publication; packaged fresh ENGINE has no runtime acceptance from the older-ENGINE observations. E0043 archive remains previous source only.",
+  "doc_updater_fields": ["decision", "test_text", "build_text", "owner_text", "performance_text", "archive_text", "next_step"]
+}

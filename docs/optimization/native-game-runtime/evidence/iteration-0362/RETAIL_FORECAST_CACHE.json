@@ -1,0 +1,107 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "cases": {
+    "cache_axis_0": {
+      "return_tick": 2001,
+      "sample_tick": 2002,
+      "xyz": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "ray_count": 0
+    },
+    "cache_axis_1": {
+      "return_tick": 2001,
+      "sample_tick": 2002,
+      "xyz": [
+        0.0,
+        2.0,
+        0.0
+      ],
+      "ray_count": 0
+    },
+    "cache_axis_2": {
+      "return_tick": 2001,
+      "sample_tick": 2002,
+      "xyz": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "ray_count": 0
+    },
+    "duration_100": {
+      "return_tick": 650,
+      "sample_tick": 650,
+      "xyz": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "ray_count": 0
+    },
+    "duration_101": {
+      "return_tick": 750,
+      "sample_tick": 651,
+      "xyz": [
+        20.0,
+        20.0,
+        30.0
+      ],
+      "ray_count": 2
+    },
+    "duration_250": {
+      "return_tick": 850,
+      "sample_tick": 800,
+      "xyz": [
+        30.0,
+        20.0,
+        30.0
+      ],
+      "ray_count": 4
+    },
+    "bounce_flag_return_tick_without_impact": {
+      "return_tick": 800,
+      "sample_tick": 800,
+      "xyz": [
+        30.0,
+        20.0,
+        30.0
+      ],
+      "ray_count": 4
+    },
+    "start_solid_uses_current_origin_and_tick": {
+      "return_tick": 0,
+      "sample_tick": 550,
+      "xyz": [
+        90.0,
+        60.0,
+        30.0
+      ],
+      "ray_count": 1
+    },
+    "non_bouncing_impact_writes_both_ticks": {
+      "return_tick": 650,
+      "sample_tick": 650,
+      "xyz": [
+        15.0,
+        20.0,
+        30.0
+      ],
+      "ray_count": 1
+    },
+    "no_impact_surface_uses_current_origin_and_tick": {
+      "return_tick": 0,
+      "sample_tick": 550,
+      "xyz": [
+        90.0,
+        60.0,
+        30.0
+      ],
+      "ray_count": 1
+    }
+  },
+  "rays_total": 13,
+  "plain_and_asan": "identical"
+}

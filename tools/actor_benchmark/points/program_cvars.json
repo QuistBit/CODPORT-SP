@@ -1,0 +1,126 @@
+[
+  {
+    "path": "qcommon/cvar.c",
+    "name": "Cvar_Cod1ProgramControls",
+    "group": "ENGINE",
+    "actor": "-1",
+    "hot": true,
+    "implementation": "Cvar_Cod1ProgramControlRead",
+    "metrics": [
+      {
+        "anchor": "        value.bytes = sizeof(value);",
+        "before": "        C1PERF_WORK(\"cv_live_reply\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/cvar.c",
+    "name": "Cvar_ProgramTextMatches",
+    "group": "ENGINE",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    cv = Cvar_QueryRecord(name, 1);",
+        "after": "\n    if(name[0]=='d'&&!strcmp(name,\"developer_script\")){C1PERF_WORK(\"cv_dev_program\",cv==NULL);}\n    else if(!strcmp(name,\"savegame_loading\")){C1PERF_WORK(\"cv_save_program\",cv==NULL);}\n    else if(!strcmp(name,\"mapname\")){C1PERF_WORK(\"cv_map_program\",cv==NULL);}\n    else if(!strcmp(name,\"g_cod1GscFloat32RandomFloat\")){C1PERF_WORK(\"cv_float_program\",cv==NULL);}\n    else if(!strcmp(name,\"g_cod1GscDeclarationTrees\")){C1PERF_WORK(\"cv_trees_program\",cv==NULL);}\n"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/cvar.c",
+    "name": "Cvar_VariableIntegerValue",
+    "group": "ENGINE",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": " cvar_t *var = Cvar_FindReadVar( var_name );",
+        "after": "\n if(var_name&&var_name[0]=='d'&&!strcmp(var_name,\"developer_script\")){C1PERF_WORK(\"cv_dev_integer\",var==NULL);}\n else if(var_name&&var_name[0]=='s'&&!strcmp(var_name,\"savegame_loading\")){C1PERF_WORK(\"cv_save_integer\",var==NULL);}"
+      }
+    ]
+  },
+  {
+    "path": "qcommon/cvar.c",
+    "name": "Cvar_FindRecord",
+    "group": "ENGINE",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "hash = generateHashValue( var_name );",
+        "after": "\n\tif(var_name&&var_name[0]=='d'&&!strcmp(var_name,\"developer_script\")){C1PERF_WORK(\"cv_dev_hash\",hashTable[hash]!=NULL);}"
+      },
+      {
+        "anchor": "hash = key->hash;",
+        "after": "\n\tif(var_name&&var_name[0]=='d'&&!strcmp(var_name,\"developer_script\")){C1PERF_WORK(\"cv_dev_hash_reuse\",hashTable[hash]!=NULL);}"
+      }
+    ]
+  },
+  {
+    "path": "game/g_syscalls.c",
+    "name": "G_Cod1ProgramInputObserve",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "        return G_Cod1ProgramInputUse(out);",
+        "before": "        C1PERF_WORK(\"program_input_bound\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/g_syscalls.c",
+    "name": "G_Cod1ProgramInputUse",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    ++cod1ProgramInput.uses;",
+        "after": "\n        C1PERF_WORK(\"program_input_reuse\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/g_syscalls.c",
+    "name": "G_Cod1ProgramInput",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    if(!cod1ProgramInput.open || cod1ProgramInput.nested || !out)return -1;",
+        "before": "    if(!cod1ProgramInput.open || cod1ProgramInput.nested)C1PERF_WORK(\"program_input_inactive\",1);\n"
+      },
+      {
+        "anchor": "        verify=1;",
+        "after": "\n        C1PERF_WORK(\"program_input_verify\",1);"
+      },
+      {
+        "anchor": "    if(result<0){G_Cod1ResetProgramInput();return -1;}",
+        "before": "    C1PERF_WORK(\"program_input_lookup\",1);\n    if(result==C1PI_SINGLE)C1PERF_WORK(\"program_input_fallback\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/g_syscalls.c",
+    "name": "G_Cod1ProgramInputFence",
+    "group": "GAME",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    cod1ProgramInput.ready=0;",
+        "before": "    if(order)C1PERF_WORK(\"program_input_account\",uses);\n    if(!uses)C1PERF_WORK(\"program_consumers_1\",1);\n    else if(uses==1)C1PERF_WORK(\"program_consumers_2\",2);\n    else if(uses==2)C1PERF_WORK(\"program_consumers_3\",3);\n    else if(uses<7)C1PERF_WORK(\"program_consumers_4_7\",uses+1u);\n    else if(uses<15)C1PERF_WORK(\"program_consumers_8_15\",uses+1u);\n    else if(uses<31)C1PERF_WORK(\"program_consumers_16_31\",uses+1u);\n    else if(uses<63)C1PERF_WORK(\"program_consumers_32_63\",uses+1u);\n    else C1PERF_WORK(\"program_consumers_64_plus\",uses+1u);\n"
+      }
+    ]
+  }
+]

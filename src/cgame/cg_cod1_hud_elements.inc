@@ -31,7 +31,7 @@ static int CHC_Current(uint64_t incarnation,uint64_t epoch,int time){
 void CG_Cod1HudElementsCommand(void){
     char copied[COD1_SCRIPT_HUD_MAX_ARGC][257];const char *arguments[COD1_SCRIPT_HUD_MAX_ARGC];cod1ScriptHud_t state;
     uint64_t incarnation=cgCod1HudElements.incarnation,epoch=cgCod1HudElements.epoch;int time=cg.time,i,count; qhandle_t face,needle;
-    if(!epoch||time<0)return;count=trap_Argc();if(!CHC_Current(incarnation,epoch,time)||(count!=COD1_SCRIPT_HUD_ARGC&&count!=COD1_SCRIPT_HUD_INTRO_ARGC))return;
+    if(!epoch||time<0)return;count=trap_Argc();if(!CHC_Current(incarnation,epoch,time)||(count!=COD1_SCRIPT_HUD_ARGC&&count!=COD1_SCRIPT_HUD_INTRO_ARGC&&count!=COD1_SCRIPT_HUD_TIMED_ARGC))return;
     for(i=0;i<count;i++){memset(copied[i],0,sizeof(copied[i]));trap_Argv(i,copied[i],sizeof(copied[i]));if(!CHC_Current(incarnation,epoch,time))return;arguments[i]=copied[i];}
     if(!CH_Decode(count,arguments,&state)||state.epoch!=epoch||state.sequence<=cgCod1HudElements.sequence)return;
     /* Reliable commands are dispatched during snapshot transition. cg.time may
@@ -91,13 +91,30 @@ static void CHC_Needle(float x,float y,float width,float height,float degrees,qh
     trap_R_ClearScene();if(!CHC_Current(incarnation,epoch,time))return;
     trap_R_AddPolyToScene(shader,4,vertices);if(!CHC_Current(incarnation,epoch,time))return;trap_R_RenderScene(&view);
 }
+/* CGAME 17D40/17DB0. Movement uses the target stored in the
+ * element. A later x/y write changes that target, not the start. */
+static void CHC_Position(cod1ScriptHud_t *s,int time){
+    int elapsed=time-s->move_start;
+    if(s->move_ms>0&&elapsed<s->move_ms){
+        int32_t x=CH_I32((uint32_t)((int)s->x-s->from_x)*(uint32_t)elapsed);
+        int32_t y=CH_I32((uint32_t)((int)s->y-s->from_y)*(uint32_t)elapsed);
+        s->x=(float)(s->from_x+(double)x/s->move_ms);
+        s->y=(float)(s->from_y+(double)y/s->move_ms);
+    }
+}
 static void CHC_DrawIntro(uint64_t incarnation,uint64_t epoch,int time){
-    cod1ScriptHud_t items[COD1_SCRIPT_HUD_CAPACITY],tmp;int n=0,i,j;uint64_t sequence=cgCod1HudElements.sequence;
-    for(i=0;i<COD1_SCRIPT_HUD_CAPACITY;i++)if(cgCod1HudElements.slot[i].alive&&cgCod1HudElements.slot[i].content)items[n++]=cgCod1HudElements.slot[i];
-    for(i=1;i<n;i++){tmp=items[i];j=i;while(j>0&&items[j-1].sort>tmp.sort){items[j]=items[j-1];j--;}items[j]=tmp;}
+    int order[COD1_SCRIPT_HUD_CAPACITY],n=0,i,j;uint64_t sequence=cgCod1HudElements.sequence;
+    const cod1ScriptHud_t *items=cgCod1HudElements.slot;
+    /* Sort indices, then snapshot one element across its draw callbacks. */
+    for(i=0;i<COD1_SCRIPT_HUD_CAPACITY;i++)if(items[i].alive&&
+            (items[i].content||(!items[i].clock&&items[i].label[0]))){
+        for(j=n;j>0&&items[order[j-1]].sort>items[i].sort;j--)order[j]=order[j-1];
+        order[j]=i;n++;
+    }
     for(i=0;i<n;i++){
-        cod1ScriptHud_t *s=&items[i];vec4_t color={1,1,1,1};float x=s->x,y=s->y;
+        cod1ScriptHud_t copy,*s=&copy;vec4_t color={1,1,1,1};float x,y;
         if(!CHC_Current(incarnation,epoch,time)||sequence!=cgCod1HudElements.sequence)return;
+        copy=items[order[i]];CHC_Position(s,time);x=s->x;y=s->y;
         color[3]=CH_Alpha(s,time);if(color[3]<=0)continue;
         if(s->content==1){
             if(!cgCod1HudElements.material[s->index])continue;
@@ -106,7 +123,7 @@ static void CHC_DrawIntro(uint64_t incarnation,uint64_t epoch,int time){
             CG_DrawPic(x,y,(float)s->width,(float)s->height,cgCod1HudElements.material[s->index]);
             if(!strcmp(s->text,"black") && x==0 && y==0 && s->width==640 && s->height==480 && color[3]>=1)
                 CG_Cod1IntroMusicFrame();
-        }else if(s->content==2&&s->text[0]){
+        }else if(s->label[0]||CH_Timer(s)||(s->content==2&&s->text[0])){
             if(!CHF_DrawText(s,incarnation,epoch,time,sequence))return;
         }
         if(!CHC_Current(incarnation,epoch,time)||sequence!=cgCod1HudElements.sequence)return;trap_R_SetColor(NULL);
@@ -120,7 +137,9 @@ void CG_Cod1HudElementsDraw(void){
     for(i=0;i<COD1_SCRIPT_HUD_CAPACITY;i++){
         cod1ScriptHud_t state=cgCod1HudElements.slot[i];float x,y,angle;
         if(!state.alive||!state.clock||!cgCod1HudElements.face||!cgCod1HudElements.needle)continue;
-        if(!CHC_Current(incarnation,epoch,time))return;x=state.x-state.width*(state.align_x*.5f);y=state.y-state.height*(state.align_y*.5f);
+        if(!CHC_Current(incarnation,epoch,time))return;
+        CHC_Position(&state,time);
+        x=state.x-state.width*(state.align_x*.5f);y=state.y-state.height*(state.align_y*.5f);
         trap_R_SetColor(NULL);if(!CHC_Current(incarnation,epoch,time))return;CG_DrawPic(x,y,(float)state.width,(float)state.height,cgCod1HudElements.face);
         if(!CHC_Current(incarnation,epoch,time))return;
         angle=CH_Remaining(&state,time)/(float)state.total_ms*360.0f;

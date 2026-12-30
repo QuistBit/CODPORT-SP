@@ -10,7 +10,7 @@ static int session_node_program_current(GscSession*s){
  return ok==1&&!s->abort_requested&&!s->view.error[0]&&p==s->program&&r==s->runtime&&id==s->view.session_id&&state==s->view.state&&!memcmp(&copy,&s->node_program,sizeof(copy));
 }
 static int session_node_names_valid(const GscNodeScriptNames*n){unsigned i,j;
- if(!n||!n->count||n->count>GSC_NODE_SCRIPT_CAPACITY)return 0;
+ if(!n||n->count>GSC_NODE_SCRIPT_CAPACITY)return 0;
  for(i=0;i<n->count;i++){if(!gsc_node_script_name_valid(n->names[i]))return 0;
   for(j=0;j<i;j++)if(!strcmp(n->names[i],n->names[j]))return 0;}return 1;
 }
@@ -41,7 +41,10 @@ int gsc_session_select_node_program(GscSession*s,const GscSessionNodeProgramPlan
  if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
  copy=*input;
  if(s->busy||s->view.error[0]||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->node_scripts_enabled||s->node_program_enabled||
-    !s->modules_enabled||!s->function_refs_enabled||!s->lifetime_enabled||!copy.epoch||!copy.receipt||!copy.current||!session_node_names_valid(&copy.scripts))
+    !s->modules_enabled||!s->function_refs_enabled||!s->lifetime_enabled||!copy.epoch||!copy.receipt||!copy.current||!session_node_names_valid(&copy.scripts)||
+    (!copy.scripts.count&&(!s->map_actor_program_enabled||!s->actor_program_enabled||
+      copy.epoch!=s->actor_program.epoch||copy.receipt!=s->actor_program.receipt||
+      copy.current!=s->actor_program.current||copy.user!=s->actor_program.user)))
   return session_reject(error,cap,"node program requires idle module/function Session and current unique declarations");
  if(!session_enter(s,error,cap))return 0;
  s->node_program=copy;s->node_program_enabled=1;s->node_script_selection.scripts=copy.scripts;s->node_scripts_enabled=1;

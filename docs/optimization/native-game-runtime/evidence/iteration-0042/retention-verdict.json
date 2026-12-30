@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "final_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0042\\final-readback.json",
+    "bytes": 20540,
+    "sha256": "0fbf03695c3086647e1ff1bafab2ac3bc8a12f66e19cf975aaac2e1797363500"
+  },
+  "decision": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0042\\decision.json",
+    "bytes": 952,
+    "sha256": "eb02c08870905805f40f1571a2e8068c70259c34f5eb558ee82de48445d02730"
+  },
+  "accepted_reports": [
+    {
+      "kind": "query",
+      "directory": "control-plain-v2",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-plain-v2\\report.json",
+        "bytes": 344252,
+        "sha256": "9be92b3281f499c24eabcfd3b67a356f361173d3c5b1a8a4687fb45fd7af57cc"
+      },
+      "count": 48
+    },
+    {
+      "kind": "query",
+      "directory": "candidate-plain-v2",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\candidate-plain-v2\\report.json",
+        "bytes": 298503,
+        "sha256": "0aa84335db5e229178b9159b4c6c939209f9482754083ffafd4d6188f9fc0d9d"
+      },
+      "count": 48
+    },
+    {
+      "kind": "query",
+      "directory": "candidate-asan-v2",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\candidate-asan-v2\\report.json",
+        "bytes": 298967,
+        "sha256": "cca0d07102329339af5b2a4f0325091735efd8acf8b9c76e4b8e341a580299d3"
+      },
+      "count": 48
+    },
+    {
+      "kind": "query",
+      "directory": "control-asan-v2",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-asan-v2\\report.json",
+        "bytes": 344717,
+        "sha256": "f512ee93174409d958530eb92a8dd2e7acce59b8488f367889cc78137f88ecec"
+      },
+      "count": 48
+    },
+    {
+      "kind": "namespace",
+      "directory": "namespace-regression-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\namespace-regression-plain\\report.json",
+        "bytes": 306556,
+        "sha256": "f420ab63f9ac489aac5bf26514a89407a229578f2367142646f73b40719439db"
+      },
+      "count": 52
+    },
+    {
+      "kind": "owner",
+      "directory": "owner-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\owner-plain\\report.json",
+        "bytes": 113796,
+        "sha256": "86dfaf48ffd2bcf525a6d99883422dacd0969c75860b06428d79b0a558485741"
+      },
+      "count": 29
+    },
+    {
+      "kind": "namespace",
+      "directory": "namespace-regression-asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\namespace-regression-asan\\report.json",
+        "bytes": 307009,
+        "sha256": "4c47a3a00d705c8bfd633cf736d8af8f4b1e5aedaa0d5654923b3f44efb9f6c7"
+      },
+      "count": 52
+    },
+    {
+      "kind": "owner",
+      "directory": "owner-asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\owner-asan\\report.json",
+        "bytes": 114143,
+        "sha256": "09e28b779ecb58a3a8d7d3f1bfb4c4d4c5664f4ee5fc859bd1eacbbf8e15711b"
+      },
+      "count": 29
+    }
+  ],
+  "protocol": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0042\\protocol\\protocol.json",
+    "bytes": 36569,
+    "sha256": "2047bbbede319c484e1b45ff69a1dd66baf6d930911d3312a871a1b42f882100"
+  },
+  "protocol_totals": {
+    "positive_groups": 192,
+    "output_mutation_rejections": 40,
+    "generated_input_rejections": 12,
+    "invalid_CLI_exit2": 4,
+    "semantic_comparisons": 6
+  },
+  "query_groups": 192,
+  "namespace_groups": 104,
+  "owner_cases": 58,
+  "v1_failed_attempt": {
+    "report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-plain\\report.json",
+      "bytes": 292289,
+      "sha256": "8237ff7d8d6bd8d2b11931326927a760eff7d863dfd191891793b2b69ee7b688"
+    },
+    "accepted": false,
+    "note": "Native 48 emitted; v1 task-origin oracle failed. Frozen v1 sources/logs retained without current-source verification."
+  },
+  "raw_index": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0042\\packed\\raw-index.json",
+    "bytes": 423035,
+    "sha256": "f6c4b6d8a0ecb1a7ff10a51c80782b6ae89a114c7a597a8cdb2d6888fcb7e890"
+  },
+  "counts": {
+    "raw_file_count": 662,
+    "raw_bytes": 11479929,
+    "opaque_file_count": 4089
+  },
+  "containers": 4,
+  "native_jobs": 0,
+  "source_header_reverifications": 0,
+  "commercial_payloads_retained": false,
+  "copied_source_tree_payloads_retained": false,
+  "final_experiment_decision": false
+}

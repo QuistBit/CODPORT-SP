@@ -1,0 +1,1684 @@
+{
+  "iteration": 81,
+  "experiment": "E0083",
+  "source_parent": "863c624e2c5cb2f902313f0fd72cdcb07795dd50",
+  "production_src_tree": "068cb50eaeaf6fc1c1305339f7c61eddc973228c",
+  "modules": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "ce051434b81728335e057718d378e0759125fa2466648682f93eb19309650635"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4035072,
+      "sha256": "bbf614bce4044843eb3e6089ce177651770fccdfbbae5d7dff569a139815b3d9"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "99a34ff86ad5948e77af532c5934f76a1d1f159a3b91c42496b19fbd4d6d2868"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "737a0443923bc8e28ab1f4633fc2d13c6e66facff2b6da32c8a30c7c04111f39"
+    }
+  },
+  "compiler": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+    "bytes": 712592,
+    "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+  },
+  "linker": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+    "bytes": 3109216,
+    "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+  },
+  "component_runs": [
+    {
+      "suite": "v3-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\v3-plain\\report.json",
+        "bytes": 279421,
+        "sha256": "5ae4a946e2b3b1e09968d5c243841ad04fb102893834745aa25fb6bdf821bff1"
+      },
+      "result": {
+        "status": "passed",
+        "cases": 36,
+        "actual_CW_GAME_query": true,
+        "genuine_GAME_authority": false
+      },
+      "native_process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\v3-plain\\gsc-declaration-weapon-model.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-weapon-registry-npj4audt",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 90,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.7070128000341356,
+        "user_cpu_seconds": 2.03125,
+        "kernel_cpu_seconds": 0.5625,
+        "cpu_seconds": 2.59375,
+        "peak_working_set_bytes": 11902976,
+        "peak_pagefile_bytes": 8773632,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\v3-plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\v3-plain\\native.stderr.log"
+      },
+      "resources": [
+        {
+          "schema": 1,
+          "suite": "weapon-registry-cost",
+          "archive": {
+            "archive": "pak0.pk3",
+            "archive_bytes": 164229067,
+            "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+            "archive_mtime_ns": 1795688411633396000
+          },
+          "archive_inventory": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+            "bytes": 7756,
+            "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+          },
+          "resources": [
+            {
+              "member": "weapons/sp/30cal",
+              "private_path": "weapons/sp/30cal",
+              "name": "30cal",
+              "bytes": 4206,
+              "crc32": 2150119188,
+              "sha256": "a3517e61586be284cd82e8439c919c9ecf8ef44858425984b2da41ba3b38e2db"
+            },
+            {
+              "member": "weapons/sp/30cal_prone",
+              "private_path": "weapons/sp/30cal_prone",
+              "name": "30cal_prone",
+              "bytes": 719,
+              "crc32": 1484996128,
+              "sha256": "929214be13d3504c51fea1fcb67385d4beaacdfb99df3b92b2c834817a22154e"
+            },
+            {
+              "member": "weapons/sp/30cal_stand",
+              "private_path": "weapons/sp/30cal_stand",
+              "name": "30cal_stand",
+              "bytes": 719,
+              "crc32": 1546947077,
+              "sha256": "54787fb1aafd99a4f406cd313a8820e310fddd0f1ec34f5f4627059fa504d1a9"
+            },
+            {
+              "member": "weapons/sp/BAR",
+              "private_path": "weapons/sp/bar",
+              "name": "bar",
+              "bytes": 4231,
+              "crc32": 3529378631,
+              "sha256": "d9a00f83ad3b8d740007524432fae816fc7179678e5d270a3a18c92d93469f06"
+            },
+            {
+              "member": "weapons/sp/BAR_slow",
+              "private_path": "weapons/sp/bar_slow",
+              "name": "bar_slow",
+              "bytes": 4203,
+              "crc32": 590999109,
+              "sha256": "e0a17c71c95cb6e0190cf857829a476bc9e0bd50cee7a7e089594657f5346f7c"
+            },
+            {
+              "member": "weapons/sp/bren",
+              "private_path": "weapons/sp/bren",
+              "name": "bren",
+              "bytes": 4150,
+              "crc32": 3743554512,
+              "sha256": "88614770d28196677c0d028ccc1ea23694b07c50ce3a94ffe40d667fcccac394"
+            },
+            {
+              "member": "weapons/sp/colt",
+              "private_path": "weapons/sp/colt",
+              "name": "colt",
+              "bytes": 4148,
+              "crc32": 154496766,
+              "sha256": "8add9b963dc248b1647c6339d305b02fa798d57e760c29993e173d9de30e6cb5"
+            },
+            {
+              "member": "weapons/sp/enfield",
+              "private_path": "weapons/sp/enfield",
+              "name": "enfield",
+              "bytes": 4414,
+              "crc32": 500159304,
+              "sha256": "7db7bd1f4ec46dd52987256828c9cd2f9c20c8a6e9e35d5ce3325a4767d2a97e"
+            },
+            {
+              "member": "weapons/sp/FG42",
+              "private_path": "weapons/sp/fg42",
+              "name": "fg42",
+              "bytes": 4196,
+              "crc32": 2279838198,
+              "sha256": "435992da869b76caae8964e0577f26c53c361623a8e9f033141c9598d005ce1c"
+            },
+            {
+              "member": "weapons/sp/FG42_Auto",
+              "private_path": "weapons/sp/fg42_auto",
+              "name": "fg42_auto",
+              "bytes": 4186,
+              "crc32": 2614956197,
+              "sha256": "ad8faf7a78991a9a82dc7fdfe0f22923ff1c871756b70aa97573cb48774ec184"
+            },
+            {
+              "member": "weapons/sp/Flak88_Turret",
+              "private_path": "weapons/sp/flak88_turret",
+              "name": "flak88_turret",
+              "bytes": 354,
+              "crc32": 2292972142,
+              "sha256": "ab34192e1eec8f5196696a9c29f4a18e0883f03cc3de880f0c1261ec18788557"
+            },
+            {
+              "member": "weapons/sp/FlakVierling_Turret",
+              "private_path": "weapons/sp/flakvierling_turret",
+              "name": "flakvierling_turret",
+              "bytes": 348,
+              "crc32": 1121440324,
+              "sha256": "441389bd616d1d581d00abe48963da219b691e3a1b6a4e53ce6936366ae429a0"
+            },
+            {
+              "member": "weapons/sp/fraggrenade",
+              "private_path": "weapons/sp/fraggrenade",
+              "name": "fraggrenade",
+              "bytes": 2550,
+              "crc32": 4140727657,
+              "sha256": "e6c9f4d39655dfa315c6caca022699816dba2e28efa0e41f4a0cff0f40bc5409"
+            },
+            {
+              "member": "weapons/sp/kar98k",
+              "private_path": "weapons/sp/kar98k",
+              "name": "kar98k",
+              "bytes": 4202,
+              "crc32": 1602855938,
+              "sha256": "7e210cdac7e69dee0ece557e12b9779b8bfffdc3115e55f3a90057d268a7820a"
+            },
+            {
+              "member": "weapons/sp/kar98k_pavlovsniper",
+              "private_path": "weapons/sp/kar98k_pavlovsniper",
+              "name": "kar98k_pavlovsniper",
+              "bytes": 4144,
+              "crc32": 4007209947,
+              "sha256": "50f1f2484f21e55d7a28136d43e9dd6a3377cac9ca478c3bb1d0409cfecedf06"
+            },
+            {
+              "member": "weapons/sp/kar98k_sniper",
+              "private_path": "weapons/sp/kar98k_sniper",
+              "name": "kar98k_sniper",
+              "bytes": 4528,
+              "crc32": 3481811909,
+              "sha256": "8e6d9ba2e77c84fd52c0ce8d08a7dc069b947fef5a021d86d1b4f3ad34aaa25c"
+            },
+            {
+              "member": "weapons/sp/luger",
+              "private_path": "weapons/sp/luger",
+              "name": "luger",
+              "bytes": 4112,
+              "crc32": 2766966852,
+              "sha256": "a21597a3e81f058000b7fefdd0018aa7c15e794755889ebbeb95ef875eda4321"
+            },
+            {
+              "member": "weapons/sp/m1carbine",
+              "private_path": "weapons/sp/m1carbine",
+              "name": "m1carbine",
+              "bytes": 4234,
+              "crc32": 136431863,
+              "sha256": "be783f44565c936a26837fa56e3159f01b976b761e170f1884d245a5c1f521f9"
+            },
+            {
+              "member": "weapons/sp/m1carbine_medic",
+              "private_path": "weapons/sp/m1carbine_medic",
+              "name": "m1carbine_medic",
+              "bytes": 4242,
+              "crc32": 1859449461,
+              "sha256": "5cebfb33580bffd81f368cc1bcd860e30b6a81968e76aba09d815a47fe92110c"
+            },
+            {
+              "member": "weapons/sp/m1garand",
+              "private_path": "weapons/sp/m1garand",
+              "name": "m1garand",
+              "bytes": 4227,
+              "crc32": 2211663122,
+              "sha256": "4e6d1cabe43ff82edf093def579052ca459029ef4a3df903aeaeacd28cf95317"
+            },
+            {
+              "member": "weapons/sp/mg42_bipod_duck",
+              "private_path": "weapons/sp/mg42_bipod_duck",
+              "name": "mg42_bipod_duck",
+              "bytes": 733,
+              "crc32": 1268276430,
+              "sha256": "657bb67545dfdf2f4fbeaa1011c3966a46bf109b0aab0aa9e9a2dbdec0abbd48"
+            },
+            {
+              "member": "weapons/sp/mg42_bipod_prone",
+              "private_path": "weapons/sp/mg42_bipod_prone",
+              "name": "mg42_bipod_prone",
+              "bytes": 735,
+              "crc32": 904306936,
+              "sha256": "92336769e109fd6a5a807d47616b1c77e6bb521376688a4346b7d7861ec0ffa9"
+            },
+            {
+              "member": "weapons/sp/mg42_bipod_stand",
+              "private_path": "weapons/sp/mg42_bipod_stand",
+              "name": "mg42_bipod_stand",
+              "bytes": 734,
+              "crc32": 4184918736,
+              "sha256": "7c97baa28bb2f6fa59aaf7c26e60129ec66a90f3b5239138e12688ca55565dc7"
+            },
+            {
+              "member": "weapons/sp/mg42_bipod_unmanned",
+              "private_path": "weapons/sp/mg42_bipod_unmanned",
+              "name": "mg42_bipod_unmanned",
+              "bytes": 724,
+              "crc32": 3985295775,
+              "sha256": "1802594c187e14892a4e136fef6035a68ea8e83bc4533d4d744c42e9f7df2d10"
+            },
+            {
+              "member": "weapons/sp/mg42_panzerIV_tank",
+              "private_path": "weapons/sp/mg42_panzeriv_tank",
+              "name": "mg42_panzeriv_tank",
+              "bytes": 697,
+              "crc32": 1048660545,
+              "sha256": "663e922bb007d25f23d7e093952c7cc59365126da03d9d554d0b8c99ee91e25f"
+            },
+            {
+              "member": "weapons/sp/mg42_tiger_tank",
+              "private_path": "weapons/sp/mg42_tiger_tank",
+              "name": "mg42_tiger_tank",
+              "bytes": 697,
+              "crc32": 2544045423,
+              "sha256": "408e529818c7e47946eb792fc3f5a98101155a78c23d1f8908aa62fa7930125a"
+            },
+            {
+              "member": "weapons/sp/MK1britishfrag",
+              "private_path": "weapons/sp/mk1britishfrag",
+              "name": "mk1britishfrag",
+              "bytes": 2530,
+              "crc32": 1586925232,
+              "sha256": "8e764cb38a9a0c287e75a0fb40766dc428f2803cb64cd65524071af45980ffca"
+            },
+            {
+              "member": "weapons/sp/mosin_nagant",
+              "private_path": "weapons/sp/mosin_nagant",
+              "name": "mosin_nagant",
+              "bytes": 4313,
+              "crc32": 3100442759,
+              "sha256": "b02c362b2824f4302dfdc3923d8ddeca236a9f7e99f013269b10be4b443e5d86"
+            },
+            {
+              "member": "weapons/sp/mosin_nagant_sniper",
+              "private_path": "weapons/sp/mosin_nagant_sniper",
+              "name": "mosin_nagant_sniper",
+              "bytes": 4545,
+              "crc32": 1742556192,
+              "sha256": "e70a147be9f2b6199ec1c5cad6b2d7527017e323b94ab7e7d137c910d758c2dd"
+            },
+            {
+              "member": "weapons/sp/mp40",
+              "private_path": "weapons/sp/mp40",
+              "name": "mp40",
+              "bytes": 4079,
+              "crc32": 1368298414,
+              "sha256": "f1438883255d3e0564b137c3e3b15f8235d23a310915d41dfdfa38d46c9db792"
+            },
+            {
+              "member": "weapons/sp/mp44",
+              "private_path": "weapons/sp/mp44",
+              "name": "mp44",
+              "bytes": 4166,
+              "crc32": 1834849802,
+              "sha256": "8ef4b19251bdcc018a01cce4c77feac75fa29f3730eb58efd584c9a499993685"
+            },
+            {
+              "member": "weapons/sp/mp44_semi",
+              "private_path": "weapons/sp/mp44_semi",
+              "name": "mp44_semi",
+              "bytes": 4162,
+              "crc32": 2974577097,
+              "sha256": "f0698997be6ed2dbe8ac6f92d93623562ea5bef9bb30efde5b3d8e210bd040b1"
+            },
+            {
+              "member": "weapons/sp/panzerfaust",
+              "private_path": "weapons/sp/panzerfaust",
+              "name": "panzerfaust",
+              "bytes": 4293,
+              "crc32": 645022583,
+              "sha256": "52a68b1b37e230f34e2d6ad005eee011ea86fedfa4272b407ed9861c508afcd8"
+            },
+            {
+              "member": "weapons/sp/PanzerIV_Turret",
+              "private_path": "weapons/sp/panzeriv_turret",
+              "name": "panzeriv_turret",
+              "bytes": 340,
+              "crc32": 1147613817,
+              "sha256": "3e923c27e0edf2ffc6bec1be43f327d201b649b4009ce437cfb84170c138b38e"
+            },
+            {
+              "member": "weapons/sp/ppsh",
+              "private_path": "weapons/sp/ppsh",
+              "name": "ppsh",
+              "bytes": 4185,
+              "crc32": 3948793296,
+              "sha256": "50cafa5eaad0df1544597e18b7e9b90f10a2f693b847f8f26efd4cb393b5a894"
+            },
+            {
+              "member": "weapons/sp/ppsh_semi",
+              "private_path": "weapons/sp/ppsh_semi",
+              "name": "ppsh_semi",
+              "bytes": 4169,
+              "crc32": 4199310086,
+              "sha256": "397cf19a31c53bb64724a6fbd5b7a2645d31c424d3f79bb096237db0498780bb"
+            },
+            {
+              "member": "weapons/sp/PTRS41_Antitank_Rifle",
+              "private_path": "weapons/sp/ptrs41_antitank_rifle",
+              "name": "ptrs41_antitank_rifle",
+              "bytes": 721,
+              "crc32": 2927191503,
+              "sha256": "7e9cc09f24672cb4857332749a686d92e6e7dc1352c532c9952ad41c419a25d3"
+            },
+            {
+              "member": "weapons/sp/RGD-33russianfrag",
+              "private_path": "weapons/sp/rgd-33russianfrag",
+              "name": "rgd-33russianfrag",
+              "bytes": 2539,
+              "crc32": 3243683757,
+              "sha256": "c59347524a66df2eecf8200632843c63ba9580a3f156355f281b7c4aab56f052"
+            },
+            {
+              "member": "weapons/sp/springfield",
+              "private_path": "weapons/sp/springfield",
+              "name": "springfield",
+              "bytes": 4531,
+              "crc32": 2948315608,
+              "sha256": "2332c64acf5707b055eb7d91f948a8b81e88c6a41e79a7cdd36c9089782b6f35"
+            },
+            {
+              "member": "weapons/sp/stalingrad_ammo",
+              "private_path": "weapons/sp/stalingrad_ammo",
+              "name": "stalingrad_ammo",
+              "bytes": 3940,
+              "crc32": 1980778501,
+              "sha256": "f27c5e6f6b66fe086adc9d50dcdbeb26acfa46103ddcd968b1996e7d7217b4e5"
+            },
+            {
+              "member": "weapons/sp/sten",
+              "private_path": "weapons/sp/sten",
+              "name": "sten",
+              "bytes": 4155,
+              "crc32": 3237209780,
+              "sha256": "4ac05a9fa562bde85d1049ff197fd145f59d45cfd3494b49a06b9554ba4417e7"
+            },
+            {
+              "member": "weapons/sp/sten_engineer",
+              "private_path": "weapons/sp/sten_engineer",
+              "name": "sten_engineer",
+              "bytes": 4131,
+              "crc32": 2755042383,
+              "sha256": "5ca4b91ef13f800d70300f861795ac5178f43fc6ac00cd6270953cdf64821188"
+            },
+            {
+              "member": "weapons/sp/Stielhandgranate",
+              "private_path": "weapons/sp/stielhandgranate",
+              "name": "stielhandgranate",
+              "bytes": 2654,
+              "crc32": 867068133,
+              "sha256": "93f333bb267bb24366f9368e92cdd7ec88b2e242be26d08cb0f665bf986c52ca"
+            },
+            {
+              "member": "weapons/sp/stuka_guns",
+              "private_path": "weapons/sp/stuka_guns",
+              "name": "stuka_guns",
+              "bytes": 659,
+              "crc32": 3943919314,
+              "sha256": "9e8c46609295f0f6dcdbcde7ee4bc26151778d6d494e715e9e5cc89fef47f024"
+            },
+            {
+              "member": "weapons/sp/t34_Turret",
+              "private_path": "weapons/sp/t34_turret",
+              "name": "t34_turret",
+              "bytes": 335,
+              "crc32": 3364905658,
+              "sha256": "36759e9a4d8f370d6f6395aa832faee231629c35f6bb9534b39ea5ee0ff4d052"
+            },
+            {
+              "member": "weapons/sp/thompson",
+              "private_path": "weapons/sp/thompson",
+              "name": "thompson",
+              "bytes": 4288,
+              "crc32": 1265458830,
+              "sha256": "c86465d0b6eb2b63e5dddb9d203fbc90e5f7a7fabf959c5fe1653c8c86eab7e0"
+            },
+            {
+              "member": "weapons/sp/thompson_semi",
+              "private_path": "weapons/sp/thompson_semi",
+              "name": "thompson_semi",
+              "bytes": 4260,
+              "crc32": 1695325635,
+              "sha256": "1e2832b4701df8103b8fb93486ec5541b2327282e47156ad96abb06d1fbfa6fb"
+            },
+            {
+              "member": "weapons/sp/tiger_Turret",
+              "private_path": "weapons/sp/tiger_turret",
+              "name": "tiger_turret",
+              "bytes": 337,
+              "crc32": 3688906160,
+              "sha256": "5f0c50b7a6362a8f99226659893b3b805e4654be89744ff4fc139bb5ed998d8c"
+            }
+          ],
+          "ordered_names": [
+            "30cal",
+            "30cal_prone",
+            "30cal_stand",
+            "bar",
+            "bar_slow",
+            "bren",
+            "colt",
+            "enfield",
+            "fg42",
+            "fg42_auto",
+            "flak88_turret",
+            "flakvierling_turret",
+            "fraggrenade",
+            "kar98k",
+            "kar98k_pavlovsniper",
+            "kar98k_sniper",
+            "luger",
+            "m1carbine",
+            "m1carbine_medic",
+            "m1garand",
+            "mg42_bipod_duck",
+            "mg42_bipod_prone",
+            "mg42_bipod_stand",
+            "mg42_bipod_unmanned",
+            "mg42_panzeriv_tank",
+            "mg42_tiger_tank",
+            "mk1britishfrag",
+            "mosin_nagant",
+            "mosin_nagant_sniper",
+            "mp40",
+            "mp44",
+            "mp44_semi",
+            "panzerfaust",
+            "panzeriv_turret",
+            "ppsh",
+            "ppsh_semi",
+            "ptrs41_antitank_rifle",
+            "rgd-33russianfrag",
+            "springfield",
+            "stalingrad_ammo",
+            "sten",
+            "sten_engineer",
+            "stielhandgranate",
+            "stuka_guns",
+            "t34_turret",
+            "thompson",
+            "thompson_semi",
+            "tiger_turret"
+          ],
+          "ordered_original_zip_names": [
+            "30cal",
+            "30cal_prone",
+            "30cal_stand",
+            "BAR",
+            "BAR_slow",
+            "bren",
+            "colt",
+            "enfield",
+            "FG42",
+            "FG42_Auto",
+            "Flak88_Turret",
+            "FlakVierling_Turret",
+            "fraggrenade",
+            "kar98k",
+            "kar98k_pavlovsniper",
+            "kar98k_sniper",
+            "luger",
+            "m1carbine",
+            "m1carbine_medic",
+            "m1garand",
+            "mg42_bipod_duck",
+            "mg42_bipod_prone",
+            "mg42_bipod_stand",
+            "mg42_bipod_unmanned",
+            "mg42_panzerIV_tank",
+            "mg42_tiger_tank",
+            "MK1britishfrag",
+            "mosin_nagant",
+            "mosin_nagant_sniper",
+            "mp40",
+            "mp44",
+            "mp44_semi",
+            "panzerfaust",
+            "PanzerIV_Turret",
+            "ppsh",
+            "ppsh_semi",
+            "PTRS41_Antitank_Rifle",
+            "RGD-33russianfrag",
+            "springfield",
+            "stalingrad_ammo",
+            "sten",
+            "sten_engineer",
+            "Stielhandgranate",
+            "stuka_guns",
+            "t34_Turret",
+            "thompson",
+            "thompson_semi",
+            "tiger_Turret"
+          ],
+          "vfs_name_normalization": "ENGINE files.c Q_strlwr(filename_inzip)",
+          "source_name_fingerprint": 16052901891689555383,
+          "commercial_bytes_published": false,
+          "private_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-weapon-registry-npj4audt",
+          "list_file": {
+            "path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ngr-weapon-registry-npj4audt\\weapons-list.bin",
+            "bytes": 582,
+            "sha256": "36301ba696b08d73fdafc8d34d8bfbf33c9e1fb219a1de3a3e46f0a93e399f53"
+          },
+          "cleanup_passed": true
+        }
+      ]
+    },
+    {
+      "suite": "v3-asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\v3-asan\\report.json",
+        "bytes": 279620,
+        "sha256": "61ab64af97d07643a1d73652fe78037541b74d0cecb60ef5397ca3e3cce1acdd"
+      },
+      "result": {
+        "status": "passed",
+        "cases": 36,
+        "actual_CW_GAME_query": true,
+        "genuine_GAME_authority": false
+      },
+      "native_process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\v3-asan\\gsc-declaration-weapon-model.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-weapon-registry-2m1abo4w",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 90,
+        "owned_child_reaped": true,
+        "wall_seconds": 4.9367754000704736,
+        "user_cpu_seconds": 3.0625,
+        "kernel_cpu_seconds": 0.984375,
+        "cpu_seconds": 4.046875,
+        "peak_working_set_bytes": 119177216,
+        "peak_pagefile_bytes": 479301632,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\v3-asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\v3-asan\\native.stderr.log"
+      },
+      "resources": [
+        {
+          "schema": 1,
+          "suite": "weapon-registry-cost",
+          "archive": {
+            "archive": "pak0.pk3",
+            "archive_bytes": 164229067,
+            "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+            "archive_mtime_ns": 1795688411633396000
+          },
+          "archive_inventory": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+            "bytes": 7756,
+            "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+          },
+          "resources": [
+            {
+              "member": "weapons/sp/30cal",
+              "private_path": "weapons/sp/30cal",
+              "name": "30cal",
+              "bytes": 4206,
+              "crc32": 2150119188,
+              "sha256": "a3517e61586be284cd82e8439c919c9ecf8ef44858425984b2da41ba3b38e2db"
+            },
+            {
+              "member": "weapons/sp/30cal_prone",
+              "private_path": "weapons/sp/30cal_prone",
+              "name": "30cal_prone",
+              "bytes": 719,
+              "crc32": 1484996128,
+              "sha256": "929214be13d3504c51fea1fcb67385d4beaacdfb99df3b92b2c834817a22154e"
+            },
+            {
+              "member": "weapons/sp/30cal_stand",
+              "private_path": "weapons/sp/30cal_stand",
+              "name": "30cal_stand",
+              "bytes": 719,
+              "crc32": 1546947077,
+              "sha256": "54787fb1aafd99a4f406cd313a8820e310fddd0f1ec34f5f4627059fa504d1a9"
+            },
+            {
+              "member": "weapons/sp/BAR",
+              "private_path": "weapons/sp/bar",
+              "name": "bar",
+              "bytes": 4231,
+              "crc32": 3529378631,
+              "sha256": "d9a00f83ad3b8d740007524432fae816fc7179678e5d270a3a18c92d93469f06"
+            },
+            {
+              "member": "weapons/sp/BAR_slow",
+              "private_path": "weapons/sp/bar_slow",
+              "name": "bar_slow",
+              "bytes": 4203,
+              "crc32": 590999109,
+              "sha256": "e0a17c71c95cb6e0190cf857829a476bc9e0bd50cee7a7e089594657f5346f7c"
+            },
+            {
+              "member": "weapons/sp/bren",
+              "private_path": "weapons/sp/bren",
+              "name": "bren",
+              "bytes": 4150,
+              "crc32": 3743554512,
+              "sha256": "88614770d28196677c0d028ccc1ea23694b07c50ce3a94ffe40d667fcccac394"
+            },
+            {
+              "member": "weapons/sp/colt",
+              "private_path": "weapons/sp/colt",
+              "name": "colt",
+              "bytes": 4148,
+              "crc32": 154496766,
+              "sha256": "8add9b963dc248b1647c6339d305b02fa798d57e760c29993e173d9de30e6cb5"
+            },
+            {
+              "member": "weapons/sp/enfield",
+              "private_path": "weapons/sp/enfield",
+              "name": "enfield",
+              "bytes": 4414,
+              "crc32": 500159304,
+              "sha256": "7db7bd1f4ec46dd52987256828c9cd2f9c20c8a6e9e35d5ce3325a4767d2a97e"
+            },
+            {
+              "member": "weapons/sp/FG42",
+              "private_path": "weapons/sp/fg42",
+              "name": "fg42",
+              "bytes": 4196,
+              "crc32": 2279838198,
+              "sha256": "435992da869b76caae8964e0577f26c53c361623a8e9f033141c9598d005ce1c"
+            },
+            {
+              "member": "weapons/sp/FG42_Auto",
+              "private_path": "weapons/sp/fg42_auto",
+              "name": "fg42_auto",
+              "bytes": 4186,
+              "crc32": 2614956197,
+              "sha256": "ad8faf7a78991a9a82dc7fdfe0f22923ff1c871756b70aa97573cb48774ec184"
+            },
+            {
+              "member": "weapons/sp/Flak88_Turret",
+              "private_path": "weapons/sp/flak88_turret",
+              "name": "flak88_turret",
+              "bytes": 354,
+              "crc32": 2292972142,
+              "sha256": "ab34192e1eec8f5196696a9c29f4a18e0883f03cc3de880f0c1261ec18788557"
+            },
+            {
+              "member": "weapons/sp/FlakVierling_Turret",
+              "private_path": "weapons/sp/flakvierling_turret",
+              "name": "flakvierling_turret",
+              "bytes": 348,
+              "crc32": 1121440324,
+              "sha256": "441389bd616d1d581d00abe48963da219b691e3a1b6a4e53ce6936366ae429a0"
+            },
+            {
+              "member": "weapons/sp/fraggrenade",
+              "private_path": "weapons/sp/fraggrenade",
+              "name": "fraggrenade",
+              "bytes": 2550,
+              "crc32": 4140727657,
+              "sha256": "e6c9f4d39655dfa315c6caca022699816dba2e28efa0e41f4a0cff0f40bc5409"
+            },
+            {
+              "member": "weapons/sp/kar98k",
+              "private_path": "weapons/sp/kar98k",
+              "name": "kar98k",
+              "bytes": 4202,
+              "crc32": 1602855938,
+              "sha256": "7e210cdac7e69dee0ece557e12b9779b8bfffdc3115e55f3a90057d268a7820a"
+            },
+            {
+              "member": "weapons/sp/kar98k_pavlovsniper",
+              "private_path": "weapons/sp/kar98k_pavlovsniper",
+              "name": "kar98k_pavlovsniper",
+              "bytes": 4144,
+              "crc32": 4007209947,
+              "sha256": "50f1f2484f21e55d7a28136d43e9dd6a3377cac9ca478c3bb1d0409cfecedf06"
+            },
+            {
+              "member": "weapons/sp/kar98k_sniper",
+              "private_path": "weapons/sp/kar98k_sniper",
+              "name": "kar98k_sniper",
+              "bytes": 4528,
+              "crc32": 3481811909,
+              "sha256": "8e6d9ba2e77c84fd52c0ce8d08a7dc069b947fef5a021d86d1b4f3ad34aaa25c"
+            },
+            {
+              "member": "weapons/sp/luger",
+              "private_path": "weapons/sp/luger",
+              "name": "luger",
+              "bytes": 4112,
+              "crc32": 2766966852,
+              "sha256": "a21597a3e81f058000b7fefdd0018aa7c15e794755889ebbeb95ef875eda4321"
+            },
+            {
+              "member": "weapons/sp/m1carbine",
+              "private_path": "weapons/sp/m1carbine",
+              "name": "m1carbine",
+              "bytes": 4234,
+              "crc32": 136431863,
+              "sha256": "be783f44565c936a26837fa56e3159f01b976b761e170f1884d245a5c1f521f9"
+            },
+            {
+              "member": "weapons/sp/m1carbine_medic",
+              "private_path": "weapons/sp/m1carbine_medic",
+              "name": "m1carbine_medic",
+              "bytes": 4242,
+              "crc32": 1859449461,
+              "sha256": "5cebfb33580bffd81f368cc1bcd860e30b6a81968e76aba09d815a47fe92110c"
+            },
+            {
+              "member": "weapons/sp/m1garand",
+              "private_path": "weapons/sp/m1garand",
+              "name": "m1garand",
+              "bytes": 4227,
+              "crc32": 2211663122,
+              "sha256": "4e6d1cabe43ff82edf093def579052ca459029ef4a3df903aeaeacd28cf95317"
+            },
+            {
+              "member": "weapons/sp/mg42_bipod_duck",
+              "private_path": "weapons/sp/mg42_bipod_duck",
+              "name": "mg42_bipod_duck",
+              "bytes": 733,
+              "crc32": 1268276430,
+              "sha256": "657bb67545dfdf2f4fbeaa1011c3966a46bf109b0aab0aa9e9a2dbdec0abbd48"
+            },
+            {
+              "member": "weapons/sp/mg42_bipod_prone",
+              "private_path": "weapons/sp/mg42_bipod_prone",
+              "name": "mg42_bipod_prone",
+              "bytes": 735,
+              "crc32": 904306936,
+              "sha256": "92336769e109fd6a5a807d47616b1c77e6bb521376688a4346b7d7861ec0ffa9"
+            },
+            {
+              "member": "weapons/sp/mg42_bipod_stand",
+              "private_path": "weapons/sp/mg42_bipod_stand",
+              "name": "mg42_bipod_stand",
+              "bytes": 734,
+              "crc32": 4184918736,
+              "sha256": "7c97baa28bb2f6fa59aaf7c26e60129ec66a90f3b5239138e12688ca55565dc7"
+            },
+            {
+              "member": "weapons/sp/mg42_bipod_unmanned",
+              "private_path": "weapons/sp/mg42_bipod_unmanned",
+              "name": "mg42_bipod_unmanned",
+              "bytes": 724,
+              "crc32": 3985295775,
+              "sha256": "1802594c187e14892a4e136fef6035a68ea8e83bc4533d4d744c42e9f7df2d10"
+            },
+            {
+              "member": "weapons/sp/mg42_panzerIV_tank",
+              "private_path": "weapons/sp/mg42_panzeriv_tank",
+              "name": "mg42_panzeriv_tank",
+              "bytes": 697,
+              "crc32": 1048660545,
+              "sha256": "663e922bb007d25f23d7e093952c7cc59365126da03d9d554d0b8c99ee91e25f"
+            },
+            {
+              "member": "weapons/sp/mg42_tiger_tank",
+              "private_path": "weapons/sp/mg42_tiger_tank",
+              "name": "mg42_tiger_tank",
+              "bytes": 697,
+              "crc32": 2544045423,
+              "sha256": "408e529818c7e47946eb792fc3f5a98101155a78c23d1f8908aa62fa7930125a"
+            },
+            {
+              "member": "weapons/sp/MK1britishfrag",
+              "private_path": "weapons/sp/mk1britishfrag",
+              "name": "mk1britishfrag",
+              "bytes": 2530,
+              "crc32": 1586925232,
+              "sha256": "8e764cb38a9a0c287e75a0fb40766dc428f2803cb64cd65524071af45980ffca"
+            },
+            {
+              "member": "weapons/sp/mosin_nagant",
+              "private_path": "weapons/sp/mosin_nagant",
+              "name": "mosin_nagant",
+              "bytes": 4313,
+              "crc32": 3100442759,
+              "sha256": "b02c362b2824f4302dfdc3923d8ddeca236a9f7e99f013269b10be4b443e5d86"
+            },
+            {
+              "member": "weapons/sp/mosin_nagant_sniper",
+              "private_path": "weapons/sp/mosin_nagant_sniper",
+              "name": "mosin_nagant_sniper",
+              "bytes": 4545,
+              "crc32": 1742556192,
+              "sha256": "e70a147be9f2b6199ec1c5cad6b2d7527017e323b94ab7e7d137c910d758c2dd"
+            },
+            {
+              "member": "weapons/sp/mp40",
+              "private_path": "weapons/sp/mp40",
+              "name": "mp40",
+              "bytes": 4079,
+              "crc32": 1368298414,
+              "sha256": "f1438883255d3e0564b137c3e3b15f8235d23a310915d41dfdfa38d46c9db792"
+            },
+            {
+              "member": "weapons/sp/mp44",
+              "private_path": "weapons/sp/mp44",
+              "name": "mp44",
+              "bytes": 4166,
+              "crc32": 1834849802,
+              "sha256": "8ef4b19251bdcc018a01cce4c77feac75fa29f3730eb58efd584c9a499993685"
+            },
+            {
+              "member": "weapons/sp/mp44_semi",
+              "private_path": "weapons/sp/mp44_semi",
+              "name": "mp44_semi",
+              "bytes": 4162,
+              "crc32": 2974577097,
+              "sha256": "f0698997be6ed2dbe8ac6f92d93623562ea5bef9bb30efde5b3d8e210bd040b1"
+            },
+            {
+              "member": "weapons/sp/panzerfaust",
+              "private_path": "weapons/sp/panzerfaust",
+              "name": "panzerfaust",
+              "bytes": 4293,
+              "crc32": 645022583,
+              "sha256": "52a68b1b37e230f34e2d6ad005eee011ea86fedfa4272b407ed9861c508afcd8"
+            },
+            {
+              "member": "weapons/sp/PanzerIV_Turret",
+              "private_path": "weapons/sp/panzeriv_turret",
+              "name": "panzeriv_turret",
+              "bytes": 340,
+              "crc32": 1147613817,
+              "sha256": "3e923c27e0edf2ffc6bec1be43f327d201b649b4009ce437cfb84170c138b38e"
+            },
+            {
+              "member": "weapons/sp/ppsh",
+              "private_path": "weapons/sp/ppsh",
+              "name": "ppsh",
+              "bytes": 4185,
+              "crc32": 3948793296,
+              "sha256": "50cafa5eaad0df1544597e18b7e9b90f10a2f693b847f8f26efd4cb393b5a894"
+            },
+            {
+              "member": "weapons/sp/ppsh_semi",
+              "private_path": "weapons/sp/ppsh_semi",
+              "name": "ppsh_semi",
+              "bytes": 4169,
+              "crc32": 4199310086,
+              "sha256": "397cf19a31c53bb64724a6fbd5b7a2645d31c424d3f79bb096237db0498780bb"
+            },
+            {
+              "member": "weapons/sp/PTRS41_Antitank_Rifle",
+              "private_path": "weapons/sp/ptrs41_antitank_rifle",
+              "name": "ptrs41_antitank_rifle",
+              "bytes": 721,
+              "crc32": 2927191503,
+              "sha256": "7e9cc09f24672cb4857332749a686d92e6e7dc1352c532c9952ad41c419a25d3"
+            },
+            {
+              "member": "weapons/sp/RGD-33russianfrag",
+              "private_path": "weapons/sp/rgd-33russianfrag",
+              "name": "rgd-33russianfrag",
+              "bytes": 2539,
+              "crc32": 3243683757,
+              "sha256": "c59347524a66df2eecf8200632843c63ba9580a3f156355f281b7c4aab56f052"
+            },
+            {
+              "member": "weapons/sp/springfield",
+              "private_path": "weapons/sp/springfield",
+              "name": "springfield",
+              "bytes": 4531,
+              "crc32": 2948315608,
+              "sha256": "2332c64acf5707b055eb7d91f948a8b81e88c6a41e79a7cdd36c9089782b6f35"
+            },
+            {
+              "member": "weapons/sp/stalingrad_ammo",
+              "private_path": "weapons/sp/stalingrad_ammo",
+              "name": "stalingrad_ammo",
+              "bytes": 3940,
+              "crc32": 1980778501,
+              "sha256": "f27c5e6f6b66fe086adc9d50dcdbeb26acfa46103ddcd968b1996e7d7217b4e5"
+            },
+            {
+              "member": "weapons/sp/sten",
+              "private_path": "weapons/sp/sten",
+              "name": "sten",
+              "bytes": 4155,
+              "crc32": 3237209780,
+              "sha256": "4ac05a9fa562bde85d1049ff197fd145f59d45cfd3494b49a06b9554ba4417e7"
+            },
+            {
+              "member": "weapons/sp/sten_engineer",
+              "private_path": "weapons/sp/sten_engineer",
+              "name": "sten_engineer",
+              "bytes": 4131,
+              "crc32": 2755042383,
+              "sha256": "5ca4b91ef13f800d70300f861795ac5178f43fc6ac00cd6270953cdf64821188"
+            },
+            {
+              "member": "weapons/sp/Stielhandgranate",
+              "private_path": "weapons/sp/stielhandgranate",
+              "name": "stielhandgranate",
+              "bytes": 2654,
+              "crc32": 867068133,
+              "sha256": "93f333bb267bb24366f9368e92cdd7ec88b2e242be26d08cb0f665bf986c52ca"
+            },
+            {
+              "member": "weapons/sp/stuka_guns",
+              "private_path": "weapons/sp/stuka_guns",
+              "name": "stuka_guns",
+              "bytes": 659,
+              "crc32": 3943919314,
+              "sha256": "9e8c46609295f0f6dcdbcde7ee4bc26151778d6d494e715e9e5cc89fef47f024"
+            },
+            {
+              "member": "weapons/sp/t34_Turret",
+              "private_path": "weapons/sp/t34_turret",
+              "name": "t34_turret",
+              "bytes": 335,
+              "crc32": 3364905658,
+              "sha256": "36759e9a4d8f370d6f6395aa832faee231629c35f6bb9534b39ea5ee0ff4d052"
+            },
+            {
+              "member": "weapons/sp/thompson",
+              "private_path": "weapons/sp/thompson",
+              "name": "thompson",
+              "bytes": 4288,
+              "crc32": 1265458830,
+              "sha256": "c86465d0b6eb2b63e5dddb9d203fbc90e5f7a7fabf959c5fe1653c8c86eab7e0"
+            },
+            {
+              "member": "weapons/sp/thompson_semi",
+              "private_path": "weapons/sp/thompson_semi",
+              "name": "thompson_semi",
+              "bytes": 4260,
+              "crc32": 1695325635,
+              "sha256": "1e2832b4701df8103b8fb93486ec5541b2327282e47156ad96abb06d1fbfa6fb"
+            },
+            {
+              "member": "weapons/sp/tiger_Turret",
+              "private_path": "weapons/sp/tiger_turret",
+              "name": "tiger_turret",
+              "bytes": 337,
+              "crc32": 3688906160,
+              "sha256": "5f0c50b7a6362a8f99226659893b3b805e4654be89744ff4fc139bb5ed998d8c"
+            }
+          ],
+          "ordered_names": [
+            "30cal",
+            "30cal_prone",
+            "30cal_stand",
+            "bar",
+            "bar_slow",
+            "bren",
+            "colt",
+            "enfield",
+            "fg42",
+            "fg42_auto",
+            "flak88_turret",
+            "flakvierling_turret",
+            "fraggrenade",
+            "kar98k",
+            "kar98k_pavlovsniper",
+            "kar98k_sniper",
+            "luger",
+            "m1carbine",
+            "m1carbine_medic",
+            "m1garand",
+            "mg42_bipod_duck",
+            "mg42_bipod_prone",
+            "mg42_bipod_stand",
+            "mg42_bipod_unmanned",
+            "mg42_panzeriv_tank",
+            "mg42_tiger_tank",
+            "mk1britishfrag",
+            "mosin_nagant",
+            "mosin_nagant_sniper",
+            "mp40",
+            "mp44",
+            "mp44_semi",
+            "panzerfaust",
+            "panzeriv_turret",
+            "ppsh",
+            "ppsh_semi",
+            "ptrs41_antitank_rifle",
+            "rgd-33russianfrag",
+            "springfield",
+            "stalingrad_ammo",
+            "sten",
+            "sten_engineer",
+            "stielhandgranate",
+            "stuka_guns",
+            "t34_turret",
+            "thompson",
+            "thompson_semi",
+            "tiger_turret"
+          ],
+          "ordered_original_zip_names": [
+            "30cal",
+            "30cal_prone",
+            "30cal_stand",
+            "BAR",
+            "BAR_slow",
+            "bren",
+            "colt",
+            "enfield",
+            "FG42",
+            "FG42_Auto",
+            "Flak88_Turret",
+            "FlakVierling_Turret",
+            "fraggrenade",
+            "kar98k",
+            "kar98k_pavlovsniper",
+            "kar98k_sniper",
+            "luger",
+            "m1carbine",
+            "m1carbine_medic",
+            "m1garand",
+            "mg42_bipod_duck",
+            "mg42_bipod_prone",
+            "mg42_bipod_stand",
+            "mg42_bipod_unmanned",
+            "mg42_panzerIV_tank",
+            "mg42_tiger_tank",
+            "MK1britishfrag",
+            "mosin_nagant",
+            "mosin_nagant_sniper",
+            "mp40",
+            "mp44",
+            "mp44_semi",
+            "panzerfaust",
+            "PanzerIV_Turret",
+            "ppsh",
+            "ppsh_semi",
+            "PTRS41_Antitank_Rifle",
+            "RGD-33russianfrag",
+            "springfield",
+            "stalingrad_ammo",
+            "sten",
+            "sten_engineer",
+            "Stielhandgranate",
+            "stuka_guns",
+            "t34_Turret",
+            "thompson",
+            "thompson_semi",
+            "tiger_Turret"
+          ],
+          "vfs_name_normalization": "ENGINE files.c Q_strlwr(filename_inzip)",
+          "source_name_fingerprint": 16052901891689555383,
+          "commercial_bytes_published": false,
+          "private_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-weapon-registry-2m1abo4w",
+          "list_file": {
+            "path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\ngr-weapon-registry-2m1abo4w\\weapons-list.bin",
+            "bytes": 582,
+            "sha256": "36301ba696b08d73fdafc8d34d8bfbf33c9e1fb219a1de3a3e46f0a93e399f53"
+          },
+          "cleanup_passed": true
+        }
+      ]
+    },
+    {
+      "suite": "length-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-plain\\report.json",
+        "bytes": 261406,
+        "sha256": "b6e8dc27106ca5f6fd5f55be92fd9565139a86bd97ac233329adfdda0e676e32"
+      },
+      "result": {
+        "status": "passed",
+        "cases": 54,
+        "actual_GAME_query_and_decoder": true,
+        "genuine_GAME_authority": false
+      },
+      "native_process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-plain\\gsc-declaration-length.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-plain\\original-xanim-private.bin"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-plain",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.21690250001847744,
+        "user_cpu_seconds": 0.09375,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 0.171875,
+        "peak_working_set_bytes": 11231232,
+        "peak_pagefile_bytes": 8142848,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-plain\\native.stderr.log"
+      },
+      "resources": {
+        "PK3": {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "bytes": 164229067,
+          "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+        },
+        "entry": "xanim/ladder_climbup",
+        "bytes": 6280,
+        "sha256": "e85a87956d57e897109b92840ec6bbb71065837b6ab9250debfa79362e6a8d07"
+      }
+    },
+    {
+      "suite": "length-asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-asan\\report.json",
+        "bytes": 261587,
+        "sha256": "edac18f3bbe6285c14430093460e0f270d6041dfe64170c86df88ec40bb9afe1"
+      },
+      "result": {
+        "status": "passed",
+        "cases": 54,
+        "actual_GAME_query_and_decoder": true,
+        "genuine_GAME_authority": false
+      },
+      "native_process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-asan\\gsc-declaration-length.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-asan\\original-xanim-private.bin"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-asan",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.2943939999677241,
+        "user_cpu_seconds": 0.171875,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 0.25,
+        "peak_working_set_bytes": 169398272,
+        "peak_pagefile_bytes": 569442304,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\length-asan\\native.stderr.log"
+      },
+      "resources": {
+        "PK3": {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "bytes": 164229067,
+          "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+        },
+        "entry": "xanim/ladder_climbup",
+        "bytes": 6280,
+        "sha256": "e85a87956d57e897109b92840ec6bbb71065837b6ab9250debfa79362e6a8d07"
+      }
+    }
+  ],
+  "accepted_component_cases": 180,
+  "new_weapon_model_cases": 72,
+  "duration_regression_cases": 108,
+  "snapshot_byte_equal": [
+    "src/game/cod1_gsc/gsc_declaration_namespace.h",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod1_gsc/gsc_session_map_weapon_model.inc",
+    "src/game/gsc_host/g_cod1_gsc_test.c",
+    "src/game/gsc_host/g_cod1_declaration_weapon_model.inc"
+  ],
+  "compiled_dependencies": [
+    {
+      "record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\obj\\game\\dependencies\\gsc_session.c.json",
+        "bytes": 28973,
+        "sha256": "ccf9bdf03b400ed99df3c339ad92471b963992754960662db335011c33a5df95"
+      },
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\obj\\inputs\\src\\game\\cod1_gsc\\gsc_session.c",
+      "include_count": 144
+    },
+    {
+      "record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\obj\\game\\dependencies\\g_cod1_gsc_test.c.json",
+        "bytes": 75963,
+        "sha256": "b86138916cad101f593b71051fc331aefb63fab10ecf9db63274322e4c34ef1b"
+      },
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "include_count": 447
+    }
+  ],
+  "GAME_exports": [
+    "dllEntry",
+    "vmMain"
+  ],
+  "warnings": {
+    "game": {
+      "count": 2090,
+      "by_code": {
+        "C4005": 3,
+        "C4090": 2,
+        "C4101": 11,
+        "C4102": 2070,
+        "C4244": 2,
+        "C4405": 1,
+        "C5287": 1
+      }
+    },
+    "cgame": {
+      "count": 5,
+      "by_code": {
+        "C4013": 2,
+        "C4090": 2,
+        "C4723": 1
+      }
+    },
+    "wolf": {
+      "count": 10,
+      "by_code": {
+        "C4101": 7,
+        "C4133": 1,
+        "C4244": 1,
+        "C4996": 1
+      }
+    },
+    "ui": {
+      "count": 0,
+      "by_code": {}
+    },
+    "botlib": {
+      "count": 16,
+      "by_code": {
+        "C4005": 14,
+        "C4133": 2
+      }
+    },
+    "renderer": {
+      "count": 13,
+      "by_code": {
+        "C4142": 3,
+        "C4244": 3,
+        "C4405": 3,
+        "C4996": 2,
+        "C5287": 2
+      }
+    }
+  },
+  "module_build": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\build_windows.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final-module-supervisor",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 600,
+    "owned_child_reaped": true,
+    "wall_seconds": 132.7352366000414,
+    "user_cpu_seconds": 0.28125,
+    "kernel_cpu_seconds": 3.296875,
+    "cpu_seconds": 3.578125,
+    "peak_working_set_bytes": 22556672,
+    "peak_pagefile_bytes": 12935168,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final-module-supervisor\\modules.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final-module-supervisor\\modules.stderr.log"
+  },
+  "module_CPU_scope": "Python supervisor only, excludes compiler descendants",
+  "genuine_early_probe": {
+    "schema": 1,
+    "experiment": "E0083",
+    "question": "Does genuine GameInit/prepass select the automatic provider, and can current original graph reach postlink intake?",
+    "production_src_tree": "068cb50eaeaf6fc1c1305339f7c61eddc973228c",
+    "source_HEAD": "863c624e2c5cb2f902313f0fd72cdcb07795dd50",
+    "status": "executed",
+    "process": {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\runtime\\WolfSP.exe",
+        "+set",
+        "dedicated",
+        "1",
+        "+set",
+        "fs_basepath",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\profile",
+        "+set",
+        "fs_homepath",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\profile",
+        "+set",
+        "fs_cdpath",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+        "+set",
+        "fs_game",
+        "main",
+        "+set",
+        "vm_game",
+        "0",
+        "+set",
+        "logfile",
+        "2",
+        "+set",
+        "com_introplayed",
+        "1",
+        "+exec",
+        "ngr72.cfg"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\runtime",
+      "spawned": true,
+      "reaped": true,
+      "pid": 3464,
+      "owner": {
+        "pid": 3464,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\runtime\\WolfSP.exe",
+        "creation_time_100ns": 134409190484564456
+      },
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_via_owned_Popen_handle": false,
+      "stop_reason": "process_exit",
+      "wall_seconds": 6.243807599996217,
+      "creation_time_100ns": 134409190484564456,
+      "exit_time_100ns": 134409190546708494,
+      "kernel_cpu_seconds": 1.4375,
+      "user_cpu_seconds": 4.34375,
+      "cpu_seconds": 5.78125,
+      "peak_working_set_bytes": 297234432,
+      "peak_pagefile_bytes": 459501568,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\stderr.log",
+      "measurement_scope": "Whole owned ENGINE process; startup/resource/GAME/refusal/shutdown or kill, not per-tick CPU or a performance comparison"
+    },
+    "original_PK3_before": [
+      {
+        "name": "localized_english_pak0.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+        "bytes": 167895169,
+        "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+      },
+      {
+        "name": "localized_english_pak1.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+        "bytes": 126070475,
+        "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+      },
+      {
+        "name": "localized_english_pak2.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+        "bytes": 17592,
+        "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+      },
+      {
+        "name": "localized_english_pak3.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+        "bytes": 8501,
+        "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+      },
+      {
+        "name": "localized_english_pak5.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+        "bytes": 9544,
+        "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+      },
+      {
+        "name": "pak0.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      {
+        "name": "pak1.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+        "bytes": 165964103,
+        "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+      },
+      {
+        "name": "pak2.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+        "bytes": 165555454,
+        "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+      },
+      {
+        "name": "pak3.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+        "bytes": 167888227,
+        "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+      },
+      {
+        "name": "pak4.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+        "bytes": 167607183,
+        "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+      },
+      {
+        "name": "pak5.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+        "bytes": 80540215,
+        "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+      },
+      {
+        "name": "pak6.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+        "bytes": 613326,
+        "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+      },
+      {
+        "name": "pak8.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+        "bytes": 1091088,
+        "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+      },
+      {
+        "name": "pak9.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+        "bytes": 18971056,
+        "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+      },
+      {
+        "name": "paka.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+        "bytes": 3101786,
+        "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+      },
+      {
+        "name": "pakb.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+        "bytes": 5087181,
+        "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0081\\engine_probe.py",
+        "bytes": 5128,
+        "sha256": "a555c3dd053870d190c5d3bcd6a681b6053e11a1dffe51ddd8f4135af44c7fe4"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0039\\run_float32_randomfloat_engine_probe_v2.py",
+        "bytes": 23418,
+        "sha256": "2ef618c363129d4b26c508df56d4d85eb7a1c8e3a86d442d6ee6ffe2499ade3b"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\windows-x86\\bin\\WolfSP.exe",
+        "bytes": 1985536,
+        "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0081\\final\\windows-x86\\bin\\qagamex86.dll",
+        "bytes": 4035072,
+        "sha256": "bbf614bce4044843eb3e6089ce177651770fccdfbbae5d7dff569a139815b3d9"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0033\\settings.json",
+        "bytes": 960,
+        "sha256": "d9cc353f215e0b3a109bc469631d802508816e2f9776fc21fa0a26752a00df8b"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\profile\\main\\ngr72.cfg",
+        "bytes": 1086,
+        "sha256": "dc93a38a4762cc49cb03ed407ba5e26cea3355109dbb7439e889d488cc73052a"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\runtime\\WolfSP.exe",
+        "bytes": 1985536,
+        "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\runtime\\qagamex86.dll",
+        "bytes": 4035072,
+        "sha256": "bbf614bce4044843eb3e6089ce177651770fccdfbbae5d7dff569a139815b3d9"
+      }
+    ],
+    "settings": {
+      "sys_cpuMHz": "3000",
+      "logfile": "2",
+      "developer": "0",
+      "developer_script": "0",
+      "sv_fps": "20",
+      "vm_game": "0",
+      "vm_cgame": "0",
+      "vm_ui": "0",
+      "dmflags": "0",
+      "g_cod1CampaignProfile": "0",
+      "g_cod1GscTest": "1",
+      "g_cod1GscEntityTest": "43",
+      "g_cod1GscActorPrefix": "1",
+      "g_cod1GscBspConstruct": "1",
+      "g_cod1GscGraphStartup": "2",
+      "g_cod1GscClientStartup": "0",
+      "g_cod1GscNativeThreads": "1",
+      "g_cod1GscPlacedInit": "1",
+      "g_cod1GscPlacedCurrentState": "1",
+      "g_cod1GscPlacedCohort": "1",
+      "g_cod1GscAiArrays": "1",
+      "g_cod1GscDeleteTransactions": "1",
+      "g_cod1GscScriptSound": "1",
+      "g_cod1GscStreamedVoice": "1",
+      "g_cod1GscSoundNotify": "1",
+      "g_cod1GscLoadedCaptions": "1",
+      "g_cod1GscTrainingOpening": "0",
+      "g_cod1GscTrainingFinale": "0",
+      "g_cod1GscTrainingGrenades": "0",
+      "g_cod1GscTrainingCarbine": "0",
+      "g_cod1GscR232Turret": "0",
+      "g_cod1GscMoodyCharacter": "0",
+      "g_cod1GscTrainingRigs": "0",
+      "g_cod1GscFloat32RandomFloat": "1",
+      "g_cod1GscDeclarationTrees": "\"*\"",
+      "g_cod1GscMoveDelta": "1",
+      "g_cod1GscTestScript": "maps/training.gsc"
+    },
+    "command": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\runtime\\WolfSP.exe",
+      "+set",
+      "dedicated",
+      "1",
+      "+set",
+      "fs_basepath",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\profile",
+      "+set",
+      "fs_homepath",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\profile",
+      "+set",
+      "fs_cdpath",
+      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+exec",
+      "ngr72.cfg"
+    ],
+    "GAME_world_acceptance": false,
+    "full_training": false,
+    "original_resources_published": false,
+    "safe_observed": {
+      "provider_selected": true,
+      "resources": [],
+      "R129_selected": true,
+      "markers": {
+        "NGR72_BEFORE_MAP": true,
+        "NGR72_AFTER_MAP": true,
+        "NGR72_COMPLETED": true
+      }
+    },
+    "private_raw_logs": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0083\\declaration-weapon-model\\profile\\main\\rtcwconsole.log",
+        "bytes": 7822,
+        "sha256": "df76db6f738ff8034697ec87707353bfc83b10007fb1e21f39fbd3583245d7b8"
+      }
+    ],
+    "post_pins_unchanged": true
+  },
+  "probe_readback": {
+    "old_getWeaponModel_refusal_present": false,
+    "Game_selection_error_present": false,
+    "next_frontier": {
+      "call": "randomFloatRange",
+      "line": 67,
+      "module": "console-unqualified, source-correlated animscripts/look.gsc"
+    },
+    "automatic_ATR_reads": 0,
+    "postlink_reached": false,
+    "real_GSC_model_query_observed": false,
+    "acceptance": "Genuine early GAME resource/Session selection and existing semantic-none control; no real GSC model invocation"
+  },
+  "source_witnesses": [
+    {
+      "module": "animscripts/utility.gsc",
+      "line": 560,
+      "call": "getWeaponModel",
+      "bytes": 30770,
+      "sha256": "6f2af2f95df5407a34ea8400df76141767bab432db31f128e51ce39506c1e584",
+      "PK3": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+        "bytes": 80540215,
+        "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+      },
+      "qualification": "Unique original source line/call correlation in16PK3; console itself did not name module"
+    },
+    {
+      "module": "animscripts/look.gsc",
+      "line": 67,
+      "call": "randomFloatRange",
+      "bytes": 17820,
+      "sha256": "46bc655a0a035d47fd57ade91f27e8ac0f7e910c896ad8c17ea99a89e9e6bead",
+      "PK3": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+        "bytes": 80540215,
+        "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+      },
+      "qualification": "Unique original source line/call correlation in16PK3; console itself did not name module"
+    }
+  ],
+  "limits": [
+    "Existing native model/query and CW parsing reused unchanged; no native numeric IDs parity",
+    "Actual GAME/CW producer and production Actor helpers, fixture map/owner endpoints and owned forwarding fault seam",
+    "No gameplay/Training/Actor/full VM/GetMoveDelta/save acceptance",
+    "Whole GAME not ASan; component instrumented",
+    "No performance A/B; process CPU/wall not active GAME tick"
+  ],
+  "harness_failures_before_acceptance": [
+    "Exact helper extractor initially rejected static inline; corrected without changing original helper body",
+    "Fixture FS_READ collided with q_shared enum and wrong reset API spelling; fixed in test only before accepted compile"
+  ],
+  "environment": {
+    "processor": "Common KVM processor",
+    "logical_cpus": 4,
+    "hardware_GPU": false,
+    "hypervisor_preemption_possible": true
+  }
+}

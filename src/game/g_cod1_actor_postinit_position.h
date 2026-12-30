@@ -9,7 +9,7 @@
 typedef struct {
  float position[3],goal[3],yaw,radius,cell20;
  uint32_t node8,node40,node4c,enemy,path6f4,cell774,cell7e4;
- int16_t cursor6fa;unsigned char cell78f;
+ int16_t cursor6fa;unsigned char cell78f,plannedBase;
 } C1PostinitPosition;
 static int C1PostinitPositionApply(C1PostinitPosition*s){
  C1PostinitPosition v;float yaw;unsigned i;int changed=0;

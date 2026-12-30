@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+  "module_sha256": "44c676f4c6b730ec178e65d7b80ea7b358720e163448b5efb0fdf158b395f01d",
+  "module_bytes": 4076544,
+  "translation_units": 60,
+  "warnings": 2090,
+  "changed_input": {
+    "path": "src/game/g_cod1_trigger_damage.inc",
+    "sha256": "6a3be274125dce3b281e17b197f92c43f6fd291a7a0a4e6d536f52b81bfba76e",
+    "snapshot_sha256": "6a3be274125dce3b281e17b197f92c43f6fd291a7a0a4e6d536f52b81bfba76e",
+    "compiler_consumers": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\game\\windows-x86\\obj\\game\\dependencies\\g_trigger.c.json"
+    ]
+  },
+  "step": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0101\\build_proposal_game.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\game\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 420,
+    "owned_child_reaped": true,
+    "wall_seconds": 65.00560260005295,
+    "user_cpu_seconds": 0.484375,
+    "kernel_cpu_seconds": 2.84375,
+    "cpu_seconds": 3.328125,
+    "peak_working_set_bytes": 21151744,
+    "peak_pagefile_bytes": 12468224,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\game-build.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\game-build.stderr.log"
+  },
+  "ABI": {
+    "command": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\abi\\abi.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\game\\windows-x86\\bin\\qagamex86.dll",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\cgamex86.dll",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\uix86.dll",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\soft_oal.dll"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 30,
+    "owned_child_reaped": true,
+    "wall_seconds": 0.11742160003632307,
+    "user_cpu_seconds": 0.015625,
+    "kernel_cpu_seconds": 0.0625,
+    "cpu_seconds": 0.078125,
+    "peak_working_set_bytes": 10244096,
+    "peak_pagefile_bytes": 89120768,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\paired-abi.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\paired-abi.stderr.log"
+  },
+  "ABI_result": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device\n",
+  "whole_GAME_ASan": false,
+  "distributed": false
+}

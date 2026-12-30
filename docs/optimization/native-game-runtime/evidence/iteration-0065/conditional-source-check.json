@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "experiment": "E0067",
+  "status": "passed",
+  "resources": [
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/exposedcombat.gsc",
+      "bytes": 7749,
+      "sha256": "43a7e86b5c50b6c8cf0a85093c29f838925a96e3d6c1524bbca3a177595fdf43"
+    },
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/init.gsc",
+      "bytes": 13258,
+      "sha256": "29b7a46d29f5b052b3f21c194fb3a1beec1569ba376baf757631dd685d1479af"
+    },
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/combat.gsc",
+      "bytes": 28037,
+      "sha256": "0af12f2ccebba5eaa2b0e970c869b691cf54b06228ad8231e65e3dc2bd6fc60e"
+    },
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/prone.gsc",
+      "bytes": 12054,
+      "sha256": "e9b3c71fa5b09536c0ef7feddf1d4a2584cadef26f9ac17fb7337ca1a3c005d3"
+    },
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/shared.gsc",
+      "bytes": 14796,
+      "sha256": "f44705b1df96f7697cf589bcd2b766819d694fe733453cde8fb95784115ac1ef"
+    }
+  ],
+  "lexical_refs_in_two_pinned_members": {
+    "animscripts/exposedcombat.gsc": [
+      185,
+      224
+    ],
+    "animscripts/init.gsc": [
+      51
+    ]
+  },
+  "conditional_integer_cases": 42,
+  "rows": [
+    {
+      "cached": 0,
+      "raw_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "selected_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "cached": 1,
+      "raw_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selected_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        0
+      ]
+    },
+    {
+      "cached": 2,
+      "raw_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "selected_indices": [
+        2,
+        3,
+        4,
+        5,
+        0,
+        1
+      ]
+    },
+    {
+      "cached": 3,
+      "raw_indices": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "selected_indices": [
+        3,
+        4,
+        5,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "cached": 4,
+      "raw_indices": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "selected_indices": [
+        4,
+        5,
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "cached": 5,
+      "raw_indices": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "selected_indices": [
+        5,
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "cached": 6,
+      "raw_indices": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "selected_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "cache_publication_includes_exhaustion_value": 6,
+  "counterexamples_outside_preconditions": [
+    {
+      "cached": -1,
+      "counter": 0,
+      "selected": -1
+    },
+    {
+      "cached": 7,
+      "counter": 5,
+      "selected": 6
+    }
+  ],
+  "VM_execution": false,
+  "original_execution": false,
+  "catalog_decoder_DATA_execution": false,
+  "global_alias_or_init_dominance_proof": false,
+  "production_speed_claim": false
+}

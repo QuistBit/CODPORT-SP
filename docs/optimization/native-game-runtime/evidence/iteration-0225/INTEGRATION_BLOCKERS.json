@@ -1,0 +1,68 @@
+{
+  "error7": {
+    "status": "BLOCKED_CLIENT_ABI_DEPENDENCY",
+    "reason": "Native42e660 handles codes6/7 via UI VM calls9 and7 and can return normally; nonzero cl_paused converts to code1. Current RTCW error enum/handler does not supply that contract; UI export9 is UI_CONSOLE_COMMAND. Do not map7 to RTCW fatal/drop or register inert warning controls.",
+    "native_provenance": {
+      "address": "0x42e6cf",
+      "bytes": 112,
+      "sha256": "4b09281b831a2e6a60b2e66d1eb6ab90c155223fff7eb826bd6f59229df49fd3"
+    },
+    "port_provenance": [
+      {
+        "path": "src/ui/ui_public.h",
+        "sha256": "5eae2f3c899b090863553a3a9a0fa89add957365306c86604facb9fbdcecba3b"
+      },
+      {
+        "path": "src/game/q_shared.h",
+        "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+      },
+      {
+        "path": "src/qcommon/common.c",
+        "sha256": "37ed5bb5fd43f26615263394668e349ba4b6b13ac048cd0af86f4bfafd8f9fd6"
+      }
+    ],
+    "unblock": "Restore native UI/export/error delivery in a separate reviewed client/common integration patch",
+    "mode_owner_registration": {
+      "address": "0x4300ac",
+      "bytes": 41,
+      "sha256": "5c61ec4825858050f57868819d1d023383af087b74d0c4185a970d1cb2ddb1cf",
+      "owner": "0x14e440c",
+      "name_literal": "0x55b170",
+      "name": "cl_paused"
+    }
+  },
+  "Asian": {
+    "status": "BLOCKED_TEXT_RENDERER_CONSUMER_DEPENDENCY",
+    "reason": "NativeC950B0 feeds multi-byte text decoder49f850 and font/render paths. No inert replacement flag is added without actual consumers; client/renderer work needs its separate branch/integration.",
+    "operand_occurrences": [
+      "0x49ec06",
+      "0x49ec12",
+      "0x49ed24",
+      "0x49ed30",
+      "0x49ed70",
+      "0x49ed78",
+      "0x49ee3d",
+      "0x49ee45",
+      "0x49ee96",
+      "0x49ee9e",
+      "0x49f851",
+      "0x49f9a1",
+      "0x49f9ee",
+      "0x4cdce5",
+      "0x4cdda7",
+      "0x4d4e12",
+      "0x4d5a89",
+      "0x4d5aff"
+    ],
+    "unblock": "Bind actual text/glyph consumers and restore classification with them on the separate client/renderer workstream"
+  },
+  "warnings": {
+    "status": "MISSING_DEFERRED_WITH_ERROR7",
+    "names": [
+      "cl_languagewarnings",
+      "cl_languagewarningsaserrors"
+    ],
+    "not_registered_without_consumers": true
+  },
+  "blocks_independent_filesystem": false
+}

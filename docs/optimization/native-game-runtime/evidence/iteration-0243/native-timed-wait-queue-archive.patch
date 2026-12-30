@@ -1,0 +1,190 @@
+diff --git a/src/game/cod1_gsc/gsc_fixture.c b/src/game/cod1_gsc/gsc_fixture.c
+index e6005cd55b25c04f0aca009a39fe39921be4251a..44bed71f22a2f13ada6098d4c94a7e6734e8d69f 100644
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -266,7 +266,7 @@ typedef struct { int status, depth, retired_depth, wake_ms,cadence_event_resume;
+                  int event_match_active,event_filter_count;
+                  Value event_filters[GSC_EVENT_PAYLOAD_CAPACITY];
+                  uint64_t blast_wait_serial;
+-                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; Value *initial_thread_result; } Task;
++                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; struct StackWaitArchive *wait_archive; Value *initial_thread_result; } Task;
+ typedef struct {Task *task;uint64_t serial;GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;} ConfiguredPrecacheNode;
+ #include "gsc_placed_cohort_private.h"
+ typedef struct PlacedCohortWitness PlacedCohortWitness;
+@@ -305,7 +305,7 @@ static int r243_command_vm_private(const void*,size_t);
+ static int r243_critical_vm_private(const void*,size_t);
+ typedef struct StackWaitArchive StackWaitArchive;
+ static int stack_wait_archive_private(const GscRuntime *,const void *,size_t);
+-struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
++struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; int stack_wait_queue_enabled; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
+                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
+                     int started, advancing, now_ms, task_count; uint64_t next_serial;
+                     int bootstrap_started,bootstrap_returned,configured_main_attempted;
+@@ -438,6 +438,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
+ 
+ static int run_selected_task(GscRuntime *, Task *, int *);
+ static void stack_task_free(Task *);
++static void stack_wait_queue_retire(Task *);
+ static int r237_busy(const GscRuntime *);
+ static int r237_queue_available(GscRuntime *,int,int);
+ static int r237_queue_offer(GscRuntime *,Task *,int,int);
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index 42ddba898d68913cb60681328a12a2253ab219aa..8d8612a7827e4dad578c43eb3a889eb78164b1b6 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -7,6 +7,7 @@
+ typedef struct { StackWaitArchive *owner; uint64_t identity; } StackWaitArchiveHandle;
+ struct StackWaitArchive {
+     StackWaitArchive *next;
++    GscRuntime *runtime;
+     const GscProgram *program;
+     Task *task;
+     uint64_t identity,task_serial,frame_sequence,array_token,insertion,time_root;
+@@ -77,6 +78,7 @@ static void stack_wait_archive_release(GscRuntime *r,StackWaitArchive *a) {
+     StackWaitArchive **link=&r->stack_wait_archives;int n;
+     while(*link!=a)link=&(*link)->next;
+     *link=a->next;
++    if(a->task->wait_archive==a)a->task->wait_archive=NULL;
+     for(n=0;n<a->held;n++)stack_value_clear(&r->stack_strings,a->values+n);
+     --a->task->retained_owner_refs;
+     GSC_RUNTIME_FREE(a);
+@@ -87,12 +89,13 @@ static void stack_wait_archive_clear(GscRuntime *r) {
+ static int stack_wait_archive_free(GscRuntime *r,StackWaitArchiveHandle h) {
+     StackWaitArchive *a;
+     if(!stack_wait_archive_quiet(r)||(a=stack_wait_archive_find(r,h))==NULL)return 0;
++    if(a->task->wait_archive==a)return 0;
+     stack_wait_archive_release(r,a);return 1;
+ }
+-static int stack_wait_archive_capture(GscRuntime *r,Task *t,StackWaitArchiveHandle *out) {
++static int stack_wait_archive_capture_owned(GscRuntime *r,Task *t,StackWaitArchiveHandle *out) {
+     static uint64_t identity;
+     StackWaitArchive *a;const StackTask *s;int n;size_t bytes;
+-    if(!stack_wait_archive_quiet(r)||!out||!gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
++    if(!out||!gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
+        !stack_wait_archive_task(r,t)||t->retained_owner_refs==UINT_MAX||identity==UINT64_MAX||
+        !(s=t->stack)||s->strings!=&r->stack_strings||s->count<0||s->capacity<s->count||
+        (s->count&&!s->values)||(size_t)s->count>(SIZE_MAX-sizeof(*a))/sizeof(StackValue))return 0;
+@@ -105,7 +108,7 @@ static int stack_wait_archive_capture(GscRuntime *r,Task *t,StackWaitArchiveHand
+     for(n=0;n<s->count;n++)if(!stack_wait_archive_value_valid(r,s->values+n))return 0;
+     bytes=sizeof(*a)+(size_t)s->count*sizeof(StackValue);
+     a=GSC_RUNTIME_CALLOC(1,bytes);if(!a)return 0;
+-    a->bytes=bytes;a->program=r->program;a->task=t;a->task_serial=t->serial;
++    a->bytes=bytes;a->runtime=r;a->program=r->program;a->task=t;a->task_serial=t->serial;
+     a->frame_sequence=t->frame_sequence;a->array_token=r->array_token;
+     a->depth=t->depth;a->wake_ms=t->wake_ms;a->count=s->count;
+     a->captured_ms=r->now_ms;a->enqueued=t->r237_enqueued;
+@@ -125,13 +128,14 @@ static int stack_wait_archive_capture(GscRuntime *r,Task *t,StackWaitArchiveHand
+     a->identity=++identity;a->next=r->stack_wait_archives;r->stack_wait_archives=a;
+     ++t->retained_owner_refs;out->owner=a;out->identity=a->identity;return 1;
+ }
+-static int stack_wait_archive_restore(GscRuntime *r,StackWaitArchiveHandle h) {
+-    StackWaitArchive *a;StackTask *fresh;Task *t;int n,held=0;
+-    if(!stack_wait_archive_quiet(r)||(a=stack_wait_archive_find(r,h))==NULL)return 0;
+-    t=a->task;
++static int stack_wait_archive_capture(GscRuntime *r,Task *t,StackWaitArchiveHandle *out) {
++    return stack_wait_archive_quiet(r)&&stack_wait_archive_capture_owned(r,t,out);
++}
++/* Caller establishes either a quiescent checkpoint or actual queue authority.
++ * This shared transaction retains the exact local allocation/birth checks. */
++static int stack_wait_archive_restore_owned(GscRuntime *r,StackWaitArchive *a) {
++    StackTask *fresh;Task *t=a->task;int n,held=0;
+     if(a->program!=r->program||a->array_token!=r->array_token||!stack_wait_archive_task(r,t)||
+-       r->now_ms!=a->captured_ms||t->r237_enqueued!=a->enqueued||
+-       t->r237_insertion!=a->insertion||t->r243_time_root_incarnation!=a->time_root||
+        t->serial!=a->task_serial||t->frame_sequence!=a->frame_sequence||
+        t->depth!=a->depth||t->wake_ms!=a->wake_ms||!t->retained_owner_refs)return 0;
+     for(n=0;n<t->depth;n++)if(t->frames[n].allocation!=a->owners[n].allocation||
+@@ -159,3 +163,53 @@ fail:
+     while(held)stack_value_clear(&r->stack_strings,fresh->values+--held);
+     GSC_RUNTIME_FREE(fresh->values);GSC_RUNTIME_FREE(fresh);return 0;
+ }
++
++static int stack_wait_archive_restore(GscRuntime *r,StackWaitArchiveHandle h) {
++    StackWaitArchive *a;Task *t;
++    if(!stack_wait_archive_quiet(r)||(a=stack_wait_archive_find(r,h))==NULL)return 0;
++    t=a->task;
++    if(t->wait_archive==a||r->now_ms!=a->captured_ms||t->r237_enqueued!=a->enqueued||
++       t->r237_insertion!=a->insertion||t->r243_time_root_incarnation!=a->time_root)return 0;
++    return stack_wait_archive_restore_owned(r,a);
++}
++/* Private opt-in stage. GAME/Session do not select this until the remaining
++ * opaque operand owners and the full integration contract are accepted. */
++static int stack_wait_queue_select(GscRuntime *r) {
++    if(!r||r->started||r->task_count||r->stack_wait_queue_enabled||!r->stack_program.words||
++       !gsc_runtime_r237_frame_buckets_selected(r))return 0;
++    r->stack_wait_queue_enabled=1;return 1;
++}
++static void stack_wait_queue_retire(Task *t) {
++    StackWaitArchive *a=t->wait_archive;
++    if(a)stack_wait_archive_release(a->runtime,a);
++}
++/* These calls are confined to the actual R237 dispatch, after all source
++ * callbacks have unwound or before the selected queue row is consumed. */
++static int stack_wait_queue_boundary(const GscRuntime *r,uint64_t stamp) {
++    return r->advancing&&r->execution_budget&&!r->executing_task&&!r->error[0]&&
++        !r->entity_entry_depth&&!r->r243_thread_start_depth&&!r->entity_sequence_busy&&
++        !r->entity_prepare_busy&&!r->entity_certificate_busy&&!r->entity_inheritance_busy&&
++        !r->entity_field_busy&&!r->entity_method_busy&&!r->hud_elements_busy&&
++        !r->state_arena_busy&&!r->r243_time_root_teardown&&
++        !r->placed_cohort&&!r->placed_cohort_post&&!r->placed_return&&
++        r237_owner_current(r,stamp);
++}
++static int stack_wait_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
++    StackWaitArchiveHandle h={0};
++    if(!r->stack_wait_queue_enabled||t->status!=TASK_SLEEP)return 1;
++    if(!stack_wait_queue_boundary(r,stamp)||t->wait_archive||!t->r237_enqueued||
++       !t->r237_insertion||t->r243_time_root_incarnation!=stamp||t->wake_ms<r237_bucket(r)||
++       !stack_wait_archive_capture_owned(r,t,&h))return rfail(r,0,"timed-wait archive capture refused");
++    /* Capture commits every owning cell before execution storage retires. */
++    t->wait_archive=h.owner;stack_task_free(t);return 1;
++}
++static int stack_wait_queue_resume(GscRuntime *r,Task *t,uint64_t stamp) {
++    StackWaitArchive *a=t->wait_archive;
++    if(!a)return 1;
++    if(!r->stack_wait_queue_enabled||!stack_wait_queue_boundary(r,stamp)||a->runtime!=r||
++       a->task!=t||!a->enqueued||!a->insertion||a->time_root!=stamp||t->stack||
++       !t->r237_enqueued||t->r237_insertion!=a->insertion||t->r243_time_root_incarnation!=stamp||
++       t->wake_ms!=a->wake_ms||r237_bucket(r)!=a->wake_ms||
++       !stack_wait_archive_restore_owned(r,a))return rfail(r,0,"timed-wait archive queue resume refused");
++    return 1;
++}
+diff --git a/src/game/cod1_gsc/gsc_vm_frame_storage.inc b/src/game/cod1_gsc/gsc_vm_frame_storage.inc
+index c1978568ed33cd30a3245d045794ec31eac665b9..f176648c718794430b76d0dbc28e1c06763f52d8 100644
+--- a/src/game/cod1_gsc/gsc_vm_frame_storage.inc
++++ b/src/game/cod1_gsc/gsc_vm_frame_storage.inc
+@@ -12,6 +12,7 @@ static void frame_release(Frame *f) {
+ /* Host callbacks can cancel exactly the task currently borrowing a frame.
+  * Stop logical execution now. Reclaim the backing after that call unwinds. */
+ static void task_retire_frames(Task *t) {
++    stack_wait_queue_retire(t);
+     if(t->depth){
+         int i;
+         for(i=0;i<t->depth;i++)t->frames[i].allocation=0;
+@@ -20,6 +21,7 @@ static void task_retire_frames(Task *t) {
+     }
+ }
+ static void task_frames_clear(Task *t) {
++    stack_wait_queue_retire(t);
+     int i=t->depth>t->retired_depth?t->depth:t->retired_depth;
+     while(i>0)frame_release(&t->frames[--i]);
+     t->depth=t->retired_depth=0;
+diff --git a/src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc b/src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc
+index 2815183204ed45381821c762bc3848afa21fa059..bc6005ac0bec1d18896766c9af9f8ddbfc3df2c4 100644
+--- a/src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc
++++ b/src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc
+@@ -92,6 +92,7 @@ static int r237_timed_wait(GscRuntime *r,Task *t,const Value *value,int line){
+ #include "gsc_vm_r237_breakdown55.inc"
+ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp,GscR237Profile53 *p){
+  int ok;uint64_t t;
++  if(!stack_wait_queue_resume(r,chosen,stamp))return 0;
+   r54_dirty_mark_task(r,chosen);
+   chosen->r237_enqueued=0;chosen->r237_insertion=0;chosen->r243_time_root_incarnation=0;
+   t=r237_profile_begin53(p);
+@@ -118,6 +119,7 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t
+    if(!r237_owner_current(r,stamp))return rfail(r,0,"R237 time-root changed during source continuation");
+    if(!ok&&!(r->state_enabled&&chosen->status==TASK_DEAD&&!r->error[0]))return 0;
+    if(chosen->status==TASK_READY)return rfail(r,0,"R237 continuation returned without a suspension");
++   if(!stack_wait_queue_suspend(r,chosen,stamp))return 0;
+   }
+   if(r->resources_enabled&&chosen->serial==r->resources_entry_serial)r->resources_closed=1;
+   if(chosen->status==TASK_DEAD)task_results_clear(chosen);

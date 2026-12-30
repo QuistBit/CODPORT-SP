@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "iteration": 255,
+  "experiment": "E0257",
+  "native_reference": {
+    "path": "evidence/iteration-0253/NATIVE_ENTITY_INVALIDATION.json",
+    "sha256": "ef81420802602b5fa1db3a3fcbe7675109927f02ab63ac9ef9dc7df1bc54ed85"
+  },
+  "previous_entity_archive": {
+    "path": "evidence/iteration-0254/ENTITY_ARCHIVE_OWNERSHIP.json",
+    "sha256": "b6a8ab52fd210d83136ccc17dfeb54c53912dc991677e895096537d0f179b07d"
+  },
+  "commit_boundary": {
+    "route": "Selected R204 delete_transaction_invoke, independent of archive queue selection",
+    "required": [
+      "host callback returned",
+      "borrowed request/services unchanged",
+      "delete transaction Task/map/current lease still valid",
+      "host accepted exactly1",
+      "death notification delivered",
+      "exact receiver allocation absent after provider/current exit fences",
+      "actual owned MAIN retirement succeeded"
+    ],
+    "commit": "state_fields_retire_entity(r,&lease.owner) after delete_transaction_release_main succeeds",
+    "scope": "Only V_ENTITY StateField rows with equal epoch, slot and generation",
+    "no_callbacks_allocations_or_failure_in_commit": true,
+    "no_indices_moved_or_highwater_shrunk": true,
+    "values": "Inline legacy Values have no per-field heap/string destructor. Zeroing owning records removes their GC/COW roots; shared aliases and arena containers retain existing lifetimes until normal collection.",
+    "borrow_audit": "entry refuses field/inheritance/method reentry; actual host/death/current/validator scopes finish before commit. No field pointer/provider loan survives that boundary.",
+    "no_new_selector": true,
+    "existing_R204_behavior_changed": true
+  },
+  "checks": {
+    "baseline_Sessions": 2,
+    "candidate_Sessions_per_configuration": 6,
+    "configurations": [
+      "plain",
+      "ASan"
+    ],
+    "before": {
+      "retired_fields": 0,
+      "stale_field_rows": 3,
+      "orphan_root": 1,
+      "shared_refs": 2,
+      "indexed_write": "COW detached"
+    },
+    "after": {
+      "retired_fields": 3,
+      "old_rows_zero": true,
+      "orphan_root": 0,
+      "shared_refs": 1,
+      "indexed_write": "same shared array ID/in place"
+    },
+    "exact_identity": "A real seed hook creates a previous-generation field on the same slot. Host birth after hook return starts the deleted generation; the previous-generation record and all unrelated used rows remain byte-identical.",
+    "observer_endon": "Real death wait observer resumes after free, reads surviving saved alias; real entity endon cancels its timed child/archive. Expected effects60,70,71,101,88,90,89,91,111; no996.",
+    "replacement": "New generation publishes note/shared fields into freed old slots after the transaction; stale archived entity aliases remain unequal to replacement and undefined on use.",
+    "failure": [
+      "pre-commit host refusal retains fields until terminal Runtime teardown",
+      "notified host which leaves receiver alive refuses before field commit",
+      "public Session reentry after notify aborts with provider still live and original fields intact",
+      "first later allocation OOM observes already committed field retirement and unrelated storage intact before terminal release"
+    ]
+  },
+  "production_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_state.inc",
+      "sha256": "335f86c315db7c835c815ffea85cf42fbaec6e89ec79a3fddea9e44a32474aa8"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_state_arena.inc",
+      "sha256": "ebce3a41a7e5accdfaaa4ca929b618658e73ac49e289d9f30ac613eb008f4663"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_state_bound55.inc",
+      "sha256": "e5fbc48a01079748e912bf30d9a3f0f8c5f178df044cb7469bc6e1fb5c97bc0e"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_delete_transactions.inc",
+      "sha256": "dd9f409212ae529cf1b85d5453277aeace1c775e11dcaeb2a600af83cbea82c6"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_delete_transactions.inc",
+      "sha256": "b72507e8c11d5925e9f24d97327b1c176935e552e8e45d7678ba6e423273fd2d"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_collect.inc",
+      "sha256": "7fe61ffd10b4e94653d21f9f65a338c616b3b6e959cfbc2b44c2fe3f04d7bd0b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+      "sha256": "67f51b92f8d68522e8af49b8a80d03532abf21ae8fea2c150661067b3223fc05"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "2e2cba404a3439921faf5759c7b00ed50bcbff3c0a03999f222e9bb69af4ee95"
+    }
+  ],
+  "limits": [
+    "Only selected R204 route; generic GAME/legacy/free/map consumers need individual ownership/order mapping",
+    "Test host simulates provider free/rebirth around real Session/VM transaction, not actual GAME actor/G_FreeEntity execution",
+    "GC root traversal/COW counters and natural indexed write executed; no new forced compaction or native full heap parity claim",
+    "Only direct entity-owned StateFields retire. Struct/other owner rows and unreachable arena containers retain their existing lifetimes; no recursive object GC reconstruction",
+    "Native armed notify/archive graph and full Actor/R203 surviving child/disk SAVE remain unaccepted"
+  ]
+}

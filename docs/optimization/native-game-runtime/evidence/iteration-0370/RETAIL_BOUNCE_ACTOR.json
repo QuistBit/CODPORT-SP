@@ -1,0 +1,110 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "cases": {
+    "held_retask_pass": {
+      "calls": [
+        [
+          "retask"
+        ]
+      ],
+      "association": "self"
+    },
+    "held_retask_fails": {
+      "calls": [
+        [
+          "retask"
+        ],
+        [
+          "position",
+          [
+            31.0,
+            32.0,
+            33.0
+          ]
+        ]
+      ],
+      "association": "none"
+    },
+    "unheld_not_ready": {
+      "calls": [
+        [
+          "retask"
+        ],
+        [
+          "position",
+          [
+            31.0,
+            32.0,
+            33.0
+          ]
+        ],
+        [
+          "retreat",
+          1
+        ]
+      ],
+      "association": "none"
+    },
+    "unheld_ready_goal": {
+      "calls": [
+        [
+          "position",
+          [
+            51.0,
+            52.0,
+            53.0
+          ]
+        ]
+      ],
+      "association": "none"
+    },
+    "other_held_move_over_goal": {
+      "calls": [
+        [
+          "position",
+          [
+            71.0,
+            72.0,
+            73.0
+          ]
+        ],
+        [
+          "retreat",
+          1
+        ]
+      ],
+      "association": "other"
+    },
+    "ready_without_move_or_goal": {
+      "calls": [
+        [
+          "position",
+          [
+            31.0,
+            32.0,
+            33.0
+          ]
+        ]
+      ],
+      "association": "none"
+    }
+  },
+  "selection": {
+    "committed_bases": [
+      4,
+      5
+    ],
+    "prospective_bases": [
+      5,
+      4
+    ],
+    "prospective_tops": [
+      9,
+      4
+    ],
+    "selected": [
+      0
+    ],
+    "forecast_before_selection": true
+  }
+}

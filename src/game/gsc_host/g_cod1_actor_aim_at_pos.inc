@@ -1,5 +1,11 @@
 #include "../../qcommon/cod1_actor_aim_math14.h"
+/* Aim and prone mutate an unpublished ActorGeneric clone. SetWeight may
+ * update that clone in place after its last fallible operation. */
+#if defined(GAMEDLL) && defined(_MSC_VER) && defined(_M_IX86) && !defined(__clang__) && defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+#define C1AAW14_PRIVATE_TREE 1
+#endif
 #include "../../qcommon/cod1_actor_aim_weight14.h"
+#undef C1AAW14_PRIVATE_TREE
 typedef struct {
  C1ALCall *call;GscActorLookRequest request;
  cod1ActorRecord_t actor;gentity_t body;C1GARecord graph;
@@ -38,15 +44,21 @@ static int ActorAimApply(C1GARecord*r,void*ctx){
  }
  return ActorLocomotionClosure(r);
 }
+#ifdef C1_ACTOR_MAP_AIM
+#include "g_cod1_actor_map_aim.inc"
+#endif
 /* Consume a typed Look call before selecting the common transaction core. */
 static int ActorAimTransaction(C1AimPosition*m,char*error,size_t cap){
  C1ALCall*c=m->call;GscActorLookRequest local=m->request;const GscActorLookRequest*q=&local;
  /* The public transaction rejects pointers into another private operation.
   * Retain the sealed request, but pass its local copy across this boundary. */
+#ifdef C1_ACTOR_MAP_AIM
+ if(c->aimCommand)return ActorMapAimTransaction(m,error,cap);
+#endif
  if(c->sourceOwned){
   if(!ActorControllerLookSourceMatch(c->source,c->bytes,c->current,c->ctx,q))return 0;
   return ActorGenericTransactionCore(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,
-   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m);
+   c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m,0);
  }
  return ActorGenericTransaction(&q->entity,q->runtime_identity,q->catalog_identity,q->now_ms,
    c->source,c->bytes,error,cap,ActorAimFence,m,ActorAimApply,m);
@@ -64,12 +76,27 @@ static int ActorAimAtPos(C1ALCall*c,const GscActorLookRequest*q,GscActorLookRepl
  phase=2;
  if(!m->actor.aimNodesSet||m->actor.aimNodesRuntime!=q->runtime_identity||m->actor.aimNodesCatalog!=q->catalog_identity||
     !m->graph.used||!m->graph.nodes||!m->graph.notify||!m->graph.names||m->graph.runtime!=q->runtime_identity||m->graph.catalog!=q->catalog_identity||
-    memcmp(&m->graph.lease,&c->lease,sizeof(c->lease))||m->graph.tick!=c->now||!ActorAimFence(m))goto done;
+    memcmp(&m->graph.lease,&c->lease,sizeof(c->lease)))goto done;
+#ifdef C1_ACTOR_MAP_AIM
+ if(c->aimCommand){
+  if(!ActorMapAimClockCurrent(c,m->graph.tick))goto done;
+ }else
+#endif
+ if(m->graph.tick!=c->now)goto done;
+ if(!ActorAimFence(m))goto done;
  phase=3;for(i=0;i<6;i++)if(!ActorAimLeaf(m->actor.aimNodes154[i]))goto done;
- phase=4;if(!ActorLookPreparePose(c)||!ActorAimFence(m))goto done;
+ phase=4;
+#ifdef C1_ACTOR_MAP_AIM
+ if(c->aimCommand&&c->poseRead){
+  if(!ActorMapAimClockCurrent(c,m->graph.tick))goto done;
+ }else
+#endif
+ if(!ActorLookPreparePose(c))goto done;
+ if(!ActorAimFence(m))goto done;
  /* The public tag provider cannot write into another operation's private
   * snapshot. Receive on this stack, revalidate, then copy into our owner. */
- phase=5;if(!ActorLookTagWorld(c,"TAG_EYE",eye,angles)||!ActorAimFence(m))goto done;
+ char eyeTag[]="TAG_EYE";
+ phase=5;if(!ActorLookTagWorld(c,eyeTag,eye,angles)||!ActorAimFence(m))goto done;
  memcpy(m->eye,eye,sizeof(eye));
  memcpy(target,q->vector_bits,12);
  phase=6;if(!C1AAM14_Weights(target,m->eye,m->weights)||!ActorAimFence(m))goto done;

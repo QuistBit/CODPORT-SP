@@ -1,0 +1,67 @@
+{
+  "producer": "Actual GAME G_Cod1NodeQueryHost using production G_ParseSpawnVars + Cod1NodeRegistryBegin/Intake/Finish, two authored node metadata records and accepted cold GAME/header context cut",
+  "phase_scope": "Component bridge uses normal level.spawning/parser phases; private registry rows/count/epoch/ready fields are never assigned. Not SP_worldspawn/full BSP/Actor replay.",
+  "navigation": "trap_Cod1NavigationResource explicitly returns unavailable. Production comment permits readonly lookup without navigation resource; no fake CM receipt, navigation graph readiness or Pathfinder edit.",
+  "identity": "Complete provider epoch/index/generation copied by actual query; canonical pure structural validity shared with archive, no pointer into GAME node arena",
+  "stale": "Real registry rebuild issues fresh epoch with same index0/generation1; old held aliases keep old tuple and isdefined=false, fresh query gets new epoch. Existing live compare/deref/provider rules unchanged.",
+  "owner": "GAME registry owns read-only records independently of VM Runtime. Holding a typed identity does not pin registry or add a Runtime cookie to shared map nodes. Existing provider callbacks validate currentness on use.",
+  "GAME_IR": {
+    "input_receipt": "../iteration-0264/GAME-build.json",
+    "sha256": "70798a6daac4877043880d975c81d5bc26760272dd18e00bdd189e015cdbb9e5",
+    "source_src_tree": "f58a5a803a268f7062d0ef66a5c84175ee60fec9",
+    "VM_objects_excluded": true,
+    "source_note": "Accepted unchanged GAME owner IR plus generated g_spawn bridge; current candidate VM/Session compiled directly. Production changes are private VM files only.",
+    "instrumented": false
+  },
+  "new_GC_edges": false,
+  "changed_lifetime": false,
+  "shared_interface_changed": false,
+  "source_inputs": [
+    {
+      "path": "src/game/g_cod1_node_registry.inc",
+      "sha256": "ef5cddd5cded9e9171fc57295f336711c33e92eced579542a2feeaa396b8ea86"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_node_queries.inc",
+      "sha256": "38abbbee8fa9527e6119c044fe3eabe75dad3ef503054edffffb9872c635986a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_node_queries.inc",
+      "sha256": "d7831650085a169ade8c79b114b102c77b7c4d62c690cfc0d02a535870379387"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "f8a8f294107c691af3f52ca671a9c69a5cefddb93a7b09ec13cca4fde10654c1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_value.inc",
+      "sha256": "a52986794ff09f5140916a0ae2d430387275b7c71ee2c7308ddef8fe377edf47"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "1ba3bdba0df9a8d861b7387ec8c0f8df4cd3f88384d8a348c6e38a8148848c90"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "game_node_adapter.c",
+      "sha256": "e6f136b8cff7d4c34c4f5ab4436aa13a0dfdba527a3f52af282e4ded12989e0f"
+    },
+    {
+      "path": "game_node_bridge.in.c",
+      "sha256": "b9d848e59f7ab82e30bb51d5bbc21b244a0f118d2af538716a5765978205302b"
+    },
+    {
+      "path": "node_archive_test.c",
+      "sha256": "87c2b7b820b2758302538c286790cbd6249becb1ffe693af09f84839e2d05c45"
+    },
+    {
+      "path": "run_node_archive.py",
+      "sha256": "5800243a10df62c610dd561bbae1f1f355bade24275a9695e9b6ae7873acd8a7"
+    }
+  ]
+}

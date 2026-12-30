@@ -1,0 +1,145 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "nodes": 3,
+  "rows": [
+    {
+      "step": "empty pool",
+      "events": [],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "initial model without tree",
+      "events": [
+        94,
+        92,
+        66
+      ],
+      "server": 2,
+      "client": 0,
+      "server_flags": 2,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0,
+      "model": 3,
+      "lookups": [
+        1,
+        2,
+        3
+      ],
+      "next_bank": null,
+      "offset": 0
+    },
+    {
+      "step": "model-only transfer",
+      "events": [
+        146
+      ],
+      "server": 2,
+      "client": 2,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "attach",
+      "events": [
+        145,
+        89,
+        94,
+        92
+      ],
+      "server": 3,
+      "client": 2,
+      "server_flags": 2,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 0
+    },
+    {
+      "step": "transfer",
+      "events": [
+        146
+      ],
+      "server": 3,
+      "client": 3,
+      "server_flags": 3,
+      "client_flags": 3,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 1
+    },
+    {
+      "step": "clear while attached",
+      "events": [
+        94,
+        66
+      ],
+      "server": 0,
+      "client": 3,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 1,
+      "model": 0,
+      "lookups": [],
+      "next_bank": 1
+    },
+    {
+      "step": "remove tree without model",
+      "events": [
+        94
+      ],
+      "server": 0,
+      "client": 3,
+      "server_flags": 0,
+      "client_flags": 1,
+      "owned": 1,
+      "external": 0,
+      "trees_freed": 0,
+      "objects_disposed": 1
+    },
+    {
+      "step": "empty after clear",
+      "events": [
+        146,
+        105,
+        90
+      ],
+      "server": 0,
+      "client": 0,
+      "server_flags": 0,
+      "client_flags": 0,
+      "owned": 0,
+      "external": 0,
+      "trees_freed": 1,
+      "objects_disposed": 2
+    }
+  ],
+  "created": [
+    2,
+    3
+  ],
+  "disposed": [
+    2,
+    3
+  ],
+  "controlled": "E0409 string/getter, link boundary, allocator, model descriptor, slot, complete geometry skipped. Definition size fixed at three, no animation, actor or waiter."
+}

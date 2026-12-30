@@ -1,0 +1,939 @@
+{
+  "experiment": "E0334",
+  "parent": "6127d803030bb60ccec390c9d4b95597a8e61981",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "profile": "dense",
+  "tick_msec": 50,
+  "first_GSC_host": 950,
+  "last_confirmed_GAME_host": 550950,
+  "player_input": [
+    "gocrouch",
+    "gostand",
+    "goprone",
+    "paired +forward/+gostand",
+    "ordinary view and movement"
+  ],
+  "control_jump_at_low_beam": 93,
+  "jumps": [
+    {
+      "impulse": 109,
+      "server_time": 187699,
+      "duration_ms": 720,
+      "before": 108,
+      "after": 110
+    },
+    {
+      "impulse": 116,
+      "server_time": 199664,
+      "duration_ms": 750,
+      "before": 115,
+      "after": 117
+    },
+    {
+      "impulse": 121,
+      "server_time": 213747,
+      "duration_ms": 750,
+      "before": 120,
+      "after": 122
+    }
+  ],
+  "snapshots": [
+    {
+      "sequence": 57,
+      "event": "sample",
+      "snapshot": 47050,
+      "command": 47009,
+      "xyz": [
+        4439.49,
+        -3442.87,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -129.897,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36,
+      "objectives": {
+        "1": {
+          "state": 3,
+          "origin": [
+            4330,
+            -4623,
+            -52
+          ]
+        },
+        "2": {
+          "state": 3,
+          "origin": [
+            4220,
+            -4829,
+            -70
+          ]
+        },
+        "3": {
+          "state": 3,
+          "origin": [
+            4479,
+            -3434,
+            -50
+          ]
+        },
+        "4": {
+          "state": 4,
+          "origin": [
+            4772,
+            -5868,
+            -60
+          ]
+        },
+        "5": {
+          "state": 1,
+          "origin": [
+            5432,
+            -5976,
+            -40
+          ]
+        },
+        "6": {
+          "state": 1,
+          "origin": [
+            5456,
+            -6816,
+            -40
+          ]
+        },
+        "7": {
+          "state": 1,
+          "origin": [
+            5456,
+            -7552,
+            -40
+          ]
+        },
+        "8": {
+          "state": 1,
+          "origin": [
+            5456,
+            -7552,
+            -40
+          ]
+        },
+        "9": {
+          "state": 1,
+          "origin": [
+            5012,
+            -7899,
+            -49
+          ]
+        },
+        "10": {
+          "state": 1,
+          "origin": [
+            4762,
+            -6936,
+            -90
+          ]
+        },
+        "11": {
+          "state": 1,
+          "origin": [
+            4912,
+            -6310,
+            -50
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 70,
+      "event": "sample",
+      "snapshot": 74100,
+      "command": 74061,
+      "xyz": [
+        4598.57,
+        -3453.14,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -172.04,
+      "stance": "crouch",
+      "pm_flags": 1,
+      "ground": 1022,
+      "viewheight": 16
+    },
+    {
+      "sequence": 75,
+      "event": "sample",
+      "snapshot": 78700,
+      "command": 78652,
+      "xyz": [
+        4610.82,
+        -3564.88,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -85.798,
+      "stance": "crouch",
+      "pm_flags": 1,
+      "ground": 1022,
+      "viewheight": 16
+    },
+    {
+      "sequence": 81,
+      "event": "sample",
+      "snapshot": 82450,
+      "command": 82402,
+      "xyz": [
+        4611.38,
+        -3780.17,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -105.397,
+      "stance": "crouch",
+      "pm_flags": 1,
+      "ground": 1022,
+      "viewheight": 16
+    },
+    {
+      "sequence": 92,
+      "event": "sample",
+      "snapshot": 105950,
+      "command": 105926,
+      "xyz": [
+        4617.14,
+        -3885.87,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -91.681,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 93,
+      "event": "release",
+      "snapshot": 118750,
+      "command": 118727,
+      "xyz": [
+        4616.57,
+        -3885.88,
+        -42.42
+      ],
+      "pitch": -0.137,
+      "yaw": -91.681,
+      "stance": "stand",
+      "pm_flags": 2,
+      "ground": 1023,
+      "viewheight": 36
+    },
+    {
+      "sequence": 94,
+      "event": "sample",
+      "snapshot": 118900,
+      "command": 118854,
+      "xyz": [
+        4616.34,
+        -3885.88,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -91.681,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 96,
+      "event": "sample",
+      "snapshot": 173450,
+      "command": 173431,
+      "xyz": [
+        4616.34,
+        -3885.88,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -91.681,
+      "stance": "crouch",
+      "pm_flags": 1,
+      "ground": 1022,
+      "viewheight": 16
+    },
+    {
+      "sequence": 101,
+      "event": "sample",
+      "snapshot": 176150,
+      "command": 176113,
+      "xyz": [
+        4604.9,
+        -3942.92,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -101.338,
+      "stance": "crouch",
+      "pm_flags": 1,
+      "ground": 1022,
+      "viewheight": 16
+    },
+    {
+      "sequence": 103,
+      "event": "sample",
+      "snapshot": 177150,
+      "command": 177114,
+      "xyz": [
+        4604.54,
+        -3944.73,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -101.338,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 108,
+      "event": "sample",
+      "snapshot": 180600,
+      "command": 180560,
+      "xyz": [
+        4569.58,
+        -4093.87,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -101.338,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 109,
+      "event": "release",
+      "snapshot": 188400,
+      "command": 188350,
+      "xyz": [
+        4550.72,
+        -4186.83,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -101.338,
+      "stance": "stand",
+      "pm_flags": 2,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 110,
+      "event": "sample",
+      "snapshot": 188550,
+      "command": 188534,
+      "xyz": [
+        4545.93,
+        -4210.74,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -101.338,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 115,
+      "event": "sample",
+      "snapshot": 198750,
+      "command": 198731,
+      "xyz": [
+        4555.64,
+        -4269.87,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -79.497,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 116,
+      "event": "release",
+      "snapshot": 200400,
+      "command": 200355,
+      "xyz": [
+        4573.03,
+        -4362.62,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -79.497,
+      "stance": "stand",
+      "pm_flags": 2,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 117,
+      "event": "sample",
+      "snapshot": 200600,
+      "command": 200544,
+      "xyz": [
+        4577.61,
+        -4387.3,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -79.497,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 120,
+      "event": "sample",
+      "snapshot": 213100,
+      "command": 213056,
+      "xyz": [
+        4593.3,
+        -4463.87,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -79.497,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 121,
+      "event": "release",
+      "snapshot": 214450,
+      "command": 214415,
+      "xyz": [
+        4611.12,
+        -4559.04,
+        -55.91
+      ],
+      "pitch": -0.137,
+      "yaw": -79.497,
+      "stance": "stand",
+      "pm_flags": 2,
+      "ground": 1023,
+      "viewheight": 36
+    },
+    {
+      "sequence": 122,
+      "event": "sample",
+      "snapshot": 214600,
+      "command": 214582,
+      "xyz": [
+        4615.36,
+        -4581.93,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -79.497,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 129,
+      "event": "sample",
+      "snapshot": 218950,
+      "command": 218933,
+      "xyz": [
+        4583.98,
+        -4688.92,
+        -63.87
+      ],
+      "pitch": -0.137,
+      "yaw": -107.776,
+      "stance": "prone",
+      "pm_flags": 129,
+      "ground": 1022,
+      "viewheight": -13
+    },
+    {
+      "sequence": 138,
+      "event": "sample",
+      "snapshot": 236150,
+      "command": 236133,
+      "xyz": [
+        4591.14,
+        -4860.0,
+        -65.98
+      ],
+      "pitch": -0.137,
+      "yaw": -87.616,
+      "stance": "prone",
+      "pm_flags": 129,
+      "ground": 1022,
+      "viewheight": -13
+    },
+    {
+      "sequence": 162,
+      "event": "sample",
+      "snapshot": 251200,
+      "command": 251163,
+      "xyz": [
+        4595.48,
+        -5048.99,
+        -71.87
+      ],
+      "pitch": -0.137,
+      "yaw": -88.879,
+      "stance": "prone",
+      "pm_flags": 129,
+      "ground": 1022,
+      "viewheight": -13
+    },
+    {
+      "sequence": 199,
+      "event": "sample",
+      "snapshot": 291350,
+      "command": 291307,
+      "xyz": [
+        4647.89,
+        -5413.5,
+        -66.6
+      ],
+      "pitch": -0.137,
+      "yaw": -76.701,
+      "stance": "prone",
+      "pm_flags": 129,
+      "ground": 1022,
+      "viewheight": -13
+    },
+    {
+      "sequence": 201,
+      "event": "sample",
+      "snapshot": 305600,
+      "command": 305564,
+      "xyz": [
+        4647.89,
+        -5413.5,
+        -66.6
+      ],
+      "pitch": -0.137,
+      "yaw": -76.701,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 208,
+      "event": "sample",
+      "snapshot": 311400,
+      "command": 311361,
+      "xyz": [
+        4654.06,
+        -5506.88,
+        74.95
+      ],
+      "pitch": -48.296,
+      "yaw": -86.638,
+      "stance": "stand",
+      "pm_flags": 4,
+      "ground": 1023,
+      "viewheight": 36
+    },
+    {
+      "sequence": 210,
+      "event": "sample",
+      "snapshot": 322000,
+      "command": 321962,
+      "xyz": [
+        4663.6,
+        -5693.66,
+        110.12
+      ],
+      "pitch": -48.296,
+      "yaw": -86.638,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 217,
+      "event": "sample",
+      "snapshot": 334000,
+      "command": 333961,
+      "xyz": [
+        4819.33,
+        -5840.39,
+        -60.87
+      ],
+      "pitch": -0.275,
+      "yaw": -50.526,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 224,
+      "event": "sample",
+      "snapshot": 337950,
+      "command": 337904,
+      "xyz": [
+        4746.44,
+        -5897.11,
+        -61.94
+      ],
+      "pitch": -0.275,
+      "yaw": -146.14,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36,
+      "objectives": {
+        "1": {
+          "state": 3,
+          "origin": [
+            4330,
+            -4623,
+            -52
+          ]
+        },
+        "2": {
+          "state": 3,
+          "origin": [
+            4220,
+            -4829,
+            -70
+          ]
+        },
+        "3": {
+          "state": 3,
+          "origin": [
+            4479,
+            -3434,
+            -50
+          ]
+        },
+        "4": {
+          "state": 3,
+          "origin": [
+            4772,
+            -5868,
+            -60
+          ]
+        },
+        "5": {
+          "state": 4,
+          "origin": [
+            5432,
+            -5976,
+            -40
+          ]
+        },
+        "6": {
+          "state": 1,
+          "origin": [
+            5456,
+            -6816,
+            -40
+          ]
+        },
+        "7": {
+          "state": 1,
+          "origin": [
+            5456,
+            -7552,
+            -40
+          ]
+        },
+        "8": {
+          "state": 1,
+          "origin": [
+            5456,
+            -7552,
+            -40
+          ]
+        },
+        "9": {
+          "state": 1,
+          "origin": [
+            5012,
+            -7899,
+            -49
+          ]
+        },
+        "10": {
+          "state": 1,
+          "origin": [
+            4762,
+            -6936,
+            -90
+          ]
+        },
+        "11": {
+          "state": 1,
+          "origin": [
+            4912,
+            -6310,
+            -50
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 262,
+      "event": "sample",
+      "snapshot": 416100,
+      "command": 416025,
+      "xyz": [
+        4973.22,
+        -6230.62,
+        -66.87
+      ],
+      "pitch": -0.275,
+      "yaw": -103.436,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36
+    },
+    {
+      "sequence": 313,
+      "event": "sample",
+      "snapshot": 532700,
+      "command": 532657,
+      "xyz": [
+        5295.12,
+        -6033.76,
+        -66.87
+      ],
+      "pitch": -0.275,
+      "yaw": 167.662,
+      "stance": "stand",
+      "pm_flags": 0,
+      "ground": 1022,
+      "viewheight": 36,
+      "objectives": {
+        "1": {
+          "state": 3,
+          "origin": [
+            4330,
+            -4623,
+            -52
+          ]
+        },
+        "2": {
+          "state": 3,
+          "origin": [
+            4220,
+            -4829,
+            -70
+          ]
+        },
+        "3": {
+          "state": 3,
+          "origin": [
+            4479,
+            -3434,
+            -50
+          ]
+        },
+        "4": {
+          "state": 3,
+          "origin": [
+            4772,
+            -5868,
+            -60
+          ]
+        },
+        "5": {
+          "state": 4,
+          "origin": [
+            5432,
+            -5976,
+            -40
+          ]
+        },
+        "6": {
+          "state": 1,
+          "origin": [
+            5456,
+            -6816,
+            -40
+          ]
+        },
+        "7": {
+          "state": 1,
+          "origin": [
+            5456,
+            -7552,
+            -40
+          ]
+        },
+        "8": {
+          "state": 1,
+          "origin": [
+            5456,
+            -7552,
+            -40
+          ]
+        },
+        "9": {
+          "state": 1,
+          "origin": [
+            5012,
+            -7899,
+            -49
+          ]
+        },
+        "10": {
+          "state": 1,
+          "origin": [
+            4762,
+            -6936,
+            -90
+          ]
+        },
+        "11": {
+          "state": 1,
+          "origin": [
+            4912,
+            -6310,
+            -50
+          ]
+        }
+      }
+    }
+  ],
+  "earlier_UPDATE_PRONE": {
+    "previous_rows": 14,
+    "all_posture_commits": 28,
+    "tree_clock_preserved": true
+  },
+  "voice_completions": {
+    "training_foley_obstacle05": {
+      "owner": 199,
+      "start": 247650,
+      "sequence": 587,
+      "complete": 250130,
+      "duration": 2411
+    },
+    "training_foley_obstacle06": {
+      "owner": 199,
+      "start": 251100,
+      "sequence": 588,
+      "complete": 253948,
+      "duration": 2795
+    },
+    "training_moody_carbine01": {
+      "owner": 174,
+      "start": 415600,
+      "sequence": 812,
+      "complete": 419902,
+      "duration": 4226
+    },
+    "training_moody_carbine02": {
+      "owner": 174,
+      "start": 420000,
+      "sequence": 817,
+      "complete": 423344,
+      "duration": 3228
+    }
+  },
+  "actual_stage": "training::carbine_master, after crossing moody_tower",
+  "end_xyz": [
+    5295.12,
+    -6033.76,
+    -66.87
+  ],
+  "objectives_first_five": [
+    3,
+    3,
+    3,
+    3,
+    4
+  ],
+  "detected_native_frame_failures": 0,
+  "completed_training": false,
+  "natural_us_intro": false,
+  "blocked_input": {
+    "unavailable_command": "+activate",
+    "next_authored_gate": "carbine removal before got1carbine",
+    "activation_error": "GetCursorPos failed: Access is denied. (0x80070005)",
+    "capture_error": "IGraphicsCaptureItemInterop.CreateForMonitor failed: Could not capture the given monitor. (0x80070057)"
+  },
+  "build": {
+    "cgame_translation_units": 33,
+    "cgame_warning_codes": [
+      4723,
+      4090,
+      4090
+    ],
+    "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+    "raw_cgame_overlay": {
+      "bytes": 4637,
+      "sha256": "0e4ea165c7ca8e6ea04a82af19d45b89d551978278ea446e00f30bb28bd7c84e"
+    },
+    "reused_GAME_patch_sha256": "69b639ea93c24e4aa37578bfc6bf6676a6f3617503bf5c652b8e29ccb790c92e",
+    "loaded": {
+      "WolfSP.exe": {
+        "bytes": 1987584,
+        "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7",
+        "loaded_module_hash_verified": false
+      },
+      "qagamex86.dll": {
+        "bytes": 4086272,
+        "sha256": "60aa283a483c95e8585a925878e64417b0af6b09e1245febf84ebddb76f1a352",
+        "loaded_module_hash_verified": true
+      },
+      "cgamex86.dll": {
+        "bytes": 1223680,
+        "sha256": "40060b59398d549ba5adb1c087a4736cf897e1f7f7ebe2f7031d107ed5fa7ece",
+        "loaded_module_hash_verified": true
+      },
+      "uix86.dll": {
+        "bytes": 320000,
+        "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+        "loaded_module_hash_verified": true
+      }
+    }
+  },
+  "original_resources_and_owned_process": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "stop_reason": "owned supervisor request",
+  "private_pins": {
+    "console.log": {
+      "bytes": 608273,
+      "sha256": "dffe5d3815f646efe5c02447a822c94f4beb092b92303277ee6726b20fa239ef"
+    },
+    "report.json": {
+      "bytes": 33944,
+      "sha256": "3864273a8c1489bf9f7303aa53bc608c7b0098962682388de313ec8c9105c55f"
+    },
+    "stderr.log": {
+      "bytes": 309117,
+      "sha256": "7227f7bf1b5d13b4228f40e109c6b504f99ceac6fc74f1d62e2f111b228d165a"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "status": "PASS_COMPLETE_FUNCTIONS_WITH_PRIVATE_INPUT_ONLY",
+  "functions": [
+    {
+      "name": "insert",
+      "address": "0x4248b0",
+      "bytes": 55,
+      "source_sha256": "51a41202f498c49d4e8c7d001c8ac647d531882c324f220c57fc7bb6ebe07683",
+      "absolute_operands": [
+        {
+          "offset": 6,
+          "expected": "0x13f9e3c"
+        },
+        {
+          "offset": 50,
+          "expected": "0x13f9e3c"
+        }
+      ],
+      "unchanged_conditional_instructions": [
+        {
+          "offset": 10,
+          "bytes": 2
+        },
+        {
+          "offset": 14,
+          "bytes": 2
+        },
+        {
+          "offset": 19,
+          "bytes": 2
+        },
+        {
+          "offset": 29,
+          "bytes": 2
+        },
+        {
+          "offset": 36,
+          "bytes": 2
+        }
+      ]
+    },
+    {
+      "name": "eligible",
+      "address": "0x421910",
+      "bytes": 49,
+      "source_sha256": "388c21b0dad2de5a2d6e29173199f33e15542cf9a803f03e7e9083d14006c9d2",
+      "absolute_operands": [
+        {
+          "offset": 9,
+          "expected": "0x14dba84"
+        },
+        {
+          "offset": 31,
+          "expected": "0x14bd624"
+        }
+      ],
+      "unchanged_conditional_instructions": [
+        {
+          "offset": 5,
+          "bytes": 2
+        },
+        {
+          "offset": 20,
+          "bytes": 2
+        },
+        {
+          "offset": 24,
+          "bytes": 2
+        },
+        {
+          "offset": 38,
+          "bytes": 2
+        }
+      ]
+    }
+  ],
+  "all_nonoperand_bytes_unchanged": true,
+  "conditional_instructions": 9,
+  "absolute_operands": 4,
+  "direct_calls": 0,
+  "instruction_bytes_not_distributed": true
+}

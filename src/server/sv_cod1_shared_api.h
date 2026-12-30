@@ -8,5 +8,6 @@ int SV_C1SP_Open(void);
 int SV_C1SP_End(void);
 void SV_C1SP_Reset(void);
 void SV_C1SP_ResetDraw(void);
+void SV_Cod1GameClientThink(int clientNum);
 void SV_SetSharedDObjSupport(qboolean supported);
 #endif

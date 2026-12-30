@@ -1,3 +1,7 @@
+void SV_Cod1GameClientThink(int clientNum) {
+    VM_Call(gvm,GAME_CLIENT_THINK,clientNum);
+}
+
 /* GAME owns the stage and entity cursor. ENGINE owns the publication time.
  * A renderer opportunity is single-use, including stereo and nested redraws. */
 static struct {

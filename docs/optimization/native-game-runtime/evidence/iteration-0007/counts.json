@@ -1,0 +1,342 @@
+{
+  "status": "passed",
+  "started_utc": "2026-12-02T18:40:12.280990+00:00",
+  "source_parent": "7e5fa254e92968ddcc2039cd4b213be454cddb7d",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0007/\n?? tools/tests/actor_controller_storage_test.c\n?? tools/tests/benchmark_actor_controller_storage.py\n?? tools/tests/run_actor_controller_storage_test.py",
+  "binary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe",
+  "binary_sha256": "4677fa7ca3a4e308200d4792e5494df8f2699771203dc3563dacc666ba35c784",
+  "drivers": [
+    {
+      "path": "tools\\tests\\benchmark_actor_controller_storage.py",
+      "sha256": "acf78f62f078387ff2ac5f2f905201d6d8272e58a4941e761d79479c0d81c2e3"
+    },
+    {
+      "path": "tools\\tests\\benchmark_actor_eye_query.py",
+      "sha256": "0c37b4d2091cdb00f6c5cadc09fe74ad44aa10a763526fec07b03fac702d6fb1"
+    },
+    {
+      "path": "tools\\tests\\run_native_game_runtime.py",
+      "sha256": "5ca52494c199dc9c7064d7edd2121979f167cbe6adbe3c72faf4bdd0040ef781"
+    }
+  ],
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+  },
+  "iterations_per_process": 10,
+  "rounds": 1,
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe",
+        "benchmark",
+        "10",
+        "wrapper",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.025793799897655845,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5074944,
+      "peak_pagefile_bytes": 5312512,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts\\run-01-empty-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts\\run-01-empty-wrapper.stderr.log",
+      "round": 1,
+      "mode": "wrapper",
+      "state": "empty",
+      "queries": 10,
+      "receipt": {
+        "iterations": 10,
+        "mode": 0,
+        "occupied": 0,
+        "accepted": 10,
+        "checksum": 15711547894383643130
+      },
+      "cpu_seconds_per_query": 0.0015625,
+      "wall_seconds_per_query": 0.0025793799897655843,
+      "observed_counters": {
+        "wrapper_checks": 10,
+        "controller_checks": 10,
+        "names_checks": 0,
+        "production_overlap_calls": 220,
+        "input_requested_bytes": 14080,
+        "protected_requested_bytes": 1023320,
+        "fixture_leaf_calls": 220,
+        "leaf_calls": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          0,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe",
+        "benchmark",
+        "10",
+        "controller",
+        "empty"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.03367259993683547,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5070848,
+      "peak_pagefile_bytes": 5316608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts\\run-01-empty-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts\\run-01-empty-controller.stderr.log",
+      "round": 1,
+      "mode": "controller",
+      "state": "empty",
+      "queries": 10,
+      "receipt": {
+        "iterations": 10,
+        "mode": 1,
+        "occupied": 0,
+        "accepted": 10,
+        "checksum": 15711547894383643130
+      },
+      "cpu_seconds_per_query": 0.0015625,
+      "wall_seconds_per_query": 0.003367259993683547,
+      "observed_counters": {
+        "wrapper_checks": 0,
+        "controller_checks": 10,
+        "names_checks": 0,
+        "production_overlap_calls": 120,
+        "input_requested_bytes": 7680,
+        "protected_requested_bytes": 691960,
+        "fixture_leaf_calls": 10,
+        "leaf_calls": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe",
+        "benchmark",
+        "10",
+        "wrapper",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.029434499912895262,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5459968,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts\\run-01-occupied-wrapper.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts\\run-01-occupied-wrapper.stderr.log",
+      "round": 1,
+      "mode": "wrapper",
+      "state": "occupied",
+      "queries": 10,
+      "receipt": {
+        "iterations": 10,
+        "mode": 0,
+        "occupied": 1,
+        "accepted": 10,
+        "checksum": 15711547894383643130
+      },
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.002943449991289526,
+      "observed_counters": {
+        "wrapper_checks": 10,
+        "controller_checks": 10,
+        "names_checks": 10,
+        "production_overlap_calls": 250,
+        "input_requested_bytes": 16000,
+        "protected_requested_bytes": 4829400,
+        "fixture_leaf_calls": 220,
+        "leaf_calls": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          0,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\storage-components\\actor-controller-storage\\actor-controller-storage.exe",
+        "benchmark",
+        "10",
+        "controller",
+        "occupied"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.029510100022889674,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 5459968,
+      "peak_pagefile_bytes": 5320704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts\\run-01-occupied-controller.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0007\\counts\\run-01-occupied-controller.stderr.log",
+      "round": 1,
+      "mode": "controller",
+      "state": "occupied",
+      "queries": 10,
+      "receipt": {
+        "iterations": 10,
+        "mode": 1,
+        "occupied": 1,
+        "accepted": 10,
+        "checksum": 15711547894383643130
+      },
+      "cpu_seconds_per_query": 0.0015625,
+      "wall_seconds_per_query": 0.002951010002288967,
+      "observed_counters": {
+        "wrapper_checks": 0,
+        "controller_checks": 10,
+        "names_checks": 10,
+        "production_overlap_calls": 150,
+        "input_requested_bytes": 9600,
+        "protected_requested_bytes": 4498040,
+        "fixture_leaf_calls": 10,
+        "leaf_calls": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "One binary baseline; no optimization candidate.",
+    "Only the controller subtree and NamesPrivate are production predicates.",
+    "Other storage leaves, including animation/resource subtrees, are controlled fixtures.",
+    "CPU/wall include setup, indirect dispatch and final validation.",
+    "Range extents describe ownership, not physical payload reads or copies.",
+    "CPU counters have finite resolution; VPS scheduling affects wall time.",
+    "No complete GAME tick, full storage chain or original ENGINE performance is measured."
+  ],
+  "finished_utc": "2026-12-02T18:40:13.009022+00:00",
+  "summary": {
+    "empty/wrapper": {
+      "cpu_seconds": 0.015625,
+      "wall_seconds": 0.025793799897655845,
+      "cpu_seconds_per_query": 0.0015625,
+      "wall_seconds_per_query": 0.0025793799897655843,
+      "peak_working_set_bytes": 5074944,
+      "peak_pagefile_bytes": 5312512
+    },
+    "empty/controller": {
+      "cpu_seconds": 0.015625,
+      "wall_seconds": 0.03367259993683547,
+      "cpu_seconds_per_query": 0.0015625,
+      "wall_seconds_per_query": 0.003367259993683547,
+      "peak_working_set_bytes": 5070848,
+      "peak_pagefile_bytes": 5316608
+    },
+    "occupied/wrapper": {
+      "cpu_seconds": 0.03125,
+      "wall_seconds": 0.029434499912895262,
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.002943449991289526,
+      "peak_working_set_bytes": 5459968,
+      "peak_pagefile_bytes": 5320704
+    },
+    "occupied/controller": {
+      "cpu_seconds": 0.015625,
+      "wall_seconds": 0.029510100022889674,
+      "cpu_seconds_per_query": 0.0015625,
+      "wall_seconds_per_query": 0.002951010002288967,
+      "peak_working_set_bytes": 5459968,
+      "peak_pagefile_bytes": 5320704
+    }
+  },
+  "counter_validation": "passed",
+  "counter_scope": "Logical range checks/extents, not payload reads/copies; animation and other storage subtrees are controlled leaves."
+}

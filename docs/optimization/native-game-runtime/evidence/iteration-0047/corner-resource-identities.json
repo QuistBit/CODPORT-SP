@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "experiment": "E0049",
+  "status": "bounded_archive_layer_resource_metadata",
+  "source_parent": "460d19f9d804fd879207614ae7cd4e5b707399a5",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "previous_census": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\delta-census.json",
+    "bytes": 40557,
+    "sha256": "7145aa77530bd463ff567ff004d3bb24d985bab713f396f1bcb2cb4abfb4f66a"
+  },
+  "VFS_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\files.c",
+    "bytes": 95260,
+    "sha256": "454fb92f8db5e037028e578b2f77b77714dd4aff5495c41b8f7ad4e291ddcaea"
+  },
+  "scope": "Only three exact resource keys searched across current known16 archive central directories; two XAnim and one ATR payload read in memory for identities/header metadata only. No global consumer/resource census or original GSC read.",
+  "archive_count": 16,
+  "current_archive_filename_set_matches_E42": true,
+  "winning_containers_before_after": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    }
+  ],
+  "resources": [
+    {
+      "key": "animtrees/generic_human.atr",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+          "archive_order": 10,
+          "member": "animtrees/generic_human.atr",
+          "bytes": 82787,
+          "CRC32": "ca4e05d0"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+        "archive_order": 10,
+        "member": "animtrees/generic_human.atr",
+        "bytes": 82787,
+        "CRC32": "ca4e05d0",
+        "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+      },
+      "container_stable_before_after": true
+    },
+    {
+      "key": "xanim/corner2rambo_right",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/corner2rambo_right",
+          "bytes": 7974,
+          "CRC32": "ca7a80d7"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/corner2rambo_right",
+        "bytes": 7974,
+        "CRC32": "ca7a80d7",
+        "sha256": "1bfbce8a4db88bc5edfa4bee9186a9eb1c340c420fda55fbb436e3262bbfc965"
+      },
+      "container_stable_before_after": true,
+      "name": "corner2rambo_right",
+      "header_metadata": {
+        "version": 14,
+        "frames": 44,
+        "bones": 54,
+        "flags": 2,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": false
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "corner2rambo_right",
+        "ordinal": 497,
+        "parent": 348,
+        "branch": false,
+        "flags": []
+      },
+      "header_within_current_decoder_admission": true,
+      "production_catalog_or_decoder_executed": false
+    },
+    {
+      "key": "xanim/corner2rambo_left",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/corner2rambo_left",
+          "bytes": 6400,
+          "CRC32": "4cdfc59c"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/corner2rambo_left",
+        "bytes": 6400,
+        "CRC32": "4cdfc59c",
+        "sha256": "e451f324c0023476df218d1df4f25db7e7044dfc5d703feda79b407f66a39883"
+      },
+      "container_stable_before_after": true,
+      "name": "corner2rambo_left",
+      "header_metadata": {
+        "version": 14,
+        "frames": 26,
+        "bones": 54,
+        "flags": 2,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": false
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "corner2rambo_left",
+        "ordinal": 471,
+        "parent": 348,
+        "branch": false,
+        "flags": []
+      },
+      "header_within_current_decoder_admission": true,
+      "production_catalog_or_decoder_executed": false
+    }
+  ],
+  "finite_flow_authority": "Two conditional Corner producers supplied by independent core analysis; chooser/dynamic-write closure still pending.",
+  "native_jobs": 0,
+  "production_edits": 0,
+  "original_GSC_reads": 0,
+  "original_resource_payloads_read_in_memory": 3,
+  "original_payloads_written": false,
+  "original_payloads_embedded": false,
+  "actual_production_decode_acceptance": false,
+  "actual_production_catalog_acceptance": false,
+  "original_numeric_equivalence_acceptance": false,
+  "live_GAME_or_Actor_acceptance": false,
+  "limit": "Archive-layer winners only; current loose/profile/mounted overrides are outside this isolated component. Current full16 container identities remain in core/root input proof."
+}

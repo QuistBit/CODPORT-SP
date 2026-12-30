@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "experiment": "E0299",
+  "iteration": 297,
+  "status": "BLOCKED_DESKTOP_INPUT_PAUSED_BEFORE_TARGET",
+  "source": {
+    "parent": "c3fb259bff9eb5017f6c5e9fb8ecab8ff6168942",
+    "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+    "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "GAME_sha256": "5ed4a191689864f2b9f711f9cdbaf6df1020bf27205295a82758fd483933d5eb",
+  "question": "Does actual current VM pass logical7000 FLAGGED_ALL164/runanim under the general typed command phase lease, with later native animation/VM work?",
+  "game_runs": 1,
+  "source_correlated_modules": true,
+  "game_acceptance": false,
+  "full_training_attempt": false,
+  "full_training": false,
+  "original_native_execution": false,
+  "performance_claim": false,
+  "report_private": {
+    "bytes": 35562,
+    "sha256": "0820cf72300d6e0ddeba611d466b9f398a1d371eb75b31b481d3eed22ab19284"
+  },
+  "log_private": {
+    "bytes": 247325,
+    "sha256": "de74351a57fb997fb22fd67bd73b4fb3d983be7a5932ee317ccfc12edbfc9376"
+  },
+  "log_lines": 1964,
+  "last_profile_host_ms": 1750,
+  "visual_capture_error": "IGraphicsCaptureItemInterop.CreateForMonitor:0x80070057",
+  "input_error": "GetCursorPos failed:Access is denied:0x80070005",
+  "main_context": "Com_Frame→SCR_UpdateScreen→RE_EndFrame→RB_ExecuteRenderCommands→RB_SwapBuffers→Mesa wait",
+  "symbol_mapping": "Private relink from unchanged fa1 objects:identical .text; existing running EXE not replaced",
+  "read_only_samples": [
+    {
+      "utc": "2026-12-10T13:02:21.551850+00:00",
+      "com_frameNumber": 88127,
+      "cl_paused": 1,
+      "sv_paused": 1,
+      "cls_state": 8,
+      "keyCatchers": 2
+    },
+    {
+      "utc": "2026-12-10T13:03:51.605233+00:00",
+      "com_frameNumber": 92866,
+      "cl_paused": 1,
+      "sv_paused": 1,
+      "cls_state": 8,
+      "keyCatchers": 2
+    }
+  ],
+  "exception_streams": false,
+  "real_hang_proven": false,
+  "stop_reason": "Confirmed UI pause prevents target progress; real window input unavailable. Not an elapsed-time/watchdog/cadence stop.",
+  "watchdog": {
+    "initial_seconds": 3600,
+    "extensions": [
+      {
+        "elapsed_seconds": 43.8693647000473,
+        "previous_deadline_seconds": 3600,
+        "deadline_seconds": 3660.0
+      }
+    ],
+    "final_deadline_seconds": 3660,
+    "expired": false,
+    "restarted": false
+  },
+  "process": {
+    "exit_code": 1,
+    "owned_child_reaped": true,
+    "terminated": true,
+    "wall_seconds": 1761.44098319998,
+    "user_cpu_seconds": 5422.078125,
+    "kernel_cpu_seconds": 146.6875,
+    "cpu_seconds": 5568.765625,
+    "peak_working_set_bytes": 565334016,
+    "peak_pagefile_bytes": 811536384
+  },
+  "immutable_inputs_unchanged": true,
+  "raw_dumps_memory_or_commercial_data_published": false,
+  "retry_when": "Working input desktop or new discriminating mechanism evidence; do not repeat unchanged paused run/RDP/menu setup",
+  "next_architecture_task": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE: квалифицировать actual partial/notetrack callback→command cancellation/replacement→resume того же actor slot на сохранённых original clock/notify proofs и производственном frame/dispatch коде. Разделить phase receipt,per-row readiness и operation writes; охватить mixed readiness/later VM/POST/AI/publication по реальным reachable consumers. Не начинать новый UI/RDP/renderer стенд: actual logical7000 batch остаётся BLOCKED до рабочего desktop/input или нового различающего evidence. После семантики — quantitative copy/allocation/check/traversal/scaling cost review с original reference,без2мс acceptance.",
+  "private_dumps": [
+    {
+      "sample": 1,
+      "bytes": 53075,
+      "sha256": "8ec8e85af1588272d6d26e5273c74f711abe14c416c64ed7f81b3034931d31ee"
+    },
+    {
+      "sample": 2,
+      "bytes": 47061,
+      "sha256": "375fa8beb4071cc84a347af8c2cf3bd2f94dccb387f4436948994e82d5ddcd4b"
+    }
+  ]
+}

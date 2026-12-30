@@ -1,0 +1,79 @@
+{
+  "producer": "Actual GAME G_Cod1VehicleNodeHost from production VehicleBegin/Intake/Finish and G_ParseSpawnVars; authored info_vehicle_node + info_vehicle_node_rotate records, real C1VG14_Prepare processing",
+  "phase_scope": "Accepted cold three-assignment GAME context/header bootstrap; normal level.spawning/parser phases, no private vehicleNodes/vehicleEpoch/vehicleOwner/vehicleCount/vehicleReady writes. Not SP_worldspawn/full BSP/Actor/vehicle factories.",
+  "owner": "GAME class3 catalog owns copied authored strings and processed route metadata; complete Value epoch/index/generation is an external typed identity, not a row pointer. Class2 Node and entity/vehicle factory identity remain separate.",
+  "identity": "Canonical pure existing vehicle_nodes_enabled + nonzero epoch/generation + index bound factored once. No new Runtime cookie or archive-time provider lookup. Use-time validation/read/compare retain real map owner/time/reentry/currentness checks.",
+  "stale": "Actual VehicleBegin rebuild increments catalog epoch: held epoch1/index0/generation1 aliases remain unchanged, isdefined=false, fresh getvehiclenode returns epoch2 at same index/generation. No replacement retarget.",
+  "clock": "Fixture caller advances GAME level.time to Session logical host delta0/50/100 before each isolated frame. Actual VehicleCallBegin now==level.time and callback fences unchanged; not physical ENGINE time integration.",
+  "GAME_IR": {
+    "input_receipt": "../iteration-0265/GAME-build.json",
+    "sha256": "55b67c879176ca269c0a99cd2ae090860e13c61affbdafe6eb2bbb7e04370889",
+    "source_src_tree": "9c79b4d4ffa2777440157ed96e567c976c208ba0",
+    "VM_objects_excluded": true,
+    "instrumented": false,
+    "source_note": "Accepted unchanged GAME owner IR; current VM/Session and actual g_spawn bridge/adapter compiled for the component. No private GAME owner edited."
+  },
+  "new_GC_edges": false,
+  "changed_lifetime": false,
+  "shared_interface_changed": false,
+  "source_inputs": [
+    {
+      "path": "src/game/g_cod1_vehicle_nodes.inc",
+      "sha256": "2bf433e6e3bac6633db75f4fb48f4bed8f236f557ae09fccc1cfb63e6728b19b"
+    },
+    {
+      "path": "src/game/bg_cod1_vehicle_graph14.h",
+      "sha256": "20b024391b3b14c15de73ff135ee76724b0bedd54c462bd0f6da4d9ea22dbe2c"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046"
+    },
+    {
+      "path": "src/game/g_cod1_vehicle_nodes.h",
+      "sha256": "61b08a1021582c7a6467b38f4edc610bfa8d19d6e192ecb6585a1a1292a83f2d"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_vehicle_nodes.inc",
+      "sha256": "a1e703e909e7324f9af824ced25adccfaeb2f1c1ffb032b6474d20e9a1d060cf"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_vehicle_nodes.inc",
+      "sha256": "5254f7b72572bb0c471d704d9c3a8e4a456c6ae20e746a0ace4abaabe7ed8285"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "f8a8f294107c691af3f52ca671a9c69a5cefddb93a7b09ec13cca4fde10654c1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_value.inc",
+      "sha256": "a52986794ff09f5140916a0ae2d430387275b7c71ee2c7308ddef8fe377edf47"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "8027b2adaae2fee9511c9808f5473d5e95317a9e22cceae954ccc07501fa33a5"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "game_vnode_adapter.c",
+      "sha256": "89e4a235d85ff6b383b0a28cf8cfff19abee6b0d02f4faa6df3c0e67c182fb2c"
+    },
+    {
+      "path": "game_vnode_bridge.in.c",
+      "sha256": "1f25901eb5d0f8173a8d06d49f12be54960e84ba210e1f3cf1ad9879e2189aab"
+    },
+    {
+      "path": "vnode_archive_test.c",
+      "sha256": "6a5717058b21d55fd72654063b97bcc3ccf09acb9b0e19c4c4ff36e9e2e25da3"
+    },
+    {
+      "path": "run_vnode_archive.py",
+      "sha256": "3e355ae41da3e23e06383d70cd66bb2e7dcf7ea0e7a9975c7f3e0bba051b3ac4"
+    }
+  ]
+}

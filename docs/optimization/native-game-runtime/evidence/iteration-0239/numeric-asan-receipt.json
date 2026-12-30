@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "asan": true,
+  "runner_sha256": "1fb44d62d1adf648f1c60a17621e4f14b7b11e22f9c947b0cce3b95aee214776",
+  "fixture_sha256": "1ddc5b7bb3ad924112454e4d7c914c4f59a3892b88b21cbdf27cfdf0b2d83229",
+  "generated_source_sha256": "6f0317b6d79dfa881c27df1c32bc7e685b5495e553ba29286e60480d9cd6af6e",
+  "descriptor_sha256": "6141a988bd338031fe3872032dee60e3ba68592fae7293a1577d081f92688b5e",
+  "private_original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan/",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\numeric.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 15.404063999885693,
+      "user_cpu_seconds": 38.96875,
+      "kernel_cpu_seconds": 0.640625,
+      "cpu_seconds": 39.609375,
+      "peak_working_set_bytes": 118915072,
+      "peak_pagefile_bytes": 110964736,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\numeric.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.8263538000173867,
+      "user_cpu_seconds": 0.703125,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.765625,
+      "peak_working_set_bytes": 47611904,
+      "peak_pagefile_bytes": 320720896,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\run.stderr.log"
+    }
+  ],
+  "result": "PASS numeric_publication_cases=297936 float=148968 integer=148968 profiles=12 stack_positions=2 input_counts=0,1,3 numeric_inputs_only=1 native_AddFloat=24 native_AddInt=24 native_push=316 tag_payload=PASS neighboring_cells=PASS native_FP_controls_status=PASS compact_roundtrip=PASS heap_string_allocations=0\n",
+  "exe_sha256": "edf73a321d53e67228155b0cc6567c9470e8ff751b9a27ae9baf456e3db49ca5",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\dependencies\\gsc_session.c.json",
+      "sha256": "817f53b11fa8cd7839975260bdd8aade3cbc88668107bd9d4e165becbdf97c0e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0239\\numeric-v4-asan\\dependencies\\test.c.json",
+      "sha256": "118dd112b767a03bc544d7f20b830d29dc4c62e0adb3f57d1fb0e5a7031e5881"
+    }
+  ],
+  "native_bytes_not_instrumented": true,
+  "scope": "numeric input counts0/1/3 and valid stack only; complete original functions, permitted address/call relocation only; host production bridge instrumented in ASan variant"
+}

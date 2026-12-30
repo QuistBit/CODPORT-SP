@@ -1,0 +1,2166 @@
+{
+  "experiment": "E0329",
+  "source_parent": "305d57b1c318938120c40f31eeda96e4425f838d",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "cases": {
+    "initial_unprepared": {
+      "experiment": "E0329",
+      "source_head": "305d57b1c318938120c40f31eeda96e4425f838d",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "map": "training",
+      "scope": {
+        "question": "Can actual native phase 1 at logical 7000 admit FLAGGED_ALL164 on a live closed previous row, then deliver its real runanim notify?",
+        "expected": "Park an authored GSC task on a real current actor at logical 6950. The regular next trigger-wave current pass runs method12 before the actor clock. Observe the actual Generic/Locomotion closure, registration, natural Step and Drain.",
+        "outside_scope": "The diagnostic task uses an explicit playback rate. Original campaign goals and normal route through animscripts/run::main require their own acceptance.",
+        "witness": "authored_runanim",
+        "profile": "dense"
+      },
+      "private_report": {
+        "bytes": 33559,
+        "sha256": "de2849a1328c570afbbaf0dfd252af7d153db51689e79a4e9eb0f3c6952f9244"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 210873,
+          "sha256": "45025d9b9d7855811267a2053cecf0e92ef3e999ffdf95030ac9cf7bfe14fa0c"
+        },
+        "stderr.log": {
+          "bytes": 161,
+          "sha256": "c6063afa6dda27c25f59067c7aa5e2df155223beb70242cba36660e5409697c4"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "45c9dc036eddb550d51275f4b16e9f323db6406c7b96049b0be9e196ee9ed30e",
+          "bytes": 4087296
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "45c9dc036eddb550d51275f4b16e9f323db6406c7b96049b0be9e196ee9ed30e",
+          "bytes": 4087296
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1469,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "physical_clock_origin_ms": 950,
+      "control_events": [
+        {
+          "line": 1629,
+          "text": "[E0329 READY] slot=199 birth=228 host=7900 frame=139 preferred=1"
+        },
+        {
+          "line": 1630,
+          "text": "[E0329 ARM] slot=199 birth=228 logical=6950 host=7900 frame=139 task=491"
+        },
+        {
+          "line": 1631,
+          "text": "[E0329 LOCO] slot=199 host=7950 tree_tick=7900 stop=5 result=0"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0329 VM] slot=199 birth=228 task=491 logical=7000 bucket=6950 frame=140 open=1 source=0 method=12 ordinal=164 root=5 rate=3f800000 line=1 module=diag/runanim"
+        }
+      ],
+      "game_refusals": [
+        {
+          "line": 1632,
+          "text": "[native frame] tick=7950 failed phase=1"
+        },
+        {
+          "line": 1633,
+          "text": "[GSC R77] frame failed: line 1: actor animation host refused or changed command: slot=199 generation=228 method=12 ordinal=164 notify=runanim precision=53 rounding=0  [diag/runanim::probe/14984]"
+        }
+      ],
+      "directional_setup": false,
+      "observations": {
+        "READY": [
+          {
+            "log_line": 1629,
+            "slot": "199",
+            "birth": "228",
+            "host": "7900",
+            "frame": "139",
+            "preferred": "1"
+          }
+        ],
+        "ARM": [
+          {
+            "log_line": 1630,
+            "slot": "199",
+            "birth": "228",
+            "logical": "6950",
+            "host": "7900",
+            "frame": "139",
+            "task": "491"
+          }
+        ],
+        "ARM_MISSING": [],
+        "DIRECTION": [],
+        "VM": [
+          {
+            "log_line": 1,
+            "slot": "199",
+            "birth": "228",
+            "task": "491",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "12",
+            "ordinal": "164",
+            "root": "5",
+            "rate": "3f800000",
+            "line": "1",
+            "module": "diag/runanim"
+          }
+        ],
+        "KERNEL": [],
+        "NO_DESCENDANT": [],
+        "LOCO": [
+          {
+            "log_line": 1631,
+            "slot": "199",
+            "host": "7950",
+            "tree_tick": "7900",
+            "stop": "5",
+            "result": "0"
+          }
+        ],
+        "CLOSURE": [],
+        "COMMIT": [],
+        "BEGIN": [],
+        "STEP": [],
+        "DRAIN": [],
+        "WAKE": []
+      },
+      "full_training_attempt": false,
+      "CPU_comparison": false
+    },
+    "unprepared_control": {
+      "experiment": "E0329",
+      "source_head": "305d57b1c318938120c40f31eeda96e4425f838d",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "map": "training",
+      "scope": {
+        "question": "Can actual native phase 1 at logical 7000 admit FLAGGED_ALL164 on a live closed previous row, then deliver its real runanim notify?",
+        "expected": "Park an authored GSC task on a real current actor at logical 6950. The regular next trigger-wave current pass runs method12 before the actor clock. Observe the actual Generic/Locomotion closure, registration, natural Step and Drain.",
+        "outside_scope": "The diagnostic task uses an explicit playback rate. Original campaign goals and normal route through animscripts/run::main require their own acceptance.",
+        "witness": "authored_runanim",
+        "directional_setup": false,
+        "profile": "dense"
+      },
+      "private_report": {
+        "bytes": 33755,
+        "sha256": "201266d1a1d111664ae4f601d497578f66349890c619b932cc7d32226d9617a8"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 210978,
+          "sha256": "bfbf4e5471ac2d7e7769c62fb9da38acc946f22f1ec94763425f0951896a57e3"
+        },
+        "stderr.log": {
+          "bytes": 161,
+          "sha256": "e0183c87bf7d165d8e6dc40f9b14d280f12e6e56b9e79896c3ec1db27def313c"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "4d9f0094d00eef8a254a6200eb944ebbcce9c930db368690c963abc61ed269c6",
+          "bytes": 4087808
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "4d9f0094d00eef8a254a6200eb944ebbcce9c930db368690c963abc61ed269c6",
+          "bytes": 4087808
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1467,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "physical_clock_origin_ms": 950,
+      "control_events": [
+        {
+          "line": 1627,
+          "text": "[E0329 READY] slot=199 birth=228 host=7900 frame=139 preferred=1"
+        },
+        {
+          "line": 1628,
+          "text": "[E0329 ARM] slot=199 birth=228 logical=6950 host=7900 frame=139 task=489"
+        },
+        {
+          "line": 1629,
+          "text": "[E0329 NO_DESCENDANT] ordinal=164 root=5 token=165"
+        },
+        {
+          "line": 1630,
+          "text": "[E0329 KERNEL] slot=199 host=7950 prior_leaf=0 staged_leaf=0 result=0"
+        },
+        {
+          "line": 1631,
+          "text": "[E0329 LOCO] slot=199 host=7950 tree_tick=7900 stop=5 result=0"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0329 VM] slot=199 birth=228 task=489 logical=7000 bucket=6950 frame=140 open=1 source=0 method=12 ordinal=164 root=5 rate=3f800000 line=1 module=diag/runanim"
+        }
+      ],
+      "game_refusals": [
+        {
+          "line": 1632,
+          "text": "[native frame] tick=7950 failed phase=1"
+        },
+        {
+          "line": 1633,
+          "text": "[GSC R77] frame failed: line 1: actor animation host refused or changed command: slot=199 generation=228 method=12 ordinal=164 notify=runanim precision=53 rounding=0  [diag/runanim::probe/14984]"
+        }
+      ],
+      "directional_setup": false,
+      "observations": {
+        "READY": [
+          {
+            "log_line": 1627,
+            "slot": "199",
+            "birth": "228",
+            "host": "7900",
+            "frame": "139",
+            "preferred": "1"
+          }
+        ],
+        "ARM": [
+          {
+            "log_line": 1628,
+            "slot": "199",
+            "birth": "228",
+            "logical": "6950",
+            "host": "7900",
+            "frame": "139",
+            "task": "489"
+          }
+        ],
+        "ARM_MISSING": [],
+        "DIRECTION": [],
+        "VM": [
+          {
+            "log_line": 1,
+            "slot": "199",
+            "birth": "228",
+            "task": "489",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "12",
+            "ordinal": "164",
+            "root": "5",
+            "rate": "3f800000",
+            "line": "1",
+            "module": "diag/runanim"
+          }
+        ],
+        "KERNEL": [
+          {
+            "log_line": 1630,
+            "slot": "199",
+            "host": "7950",
+            "prior_leaf": "0",
+            "staged_leaf": "0",
+            "result": "0"
+          }
+        ],
+        "NO_DESCENDANT": [
+          {
+            "log_line": 1629,
+            "ordinal": "164",
+            "root": "5",
+            "token": "165"
+          }
+        ],
+        "LOCO": [
+          {
+            "log_line": 1631,
+            "slot": "199",
+            "host": "7950",
+            "tree_tick": "7900",
+            "stop": "5",
+            "result": "0"
+          }
+        ],
+        "CLOSURE": [],
+        "COMMIT": [],
+        "BEGIN": [],
+        "STEP": [],
+        "DRAIN": [],
+        "WAKE": []
+      },
+      "full_training_attempt": false,
+      "CPU_comparison": false
+    },
+    "prepared": {
+      "experiment": "E0329",
+      "source_head": "305d57b1c318938120c40f31eeda96e4425f838d",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "map": "training",
+      "scope": {
+        "question": "Can actual native phase 1 at logical 7000 admit FLAGGED_ALL164 on a live closed previous row, then deliver its real runanim notify?",
+        "expected": "Park an authored GSC task on a real current actor at logical 6950. The regular next trigger-wave current pass runs method12 before the actor clock. Observe the actual Generic/Locomotion closure, registration, natural Step and Drain.",
+        "outside_scope": "The diagnostic task uses an explicit playback rate. Original campaign goals and normal route through animscripts/run::main require their own acceptance.",
+        "witness": "authored_runanim",
+        "directional_setup": true,
+        "profile": "dense"
+      },
+      "private_report": {
+        "bytes": 33695,
+        "sha256": "2e239ed72054bbafba5518ca68144219a6a1a720bfe4fc0e3b6546bc0d4e5553"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 224188,
+          "sha256": "07908feeaab0046bf22d0f67017d30295a37939891f6711138bd1935d36255f5"
+        },
+        "stderr.log": {
+          "bytes": 4820,
+          "sha256": "6ce3aea5fa7384c74ca9eb69b7ddc5f172da4fd3ca497bc1e936d54d04e5c96c"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "4d9f0094d00eef8a254a6200eb944ebbcce9c930db368690c963abc61ed269c6",
+          "bytes": 4087808
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "4d9f0094d00eef8a254a6200eb944ebbcce9c930db368690c963abc61ed269c6",
+          "bytes": 4087808
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1469,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "physical_clock_origin_ms": 950,
+      "control_events": [
+        {
+          "line": 1629,
+          "text": "[E0329 READY] slot=199 birth=228 host=7900 frame=139 preferred=1"
+        },
+        {
+          "line": 1630,
+          "text": "[E0329 ARM] slot=199 birth=228 logical=6950 host=7900 frame=139 task=493"
+        },
+        {
+          "line": 1631,
+          "text": "[E0329 KERNEL] slot=199 host=7950 prior_leaf=166 staged_leaf=166 result=1"
+        },
+        {
+          "line": 1632,
+          "text": "[E0329 LOCO] slot=199 host=7950 tree_tick=7900 stop=5 result=1"
+        },
+        {
+          "line": 1633,
+          "text": "[E0329 CLOSURE] slot=199 host=7950 previous=7900 tree_tick=7900 phase=1 frame=140 full=1"
+        },
+        {
+          "line": 1634,
+          "text": "[E0329 COMMIT] slot=199 birth=228 host=7950 tree_tick=7900 frame=140 identity=3 token=165 registration=3 cursor=0 leaf=166 pending=0 event=runanim"
+        },
+        {
+          "line": 1635,
+          "text": "[E0329 KERNEL] slot=240 host=7950 prior_leaf=169 staged_leaf=169 result=1"
+        },
+        {
+          "line": 1636,
+          "text": "[E0329 LOCO] slot=240 host=7950 tree_tick=7900 stop=5 result=1"
+        },
+        {
+          "line": 1637,
+          "text": "[E0329 CLOSURE] slot=240 host=7950 previous=7900 tree_tick=7900 phase=1 frame=140 full=1"
+        },
+        {
+          "line": 1638,
+          "text": "[E0329 COMMIT] slot=240 birth=1 host=7950 tree_tick=7900 frame=140 identity=11 token=165 registration=4 cursor=1 leaf=169 pending=0 event=runanim"
+        },
+        {
+          "line": 1639,
+          "text": "[E0329 BEGIN] slot=240 host=7950 frame=140 tree_tick=7950 registration=4 cursor=1 count=0 open=1 done=0"
+        },
+        {
+          "line": 1640,
+          "text": "[E0329 STEP] slot=240 host=7950 frame=140 tree_tick=7950 registration=4 cursor=1 count=0 open=0 done=1"
+        },
+        {
+          "line": 1641,
+          "text": "[E0329 STEP] slot=240 host=8000 frame=141 tree_tick=8000 registration=4 cursor=2 count=1 open=1 done=0"
+        },
+        {
+          "line": 1642,
+          "text": "[E0329 DRAIN] slot=240 host=8000 frame=141 registration=4 cursor=0 event=runanim has_payload=1"
+        },
+        {
+          "line": 1643,
+          "text": "[E0329 KERNEL] slot=240 host=8150 prior_leaf=169 staged_leaf=169 result=1"
+        },
+        {
+          "line": 1644,
+          "text": "[E0329 LOCO] slot=240 host=8150 tree_tick=8100 stop=5 result=1"
+        },
+        {
+          "line": 1645,
+          "text": "[E0329 STEP] slot=240 host=8150 frame=144 tree_tick=8150 registration=6 cursor=0 count=1 open=1 done=0"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0329 DIRECTION] slot=199 birth=228 task=493 logical=7000 bucket=6950 frame=140 open=1 source=0 method=2 ordinal=166 root=0 rate=3f800000 line=1 module=diag/runanim"
+        },
+        {
+          "line": 2,
+          "text": "[E0329 DIRECTION] slot=199 birth=228 task=493 logical=7000 bucket=6950 frame=140 open=1 source=0 method=2 ordinal=165 root=0 rate=3f800000 line=1 module=diag/runanim"
+        },
+        {
+          "line": 3,
+          "text": "[E0329 VM] slot=199 birth=228 task=493 logical=7000 bucket=6950 frame=140 open=1 source=0 method=12 ordinal=164 root=5 rate=3f800000 line=1 module=diag/runanim"
+        },
+        {
+          "line": 4,
+          "text": "[E0329 DIRECTION] slot=240 birth=1 task=495 logical=7000 bucket=6950 frame=140 open=1 source=0 method=2 ordinal=165 root=0 rate=3f800000 line=452 module=animscripts/run"
+        },
+        {
+          "line": 5,
+          "text": "[E0329 VM] slot=240 birth=1 task=455 logical=7000 bucket=6950 frame=140 open=1 source=0 method=12 ordinal=164 root=5 rate=3f766c00 line=317 module=animscripts/run"
+        },
+        {
+          "line": 6,
+          "text": "[E0329 WAKE] slot=240 birth=1 task=496 logical=7050 frame=141"
+        },
+        {
+          "line": 7,
+          "text": "[E0329 WAKE] slot=199 birth=228 task=493 logical=7200 frame=144"
+        },
+        {
+          "line": 8,
+          "text": "[E0329 WAKE] slot=240 birth=1 task=506 logical=7200 frame=144"
+        }
+      ],
+      "game_refusals": [],
+      "directional_setup": true,
+      "observations": {
+        "READY": [
+          {
+            "log_line": 1629,
+            "slot": "199",
+            "birth": "228",
+            "host": "7900",
+            "frame": "139",
+            "preferred": "1"
+          }
+        ],
+        "ARM": [
+          {
+            "log_line": 1630,
+            "slot": "199",
+            "birth": "228",
+            "logical": "6950",
+            "host": "7900",
+            "frame": "139",
+            "task": "493"
+          }
+        ],
+        "ARM_MISSING": [],
+        "DIRECTION": [
+          {
+            "log_line": 1,
+            "slot": "199",
+            "birth": "228",
+            "task": "493",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "2",
+            "ordinal": "166",
+            "root": "0",
+            "rate": "3f800000",
+            "line": "1",
+            "module": "diag/runanim"
+          },
+          {
+            "log_line": 2,
+            "slot": "199",
+            "birth": "228",
+            "task": "493",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "2",
+            "ordinal": "165",
+            "root": "0",
+            "rate": "3f800000",
+            "line": "1",
+            "module": "diag/runanim"
+          },
+          {
+            "log_line": 4,
+            "slot": "240",
+            "birth": "1",
+            "task": "495",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "2",
+            "ordinal": "165",
+            "root": "0",
+            "rate": "3f800000",
+            "line": "452",
+            "module": "animscripts/run"
+          }
+        ],
+        "VM": [
+          {
+            "log_line": 3,
+            "slot": "199",
+            "birth": "228",
+            "task": "493",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "12",
+            "ordinal": "164",
+            "root": "5",
+            "rate": "3f800000",
+            "line": "1",
+            "module": "diag/runanim"
+          },
+          {
+            "log_line": 5,
+            "slot": "240",
+            "birth": "1",
+            "task": "455",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "12",
+            "ordinal": "164",
+            "root": "5",
+            "rate": "3f766c00",
+            "line": "317",
+            "module": "animscripts/run"
+          }
+        ],
+        "KERNEL": [
+          {
+            "log_line": 1631,
+            "slot": "199",
+            "host": "7950",
+            "prior_leaf": "166",
+            "staged_leaf": "166",
+            "result": "1"
+          },
+          {
+            "log_line": 1635,
+            "slot": "240",
+            "host": "7950",
+            "prior_leaf": "169",
+            "staged_leaf": "169",
+            "result": "1"
+          },
+          {
+            "log_line": 1643,
+            "slot": "240",
+            "host": "8150",
+            "prior_leaf": "169",
+            "staged_leaf": "169",
+            "result": "1"
+          }
+        ],
+        "NO_DESCENDANT": [],
+        "LOCO": [
+          {
+            "log_line": 1632,
+            "slot": "199",
+            "host": "7950",
+            "tree_tick": "7900",
+            "stop": "5",
+            "result": "1"
+          },
+          {
+            "log_line": 1636,
+            "slot": "240",
+            "host": "7950",
+            "tree_tick": "7900",
+            "stop": "5",
+            "result": "1"
+          },
+          {
+            "log_line": 1644,
+            "slot": "240",
+            "host": "8150",
+            "tree_tick": "8100",
+            "stop": "5",
+            "result": "1"
+          }
+        ],
+        "CLOSURE": [
+          {
+            "log_line": 1633,
+            "slot": "199",
+            "host": "7950",
+            "previous": "7900",
+            "tree_tick": "7900",
+            "phase": "1",
+            "frame": "140",
+            "full": "1"
+          },
+          {
+            "log_line": 1637,
+            "slot": "240",
+            "host": "7950",
+            "previous": "7900",
+            "tree_tick": "7900",
+            "phase": "1",
+            "frame": "140",
+            "full": "1"
+          }
+        ],
+        "COMMIT": [
+          {
+            "log_line": 1634,
+            "slot": "199",
+            "birth": "228",
+            "host": "7950",
+            "tree_tick": "7900",
+            "frame": "140",
+            "identity": "3",
+            "token": "165",
+            "registration": "3",
+            "cursor": "0",
+            "leaf": "166",
+            "pending": "0",
+            "event": "runanim"
+          },
+          {
+            "log_line": 1638,
+            "slot": "240",
+            "birth": "1",
+            "host": "7950",
+            "tree_tick": "7900",
+            "frame": "140",
+            "identity": "11",
+            "token": "165",
+            "registration": "4",
+            "cursor": "1",
+            "leaf": "169",
+            "pending": "0",
+            "event": "runanim"
+          }
+        ],
+        "BEGIN": [
+          {
+            "log_line": 1639,
+            "slot": "240",
+            "host": "7950",
+            "frame": "140",
+            "tree_tick": "7950",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "1",
+            "done": "0"
+          }
+        ],
+        "STEP": [
+          {
+            "log_line": 1640,
+            "slot": "240",
+            "host": "7950",
+            "frame": "140",
+            "tree_tick": "7950",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "0",
+            "done": "1"
+          },
+          {
+            "log_line": 1641,
+            "slot": "240",
+            "host": "8000",
+            "frame": "141",
+            "tree_tick": "8000",
+            "registration": "4",
+            "cursor": "2",
+            "count": "1",
+            "open": "1",
+            "done": "0"
+          },
+          {
+            "log_line": 1645,
+            "slot": "240",
+            "host": "8150",
+            "frame": "144",
+            "tree_tick": "8150",
+            "registration": "6",
+            "cursor": "0",
+            "count": "1",
+            "open": "1",
+            "done": "0"
+          }
+        ],
+        "DRAIN": [
+          {
+            "log_line": 1642,
+            "slot": "240",
+            "host": "8000",
+            "frame": "141",
+            "registration": "4",
+            "cursor": "0",
+            "event": "runanim",
+            "has_payload": "1"
+          }
+        ],
+        "WAKE": [
+          {
+            "log_line": 6,
+            "slot": "240",
+            "birth": "1",
+            "task": "496",
+            "logical": "7050",
+            "frame": "141"
+          },
+          {
+            "log_line": 7,
+            "slot": "199",
+            "birth": "228",
+            "task": "493",
+            "logical": "7200",
+            "frame": "144"
+          },
+          {
+            "log_line": 8,
+            "slot": "240",
+            "birth": "1",
+            "task": "506",
+            "logical": "7200",
+            "frame": "144"
+          }
+        ]
+      },
+      "full_training_attempt": false,
+      "CPU_comparison": false
+    },
+    "original_dense": {
+      "experiment": "E0329",
+      "source_head": "305d57b1c318938120c40f31eeda96e4425f838d",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "map": "training",
+      "scope": {
+        "question": "Can actual native phase 1 at logical 7000 admit FLAGGED_ALL164 on a live closed previous row, then deliver its real runanim notify?",
+        "expected": "The original VM reaches animscripts/run::main line 317 at logical 7000. Observe the actual directional task, closure, publication and native Step/Drain without adding diagnostic tasks.",
+        "outside_scope": "The opt-in UI acknowledges startup. This launch supplies no gameplay input or authored VM task. Training goals and campaign transition remain separate.",
+        "witness": "original_runanim",
+        "directional_setup": false,
+        "profile": "dense"
+      },
+      "private_report": {
+        "bytes": 33618,
+        "sha256": "3453a64f539516fff266f70fcc3c69508b61ad8c255745192a15817d61848a3b"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 217383,
+          "sha256": "ea4dd6e4259151a4b2c4fb079d57e5d5993d705364aa780e4f593e1edc860462"
+        },
+        "stderr.log": {
+          "bytes": 1790,
+          "sha256": "aec710f6f0892c9c2a3e12c74ee15e69f538bd2bbfb05ef367034a0de8b29e35"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "42ca6545bf923ca82c403ffd4b092942b8b62a16428b76f338d2a93536fc6ca2",
+          "bytes": 4084736
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "42ca6545bf923ca82c403ffd4b092942b8b62a16428b76f338d2a93536fc6ca2",
+          "bytes": 4084736
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1467,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "physical_clock_origin_ms": 950,
+      "control_events": [
+        {
+          "line": 1627,
+          "text": "[E0329 KERNEL] slot=240 host=7950 prior_leaf=169 staged_leaf=169 result=1"
+        },
+        {
+          "line": 1628,
+          "text": "[E0329 LOCO] slot=240 host=7950 tree_tick=7900 stop=5 result=1"
+        },
+        {
+          "line": 1629,
+          "text": "[E0329 CLOSURE] slot=240 host=7950 previous=7900 tree_tick=7900 phase=1 frame=140 full=1"
+        },
+        {
+          "line": 1630,
+          "text": "[E0329 COMMIT] slot=240 birth=1 host=7950 tree_tick=7900 frame=140 identity=11 token=165 registration=4 cursor=1 leaf=169 pending=0 event=runanim"
+        },
+        {
+          "line": 1631,
+          "text": "[E0329 BEGIN] slot=240 host=7950 frame=140 tree_tick=7950 registration=4 cursor=1 count=0 open=1 done=0"
+        },
+        {
+          "line": 1632,
+          "text": "[E0329 STEP] slot=240 host=7950 frame=140 tree_tick=7950 registration=4 cursor=1 count=0 open=0 done=1"
+        },
+        {
+          "line": 1635,
+          "text": "[E0329 BEGIN] slot=240 host=8000 frame=141 tree_tick=8000 registration=4 cursor=1 count=0 open=1 done=0"
+        },
+        {
+          "line": 1636,
+          "text": "[E0329 STEP] slot=240 host=8000 frame=141 tree_tick=8000 registration=4 cursor=2 count=1 open=1 done=0"
+        },
+        {
+          "line": 1637,
+          "text": "[E0329 DRAIN] slot=240 host=8000 frame=141 registration=4 cursor=0 event=runanim has_payload=1"
+        },
+        {
+          "line": 1638,
+          "text": "[E0329 STEP] slot=240 host=8000 frame=141 tree_tick=8000 registration=4 cursor=2 count=0 open=0 done=1"
+        },
+        {
+          "line": 1639,
+          "text": "[E0329 STEP] slot=240 host=8100 frame=143 tree_tick=8100 registration=4 cursor=0 count=1 open=1 done=0"
+        },
+        {
+          "line": 1640,
+          "text": "[E0329 DRAIN] slot=240 host=8100 frame=143 registration=4 cursor=0 event=runanim has_payload=1"
+        },
+        {
+          "line": 1641,
+          "text": "[E0329 KERNEL] slot=240 host=8150 prior_leaf=169 staged_leaf=169 result=1"
+        },
+        {
+          "line": 1642,
+          "text": "[E0329 LOCO] slot=240 host=8150 tree_tick=8100 stop=5 result=1"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0329 DIRECTION] slot=240 birth=1 task=494 logical=7000 bucket=6950 frame=140 open=1 source=0 method=2 ordinal=165 root=0 rate=3f800000 line=452 module=animscripts/run"
+        },
+        {
+          "line": 2,
+          "text": "[E0329 VM] slot=240 birth=1 task=455 logical=7000 bucket=6950 frame=140 open=1 source=0 method=12 ordinal=164 root=5 rate=3f8eeccd line=317 module=animscripts/run"
+        },
+        {
+          "line": 3,
+          "text": "[E0329 WAKE] slot=240 birth=1 task=495 logical=7050 frame=141"
+        },
+        {
+          "line": 4,
+          "text": "[E0329 WAKE] slot=240 birth=1 task=495 logical=7150 frame=143"
+        }
+      ],
+      "game_refusals": [],
+      "directional_setup": false,
+      "observations": {
+        "READY": [],
+        "ARM": [],
+        "ARM_MISSING": [],
+        "DIRECTION": [
+          {
+            "log_line": 1,
+            "slot": "240",
+            "birth": "1",
+            "task": "494",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "2",
+            "ordinal": "165",
+            "root": "0",
+            "rate": "3f800000",
+            "line": "452",
+            "module": "animscripts/run"
+          }
+        ],
+        "VM": [
+          {
+            "log_line": 2,
+            "slot": "240",
+            "birth": "1",
+            "task": "455",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "12",
+            "ordinal": "164",
+            "root": "5",
+            "rate": "3f8eeccd",
+            "line": "317",
+            "module": "animscripts/run"
+          }
+        ],
+        "KERNEL": [
+          {
+            "log_line": 1627,
+            "slot": "240",
+            "host": "7950",
+            "prior_leaf": "169",
+            "staged_leaf": "169",
+            "result": "1"
+          },
+          {
+            "log_line": 1641,
+            "slot": "240",
+            "host": "8150",
+            "prior_leaf": "169",
+            "staged_leaf": "169",
+            "result": "1"
+          }
+        ],
+        "NO_DESCENDANT": [],
+        "LOCO": [
+          {
+            "log_line": 1628,
+            "slot": "240",
+            "host": "7950",
+            "tree_tick": "7900",
+            "stop": "5",
+            "result": "1"
+          },
+          {
+            "log_line": 1642,
+            "slot": "240",
+            "host": "8150",
+            "tree_tick": "8100",
+            "stop": "5",
+            "result": "1"
+          }
+        ],
+        "CLOSURE": [
+          {
+            "log_line": 1629,
+            "slot": "240",
+            "host": "7950",
+            "previous": "7900",
+            "tree_tick": "7900",
+            "phase": "1",
+            "frame": "140",
+            "full": "1"
+          }
+        ],
+        "COMMIT": [
+          {
+            "log_line": 1630,
+            "slot": "240",
+            "birth": "1",
+            "host": "7950",
+            "tree_tick": "7900",
+            "frame": "140",
+            "identity": "11",
+            "token": "165",
+            "registration": "4",
+            "cursor": "1",
+            "leaf": "169",
+            "pending": "0",
+            "event": "runanim"
+          }
+        ],
+        "BEGIN": [
+          {
+            "log_line": 1631,
+            "slot": "240",
+            "host": "7950",
+            "frame": "140",
+            "tree_tick": "7950",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "1",
+            "done": "0"
+          },
+          {
+            "log_line": 1635,
+            "slot": "240",
+            "host": "8000",
+            "frame": "141",
+            "tree_tick": "8000",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "1",
+            "done": "0"
+          }
+        ],
+        "STEP": [
+          {
+            "log_line": 1632,
+            "slot": "240",
+            "host": "7950",
+            "frame": "140",
+            "tree_tick": "7950",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "0",
+            "done": "1"
+          },
+          {
+            "log_line": 1636,
+            "slot": "240",
+            "host": "8000",
+            "frame": "141",
+            "tree_tick": "8000",
+            "registration": "4",
+            "cursor": "2",
+            "count": "1",
+            "open": "1",
+            "done": "0"
+          },
+          {
+            "log_line": 1638,
+            "slot": "240",
+            "host": "8000",
+            "frame": "141",
+            "tree_tick": "8000",
+            "registration": "4",
+            "cursor": "2",
+            "count": "0",
+            "open": "0",
+            "done": "1"
+          },
+          {
+            "log_line": 1639,
+            "slot": "240",
+            "host": "8100",
+            "frame": "143",
+            "tree_tick": "8100",
+            "registration": "4",
+            "cursor": "0",
+            "count": "1",
+            "open": "1",
+            "done": "0"
+          }
+        ],
+        "DRAIN": [
+          {
+            "log_line": 1637,
+            "slot": "240",
+            "host": "8000",
+            "frame": "141",
+            "registration": "4",
+            "cursor": "0",
+            "event": "runanim",
+            "has_payload": "1"
+          },
+          {
+            "log_line": 1640,
+            "slot": "240",
+            "host": "8100",
+            "frame": "143",
+            "registration": "4",
+            "cursor": "0",
+            "event": "runanim",
+            "has_payload": "1"
+          }
+        ],
+        "WAKE": [
+          {
+            "log_line": 3,
+            "slot": "240",
+            "birth": "1",
+            "task": "495",
+            "logical": "7050",
+            "frame": "141"
+          },
+          {
+            "log_line": 4,
+            "slot": "240",
+            "birth": "1",
+            "task": "495",
+            "logical": "7150",
+            "frame": "143"
+          }
+        ]
+      },
+      "full_training_attempt": false,
+      "CPU_comparison": false
+    },
+    "original_sparse": {
+      "experiment": "E0329",
+      "source_head": "305d57b1c318938120c40f31eeda96e4425f838d",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "sv_fps": 20,
+      "map": "training",
+      "scope": {
+        "question": "Can actual native phase 1 at logical 7000 admit FLAGGED_ALL164 on a live closed previous row, then deliver its real runanim notify?",
+        "expected": "The original VM reaches animscripts/run::main line 317 at logical 7000. Observe the actual directional task, closure, publication and native Step/Drain without adding diagnostic tasks.",
+        "outside_scope": "The opt-in UI acknowledges startup. This launch supplies no gameplay input or authored VM task. Training goals and campaign transition remain separate.",
+        "witness": "original_runanim",
+        "directional_setup": false,
+        "profile": "sparse_dobj"
+      },
+      "private_report": {
+        "bytes": 33997,
+        "sha256": "316358b5df1f128a4bc9f19bbc616d9f1f72f9cc47f13112c4594edf251669f5"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 220930,
+          "sha256": "5ee622e94a7344236aaf2f030a7fa7926e758b8eb1b5773d5bfbe045ad2aff38"
+        },
+        "stderr.log": {
+          "bytes": 3030,
+          "sha256": "3e79bfc19a76c8ee8ea2e675e1f3c122f17996f944e937553d7abae25eccb93d"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "42ca6545bf923ca82c403ffd4b092942b8b62a16428b76f338d2a93536fc6ca2",
+          "bytes": 4084736
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "42ca6545bf923ca82c403ffd4b092942b8b62a16428b76f338d2a93536fc6ca2",
+          "bytes": 4084736
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "host_session_started": [
+        {
+          "line": 1467,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "physical_clock_origin_ms": 950,
+      "control_events": [
+        {
+          "line": 1627,
+          "text": "[E0329 KERNEL] slot=240 host=7950 prior_leaf=169 staged_leaf=169 result=1"
+        },
+        {
+          "line": 1628,
+          "text": "[E0329 LOCO] slot=240 host=7950 tree_tick=7900 stop=5 result=1"
+        },
+        {
+          "line": 1629,
+          "text": "[E0329 CLOSURE] slot=240 host=7950 previous=7900 tree_tick=7900 phase=1 frame=140 full=1"
+        },
+        {
+          "line": 1630,
+          "text": "[E0329 COMMIT] slot=240 birth=1 host=7950 tree_tick=7900 frame=140 identity=11 token=165 registration=4 cursor=1 leaf=169 pending=0 event=runanim"
+        },
+        {
+          "line": 1631,
+          "text": "[E0329 BEGIN] slot=240 host=7950 frame=140 tree_tick=7950 registration=4 cursor=1 count=0 open=1 done=0"
+        },
+        {
+          "line": 1632,
+          "text": "[E0329 STEP] slot=240 host=7950 frame=140 tree_tick=7950 registration=4 cursor=1 count=0 open=0 done=1"
+        },
+        {
+          "line": 1635,
+          "text": "[E0329 BEGIN] slot=240 host=8000 frame=141 tree_tick=8000 registration=4 cursor=1 count=0 open=1 done=0"
+        },
+        {
+          "line": 1636,
+          "text": "[E0329 STEP] slot=240 host=8000 frame=141 tree_tick=8000 registration=4 cursor=1 count=0 open=0 done=1"
+        },
+        {
+          "line": 1637,
+          "text": "[E0329 STEP] slot=240 host=8050 frame=142 tree_tick=8050 registration=4 cursor=2 count=1 open=1 done=0"
+        },
+        {
+          "line": 1638,
+          "text": "[E0329 DRAIN] slot=240 host=8050 frame=142 registration=4 cursor=0 event=runanim has_payload=1"
+        },
+        {
+          "line": 1639,
+          "text": "[E0329 KERNEL] slot=240 host=8150 prior_leaf=169 staged_leaf=169 result=1"
+        },
+        {
+          "line": 1640,
+          "text": "[E0329 LOCO] slot=240 host=8150 tree_tick=8100 stop=5 result=1"
+        },
+        {
+          "line": 1641,
+          "text": "[E0329 STEP] slot=240 host=8200 frame=145 tree_tick=8200 registration=6 cursor=0 count=1 open=1 done=0"
+        }
+      ],
+      "VM_events": [
+        {
+          "line": 1,
+          "text": "[E0329 DIRECTION] slot=240 birth=1 task=490 logical=7000 bucket=6950 frame=140 open=1 source=0 method=2 ordinal=165 root=0 rate=3f800000 line=452 module=animscripts/run"
+        },
+        {
+          "line": 2,
+          "text": "[E0329 VM] slot=240 birth=1 task=457 logical=7000 bucket=6950 frame=140 open=1 source=0 method=12 ordinal=164 root=5 rate=3f4e64cd line=317 module=animscripts/run"
+        },
+        {
+          "line": 3,
+          "text": "[E0329 WAKE] slot=240 birth=1 task=491 logical=7100 frame=142"
+        },
+        {
+          "line": 4,
+          "text": "[E0329 WAKE] slot=240 birth=1 task=501 logical=7250 frame=145"
+        }
+      ],
+      "game_refusals": [],
+      "directional_setup": false,
+      "observations": {
+        "READY": [],
+        "ARM": [],
+        "ARM_MISSING": [],
+        "DIRECTION": [
+          {
+            "log_line": 1,
+            "slot": "240",
+            "birth": "1",
+            "task": "490",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "2",
+            "ordinal": "165",
+            "root": "0",
+            "rate": "3f800000",
+            "line": "452",
+            "module": "animscripts/run"
+          }
+        ],
+        "VM": [
+          {
+            "log_line": 2,
+            "slot": "240",
+            "birth": "1",
+            "task": "457",
+            "logical": "7000",
+            "bucket": "6950",
+            "frame": "140",
+            "open": "1",
+            "source": "0",
+            "method": "12",
+            "ordinal": "164",
+            "root": "5",
+            "rate": "3f4e64cd",
+            "line": "317",
+            "module": "animscripts/run"
+          }
+        ],
+        "KERNEL": [
+          {
+            "log_line": 1627,
+            "slot": "240",
+            "host": "7950",
+            "prior_leaf": "169",
+            "staged_leaf": "169",
+            "result": "1"
+          },
+          {
+            "log_line": 1639,
+            "slot": "240",
+            "host": "8150",
+            "prior_leaf": "169",
+            "staged_leaf": "169",
+            "result": "1"
+          }
+        ],
+        "NO_DESCENDANT": [],
+        "LOCO": [
+          {
+            "log_line": 1628,
+            "slot": "240",
+            "host": "7950",
+            "tree_tick": "7900",
+            "stop": "5",
+            "result": "1"
+          },
+          {
+            "log_line": 1640,
+            "slot": "240",
+            "host": "8150",
+            "tree_tick": "8100",
+            "stop": "5",
+            "result": "1"
+          }
+        ],
+        "CLOSURE": [
+          {
+            "log_line": 1629,
+            "slot": "240",
+            "host": "7950",
+            "previous": "7900",
+            "tree_tick": "7900",
+            "phase": "1",
+            "frame": "140",
+            "full": "1"
+          }
+        ],
+        "COMMIT": [
+          {
+            "log_line": 1630,
+            "slot": "240",
+            "birth": "1",
+            "host": "7950",
+            "tree_tick": "7900",
+            "frame": "140",
+            "identity": "11",
+            "token": "165",
+            "registration": "4",
+            "cursor": "1",
+            "leaf": "169",
+            "pending": "0",
+            "event": "runanim"
+          }
+        ],
+        "BEGIN": [
+          {
+            "log_line": 1631,
+            "slot": "240",
+            "host": "7950",
+            "frame": "140",
+            "tree_tick": "7950",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "1",
+            "done": "0"
+          },
+          {
+            "log_line": 1635,
+            "slot": "240",
+            "host": "8000",
+            "frame": "141",
+            "tree_tick": "8000",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "1",
+            "done": "0"
+          }
+        ],
+        "STEP": [
+          {
+            "log_line": 1632,
+            "slot": "240",
+            "host": "7950",
+            "frame": "140",
+            "tree_tick": "7950",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "0",
+            "done": "1"
+          },
+          {
+            "log_line": 1636,
+            "slot": "240",
+            "host": "8000",
+            "frame": "141",
+            "tree_tick": "8000",
+            "registration": "4",
+            "cursor": "1",
+            "count": "0",
+            "open": "0",
+            "done": "1"
+          },
+          {
+            "log_line": 1637,
+            "slot": "240",
+            "host": "8050",
+            "frame": "142",
+            "tree_tick": "8050",
+            "registration": "4",
+            "cursor": "2",
+            "count": "1",
+            "open": "1",
+            "done": "0"
+          },
+          {
+            "log_line": 1641,
+            "slot": "240",
+            "host": "8200",
+            "frame": "145",
+            "tree_tick": "8200",
+            "registration": "6",
+            "cursor": "0",
+            "count": "1",
+            "open": "1",
+            "done": "0"
+          }
+        ],
+        "DRAIN": [
+          {
+            "log_line": 1638,
+            "slot": "240",
+            "host": "8050",
+            "frame": "142",
+            "registration": "4",
+            "cursor": "0",
+            "event": "runanim",
+            "has_payload": "1"
+          }
+        ],
+        "WAKE": [
+          {
+            "log_line": 3,
+            "slot": "240",
+            "birth": "1",
+            "task": "491",
+            "logical": "7100",
+            "frame": "142"
+          },
+          {
+            "log_line": 4,
+            "slot": "240",
+            "birth": "1",
+            "task": "501",
+            "logical": "7250",
+            "frame": "145"
+          }
+        ]
+      },
+      "full_training_attempt": false,
+      "CPU_comparison": false
+    }
+  },
+  "findings": {
+    "initial_refusal": {
+      "refused_before_publication": true,
+      "zero_prepared_direction": false,
+      "VM": {
+        "log_line": 1,
+        "slot": "199",
+        "birth": "228",
+        "task": "491",
+        "logical": "7000",
+        "bucket": "6950",
+        "frame": "140",
+        "open": "1",
+        "source": "0",
+        "method": "12",
+        "ordinal": "164",
+        "root": "5",
+        "rate": "3f800000",
+        "line": "1",
+        "module": "diag/runanim"
+      }
+    },
+    "unprepared_refusal": {
+      "refused_before_publication": true,
+      "zero_prepared_direction": true,
+      "VM": {
+        "log_line": 1,
+        "slot": "199",
+        "birth": "228",
+        "task": "489",
+        "logical": "7000",
+        "bucket": "6950",
+        "frame": "140",
+        "open": "1",
+        "source": "0",
+        "method": "12",
+        "ordinal": "164",
+        "root": "5",
+        "rate": "3f800000",
+        "line": "1",
+        "module": "diag/runanim"
+      }
+    },
+    "prepared_authored": {
+      "VM": {
+        "log_line": 3,
+        "slot": "199",
+        "birth": "228",
+        "task": "493",
+        "logical": "7000",
+        "bucket": "6950",
+        "frame": "140",
+        "open": "1",
+        "source": "0",
+        "method": "12",
+        "ordinal": "164",
+        "root": "5",
+        "rate": "3f800000",
+        "line": "1",
+        "module": "diag/runanim"
+      },
+      "kernel": {
+        "log_line": 1631,
+        "slot": "199",
+        "host": "7950",
+        "prior_leaf": "166",
+        "staged_leaf": "166",
+        "result": "1"
+      },
+      "mutator": {
+        "log_line": 1632,
+        "slot": "199",
+        "host": "7950",
+        "tree_tick": "7900",
+        "stop": "5",
+        "result": "1"
+      },
+      "closure": {
+        "log_line": 1633,
+        "slot": "199",
+        "host": "7950",
+        "previous": "7900",
+        "tree_tick": "7900",
+        "phase": "1",
+        "frame": "140",
+        "full": "1"
+      },
+      "commit": {
+        "log_line": 1634,
+        "slot": "199",
+        "birth": "228",
+        "host": "7950",
+        "tree_tick": "7900",
+        "frame": "140",
+        "identity": "3",
+        "token": "165",
+        "registration": "3",
+        "cursor": "0",
+        "leaf": "166",
+        "pending": "0",
+        "event": "runanim"
+      },
+      "direction_commands": [
+        {
+          "log_line": 1,
+          "slot": "199",
+          "birth": "228",
+          "task": "493",
+          "logical": "7000",
+          "bucket": "6950",
+          "frame": "140",
+          "open": "1",
+          "source": "0",
+          "method": "2",
+          "ordinal": "166",
+          "root": "0",
+          "rate": "3f800000",
+          "line": "1",
+          "module": "diag/runanim"
+        },
+        {
+          "log_line": 2,
+          "slot": "199",
+          "birth": "228",
+          "task": "493",
+          "logical": "7000",
+          "bucket": "6950",
+          "frame": "140",
+          "open": "1",
+          "source": "0",
+          "method": "2",
+          "ordinal": "165",
+          "root": "0",
+          "rate": "3f800000",
+          "line": "1",
+          "module": "diag/runanim"
+        }
+      ],
+      "VM_wake": {
+        "log_line": 7,
+        "slot": "199",
+        "birth": "228",
+        "task": "493",
+        "logical": "7200",
+        "frame": "144"
+      }
+    },
+    "original_alongside_prepared": {
+      "VM": {
+        "log_line": 5,
+        "slot": "240",
+        "birth": "1",
+        "task": "455",
+        "logical": "7000",
+        "bucket": "6950",
+        "frame": "140",
+        "open": "1",
+        "source": "0",
+        "method": "12",
+        "ordinal": "164",
+        "root": "5",
+        "rate": "3f766c00",
+        "line": "317",
+        "module": "animscripts/run"
+      },
+      "kernel": {
+        "log_line": 1635,
+        "slot": "240",
+        "host": "7950",
+        "prior_leaf": "169",
+        "staged_leaf": "169",
+        "result": "1"
+      },
+      "mutator": {
+        "log_line": 1636,
+        "slot": "240",
+        "host": "7950",
+        "tree_tick": "7900",
+        "stop": "5",
+        "result": "1"
+      },
+      "closure": {
+        "log_line": 1637,
+        "slot": "240",
+        "host": "7950",
+        "previous": "7900",
+        "tree_tick": "7900",
+        "phase": "1",
+        "frame": "140",
+        "full": "1"
+      },
+      "commit": {
+        "log_line": 1638,
+        "slot": "240",
+        "birth": "1",
+        "host": "7950",
+        "tree_tick": "7900",
+        "frame": "140",
+        "identity": "11",
+        "token": "165",
+        "registration": "4",
+        "cursor": "1",
+        "leaf": "169",
+        "pending": "0",
+        "event": "runanim"
+      },
+      "begin": {
+        "log_line": 1639,
+        "slot": "240",
+        "host": "7950",
+        "frame": "140",
+        "tree_tick": "7950",
+        "registration": "4",
+        "cursor": "1",
+        "count": "0",
+        "open": "1",
+        "done": "0"
+      },
+      "first_step": {
+        "log_line": 1640,
+        "slot": "240",
+        "host": "7950",
+        "frame": "140",
+        "tree_tick": "7950",
+        "registration": "4",
+        "cursor": "1",
+        "count": "0",
+        "open": "0",
+        "done": "1"
+      },
+      "first_drain": {
+        "log_line": 1642,
+        "slot": "240",
+        "host": "8000",
+        "frame": "141",
+        "registration": "4",
+        "cursor": "0",
+        "event": "runanim",
+        "has_payload": "1"
+      },
+      "VM_wakes": [
+        {
+          "log_line": 6,
+          "slot": "240",
+          "birth": "1",
+          "task": "496",
+          "logical": "7050",
+          "frame": "141"
+        }
+      ],
+      "resumed_steps": [],
+      "first_later_step": {
+        "log_line": 1645,
+        "slot": "240",
+        "host": "8150",
+        "frame": "144",
+        "tree_tick": "8150",
+        "registration": "6",
+        "cursor": "0",
+        "count": "1",
+        "open": "1",
+        "done": "0"
+      },
+      "trace_only": false
+    },
+    "original_dense": {
+      "VM": {
+        "log_line": 2,
+        "slot": "240",
+        "birth": "1",
+        "task": "455",
+        "logical": "7000",
+        "bucket": "6950",
+        "frame": "140",
+        "open": "1",
+        "source": "0",
+        "method": "12",
+        "ordinal": "164",
+        "root": "5",
+        "rate": "3f8eeccd",
+        "line": "317",
+        "module": "animscripts/run"
+      },
+      "kernel": {
+        "log_line": 1627,
+        "slot": "240",
+        "host": "7950",
+        "prior_leaf": "169",
+        "staged_leaf": "169",
+        "result": "1"
+      },
+      "mutator": {
+        "log_line": 1628,
+        "slot": "240",
+        "host": "7950",
+        "tree_tick": "7900",
+        "stop": "5",
+        "result": "1"
+      },
+      "closure": {
+        "log_line": 1629,
+        "slot": "240",
+        "host": "7950",
+        "previous": "7900",
+        "tree_tick": "7900",
+        "phase": "1",
+        "frame": "140",
+        "full": "1"
+      },
+      "commit": {
+        "log_line": 1630,
+        "slot": "240",
+        "birth": "1",
+        "host": "7950",
+        "tree_tick": "7900",
+        "frame": "140",
+        "identity": "11",
+        "token": "165",
+        "registration": "4",
+        "cursor": "1",
+        "leaf": "169",
+        "pending": "0",
+        "event": "runanim"
+      },
+      "begin": {
+        "log_line": 1631,
+        "slot": "240",
+        "host": "7950",
+        "frame": "140",
+        "tree_tick": "7950",
+        "registration": "4",
+        "cursor": "1",
+        "count": "0",
+        "open": "1",
+        "done": "0"
+      },
+      "first_step": {
+        "log_line": 1632,
+        "slot": "240",
+        "host": "7950",
+        "frame": "140",
+        "tree_tick": "7950",
+        "registration": "4",
+        "cursor": "1",
+        "count": "0",
+        "open": "0",
+        "done": "1"
+      },
+      "first_drain": {
+        "log_line": 1637,
+        "slot": "240",
+        "host": "8000",
+        "frame": "141",
+        "registration": "4",
+        "cursor": "0",
+        "event": "runanim",
+        "has_payload": "1"
+      },
+      "VM_wakes": [
+        {
+          "log_line": 3,
+          "slot": "240",
+          "birth": "1",
+          "task": "495",
+          "logical": "7050",
+          "frame": "141"
+        }
+      ],
+      "resumed_steps": [
+        {
+          "log_line": 1638,
+          "slot": "240",
+          "host": "8000",
+          "frame": "141",
+          "tree_tick": "8000",
+          "registration": "4",
+          "cursor": "2",
+          "count": "0",
+          "open": "0",
+          "done": "1"
+        }
+      ],
+      "first_later_step": {
+        "log_line": 1639,
+        "slot": "240",
+        "host": "8100",
+        "frame": "143",
+        "tree_tick": "8100",
+        "registration": "4",
+        "cursor": "0",
+        "count": "1",
+        "open": "1",
+        "done": "0"
+      },
+      "trace_only": true
+    },
+    "original_sparse": {
+      "VM": {
+        "log_line": 2,
+        "slot": "240",
+        "birth": "1",
+        "task": "457",
+        "logical": "7000",
+        "bucket": "6950",
+        "frame": "140",
+        "open": "1",
+        "source": "0",
+        "method": "12",
+        "ordinal": "164",
+        "root": "5",
+        "rate": "3f4e64cd",
+        "line": "317",
+        "module": "animscripts/run"
+      },
+      "kernel": {
+        "log_line": 1627,
+        "slot": "240",
+        "host": "7950",
+        "prior_leaf": "169",
+        "staged_leaf": "169",
+        "result": "1"
+      },
+      "mutator": {
+        "log_line": 1628,
+        "slot": "240",
+        "host": "7950",
+        "tree_tick": "7900",
+        "stop": "5",
+        "result": "1"
+      },
+      "closure": {
+        "log_line": 1629,
+        "slot": "240",
+        "host": "7950",
+        "previous": "7900",
+        "tree_tick": "7900",
+        "phase": "1",
+        "frame": "140",
+        "full": "1"
+      },
+      "commit": {
+        "log_line": 1630,
+        "slot": "240",
+        "birth": "1",
+        "host": "7950",
+        "tree_tick": "7900",
+        "frame": "140",
+        "identity": "11",
+        "token": "165",
+        "registration": "4",
+        "cursor": "1",
+        "leaf": "169",
+        "pending": "0",
+        "event": "runanim"
+      },
+      "begin": {
+        "log_line": 1631,
+        "slot": "240",
+        "host": "7950",
+        "frame": "140",
+        "tree_tick": "7950",
+        "registration": "4",
+        "cursor": "1",
+        "count": "0",
+        "open": "1",
+        "done": "0"
+      },
+      "first_step": {
+        "log_line": 1632,
+        "slot": "240",
+        "host": "7950",
+        "frame": "140",
+        "tree_tick": "7950",
+        "registration": "4",
+        "cursor": "1",
+        "count": "0",
+        "open": "0",
+        "done": "1"
+      },
+      "first_drain": {
+        "log_line": 1638,
+        "slot": "240",
+        "host": "8050",
+        "frame": "142",
+        "registration": "4",
+        "cursor": "0",
+        "event": "runanim",
+        "has_payload": "1"
+      },
+      "VM_wakes": [
+        {
+          "log_line": 3,
+          "slot": "240",
+          "birth": "1",
+          "task": "491",
+          "logical": "7100",
+          "frame": "142"
+        }
+      ],
+      "resumed_steps": [],
+      "first_later_step": {
+        "log_line": 1641,
+        "slot": "240",
+        "host": "8200",
+        "frame": "145",
+        "tree_tick": "8200",
+        "registration": "6",
+        "cursor": "0",
+        "count": "1",
+        "open": "1",
+        "done": "0"
+      },
+      "trace_only": true
+    }
+  },
+  "original_logical_7000": true,
+  "native_phase": 1,
+  "original_script_modified": false,
+  "diagnostic_observer_distributed": false,
+  "active_src_changed": false,
+  "full_training_attempt": false,
+  "CPU_comparison": false
+}

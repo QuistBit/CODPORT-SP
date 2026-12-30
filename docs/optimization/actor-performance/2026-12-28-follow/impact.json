@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "test": "actor_benchmark",
+  "scenario": "damage",
+  "platform": "win32_x86",
+  "stimulus": "G_Cod1PlayerLocationShot",
+  "seed": 2003,
+  "actors": 5,
+  "sv_fps": 20,
+  "start_ms": 1050,
+  "simulation_hit_damage": [
+    5,
+    5,
+    60
+  ],
+  "patch_sha256": "56e1d0a3bc08700c96244c0aa997037b23c9531b524dd710cbaa9cac7aff08a4",
+  "trials": {
+    "t1": {
+      "commit": "1d448f4f540a8d4c3b721bfbce5d33c49bfb57b3",
+      "label": "rtpr26",
+      "overlay_sha256": "20f7ed0624694923e6d237b5af8a1a7c1ec376956f2629609c982cb749b01b70",
+      "module_sha256": "7af773587e33e2ef252601b4b608ef328704db27868796f736f0ef89b00cea87",
+      "log_sha256": "ea0ea86548bb7b3565888002261f23e2cfbe4857e43fc472fa5e1eca9992ddfe",
+      "exit": 1,
+      "status": "native_field_write_refused",
+      "tick": 6500,
+      "line": 229,
+      "store_calls": 0,
+      "DoNoteTracks": 5009,
+      "pain_main": 2218
+    },
+    "t2": {
+      "commit": "159ef9592a3fe45f1762d7d9cad50d8bfe5c3e0f",
+      "label": "pub738i",
+      "overlay_sha256": "20f7ed0624694923e6d237b5af8a1a7c1ec376956f2629609c982cb749b01b70",
+      "module_sha256": "d16e6332ab7add778e5c15773cdb61a3b4793742b58eb72b25314e92e0545511",
+      "log_sha256": "824778af051334dd21b6dfa9ae91a1d86408d3f436be9be10e4fbefec3ed832d",
+      "exit": 1,
+      "status": "native_field_write_refused",
+      "tick": 6500,
+      "line": 229,
+      "store_calls": 0,
+      "DoNoteTracks": 5009,
+      "pain_main": 2218
+    },
+    "t3": {
+      "commit": "1d448f4f540a8d4c3b721bfbce5d33c49bfb57b3",
+      "label": "rtpr26",
+      "overlay_sha256": "078e32bbb67723f71cac5ff8541f77d7c142c2942fd023be1961a1f346d34609",
+      "module_sha256": "66bb237c5227a2160b54e7f1afbe143919b52fc6c0b72f6aab3928f27fc90533",
+      "log_sha256": "32d982d85a596bf148bf31ebbebe37e5665ceb0823475b649e5c90bff7695d2e",
+      "exit": 0,
+      "status": "death_complete",
+      "store": {
+        "tick": 6500,
+        "source": 18,
+        "bucket": 1,
+        "stage": 2,
+        "current": 203,
+        "next": 0,
+        "total": 5
+      },
+      "step_closed": 1,
+      "death_selection": 6,
+      "death_task": 285,
+      "death_receipt": 10,
+      "end_ms": 9550,
+      "last_sample": {
+        "ms": 8500,
+        "steps": 171,
+        "actors": 4,
+        "live": 4,
+        "wire": 4,
+        "moving": 0,
+        "enemies": 0,
+        "peak": 5,
+        "born": 5,
+        "moved": 79,
+        "hurt": 4,
+        "died": 1,
+        "acquired": 0,
+        "poses": 817,
+        "state": "d77133ed"
+      }
+    }
+  },
+  "common": {
+    "shot": {
+      "tick": 6450,
+      "slot": 203,
+      "gen": 1,
+      "z": 39,
+      "weapon": 5,
+      "hp": 70,
+      "loc": 5,
+      "bone": 15,
+      "damage": 100
+    },
+    "impact": {
+      "tick": 6450,
+      "result": 2,
+      "same": 1,
+      "hp": -10
+    },
+    "clock": {
+      "tick": 6500,
+      "frame": 109,
+      "alive": 0,
+      "open": 1,
+      "done": 0,
+      "resume": 1,
+      "count": 1
+    },
+    "ordinal": 769,
+    "field": {
+      "tick": 6500,
+      "base": 4,
+      "source": 18,
+      "kind": 0,
+      "category": 4,
+      "selection": 5,
+      "selected": 108,
+      "frame": 109,
+      "open": 1,
+      "done": 0,
+      "count": 0,
+      "next": 0,
+      "value": "crouch"
+    }
+  }
+}

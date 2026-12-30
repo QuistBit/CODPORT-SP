@@ -1,0 +1,248 @@
+{
+  "status": "passed",
+  "decision": "ACCEPTED_BOUNDED_GETEYE_FACE_BASELINE",
+  "experiment": "E0031",
+  "task": "NGR-0115B",
+  "iteration": 29,
+  "source_parent": "669ea3ec11970a2f851611711f406d8da83741dc",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "production_ready": false,
+  "production_speed_claim": false,
+  "speed_claim": false,
+  "measured_component_gain": false,
+  "performance_experiment": true,
+  "baseline_only": true,
+  "full_game_tick_acceptance": false,
+  "full_campaign_acceptance": false,
+  "original_performance_equivalence": false,
+  "actual_source_builds": 3,
+  "actual_compiler_inputs_each": 238,
+  "functional_children": 6,
+  "cases_per_child": 12,
+  "functional_case_executions": 72,
+  "counted_children": 4,
+  "cpu_quiet_children": 1,
+  "asan_quiet_children": 1,
+  "tiny_cli_children": 12,
+  "tiny_queries_per_child": 128,
+  "formal_processes": 32,
+  "formal_pairs": 16,
+  "formal_queries_per_child": 32768,
+  "formal_total_queries": 1048576,
+  "minimum_formal_cpu_seconds": 1.609375,
+  "pilot_rounds": 1,
+  "pilot_processes": 4,
+  "pilot_total_queries": 131072,
+  "minimum_pilot_cpu_seconds": 1.578125,
+  "common_N_frozen_before_formal": true,
+  "paired_summary": [
+    {
+      "owners": 1,
+      "queries_per_child": 32768,
+      "pairs": 8,
+      "minimum_cpu_seconds": 1.609375,
+      "median_paired_native_over_dense_cpu_ratio": 0.49651024976954483,
+      "median_paired_native_over_dense_wall_ratio": 0.5036592812436755,
+      "existing_backends": {
+        "native": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 1.6640625,
+            "wall_seconds": 1.7168011500034481,
+            "peak_working_set_bytes": 20283392.0,
+            "peak_pagefile_bytes": 18399232.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 1.609375,
+              "maximum": 1.765625
+            },
+            "wall_seconds": {
+              "minimum": 1.6344915000954643,
+              "maximum": 1.8138725999742746
+            },
+            "peak_working_set_bytes": {
+              "minimum": 20279296,
+              "maximum": 20287488
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 18395136,
+              "maximum": 18407424
+            }
+          },
+          "median_cpu_microseconds_per_query": 50.78315734863281,
+          "median_wall_microseconds_per_query": 52.39261322032007,
+          "maximum_peak_working_set_bytes": 20287488,
+          "maximum_peak_pagefile_bytes": 18407424
+        },
+        "dense": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 3.3125,
+            "wall_seconds": 3.3835510500357486,
+            "peak_working_set_bytes": 20275200.0,
+            "peak_pagefile_bytes": 18403328.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 3.09375,
+              "maximum": 3.546875
+            },
+            "wall_seconds": {
+              "minimum": 3.159410799969919,
+              "maximum": 3.557440200005658
+            },
+            "peak_working_set_bytes": {
+              "minimum": 20271104,
+              "maximum": 20279296
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 18395136,
+              "maximum": 18407424
+            }
+          },
+          "median_cpu_microseconds_per_query": 101.0894775390625,
+          "median_wall_microseconds_per_query": 103.25778350939174,
+          "maximum_peak_working_set_bytes": 20279296,
+          "maximum_peak_pagefile_bytes": 18407424
+        }
+      }
+    },
+    {
+      "owners": 32,
+      "queries_per_child": 32768,
+      "pairs": 8,
+      "minimum_cpu_seconds": 2.265625,
+      "median_paired_native_over_dense_cpu_ratio": 0.580176007973842,
+      "median_paired_native_over_dense_wall_ratio": 0.5752040179307607,
+      "existing_backends": {
+        "native": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 2.4921875,
+            "wall_seconds": 2.5277687999769114,
+            "peak_working_set_bytes": 25696256.0,
+            "peak_pagefile_bytes": 26847232.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 2.265625,
+              "maximum": 2.6875
+            },
+            "wall_seconds": {
+              "minimum": 2.3425183999352157,
+              "maximum": 2.737682099919766
+            },
+            "peak_working_set_bytes": {
+              "minimum": 25640960,
+              "maximum": 25743360
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 26841088,
+              "maximum": 26849280
+            }
+          },
+          "median_cpu_microseconds_per_query": 76.05552673339844,
+          "median_wall_microseconds_per_query": 77.14138183523289,
+          "maximum_peak_working_set_bytes": 25743360,
+          "maximum_peak_pagefile_bytes": 26849280
+        },
+        "dense": {
+          "samples": 8,
+          "medians": {
+            "cpu_seconds": 4.3359375,
+            "wall_seconds": 4.404095800011419,
+            "peak_working_set_bytes": 25542656.0,
+            "peak_pagefile_bytes": 26845184.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 4.015625,
+              "maximum": 4.640625
+            },
+            "wall_seconds": {
+              "minimum": 4.07302420004271,
+              "maximum": 5.164988799951971
+            },
+            "peak_working_set_bytes": {
+              "minimum": 25481216,
+              "maximum": 25546752
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 26836992,
+              "maximum": 26849280
+            }
+          },
+          "median_cpu_microseconds_per_query": 132.3223114013672,
+          "median_wall_microseconds_per_query": 134.40233764683285,
+          "maximum_peak_working_set_bytes": 25546752,
+          "maximum_peak_pagefile_bytes": 26849280
+        }
+      }
+    }
+  ],
+  "measurement_scope": "whole direct child: original-resource decode, setup, prime, hot query loop, full oracles and cleanup; extraction before child",
+  "hot_loop_scope": "actual volatile-loaded Invoke and opaque volatile Current, prebuilt per-owner slots, accepted count and three raw vector words plus owner checksum; all setup/prime/oracle/checks/cleanup inside measured child outside loop",
+  "clock_authority": "explicit preselected non-scripted Frame; actual accessors; E15 mode1 specialized SET eligibility remains controlled",
+  "fixed_original_pose_ordinal": 2041,
+  "fixed_public_backend_per_measured_child": true,
+  "shared_original_composition": true,
+  "requested_tag": 77,
+  "assembly_bones": 104,
+  "native_requested_rows": 9,
+  "all104_native_bones_numerically_verified": false,
+  "generic_ordinals": 2078,
+  "owners": [
+    1,
+    32
+  ],
+  "scripted": false,
+  "source_pose": false,
+  "generic_fingerprint_scope": "In-process FNV64 of32 Generic headers/nodes/notify/initialized name prefix; not byte-exact full Actor/Entity/GAME state",
+  "quiet_cleanup_scope": "actual retirement/private field checks, hot counted alloc/free balance, ASan and unchanged E0030 tracked-lifetime proof; old efLive is bypassed and is not new quiet heap tracking",
+  "copy_counter_scope": "explicit macro-covered memcpy requests only; excludes struct assignments, calloc zeroing and minimal checksum extraction; not total physical memory traffic",
+  "counted_allocation_bytes_per_query": 50696,
+  "counted_allocations_per_query": 4,
+  "counted_frees_per_query": 4,
+  "counted_explicit_copy_bytes_per_query": {
+    "native": 34676,
+    "dense": 51088
+  },
+  "counted_explicit_copy_calls_per_query": {
+    "native": 60,
+    "dense": 257
+  },
+  "counted_native_warm_plan_calls_per_query": 1,
+  "counted_native_warm_planned_rows_per_query": 0,
+  "counted_callbacks_per_query": 7,
+  "counted_scope_checks_per_query": 17,
+  "counted_buffer_checks_per_query": 40,
+  "counted_lease_checks_per_query": 24,
+  "typed_protocol_negatives": 737,
+  "input_negatives": 2,
+  "cli_negative_children": 9,
+  "actual_inputs_restored": true,
+  "central_suites": 15,
+  "central_runs": 16,
+  "new_full_module_build": false,
+  "new_archive": false,
+  "reused_E0030_case_executions": 126,
+  "reused_E0030_native_dense_matches": 312,
+  "actual_dependency_records": 12,
+  "generator_manifest_records": 31,
+  "distinct_current_compiler_inputs": 392,
+  "source_body_compiler_bindings": 90,
+  "actual_typed_layout_readbacks": 12,
+  "set_core_acquire_ancestry_readbacks": 3,
+  "raw_log_records": 105,
+  "accepted_private_contexts_removed": 7,
+  "composition_private_contexts_removed": 5,
+  "original_resources_each_composition": 56,
+  "superseded_dev_attempts": 4,
+  "superseded_dev_contexts_removed": 3,
+  "commercial_resources_published": false,
+  "automation_status": "ACTIVE",
+  "period_minutes": 30,
+  "next_step": "NGR-0116: evaluate private validated sampling inside GFMatrix. First review history and purity/admission/writer map for its current public FaceSample call with known pure Uninterrupted callback, extra16504-byte snapshot/two allocations/buffer checks. Only then consider a bounded private-helper candidate retaining the full public API and all fences, lease and row checks; no performance claim yet."
+}

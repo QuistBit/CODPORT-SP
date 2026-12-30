@@ -687,8 +687,12 @@ typedef enum {
 	FS_READ,
 	FS_WRITE,
 	FS_APPEND,
-	FS_APPEND_SYNC
+	FS_APPEND_SYNC,
+	FS_PROBE_SOUND /* Private open/close; NULL handle, return signed size. */
 } fsMode_t;
+
+/* The impact major version stays 1 for cgame modules using atoi(). */
+#define COD1_IMPACT_WAV_PROTOCOL "1.1"
 
 typedef enum {
 	FS_SEEK_CUR,
@@ -1264,7 +1268,7 @@ typedef struct playerState_s {
 
 	/* PATCH40: absolute apex in CoD feet coordinates; transmitted and saved. */
 	float cod1JumpApex;
-    int cod1Rechamber; /* pending bolt for slots 37..42; survives weapon changes */
+    int cod1Rechamber; /* pending bolts for 37..42 and the Pavlov rifle */
 	float cod1EyeHeight;
 	int cod1EyeStart, cod1EyeTarget, cod1EyeDown;
     /* PATCH51: normal retained while attached, shared by server/prediction. */

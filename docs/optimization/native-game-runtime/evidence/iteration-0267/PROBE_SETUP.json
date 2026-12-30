@@ -1,0 +1,25 @@
+{
+  "status": "INCOMPLETE_FIXTURE_SELECTIONS_CORRECTED",
+  "production_changed_for_setup": false,
+  "failed_attempts": [
+    {
+      "name": "baseline-plain",
+      "receipt_sha256": "b72f1642822dd2c0d97a6b10355acc03f9e22e1094f2e4cfb3239d73a4d8c690",
+      "error": "clip Session gsc_session_prepare_runtime(active,active_id,t.why,sizeof(t.why)): maps/clip_probe line 2: unsupported receiver method/thread endon"
+    },
+    {
+      "name": "baseline-plain-v2",
+      "receipt_sha256": "23c4b84a95cd2a52a71887f8fc552c86eae4223db9973ea7a1a55abdb20e9b0f",
+      "error": "clip Session gsc_session_prepare_runtime(active,active_id,t.why,sizeof(t.why)): R198 execution runtime selection failed"
+    },
+    {
+      "name": "baseline-plain-v3",
+      "receipt_sha256": "b973cee4700abf2bec2fb85db326ae0d538c4bdba836b127803a249b2b3286ec",
+      "error": "clip Session gsc_session_prepare_program(active,\"maps/clip_probe.gsc\",1,&active_id,t.why,sizeof(t.why)): line 2: unresolved/unsupported call endon"
+    }
+  ],
+  "cause": "First fixture omitted R198 but authored level endon needs it. R198 selection then correctly refused because the fixture omitted the required Console host; gsc_runtime_select_console_int32_display requires actual selected console callbacks. Bare endon fallback was unsupported and rejected.",
+  "correction": "Use existing public R198 execution plus actual copied Console host declarations, all fail closed if invoked, and normal level endon. Restore genuine typed profile composition, no guard bypass or VM field injection. Start-origin/player/console queries are never called in this identity-only component.",
+  "result": "baseline-plain-v4 genuine normal control/resume and selected archive preallocation refusal PASS",
+  "scope": "Public Session typed profile composition; no original GSC edited"
+}

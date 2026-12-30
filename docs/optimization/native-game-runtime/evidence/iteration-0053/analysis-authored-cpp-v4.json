@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "kind": "private_minidump_x86_cpp_metadata",
+  "dump": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-debug-probe-v4\\unhandled\\debug\\process-001.dmp",
+    "bytes": 11790390,
+    "sha256": "f5cde72949aa8252670fe92754caabdd4363bc45aee79c9ca84d229291ab9d1c"
+  },
+  "dump_flags": "0x1822",
+  "stream_types": [
+    3,
+    4,
+    6,
+    7,
+    9,
+    13,
+    15,
+    16,
+    17,
+    21,
+    22
+  ],
+  "memory_range_count": 99,
+  "module_count": 12,
+  "exception_code": "0xe06d7363",
+  "exception_stream": {
+    "present": true,
+    "matches_debug_event": true,
+    "matches_wow64_control": true,
+    "context_bytes": 1232,
+    "context_flags": "0x10007"
+  },
+  "cpp": {
+    "contract": "Classic MSVC x86 EH3 absolute-pointer implementation detail",
+    "supported": true,
+    "types": [
+      {
+        "decorated_name": ".?AUAuthoredProbeException@@",
+        "descriptor_address": "0x5158c0",
+        "descriptor_module": {
+          "module": "fixture.exe",
+          "rva": "0x158c0"
+        },
+        "catchable_type_address": "0x5142c4"
+      }
+    ],
+    "root_cause": "UNKNOWN",
+    "object_address": "0x42fba4",
+    "throw_info_address": "0x5142ac",
+    "throw_info_module": {
+      "module": "fixture.exe",
+      "rva": "0x142ac"
+    },
+    "catchable_type_count": 1,
+    "limit": "Type-defining module does not alone identify the throwing caller or reason."
+  },
+  "frame_pointer_witnesses": {
+    "method": "Bounded increasing x86 EBP chain, not a complete unwind",
+    "register_pc": {
+      "address": "0x7576f4c4",
+      "mapping": {
+        "module": "KERNELBASE.dll",
+        "rva": "0x15f4c4"
+      }
+    },
+    "frames": [
+      {
+        "ebp": "0x42fb68",
+        "return_address": "0x501e76",
+        "mapping": {
+          "module": "fixture.exe",
+          "rva": "0x1e76"
+        }
+      },
+      {
+        "ebp": "0x42fb94",
+        "return_address": "0x501099",
+        "mapping": {
+          "module": "fixture.exe",
+          "rva": "0x1099"
+        }
+      },
+      {
+        "ebp": "0x42fba8",
+        "return_address": "0x50110a",
+        "mapping": {
+          "module": "fixture.exe",
+          "rva": "0x110a"
+        }
+      },
+      {
+        "ebp": "0x42fbb0",
+        "return_address": "0x501372",
+        "mapping": {
+          "module": "fixture.exe",
+          "rva": "0x1372"
+        }
+      },
+      {
+        "ebp": "0x42fbf8",
+        "return_address": "0x76a05d49",
+        "mapping": {
+          "module": "kernel32.dll",
+          "rva": "0x15d49"
+        }
+      },
+      {
+        "ebp": "0x42fc08",
+        "return_address": "0x7736d09b",
+        "mapping": {
+          "module": "ntdll.dll",
+          "rva": "0x6d09b"
+        }
+      },
+      {
+        "ebp": "0x42fc60",
+        "return_address": "0x7736d021",
+        "mapping": {
+          "module": "ntdll.dll",
+          "rva": "0x6d021"
+        }
+      }
+    ],
+    "stop": "Return address not in captured loaded module"
+  },
+  "commercial_memory_bytes_emitted": false,
+  "limits": [
+    "Implementation-detail x86 EH3 decoder, not a future ABI guarantee.",
+    "No arbitrary exception-object/message strings are emitted.",
+    "EBP records are conservative witnesses, not symbolized or complete stackwalk.",
+    "No type or module metadata alone establishes the root cause."
+  ],
+  "capture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-debug-probe-v4\\unhandled\\debug\\exception-001.json",
+    "bytes": 4875,
+    "sha256": "b13e496c6f67171cf92b7d302f0593548e859a35d51158b8c08a0037e874d9be"
+  }
+}

@@ -1,0 +1,5496 @@
+{
+ "heads": {
+  "X": "78799e39fcf2fdc09bbe20db7ffea7b503680dc9",
+  "A": "affe71b22547cc72e16ae83d052c824306f493d2",
+  "M": "a2ab449c63908bfdd93c054c50cc0f0da1888a89"
+ },
+ "worker_columns": [
+  "category_at_E0671",
+  "archived_commit_checked_against_family_head",
+  "related_evidence_only"
+ ],
+ "historical": {
+  "WORKER_RESULTS.json": {
+   "bytes": 106526,
+   "sha256": "e7bfe3b1ac11b0f2ccd0db6000e6645e11f674b233ea2b1ef600fa92ee25a6b5"
+  },
+  "ARCHITECTURE_REVIEW.json": {
+   "bytes": 72785,
+   "sha256": "7915a3ccf7f55f7a55baaf957a558f899064ce3bec28c77d4c49fe4fcdcf54f0"
+  }
+ },
+ "bsp_script_balcony": {
+  "maps/airfield": [
+   1774,
+   1775,
+   1776
+  ],
+  "maps/berlin": [
+   363,
+   923
+  ],
+  "maps/burnville": [
+   2005
+  ],
+  "maps/carride": [
+   184
+  ],
+  "maps/chateau": [
+   1516,
+   1520,
+   1521,
+   1841,
+   1843,
+   1860,
+   1861,
+   2594,
+   2647,
+   2648
+  ],
+  "maps/factory": [
+   77
+  ],
+  "maps/pathfinder": [
+   1877
+  ],
+  "maps/powcamp": [
+   214
+  ],
+  "maps/redsquare": [
+   1391,
+   1423
+  ],
+  "maps/sewer": [
+   162,
+   912,
+   913,
+   1163
+  ],
+  "maps/ship": [
+   1470
+  ],
+  "maps/trainstation": [
+   258,
+   262
+  ]
+ },
+ "revision": "72802f65ef1070bb6720b349eac2a84550e09216",
+ "baseline": "2bc9ff02345299aaf81ba8a0bda8145d4e65e990",
+ "previous": "GSC_MOUNTED.json",
+ "revisions": [
+  "d47b467ba7b2d67ec502afaa9d6e8bddf3f961fa",
+  "c3ae4a25502f563ab84e2c3ca4ad7b63b0b7171b",
+  "8af78b13b876c446aac177bf19f325b696c9293c",
+  "afda181d23f80f6dca829e273db20bb658b9cae5",
+  "c0fb265cd5f72a1a98402d5357d9a57832a24afb",
+  "c940de3d4bbdf59231f65e0209ec6b9dd75cf902",
+  "9bdd5fa20115e54deed68d9dc874219a0d836369",
+  "6bbf9f2c22e116081167af137acad76f10219c5a",
+  "13d52f53ff19c96fac7003da5cf8bbf15372cfe5",
+  "72802f65ef1070bb6720b349eac2a84550e09216"
+ ],
+ "workers": {
+  "X01": [
+   "diagnostic",
+   "947abad31fc3d140f1162b1859c31b36cb233aa6",
+   [
+    "partial_clock",
+    "prediction_rollback",
+    "gun_thread",
+    "gun_pose"
+   ]
+  ],
+  "X02": [
+   "diagnostic",
+   "7c70a79ed4d144d0bf626da8ccb4fa1822a95448",
+   [
+    "gun_pose"
+   ]
+  ],
+  "X03": [
+   "diagnostic",
+   "6cec3d7b82a3298bdaff6fd6a4798387241a9381",
+   [
+    "gun_pose"
+   ]
+  ],
+  "X04": [
+   "open",
+   "074b9f53ccfed3ee184793cf1c5a9d645230f14b",
+   [
+    "wake"
+   ]
+  ],
+  "X05": [
+   "diagnostic",
+   "3b4f062432a365e05ffb150a59d1db147a1feba7",
+   []
+  ],
+  "X06": [
+   "diagnostic",
+   "528c7b9417a88fc502682acaa7b0ed31207632ce",
+   [
+    "wake"
+   ]
+  ],
+  "X07": [
+   "diagnostic",
+   "11a00fc7d801561f027b72873347ed7ce258e7c7",
+   []
+  ],
+  "X08": [
+   "diagnostic",
+   "c55dd9ff86319fb492041fcbe1150b0c2ee9ca45",
+   []
+  ],
+  "X09": [
+   "diagnostic",
+   "c7311f92931be39b909893833aea85274bcf1b39",
+   [
+    "actor_formals",
+    "gun_main",
+    "gun_thread",
+    "gun_visit",
+    "gun_orders",
+    "gun_notifications"
+   ]
+  ],
+  "X10": [
+   "diagnostic",
+   "d89d52880093ff72f3f33785503dd3c063e83e57",
+   []
+  ],
+  "X11": [
+   "diagnostic",
+   "0941227c9eaef459f57525e62e94ae8182bb42c8",
+   []
+  ],
+  "X12": [
+   "diagnostic",
+   "3b968e56788746dee7299041d57e0a13aa0682de",
+   []
+  ],
+  "X13": [
+   "diagnostic",
+   "3bb88bcf5eaafc2ab011443a392941c2a8b02b21",
+   []
+  ],
+  "X14": [
+   "diagnostic",
+   "3eb645a6229a4024b71bd8bb2819ae9462126aa9",
+   [
+    "bsp",
+    "turrets",
+    "gun_main",
+    "gun_turn"
+   ]
+  ],
+  "X15": [
+   "diagnostic",
+   "80ee2aea3863a3ee3bee9cf209c9daf84cc2f695",
+   []
+  ],
+  "X16": [
+   "diagnostic",
+   "39aa139dc2dc8b40f603dad5b1f929ee29aa8221",
+   []
+  ],
+  "X17": [
+   "diagnostic",
+   "ba6461813abe0a6e0a2c532eb8e9aab817498414",
+   []
+  ],
+  "X18": [
+   "diagnostic",
+   "bc57303971fc76bda771c85a965b6a881d54e2fd",
+   []
+  ],
+  "X19": [
+   "open",
+   "264703e8b54c789ff487cc35540976024d11cf82",
+   [
+    "wake"
+   ]
+  ],
+  "X20": [
+   "open",
+   "9ce6c53d1b504e368e4d480cb77c7481cfe80657",
+   []
+  ],
+  "X21": [
+   "diagnostic",
+   "d605601c85e83a5ea8c9ba78a8ac25770c6f83f5",
+   []
+  ],
+  "X22": [
+   "diagnostic",
+   "c6e8b098f971632e978d00095ad844b2dbffd37a",
+   []
+  ],
+  "X23": [
+   "diagnostic",
+   "830c303191fbb89dbacad023b8dbd3038954286c",
+   []
+  ],
+  "X24": [
+   "open",
+   "f6a1095e5125ab1453f3aa6511c73176eb92bfc7",
+   [
+    "outer",
+    "wake",
+    "world",
+    "blast",
+    "volley"
+   ]
+  ],
+  "X25": [
+   "diagnostic",
+   "40c7220af4af5f433f9e9fec56a35d423487ceac",
+   [
+    "bsp",
+    "turrets",
+    "gun_main"
+   ]
+  ],
+  "X26": [
+   "diagnostic",
+   "14419a4eabf29cd47bd948b0bb2f74578244098e",
+   []
+  ],
+  "X27": [
+   "diagnostic",
+   "f6e7e9a08a4abd19cef1f5b8a6ddf64c147a921c",
+   []
+  ],
+  "X28": [
+   "diagnostic",
+   "681d8afc83eadbad2aa001ec15193059fb1c634a",
+   []
+  ],
+  "X29": [
+   "diagnostic",
+   "dbe72aaf005e15f1ca5a037ee326415113e6c662",
+   []
+  ],
+  "X30": [
+   "diagnostic",
+   "3f640508ccfdc1483ffb1bf3dd60a879982bc648",
+   []
+  ],
+  "X31": [
+   "diagnostic",
+   "06a738f7820bdd2ef378ea507266fda7503a466f",
+   []
+  ],
+  "X31b": [
+   "diagnostic",
+   "42819edef5384ea426e942cda35afeee5f82a7d7",
+   []
+  ],
+  "X32": [
+   "diagnostic",
+   "e2dc04a54fec79dc38a6b7c88dcec0e806f86b6b",
+   []
+  ],
+  "X32b": [
+   "diagnostic",
+   "a54c66a376c012eda3cf4226f67066ee571322be",
+   []
+  ],
+  "X32c": [
+   "diagnostic",
+   "03e825d98f066a3f6af4923ed06b4b1f3a8dc812",
+   []
+  ],
+  "X32d": [
+   "diagnostic",
+   "1adfd47f54ab93abf2c04cb53c8aafbd03bd3c7b",
+   []
+  ],
+  "X33": [
+   "diagnostic",
+   "349086c14b0a945f30defe29782dcb8b5e0e0778",
+   [
+    "wake",
+    "wake_time",
+    "partial_clock",
+    "prediction_controller"
+   ]
+  ],
+  "X33b": [
+   "diagnostic",
+   "414c20e76c3a344b09f58b0431ba5e12a460196a",
+   []
+  ],
+  "X33c": [
+   "diagnostic",
+   "6ec299352d9fa08f4ca7ff7a3574a54e79f0cb1b",
+   []
+  ],
+  "X34": [
+   "diagnostic",
+   "93f25190d33477986586741599d71a733b1aadeb",
+   []
+  ],
+  "X35": [
+   "diagnostic",
+   "7e58a429aca65105f677c67c5caa018487b07b76",
+   []
+  ],
+  "X36": [
+   "diagnostic",
+   "a7aa28c607cba01eaae9394c5531e6309abf05cd",
+   []
+  ],
+  "X37": [
+   "diagnostic",
+   "e30c63907e6aaa26a2f6557edfa7052a7f4f984f",
+   []
+  ],
+  "X38": [
+   "open",
+   "1f23baeaa42bd4ba666b0af02a5ed506ce9ba663",
+   [
+    "gun_thread",
+    "gun_injury",
+    "gun_notifications"
+   ]
+  ],
+  "X39": [
+   "diagnostic",
+   "2771be020f0e91e90d09d025d4592dafca3849cc",
+   [
+    "wake"
+   ]
+  ],
+  "X40": [
+   "open",
+   "7ec1fa3bcd53331818d04d66c4d4e7de1be7c801",
+   [
+    "wake"
+   ]
+  ],
+  "X41": [
+   "diagnostic",
+   "8047e12ab9be4eef1728354c09539f1ac53af6ae",
+   []
+  ],
+  "X42": [
+   "diagnostic",
+   "f2c6de3dc2345303db87bdaad58c1aab74e0bd78",
+   []
+  ],
+  "X43": [
+   "diagnostic",
+   "88ec269f132821c9d0ad0f06b8928e3c9593f751",
+   []
+  ],
+  "X44": [
+   "diagnostic",
+   "6e28cb0a97d83536802303336bdae48ff46fc8c9",
+   []
+  ],
+  "X45": [
+   "diagnostic",
+   "ab57b469d3a2b32c1e99ea2d52c7471ca36e48fa",
+   []
+  ],
+  "X46": [
+   "diagnostic",
+   "f65c27c0824974ad2c1c5bcf000cf9a3bc912569",
+   []
+  ],
+  "X47": [
+   "diagnostic",
+   "7d8d5e3abde797af6fa4dfbad6ad57580d39c0ac",
+   []
+  ],
+  "X48": [
+   "diagnostic",
+   "efa8493a6ea70fbc20b806c72b14e4b7c2f1ed90",
+   []
+  ],
+  "X49": [
+   "diagnostic",
+   "f96116994f7a1e064cd1575ff7aeb24b237a99d2",
+   []
+  ],
+  "X50": [
+   "diagnostic",
+   "cea174335921b99f16306f21768f22e6fc6d3aff",
+   []
+  ],
+  "X51": [
+   "diagnostic",
+   "2e2c335cf8c80d5194c106133d44c905c58096e3",
+   []
+  ],
+  "X52": [
+   "diagnostic",
+   "3d3e50379bc8cab066cf54acc7957f6f2bf79098",
+   []
+  ],
+  "X53": [
+   "diagnostic",
+   "eea1ecd81aa655426caff565fb557e24012524cd",
+   []
+  ],
+  "X54": [
+   "diagnostic",
+   "8eb96b784aa9c7f91f6524bf5f24180a4045a025",
+   []
+  ],
+  "X55": [
+   "diagnostic",
+   "da4a9685708efd7cd8714c0ad14a54c09dde74ec",
+   [
+    "wake_time",
+    "prediction_controller",
+    "prediction_rollback",
+    "prediction_script"
+   ]
+  ],
+  "X56": [
+   "open",
+   "4cd5740f2d49f78c6452d7dfbbd70526a9dda830",
+   []
+  ],
+  "X57": [
+   "open",
+   "e2759b088fb91d257008d24bcb949268e3e658ca",
+   []
+  ],
+  "X58": [
+   "open",
+   "49a18c1e4061d06430f7cc0d98f2ded901fb1002",
+   []
+  ],
+  "X59": [
+   "open",
+   null,
+   []
+  ],
+  "X60": [
+   "diagnostic",
+   "666943fd5c26a2c920d7ce7174e78b4049515fe0",
+   []
+  ],
+  "X61": [
+   "covered",
+   "2569fe9cf81fe8c7132b6a83c448f65d1aeff7e6",
+   []
+  ],
+  "X62": [
+   "ready",
+   "d659c114e86c5160837631b4b23c9f878beaadef",
+   [
+    "X62+X75"
+   ]
+  ],
+  "X63": [
+   "covered",
+   "c55535424e51cfa4f1eba6fee1c0e66520a4a6ae",
+   []
+  ],
+  "X64": [
+   "open",
+   "c5ccb615540cb4cfc4ada543219501e5a7b8468d",
+   []
+  ],
+  "X65": [
+   "diagnostic",
+   "80409e957d482e6fc290198af9b74b349c89e1ff",
+   []
+  ],
+  "X66": [
+   "diagnostic",
+   "c56dfec4e96b7d79ddbf28863895a3779689864d",
+   []
+  ],
+  "X67": [
+   "diagnostic",
+   "a69c373567b8c9360d8a62e6cbb5bb05aaa751a2",
+   []
+  ],
+  "X68": [
+   "diagnostic",
+   "e822c2a382d04a3625cff580dcee343a58c66383",
+   [
+    "goals"
+   ]
+  ],
+  "X69": [
+   "diagnostic",
+   "250b360c2cf2a39da1417ef0c361798980ea173c",
+   []
+  ],
+  "X70": [
+   "diagnostic",
+   "a007a34109bde14e9776f23b2d7cc12570086101",
+   []
+  ],
+  "X71": [
+   "diagnostic",
+   "a4c472f4b109ac2f84a6add1691b97d958c645b3",
+   []
+  ],
+  "X72": [
+   "diagnostic",
+   "bdc934a3b9286ba1a98fc85f680f46698b0cdb21",
+   []
+  ],
+  "X73": [
+   "diagnostic",
+   "35ffbccb5393a8caeb673c5572e7e06830ea8afe",
+   []
+  ],
+  "X74": [
+   "diagnostic",
+   "13fe15809887377b9fefc0c0d8b2e962ee9b4f0a",
+   [
+    "X62+X75",
+    "resources"
+   ]
+  ],
+  "X75": [
+   "ready",
+   "695feeeaab64da3305f2f6fff9945f7838bd0761",
+   [
+    "X62+X75",
+    "resources",
+    "link",
+    "catalogs",
+    "goals",
+    "motion",
+    "models",
+    "seat",
+    "gun_admission",
+    "gun_pose",
+    "gun_scan",
+    "gun_orders",
+    "gun_ray"
+   ]
+  ],
+  "X76": [
+   "diagnostic",
+   "27ce1b8bd19107fc02d79510ce71989f9aa56f87",
+   []
+  ],
+  "X77": [
+   "bounded",
+   "27f534e1326547dcabf8f1b3dd121d3f5d643a28",
+   []
+  ],
+  "X78": [
+   "bounded",
+   "4036a9a92f898d0377f43434077f91fb99387718",
+   []
+  ],
+  "X79": [
+   "diagnostic",
+   "1ce8cd9adff5d78795351af80ff7b898ad5864ab",
+   []
+  ],
+  "X80": [
+   "open",
+   "487962f3214609e7ef03274197f95b9c2ab12487",
+   []
+  ],
+  "X81": [
+   "diagnostic",
+   "1403a686798332cf1525fed88d8aab3e0ba91878",
+   [
+    "gun_pose"
+   ]
+  ],
+  "X82": [
+   "diagnostic",
+   "334db63bd379e7aaa5f426bc74bae0107943dec6",
+   []
+  ],
+  "X83": [
+   "bounded",
+   "4e487d93ef621d8a820af6f59cef06c726f4ca93",
+   []
+  ],
+  "X84": [
+   "open",
+   "ce17c0958772914ddafd465a26d3056967fee872",
+   []
+  ],
+  "X85": [
+   "diagnostic",
+   "d82aec27588003ab51ae590da2ee6d0ddebf55e1",
+   []
+  ],
+  "X86": [
+   "covered",
+   "d39b4e3f63994ce9f53b203e0d6c0e4e2913d982",
+   []
+  ],
+  "X87": [
+   "diagnostic",
+   "513ee04ead863f093af4fbf15f80e0c4ed3d44b8",
+   []
+  ],
+  "X88": [
+   "diagnostic",
+   "bfd4fb8feba872b453fe2295d809a9939e3ed460",
+   []
+  ],
+  "X89": [
+   "diagnostic",
+   "08edfb5bf8a2ee80100fddd364525d53c91ed0ea",
+   []
+  ],
+  "X90": [
+   "diagnostic",
+   "4b1b2c5706a3a89c21390d75a8857d7e8c2b1070",
+   []
+  ],
+  "X91": [
+   "diagnostic",
+   "94557095cc7ca6412acf610a88c83bf681788f5e",
+   [
+    "catalogs",
+    "goals"
+   ]
+  ],
+  "X92": [
+   "diagnostic",
+   "624dd5e86c38874c753996affbcf988dd4c12cb4",
+   []
+  ],
+  "X93": [
+   "bounded",
+   "dc7d4c741234259a8d063a6920728d7febd206ad",
+   []
+  ],
+  "X94": [
+   "diagnostic",
+   "0f60af5dc56d2f2225a630f6a09ff492f839c372",
+   []
+  ],
+  "X95": [
+   "diagnostic",
+   "b01411f97a0a60a667994861e7f75c3d5b26ba70",
+   []
+  ],
+  "X96": [
+   "diagnostic",
+   "5bf7ced208943229e56751a7fd7e8530b9a6b1ec",
+   []
+  ],
+  "X97": [
+   "diagnostic",
+   "b2bdd9330f9bf20c7346dbf4fb58076736e31174",
+   []
+  ],
+  "X98": [
+   "diagnostic",
+   "0aa00a12eedd13d5402aa1e60745ced01cfe05c7",
+   []
+  ],
+  "X99": [
+   "bounded",
+   "36fdf6c7299f81452998844c59f9cba1c7b0323e",
+   []
+  ],
+  "X100": [
+   "bounded",
+   "cd33104235a314812c50be3a8d38ce91f284c274",
+   []
+  ],
+  "X101": [
+   "diagnostic",
+   "636a58026ef1d7743db250d1650a21c65f5094bb",
+   []
+  ],
+  "X102": [
+   "bounded",
+   "41d93524c5ace66e8798033aefc4a420b1b2ffef",
+   []
+  ],
+  "X103": [
+   "bounded",
+   "18f477c26ad50e8e3fdd5809d6783988eeb69ef4",
+   []
+  ],
+  "X104": [
+   "bounded",
+   "9386b59d226cef27d4e38b2a65fee4f80d9d7bb4",
+   [
+    "wake"
+   ]
+  ],
+  "X105": [
+   "bounded",
+   "78799e39fcf2fdc09bbe20db7ffea7b503680dc9",
+   [
+    "wake",
+    "mix",
+    "models"
+   ]
+  ],
+  "A01": [
+   "diagnostic",
+   "ca0841d8cca6967ce6a774cfd73ccc956aef0215",
+   []
+  ],
+  "A02": [
+   "diagnostic",
+   "71924e4b662a532c64d8142d265e9870f4e3b785",
+   []
+  ],
+  "A03": [
+   "open",
+   "4a44cb6b25968c1f5b51a8d8f2c27e0492539dff",
+   []
+  ],
+  "A04": [
+   "diagnostic",
+   "de662fdffd882f4bc136a64e7eecd0d47c039adc",
+   []
+  ],
+  "A05": [
+   "open",
+   "25c862b3d452f75c2e1d3ee0fdfe6d05111fae8a",
+   [
+    "room"
+   ]
+  ],
+  "A06": [
+   "diagnostic",
+   "2b24c4839e7439f6c950980ccf82b748cecaa5d8",
+   []
+  ],
+  "A07": [
+   "diagnostic",
+   "b1c2f8498477ba46c6b56d9ba8a850301a8a1a51",
+   []
+  ],
+  "A08": [
+   "diagnostic",
+   "406096d4bf4618927c5eeddacc605f543848c4ab",
+   []
+  ],
+  "A09": [
+   "diagnostic",
+   "9e4295ad1028bc4aed29fdbbf75636ee7d5f7a65",
+   []
+  ],
+  "A10": [
+   "diagnostic",
+   "a9b43c1a74193abc6651e69aef5858b5872d6e58",
+   []
+  ],
+  "A11": [
+   "diagnostic",
+   "67fdbe3737be95046ada937892c2a0216560abe8",
+   []
+  ],
+  "A12": [
+   "diagnostic",
+   "dbdfe9932b68bfb1f31f05dc4245b7b2e619f889",
+   []
+  ],
+  "A13": [
+   "diagnostic",
+   "0928f06a30c2285291f330b083fcdcc8e5c48d1e",
+   []
+  ],
+  "A14": [
+   "diagnostic",
+   "faf935eac15c017b124344456c0abeec59a6a620",
+   []
+  ],
+  "A15": [
+   "diagnostic",
+   "89609d20e07cc321696d427e210d95b7f09aad71",
+   []
+  ],
+  "A16": [
+   "diagnostic",
+   "973fd18babef64ecc2df004cc6fef34e32555d3e",
+   []
+  ],
+  "A17": [
+   "diagnostic",
+   "f21dcf18edf6709e9f6ab744485a79301e7df3a1",
+   []
+  ],
+  "A18": [
+   "diagnostic",
+   "519c6d4acb4b1ab6133c0107768bba9d8a2502d0",
+   []
+  ],
+  "A19": [
+   "diagnostic",
+   "1344aaca6761fd51211a1f357cb6c7381b5bed52",
+   []
+  ],
+  "A20": [
+   "bounded",
+   "cbe4e62f9f7fee53b2ee9a6f3569634a2ae472a4",
+   []
+  ],
+  "A21": [
+   "diagnostic",
+   "42afa9e0d9c77224608eafc7966fd9eae9dda321",
+   []
+  ],
+  "A22": [
+   "bounded",
+   "cff83c61de3b0895d84086151ac06873eb82a9f1",
+   []
+  ],
+  "A23": [
+   "bounded",
+   "3d83fbef441ff98664994c34eb963de29b6299d2",
+   [
+    "room"
+   ]
+  ],
+  "A24": [
+   "diagnostic",
+   "b5b91f951ea29a7c13397cfdcd42de66b9007f49",
+   []
+  ],
+  "A25": [
+   "diagnostic",
+   "70382b2af10682431d3d679a5cc087a55bc5242b",
+   []
+  ],
+  "A26": [
+   "diagnostic",
+   "1a1c89b8742801636eb598b5ee564c9aa4a3583e",
+   []
+  ],
+  "A27": [
+   "diagnostic",
+   "33dc8e4ba0452c6d66cfaa06b508429ec0d2451b",
+   []
+  ],
+  "A28": [
+   "diagnostic",
+   "5e6ad91334e8089b0c73fa2232ba16eb1baf78ea",
+   []
+  ],
+  "A29": [
+   "diagnostic",
+   "f0678be3ad264154505419e7c0f4a3f5d05224fb",
+   []
+  ],
+  "A30": [
+   "diagnostic",
+   "a0d2a8987ba74d8126e64daab3728dfe5f4767b4",
+   []
+  ],
+  "A31": [
+   "diagnostic",
+   "6b3ecdf3dd24b91a1fcbc144a694cc7d4cd7a14f",
+   []
+  ],
+  "A32": [
+   "diagnostic",
+   "8f3cd7a157fbed8a422bef12f5272805cd191f5a",
+   []
+  ],
+  "A33": [
+   "diagnostic",
+   "e2d48c85175c9bd5c114a2ec0f03f3e967aa2994",
+   []
+  ],
+  "A34": [
+   "diagnostic",
+   "120fda7db6cb24935fae22624730588bd2fb39e2",
+   []
+  ],
+  "A35": [
+   "diagnostic",
+   "1a39427d3936c472b0528648aadda071895e69ad",
+   []
+  ],
+  "A36": [
+   "diagnostic",
+   "8be8ca1c0bb9d9a1d84aeee73b129b97d307c791",
+   []
+  ],
+  "A37": [
+   "diagnostic",
+   "011804187ae5e7d0a61e9a4e9ad20f51b50bb034",
+   []
+  ],
+  "A38": [
+   "diagnostic",
+   "f0466145d9a231f179a6369d26b5a08dbac513f0",
+   []
+  ],
+  "A39": [
+   "diagnostic",
+   "20b9c7ba4597c8a23b6d97a69e455689b9d49cdf",
+   []
+  ],
+  "A40": [
+   "diagnostic",
+   "3ebf4100538b965ca09c087d9132814f01ef89a2",
+   []
+  ],
+  "A41": [
+   "diagnostic",
+   "bc824203235c2250890b5020a1ffd4308b86a004",
+   [
+    "gun_pose"
+   ]
+  ],
+  "A42": [
+   "diagnostic",
+   "0125e494f0a2d04ef759f1537063461be3742061",
+   []
+  ],
+  "A43": [
+   "diagnostic",
+   "a0149b78b7e9701b723249333bf7ac00263ce223",
+   [
+    "attachments",
+    "missiles",
+    "seat",
+    "release_driver",
+    "wake_time"
+   ]
+  ],
+  "A44": [
+   "bounded",
+   "84711875651402036859aa5756e36d46b15a5cc5",
+   []
+  ],
+  "A45": [
+   "diagnostic",
+   "0e23806e6ab40877d3f9498e045379e4b15c8e3c",
+   []
+  ],
+  "A46": [
+   "diagnostic",
+   "48dea8f09a2129894a1c671b727d12cacbe7af08",
+   []
+  ],
+  "A47": [
+   "diagnostic",
+   "e30e83efa2542fb8b1e4f9f2cc9519050be472af",
+   []
+  ],
+  "A48": [
+   "diagnostic",
+   "40a4b974e048bdca68461d92c40d3f099cb390f3",
+   []
+  ],
+  "A49": [
+   "diagnostic",
+   "5b683f17aa68a382af7df65813072e624371317a",
+   []
+  ],
+  "A50": [
+   "diagnostic",
+   "20d24c59c31ea3f92afbc9d3f7bc130644745ece",
+   []
+  ],
+  "A51": [
+   "diagnostic",
+   "b2bd5fe4e2f88ceef6ef60076fc077fc709c257f",
+   []
+  ],
+  "A52": [
+   "diagnostic",
+   "192f75ef3ade0aac403614c0759e18d12b6e2954",
+   []
+  ],
+  "A53": [
+   "diagnostic",
+   "931611911c54f8038dc5006fc464091c258d9153",
+   []
+  ],
+  "A54": [
+   "diagnostic",
+   "6a3871ee379ed3e5d2221f723e5845697b240379",
+   []
+  ],
+  "A55": [
+   "diagnostic",
+   "90b02bbf932f36d2790c32f3f52c1c14152c1289",
+   []
+  ],
+  "A56": [
+   "diagnostic",
+   "2afe5eaa2ddbdb923242415f255649e684377351",
+   []
+  ],
+  "A57": [
+   "diagnostic",
+   "d4d285aaf4d286c72410e37ec9e28ad0d7992c7b",
+   []
+  ],
+  "A58": [
+   "diagnostic",
+   "d654970411b27ce2aebd9238b69d9cab0b76c4f2",
+   []
+  ],
+  "A59": [
+   "diagnostic",
+   "2a072f734d4b50060d944d513a3debf9993113b9",
+   []
+  ],
+  "A60": [
+   "diagnostic",
+   "e85ff295b36d793258839673e8e48ee5ab2377d9",
+   []
+  ],
+  "A61": [
+   "diagnostic",
+   "b637d49dbcb15d2fd7a03fca0d971862bd025a2f",
+   []
+  ],
+  "A62": [
+   "open",
+   "4838cad46cf59d2c1dc24fa679aa04a01b3f751a",
+   []
+  ],
+  "A63": [
+   "diagnostic",
+   "2ebfc4e898df6dbd839647c9fe8d155170052e93",
+   []
+  ],
+  "A64": [
+   "diagnostic",
+   "8b843c252df190a3ae1eafcb945f38001ca43f3a",
+   []
+  ],
+  "A65": [
+   "diagnostic",
+   "e8a6e41d7a703ae1fb37c3f1213d449decaa11fd",
+   []
+  ],
+  "A66": [
+   "diagnostic",
+   "3c66509c2b3f33e434a312c59498cf4854716b75",
+   []
+  ],
+  "A67": [
+   "diagnostic",
+   "b1d775b349833f890ed64ae9071652e1bf2fc20b",
+   []
+  ],
+  "A68": [
+   "diagnostic",
+   "ba9f73afbf90483feb80ace08444da1709e29d47",
+   [
+    "actor_formals",
+    "gun_injury",
+    "gun_notifications",
+    "gun_ray"
+   ]
+  ],
+  "A69": [
+   "diagnostic",
+   "f797b92792e4bbfd3edcf78e9d0c22f2f11a5b33",
+   []
+  ],
+  "A70": [
+   "diagnostic",
+   "e9bd01b320055213579fdfb36670b26845b52f13",
+   []
+  ],
+  "A71": [
+   "diagnostic",
+   "a9e19b08c88abc36461d881a4ef8229560cb782e",
+   []
+  ],
+  "A72": [
+   "diagnostic",
+   "c6844c5fef0b85f0913d31205cfc619a86259853",
+   []
+  ],
+  "A73": [
+   "diagnostic",
+   "49bf1ea0963cb27d2d15bd254498ec855a86dedc",
+   []
+  ],
+  "A74": [
+   "bounded",
+   "595a9f9e51dfeaf1fb1e0b1e4f4a21c47d927309",
+   []
+  ],
+  "A75": [
+   "diagnostic",
+   "ad1be590740416b480c157034367654e33d33dc9",
+   []
+  ],
+  "A76": [
+   "diagnostic",
+   "34b877815adcfc20460d32434a113b5d29c041a7",
+   []
+  ],
+  "A77": [
+   "diagnostic",
+   "091724566f23dc9865e987c344e4fc6337441e87",
+   []
+  ],
+  "A78": [
+   "diagnostic",
+   "25cf75603cbcb34518626182f02aefb6cd42aaf9",
+   []
+  ],
+  "A79": [
+   "open",
+   "790e26dc32a31a7e93772ce7213f7462634ffcee",
+   []
+  ],
+  "A80": [
+   "open",
+   "1a8621343efa2c00089fe9dfefbbc030a4940c97",
+   []
+  ],
+  "A81": [
+   "bounded",
+   "671e267d9954f997105bea75a1b741336f19de5c",
+   [
+    "cost",
+    "catalogs"
+   ]
+  ],
+  "A82": [
+   "bounded",
+   "312773abf97279c07bbbcb697c26372f58b83d3e",
+   []
+  ],
+  "A83": [
+   "diagnostic",
+   "972fd5d8e321056a7535145711ffb7d4731ff164",
+   []
+  ],
+  "A84": [
+   "bounded",
+   "16c5e938f9f1b58b4543268400592cd91bd9b626",
+   []
+  ],
+  "A85": [
+   "open",
+   "80200f0189872592316af6c7c7c2c9b4512185e1",
+   []
+  ],
+  "A86": [
+   "bounded",
+   "c0651d3ae40f5f9e6ec969061237e95c8d357c9d",
+   [
+    "transition"
+   ]
+  ],
+  "A87": [
+   "bounded",
+   "35babf39d73bc930a712277039876f352d0c22ee",
+   []
+  ],
+  "A88": [
+   "bounded",
+   "e960c558f8c62528681f5c085d01c3cc820e747e",
+   [
+    "cost"
+   ]
+  ],
+  "A89": [
+   "open",
+   "9a4d6dcda02c10a1732311a84275a917d024f6e8",
+   []
+  ],
+  "A90": [
+   "diagnostic",
+   "e20c341a4dc55658530f9c5e5b21a4c7a4b2c63f",
+   []
+  ],
+  "A91": [
+   "diagnostic",
+   "63722d9ce62720c852e8c69b9f0bfc89f8346668",
+   []
+  ],
+  "A92": [
+   "diagnostic",
+   "0ba90192fa6cd8e60e5a3e68502858c32acf618a",
+   []
+  ],
+  "A93": [
+   "diagnostic",
+   "48bd04f46fcfb78b4990a40d96057619fa42c870",
+   []
+  ],
+  "A94": [
+   "diagnostic",
+   "d133060e23a897c9dac1bf14952a5a98fc9b03c7",
+   [
+    "scene",
+    "compass",
+    "hud"
+   ]
+  ],
+  "A95": [
+   "diagnostic",
+   "8ae41f0597836f0e38b96d5b4ed28a5843ce37ea",
+   []
+  ],
+  "A96": [
+   "bounded",
+   "a99a404a71b96b5f6d07de16f36a83ba5b25175c",
+   []
+  ],
+  "A97": [
+   "diagnostic",
+   "2df24af9c250ea291bbf24ea1d9b868aa7eeb577",
+   []
+  ],
+  "A98": [
+   "bounded",
+   "69582c6cbf570d983bb5114cc6d6f0a3bce57b79",
+   []
+  ],
+  "A99": [
+   "bounded",
+   "f100c969a178b323474fe52540b439e6893a5e36",
+   []
+  ],
+  "A100": [
+   "diagnostic",
+   "e5f931e35f30504f34b429875556b9a9f31e242e",
+   []
+  ],
+  "A101": [
+   "bounded",
+   "affe71b22547cc72e16ae83d052c824306f493d2",
+   []
+  ],
+  "M01": [
+   "diagnostic",
+   "e52e73679579c4964d2f54931e507aa0b13678db",
+   []
+  ],
+  "M02": [
+   "diagnostic",
+   "4d90cc31531db46dadc7e1da4a553842c2233070",
+   []
+  ],
+  "M03": [
+   "diagnostic",
+   "ea9df5d8738cb06bfe52eb30cb5671d7909d3f9e",
+   []
+  ],
+  "M04": [
+   "diagnostic",
+   "8b1a20c7e0227606f553d6039d3bac6a1395cd30",
+   []
+  ],
+  "M05": [
+   "diagnostic",
+   "b30bca89139800140ffc9b0f41a57f175f33ee8f",
+   []
+  ],
+  "M06": [
+   "diagnostic",
+   "57e779d62ace2c6b71f3da29c0ab5c799e99c828",
+   [
+    "badplace"
+   ]
+  ],
+  "M07": [
+   "diagnostic",
+   "1bed23440e8760b2aca96b150837749b31618d08",
+   []
+  ],
+  "M08": [
+   "diagnostic",
+   "893526dabcd1368bc27ea4eeb0b001637a82fffa",
+   []
+  ],
+  "M09": [
+   "diagnostic",
+   "49815c337cbd381a8f1f4dd48e593fe902f8603f",
+   [
+    "badplace"
+   ]
+  ],
+  "M10": [
+   "diagnostic",
+   "47395e6a0e32f96133a16ff2757ced01b1058b51",
+   [
+    "prediction_rollback"
+   ]
+  ],
+  "M11": [
+   "diagnostic",
+   "ca4fd233a0f0eb052895f9e869042b61c038bab1",
+   [
+    "badplace"
+   ]
+  ],
+  "M12": [
+   "diagnostic",
+   "6da4ed3bb38047990e83d211663baec044ac4961",
+   []
+  ],
+  "M13": [
+   "diagnostic",
+   "6074a279307113374723f45c246a7c328c54cdf7",
+   [
+    "badplace"
+   ]
+  ],
+  "M14": [
+   "diagnostic",
+   "7e735ce3add1669d8e0705521f773b507bec8021",
+   []
+  ],
+  "M15": [
+   "open",
+   "02a6c8e84efc1cf03bdd86611b45821c163e9159",
+   [
+    "path",
+    "badplace"
+   ]
+  ],
+  "M16": [
+   "diagnostic",
+   "22f0a951c5ea29253d283bb100ad22ec98d55673",
+   []
+  ],
+  "M17": [
+   "diagnostic",
+   "5192cea870c12ef288d9bdaf9e73c92b7fce4cd3",
+   []
+  ],
+  "M18": [
+   "diagnostic",
+   "4a62e9924c3cfe2f8d3ac090c49846afb36cbdd8",
+   []
+  ],
+  "M19": [
+   "diagnostic",
+   "81173abf9f2a68fcf0530d91a7cce282a28a290d",
+   []
+  ],
+  "M20": [
+   "diagnostic",
+   "936ffead69a4414658eca29fcf233163f011510c",
+   [
+    "gun_admission",
+    "gun_visit",
+    "gun_scan",
+    "gun_orders"
+   ]
+  ],
+  "M21": [
+   "diagnostic",
+   "94a255d46af34dec2f927b80b380ba7a89687697",
+   []
+  ],
+  "M22": [
+   "diagnostic",
+   "d810731bdce60cd7bba517237d19bd4a86ab5145",
+   [
+    "gun_admission",
+    "gun_visit",
+    "gun_scan",
+    "gun_orders"
+   ]
+  ],
+  "M23": [
+   "diagnostic",
+   "2cb85161d77b1e60af208698c1b23956b64cdfca",
+   []
+  ],
+  "M24": [
+   "diagnostic",
+   "251f4c175f56ad8886e74cd6c270caf570c3ef67",
+   [
+    "gun_admission",
+    "gun_scan"
+   ]
+  ],
+  "M25": [
+   "diagnostic",
+   "76af55c3bb3c403310b1144d5f0897b29f654ed8",
+   [
+    "contacts"
+   ]
+  ],
+  "M26": [
+   "diagnostic",
+   "161b4b3ee03dea21b25b8a7cbca39f5f339607e9",
+   [
+    "contacts"
+   ]
+  ],
+  "M27": [
+   "diagnostic",
+   "96d6948e1ea7c7bab78fdc90c22ed6a70874b09f",
+   [
+    "gun_admission"
+   ]
+  ],
+  "M28": [
+   "diagnostic",
+   "6a51965afcb47b845ab4481680dad1e0579a3a4a",
+   []
+  ],
+  "M29": [
+   "diagnostic",
+   "f29edd31327f49ae0e0ab9a3bf68436ffcb9fcb2",
+   []
+  ],
+  "M30": [
+   "diagnostic",
+   "912ef0e20affbb66644cca3fd2f28571438f4cb6",
+   []
+  ],
+  "M31": [
+   "diagnostic",
+   "1e3e1d8abb4457f2d557f8080891a06b86fbe0ce",
+   []
+  ],
+  "M32": [
+   "diagnostic",
+   "6db49e42ce5eeef5bf02aeebb3dbf2092a7c11df",
+   []
+  ],
+  "M33": [
+   "diagnostic",
+   "e578379bec4136332cfb8c72508590130318d5b3",
+   []
+  ],
+  "M34": [
+   "diagnostic",
+   "dd86bd61d9e478a0b43719e4168c0344ba191b47",
+   [
+    "ray",
+    "outer",
+    "world",
+    "blast",
+    "volley"
+   ]
+  ],
+  "M35": [
+   "diagnostic",
+   "b4e134f9d771a5672235c9225a23224e9cab32ba",
+   []
+  ],
+  "M36": [
+   "diagnostic",
+   "ad09cf73215a54b6a5c58a4e122129ce30cc8c9e",
+   []
+  ],
+  "M37": [
+   "diagnostic",
+   "55db215c89459f6ee0cd2ad506fd8451ff85d532",
+   []
+  ],
+  "M38": [
+   "diagnostic",
+   "9375eaedaba588b7e2f875baac7f43d9e96e41f7",
+   []
+  ],
+  "M39": [
+   "diagnostic",
+   "b92db4c11099e22d1a6dce370c41649dc95f5934",
+   []
+  ],
+  "M40": [
+   "diagnostic",
+   "591e65a783a3e0ab1a97d10433745edd1bbde3d9",
+   [
+    "ray",
+    "outer",
+    "world",
+    "blast",
+    "mix",
+    "volley",
+    "missiles",
+    "gun"
+   ]
+  ],
+  "M41": [
+   "diagnostic",
+   "d25d012eb9c94e004ca2c7ab82331c98f00e9123",
+   []
+  ],
+  "M42": [
+   "diagnostic",
+   "4ad6f5131af869d28a142b663d8e3d3bcf8d2aa5",
+   []
+  ],
+  "M43": [
+   "diagnostic",
+   "57ec3f066edd110689ed1e7d42378e8046f3fcf2",
+   []
+  ],
+  "M44": [
+   "diagnostic",
+   "44ef840d2b90516744396a41d5d101ea58c5bf32",
+   []
+  ],
+  "M45": [
+   "diagnostic",
+   "57a8f02c40e709cf8f40c361feb89189e10d9445",
+   [
+    "prediction_controller",
+    "prediction_rollback",
+    "prediction_script"
+   ]
+  ],
+  "M46": [
+   "diagnostic",
+   "d4d3fe3b1eb5d7d23c98c5c62235fdeaa84655bd",
+   []
+  ],
+  "M47": [
+   "diagnostic",
+   "d823cf1797cf6df837dc7e74b2352d3f7a1660fb",
+   []
+  ],
+  "M48": [
+   "diagnostic",
+   "fef2ad382e520027bc8561da367be8a234ffbeea",
+   [
+    "gun_visit",
+    "gun_turn",
+    "gun_orders"
+   ]
+  ],
+  "M49": [
+   "diagnostic",
+   "8b2c9af0e3c606212174de1da89405c03a5ee500",
+   []
+  ],
+  "M50": [
+   "open",
+   null,
+   []
+  ],
+  "M51": [
+   "diagnostic",
+   "b362dcadddb40e3f6972d290bb88ca437def2548",
+   []
+  ],
+  "M52": [
+   "diagnostic",
+   "6d45bb7f72f1d7a2f47525efe75e6e851d631278",
+   []
+  ],
+  "M53": [
+   "bounded",
+   "2f5c07c7acac048298d2a6d494bd3d05815a3c4a",
+   []
+  ],
+  "M54": [
+   "diagnostic",
+   "8ae64865e25aba5a6cfb9825f4b884049d99d357",
+   []
+  ],
+  "M55": [
+   "diagnostic",
+   "2f7076d783ece377388dd2f18ad6d4e4869103d3",
+   []
+  ],
+  "M56": [
+   "diagnostic",
+   "88fca667391ee75ae10bd920366ca894dc461c7a",
+   []
+  ],
+  "M57": [
+   "open",
+   "dcdadf2d53fe8b075e9ab4f8604493266822e369",
+   [
+    "path"
+   ]
+  ],
+  "M58": [
+   "bounded",
+   "6ea076c28fd137ae50d8bbf7bca129bd32202fb1",
+   []
+  ],
+  "M59": [
+   "bounded",
+   "4f1c1945780189dc29db3e5fc2135485f75b6e59",
+   []
+  ],
+  "M60": [
+   "diagnostic",
+   "67b797320452c235f97a63818c29061c66181745",
+   []
+  ],
+  "M61": [
+   "diagnostic",
+   "700b6c5e55efdf2fb4af73c46211e6674e1fe06d",
+   []
+  ],
+  "M62": [
+   "diagnostic",
+   "77f3bd8063c2b76b7390249a33c03d343041b4d8",
+   []
+  ],
+  "M63": [
+   "diagnostic",
+   "64268c693d2699c8955f8889f92453b710472c8b",
+   []
+  ],
+  "M64": [
+   "open",
+   "d15cf5208d37f23d051fadf039cefb1ab8054311",
+   [
+    "contacts",
+    "path"
+   ]
+  ],
+  "M65": [
+   "diagnostic",
+   "06520aa19cfbb846d75c188097ffcc4f76b017a2",
+   []
+  ],
+  "M66": [
+   "diagnostic",
+   "e801dab21b24d2cf261a29432383812d055f8dbc",
+   [
+    "player",
+    "chassis"
+   ]
+  ],
+  "M67": [
+   "diagnostic",
+   "21795580c34bfc7a45c052c9b8356483cbbdffb2",
+   []
+  ],
+  "M68": [
+   "diagnostic",
+   "54f06f3c5bbc24a79b29b11d5e73158fcf6345b5",
+   []
+  ],
+  "M69": [
+   "open",
+   null,
+   []
+  ],
+  "M70": [
+   "diagnostic",
+   "25b5dc7e7a4ac11b3c2a8888f451327b49ec6614",
+   [
+    "gun_visit",
+    "gun_turn",
+    "gun_orders"
+   ]
+  ],
+  "M71": [
+   "diagnostic",
+   "108858d87f1444b25313d2f020196e7ff95065cb",
+   []
+  ],
+  "M72": [
+   "diagnostic",
+   "e7fe86f6f708dc18de61b8efbbb55cf923094c5e",
+   [
+    "player",
+    "attachments",
+    "chassis"
+   ]
+  ],
+  "M73": [
+   "diagnostic",
+   "3b823660c2ca3359cf0054af3334fead54a41520",
+   []
+  ],
+  "M74": [
+   "diagnostic",
+   "8d8885714cc3d5716f8552ee73417e7952f11989",
+   []
+  ],
+  "M75": [
+   "covered",
+   "a0c7edfcdc1bf6028653fc64a6e7c5297a4c57e2",
+   []
+  ],
+  "M76": [
+   "diagnostic",
+   "48bdaa7a2674e42d4493f30a1a85c840f2c716a0",
+   []
+  ],
+  "M77": [
+   "diagnostic",
+   "5ef0eaad3c59e618a1d7f5828a18eb76a2627778",
+   []
+  ],
+  "M78": [
+   "diagnostic",
+   "3c8e02d492ffe486200528dc780eb2e7c8c6eed1",
+   [
+    "weapon_slots",
+    "gun_injury",
+    "gun_ray"
+   ]
+  ],
+  "M79": [
+   "diagnostic",
+   "cb863203ba803509022807e2ee0027fd1b01401a",
+   []
+  ],
+  "M80": [
+   "diagnostic",
+   "4aec0648421e9a53b4d8fadb12a24e18a05fbe58",
+   []
+  ],
+  "M81": [
+   "diagnostic",
+   "08104e3d7bb48d408f30afc6d4aa330f1d89d091",
+   []
+  ],
+  "M82": [
+   "diagnostic",
+   "de37aa952c6bd3031b7dab07eeedf23ae59f563a",
+   []
+  ],
+  "M83": [
+   "diagnostic",
+   "d8e5dc564a1dae8ad12e57c86d6fcc5ffbe48fdd",
+   [
+    "transition",
+    "weapon_slots",
+    "gun_injury",
+    "gun_ray"
+   ]
+  ],
+  "M84": [
+   "diagnostic",
+   "0760d9da5d63d99fccc20a51bbc6058ec665da26",
+   []
+  ],
+  "M85": [
+   "open",
+   "e899daff4c278be32c3e859f08c49f1ba1b7b8f1",
+   [
+    "retired",
+    "outer",
+    "world",
+    "blast",
+    "volley"
+   ]
+  ],
+  "M86": [
+   "open",
+   "1df464f8ab8af3fd4190c8c7a141c1ecb2f8d370",
+   []
+  ],
+  "M87": [
+   "open",
+   "b19b6c26610f750b94981e10a81f379f1ed968ed",
+   []
+  ],
+  "M88": [
+   "diagnostic",
+   "8ece3b349cb43c2b0e674bdaf29bfb6c2adbb3ec",
+   []
+  ],
+  "M89": [
+   "covered",
+   "abaae15ed9fd8db322659fb641f4994bf2072a4f",
+   [
+    "cost"
+   ]
+  ],
+  "M90": [
+   "covered",
+   "12c3d626a29a98bb347e507e1917d16b35aec7ff",
+   [
+    "cost",
+    "world",
+    "attachments",
+    "missiles",
+    "seat",
+    "release_driver"
+   ]
+  ],
+  "M91": [
+   "diagnostic",
+   "8437bddd0d6bb1e189e7ec256a5782fd4bd5bae8",
+   []
+  ],
+  "M92": [
+   "bounded",
+   "c4e27c64a440cd0430403ee083886ebbec15f67b",
+   []
+  ],
+  "M93": [
+   "diagnostic",
+   "d51272d64dc157cad906784999c791f839addf6e",
+   []
+  ],
+  "M94": [
+   "diagnostic",
+   "b30219d0fe92ad7a1858aff245858c036453446f",
+   []
+  ],
+  "M95": [
+   "covered",
+   "5b2e8b19c31d03d04385ef38e79972632411987b",
+   []
+  ],
+  "M96": [
+   "bounded",
+   "6e557b5a5a2ec47db268f75baaf59ca0bcf0a0c3",
+   []
+  ],
+  "M97": [
+   "bounded",
+   "9e58a29b6daccf372018094b2618ff6c08e42bc0",
+   [
+    "link",
+    "bsp",
+    "vehicles",
+    "turrets",
+    "motion",
+    "volley",
+    "compass",
+    "chassis",
+    "gun",
+    "seat",
+    "release_driver",
+    "gun_main",
+    "gun_thread",
+    "gun_visit",
+    "gun_injury",
+    "gun_turn",
+    "gun_notifications",
+    "gun_ray"
+   ]
+  ],
+  "M98": [
+   "bounded",
+   "efeeebdfb6e4edacc88a671441026833eafb2730",
+   [
+    "link",
+    "blast",
+    "missiles"
+   ]
+  ],
+  "M99": [
+   "bounded",
+   "4a03ddb15d3f040a88dfa0b07f1fc673ee0b272b",
+   []
+  ],
+  "M100": [
+   "open",
+   "61eb0f84a47f702c187ab3adf6f521840c706885",
+   []
+  ],
+  "M101": [
+   "bounded",
+   "94cb1deb477eff3de35d6c02670b38d7a3d32cb9",
+   []
+  ],
+  "M102": [
+   "diagnostic",
+   "46b883fb7708a97f816395ad9ea27d19095736e4",
+   []
+  ],
+  "M103": [
+   "diagnostic",
+   "4c3c70249f97a271e2a82e07ac36977ef1edc24f",
+   []
+  ],
+  "M104": [
+   "diagnostic",
+   "b95c3cc9a1d26f7d3fcf0bcbc5fa1fdb6b35f718",
+   []
+  ],
+  "M105": [
+   "diagnostic",
+   "341797210d4cf0fa94400e776bf4ce1bb5f7a4e4",
+   []
+  ],
+  "M106": [
+   "bounded",
+   "7d5b07889ac786f757022735cebb1e135ee6088c",
+   []
+  ],
+  "M107": [
+   "diagnostic",
+   "b85ca0bb7de43aa89f03c9d3def4fd1e23d9b872",
+   []
+  ],
+  "M108": [
+   "diagnostic",
+   "e1974df3ea7f7b5d32b344b36344cf408909a8b0",
+   []
+  ],
+  "M109": [
+   "diagnostic",
+   "337d7aa21d016aa882fc0739f31f7550f7657797",
+   [
+    "retired"
+   ]
+  ],
+  "M110": [
+   "bounded",
+   "54d8bcda56e6fdbacb14b0295777b97aed4f7911",
+   []
+  ],
+  "M111": [
+   "bounded",
+   "492533166a5ab8f55215c04fb5e74b6fb5513316",
+   []
+  ],
+  "M112": [
+   "bounded",
+   "e2dde8d020c0d7bea5eed9a73e4da59b1f5e7cd8",
+   []
+  ],
+  "M113": [
+   "bounded",
+   "a2ab449c63908bfdd93c054c50cc0f0da1888a89",
+   []
+  ]
+ },
+ "decisions": {
+  "1.1": {
+   "paths": [
+    "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+    "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_gsc_test.c",
+    "src/game/g_main.c"
+   ],
+   "different_blobs": 5,
+   "related": [
+    "contacts",
+    "path",
+    "outer",
+    "cost",
+    "badplace",
+    "gun_visit",
+    "gun_turn"
+   ]
+  },
+  "1.2": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "bsp",
+    "turrets",
+    "gun_visit",
+    "gun_turn"
+   ]
+  },
+  "1.3": {
+   "paths": [
+    "src/game/cod1_gsc/gsc_session_r243_controller.inc",
+    "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+    "src/game/gsc_host/g_cod1_actor_locomotion_select.inc"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "seat",
+    "actor_formals",
+    "gun_main",
+    "gun_notifications"
+   ]
+  },
+  "1.4": {
+   "paths": [
+    "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+    "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_gsc_test.c",
+    "src/game/gsc_host/g_cod1_actor_locomotion_select.inc"
+   ],
+   "different_blobs": 5,
+   "related": [
+    "bsp",
+    "seat",
+    "wake_time",
+    "prediction_controller",
+    "actor_formals",
+    "gun_main",
+    "gun_notifications"
+   ]
+  },
+  "1.5": {
+   "paths": [
+    "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+    "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_gsc_test.c"
+   ],
+   "different_blobs": 4,
+   "related": [
+    "path",
+    "wake",
+    "blast",
+    "badplace",
+    "gun_main"
+   ]
+  },
+  "1.6": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "gun_visit",
+    "gun_injury",
+    "gun_turn",
+    "gun_orders",
+    "gun_ray"
+   ]
+  },
+  "2.1": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+    "src/game/g_utils.c",
+    "src/game/gsc_host/g_cod1_entity_host.c",
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "retired",
+    "transition",
+    "turrets",
+    "mix",
+    "models",
+    "seat",
+    "release_driver"
+   ]
+  },
+  "2.2": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+    "src/game/gsc_host/g_cod1_actor_dobj.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "prediction_rollback",
+    "gun_injury",
+    "gun_ray"
+   ]
+  },
+  "2.3": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_observation.inc",
+    "src/game/gsc_host/g_cod1_actor_registry.inc",
+    "tools/tests/actor_retirement_links_test.c",
+    "tools/tests/run_actor_retirement_links_test.py"
+   ],
+   "different_blobs": 4,
+   "related": [
+    "retired",
+    "world",
+    "blast",
+    "volley",
+    "gun_admission",
+    "gun_visit",
+    "gun_injury",
+    "gun_scan",
+    "gun_orders",
+    "gun_ray"
+   ]
+  },
+  "2.4": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_registry.inc",
+    "tools/tests/actor_retirement_links_test.c",
+    "src/game/gsc_host/g_cod1_actor_observation.inc"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "retired",
+    "gun_admission",
+    "gun_scan",
+    "gun_orders"
+   ]
+  },
+  "2.5": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_registry.inc",
+    "tools/tests/actor_retirement_links_test.c",
+    "src/game/gsc_host/g_cod1_actor_observation.inc"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "retired",
+    "gun_visit",
+    "gun_turn"
+   ]
+  },
+  "2.6": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+    "src/game/g_utils.c",
+    "src/game/gsc_host/g_cod1_entity_host.c",
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc"
+   ],
+   "different_blobs": 6,
+   "related": [
+    "ray",
+    "outer",
+    "world",
+    "blast",
+    "mix",
+    "volley",
+    "missiles",
+    "room",
+    "gun"
+   ]
+  },
+  "2.7": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_entity_delete.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "transition",
+    "weapon_slots"
+   ]
+  },
+  "3.1": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_observation.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "contacts",
+    "retired"
+   ]
+  },
+  "3.2": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_look_host.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "X62+X75",
+    "gun_admission",
+    "gun_scan",
+    "gun_orders"
+   ]
+  },
+  "3.3": {
+   "paths": [
+    "src/qcommon/cod1_actor_dobj_pose14.h",
+    "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "X62+X75",
+    "resources",
+    "gun_pose"
+   ]
+  },
+  "3.4": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_look_host.inc"
+   ],
+   "different_blobs": 1,
+   "related": []
+  },
+  "3.5": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_look_host.inc",
+    "src/game/gsc_host/g_cod1_actor_observation.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "path",
+    "badplace",
+    "gun_admission",
+    "gun_visit",
+    "gun_turn",
+    "gun_scan",
+    "gun_orders"
+   ]
+  },
+  "3.6": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_look_host.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "X62+X75",
+    "resources"
+   ]
+  },
+  "3.7": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_script_fields.inc",
+    "src/game/gsc_host/g_cod1_actor_registry.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "retired",
+    "world"
+   ]
+  },
+  "4.1": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "wake",
+    "goals",
+    "partial_clock",
+    "prediction_rollback",
+    "prediction_script",
+    "gun_thread",
+    "gun_pose",
+    "gun_notifications"
+   ]
+  },
+  "4.2": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "wake",
+    "partial_clock",
+    "prediction_controller",
+    "prediction_rollback",
+    "gun_thread"
+   ]
+  },
+  "4.3": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "prediction_rollback",
+    "gun_thread"
+   ]
+  },
+  "4.4": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_training_turret_host.inc",
+    "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "ray",
+    "outer",
+    "wake",
+    "world",
+    "blast",
+    "scene",
+    "hud",
+    "wake_time",
+    "prediction_controller",
+    "prediction_script",
+    "actor_formals",
+    "gun_main",
+    "gun_thread",
+    "gun_injury",
+    "gun_notifications",
+    "gun_ray"
+   ]
+  },
+  "4.5": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc",
+    "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "src/game/gsc_host/g_cod1_actor_named_notify.inc"
+   ],
+   "different_blobs": 5,
+   "related": [
+    "wake",
+    "partial_clock",
+    "prediction_rollback",
+    "prediction_script"
+   ]
+  },
+  "4.6": {
+   "paths": [
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "wake",
+    "gun_visit",
+    "gun_injury",
+    "gun_notifications",
+    "gun_ray"
+   ]
+  },
+  "4.7": {
+   "paths": [
+    "src/cgame/cg_cod1_sound_notify.inc",
+    "src/game/gsc_host/g_cod1_script_sound_notify_host.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "mix",
+    "room"
+   ]
+  },
+  "5.1": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "resources",
+    "link",
+    "bsp",
+    "catalogs",
+    "goals",
+    "gun_pose"
+   ]
+  },
+  "5.2": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+    "docs/optimization/native-game-runtime/evidence/iteration-0513/bound.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "resources",
+    "link",
+    "catalogs",
+    "turrets",
+    "goals",
+    "gun_thread"
+   ]
+  },
+  "5.3": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_dobj.inc",
+    "src/game/gsc_host/g_cod1_shared_dobj.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "catalogs",
+    "turrets",
+    "gun_pose"
+   ]
+  },
+  "5.4": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_shared_dobj.inc",
+    "src/cgame/cg_cod1_shared_model.inc"
+   ],
+   "different_blobs": 0,
+   "related": [
+    "goals",
+    "mix",
+    "motion",
+    "volley",
+    "compass",
+    "hud",
+    "models",
+    "chassis",
+    "gun_pose"
+   ]
+  },
+  "5.5": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "resources",
+    "link",
+    "bsp",
+    "catalogs",
+    "vehicles",
+    "transition",
+    "motion",
+    "volley",
+    "weapon_slots"
+   ]
+  },
+  "6.1": {
+   "paths": [
+    "src/game/g_main.c",
+    "src/server/sv_init.c",
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "cost",
+    "player",
+    "chassis"
+   ]
+  },
+  "6.2": {
+   "paths": [
+    "src/game/g_cod1_trigger_queue.h"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "world",
+    "blast",
+    "attachments",
+    "missiles",
+    "seat",
+    "release_driver"
+   ]
+  },
+  "6.3": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc"
+   ],
+   "different_blobs": 2,
+   "related": []
+  },
+  "6.4": {
+   "paths": [
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc"
+   ],
+   "different_blobs": 1,
+   "related": [
+    "wake",
+    "cost",
+    "missiles",
+    "seat",
+    "wake_time",
+    "prediction_controller",
+    "prediction_script",
+    "gun_injury",
+    "gun_notifications",
+    "gun_ray"
+   ]
+  },
+  "6.5": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_gsc_test.c",
+    "src/game/g_main.c",
+    "src/server/sv_main.c"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "scene",
+    "player",
+    "attachments",
+    "compass",
+    "chassis",
+    "gun"
+   ]
+  },
+  "6.6": {
+   "paths": [
+    "src/game/gsc_host/g_cod1_turret_host.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+    "src/game/gsc_host/g_cod1_actor_locomotion_select.inc"
+   ],
+   "different_blobs": 4,
+   "related": [
+    "partial_clock",
+    "prediction_rollback",
+    "gun_thread"
+   ]
+  },
+  "6.7": {
+   "paths": [
+    "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+    "src/game/cod1_gsc/gsc_fixture.c",
+    "src/game/cod1_gsc/gsc_stack_exec.inc"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "link",
+    "wake_time",
+    "gun_injury",
+    "gun_notifications",
+    "gun_ray"
+   ]
+  },
+  "6.8": {
+   "paths": [
+    "src/server/sv_init.c",
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "gun_pose"
+   ]
+  },
+  "6.9": {
+   "paths": [
+    "src/game/g_cod1_trigger_queue.h",
+    "src/game/gsc_host/g_cod1_trigger_queue_host.inc"
+   ],
+   "different_blobs": 2,
+   "related": [
+    "contacts",
+    "player",
+    "attachments",
+    "volley",
+    "gun",
+    "seat",
+    "release_driver"
+   ]
+  },
+  "6.10": {
+   "paths": [
+    "src/game/g_main.c",
+    "src/server/sv_main.c",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/qcommon/cod1_actor_dobj_pose14.h"
+   ],
+   "different_blobs": 3,
+   "related": [
+    "outer",
+    "wake",
+    "transition"
+   ]
+  }
+ },
+ "references": {
+  "src/game/cod1_gsc/gsc_vm_locomotion_main.inc": {
+   "target": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+   "blob": "42a568182673a3e464de082e27675e1c6fa405ec",
+   "previous_blob": "05b472db898a28aa601bb7ef23b2c2abe53b3ed1",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc": {
+   "target": "src/game/cod1_gsc/gsc_session_r237_frame_buckets.inc",
+   "blob": "04ba577c29e7ab1ffedbc7773ad64b9889834a22",
+   "previous_blob": "04ba577c29e7ab1ffedbc7773ad64b9889834a22",
+   "changed": false,
+   "campaign_overlay": false
+  },
+  "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc": {
+   "target": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+   "blob": "5b7de705fbc5a622ffa845218fe12c2c85738617",
+   "previous_blob": "fca3daddeceffc538eb4515865469b91350ca824",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_native_thread_frame.inc",
+   "blob": "f4aee684763c4158da360ca7441c09650b40a6e3",
+   "previous_blob": "9aee7d146e6e03338b5bb7b77f2dd44d6f511bb2",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_gsc_test.c": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_gsc_test.c",
+   "blob": "ff3e6ec08496bfa3a2e9704c049b25e207fda7a1",
+   "previous_blob": "83ec79064b4e25ae938b221ad5e287615a51e687",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/g_main.c": {
+   "target": "tools/source-revisions/campaign/src/game/g_main.c",
+   "blob": "6ad0296705eccf67afe55e5237acc67daeca8de4",
+   "previous_blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_scripted_prefix.inc",
+   "blob": "cf51a6f038e40068da95cecb5587e58b040410fd",
+   "previous_blob": "16e549d785fc98c1ac573c159b78e45c8a2d2872",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/cod1_gsc/gsc_session_r243_controller.inc": {
+   "target": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_session_r243_controller.inc",
+   "blob": "0f75fecda4f2d6d484ecb6d2509a7b69ad622649",
+   "previous_blob": "caaf804403d59ba4ef2214c8f75275b530946cc3",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_locomotion_select.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc",
+   "blob": "637fb6decd0c5628d07cd0887c0e31aa21d80ba9",
+   "previous_blob": "7c2a1079ddceeca4b1d1132c1eafbd8014a390fb",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+   "blob": "4af2b4535d11a79d888165f77431ed515dd7ebc9",
+   "previous_blob": "0e6cdb60f413f56ec19f2811e29e7ece3652d9ac",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_entity_delete_transaction.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+   "blob": "eab6f4d09611f0148e17d6f35fa89517b88d1549",
+   "previous_blob": "8636dfe829025a8a079aedfe4a3ec0c56eca266d",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/g_utils.c": {
+   "target": "tools/source-revisions/campaign/src/game/g_utils.c",
+   "blob": "86bcf438a6897ab34af6f2fc48e0835b1d8cd916",
+   "previous_blob": "43d108dc83d14a386d3f97c43d439540bd190956",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_entity_host.c": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_entity_host.c",
+   "blob": "5ed8be3df3fcd3424611eb353fb10a77d9d40491",
+   "previous_blob": "55e67b4a1373a10c817a12613fc3e17bdf6403ed",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_delete_receipts.inc": {
+   "target": "src/game/gsc_host/g_cod1_actor_delete_receipts.inc",
+   "blob": "ca1fad8f6dd26ba0da3e0903bbd0dd2085db8f1e",
+   "previous_blob": "ca1fad8f6dd26ba0da3e0903bbd0dd2085db8f1e",
+   "changed": false,
+   "campaign_overlay": false
+  },
+  "src/game/gsc_host/g_cod1_actor_dobj.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_dobj.inc",
+   "blob": "bc13f3fdd4df8438806e202804281fcbe20a13d4",
+   "previous_blob": "be2c2217407d3db59c173332aec263cc6bc7e9be",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_observation.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_observation.inc",
+   "blob": "617eee8869c53d2d512aaba0be6238287b4e6ffc",
+   "previous_blob": "6cbeb2461d05fcbd40bb2875550f65f40408adce",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_registry.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_registry.inc",
+   "blob": "cc8f9d6f280c56406edbf1ad104cbda8c4972a70",
+   "previous_blob": "735f85a932716f127e721cf714001b7b4b9b74fd",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "tools/tests/actor_retirement_links_test.c": {
+   "target": "tools/tests/actor_retirement_links_test.c",
+   "blob": "76c080fbaedf39eb53a41abbb732f0af48549b7c",
+   "previous_blob": "8f8b4b5c46b9155dc65ca3ae9b8baa1a88f5491f",
+   "changed": true,
+   "campaign_overlay": false
+  },
+  "tools/tests/run_actor_retirement_links_test.py": {
+   "target": "tools/tests/run_actor_retirement_links_test.py",
+   "blob": "4b0ea2d1854c4743e51b49e14f61dfcb39c9e0fc",
+   "previous_blob": "7970ad11d5b40c6983fdcd1ebf470ef43492e1de",
+   "changed": true,
+   "campaign_overlay": false
+  },
+  "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_training_turret_host.inc",
+   "blob": "bf9f95ea0556e06794bf81f4c26b4c7615afb86e",
+   "previous_blob": "301b8c47eb2db3d4af7635578c9f68b22639e9cd",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_turret_host.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_turret_host.inc",
+   "blob": "15307fb88ca1bb6b1560a6cc94bc4052a3aa62de",
+   "previous_blob": "93124aeddb8167a938c6ff02c44a467bac7a946e",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_entity_delete.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_entity_delete.inc",
+   "blob": "9c53878d9026a6ad784d68214cea3a9286a1b54c",
+   "previous_blob": "246541e0f4e4f9d40f96670735a53d561247e707",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_look_host.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_look_host.inc",
+   "blob": "2a38b16acf62e23473045681381ab5038db8a130",
+   "previous_blob": "4504d5f7fb45b2fc426d6306dcf094b7ff423b26",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/qcommon/cod1_actor_dobj_pose14.h": {
+   "target": "src/qcommon/cod1_actor_dobj_pose14.h",
+   "blob": "329855c527d024c0a34ee3b6faa2e3127986d261",
+   "previous_blob": "329855c527d024c0a34ee3b6faa2e3127986d261",
+   "changed": false,
+   "campaign_overlay": false
+  },
+  "src/game/gsc_host/g_cod1_actor_face_tags.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_face_tags.inc",
+   "blob": "9ca9bc696d37a15c94809f1de4811d34b7acd6da",
+   "previous_blob": "91c2a852767b53e3c6fe29a37f85162fa7f88faf",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_script_fields.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_script_fields.inc",
+   "blob": "e3f44931176d7badc8a69f03f3fd500957aa998f",
+   "previous_blob": "1172a2960558cf9ff07cad115cc7507a4bb043d5",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_face_frame.inc",
+   "blob": "9f6c0e9824893d9a5737c1f0b79b6c517594a17c",
+   "previous_blob": "e37fdb63b6172833358a65329d4edb9e3b3c0554",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/cod1_gsc/gsc_vm_event_payloads.inc": {
+   "target": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+   "blob": "04ace01eaf6f5bd31c012f5c190856634490802c",
+   "previous_blob": "b4a644e489bcc2d489e2eb24f4fe7a766e95248c",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_actor_named_notify.inc": {
+   "target": "src/game/gsc_host/g_cod1_actor_named_notify.inc",
+   "blob": "30e19329586c86c3c0caa3ee0e77c453580f12bd",
+   "previous_blob": "30e19329586c86c3c0caa3ee0e77c453580f12bd",
+   "changed": false,
+   "campaign_overlay": false
+  },
+  "src/cgame/cg_cod1_sound_notify.inc": {
+   "target": "src/cgame/cg_cod1_sound_notify.inc",
+   "blob": "835983ecacf4f50baf9b28e8be8e66cb9622c69f",
+   "previous_blob": "835983ecacf4f50baf9b28e8be8e66cb9622c69f",
+   "changed": false,
+   "campaign_overlay": false
+  },
+  "src/game/gsc_host/g_cod1_script_sound_notify_host.inc": {
+   "target": "src/game/gsc_host/g_cod1_script_sound_notify_host.inc",
+   "blob": "ac62abf90110cb2735ef492c44d2bfc28299a5bd",
+   "previous_blob": "394ed532425db4d7419a39bf9a11b105589ff088",
+   "changed": true,
+   "campaign_overlay": false
+  },
+  "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+   "blob": "10564824504347ac18fae00242bb1003c71edb90",
+   "previous_blob": "4915ce707a12e7f7e7cbd6e4d941f6dd90cd56bb",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "docs/optimization/native-game-runtime/evidence/iteration-0513/bound.inc": {
+   "target": "docs/optimization/native-game-runtime/evidence/iteration-0513/bound.inc",
+   "blob": "1deb882136d72cf3708e6d033490b07a033bc1e6",
+   "previous_blob": "1deb882136d72cf3708e6d033490b07a033bc1e6",
+   "changed": false,
+   "campaign_overlay": false
+  },
+  "src/game/gsc_host/g_cod1_shared_dobj.inc": {
+   "target": "src/game/gsc_host/g_cod1_shared_dobj.inc",
+   "blob": "4c8e8e040b76fe81df710f2ba7649ffb5a65d858",
+   "previous_blob": "4c8e8e040b76fe81df710f2ba7649ffb5a65d858",
+   "changed": false,
+   "campaign_overlay": false
+  },
+  "src/cgame/cg_cod1_shared_model.inc": {
+   "target": "src/cgame/cg_cod1_shared_model.inc",
+   "blob": "5768fcd5fb97b951d324a8db1a87afa81bc3fa98",
+   "previous_blob": "5768fcd5fb97b951d324a8db1a87afa81bc3fa98",
+   "changed": false,
+   "campaign_overlay": false
+  },
+  "src/server/sv_init.c": {
+   "target": "src/server/sv_init.c",
+   "blob": "f81ddf4909c24bc3b56bfc89b6c85f601bc1b8dc",
+   "previous_blob": "66d0b9d6510ad56f179b21e3b097ad59df9b654a",
+   "changed": true,
+   "campaign_overlay": false
+  },
+  "src/game/g_cod1_trigger_queue.h": {
+   "target": "src/game/g_cod1_trigger_queue.h",
+   "blob": "6647eec3ba693d997e97592e1e1f851b565529a5",
+   "previous_blob": "288dd82005e3a01a8b4f0fc2eb26e44531a41d39",
+   "changed": true,
+   "campaign_overlay": false
+  },
+  "src/server/sv_main.c": {
+   "target": "tools/source-revisions/campaign/src/server/sv_main.c",
+   "blob": "75d0cfe1e5a7a2eaec970bbe0eb78404baa9f7f9",
+   "previous_blob": "1e0baae6beeee9e22eba2eba4e23d715b45552c9",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/cod1_gsc/gsc_fixture.c": {
+   "target": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_fixture.c",
+   "blob": "60aca92cea3b7fb80b4860bf9e1c0daa35247509",
+   "previous_blob": "35dab43655b9a9a81e2ae5e17be81ab9e2e45b1d",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/cod1_gsc/gsc_stack_exec.inc": {
+   "target": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_stack_exec.inc",
+   "blob": "dd51873115d355a460f1c205b08adc89b3d410ae",
+   "previous_blob": "08b3ddea0149989a43066c78772a60f3b06278ed",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/gsc_host/g_cod1_trigger_queue_host.inc": {
+   "target": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_trigger_queue_host.inc",
+   "blob": "38046da60aacec536a15227ec90e2b5f5aee5f28",
+   "previous_blob": "22eaac172151f467a5ba0eff6b0d068c86c8c1cc",
+   "changed": true,
+   "campaign_overlay": true
+  },
+  "src/game/cod1_gsc/gsc_session.c": {
+   "target": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_session.c",
+   "blob": "eaa5477a0dcfb62ca876a401b28a120b43902027",
+   "previous_blob": "4d1ae730c885b3412afa93337f6ecd7c799ae974",
+   "changed": true,
+   "campaign_overlay": true
+  }
+ },
+ "related_evidence": {
+  "X62+X75": {
+   "commit": "d2c4d225e2af854707cd5ed3fc0ae8c951c8782c",
+   "related_workers": [
+    "X62",
+    "X74",
+    "X75"
+   ],
+   "related_decisions": [
+    "3.2",
+    "3.3",
+    "3.6"
+   ],
+   "sources": [],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/X62+X75"
+  },
+  "contacts": {
+   "commit": "99c51b306bab9bf1ff165f4d545042a8e5a7d1e4",
+   "related_workers": [
+    "M25",
+    "M26",
+    "M64"
+   ],
+   "related_decisions": [
+    "1.1",
+    "3.1",
+    "6.9"
+   ],
+   "sources": [],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/contacts"
+  },
+  "retired": {
+   "commit": "059b0acd086ad3d49e3689335be7145955dae795",
+   "related_workers": [
+    "M85",
+    "M109"
+   ],
+   "related_decisions": [
+    "2.1",
+    "2.3",
+    "2.4",
+    "2.5",
+    "3.1",
+    "3.7"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_observation.inc",
+     "symbol": "ActorObservationInheritPeers",
+     "first_use": 137,
+     "blob": "617eee8869c53d2d512aaba0be6238287b4e6ffc"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_observation.inc",
+     "symbol": "ActorHistoryRead",
+     "first_use": 113,
+     "blob": "617eee8869c53d2d512aaba0be6238287b4e6ffc"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_registry.inc",
+     "symbol": "ActorThreatRelease",
+     "first_use": 415,
+     "blob": "cc8f9d6f280c56406edbf1ad104cbda8c4972a70"
+    }
+   ],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/retired"
+  },
+  "ray": {
+   "commit": "056715b30007fa0edf3a6f064dec26d93de560ad",
+   "related_workers": [
+    "M34",
+    "M40"
+   ],
+   "related_decisions": [
+    "2.6",
+    "4.4"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_shoot.inc",
+     "symbol": "ActorBulletTrace",
+     "first_use": 390,
+     "blob": "6d400128ee02f6316f6c239b0708cbdf90d0b68d"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_bullet.inc",
+     "symbol": "ActorBulletStrikePlan",
+     "first_use": 56,
+     "blob": "20d2e35a80ceaa47854710d23008555f9bdc3f1e"
+    }
+   ],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/ray"
+  },
+  "path": {
+   "commit": "352f2aeeaa95f77e96a9e72a6e896c4ccfce491f",
+   "related_workers": [
+    "M15",
+    "M57",
+    "M64"
+   ],
+   "related_decisions": [
+    "1.1",
+    "1.5",
+    "3.5"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc",
+     "symbol": "ActorMapCombatSearching",
+     "first_use": 179,
+     "blob": "637fb6decd0c5628d07cd0887c0e31aa21d80ba9"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_map_combat.inc",
+     "symbol": "ActorMapChangeCover",
+     "first_use": 475,
+     "blob": "4e550585c06be3c7b736c3fb39190f264d6e37c6"
+    }
+   ],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/path"
+  },
+  "outer": {
+   "commit": "d720f9bd23c419f6a93b75223c18743184400c11",
+   "related_workers": [
+    "M34",
+    "M40",
+    "M85",
+    "X24"
+   ],
+   "related_decisions": [
+    "1.1",
+    "2.6",
+    "4.4",
+    "6.10"
+   ],
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_ready.inc",
+     "symbol": "ActorMapDeferredHit",
+     "first_use": 272,
+     "blob": "87cadd4ad05f012b73873d6a5bf72b9cabcab887"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_damage_command.inc",
+     "symbol": "G_Cod1GscMapDeferredEvent",
+     "first_use": 65,
+     "blob": "63683590ddfe7f43d9c359d638aa95303dc995d5"
+    },
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_world_event.inc",
+     "symbol": "world_event_final",
+     "first_use": 28,
+     "blob": "e13a7abb0003ae4cc27df7422abc8877a0999571"
+    }
+   ],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/outer"
+  },
+  "wake": {
+   "commit": "290156a27cdc60cf543f4ae799dc256a80308f26",
+   "related_workers": [
+    "X04",
+    "X06",
+    "X19",
+    "X24",
+    "X33",
+    "X39",
+    "X40",
+    "X104",
+    "X105"
+   ],
+   "related_decisions": [
+    "1.5",
+    "4.1",
+    "4.2",
+    "4.4",
+    "4.5",
+    "4.6",
+    "6.4",
+    "6.10"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+     "symbol": "payload_deliver_source",
+     "first_use": 76,
+     "blob": "04ace01eaf6f5bd31c012f5c190856634490802c"
+    }
+   ],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/wake"
+  },
+  "cost": {
+   "commit": "a7110a84fee1237f0c774fbcee1f60517aa96500",
+   "related_workers": [
+    "M89",
+    "M90",
+    "A81",
+    "A88"
+   ],
+   "related_decisions": [
+    "1.1",
+    "6.1",
+    "6.4"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_native_thread_frame.inc",
+     "symbol": "gsc_session_timing",
+     "first_use": 18,
+     "blob": "f4aee684763c4158da360ca7441c09650b40a6e3"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_state.inc",
+     "symbol": "readonly_receivers_live",
+     "first_use": 121,
+     "blob": "6926740e7efe2bba3180b06a638506c98414dc49"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/g_cod1_navigation_world.inc",
+     "symbol": "G_Cod1NavigationWorldCurrent",
+     "first_use": 201,
+     "blob": "9bd51a7efa79f2e23ba3a670e65a446817b5878f"
+    }
+   ],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/cost"
+  },
+  "resources": {
+   "commit": "365d0b401bd15d57eadc2643fbb92788fa062b00",
+   "related_workers": [
+    "X74",
+    "X75"
+   ],
+   "related_decisions": [
+    "3.3",
+    "3.6",
+    "5.1",
+    "5.2",
+    "5.5"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_map_animation_length.inc",
+     "symbol": "GscMapClipBegin",
+     "first_use": 94,
+     "blob": "d24a3061ca8c52888c65dab92ce31da4ef93023d"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_map_animation_length.inc",
+     "symbol": "GscMapClipCurrent",
+     "first_use": 109,
+     "blob": "d24a3061ca8c52888c65dab92ce31da4ef93023d"
+    }
+   ],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/resources"
+  },
+  "link": {
+   "commit": "98ec9be9bc7b622abdd5489c4c0c827b6d3534e2",
+   "related_workers": [
+    "M97",
+    "M98",
+    "X75"
+   ],
+   "related_decisions": [
+    "5.1",
+    "5.2",
+    "5.5",
+    "6.7"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+     "symbol": "gsc_session_select_linked_map_declarations",
+     "first_use": 311,
+     "blob": "f6271f87ff2afda9112f8ec643d0c67ce1e1288c"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_map_animation_namespace.inc",
+     "symbol": "GscMapAnimationNamespace",
+     "first_use": 129,
+     "blob": "e7d46d4b5942656f0b630751eb1e576547785037"
+    }
+   ],
+   "history": "GSC_DEPENDENCIES.json#/related_evidence/link"
+  },
+  "bsp": {
+   "commit": "e2efa45c1744ea56c775e1996411aba2e8e4500e",
+   "related_workers": [
+    "X14",
+    "X25",
+    "M97"
+   ],
+   "related_decisions": [
+    "1.2",
+    "1.4",
+    "5.1",
+    "5.5"
+   ],
+   "sources": [
+    {
+     "path": "src/game/g_cod1_bsp_scripts.h",
+     "symbol": "Cod1EarlyWeaponScript",
+     "first_use": 27,
+     "blob": "1b3002f6d71cde7d880cd05bb7726a3cd4c96d6c"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_gsc_test.c",
+     "symbol": "GscMapBspTurretScripts",
+     "first_use": 1721,
+     "blob": "ff3e6ec08496bfa3a2e9704c049b25e207fda7a1"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+     "symbol": "gsc_session_select_map_turret_scripts",
+     "first_use": 149,
+     "blob": "301722b7581addbb3e5f2bec4970d05c2486a4b2"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "catalogs": {
+   "commit": "9ad26e953ff004e9d940e836102d1b64000d8c2f",
+   "related_workers": [
+    "X75",
+    "X91",
+    "A81"
+   ],
+   "related_decisions": [
+    "5.1",
+    "5.2",
+    "5.3",
+    "5.5"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+     "symbol": "gsc_program_publish_linked_map_declarations",
+     "first_use": 175,
+     "blob": "7a2d44d2a0567732785293efca71f61eea2726ff"
+    },
+    {
+     "path": "src/qcommon/cod1_actor_root14.h",
+     "symbol": "C1AR14_DecodeTracks",
+     "first_use": 47,
+     "blob": "9834525c22a8d8b3e9d6aebcbfe98cd8ffc59eda"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_namespace_start_origin.inc",
+     "symbol": "namespace_start_origin_call",
+     "first_use": 85,
+     "blob": "267f39128610ca00ba12e2b02b5b4e2fa5c6b675"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "world": {
+   "commit": "d1244f90a34a469f5000954e9d043512e0baa013",
+   "related_workers": [
+    "M34",
+    "M40",
+    "M85",
+    "M90",
+    "X24"
+   ],
+   "related_decisions": [
+    "2.3",
+    "2.6",
+    "3.7",
+    "4.4",
+    "6.2"
+   ],
+   "sources": [
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_damage_command.inc",
+     "symbol": "magicbullet_invoke",
+     "first_use": 242,
+     "blob": "01ce815225752bb8f13ce6c02c04af0e124bbc30"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_world_shot.inc",
+     "symbol": "G_Cod1WorldShotFire",
+     "first_use": 257,
+     "blob": "adbbf4d7ebb5e93097113098065612a2d6d7373c"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_damage_command.inc",
+     "symbol": "GscTestShotDispatch",
+     "first_use": 139,
+     "blob": "63683590ddfe7f43d9c359d638aa95303dc995d5"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "blast": {
+   "commit": "b04e557db5545e05ee34e25aa84ef4b387dedc31",
+   "related_workers": [
+    "M98",
+    "M34",
+    "M40",
+    "M85",
+    "X24"
+   ],
+   "related_decisions": [
+    "1.5",
+    "2.3",
+    "2.6",
+    "4.4",
+    "6.2"
+   ],
+   "sources": [
+    {
+     "path": "src/game/cod1_gsc/gsc_session_blast_world.inc",
+     "symbol": "gsc_session_blast_world_event",
+     "first_use": 43,
+     "blob": "580f6bd61778d47fb788593834b01bf80f88a14e"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/g_cod1_script_blast.inc",
+     "symbol": "G_Cod1ScriptRadiusDamage",
+     "first_use": 350,
+     "blob": "5c8ac54ecacb2e44d45ffad1e01bed9bcc42c8a3"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_bullet.inc",
+     "symbol": "G_Cod1ActorScriptBlastDamage",
+     "first_use": 275,
+     "blob": "20d2e35a80ceaa47854710d23008555f9bdc3f1e"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "badplace": {
+   "commit": "02f563eb03d60de55d34bef55fb5f81363af427c",
+   "related_workers": [
+    "M06",
+    "M09",
+    "M11",
+    "M13",
+    "M15"
+   ],
+   "related_decisions": [
+    "1.1",
+    "1.5",
+    "3.5"
+   ],
+   "sources": [
+    {
+     "path": "src/game/g_cod1_badplace_graph.inc",
+     "symbol": "G_Cod1NodeBadplace",
+     "first_use": 45,
+     "blob": "4573696adc8f0a3058017a7598ffefde876a3eaf"
+    },
+    {
+     "path": "src/game/g_cod1_badplace_graph.inc",
+     "symbol": "G_Cod1NodeBadplaceFrame",
+     "first_use": 67,
+     "blob": "4573696adc8f0a3058017a7598ffefde876a3eaf"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_badplace.inc",
+     "symbol": "G_Cod1ActorsBadplace",
+     "first_use": 7,
+     "blob": "bc1e3e04ee9cb465687970f68ab649bf8fc09d07"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "vehicles": {
+   "commit": "33615d29a98b9c65886bc2aabc866843cc05e9bf",
+   "related_workers": [
+    "M97"
+   ],
+   "related_decisions": [
+    "5.5"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_turret_precache.inc",
+     "symbol": "GscVehiclePrecacheInvoke",
+     "first_use": 92,
+     "blob": "a59a1118719a71b34be6230061497d292ffa5dd1"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_node_queries.inc",
+     "symbol": "is_vehicle_node_query",
+     "first_use": 80,
+     "blob": "f89b5961596cdc4b006299e3c41363e7ea2e1392"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_randomint.inc",
+     "symbol": "randomint_project",
+     "first_use": 51,
+     "blob": "917507a361c4b2a57ba65b901262e4cd011ba587"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "scene": {
+   "commit": "7e5bb539c58c22bc0e7a7dbb1c57182be7603774",
+   "related_workers": [
+    "A94"
+   ],
+   "related_decisions": [
+    "4.4",
+    "6.5"
+   ],
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_roll_motion.inc",
+     "symbol": "ScriptVelocityPlan",
+     "first_use": 65,
+     "blob": "6fc0d12a285e60022850d5dc6371453ee464f30a"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_script_tracer.inc",
+     "symbol": "G_Cod1ScriptTracer",
+     "first_use": 4,
+     "blob": "8a6a9babcc07563b8cad053b5d3fb37455c2bfdd"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/cgame/cg_event.c",
+     "symbol": "CG_Cod1ScriptTracer",
+     "first_use": 1495,
+     "blob": "b95edbd1a5ffa3a5da99db53b2a7a17a2e1ff84e"
+    },
+    {
+     "path": "src/renderer/tr_main.c",
+     "symbol": "RE_Cod1SetCullDist",
+     "first_use": 364,
+     "blob": "308cfeb460c833e466c2571a79ff7cf16157919b"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_actor_publisher.inc",
+     "symbol": "G_Cod1DrawCompassFriendlies",
+     "first_use": 33,
+     "blob": "d23bb6d7df1ff8f627bd14656a2ce6a0c55df83a"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "transition": {
+   "commit": "520c390871e39a3600b5c64e0da7712b071cc2a5",
+   "related_workers": [
+    "M83",
+    "A86"
+   ],
+   "related_decisions": [
+    "2.1",
+    "2.7",
+    "5.5",
+    "6.10"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_changelevel_host.inc",
+     "symbol": "GscChangeMovie",
+     "first_use": 48,
+     "blob": "f14d2bb723185a5fa82f75c21be0e8dd0f9af01b"
+    },
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_game_transfer.inc",
+     "symbol": "gsc_runtime_game_pack",
+     "first_use": 104,
+     "blob": "c1eed884229dee69a4b7e63a005e75616f982411"
+    },
+    {
+     "path": "src/server/sv_cod1_campaign_transfer.inc",
+     "symbol": "SV_Cod1CampaignTake",
+     "first_use": 23,
+     "blob": "3144237acaf4240868d9339877ee785af554e632"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_campaign_transfer_host.inc",
+     "symbol": "GscCarryApply",
+     "first_use": 84,
+     "blob": "849d04cb57ec6fd03dad0ed59bb929e32acd36a5"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "turrets": {
+   "commit": "a3a2d8ec4019934cc13abb11953a52137d9c9f78",
+   "related_workers": [
+    "X14",
+    "X25",
+    "M97"
+   ],
+   "related_decisions": [
+    "1.2",
+    "2.1",
+    "5.2",
+    "5.3"
+   ],
+   "sources": [
+    {
+     "path": "src/game/bg_cod1_turret_bipod.h",
+     "symbol": "C1TR_Placement",
+     "first_use": 30,
+     "blob": "33fdf8896d7d781c332708519cdbbbd8fceda5c7"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_turret_host.inc",
+     "symbol": "G_Cod1TurretSpawn",
+     "first_use": 204,
+     "blob": "15307fb88ca1bb6b1560a6cc94bc4052a3aa62de"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_turret_host.inc",
+     "symbol": "G_Cod1TurretScriptWord",
+     "first_use": 367,
+     "blob": "15307fb88ca1bb6b1560a6cc94bc4052a3aa62de"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+     "symbol": "ActorMapSelectTurret",
+     "first_use": 198,
+     "blob": "f52a1666f09739becde4e879b74f68929112d1f1"
+    }
+   ],
+   "history": "GSC_RUNTIME_LINKS.json"
+  },
+  "goals": {
+   "commit": "053b2ea99914fa8f42b877ce9a3170417d0b4482",
+   "related_workers": [
+    "X75",
+    "X68",
+    "X91"
+   ],
+   "related_decisions": [
+    "4.1",
+    "5.1",
+    "5.2",
+    "5.4"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+     "symbol": "entity_goal_operands",
+     "first_use": 310,
+     "blob": "68d2b6f83dfd71ff25fea6417a5ca3d85f110ddc"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_entity_playback.inc",
+     "symbol": "GscEntityGoalInvoke",
+     "first_use": 51,
+     "blob": "250ae7bf27eb6378b7350454174d710e613b77f4"
+    },
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_yaw_motion.inc",
+     "symbol": "yaw_motion_invoke",
+     "first_use": 20,
+     "blob": "37b918084f61d7829d7ae978ff9a5bde11855506"
+    }
+   ],
+   "history": "GSC_LINK_STATUS.json#/related_evidence/goals"
+  },
+  "player": {
+   "commit": "0bab9be9ca48154092574cf54c73458aceac6f53",
+   "related_workers": [
+    "M66",
+    "M72"
+   ],
+   "related_decisions": [
+    "6.1",
+    "6.5",
+    "6.9"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_player_natives.inc",
+     "symbol": "PlayerNativeInvoke",
+     "first_use": 180,
+     "blob": "b69f06ff28e585655a166c8ff081475571e04db5"
+    }
+   ],
+   "history": "GSC_LINK_STATUS.json#/related_evidence/player"
+  },
+  "mix": {
+   "commit": "779244a0af7b36a949139a4f976ca4e29de0104e",
+   "related_workers": [
+    "X105",
+    "M40"
+   ],
+   "related_decisions": [
+    "2.1",
+    "2.6",
+    "4.7",
+    "5.4"
+   ],
+   "sources": [
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_loop_sound.inc",
+     "symbol": "loop_sound_invoke",
+     "first_use": 43,
+     "blob": "5b65cf8b79b6ba326d39d8b115b5860dd8304e50"
+    }
+   ],
+   "history": "GSC_LINK_STATUS.json#/related_evidence/mix"
+  },
+  "attachments": {
+   "commit": "47b4edb2f9b6e0a88c9adf8bb414d8756bbe2f4a",
+   "related_workers": [
+    "M72",
+    "M90",
+    "A43"
+   ],
+   "related_decisions": [
+    "6.2",
+    "6.5",
+    "6.9"
+   ],
+   "sources": [
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_entity_links.inc",
+     "symbol": "entity_link_invoke",
+     "first_use": 20,
+     "blob": "5229cd3675161f1b5e3a3f1bf8c2e70627f26ce4"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_entity_links.inc",
+     "symbol": "EntityLinkInvoke",
+     "first_use": 544,
+     "blob": "8aeae705b0aea278b2ea6f353553309c84553d32"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_entity_links.inc",
+     "symbol": "G_Cod1EntityLinkBrushFrame",
+     "first_use": 687,
+     "blob": "8aeae705b0aea278b2ea6f353553309c84553d32"
+    }
+   ],
+   "history": "GSC_LINK_STATUS.json#/related_evidence/attachments"
+  },
+  "motion": {
+   "commit": "978d724bc0d93b20dca5ff540c1c901914316d7b",
+   "related_workers": [
+    "M97",
+    "X75"
+   ],
+   "related_decisions": [
+    "5.4",
+    "5.5"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_methods.inc",
+     "symbol": "GscVehicleSwitch",
+     "first_use": 169,
+     "blob": "285075d27b6dcefdf19f991b8beca412bb333311"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_frame.inc",
+     "symbol": "GscVehicleAimFrame",
+     "first_use": 218,
+     "blob": "e0c01a3913d526b312b292f36f552b0b22afd942"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_weapon.inc",
+     "symbol": "GscVehicleRegisterWeapon",
+     "first_use": 17,
+     "blob": "c3e49763b9161889186fbce82b20b9a910349162"
+    }
+   ],
+   "history": "GSC_LINK_STATUS.json#/related_evidence/motion"
+  },
+  "volley": {
+   "commit": "a683ca554719f02bace1da709fe221bc99594244",
+   "related_workers": [
+    "M97",
+    "M34",
+    "M40",
+    "M85",
+    "X24"
+   ],
+   "related_decisions": [
+    "2.3",
+    "2.6",
+    "5.4",
+    "5.5",
+    "6.9"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_fire.inc",
+     "symbol": "GscVehicleDischarge",
+     "first_use": 51,
+     "blob": "9a025cb5c7e395a1761bc4a6100eac914045f9cc"
+    },
+    {
+     "path": "src/game/g_cod1_vehicle_projectile.inc",
+     "symbol": "G_Cod1VehicleProjectile",
+     "first_use": 58,
+     "blob": "22e897ee825c8f0ddbeb969cd8ab0bc2f3df88ee"
+    }
+   ],
+   "history": "GSC_LINK_STATUS.json#/related_evidence/volley"
+  },
+  "missiles": {
+   "commit": "5ed65470d6baa5faff5f5b8124a8a25d8a9e7f02",
+   "related_workers": [
+    "M98",
+    "A43",
+    "M40",
+    "M90"
+   ],
+   "related_decisions": [
+    "2.6",
+    "6.2",
+    "6.4"
+   ],
+   "sources": [
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_damage_command.inc",
+     "symbol": "vehicle_fire_invoke",
+     "first_use": 245,
+     "blob": "01ce815225752bb8f13ce6c02c04af0e124bbc30"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_damage_command.inc",
+     "symbol": "GscTestShotDispatch",
+     "first_use": 139,
+     "blob": "63683590ddfe7f43d9c359d638aa95303dc995d5"
+    },
+    {
+     "path": "src/game/g_cod1_vehicle_flight.inc",
+     "symbol": "VehicleProjectileFrame",
+     "first_use": 104,
+     "blob": "f05f8f63643b5c9ade2c631279a13fbe3d31ce0b"
+    }
+   ],
+   "history": "GSC_LINK_STATUS.json#/related_evidence/missiles"
+  },
+  "compass": {
+   "commit": "58f34f16a7e505c3755d3a7652b3645b7f6d47ec",
+   "related_workers": [
+    "M97",
+    "A94"
+   ],
+   "related_decisions": [
+    "5.4",
+    "6.5"
+   ],
+   "sources": [
+    {
+     "path": "src/game/bg_cod1_vehicle_compass14.h",
+     "symbol": "C1VCM14_Pack",
+     "first_use": 49,
+     "blob": "dc436084c08b545ab9690de52e0407b4bedd6274"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_methods.inc",
+     "symbol": "GscVehicleReadState",
+     "first_use": 329,
+     "blob": "285075d27b6dcefdf19f991b8beca412bb333311"
+    }
+   ],
+   "history": "GSC_EXECUTION.json#/related_evidence/compass"
+  },
+  "hud": {
+   "commit": "814539379eb46cf4fb81a7de997fac2f83ec7a1d",
+   "related_workers": [
+    "A94"
+   ],
+   "related_decisions": [
+    "4.4",
+    "5.4"
+   ],
+   "sources": [
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_hud_elements.inc",
+     "symbol": "hud_method_invoke",
+     "first_use": 167,
+     "blob": "72e9ddcaa54cc301ea45c5adb7af2fdff7453a82"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_hud_elements_host.inc",
+     "symbol": "GscTestHudInvoke",
+     "first_use": 90,
+     "blob": "1af1eff1fc3c1f197cb21deeec2d63df2c7577aa"
+    },
+    {
+     "path": "src/cgame/cg_cod1_hud_elements.inc",
+     "symbol": "CG_Cod1HudElementsDraw",
+     "first_use": 132,
+     "blob": "c78fb2e9fde71f7d8edcd19835abfb6cce528f4a"
+    }
+   ],
+   "history": "GSC_EXECUTION.json#/related_evidence/hud"
+  },
+  "room": {
+   "commit": "ddafeb3ab9701329a6fcbe02d002731bb8e50c49",
+   "related_workers": [
+    "A23",
+    "A05"
+   ],
+   "related_decisions": [
+    "4.7",
+    "2.6"
+   ],
+   "sources": [
+    {
+     "path": "src/cgame/cg_cod1_reverb.inc",
+     "symbol": "CG_Cod1ReverbCommand",
+     "first_use": 27,
+     "blob": "e440fac8176833124b77da776934945b775acee1"
+    },
+    {
+     "path": "src/client/snd_cod1_reverb.inc",
+     "symbol": "S_Cod1ReverbMix",
+     "first_use": 260,
+     "blob": "6b5be25437cd1eaf2a2fcaa86b4218e5e2a0fd00"
+    }
+   ],
+   "history": "GSC_EXECUTION.json#/related_evidence/room"
+  },
+  "models": {
+   "commit": "9ffbda599842badc7e311929f2134be3c3ed9cb6",
+   "related_workers": [
+    "X105",
+    "X75"
+   ],
+   "related_decisions": [
+    "2.1",
+    "5.4"
+   ],
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_model_flags.inc",
+     "symbol": "G_Cod1ModelWorldAction",
+     "first_use": 72,
+     "blob": "e6313b30a3662f249833f85bae0a7efa81d8de11"
+    },
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_entity_collision.inc",
+     "symbol": "entity_collision_invoke",
+     "first_use": 23,
+     "blob": "04cb7ad69912f42e31c0c4b5ab4003b1edce6af1"
+    }
+   ],
+   "history": "GSC_EXECUTION.json#/related_evidence/models"
+  },
+  "chassis": {
+   "commit": "3e0f1c8417884c5aef80cc2da4e0e1b956a0d811",
+   "related_workers": [
+    "M66",
+    "M72",
+    "M97"
+   ],
+   "related_decisions": [
+    "6.1",
+    "6.5",
+    "5.4"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/bg_cod1_vehicle_ground14.h",
+     "symbol": "C1VW14_Contact",
+     "first_use": 8,
+     "blob": "70769196ae50783a8e36815bca8bd9504461abb6"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/bg_cod1_vehicle_drive14.h",
+     "symbol": "C1VD14_Begin",
+     "first_use": 78,
+     "blob": "a37bb70b6164e5a9ab1fa0215a6153618a391cc8"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/bg_cod1_vehicle_move14.h",
+     "symbol": "C1VD14_Move",
+     "first_use": 169,
+     "blob": "200bf770e4f98f3e3d731793c7cb888779e03dfc"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_driver.inc",
+     "symbol": "GscVehicleDriveFrame",
+     "first_use": 89,
+     "blob": "aceb49adf5ca14740f52e44629645a38e838e857"
+    }
+   ],
+   "history": "GSC_EXECUTION.json#/related_evidence/chassis"
+  },
+  "gun": {
+   "commit": "f5dca49a6bb7360fe1cd4d91de4235de6891e503",
+   "related_workers": [
+    "M40",
+    "M97"
+   ],
+   "related_decisions": [
+    "2.6",
+    "6.5",
+    "6.9"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_driver_weapon.inc",
+     "symbol": "GscVehicleDriverWeapon",
+     "first_use": 32,
+     "blob": "5e0943f9d3fb8ccd50cb05597a22f48960306440"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/bg_cod1_vehicle_aim14.h",
+     "symbol": "C1VA14_Aim",
+     "first_use": 86,
+     "blob": "0db318a5bdea8ca636b7e7869527487175abbf6e"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_fire.inc",
+     "symbol": "GscVehicleDischarge",
+     "first_use": 51,
+     "blob": "9a025cb5c7e395a1761bc4a6100eac914045f9cc"
+    }
+   ],
+   "history": "GSC_EXECUTION.json#/related_evidence/gun"
+  },
+  "seat": {
+   "commit": "aa99a5d3e1a7ae2e380bb9274eb8a71b29d8fe5a",
+   "related_workers": [
+    "M90",
+    "M97",
+    "A43",
+    "X75"
+   ],
+   "related_decisions": [
+    "1.3",
+    "1.4",
+    "2.1",
+    "6.2",
+    "6.4",
+    "6.9"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_use_by.inc",
+     "symbol": "entity_use_by_invoke",
+     "first_use": 31,
+     "blob": "2550310a78c07650f2c95f820cac7b55105bb727"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_seat.inc",
+     "symbol": "GscVehicleSeatChange",
+     "first_use": 191,
+     "blob": "47cc4f46ad5d9fa3b3bd1ff12e61ca32266c8f0c"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_entity_links.inc",
+     "symbol": "G_Cod1VehicleSeatBinding",
+     "first_use": 465,
+     "blob": "8aeae705b0aea278b2ea6f353553309c84553d32"
+    }
+   ],
+   "history": "GSC_EXECUTION.json#/related_evidence/seat"
+  },
+  "release_driver": {
+   "commit": "4831d6c54a559dc6a16e0601f4c24a0217bf532c",
+   "related_workers": [
+    "M97",
+    "M90",
+    "A43"
+   ],
+   "related_decisions": [
+    "2.1",
+    "6.2",
+    "6.9"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_seat.inc",
+     "symbol": "G_Cod1VehicleAfterDeath",
+     "first_use": 254,
+     "blob": "47cc4f46ad5d9fa3b3bd1ff12e61ca32266c8f0c"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_host.inc",
+     "symbol": "GscVehicleForgetDriver",
+     "first_use": 304,
+     "blob": "a8084df05cb21c0da5a0bc03188faed6b47719aa"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_methods.inc",
+     "symbol": "GscVehicleSeatProof",
+     "first_use": 288,
+     "blob": "285075d27b6dcefdf19f991b8beca412bb333311"
+    }
+   ],
+   "history": "GSC_PREDICTION.json#/related_evidence/release_driver"
+  },
+  "wake_time": {
+   "commit": "81ce056d522c46648e51bee1715dc918f1bff8d9",
+   "related_workers": [
+    "X33",
+    "X55",
+    "A43"
+   ],
+   "related_decisions": [
+    "1.4",
+    "4.4",
+    "6.4",
+    "6.7"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+     "symbol": "r237_timed_wait",
+     "first_use": 75,
+     "blob": "5b7de705fbc5a622ffa845218fe12c2c85738617"
+    }
+   ],
+   "history": "GSC_PREDICTION.json#/related_evidence/wake_time"
+  },
+  "partial_clock": {
+   "commit": "de9fc208488a69dbd5041817f8b401b14a738b0a",
+   "related_workers": [
+    "X01",
+    "X33"
+   ],
+   "related_decisions": [
+    "4.1",
+    "4.2",
+    "4.5",
+    "6.6"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_turret_host.inc",
+     "symbol": "ActorClockSuppress",
+     "first_use": 650,
+     "blob": "15307fb88ca1bb6b1560a6cc94bc4052a3aa62de"
+    }
+   ],
+   "history": "GSC_PREDICTION.json#/related_evidence/partial_clock"
+  },
+  "prediction_controller": {
+   "commit": "b439012ad005892e2085dda501e903036874aa42",
+   "related_workers": [
+    "M45",
+    "X55",
+    "X33"
+   ],
+   "related_decisions": [
+    "1.4",
+    "4.2",
+    "4.4",
+    "6.4"
+   ],
+   "sources": [
+    {
+     "path": "src/game/cod1_gsc/gsc_vm_map_main.inc",
+     "symbol": "R243MapPrediction",
+     "first_use": 232,
+     "blob": "c38a8ef444fdc47e2f4ef8256d4079839f69eea3"
+    },
+    {
+     "path": "src/game/cod1_gsc/gsc_session_map_main.inc",
+     "symbol": "MapSessionPrediction",
+     "first_use": 125,
+     "blob": "e4fb8ee51a7a7d7094e390e5a8dcc7ca7665f061"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_native_thread_frame.inc",
+     "symbol": "GscMapPredictionFrame",
+     "first_use": 130,
+     "blob": "f4aee684763c4158da360ca7441c09650b40a6e3"
+    }
+   ],
+   "history": "GSC_PREDICTION.json#/related_evidence/prediction_controller"
+  },
+  "prediction_rollback": {
+   "commit": "4721da71b7f97f3d421fa0ed264f0c260cd7788d",
+   "related_workers": [
+    "M45",
+    "X01",
+    "X55",
+    "M10"
+   ],
+   "related_decisions": [
+    "2.2",
+    "4.1",
+    "4.2",
+    "4.3",
+    "4.5",
+    "6.6"
+   ],
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_reserve.inc",
+     "symbol": "ActorReserveExchange",
+     "first_use": 302,
+     "blob": "a2d965c57f77bfe5886f5839c144ed97bf6f11be"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_clock.inc",
+     "symbol": "ActorMapReservedClock",
+     "first_use": 35,
+     "blob": "d6504c6069a507220c8cf42a0e53271c53f09dbb"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc",
+     "symbol": "ActorMapReservedMain",
+     "first_use": 434,
+     "blob": "637fb6decd0c5628d07cd0887c0e31aa21d80ba9"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_face_frame.inc",
+     "symbol": "ActorXAnimFrameCommit",
+     "first_use": 531,
+     "blob": "9f6c0e9824893d9a5737c1f0b79b6c517594a17c"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_path_step.inc",
+     "symbol": "ActorMapManualPosition",
+     "first_use": 643,
+     "blob": "b8cfff729ccc73b1a5c99cb18e51b99591355202"
+    }
+   ],
+   "history": "GSC_PREDICTION.json#/related_evidence/prediction_rollback"
+  },
+  "prediction_script": {
+   "commit": "99a2d032b555f8460ed7f8ba3c9f6c963fe87d5d",
+   "related_workers": [
+    "M45",
+    "X55"
+   ],
+   "related_decisions": [
+    "4.1",
+    "4.4",
+    "4.5",
+    "6.4"
+   ],
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_reserve.inc",
+     "symbol": "G_Cod1ActorPredictionInvoke",
+     "first_use": 547,
+     "blob": "a2d965c57f77bfe5886f5839c144ed97bf6f11be"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+     "symbol": "ActorPredictionPublish",
+     "first_use": 1090,
+     "blob": "10564824504347ac18fae00242bb1003c71edb90"
+    }
+   ],
+   "history": "GSC_PREDICTION.json#/related_evidence/prediction_script"
+  },
+  "actor_formals": {
+   "commit": "48d26df587e614cb491a1ff51e1a6172c96cad0c",
+   "related_workers": [
+    "X09",
+    "A68"
+   ],
+   "related_decisions": [
+    "1.3",
+    "1.4",
+    "4.4"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_fixture.c",
+     "symbol": "check_shared_formals",
+     "first_use": 6001,
+     "blob": "60aca92cea3b7fb80b4860bf9e1c0daa35247509"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_fixture.c",
+     "symbol": "gsc_program_select_shared_entity_formals",
+     "first_use": 1684,
+     "blob": "60aca92cea3b7fb80b4860bf9e1c0daa35247509"
+    }
+   ],
+   "history": "GSC_MOUNTED.json#/related_evidence/actor_formals"
+  },
+  "weapon_slots": {
+   "commit": "9c0cc74d82b9931af0e641049fa8de4b39c8065b",
+   "related_workers": [
+    "M78",
+    "M83"
+   ],
+   "related_decisions": [
+    "2.7",
+    "5.5"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_ammo_inventory.inc",
+     "symbol": "PlayerSlotPlan",
+     "first_use": 215,
+     "blob": "67fa241c332935668892f50edf8e0a689b4ef53b"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_ammo_inventory.inc",
+     "symbol": "PlayerSlotCommit",
+     "first_use": 264,
+     "blob": "67fa241c332935668892f50edf8e0a689b4ef53b"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_item_precache_host.inc",
+     "symbol": "GscMapPlayerSlotPublish",
+     "first_use": 253,
+     "blob": "0f26d513992cec9d525840ec8708a9ca7d9daf38"
+    }
+   ],
+   "history": "GSC_MOUNTED.json#/related_evidence/weapon_slots"
+  },
+  "gun_main": {
+   "commit": "301141e21feb57f2f4f660abc0d52605d2056b0e",
+   "related_workers": [
+    "X09",
+    "X14",
+    "X25",
+    "M97"
+   ],
+   "related_decisions": [
+    "1.3",
+    "1.4",
+    "1.5",
+    "4.4"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_session_r243_controller.inc",
+     "symbol": "gsc_session_map_turret_source",
+     "first_use": 269,
+     "blob": "0f75fecda4f2d6d484ecb6d2509a7b69ad622649"
+    },
+    {
+     "path": "src/game/cod1_gsc/gsc_map_ordinary_source.h",
+     "symbol": "GscMapTurretSource",
+     "first_use": 24,
+     "blob": "d0bdccc7bbc9ab778e500aa2c3df50f4897ac6df"
+    }
+   ],
+   "history": "GSC_MOUNTED.json#/related_evidence/gun_main"
+  },
+  "gun_thread": {
+   "commit": "43c31b33423f15ddda384b4b56fecf1f7e7ab850",
+   "related_workers": [
+    "X01",
+    "X09",
+    "X38",
+    "M97"
+   ],
+   "related_decisions": [
+    "4.1",
+    "4.2",
+    "4.3",
+    "4.4",
+    "5.2",
+    "6.6"
+   ],
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_map_animation_namespace.inc",
+     "symbol": "GscMapGunInvoke",
+     "first_use": 30,
+     "blob": "e7d46d4b5942656f0b630751eb1e576547785037"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_turret_animation_host.inc",
+     "symbol": "TurretGunOnly",
+     "first_use": 189,
+     "blob": "f45a2c66d0c1bb06894ecfd5ef6257c7f5377739"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_turret_animation_host.inc",
+     "symbol": "TurretCopyGun",
+     "first_use": 201,
+     "blob": "f45a2c66d0c1bb06894ecfd5ef6257c7f5377739"
+    }
+   ],
+   "history": "GSC_MOUNTED.json#/related_evidence/gun_thread"
+  },
+  "gun_admission": {
+   "commit": "0f988852df9e1b7c65fa0e63e6ad7bad0bb87d3a",
+   "related_workers": [
+    "M20",
+    "M22",
+    "M24",
+    "M27",
+    "X75"
+   ],
+   "related_decisions": [
+    "2.3",
+    "2.4",
+    "3.2",
+    "3.5"
+   ],
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_use.inc",
+     "symbol": "G_Cod1TurretMountRequest",
+     "first_use": 177,
+     "blob": "6d92349100f1c06d294dea5ee64d304d559f03a7"
+    },
+    {
+     "path": "src/game/bg_cod1_turret_target.h",
+     "symbol": "C1TT_UseProbe",
+     "first_use": 96,
+     "blob": "ec70759a88eb15e800c34609f9c4f5936ed64b53"
+    },
+    {
+     "path": "src/game/bg_cod1_turret_target.h",
+     "symbol": "C1TT_SentientAim",
+     "first_use": 44,
+     "blob": "ec70759a88eb15e800c34609f9c4f5936ed64b53"
+    }
+   ],
+   "history": "GSC_MOUNTED.json#/related_evidence/gun_admission"
+  },
+  "gun_pose": {
+   "commit": "b39aa60e6971f189f281fb676e1614360d5328e7",
+   "related_workers": [
+    "X01",
+    "X02",
+    "X03",
+    "X75",
+    "X81",
+    "A41"
+   ],
+   "related_decisions": [
+    "3.3",
+    "4.1",
+    "5.1",
+    "5.3",
+    "5.4",
+    "6.8"
+   ],
+   "sources": [
+    {
+     "path": "src/qcommon/cod1_actor_source_channels14.h",
+     "symbol": "C1ASC14_Remember",
+     "first_use": 34,
+     "blob": "a53dc31a17ea94463c571bb51d7e5148e164dedd"
+    },
+    {
+     "path": "src/qcommon/cod1_actor_mounted_pose14.h",
+     "symbol": "C1AMP14_Stage",
+     "first_use": 49,
+     "blob": "61363b6c2436bffca33c4c4690ec03c13531df55"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_mounted_pose.inc",
+     "symbol": "ActorMapMountedPose",
+     "first_use": 32,
+     "blob": "403a46411df3a41c296a7e3afc6733c29d9aaf8b"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+     "symbol": "ActorPoseReadMount",
+     "first_use": 15,
+     "blob": "933559eefa6a3a7c6a58879932c9d2a1fd4175ca"
+    }
+   ],
+   "history": "GSC_MOUNTED.json#/related_evidence/gun_pose"
+  },
+  "gun_visit": {
+   "commit": "2bb6d2742f71536bd86afffe36143acf68453a66",
+   "related_workers": [
+    "X09",
+    "M20",
+    "M22",
+    "M48",
+    "M70",
+    "M97"
+   ],
+   "related_decisions": [
+    "1.1",
+    "1.2",
+    "1.6",
+    "2.3",
+    "2.5",
+    "3.5",
+    "4.6"
+   ],
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_turret.inc",
+     "symbol": "ActorMapTurretStart",
+     "first_use": 51,
+     "blob": "3b1d0d1fa0ef362649ccdfb45a0a620a2cf3c0f1"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_turret.inc",
+     "symbol": "ActorMapTurretVisit",
+     "first_use": 301,
+     "blob": "3b1d0d1fa0ef362649ccdfb45a0a620a2cf3c0f1"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_turret.inc",
+     "symbol": "ActorMapTurretDrop",
+     "first_use": 216,
+     "blob": "3b1d0d1fa0ef362649ccdfb45a0a620a2cf3c0f1"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_locomotion_select.inc",
+     "symbol": "ActorMapTurretStack",
+     "first_use": 14,
+     "blob": "637fb6decd0c5628d07cd0887c0e31aa21d80ba9"
+    }
+   ],
+   "history": "GSC_MOUNTED.json#/related_evidence/gun_visit"
+  },
+  "gun_injury": {
+   "commit": "2bc9ff02345299aaf81ba8a0bda8145d4e65e990",
+   "related_workers": [
+    "M78",
+    "M83",
+    "M97",
+    "X38",
+    "A68"
+   ],
+   "related_decisions": [
+    "1.6",
+    "2.2",
+    "2.3",
+    "4.4",
+    "4.6",
+    "6.4",
+    "6.7"
+   ],
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_damage_finish.inc",
+     "symbol": "ActorGunnerHitCommit",
+     "first_use": 67,
+     "blob": "8c9df8d17979c0c71e0848dbea2a74c62494e027"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_turret.inc",
+     "symbol": "ActorMapTurretPain",
+     "first_use": 245,
+     "blob": "3b1d0d1fa0ef362649ccdfb45a0a620a2cf3c0f1"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_turret.inc",
+     "symbol": "ActorMapTurretResume",
+     "first_use": 285,
+     "blob": "3b1d0d1fa0ef362649ccdfb45a0a620a2cf3c0f1"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_map_turret.inc",
+     "symbol": "ActorMapTurretDeathExit",
+     "first_use": 231,
+     "blob": "3b1d0d1fa0ef362649ccdfb45a0a620a2cf3c0f1"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+     "symbol": "actor_look_hits",
+     "first_use": 165,
+     "blob": "aac5e366af457cb52ebb7378a7c48135f42352d8"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_combat_events.inc",
+     "symbol": "G_Cod1GscPlayerGunRelease",
+     "first_use": 181,
+     "blob": "4833ea46198305519c8477343a2fdaa0ee5c8468"
+    }
+   ],
+   "history": "GSC_MOUNTED.json#/related_evidence/gun_injury"
+  },
+  "gun_turn": {
+   "commit": "c3ae4a25502f563ab84e2c3ca4ad7b63b0b7171b",
+   "related_workers": [
+    "X14",
+    "M48",
+    "M70",
+    "M97"
+   ],
+   "related_decisions": [
+    "1.1",
+    "1.2",
+    "1.6",
+    "2.5",
+    "3.5"
+   ],
+   "verified_during_batch": {
+    "tools/tests/run_campaign_turret_turn_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "80a723874255044bbc25250682f12d7be730b300"
+    },
+    "tools/tests/run_campaign_path_events_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "e8fc5d0d776e705633ebc042d46061fd9c7ce099"
+    },
+    "tools/tests/run_campaign_script_blast_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "733ecf8f17c68a824a0b47459d61eef5cd21461f"
+    },
+    "tools/tests/run_campaign_bipod_spawn_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "9c56e7ccf65b6b35ef9cd6c81139f5fff556a2f9"
+    }
+   },
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/g_main.c",
+     "symbol": "G_Cod1TurretPlacedTurn",
+     "first_use": 2975,
+     "blob": "6ad0296705eccf67afe55e5237acc67daeca8de4"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_map_think.inc",
+     "symbol": "TurretTurnFirst",
+     "first_use": 52,
+     "blob": "6a946efab79e422e5c13638e00c0d44e134ead4e"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_map_think.inc",
+     "symbol": "TurretTurnRegular",
+     "first_use": 188,
+     "blob": "6a946efab79e422e5c13638e00c0d44e134ead4e"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_gsc_test.c",
+     "symbol": "G_Cod1GscPlacedGunEvent",
+     "first_use": 2968,
+     "blob": "ff3e6ec08496bfa3a2e9704c049b25e207fda7a1"
+    }
+   ],
+   "effect": "На обычной карте установленное оружие получает первый такт через 100 мс, затем каждые 50 мс по ходу обхода сущностей. Скелет задаёт геометрию для 31 пробы угла покоя. Переход между нулевым и ненулевым состоянием стрельбы будит ожидающий поток turretstatechange.",
+   "limit": "Время сверено на 192 первых тактах с моделью MG42 и на 1600 вариантах управления. Уведомления после закрытия кадра проверены в отдельной Session с двумя ожидающими потоками."
+  },
+  "gun_scan": {
+   "commit": "afda181d23f80f6dca829e273db20bb658b9cae5",
+   "related_workers": [
+    "M20",
+    "M22",
+    "M24",
+    "X75"
+   ],
+   "related_decisions": [
+    "2.3",
+    "2.4",
+    "3.2",
+    "3.5"
+   ],
+   "verified_during_batch": {
+    "tools/tests/run_campaign_turret_turn_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "80a723874255044bbc25250682f12d7be730b300"
+    },
+    "tools/tests/run_campaign_vehicle_seat_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "ccc716ffd61dbb9c660486aa23830b93f3cc9cd3"
+    },
+    "tools/tests/run_campaign_turret_use_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "330ea96881b6b43ba92a3a131ab884d992dca6e7"
+    }
+   },
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_map_auto.inc",
+     "symbol": "TurretTurnPick",
+     "first_use": 62,
+     "blob": "d9ca5b0cbf394604da57a84d6eaf43f8fcbf98e6"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_map_auto.inc",
+     "symbol": "TurretTurnEligible",
+     "first_use": 7,
+     "blob": "d9ca5b0cbf394604da57a84d6eaf43f8fcbf98e6"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_vehicle_seat.inc",
+     "symbol": "G_Cod1VehicleDriverCovered",
+     "first_use": 10,
+     "blob": "47cc4f46ad5d9fa3b3bd1ff12e61ca32266c8f0c"
+    },
+    {
+     "path": "src/game/bg_cod1_turret_target.h",
+     "symbol": "C1TT_TrackSentient",
+     "first_use": 225,
+     "blob": "ec70759a88eb15e800c34609f9c4f5936ed64b53"
+    }
+   ],
+   "effect": "Автоматический поиск без стрелка удерживает живую цель до 4000 мс включительно. Затем проверяет одного кандидата за такт. Запрос GSC сохранён отдельно. Учитываются место игрока в машине, линия огня и точка доводки, которую оружие запоминает до истечения срока.",
+   "limit": "Проверены 50 сочетаний команды и типа цели и 60 случаев доводки. Проверка места в технике использует настоящий код входа и выхода. Движение самой машины здесь не моделируется."
+  },
+  "gun_orders": {
+   "commit": "c940de3d4bbdf59231f65e0209ec6b9dd75cf902",
+   "related_workers": [
+    "M20",
+    "M22",
+    "M48",
+    "M70",
+    "X09",
+    "X75"
+   ],
+   "related_decisions": [
+    "1.6",
+    "2.3",
+    "2.4",
+    "3.2",
+    "3.5"
+   ],
+   "verified_during_batch": {
+    "tools/tests/run_campaign_turret_turn_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "80a723874255044bbc25250682f12d7be730b300"
+    },
+    "tools/tests/run_campaign_turret_visit_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "f0c7ce6070c54450ab821e91fd389ff37c3ba470"
+    },
+    "tools/tests/run_campaign_turret_use_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "330ea96881b6b43ba92a3a131ab884d992dca6e7"
+    }
+   },
+   "sources": [
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_map_gunner.inc",
+     "symbol": "TurretGunnerDecide",
+     "first_use": 289,
+     "blob": "1d34070acb9ef10789c59bdde8eb3fb7d2abb3e2"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_map_gunner.inc",
+     "symbol": "TurretGunnerLost",
+     "first_use": 226,
+     "blob": "1d34070acb9ef10789c59bdde8eb3fb7d2abb3e2"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_map_gunner.inc",
+     "symbol": "TurretGunnerCommit",
+     "first_use": 62,
+     "blob": "1d34070acb9ef10789c59bdde8eb3fb7d2abb3e2"
+    },
+    {
+     "path": "src/game/bg_cod1_turret_unoccupied14.h",
+     "symbol": "C1TU14_Drive",
+     "first_use": 22,
+     "blob": "b9af47a2400da282f033faf6717f9bd6bd4418e4"
+    }
+   ],
+   "effect": "При занятом оружии учитываются позиция стрелка, противник, последнее ранение и запрос GSC. В течение 5 секунд с момента наблюдения оружие может наводиться на запомненную точку. Сценарий получает turretownerchange после физического освобождения. Запись срока в унаследованную строку не возвращает видимость прежнего бойца.",
+   "limit": "Для 4913 поворотов проверен признак завершения. Есть отдельные случаи на границах 64 и 256 единиц, 1000 и 5000 мс. В испытании выбора входные данные ИИ, занятость и ответы мира задаются тестом."
+  },
+  "gun_notifications": {
+   "commit": "13d52f53ff19c96fac7003da5cf8bbf15372cfe5",
+   "related_workers": [
+    "X09",
+    "X38",
+    "A68",
+    "M97"
+   ],
+   "related_decisions": [
+    "1.3",
+    "1.4",
+    "4.1",
+    "4.4",
+    "4.6",
+    "6.4",
+    "6.7"
+   ],
+   "verified_during_batch": {
+    "tools/tests/run_campaign_mg42_chain_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "08e529f2c8cee3a025bf53dd29eb8a54be42af8c"
+    },
+    "tools/tests/run_campaign_script_blast_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "733ecf8f17c68a824a0b47459d61eef5cd21461f"
+    }
+   },
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_native_turret_events.inc",
+     "symbol": "native_turret_ray",
+     "first_use": 86,
+     "blob": "1afb1fa25f279e8f296b15be3ebf91401786cb05"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_session_r232_turrets.inc",
+     "symbol": "session_native_turret_ray",
+     "first_use": 73,
+     "blob": "f0b0235366d9830fef7789448ad34c7c6d209bbf"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_native_turret_events.inc",
+     "symbol": "G_Cod1NativeTurretHitActor",
+     "first_use": 58,
+     "blob": "f769e92c3b1d1f7e68cae8c33e4260a18a67468e"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_native_turret_events.inc",
+     "symbol": "native_turret_release",
+     "first_use": 145,
+     "blob": "1afb1fa25f279e8f296b15be3ebf91401786cb05"
+    }
+   ],
+   "effect": "Одна команда ShootTurret сохраняет список получателей по ходу луча и одного стрелка. Для каждого получателя отправляется damage с величиной и источником, затем при необходимости death или turretownerchange оружию пострадавшего. Повторный вызов для того же получателя отклоняется.",
+   "limit": "В обеих VM загружены исходные stand и common. При заданных результатах попаданий 17 и 8 проверены два получателя, порядок пробуждения потоков, гибель и освобождение второго оружия. Восемь повреждённых последовательностей отклонены до первого уведомления."
+  },
+  "gun_ray": {
+   "commit": "72802f65ef1070bb6720b349eac2a84550e09216",
+   "related_workers": [
+    "M78",
+    "M83",
+    "M97",
+    "X75",
+    "A68"
+   ],
+   "related_decisions": [
+    "1.6",
+    "2.2",
+    "2.3",
+    "4.4",
+    "4.6",
+    "6.4",
+    "6.7"
+   ],
+   "verified_during_batch": {
+    "tools/tests/run_campaign_actor_ray_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "591ec55b4340e9227e914d3cd6bc582eb606a3a5"
+    },
+    "tools/tests/run_campaign_player_death_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "8e7272bdd56d82418f2f6583806062ae5bdb2fc3"
+    },
+    "tools/tests/run_campaign_actor_impact_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "90fbf32d315034ed652e22a93e0eb0b617e2ff3b"
+    },
+    "tools/tests/run_campaign_melee_trigger_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "5ae6033608e41abb4518b887836310773fecd02c"
+    },
+    "tools/tests/run_campaign_world_shot_test.py": {
+     "status": [
+      "O2",
+      "ASan"
+     ],
+     "scope": "paired component checks during the batch, not a proof of execution on every map",
+     "current_blob": "a2461e86d50e129dc536b2ae5c4fc7fa676d5ced"
+    }
+   },
+   "sources": [
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_turret_shot_host.inc",
+     "symbol": "TurretShotInvoke",
+     "first_use": 67,
+     "blob": "1a11e88cc88af05c3f9ce483c230c880349824fa"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_turret_map_ray.inc",
+     "symbol": "TurretShotMapRay",
+     "first_use": 98,
+     "blob": "c922a23b3d0291798d77e42cc13cddb199896316"
+    },
+    {
+     "path": "tools/source-revisions/campaign/src/game/gsc_host/g_cod1_actor_shoot.inc",
+     "symbol": "ActorBulletRay",
+     "first_use": 319,
+     "blob": "6d400128ee02f6316f6c239b0708cbdf90d0b68d"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_bullet.inc",
+     "symbol": "ActorBulletStrikeCommit",
+     "first_use": 87,
+     "blob": "20d2e35a80ceaa47854710d23008555f9bdc3f1e"
+    },
+    {
+     "path": "src/game/gsc_host/g_cod1_actor_player_death.inc",
+     "symbol": "ActorPlayerDeathOwned",
+     "first_use": 23,
+     "blob": "b87cca3ce8d5122f4927310f589ad2ac8633f28b"
+    }
+   ],
+   "effect": "Установленный пулемёт с бойцом использует общую проверку попадания в часть тела. Смена исключаемой сущности при пробитии сохраняет источник урона. Возможны последовательные попадания в бойца, игрока и корпус машины. Выпадение оружия при гибели игрока допускает только подтверждённое новое выделение предмета.",
+   "limit": "На 48 вариантах с заданными ответами трассировки проверены уменьшение урона 125 → 62 → 31, союзники, бессмертие и остановка на машине. Проверки уведомлений VM и физической последовательности разделены. Выстрел без владельца и пробитие материала с битом 0x10 остаются отдельными задачами."
+  }
+ },
+ "verified_samples": {
+  "tracks": {
+   "revision": "9ad26e953ff004e9d940e836102d1b64000d8c2f",
+   "unique": 1760,
+   "bindings": 1911,
+   "bytes": 13764107,
+   "lengths": 1911,
+   "poses": 5733,
+   "failures": 0
+  },
+  "bipods": {
+   "revision": "320307d81c298728c6dc626aa3b99adbf75fda3b",
+   "maps": 21,
+   "placements": 87,
+   "values": 870,
+   "stand": 63,
+   "duck": 11,
+   "prone": 6,
+   "unmanned": 7
+  },
+  "server_tags": {
+   "revision": "3ee0194b92a060e8afd5ed58aca01b9207ce374d",
+   "models": 28,
+   "bodies": 21,
+   "guns": 12,
+   "tag_rows": 25520,
+   "hits": 8200
+  },
+  "client_poses": {
+   "revision": "15d444df4c09b921966430c8e36dd315476b8a29",
+   "models": 27,
+   "bodies": 20,
+   "guns": 11,
+   "submitted_rows": 411
+  },
+  "shots": {
+   "revision": "1ca7c112107d4d044d1847d7bc29529054227df7",
+   "trajectories": 3813,
+   "cycles": 440,
+   "bullets": 80,
+   "projectiles": 400,
+   "refusals": 20
+  },
+  "client_timer": {
+   "revision": "814539379eb46cf4fb81a7de997fac2f83ec7a1d",
+   "resources": 4,
+   "labels": 3,
+   "renders": 9
+  },
+  "reverb": {
+   "revision": "ddafeb3ab9701329a6fcbe02d002731bb8e50c49",
+   "rooms": 26,
+   "rounding_modes": 12,
+   "stereo_frames": 5431296,
+   "affected": 9382,
+   "tail": 8738
+  },
+  "contacts": {
+   "revision": "5fb9083e7307a9b10758df2229288b06f267b1a7",
+   "installed_pairs": 29,
+   "synthetic": 4,
+   "traces": 192,
+   "interrupted": 192
+  },
+  "seat": {
+   "revision": "aa99a5d3e1a7ae2e380bb9274eb8a71b29d8fe5a",
+   "programs": 2,
+   "vm_modes": 2,
+   "interrupted_reads": 64,
+   "driver_steps": 17,
+   "interrupted_sweeps": 34,
+   "interrupted_gun": 73
+  },
+  "prediction": {
+   "module": "animscripts/predict.gsc",
+   "sha256": "dbce8b5bb02702b0d005e032715310d3f6bd2a11f8c6815aa1b01c07faacd4df",
+   "variants": 16,
+   "synthetic_cases": 8,
+   "harness": "tools/tests/campaign_prediction_relay.inc",
+   "blob": "525881efad0d434f27e67e549528fda035199d67",
+   "calls": [
+    "start",
+    "tumbleWall",
+    "getNotetrack",
+    "addEntryPlaybackOnly",
+    "stumbleWall",
+    "playback",
+    "moveH",
+    "end"
+   ],
+   "vertical_paths": [
+    [
+     7,
+     7,
+     7,
+     7
+    ],
+    [
+     7,
+     6,
+     3,
+     -2
+    ]
+   ],
+   "frames": 3,
+   "checks": [
+    "/O2",
+    "ASan"
+   ]
+  },
+  "mg42": {
+   "installed": {
+    "animtrees/generic_human.atr": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+    "animtrees/mg42.atr": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+    "animscripts/mg42/stand.gsc": "f51ff5bc12e25c58144afdb47a14ea0374ecdf5ed91ecb2060e3118421be0f71",
+    "animscripts/mg42/common.gsc": "b5b5e1c7fcddb9767380dacc2ad1a91c1df48f2d5427f07e1251a33fd5eab760"
+   },
+   "script": "tools/tests/run_campaign_mg42_chain_test.py",
+   "blob": "dab7b80ee0ebe9983d187fc890446d585899a0e6",
+   "modes": 2,
+   "cases_per_mode": 4,
+   "controlled": [
+    "external utilities",
+    "shot service",
+    "actor command sink",
+    "scene"
+   ]
+  },
+  "mg42_two_hits": {
+   "installed": {
+    "animtrees/generic_human.atr": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+    "animtrees/mg42.atr": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+    "animscripts/mg42/stand.gsc": "f51ff5bc12e25c58144afdb47a14ea0374ecdf5ed91ecb2060e3118421be0f71",
+    "animscripts/mg42/common.gsc": "b5b5e1c7fcddb9767380dacc2ad1a91c1df48f2d5427f07e1251a33fd5eab760"
+   },
+   "script": "tools/tests/run_campaign_mg42_chain_test.py",
+   "blob": "08e529f2c8cee3a025bf53dd29eb8a54be42af8c",
+   "modes": 2,
+   "cases_per_mode": 4,
+   "controlled": [
+    "external utilities",
+    "shot service",
+    "actor command sink",
+    "scene"
+   ]
+  }
+ },
+ "strict_source": {
+  "compiled": 807,
+  "modules": 809,
+  "stages": {
+   "bound": 31,
+   "source": 2
+  },
+  "maps": {
+   "maps/airfield": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 97,
+    "functions": 1104,
+    "sites": 9412,
+    "computed": 647,
+    "notify": 279,
+    "endon": 285,
+    "waittill": 385,
+    "waittillmatch": 50
+   },
+   "maps/allied_start": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 46,
+    "functions": 519,
+    "sites": 5039,
+    "computed": 629,
+    "notify": 119,
+    "endon": 162,
+    "waittill": 155,
+    "waittillmatch": 9
+   },
+   "maps/berlin": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 117,
+    "functions": 855,
+    "sites": 8140,
+    "computed": 677,
+    "notify": 181,
+    "endon": 208,
+    "waittill": 248,
+    "waittillmatch": 14
+   },
+   "maps/brecourt": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 143,
+    "functions": 959,
+    "sites": 9167,
+    "computed": 636,
+    "notify": 231,
+    "endon": 232,
+    "waittill": 306,
+    "waittillmatch": 33
+   },
+   "maps/burnville": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_duck": "animscripts/mg42/stand",
+     "mg42_bipod_prone": "animscripts/mg42/prone",
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 163,
+    "functions": 985,
+    "sites": 9505,
+    "computed": 635,
+    "notify": 207,
+    "endon": 220,
+    "waittill": 283,
+    "waittillmatch": 14
+   },
+   "maps/carride": {
+    "stage": "source",
+    "turret_scripts": {
+     "mg42_bipod_prone": "animscripts/mg42/prone"
+    },
+    "errors": [
+     [
+      "maps/carride",
+      "1605:12: integer outside int32 range"
+     ]
+    ],
+    "unconverted_decimals": [
+     {
+      "column": 12,
+      "function": "give_health",
+      "line": 1605,
+      "module": "maps/carride",
+      "named": true,
+      "spelling": "9999999999"
+     }
+    ]
+   },
+   "maps/chateau": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_prone": "animscripts/mg42/prone",
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 116,
+    "functions": 863,
+    "sites": 8326,
+    "computed": 641,
+    "notify": 194,
+    "endon": 210,
+    "waittill": 264,
+    "waittillmatch": 22
+   },
+   "maps/credits": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 157,
+    "functions": 1146,
+    "sites": 10859,
+    "computed": 646,
+    "notify": 225,
+    "endon": 268,
+    "waittill": 328,
+    "waittillmatch": 43
+   },
+   "maps/dam": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_prone": "animscripts/mg42/prone"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 121,
+    "functions": 1195,
+    "sites": 10078,
+    "computed": 648,
+    "notify": 293,
+    "endon": 285,
+    "waittill": 426,
+    "waittillmatch": 53
+   },
+   "maps/dawnville": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_prone": "animscripts/mg42/prone",
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 141,
+    "functions": 1023,
+    "sites": 9751,
+    "computed": 634,
+    "notify": 216,
+    "endon": 261,
+    "waittill": 330,
+    "waittillmatch": 18
+   },
+   "maps/factory": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 113,
+    "functions": 847,
+    "sites": 8015,
+    "computed": 638,
+    "notify": 196,
+    "endon": 200,
+    "waittill": 241,
+    "waittillmatch": 19
+   },
+   "maps/hurtgen": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand",
+     "mg42_panzerIV_tank": ""
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 142,
+    "functions": 909,
+    "sites": 8661,
+    "computed": 635,
+    "notify": 195,
+    "endon": 201,
+    "waittill": 263,
+    "waittillmatch": 12
+   },
+   "maps/pathfinder": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 140,
+    "functions": 1041,
+    "sites": 9801,
+    "computed": 643,
+    "notify": 233,
+    "endon": 250,
+    "waittill": 352,
+    "waittillmatch": 28
+   },
+   "maps/pavlov": {
+    "stage": "bound",
+    "turret_scripts": {
+     "PTRS41_Antitank_Rifle": "",
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 106,
+    "functions": 1019,
+    "sites": 9354,
+    "computed": 688,
+    "notify": 267,
+    "endon": 290,
+    "waittill": 316,
+    "waittillmatch": 41
+   },
+   "maps/pegasusday": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 121,
+    "functions": 942,
+    "sites": 8727,
+    "computed": 635,
+    "notify": 214,
+    "endon": 238,
+    "waittill": 277,
+    "waittillmatch": 16
+   },
+   "maps/pegasusnight": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 114,
+    "functions": 914,
+    "sites": 8467,
+    "computed": 635,
+    "notify": 216,
+    "endon": 233,
+    "waittill": 272,
+    "waittillmatch": 15
+   },
+   "maps/powcamp": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 163,
+    "functions": 923,
+    "sites": 8774,
+    "computed": 641,
+    "notify": 171,
+    "endon": 204,
+    "waittill": 242,
+    "waittillmatch": 20
+   },
+   "maps/railyard": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 130,
+    "functions": 1067,
+    "sites": 9201,
+    "computed": 644,
+    "notify": 215,
+    "endon": 272,
+    "waittill": 318,
+    "waittillmatch": 40
+   },
+   "maps/redsquare": {
+    "stage": "source",
+    "turret_scripts": {
+     "mg42_bipod_duck": "animscripts/mg42/stand",
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [
+     [
+      "maps/redsquare",
+      "1547:21: integer outside int32 range"
+     ]
+    ],
+    "unconverted_decimals": [
+     {
+      "column": 21,
+      "function": "enemy_officer_animate",
+      "line": 1547,
+      "module": "maps/redsquare",
+      "named": true,
+      "spelling": "100000000000"
+     },
+     {
+      "column": 34,
+      "function": "squad_assault",
+      "line": 2104,
+      "module": "maps/redsquare",
+      "named": true,
+      "spelling": "100000000000"
+     }
+    ]
+   },
+   "maps/rocket": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 77,
+    "functions": 739,
+    "sites": 7151,
+    "computed": 641,
+    "notify": 172,
+    "endon": 200,
+    "waittill": 245,
+    "waittillmatch": 18
+   },
+   "maps/ru_stalingrad": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 46,
+    "functions": 519,
+    "sites": 5069,
+    "computed": 629,
+    "notify": 119,
+    "endon": 162,
+    "waittill": 145,
+    "waittillmatch": 9
+   },
+   "maps/sewer": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 85,
+    "functions": 720,
+    "sites": 6830,
+    "computed": 629,
+    "notify": 149,
+    "endon": 188,
+    "waittill": 213,
+    "waittillmatch": 14
+   },
+   "maps/ship": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 74,
+    "functions": 713,
+    "sites": 6986,
+    "computed": 633,
+    "notify": 167,
+    "endon": 184,
+    "waittill": 224,
+    "waittillmatch": 18
+   },
+   "maps/stalingrad": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_unmanned": ""
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 111,
+    "functions": 1152,
+    "sites": 11016,
+    "computed": 695,
+    "notify": 324,
+    "endon": 315,
+    "waittill": 446,
+    "waittillmatch": 33
+   },
+   "maps/tankdrivecountry": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 77,
+    "functions": 960,
+    "sites": 8535,
+    "computed": 642,
+    "notify": 228,
+    "endon": 254,
+    "waittill": 332,
+    "waittillmatch": 37
+   },
+   "maps/tankdrivetown": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 101,
+    "functions": 1261,
+    "sites": 10425,
+    "computed": 645,
+    "notify": 325,
+    "endon": 302,
+    "waittill": 474,
+    "waittillmatch": 50
+   },
+   "maps/training": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 106,
+    "functions": 775,
+    "sites": 8067,
+    "computed": 637,
+    "notify": 173,
+    "endon": 192,
+    "waittill": 315,
+    "waittillmatch": 12
+   },
+   "maps/trainstation": {
+    "stage": "bound",
+    "turret_scripts": {
+     "mg42_bipod_stand": "animscripts/mg42/stand"
+    },
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 109,
+    "functions": 756,
+    "sites": 7111,
+    "computed": 633,
+    "notify": 149,
+    "endon": 189,
+    "waittill": 195,
+    "waittillmatch": 13
+   },
+   "maps/truckride": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 98,
+    "functions": 1102,
+    "sites": 9392,
+    "computed": 643,
+    "notify": 278,
+    "endon": 280,
+    "waittill": 382,
+    "waittillmatch": 50
+   },
+   "maps/uk_6ab": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 46,
+    "functions": 519,
+    "sites": 5040,
+    "computed": 629,
+    "notify": 119,
+    "endon": 162,
+    "waittill": 152,
+    "waittillmatch": 9
+   },
+   "maps/uk_sas": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 46,
+    "functions": 519,
+    "sites": 5045,
+    "computed": 629,
+    "notify": 119,
+    "endon": 162,
+    "waittill": 155,
+    "waittillmatch": 9
+   },
+   "maps/us_intro": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 46,
+    "functions": 519,
+    "sites": 5079,
+    "computed": 629,
+    "notify": 119,
+    "endon": 162,
+    "waittill": 165,
+    "waittillmatch": 9
+   },
+   "maps/us_mid": {
+    "stage": "bound",
+    "turret_scripts": {},
+    "errors": [],
+    "unconverted_decimals": [],
+    "modules": 46,
+    "functions": 519,
+    "sites": 5021,
+    "computed": 629,
+    "notify": 119,
+    "endon": 162,
+    "waittill": 154,
+    "waittillmatch": 9
+   }
+  }
+ },
+ "decimal_review": {
+  "at": "9c0cc74d82b9931af0e641049fa8de4b39c8065b",
+  "profile": "audit only, no execution",
+  "stages": {
+   "bound": 31,
+   "decimal audit": 2
+  }
+ },
+ "paired_tests": 13,
+ "compiled": "72802f65ef1070bb6720b349eac2a84550e09216",
+ "map_runs_in_batch": 0
+}

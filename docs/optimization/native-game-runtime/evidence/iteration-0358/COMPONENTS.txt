@@ -1,0 +1,11 @@
+ENGINE PLAIN = ASan
+ENGINE protected pose: cases=20 dispatched=15 visits=9
+
+GAME bone groups PLAIN = ASan
+BONE_LAYOUT {"key":112,"owner":10408,"group_inputs":648,"binding":14160,"physical_bones":55,"synthetic_clips":84}
+PASS physical frame groups=2 new_generations=4 warm_calls=4 rows_per_new_generation=55
+PASS actor bone provider cases=384 retained_allocations=0
+BONE_COUNTERS {"queries":371,"cache_lookups":375,"cache_resets":46,"plans":364,"planned_rows":420,"samples":148,"sampled_rows":634,"builds":147,"built_rows":628,"binding_allocations":11,"allocation_failures":1,"group_input_memcpy_bytes":17920,"live":0}
+
+GAME DLL ABI
+GAME negotiated DObj pose=44500101, established ABI=77, request=72, syscalls=0

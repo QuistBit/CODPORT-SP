@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "status": "passed_bounded_preflight_advancement",
+  "production_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "runs": [
+    {
+      "float32_optin": 0,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-off\\report.json",
+        "bytes": 39654,
+        "sha256": "a257fd6a8f1e318d1af8c4f101ab3d7b522953d9d33e3c8ccf76da63d7573e92"
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-off\\runtime\\WolfSP.exe",
+          "+set",
+          "dedicated",
+          "1",
+          "+set",
+          "fs_basepath",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-off\\profile",
+          "+set",
+          "fs_homepath",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-off\\profile",
+          "+set",
+          "fs_cdpath",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+          "+set",
+          "fs_game",
+          "main",
+          "+set",
+          "vm_game",
+          "0",
+          "+set",
+          "logfile",
+          "2",
+          "+set",
+          "com_introplayed",
+          "1",
+          "+exec",
+          "ngr_rf32_probe.cfg"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-off\\runtime",
+        "spawned": true,
+        "reaped": true,
+        "pid": 14224,
+        "owner": {
+          "pid": 14224,
+          "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-off\\runtime\\WolfSP.exe",
+          "creation_time_100ns": 134408176069784152
+        },
+        "exit_code": 0,
+        "timed_out": false,
+        "termination_via_owned_Popen_handle": false,
+        "stop_reason": "process_exit",
+        "wall_seconds": 5.615070800064132,
+        "creation_time_100ns": 134408176069784152,
+        "exit_time_100ns": 134408176125433362,
+        "kernel_cpu_seconds": 1.28125,
+        "user_cpu_seconds": 4.0625,
+        "cpu_seconds": 5.34375,
+        "peak_working_set_bytes": 294088704,
+        "peak_pagefile_bytes": 456372224,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-off\\stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-off\\stderr.log",
+        "measurement_scope": "Whole owned ENGINE process; startup/resource/GAME/refusal/shutdown or kill, not per-tick CPU or a performance comparison"
+      },
+      "preflight_refusal": {
+        "line": 350,
+        "native": "randomfloat"
+      },
+      "command_markers": {
+        "NGR_RF32_BEFORE_MAP": true,
+        "NGR_RF32_AFTER_MAP": true,
+        "NGR_RF32_COMPLETED": true
+      },
+      "original_PK3_count": 16,
+      "original_PK3_unchanged": true,
+      "source_unchanged": true,
+      "ENGINE_sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e",
+      "GAME_sha256": "468fbbaf2a2be20b6c0a81b37440f160eb0ddd64ee7a64258294f8bba3ea5bc0"
+    },
+    {
+      "float32_optin": 1,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-on\\report.json",
+        "bytes": 39684,
+        "sha256": "6ed50bb57b838cfc25fe1a6e9a789afe5486a8037dc6f8e377a4215d74943e9b"
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-on\\runtime\\WolfSP.exe",
+          "+set",
+          "dedicated",
+          "1",
+          "+set",
+          "fs_basepath",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-on\\profile",
+          "+set",
+          "fs_homepath",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-on\\profile",
+          "+set",
+          "fs_cdpath",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+          "+set",
+          "fs_game",
+          "main",
+          "+set",
+          "vm_game",
+          "0",
+          "+set",
+          "logfile",
+          "2",
+          "+set",
+          "com_introplayed",
+          "1",
+          "+exec",
+          "ngr_rf32_probe.cfg"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-on\\runtime",
+        "spawned": true,
+        "reaped": true,
+        "pid": 13096,
+        "owner": {
+          "pid": 13096,
+          "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-on\\runtime\\WolfSP.exe",
+          "creation_time_100ns": 134408176421254404
+        },
+        "exit_code": 0,
+        "timed_out": false,
+        "termination_via_owned_Popen_handle": false,
+        "stop_reason": "process_exit",
+        "wall_seconds": 5.536463800002821,
+        "creation_time_100ns": 134408176421254404,
+        "exit_time_100ns": 134408176476306007,
+        "kernel_cpu_seconds": 1.0625,
+        "user_cpu_seconds": 4.390625,
+        "cpu_seconds": 5.453125,
+        "peak_working_set_bytes": 294412288,
+        "peak_pagefile_bytes": 456851456,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-on\\stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\engine-on\\stderr.log",
+        "measurement_scope": "Whole owned ENGINE process; startup/resource/GAME/refusal/shutdown or kill, not per-tick CPU or a performance comparison"
+      },
+      "preflight_refusal": {
+        "line": 752,
+        "native": "GetMoveDelta"
+      },
+      "command_markers": {
+        "NGR_RF32_BEFORE_MAP": true,
+        "NGR_RF32_AFTER_MAP": true,
+        "NGR_RF32_COMPLETED": true
+      },
+      "original_PK3_count": 16,
+      "original_PK3_unchanged": true,
+      "source_unchanged": true,
+      "ENGINE_sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e",
+      "GAME_sha256": "468fbbaf2a2be20b6c0a81b37440f160eb0ddd64ee7a64258294f8bba3ea5bc0"
+    }
+  ],
+  "same_plain_GAME_and_ENGINE": true,
+  "settings_difference": "Only explicit g_cod1GscFloat32RandomFloat 0/1; same Training root and general profile",
+  "GetMoveDelta_status": "Existing descriptor move-delta-descriptor.inc requires move_delta_selected; GAME R129 opt-in g_cod1GscMoveDelta and current animation namespace/resource provider are separate prerequisites. Handler absence is not inferred.",
+  "randomfloat_execution_claim": false,
+  "actual_GAME_RNG_draw_claim": false,
+  "startup_acceptance": false,
+  "graph_completion_claim": false,
+  "full_campaign_acceptance": false,
+  "performance_claim": false,
+  "ENGINE_raw_logs": "Retained on VPS and hash-only in publication to exclude original-resource snippets"
+}

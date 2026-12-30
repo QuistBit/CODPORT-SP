@@ -453,6 +453,12 @@ qboolean Netchan_Process( netchan_t *chan, msg_t *msg ) {
 		msg->readcount = 4; // past the sequence number
 		msg->bit = 32;  // past the sequence number
 
+		/* A completely delivered local snapshot advances the receive
+		 * sequence exactly once, just as a single datagram does. */
+		if ( chan->sock == NS_CLIENT && chan->remoteAddress.type == NA_LOOPBACK ) {
+			chan->incomingSequence = sequence;
+		}
+
 		return qtrue;
 	}
 
@@ -579,6 +585,14 @@ typedef struct {
 } loopback_t;
 
 loopback_t loopbacks[2];
+
+/* Number of datagrams the local server can still send before it
+ * would overwrite unread input in NET_GetLoopPacket(NS_CLIENT). */
+int NET_LocalServerPacketSlots(void) {
+	const loopback_t *loop = &loopbacks[NS_CLIENT];
+	unsigned pending = (unsigned)loop->send - (unsigned)loop->get;
+	return pending < MAX_LOOPBACK ? MAX_LOOPBACK - (int)pending : 0;
+}
 
 
 qboolean    NET_GetLoopPacket( netsrc_t sock, netadr_t *net_from, msg_t *net_message ) {

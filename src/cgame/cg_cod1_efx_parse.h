@@ -197,6 +197,7 @@ static int ceFlags(ceLexer *p,char v[CEFX_VALUES][CEFX_TOKEN],int n,int spawn,in
         "orgOnCylinder","axisFromSphere","evenDistribution","rgbComponentInterpolation","randrotaroundfwd"};
     int extended=p->muzzle==4 || p->muzzle==6;
     int i,j,limit=spawn?(extended?9:8):(extended?10:(p->muzzle==3?8:(p->muzzle?6:4))); const char **names=spawn?spawns:flags;
+    if(!spawn && p->muzzle==2)limit=7; /* useModel, checked on the complete emitter below */
     for(i=0;i<n;++i) {
         for(j=0;j<limit;++j) if(ceEqual(v[i],names[j])) break;
         if(j==limit) { strncpy(p->token,v[i],sizeof(p->token)-1);return ceError(p,"unsupported flag"); }
@@ -204,15 +205,21 @@ static int ceFlags(ceLexer *p,char v[CEFX_VALUES][CEFX_TOKEN],int n,int spawn,in
     }
     return 1;
 }
-static int ceParseCurve(ceLexer *p,ceCurve *c,int components,int allowNonlinear) {
+/* ENGINE 492F9D and 4927C0 parse length separately. The Particle
+ * constructor at 48A5C8 reads size and size2, never the length ranges
+ * at +22C..+240 sampled by Tail at 48ACF1. Preserve both authored
+ * bits on this field without sampling it or changing another curve. */
+typedef enum { CE_CURVE_DEFAULT, CE_CURVE_NONLINEAR, CE_PARTICLE_LENGTH } ceCurveRead;
+static int ceParseCurve(ceLexer *p,ceCurve *c,int components,ceCurveRead policy) {
     char key[CEFX_TOKEN],v[CEFX_VALUES][CEFX_TOKEN];int n,keyLine,valueLine;
     if(!ceSkipLines(p)||p->kind!=CE_OPEN) return ceError(p,"expected curve '{'");
     if(!ceNext(p)) return 0;
     for(;;) {
         if(!ceSkipLines(p)) return 0;
         if(p->kind==CE_CLOSE) {
-            if(c->nonlinear&&(c->linear||c->random||c->clamp||c->parmCount))
-                return ceError(p,"unsupported mixed/parameterized nonlinear size curve");
+            if(c->nonlinear && (c->random || c->clamp || c->parmCount ||
+               (c->linear && policy!=CE_PARTICLE_LENGTH)))
+                return ceError(p,"unsupported mixed/parameterized nonlinear curve");
             return ceNext(p);
         }
         if(p->kind!=CE_WORD) return ceError(p,"expected curve field or '}'");
@@ -234,7 +241,7 @@ static int ceParseCurve(ceLexer *p,ceCurve *c,int components,int allowNonlinear)
             int i;
             for(i=0;i<n;++i) {
                 if(ceEqual(v[i],"linear")) c->linear=1;
-                else if(allowNonlinear && ceEqual(v[i],"nonlinear")) c->nonlinear=1;
+                else if(policy!=CE_CURVE_DEFAULT && ceEqual(v[i],"nonlinear")) c->nonlinear=1;
                 else if(p->muzzle && ceEqual(v[i],"random")) c->random=1;
                 else if((p->muzzle==4 || p->muzzle==6) && ceEqual(v[i],"clamp")) c->clamp=1;
                 else {
@@ -262,8 +269,60 @@ static int ceParseList(ceLexer *p,char out[CEFX_MEDIA][CEFX_PATH],int *n,int eff
         if(!ceNext(p)) return 0;
     }
 }
+/* A collision response does not itself request a trace. Mode 2 and
+ * mode 4 pass this exact particle to ceMoveInView without usePhysics.
+ * Keep the authored flags intact, including in deterministic sampling.
+ * Model emitters and mixed flags have separate admission rules. */
+static int ceStandaloneImpactParticle(const cePrimitive *e) {
+    return e->type==CE_PARTICLE && e->flags==CE_IMPACT_KILLS;
+}
+/* Unattached world Particle, one constant coefficient. The impact
+ * classifier below must not turn a missing bounce into a new lifetime. */
+static int ceScriptParticleBounce(const cePrimitive *p) {
+    return p->type==CE_PARTICLE && p->flags==(CE_ALPHA|CE_PHYSICS) &&
+           p->bounce.a>0 && p->bounce.a<=1 && p->bounce.a==p->bounce.b;
+}
+/* ceMoveScheduled uses the same trajectory and angular motion for a
+ * free model. impactKills is consulted only inside the physics branch.
+ * An emitter spawning its own trail still requires a separate schedule. */
+static int ceFreeScriptModel(const cePrimitive *e) {
+    return e->type==CE_EMITTER && (e->flags&CE_MODEL) &&
+           !(e->flags&~(CE_MODEL|CE_IMPACT_KILLS)) && e->modelCount>0 &&
+           !e->shaderCount && !e->playCount && !e->emitCount && !e->deathCount &&
+           !e->impactCount && !e->soundCount && !e->nonUniform && !e->bounce.a && !e->bounce.b;
+}
+/* A single world cue can also end a burst of independent model
+ * emitters. No child graph or delayed work owns the sound. Preserve
+ * every model, its physics and all of the visual RNG draws. */
+static int ceScriptModelBurst(const ceDefinition *def,int count) {
+    int i;
+    if(count<=0 || count>=CEFX_PRIMS)return 0;
+    for(i=0;i<count;++i) {
+        const cePrimitive *v=def->prim+i;
+        if(v->type!=CE_EMITTER || !(v->flags&CE_MODEL) ||
+           (v->flags&~(CE_MODEL|CE_PHYSICS|CE_IMPACT_KILLS)) ||
+           (!(v->flags&CE_PHYSICS) && !ceFreeScriptModel(v)) ||
+           v->modelCount<=0 || v->modelCount>CEFX_MEDIA || v->nonUniform ||
+           v->shaderCount || v->playCount || v->emitCount || v->soundCount ||
+           v->impactCount || v->deathCount || v->delay.a || v->delay.b ||
+           v->cull.a || v->cull.b || v->spawn)return 0;
+    }
+    return 1;
+}
+/* ceMakeInto can change its basis only after generating a shape. With
+ * neither shape and a zero first offset, axisFromSphere and cheapOrgCalc
+ * leave both endpoints and the number of random draws unchanged. */
+static int ceStaticScriptLine(const cePrimitive *e) {
+    int i;
+    if(e->spawn&~(CE_CHEAP|CE_AXIS))return 0;
+    for(i=0;i<3;i++)if(e->origin[i].a || e->origin[i].b)return 0;
+    return 1;
+}
 static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     char key[CEFX_TOKEN],v[CEFX_VALUES][CEFX_TOKEN];int n,components;
+    const int bulletEmitter=p->muzzle==2 && e->type==CE_EMITTER;
+    const int modelInputs=bulletEmitter || p->muzzle==3 || p->muzzle==4 || p->muzzle==6;
+    int modelField=0;
     ceRange *dest;
     if(!ceSkipLines(p)||p->kind!=CE_OPEN) return ceError(p,"expected primitive '{'");
     if(!ceNext(p)) return 0;
@@ -273,6 +332,21 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(p->kind==CE_CLOSE) break;
         if(p->kind!=CE_WORD) return ceError(p,"expected field or closing '}'");
         strcpy(key,p->token);
+        /* Bullet water rings stay in the contact plane. Limit this mode
+         * to the size, colour and opacity fields the oriented quad reads.
+         * Attachment, trajectory and shape generation stay out of scope. */
+        if(p->muzzle==2 && e->type==CE_ORIENTED &&
+           !ceEqual(key,"name") && !ceEqual(key,"count") && !ceEqual(key,"delay") &&
+           !ceEqual(key,"life") && !ceEqual(key,"rgb") && !ceEqual(key,"alpha") &&
+           !ceEqual(key,"size") && !ceEqual(key,"shaders"))
+            return ceError(p,"unsupported bullet oriented particle field");
+        if(p->muzzle==6 && e->type==CE_SOUND) {
+            /* No second list, offsets, delays, counts or other spatial modes. */
+            if(!ceEqual(key,"sounds") || e->soundCount)return ceError(p,"unsupported script Sound field");
+            if(!ceNext(p) || !ceParseList(p,e->sounds,&e->soundCount,3))return 0;
+            if(e->soundCount!=1)return ceError(p,"script Sound requires one alias");
+            continue;
+        }
         if(p->muzzle==3) {
             static const char *modelKeys[]={"name","flags","count","life","delay","cullrange",
                 "bounce","angle","angledelta","origin","velocity","acceleration","gravity",
@@ -291,13 +365,33 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         else if(ceEqual(key,"size")) curve=&e->size;
         else if(ceEqual(key,"size2")) curve=&e->size2;
         else if(ceEqual(key,"length")) curve=&e->length;
-        if(curve) { if(!ceParseCurve(p,curve,curve==&e->rgb?3:1,
-            p->muzzle==6&&e->type==CE_PARTICLE&&curve==&e->size)) return 0;continue; }
+        if(curve) {
+            ceCurveRead policy=CE_CURVE_DEFAULT;
+            if(p->muzzle==6 && e->type==CE_PARTICLE) {
+                if(curve==&e->length)policy=CE_PARTICLE_LENGTH;
+                else if(curve==&e->size || curve==&e->alpha)policy=CE_CURVE_NONLINEAR;
+            }
+            if(!ceParseCurve(p,curve,curve==&e->rgb?3:1,policy))return 0;
+            continue;
+        }
         if(ceEqual(key,"shaders")) { if(!ceParseList(p,e->shaders,&e->shaderCount,0)) return 0;continue; }
         if(ceEqual(key,"playfx")) { if(!ceParseList(p,e->play,&e->playCount,1)) return 0;continue; }
         if(ceEqual(key,"emitfx")) { if(!ceParseList(p,e->emit,&e->emitCount,1)) return 0;continue; }
-        if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"models")) { if(!ceParseList(p,e->models,&e->modelCount,2)) return 0;continue; }
+        if(modelInputs && ceEqual(key,"models")) {
+            if(bulletEmitter && e->modelCount)return ceError(p,"duplicate bullet model list");
+            if(!ceParseList(p,e->models,&e->modelCount,2))return 0;
+            if(bulletEmitter && !e->modelCount)return ceError(p,"empty bullet model list");
+            modelField=1;
+            continue;
+        }
         if(p->muzzle==3 && ceEqual(key,"sounds")) { if(!ceParseList(p,e->sounds,&e->soundCount,3)) return 0;continue; }
+        if(p->muzzle==6 && (ceEqual(key,"impactfx") || ceEqual(key,"deathfx"))) {
+            int impact=ceEqual(key,"impactfx"),*count=impact?&e->impactCount:&e->deathCount;
+            if(*count)return ceError(p,"duplicate script event resource");
+            if(!ceParseList(p,impact?e->impact:e->death,count,1))return 0;
+            if(*count!=1)return ceError(p,"script event requires one child");
+            continue;
+        }
         if((p->muzzle==3||p->muzzle==4) && ceEqual(key,"impactfx")) { if(!ceParseList(p,e->impact,&e->impactCount,1)) return 0;continue; }
         if(p->muzzle==4 && ceEqual(key,"deathfx")) { if(!ceParseList(p,e->death,&e->deathCount,1)) return 0;continue; }
         if(!ceValues(p,v,&n)) return 0;
@@ -317,9 +411,13 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         else if(ceEqual(key,"rotation")) dest=&e->rotation;
         else if(ceEqual(key,"rotationdelta")) dest=&e->rotationDelta;
         else if(ceEqual(key,"gravity")) dest=&e->gravity;
-        else if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"bounce")) dest=&e->bounce;
-        else if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"angle")) {dest=e->angle;components=3;}
-        else if((p->muzzle==3||p->muzzle==4||p->muzzle==6) && ceEqual(key,"angledelta")) {dest=e->angleDelta;components=3;}
+        else if(modelInputs && ceEqual(key,"bounce")) {
+            dest=&e->bounce;modelField=1;
+            /* ENGINE 49082E enables usePhysics for a parsed bounce. */
+            if(p->muzzle==6 && e->type==CE_PARTICLE)e->flags|=CE_PHYSICS;
+        }
+        else if(modelInputs && ceEqual(key,"angle")) {dest=e->angle;components=3;modelField=1;}
+        else if(modelInputs && ceEqual(key,"angledelta")) {dest=e->angleDelta;components=3;modelField=1;}
         else if(ceEqual(key,"density")) dest=&e->density;
         else if(ceEqual(key,"variance")) dest=&e->variance;
         else if(ceEqual(key,"origin")) { dest=e->origin;components=3; }
@@ -335,16 +433,41 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     }
     if(e->count.a<0||e->count.b<0||e->count.a>128||e->count.b>128)
         return ceError(p,"count outside 0..128");
-    if(e->life.a<=0||e->life.b<=0||e->life.a>60000||e->life.b>60000)
-        return ceError(p,"life outside 1..60000ms");
-    if(e->delay.a<0||e->delay.b<0||e->delay.a>60000||e->delay.b>60000)
-        return ceError(p,"delay outside 0..60000ms");
+    /* Authored script-world ranges. OrientedParticle flight, persistent
+     * Decal marks and delayed FxRunner children have independent limits.
+     * Keep attachment, weapon and other primitive budgets unchanged. */
+    {
+        int maxLife=60000,maxDelay=60000;
+        if(p->muzzle==6) {
+            if(e->type==CE_ORIENTED) maxLife=180000;
+            if(e->type==CE_DECAL) maxLife=300000;
+            if(e->type==CE_RUNNER) maxDelay=210000;
+        }
+        if(e->life.a<=0||e->life.b<=0||e->life.a>maxLife||e->life.b>maxLife) {
+            char reason[64];
+            snprintf(reason,sizeof(reason),"life outside 1..%dms",maxLife);
+            return ceError(p,reason);
+        }
+        if(e->delay.a<0||e->delay.b<0||e->delay.a>maxDelay||e->delay.b>maxDelay) {
+            char reason[64];
+            snprintf(reason,sizeof(reason),"delay outside 0..%dms",maxDelay);
+            return ceError(p,reason);
+        }
+    }
     if((e->spawn&CE_SPHERE)&&(e->spawn&CE_CYLINDER)) return ceError(p,"conflicting spawn shapes");
     if(e->type==CE_PARTICLE || e->type==CE_ORIENTED || e->type==CE_DECAL || e->type==CE_TAIL || e->type==CE_LINE) {
         if(!e->shaderCount) return ceError(p,"visual primitive has no shader");
     }
     if(e->type==CE_RUNNER && !e->playCount) return ceError(p,"FxRunner has no child effect");
-    if(p->muzzle!=3 && p->muzzle!=4 && p->muzzle!=6 && e->type==CE_EMITTER && (!(e->flags&CE_EMIT)||!e->emitCount || e->shaderCount))
+    if(p->muzzle==2 && (modelField || (e->flags&CE_MODEL))) {
+        /* A model shard must die at the first contact. The authored
+         * bounce range is sampled but cannot turn this into a rebound.
+         * Reject child effects and emitters that own another schedule. */
+        if(!bulletEmitter || e->flags!=(CE_MODEL|CE_PHYSICS|CE_IMPACT_KILLS) ||
+           !e->modelCount || e->spawn || e->nonUniform || e->shaderCount ||
+           e->playCount || e->emitCount || e->impactCount || e->deathCount || e->soundCount)
+            return ceError(p,"unsupported bullet shard composition");
+    } else if(p->muzzle!=3 && p->muzzle!=4 && p->muzzle!=6 && e->type==CE_EMITTER && (!(e->flags&CE_EMIT)||!e->emitCount || e->shaderCount))
         return ceError(p,"R1 supports unmodelled emitFx emitters only");
     if(p->muzzle!=3 && p->muzzle!=4 && p->muzzle!=6 && (e->flags&CE_PHYSICS) && !(e->flags&CE_IMPACT_KILLS))
         return ceError(p,"R1 physics requires impactKills (bounce not implemented)");
@@ -361,7 +484,8 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
      * The original Line updater transforms endpoints, not velocity/physics. */
     if(e->type==CE_LINE) {
         int i;
-        if(e->spawn || e->gravity.a || e->gravity.b || e->nonUniform)
+        if((e->spawn && !(p->muzzle==6 && ceStaticScriptLine(e))) ||
+           e->gravity.a || e->gravity.b || e->nonUniform)
             return ceError(p,"unsupported Line spawn/motion/scale");
         for(i=0;i<3;i++) if(e->velocity[i].a || e->velocity[i].b ||
             e->acceleration[i].a || e->acceleration[i].b)
@@ -378,17 +502,42 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
     }
     if(p->muzzle==6) {
         /* Script world effects share only actually executed primitives.
-         * Relative/depth-hack, sound and impact/death children stay unsupported.
-         * R200 additionally admits only unparameterized Particle.size nonlinear
-         * curves using the documented port smoothstep; weapon modes stay strict. */
-        int allowed=CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_EMIT|CE_MODEL|CE_SHADER_TIME;
-        if(e->flags&~allowed || e->impactCount || e->deathCount || e->soundCount)
+         * A relative Particle set requires an unbound world command.
+         * Depth hacks and delayed sounds stay unsupported.
+         * Particle.size keeps its existing port policy. A separate alpha
+         * evaluator handles the unparameterized useAlpha particle only. */
+        int allowed=CE_ALPHA|CE_PHYSICS|CE_IMPACT_KILLS|CE_EMIT|CE_MODEL|CE_SHADER_TIME|
+                    CE_IMPACTFX|CE_DEATHFX;
+        /* ENGINE 48A54C..48A566 acquires a relative frame only when
+         * supplied with a valid owner. Retain the flag for admission
+         * so an unbound world burst cannot be used as a tag binding. */
+        if(e->type==CE_PARTICLE && e->flags==CE_RELATIVE)allowed|=CE_RELATIVE;
+        /* Flags may occur after the curve. Do not silently use the other
+         * retail branch that modulates RGB instead of writing opacity. */
+        if(e->alpha.nonlinear && e->flags!=CE_ALPHA)
+            return ceError(p,"nonlinear alpha requires a plain useAlpha particle");
+        /* Same events as mode 4. A physical model has a trace normal,
+         * a nonphysical particle has an exact terminal position. Do not
+         * conflate expiry with impact or infer a child selection policy. */
+        if(!!(e->flags&CE_IMPACTFX)!=!!e->impactCount ||
+           !!(e->flags&CE_DEATHFX)!=!!e->deathCount)
+            return ceError(p,"script event flag/resource mismatch");
+        if(e->impactCount && (e->type!=CE_EMITTER || !(e->flags&CE_MODEL) ||
+           !(e->flags&CE_PHYSICS) || !e->modelCount))
+            return ceError(p,"script impactFx requires a physical model emitter");
+        /* Both sprite types use the same end position and source axis.
+         * Their only orientation difference is in drawing the quad. */
+        if(e->deathCount && ((e->type!=CE_PARTICLE && e->type!=CE_ORIENTED) ||
+           e->flags&~(CE_DEATHFX|CE_ALPHA)))
+            return ceError(p,"script deathFx requires a nonphysical particle");
+        if(e->flags&~allowed || e->soundCount!=(e->type==CE_SOUND))
             return ceError(p,"unsupported script effect flags/resources");
         if((e->spawn&CE_RAND_FWD) && e->type!=CE_RUNNER)
             return ceError(p,"script randrotaroundfwd requires FxRunner");
         if(e->type==CE_EMITTER) {
             if(e->flags&CE_MODEL) {
-                if(!(e->flags&CE_PHYSICS) || !e->modelCount || e->shaderCount ||
+                if((!(e->flags&CE_PHYSICS) && !ceFreeScriptModel(e)) ||
+                   !e->modelCount || e->shaderCount ||
                    e->playCount || e->emitCount || (e->flags&(CE_ALPHA|CE_EMIT|CE_SHADER_TIME)))
                     return ceError(p,"unsupported script model emitter composition");
             } else if(!(e->flags&CE_EMIT) || !e->emitCount || e->modelCount ||
@@ -406,9 +555,10 @@ static int ceParsePrimitive(ceLexer *p,cePrimitive *e) {
         if(e->type==CE_LINE && (e->flags&~(CE_ALPHA|CE_SHADER_TIME)))
             return ceError(p,"unsupported script Line flags");
         if((e->flags&CE_PHYSICS) && !(e->flags&CE_IMPACT_KILLS) &&
-           !(e->type==CE_EMITTER && (e->flags&CE_MODEL)))
-            return ceError(p,"script nonmodel physics requires impactKills");
-        if((e->flags&CE_IMPACT_KILLS) && !(e->flags&CE_PHYSICS))
+           !(e->type==CE_EMITTER && (e->flags&CE_MODEL)) && !ceScriptParticleBounce(e))
+            return ceError(p,"unsupported script collision response");
+        if((e->flags&CE_IMPACT_KILLS) && !(e->flags&CE_PHYSICS) &&
+           !ceStandaloneImpactParticle(e) && !ceFreeScriptModel(e))
             return ceError(p,"script impactKills requires physics");
     }
 
@@ -480,12 +630,30 @@ static int ceParseMode(const char *data,size_t size,ceDefinition *out,char error
              ceEqual(p.token,"decal")?CE_DECAL:
              (muzzle && ceEqual(p.token,"tail"))?CE_TAIL:
              (muzzle && ceEqual(p.token,"line"))?CE_LINE:
-             (muzzle==3 && ceEqual(p.token,"sound"))?CE_SOUND:
-             ((muzzle==4 || muzzle==6) && ceEqual(p.token,"orientedparticle"))?CE_ORIENTED:0;
+             ((muzzle==3 || muzzle==6) && ceEqual(p.token,"sound"))?CE_SOUND:
+             ((muzzle==2 || muzzle==4 || muzzle==6) && ceEqual(p.token,"orientedparticle"))?CE_ORIENTED:0;
         if(p.kind!=CE_WORD||!type) { ceError(&p,"unsupported primitive");break; }
+        if(muzzle==6 && out->count && out->prim[out->count-1].type==CE_SOUND) {
+            ceError(&p,"script Sound must be terminal");break;
+        }
+        if(muzzle==6 && type==CE_SOUND) {
+            int j;
+            for(j=0;j<out->count;++j) {
+                const cePrimitive *v=out->prim+j;
+                if((v->type!=CE_PARTICLE && v->type!=CE_ORIENTED && v->type!=CE_LIGHT) ||
+                   (v->flags&~(CE_ALPHA|CE_SHADER_TIME)))break;
+            }
+            if((!j || j!=out->count) && !ceScriptModelBurst(out,out->count)) {
+                ceError(&p,"unsupported script Sound composition");break;
+            }
+        }
         if(out->count>=CEFX_PRIMS) { ceError(&p,"too many primitives");break; }
         ceDefaults(&out->prim[out->count],type);
         if(!ceNext(&p)||!ceParsePrimitive(&p,&out->prim[out->count])) break;
+        if(muzzle==6 && out->count &&
+           ((out->prim[0].flags^out->prim[out->count].flags)&CE_RELATIVE)) {
+            ceError(&p,"mixed relative and ordinary world primitives");break;
+        }
         ++out->count;
     }
 finish:

@@ -1,0 +1,175 @@
+{
+  "iteration": 146,
+  "experiment": "E0148",
+  "source_parent": "e7972b62d29a8f8c01f3a85c358336dbd1ab217d",
+  "active_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "production_changed": false,
+  "proposal_changed": false,
+  "retained_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
+  "contract": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0146\\native-alias-selection-contract.json",
+    "bytes": 4198,
+    "sha256": "bd04db4f517822315a58196416a9e4e219084ab58d86e6805910447c585518d0"
+  },
+  "oracle": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0146\\native_alias_selection_oracle.c",
+    "bytes": 5998,
+    "sha256": "e6634ab757b19422283413a2ed26635d683bf70075204699bf17323e9dff1eb6"
+  },
+  "runner": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0146\\run_native_alias_selection.py",
+    "bytes": 1576,
+    "sha256": "f08123af8cfcb74e203cf291a2e4cb85b5c571ab6431da372fff9e519adb945f"
+  },
+  "native_result": {
+    "status": "passed",
+    "oracle_sha256": "e6634ab757b19422283413a2ed26635d683bf70075204699bf17323e9dff1eb6",
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/W4",
+          "/O2",
+          "/Oy-",
+          "/MT",
+          "/std:c11",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0146\\native_alias_selection_oracle.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final\\test.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final\\",
+          "/link",
+          "/BASE:0x10000000",
+          "/DYNAMICBASE:NO",
+          "/FIXED"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.9874927999917418,
+        "user_cpu_seconds": 0.5625,
+        "kernel_cpu_seconds": 0.21875,
+        "cpu_seconds": 0.78125,
+        "peak_working_set_bytes": 27353088,
+        "peak_pagefile_bytes": 20201472,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final\\compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final\\compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final\\test.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.09137989999726415,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.0625,
+        "peak_working_set_bytes": 27123712,
+        "peak_pagefile_bytes": 22315008,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final\\run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final\\run.stderr.log"
+      }
+    ],
+    "result": "PASS 7200 original selector/reference comparisons; 12 CW; second-pass calls=1824; digest=14a6b277f63093b3\n"
+  },
+  "supervisor": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0146\\run_native_alias_selection.py",
+      "--repo-root",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime",
+      "--engine-image",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+      "--build-dir",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-final"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-supervisor-final",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 180,
+    "owned_child_reaped": true,
+    "wall_seconds": 1.5610666000284255,
+    "user_cpu_seconds": 0.171875,
+    "kernel_cpu_seconds": 0.296875,
+    "cpu_seconds": 0.46875,
+    "peak_working_set_bytes": 45264896,
+    "peak_pagefile_bytes": 35250176,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-supervisor-final\\selector.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0146\\selector-supervisor-final\\selector.stderr.log"
+  },
+  "unchanged_proposals": [
+    {
+      "iteration": "0124",
+      "manifest_sha256": "07c16f42a6b80f52c5414fe519ccfe1317b831cf977cb6b1d558c955af38822a",
+      "files": 33
+    },
+    {
+      "iteration": "0133",
+      "manifest_sha256": "966a9fe36bee17c28dbf434ac55af8da1e7b2930b28f14fb0b7fdb8c79e80933",
+      "files": 7
+    },
+    {
+      "iteration": "0134",
+      "manifest_sha256": "ca5fcc485e68af8b00d7965350545d31bdb4cca5b3214a1f0f1c9217d8c3fb84",
+      "files": 18
+    },
+    {
+      "iteration": "0137",
+      "manifest_sha256": "7c0223b66bad0b4ec5d7548021606046a3dc5bd8fe87d78443c9776cbd5c3cb8",
+      "files": 8
+    },
+    {
+      "iteration": "0139",
+      "manifest_sha256": "6fe257d77ed9f134aa9c54e064a49a0be3cb3a9ca921fb8628ba471abb94bf5b",
+      "files": 3
+    },
+    {
+      "iteration": "0140",
+      "manifest_sha256": "d8921bb771af6180d380fbc6e0cab67f1ec6930165f0611f95ddccfe973fc776",
+      "files": 3
+    },
+    {
+      "iteration": "0141",
+      "manifest_sha256": "64afb2ff3d55b1f0adb3789c4c20770b0c39ef48336c53b8cede160f61a21eda",
+      "files": 2
+    },
+    {
+      "iteration": "0142",
+      "manifest_sha256": "dae09f453ce031a1db639ac36692119efa9f1a83d03e85e119829fafb0a010d6",
+      "files": 9
+    },
+    {
+      "iteration": "0143",
+      "manifest_sha256": "f3a5cc64d15945c35657bc4445463f049a08f6228dc97b850386a65102d855c0",
+      "files": 6
+    },
+    {
+      "iteration": "0144",
+      "manifest_sha256": "94ccc91f37bdb29ec5c0a6a84f3a435cdec967bd1dbeb560d024b3c79fa29817",
+      "files": 9
+    },
+    {
+      "iteration": "0145",
+      "manifest_sha256": "0d14f67617e3b8ee8f6e49c54a930a3ff69567500692be83b02a5234165eda61",
+      "files": 13
+    }
+  ],
+  "user_archive": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\outputs\\CODPORT-SP-E0138-905ad91-GAME-update.zip",
+    "bytes": 1905678,
+    "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+  },
+  "production_build": "REUSED_UNCHANGED_E0138_ACTIVE_AND_E0147_PRIVATE",
+  "ASan": "Original machine code not ASan; no production edit",
+  "game_runs": 0,
+  "performance_claim": false,
+  "next": "Qualify only original registration order/sequence->row weight/history initialization, then implement current-bound real SNA alias selection consuming the proved RNG/history prefix before refresh/Fresh; preserve current GAME/CG/all-variant resource fences. Do not repeat selector/math/clock probes."
+}

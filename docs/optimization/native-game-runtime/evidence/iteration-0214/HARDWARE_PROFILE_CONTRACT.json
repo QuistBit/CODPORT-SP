@@ -1,0 +1,162 @@
+{
+  "status": "NATIVE_HARDWARE_POLICY_AND_PROFILE_CVAR_WRITES_BOUNDED_QUALIFIED",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "functions": [
+    {
+      "name": "cpu",
+      "address": "0x44f970",
+      "bytes": 208,
+      "source_sha256": "421f595b3b5d4ac1efef10e0101ca69c9730d768f3d08ac83607eda72e8e31b9"
+    },
+    {
+      "name": "memory",
+      "address": "0x44fa40",
+      "bytes": 530,
+      "source_sha256": "0f2316e653e22b96d289a674637f2c29fc7b78b16397ee3fd29788fe89939d49"
+    },
+    {
+      "name": "video",
+      "address": "0x4502e0",
+      "bytes": 147,
+      "source_sha256": "f1649633e58a8447dde7f71e9cb80998ee337d0fdf2159ca3f1f7aa2d8d8d7a0"
+    },
+    {
+      "name": "register",
+      "address": "0x451480",
+      "bytes": 70,
+      "source_sha256": "ebb779d7b26b3a22e35e036264a9ae269843db32e3e60252bee8bd7bd4da9908"
+    },
+    {
+      "name": "collect",
+      "address": "0x4514d0",
+      "bytes": 44,
+      "source_sha256": "e6f54ed4fe5608f053169a00a8f2aebf2efcf9cd8b47c64403326152b925c606"
+    },
+    {
+      "name": "prompt",
+      "address": "0x451500",
+      "bytes": 57,
+      "source_sha256": "4c6d402cad08b943f3b43bffc43c2bc42481e011304b781ab33b124a6ec37c25"
+    },
+    {
+      "name": "change",
+      "address": "0x451540",
+      "bytes": 244,
+      "source_sha256": "ee3ef4b1e23400917043c7e67a325b314221cf284f904e5dfebdf3f6d2bdbf63"
+    },
+    {
+      "name": "save",
+      "address": "0x451640",
+      "bytes": 208,
+      "source_sha256": "c64f4112a24f5408e527dfc447ff46a7ed3dd48fc8487b21d3eadb672694de07"
+    },
+    {
+      "name": "mul",
+      "address": "0x51fa00",
+      "bytes": 52,
+      "source_sha256": "3d0898d998acc8af3ea17032ff56fd1b963c685b072f669c52d4b8267f9d0a78"
+    },
+    {
+      "name": "primary",
+      "address": "0x44fc60",
+      "bytes": 114,
+      "source_sha256": "72ef02e13ab372d2b4c5b6e7ec6ebf2f6c56829555e8ae66bb05dbd3735a103b"
+    },
+    {
+      "name": "primary_enum",
+      "address": "0x44fce0",
+      "bytes": 45,
+      "source_sha256": "cc9a4ad3f197b48015e68ce125f2228f1de971ad243c6c4c061c23d80055113c"
+    },
+    {
+      "name": "secondary",
+      "address": "0x44fd10",
+      "bytes": 213,
+      "source_sha256": "a42d6fe147f0eefc0b15fc0104a70011f7283ddd31e1162c682b2125e8f84395"
+    },
+    {
+      "name": "secondary_enum",
+      "address": "0x44fdf0",
+      "bytes": 37,
+      "source_sha256": "33821b7a4f5ecbf3189d94407825b446fc7f895dfc710e2ecbb86059501f105c"
+    },
+    {
+      "name": "renderer",
+      "address": "0x44fe20",
+      "bytes": 857,
+      "source_sha256": "38101d46a4042091cbe4050b5caab6eac1f71915a7da8a28934dfee2211a4e10"
+    },
+    {
+      "name": "gl",
+      "address": "0x450180",
+      "bytes": 344,
+      "source_sha256": "1873e63ad9ce8d2d23ed05c0b184a2fc2d7d0eda078aecf16c866e85a14dbbda"
+    }
+  ],
+  "CPU": {
+    "address": "44f970",
+    "calls": "Sleep0, QueryPerformanceFrequency, QPC0, RDTSCstart, QPC1, Sleep250, RDTSCend, QPC2",
+    "formula": "signed64(low64(TSCdelta*frequency))*1e-6/signed64(QPC2-QPC1)",
+    "units": "MHz from TSC, not CPU quality boolean",
+    "failure": "native API BOOL results ignored; zero/failed timer and migration cases not executed",
+    "witness": "actual result bounded by callback RDTSC intervals around unchanged native RDTSC instructions"
+  },
+  "system": {
+    "address": "44fa40",
+    "preferred": "GetModuleHandle(kernel32.dll)/GetProcAddress(GlobalMemoryStatusEx); 64byte structure",
+    "fallback": "missing module or proc -> GlobalMemoryStatus 32byte structure",
+    "virtual_warning": "available virtual address space below128MiB prompts0x34; YES6 continues, other replies DeleteFileA(marker) then exit0",
+    "physical": "convert unsigned physical bytes to float MiB, native x87 add/fistp upward rounding under PC53/nearest; cap1024 or reject rounded byte capacity below actual to1024",
+    "status_failure": "resolved GlobalMemoryStatusEx BOOL return ignored; defined authored fields with FALSE tested",
+    "tested_totals": "0,1byte,1MiB,128MiB boundaries, fractional256MiB,1024/1025MiB,4GiB/16GiB and legacy32bit"
+  },
+  "video": {
+    "address": "4502e0",
+    "order": [
+      "DirectDraw7 default adapter",
+      "DirectDraw enumeration maximum, skipping nonNULL monitor in first callback",
+      "DirectDraw7 cooperative-level17 dummy-window default adapter",
+      "second enumeration maximum without first callback monitor filter",
+      "temporary WGL GL_RENDERER prefix table"
+    ],
+    "DDraw": "DirectDrawCreateEx IID_IDirectDraw7; GetAvailableVidMem DDSCAPS_VIDEOMEMORY0x4000; returns total bytes rather than free bytes; Release on successful creation including failed query",
+    "rounding": "ceil(bytes/MiB); next power of two, halved only when gap>32MiB; all zero returns0",
+    "renderer": "47entry original prefix table, native body/two private known names and unknown input executed; authored CRT case-insensitive ASCII comparator",
+    "GL_cleanup": "native DeleteDC(GetDC(window)) identity confirmed, not ReleaseDC; OS cleanup correctness unaccepted",
+    "failure": "recorded DD create/query/cooperative/window, DC/library/pixel/context failures and normal cleanup counters"
+  },
+  "profile": {
+    "Cvars": [
+      "sys_cpuMHz",
+      "sys_sysMB",
+      "sys_vidMB",
+      "sys_configSum"
+    ],
+    "registration": "first three default0 flags65; actual callers reuse pointers",
+    "CPU_tolerance_double_constants": [
+      0.8999999761581421,
+      1.100000023841858
+    ],
+    "CPU": "saved float32 .value within current double times lower/upper inclusive",
+    "system_MB_tolerance": 32,
+    "video_MB_tolerance": 16,
+    "unchanged": "return0 without writes or dialog",
+    "changed": "save current triple and checksum0 BEFORE prompt0x44; YES6returns1, NO7/other returns0 but new profile remains acknowledged",
+    "persistence_boundary": "forced Cvar_Set2 via EAX1; CPU%lg, ints%i, four ordered writes; native disk serialization not executed"
+  },
+  "limits": [
+    "OS memory/DDraw/WGL/window/dialog/file/Cvar operations are recording leaves; no actual graphics devices, marker deletion, window, dialog or disk profile persistence",
+    "Real QPC/frequency/Sleep250 and native RDTSC were used only for one bracketed producer witness per mode, not a MHz calibration or performance claim; original timer failure outputs have no proven safe policy",
+    "Collector SSE detection450380 remains an authored return1; no SSE detection acceptance",
+    "Original native renderer-table body runs for two known private strings and unknown ASCII input; CRT case-fold comparator is authored and locale behavior remains unqualified",
+    "Native instructions and stack frames are not ASan instrumented; authored observers are",
+    "No production candidate change/activation, full startup/profile/CFG/game or performance acceptance"
+  ],
+  "actual_producer_caller_static": {
+    "address": "452ddf..452e0b",
+    "bytes": 44,
+    "sha256": "206e08f553ac31275f6183518cfccb7bb77b829016805afad93877d560f011d3",
+    "caller": "WinMain inlines CPU44f970/system44fa40/video4502e0/features450380 after marker452da5/hPrev guard and before Com_Init452e8c",
+    "note": "4514d0 standalone body has no direct E8/E9 caller in captured image; use actual WinMain consumer, not an unused helper claim"
+  }
+}

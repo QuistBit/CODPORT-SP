@@ -1,0 +1,365 @@
+{
+  "iteration": 73,
+  "experiment": "E0075",
+  "source_parent": "f179b8ca032bcad18dc4768ca7815e34675d7a7f",
+  "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+  "production_changed": false,
+  "original_GAME": {
+    "file": "gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "dumpbin": {
+    "file": "dumpbin.exe",
+    "bytes": 23424,
+    "sha256": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+  },
+  "private_output_pins": [
+    {
+      "file": "crt-ftol-tail.txt",
+      "bytes": 650,
+      "sha256": "2defad8a174ccaf3454182dc72e17a2f4b3acc9a2e81b378fc4ec4301ca23838"
+    },
+    {
+      "file": "crt-ftol.txt",
+      "bytes": 1614,
+      "sha256": "743173bc659dffa901cdd3bd89338a0e98019bf1510727b32729d93f809f9c71"
+    },
+    {
+      "file": "queue-discard.txt",
+      "bytes": 2755,
+      "sha256": "3e1168c5c2f3ca3d3bc97f00bd62711718da1e48379494512592ec885c0908dc"
+    },
+    {
+      "file": "queue-drain.txt",
+      "bytes": 5015,
+      "sha256": "6d0f54aef1f52acd37219a6d09a13ab57162c76c18b657c48518829699b2901c"
+    },
+    {
+      "file": "queue-producer.txt",
+      "bytes": 2474,
+      "sha256": "51b0e4f86abdb4868c7effffa446cb7496a0ac024142021440790ba690de9e0e"
+    },
+    {
+      "file": "think-field-2001e8f0.txt",
+      "bytes": 1388,
+      "sha256": "83298aa179effb659ab6b97e94808a8edb68b8047fd69da73481bfde4f4a1939"
+    },
+    {
+      "file": "think-field-2001e902.txt",
+      "bytes": 1317,
+      "sha256": "4246df70e8571270159a208f5ec2616209325b9f5e94b05d389e526d632da694"
+    },
+    {
+      "file": "think-field-2001e923.txt",
+      "bytes": 1432,
+      "sha256": "17384140d4ac8c6f0aefaefab26da9dee2ff2d0f6df4ea67a0686785fb327463"
+    },
+    {
+      "file": "think-index-15.txt",
+      "bytes": 1155,
+      "sha256": "a97f990d5afbc22bbcf75733720c9bda97f5e82d0b0587b1fc31da3cccdefdcb"
+    },
+    {
+      "file": "think-index-25.txt",
+      "bytes": 1610,
+      "sha256": "8aaea6c98c6dbbeb07776577bd3d16765ac3187d4c3267d1efba9ab308960609"
+    },
+    {
+      "file": "think-index-9.txt",
+      "bytes": 1448,
+      "sha256": "4ac1d95b1a8103dc884bbf4dca523fc7f2d26f600e357531deeee4b41904dff2"
+    },
+    {
+      "file": "trigger-callback.txt",
+      "bytes": 5325,
+      "sha256": "f420efcf9e8456bc53c8d62552558f6220f68457bcecedc3d980355e23554875"
+    },
+    {
+      "file": "trigger-filter.txt",
+      "bytes": 3396,
+      "sha256": "44032f047d4a5b029c5c1164d9721c8e7cc0b072bd4f71acbe6bb8ae50d8c4f3"
+    },
+    {
+      "file": "trigger-spawn.txt",
+      "bytes": 3037,
+      "sha256": "d1793733f19a90bd4f4e80350d4146454e5f9c81debe21c18bbb776f855189da"
+    },
+    {
+      "file": "trigger-think-free-tail.txt",
+      "bytes": 4214,
+      "sha256": "fb578320a5a25dfa8c9ee75a9259942cd62889aa61aae430bdf8ff3f27993c10"
+    }
+  ],
+  "function_review": [
+    {
+      "role": "damage_filter",
+      "start": "0x20043dd0",
+      "end_exclusive": "0x20043e64",
+      "bytes": 148,
+      "sha256": "9612746fa55ab4efd7563f4a18edff5a8f4a18fd2b51faef298f7938200a16fa",
+      "decoded_instructions": 47,
+      "direct_branch_targets_verified": 17,
+      "terminal_ret": "0x20043e63"
+    },
+    {
+      "role": "trigger_producer",
+      "start": "0x20043810",
+      "end_exclusive": "0x2004388a",
+      "bytes": 122,
+      "sha256": "ae37d6b8dd4288a062f468131818eb568e08baf6e1b767ad851046f9307b3b0c",
+      "decoded_instructions": 35,
+      "direct_branch_targets_verified": 2,
+      "terminal_ret": "0x20043889"
+    },
+    {
+      "role": "run_think",
+      "start": "0x2001e8f0",
+      "end_exclusive": "0x2001e933",
+      "bytes": 67,
+      "sha256": "76fb1d82763a18b07842da3fa083406d2521cf416c4f32127d556cebbf689a6a",
+      "decoded_instructions": 17,
+      "direct_branch_targets_verified": 3,
+      "terminal_ret": "0x2001e932"
+    },
+    {
+      "role": "trigger_reset_think",
+      "start": "0x20043970",
+      "end_exclusive": "0x2004397f",
+      "bytes": 15,
+      "sha256": "ebbf19825a138a6f3ee1c60f7cafff532f2e12de369cf0c35da6c78a04062099",
+      "decoded_instructions": 3,
+      "direct_branch_targets_verified": 0,
+      "terminal_ret": "0x2004397e"
+    },
+    {
+      "role": "conversion_helper",
+      "start": "0x20084140",
+      "end_exclusive": "0x200841b5",
+      "bytes": 117,
+      "sha256": "5333b186c02836974c6f792303aeb2c00d856316b93ccbbe65f51def6ae661b4",
+      "decoded_instructions": 38,
+      "direct_branch_targets_verified": 5,
+      "terminal_ret": "0x200841b4"
+    },
+    {
+      "role": "trigger_damage_spawn",
+      "start": "0x20044050",
+      "end_exclusive": "0x20044168",
+      "bytes": 280,
+      "sha256": "cd083fa61e12f92fea195c56e5d3353ec4b71960263c301d795227f310e4135a",
+      "decoded_instructions": 69,
+      "direct_branch_targets_verified": 2,
+      "terminal_ret": "0x20044167"
+    }
+  ],
+  "switch_table_review": [
+    {
+      "lookup": {
+        "role": "lookup_data",
+        "start": "0x20043e6c",
+        "end_exclusive": "0x20043e7c",
+        "bytes": 16,
+        "sha256": "702129cfe0de055c8047460aaa019a62f012b40c3f7c190342128fb25c713fe6"
+      },
+      "targets": {
+        "role": "jump_targets",
+        "start": "0x20043e64",
+        "end_exclusive": "0x20043e6c",
+        "bytes": 8,
+        "sha256": "cb2484e5768746836c370748326628f0bbe9de4af12a0ebcdad5caeac5ee2b62"
+      },
+      "derived_rejected_mods": [
+        9,
+        10,
+        13,
+        14,
+        15,
+        24
+      ]
+    },
+    {
+      "lookup": {
+        "role": "lookup_data",
+        "start": "0x20043e84",
+        "end_exclusive": "0x20043e8f",
+        "bytes": 11,
+        "sha256": "56dc531d5dd90717f92046a94dd23fa322bedeb4a1d378d27701e9a67a69d145"
+      },
+      "targets": {
+        "role": "jump_targets",
+        "start": "0x20043e7c",
+        "end_exclusive": "0x20043e84",
+        "bytes": 8,
+        "sha256": "217ca25e0ca170cc9ccd5efc0bd7f6c43b0b3b2c8c9719a0fece1bfec5bd9e20"
+      },
+      "derived_rejected_mods": [
+        4,
+        6,
+        10,
+        14
+      ]
+    },
+    {
+      "lookup": {
+        "role": "lookup_data",
+        "start": "0x20043e98",
+        "end_exclusive": "0x20043eb0",
+        "bytes": 24,
+        "sha256": "4740c6651598e039ab977b1452882a0cec1274c8d2f36ea5cca6b0d64b401017"
+      },
+      "targets": {
+        "role": "jump_targets",
+        "start": "0x20043e90",
+        "end_exclusive": "0x20043e98",
+        "bytes": 8,
+        "sha256": "ab06a5dafb323a215f14e86856fd0988dc397ddb8ffec0a392c38dd65b2f4453"
+      },
+      "derived_rejected_mods": [
+        0,
+        11,
+        12,
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    }
+  ],
+  "new_constants": [
+    {
+      "VA": "0x2009a200",
+      "binary32_bits": "0xc47a0000",
+      "float": -1000.0
+    },
+    {
+      "VA": "0x2009a204",
+      "binary32_bits": "0x38000000",
+      "float": 3.0517578125e-05
+    }
+  ],
+  "think_dispatch_entries": [
+    {
+      "index": 9,
+      "entry_VA": "0x200a599c",
+      "target": "0x20046200",
+      "entry_sha256": "5bbd8f66b0e0ef0872f9e9bce66828a0b323515005b7abcf4f44502da44b0089"
+    },
+    {
+      "index": 15,
+      "entry_VA": "0x200a59b4",
+      "target": "0x20043970",
+      "entry_sha256": "4fd10ffee8957ec27e45202ffe643e74232c0191b678e6d896b4de581ae1eaee"
+    },
+    {
+      "index": 25,
+      "entry_VA": "0x200a59dc",
+      "target": "0x20045770",
+      "entry_sha256": "0030e0acc8b47c0b891786590e7e1b0e467d0d0fcb229741049fb81ae3009319"
+    }
+  ],
+  "reused_scheduler_evidence": "../../../ACTOR_ARCHITECTURE_AUDIT.md stages0-1 and6; existing original-tick-budget and frame-input findings are reused, not rerun",
+  "queue_record": {
+    "capacity": 256,
+    "record_bytes": 12,
+    "receiver_word_offset": 0,
+    "source_word_offset": 2,
+    "receiver_stamp_dword_offset": 4,
+    "source_stamp_dword_offset": 8,
+    "entity_stamp_field": "0x98",
+    "array_VA": "0x202dc1c8",
+    "count_VA": "0x202dcdc8",
+    "staging_call": "0x20043810",
+    "notify_handle_global": "0x202e0646",
+    "arguments": 1,
+    "gate_import": "0x200e99d4",
+    "overflow_policy": "At count==256 notify directly, rather than overwriting queued records",
+    "drain": "Existing stage1: validate both stamps, at most one receiver notification per byte-tag wave, swap-remove processed/stale records, run current VM, repeat retained receiver duplicates; partial budget may yield."
+  },
+  "queue_archive_slices": [
+    {
+      "role": "count_and_records_write_callsite",
+      "start": "0x2002cdbc",
+      "end_exclusive": "0x2002cde4",
+      "bytes": 40,
+      "sha256": "7aa6dedc01211976f122773e5d9ad55d13112d08101b386e173171c3c46957c7"
+    },
+    {
+      "role": "count_and_records_read_callsite",
+      "start": "0x2002e0d6",
+      "end_exclusive": "0x2002e123",
+      "bytes": 77,
+      "sha256": "c41a70e8a812a14f9777516a754851734084562882aa3c2c8780e08af8d76729"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "src/game/g_cod1_trigger_damage.inc",
+      "file": "g_cod1_trigger_damage.inc",
+      "bytes": 11357,
+      "sha256": "f4b6acc4a01077cb126978e3dbd9e19348173b66b9dc8d158543a6310e5edfc7"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "file": "g_cod1_gsc_test.c",
+      "bytes": 195120,
+      "sha256": "28c59557c87ca1bf43c6c6c807e59c5f608337514dcbe92b5f4afce403ec5bfa"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+      "file": "g_cod1_native_thread_frame.inc",
+      "bytes": 9368,
+      "sha256": "35629aa1935db39f4002ce3348e21221ab873048147838e6e1e9c8e0f1e3fbd4"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "file": "gsc_vm_event_payloads.inc",
+      "bytes": 11768,
+      "sha256": "0ecbe8861210a16aa09c86461db4761016af75b857b709f676581f17d59bb77a"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_shot_host.inc",
+      "file": "g_cod1_turret_shot_host.inc",
+      "bytes": 17673,
+      "sha256": "9b2df248552c8565f5ecf4eba60d3bd0799dae898059a3a1c34f020d03eaffd9"
+    },
+    {
+      "path": "src/game/g_cod1_rng_owner.inc",
+      "file": "g_cod1_rng_owner.inc",
+      "bytes": 5609,
+      "sha256": "cd652f826a740a4fb0468a0bd231cbe7b30616c2d0d0dfcd4b692391a158f4f4"
+    },
+    {
+      "path": "docs/optimization/ACTOR_ARCHITECTURE_AUDIT.md",
+      "file": "ACTOR_ARCHITECTURE_AUDIT.md",
+      "bytes": 105140,
+      "sha256": "e48f743eb6d7183a35efda42c45a4cc436f1d3e7131ff067f196d7bd853e2d30"
+    },
+    {
+      "path": "docs/research/gsc-vm-scheduling.md",
+      "file": "gsc-vm-scheduling.md",
+      "bytes": 26596,
+      "sha256": "b3629da53c8b2fe928ddb32eb536cdcfd3a15ba485e8bca6104b00a032fc823d"
+    }
+  ],
+  "checks": {
+    "hashes": true,
+    "decode_overlaps": true,
+    "closed_function_returns": true,
+    "direct_local_jumps": true,
+    "switch_targets_and_sets": true,
+    "timer_constants_and_think_entries": true,
+    "queue_record_layout_and_stamp_comparisons": true
+  },
+  "limits": [
+    "Static matched-code proof; no native execution or emulation",
+    "ENGINE gate/coercion and logical two-argument damage notify order unresolved",
+    "Timer helper full x87/exception/overflow domain not dynamically established",
+    "Queue archive callsites show retained fields; no save/load acceptance",
+    "World ScriptEntity authority and common bullet host still need implementation",
+    "No component/gameplay/performance claim"
+  ]
+}

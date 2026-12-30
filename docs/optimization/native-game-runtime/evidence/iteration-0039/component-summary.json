@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "classification": "BOUNDED_TYPED_FLOAT32_RUNTIME_SESSION_COMPONENT",
+  "reference_parent": "190feaacb6a189995d6807be0eeffc5e067adc91",
+  "control_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "candidate_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "builds": [
+    {
+      "candidate": false,
+      "asan": false,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-plain\\report.json",
+        "bytes": 300131,
+        "sha256": "77ddbd198bf58e6b0601f7a0d50599036075bf9945f5d5ad91577022ddf91571"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-plain\\gsc-float32-randomfloat-manifest.json",
+        "bytes": 263965,
+        "sha256": "213212ca62a6f899600fc649273d79a697997f19a9c4720235c60e26afe450f1"
+      },
+      "build_id": "e99df36607460535d4c40cf6698f544cdffc3b6a2a47cd0f9f4ea612efa043d2",
+      "compiled_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+      "compiler_TUs": 4,
+      "links": 1,
+      "main_cases": 16,
+      "MAX_exhaustion_rows": 2,
+      "domain_rows": 0,
+      "Program_contract_groups": 0,
+      "native_accounting": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-plain\\gsc-float32-randomfloat.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-plain",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.08868489996530116,
+        "user_cpu_seconds": 0.03125,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 6709248,
+        "peak_pagefile_bytes": 4947968,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-plain\\native.stderr.log",
+        "phase": "native"
+      }
+    },
+    {
+      "candidate": false,
+      "asan": true,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-asan\\report.json",
+        "bytes": 300594,
+        "sha256": "6914a3b81f3918e287cc5520b6d628afd40c50b173305050731852d253087cee"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-asan\\gsc-float32-randomfloat-manifest.json",
+        "bytes": 264307,
+        "sha256": "afe7c89cece7ab7594c680ccc3f5a3b7492c8712223593247d5939dbb0e4b5db"
+      },
+      "build_id": "b765a0d4c51b9f7bca6b284fc44562cf72a367fce72c42548bb61f08900be571",
+      "compiled_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+      "compiler_TUs": 4,
+      "links": 1,
+      "main_cases": 16,
+      "MAX_exhaustion_rows": 2,
+      "domain_rows": 0,
+      "Program_contract_groups": 0,
+      "native_accounting": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-asan\\gsc-float32-randomfloat.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-asan",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.14567060000263155,
+        "user_cpu_seconds": 0.046875,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.109375,
+        "peak_working_set_bytes": 36864000,
+        "peak_pagefile_bytes": 362582016,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\control-asan\\native.stderr.log",
+        "phase": "native"
+      }
+    },
+    {
+      "candidate": true,
+      "asan": false,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-plain\\report.json",
+        "bytes": 302177,
+        "sha256": "cff5a7c0cae9c72f4df40c55fbd4b416e9371334036e44caa145509f3238e7d7"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-plain\\gsc-float32-randomfloat-manifest.json",
+        "bytes": 222895,
+        "sha256": "ceda4a2b45c3087c5b90227eb951fa2fde1813b158890fa32c1123a9733bbd01"
+      },
+      "build_id": "538c1b0d828050c04ce443cde6f74e835c296bac8cf9809bbfe2f5a5e4415b21",
+      "compiled_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+      "compiler_TUs": 4,
+      "links": 1,
+      "main_cases": 88,
+      "MAX_exhaustion_rows": 4,
+      "domain_rows": 12,
+      "Program_contract_groups": 11,
+      "native_accounting": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-plain\\gsc-float32-randomfloat.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-plain",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.12501680001150817,
+        "user_cpu_seconds": 0.046875,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.09375,
+        "peak_working_set_bytes": 6918144,
+        "peak_pagefile_bytes": 4943872,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-plain\\native.stderr.log",
+        "phase": "native"
+      }
+    },
+    {
+      "candidate": true,
+      "asan": true,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-asan\\report.json",
+        "bytes": 302634,
+        "sha256": "dcfefe23249dbef31e7cf0e4ec1f74b2a2984eb6026665ebce0653b7f6fc8e3e"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-asan\\gsc-float32-randomfloat-manifest.json",
+        "bytes": 223238,
+        "sha256": "2249c53611c60bc659769e161e757359627c1507d27e8384cc6157b657b9b6a6"
+      },
+      "build_id": "688212810cb0fa5e79105e1b4a40bc4778efcb038d4c161a15996a1d219a1387",
+      "compiled_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+      "compiler_TUs": 4,
+      "links": 1,
+      "main_cases": 88,
+      "MAX_exhaustion_rows": 4,
+      "domain_rows": 12,
+      "Program_contract_groups": 11,
+      "native_accounting": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-asan\\gsc-float32-randomfloat.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-asan",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.2723246000241488,
+        "user_cpu_seconds": 0.140625,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.203125,
+        "peak_working_set_bytes": 78684160,
+        "peak_pagefile_bytes": 566874112,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0039\\candidate-asan\\native.stderr.log",
+        "phase": "native"
+      }
+    }
+  ],
+  "counts": {
+    "builds": 4,
+    "compiler_TUs": 16,
+    "links": 4,
+    "functional_children": 4,
+    "main_case_executions": 208,
+    "MAX_exhaustion_rows": 12,
+    "domain_rows": 24,
+    "Program_contract_groups": 22,
+    "default_comparisons": 32,
+    "diagnostic_commits": 160
+  },
+  "cross_configuration_equal": true,
+  "cross_configuration_excluded_record": [
+    "source"
+  ],
+  "cross_source_default_comparisons": [
+    {
+      "asan": false,
+      "backend": "legacy",
+      "name": "default_exact",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "legacy",
+      "name": "default_decimal_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "legacy",
+      "name": "default_integer511",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "legacy",
+      "name": "default_integer513_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "legacy",
+      "name": "default_missing",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "legacy",
+      "name": "default_string_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "legacy",
+      "name": "default_host_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "legacy",
+      "name": "default_reply_changed",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "stack",
+      "name": "default_exact",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "stack",
+      "name": "default_decimal_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "stack",
+      "name": "default_integer511",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "stack",
+      "name": "default_integer513_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "stack",
+      "name": "default_missing",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "stack",
+      "name": "default_string_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "stack",
+      "name": "default_host_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": false,
+      "backend": "stack",
+      "name": "default_reply_changed",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "legacy",
+      "name": "default_exact",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "legacy",
+      "name": "default_decimal_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "legacy",
+      "name": "default_integer511",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "legacy",
+      "name": "default_integer513_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "legacy",
+      "name": "default_missing",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "legacy",
+      "name": "default_string_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "legacy",
+      "name": "default_host_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "legacy",
+      "name": "default_reply_changed",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "stack",
+      "name": "default_exact",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "stack",
+      "name": "default_decimal_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "stack",
+      "name": "default_integer511",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "stack",
+      "name": "default_integer513_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "stack",
+      "name": "default_missing",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "stack",
+      "name": "default_string_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "stack",
+      "name": "default_host_refused",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    },
+    {
+      "asan": true,
+      "backend": "stack",
+      "name": "default_reply_changed",
+      "equal": true,
+      "excluded_fields": [
+        "case"
+      ]
+    }
+  ],
+  "cross_source_default_MAX_equal": true,
+  "Program_Runtime_profile_input_copy_exercised": true,
+  "Session_profile_copy_and_public_reset_exercised": true,
+  "real_GAME_RNG_owner_executed": false,
+  "live_GscTestRandomFloatSame_executed": false,
+  "original_DLL_calls": 0,
+  "stock_GSC_execution": false,
+  "full_ENGINE_startup_accepted": false,
+  "full_GAME_tick_acceptance": false,
+  "production_speed_claim": false,
+  "scope": "Whole production VM/Session/imports; diagnostic typed entity/query/draw services. MAX uses a declared test-only quiescent owned Runtime counter setter appended after exact whole TU include. DOMAIN first three refuse in upstream finite query, remaining three at native bound. Reverse Session resource conflicts are source-only. CPU/wall/memory are functional bookkeeping."
+}

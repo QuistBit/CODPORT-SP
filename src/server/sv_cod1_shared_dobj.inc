@@ -93,7 +93,7 @@ static int SP_Composition(const cod1DObjInstance_t *m, const entityState_t *s) {
     cod1TurretActorResourceState_t parsed;
     const char *text;
     unsigned i;
-    if (s->cod1TurretActorConfig < CS_COD1_TURRET_ACTORS || s->cod1TurretActorConfig > CS_COD1_JUMPER)
+    if (!C1TAW_ConfigValid(s->cod1TurretActorConfig) && s->cod1TurretActorConfig != CS_COD1_JUMPER)
         return 0;
     text = sv.configstrings[s->cod1TurretActorConfig];
     if (!text) return 0;

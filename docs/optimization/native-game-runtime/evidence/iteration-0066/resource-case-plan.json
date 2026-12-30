@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "experiment": "E0068",
+  "iteration": "0066",
+  "status": "BOUNDED_RESOURCE_COMPONENT_PLAN",
+  "source_parent": "af7ab6ed93c556b453069de592baf6191fa05d18",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "leaves": [
+    "stand_shoot_jump_left",
+    "stand_shoot_jump_right",
+    "stand_shoot_walk_left",
+    "stand_shoot_walk_right",
+    "stand_shoot_run_left",
+    "stand_shoot_run_right"
+  ],
+  "groups": [
+    "catalog_unique_leaf",
+    "owned_double_decode",
+    "argc1_defaults",
+    "argc1_ignored_nonfinite",
+    "argc2_defaults",
+    "argc2_ignored_end",
+    "equal_phase_zero",
+    "forward_finite_repeat",
+    "reverse_finite_repeat",
+    "invalid_consumed_phase_atomic",
+    "invalid_call_atomic",
+    "decoder_exact_end"
+  ],
+  "groups_per_leaf": 12,
+  "groups_per_configuration": 72,
+  "configurations": [
+    "plain",
+    "asan"
+  ],
+  "total_groups": 144,
+  "per_configuration": {
+    "catalog_parser_calls": 1,
+    "owned_root_decodes": 12,
+    "decoder_refusals": 12,
+    "DATA_accepted": 96,
+    "DATA_refused": 90
+  },
+  "two_configuration_totals": {
+    "catalog_parser_calls": 2,
+    "owned_root_decodes": 24,
+    "decoder_refusals": 24,
+    "DATA_accepted": 192,
+    "DATA_refused": 180
+  },
+  "actual_site": {
+    "module": "animscripts/exposedcombat.gsc",
+    "line": 193,
+    "lexical_owner": "trySideStep",
+    "argc": 3,
+    "phase_start_class": "literal_zero",
+    "phase_end_class": "literal_one",
+    "finite_domain_scope": "Six saved defined leaves; E0067 initialized cache[0,6]/loop[0,5] conditional source proof only. Native init dominance, global writes and VM/runtime coercion remain unproved."
+  },
+  "finite_leaf_evidence": "Reuse iteration-0048/next-site-summary.json and iteration-0065/conditional-source-check.json. Existing provider21 seals declarations/resources only; it does not invent the dynamic domain or close UNKNOWN/undefined/error.",
+  "implementation": "Existing DR_LEAF_COUNT-generic authored main includes unchanged production move-delta-data.h/root decoder headers and links whole actual gsc_fixture.c, gsc_session.c, gsc_native_imports.c without source overlays or counter seams. Only public production catalog parser/decoder/DATA executes; VM and Session do not execute.",
+  "metadata_oracle": "Exact saved E0042 census ordinal/parent/flags for these six names, expected to be confirmed by current public production parser. Fresh independently pinned winning identities/header metadata are separate evidence.",
+  "DATA_checks": {
+    "argc1": "Overrides both supplied phases, including ignored NaN/Inf, and is bit-equal to argc3(0,1).",
+    "argc2": "Overrides supplied end, including ignored NaN/Inf, and is bit-equal to argc3(start,1).",
+    "equal": "At phases0,0.5,1 each translation component has zero magnitude; signed zero is permitted.",
+    "finite_intervals": "Forward0.25->0.75 and reverse0.75->0.25 accept, remain finite and repeat bit-exactly. No reverse negation, direct track subtraction or independent original numeric oracle is asserted.",
+    "consumed_invalids": "For each start/end position consume -0.25,1.25,NaN,+Inf,-Inf; ten refusals per leaf preserve sentinel output and neighboring canaries.",
+    "call_invalids": "argc0,argc4,null root,root/output overlap,null output refuse. Root alias probe preserves complete owned root bytes.",
+    "ownership": "Two independently decoded owned records agree. Source byte buffers are released before DATA sampling. Both records remain byte-identical after all probes.",
+    "decoder": "Two exact real v14 decodes plus truncated-one-byte and appended-one-zero-byte refusal per leaf. Original private files never mutate; invalid probes use the allocated read buffer."
+  },
+  "resources": {
+    "selection": "Reuse accepted all16PK3 hashes and original VFS precedence; read only exact generic_human ATR plus six saved winning XAnim keys. No original GSC is opened, read, copied or modified by this harness.",
+    "private_directory": "Each build/private-originals, readonly, exact seven files, retained through strict final readback and packing; all commercial bytes classified opaque/hash-only and never bundled or published.",
+    "original_integrity": "Hash all16PK3 before intake, after intake and after actual native component; verify retained private pins/read-only state before and after native."
+  },
+  "compiler_proof": "Exact four Source/Include readsets, commands/toolchain/config/binary/object pins, generated metadata header, current parent Git-blob equality for all actual repo-src compiler inputs. ASan instruments fresh main and all three whole GSC TUs.",
+  "native_protocol": "DR_SOURCE, exactly72 strict typed DR_CASE rows in six-leaf/group order, DR_RESULT; duplicate keys/nonfinite JSON/extra lines refuse. Plain/ASan comparison removes only source build_id/configuration.",
+  "limits": [
+    "DATA acceptance is not successful GAME provider query",
+    "No fake GAME ready/epoch/Actor/root-map authority",
+    "No live native buffer/catalog/clock fence acceptance",
+    "No fresh typed VM argument transport; accepted E0044 proof is reference-only",
+    "No full campaign dynamic closure, Actor lifecycle, full tick or performance claim",
+    "No client, renderer, Pathfinder, original GSC or production source changes",
+    "Resource presence/header admission is not full root-track decode acceptance",
+    "No new global/cache/init/VM or remaining dynamic-site closure",
+    "Header root flags include non-loop jump(2) and loop walk/run(3); preserve serializedFrames=frames+(flags&1)"
+  ],
+  "profile": "exposedcombat",
+  "resource_identities": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0066\\exposedcombat-resource-identities.json",
+    "bytes": 14711,
+    "sha256": "b44f2ac753c8b5f48bb0beaddeaa74189670d073e4ae14965f0f3d9c454f475d"
+  },
+  "profile_binding": "Runner manifest, generated header/identity, leaf order, case plan and resource receipt must bind exposedcombat; refuse Corner/profile cross-reuse."
+}

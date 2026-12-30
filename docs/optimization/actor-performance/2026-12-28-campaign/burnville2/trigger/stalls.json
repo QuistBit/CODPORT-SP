@@ -1,0 +1,1105 @@
+{
+  "schema": "actor-stalls-v1",
+  "simulation_window": [
+    21000,
+    46000
+  ],
+  "frames": 263,
+  "completed_ticks": 500,
+  "slices_with_uncommitted_target": 0,
+  "by_completed_ticks": {
+    "1": {
+      "wall_ms": {
+        "n": 45,
+        "mean": 86.86055111111112,
+        "max": 139.9075,
+        "sum": 3908.7248000000004,
+        "p50": 83.5322,
+        "p95": 110.3549,
+        "p99": 139.9075,
+        "p999": 139.9075
+      },
+      "charged_server_ms": {
+        "n": 45,
+        "mean": 4.0305977777777775,
+        "max": 11.7117,
+        "sum": 181.3769,
+        "p50": 3.5282,
+        "p95": 4.8044,
+        "p99": 11.7117,
+        "p999": 11.7117
+      },
+      "outside_slices_ms": {
+        "n": 45,
+        "mean": 82.82995333333334,
+        "max": 136.3886,
+        "sum": 3727.3479,
+        "p50": 79.3977,
+        "p95": 106.0899,
+        "p99": 136.3886,
+        "p999": 136.3886
+      }
+    },
+    "2": {
+      "wall_ms": {
+        "n": 201,
+        "mean": 95.22183582089552,
+        "max": 185.5235,
+        "sum": 19139.589,
+        "p50": 91.9758,
+        "p95": 125.29270000000001,
+        "p99": 154.6473,
+        "p999": 185.5235
+      },
+      "charged_server_ms": {
+        "n": 201,
+        "mean": 7.163226865671642,
+        "max": 22.591900000000003,
+        "sum": 1439.8086,
+        "p50": 6.6366000000000005,
+        "p95": 9.7156,
+        "p99": 16.0199,
+        "p999": 22.591900000000003
+      },
+      "outside_slices_ms": {
+        "n": 201,
+        "mean": 88.05860895522387,
+        "max": 179.05530000000002,
+        "sum": 17699.7804,
+        "p50": 84.8101,
+        "p95": 113.97420000000001,
+        "p99": 146.3595,
+        "p999": 179.05530000000002
+      }
+    },
+    "3": {
+      "wall_ms": {
+        "n": 16,
+        "mean": 104.541475,
+        "max": 130.7646,
+        "sum": 1672.6636,
+        "p50": 100.5747,
+        "p95": 130.7646,
+        "p99": 130.7646,
+        "p999": 130.7646
+      },
+      "charged_server_ms": {
+        "n": 16,
+        "mean": 11.51091875,
+        "max": 25.0423,
+        "sum": 184.1747,
+        "p50": 9.1821,
+        "p95": 25.0423,
+        "p99": 25.0423,
+        "p999": 25.0423
+      },
+      "outside_slices_ms": {
+        "n": 16,
+        "mean": 93.03055625,
+        "max": 121.367,
+        "sum": 1488.4889,
+        "p50": 88.0733,
+        "p95": 121.367,
+        "p99": 121.367,
+        "p999": 121.367
+      }
+    },
+    "4": {
+      "wall_ms": {
+        "n": 1,
+        "mean": 157.8038,
+        "max": 157.8038,
+        "sum": 157.8038,
+        "p50": 157.8038,
+        "p95": 157.8038,
+        "p99": 157.8038,
+        "p999": 157.8038
+      },
+      "charged_server_ms": {
+        "n": 1,
+        "mean": 28.9358,
+        "max": 28.9358,
+        "sum": 28.9358,
+        "p50": 28.9358,
+        "p95": 28.9358,
+        "p99": 28.9358,
+        "p999": 28.9358
+      },
+      "outside_slices_ms": {
+        "n": 1,
+        "mean": 128.868,
+        "max": 128.868,
+        "sum": 128.868,
+        "p50": 128.868,
+        "p95": 128.868,
+        "p99": 128.868,
+        "p999": 128.868
+      }
+    }
+  },
+  "longest_over_budget": {
+    "90": {
+      "n": 263,
+      "wall_ms": 24878.7812,
+      "first_frame": 444,
+      "last_frame": 706
+    },
+    "60": {
+      "n": 263,
+      "wall_ms": 24878.7812,
+      "first_frame": 444,
+      "last_frame": 706
+    },
+    "20": {
+      "n": 263,
+      "wall_ms": 24878.7812,
+      "first_frame": 444,
+      "last_frame": 706
+    },
+    "10": {
+      "n": 5,
+      "wall_ms": 596.2511,
+      "first_frame": 547,
+      "last_frame": 551
+    }
+  },
+  "worst_frames": [
+    {
+      "frame": 641,
+      "simulation_ms": 39550,
+      "wall_ms": 185.5235,
+      "cpu_ms": 93.75,
+      "groups_ms": {
+        "Renderer": 124.5715,
+        "Wait": 48.3096,
+        "Actor": 2.4774000000000003,
+        "Collision": 1.9237000000000002,
+        "CGAME": 1.7281000000000002,
+        "ENGINE": 1.6452,
+        "VM": 1.6325,
+        "GAME": 1.1009,
+        "SERVER": 0.6429,
+        "Snapshots": 0.6146,
+        "DObj": 0.5956,
+        "XAnim": 0.2781,
+        "Unscoped": 0.0021000000000000003,
+        "Sound": 0.0013000000000000002
+      },
+      "functions": [
+        {
+          "name": "RB_RenderDrawSurfList",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 117.5505
+        },
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 48.2995
+        },
+        {
+          "name": "RB_BeginDrawingView",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 4.7697
+        },
+        {
+          "name": "C1J_ParallelFor",
+          "group": "ENGINE",
+          "calls": 21,
+          "self_ms": 1.2801
+        },
+        {
+          "name": "R_AddWorldSurfaces",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 1.2025000000000001
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 2,
+          "self_ms": 1.1009
+        },
+        {
+          "name": "CM_TraceV59Internal",
+          "group": "Collision",
+          "calls": 949,
+          "self_ms": 1.0182
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 22,
+          "self_ms": 0.8541000000000001
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 44,
+          "self_ms": 0.8492000000000001
+        },
+        {
+          "name": "GscVehicleSessionAdvance",
+          "group": "VM",
+          "calls": 2,
+          "self_ms": 0.6894
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 639,
+          "calls": 110,
+          "self_ms": 0.8475
+        },
+        {
+          "slot": 0,
+          "calls": 22,
+          "self_ms": 0.5471
+        },
+        {
+          "slot": 634,
+          "calls": 65,
+          "self_ms": 0.3808
+        },
+        {
+          "slot": 630,
+          "calls": 28,
+          "self_ms": 0.3614
+        },
+        {
+          "slot": 636,
+          "calls": 67,
+          "self_ms": 0.3502
+        }
+      ],
+      "charged_server_ms": 6.4682,
+      "outside_slices_ms": 179.05530000000002,
+      "slices": [
+        {
+          "target_ms": 39500,
+          "completed": true,
+          "wall_ms": 3.4305000000000003
+        },
+        {
+          "target_ms": 39550,
+          "completed": true,
+          "wall_ms": 3.0377
+        }
+      ]
+    },
+    {
+      "frame": 642,
+      "simulation_ms": 39750,
+      "wall_ms": 157.8038,
+      "cpu_ms": 93.75,
+      "groups_ms": {
+        "Renderer": 100.3931,
+        "Wait": 22.4553,
+        "Actor": 21.1233,
+        "VM": 2.7231,
+        "Collision": 2.4528000000000003,
+        "GAME": 2.3546,
+        "CGAME": 1.7754,
+        "DObj": 1.3125,
+        "ENGINE": 1.2112,
+        "SERVER": 0.9438000000000001,
+        "XAnim": 0.5776,
+        "Snapshots": 0.47750000000000004,
+        "Unscoped": 0.0023,
+        "Sound": 0.0013000000000000002
+      },
+      "functions": [
+        {
+          "name": "RB_RenderDrawSurfList",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 89.74390000000001
+        },
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 22.195500000000003
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 44,
+          "self_ms": 17.085900000000002
+        },
+        {
+          "name": "RB_BeginDrawingView",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 8.4352
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 88,
+          "self_ms": 2.4995000000000003
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 4,
+          "self_ms": 2.3546
+        },
+        {
+          "name": "GscVehicleSessionAdvance",
+          "group": "VM",
+          "calls": 4,
+          "self_ms": 1.3523
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 44,
+          "self_ms": 1.2561
+        },
+        {
+          "name": "R_AddWorldSurfaces",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 1.2539
+        },
+        {
+          "name": "CM_TraceV59Internal",
+          "group": "Collision",
+          "calls": 957,
+          "self_ms": 1.1311
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 630,
+          "calls": 56,
+          "self_ms": 16.4859
+        },
+        {
+          "slot": 639,
+          "calls": 220,
+          "self_ms": 1.8586
+        },
+        {
+          "slot": 0,
+          "calls": 22,
+          "self_ms": 0.6323000000000001
+        },
+        {
+          "slot": 638,
+          "calls": 97,
+          "self_ms": 0.6053000000000001
+        },
+        {
+          "slot": 631,
+          "calls": 56,
+          "self_ms": 0.5976
+        }
+      ],
+      "charged_server_ms": 28.9358,
+      "outside_slices_ms": 128.868,
+      "slices": [
+        {
+          "target_ms": 39600,
+          "completed": true,
+          "wall_ms": 19.1784
+        },
+        {
+          "target_ms": 39650,
+          "completed": true,
+          "wall_ms": 2.9941
+        },
+        {
+          "target_ms": 39700,
+          "completed": true,
+          "wall_ms": 3.1385
+        },
+        {
+          "target_ms": 39750,
+          "completed": true,
+          "wall_ms": 3.6248
+        }
+      ]
+    },
+    {
+      "frame": 585,
+      "simulation_ms": 34200,
+      "wall_ms": 155.1625,
+      "cpu_ms": 62.5,
+      "groups_ms": {
+        "Renderer": 96.56280000000001,
+        "CGAME": 21.1687,
+        "Wait": 19.1701,
+        "Collision": 7.987500000000001,
+        "Actor": 2.8841,
+        "Snapshots": 1.5897000000000001,
+        "VM": 1.5021,
+        "GAME": 1.4147,
+        "ENGINE": 1.3463,
+        "DObj": 0.604,
+        "SERVER": 0.5882000000000001,
+        "XAnim": 0.3383,
+        "Unscoped": 0.0047,
+        "Sound": 0.0013000000000000002
+      },
+      "functions": [
+        {
+          "name": "RB_RenderDrawSurfList",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 87.63390000000001
+        },
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 18.724500000000003
+        },
+        {
+          "name": "CG_DrawActiveFrame",
+          "group": "CGAME",
+          "calls": 1,
+          "self_ms": 10.982000000000001
+        },
+        {
+          "name": "CG_PredictPlayerState",
+          "group": "CGAME",
+          "calls": 1,
+          "self_ms": 9.0656
+        },
+        {
+          "name": "CM_TraceV59Internal",
+          "group": "Collision",
+          "calls": 947,
+          "self_ms": 5.4665
+        },
+        {
+          "name": "RB_BeginDrawingView",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 4.8798
+        },
+        {
+          "name": "R_AddWorldSurfaces",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 2.9413
+        },
+        {
+          "name": "CM_TraceInternal",
+          "group": "Collision",
+          "calls": 945,
+          "self_ms": 2.1585
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 2,
+          "self_ms": 1.4147
+        },
+        {
+          "name": "C1J_ParallelFor",
+          "group": "ENGINE",
+          "calls": 21,
+          "self_ms": 1.2174
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 639,
+          "calls": 110,
+          "self_ms": 1.0029000000000001
+        },
+        {
+          "slot": 630,
+          "calls": 28,
+          "self_ms": 0.4698
+        },
+        {
+          "slot": 0,
+          "calls": 18,
+          "self_ms": 0.36000000000000004
+        },
+        {
+          "slot": 638,
+          "calls": 30,
+          "self_ms": 0.30720000000000003
+        },
+        {
+          "slot": 633,
+          "calls": 28,
+          "self_ms": 0.2808
+        }
+      ],
+      "charged_server_ms": 7.2776000000000005,
+      "outside_slices_ms": 147.88490000000002,
+      "slices": [
+        {
+          "target_ms": 34150,
+          "completed": true,
+          "wall_ms": 4.2835
+        },
+        {
+          "target_ms": 34200,
+          "completed": true,
+          "wall_ms": 2.9941
+        }
+      ]
+    },
+    {
+      "frame": 486,
+      "simulation_ms": 24600,
+      "wall_ms": 154.6473,
+      "cpu_ms": 62.5,
+      "groups_ms": {
+        "Renderer": 93.4792,
+        "Wait": 38.9167,
+        "CGAME": 5.6212,
+        "ENGINE": 3.2635,
+        "Actor": 3.1395,
+        "Collision": 2.4712,
+        "Snapshots": 2.2782,
+        "VM": 2.1098,
+        "GAME": 1.5852000000000002,
+        "SERVER": 0.8399000000000001,
+        "DObj": 0.5630000000000001,
+        "XAnim": 0.3765,
+        "Unscoped": 0.0024000000000000002,
+        "Sound": 0.001
+      },
+      "functions": [
+        {
+          "name": "RB_RenderDrawSurfList",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 83.71480000000001
+        },
+        {
+          "name": "wgl_swap",
+          "group": "Wait",
+          "calls": 1,
+          "self_ms": 38.9054
+        },
+        {
+          "name": "RB_BeginDrawingView",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 3.5546
+        },
+        {
+          "name": "RB_ExecuteRenderCommands",
+          "group": "Renderer",
+          "calls": 1,
+          "self_ms": 3.4002000000000003
+        },
+        {
+          "name": "CG_Cod1EfxAdd",
+          "group": "CGAME",
+          "calls": 1,
+          "self_ms": 3.0582000000000003
+        },
+        {
+          "name": "C1J_ParallelFor",
+          "group": "ENGINE",
+          "calls": 21,
+          "self_ms": 2.8874
+        },
+        {
+          "name": "R_AddWorldSurfaces",
+          "group": "Renderer",
+          "calls": 4,
+          "self_ms": 1.6872
+        },
+        {
+          "name": "SV_WriteSnapshotToClient",
+          "group": "Snapshots",
+          "calls": 1,
+          "self_ms": 1.6535
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 2,
+          "self_ms": 1.5852000000000002
+        },
+        {
+          "name": "CM_TraceV59Internal",
+          "group": "Collision",
+          "calls": 949,
+          "self_ms": 1.3862
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 639,
+          "calls": 110,
+          "self_ms": 1.0104
+        },
+        {
+          "slot": 0,
+          "calls": 22,
+          "self_ms": 0.6311
+        },
+        {
+          "slot": 634,
+          "calls": 65,
+          "self_ms": 0.6128
+        },
+        {
+          "slot": 633,
+          "calls": 28,
+          "self_ms": 0.4052
+        },
+        {
+          "slot": 630,
+          "calls": 28,
+          "self_ms": 0.34640000000000004
+        }
+      ],
+      "charged_server_ms": 8.2878,
+      "outside_slices_ms": 146.3595,
+      "slices": [
+        {
+          "target_ms": 24550,
+          "completed": true,
+          "wall_ms": 4.175800000000001
+        },
+        {
+          "target_ms": 24600,
+          "completed": true,
+          "wall_ms": 4.112
+        }
+      ]
+    }
+  ],
+  "worst_ticks": [
+    {
+      "frame": 642,
+      "simulation_ms": 39600,
+      "wall_ms": 19.1784,
+      "cpu_ms": 15.625,
+      "groups_ms": {
+        "Actor": 17.1322,
+        "VM": 0.7171000000000001,
+        "GAME": 0.5475,
+        "DObj": 0.3516,
+        "XAnim": 0.197,
+        "Collision": 0.1831,
+        "Unscoped": 0.041,
+        "SERVER": 0.0089
+      },
+      "functions": [
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 11,
+          "self_ms": 15.6669
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 22,
+          "self_ms": 1.1117000000000001
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 1,
+          "self_ms": 0.5475
+        },
+        {
+          "name": "GscVehicleSessionAdvance",
+          "group": "VM",
+          "calls": 1,
+          "self_ms": 0.3522
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 11,
+          "self_ms": 0.2777
+        },
+        {
+          "name": "G_Cod1GameScriptSlice",
+          "group": "VM",
+          "calls": 1,
+          "self_ms": 0.2701
+        },
+        {
+          "name": "ActorFaceTagCurrent",
+          "group": "DObj",
+          "calls": 12,
+          "self_ms": 0.12660000000000002
+        },
+        {
+          "name": "CS_QueryTrace",
+          "group": "Collision",
+          "calls": 1,
+          "self_ms": 0.1178
+        },
+        {
+          "name": "ActorFaceTagAcquire",
+          "group": "DObj",
+          "calls": 1,
+          "self_ms": 0.0745
+        },
+        {
+          "name": "ActorMapClockPrepare",
+          "group": "XAnim",
+          "calls": 12,
+          "self_ms": 0.0712
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 630,
+          "calls": 14,
+          "self_ms": 15.969800000000001
+        },
+        {
+          "slot": 639,
+          "calls": 55,
+          "self_ms": 0.4696
+        },
+        {
+          "slot": 633,
+          "calls": 14,
+          "self_ms": 0.2174
+        },
+        {
+          "slot": 631,
+          "calls": 14,
+          "self_ms": 0.1688
+        },
+        {
+          "slot": 638,
+          "calls": 15,
+          "self_ms": 0.1323
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 687,
+      "simulation_ms": 44000,
+      "wall_ms": 19.060100000000002,
+      "cpu_ms": 0.0,
+      "groups_ms": {
+        "XAnim": 14.718300000000001,
+        "Actor": 2.0288,
+        "VM": 0.9183,
+        "GAME": 0.776,
+        "Collision": 0.30970000000000003,
+        "DObj": 0.2999,
+        "SERVER": 0.006500000000000001,
+        "Unscoped": 0.0026000000000000003
+      },
+      "functions": [
+        {
+          "name": "ActorMapClockPrepare",
+          "group": "XAnim",
+          "calls": 12,
+          "self_ms": 14.609
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 11,
+          "self_ms": 0.9854
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 1,
+          "self_ms": 0.776
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 22,
+          "self_ms": 0.5803
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 11,
+          "self_ms": 0.3395
+        },
+        {
+          "name": "GscVehicleSessionAdvance",
+          "group": "VM",
+          "calls": 1,
+          "self_ms": 0.29300000000000004
+        },
+        {
+          "name": "G_Cod1GameScriptSlice",
+          "group": "VM",
+          "calls": 1,
+          "self_ms": 0.2711
+        },
+        {
+          "name": "CS_QueryTrace",
+          "group": "Collision",
+          "calls": 1,
+          "self_ms": 0.2429
+        },
+        {
+          "name": "ActorFaceTagCurrent",
+          "group": "DObj",
+          "calls": 12,
+          "self_ms": 0.1268
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 18,
+          "self_ms": 0.0912
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 639,
+          "calls": 55,
+          "self_ms": 0.5827
+        },
+        {
+          "slot": 636,
+          "calls": 52,
+          "self_ms": 0.38380000000000003
+        },
+        {
+          "slot": 632,
+          "calls": 52,
+          "self_ms": 0.3347
+        },
+        {
+          "slot": 635,
+          "calls": 14,
+          "self_ms": 0.2197
+        },
+        {
+          "slot": 633,
+          "calls": 14,
+          "self_ms": 0.1947
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 643,
+      "simulation_ms": 39900,
+      "wall_ms": 14.3545,
+      "cpu_ms": 0.0,
+      "groups_ms": {
+        "VM": 12.1358,
+        "Actor": 1.0685,
+        "GAME": 0.5099,
+        "DObj": 0.2495,
+        "Collision": 0.2132,
+        "XAnim": 0.16790000000000002,
+        "SERVER": 0.007,
+        "Unscoped": 0.0027
+      },
+      "functions": [
+        {
+          "name": "G_Cod1GameScriptSlice",
+          "group": "VM",
+          "calls": 1,
+          "self_ms": 11.4533
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 1,
+          "self_ms": 0.5099
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 11,
+          "self_ms": 0.3851
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 22,
+          "self_ms": 0.3594
+        },
+        {
+          "name": "GscVehicleSessionAdvance",
+          "group": "VM",
+          "calls": 1,
+          "self_ms": 0.31930000000000003
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 11,
+          "self_ms": 0.2584
+        },
+        {
+          "name": "CS_QueryTrace",
+          "group": "Collision",
+          "calls": 1,
+          "self_ms": 0.1462
+        },
+        {
+          "name": "results_eval_continuation",
+          "group": "VM",
+          "calls": 27,
+          "self_ms": 0.1042
+        },
+        {
+          "name": "ActorFaceTagCurrent",
+          "group": "DObj",
+          "calls": 12,
+          "self_ms": 0.0858
+        },
+        {
+          "name": "ActorFaceTagAcquire",
+          "group": "DObj",
+          "calls": 1,
+          "self_ms": 0.0732
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 639,
+          "calls": 92,
+          "self_ms": 0.5850000000000001
+        },
+        {
+          "slot": 633,
+          "calls": 51,
+          "self_ms": 0.1686
+        },
+        {
+          "slot": 630,
+          "calls": 14,
+          "self_ms": 0.15810000000000002
+        },
+        {
+          "slot": 631,
+          "calls": 51,
+          "self_ms": 0.1522
+        },
+        {
+          "slot": 634,
+          "calls": 14,
+          "self_ms": 0.1072
+        }
+      ],
+      "parts": 1
+    },
+    {
+      "frame": 580,
+      "simulation_ms": 33700,
+      "wall_ms": 13.2682,
+      "cpu_ms": 0.0,
+      "groups_ms": {
+        "Actor": 8.1341,
+        "GAME": 3.5077000000000003,
+        "VM": 0.6035,
+        "Collision": 0.4403,
+        "DObj": 0.3099,
+        "XAnim": 0.2636,
+        "SERVER": 0.006500000000000001,
+        "Unscoped": 0.0026000000000000003
+      },
+      "functions": [
+        {
+          "name": "G_Cod1ActorFaceFrameBegin",
+          "group": "Actor",
+          "calls": 11,
+          "self_ms": 7.370100000000001
+        },
+        {
+          "name": "G_RunFrameSlice",
+          "group": "GAME",
+          "calls": 1,
+          "self_ms": 3.5077000000000003
+        },
+        {
+          "name": "ActorXAnimRunFrame",
+          "group": "Actor",
+          "calls": 22,
+          "self_ms": 0.4314
+        },
+        {
+          "name": "GscVehicleSessionAdvance",
+          "group": "VM",
+          "calls": 1,
+          "self_ms": 0.2972
+        },
+        {
+          "name": "CM_TraceV59Internal",
+          "group": "Collision",
+          "calls": 4,
+          "self_ms": 0.2843
+        },
+        {
+          "name": "G_Cod1ActorFaceFrameStep",
+          "group": "Actor",
+          "calls": 11,
+          "self_ms": 0.26830000000000004
+        },
+        {
+          "name": "G_Cod1GameScriptSlice",
+          "group": "VM",
+          "calls": 1,
+          "self_ms": 0.2207
+        },
+        {
+          "name": "ActorMapClockPrepare",
+          "group": "XAnim",
+          "calls": 12,
+          "self_ms": 0.15610000000000002
+        },
+        {
+          "name": "CS_QueryTrace",
+          "group": "Collision",
+          "calls": 1,
+          "self_ms": 0.1317
+        },
+        {
+          "name": "ActorFaceTagAcquire",
+          "group": "DObj",
+          "calls": 1,
+          "self_ms": 0.11560000000000001
+        }
+      ],
+      "actor_scopes": [
+        {
+          "slot": 630,
+          "calls": 14,
+          "self_ms": 6.6951
+        },
+        {
+          "slot": 637,
+          "calls": 15,
+          "self_ms": 0.5903
+        },
+        {
+          "slot": 639,
+          "calls": 55,
+          "self_ms": 0.4214
+        },
+        {
+          "slot": 631,
+          "calls": 14,
+          "self_ms": 0.1241
+        },
+        {
+          "slot": 638,
+          "calls": 15,
+          "self_ms": 0.1221
+        }
+      ],
+      "parts": 1
+    }
+  ],
+  "trace_sha256": "ae781725c6dea52f62f4d5fe3b8b118fb873b1c114b8239904c696d145a8b2ad"
+}

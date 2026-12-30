@@ -1,0 +1,212 @@
+{
+  "trial": "e0677-scene",
+  "parent": "5197e80b4d637c802b71bbe325f61e155bd211ea",
+  "src": "1642d8af19249ca6f2633c565f18058f1f776796",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4550144,
+      "sha256": "215dd07bb5eb08b15edc74e89e64e720f7c78db20cf85715d6099d8be9abd9f5"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "loaded_samples": 7,
+  "observed": [
+    120.492,
+    274.356
+  ],
+  "assets_unchanged": true,
+  "log": {
+    "bytes": 583859,
+    "sha256": "135c3996f1176e6ca6b02be9eb5c2d7e4d20b3c231aec1ff2c3c88137ff11a69"
+  },
+  "report": {
+    "bytes": 34215,
+    "sha256": "8184c966b127d0304c3d255580d78b9c49d6b9ffade177f8cf6133494d2f99fa"
+  },
+  "events": {
+    "bytes": 6286,
+    "sha256": "993ee43a8bd638f0d12a0cb58e2f1cce25dd84c0b32e204669e3d1f15823f185"
+  },
+  "process": {
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "terminated": false,
+    "wall_seconds": 280.0898530999839,
+    "user_cpu_seconds": 376.015625,
+    "kernel_cpu_seconds": 7.8125,
+    "cpu_seconds": 383.828125,
+    "peak_working_set_bytes": 822992896,
+    "peak_pagefile_bytes": 1041575936
+  },
+  "commands": {
+    "bytes": 780,
+    "sha256": "eb05104467dd723f5332f2e70b2821128ee60fc16a062c59754d693ca87947f4"
+  },
+  "plans": {
+    "bytes": 628,
+    "sha256": "58a32d6b8aa320ef42787983a2bf74596d245a3a17124dfffeddec33f18a106d"
+  },
+  "input_exits": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "submitted": 156,
+  "answered": 156,
+  "released": 48,
+  "unanswered": [],
+  "missing_release": [],
+  "landing": 8400,
+  "poses": [
+    {
+      "seq": 1,
+      "snap": 9400,
+      "cmd": 9309,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 29.998
+    },
+    {
+      "seq": 5,
+      "snap": 11150,
+      "cmd": 11047,
+      "xyz": [
+        -973.76,
+        -155.2,
+        -167.87
+      ],
+      "yaw": 14.799
+    },
+    {
+      "seq": 7,
+      "snap": 12100,
+      "cmd": 12046,
+      "xyz": [
+        -854.73,
+        -123.75,
+        -167.87
+      ],
+      "yaw": 14.799
+    },
+    {
+      "seq": 156,
+      "snap": 92100,
+      "cmd": 92064,
+      "xyz": [
+        174.54,
+        3844.28,
+        27.58
+      ],
+      "yaw": 105.315
+    }
+  ],
+  "forward_delta": 123.1148,
+  "triggers": [
+    [
+      283,
+      1,
+      1
+    ],
+    [
+      282,
+      1,
+      1
+    ],
+    [
+      212,
+      1,
+      1
+    ],
+    [
+      176,
+      1,
+      1
+    ],
+    [
+      284,
+      1,
+      2
+    ],
+    [
+      185,
+      6,
+      1
+    ]
+  ],
+  "errors": [],
+  "saves_refused": 3,
+  "fx_refused": 0,
+  "display_release_failed": true,
+  "observations": [
+    "[scene tag] slot=538 model=xmodel/chessgame_animnode name=TAG_crate origin=-1058.000 4745.000 20.000 angles=0.000 225.000 0.000 method=7 result=-968.429 4865.903 19.951",
+    "[scene tag] slot=538 model=xmodel/chessgame_animnode name=TAG_crate origin=-1058.000 4745.000 20.000 angles=0.000 225.000 0.000 method=5 result=359.750 45.250 -90.001",
+    "[Foley private] original scripted init returned slot=536 gen=50 ordinal=928 admitted=1 argc=4",
+    "[Foley private] original scripted init returned slot=537 gen=1 ordinal=919 admitted=1 argc=4",
+    "[scene tag] slot=405 model=xmodel/piss_sequence_gunpose name=TAG_GUN origin=182.000 1072.000 22.000 angles=0.000 117.000 0.000 method=7 result=143.089 1087.464 32.896",
+    "[scene tag] slot=405 model=xmodel/piss_sequence_gunpose name=TAG_GUN origin=182.000 1072.000 22.000 angles=0.000 117.000 0.000 method=5 result=298.124 82.893 61.328",
+    "[Foley private] original scripted init returned slot=178 gen=1 ordinal=914 admitted=1 argc=4",
+    "[scene owner] now=35000 slot=178/1 xyz=233.00 1127.00 5.37 yaw=66.0 linked=1/1 private=1 wire=0 tick=0 dobj=1 skip=0 models=5 rows=2 stack=1 prefix=1 admitted=1 record=1",
+    "[scene owner] now=35000 slot=536/50 xyz=-984.00 4808.00 -23.88 yaw=0.0 linked=1/1 private=1 wire=0 tick=0 dobj=1 skip=0 models=6 rows=2 stack=1 prefix=1 admitted=1 record=1",
+    "[scene owner] now=35000 slot=537/1 xyz=-995.00 4950.00 -23.88 yaw=0.0 linked=1/1 private=1 wire=0 tick=0 dobj=1 skip=0 models=6 rows=2 stack=1 prefix=1 admitted=1 record=1",
+    "[Foley private] original scripted init returned slot=178 gen=1 ordinal=911 admitted=1 argc=4",
+    "[scene owner] now=85000 slot=178/1 xyz=233.00 1127.00 5.37 yaw=66.0 linked=1/1 private=1 wire=0 tick=0 dobj=1 skip=0 models=5 rows=2 stack=1 prefix=1 admitted=1 record=1",
+    "[scene owner] now=85000 slot=536/50 xyz=-984.00 4808.00 -23.88 yaw=0.0 linked=1/1 private=1 wire=0 tick=0 dobj=1 skip=0 models=6 rows=5 stack=1 prefix=1 admitted=1 record=1",
+    "[scene owner] now=85000 slot=537/1 xyz=-995.00 4950.00 -23.88 yaw=0.0 linked=1/1 private=1 wire=0 tick=0 dobj=1 skip=0 models=6 rows=2 stack=1 prefix=1 admitted=1 record=1",
+    "[GSC R86] entity event entity=185 generation=6 name=trigger awakened=1",
+    "[E0330 OBJ] seq=154 index=2 state=4 org=-1391 5255 0",
+    "[E0330 OBJ] seq=155 index=2 state=4 org=-1391 5255 0",
+    "[E0330 OBJ] seq=156 index=2 state=4 org=-1391 5255 0"
+  ],
+  "build": {
+    "name": "scene01",
+    "base": "a00b3465f9dcedb377c1be44769faafba3cedfd8",
+    "parent": "5197e80b4d637c802b71bbe325f61e155bd211ea",
+    "src_tree": "1642d8af19249ca6f2633c565f18058f1f776796",
+    "base_game": {
+      "bytes": 4549632,
+      "sha256": "d08fcc683ec673b6bbf62d0752bf851ff596e2ace2e48400f8310ccdef63cd4e"
+    },
+    "result": {
+      "bytes": 4550144,
+      "sha256": "215dd07bb5eb08b15edc74e89e64e720f7c78db20cf85715d6099d8be9abd9f5"
+    },
+    "inputs": {
+      "bytes": 98236,
+      "sha256": "2a8a25bd0d157cea4824269046a3584b5b440d75f058af1f3ab3d98a1ec51c86"
+    },
+    "compiler": {
+      "bytes": 1228,
+      "sha256": "f13408bc4d4ae26bc41db980d2dbf8721bb5fd91cd0e68e80be6ffd59067f5f7"
+    },
+    "reused": {
+      "bytes": 6502,
+      "sha256": "c89fe2c241190a46bf7496d14a011fe540ce6ec8e7c6df48f55360173ab3a663"
+    },
+    "retained": 59,
+    "tests": {
+      "GAME": "PASS configured GAME ABI=85 paired location request=64 result=112 point=28 calls=0",
+      "PAIR": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+      "OBSERVER": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0"
+    },
+    "abi": [
+      85,
+      61
+    ]
+  }
+}

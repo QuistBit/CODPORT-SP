@@ -88,7 +88,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     }
     if(s->animation_namespace_enabled&&
        (!gsc_program_select_anim_data(s->program)||
-        !(s->map_animation_names.count?gsc_program_select_map_animation_namespace(s->program,&s->map_animation_names):s->turret_animations_enabled?gsc_program_select_r232_turret_animations(s->program):gsc_program_select_animation_namespace(s->program)))) {
+        !(s->required_declarations_enabled?gsc_program_capture_required_declarations(s->program):s->map_animation_names.count?gsc_program_select_map_animation_namespace(s->program,&s->map_animation_names):s->turret_animations_enabled?gsc_program_select_r232_turret_animations(s->program):gsc_program_select_animation_namespace(s->program)))) {
         session_message(error,cap,"R211 animation namespace program selection failed");return 0;
     }
     if(s->training_rigs&&!gsc_program_select_training_rigs(s->program))return 0;
@@ -97,7 +97,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     if(!r243_stance_program_select(s)){session_message(error,cap,"R243 live stance program selection refused");return 0;}
     if(!r243_animtime_program_select(s)){session_message(error,cap,"R243 live animtime program selection refused");return 0;}
     if(s->namespace_start_origin_enabled&&
-       !(s->map_start_pose_enabled?gsc_program_select_map_start_pose(s->program):gsc_program_select_namespace_start_origin_query(s->program))) {
+       !(s->declaration_start_pose_enabled?gsc_program_select_declaration_start_pose(s->program):s->map_start_pose_enabled?gsc_program_select_map_start_pose(s->program):gsc_program_select_namespace_start_origin_query(s->program))) {
         session_message(error,cap,"R212 namespace query program selection failed");return 0;
     }
     if((s->actor_bootstrap_enabled||s->actor_program_enabled)&&(!gsc_program_select_entity_model_methods(s->program)||!gsc_program_select_spawner_team_method(s->program)||!gsc_program_select_attachment_queries(s->program))){session_message(error,cap,"actor bootstrap program selection failed");return 0;}
@@ -140,6 +140,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
         session_message(error,cap,"R198 spatial natives program selection failed");return 0;
     }
     if(s->ai_arrays_enabled&&!gsc_program_select_ai_arrays(s->program)){session_message(error,cap,"R202 AI array program selection failed");return 0;}
+    if(s->declaration_items_enabled&&!gsc_program_select_declaration_items(s->program)){session_message(error,cap,"declaration item call selection failed");return 0;}
     if(s->grenade_items_enabled&&!gsc_program_select_r216_items(s->program)){session_message(error,cap,"R216 grenade item program selection failed");return 0;}
     if(s->carbine_items_enabled&&!(s->carbine_items_enabled==2?gsc_program_select_r225_training_followup(s->program):gsc_program_select_r222_carbine_items(s->program))){session_message(error,cap,"R222 carbine item selection failed");return 0;}
     if(s->yaw_motion_enabled&&!gsc_program_select_r216_yaw(s->program)){session_message(error,cap,"R216 yaw program selection failed");return 0;}
@@ -149,7 +150,8 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     }
     if(s->turrets_enabled&&!gsc_program_select_r232_turrets(s->program)){session_message(error,cap,"R232 turret program selection failed");return 0;}
     if(s->actor_animations_enabled&&!(s->map_actor_animations_enabled?gsc_program_select_map_actor_animations(s->program):gsc_program_select_r232_actor_animations(s->program))){session_message(error,cap,"R232 actor animation program selection failed");return 0;}
-    if(s->random_range_enabled&&!gsc_program_select_r232_randomfloat_range(s->program)){session_message(error,cap,"randomFloatRange selector refused");return 0;}
+    if(s->float32_randomfloat_enabled&&!gsc_program_select_float32_randomfloat(s->program,&s->float32_randomfloat_profile)){session_message(error,cap,"typed float32 randomfloat Program profile refused");return 0;}
+    if(s->random_range_enabled&&!(s->float32_random_range_enabled?gsc_program_select_float32_random_range(s->program):gsc_program_select_r232_randomfloat_range(s->program))){session_message(error,cap,"randomFloatRange selector refused");return 0;}
     if(s->map_source_float_enabled&&!gsc_program_select_map_source_float(s->program)){session_message(error,cap,"map arithmetic selector refused");return 0;}
     if(s->r232_source_float_enabled&&!gsc_program_select_r232_source_float_arithmetic(s->program)){session_message(error,cap,"init/look arithmetic selector refused");return 0;}
     if(s->quoted_strings_enabled&&!gsc_program_select_r232_quoted_strings(s->program)){session_message(error,cap,"native quoted-string selector refused");return 0;}
@@ -170,7 +172,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     if(s->flagged_all_restart_enabled&&!gsc_program_select_r233_flagged_all_restart(s->program)){session_message(error,cap,"flagged all restart program selector refused");return 0;}
     if(!r243_command_program_select(s)){session_message(error,cap,"method12 program binding refused");return 0;}
     if(s->critical_selected&&!gsc_program_select_actor_critical_methods(s->program)){session_message(error,cap,"critical program selection refused");return 0;}
-    if(s->namespace_length_enabled&&!(s->map_animation_length_enabled?gsc_program_select_map_animation_length(s->program):gsc_program_select_r233_namespace_animation_length(s->program))){session_message(error,cap,"namespace length program selection failed");return 0;}
+    if(s->namespace_length_enabled&&!(s->declaration_length_enabled?gsc_program_select_declaration_animation_length(s->program,&s->declaration_length_profile):s->map_animation_length_enabled?gsc_program_select_map_animation_length(s->program):gsc_program_select_r233_namespace_animation_length(s->program))){session_message(error,cap,"namespace length program selection failed");return 0;}
     if(s->developer_selected&&!(s->map_developer_selected?gsc_program_select_map_developer_script(s->program,&s->developer):(s->turret_program_enabled?gsc_program_select_developer_value(s->program,s->developer.enabled):gsc_program_select_r232_developer_script(s->program,&s->developer)))){session_message(error,cap,"developer setting selector refused");return 0;}
     if(s->map_moveto_enabled&&!gsc_program_select_map_moveto(s->program)){session_message(error,cap,"map moveto selector refused");return 0;}
     if(s->actor_goal_enabled&&(!gsc_program_select_r222_actor_goal(s->program)||(s->actor_goal_enabled==2&&!gsc_program_select_entity_goal(s->program)))){session_message(error,cap,"Actor goal program selection failed");return 0;}

@@ -1,0 +1,395 @@
+{
+  "check": {
+    "err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "exit_code": 0,
+    "out": {
+      "bytes": 2231,
+      "sha256": "a8ff6e6ab2a547613cfea15601ab307f980a6f194d45a6bdbc0882109ac193c7"
+    }
+  },
+  "clocks": {
+    "deltas": [
+      9965,
+      9950,
+      10145,
+      10000
+    ],
+    "line_cg_snap_cmd_last_pose": [
+      [
+        130608,
+        518852,
+        518850,
+        518616,
+        518850
+      ],
+      [
+        131409,
+        528598,
+        528550,
+        528515,
+        528600
+      ],
+      [
+        131438,
+        528817,
+        528800,
+        528761,
+        528850
+      ]
+    ],
+    "notes": [
+      [
+        518700,
+        1688,
+        "dialogue",
+        1
+      ],
+      [
+        527550,
+        1688,
+        "end",
+        1
+      ],
+      [
+        527550,
+        1688,
+        "end",
+        0
+      ],
+      [
+        527650,
+        1689,
+        "dialogue",
+        1
+      ],
+      [
+        529250,
+        1689,
+        "end",
+        1
+      ],
+      [
+        529250,
+        1689,
+        "end",
+        0
+      ],
+      [
+        529300,
+        1689,
+        "end",
+        0
+      ]
+    ],
+    "voice": [
+      {
+        "cg": [
+          518672,
+          527517
+        ],
+        "duration": 8615,
+        "elapsed_frames": 195146,
+        "frames": 189951,
+        "game": [
+          518650,
+          527600
+        ],
+        "lines": [
+          130585,
+          130596,
+          130597,
+          131257,
+          131262,
+          131279
+        ],
+        "seq": 635
+      },
+      {
+        "cg": [
+          527576,
+          529273
+        ],
+        "duration": 1579,
+        "elapsed_frames": 37448,
+        "frames": 34815,
+        "game": [
+          527600,
+          529350
+        ],
+        "lines": [
+          131281,
+          131289,
+          131290,
+          131474,
+          131479,
+          131480
+        ],
+        "seq": 636
+      }
+    ]
+  },
+  "comparison": [
+    {
+      "blocked": [],
+      "change": 116207,
+      "clip": 887,
+      "console": {
+        "bytes": 12758660,
+        "sha256": "3c6e6a17e27247db89f3f71ad369b78cf36361b9ae09c951835e4eb6a48cb868"
+      },
+      "first_weapon14_ms": 371350,
+      "pickup_bounds_ms": [
+        370850,
+        370900
+      ],
+      "pickup_line": 116325,
+      "pickup_to_selection_ms": [
+        -1500,
+        -1450
+      ],
+      "previous_line": 115876,
+      "tick": 369400,
+      "trial": "e0666-ordinary-candidate",
+      "voice": "training_moody_grenade01"
+    },
+    {
+      "blocked": [],
+      "change": 142575,
+      "clip": 887,
+      "console": {
+        "bytes": 15259964,
+        "sha256": "7b34a194f7802c44a8e732dbd8969229ae44f001937a0fcaa370cc778a2ff464"
+      },
+      "first_weapon14_ms": 448700,
+      "pickup_bounds_ms": [
+        446400,
+        446450
+      ],
+      "pickup_line": 142427,
+      "pickup_to_selection_ms": [
+        1150,
+        1200
+      ],
+      "previous_line": 142179,
+      "tick": 447600,
+      "trial": "e0667-training-bound",
+      "voice": "training_moody_grenade01"
+    },
+    {
+      "blocked": [
+        {
+          "first_later_moving_ms": 500,
+          "line": 14788,
+          "notification_ms": 1050,
+          "owner": [
+            240,
+            2
+          ],
+          "source_line": 1266,
+          "states": [
+            [
+              14789,
+              34500,
+              0,
+              1,
+              0
+            ],
+            [
+              15030,
+              35000,
+              1,
+              0,
+              0
+            ],
+            [
+              15234,
+              35500,
+              1,
+              0,
+              0
+            ],
+            [
+              15259,
+              35550,
+              1,
+              0,
+              1
+            ]
+          ],
+          "wake_confirmed": false
+        }
+      ],
+      "change": 121572,
+      "clip": 888,
+      "console": {
+        "bytes": 12825533,
+        "sha256": "018519609676ec47296588b08cf763de67778faff22a20748b8ffca88b6fb2a0"
+      },
+      "first_weapon14_ms": 373650,
+      "pickup_bounds_ms": [
+        371350,
+        371400
+      ],
+      "pickup_line": 121238,
+      "pickup_to_selection_ms": [
+        2750,
+        2800
+      ],
+      "previous_line": 121151,
+      "tick": 374150,
+      "trial": "e0669-clear",
+      "voice": "training_moody_grenade04"
+    }
+  ],
+  "flag_recorded": false,
+  "inputs": {
+    "audio-a93/README.md": {
+      "blob": "b8db9bbab3d9ae45e4e1e95ddae37988edba7110",
+      "bytes": 4259,
+      "commit": "48bd04f46fcfb78b4990a40d96057619fa42c870",
+      "sha256": "205d2c5cfc813d67772a90cfc2b0999a0d78d1a69256080e44ff79fb88c10ece"
+    },
+    "audio-a93/clocks.py": {
+      "blob": "2f24045690f9371f2992dd97cbc177a4ef6e8449",
+      "bytes": 4714,
+      "commit": "48bd04f46fcfb78b4990a40d96057619fa42c870",
+      "sha256": "81415f44a32785a507549b03eb5ce76a4f130798a6f0be84ff918c7c3daeae84"
+    },
+    "audio-a93/test.py": {
+      "blob": "2088801c4af07601955640944f6e034a4b18c776",
+      "bytes": 1013,
+      "commit": "48bd04f46fcfb78b4990a40d96057619fa42c870",
+      "sha256": "cfdad780ba42d7c43e34820f4937a773c3bfde0a651feb994067813e8bcce3bc"
+    },
+    "motion-m105/README.md": {
+      "blob": "9fb84ecbde11459967a3b32d74bdc44744941e83",
+      "bytes": 8231,
+      "commit": "341797210d4cf0fa94400e776bf4ce1bb5f7a4e4",
+      "sha256": "2dad5ddd63723f9fe0e3f93bb2e7fef134dcac4b5a65f4cd1509141380d8bdb2"
+    },
+    "x98/README.md": {
+      "blob": "4a5277d499c8b8d055df2d60f14bac6af9cb1537",
+      "bytes": 7837,
+      "commit": "0aa00a12eedd13d5402aa1e60745ced01cfe05c7",
+      "sha256": "98d216e7f90c991254fdfb3eefd610a873a3a2529c29aa78846948223e14d4c1"
+    },
+    "x98/verify.py": {
+      "blob": "9cadf91abb1e970c003e5c2517be658ba3d502e9",
+      "bytes": 5869,
+      "commit": "0aa00a12eedd13d5402aa1e60745ced01cfe05c7",
+      "sha256": "dff63b037636637af9c21716bbd5010deab0d1e28d5a7dc5e90af8e5f5424e6c"
+    }
+  },
+  "script_timer_recorded": false,
+  "scripts": {
+    "maps/training.gsc": {
+      "bytes": 61690,
+      "lines": {
+        "1081-1113": {
+          "bytes": 1472,
+          "sha256": "69b1097644d8070bcca1d82e4ba4c73fca6afa8309dfe83ee7110c7c93660074"
+        },
+        "1552-1578": {
+          "bytes": 768,
+          "sha256": "a16970e60f14eadd0f2f76eb1b5ed138f196a20dcbca5d8bc6f2df618cc69848"
+        },
+        "641-658": {
+          "bytes": 496,
+          "sha256": "cbac7b5084e86a5e5bf95b16a452e7950e6c097551cf079bbaea11bbfcd53d03"
+        },
+        "667-674": {
+          "bytes": 211,
+          "sha256": "855ff71f8394c05469b8357852f1433b3dba0c27b81badad3f5cda067a465893"
+        },
+        "729-741": {
+          "bytes": 311,
+          "sha256": "4ac1de72dcc557798b3d6afe5eba6e3b0b1c40d87f14e421001e08bfd695b464"
+        }
+      },
+      "sha256": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315"
+    },
+    "maps/training_anim.gsc": {
+      "bytes": 8837,
+      "lines": {
+        "93-94": {
+          "bytes": 137,
+          "sha256": "9e1b0c4218ea483ce6e91528e38ab375db6f1988a0996236398187edac15771f"
+        }
+      },
+      "sha256": "2039115bd60d6878ec6260e5508426337b14b95b0a8aeb37dd95fd2e7845ce39"
+    }
+  },
+  "static_files": {
+    "docs/optimization/native-game-runtime/evidence/iteration-0009/engine-logs.json": {
+      "bytes": 129097,
+      "sha256": "95e3b90bb87ed7a67f5ca5de1d67666fcd858a9d71d43029ad669a98b7a544bc"
+    },
+    "src/game/cod1_gsc/gsc_session_r243_scripted_prefix.inc": {
+      "bytes": 4407,
+      "sha256": "b74780ad4d03b99d9a0ab01fe2e09edf1541504155ff273f7d50128f6883e8a7"
+    },
+    "src/game/cod1_gsc/gsc_stack_host.inc": {
+      "bytes": 11008,
+      "sha256": "5cce75334bbbbc1737b404674142b1e6f52bf72e34f6bf2c48ed2a1b9f4c4829"
+    },
+    "src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc": {
+      "bytes": 21284,
+      "sha256": "91126fc94bede76e7e9ec982b86d2983eee6808fbe2dadfe0b9652e36425d78c"
+    },
+    "src/game/cod1_gsc/gsc_vm_r243_scripted_prefix.inc": {
+      "bytes": 9530,
+      "sha256": "1fdb1a0bae0b8a94795bc3c536e2971ec0c66da3697e01c6f3dcc3f2b6f95b57"
+    },
+    "src/game/cod1_gsc/gsc_vm_r243_scripted_start.inc": {
+      "bytes": 5691,
+      "sha256": "6d879caae263dd79c4e39e98fc0863127b140422626c8207b507a77ddaecffdb"
+    },
+    "src/game/cod1_gsc/gsc_vm_randomint.inc": {
+      "bytes": 5683,
+      "sha256": "64e516fc6d7fdb420c5078a515a8b5b4ce899c7eceb5912d3e29a3016271fd9d"
+    },
+    "src/game/cod1_gsc/gsc_vm_results.inc": {
+      "bytes": 82690,
+      "sha256": "9a63de88161e3ffbe2a86349c13f69810ad7e576eb624ec106cecd0b507e5950"
+    },
+    "src/game/g_cod1_actor_critical_core.h": {
+      "bytes": 6235,
+      "sha256": "3869e69111ea7078b34f24334ef076da961f9bc8b9d2a77f2a1071478b0cd3f7"
+    },
+    "src/game/g_cod1_actor_scripted_queue_core.h": {
+      "bytes": 1665,
+      "sha256": "add177b460ed6d0b4f69e6e8fa47a400d185fd1ce1a4f4baff6887b48a8ff4ae"
+    },
+    "src/game/g_cod1_rng_owner.inc": {
+      "bytes": 5475,
+      "sha256": "358b83f9fc3fb80b20a40bbc6d84093508b80eaa604968d79723f800bad5d34a"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": {
+      "bytes": 52729,
+      "sha256": "d2348e6515580c25c087be768481e802abcb5eee9d9cde00f9b7291ec58525f2"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": {
+      "bytes": 16179,
+      "sha256": "ae7a55224c92ec75a28bf684dd49feaab6f4c76ef5d8396a9ade1f6a51384af3"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_queue.inc": {
+      "bytes": 2836,
+      "sha256": "2909d7736bfd48c436af80244b8d5483185ac070dd63591d1a4be887b81a3405"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_record.inc": {
+      "bytes": 19738,
+      "sha256": "f57e7312c3fb9b02fd1902215e46502b89116d30827da9ac0ff54c617e40d626"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_resources.inc": {
+      "bytes": 4656,
+      "sha256": "f107a8f246d0d4b84d43be0f777d5c2a5c6764a8eec08c8636c3370e88cfd87d"
+    },
+    "src/qcommon/cod1_actor_scripted_bank14.h": {
+      "bytes": 14738,
+      "sha256": "74e45f7f5b35ee4089a861e402e12ce15bd5a0d94e6be1650548eb5d0f7f7c0f"
+    }
+  }
+}

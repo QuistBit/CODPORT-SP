@@ -1,0 +1,99 @@
+{
+  "status": "PASS_BOUNDED_REMAINING_NATIVE_END_SLICES",
+  "source": {
+    "parent": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+    "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
+    "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "results": {
+    "control": {
+      "cases": 3,
+      "receipt": "control-receipt.json",
+      "sha256": "325e4954d831020f92ca849e7a2b46245dffd1109fc344a3fa6068a81191eb01",
+      "actual_functions": 9,
+      "exact_native_loop": true,
+      "fragment_pins": {
+        "slice_dispatch.inc": {
+          "bytes": 8711,
+          "sha256": "ec88cc6e50d7794dda4b169414e1f49e906392702b9c33330b28425bd3070861"
+        },
+        "end_entries_actual.inc": {
+          "bytes": 2063,
+          "sha256": "30141dc819df3899db19e1b3518e0013ba360b815a0c264c99db04e8738f35ee"
+        },
+        "native_end_dispatch.inc": {
+          "bytes": 2794,
+          "sha256": "719f32dafd8188d5e7f10d35ac15a7d80554a819760b87749c29cf17b2fc5b40"
+        }
+      }
+    },
+    "candidate": {
+      "cases": 14,
+      "receipt": "candidate-receipt.json",
+      "sha256": "d795392df2a4750f787d014c20f896af5b83c666571c601b1f3087094be8182e",
+      "actual_functions": 12,
+      "exact_native_loop": true,
+      "fragment_pins": {
+        "slice_dispatch.inc": {
+          "bytes": 8711,
+          "sha256": "ec88cc6e50d7794dda4b169414e1f49e906392702b9c33330b28425bd3070861"
+        },
+        "end_entries_actual.inc": {
+          "bytes": 4569,
+          "sha256": "4b132006f522aff9329184e7134a5c12411057649ca63fd8bb805139ff4b4c9e"
+        },
+        "native_end_dispatch.inc": {
+          "bytes": 3003,
+          "sha256": "9b29b98d1a83a649495d1753bbb86868d95120ff591d4ee99e58888c7af96e73"
+        }
+      }
+    },
+    "candidate-asan": {
+      "cases": 14,
+      "receipt": "candidate-asan-receipt.json",
+      "sha256": "2b859061701548acaca5a7c487a192ee5e726c713d704822f5f691a5f54cb89f",
+      "actual_functions": 12,
+      "exact_native_loop": true,
+      "fragment_pins": {
+        "slice_dispatch.inc": {
+          "bytes": 8711,
+          "sha256": "ec88cc6e50d7794dda4b169414e1f49e906392702b9c33330b28425bd3070861"
+        },
+        "end_entries_actual.inc": {
+          "bytes": 4569,
+          "sha256": "4b132006f522aff9329184e7134a5c12411057649ca63fd8bb805139ff4b4c9e"
+        },
+        "native_end_dispatch.inc": {
+          "bytes": 3003,
+          "sha256": "9b29b98d1a83a649495d1753bbb86868d95120ff591d4ee99e58888c7af96e73"
+        }
+      }
+    }
+  },
+  "production_changed": true,
+  "whole_GAME": false,
+  "whole_GAME_ASan": false,
+  "original_native_execution": false,
+  "performance_claim": false,
+  "game_acceptance": false,
+  "private_cursor_layout_change": false,
+  "private_cursor_rename_only": true,
+  "reused_E0301_actual_functions_unchanged": [
+    "ActorClockContinuationCurrent",
+    "ActorClockContinuationSave",
+    "FoleyDispatchFrameSliceCore",
+    "FoleyDispatchFrameSlice",
+    "FoleyDispatchFrame",
+    "FoleyPrivateSelectedBeforeVm",
+    "TrainingCourseClockStepsCore",
+    "TrainingCourseClockSteps",
+    "TrainingCourseClocksBeforeVmSlice"
+  ],
+  "low_layer_reused": "../iteration-0298/VALIDATION.json",
+  "authored_leaves": [
+    "E0301 minimal GAME/clock/VM/lease model and role selectors",
+    "Exact native for-loop;initial NativeBegin Session/clock admission not executed",
+    "Profiler/late VM and unexecuted native stages are fixture services",
+    "No whole GAME/ABI/real GSC campaign claim"
+  ]
+}

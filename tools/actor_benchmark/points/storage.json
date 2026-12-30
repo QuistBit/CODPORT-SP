@@ -1,0 +1,159 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_note_depth",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "        r->results_pool.peak=level;",
+        "before": "C1PERF_WORK(\"results_depth_gain\",level-r->results_pool.peak);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "results_push_empty",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    pool->empty[pool->count++]=storage;",
+        "before": "C1PERF_WORK(\"results_nested_saved\",pool->count!=0);C1PERF_WORK(\"results_depth_after_save\",1u+pool->count);C1PERF_WORK(\"results_depth_3plus\",pool->count>=2);C1PERF_WORK(\"results_depth_5plus\",pool->count>=4);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_fixture.c",
+    "name": "results_pop_empty",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "metrics": [
+      {
+        "anchor": "    ResultsTask *storage=pool->empty[--pool->count];",
+        "before": "C1PERF_WORK(\"results_nested_reused\",pool->count>1);C1PERF_WORK(\"results_depth_before_reuse\",pool->count);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "task_results_finish",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "        results_push_empty(r,storage);",
+        "before": "C1PERF_WORK(\"results_saved\",1);C1PERF_WORK(\"results_written_nodes\",nodes);C1PERF_WORK(\"results_written_frames\",frames);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_take_spare",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "        task->results=results_pop_empty(r);",
+        "after": "C1PERF_WORK(\"results_reused\",1);"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_lifetime.inc",
+    "name": "task_acquire",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "                task->results=NULL;",
+        "after": "C1PERF_WORK(\"results_reclaimed\",1);C1PERF_WORK(\"results_reclaim_bytes\",results_task_bytes());C1PERF_WORK(\"rs_prefix_claim\",pending!=NULL);if(!pending){C1PERF_WORK(\"rs_reset_bytes\",results_task_bytes());}"
+      },
+      {
+        "anchor": "        task_results_clear(task);",
+        "before": "if(task->results){C1PERF_WORK(\"results_reclaim_skipped\",1);}"
+      },
+      {
+        "hot": true,
+        "anchor": "                task->results=NULL;",
+        "before": "{\n /* Sample by the outgoing serial. No counter, address or key survives. */\n if(task->serial&&task->serial%37u==0){\n  const unsigned char *rsData=(const unsigned char *)released;\n  size_t rsAt=0,rsLast=0,rsDirty=0,rsTotal=results_task_bytes();\n  while(rsAt<rsTotal){\n   size_t rsEnd=rsAt+64<rsTotal?rsAt+64:rsTotal,rsStart=rsAt;\n   for(;rsAt<rsEnd;rsAt++)if(rsData[rsAt])rsLast=rsAt+1;\n   if(rsLast>rsStart)rsDirty+=rsEnd-rsStart;\n  }\n  C1PERF_WORK(\"rs_sample_bytes\",rsTotal);\n  C1PERF_WORK(\"rs_dirty_chunks\",rsDirty);\n  C1PERF_WORK(\"rs_zero_tail\",rsTotal-rsLast);\n  C1PERF_WORK(\"rs_zero_block\",rsLast==0);\n }\n}\n"
+      },
+      {
+        "hot": true,
+        "anchor": "        task_results_clear(task);\n    }",
+        "before": "        /* Each refusal has one reason. Units also count occupied spare slots. */\n        if(task->results) {\n            int occupied=r->results_pool.count!=0;\n            if(!r->expand_map_tasks||r->error[0]||task->status!=TASK_DEAD){\n                C1PERF_WORK(\"rs_skip_state\",occupied);\n            }else if(task->stack||task->wait_archive){\n                C1PERF_WORK(\"rs_skip_archive\",occupied);\n            }else if(task->initial_thread_result){\n                C1PERF_WORK(\"rs_skip_initial\",occupied);\n            }else if(task->r237_enqueued){\n                C1PERF_WORK(\"rs_skip_queue\",occupied);\n            }else if(task->delivery_next){\n                C1PERF_WORK(\"rs_skip_delivery\",occupied);\n            }else if(task==r->array_dispatch_root||task==r->map_model_start_root){\n                C1PERF_WORK(\"rs_skip_roots\",occupied);\n            }else if(occupied){\n                C1PERF_WORK(\"rs_skip_occupied\",1);\n            }\n        }\n"
+      },
+      {
+        "hot": true,
+        "anchor": "            if(!queued||pending){",
+        "before": "            if(queued) {\n                C1PERF_WORK(\"rs_queue_detached\",detached);\n                if(detached) {\n                    C1PERF_WORK(\"rs_queue_stamp\",pending!=NULL);\n                }\n            }\n"
+      },
+      {
+        "hot": true,
+        "anchor": "                else results_push_empty(r,released);",
+        "after": "\n                /* Use the same outgoing serial as the pre-reset sample.\n                 * Verify the complete physical block, including padding. */\n                if(task->serial&&task->serial%37u==0){\n                    const unsigned char *rsData=(const unsigned char *)released;\n                    size_t rsSize=results_task_bytes(),rsAt;\n                    for(rsAt=0;rsAt<rsSize&&!rsData[rsAt];rsAt++){}\n                    C1PERF_WORK(\"rs_residual_sample\",rsAt!=rsSize);\n                }"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_reset_suspension",
+    "group": "VM",
+    "actor": "-1",
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "        if(i==state->written_nodes) {",
+        "after": "\n            size_t rsWritten=offsetof(ResultsTask,nodes);"
+      },
+      {
+        "anchor": "                memset(node,0,used);",
+        "after": "\n                rsWritten+=used;"
+      },
+      {
+        "anchor": "            memset(state,0,offsetof(ResultsTask,nodes));",
+        "after": "\n            C1PERF_WORK(\"rs_reset_bytes\",rsWritten);C1PERF_WORK(\"rs_wait_saved\",head+tail-rsWritten);"
+      },
+      {
+        "anchor": "    memset(state,0,head);",
+        "before": "    C1PERF_WORK(\"rs_reset_bytes\",head+tail);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_mark_suspension",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "return;",
+        "before": "{\n        /* A rejected wait is a producer event. One task can resume more\n         * than once before any physical reuse. No cross-tick state is kept. */\n        if(r->executing_task==task&&!task->context_retired&&\n           (task->status==TASK_SLEEP||task->status==TASK_EVENT)){\n            const int rsDepth=task->depth;\n            C1PERF_WORK(\"rs_wait_refused\",task->status==TASK_EVENT);\n            if(s&&s->node_count>0&&s->node_count<=RESULTS_EXPR_CAPACITY&&\n               rsDepth>=2&&rsDepth<=MAX_FRAMES&&s->nodes[s->node_count-1].phase==RESULTS_CALL_WAIT&&\n               s->nodes[s->node_count-1].frame==rsDepth-2&&s->active[rsDepth-2]){\n                C1PERF_WORK(\"rs_wait_parent\",task->status==TASK_EVENT);\n                const int rsOuter=task->frames[rsDepth-2].fn,rsInner=task->frames[rsDepth-1].fn;\n                const GscProgram *rsG=r->program;\n                if(rsG&&rsG->funcs&&rsG->modules&&rsOuter>=0&&rsOuter<rsG->func_count&&rsInner>=0&&rsInner<rsG->func_count){\n                    const Func *rsA=rsG->funcs+rsOuter,*rsB=rsG->funcs+rsInner;\n                    if(rsA->module>=0&&rsA->module<rsG->module_count&&rsA->module==rsB->module&&\n                       !strcmp(rsG->modules[rsA->module],\"animscripts/shared\")&&\n                       (!strcmp(rsA->name,\"donotetracksforever\")||!strcmp(rsA->name,\"DoNoteTracksForever\"))&&\n                       (!strcmp(rsB->name,\"donotetracks\")||!strcmp(rsB->name,\"DoNoteTracks\"))){\n                        C1PERF_WORK(\"rs_wait_notes\",task->status==TASK_EVENT);\n                    }\n                }\n            }\n        }\n        ",
+        "after": "\n    }"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_results.inc",
+    "name": "results_reclaim_prefix",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "hot": true,
+        "anchor": "        return NULL;",
+        "before": "    {\n        /* A rejected detached queue keeps the old free path. Only an\n         * unqueued refusal reaches the full memset in task_acquire.\n         * The first failing group gets one rs_miss_* sample. */\n        if(!task->r237_enqueued){\n            const int rsDepth=task->retired_depth;\n            C1PERF_WORK(\"rs_full_bytes\",sizeof(ResultsTask));\n            if(task->depth){\n                C1PERF_WORK(\"rs_miss_depth\",1);\n            }else if(!task->context_retired){\n                C1PERF_WORK(\"rs_miss_context\",1);\n            }else if(!s||!r->expand_map_tasks||!r->lifetime_enabled||!r->r237_frame_buckets_enabled||\n                     !r->r243_thread_start_enabled||!r->r238_array_value_cow_enabled||\n                     r->native_readonly_scan!=1||!r->map_actor_animations_enabled||\n                     r->r55_breakdown_scope||r->placed_cohort||r->stack_program.words||\n                     r->error[0]||task->stack||task->wait_archive){\n                C1PERF_WORK(\"rs_miss_mode\",1);\n            }else if(!task->serial||rsDepth<=0||rsDepth>s->written_frames||\n                     s->written_frames>MAX_FRAMES||task->frame_sequence<s->written_frames||\n                     s->written_nodes>RESULTS_EXPR_CAPACITY||\n                     s->node_count<0||s->node_count>s->written_nodes){\n                C1PERF_WORK(\"rs_miss_bounds\",1);\n            }else{\n                unsigned rsI,rsActive=0,rsOutside=0;\n                const size_t rsSpan=offsetof(ResultsTask,nodes)+\n                    (size_t)s->written_nodes*sizeof(*s->nodes)+\n                    (size_t)s->written_frames*sizeof(*s->pending);\n                for(rsI=0;rsI<MAX_FRAMES;rsI++)if(s->active[rsI]){\n                    ++rsActive;\n                    if(rsI>=(unsigned)rsDepth)++rsOutside;\n                }\n                C1PERF_WORK(\"rs_full_active\",rsActive);\n                C1PERF_WORK(\"rs_full_stamp\",s->suspended_frames!=0);\n                if(rsOutside){\n                    C1PERF_WORK(\"rs_miss_outside\",1);\n                }else if(s->node_count){\n                    C1PERF_WORK(\"rs_miss_nodes\",s->node_count);\n                    if(rsDepth>=2&&s->nodes[s->node_count-1].phase==RESULTS_CALL_WAIT&&\n                       s->nodes[s->node_count-1].frame==rsDepth-2&&s->active[rsDepth-2]){\n                        C1PERF_WORK(\"rs_full_parent\",rsSpan);\n                        const int rsOuter=task->frames[rsDepth-2].fn,rsInner=task->frames[rsDepth-1].fn;\n                        const GscProgram *rsG=r->program;\n                        if(rsG&&rsG->funcs&&rsG->modules&&rsOuter>=0&&rsOuter<rsG->func_count&&rsInner>=0&&rsInner<rsG->func_count){\n                            const Func *rsA=rsG->funcs+rsOuter,*rsB=rsG->funcs+rsInner;\n                            if(rsA->module>=0&&rsA->module<rsG->module_count&&rsA->module==rsB->module&&\n                               !strcmp(rsG->modules[rsA->module],\"animscripts/shared\")&&\n                               (!strcmp(rsA->name,\"donotetracksforever\")||!strcmp(rsA->name,\"DoNoteTracksForever\"))&&\n                               (!strcmp(rsB->name,\"donotetracks\")||!strcmp(rsB->name,\"DoNoteTracks\"))){\n                                C1PERF_WORK(\"rs_full_notes\",rsSpan);\n                                if(rsDepth==2&&rsActive==1&&s->node_count==1&&s->pending[0].expression_active&&\n                                   !s->completed_wait&&!s->suspended_frames&&!s->suspended_nodes){\n                                    C1PERF_WORK(\"rs_full_notes_simple\",rsSpan);\n                                }\n                            }\n                        }\n                    }\n                }else if(rsActive){\n                    C1PERF_WORK(\"rs_miss_active\",rsActive);\n                }else if(!s->suspended_frames){\n                    C1PERF_WORK(\"rs_miss_unmarked\",1);\n                }else if(s->suspended_frames!=s->written_frames||s->suspended_nodes!=s->written_nodes){\n                    C1PERF_WORK(\"rs_miss_changed\",1);\n                }else{\n                    C1PERF_WORK(\"rs_miss_other\",1);\n                }\n            }\n        }\n",
+        "after": "\n    }"
+      }
+    ]
+  }
+]

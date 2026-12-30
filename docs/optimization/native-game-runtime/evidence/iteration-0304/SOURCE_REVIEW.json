@@ -1,0 +1,40 @@
+{
+  "status": "BOUNDED_ASB_IDLE_QUERY_PASS_SHARED_READ_CLOCK_GATE_FOUND",
+  "source": {
+    "parent": "20c1c899147228b287a9e843c283ad6e6408d11f",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "qualified": [
+    "Actual SourcePoseSelection==0 from real facial ordinal1647; full60 Scripted Add/Ready/real model and clip banks",
+    "ActorScriptedSampleFullRead/ActorScriptedSamplerBank/C1ASB NodesFull -> real dense/native head matrix",
+    "Actual FaceFrameRead/closure/ReadCurrent/Leave/workspace and full controller/animation/gate operation layouts",
+    "Idle/default actual provider admission; unarmed busy controller and animation calls refuse",
+    "All three numeric sampler outputs/caller reply remain unpublished after tested retirement; workspace active list empty and explicit idle cleanup"
+  ],
+  "authored_boundaries": [
+    "Session snapshots/FS transport/clock row/resource initialization/outer callbacks are controlled inputs",
+    "TrainingCurrentRoute is explicitly refusing rather than inherited SameAllocation grant; unselected named-role fallbacks fail-fast",
+    "ActorFaceTreeValid retained actual C1AGT numeric validator adapter, not optimized SIMD body coverage",
+    "No real armed controller permit/source claim/native bootstrap/clock BeginStep"
+  ],
+  "finding": {
+    "status": "CONFIRMED_SHARED_READ_CLOCK_GATE_ORIGINAL_BUSY_QUERY_SEMANTICS_NOT_YET_QUALIFIED",
+    "path": "ActorEyeInvoke->ActorFaceTagMatrixRead(ASB)->ActorScriptedSampleFullRead->ActorFaceFrameRead->ActorControllerProviderEnter(C1CP_FRAME_ENTER)->ActorControllerAnimationFrameEnter",
+    "source_issue": "Read-only sampler shares the one-shot frame-entry gate used by clock preparation/step/drain. Busy animation with no framePermit refuses; idle query PASS does not establish original correctness of that refusal.",
+    "source_caller": "ActorControllerAnimationStep consumes ArmFrame before Step/Drain, then sets vm_running around api.run_current. A synchronous getter in that VM callback must be qualified from a genuine issued owner/call, not fabricated busy flags.",
+    "contrast_scope": "SourcePose query directly samples its sealed source graph; its PASS does not qualify ASB FrameRead in this busy dynamic extent.",
+    "required": "Map actual read vs mutating FrameRead consumers and saved original 1EEB0/GetEye proofs; reproduce through actual issued controller/Session getter and preserve clock permits. No vm_running/globalbusy blanket allow."
+  },
+  "fixture_corrections": [
+    "Initial generator matched forward declarations, yielding wrong snippets; final definition matcher skips prototypes and attests exact actual bodies",
+    "Added actual native-static type/full operation layouts, removed duplicate inherited helpers, and changed inherited route grant to unselected refusing fixture",
+    "Final same-case rerun after new all-output atomicity assertions and boundary metadata clarification; production unchanged"
+  ],
+  "not_accepted": [
+    "Busy armed/source-owned query behavior or a new readonly capability",
+    "MG/Jumper/closedphase6/sourceLook/coupled VM/game/campaign",
+    "Performance equivalence or whole GAME ASan"
+  ],
+  "next": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY"
+}

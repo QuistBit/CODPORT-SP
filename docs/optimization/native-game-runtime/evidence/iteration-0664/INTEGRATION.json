@@ -1,0 +1,255 @@
+{
+  "acceptance": "Three timing reads. Reviewed x86 component pairs, unchanged ABI, all 11 Training objectives and stock handover request. No acceptance of clean briefing or Pathfinder GSC.",
+  "before": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "before_tools": "e2aeb4adb7c33cf432dc95191586918807836693",
+  "clean_handover": false,
+  "consumers": [
+    "src/game/gsc_host/g_cod1_gsc_test.c"
+  ],
+  "cumulative_game": [
+    "src/game/g_cod1_entity_host.h",
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc",
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc",
+    "src/qcommon/cod1_actor_aim_weight14.h"
+  ],
+  "experiment": "E0666",
+  "files": {
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+      "input": {
+        "bytes": 13216,
+        "sha256": "431fdd4db7413a3588e05ccf22700ddfb360e7d2c3efbcc73d7bad41f04e77a2"
+      },
+      "new_blob": "9aee7d146e6e03338b5bb7b77f2dd44d6f511bb2",
+      "old_blob": "31c79fbffa38ec6d41a90ce9dca50aaee1b49069",
+      "origin": "ordinary-src/src/game/gsc_host/g_cod1_native_thread_frame.inc",
+      "result": {
+        "bytes": 13209,
+        "sha256": "32b0dd4f3ff7a57e38470d842a53ee0f88beaefa407806a8113c72b88e1fe38d"
+      }
+    },
+    "tools/tests/actor_read_phase_test.c": {
+      "input": {
+        "bytes": 3289,
+        "sha256": "d40a686fd54703ffaef2cae62b492bad53e143caee580376cdb10b2467fee545"
+      },
+      "new_blob": "0b96d6afc15c1177dd6ed11bc2bad22138e21b0d",
+      "old_blob": "fa0f7d7baeba9fb0ea22a5501a3e639d27590ed4",
+      "origin": "ordinary-src/tools/tests/actor_read_phase_test.c",
+      "result": {
+        "bytes": 4287,
+        "sha256": "ac6f7e481b45af086a458b4e8110aebf9349324ef2c7754fe66b38d767953994"
+      }
+    },
+    "tools/tests/run_actor_pose_read_test.py": {
+      "input": {
+        "bytes": 3862,
+        "sha256": "515193157b46ebe45b27570dabcd2fe3b5f151f4aa526a077bae330bfb696bd8"
+      },
+      "new_blob": "0f862084ddc5b1d261dbdfe3cf8115f6aea12311",
+      "old_blob": "83fdf753b40dfe8b5f51a62237eefe9e08646638",
+      "origin": "ordinary-src/tools/tests/run_actor_pose_read_test.py",
+      "result": {
+        "bytes": 3872,
+        "sha256": "1931640d12d8ae91d23fad0090360b19764fb677f0928d410526f94e1480fe67"
+      }
+    }
+  },
+  "game": {
+    "bytes": 134520,
+    "sha256": "33d1d5c582381344ff0d2e65e0fe391936afaa0c2ca43f650a36cc904c63af4a"
+  },
+  "groups": {
+    "bytes": 51319,
+    "sha256": "e24f78ee0ae3f2094c357c3f09b48d26028ad9b2f00352760714d452aa340ec2"
+  },
+  "instructor": {
+    "first": {
+      "gen": 228,
+      "goal": 3,
+      "line": 101144,
+      "motion": 3,
+      "slot": 199,
+      "tick": 200450
+    },
+    "lease": [
+      199,
+      228
+    ],
+    "line": 101154,
+    "tick": 200450,
+    "transaction": 2
+  },
+  "parent": "68afe4878cfd6a3533fe6a4725dbdac09ba9ed0a",
+  "patch": {
+    "bytes": 9215,
+    "sha256": "ef784946b05f73d60d07e4ae3fd8058bc760aceebacf7e627484171406b03c3a"
+  },
+  "pathfinder_gsc": false,
+  "previous_game": {
+    "bytes": 4078592,
+    "sha256": "6028b81be64c637499903df177b3017f8332554e40711454f18e58c8da64bdbd"
+  },
+  "range_passed": true,
+  "receipts": {
+    "ABI.json": {
+      "bytes": 1084,
+      "sha256": "8767ed76cd28981cd2720ddc6dc11ebc593ca15f8fcf7d494b1fe1d84c119427"
+    },
+    "CENSUS.json": {
+      "bytes": 3497,
+      "sha256": "52394b047a578476cdaf02a8dc1732b133e926c72de6413adea5263d8589f2fe"
+    },
+    "CHANGE.json": {
+      "bytes": 5188,
+      "sha256": "318d23ca1d74f82e16b18a88cb1f4fff70e654b0ed4a5ad86be8eecac0ba7c0a"
+    },
+    "GAME.json": {
+      "bytes": 4619,
+      "sha256": "a9d3c77307f849edca6ad68e5e315b1934533bbf26657b27deaa424d64e9cd4d"
+    },
+    "GUARDS.json": {
+      "bytes": 2060,
+      "sha256": "6d70fe3db4bb2c01e779fba5d46fa143495eb854e2b512bc198cec08cace2b1f"
+    },
+    "MOTION_INPUTS.json": {
+      "bytes": 2483,
+      "sha256": "d20c94ade84df4253accf6aa2fac4e0d276cdc096003b2ff46c80e4fc8c97b11"
+    },
+    "PAIRED.json": {
+      "bytes": 3907,
+      "sha256": "25f76b3c4b32564bf7195279a3a0928763dbfdacf7841bfe85b9f23c6c52229e"
+    },
+    "REUSE.json": {
+      "bytes": 8101,
+      "sha256": "27c894aa1a6c2c3b4ed32b1d98207cfadb305289ff0df976a3191c402a324723"
+    },
+    "REVIEW_INPUTS.json": {
+      "bytes": 2220,
+      "sha256": "95dece786a976630a3f0279fd09d7c03b1323defbd6241572f1315ae70d055d1"
+    },
+    "candidate/ENTRY.json": {
+      "bytes": 78467,
+      "sha256": "4b7f3e613a99f45cff9fb4933c71fb46fa44cd0a002b54dfeb55a6aa39ae11f0"
+    },
+    "candidate/PAIR.json": {
+      "bytes": 3705,
+      "sha256": "336c7f4d62a169f75224d4b68dfd27f47f1ce5b2e8c1853e45f79d3ead5fad9a"
+    }
+  },
+  "reused": [
+    "src/botai/ai_chat.c",
+    "src/botai/ai_cmd.c",
+    "src/botai/ai_dmnet.c",
+    "src/botai/ai_dmq3.c",
+    "src/botai/ai_main.c",
+    "src/botai/ai_team.c",
+    "src/game/ai_cast.c",
+    "src/game/ai_cast_characters.c",
+    "src/game/ai_cast_debug.c",
+    "src/game/ai_cast_events.c",
+    "src/game/ai_cast_fight.c",
+    "src/game/ai_cast_func_attack.c",
+    "src/game/ai_cast_func_boss1.c",
+    "src/game/ai_cast_funcs.c",
+    "src/game/ai_cast_script.c",
+    "src/game/ai_cast_script_actions.c",
+    "src/game/ai_cast_script_ents.c",
+    "src/game/ai_cast_sight.c",
+    "src/game/ai_cast_think.c",
+    "src/game/bg_animation.c",
+    "src/game/bg_misc.c",
+    "src/game/bg_pmove.c",
+    "src/game/bg_slidemove.c",
+    "src/game/cod1_gsc/gsc_fixture.c",
+    "src/game/cod1_gsc/gsc_native_imports.c",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod_jump_land.c",
+    "src/game/cod_step.c",
+    "src/game/g_active.c",
+    "src/game/g_alarm.c",
+    "src/game/g_bot.c",
+    "src/game/g_client.c",
+    "src/game/g_cmds.c",
+    "src/game/g_combat.c",
+    "src/game/g_items.c",
+    "src/game/g_main.c",
+    "src/game/g_mem.c",
+    "src/game/g_misc.c",
+    "src/game/g_missile.c",
+    "src/game/g_mover.c",
+    "src/game/g_props.c",
+    "src/game/g_save.c",
+    "src/game/g_script.c",
+    "src/game/g_script_actions.c",
+    "src/game/g_session.c",
+    "src/game/g_spawn.c",
+    "src/game/g_svcmds.c",
+    "src/game/g_syscalls.c",
+    "src/game/g_target.c",
+    "src/game/g_team.c",
+    "src/game/g_tramcar.c",
+    "src/game/g_trigger.c",
+    "src/game/g_utils.c",
+    "src/game/g_weapon.c",
+    "src/game/gsc_host/cod1_author_fog.c",
+    "src/game/gsc_host/g_cod1_author_fog.c",
+    "src/game/gsc_host/g_cod1_entity_host.c",
+    "src/game/q_math.c",
+    "src/game/q_shared.c"
+  ],
+  "reviews": [
+    {
+      "bytes": 3497,
+      "sha256": "52394b047a578476cdaf02a8dc1732b133e926c72de6413adea5263d8589f2fe"
+    },
+    {
+      "bytes": 3907,
+      "sha256": "25f76b3c4b32564bf7195279a3a0928763dbfdacf7841bfe85b9f23c6c52229e"
+    }
+  ],
+  "source_count": 1870,
+  "source_sha256": {
+    "bytes": 237442,
+    "sha256": "eb6b818b2b27dd15fd96ac60969a2f1376bb519f018450fefa41c34973b6aa70"
+  },
+  "src_tree": "7ec7fa12f38e13a5bc7dcf05ec7e09f8e0616dda",
+  "tools_tree": "64114127239f95ea5791c6d63b043c0b4ff78b53",
+  "trials": {
+    "candidate": {
+      "console": {
+        "bytes": 12758660,
+        "sha256": "3c6e6a17e27247db89f3f71ad369b78cf36361b9ae09c951835e4eb6a48cb868"
+      },
+      "modules": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+        },
+        "qagamex86.dll": {
+          "bytes": 4078592,
+          "sha256": "7917dfa1c225fb0d071ccf9ce3a00e03967b2b71fa69ad75e85907ff55399060"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+        }
+      },
+      "subject": {
+        "bytes": 4078592,
+        "sha256": "7917dfa1c225fb0d071ccf9ce3a00e03967b2b71fa69ad75e85907ff55399060"
+      },
+      "trial": "e0666-ordinary-candidate"
+    }
+  },
+  "whole_training": true
+}

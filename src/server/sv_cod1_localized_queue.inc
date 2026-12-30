@@ -6,8 +6,8 @@ typedef struct C1LocalizedQueueStage_s {
  struct C1LocalizedQueueStage_s*next;
  client_t*live;
  client_t copy;
- char*commands[MAX_RELIABLE_COMMANDS];
- int lengths[MAX_RELIABLE_COMMANDS];
+ char*commands[MAX_SERVER_COMMANDS];
+ int lengths[MAX_SERVER_COMMANDS];
  char*bytes;
 } C1LocalizedQueueStage;
 static int C1QueueOverlap(const void*a,size_t n,const void*b,size_t m){
@@ -16,8 +16,8 @@ static int C1QueueOverlap(const void*a,size_t n,const void*b,size_t m){
 static int C1QueueStorage(client_t*c){
  const void*p[3];size_t n[3];int i,j,k;
  p[0]=c->reliableCommands.buf;n[0]=c->reliableCommands.bufSize;
- p[1]=c->reliableCommands.commands;n[1]=sizeof(char*)*MAX_RELIABLE_COMMANDS;
- p[2]=c->reliableCommands.commandLengths;n[2]=sizeof(int)*MAX_RELIABLE_COMMANDS;
+ p[1]=c->reliableCommands.commands;n[1]=sizeof(char*)*MAX_SERVER_COMMANDS;
+ p[2]=c->reliableCommands.commandLengths;n[2]=sizeof(int)*MAX_SERVER_COMMANDS;
  for(i=0;i<3;i++){
   if(!SV_Cod1LocalizedStorageSeparate(p[i],n[i]))return 0;
   if(C1QueueOverlap(p[i],n[i],svs.clients,sizeof(client_t)*sv_maxclients->integer))return 0;
@@ -25,8 +25,8 @@ static int C1QueueStorage(client_t*c){
   for(k=0;k<sv_maxclients->integer;k++){
    reliableCommands_t*r=&svs.clients[k].reliableCommands;if(&svs.clients[k]==c)continue;
    if((r->bufSize>0&&C1QueueOverlap(p[i],n[i],r->buf,r->bufSize))||
-      C1QueueOverlap(p[i],n[i],r->commands,sizeof(char*)*MAX_RELIABLE_COMMANDS)||
-      C1QueueOverlap(p[i],n[i],r->commandLengths,sizeof(int)*MAX_RELIABLE_COMMANDS))return 0;
+      C1QueueOverlap(p[i],n[i],r->commands,sizeof(char*)*MAX_SERVER_COMMANDS)||
+      C1QueueOverlap(p[i],n[i],r->commandLengths,sizeof(int)*MAX_SERVER_COMMANDS))return 0;
   }
  }return 1;
 }
@@ -42,7 +42,7 @@ qboolean SV_Cod1TryBroadcastLocalized(int index,const char*value){
   if(c->state<CS_PRIMED)continue;
   if(c->netchan.remoteAddress.type==NA_BOT||(c->gentity&&(c->gentity->r.svFlags&(SVF_BOT|SVF_CASTAI))))continue;
   size=c->reliableCommands.bufSize;begin=(uintptr_t)c->reliableCommands.buf;
-  if(!begin||size<=0||size>MAX_RELIABLE_COMMANDS*MAX_STRING_CHARS||
+  if(!begin||size<=0||size>MAX_SERVER_COMMANDS*MAX_STRING_CHARS||
      !c->reliableCommands.commands||!c->reliableCommands.commandLengths||
      (uintptr_t)size>UINTPTR_MAX-begin||!C1QueueStorage(c))goto end;
   limit=begin+(uintptr_t)size;at=(uintptr_t)c->reliableCommands.rover;
@@ -53,7 +53,7 @@ qboolean SV_Cod1TryBroadcastLocalized(int index,const char*value){
   memcpy(p->bytes,c->reliableCommands.buf,size);
   p->copy.reliableCommands.buf=p->bytes;p->copy.reliableCommands.commands=p->commands;
   p->copy.reliableCommands.commandLengths=p->lengths;p->copy.reliableCommands.rover=p->bytes+(at-begin);
-  for(j=0;j<MAX_RELIABLE_COMMANDS;j++){
+  for(j=0;j<MAX_SERVER_COMMANDS;j++){
    int n=c->reliableCommands.commandLengths[j];at=(uintptr_t)c->reliableCommands.commands[j];
    if(!at){if(n)goto end;p->commands[j]=NULL;}
    else{if(n<0||at<begin||at>=limit||(uintptr_t)n>=limit-at)goto end;p->commands[j]=p->bytes+(at-begin);}
@@ -67,7 +67,7 @@ qboolean SV_Cod1TryBroadcastLocalized(int index,const char*value){
   reliableCommands_t*live=&p->live->reliableCommands;
   memcpy(live->buf,p->bytes,live->bufSize);
   memcpy(live->commandLengths,p->lengths,sizeof(p->lengths));
-  for(j=0;j<MAX_RELIABLE_COMMANDS;j++)live->commands[j]=p->commands[j]?live->buf+(p->commands[j]-p->bytes):NULL;
+  for(j=0;j<MAX_SERVER_COMMANDS;j++)live->commands[j]=p->commands[j]?live->buf+(p->commands[j]-p->bytes):NULL;
   live->rover=live->buf+(p->copy.reliableCommands.rover-p->bytes);
   p->live->reliableSequence=p->copy.reliableSequence;
  }

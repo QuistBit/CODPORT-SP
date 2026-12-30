@@ -1,0 +1,204 @@
+{
+  "changes": {
+    "src/client/snd_cod1_loaded_owner.inc": {
+      "candidate": {
+        "bytes": 19714,
+        "sha256": "7f9539a894611d51c34c75ef09390ddb2396e4760816b9f762986802dc17dcb0"
+      },
+      "control": {
+        "bytes": 15618,
+        "sha256": "cf272c4b692a407e8489e8cd6c5d69ee7946c8d11318dc1f21bc4cb9c391b3f2"
+      },
+      "edits": [
+        [
+          63,
+          63,
+          "static int SLD_Request(const SLDLoop*r){int i;\n",
+          "/* A zero-work DMA pass may rewind the logical cursor for loops\n * while a finite (or no longer current) neighbour remains at the old end.\n * The exception is for renewals only. No finite cursor or shared clock moves. */\nstatic struct { int device, cursor, prior; uint64_t revision; } sldEmpty;\nstatic int SLD_Request(const SLDLoop*r,int loop){\n    int i, renewal=0;\n"
+        ],
+        [
+          76,
+          81,
+          "    for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && s_paintedtime<sldLanes[i].last_clock)return 0;return 1;\n",
+          "    for(i=0;i<MAX_CHANNELS;i++){\n        const SLDLane *other=sldLanes+i;\n        if(!other->active || s_paintedtime>=other->last_clock)continue;\n        if(!loop || sldEmpty.revision!=sldRevision || sldEmpty.cursor!=s_paintedtime ||\n           sldEmpty.device!=s_soundtime || other->last_clock!=sldEmpty.prior ||\n           (!other->finite && SLD_ResourceCurrent(other)) ||\n           ALab_MonotonicClock() || ALab_Active())return 0;\n        renewal=1;\n    }\n    if(!renewal)return 1;\n    for(i=0;i<MAX_CHANNELS;i++){\n        const SLDLane *lane=sldLanes+i;\n        if(lane->active && !lane->finite && lane->last_clock<=s_paintedtime &&\n           SLD_KeyEqual(&lane->request.key,&r->key) && SLD_ResourceCurrent(lane))return 1;\n    }\n    return 0;\n"
+        ],
+        [
+          132,
+          152,
+          "    if(!SLD_Request(&r) || r.frame<=sldEndedFrame)return 0;\n",
+          "    if(!SLD_Request(&r,1) || r.frame<=sldEndedFrame)return 0;\n"
+        ],
+        [
+          174,
+          194,
+          "    if(!SLD_Request(&r) || r.frame<sldEndedFrame || r.sequence<=sldShotSequence[r.key.entity])return 0;\n",
+          "    if(!SLD_Request(&r,0) || r.frame<sldEndedFrame || r.sequence<=sldShotSequence[r.key.entity])return 0;\n"
+        ],
+        [
+          223,
+          243,
+          "",
+          "/* The DMA writer repaints unplayed samples starting at device + preStep.\n * Only this synchronous, bounded pass can revisit the previous paint cursor.\n * Standalone calls, backward device time and the AL clock remain strict. */\nstatic struct { int previous, next, end, device; uint64_t revision; } sldPaint;\nstatic void SLD_PaintChannels(int endtime, int previousDevice, int previousPaint) {\n    int capacity = dma.channels > 0 ? dma.samples / dma.channels : 0;\n    int prior = previousPaint;\n    if (sldEmpty.revision == sldRevision && sldEmpty.device == previousDevice &&\n        sldEmpty.cursor == previousPaint && sldEmpty.prior > previousPaint)\n        prior = sldEmpty.prior;\n    sldEmpty.revision = 0;\n    sldPaint.revision = 0;\n    if (sldScene.incarnation && sldRevision != UINT64_MAX && !sldBusy &&\n        !ALab_MonotonicClock() && !ALab_Active() &&\n        previousDevice >= 0 && previousPaint >= previousDevice &&\n        previousPaint - previousDevice <= capacity && s_soundtime >= previousDevice &&\n        s_soundtime - previousDevice <= capacity && s_paintedtime >= s_soundtime &&\n        endtime > s_paintedtime && endtime - s_soundtime <= capacity) {\n        sldPaint.previous = previousPaint;\n        sldPaint.next = s_paintedtime;\n        sldPaint.end = endtime;\n        sldPaint.device = s_soundtime;\n        sldPaint.revision = sldRevision;\n    }\n    /* No block will run. Mirror a zero-length repaint only for the\n     * exact live loops at the previous cursor, never for finite lanes. */\n    if (endtime >= s_soundtime && endtime <= s_paintedtime &&\n        s_paintedtime < prior && previousDevice >= 0 && previousPaint >= previousDevice &&\n        s_soundtime >= previousDevice && s_paintedtime >= s_soundtime &&\n        prior - previousDevice <= capacity &&\n        !sldBusy && sldRevision != UINT64_MAX && sldScene.incarnation &&\n        !ALab_MonotonicClock() && !ALab_Active() && SLD_Current()) {\n        int i;\n        sldEmpty.device = s_soundtime;\n        sldEmpty.cursor = s_paintedtime;\n        sldEmpty.prior = prior;\n        sldEmpty.revision = sldRevision;\n        for (i = 0; i < MAX_CHANNELS; ++i) {\n            SLDLane *lane = sldLanes + i;\n            if (lane->active && !lane->finite && lane->last_clock == previousPaint &&\n                SLD_ResourceCurrent(lane))\n                lane->last_clock = s_paintedtime;\n        }\n    }\n    S_PaintChannels(endtime);\n    sldPaint.revision = 0;\n}\n"
+        ],
+        [
+          224,
+          291,
+          "",
+          "    int previous = -1;\n"
+        ],
+        [
+          226,
+          294,
+          "",
+          "    if (sldPaint.revision == sldRevision && sldPaint.device == s_soundtime &&\n        clock == s_paintedtime && clock == sldPaint.next && clock + count <= sldPaint.end) {\n        previous = sldPaint.previous;\n        sldPaint.next = sldPaint.previous = clock + count;\n    } else sldPaint.revision = 0;\n"
+        ],
+        [
+          229,
+          302,
+          "        if(clock<lane->last_clock || clock<lane->start || !SLD_Alive(lane,clock) || !SLD_ResourceCurrent(lane)){\n            if(!SLD_Drop(i))break;continue;\n",
+          "        if(((clock<lane->last_clock || clock<lane->start) &&\n            (lane->finite || previous<0 || lane->last_clock!=previous)) ||\n           !SLD_Alive(lane,clock) || !SLD_ResourceCurrent(lane)){\n            if(!SLD_Drop(i))break;\n            /* An exact local release advances the revision. Keep a valid\n             * pass for other lanes across the following workspace split. */\n            if (previous >= 0 && sldRevision == sldPaint.revision + 1)\n                sldPaint.revision = sldRevision;\n            continue;\n"
+        ]
+      ]
+    },
+    "src/client/snd_dma.c": {
+      "candidate": {
+        "bytes": 78863,
+        "sha256": "1081612d069040c296a5a1cf326e9132ee00a00e18c07316906379903665de67"
+      },
+      "control": {
+        "bytes": 78644,
+        "sha256": "99e5c016d9cbd1f6c18ed5cc0464c2588577fe33ee4252f28f561b29773b386c"
+      },
+      "edits": [
+        [
+          59,
+          59,
+          "",
+          "static void SLD_PaintChannels(int endtime, int previousDevice, int previousPaint);\r\n"
+        ],
+        [
+          1670,
+          1671,
+          "",
+          "\tint previousDevice, previousPaint;\r\n"
+        ],
+        [
+          1698,
+          1700,
+          "",
+          "\tpreviousDevice = s_soundtime;\r\n\tpreviousPaint = s_paintedtime;\r\n"
+        ],
+        [
+          1753,
+          1757,
+          "\tS_PaintChannels( endtime );\r\n",
+          "\tSLD_PaintChannels( endtime, previousDevice, previousPaint );\r\n"
+        ]
+      ]
+    },
+    "src/client/snd_mix.c": {
+      "candidate": {
+        "bytes": 29463,
+        "sha256": "a7befe92762856ddf0abb9dec34340310a29e3200ce385998d78e5c3fa523d2f"
+      },
+      "control": {
+        "bytes": 29152,
+        "sha256": "cb101d7c9b99aae876d192a7ec35831fcd7f30089f6563dbb117ef8299a122a5"
+      },
+      "edits": [
+        [
+          596,
+          596,
+          "",
+          "    /* A DMA repaint can straddle the original start of this loop.\r\n     * Leave the preceding part of the shared paint buffer untouched. */\r\n    if (cursor < 0) {\r\n        if (count > 0 && cursor > -count)\r\n            S_PaintChannelFrom16Cod1Loop(channel,sfx,count+cursor,0,-cursor);\r\n        return;\r\n    }\r\n"
+        ]
+      ]
+    }
+  },
+  "engine": {
+    "bytes": 2094592,
+    "sha256": "d94f9cd4050911cb20237f3fb52ddafcf7145a50b42279f24466f850f5586e63"
+  },
+  "mapping": {
+    "src/client/snd_dma.c": {
+      "src/cgame/cg_public.h": "src/cgame/cg_public.h",
+      "src/cgame/tr_types.h": "src/cgame/tr_types.h",
+      "src/client/client.h": "tools/source-revisions/118c/client/client.h",
+      "src/client/cod1_mp3.h": "src/client/cod1_mp3.h",
+      "src/client/keys.h": "src/client/keys.h",
+      "src/client/minimp3/minimp3.h": "src/client/minimp3/minimp3.h",
+      "src/client/snd_al_lab.h": "src/client/snd_al_lab.h",
+      "src/client/snd_al_lab.inc": "src/client/snd_al_lab.inc",
+      "src/client/snd_cod1_alias.h": "src/client/snd_cod1_alias.h",
+      "src/client/snd_cod1_alias_slave.inc": "src/client/snd_cod1_alias_slave.inc",
+      "src/client/snd_cod1_ambient.inc": "src/client/snd_cod1_ambient.inc",
+      "src/client/snd_cod1_loaded_al.inc": "src/client/snd_cod1_loaded_al.inc",
+      "src/client/snd_cod1_loaded_owner.h": "src/client/snd_cod1_loaded_owner.h",
+      "src/client/snd_cod1_loaded_owner.inc": "src/client/snd_cod1_loaded_owner.inc",
+      "src/client/snd_cod1_loop_sample.inc": "src/client/snd_cod1_loop_sample.inc",
+      "src/client/snd_cod1_loop_sound.inc": "src/client/snd_cod1_loop_sound.inc",
+      "src/client/snd_cod1_menu.inc": "src/client/snd_cod1_menu.inc",
+      "src/client/snd_cod1_mp3.h": "src/client/snd_cod1_mp3.h",
+      "src/client/snd_cod1_music.inc": "src/client/snd_cod1_music.inc",
+      "src/client/snd_cod1_stream_wav.h": "src/client/snd_cod1_stream_wav.h",
+      "src/client/snd_cod1_voice.inc": "src/client/snd_cod1_voice.inc",
+      "src/client/snd_dma.c": "src/client/snd_dma.c",
+      "src/client/snd_local.h": "src/client/snd_local.h",
+      "src/client/snd_public.h": "src/client/snd_public.h",
+      "src/game/bg_cod1_alias_slave.h": "src/game/bg_cod1_alias_slave.h",
+      "src/game/bg_cod1_ambient.h": "src/game/bg_cod1_ambient.h",
+      "src/game/bg_cod1_debug_line.h": "src/game/bg_cod1_debug_line.h",
+      "src/game/bg_cod1_debug_text.h": "src/game/bg_cod1_debug_text.h",
+      "src/game/bg_cod1_keybinding.h": "src/game/bg_cod1_keybinding.h",
+      "src/game/bg_cod1_loop_parameters.h": "src/game/bg_cod1_loop_parameters.h",
+      "src/game/bg_cod1_loop_sound.h": "src/game/bg_cod1_loop_sound.h",
+      "src/game/bg_cod1_music.h": "src/game/bg_cod1_music.h",
+      "src/game/bg_cod1_script_quake.h": "src/game/bg_cod1_script_quake.h",
+      "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+      "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+      "src/game/bg_cod1_sound_channel.h": "src/game/bg_cod1_sound_channel.h",
+      "src/game/bg_cod1_sound_duration.h": "src/game/bg_cod1_sound_duration.h",
+      "src/game/bg_cod1_sound_notify.h": "tools/source-revisions/118c/game/bg_cod1_sound_notify.h",
+      "src/game/bg_cod1_sound_notify_packet.h": "src/game/bg_cod1_sound_notify_packet.h",
+      "src/game/bg_cod1_soundalias.h": "src/game/bg_cod1_soundalias.h",
+      "src/game/bg_cod1_viewhands.h": "src/game/bg_cod1_viewhands.h",
+      "src/game/bg_cod1_viewprofile.h": "src/game/bg_cod1_viewprofile.h",
+      "src/game/bg_cod1_voice_stream.h": "src/game/bg_cod1_voice_stream.h",
+      "src/game/bg_cod1_weapondef.h": "tools/source-revisions/118c/game/bg_cod1_weapondef.h",
+      "src/game/bg_public.h": "tools/source-revisions/118c/game/bg_public.h",
+      "src/game/cod1_navigation_resource.h": "src/game/cod1_navigation_resource.h",
+      "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+      "src/game/surfaceflags.h": "src/game/surfaceflags.h",
+      "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+      "src/qcommon/cod1_ambient_module.h": "src/qcommon/cod1_ambient_module.h",
+      "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h",
+      "src/qcommon/qfiles.h": "src/qcommon/qfiles.h",
+      "src/renderer/cod1_turret_actor_state.h": "src/renderer/cod1_turret_actor_state.h",
+      "src/renderer/tr_public.h": "src/renderer/tr_public.h",
+      "src/ui/keycodes.h": "src/ui/keycodes.h",
+      "src/ui/ui_public.h": "src/ui/ui_public.h"
+    },
+    "src/client/snd_mix.c": {
+      "src/cgame/tr_types.h": "src/cgame/tr_types.h",
+      "src/client/snd_al_lab.h": "src/client/snd_al_lab.h",
+      "src/client/snd_cod1_alias.h": "src/client/snd_cod1_alias.h",
+      "src/client/snd_cod1_loaded_loop.inc": "src/client/snd_cod1_loaded_loop.inc",
+      "src/client/snd_cod1_loaded_owner.h": "src/client/snd_cod1_loaded_owner.h",
+      "src/client/snd_local.h": "src/client/snd_local.h",
+      "src/client/snd_mix.c": "src/client/snd_mix.c",
+      "src/client/snd_public.h": "src/client/snd_public.h",
+      "src/game/bg_cod1_loop_parameters.h": "src/game/bg_cod1_loop_parameters.h",
+      "src/game/bg_cod1_script_quake.h": "src/game/bg_cod1_script_quake.h",
+      "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+      "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+      "src/game/bg_cod1_sound_channel.h": "src/game/bg_cod1_sound_channel.h",
+      "src/game/cod1_navigation_resource.h": "src/game/cod1_navigation_resource.h",
+      "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+      "src/game/surfaceflags.h": "src/game/surfaceflags.h",
+      "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+      "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h",
+      "src/qcommon/qfiles.h": "src/qcommon/qfiles.h",
+      "src/renderer/cod1_turret_actor_state.h": "src/renderer/cod1_turret_actor_state.h"
+    }
+  }
+}

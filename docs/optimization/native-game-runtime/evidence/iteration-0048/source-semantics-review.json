@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "status": "source-clear-bounded-stock-local-semantics-pending-Program-syntax-component",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "flow": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0048\\corner-loop-value-flow.json",
+    "bytes": 28655,
+    "sha256": "a69de2fa7d6d9fa37198a98accd4016591d2ef909eea92f67a730d89a28148be"
+  },
+  "guard": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner-guard.json",
+    "bytes": 3628,
+    "sha256": "39f81679ae3d9c0035983202e528ec181a357d288aff8bc250226ce80decd0ea"
+  },
+  "source_inputs": [
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.h",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.h",
+      "bytes": 193350,
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+      "bytes": 515372,
+      "sha256": "9804e97f116ba1a97ced1ca97b75976b010b123516920ecb2a140f3201c004e7"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_link_audit.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_link_audit.inc",
+      "bytes": 31235,
+      "sha256": "b7d75867510de5efd5ef0b7cd80e76439e02d5abc9931c6ca531dc7d1abad91b"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_expression_bind.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_expression_bind.inc",
+      "bytes": 14045,
+      "sha256": "8ac2c636899c923588b786849788e584d796507ba33ef7129cb07d6a21560a9d"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_arrays.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_arrays.inc",
+      "bytes": 32467,
+      "sha256": "22ca84026856ba7afd231d0d3ca6b6efff891aa8766ea12cae6b3c9b16735e51"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_frame_storage.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_frame_storage.inc",
+      "bytes": 2935,
+      "sha256": "e656e86533d4db43f05a08ca67f7274f3fafa9e0e7e814cbf4b921e8eeb8b6c8"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_array_cow_r238.inc",
+      "bytes": 24458,
+      "sha256": "5064de86112d783315d00574fa4a8b1c7bc361cfff6da6374d3c5da15577de01"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r238_array_value_cow.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_r238_array_value_cow.inc",
+      "bytes": 1029,
+      "sha256": "7ff685579ace2265a9f9f921b73f247b4f506d75e5486a03acf127d556587d6c"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_flow.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_flow.inc",
+      "bytes": 19702,
+      "sha256": "785548ab945dc37ea996593266e5594478906a65d84d3de7dece8da6546cb7df"
+    },
+    {
+      "file": "tools/tests/gsc_stack_roots.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_stack_roots.inc",
+      "bytes": 3229,
+      "sha256": "726ebf3c519a2c459085659af38333a319a3ce247f40455eb8ff16403c878e73"
+    }
+  ],
+  "independent_original_check": {
+    "module": "animscripts/corner.gsc",
+    "module_sha256": "658aba916a591f7772a3da12dbc6767862a3a5c310ab76e97fd65a7af5e7e521",
+    "member_reads_in_memory": 1,
+    "while_header_line": 17,
+    "while_body_lines": [
+      18,
+      29
+    ],
+    "Rambo39_inside_while": false,
+    "Attack43_inside_while": false,
+    "if37_body_lines": [
+      38,
+      40
+    ],
+    "Rambo39_inside_if_body": true,
+    "Attack43_inside_if_body": false,
+    "top_level_AND_conjuncts": 3,
+    "entire_positive_isdefined_conjuncts": 1,
+    "guard_index_is_formal2": true,
+    "exact_key_id": "4bcb27b56a83",
+    "original_source_or_literal_payload_emitted": false
+  },
+  "source_findings": {
+    "stock_local_four_edge_reaching_set_justified": true,
+    "while_to_post_Attack_repeat_hazard_rejected": true,
+    "root_writes_aliases_or_exposures_before_target_found": false,
+    "Attack_post_target_has_no_backedge_to_target": true,
+    "all_pretarget_callees_nonreentrant_or_wait_free_claim": false,
+    "all_transitive_callee_bodies_traversed_claim": false,
+    "R238_COW_assumed": false,
+    "global_exported_dynamic_or_reflection_domain_closed": false,
+    "original_x86_or_runtime_execution_claim": false
+  },
+  "Program_API_qualification": {
+    "prelink_and_failed_link_views": [
+      "Copied expression ASTs and string literal records after successful compile",
+      "Function source/code/expression spans",
+      "Link audit argument/receiver handles, requested and candidate bindings"
+    ],
+    "flow_get_requires_successful_link": true,
+    "missing_public_views": [
+      "General simple assignment records",
+      "I_JZ and I_JUMP targets",
+      "If condition and true/false instruction spans"
+    ],
+    "new_private_instruction_API": "Considered, not implemented or needed for this bounded compile-only syntax witness; root explicitly retained existing API scope.",
+    "new_component_limit": "Original Program compile and copied GuardAST can anchor expression grouping and matching table/key arguments. It cannot itself certify original runtime, full CFG dominance or native invocation."
+  },
+  "port_array_semantics_qualification": {
+    "implicit_local_index_write": "Current production creates a new local array for an undefined local base and stages its publication; this is a port contract, not a new original x86 semantics oracle.",
+    "value_read_and_normal_call": "Indexed read returns a copied Value; frames and normal arguments own separate local slots while array identities may be shared. No accidental deep-copy assumption follows.",
+    "R238": "Explicit Program/Runtime/Session opt-in. GAME caller found in legacy training-turret profile; generic stock closure does not assume this protection.",
+    "existing_reference": "Existing gsc_stack_roots.inc exercises array returns, wait/operand roots, compaction and selected COW via existing suite; source-reference only, not a fresh E0050 runtime run."
+  },
+  "privacy": {
+    "probe_outputs_metadata_only": true,
+    "statement_prefix_receiver_and_thread_hints_are_not_parsed_binding_facts": true,
+    "no_original_GSC_snippets_or_literal_spelling_written": true,
+    "no_original_resources_mutated_or_published": true
+  },
+  "native_jobs": 0,
+  "production_edits": 0,
+  "index_mutations": 0,
+  "remaining_acceptance": [
+    "Fresh compile-only original Program copied syntax component in plain/ASan remains separate.",
+    "Other seven dynamic sites and arbitrary exported/reflected/direct callers remain open.",
+    "No live GAME query, Actor/world, full campaign, tick or speed acceptance."
+  ]
+}

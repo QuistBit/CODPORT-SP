@@ -1,0 +1,13 @@
+diff --git a/src/game/gsc_host/g_cod1_actor_look_host.inc b/src/game/gsc_host/g_cod1_actor_look_host.inc
+index d977148..382b14f 100644
+--- a/src/game/gsc_host/g_cod1_actor_look_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_look_host.inc
+@@ -113,2 +113,3 @@ static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user)
+- /* Native target/limits edit only the actor's 64-byte Look state. They do
+-  * not emit animation commands or take ownership of the frame clock. */
++ /* Native target/limits/stop edit only the actor's 64-byte Look state.
++  * Stop clears active and may set speed (2005ED10..2005ED35); the later
++  * dedicated Look step owns decay commands. Nodes/frame are not state-only. */
+@@ -116 +117 @@ static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user)
+-  (m->q.method==GSC_ACTOR_LOOK_TARGET||m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS);
++  (m->q.method==GSC_ACTOR_LOOK_TARGET||m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS||m->q.method==GSC_ACTOR_LOOK_STOP);

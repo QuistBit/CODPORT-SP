@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "experiment": "E0046",
+  "status": "passed",
+  "source_parent": "3ddb2df3dcd7a2c5fac1ce29fc03b22b4e5276a8",
+  "control_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "production_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "genuine_isAI_invocation_acceptance": false,
+  "raw_ENGINE_logs_embed_allowed": false,
+  "decision": "ACCEPTED_INDEPENDENT_R191_ACTOR_PRESENCE_ADMISSION_BOUNDED",
+  "final_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0044\\final-readback.json",
+    "bytes": 48402,
+    "sha256": "3d734963f975e1aa9a6e3a1c9d31fec66d944632700b86ffed36add830f1d5d0"
+  },
+  "totals": {
+    "presence_groups": 136,
+    "presence_control_groups": 24,
+    "presence_candidate_groups": 112,
+    "presence_comparisons": 4,
+    "namespace_groups": 104,
+    "query_groups": 96,
+    "owner_cases": 58,
+    "ENGINE_observations": 4,
+    "broader_compile_steps": 4,
+    "broader_run_steps": 5
+  },
+  "presence_matrix": [
+    {
+      "side": "control",
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\control-plain-v2\\report.json",
+        "bytes": 304835,
+        "sha256": "4cb96fe8ecc00f1d59f5d472354808bfc480f37e3e7499398cb2221f9c5b4c7e"
+      },
+      "groups": 12
+    },
+    {
+      "side": "candidate",
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\candidate-plain-v2\\report.json",
+        "bytes": 301789,
+        "sha256": "ac589f7d593cc1178afde7f9e34d8594e2707d7f656ca628e0f54c46e7bbe0c5"
+      },
+      "groups": 56
+    },
+    {
+      "side": "candidate",
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\candidate-asan-v2\\report.json",
+        "bytes": 302255,
+        "sha256": "fba536ba7aba14e18e6f26b12d263bb9ed6eac3c336fe6cc2df6d4014db1d97b"
+      },
+      "groups": 56
+    },
+    {
+      "side": "control",
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\control-asan-v2\\report.json",
+        "bytes": 305303,
+        "sha256": "aa62583d35f25c003f17e20b4faadbf886ec2349725f9ab44e76c99bdb9f2842"
+      },
+      "groups": 12
+    }
+  ],
+  "presence_comparisons": [
+    {
+      "kind": "same-side plain/ASan all semantic fields",
+      "side": "control",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "same-side plain/ASan all semantic fields",
+      "side": "candidate",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "control/candidate exact common rows per backend",
+      "configuration": "plain",
+      "groups": 12,
+      "excluded": [
+        "case (candidate-only groups shift global ordinal)"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "control/candidate exact common rows per backend",
+      "configuration": "asan",
+      "groups": 12,
+      "excluded": [
+        "case (candidate-only groups shift global ordinal)"
+      ],
+      "passed": true
+    }
+  ],
+  "ENGINE_totals": {
+    "observations": 4,
+    "early_namespace_selections": 3,
+    "separate_R129_provider_selections": 2,
+    "candidate_ActorPresence_provider_selections": 3,
+    "successful_delta_queries_observed": 0,
+    "successful_delta_queries_accepted": 0
+  },
+  "native_child_metrics": [
+    {
+      "kind": "presence",
+      "label": "control/plain",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.09964069991838187,
+      "peak_working_set_bytes": 7053312,
+      "peak_pagefile_bytes": 5201920
+    },
+    {
+      "kind": "presence",
+      "label": "candidate/plain",
+      "cpu_seconds": 0.078125,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.13069979997817427,
+      "peak_working_set_bytes": 8347648,
+      "peak_pagefile_bytes": 6057984
+    },
+    {
+      "kind": "presence",
+      "label": "candidate/asan",
+      "cpu_seconds": 0.1875,
+      "user_cpu_seconds": 0.09375,
+      "kernel_cpu_seconds": 0.09375,
+      "wall_seconds": 0.2730847999919206,
+      "peak_working_set_bytes": 71086080,
+      "peak_pagefile_bytes": 490713088
+    },
+    {
+      "kind": "presence",
+      "label": "control/asan",
+      "cpu_seconds": 0.140625,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.0625,
+      "wall_seconds": 0.19847419997677207,
+      "peak_working_set_bytes": 31318016,
+      "peak_pagefile_bytes": 332070912
+    },
+    {
+      "kind": "namespace",
+      "label": "plain",
+      "cpu_seconds": 0.171875,
+      "user_cpu_seconds": 0.109375,
+      "kernel_cpu_seconds": 0.0625,
+      "wall_seconds": 0.21799719997216016,
+      "peak_working_set_bytes": 10850304,
+      "peak_pagefile_bytes": 8146944
+    },
+    {
+      "kind": "query",
+      "label": "plain",
+      "cpu_seconds": 0.140625,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.09375,
+      "wall_seconds": 0.1956044000107795,
+      "peak_working_set_bytes": 11231232,
+      "peak_pagefile_bytes": 9097216
+    },
+    {
+      "kind": "owner",
+      "label": "plain",
+      "cpu_seconds": 0.328125,
+      "user_cpu_seconds": 0.28125,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.3842449000803754,
+      "peak_working_set_bytes": 42553344,
+      "peak_pagefile_bytes": 92966912
+    },
+    {
+      "kind": "namespace",
+      "label": "asan",
+      "cpu_seconds": 0.265625,
+      "user_cpu_seconds": 0.15625,
+      "kernel_cpu_seconds": 0.109375,
+      "wall_seconds": 0.3243668000213802,
+      "peak_working_set_bytes": 99033088,
+      "peak_pagefile_bytes": 468066304
+    },
+    {
+      "kind": "query",
+      "label": "asan",
+      "cpu_seconds": 0.25,
+      "user_cpu_seconds": 0.1875,
+      "kernel_cpu_seconds": 0.0625,
+      "wall_seconds": 0.2782452000537887,
+      "peak_working_set_bytes": 138399744,
+      "peak_pagefile_bytes": 570580992
+    },
+    {
+      "kind": "owner",
+      "label": "asan",
+      "cpu_seconds": 0.53125,
+      "user_cpu_seconds": 0.4375,
+      "kernel_cpu_seconds": 0.09375,
+      "wall_seconds": 0.6020270999288186,
+      "peak_working_set_bytes": 75845632,
+      "peak_pagefile_bytes": 447250432
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-compare/control",
+      "cpu_seconds": 0.1875,
+      "user_cpu_seconds": 0.171875,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.22322279994841665,
+      "peak_working_set_bytes": 7540736,
+      "peak_pagefile_bytes": 7245824
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-compare/stack",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.09559669997543097,
+      "peak_working_set_bytes": 6234112,
+      "peak_pagefile_bytes": 6213632
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-value/None",
+      "cpu_seconds": 0.03125,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.08850439998786896,
+      "peak_working_set_bytes": 5951488,
+      "peak_pagefile_bytes": 7204864
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-storage/None",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.08615680004004389,
+      "peak_working_set_bytes": 5627904,
+      "peak_pagefile_bytes": 4034560
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-frame/None",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.10564540000632405,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4497408
+    },
+    {
+      "kind": "ENGINE",
+      "label": "control/provider",
+      "cpu_seconds": 5.921875,
+      "user_cpu_seconds": 4.515625,
+      "kernel_cpu_seconds": 1.40625,
+      "wall_seconds": 6.259478699997999,
+      "peak_working_set_bytes": 297132032,
+      "peak_pagefile_bytes": 459493376
+    },
+    {
+      "kind": "ENGINE",
+      "label": "candidate/baseline",
+      "cpu_seconds": 6.171875,
+      "user_cpu_seconds": 4.9375,
+      "kernel_cpu_seconds": 1.234375,
+      "wall_seconds": 6.491003800067119,
+      "peak_working_set_bytes": 294019072,
+      "peak_pagefile_bytes": 456347648
+    },
+    {
+      "kind": "ENGINE",
+      "label": "candidate/namespace",
+      "cpu_seconds": 5.859375,
+      "user_cpu_seconds": 4.5,
+      "kernel_cpu_seconds": 1.359375,
+      "wall_seconds": 5.987945000058971,
+      "peak_working_set_bytes": 294342656,
+      "peak_pagefile_bytes": 456605696
+    },
+    {
+      "kind": "ENGINE",
+      "label": "candidate/provider",
+      "cpu_seconds": 5.75,
+      "user_cpu_seconds": 4.421875,
+      "kernel_cpu_seconds": 1.328125,
+      "wall_seconds": 5.932420100085437,
+      "peak_working_set_bytes": 297504768,
+      "peak_pagefile_bytes": 459735040
+    }
+  ],
+  "ASan_scope": {
+    "presence_namespace_query_ASan": "fresh main plus all3 production GSC TUs",
+    "owner_ASan": "fresh main only,60 fresh plain GAME objects reused",
+    "successful_ENGINE_delta_queries_observed": 0,
+    "successful_ENGINE_delta_queries_accepted": 0,
+    "genuine_isAI_invocation_acceptance": false,
+    "Actor_world_or_full_startup_acceptance": false,
+    "full_campaign_or_tick_acceptance": false,
+    "production_speed_claim": false,
+    "raw_ENGINE_logs_embed_allowed": false,
+    "V1_native_runs_not_current_V2_input_acceptance": true
+  },
+  "source_paths": [
+    "src/game/cod1_gsc/gsc_actor_presence.h",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod1_gsc/gsc_session_r233_actor_presence.inc",
+    "src/game/gsc_host/g_cod1_gsc_test.c"
+  ],
+  "R107_primary_without_RNG_resources": true,
+  "dynamic_factory_only_three_metadata_groups": true,
+  "new_state_certificates_cvars_full_early_snapshots": false,
+  "argument_effect_order_policy": "Known legacy LTR versus stack RTL; V2 only corrects arity expected output, no backend normalization or new original-order claim"
+}

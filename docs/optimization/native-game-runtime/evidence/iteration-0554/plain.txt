@@ -1,0 +1,30 @@
+composed 524288 loops 100000 ordinary 100000
+vm 0 case 0 composed 0 status 1 state 4 callbacks 18 [a,] err [] -1/99998
+vm 0 case 1 composed 1 status 1 state 4 callbacks 26 [a,] err [] 0/524286
+vm 0 case 2 composed 0 status 0 state 5 callbacks 300000 [] err [line 1: instruction budget exceeded [maps/bounds::main/3]]
+vm 0 case 3 composed 1 status 1 state 4 callbacks 384080 [ok,] err [] 8000/396268
+vm 0 case 4 composed 1 status 1 state 4 callbacks 813 [a,k,k,k,c,b,d,] err [] 0/524286 5/524209 11/524132 17/524055 18/524042 18/524038 -1/99998
+vm 0 case 5 composed 1 status 1 state 4 callbacks 130 [x,] err [] 2/524250
+vm 0 case 6 composed 1 status 1 state 4 callbacks 474 [x,] err [] 6/524136
+vm 0 case 7 composed 1 status 0 state 5 callbacks 300025 [t,] err [line 1: instruction budget exceeded [maps/bounds::main/5]] 0/524286
+vm 0 case 8 composed 1 status 1 state 4 callbacks 384102 [ok,r,] err [] 8000/396267 8000/396264
+vm 0 case 9 composed 1 status 0 state 5 callbacks 200014 [] err [line 1: map initial loop budget exceeded [maps/bounds::main/1]]
+vm 0 case 10 composed 1 status 0 state 5 callbacks 600018 [] err [line 1: map initial loop budget exceeded [maps/bounds::main/1]]
+vm 0 case 11 composed 1 status 0 state 5 callbacks 1572876 [] err [line 1: instruction budget exceeded [maps/bounds::work/5]]
+vm 0 case 12 composed 1 status 0 state 5 callbacks 1572916 [ok,ok,ok,ok,] err [line 1: instruction budget exceeded [maps/bounds::worker/6]] 8000/396257 16001/268225 24002/140193 32003/12161
+vm 0 case 13 composed 0 status 0 state 5 callbacks 300002 [] err [line 0: instruction budget exceeded [maps/bounds::main/1]]
+vm 1 case 0 composed 0 status 1 state 4 callbacks 4 [a,] err [] -1/99997
+vm 1 case 1 composed 1 status 1 state 4 callbacks 6 [a,] err [] 0/524285
+vm 1 case 2 composed 0 status 0 state 5 callbacks 2 [] err [line 1: instruction budget exceeded [maps/bounds::main/3]]
+vm 1 case 3 composed 1 status 1 state 4 callbacks 6 [ok,] err [] 8000/396269
+vm 1 case 4 composed 1 status 1 state 4 callbacks 27 [a,k,k,k,c,b,d,] err [] 0/524285 5/524207 11/524127 17/524047 18/524032 18/524026 -1/99997
+vm 1 case 5 composed 1 status 1 state 4 callbacks 6 [x,] err [] 2/524250
+vm 1 case 6 composed 1 status 1 state 4 callbacks 6 [x,] err [] 6/524142
+vm 1 case 7 composed 1 status 0 state 5 callbacks 7 [t,] err [line 1: instruction budget exceeded [maps/bounds::main/5]] 0/524285
+vm 1 case 8 composed 1 status 1 state 4 callbacks 10 [ok,r,] err [] 8000/396267 8000/396263
+vm 1 case 9 composed 1 status 0 state 5 callbacks 4 [] err [line 1: map initial loop budget exceeded [maps/bounds::main/1]]
+vm 1 case 10 composed 1 status 0 state 5 callbacks 4 [] err [line 1: map initial loop budget exceeded [maps/bounds::main/1]]
+vm 1 case 11 composed 1 status 0 state 5 callbacks 6 [] err [line 1: instruction budget exceeded [maps/bounds::work/5]]
+vm 1 case 12 composed 1 status 0 state 5 callbacks 22 [ok,ok,ok,ok,] err [line 1: instruction budget exceeded [maps/bounds::worker/5]] 8000/396259 16001/268226 24002/140193 32003/12160
+vm 1 case 13 composed 0 status 0 state 5 callbacks 2 [] err [line 1: instruction budget exceeded [maps/bounds::main/1]]
+PASS 28

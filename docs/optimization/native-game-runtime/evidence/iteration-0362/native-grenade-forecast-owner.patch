@@ -1,0 +1,169 @@
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -25,7 +25,10 @@
+     int returnTime, sampleTime;
+ } cod1NativeGrenadeForecast_t;
+ 
+-int G_Cod1NativeGrenadeForecast(const GscEntityRef *ref,qboolean allowBounce,
+-    cod1NativeGrenadeForecast_t *out);
++/* The cached predictor takes the same allocation that the factory published.
++ * A zero XYZ remains the original empty-cache sentinel. */
++int G_Cod1NativeGrenadeCachedForecast(const GscEntityRef *ref,cod1NativeGrenadeForecast_t *out);
++int G_Cod1NativeGrenadeStorageProtected(const void *pointer,size_t bytes);
++void G_Cod1NativeGrenadeRetire(const GscEntityRef *ref);
+ 
+ #endif
+diff --git a/src/game/g_cod1_native_grenade.inc b/src/game/g_cod1_native_grenade.inc
+--- a/src/game/g_cod1_native_grenade.inc
++++ b/src/game/g_cod1_native_grenade.inc
+@@ -18,6 +18,7 @@
+ } cod1GrenadeCreation_t;
+ 
+ static uint64_t cod1GrenadeCreationEpoch;
++static void NativeGrenadeRegister(const GscEntityRef *ref);
+ 
+ static int NativeGrenadeOverlap(const void *left, size_t leftSize, const void *right, size_t rightSize) {
+     uintptr_t a = (uintptr_t)left, b = (uintptr_t)right;
+@@ -255,6 +256,7 @@
+         missile->s.modelindex != modelSlot ||
+         !NativeGrenadeLaunchCurrent(&creation, missile))
+         goto done;
++    NativeGrenadeRegister(&creation.missile);
+     *out = creation.missile;
+     success = 1;
+ done:
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+--- a/src/game/g_cod1_native_grenade_forecast.inc
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -55,7 +55,7 @@
+     return NativeGrenadeVector(trajectory->trBase) ? 1 : -1;
+ }
+ 
+-int G_Cod1NativeGrenadeForecast(const GscEntityRef *ref,qboolean allowBounce,
++static int NativeGrenadePredict(const GscEntityRef *ref,qboolean allowBounce,
+     cod1NativeGrenadeForecast_t *out) {
+     C1GrenadeTraceOwner owner;
+     cod1NativeGrenadeForecast_t result={0};
+@@ -129,3 +129,75 @@
+     *out=result;
+     return 1;
+ }
++
++/* Keep the forecast with its missile allocation without changing the existing
++ * gentity_t size or the legacy save record. */
++typedef struct {
++    GscEntityRef ref;
++    cod1NativeGrenadeForecast_t forecast;
++    qboolean calculating;
++} C1GrenadeForecastOwner;
++
++static C1GrenadeForecastOwner nativeGrenadeForecasts[MAX_GENTITIES];
++
++int G_Cod1NativeGrenadeStorageProtected(const void *pointer,size_t bytes) {
++    return bytes && NativeGrenadeOverlap(pointer,bytes,nativeGrenadeForecasts,sizeof(nativeGrenadeForecasts));
++}
++
++static C1GrenadeForecastOwner *NativeGrenadeForecastOwner(const GscEntityRef *ref) {
++    C1GrenadeForecastOwner *owner;
++
++    if (!ref || !ref->epoch || ref->slot>=MAX_GENTITIES)
++        return NULL;
++    owner=nativeGrenadeForecasts+ref->slot;
++    if (owner->ref.epoch!=ref->epoch || owner->ref.generation!=ref->generation)
++        return NULL;
++    return owner;
++}
++
++static void NativeGrenadeRegister(const GscEntityRef *ref) {
++    nativeGrenadeForecasts[ref->slot]=(C1GrenadeForecastOwner){.ref=*ref};
++}
++
++void G_Cod1NativeGrenadeRetire(const GscEntityRef *ref) {
++    C1GrenadeForecastOwner *owner=NativeGrenadeForecastOwner(ref);
++
++    if (owner)
++        memset(owner,0,sizeof(*owner));
++}
++
++int G_Cod1NativeGrenadeCachedForecast(const GscEntityRef *ref,cod1NativeGrenadeForecast_t *out) {
++    static const vec3_t empty={0};
++    C1GrenadeForecastOwner *owner=NativeGrenadeForecastOwner(ref);
++    cod1NativeGrenadeForecast_t forecast;
++    GscEntityRef identity;
++    int success;
++
++    if (!owner || !out || owner->calculating || !G_Cod1EntitySameAllocation(ref) ||
++        g_entities[ref->slot].s.eType!=ET_MISSILE ||
++        G_Cod1EntityStorageProtected(out,sizeof(*out)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_clients,sizeof(g_clients)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),&level,sizeof(level)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),ref,sizeof(*ref)))
++        return 0;
++    if (!VectorCompare(owner->forecast.origin,empty)) {
++        *out=owner->forecast;
++        return 1;
++    }
++
++    identity=*ref;
++    owner->calculating=qtrue;
++    success=NativeGrenadePredict(&identity,qtrue,&forecast);
++    owner=NativeGrenadeForecastOwner(&identity);
++    if (!owner)
++        return 0;
++    owner->calculating=qfalse;
++    if (!success || !G_Cod1EntitySameAllocation(&identity) ||
++        g_entities[identity.slot].s.eType!=ET_MISSILE ||
++        ref->epoch!=identity.epoch || ref->slot!=identity.slot || ref->generation!=identity.generation)
++        return 0;
++    owner->forecast=forecast;
++    *out=forecast;
++    return 1;
++}
+diff --git a/src/game/g_utils.c b/src/game/g_utils.c
+--- a/src/game/g_utils.c
++++ b/src/game/g_utils.c
+@@ -38,6 +38,9 @@
+ #include "g_cod1_player_lifetime.h"
+ #include "g_cod1_item_lifecycle.h"
+ #include "g_cod1_vehicle.h"
++#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
++#include "g_cod1_native_grenade.h"
++#endif
+ 
+ typedef struct {
+ 	char oldShader[MAX_QPATH];
+@@ -614,7 +617,10 @@
+ 	ed->inuse = qfalse;
+ #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+     if(cod1HadRef&&!G_Cod1VehicleFreePhase(&cod1FreeRef,3))return;
+-    if(cod1HadRef)G_Cod1LoopFxAfterFree(&cod1FreeRef);
++    if (cod1HadRef) {
++        G_Cod1NativeGrenadeRetire(&cod1FreeRef);
++        G_Cod1LoopFxAfterFree(&cod1FreeRef);
++    }
+ #endif
+ }
+ 
+diff --git a/src/game/gsc_host/g_cod1_entity_host.c b/src/game/gsc_host/g_cod1_entity_host.c
+--- a/src/game/gsc_host/g_cod1_entity_host.c
++++ b/src/game/gsc_host/g_cod1_entity_host.c
+@@ -17,6 +17,9 @@
+ #include "../g_cod1_node_host.h"
+ #include "../g_cod1_actor_thread_authority.h"
+ #include "../g_cod1_yaw_motion.h"
++#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
++#include "../g_cod1_native_grenade.h"
++#endif
+ #include "../bg_cod1_script_entity.h"
+ #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ #include <stdint.h>
+@@ -942,6 +945,7 @@
+         ActorOverlap(pointer,size,&cod1CarbineSpawnEpoch,sizeof(cod1CarbineSpawnEpoch)) ||
+         G_Cod1ItemLifecycleStorageProtected(pointer,size) ||
+         G_Cod1YawMotionStorageProtected(pointer,size) ||
++        G_Cod1NativeGrenadeStorageProtected(pointer,size) ||
+         ActorOverlap(pointer,size,G_Cod1GrenadePlayerNativeHost(),sizeof(GscPlayerNativeHost)) ||
+         StartOriginPrivate(pointer,size) ||
+         ActorOverlap(pointer,size,G_Cod1EntityHost(),sizeof(GscEntityHost)) ||

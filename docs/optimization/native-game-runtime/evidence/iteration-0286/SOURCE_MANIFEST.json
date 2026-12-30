@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "iteration": 286,
+  "experiment": "E0288",
+  "parent": "f03b23b497b14574f12055a0a78a4bc218b1732a",
+  "source_before": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "source_after": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "game_after": "5a3c28f205e958dddf917448dc7931098454c76b",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [],
+  "production_changed": false,
+  "shared_interface_changed": false,
+  "proposal_applied": false,
+  "fixture_sha256": "acdc4eb34daf65c71bfd036b11c33c619657822ce00cc88e98e6c6b5c1a85aab",
+  "runner_sha256": "2245efb228bf25ccf86f79dabc16e76bacb47ff6c859b6b71e0cab173bed9173",
+  "relocation_header_sha256": "52b189467b4bbc4127a62a4d1a714d5a4c2e40ed4e31bfb807363cd9f26e00a3",
+  "contract_sha256": "83daf7345d20196e07c6c4a6a3c4e89db461377c1357aa559cc2f516a1d390eb",
+  "source_pins": [
+    {
+      "path": "src/game/g_cod1_damage_source.h",
+      "sha256": "fc3e8b59e7d6250d98e413f6243af634f53b864b0e4fe95683aff72a002f1846",
+      "required_tokens": [
+        "WORLD belongs to the map",
+        "COD1_DAMAGE_SOURCE_WORLD",
+        "worldEpoch"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_damage_source.inc",
+      "sha256": "a72980222c9a1763e8f611500f64bc263990e549cccf1c04429ede3b95586fc7",
+      "required_tokens": [
+        "input==&g_entities[ENTITYNUM_WORLD]",
+        "copy.kind=COD1_DAMAGE_SOURCE_WORLD",
+        "copy.worldEpoch=cod1EntityEpoch",
+        "DamageSourceWorldCurrent(copy.worldEpoch)"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_combat_capture.inc",
+      "sha256": "8497e28f63845aa135e7025dcc70e9dded6aea895d6073677f0cd6105303ec92",
+      "required_tokens": [
+        "snapshot.attacker.kind = GSC_EVENT_UNDEFINED",
+        "snapshot.source.kind==COD1_DAMAGE_SOURCE_ENTITY",
+        "A proper VM world value is pending"
+      ]
+    }
+  ]
+}

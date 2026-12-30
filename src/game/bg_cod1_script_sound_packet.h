@@ -25,10 +25,16 @@ static int C1S_Valid(const Cod1SoundPacket *s) {
   CQ_Finite(s->dist_min)&&s->dist_min>=0&&CQ_Finite(s->dist_max)&&(s->dist_max==0||s->dist_max>=s->dist_min);
 }
 static int C1S_Encode(char *out,size_t cap,const Cod1SoundPacket *s) {
- char b[C1S_CAPACITY];uint32_t f[9];size_t n,len;int i;
+ char b[C1S_CAPACITY];uint32_t f[9];size_t n,len;int i,quoted;
  if(!out||!C1S_Valid(s))return 0;
  memcpy(b,"c1s 1 ",6);CQ_WriteHex(b+6,16,s->epoch);b[22]=' ';CQ_WriteHex(b+23,16,s->sequence);
- n=39;b[n++]=' ';len=strlen(s->path);memcpy(b+n,s->path,len);n+=len;
+ /* Keep the filename one Cmd_TokenizeString argument on every channel.
+  * Cod1SS_Path excludes embedded quotes. Ordinary packets stay byte-identical. */
+ n=39;b[n++]=' ';len=strlen(s->path);quoted=strchr(s->path,' ')!=NULL;
+ if(n+len+2*quoted+9*9>=sizeof(b))return 0;
+ if(quoted)b[n++]='"';
+ memcpy(b+n,s->path,len);n+=len;
+ if(quoted)b[n++]='"';
  f[0]=s->entity;f[1]=s->channel;for(i=0;i<3;++i)f[2+i]=CQ_FloatBits(s->origin[i]);
  f[5]=CQ_FloatBits(s->gain);f[6]=CQ_FloatBits(s->pitch);f[7]=CQ_FloatBits(s->dist_min);f[8]=CQ_FloatBits(s->dist_max);
  for(i=0;i<9;++i){b[n++]=' ';CQ_WriteHex(b+n,8,f[i]);n+=8;}b[n]=0;

@@ -1,0 +1,244 @@
+{
+  "question": {
+    "question": "Can the existing dedicated graph path reach genuine placed INIT return, controller preparation and an issued partial step with current source?",
+    "base_commit": "7534253fb3939a51dde422c8a09f9c797b206aea",
+    "active_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "overlay": "E0311 plus observation-only native INIT and AnimationStep markers",
+    "expected": "If graph/start resources admit, actual placed INIT enters and selects actor clock; observe controller preparation and partial markers only if reached by real runtime.",
+    "uncovered": "Connected-player startup, successful native closed GetEye, full campaign and performance are outside this dedicated test."
+  },
+  "status": "GRAPH_PUBLISHED_CONTINUATION_REFUSED",
+  "runtime_sha256": {
+    "WolfSP.exe": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+    "qagamex86.dll": "667d20f035eca2f40b4566971cca5a85b6c68173b03c91b71328a462f24c34c5"
+  },
+  "archives_readback": [
+    {
+      "name": "localized_english_pak0.pk3",
+      "bytes": 167895169,
+      "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+    },
+    {
+      "name": "localized_english_pak1.pk3",
+      "bytes": 126070475,
+      "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+    },
+    {
+      "name": "localized_english_pak2.pk3",
+      "bytes": 17592,
+      "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+    },
+    {
+      "name": "localized_english_pak3.pk3",
+      "bytes": 8501,
+      "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+    },
+    {
+      "name": "localized_english_pak5.pk3",
+      "bytes": 9544,
+      "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+    },
+    {
+      "name": "pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    },
+    {
+      "name": "pak1.pk3",
+      "bytes": 165964103,
+      "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+    },
+    {
+      "name": "pak2.pk3",
+      "bytes": 165555454,
+      "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+    },
+    {
+      "name": "pak3.pk3",
+      "bytes": 167888227,
+      "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+    },
+    {
+      "name": "pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+    },
+    {
+      "name": "pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "name": "pak6.pk3",
+      "bytes": 613326,
+      "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+    },
+    {
+      "name": "pak8.pk3",
+      "bytes": 1091088,
+      "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+    },
+    {
+      "name": "pak9.pk3",
+      "bytes": 18971056,
+      "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+    },
+    {
+      "name": "paka.pk3",
+      "bytes": 3101786,
+      "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+    },
+    {
+      "name": "pakb.pk3",
+      "bytes": 5087181,
+      "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+    }
+  ],
+  "process": {
+    "pid": 19948,
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 82.47834879998118,
+    "owned_child_reaped": true
+  },
+  "graph": {
+    "receipt": 1,
+    "nodes": 199,
+    "links": 2234,
+    "begin_refs": 20
+  },
+  "console_bytes": 42678,
+  "console_sha256": "8ae9a3fca219ddcfbc892097f4c32a55b249f0a4fed2de24e057c0fc18900f5d",
+  "native_INIT": [
+    {
+      "line": 437,
+      "slot": 141,
+      "generation": 1,
+      "lease": 1,
+      "task": 6,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 438,
+      "slot": 174,
+      "generation": 1,
+      "lease": 2,
+      "task": 14,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 439,
+      "slot": 199,
+      "generation": 228,
+      "lease": 3,
+      "task": 21,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 440,
+      "slot": 208,
+      "generation": 1,
+      "lease": 4,
+      "task": 28,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 441,
+      "slot": 220,
+      "generation": 1,
+      "lease": 5,
+      "task": 35,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 442,
+      "slot": 221,
+      "generation": 1,
+      "lease": 6,
+      "task": 42,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 443,
+      "slot": 222,
+      "generation": 1,
+      "lease": 7,
+      "task": 49,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 444,
+      "slot": 223,
+      "generation": 1,
+      "lease": 8,
+      "task": 56,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 445,
+      "slot": 224,
+      "generation": 1,
+      "lease": 9,
+      "task": 63,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    },
+    {
+      "line": 446,
+      "slot": 225,
+      "generation": 1,
+      "lease": 10,
+      "task": 70,
+      "tick": 300,
+      "entered": 1,
+      "selected": 1,
+      "scripted": 1,
+      "clock_tick": 300
+    }
+  ],
+  "prefix_complete_line": 448,
+  "session_start_refusal": {
+    "module": "maps/_load",
+    "line": 51,
+    "log_line": 463
+  },
+  "native_animation_prepared_markers": 0,
+  "native_partial_markers": 0,
+  "full_game_acceptance": false,
+  "probe_scope": "Dedicated graph mode2. No connected player. Observational overlay is E0311 plus INIT/step markers only."
+}

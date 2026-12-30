@@ -1,0 +1,805 @@
+{
+  "schema": 1,
+  "iteration": 38,
+  "experiment": "E0040",
+  "status": "PASS_CONDITIONAL_RETAIL_RANDOMFLOAT_PROJECTION",
+  "source_parent": "38d8fe1ddc901a968627181718227486d842cf8d",
+  "production_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "production_changed": false,
+  "component_builds": 2,
+  "compiler_TUs": 2,
+  "links": 2,
+  "successful_children": 6,
+  "original_native_entry_invocations": 12585984,
+  "original_vmMain_handoffs": 4,
+  "world_startup_calls": 0,
+  "full_calls_per_child": 6291456,
+  "smoke_calls_per_child": 1536,
+  "finite_cases": 32,
+  "bounds": 16,
+  "all_draws": 32768,
+  "PC_RC_profiles": 12,
+  "full_domain_scope": "All15-bit draws for16 declared bounds across12 PC/RC profiles, not allfloat32 or all32-bit RNG seed states.",
+  "pure_guard_executions": 64,
+  "FP_cells": 768,
+  "builds": [
+    {
+      "configuration": "plain",
+      "build_id": "c58eda92a9ff40e103db0c673bba713ced532f9ca31100e8a4898834291e9e0e",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\plain\\randomfloat-native-oracle-manifest.json",
+        "bytes": 74236,
+        "sha256": "5fbe6f50e48a95fb8cd6d06e514e70f559a48c58b5f1da13617b7964e4e7f8b0"
+      },
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\plain\\randomfloat-native-oracle.exe",
+        "bytes": 18944,
+        "sha256": "ae47abff1e7b02a38f5d530222501eb59f409df9114acecd1844f0333f4e064b"
+      },
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "linker": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "compiler_dependency_record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\plain\\dependencies.json",
+        "bytes": 18390,
+        "sha256": "a9647909f97915b9b4174e28f7f32ded5831393b7eadad50ca1f9e8882194460"
+      },
+      "compiler_input_records": 172,
+      "direct_actual_production_includes": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.h",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_float_arithmetic.inc",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_randomfloat_payload.inc"
+      ],
+      "original_spec": {
+        "original": {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\gamex86.dll",
+          "bytes": 737280,
+          "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+        },
+        "file_fnv64": 10853285420130840409,
+        "preferred_base": 536870912,
+        "TLS_directory_zero": true,
+        "regions": [
+          {
+            "label": "vmMain command admission/dispatch",
+            "rva": 118128,
+            "bytes": 24,
+            "sha256": "52b4863854a239ff7527919bbc76ea27641157385e895b8768f4d7be80d60732",
+            "fnv64": 11571608376892461589,
+            "kind": 1
+          },
+          {
+            "label": "vmMain command13 branch",
+            "rva": 118389,
+            "bytes": 14,
+            "sha256": "6a0f1385a11ce63bf51f5ca389b648d6501873c58c7fde1f7591e7a61080bb20",
+            "fnv64": 583779797500660496,
+            "kind": 1
+          },
+          {
+            "label": "script API table handoff",
+            "rva": 311312,
+            "bytes": 78,
+            "sha256": "1fa713b70fab697a230134e1b73609f9f53d4c6bfad3eff511ff36ee433235fd",
+            "fnv64": 16531019999178410223,
+            "kind": 1
+          },
+          {
+            "label": "original randomfloat96",
+            "rva": 215680,
+            "bytes": 96,
+            "sha256": "df268c3a7f93a6015246382f9fa3966c18ded94cd84ff997adb6c832e34c9388",
+            "fnv64": 16683066060193643517,
+            "kind": 1
+          },
+          {
+            "label": "command13 jump entry",
+            "rva": 118656,
+            "bytes": 4,
+            "sha256": "2a344c8e37ba25f72c766c758f21818a5b8633e1df50b15bed000911ffc90390",
+            "fnv64": 2768618531347520051,
+            "kind": 1
+          },
+          {
+            "label": "original scaling constants",
+            "rva": 631376,
+            "bytes": 8,
+            "sha256": "a3a91a7f11ebc1ba5b5c1f08b5fc0262a6b165c687f7d02a0619f13190f5acd7",
+            "fnv64": 9037417854633913101,
+            "kind": 0
+          }
+        ],
+        "closed_region_relocations": [
+          {
+            "rva": 118148,
+            "type": 3,
+            "raw_value": 536989516
+          },
+          {
+            "rva": 118656,
+            "type": 3,
+            "raw_value": 536989301
+          },
+          {
+            "rva": 215687,
+            "type": 3,
+            "raw_value": 537827656
+          },
+          {
+            "rva": 215696,
+            "type": 3,
+            "raw_value": 537551664
+          },
+          {
+            "rva": 215712,
+            "type": 3,
+            "raw_value": 537551664
+          },
+          {
+            "rva": 215733,
+            "type": 3,
+            "raw_value": 537502292
+          },
+          {
+            "rva": 215751,
+            "type": 3,
+            "raw_value": 537502288
+          },
+          {
+            "rva": 215766,
+            "type": 3,
+            "raw_value": 537827712
+          },
+          {
+            "rva": 311326,
+            "type": 3,
+            "raw_value": 537827640
+          },
+          {
+            "rva": 311335,
+            "type": 3,
+            "raw_value": 537827616
+          },
+          {
+            "rva": 311339,
+            "type": 3,
+            "raw_value": 537102384
+          },
+          {
+            "rva": 311345,
+            "type": 3,
+            "raw_value": 537827620
+          },
+          {
+            "rva": 311349,
+            "type": 3,
+            "raw_value": 537102640
+          },
+          {
+            "rva": 311355,
+            "type": 3,
+            "raw_value": 537827624
+          },
+          {
+            "rva": 311359,
+            "type": 3,
+            "raw_value": 537139664
+          },
+          {
+            "rva": 311365,
+            "type": 3,
+            "raw_value": 537827628
+          },
+          {
+            "rva": 311369,
+            "type": 3,
+            "raw_value": 537140384
+          },
+          {
+            "rva": 311375,
+            "type": 3,
+            "raw_value": 537827632
+          },
+          {
+            "rva": 311379,
+            "type": 3,
+            "raw_value": 537040944
+          },
+          {
+            "rva": 311384,
+            "type": 3,
+            "raw_value": 537827616
+          }
+        ],
+        "load_policy": "DONT_RESOLVE_DLL_REFERENCES; require preferred base; no DllMain/import resolution/GAME_INIT",
+        "actual_handoff": "vmMain command13 local102DWORD table, original binder writes408-byte imports and20-byte exports",
+        "manual_module_writes": "Only owned four-byte RNG state, restored before unload",
+        "retail_witness": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0038\\original-boundary.json",
+          "bytes": 24203,
+          "sha256": "f3be394b37f80412e84159340eb0cda7ae343f4031945d253c429bf2a269b290"
+        },
+        "kernel_witness": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0037\\original-native-metadata.json",
+          "bytes": 617909,
+          "sha256": "b825fc6ac94f9db542bf50b784f6bb4ef6136e46356a918d62cf3b727cb02ea9"
+        }
+      }
+    },
+    {
+      "configuration": "asan",
+      "build_id": "da382f8a70d5e66e9d8085a13fa3bddd837dbc4a348d76d946439af0f351d107",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\asan\\randomfloat-native-oracle-manifest.json",
+        "bytes": 74510,
+        "sha256": "b76dfee8681be6dbc8702e85b3b7002e87095131ae193a04c316b233c79b6065"
+      },
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\asan\\randomfloat-native-oracle.exe",
+        "bytes": 50176,
+        "sha256": "95ae4fcb6e97da995a5a0e99e21cf077651b66bcf74ef5bef9c4d709e51aaf2f"
+      },
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "bytes": 712592,
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "linker": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "bytes": 3109216,
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      },
+      "compiler_dependency_record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\asan\\dependencies.json",
+        "bytes": 18389,
+        "sha256": "0a8d93d6ac50c15e8a25e4a27443c15f363fbd86122d0868943f25074c354806"
+      },
+      "compiler_input_records": 172,
+      "direct_actual_production_includes": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.h",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_float_arithmetic.inc",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_randomfloat_payload.inc"
+      ],
+      "original_spec": {
+        "original": {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\gamex86.dll",
+          "bytes": 737280,
+          "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+        },
+        "file_fnv64": 10853285420130840409,
+        "preferred_base": 536870912,
+        "TLS_directory_zero": true,
+        "regions": [
+          {
+            "label": "vmMain command admission/dispatch",
+            "rva": 118128,
+            "bytes": 24,
+            "sha256": "52b4863854a239ff7527919bbc76ea27641157385e895b8768f4d7be80d60732",
+            "fnv64": 11571608376892461589,
+            "kind": 1
+          },
+          {
+            "label": "vmMain command13 branch",
+            "rva": 118389,
+            "bytes": 14,
+            "sha256": "6a0f1385a11ce63bf51f5ca389b648d6501873c58c7fde1f7591e7a61080bb20",
+            "fnv64": 583779797500660496,
+            "kind": 1
+          },
+          {
+            "label": "script API table handoff",
+            "rva": 311312,
+            "bytes": 78,
+            "sha256": "1fa713b70fab697a230134e1b73609f9f53d4c6bfad3eff511ff36ee433235fd",
+            "fnv64": 16531019999178410223,
+            "kind": 1
+          },
+          {
+            "label": "original randomfloat96",
+            "rva": 215680,
+            "bytes": 96,
+            "sha256": "df268c3a7f93a6015246382f9fa3966c18ded94cd84ff997adb6c832e34c9388",
+            "fnv64": 16683066060193643517,
+            "kind": 1
+          },
+          {
+            "label": "command13 jump entry",
+            "rva": 118656,
+            "bytes": 4,
+            "sha256": "2a344c8e37ba25f72c766c758f21818a5b8633e1df50b15bed000911ffc90390",
+            "fnv64": 2768618531347520051,
+            "kind": 1
+          },
+          {
+            "label": "original scaling constants",
+            "rva": 631376,
+            "bytes": 8,
+            "sha256": "a3a91a7f11ebc1ba5b5c1f08b5fc0262a6b165c687f7d02a0619f13190f5acd7",
+            "fnv64": 9037417854633913101,
+            "kind": 0
+          }
+        ],
+        "closed_region_relocations": [
+          {
+            "rva": 118148,
+            "type": 3,
+            "raw_value": 536989516
+          },
+          {
+            "rva": 118656,
+            "type": 3,
+            "raw_value": 536989301
+          },
+          {
+            "rva": 215687,
+            "type": 3,
+            "raw_value": 537827656
+          },
+          {
+            "rva": 215696,
+            "type": 3,
+            "raw_value": 537551664
+          },
+          {
+            "rva": 215712,
+            "type": 3,
+            "raw_value": 537551664
+          },
+          {
+            "rva": 215733,
+            "type": 3,
+            "raw_value": 537502292
+          },
+          {
+            "rva": 215751,
+            "type": 3,
+            "raw_value": 537502288
+          },
+          {
+            "rva": 215766,
+            "type": 3,
+            "raw_value": 537827712
+          },
+          {
+            "rva": 311326,
+            "type": 3,
+            "raw_value": 537827640
+          },
+          {
+            "rva": 311335,
+            "type": 3,
+            "raw_value": 537827616
+          },
+          {
+            "rva": 311339,
+            "type": 3,
+            "raw_value": 537102384
+          },
+          {
+            "rva": 311345,
+            "type": 3,
+            "raw_value": 537827620
+          },
+          {
+            "rva": 311349,
+            "type": 3,
+            "raw_value": 537102640
+          },
+          {
+            "rva": 311355,
+            "type": 3,
+            "raw_value": 537827624
+          },
+          {
+            "rva": 311359,
+            "type": 3,
+            "raw_value": 537139664
+          },
+          {
+            "rva": 311365,
+            "type": 3,
+            "raw_value": 537827628
+          },
+          {
+            "rva": 311369,
+            "type": 3,
+            "raw_value": 537140384
+          },
+          {
+            "rva": 311375,
+            "type": 3,
+            "raw_value": 537827632
+          },
+          {
+            "rva": 311379,
+            "type": 3,
+            "raw_value": 537040944
+          },
+          {
+            "rva": 311384,
+            "type": 3,
+            "raw_value": 537827616
+          }
+        ],
+        "load_policy": "DONT_RESOLVE_DLL_REFERENCES; require preferred base; no DllMain/import resolution/GAME_INIT",
+        "actual_handoff": "vmMain command13 local102DWORD table, original binder writes408-byte imports and20-byte exports",
+        "manual_module_writes": "Only owned four-byte RNG state, restored before unload",
+        "retail_witness": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0038\\original-boundary.json",
+          "bytes": 24203,
+          "sha256": "f3be394b37f80412e84159340eb0cda7ae343f4031945d253c429bf2a269b290"
+        },
+        "kernel_witness": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0037\\original-native-metadata.json",
+          "bytes": 617909,
+          "sha256": "b825fc6ac94f9db542bf50b784f6bb4ef6136e46356a918d62cf3b727cb02ea9"
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "configuration": "plain",
+      "mode": "inspect",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\inspect\\plain\\report.json",
+        "bytes": 84225,
+        "sha256": "fc8e7c01a51cc7e19cc7c410dfc677ca168f08b41510790f96afe9a2fa397070"
+      },
+      "native_process": {
+        "phase": "native",
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\plain\\randomfloat-native-oracle.exe",
+          "inspect"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-eh_a3h98",
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 0.0992268999107182,
+        "user_cpu_seconds": 0.03125,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.0625,
+        "peak_working_set_bytes": 6295552,
+        "peak_pagefile_bytes": 4157440,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\inspect\\plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\inspect\\plain\\native.stderr.log",
+        "hidden": true,
+        "ownership": "Popen-owned handle only; no external PID scan/termination",
+        "timeout_seconds": 60
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "mode": "inspect",
+        "native_calls": 0,
+        "original_native_entry_calls": 0,
+        "world_startup_calls": 0,
+        "retail_instrumented": false,
+        "vmMain_calls": 0,
+        "cells": 0,
+        "guards": 0,
+        "module_unloaded": true,
+        "code_verified": true,
+        "actual_handoff": false,
+        "GAME_init_called": false,
+        "original_GetFloat_conversion_proved": false,
+        "speed_claim": false
+      },
+      "sticky_cell_counts": {
+        "0": 0,
+        "32": 0
+      },
+      "private_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-eh_a3h98",
+      "post_original_check_passed": true,
+      "post_private_check_passed": true,
+      "cleanup_passed": true
+    },
+    {
+      "configuration": "plain",
+      "mode": "smoke",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\smoke\\plain\\report.json",
+        "bytes": 213528,
+        "sha256": "0a8245703c1a371a6ee9a554e5a04858b44db33b05de0307faa86fcff3fbc8f3"
+      },
+      "native_process": {
+        "phase": "native",
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\plain\\randomfloat-native-oracle.exe",
+          "smoke"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-00po5euh",
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 0.38382610003463924,
+        "user_cpu_seconds": 0.0625,
+        "kernel_cpu_seconds": 0.25,
+        "cpu_seconds": 0.3125,
+        "peak_working_set_bytes": 6168576,
+        "peak_pagefile_bytes": 4050944,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\smoke\\plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\smoke\\plain\\native.stderr.log",
+        "hidden": true,
+        "ownership": "Popen-owned handle only; no external PID scan/termination",
+        "timeout_seconds": 60
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "mode": "smoke",
+        "native_calls": 1536,
+        "original_native_entry_calls": 1536,
+        "world_startup_calls": 0,
+        "retail_instrumented": false,
+        "vmMain_calls": 1,
+        "cells": 192,
+        "guards": 16,
+        "module_unloaded": true,
+        "code_verified": true,
+        "actual_handoff": true,
+        "GAME_init_called": false,
+        "original_GetFloat_conversion_proved": false,
+        "speed_claim": false
+      },
+      "sticky_cell_counts": {
+        "0": 84,
+        "32": 108
+      },
+      "private_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-00po5euh",
+      "post_original_check_passed": true,
+      "post_private_check_passed": true,
+      "cleanup_passed": true
+    },
+    {
+      "configuration": "plain",
+      "mode": "full",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\full\\plain\\report.json",
+        "bytes": 216589,
+        "sha256": "ee6a59945deba47a61503f1970208c216c80971c96f110e570bec61085530a61"
+      },
+      "native_process": {
+        "phase": "native",
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\plain\\randomfloat-native-oracle.exe",
+          "full"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-ltck8fbp",
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 1.672372700064443,
+        "user_cpu_seconds": 1.28125,
+        "kernel_cpu_seconds": 0.34375,
+        "cpu_seconds": 1.625,
+        "peak_working_set_bytes": 6201344,
+        "peak_pagefile_bytes": 4132864,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\full\\plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\full\\plain\\native.stderr.log",
+        "hidden": true,
+        "ownership": "Popen-owned handle only; no external PID scan/termination",
+        "timeout_seconds": 60
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "mode": "full",
+        "native_calls": 6291456,
+        "original_native_entry_calls": 6291456,
+        "world_startup_calls": 0,
+        "retail_instrumented": false,
+        "vmMain_calls": 1,
+        "cells": 192,
+        "guards": 16,
+        "module_unloaded": true,
+        "code_verified": true,
+        "actual_handoff": true,
+        "GAME_init_called": false,
+        "original_GetFloat_conversion_proved": false,
+        "speed_claim": false
+      },
+      "sticky_cell_counts": {
+        "0": 84,
+        "32": 108
+      },
+      "private_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-ltck8fbp",
+      "post_original_check_passed": true,
+      "post_private_check_passed": true,
+      "cleanup_passed": true
+    },
+    {
+      "configuration": "asan",
+      "mode": "inspect",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\inspect\\asan\\report.json",
+        "bytes": 84520,
+        "sha256": "0d759f8edadf17bd5d6ddbf4892b4a5f212bb98834015b096ad551c221bff71d"
+      },
+      "native_process": {
+        "phase": "native",
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\asan\\randomfloat-native-oracle.exe",
+          "inspect"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-ivfwljgv",
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 0.16621409996878356,
+        "user_cpu_seconds": 0.078125,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.140625,
+        "peak_working_set_bytes": 21979136,
+        "peak_pagefile_bytes": 297873408,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\inspect\\asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\inspect\\asan\\native.stderr.log",
+        "hidden": true,
+        "ownership": "Popen-owned handle only; no external PID scan/termination",
+        "timeout_seconds": 60
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "mode": "inspect",
+        "native_calls": 0,
+        "original_native_entry_calls": 0,
+        "world_startup_calls": 0,
+        "retail_instrumented": false,
+        "vmMain_calls": 0,
+        "cells": 0,
+        "guards": 0,
+        "module_unloaded": true,
+        "code_verified": true,
+        "actual_handoff": false,
+        "GAME_init_called": false,
+        "original_GetFloat_conversion_proved": false,
+        "speed_claim": false
+      },
+      "sticky_cell_counts": {
+        "0": 0,
+        "32": 0
+      },
+      "private_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-ivfwljgv",
+      "post_original_check_passed": true,
+      "post_private_check_passed": true,
+      "cleanup_passed": true
+    },
+    {
+      "configuration": "asan",
+      "mode": "smoke",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\smoke\\asan\\report.json",
+        "bytes": 213823,
+        "sha256": "9b961127c01c3fa40542e36b41f8ad3ee97beac1541772ccd8b4c613d167ed96"
+      },
+      "native_process": {
+        "phase": "native",
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\asan\\randomfloat-native-oracle.exe",
+          "smoke"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-99mq0_vr",
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 0.4640859999926761,
+        "user_cpu_seconds": 0.09375,
+        "kernel_cpu_seconds": 0.34375,
+        "cpu_seconds": 0.4375,
+        "peak_working_set_bytes": 17317888,
+        "peak_pagefile_bytes": 288407552,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\smoke\\asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\smoke\\asan\\native.stderr.log",
+        "hidden": true,
+        "ownership": "Popen-owned handle only; no external PID scan/termination",
+        "timeout_seconds": 60
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "mode": "smoke",
+        "native_calls": 1536,
+        "original_native_entry_calls": 1536,
+        "world_startup_calls": 0,
+        "retail_instrumented": false,
+        "vmMain_calls": 1,
+        "cells": 192,
+        "guards": 16,
+        "module_unloaded": true,
+        "code_verified": true,
+        "actual_handoff": true,
+        "GAME_init_called": false,
+        "original_GetFloat_conversion_proved": false,
+        "speed_claim": false
+      },
+      "sticky_cell_counts": {
+        "0": 84,
+        "32": 108
+      },
+      "private_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-99mq0_vr",
+      "post_original_check_passed": true,
+      "post_private_check_passed": true,
+      "cleanup_passed": true
+    },
+    {
+      "configuration": "asan",
+      "mode": "full",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\full\\asan\\report.json",
+        "bytes": 216886,
+        "sha256": "c4dc7902968fb27972298e8b6614b2f75f7c0240edc2c16369d5e252e7df4ed8"
+      },
+      "native_process": {
+        "phase": "native",
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\components\\asan\\randomfloat-native-oracle.exe",
+          "full"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-ay24c5tj",
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 2.7345846999669448,
+        "user_cpu_seconds": 2.34375,
+        "kernel_cpu_seconds": 0.296875,
+        "cpu_seconds": 2.640625,
+        "peak_working_set_bytes": 17272832,
+        "peak_pagefile_bytes": 287354880,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\full\\asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0038\\full\\asan\\native.stderr.log",
+        "hidden": true,
+        "ownership": "Popen-owned handle only; no external PID scan/termination",
+        "timeout_seconds": 60
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "mode": "full",
+        "native_calls": 6291456,
+        "original_native_entry_calls": 6291456,
+        "world_startup_calls": 0,
+        "retail_instrumented": false,
+        "vmMain_calls": 1,
+        "cells": 192,
+        "guards": 16,
+        "module_unloaded": true,
+        "code_verified": true,
+        "actual_handoff": true,
+        "GAME_init_called": false,
+        "original_GetFloat_conversion_proved": false,
+        "speed_claim": false
+      },
+      "sticky_cell_counts": {
+        "0": 84,
+        "32": 108
+      },
+      "private_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-retail-rng-ay24c5tj",
+      "post_original_check_passed": true,
+      "post_private_check_passed": true,
+      "cleanup_passed": true
+    }
+  ],
+  "cross_configuration_equal": true,
+  "cross_configuration_normalized_fields": [
+    "source.build_id",
+    "source.configuration",
+    "source.fixture_sanitized",
+    "cells[].caller_cw_before",
+    "cells[].caller_cw_after",
+    "cells[].mxcsr_before",
+    "cells[].mxcsr_after"
+  ],
+  "original_DLL_instrumented": false,
+  "ASan_fixture_only": true,
+  "original_ENGINE_GetFloat_conversion_proved": false,
+  "original_GAME_ambient_FP_proved": false,
+  "actual_GAME_owner_or_shared_live_RNG_proved": false,
+  "GAME_authority": false,
+  "startup_acceptance": false,
+  "full_campaign_acceptance": false,
+  "full_game_tick_acceptance": false,
+  "speed_claim": false
+}

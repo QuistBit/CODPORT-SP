@@ -1,0 +1,621 @@
+{
+  "schema": 1,
+  "experiment": "E0061",
+  "probe": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_rdp_probe.py",
+    "sha256": "70c91cb6931e2ec7d76f686ad2ad0a7f2753121fa25b4ecabf6cce84433ce7d7"
+  },
+  "fixture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\test_native_rdp_probe.py",
+    "sha256": "2ab52e6290384a42e8e90885a0e63a67db2b5d61da14914f47762efbc13555e0"
+  },
+  "no_authentication_game_client_or_network_launches": true,
+  "prior_actual_job_proof": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0057-job-validation\\run-03\\result.json",
+  "cases": [
+    {
+      "case": "new-default",
+      "passed": true,
+      "caught_type": null,
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "communicate_input",
+        "session_state",
+        "job_close",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [
+        {
+          "input_supplied": true,
+          "timeout": 225
+        }
+      ],
+      "effective_child_duration": "180",
+      "report_status": "finished",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "new-minimum",
+      "passed": true,
+      "caught_type": null,
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "communicate_input",
+        "session_state",
+        "job_close",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [
+        {
+          "input_supplied": true,
+          "timeout": 105
+        }
+      ],
+      "effective_child_duration": "60",
+      "report_status": "finished",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "new-maximum",
+      "passed": true,
+      "caught_type": null,
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "communicate_input",
+        "session_state",
+        "job_close",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [
+        {
+          "input_supplied": true,
+          "timeout": 7245
+        }
+      ],
+      "effective_child_duration": "7200",
+      "report_status": "finished",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "new-explicit-600",
+      "passed": true,
+      "caught_type": null,
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "communicate_input",
+        "session_state",
+        "job_close",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [
+        {
+          "input_supplied": true,
+          "timeout": 645
+        }
+      ],
+      "effective_child_duration": "600",
+      "report_status": "finished",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "legacy-default",
+      "passed": true,
+      "caught_type": null,
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "communicate_input",
+        "session_state",
+        "job_close",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [
+        {
+          "input_supplied": true,
+          "timeout": 225
+        }
+      ],
+      "effective_child_duration": null,
+      "report_status": "finished",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "legacy-explicit-180",
+      "passed": true,
+      "caught_type": null,
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "communicate_input",
+        "session_state",
+        "job_close",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [
+        {
+          "input_supplied": true,
+          "timeout": 225
+        }
+      ],
+      "effective_child_duration": null,
+      "report_status": "finished",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "legacy-other-refused",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "low-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "high-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "negative-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "fraction-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "text-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "empty-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "leading-zero-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "leading-plus-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "leading-space-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "trailing-space-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "exponent-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "unicode-digits-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "oversized-integer-refused",
+      "passed": true,
+      "caught_type": "SystemExit",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "malformed-null-capability",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "malformed-name",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "malformed-minimum",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "malformed-maximum",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "malformed-default",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "malformed-kind",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "extra-capability-field",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "float-capability-default",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "float-capability-maximum",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "partial-capability",
+      "passed": true,
+      "caught_type": "ValueError",
+      "events": [],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": null,
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "active-session-refusal",
+      "passed": true,
+      "caught_type": "RuntimeError",
+      "events": [
+        "session_state"
+      ],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": "refused",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "active-before-spawn",
+      "passed": true,
+      "caught_type": "RuntimeError",
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state"
+      ],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": "failed",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "active-before-credential-write",
+      "passed": true,
+      "caught_type": "RuntimeError",
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "job_close",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [],
+      "effective_child_duration": "180",
+      "report_status": "failed",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "session-id-changed-before-write",
+      "passed": true,
+      "caught_type": "RuntimeError",
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "job_close",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [],
+      "effective_child_duration": "180",
+      "report_status": "failed",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "job-setup-refusal",
+      "passed": true,
+      "caught_type": "OSError",
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup"
+      ],
+      "children_created": 0,
+      "communicate_calls": [],
+      "effective_child_duration": null,
+      "report_status": "failed",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "job-assign-refusal",
+      "passed": true,
+      "caught_type": "OSError",
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "job_close",
+        "owned_kill",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [],
+      "effective_child_duration": "180",
+      "report_status": "failed",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "outer-timeout-cleanup",
+      "passed": true,
+      "caught_type": null,
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "communicate_input",
+        "job_close",
+        "communicate_drain",
+        "session_state",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [
+        {
+          "input_supplied": true,
+          "timeout": 105
+        },
+        {
+          "input_supplied": false,
+          "timeout": 10
+        }
+      ],
+      "effective_child_duration": "60",
+      "report_status": "finished",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    },
+    {
+      "case": "bounded-drain-failure-cleanup",
+      "passed": true,
+      "caught_type": "TimeoutExpired",
+      "events": [
+        "session_state",
+        "credential_read",
+        "session_state",
+        "job_setup",
+        "spawn",
+        "job_assign",
+        "session_state",
+        "communicate_input",
+        "job_close",
+        "communicate_drain",
+        "owned_wait"
+      ],
+      "children_created": 1,
+      "communicate_calls": [
+        {
+          "input_supplied": true,
+          "timeout": 105
+        },
+        {
+          "input_supplied": false,
+          "timeout": 10
+        }
+      ],
+      "effective_child_duration": "60",
+      "report_status": "failed",
+      "no_real_credential_client_network_or_windows_session_calls": true
+    }
+  ],
+  "passed": true
+}

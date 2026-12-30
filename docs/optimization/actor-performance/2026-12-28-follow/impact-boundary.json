@@ -1,0 +1,43 @@
+{
+  "schema": "actor-note-test-v1",
+  "release_game": {
+    "bytes": 5701632,
+    "sha256": "7b62d1d793ede579ec1f9a3f58398624a9bff1d1f22432c9059b3e90d4182932"
+  },
+  "test_game": {
+    "bytes": 5704192,
+    "sha256": "db27f40491025fe4e86e3ab5edbb63eb2a383b23bc7416e73d33fd009528b2e7"
+  },
+  "source": "28918b6344eeae3167e575ba5b1e6787a3bbfe4a",
+  "method": "Private diagnostic call to G_Cod1PlayerLocationShot. The release does not inject player input or change GSC.",
+  "runs": {
+    "t4": {
+      "shot_ms": 6450,
+      "clip": 769,
+      "note_ms": 6500,
+      "shot_before_note": true,
+      "retained_stores": 1,
+      "live": 4,
+      "wire": 4,
+      "died": 1,
+      "state": "d77133ed",
+      "end_ms": 9550,
+      "process_exit": 0,
+      "log_sha256": "affb8a48c61072348bc2828ebb273b6888c85f4320203c1c7b2cf549d4617ec4"
+    },
+    "t5": {
+      "shot_ms": 6500,
+      "clip": 769,
+      "note_ms": 6500,
+      "shot_before_note": false,
+      "retained_stores": 0,
+      "live": 4,
+      "wire": 4,
+      "died": 1,
+      "state": "133e1ea9",
+      "end_ms": 9550,
+      "process_exit": 0,
+      "log_sha256": "49d24f23f4f8c8a6d1892fb5c899e935df75f6ec7c880dd139e1c2cf11a5f461"
+    }
+  }
+}

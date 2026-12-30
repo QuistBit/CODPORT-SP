@@ -3,12 +3,20 @@
 static int R200CollisionNotSolid(void *user,const GscEntityRef *owner,int now,
     char *error,size_t cap,int (*current)(void *),void *lease) {
     (void)user;
+#ifdef GSC_MODEL_FLAGS_METHOD
+    return G_Cod1ScriptSolidity(0,owner,now,error,cap,current,lease);
+#else
     return G_Cod1ScriptBrushNotSolid(owner,now,error,cap,current,lease);
+#endif
 }
 static int R200CollisionSolid(void *user,const GscEntityRef *owner,int now,
     char *error,size_t cap,int (*current)(void *),void *lease) {
     (void)user;
+#ifdef GSC_MODEL_FLAGS_METHOD
+    return G_Cod1ScriptSolidity(1,owner,now,error,cap,current,lease);
+#else
     return G_Cod1ScriptBrushSolid(owner,now,error,cap,current,lease);
+#endif
 }
 static int EnableGrenadeTouch(void *user,const GscEntityRef *input,int now,
     char *error,size_t cap,int (*current)(void *),void *lease){
@@ -36,8 +44,29 @@ static int DisableGrenadeBounce(void *user,const GscEntityRef *input,int now,
     }
     return 1;
 }
+#ifdef GSC_MODEL_FLAGS_METHOD
+static int R200MakeFakeAI(void *user,const GscEntityRef *ref,int now,char *error,size_t cap,
+     int (*current)(void *),void *ctx){
+    (void)user;
+    return G_Cod1ModelWorldAction(GSC_MAKE_FAKE_AI_METHOD,ref,now,error,cap,current,ctx);
+}
+static int R200LockLightVis(void *user,const GscEntityRef *ref,int now,char *error,size_t cap,
+     int (*current)(void *),void *ctx){
+    (void)user;
+    return G_Cod1ModelWorldAction(GSC_LOCK_LIGHT_VIS_METHOD,ref,now,error,cap,current,ctx);
+}
+static int R200UnlockLightVis(void *user,const GscEntityRef *ref,int now,char *error,size_t cap,
+     int (*current)(void *),void *ctx){
+    (void)user;
+    return G_Cod1ModelWorldAction(GSC_UNLOCK_LIGHT_VIS_METHOD,ref,now,error,cap,current,ctx);
+}
+#endif
 const GscEntityCollisionHost *G_Cod1R200CollisionHost(void) {
-    static const GscEntityCollisionHost host={NULL,R200CollisionNotSolid,R200CollisionSolid,EnableGrenadeTouch,DisableGrenadeBounce};
+    static const GscEntityCollisionHost host={NULL,R200CollisionNotSolid,R200CollisionSolid,EnableGrenadeTouch,DisableGrenadeBounce
+#ifdef GSC_MODEL_FLAGS_METHOD
+        ,R200MakeFakeAI,R200LockLightVis,R200UnlockLightVis
+#endif
+    };
     return &host;
 }
 

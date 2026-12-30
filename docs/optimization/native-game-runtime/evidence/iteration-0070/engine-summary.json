@@ -1,0 +1,314 @@
+{
+  "schema": 1,
+  "status": "executed",
+  "question": "Does genuine GameInit/prepass select the automatic provider, and can current original graph reach postlink intake?",
+  "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+  "source_parent": "73d0489075d7622ea54ffac69713749b059cec13",
+  "report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\report.json",
+    "bytes": 12628,
+    "sha256": "fb1448e52a6a4a768431adc909332b9419851273ec30f840a0acd1b511c7db11"
+  },
+  "process": {
+    "command": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\runtime\\WolfSP.exe",
+      "+set",
+      "dedicated",
+      "1",
+      "+set",
+      "fs_basepath",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\profile",
+      "+set",
+      "fs_homepath",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\profile",
+      "+set",
+      "fs_cdpath",
+      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+exec",
+      "ngr72.cfg"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\runtime",
+    "spawned": true,
+    "reaped": true,
+    "pid": 13940,
+    "owner": {
+      "pid": 13940,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\runtime\\WolfSP.exe",
+      "creation_time_100ns": 134408986425097538
+    },
+    "exit_code": 0,
+    "timed_out": false,
+    "termination_via_owned_Popen_handle": false,
+    "stop_reason": "process_exit",
+    "wall_seconds": 6.857470200047828,
+    "creation_time_100ns": 134408986425097538,
+    "exit_time_100ns": 134408986493020660,
+    "kernel_cpu_seconds": 1.390625,
+    "user_cpu_seconds": 4.859375,
+    "cpu_seconds": 6.25,
+    "peak_working_set_bytes": 296849408,
+    "peak_pagefile_bytes": 459251712,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\stderr.log",
+    "measurement_scope": "Whole owned ENGINE process; startup/resource/GAME/refusal/shutdown or kill, not per-tick CPU or a performance comparison"
+  },
+  "settings": {
+    "sys_cpuMHz": "3000",
+    "logfile": "2",
+    "developer": "0",
+    "developer_script": "0",
+    "sv_fps": "20",
+    "vm_game": "0",
+    "vm_cgame": "0",
+    "vm_ui": "0",
+    "dmflags": "0",
+    "g_cod1CampaignProfile": "0",
+    "g_cod1GscTest": "1",
+    "g_cod1GscEntityTest": "43",
+    "g_cod1GscActorPrefix": "1",
+    "g_cod1GscBspConstruct": "1",
+    "g_cod1GscGraphStartup": "2",
+    "g_cod1GscClientStartup": "0",
+    "g_cod1GscNativeThreads": "1",
+    "g_cod1GscPlacedInit": "1",
+    "g_cod1GscPlacedCurrentState": "1",
+    "g_cod1GscPlacedCohort": "1",
+    "g_cod1GscAiArrays": "1",
+    "g_cod1GscDeleteTransactions": "1",
+    "g_cod1GscScriptSound": "1",
+    "g_cod1GscStreamedVoice": "1",
+    "g_cod1GscSoundNotify": "1",
+    "g_cod1GscLoadedCaptions": "1",
+    "g_cod1GscTrainingOpening": "0",
+    "g_cod1GscTrainingFinale": "0",
+    "g_cod1GscTrainingGrenades": "0",
+    "g_cod1GscTrainingCarbine": "0",
+    "g_cod1GscR232Turret": "0",
+    "g_cod1GscMoodyCharacter": "0",
+    "g_cod1GscTrainingRigs": "0",
+    "g_cod1GscFloat32RandomFloat": "1",
+    "g_cod1GscDeclarationTrees": "\"*\"",
+    "g_cod1GscMoveDelta": "1",
+    "g_cod1GscTestScript": "maps/training.gsc"
+  },
+  "command": [
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\runtime\\WolfSP.exe",
+    "+set",
+    "dedicated",
+    "1",
+    "+set",
+    "fs_basepath",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\profile",
+    "+set",
+    "fs_homepath",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\profile",
+    "+set",
+    "fs_cdpath",
+    "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+    "+set",
+    "fs_game",
+    "main",
+    "+set",
+    "vm_game",
+    "0",
+    "+set",
+    "logfile",
+    "2",
+    "+set",
+    "com_introplayed",
+    "1",
+    "+exec",
+    "ngr72.cfg"
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0070\\engine_probe.py",
+      "bytes": 5037,
+      "sha256": "5dd2ab5bd900578760c73ee582f9ace00f6aca45e43dc80005259ef0ce0aead0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0039\\run_float32_randomfloat_engine_probe_v2.py",
+      "bytes": 23418,
+      "sha256": "2ef618c363129d4b26c508df56d4d85eb7a1c8e3a86d442d6ee6ffe2499ade3b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0070\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4001792,
+      "sha256": "1aa27983bdd9a170b733a2edf8753108055fc743f45ea053e08a06811b884d0d"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0033\\settings.json",
+      "bytes": 960,
+      "sha256": "d9cc353f215e0b3a109bc469631d802508816e2f9776fc21fa0a26752a00df8b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\profile\\main\\ngr72.cfg",
+      "bytes": 1086,
+      "sha256": "dc93a38a4762cc49cb03ed407ba5e26cea3355109dbb7439e889d488cc73052a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\runtime\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\runtime\\qagamex86.dll",
+      "bytes": 4001792,
+      "sha256": "1aa27983bdd9a170b733a2edf8753108055fc743f45ea053e08a06811b884d0d"
+    }
+  ],
+  "original_PK3_before": [
+    {
+      "name": "localized_english_pak0.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+      "bytes": 167895169,
+      "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+    },
+    {
+      "name": "localized_english_pak1.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+      "bytes": 126070475,
+      "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+    },
+    {
+      "name": "localized_english_pak2.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+      "bytes": 17592,
+      "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+    },
+    {
+      "name": "localized_english_pak3.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+      "bytes": 8501,
+      "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+    },
+    {
+      "name": "localized_english_pak5.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+      "bytes": 9544,
+      "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+    },
+    {
+      "name": "pak0.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    },
+    {
+      "name": "pak1.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+      "bytes": 165964103,
+      "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+    },
+    {
+      "name": "pak2.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+      "bytes": 165555454,
+      "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+    },
+    {
+      "name": "pak3.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+      "bytes": 167888227,
+      "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+    },
+    {
+      "name": "pak4.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+    },
+    {
+      "name": "pak5.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "name": "pak6.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+      "bytes": 613326,
+      "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+    },
+    {
+      "name": "pak8.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+      "bytes": 1091088,
+      "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+    },
+    {
+      "name": "pak9.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+      "bytes": 18971056,
+      "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+    },
+    {
+      "name": "paka.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+      "bytes": 3101786,
+      "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+    },
+    {
+      "name": "pakb.pk3",
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+      "bytes": 5087181,
+      "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+    }
+  ],
+  "post_pins_unchanged": true,
+  "private_raw_logs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0072\\automatic-early\\profile\\main\\rtcwconsole.log",
+      "bytes": 7927,
+      "sha256": "28d8ac4e57c4b8f80cc54fd97bab536d498370ac0061b456a18fa20c65a8063b"
+    }
+  ],
+  "safe_observed": {
+    "provider_selected": true,
+    "resources": [],
+    "R129_selected": true,
+    "markers": {
+      "NGR72_BEFORE_MAP": true,
+      "NGR72_AFTER_MAP": true,
+      "NGR72_COMPLETED": true
+    }
+  },
+  "RF1": [
+    "[NGR48] RF1 m=11:animscripts/death ml=17 mh=f7043145 mt=0 a=1 k=0 o=0 f=0 fo=0 t=1 c=4 d=0 p=0000000000000 r=5 l=8 dr=-1 mm=7 fp=53:0:1"
+  ],
+  "refusal": {
+    "call": "randomfloat",
+    "line": 516,
+    "module": "animscripts/death",
+    "status": "same existing E0048 integer-literal frontier, not a new provider failure"
+  },
+  "acceptance": "Genuine early-owner provider selection only; no automatic original ATR intake/postlink publication, GAME world, Actor, delta, startup or full Training grant",
+  "repeat_policy": "Do not rerun this unchanged preflight; reuse E0048 diagnostic/blocked getter boundary. Independent D3 remains available"
+}

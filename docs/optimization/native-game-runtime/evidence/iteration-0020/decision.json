@@ -1,0 +1,294 @@
+{
+  "decision": "ACCEPTED_NATIVE_REGION_EVIDENCE",
+  "production_changed": false,
+  "speed_claim": false,
+  "full_game_tick_acceptance": false,
+  "original_performance_equivalence": false,
+  "overhead_gate_passed": true,
+  "stability_gate_passed": true,
+  "eligible_native_regions": [
+    {
+      "mode": "read",
+      "category": "current",
+      "actors": [
+        1,
+        32
+      ]
+    },
+    {
+      "mode": "setter",
+      "category": "current",
+      "actors": [
+        1,
+        32
+      ]
+    }
+  ],
+  "implementation_gate": "Requires separate exact redundancy/lifetime/callback proof and control/candidate acceptance; this experiment changes no production code",
+  "formal_summary": [
+    {
+      "mode": "read",
+      "actors": 1,
+      "vm": "legacy",
+      "pairs": 8,
+      "median_cpu_overhead_percent": -1.3304882093173431,
+      "minimum_cpu_seconds": 5.0,
+      "median_category_ns_per_sampled_call": {
+        "dispatch": 220.54036458333331,
+        "stack_arg_expand": 0.0,
+        "invoke_self": 1682.6388888888887,
+        "game_self": 13887.065972222223,
+        "current": 23963.10763888889,
+        "outside_native": 42683.04036458333,
+        "bookkeeping": 2664.2469618055557
+      },
+      "largest_counts": {
+        "dispatch": 0,
+        "stack_arg_expand": 0,
+        "invoke_self": 0,
+        "game_self": 0,
+        "current": 0,
+        "outside_native": 8,
+        "bookkeeping": 0
+      },
+      "largest": "outside_native",
+      "largest_stable": true,
+      "overhead_gate_passed": true,
+      "peak_working_set_bytes": {
+        "quiet": 12570624,
+        "profiled": 12570624
+      }
+    },
+    {
+      "mode": "read",
+      "actors": 1,
+      "vm": "stack",
+      "pairs": 8,
+      "median_cpu_overhead_percent": 2.3935980608825846,
+      "minimum_cpu_seconds": 2.59375,
+      "median_category_ns_per_sampled_call": {
+        "dispatch": 1205.3385416666665,
+        "stack_arg_expand": 113.62847222222223,
+        "invoke_self": 1614.7894965277778,
+        "game_self": 14156.879340277777,
+        "current": 25743.489583333332,
+        "outside_native": 4677.951388888889,
+        "bookkeeping": 2902.408854166667
+      },
+      "largest_counts": {
+        "dispatch": 0,
+        "stack_arg_expand": 0,
+        "invoke_self": 0,
+        "game_self": 0,
+        "current": 8,
+        "outside_native": 0,
+        "bookkeeping": 0
+      },
+      "largest": "current",
+      "largest_stable": true,
+      "overhead_gate_passed": true,
+      "peak_working_set_bytes": {
+        "quiet": 12570624,
+        "profiled": 12570624
+      }
+    },
+    {
+      "mode": "setter",
+      "actors": 1,
+      "vm": "legacy",
+      "pairs": 8,
+      "median_cpu_overhead_percent": -2.418264635731937,
+      "minimum_cpu_seconds": 4.703125,
+      "median_category_ns_per_sampled_call": {
+        "dispatch": 134.89583333333331,
+        "stack_arg_expand": 0.0,
+        "invoke_self": 1680.9027777777778,
+        "game_self": 11494.04296875,
+        "current": 20919.04296875,
+        "outside_native": 44940.711805555555,
+        "bookkeeping": 2316.145833333333
+      },
+      "largest_counts": {
+        "dispatch": 0,
+        "stack_arg_expand": 0,
+        "invoke_self": 0,
+        "game_self": 0,
+        "current": 0,
+        "outside_native": 8,
+        "bookkeeping": 0
+      },
+      "largest": "outside_native",
+      "largest_stable": true,
+      "overhead_gate_passed": true,
+      "peak_working_set_bytes": {
+        "quiet": 12525568,
+        "profiled": 12570624
+      }
+    },
+    {
+      "mode": "setter",
+      "actors": 1,
+      "vm": "stack",
+      "pairs": 8,
+      "median_cpu_overhead_percent": 2.8908978837066,
+      "minimum_cpu_seconds": 2.328125,
+      "median_category_ns_per_sampled_call": {
+        "dispatch": 1269.1840277777778,
+        "stack_arg_expand": 149.47916666666669,
+        "invoke_self": 1695.486111111111,
+        "game_self": 11761.317274305555,
+        "current": 21450.48828125,
+        "outside_native": 4981.597222222223,
+        "bookkeeping": 2363.4765625
+      },
+      "largest_counts": {
+        "dispatch": 0,
+        "stack_arg_expand": 0,
+        "invoke_self": 0,
+        "game_self": 0,
+        "current": 8,
+        "outside_native": 0,
+        "bookkeeping": 0
+      },
+      "largest": "current",
+      "largest_stable": true,
+      "overhead_gate_passed": true,
+      "peak_working_set_bytes": {
+        "quiet": 12525568,
+        "profiled": 12570624
+      }
+    },
+    {
+      "mode": "read",
+      "actors": 32,
+      "vm": "legacy",
+      "pairs": 8,
+      "median_cpu_overhead_percent": 0.010894341646555672,
+      "minimum_cpu_seconds": 4.828125,
+      "median_category_ns_per_sampled_call": {
+        "dispatch": 236.80555555555554,
+        "stack_arg_expand": 0.0,
+        "invoke_self": 1704.123263888889,
+        "game_self": 15596.527777777777,
+        "current": 25620.171440972223,
+        "outside_native": 40374.58767361111,
+        "bookkeeping": 2635.221354166667
+      },
+      "largest_counts": {
+        "dispatch": 0,
+        "stack_arg_expand": 0,
+        "invoke_self": 0,
+        "game_self": 0,
+        "current": 0,
+        "outside_native": 8,
+        "bookkeeping": 0
+      },
+      "largest": "outside_native",
+      "largest_stable": true,
+      "overhead_gate_passed": true,
+      "peak_working_set_bytes": {
+        "quiet": 12808192,
+        "profiled": 12820480
+      }
+    },
+    {
+      "mode": "read",
+      "actors": 32,
+      "vm": "stack",
+      "pairs": 8,
+      "median_cpu_overhead_percent": 0.8043117744610306,
+      "minimum_cpu_seconds": 2.6875,
+      "median_category_ns_per_sampled_call": {
+        "dispatch": 1154.0147569444443,
+        "stack_arg_expand": 101.47569444444446,
+        "invoke_self": 1546.1480034722222,
+        "game_self": 14800.792100694445,
+        "current": 24009.895833333336,
+        "outside_native": 4083.88671875,
+        "bookkeeping": 2711.8055555555557
+      },
+      "largest_counts": {
+        "dispatch": 0,
+        "stack_arg_expand": 0,
+        "invoke_self": 0,
+        "game_self": 0,
+        "current": 8,
+        "outside_native": 0,
+        "bookkeeping": 0
+      },
+      "largest": "current",
+      "largest_stable": true,
+      "overhead_gate_passed": true,
+      "peak_working_set_bytes": {
+        "quiet": 12820480,
+        "profiled": 12820480
+      }
+    },
+    {
+      "mode": "setter",
+      "actors": 32,
+      "vm": "legacy",
+      "pairs": 8,
+      "median_cpu_overhead_percent": -3.1387316092079676,
+      "minimum_cpu_seconds": 4.515625,
+      "median_category_ns_per_sampled_call": {
+        "dispatch": 135.06944444444446,
+        "stack_arg_expand": 0.0,
+        "invoke_self": 1735.2105034722222,
+        "game_self": 13343.1640625,
+        "current": 22201.030815972223,
+        "outside_native": 42684.78732638889,
+        "bookkeeping": 2350.29296875
+      },
+      "largest_counts": {
+        "dispatch": 0,
+        "stack_arg_expand": 0,
+        "invoke_self": 0,
+        "game_self": 0,
+        "current": 0,
+        "outside_native": 8,
+        "bookkeeping": 0
+      },
+      "largest": "outside_native",
+      "largest_stable": true,
+      "overhead_gate_passed": true,
+      "peak_working_set_bytes": {
+        "quiet": 12808192,
+        "profiled": 12820480
+      }
+    },
+    {
+      "mode": "setter",
+      "actors": 32,
+      "vm": "stack",
+      "pairs": 8,
+      "median_cpu_overhead_percent": 1.6535087719298236,
+      "minimum_cpu_seconds": 2.34375,
+      "median_category_ns_per_sampled_call": {
+        "dispatch": 1271.4409722222222,
+        "stack_arg_expand": 139.84375,
+        "invoke_self": 1584.2881944444443,
+        "game_self": 12150.444878472223,
+        "current": 21062.239583333332,
+        "outside_native": 4476.5625,
+        "bookkeeping": 2303.3420138888887
+      },
+      "largest_counts": {
+        "dispatch": 0,
+        "stack_arg_expand": 0,
+        "invoke_self": 0,
+        "game_self": 0,
+        "current": 8,
+        "outside_native": 0,
+        "bookkeeping": 0
+      },
+      "largest": "current",
+      "largest_stable": true,
+      "overhead_gate_passed": true,
+      "peak_working_set_bytes": {
+        "quiet": 12808192,
+        "profiled": 12820480
+      }
+    }
+  ]
+}

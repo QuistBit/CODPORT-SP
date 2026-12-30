@@ -1,0 +1,215 @@
+{
+  "engine_memory_image_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "cases": {
+    "unrotated_translation": {
+      "hit": true,
+      "prepared_words": [
+        "41800000",
+        "40a00000",
+        "40000000",
+        "c0000000",
+        "40a00000",
+        "40000000",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "unrotated_axis_parallel_clear": {
+      "hit": false,
+      "prepared_words": [
+        "41400000",
+        "41000000",
+        "00000000",
+        "41400000",
+        "c1000000",
+        "00000000",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "yaw_only_hits": {
+      "hit": true,
+      "prepared_words": [
+        "41a00000",
+        "c0a00002",
+        "00000000",
+        "b46aac7a",
+        "c0a00000",
+        "00000000",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "yaw_only_misses": {
+      "hit": false,
+      "prepared_words": [
+        "409ffffe",
+        "c1a00000",
+        "00000000",
+        "40a00000",
+        "b46aac7a",
+        "00000000",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "pitch_only": {
+      "hit": true,
+      "prepared_words": [
+        "c0e00002",
+        "40000000",
+        "41a00000",
+        "bf800000",
+        "00000000",
+        "b33bbd2e",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "roll_only": {
+      "hit": false,
+      "prepared_words": [
+        "00000000",
+        "3f7ffffb",
+        "c0e00000",
+        "bf000000",
+        "3ffffffd",
+        "c0e00000",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "mixed_centered": {
+      "hit": true,
+      "prepared_words": [
+        "409b7112",
+        "41567c93",
+        "40a238bb",
+        "c0a072d3",
+        "3f58a20b",
+        "bfe2f1d6",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "mixed_asymmetric": {
+      "hit": true,
+      "prepared_words": [
+        "415bcf8c",
+        "c10c113f",
+        "405a848e",
+        "c08d4272",
+        "c10e5724",
+        "3fec0dea",
+        "40480000",
+        "3fd00000",
+        "40800000"
+      ]
+    },
+    "mixed_negative": {
+      "hit": true,
+      "prepared_words": [
+        "c1b96661",
+        "4032114c",
+        "bf39078e",
+        "4087faff",
+        "c127d887",
+        "c0e3609c",
+        "40480000",
+        "3fd00000",
+        "40800000"
+      ]
+    },
+    "settled_inside": {
+      "hit": true,
+      "prepared_words": [
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "settled_outside": {
+      "hit": false,
+      "prepared_words": [
+        "c0ab915b",
+        "bf1b79b0",
+        "c027f021",
+        "c0ab915b",
+        "bf1b79b0",
+        "c027f021",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "thin_float": {
+      "hit": true,
+      "prepared_words": [
+        "3fa12506",
+        "bfe08d16",
+        "bfbf40ec",
+        "40180f1d",
+        "bfe733ec",
+        "3fc0c5e8",
+        "3fcccccd",
+        "3fcccccd",
+        "3f800000"
+      ]
+    },
+    "precision_recentering": {
+      "hit": false,
+      "prepared_words": [
+        "c0eb02d1",
+        "c28a5fcf",
+        "c1ebaf79",
+        "40bbb743",
+        "c27e6717",
+        "c1f0e3c0",
+        "414bae14",
+        "4099999a",
+        "4152e148"
+      ]
+    },
+    "translated_reference_scale": {
+      "hit": false,
+      "prepared_words": [
+        "c1e66872",
+        "413f406f",
+        "c09f97a4",
+        "3fe4766d",
+        "418c4144",
+        "c0b911b6",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    },
+    "temporary_box_ignores_angles": {
+      "hit": true,
+      "prepared_words": [
+        "41400000",
+        "40a00000",
+        "00000000",
+        "00000000",
+        "40a00000",
+        "00000000",
+        "3f800000",
+        "3f800000",
+        "3f800000"
+      ]
+    }
+  }
+}

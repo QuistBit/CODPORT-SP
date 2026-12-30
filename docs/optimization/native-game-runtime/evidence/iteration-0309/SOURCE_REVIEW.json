@@ -1,0 +1,48 @@
+{
+  "source_parent": "19aa10330bdd399d130d16e50144926053711d8a",
+  "active_canonical_blobs": {
+    "src/game/gsc_host/g_cod1_actor_controller_animation.inc": {
+      "sha256": "c73129a2478c02668d5a2f8d0a48458a260866d4ca3bf2974fd652a1f63672e0",
+      "bytes": 8817
+    },
+    "src/game/gsc_host/g_cod1_actor_placed_init.inc": {
+      "sha256": "c6aff62017ced0f85185e91f3862495babe347c3c4028f1f01ff2892e3e7ee53",
+      "bytes": 7800
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_controller.inc": {
+      "sha256": "d2348e6515580c25c087be768481e802abcb5eee9d9cde00f9b7291ec58525f2",
+      "bytes": 52729
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc": {
+      "sha256": "ae7a55224c92ec75a28bf684dd49feaab6f4c76ef5d8396a9ade1f6a51384af3",
+      "bytes": 16179
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "sha256": "9d57e616ecbeab25984113f0a29a00f5a69a268a82f1a6794f316fadec2f8709",
+      "bytes": 187996
+    },
+    "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": {
+      "sha256": "994c7aee0cedd72b0a6cc8f5fca7588836692c74d78cd68deb47a0338fcaf33b",
+      "bytes": 7907
+    },
+    "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": {
+      "sha256": "0aae1195236ccb78bfaac012ebd2e2355b133943032d0d6373d5326e53aa97a4",
+      "bytes": 29476
+    }
+  },
+  "proposal_delta_from_E0310": [
+    "src/game/cod1_gsc/gsc_fixture.c",
+    "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+    "src/game/cod1_gsc/gsc_spatial_borrow.h",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc",
+    "src/game/g_cod1_spatial_borrow.h",
+    "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+    "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+  ],
+  "issued_vm_scope": "R243ControllerStep → API.run_current → actual phase6 bucket drain; pointer cleared before post-drain scope-current callback",
+  "automatic_tail": "same R243ActorScriptScope later drains [previous,current), outside the issued controller borrow",
+  "current_callback_boundary": "ActorControllerAnimationCurrent calls the animation service current path. r243_controller_step_current explicitly requires no executing task. The spatial query requires its own pure native-owner fence during task execution.",
+  "native_producer_boundary": "Use genuine placed or spawned INIT source and the actual AnimationStep to construct controller/row state. FreshBootstrapTarget requires durable startup ownership; accepted E0287 producer boundaries are reused.",
+  "candidate_closed_pose_permission": false,
+  "gameplay_or_performance": false
+}

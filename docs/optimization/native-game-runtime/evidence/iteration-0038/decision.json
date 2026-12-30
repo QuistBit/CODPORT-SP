@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "iteration": 38,
+  "experiment": "E0040",
+  "decision": "ACCEPTED_CONDITIONAL_RETAIL_RANDOMFLOAT_PROJECTION",
+  "source_parent": "38d8fe1ddc901a968627181718227486d842cf8d",
+  "production_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "production_changed": false,
+  "NGR_0117B4B1": "DONE_CONDITIONAL",
+  "NGR_0117B4B": "IN_PROGRESS",
+  "accepted_scope": "Supplied binary32 payload projection/LCG, actual original scalar entry and API handoff, direct production kernels and declared FP/control/cleanup evidence.",
+  "finite_bounds": 16,
+  "all_15bit_draws": 32768,
+  "PC_RC_profiles": 12,
+  "original_scalar_entry_calls": 12585984,
+  "actual_vmMain13_handoffs": 4,
+  "world_startup_calls": 0,
+  "not_proved": [
+    "Original ENGINE getter/coercion/publication implementation",
+    "Original ENGINE/GAME ambient FP policy",
+    "Allfloat32 values or all32-bit seed states",
+    "Live port GAME/Session authority and shared-RNG ownership",
+    "Full startup/campaign/tick/E0035 ASan graph equivalence"
+  ],
+  "retail_DLL_instrumented": false,
+  "ASan_fixture_only": true,
+  "new_full_module_build": false,
+  "new_gameplay_archive": false,
+  "production_speed_claim": false,
+  "full_game_tick_acceptance": false,
+  "full_campaign_acceptance": false,
+  "startup_acceptance": false,
+  "independent_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0038\\independent-final-readback.json",
+    "bytes": 652245,
+    "sha256": "65928b34e83702c63693df94ce93b1a957271eeed812a9bced1672fcaab7c65b"
+  },
+  "next_task": "NGR-0117B4B3: design/prove a minimal explicitly typed float32 randomfloat capability and real shared-RNG boundary, retaining old exact lane/lexer/other arithmetic/Value ABI/all lifetime checks. Do not copy turret/root-map bundles.",
+  "scoped_blocker": "B4B2: cited decoded original ENGINE getter/AddFloat image is absent; the installed disk ENGINE is packed. No body/coercion/ambient-FP equivalence inferred from conditional callbacks.",
+  "other_open_task": "B4C: original magicbullet getter/weapon/vector/trace/damage contract before a real native host.",
+  "automation": {
+    "id": "codport-sp-game",
+    "status": "ACTIVE",
+    "period_minutes": 30
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "experiment": "E0171",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "executed_span": {
+    "start": "0x447bd0",
+    "end_exclusive": "0x447ca0",
+    "bytes": 208,
+    "sha256": "ef394d10d4be70a0d5a4e3e76eb828de8892511218b52c706e69b4d64040be48"
+  },
+  "static_caller": {
+    "start": "0x441d10",
+    "end_exclusive": "0x441dbd",
+    "sha256": "9cb67d241f7e0c777151c141c5a98edbedcf63a443e1d83e822b27f945739390",
+    "role": "native3D positional setter then EAL world-source continuation; caller projection not executed in this experiment"
+  },
+  "relocation": "Eleven exact absolute operands: manager/gates/provider preference import/five property-name pointers. Original instructions/branches/call construction unchanged. No fixed-address mapping.",
+  "cases": 128,
+  "points": 4,
+  "gate_combinations": 32,
+  "query": {
+    "vtable_offset": "0x44",
+    "geometry": 0,
+    "flags": 0,
+    "source": "world game XYZ to EAL XZY",
+    "virtual_position": "Authored output observed by original but not applied to physical source"
+  },
+  "setter": {
+    "import_name": "_AIL_set_3D_sample_preference@12",
+    "obstruction": [
+      "EAX2 sample obstruction",
+      "EAX2 sample obstruction LF ratio"
+    ],
+    "occlusion": [
+      "EAX2 sample occlusion",
+      "EAX2 sample occlusion LF ratio",
+      "EAX2 sample occlusion room ratio"
+    ]
+  },
+  "observed": [
+    "Disabled/not-ready gates skip query and preferences.",
+    "Query failure skips every source-preference setter.",
+    "Successful query passes obstruction pair only when supported and occlusion triple only when supported.",
+    "All queried points preserve exact game-X/EAL-X, game-Z/EAL-Y, game-Y/EAL-Z bits."
+  ],
+  "limits": [
+    "Manager/vtable query and provider preferences are authored observers, not original EAL geometry/Miles execution.",
+    "No original bytes/names buffer/DLL/resources are embedded or published; preference names are API identifiers.",
+    "Original listener-basis projection, provider pan/final PCM and global capability/default lifecycle remain separate.",
+    "Runtime uses existing EAX3 adapter; refusal on EAL/backend failure is fail-closed port behavior, not original failure-recovery equivalence."
+  ]
+}

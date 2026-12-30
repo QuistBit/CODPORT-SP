@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "experiment": "E0044",
+  "iteration": "0042",
+  "status": "source-clear-pending-native-validation",
+  "source_parent": "55ebfe5ed75df0c6fe2cd614bfd23b8906633708",
+  "control_src_tree": "9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25",
+  "candidate_src_tree": "e370a91fbdd0a1867ff5d4a0568aaa389c631a68",
+  "target": "src/game/cod1_gsc/move-delta-session.inc",
+  "before": {
+    "bytes": 6233,
+    "sha256": "4c70171053827576bbc31aeccc6dc91af40d2bbbb708211479034a182b044933",
+    "function_LF_sha256": "8fa78066f0fc025519383e1119a2ab9f58f81ed698484e32bb0c4a0d8f81ee56"
+  },
+  "candidate": {
+    "bytes": 6428,
+    "sha256": "be2630c1180acbdacb4a2ae39fd8fc49ad32c696ee306010c39eef365ca6627c",
+    "function_LF_sha256": "4795d789869eea5a6626cf33db3ec289c13bd9c4ea7885d63e05d7ca2e721e2c"
+  },
+  "byte_proof": {
+    "only_production_path": [
+      "src/game/cod1_gsc/move-delta-session.inc"
+    ],
+    "single_inserted_CRLF_line_bytes": 195,
+    "removing_exact_insert_restores_entire_original_file": true,
+    "original_matches_parent_canonical_LF": true,
+    "legacy_three_name_ternary_byte_unchanged": true,
+    "initial_and_final_currentness_fences_byte_unchanged": true,
+    "catalog_count_and_all_entry_comparison_byte_unchanged": true,
+    "current_fence_calls_per_function": 2,
+    "new_external_callbacks": 0
+  },
+  "ownership_review": [
+    "Copied selected names/catalogs remain immutable Session-owned metadata until destruction; active busy guard rejects unload/destroy without freeing them.",
+    "Name scan uses the private sealed request tree after initial currentness; no callback occurs in name scan, count or entry-copy comparison.",
+    "Whole entry equality retains ordinal,parent,flags,source_offset,name bytes. Independent parser token and catalog tree text remain outside this equality contract.",
+    "Actual GAME provider remains unchanged: generic_human only, fixed decoded resource bank and its existing epoch/time/Actor fences. New-tree GAME bank or successful delta support is not established."
+  ],
+  "diagnostic_proof_scope": {
+    "planned_groups_per_backend": 24,
+    "planned_groups_per_build": 48,
+    "planned_four_build_groups": 192,
+    "provider_must_always_return": 0,
+    "successful_delta_outputs": 0,
+    "copied_request_callback_case": "Provider-owned copy initially equals the active sealed request. The public metadata current callback mutates only that copy.tree generic_human->gear. The named branch still chooses the actual sealed Session/VM tree, while old control consults the changed copy. Private request/frame/catalog state remains untouched. This proves sealed routing, not authority to execute the changed copy.",
+    "required_oracle": "Real VM/Session GetMoveDelta call reaches diagnostic provider; record real catalog-current results, then require terminal public resource refusal and no vector.",
+    "fixture_and_native_status": "Proposal source reviewed; frozen fixture and compilation/runtime outcomes require separate acceptance."
+  },
+  "native_jobs_by_reviewer": 0,
+  "limits": [
+    "No original census or retail oracle rerun.",
+    "No GameInit/MapReady/Actor/world/private-state authority may be fabricated.",
+    "No whole GAME tick, campaign, original decoder or performance acceptance."
+  ]
+}

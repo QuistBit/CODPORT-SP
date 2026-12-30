@@ -1,0 +1,201 @@
+{
+  "experiment": "E0007",
+  "control_source_parent": "de60127dcb7c1b229ff76b33a89dcdac0678175c",
+  "decision": "REJECTED",
+  "criteria_declared_before_measurement": true,
+  "gates": {
+    "warm_median_at_most_minus_2_percent": true,
+    "at_least_16_of_24_warm_pairs_improve": false,
+    "every_warm_provider_median_at_most_plus_2_percent": true,
+    "every_cold_provider_median_at_most_plus_3_percent": false
+  },
+  "functional_cases_per_run": 384,
+  "control_central_runs": 4,
+  "candidate_central_runs": 44,
+  "quiet_control_candidate_and_candidate_asan": "passed",
+  "counter_validation": "passed",
+  "paired_runs": 96,
+  "warm_pairs": 24,
+  "warm_aggregate_median_cpu_percent_change": -2.6213369963369964,
+  "warm_wins_ties_losses": [
+    14,
+    2,
+    8
+  ],
+  "route_summary": {
+    "unmounted/warm": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.8203125,
+          "wall_seconds": 1.8565059000393376,
+          "peak_working_set_bytes": 16631808.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.78125,
+          "wall_seconds": 1.7979561499669217,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12462080.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": -0.046875,
+        "wall_seconds": -0.05651379999471828,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 2048.0
+      },
+      "median_cpu_percent_change": -2.60119940029985
+    },
+    "unmounted/cold": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.28125,
+          "wall_seconds": 0.2985904000233859,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12455936.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.2890625,
+          "wall_seconds": 0.3007818500045687,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12462080.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.0013518999912776053,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 4096.0
+      },
+      "median_cpu_percent_change": 5.555555555555555
+    },
+    "dismount/warm": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.8203125,
+          "wall_seconds": 1.8490394999971613,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12455936.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.7890625,
+          "wall_seconds": 1.8267138000228442,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12462080.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": -0.031415299978107214,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 6144.0
+      },
+      "median_cpu_percent_change": -0.8510167992926615
+    },
+    "dismount/cold": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.4609375,
+          "wall_seconds": 0.48737314995378256,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12462080.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.453125,
+          "wall_seconds": 0.47876670002005994,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 0.005938999995123595,
+        "peak_working_set_bytes": 2048.0,
+        "peak_pagefile_bytes": 0.0
+      },
+      "median_cpu_percent_change": -0.11123470522803114
+    },
+    "mounted/warm": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.796875,
+          "wall_seconds": 1.847834249958396,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.7578125,
+          "wall_seconds": 1.7848660500021651,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": -0.0625,
+        "wall_seconds": -0.060679799935314804,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 2048.0
+      },
+      "median_cpu_percent_change": -3.478523895946763
+    },
+    "mounted/cold": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.4609375,
+          "wall_seconds": 0.4789208499714732,
+          "peak_working_set_bytes": 16631808.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.453125,
+          "wall_seconds": 0.46504864998860285,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12464128.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 0.0030615999712608755,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 4096.0
+      },
+      "median_cpu_percent_change": 0.0
+    }
+  },
+  "notes": [
+    "Warm effect did not meet the required consistency gate.",
+    "Unmounted cold +5.56% is one CPU quantum on short samples; absence of material regression was not demonstrated.",
+    "Do not repeat this candidate without new evidence. Expanded regression coverage and paired measurement tooling remain useful.",
+    "Translation checksum gates benchmark workload consistency; the full matrix oracle is in functional cases."
+  ]
+}

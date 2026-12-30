@@ -1,0 +1,153 @@
+{
+  "iteration": 120,
+  "experiment": "E0122",
+  "status": "ACCEPTED_BOUNDED_ORIGINAL_FACTORY_ENTITY_PHASE",
+  "source_parent": "4e3c38fb262356a0d185a0a9452ee0bc6bbafb45",
+  "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+  "accepted_proposal_src_tree": "0c728c3735fb9e7e518760f9b40a842301c24327",
+  "production_changed": false,
+  "proposal_changed": false,
+  "original_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "dumpbin": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\bin\\Hostx64\\x86\\dumpbin.exe",
+    "bytes": 23424,
+    "sha256": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+  },
+  "original_spans": [
+    {
+      "role": "generic_think_dispatch_reused",
+      "start": "0x2001e8f0",
+      "end_exclusive": "0x2001e933",
+      "bytes": 67,
+      "sha256": "76fb1d82763a18b07842da3fa083406d2521cf416c4f32127d556cebbf689a6a"
+    },
+    {
+      "role": "per_entity_frame_guard_and_type_dispatch",
+      "start": "0x2001ef10",
+      "end_exclusive": "0x2001f085",
+      "bytes": 373,
+      "sha256": "57f61655d2a18ec0643b1cfc5dd95dd8a9890615019e1efdea6e5561f51b1b79"
+    },
+    {
+      "role": "stage6_entity_cursor",
+      "start": "0x2001f753",
+      "end_exclusive": "0x2001f7f5",
+      "bytes": 162,
+      "sha256": "3871fb5a452f1e6f09d44f273791477d4ba44dc34f70ded0ef1302d8d2defa3a"
+    },
+    {
+      "role": "think_table_12_13",
+      "start": "0x200a59a8",
+      "end_exclusive": "0x200a59b0",
+      "bytes": 8,
+      "sha256": "7ab4113a547380635d73d39716f45d20a639dc955f34fe2142ad2ad352162084"
+    }
+  ],
+  "think_table": {
+    "12": "0x20022960",
+    "13": "0x20022630"
+  },
+  "reused_native_type": {
+    "type": 10,
+    "source": "Qualified C1TS14 constructor projection; original constructor validation already closed, not newly executed here"
+  },
+  "bounded_entity_branch": {
+    "conditions": [
+      "type10",
+      "no client pointer+104",
+      "no physics flag+119",
+      "ordinary turret with no structural parent"
+    ],
+    "path": "Stage6 slot -> entity frame guard+140 -> generic RunThink -> handler13(firstthink)/12(steady)",
+    "phase": "After VM time phase4 and stage5, not vehicle pre-VM callback",
+    "frame_number_global": "0x202db254",
+    "leveltime_global": "0x202db258",
+    "frame_stamp_field": "0x140",
+    "scheduling_fields": [
+      "0x1a4 nextthink",
+      "0x1a8 index"
+    ],
+    "dispatch_table": "0x200a5978",
+    "cursor_advance": "After entity returns; partial yield resumes at next slot; entity frame stamp precedes callback"
+  },
+  "source_pins": [
+    {
+      "relative_path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0119\\proposal\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 191495,
+      "sha256": "8a2948422546402afcac7843d88ed605e4b36933e7541b3a788c8cbd7207f6d0"
+    },
+    {
+      "relative_path": "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0119\\proposal\\src\\game\\gsc_host\\g_cod1_native_thread_frame.inc",
+      "bytes": 11370,
+      "sha256": "652aebaa93ad74ceb67bc489b4a39e2348ca475aa20cdc7122cb6241da6a16b2"
+    },
+    {
+      "relative_path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0119\\proposal\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+      "bytes": 21899,
+      "sha256": "ed70210cf5d8cc97764ca02d017a40ebfa46c3878f5e198895d131d382c98391"
+    },
+    {
+      "relative_path": "src/game/gsc_host/g_cod1_turret_factory_pose.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0119\\proposal\\src\\game\\gsc_host\\g_cod1_turret_factory_pose.inc",
+      "bytes": 7508,
+      "sha256": "70ca36c7a648ce595726f5d7ee248f827541010c33bceb34eb969606eb6476f6"
+    },
+    {
+      "relative_path": "src/game/g_main.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0119\\proposal\\src\\game\\g_main.c",
+      "bytes": 82497,
+      "sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b"
+    },
+    {
+      "relative_path": "src/game/bg_cod1_turret_constructor14.h",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0119\\proposal\\src\\game\\bg_cod1_turret_constructor14.h",
+      "bytes": 4686,
+      "sha256": "6c8ee9cfffb2f69b50de772e9d0324bf28bae10ff47d9a7646fa1ecff52d81de"
+    }
+  ],
+  "current_route": {
+    "selector_calls": 1,
+    "selector_roots": [
+      "maps/vehicle_factory_probe.gsc",
+      "maps/pathfinder.gsc"
+    ],
+    "factory_frame_calls": 1,
+    "factory_frame_route": "GscVehicleSessionAdvance before CURRENT/EXCLUSIVE",
+    "independent_selected": false,
+    "actual_native_entity_hook": false,
+    "pool_order": "Factory row first-free index is separate from allocated gentity index; bulk pool order is not native stage6 entity order",
+    "bootstrap_eligible": false
+  },
+  "new_vs_reused": "Reused global phase0-7/clock/trigger scheduler and constructor math. Newly bound ordinary turret type10 -> generic entity branch -> exact think table12/13; correlated accepted proposal bulk route vs actual G_MAIN entity cursor. No redo of VM/AnimTree numerical proofs.",
+  "decision": {
+    "accepted": "Independent factory dispatch must join actual per-entity GAME entity cursor after completed scripts, authenticate live physical frame/cursor/Session/item/row. Preserve legacy vehicle route while independent selector remains off.",
+    "rejected": [
+      "Select broad vehicle/Pathfinder roots for independent bootstrap",
+      "Call entire factory pool before VM or append bulk call after VM and claim native per-entity ordering",
+      "Repeat spawnTurret4 or legacy Training as proof of this still-unwired independent path"
+    ],
+    "next": "Implement GAME-private entity-phase readback in g_main and exact-row factory entry called from actual G_RunFrameEntity; validate idle running Session/physical-logical/row/journal before and after callbacks. Split reusable per-row work while preserving existing bulk route, future due, handler12 refusal, cancellation/delete/reuse and once-per-frame/partial cursor semantics. Compile changed GAME and target actual-source components/ASan; then evaluate selector/bootstrap readiness."
+  },
+  "GAME_build_reused": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0119\\game-final\\windows-x86\\bin\\qagamex86.dll",
+    "bytes": 4073472,
+    "sha256": "3af7461fd775e67df7e522408e91a1052f1ee40351ee024decc4acd5a15808d1"
+  },
+  "compile": "REUSED_UNCHANGED_E0121",
+  "components": "REUSED_UNCHANGED_E0121_162_FACTORY_15_PAIR_PER_PLAIN_ASAN",
+  "game_runs": 0,
+  "performance_AB": false,
+  "limits": [
+    "Static matched-code proof; no native execution/emulation or full transitive actor/physics/linked entity path",
+    "No new production code/interface/hook/selector implemented",
+    "Legacy Training actors remain grouped elsewhere; whole original entity/Actor ordering not accepted",
+    "Steady handler12, actual model/FS/CM independent bootstrap, fullTraining/us_intro/Proton/performance remain open"
+  ]
+}

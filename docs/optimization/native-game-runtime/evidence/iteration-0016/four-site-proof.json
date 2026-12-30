@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "control_sha256": "8ee07b417ba6cc01a0655e6f8b22070877c923b891c6b8925895294c17057d6a",
+  "candidate_sha256": "c0d15b3b9cf676a97039bea92d8552396f8c6edd301bfb18bc5fe507cfeffde9",
+  "backend_sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf",
+  "exact_normalized_whole_file_match": true,
+  "replacements": [
+    {
+      "before": "memcmp(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))",
+      "after": "!R242ExactATRBytesEqual(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))",
+      "count": 2,
+      "unchanged_later_identical_sites": 2
+    },
+    {
+      "before": "memcmp(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))",
+      "after": "!R242ExactATRBytesEqual(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))",
+      "count": 2,
+      "unchanged_later_identical_sites": 2
+    }
+  ],
+  "scope": "all other source bytes/conditions and request/ref/lease comparisons unchanged after universal-newline normalization"
+}

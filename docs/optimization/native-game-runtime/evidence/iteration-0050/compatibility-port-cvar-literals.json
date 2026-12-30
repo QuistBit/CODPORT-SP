@@ -1,0 +1,2620 @@
+{
+  "schema": 1,
+  "source_parent": "ac040d6976a21f0e5a161455aca7eb6d6a22317c",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "coverage": "Literal Cvar_Get(name,string-default,flags) calls in comment-stripped src .c/.h/.inc. Not complete: dynamic arguments, vmCvar tables, macros and preprocessor variants require semantic registration audit.",
+  "literal_calls": 435,
+  "unique_names": 381,
+  "rows": [
+    {
+      "name": "com_cod1ImpactProtocol",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/client/cl_cgame.c:1073"
+    },
+    {
+      "name": "com_cod1BrassProtocol",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/client/cl_cgame.c:1075"
+    },
+    {
+      "name": "cl_cod1AdsToggle",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_cod1_combat.h:45"
+    },
+    {
+      "name": "con_notifytime",
+      "default_from_port_source": "3",
+      "flags_expression": "0",
+      "source": "src/client/cl_console.c:380"
+    },
+    {
+      "name": "scr_conspeed",
+      "default_from_port_source": "3",
+      "flags_expression": "0",
+      "source": "src/client/cl_console.c:381"
+    },
+    {
+      "name": "con_debug",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_console.c:382"
+    },
+    {
+      "name": "cl_nodelta",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_input.c:1043"
+    },
+    {
+      "name": "cl_debugMove",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_input.c:1044"
+    },
+    {
+      "name": "cl_anonymous",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_INIT | CVAR_SYSTEMINFO",
+      "source": "src/client/cl_main.c:902"
+    },
+    {
+      "name": "cl_noprint",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2510"
+    },
+    {
+      "name": "cl_motd",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2511"
+    },
+    {
+      "name": "cl_timeout",
+      "default_from_port_source": "200",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2513"
+    },
+    {
+      "name": "cl_timeNudge",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/cl_main.c:2515"
+    },
+    {
+      "name": "cl_shownet",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/cl_main.c:2516"
+    },
+    {
+      "name": "cl_showSend",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/cl_main.c:2517"
+    },
+    {
+      "name": "cl_showTimeDelta",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/cl_main.c:2518"
+    },
+    {
+      "name": "cl_freezeDemo",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/cl_main.c:2519"
+    },
+    {
+      "name": "rconPassword",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/cl_main.c:2520"
+    },
+    {
+      "name": "activeAction",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/cl_main.c:2521"
+    },
+    {
+      "name": "timedemo",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2523"
+    },
+    {
+      "name": "cl_avidemo",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2524"
+    },
+    {
+      "name": "cl_forceavidemo",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2525"
+    },
+    {
+      "name": "rconAddress",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2527"
+    },
+    {
+      "name": "cl_yawspeed",
+      "default_from_port_source": "140",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2529"
+    },
+    {
+      "name": "cl_pitchspeed",
+      "default_from_port_source": "140",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2530"
+    },
+    {
+      "name": "cl_anglespeedkey",
+      "default_from_port_source": "1.5",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2531"
+    },
+    {
+      "name": "cl_maxpackets",
+      "default_from_port_source": "30",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2533"
+    },
+    {
+      "name": "cl_packetdup",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2534"
+    },
+    {
+      "name": "cl_run",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2536"
+    },
+    {
+      "name": "sensitivity",
+      "default_from_port_source": "5",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2537"
+    },
+    {
+      "name": "cl_mouseAccel",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2538"
+    },
+    {
+      "name": "cl_freelook",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2539"
+    },
+    {
+      "name": "cl_showmouserate",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2541"
+    },
+    {
+      "name": "cl_allowDownload",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2543"
+    },
+    {
+      "name": "cg_autoswitch",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2547"
+    },
+    {
+      "name": "cg_wolfparticles",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2550"
+    },
+    {
+      "name": "cl_conXOffset",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2553"
+    },
+    {
+      "name": "r_inGameVideo",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2554"
+    },
+    {
+      "name": "cl_serverStatusResendTime",
+      "default_from_port_source": "750",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2556"
+    },
+    {
+      "name": "cg_recoilPitch",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/client/cl_main.c:2559"
+    },
+    {
+      "name": "m_pitch",
+      "default_from_port_source": "0.022",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2561"
+    },
+    {
+      "name": "m_yaw",
+      "default_from_port_source": "0.022",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2562"
+    },
+    {
+      "name": "m_forward",
+      "default_from_port_source": "0.25",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2563"
+    },
+    {
+      "name": "m_side",
+      "default_from_port_source": "0.25",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2564"
+    },
+    {
+      "name": "m_filter",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2565"
+    },
+    {
+      "name": "cl_motdString",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/client/cl_main.c:2567"
+    },
+    {
+      "name": "cl_maxPing",
+      "default_from_port_source": "800",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2569"
+    },
+    {
+      "name": "name",
+      "default_from_port_source": "Player",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2572"
+    },
+    {
+      "name": "rate",
+      "default_from_port_source": "3000",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2573"
+    },
+    {
+      "name": "snaps",
+      "default_from_port_source": "20",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2574"
+    },
+    {
+      "name": "model",
+      "default_from_port_source": "bj2",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2575"
+    },
+    {
+      "name": "head",
+      "default_from_port_source": "default",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2576"
+    },
+    {
+      "name": "color",
+      "default_from_port_source": "4",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2577"
+    },
+    {
+      "name": "handicap",
+      "default_from_port_source": "100",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2578"
+    },
+    {
+      "name": "sex",
+      "default_from_port_source": "male",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2579"
+    },
+    {
+      "name": "cl_anonymous",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2580"
+    },
+    {
+      "name": "password",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_USERINFO",
+      "source": "src/client/cl_main.c:2582"
+    },
+    {
+      "name": "cg_predictItems",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2583"
+    },
+    {
+      "name": "cg_autoactivate",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2586"
+    },
+    {
+      "name": "cg_emptyswitch",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_USERINFO | CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2587"
+    },
+    {
+      "name": "cg_viewsize",
+      "default_from_port_source": "100",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2591"
+    },
+    {
+      "name": "g_missionStats",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/client/cl_main.c:2593"
+    },
+    {
+      "name": "cl_waitForFire",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/client/cl_main.c:2594"
+    },
+    {
+      "name": "cl_language",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/cl_main.c:2597"
+    },
+    {
+      "name": "cl_debugTranslation",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_main.c:2598"
+    },
+    {
+      "name": "r241_trace_control",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/cl_r241_frame_trace.inc:259"
+    },
+    {
+      "name": "timegraph",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/client/cl_scrn.c:435"
+    },
+    {
+      "name": "debuggraph",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/client/cl_scrn.c:436"
+    },
+    {
+      "name": "graphheight",
+      "default_from_port_source": "32",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/client/cl_scrn.c:437"
+    },
+    {
+      "name": "graphscale",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/client/cl_scrn.c:438"
+    },
+    {
+      "name": "graphshift",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/client/cl_scrn.c:439"
+    },
+    {
+      "name": "fs_game",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_INIT | CVAR_SYSTEMINFO",
+      "source": "src/client/cl_ui.c:712"
+    },
+    {
+      "name": "fs_game",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_INIT | CVAR_SYSTEMINFO",
+      "source": "src/client/cl_ui.c:730"
+    },
+    {
+      "name": "s_alHrtf",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE|CVAR_LATCH",
+      "source": "src/client/snd_al_lab.inc:8"
+    },
+    {
+      "name": "s_alEffects",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_al_lab.inc:8"
+    },
+    {
+      "name": "mss_3d_provider",
+      "default_from_port_source": "Miles Fast 2D Positional Audio",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_cod1_menu.inc:8"
+    },
+    {
+      "name": "s_mute",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/snd_dma.c:178"
+    },
+    {
+      "name": "s_volume",
+      "default_from_port_source": "0.8",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_dma.c:179"
+    },
+    {
+      "name": "s_musicvolume",
+      "default_from_port_source": "0.25",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_dma.c:180"
+    },
+    {
+      "name": "s_currentMusic",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/client/snd_dma.c:181"
+    },
+    {
+      "name": "s_separation",
+      "default_from_port_source": "0.5",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_dma.c:182"
+    },
+    {
+      "name": "s_doppler",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_dma.c:183"
+    },
+    {
+      "name": "s_khz",
+      "default_from_port_source": "22",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_dma.c:184"
+    },
+    {
+      "name": "s_mixahead",
+      "default_from_port_source": "0.5",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_dma.c:186"
+    },
+    {
+      "name": "s_debugMusic",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/client/snd_dma.c:187"
+    },
+    {
+      "name": "s_mixPreStep",
+      "default_from_port_source": "0.05",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_dma.c:189"
+    },
+    {
+      "name": "s_show",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/client/snd_dma.c:190"
+    },
+    {
+      "name": "s_testsound",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/client/snd_dma.c:191"
+    },
+    {
+      "name": "s_defaultsound",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/client/snd_dma.c:192"
+    },
+    {
+      "name": "s_wavonly",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/client/snd_dma.c:193"
+    },
+    {
+      "name": "cl_cacheGathering",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/client/snd_dma.c:195"
+    },
+    {
+      "name": "s_nocompressed",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_INIT",
+      "source": "src/client/snd_dma.c:198"
+    },
+    {
+      "name": "s_initsound",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/client/snd_dma.c:200"
+    },
+    {
+      "name": "cm_noAreas",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/cm_load.c:774"
+    },
+    {
+      "name": "cm_noCurves",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/cm_load.c:775"
+    },
+    {
+      "name": "cm_playerCurveClip",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_CHEAT",
+      "source": "src/qcommon/cm_load.c:776"
+    },
+    {
+      "name": "r_debugSurfaceUpdate",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/qcommon/cm_patch.c:1319"
+    },
+    {
+      "name": "r_debugSurfaceUpdate",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/qcommon/cm_patch.c:1500"
+    },
+    {
+      "name": "r_debugSurface",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/cm_patch.c:1645"
+    },
+    {
+      "name": "cm_debugSize",
+      "default_from_port_source": "2",
+      "flags_expression": "0",
+      "source": "src/qcommon/cm_patch.c:1660"
+    },
+    {
+      "name": "cm_cod1PlayerClip",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/cm_v59.c:84"
+    },
+    {
+      "name": "cm_cod1Diag",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/cm_v59.c:85"
+    },
+    {
+      "name": "com_cod1LoadProfile",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/qcommon/cod1_load_profile.h:10"
+    },
+    {
+      "name": "com_cod1HunkProfile",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/common.c:1189"
+    },
+    {
+      "name": "journal",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_INIT",
+      "source": "src/qcommon/common.c:1567"
+    },
+    {
+      "name": "r_highQualityVideo",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/common.c:2042"
+    },
+    {
+      "name": "logfile",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/qcommon/common.c:2118"
+    },
+    {
+      "name": "dedicated",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/qcommon/common.c:2143"
+    },
+    {
+      "name": "dedicated",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/qcommon/common.c:2145"
+    },
+    {
+      "name": "com_maxfps",
+      "default_from_port_source": "85",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/common.c:2157"
+    },
+    {
+      "name": "com_blood",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/common.c:2158"
+    },
+    {
+      "name": "developer",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/qcommon/common.c:2160"
+    },
+    {
+      "name": "logfile",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/qcommon/common.c:2162"
+    },
+    {
+      "name": "timescale",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_CHEAT | CVAR_SYSTEMINFO",
+      "source": "src/qcommon/common.c:2165"
+    },
+    {
+      "name": "fixedtime",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/common.c:2166"
+    },
+    {
+      "name": "com_showtrace",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/common.c:2167"
+    },
+    {
+      "name": "com_dropsim",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/common.c:2168"
+    },
+    {
+      "name": "viewlog",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/common.c:2169"
+    },
+    {
+      "name": "com_speeds",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/common.c:2170"
+    },
+    {
+      "name": "timedemo",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/common.c:2171"
+    },
+    {
+      "name": "com_cameraMode",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/qcommon/common.c:2172"
+    },
+    {
+      "name": "cl_paused",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/qcommon/common.c:2174"
+    },
+    {
+      "name": "sv_paused",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/qcommon/common.c:2175"
+    },
+    {
+      "name": "sv_running",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/qcommon/common.c:2176"
+    },
+    {
+      "name": "cl_running",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/qcommon/common.c:2177"
+    },
+    {
+      "name": "com_buildScript",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/common.c:2178"
+    },
+    {
+      "name": "com_introplayed",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/common.c:2180"
+    },
+    {
+      "name": "com_recommendedSet",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/common.c:2181"
+    },
+    {
+      "name": "savegame_loading",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/qcommon/common.c:2183"
+    },
+    {
+      "name": "com_noErrorInterrupt",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/common.c:2186"
+    },
+    {
+      "name": "com_hunkused",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/common.c:2189"
+    },
+    {
+      "name": "com_multithreading",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/common.c:2258"
+    },
+    {
+      "name": "com_workerThreads",
+      "default_from_port_source": "-1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/common.c:2259"
+    },
+    {
+      "name": "com_asyncLog",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/common.c:2260"
+    },
+    {
+      "name": "fs_game",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_INIT | CVAR_SYSTEMINFO",
+      "source": "src/qcommon/common.c:2319"
+    },
+    {
+      "name": "dedicated",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/common.c:2631"
+    },
+    {
+      "name": "sv_cheats",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM | CVAR_SYSTEMINFO",
+      "source": "src/qcommon/cvar.c:947"
+    },
+    {
+      "name": "fs_debug",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/qcommon/files.c:2925"
+    },
+    {
+      "name": "fs_copyfiles",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_INIT",
+      "source": "src/qcommon/files.c:2926"
+    },
+    {
+      "name": "fs_basegame",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_INIT",
+      "source": "src/qcommon/files.c:2929"
+    },
+    {
+      "name": "fs_game",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_INIT | CVAR_SYSTEMINFO",
+      "source": "src/qcommon/files.c:2935"
+    },
+    {
+      "name": "fs_restrict",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_INIT",
+      "source": "src/qcommon/files.c:2936"
+    },
+    {
+      "name": "fs_game",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_INIT | CVAR_SYSTEMINFO",
+      "source": "src/qcommon/files.c:2978"
+    },
+    {
+      "name": "showpackets",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/qcommon/net_chan.c:81"
+    },
+    {
+      "name": "showdrop",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/qcommon/net_chan.c:82"
+    },
+    {
+      "name": "vm_cgame",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/vm.c:74"
+    },
+    {
+      "name": "vm_game",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/vm.c:75"
+    },
+    {
+      "name": "vm_ui",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/qcommon/vm.c:76"
+    },
+    {
+      "name": "r_cod1MaterialTrace",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_bsp.c:2229"
+    },
+    {
+      "name": "r_cod1ImageTrace",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_image_trace.h:5"
+    },
+    {
+      "name": "r_cod1MaterialTrace",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_lighting.h:64"
+    },
+    {
+      "name": "r_cod1StaticLightDebug",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_lighting.h:65"
+    },
+    {
+      "name": "r_cod1PointLighting",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_lighting.h:66"
+    },
+    {
+      "name": "r_cod1StaticLighting",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_lighting.h:71"
+    },
+    {
+      "name": "r_diffuseSunSteps",
+      "default_from_port_source": "3",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_model_lighting.h:164"
+    },
+    {
+      "name": "r_maxEntLights",
+      "default_from_port_source": "8",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_model_lighting.h:168"
+    },
+    {
+      "name": "r_minEntLightIntensity",
+      "default_from_port_source": "0.02",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_model_lighting.h:169"
+    },
+    {
+      "name": "r_entLightCutoff",
+      "default_from_port_source": "0.2",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_model_lighting.h:171"
+    },
+    {
+      "name": "r_diffuseSunQuality",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_model_lighting.h:173"
+    },
+    {
+      "name": "r_entFullbright",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_model_lighting.h:175"
+    },
+    {
+      "name": "r_dlightQuality",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_perlight_compile.h:105"
+    },
+    {
+      "name": "r_cod1StaticModels",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_static.h:255"
+    },
+    {
+      "name": "r_cod1StaticTrees",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_static.h:256"
+    },
+    {
+      "name": "r_suntest",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_cod1_sun_runtime.h:67"
+    },
+    {
+      "name": "r_cod1ActorLod",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_turret_actor_frontend.inc:9"
+    },
+    {
+      "name": "r_cod1ActorLodScale",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_cod1_turret_actor_frontend.inc:10"
+    },
+    {
+      "name": "r_highLodDist",
+      "default_from_port_source": "-1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_cod1_turret_actor_frontend.inc:11"
+    },
+    {
+      "name": "r_mediumLodDist",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_cod1_turret_actor_frontend.inc:12"
+    },
+    {
+      "name": "r_lowLodDist",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_cod1_turret_actor_frontend.inc:13"
+    },
+    {
+      "name": "r_lodViewDist",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_cod1_turret_actor_frontend.inc:14"
+    },
+    {
+      "name": "r_cod1ActorLodReport",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/renderer/tr_cod1_turret_actor_frontend.inc:15"
+    },
+    {
+      "name": "r_cod1ActorLazyCapture",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_turret_actor_submission.inc:70"
+    },
+    {
+      "name": "r_arb_texture_cube_map",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_cod1_water_compile.h:21"
+    },
+    {
+      "name": "r_arb_texture_env_combine",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_cod1_water_compile.h:22"
+    },
+    {
+      "name": "r_arb_texture_env_dot3",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_cod1_water_compile.h:23"
+    },
+    {
+      "name": "sys_cpuMHz",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_water_compile.h:40"
+    },
+    {
+      "name": "sys_cpuMHz",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_water_compile.h:106"
+    },
+    {
+      "name": "r_cod1MaterialTrace",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_cod1_water_runtime.h:268"
+    },
+    {
+      "name": "r_dlightRadius",
+      "default_from_port_source": "0.1124278",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_image.c:2905"
+    },
+    {
+      "name": "r_dlightShift",
+      "default_from_port_source": "0.3162278",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_image.c:2906"
+    },
+    {
+      "name": "sys_cpustring",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:972"
+    },
+    {
+      "name": "r_allowExtensions",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1085"
+    },
+    {
+      "name": "r_ext_compressed_textures",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1086"
+    },
+    {
+      "name": "r_ext_gamma_control",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1087"
+    },
+    {
+      "name": "r_ext_multitexture",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1088"
+    },
+    {
+      "name": "r_ext_compiled_vertex_array",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1089"
+    },
+    {
+      "name": "r_glIgnoreWicked3D",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1090"
+    },
+    {
+      "name": "r_ext_ATI_pntriangles",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1093"
+    },
+    {
+      "name": "r_ati_truform_tess",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1094"
+    },
+    {
+      "name": "r_ati_truform_normalmode",
+      "default_from_port_source": "QUADRATIC",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1096"
+    },
+    {
+      "name": "r_ati_truform_pointmode",
+      "default_from_port_source": "CUBIC",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1097"
+    },
+    {
+      "name": "r_ati_fsaa_samples",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1099"
+    },
+    {
+      "name": "r_ext_texture_filter_anisotropic",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1101"
+    },
+    {
+      "name": "r_ext_NV_fog_dist",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1103"
+    },
+    {
+      "name": "r_nv_fogdist_mode",
+      "default_from_port_source": "GL_EYE_RADIAL_NV",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1104"
+    },
+    {
+      "name": "r_ext_texture_env_add",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1108"
+    },
+    {
+      "name": "r_ext_texture_env_add",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1110"
+    },
+    {
+      "name": "r_picmip",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1113"
+    },
+    {
+      "name": "r_picmip2",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1114"
+    },
+    {
+      "name": "r_roundImagesDown",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1115"
+    },
+    {
+      "name": "r_lowMemTextureSize",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1116"
+    },
+    {
+      "name": "r_lowMemTextureThreshold",
+      "default_from_port_source": "15.0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1117"
+    },
+    {
+      "name": "r_rmse",
+      "default_from_port_source": "0.0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1118"
+    },
+    {
+      "name": "r_colorMipLevels",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1119"
+    },
+    {
+      "name": "r_detailtextures",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1122"
+    },
+    {
+      "name": "r_texturebits",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1123"
+    },
+    {
+      "name": "r_colorbits",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1124"
+    },
+    {
+      "name": "r_stereo",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1125"
+    },
+    {
+      "name": "r_stencilbits",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1127"
+    },
+    {
+      "name": "r_stencilbits",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1134"
+    },
+    {
+      "name": "r_stencilbits",
+      "default_from_port_source": "8",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1137"
+    },
+    {
+      "name": "r_depthbits",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1139"
+    },
+    {
+      "name": "r_overBrightBits",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1140"
+    },
+    {
+      "name": "r_ignorehwgamma",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1141"
+    },
+    {
+      "name": "r_mode",
+      "default_from_port_source": "3",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1142"
+    },
+    {
+      "name": "r_fullscreen",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1143"
+    },
+    {
+      "name": "r_customwidth",
+      "default_from_port_source": "1600",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1144"
+    },
+    {
+      "name": "r_customheight",
+      "default_from_port_source": "1024",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1145"
+    },
+    {
+      "name": "r_customaspect",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1146"
+    },
+    {
+      "name": "r_simpleMipMaps",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1147"
+    },
+    {
+      "name": "r_vertexLight",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1148"
+    },
+    {
+      "name": "r_uifullscreen",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1149"
+    },
+    {
+      "name": "r_subdivisions",
+      "default_from_port_source": "4",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1150"
+    },
+    {
+      "name": "r_smp",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1155"
+    },
+    {
+      "name": "r_ignoreFastPath",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1157"
+    },
+    {
+      "name": "r_displayRefresh",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1162"
+    },
+    {
+      "name": "r_fullbright",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH | CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1164"
+    },
+    {
+      "name": "r_mapOverBrightBits",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1165"
+    },
+    {
+      "name": "r_intensity",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1166"
+    },
+    {
+      "name": "r_singleShader",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT | CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1167"
+    },
+    {
+      "name": "r_lodCurveError",
+      "default_from_port_source": "250",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1172"
+    },
+    {
+      "name": "r_lodbias",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1173"
+    },
+    {
+      "name": "r_flares",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1174"
+    },
+    {
+      "name": "r_znear",
+      "default_from_port_source": "4",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1175"
+    },
+    {
+      "name": "r_znear_depthhack",
+      "default_from_port_source": "0.1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1177"
+    },
+    {
+      "name": "r_zfar",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1180"
+    },
+    {
+      "name": "r_ignoreGLErrors",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1182"
+    },
+    {
+      "name": "r_fastsky",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1183"
+    },
+    {
+      "name": "r_inGameVideo",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1184"
+    },
+    {
+      "name": "r_drawSun",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1185"
+    },
+    {
+      "name": "r_dynamiclight",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1186"
+    },
+    {
+      "name": "r_dlightScale",
+      "default_from_port_source": "1.0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1187"
+    },
+    {
+      "name": "r_dlightBacks",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1188"
+    },
+    {
+      "name": "r_finish",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1189"
+    },
+    {
+      "name": "r_textureMode",
+      "default_from_port_source": "GL_LINEAR_MIPMAP_NEAREST",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1190"
+    },
+    {
+      "name": "r_swapInterval",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1191"
+    },
+    {
+      "name": "r_gamma",
+      "default_from_port_source": "1.2",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1193"
+    },
+    {
+      "name": "r_gamma",
+      "default_from_port_source": "1.3",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1195"
+    },
+    {
+      "name": "r_facePlaneCull",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1197"
+    },
+    {
+      "name": "r_railWidth",
+      "default_from_port_source": "16",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1199"
+    },
+    {
+      "name": "r_railCoreWidth",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1200"
+    },
+    {
+      "name": "r_railSegmentLength",
+      "default_from_port_source": "32",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1201"
+    },
+    {
+      "name": "r_waterFogColor",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/renderer/tr_init.c:1203"
+    },
+    {
+      "name": "r_mapFogColor",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/renderer/tr_init.c:1204"
+    },
+    {
+      "name": "r_savegameFogColor",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/renderer/tr_init.c:1205"
+    },
+    {
+      "name": "r_primitives",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1208"
+    },
+    {
+      "name": "r_ambientScale",
+      "default_from_port_source": "0.5",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1210"
+    },
+    {
+      "name": "r_directedScale",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1211"
+    },
+    {
+      "name": "r_showImages",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/renderer/tr_init.c:1216"
+    },
+    {
+      "name": "r_debuglight",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/renderer/tr_init.c:1218"
+    },
+    {
+      "name": "r_debugSort",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1219"
+    },
+    {
+      "name": "r_printShaders",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1220"
+    },
+    {
+      "name": "r_saveFontData",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1221"
+    },
+    {
+      "name": "r_cache",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1227"
+    },
+    {
+      "name": "r_cacheShaders",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1230"
+    },
+    {
+      "name": "r_cacheModels",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/renderer/tr_init.c:1233"
+    },
+    {
+      "name": "r_compressModels",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1234"
+    },
+    {
+      "name": "r_exportCompressedModels",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1235"
+    },
+    {
+      "name": "cl_cacheGathering",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1236"
+    },
+    {
+      "name": "com_buildscript",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1237"
+    },
+    {
+      "name": "r_bonesDebug",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1238"
+    },
+    {
+      "name": "r_wolffog",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1242"
+    },
+    {
+      "name": "r_nocurves",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1245"
+    },
+    {
+      "name": "r_cod1NativeXModel",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1246"
+    },
+    {
+      "name": "r_drawworld",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1247"
+    },
+    {
+      "name": "r_lightmap",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1248"
+    },
+    {
+      "name": "r_portalOnly",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1249"
+    },
+    {
+      "name": "r_flareSize",
+      "default_from_port_source": "40",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1251"
+    },
+    {
+      "name": "r_flareFade",
+      "default_from_port_source": "5",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1252"
+    },
+    {
+      "name": "r_showSmp",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1254"
+    },
+    {
+      "name": "r_skipBackEnd",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1255"
+    },
+    {
+      "name": "r_measureOverdraw",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1257"
+    },
+    {
+      "name": "r_lodscale",
+      "default_from_port_source": "5",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1258"
+    },
+    {
+      "name": "r_norefresh",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1260"
+    },
+    {
+      "name": "r_drawentities",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1261"
+    },
+    {
+      "name": "r_ignore",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1262"
+    },
+    {
+      "name": "r_nocull",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1263"
+    },
+    {
+      "name": "r_novis",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1264"
+    },
+    {
+      "name": "r_showcluster",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1265"
+    },
+    {
+      "name": "r_speeds",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1266"
+    },
+    {
+      "name": "r_verbose",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1267"
+    },
+    {
+      "name": "r_logFile",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1268"
+    },
+    {
+      "name": "r_debugSurface",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1269"
+    },
+    {
+      "name": "r_nobind",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1270"
+    },
+    {
+      "name": "r_showtris",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1271"
+    },
+    {
+      "name": "r_showsky",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1272"
+    },
+    {
+      "name": "r_shownormals",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1273"
+    },
+    {
+      "name": "r_clear",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1274"
+    },
+    {
+      "name": "r_offsetfactor",
+      "default_from_port_source": "-1",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1275"
+    },
+    {
+      "name": "r_offsetunits",
+      "default_from_port_source": "-2",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1276"
+    },
+    {
+      "name": "r_drawBuffer",
+      "default_from_port_source": "GL_BACK",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1277"
+    },
+    {
+      "name": "r_lockpvs",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1278"
+    },
+    {
+      "name": "r_noportals",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_CHEAT",
+      "source": "src/renderer/tr_init.c:1279"
+    },
+    {
+      "name": "cg_shadows",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1280"
+    },
+    {
+      "name": "cg_shadows",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1281"
+    },
+    {
+      "name": "cg_skybox",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_init.c:1282"
+    },
+    {
+      "name": "r_highQualityVideo",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/renderer/tr_init.c:1287"
+    },
+    {
+      "name": "r_cod1MaterialTrace",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_shader.c:291"
+    },
+    {
+      "name": "r_cod1MuzzleQuads",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/renderer/tr_shader.c:4662"
+    },
+    {
+      "name": "r_cod1EfxShaders",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/renderer/tr_shader.c:4664"
+    },
+    {
+      "name": "r_cod1Diag",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/renderer/tr_world.c:729"
+    },
+    {
+      "name": "bot_debug",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:121"
+    },
+    {
+      "name": "bot_reachability",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:125"
+    },
+    {
+      "name": "bot_groundonly",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:129"
+    },
+    {
+      "name": "bot_highlightarea",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:133"
+    },
+    {
+      "name": "bot_testhidepos",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:137"
+    },
+    {
+      "name": "bot_testroutevispos",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:141"
+    },
+    {
+      "name": "bot_enable",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:564"
+    },
+    {
+      "name": "bot_developer",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:565"
+    },
+    {
+      "name": "bot_debug",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:566"
+    },
+    {
+      "name": "bot_groundonly",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:567"
+    },
+    {
+      "name": "bot_reachability",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:568"
+    },
+    {
+      "name": "bot_thinktime",
+      "default_from_port_source": "100",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:569"
+    },
+    {
+      "name": "bot_reloadcharacters",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:570"
+    },
+    {
+      "name": "bot_testichat",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:571"
+    },
+    {
+      "name": "bot_testrchat",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:572"
+    },
+    {
+      "name": "bot_fastchat",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:573"
+    },
+    {
+      "name": "bot_nochat",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:574"
+    },
+    {
+      "name": "bot_grapple",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:575"
+    },
+    {
+      "name": "bot_rocketjump",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:576"
+    },
+    {
+      "name": "bot_miniplayers",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_bot.c:577"
+    },
+    {
+      "name": "g_gametype",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH",
+      "source": "src/server/sv_ccmds.c:305"
+    },
+    {
+      "name": "g_gameskill",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_LATCH",
+      "source": "src/server/sv_ccmds.c:308"
+    },
+    {
+      "name": "fs_game",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_INIT | CVAR_SYSTEMINFO",
+      "source": "src/server/sv_client.c:130"
+    },
+    {
+      "name": "sv_allowAnonymous",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SERVERINFO",
+      "source": "src/server/sv_client.c:135"
+    },
+    {
+      "name": "bot_enable",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/server/sv_game.c:1152"
+    },
+    {
+      "name": "sv_maxclients",
+      "default_from_port_source": "8",
+      "flags_expression": "0",
+      "source": "src/server/sv_init.c:223"
+    },
+    {
+      "name": "g_gameskill",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/server/sv_init.c:685"
+    },
+    {
+      "name": "g_gametype",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/server/sv_init.c:690"
+    },
+    {
+      "name": "bot_enable",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/server/sv_init.c:693"
+    },
+    {
+      "name": "sv_maxclients",
+      "default_from_port_source": "8",
+      "flags_expression": "0",
+      "source": "src/server/sv_init.c:698"
+    },
+    {
+      "name": "dmflags",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:945"
+    },
+    {
+      "name": "fraglimit",
+      "default_from_port_source": "20",
+      "flags_expression": "CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:946"
+    },
+    {
+      "name": "timelimit",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:947"
+    },
+    {
+      "name": "g_gametype",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_LATCH",
+      "source": "src/server/sv_init.c:948"
+    },
+    {
+      "name": "g_gameskill",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_LATCH",
+      "source": "src/server/sv_init.c:951"
+    },
+    {
+      "name": "g_lastSaveGame",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/server/sv_init.c:954"
+    },
+    {
+      "name": "sv_keywords",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:956"
+    },
+    {
+      "name": "mapname",
+      "default_from_port_source": "nomap",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_ROM",
+      "source": "src/server/sv_init.c:958"
+    },
+    {
+      "name": "sv_privateClients",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:959"
+    },
+    {
+      "name": "sv_hostname",
+      "default_from_port_source": "noname",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_ARCHIVE",
+      "source": "src/server/sv_init.c:960"
+    },
+    {
+      "name": "sv_maxclients",
+      "default_from_port_source": "8",
+      "flags_expression": "CVAR_SERVERINFO | CVAR_LATCH",
+      "source": "src/server/sv_init.c:961"
+    },
+    {
+      "name": "sv_maxRate",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:962"
+    },
+    {
+      "name": "sv_minPing",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:963"
+    },
+    {
+      "name": "sv_maxPing",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:964"
+    },
+    {
+      "name": "sv_floodProtect",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:965"
+    },
+    {
+      "name": "sv_allowAnonymous",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SERVERINFO",
+      "source": "src/server/sv_init.c:966"
+    },
+    {
+      "name": "sv_cheats",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SYSTEMINFO | CVAR_ROM",
+      "source": "src/server/sv_init.c:969"
+    },
+    {
+      "name": "sv_serverid",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SYSTEMINFO | CVAR_ROM",
+      "source": "src/server/sv_init.c:970"
+    },
+    {
+      "name": "sv_pure",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_SYSTEMINFO",
+      "source": "src/server/sv_init.c:974"
+    },
+    {
+      "name": "sv_paks",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_SYSTEMINFO | CVAR_ROM",
+      "source": "src/server/sv_init.c:976"
+    },
+    {
+      "name": "sv_pakNames",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_SYSTEMINFO | CVAR_ROM",
+      "source": "src/server/sv_init.c:977"
+    },
+    {
+      "name": "sv_referencedPaks",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_SYSTEMINFO | CVAR_ROM",
+      "source": "src/server/sv_init.c:978"
+    },
+    {
+      "name": "sv_referencedPakNames",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_SYSTEMINFO | CVAR_ROM",
+      "source": "src/server/sv_init.c:979"
+    },
+    {
+      "name": "rconPassword",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_init.c:982"
+    },
+    {
+      "name": "sv_privatePassword",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_init.c:983"
+    },
+    {
+      "name": "sv_fps",
+      "default_from_port_source": "20",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_init.c:984"
+    },
+    {
+      "name": "sv_framerate_smoothing",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_init.c:985"
+    },
+    {
+      "name": "g_cod1SharedDObj",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_init.c:986"
+    },
+    {
+      "name": "sv_timeout",
+      "default_from_port_source": "120",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_init.c:987"
+    },
+    {
+      "name": "sv_zombietime",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_init.c:988"
+    },
+    {
+      "name": "nextmap",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_init.c:989"
+    },
+    {
+      "name": "sv_allowDownload",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/server/sv_init.c:991"
+    },
+    {
+      "name": "sv_master1",
+      "default_from_port_source": "master.gmistudios.com",
+      "flags_expression": "0",
+      "source": "src/server/sv_init.c:994"
+    },
+    {
+      "name": "sv_master2",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/server/sv_init.c:995"
+    },
+    {
+      "name": "sv_master3",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/server/sv_init.c:996"
+    },
+    {
+      "name": "sv_master4",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/server/sv_init.c:997"
+    },
+    {
+      "name": "sv_master5",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/server/sv_init.c:998"
+    },
+    {
+      "name": "sv_reconnectlimit",
+      "default_from_port_source": "3",
+      "flags_expression": "0",
+      "source": "src/server/sv_init.c:999"
+    },
+    {
+      "name": "sv_showloss",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_init.c:1000"
+    },
+    {
+      "name": "sv_padPackets",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_init.c:1001"
+    },
+    {
+      "name": "sv_killserver",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/server/sv_init.c:1002"
+    },
+    {
+      "name": "sv_mapChecksum",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/server/sv_init.c:1003"
+    },
+    {
+      "name": "g_reloading",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/server/sv_init.c:1005"
+    },
+    {
+      "name": "sv_gscTickProfile",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/server/sv_tick_profile.inc:44"
+    },
+    {
+      "name": "r_gamma",
+      "default_from_port_source": "1.0",
+      "flags_expression": "0",
+      "source": "src/unix/linux_glimp.c:730"
+    },
+    {
+      "name": "r_lastValidRenderer",
+      "default_from_port_source": "(uninitialized)",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/unix/linux_glimp.c:1331"
+    },
+    {
+      "name": "r_allowSoftwareGL",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/unix/linux_glimp.c:1334"
+    },
+    {
+      "name": "r_previousglDriver",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_ROM",
+      "source": "src/unix/linux_glimp.c:1336"
+    },
+    {
+      "name": "r_picmip",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/unix/linux_glimp.c:1424"
+    },
+    {
+      "name": "in_mouse",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/unix/linux_glimp.c:1580"
+    },
+    {
+      "name": "in_dgamouse",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/unix/linux_glimp.c:1581"
+    },
+    {
+      "name": "in_joystick",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/unix/linux_glimp.c:1584"
+    },
+    {
+      "name": "in_debugjoystick",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/unix/linux_glimp.c:1586"
+    },
+    {
+      "name": "joy_threshold",
+      "default_from_port_source": "0.15",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/unix/linux_glimp.c:1587"
+    },
+    {
+      "name": "fs_basepath",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/unix/linux_qgl.c:3127"
+    },
+    {
+      "name": "sndbits",
+      "default_from_port_source": "16",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/unix/linux_snd.c:93"
+    },
+    {
+      "name": "sndspeed",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/unix/linux_snd.c:94"
+    },
+    {
+      "name": "sndchannels",
+      "default_from_port_source": "2",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/unix/linux_snd.c:95"
+    },
+    {
+      "name": "snddevice",
+      "default_from_port_source": "/dev/dsp",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/unix/linux_snd.c:96"
+    },
+    {
+      "name": "ttycon",
+      "default_from_port_source": "1",
+      "flags_expression": "0",
+      "source": "src/unix/unix_main.c:416"
+    },
+    {
+      "name": "net_ip",
+      "default_from_port_source": "localhost",
+      "flags_expression": "0",
+      "source": "src/unix/unix_net.c:470"
+    },
+    {
+      "name": "net_noudp",
+      "default_from_port_source": "0",
+      "flags_expression": "0",
+      "source": "src/unix/unix_net.c:492"
+    },
+    {
+      "name": "vid_xpos",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/win32/win_glimp.c:590"
+    },
+    {
+      "name": "vid_ypos",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/win32/win_glimp.c:591"
+    },
+    {
+      "name": "r_borderless",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/win32/win_glimp.c:734"
+    },
+    {
+      "name": "r_lastValidRenderer",
+      "default_from_port_source": "(uninitialized)",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_glimp.c:1361"
+    },
+    {
+      "name": "win_hinstance",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/win32/win_glimp.c:1374"
+    },
+    {
+      "name": "win_wndproc",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/win32/win_glimp.c:1377"
+    },
+    {
+      "name": "r_allowSoftwareGL",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/win32/win_glimp.c:1380"
+    },
+    {
+      "name": "r_maskMinidriver",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/win32/win_glimp.c:1381"
+    },
+    {
+      "name": "r_picmip",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/win32/win_glimp.c:1411"
+    },
+    {
+      "name": "in_midi",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_input.c:432"
+    },
+    {
+      "name": "in_midiport",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_input.c:433"
+    },
+    {
+      "name": "in_midichannel",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_input.c:434"
+    },
+    {
+      "name": "in_mididevice",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_input.c:435"
+    },
+    {
+      "name": "in_mouse",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/win32/win_input.c:440"
+    },
+    {
+      "name": "in_joystick",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/win32/win_input.c:443"
+    },
+    {
+      "name": "in_joyBallScale",
+      "default_from_port_source": "0.02",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_input.c:444"
+    },
+    {
+      "name": "in_debugjoystick",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_TEMP",
+      "source": "src/win32/win_input.c:445"
+    },
+    {
+      "name": "joy_threshold",
+      "default_from_port_source": "0.15",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_input.c:447"
+    },
+    {
+      "name": "k_language",
+      "default_from_port_source": "american",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_NORESTART",
+      "source": "src/win32/win_input.c:449"
+    },
+    {
+      "name": "sys_cpustring",
+      "default_from_port_source": "detect",
+      "flags_expression": "0",
+      "source": "src/win32/win_main.c:1145"
+    },
+    {
+      "name": "net_ip",
+      "default_from_port_source": "localhost",
+      "flags_expression": "CVAR_LATCH",
+      "source": "src/win32/win_net.c:751"
+    },
+    {
+      "name": "net_noudp",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/win32/win_net.c:852"
+    },
+    {
+      "name": "net_noipx",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/win32/win_net.c:857"
+    },
+    {
+      "name": "net_socksEnabled",
+      "default_from_port_source": "0",
+      "flags_expression": "CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/win32/win_net.c:863"
+    },
+    {
+      "name": "net_socksServer",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/win32/win_net.c:868"
+    },
+    {
+      "name": "net_socksPort",
+      "default_from_port_source": "1080",
+      "flags_expression": "CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/win32/win_net.c:873"
+    },
+    {
+      "name": "net_socksUsername",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/win32/win_net.c:878"
+    },
+    {
+      "name": "net_socksPassword",
+      "default_from_port_source": "",
+      "flags_expression": "CVAR_LATCH | CVAR_ARCHIVE",
+      "source": "src/win32/win_net.c:883"
+    },
+    {
+      "name": "fs_basepath",
+      "default_from_port_source": "",
+      "flags_expression": "0",
+      "source": "src/win32/win_qgl.c:3348"
+    },
+    {
+      "name": "vid_xpos",
+      "default_from_port_source": "3",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_wndproc.c:354"
+    },
+    {
+      "name": "vid_ypos",
+      "default_from_port_source": "22",
+      "flags_expression": "CVAR_ARCHIVE",
+      "source": "src/win32/win_wndproc.c:355"
+    },
+    {
+      "name": "r_fullscreen",
+      "default_from_port_source": "1",
+      "flags_expression": "CVAR_ARCHIVE | CVAR_LATCH",
+      "source": "src/win32/win_wndproc.c:356"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "experiment": "E0170",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_reference": "../iteration-0125/native-loaded-sound-contract.json",
+  "executed_span": {
+    "role": "ENGINE_native3D_scalar_envelope_source_volume_distance_operands",
+    "start": "0x4429fd",
+    "end_exclusive": "0x442aa0",
+    "bytes": 163,
+    "sha256": "0fa6ca765951b304089aa823312276c3f3a52b6188599b849cb2ef63149c9728"
+  },
+  "relocation": "Seven exact absolute operands to same1/0 constants, current class/master inputs and two authored stdcall parameter observers; appended RET only. Branch/FP instructions execute from local private original capture.",
+  "source_parameter_imports": [
+    "_AIL_set_3D_sample_volume@8",
+    "_AIL_set_3D_sample_distances@12"
+  ],
+  "observed": {
+    "total": 4620,
+    "finite_bit_identical": 4365,
+    "nonfinite_explicitly_refused": 255,
+    "control_words": 12,
+    "digest": "84182ebc5ce1095c",
+    "physical_distances": "Both original imported distance arguments equal distMax",
+    "capture_master": 0.800000011920929,
+    "capture_class_current": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "semantics": [
+    "Plateau1 through minimum, then1-rounded((distance-minimum)/(maximum-minimum)) to0at maximum, preserving original x87 float staging and current control.",
+    "Original source argument is master*rounded(envelope*class_gain*voice_gain), without RTCW127 panning quantization/normalization. Original block passes max/max to the provider after engine envelope.",
+    "Zero-width range with down-rounding yields negative-zero divisor and original nonfinite envelope/gain for positive delta.255oracle cases are HELD/refused, not claimed finite equivalence or synthesized audio."
+  ],
+  "limits": [
+    "Distance is an input float; original Euclidean/CRT sqrt, position/basis, provider pan law and final PCM are not executed by this oracle.",
+    "Runtime currently uses port VectorLength and unit class mix; recorded original class1 values are a captured state, not proof of all class automation/defaults.",
+    "Unordered/absent radius defaults120/0 retain existing compatibility path; relative2D/base/panning/wet remain separate.",
+    "No original bytes, disassembly, commercial resources or original DLL are published; two calls are authored observers only."
+  ]
+}

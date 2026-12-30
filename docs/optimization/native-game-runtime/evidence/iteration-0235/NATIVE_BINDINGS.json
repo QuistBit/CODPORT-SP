@@ -1,0 +1,37 @@
+{
+  "status": "PRIVATE_ORIGINAL_FUNCTION_OPERANDS_NO_INSTRUCTION_BYTES",
+  "functions": [
+    {
+      "name": "reopen",
+      "address": "0x49db40",
+      "bytes": 69,
+      "source_sha256": "802051324cb9c93a96f63dc5a9f39699607e5e0068c03ea371168311688c2190",
+      "absolute_operands": [
+        {
+          "offset": 2,
+          "expected": "0x5584e0"
+        }
+      ],
+      "direct_calls": [
+        {
+          "offset": 7,
+          "target": "0x51bdfd"
+        },
+        {
+          "offset": 29,
+          "target": "0x51bba7"
+        },
+        {
+          "offset": 47,
+          "target": "0x42b0a0"
+        }
+      ],
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x49db53",
+          "bytes": 2
+        }
+      ]
+    }
+  ]
+}

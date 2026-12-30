@@ -1,0 +1,55 @@
+{
+ "new": [
+  "src/game/gsc_host/g_cod1_entity_delete_item.inc"
+ ],
+ "edits": {
+  "src/game/gsc_host/g_cod1_entity_delete.inc": [
+   [
+    "static int EntityDeleteEligible(const GscEntityRef *ref) {",
+    "static int EntityDeleteOwnerAllowed(const GscEntityRef *ref) {"
+   ],
+   [
+    "    if(G_Cod1ItemLifecycleOwns(ref))return ScriptItemBody(ref);",
+    "    return 1;\n}\nstatic int EntityDeleteEligible(const GscEntityRef *ref) {\n    const gentity_t *ent;int i;\n    if(!EntityDeleteOwnerAllowed(ref))return 0;\n    ent=&g_entities[ref->slot];\n    if(G_Cod1ItemLifecycleOwns(ref))return ScriptItemBody(ref);"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_entity_delete_transaction.inc": [
+   [
+    "static struct {\n    int active,checking,isActor,hostTime,runtimeActor,stage;",
+    "#include \"g_cod1_entity_delete_item.inc\"\nstatic struct {\n    int active,checking,isActor,hostTime,runtimeActor,stage;\n    int scriptItem;\n    Cod1DeleteItem item;"
+   ],
+   [
+    "    } else if(!EntityDeleteEligible(entity))return 0;",
+    "    } else if(cod1DeleteFreeFence.scriptItem) {\n        if(cod1DeleteFreeFence.stage<0||cod1DeleteFreeFence.stage>1||\n           !DeleteItemAfter(entity,&cod1DeleteFreeFence.item,&cod1DeleteFreeFence.runtimeBody))return 0;\n    } else if(!EntityDeleteEligible(entity))return 0;"
+   ],
+   [
+    "    return EntityDeleteEligible(entity);",
+    "    if(cod1DeleteFreeFence.scriptItem){\n        if(!DeleteItemAfter(entity,&cod1DeleteFreeFence.item,&cod1DeleteFreeFence.runtimeBody))return 0;\n        ++cod1DeleteFreeFence.stage;\n        return 1;\n    }\n    return EntityDeleteEligible(entity);"
+   ],
+   [
+    "    cod1ActorRecord_t beforeActor;gentity_t before;Cod1DeleteAttempt *attempt;",
+    "    cod1ActorRecord_t beforeActor;gentity_t before;Cod1DeleteAttempt *attempt;\n    Cod1DeleteItem item;int scriptItem=0;"
+   ],
+   [
+    "    before=g_entities[request.entity.slot];hostTime=level.time;",
+    "    if(!isActor&&G_Cod1ItemLifecycleOwns(&request.entity)){\n        if(!DeleteItemCapture(&request.entity,&item))goto refuse;\n        scriptItem=1;\n    }\n    before=g_entities[request.entity.slot];hostTime=level.time;"
+   ],
+   [
+    "    memset(attempt,0,sizeof(*attempt));attempt->entity=request.entity;attempt->attempted=1;",
+    "    if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;\n    memset(attempt,0,sizeof(*attempt));attempt->entity=request.entity;attempt->attempted=1;"
+   ],
+   [
+    "    if(runtimeActor){\n        memset(&runtimeCall,",
+    "    if(scriptItem&&!DeleteItemBefore(&request.entity,&item))goto done;\n    if(runtimeActor){\n        memset(&runtimeCall,"
+   ],
+   [
+    "    G_FreeEntity(&g_entities[request.entity.slot]);\n    memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));",
+    "    if(scriptItem){\n        gentity_t *expected=&cod1DeleteFreeFence.runtimeBody;\n        cod1DeleteFreeFence.scriptItem=1;cod1DeleteFreeFence.item=item;\n        *expected=before;\n        if(item.link.parent.epoch)\n            EntityLinkPose(expected,expected->r.currentOrigin,expected->r.currentAngles,0);\n        expected->r.linked=qfalse;\n    }\n    G_FreeEntity(&g_entities[request.entity.slot]);\n    if(scriptItem&&cod1DeleteFreeFence.stage!=2)goto done;\n    memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));"
+   ],
+   [
+    "    attempt->retired=1;",
+    "    if(scriptItem){\n        if(!DeleteItemDetached(&request.entity,&item))goto done;\n        memset(cod1LiveItems.rows+request.entity.slot,0,sizeof(item.owner));\n    }\n    attempt->retired=1;"
+   ]
+  ]
+ }
+}

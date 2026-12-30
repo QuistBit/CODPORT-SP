@@ -1,0 +1,584 @@
+{
+  "iteration": 154,
+  "experiment": "E0156",
+  "parent": "9c925546f1f6607c4cbfe53a5326a4351d71eea2",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "proposal_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
+  "production_changed": false,
+  "proposal_changed": false,
+  "activation": "HOLD / selector OFF",
+  "environment": {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "processor": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+  },
+  "tests": [
+    {
+      "mode": "plain",
+      "report": {
+        "exit_code": 0,
+        "asan": false,
+        "result": {
+          "cases": 64,
+          "mismatches": 24,
+          "bounded": 18,
+          "unchanged": 64,
+          "digest": "4ca023fb40bfe99d"
+        },
+        "production_inputs": [
+          {
+            "path": "src/cgame/cg_event.c",
+            "sha256": "4ac4e407db049bdb0fc3bc38f0f24491fcab68c3a28d8e3d17948b5acd318439"
+          },
+          {
+            "path": "src/cgame/cg_snapshot.c",
+            "sha256": "16af7d277b905d41b6ecd310120c69f1aa6c84a0a159b4fa96059c82764d3729"
+          },
+          {
+            "path": "src/cgame/cg_local.h",
+            "sha256": "921fc6c79812100c225781d2e39a115a0b961ac1c618ca07f4e5f0767230f747"
+          }
+        ],
+        "fixtures": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0154\\native_intake_probe.c",
+            "sha256": "6ee433266b25584393181b832ffde66e17d6a1ab16b60bafe01c90f2b5885ae4"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\effects_fixture.c",
+            "sha256": "d378c7ee3445dcbfb4bcd03635b3132dd1d0988a36cb2db58101544b999fed22"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\snapshot_fixture.c",
+            "sha256": "c1575ad8a250c30204b9ae44f6c4ffc8009ece02085bfdea00d3d9bbb414e6a7"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\event_dispatch_probe.c",
+            "sha256": "ae22aee32af21436a4e54751e2aa0f503342d3276ac7491c13074fd1ea06a936"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\probe_main.c",
+            "sha256": "2dbd00e1a4bbcec78d421d506a0f14c43f20349e4fb23ddd04163e8ad45a3725"
+          }
+        ],
+        "module_sha256": "1ae68d5bb1fc8c10d26879f5e9b502e446c7629e7d915a9c5483f667e598715d",
+        "executable_sha256": "f59d09432439fcfeeed97be408142aeec024386e256f8caf1f452f0f033756ea",
+        "instrumented": "none",
+        "scope": "Expected consumer mismatch diagnostic only; authored full-state/centity storage and bounded trap, no real ENGINE source getter/Session/frame/game acceptance"
+      },
+      "receipt_sha256": "eaf31a0ad49e02e84a4fee2218e42957cf7efbd1ffad788888367e89ed31c854",
+      "differences": [
+        {
+          "previous": "000000ff",
+          "end": "00000001",
+          "native_expected": 1,
+          "port_observed": 2,
+          "port_cursor": "00000001",
+          "observer_bound": false
+        },
+        {
+          "previous": "00000101",
+          "end": "00000001",
+          "native_expected": 1,
+          "port_observed": 0,
+          "port_cursor": "00000001",
+          "observer_bound": false
+        },
+        {
+          "previous": "7fffffff",
+          "end": "00000001",
+          "native_expected": 1,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "00000001",
+          "native_expected": 1,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "7fffffff",
+          "end": "000000ff",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "000000ff",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "7fffffff",
+          "end": "00000100",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "00000100",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "7fffffff",
+          "end": "00000101",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "00000101",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "7fffffff",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "ffffffff",
+          "end": "7fffffff",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "00000008",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000000",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "ffffff09",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000001",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "ffffff0a",
+          "observer_bound": true
+        },
+        {
+          "previous": "000000ff",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "00000008",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000100",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "00000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000101",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 4,
+          "port_cursor": "80000000",
+          "observer_bound": false
+        },
+        {
+          "previous": "7fffffff",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 4,
+          "port_cursor": "80000000",
+          "observer_bound": false
+        },
+        {
+          "previous": "ffffffff",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "ffffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000000",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 4,
+          "port_cursor": "ffffffff",
+          "observer_bound": false
+        },
+        {
+          "previous": "00000001",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 4,
+          "port_cursor": "ffffffff",
+          "observer_bound": false
+        },
+        {
+          "previous": "00000100",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "00000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000101",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "0000000a",
+          "observer_bound": true
+        },
+        {
+          "previous": "7fffffff",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        }
+      ]
+    },
+    {
+      "mode": "asan",
+      "report": {
+        "exit_code": 0,
+        "asan": true,
+        "result": {
+          "cases": 64,
+          "mismatches": 24,
+          "bounded": 18,
+          "unchanged": 64,
+          "digest": "4ca023fb40bfe99d"
+        },
+        "production_inputs": [
+          {
+            "path": "src/cgame/cg_event.c",
+            "sha256": "4ac4e407db049bdb0fc3bc38f0f24491fcab68c3a28d8e3d17948b5acd318439"
+          },
+          {
+            "path": "src/cgame/cg_snapshot.c",
+            "sha256": "16af7d277b905d41b6ecd310120c69f1aa6c84a0a159b4fa96059c82764d3729"
+          },
+          {
+            "path": "src/cgame/cg_local.h",
+            "sha256": "921fc6c79812100c225781d2e39a115a0b961ac1c618ca07f4e5f0767230f747"
+          }
+        ],
+        "fixtures": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0154\\native_intake_probe.c",
+            "sha256": "6ee433266b25584393181b832ffde66e17d6a1ab16b60bafe01c90f2b5885ae4"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\effects_fixture.c",
+            "sha256": "d378c7ee3445dcbfb4bcd03635b3132dd1d0988a36cb2db58101544b999fed22"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\snapshot_fixture.c",
+            "sha256": "c1575ad8a250c30204b9ae44f6c4ffc8009ece02085bfdea00d3d9bbb414e6a7"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\event_dispatch_probe.c",
+            "sha256": "ae22aee32af21436a4e54751e2aa0f503342d3276ac7491c13074fd1ea06a936"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\probe_main.c",
+            "sha256": "2dbd00e1a4bbcec78d421d506a0f14c43f20349e4fb23ddd04163e8ad45a3725"
+          }
+        ],
+        "module_sha256": "e34dbc6551631d16e5a2fe1c106c899c7aa02fbf599e307be5e5ff97d1b8bf4c",
+        "executable_sha256": "9fd87c34c424afe13e27ffa8f7fe88fb4c2527b86e9e0dc9048ec690138907b7",
+        "instrumented": "event/snapshot/effects complete TUs plus authored fixtures",
+        "scope": "Expected consumer mismatch diagnostic only; authored full-state/centity storage and bounded trap, no real ENGINE source getter/Session/frame/game acceptance"
+      },
+      "receipt_sha256": "71c147bbcdab625ef8ea898b65e7e1cf77be425c895c00449a756703b95cb4b2",
+      "differences": [
+        {
+          "previous": "000000ff",
+          "end": "00000001",
+          "native_expected": 1,
+          "port_observed": 2,
+          "port_cursor": "00000001",
+          "observer_bound": false
+        },
+        {
+          "previous": "00000101",
+          "end": "00000001",
+          "native_expected": 1,
+          "port_observed": 0,
+          "port_cursor": "00000001",
+          "observer_bound": false
+        },
+        {
+          "previous": "7fffffff",
+          "end": "00000001",
+          "native_expected": 1,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "00000001",
+          "native_expected": 1,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "7fffffff",
+          "end": "000000ff",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "000000ff",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "7fffffff",
+          "end": "00000100",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "00000100",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "7fffffff",
+          "end": "00000101",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "00000101",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "80000000",
+          "end": "7fffffff",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "80000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "ffffffff",
+          "end": "7fffffff",
+          "native_expected": 4,
+          "port_observed": 8,
+          "port_cursor": "00000008",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000000",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "ffffff09",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000001",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "ffffff0a",
+          "observer_bound": true
+        },
+        {
+          "previous": "000000ff",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "00000008",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000100",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "00000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000101",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 4,
+          "port_cursor": "80000000",
+          "observer_bound": false
+        },
+        {
+          "previous": "7fffffff",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 4,
+          "port_cursor": "80000000",
+          "observer_bound": false
+        },
+        {
+          "previous": "ffffffff",
+          "end": "80000000",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "ffffff08",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000000",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 4,
+          "port_cursor": "ffffffff",
+          "observer_bound": false
+        },
+        {
+          "previous": "00000001",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 4,
+          "port_cursor": "ffffffff",
+          "observer_bound": false
+        },
+        {
+          "previous": "00000100",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "00000009",
+          "observer_bound": true
+        },
+        {
+          "previous": "00000101",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "0000000a",
+          "observer_bound": true
+        },
+        {
+          "previous": "7fffffff",
+          "end": "ffffffff",
+          "native_expected": 0,
+          "port_observed": 8,
+          "port_cursor": "7fffff08",
+          "observer_bound": true
+        }
+      ]
+    }
+  ],
+  "supervisors": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0154\\run_native_intake_probe.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0153\\proposal",
+        "--objects-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0153\\modules\\windows-x86\\obj\\cgame",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0154\\final-plain"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0154",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 8.806424700072967,
+      "user_cpu_seconds": 0.46875,
+      "kernel_cpu_seconds": 2.65625,
+      "cpu_seconds": 3.125,
+      "peak_working_set_bytes": 23982080,
+      "peak_pagefile_bytes": 14569472,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0154\\final-supervisor-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0154\\final-supervisor-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0154\\run_native_intake_probe.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0153\\proposal",
+        "--objects-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0153\\modules\\windows-x86\\obj\\cgame",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0154\\final-asan",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0154",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 9.72824640001636,
+      "user_cpu_seconds": 0.375,
+      "kernel_cpu_seconds": 2.515625,
+      "cpu_seconds": 2.890625,
+      "peak_working_set_bytes": 23953408,
+      "peak_pagefile_bytes": 14434304,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0154\\final-supervisor-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0154\\final-supervisor-asan.stderr.log"
+    }
+  ],
+  "accepted": "Bounded diagnostic that ordinary full-source installation is unsafe without source-specific counter and lifetime provenance. This is NOT acceptance of the mismatching port behavior or completed C2B4B integration.",
+  "rejected": "Blindly install a full32 native entity state into the unchanged legacy8 CG event consumer; do not make a native field-width patch or globally replace legacy wrap behavior.",
+  "fixture_corrections": [
+    "Initial authored wrapper renamed an entry inside a nested wrapper that defines/undefines that macro; changed to include the existing argument fixture directly. The resulting local trap name was corrected before the accepted warning-free compile. Production code did not change."
+  ],
+  "original_evidence_reused": "E0151/iteration0149 original consumer contract and146native cursor cases; no unchanged original producer/cursor probe repeated.",
+  "compile": "Changed-risk event/snapshot/effects complete TUs plus authored diagnostic compile/link PASS. Existing full4module E0155 builds/ABI and source pins reused because no production/proposal dependency changed.",
+  "performance_claim": false,
+  "actual_game_runs": 0,
+  "limitations": [
+    "Actual CG_TransitionEntity copies a complete authored nextState and calls actual CG_CheckEvents/real effect handlers; raw record equality remains intact. No actual ENGINE1036 getter, CG_ReadNextSnapshot/SetInitialSnapshot/full transition frame/Session/GAME/native actor is executed by this new diagnostic.",
+    "The original expected count uses the already qualified E0151 x86 signed-subtract/clamp contract. It is an authored assertion oracle, not a new native execution or a candidate GAME implementation.",
+    "18cases attempt a ninth sound callback. An authored trap stops them before that effect via longjmp. Eight observed effects are a lower bound, not a measured natural completion count, timeout, game hang duration or CPU benchmark.",
+    "Actual code uses signed int subtraction/increment at full32 boundaries; observed MSVC x86 behavior is not a portable C overflow guarantee. ASan does not detect signed arithmetic UB; UBSan was not run.",
+    "ASan instruments only event/snapshot/effects TUs plus fixtures. Remaining linked module objects are reused unsanitized; no whole DLL/frame/error/device/Proton/full Training/us_intro acceptance.",
+    "Source-specific native/legacy provenance, complete native source installation and exact CNC corresponding full-source comparison remain to be implemented jointly. Existing legacy8 route and C1NF source service are unchanged."
+  ]
+}

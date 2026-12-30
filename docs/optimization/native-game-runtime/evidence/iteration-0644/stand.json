@@ -1,0 +1,78 @@
+{
+  "origin": {
+    "probe": {
+      "bytes": 187972,
+      "sha256": "be57adc028cf552279dfe550818a3642111d284c9d6550ba84df7a9afaab9ed2"
+    },
+    "map": {
+      "bytes": 18393,
+      "sha256": "e8e3852727fb911a1689ec9404f1a0b032038529178c628b9a08968b47ea2fad"
+    },
+    "row": {
+      "bytes": 7584,
+      "sha256": "23afb70067f40e7d8054b8723c147ba11d42fb2d4ff5ffbd237c2236f277a1f5"
+    }
+  },
+  "map": [
+    [
+      "const GscActorGoalHost *G_Cod1ActorGoalHost(void);",
+      "const GscActorGoalHost *ObserverHost(void);"
+    ],
+    [
+      "gsc_session_select_r222_actor_goal(s,G_Cod1ActorGoalHost()",
+      "gsc_session_select_r222_actor_goal(s,ObserverHost()"
+    ],
+    [
+      "    CHECK(gsc_session_select_map_actor_animations(s,&an,error,sizeof(error)));",
+      "    CHECK(gsc_session_select_map_actor_animations(s,&an,error,sizeof(error)));\n    CHECK(gsc_session_select_entity_goal(s));\n    CHECK(gsc_session_select_map_actor_goal(s,error,sizeof(error)));"
+    ]
+  ],
+  "row": [
+    [
+      "{\"alpha\",\"beta\",\"covered\"}",
+      "{\"alpha\",\"beta\",\"covered\",\"first\",\"last\"}"
+    ],
+    [
+      "{\"32 7 11\",\"256 -32 9\",\"256 -32 9\"}",
+      "{\"32 7 11\",\"256 -32 9\",\"256 -32 9\",\"92 750 40\",\"1253 950 103\"}"
+    ],
+    [
+      "for(unsigned i=0;i<3;i++){\n        level.numSpawnVars",
+      "for(unsigned i=0;i<5;i++){\n        level.numSpawnVars"
+    ],
+    [
+      "ref.index=3;assert(!G_Cod1NodePathGoalCurrent",
+      "ref.index=5;assert(!G_Cod1NodePathGoalCurrent"
+    ]
+  ],
+  "probe": [
+    [
+      "static unsigned domains,denied;",
+      "/* Observe the return of each real host command before the VM continues.\n * The controls below borrow the synthetic owner only between calls. */\nstatic unsigned assignedCalls;\nstatic float rawExpected[3];\nstatic int goalFault,goalVisits;\nstatic int injectedCurrent(void*ctx){\n cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;\n cod1SentientRecord_t*s=cod1Sentients+lease.sentientIndex;\n C1NormalRecord*p=cod1NormalRecords[lease.actorIndex];\n if(++goalVisits!=1)return 1;\n switch(goalFault){\n case 0:break;\n case 1:return 0;\n case 2:++p->revision;break;\n case 3:++p->mapSlot;break;\n case 4:++p->mapSelection;break;\n case 5:++a->scriptedController.revision;break;\n case 6:++a->scriptedAux.revision;break;\n case 7:a->turretMount.claimedNode40=1;break;\n case 8:a->motion.busy=1;break;\n case 9:a->defaults.pathWords[(0x6f4-0x374)/4]=1;break;\n case 10:a->defaults.pathWords[(0x6f8-0x374)/4]=65536;break;\n case 11:s->rawGoal.node004c=1;break;\n case 12:s->enemyKnown=0;break;\n case 13:++a->rawGoalCell07e4;break;\n case 14:s->defaults.goalradius+=1;break;\n case 15:s->rawGoal.position[0]+=1;break;\n case 16:a->rawGoalCell078f^=1;break;\n case 17:++a->goal.assignment;break;\n case 18:++((GscActorGoalRequest*)ctx)->node.generation;break;\n case 19:cod1ActorGoalCancelled=1;break;\n case 20:a->critical.command_count=1;break;\n case 21:++p->mapRegistration;break;\n case 22:++p->mapIdentity;break;\n case 23:a->scriptedController.resumed4=1;break;\n case 24:a->stationaryGoal=1;break;\n default:abort();\n }\n return 1;\n}\nstatic void goalControls(const GscActorGoalRequest*request){\n cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;\n cod1SentientRecord_t*s=cod1Sentients+lease.sentientIndex;\n C1NormalRecord*p=cod1NormalRecords[lease.actorIndex];\n gentity_t*world=g_entities+lease.entity.slot;\n cod1ActorRecord_t old=*a;\n cod1SentientRecord_t sentient=*s;\n C1NormalRecord saved=*p;\n float start[3];memcpy(start,world->r.currentOrigin,12);\n assert(request->node.index==1&&old.goal.assignment==1&&old.goal.node.index==0);\n for(goalFault=1;goalFault<=24;goalFault++){\n    char error[256]={0};\n    GscActorGoalRequest q=*request;goalVisits=0;\n    int accepted=ActorGoalInvoke(NULL,&q,error,sizeof(error),injectedCurrent,&q);\n    if(accepted||!goalVisits)printf(\"fault %d rc=%d visits=%d\\n\",goalFault,accepted,goalVisits);\n    assert(!accepted&&goalVisits&&!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);\n    cod1ActorRecord_t after=*a;cod1SentientRecord_t result=*s;C1NormalRecord observed=*p;\n    *a=old;*s=sentient;*p=saved;q=*request;goalVisits=0;\n    injectedCurrent(&q);\n    assert(!memcmp(&after,a,sizeof(after))&&!memcmp(&result,s,sizeof(result))&&!memcmp(&observed,p,sizeof(observed)));\n    *a=old;*s=sentient;*p=saved;cod1ActorGoalCancelled=0;\n }\n goalFault=0;\n /* beta = (256,-32,9). The first seven distances straddle inclusive\n  * horizontal and vertical limits. The last two are the measured pair. */\n const struct {float pos[3];float radius;unsigned node,nearby;} rows[]={\n    {{253,-36,89},5,1,1},{{253,-36,89.00001f},5,1,0},{{253,-36.00001f,9},5,1,0},\n    {{253,-36,-71},5,1,1},{{253,-36,-71.00001f},5,1,0},\n    {{256,-32,9},0,1,1},{{255.99998f,-32,9},0,1,0},\n    {{152.0057373046875f,1061.4815673828125f,22.4343910f},512,3,1},\n    {{152.0057373046875f,1061.4815673828125f,22.4343910f},512,4,0}\n };\n for(unsigned j=0;j<sizeof(rows)/sizeof(rows[0]);j++){\n    char error[256]={0};\n    GscActorGoalRequest q=*request;q.node.index=rows[j].node;\n    memcpy(a->nativeData.entity.origin,rows[j].pos,12);memcpy(world->r.currentOrigin,rows[j].pos,12);\n    s->defaults.goalradius=rows[j].radius;s->defaults.cell0020=66.0f;\n    a->defaults.cell0774=11;a->rawGoalCell07e4=13;a->rawGoalCell078f=!rows[j].nearby;\n    goalVisits=0;\n    assert(ActorGoalInvoke(NULL,&q,error,sizeof(error),injectedCurrent,&q)==1&&goalVisits);\n    assert(a->goal.assigned&&a->goal.node.index==q.node.index&&a->goal.changed&&\n           a->goal.assignment==(j==8?3:2)&&!memcmp(a->goal.position,s->rawGoal.position,12));\n    assert(s->defaults.cell0020==-1&&s->defaults.goalradius==rows[j].radius&&\n           !a->defaults.cell0774&&!a->rawGoalCell07e4&&a->rawGoalCell078f==rows[j].nearby);\n    printf(\"range row=%u id=%u assigned=%llu nearby=%u\\n\",j,q.node.index,a->goal.assignment,a->rawGoalCell078f);\n    if(j==7)continue; /* carry the measured first assignment into the second */\n    s->defaults.cell0020=29;a->defaults.cell0774=15;a->rawGoalCell07e4=17;a->rawGoalCell078f^=1;\n    goalVisits=0;\n    assert(ActorGoalInvoke(NULL,&q,error,sizeof(error),injectedCurrent,&q)==1&&goalVisits);\n    assert(a->goal.assigned&&!a->goal.changed&&a->goal.assignment==(j==8?4:3)&&\n           s->defaults.cell0020==-1&&a->defaults.cell0774==15&&a->rawGoalCell07e4==17&&\n           a->rawGoalCell078f!=rows[j].nearby&&!memcmp(s->rawGoal.position,a->goal.position,12));\n    *a=old;*s=sentient;memcpy(world->r.currentOrigin,start,12);\n }\n assert(!memcmp(&saved,p,sizeof(saved))&&!cod1ActorGoalBusy&&!cod1ActorGoalCancelled);\n printf(\"atomic rejected=24 ranges=9 repeated=8\\n\");\n}\nstatic int observeGoal(void*u,const GscActorGoalRequest*q,char*error,size_t size,int(*current)(void*),void*ctx){\n const GscActorGoalHost*h=G_Cod1ActorGoalHost();\n cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;\n cod1SentientRecord_t*s=cod1Sentients+lease.sentientIndex;\n C1PostinitPosition prior;\n C1MapGoalOwner who;\n int match=ActorMapGoalCapture(&lease,&who),valid=ActorGoalPosition(&lease,&prior);\n if(match!=1||!valid||q->now_ms!=level.time)\n   printf(\"admission map=%d position=%d now=%d tick=%d enemy=%d equal=%d queued=%llu\\n\",\n    match,valid,q->now_ms,level.time,s->enemyKnown,!memcmp(a->nativeData.entity.origin,g_entities[lease.entity.slot].r.currentOrigin,12),\n    cod1MapTrees.projection[lease.actorIndex].queued.selection);\n assert(!q->positional&&match==1&&valid&&q->now_ms==level.time);\n if(!goalCase&&assignedCalls==1)goalControls(q);\n int rc=h->invoke(h->user,q,error,size,current,ctx);\n assert(rc==1&&!cod1ActorGoalBusy&&!cod1ActorGoalCancelled&&a->goal.assigned&&\n       a->goal.assignment==++assignedCalls&&s->defaults.cell0020==-1);\n assert(!memcmp(prior.goal,rawExpected,12)&&!memcmp(&q->node,&a->goal.node,sizeof(q->node)));\n if(q->node.index!=2){\n    memcpy(rawExpected,a->goal.position,12);\n    double x=(double)prior.position[0]-rawExpected[0],y=(double)prior.position[1]-rawExpected[1],z=(double)prior.position[2]-rawExpected[2];\n    int nearPoint=z*z<=6400&&x*x+y*y<=(double)prior.radius*prior.radius;\n    if(memcmp(prior.goal,rawExpected,12))\n       assert(a->rawGoalCell078f==nearPoint&&!a->defaults.cell0774&&!a->rawGoalCell07e4);\n    else assert(a->rawGoalCell078f==prior.cell78f&&a->defaults.cell0774==prior.cell774&&a->rawGoalCell07e4==prior.cell7e4);\n }\n assert(!memcmp(s->rawGoal.position,rawExpected,12)&&prior.radius==s->defaults.goalradius);\n printf(\"node commit=%u id=%u changed=%d raw=%.0f,%.0f,%.0f near=%u now=%d\\n\",assignedCalls,q->node.index,a->goal.changed,\n   rawExpected[0],rawExpected[1],rawExpected[2],a->rawGoalCell078f,q->now_ms);\n return rc;\n}\nconst GscActorGoalHost*ObserverHost(void){static const GscActorGoalHost h={NULL,observeGoal};return &h;}\nstatic unsigned domains,denied;"
+    ],
+    [
+      "    NEGATE(test.kind=C1CTRL_INIT);",
+      "    NEGATE(test.kind=C1CTRL_INIT);\n    NEGATE(test.lease.sentientIndex=COD1_SENTIENT_CAPACITY;test.recordBefore.lease=test.lease);\n    NEGATE(actor.goal.node.index=0;actor.goal.position[0]=32;actor.goal.position[1]=7;\n           actor.goal.position[2]=11;before.goal=actor.goal);"
+    ],
+    [
+      "denied==domains*40",
+      "denied==domains*42"
+    ],
+    [
+      "denied==40*domains",
+      "denied==42*domains"
+    ],
+    [
+      "domains=denied=0;memcpy(rawStart,cod1Sentients[lease.sentientIndex].rawGoal.position,12);",
+      "domains=denied=assignedCalls=0;memcpy(rawStart,cod1Sentients[lease.sentientIndex].rawGoal.position,12);memcpy(rawExpected,rawStart,12);"
+    ],
+    [
+      "            assert(!memcmp(rawStart,cod1Sentients[lease.sentientIndex].rawGoal.position,12));\n            if(!saved.assigned){",
+      "            assert(assignedCalls==g->assignment&&!memcmp(rawExpected,cod1Sentients[lease.sentientIndex].rawGoal.position,12));\n            if(!saved.assigned){"
+    ],
+    [
+      "assert(!memcmp(rawStart,cod1Sentients[lease.sentientIndex].rawGoal.position,12));",
+      "assert(!memcmp(rawExpected,cod1Sentients[lease.sentientIndex].rawGoal.position,12));"
+    ]
+  ]
+}

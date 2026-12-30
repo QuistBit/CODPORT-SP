@@ -1,0 +1,113 @@
+{
+  "active": "5ce825f4a3a0d8ca2055551ee51560e830866e92",
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 2094592,
+      "sha256": "ba9da76f41f46e33202ceed1e41fcf36f769672753562d4eb04214a0e95aa7ff"
+    },
+    "cgamex86.dll": {
+      "bytes": 1239552,
+      "sha256": "da0f12f0fad7740e72bfe12d976b84a76853a1c2bbe3011195de0ef9fe3af719"
+    },
+    "qagamex86.dll": {
+      "bytes": 4661760,
+      "sha256": "4922fb8f592c3ccbf703e6e4a2c112b10447bd8105667cc69ffd64501868dc53"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "87c73aa06cc5553547a14b779bdfbd0eb10e7bb057c0843cfcd29f31e93bd06f"
+    }
+  },
+  "base": {
+    "bytes": 254986,
+    "sha256": "7d0147ce7e2e3d82a6985e30930aa7138eae6034c14489edf645600e80ff2d4b"
+  },
+  "experiment": "E0665",
+  "game": {
+    "bytes": 149007,
+    "sha256": "254a7b742a3f54510c563f2242ec1a5b65400cc4bd2de2fe3beb0a927cad45dc"
+  },
+  "inputs": {
+    "bytes": 99775,
+    "sha256": "854b399472ae0cf185661637859135470e5ab3c42c1df50123c0d8f01c09ceb5"
+  },
+  "objects": {
+    "bytes": 6621,
+    "sha256": "9e1ffeb2a5ab7f637eed45e95ce56632426fa6a8a9658cbb325b0cfde9531849"
+  },
+  "order": [
+    "ai_cast.obj",
+    "ai_cast_characters.obj",
+    "ai_cast_debug.obj",
+    "ai_cast_events.obj",
+    "ai_cast_fight.obj",
+    "ai_cast_funcs.obj",
+    "ai_cast_func_attack.obj",
+    "ai_cast_func_boss1.obj",
+    "ai_cast_script.obj",
+    "ai_cast_script_actions.obj",
+    "ai_cast_script_ents.obj",
+    "ai_cast_sight.obj",
+    "ai_cast_think.obj",
+    "ai_chat.obj",
+    "ai_cmd.obj",
+    "ai_dmnet.obj",
+    "ai_dmq3.obj",
+    "ai_main.obj",
+    "ai_team.obj",
+    "bg_animation.obj",
+    "bg_misc.obj",
+    "bg_pmove.obj",
+    "bg_slidemove.obj",
+    "cod1_author_fog.obj",
+    "cod_jump_land.obj",
+    "cod_step.obj",
+    "gsc_fixture.obj",
+    "gsc_native_imports.obj",
+    "gsc_session.obj",
+    "g_active.obj",
+    "g_alarm.obj",
+    "g_bot.obj",
+    "g_client.obj",
+    "g_cmds.obj",
+    "g_cod1_author_fog.obj",
+    "g_cod1_entity_host.obj",
+    "g_cod1_gsc_test.obj",
+    "g_combat.obj",
+    "g_items.obj",
+    "g_main.obj",
+    "g_mem.obj",
+    "g_misc.obj",
+    "g_missile.obj",
+    "g_mover.obj",
+    "g_props.obj",
+    "g_save.obj",
+    "g_script.obj",
+    "g_script_actions.obj",
+    "g_session.obj",
+    "g_spawn.obj",
+    "g_svcmds.obj",
+    "g_syscalls.obj",
+    "g_target.obj",
+    "g_team.obj",
+    "g_tramcar.obj",
+    "g_trigger.obj",
+    "g_utils.obj",
+    "g_weapon.obj",
+    "q_math.obj",
+    "q_shared.obj"
+  ],
+  "parent": "6927cfd6169014ab6d7ad53c81a262b08c1dcc2c",
+  "previous": "E0660",
+  "question": {
+    "bytes": 1506,
+    "sha256": "c80e4533ec9f63ceff5eca60788d27058684666cb2d62e66cfaa2efd53195bfb"
+  },
+  "side": "baseline",
+  "targets": {
+    "fixture": "src/game/cod1_gsc/gsc_fixture.c",
+    "main": "src/game/g_main.c",
+    "test": "src/game/gsc_host/g_cod1_gsc_test.c"
+  },
+  "tools": "e2aeb4adb7c33cf432dc95191586918807836693"
+}

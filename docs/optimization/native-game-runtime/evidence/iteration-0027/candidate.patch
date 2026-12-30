@@ -1,0 +1,13 @@
+diff --git a/src/game/gsc_host/g_cod1_actor_look_host.inc b/src/game/gsc_host/g_cod1_actor_look_host.inc
+index 33552e4..f698302 100644
+--- a/src/game/gsc_host/g_cod1_actor_look_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_look_host.inc
+@@ -162,7 +162,7 @@ const GscActorLookHost*G_Cod1ActorLookHost(void){cod1ActorLookFacade.user=NULL;c
+ /* Actor and player share the existing typed GetEye descriptor. This adapter
+  * changes no old spatial policy and never returns a bind-eye fallback. */
+ typedef struct {cod1ActorRecord_t actor;gentity_t body;} C1ALEyeSnapshot;
+-static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}
++static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}
+ /* Preserve the World adapter's range and caller FP state while reading
+  * the translation consumed by GETEYE. All matrix entries share that gate. */
+ static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){

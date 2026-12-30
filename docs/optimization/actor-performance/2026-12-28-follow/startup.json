@@ -1,0 +1,86 @@
+{
+  "schema": "actor-interactive-boot-v1",
+  "release": {
+    "zip": "CODPORT-SP-E0739-ActorBenchmark-x86-Lite.zip",
+    "commit": "155ad983d4b629542df95aa5b9cddd13005c1329",
+    "parent": "28918b6344eeae3167e575ba5b1e6787a3bbfe4a",
+    "branch": "downloads/e0739-actor-benchmark-x86-lite",
+    "sha256": "0d16848e9831b0bc96b52876a53d5a63bd78b123da48fff2edc7738eb2a09c81"
+  },
+  "platform": "windows-x86-llvmpipe",
+  "checks": {
+    "pathfinder": {
+      "boot": {
+        "status": "BOOT_ONLY",
+        "mode": "pathfinder",
+        "frames": 109,
+        "ticks": 18,
+        "reports": 119,
+        "maxTime": 1300,
+        "log": {
+          "bytes": 337219,
+          "sha256": "b0560ec6ba61ed884bc6e28cdae749ae10cc36a62ba15d927e48f99d8815d3d9"
+        }
+      },
+      "negative_server": 0,
+      "min_server_ms": 0
+    },
+    "standing5": {
+      "boot": {
+        "status": "BOOT_ONLY",
+        "mode": "standing5",
+        "frames": 134,
+        "ticks": 13,
+        "reports": 136,
+        "maxTime": 1050,
+        "log": {
+          "bytes": 186650,
+          "sha256": "854445732429d170884e0f7b8fb50599fee2cf7439cc6435b9fe1fbe273960c9"
+        }
+      },
+      "negative_server": 0,
+      "min_server_ms": 0,
+      "initial_actor_count": 5
+    },
+    "follow16": {
+      "boot": {
+        "status": "BOOT_ONLY",
+        "mode": "follow16",
+        "frames": 134,
+        "ticks": 13,
+        "reports": 136,
+        "maxTime": 1050,
+        "log": {
+          "bytes": 186650,
+          "sha256": "96983071948d619ee62756cc7f5c7a98582858646a65408a335dbee16896767b"
+        }
+      },
+      "negative_server": 0,
+      "min_server_ms": 0,
+      "initial_actor_count": 16
+    },
+    "render_test": {
+      "captures": 41,
+      "exit": 0,
+      "status": "CAPTURED"
+    }
+  },
+  "build_files": {
+    "WolfSP.exe": {
+      "bytes": 2160128,
+      "sha256": "010d5a7cc8e896e27b394df146317d0e9c166c05b9c6eec6d5a03f663a33c6c0"
+    },
+    "qagamex86.dll": {
+      "bytes": 5701632,
+      "sha256": "7b62d1d793ede579ec1f9a3f58398624a9bff1d1f22432c9059b3e90d4182932"
+    },
+    "cgamex86.dll": {
+      "bytes": 1363968,
+      "sha256": "c92be6fa1a600f0894c69227a3886bf349550b3eabf1493732c25d8f5802e8b2"
+    },
+    "uix86.dll": {
+      "bytes": 322560,
+      "sha256": "62d606f271fdae102fa99820c3abc93d9dbb8f1f4bd0d5c3393738634805cfc4"
+    }
+  }
+}

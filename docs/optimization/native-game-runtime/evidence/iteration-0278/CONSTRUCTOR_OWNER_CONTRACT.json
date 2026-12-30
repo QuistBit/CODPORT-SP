@@ -1,0 +1,117 @@
+{
+  "status": "PUBLIC_CONVERGENT_CONSTRUCTOR_OWNER_PASS",
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_entity_entry.inc",
+      "sha256": "26228cc690389f8d8637f687e0fc52df7c9bd3466a9e950c97e12ce1b74c891b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_prepared_entry.inc",
+      "sha256": "ceb6df14fb88db77883841ef8861ab3a08d4579b9d3b698a176e8cf78e92bf2e"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_cache.inc",
+      "sha256": "67a6c20e9ca605ddb326c87ba2e849e358c4a4aae1cf31e9da47a757d9163b65"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "sha256": "15605c638bdca2ec463b7350f06e136b4aedeb4593c80bad2aceb1df17d6c07a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_time_root.inc",
+      "sha256": "2002ba0bb07fc994a4d0237093a9662934c69386c708729c4be37f4ac4f4eaf2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+      "sha256": "8df35416fc38841ac5ef0cf7fb8fb3d0b1f0be321063ff7cdee2cd2b2be6f29a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+      "sha256": "4f031dfb1f1b1800a0861117cdfb32e06f5d1263676eea9722848710ebbfa33f"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_frame_storage.inc",
+      "sha256": "2aa8118687a48eca4a33b4103c124ab1f0408e99fb9ebd4132d985ab78ecb175"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_endon.inc",
+      "sha256": "c3bc4c6d616af9f729da2ae7893ef463e71f4e31cd08abc0682a58459d9bc16f"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "9934b19b9a4aec1177df1ce4313f0937e988803827b6d8d8a2194f8400858fe7"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.h",
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_placed_entry.inc",
+      "sha256": "555c211e803fb5560112f051acafe2271b4eacd5ab40873cc76499eeaccacdf9"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+      "sha256": "3b1834b7d51cb92d59d83e1f486e03851eb0bb36186de1502d6513aebf0cf562"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "actor_postinit_test.c",
+      "sha256": "f4dfd88e704c49a24e3c726df18e650c9b3b912653228bcb64cc08b3fb57762b"
+    },
+    {
+      "path": "run_actor_postinit.py",
+      "sha256": "28b1dda010ba873c3f692b8ca7c804c25d62e3105e14567d812727264222323f"
+    },
+    {
+      "path": "verify_postinit_contract.py",
+      "sha256": "b5023835454a6ac3c6c54479aaccb22732663292ae19e38c4ae3ae96b4e252f4"
+    }
+  ],
+  "prior_proofs": [
+    {
+      "path": "../iteration-0251/README.md",
+      "sha256": "a9df10645fb85968d826b38a43acd5d8e67c2c6e7ff7b9fd8eeb5c6945a3c82e"
+    },
+    {
+      "path": "../iteration-0253/NATIVE_ENTITY_INVALIDATION.json",
+      "sha256": "ef81420802602b5fa1db3a3fcbe7675109927f02ab63ac9ef9dc7df1bc54ed85"
+    },
+    {
+      "path": "../iteration-0277/FRAME_LEDGER_CONTRACT.json",
+      "sha256": "3d34940d1acb7766f5a966472bd507b574f80387c05188719634d8910a002414"
+    }
+  ],
+  "actual_owner": "Real public select_actor_program main/precache/spawner cache, compile, matched cohort/map admission, actual prepare_runtime/constructor certificate and thread-entity resolve. No private readiness/Task/row/busy field injection. Constructor itself starts assigned self-thread, observes actual first wait, then cancels it by original notify before returning.",
+  "result": "Actual map receipt77, certificate9, physical root1/2, profile/scope/required/physical all1. Child initial result/host pin owned then released before parent resumes. Selected constructor event archives; control keeps live StackTask. Notify marks both DEAD and retires Frame depth1; selected archive/ref0 released, control execution storage stays borrowed/retired until safe unwind. Both satisfy existing prepared facade naturally.",
+  "native_relation": "Native4D7E0 drops ordinary aitype/INIT returned API43 references throughAPI83 before continuation; native571E1 retains a different MAIN reference in Actor WORD238. Existing port R166/R243 services already distinguish them. Saved original object/thread/scheduler contracts are reused; no new native heap execution.",
+  "limits": [
+    "Convergent prepared callback only; no surviving-child R203 facade acceptance or guard change",
+    "Authored constructor map/Actor certificate services, not native GAME Actor/Sentient/ENGINE factory/scene allocation",
+    "Original complete thread execution still needs genuine program-code heap/loader/VM owner; codebase lies outside captured image and old compiler-owned artifact is absent",
+    "New current VM/Session units compiled plain+ASan; original machine code not executed/instrumented, unchanged GAME reused"
+  ],
+  "full_Actor_qualified": false,
+  "R203_guard_retained": true,
+  "production_changed": false
+}

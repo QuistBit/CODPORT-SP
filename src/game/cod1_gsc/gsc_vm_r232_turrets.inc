@@ -34,11 +34,14 @@ static int turret_current(void *context) {
         turret_scope(l)&&entity_task_current(r)&&turret_scope(l);
     l->checking=0;return ok;
 }
+#include "gsc_vm_native_turret_events.inc"
 static int turret_invoke(GscRuntime *r,const Value *receiver,int descriptor,
     const Value *args,int argc,int line,Value *out) {
     GscTurretRequest request,original;GscTurretReply reply;GscTurretHost host;
     R232TurretLease lease;Value staged;int kind=turret_method_kind(descriptor),ok;
     char error[384];GscEntityRef zero={0};
+    if(r->native_turret_events_enabled&&kind==GSC_TURRET_SHOOT)
+        return native_turret_shoot_invoke(r,receiver,argc,line,out);
     if(!r->turrets_enabled||!kind||!receiver||receiver->kind!=V_ENTITY||
        argc!=entity_method_arity(descriptor)||(argc&&!args))
         return rfail(r,line,"turret capability, receiver or arity unavailable");

@@ -1,0 +1,23 @@
+wire 288 2304 144 266240
+select=1 time=17000 def=1
+select=0 time=17000 def=1
+select=1 time=17100 def=1
+select=1 time=17100 def=2
+tick=2 same=1 changed=1
+load=1 start=1 prepare=1 advance=1
+root=3 named=3 pose=3
+same=1 changed=1 scan=1 dropped=0
+physical=7 links=2 unlinks=1 drops=1 resets=1 alloc=13 free=13
+backend=0 case=0 calls=3 births=1 visits=5
+wire 288 2304 144 266240
+select=1 time=17000 def=4
+select=0 time=17000 def=4
+select=1 time=17100 def=4
+select=1 time=17100 def=3
+tick=2 same=1 changed=1
+load=1 start=1 prepare=1 advance=1
+root=3 named=3 pose=3
+same=1 changed=1 scan=1 dropped=0
+physical=7 links=2 unlinks=1 drops=1 resets=1 alloc=26 free=26
+backend=1 case=0 calls=3 births=1 visits=5
+PASS reselect

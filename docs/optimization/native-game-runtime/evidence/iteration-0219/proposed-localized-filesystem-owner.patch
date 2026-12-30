@@ -1,0 +1,182 @@
+diff --git a/src/qcommon/cod1_fs_localized_owner.inc b/src/qcommon/cod1_fs_localized_owner.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c4a424aa8c0dd3e29b9df3fd35788b12f099662
+--- /dev/null
++++ b/src/qcommon/cod1_fs_localized_owner.inc
+@@ -0,0 +1,44 @@
++/* Native CoD searchpath owners. Internal to files.c; no module ABI. */
++static cvar_t *fs_language, *fs_ignoreLocalized;
++static const char *fs_languageNames[] = {
++ "english","french","german","italian","spanish","british","russian",
++ "polish","korean","taiwanese","japanese","chinese","thai","leet"
++};
++static void FS_InitLocalizedSearch(void) {
++ fs_language=Cvar_Get("cl_language","0",CVAR_ARCHIVE|CVAR_LATCH);
++ /* The original public name contains this spelling. */
++ fs_ignoreLocalized=Cvar_Get("fs_ignoreLozalized","0",CVAR_LATCH|CVAR_CHEAT);
++}
++static qboolean FS_SearchPathEligible(const searchpath_t *search) {
++ return !search->localized || (!fs_ignoreLocalized->integer && search->language==fs_language->integer);
++}
++static void FS_InsertSearchPath(searchpath_t *search) {
++ searchpath_t *at=fs_searchpaths;
++ if(search->localized && at) {
++  while(at->next && !at->next->localized)at=at->next;
++  search->next=at->next;at->next=search;
++ } else {search->next=at;fs_searchpaths=search;}
++}
++static void FS_PakLanguageToken(const char *name,char token[64]) {
++ size_t i,n=strlen(name);memset(token,0,64);
++ if(n<10)return;
++ for(i=10;i<64 && name[i] && isalpha((unsigned char)name[i]);++i)token[i-10]=name[i];
++}
++static int FS_PakLanguageIndex(const char *name) {
++ char token[64];unsigned i;FS_PakLanguageToken(name,token);
++ for(i=0;i<sizeof(fs_languageNames)/sizeof(fs_languageNames[0]);++i)
++  if(!Q_stricmp(token,fs_languageNames[i]))return (int)i;
++ return -1;
++}
++int FS_PathCmp(const char *s1,const char *s2);
++static int FS_LocalizedPakSort(const void *a,const void *b) {
++ const char *left=*(const char *const*)a,*right=*(const char *const*)b;
++ if(!strncmp(left,"          ",10)&&!strncmp(right,"          ",10)) {
++  char first[64],second[64];int leftEnglish,rightEnglish;
++  FS_PakLanguageToken(left,first);FS_PakLanguageToken(right,second);
++  leftEnglish=!Q_stricmp(first,"english");rightEnglish=!Q_stricmp(second,"english");
++  if(leftEnglish&&!rightEnglish)return -1;
++  if(!leftEnglish&&rightEnglish)return 1;
++ }
++ return FS_PathCmp(left,right);
++}
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index 27105aab88791a07b3e06d188f185a9c22f15f04..21ab0e3293256c14992301c9f6abda6d6cf42ad9 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -257,6 +257,8 @@ typedef struct searchpath_s {
+ 
+ 	pack_t      *pack;      // only one of pack / dir will be non NULL
+ 	directory_t *dir;
++	qboolean localized;
++	int language;
+ } searchpath_t;
+ 
+ static char fs_gamedir[MAX_OSPATH];         // this will be a single file name with no separators
+@@ -269,6 +271,7 @@ static cvar_t      *fs_copyfiles;
+ static cvar_t      *fs_gamedirvar;
+ static cvar_t      *fs_restrict;
+ static searchpath_t    *fs_searchpaths;
++#include "cod1_fs_localized_owner.inc"
+ static int fs_readCount;                    // total bytes read
+ static int fs_loadCount;                    // total files read
+ static int fs_loadStack;                    // total files in memory
+@@ -1156,6 +1159,7 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 	if ( file == NULL ) {
+ 		// just wants to see if file is there
+ 		for ( search = fs_searchpaths ; search ; search = search->next ) {
++		if(!FS_SearchPathEligible(search))continue;
+ 			//
+ 			if ( search->pack ) {
+ 				if ( !haveRawHash ) {
+@@ -1225,6 +1229,7 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 	fsh[*file].handleFiles.unique = uniqueFILE;
+ 
+ 	for ( search = fs_searchpaths ; search ; search = search->next ) {
++		if(!FS_SearchPathEligible(search))continue;
+ 		//
+ 		if ( search->pack ) {
+ 			if ( !haveRawHash ) {
+@@ -1642,6 +1647,7 @@ int FS_FileIsInPAK( const char *filename, int *pChecksum ) {
+ 	//
+ 
+ 	for ( search = fs_searchpaths ; search ; search = search->next ) {
++		if(!FS_SearchPathEligible(search))continue;
+ 		//
+ 		if ( search->pack ) {
+ 			if ( !haveRawHash ) {
+@@ -2073,6 +2079,7 @@ char **FS_ListFilteredFiles( const char *path, const char *extension, char *filt
+ 	// search through the path, one element at a time, adding to list
+ 	//
+ 	for ( search = fs_searchpaths ; search ; search = search->next ) {
++		if(!FS_SearchPathEligible(search))continue;
+ 		// is the element a pak file?
+ 		if ( search->pack ) {
+ 
+@@ -2653,7 +2660,8 @@ then loads the zip headers
+ #define MAX_PAKFILES    1024
+ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+ 	searchpath_t    *sp;
+-	int i;
++	int i, language;
++	qboolean localized;
+ 	searchpath_t    *search;
+ 	pack_t          *pak;
+ 	char            *pakfile;
+@@ -2679,8 +2687,7 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+ 
+ 	Q_strncpyz( search->dir->path, path, sizeof( search->dir->path ) );
+ 	Q_strncpyz( search->dir->gamedir, dir, sizeof( search->dir->gamedir ) );
+-	search->next = fs_searchpaths;
+-	fs_searchpaths = search;
++	FS_InsertSearchPath(search);
+ 
+ 	// find all pak files in this directory
+ 	pakfile = FS_BuildOSPath( path, dir, "" );
+@@ -2695,6 +2702,7 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+ 	}
+ 	for ( i = 0 ; i < numfiles ; i++ ) {
+ 		sorted[i] = pakfiles[i];
++		if(!strncmp(sorted[i],"localized_",10))memcpy(sorted[i],"          ",10);
+ 
+ // JPW NERVE sp_* to _p_* so "sp_pak*" gets alphabetically sorted before "pak*"
+ //----(SA)	SP mod
+@@ -2706,7 +2714,7 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+ 
+ 	}
+ 
+-	qsort( sorted, numfiles, 4, paksort );
++	qsort( sorted, numfiles, sizeof(sorted[0]), FS_LocalizedPakSort );
+ 
+ 	for ( i = 0 ; i < numfiles ; i++ ) {
+ 
+@@ -2719,6 +2727,13 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+ 			}
+ 
+ // jpw
++			localized=!strncmp(sorted[i],"          ",10);
++			language=0;
++			if(localized){
++				memcpy(sorted[i],"localized_",10);
++				language=FS_PakLanguageIndex(sorted[i]);
++				if(language<0){Com_Printf("WARNING: unrecognized localized package %s\n",sorted[i]);continue;}
++			}
+ 			pakfile = FS_BuildOSPath( path, dir, sorted[i] );
+ 			if ( ( pak = FS_LoadZipFile( pakfile, sorted[i] ) ) == 0 ) {
+ 				continue;
+@@ -2728,8 +2743,9 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+ 
+ 			search = Z_Malloc( sizeof( searchpath_t ) );
+ 			search->pack = pak;
+-			search->next = fs_searchpaths;
+-			fs_searchpaths = search;
++			search->localized=localized;
++			search->language=language;
++			FS_InsertSearchPath(search);
+ 		}
+ 	}
+ 
+@@ -2935,6 +2951,7 @@ static void FS_Startup( const char *gameName ) {
+ 	fs_homepath = Cvar_Get( "fs_homepath", homePath, CVAR_INIT );
+ 	fs_gamedirvar = Cvar_Get( "fs_game", "", CVAR_INIT | CVAR_SYSTEMINFO );
+ 	fs_restrict = Cvar_Get( "fs_restrict", "", CVAR_INIT );
++	FS_InitLocalizedSearch();
+ 
+ 	// add search path elements in reverse priority order
+ 	if ( fs_cdpath->string[0] ) {
+@@ -3379,6 +3396,7 @@ void FS_InitFilesystem( void ) {
+ 	Com_StartupVariable( "fs_game" );
+ 	Com_StartupVariable( "fs_copyfiles" );
+ 	Com_StartupVariable( "fs_restrict" );
++	Com_StartupVariable( "cl_language" );
+ 
+ 	// try to start up normally
+ 	FS_Startup( BASEGAME );

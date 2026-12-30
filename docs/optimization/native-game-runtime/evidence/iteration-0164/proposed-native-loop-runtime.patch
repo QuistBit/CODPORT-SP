@@ -1,0 +1,123 @@
+diff --git a/src/client/snd_al_lab.h b/src/client/snd_al_lab.h
+index 46c3a74..23004d4 100644
+--- a/src/client/snd_al_lab.h
++++ b/src/client/snd_al_lab.h
+@@ -31 +31 @@ int ALab_LoadedRelease(int slot,unsigned long long cookie);
+-/* Finite native physical namespace: 3D0..31 and2D45..76, streams32..44
++/* Sampled native physical namespace: 3D0..31 and2D45..76, streams32..44
+@@ -42,0 +43,3 @@ int ALab_NativeReady(int rate);
++int ALab_NativePrepareLoop(int slot,unsigned long long cookie,unsigned long long resource,
++    const short *pcm,int frames,int rate,const float *position,int relative,int wet,
++    float gain,float pitch,double offset);
+diff --git a/src/client/snd_al_native.inc b/src/client/snd_al_native.inc
+index 2028407..317f1df 100644
+--- a/src/client/snd_al_native.inc
++++ b/src/client/snd_al_native.inc
+@@ -65 +65 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
+- const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
++ const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset,bool loop) {
+@@ -70 +70 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
+- auto revision=nativeRevision,id=loadedContext;NativeVoice next;float point[3];std::memcpy(point,p,sizeof(point));next.contextId=id;next.revision=revision;nativePreparing=true;
++ auto revision=nativeRevision,id=loadedContext;NativeVoice next;next.loop=loop;float point[3];std::memcpy(point,p,sizeof(point));next.contextId=id;next.revision=revision;nativePreparing=true;
+@@ -82 +82 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
+-     !step([&](){qalSourcei(next.voice.source,AL_LOOPING,AL_FALSE);})||
++     !step([&](){qalSourcei(next.voice.source,AL_LOOPING,loop?AL_TRUE:AL_FALSE);})||
+@@ -91 +91,5 @@ extern "C" int ALab_NativePrepareOneShot(int slot,unsigned long long cookie,unsi
+- return nativePrepare(slot,cookie,resource,pcm,frames,rate,p,relative,wet,gain,pitch,offset);
++ return nativePrepare(slot,cookie,resource,pcm,frames,rate,p,relative,wet,gain,pitch,offset,false);
++}
++extern "C" int ALab_NativePrepareLoop(int slot,unsigned long long cookie,unsigned long long resource,
++ const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
++ return nativePrepare(slot,cookie,resource,pcm,frames,rate,p,relative,wet,gain,pitch,offset,true);
+diff --git a/src/client/snd_cod1_native_voice.h b/src/client/snd_cod1_native_voice.h
+index cfdf2ab..823e19c 100644
+--- a/src/client/snd_cod1_native_voice.h
++++ b/src/client/snd_cod1_native_voice.h
+@@ -5 +5 @@
+-/* ENGINE-owned finite state/PCM pins and physical intake. Audible output
++/* ENGINE-owned sampled state/PCM pins and physical intake. Audible output
+@@ -9,0 +10,3 @@ void S_Cod1NativeVoiceClear(void);
++/* Actual CG clear-loop phase: retire stale marks, then adopt current raw
++ * sound time. force is explicit loop-only effect cleanup, not alias Stop. */
++void S_Cod1NativeVoiceLoopFrame(int force);
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index e63ab46..da8cb60 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -1 +1 @@
+-/* Independent finite native owner. The actual CNO owns synchronous intake;
++/* Independent sampled native owner. The actual CNO owns synchronous intake;
+@@ -4 +4 @@
+-typedef struct {int active,handle,length,rate;uint64_t serial;c1neReceipt_t owner;SNAFresh fresh;sfx_t*sfx;sndBuffer*data;vec3_t origin;} SNVRow;
++typedef struct {int active,handle,length,rate;uint64_t serial;c1neReceipt_t owner;SNAFresh fresh;sfx_t*sfx;sndBuffer*data;vec3_t origin;uint32_t loop_stamp;} SNVRow;
+@@ -7,0 +8,5 @@ static int snvBusy;
++/* Mark is actual last clear-loop raw sound time, not an event or frame count.
++ * It survives logical clears as scheduling metadata, guarded by audio instance. */
++static uint32_t snvLoopStamp;
++static uint64_t snvLoopInstance;
++static int snvLoopValid;
+@@ -15,0 +21,15 @@ int S_Cod1NativeVoiceUses(const void*sfx){int i;if(snvPending.active&&(!sfx||snv
++void S_Cod1NativeVoiceLoopFrame(int force){SNCReceipt clock;void*lock;int i,previous;uint64_t revision;
++ if(!crit||snvBusy&&!force)return;lock=crit;Sys_EnterCriticalSection(lock);if(snvBusy&&!force||crit!=lock)goto unlocked;
++ memset(&clock,0,sizeof(clock));if(!force&&(!snd.s_soundStarted||snd.s_soundMute||!S_Cod1NativeClockRead(&clock)||clock.paused))goto unlocked;
++ previous=snvBusy;snvBusy=1;revision=snvRevision;
++ for(i=0;i<77;i++)if(snvRows[i].active&&snvRows[i].fresh.loop&&(force||!snvLoopValid||snvRows[i].fresh.clock.audio_instance!=clock.audio_instance||snvRows[i].loop_stamp!=snvLoopStamp)){
++  SNVRow row=snvRows[i];memset(snvRows+i,0,sizeof(snvRows[i]));SNV_Bump();revision=snvRevision;ALab_NativeRelease(i,row.serial);
++  if(crit!=lock||snvRevision!=revision)goto done;
++ }
++ /* Original phase first compares the OLD mark, then copies current raw time.
++  * A missed refresh retires at the following clear phase, not early in paint.
++  * Paused phase does neither retirement nor mark advancement. */
++ if(!force&&snvRevision==revision&&S_Cod1NativeClockCurrent(&clock)){snvLoopStamp=clock.now;snvLoopInstance=clock.audio_instance;snvLoopValid=1;}
++done:snvBusy=previous; /* any in-flight raw PCM pin belongs to its outer stack */
++unlocked:Sys_LeaveCriticalSection(lock);
++}
+@@ -17 +37 @@ static int SNV_Resource(const SNVRow*r){C1PCMSource source;return r->handle>0&&r
+-static int SNV_Bound(const SNVRow*r){SNARow*a;return SNV_Resource(r)&&(a=snaRows[r->fresh.scope.request.index])!=NULL&&a->generation==r->fresh.alias_generation&&!memcmp(&a->scope,&r->fresh.scope,sizeof(a->scope))&&r->fresh.variant<a->plan.count&&!a->loop&&a->handles[r->fresh.variant]==r->handle&&a->resources[r->fresh.variant]==r->fresh.resource&&a->plan.variants[r->fresh.variant].native_channel==r->fresh.native_channel;}
++static int SNV_Bound(const SNVRow*r){SNARow*a;return SNV_Resource(r)&&(a=snaRows[r->fresh.scope.request.index])!=NULL&&a->generation==r->fresh.alias_generation&&!memcmp(&a->scope,&r->fresh.scope,sizeof(a->scope))&&r->fresh.variant<a->plan.count&&a->loop==r->fresh.loop&&a->handles[r->fresh.variant]==r->handle&&a->resources[r->fresh.variant]==r->fresh.resource&&a->plan.variants[r->fresh.variant].native_channel==r->fresh.native_channel;}
+@@ -33,0 +54,21 @@ static void SNV_Abandoned(void*unused){short*pcm=snvPendingPCM;(void)unused;snvP
++/* Return1 refreshed,0 genuine fresh attempt,-1 refused. Selection/history
++ * already happened. Match registered group/name and exact allocation, NOT
++ * today's selected sample/channel; retain actual old handle/pitch/class. */
++static int SNV_Refresh(SNVLease*l,const SNARow*alias){SNCReceipt clock;int i;
++ if(!snvLoopValid||!S_Cod1NativeClockRead(&clock)||clock.audio_instance!=snvLoopInstance)return -1;
++ for(i=0;i<77;i++)if(snvRows[i].active&&snvRows[i].fresh.loop&&SNV_Owner(&snvRows[i].owner,&l->q.binding.entity.source_owner)&&snvRows[i].fresh.alias_generation==alias->generation&&!memcmp(&snvRows[i].fresh.scope,&l->choice.binding.scope,sizeof(SNAScope))){
++  SNVRow next=snvRows[i];int status;float gain,pitch;C1NFMath math;
++  snvPending=next;if(!SNV_Current(l)||!SNV_Bound(&next))return -1;status=ALab_NativeStatus(i,next.serial,next.fresh.resource);
++  if(!SNV_Current(l)||!S_Cod1NativeClockCurrent(&clock))return -1;
++  if(status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED){if(!ALab_NativeReady(next.rate))return -1;memset(snvRows+i,0,sizeof(snvRows[i]));ALab_NativeRelease(i,next.serial);if(!SNV_Current(l))return -1;memset(&snvPending,0,sizeof(snvPending));return 0;}
++  next.fresh.gain=(float)((double)alias->plan.variants[l->choice.variant].volume_min*(double).8f);memcpy(next.origin,l->q.origin,sizeof(next.origin));
++  /* Native gain store precedes imported rate/position calls. Preserve that
++   * valid prefix even if later continuation refuses; refresh mark is later. */
++  snvRows[i].fresh.gain=next.fresh.gain;snvPending=next;
++  if(!C1NF_Derive(&next.fresh.source,(unsigned)C1SC_Spatial(next.fresh.native_channel),1,clock.scale,next.fresh.pitch,clock.now,0,0,&math)||!SNV_Gain(&next,&gain))return -1;
++  pitch=(float)math.rate/(float)next.fresh.source.rate;
++  if(!ALab_NativeUpdate(i,next.serial,next.fresh.resource,next.origin,!C1SC_Spatial(next.fresh.native_channel),0,gain,pitch)||!SNV_Current(l)||!S_Cod1NativeClockCurrent(&clock)||!ALab_NativePause(i,next.serial,next.fresh.resource,clock.paused!=0)||!SNV_Current(l)||!SNV_Bound(&next))return -1;
++  next.loop_stamp=snvLoopStamp;snvRows[i]=next;return 1;
++ }
++ return 0;
++}
+@@ -44 +85 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- if(!C1NO_Valid(&l.q)||l.q.operation!=C1NO_EVENT||memcmp(&l.q.binding.resource,&l.choice.binding.scope.request,sizeof(c1nrRequest_t)))return 0;
++ if(!C1NO_Valid(&l.q)||memcmp(&l.q.binding.resource,&l.choice.binding.scope.request,sizeof(c1nrRequest_t)))return 0;
+@@ -46 +87,2 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- if(!SNV_Current(&l))goto done;alias=snaRows[l.q.binding.resource.index];if(!alias||alias->loop||l.choice.variant>=alias->plan.count)goto done;
++ if(!SNV_Current(&l))goto done;alias=snaRows[l.q.binding.resource.index];if(!alias||l.choice.variant>=alias->plan.count)goto done;
++ if(alias->loop){int refreshed=SNV_Refresh(&l,alias);if(refreshed){ok=refreshed>0;goto done;}}
+@@ -48 +90 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- if(!SNV_Resource(&next))goto done;next.active=1;snvPending=next;
++ if(!SNV_Resource(&next))goto done;next.active=1;next.loop_stamp=snvLoopStamp;snvPending=next;
+@@ -57 +99 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- if(copied!=next.length||!SNV_Current(&l)||!SNV_Bound(&next)||!ALab_NativePrepareOneShot(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,next.origin,relative,0,gain,pitch,0)||!SNV_Current(&l)||!SNV_Bound(&next))goto done;
++ if(copied!=next.length||!SNV_Current(&l)||!SNV_Bound(&next)||!(next.fresh.loop?ALab_NativePrepareLoop(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,next.origin,relative,0,gain,pitch,0):ALab_NativePrepareOneShot(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,next.origin,relative,0,gain,pitch,0))||!SNV_Current(&l)||!SNV_Bound(&next))goto done;
+@@ -80 +122 @@ int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_sa
+-  if((status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)||!C1NF_Derive(&row.fresh.source,(unsigned)C1SC_Spatial(row.fresh.native_channel),0,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math)||!SNV_Gain(&row,&gain))goto failed;
++  if((status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)||!C1NF_Derive(&row.fresh.source,(unsigned)C1SC_Spatial(row.fresh.native_channel),row.fresh.loop,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math)||!SNV_Gain(&row,&gain))goto failed;
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index 95f8acf..a994446 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -1024,0 +1025 @@ void S_ClearLoopingSounds( void ) {
++	S_Cod1NativeVoiceLoopFrame(0);
+@@ -1533,0 +1535 @@ void S_ClearSounds( qboolean clearStreaming, qboolean clearMusic ) {
++	S_Cod1NativeVoiceLoopFrame(1);

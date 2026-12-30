@@ -1,0 +1,496 @@
+"""Verify a single owned direct map observation against its pinned inputs."""
+from pathlib import Path
+import hashlib,json,sys,re,runpy
+root=Path('build/native-game-runtime').resolve()
+docs=Path('docs/optimization/native-game-runtime/evidence')
+source=Path(__file__).parent
+def read(p):return json.loads(p.read_bytes())
+def pin(b):return dict(bytes=len(b),sha256=hashlib.sha256(b).hexdigest())
+def digest(p):return pin(p.read_bytes())
+def lf(p):return p.read_bytes().replace(b'\r\n',b'\n')
+def prev(n,name):
+    f=docs/('iteration-%04d'%n)/name
+    m=read(f.parent/'MANIFEST.json')
+    b=lf(f)
+    assert pin(b)==m.get('files',m)[f.name],f
+    return b
+def previous(n,name):return json.loads(prev(n,name))
+def put(p,d):p.write_bytes((json.dumps(d,indent=2,sort_keys=True)+'\n').encode())
+w=root/'iteration-0629'
+origin=root/'iteration-0605'
+pair=read(w/'PAIR.json')
+trial=pair['trial']
+rdir=Path('build/native-campaign-runtime')/trial
+assert pair['experiment']=='E0631' and trial=='e0631-trigger-touch'
+approved=read(w/'BUILD_INPUTS.json')
+assert pair==approved and pair['candidate']==approved['observed_source']['after']['sha256']
+base=previous(628,'BUILD_INPUTS.json')
+before=previous(605,'ENTRY.json')
+assert pair['previous']==before['source_set']['sha256']
+assert approved['source']['before']==approved['source']['after']==base['source']['after']==approved['observed_source']['before']
+assert not approved['source']['changes'] and approved['game']['source']==approved['observed_source']
+assert before['failed'] is None and not before['pathfinder']['ambience_refused']
+assert {k for k in pair['artifacts']if pair['artifacts'][k]!=before['runtime_inputs'][k]}=={'qagamex86.dll','WolfSP.exe'}
+for f in ('inputs.py','live.py','LIVE_QUESTION.txt','PAIR.json','ABI_OBSERVER.txt','receipt.py','observe.py','game.py','source.json','BUILD_INPUTS.json'):
+    assert lf(source/f).rstrip()==lf(w/f).rstrip(),f
+r=read(rdir/'report.json')
+snap=[json.loads(line) for line in (w/'plan.txt').read_text(encoding="utf-8-sig").splitlines()]
+assert snap[0]['status']=='launched' and snap[-1]['status']=='executed'
+assert r['status']=='executed' and r['experiment']==pair['experiment'] and r['source_head']==pair['parent']
+assert r['production_src_tree']=='3ceeb3d9e35de33e46a14e4a81128693cc2e243b'
+assert r['diagnostic_scope']['candidate_sources']==pair['candidate'] and r['map']=='pathfinder'
+assert r['command'][-2:]==['+spmap','pathfinder'] and r['command'].count('+spmap')==1
+assert r['settings']['s_e0331Pcm']=='1' and pair['engine']['legacy_ring']==previous(604,'PCM.json')['legacy_ring']
+assert r['settings']['ui_e0337ClickPregame']=='1' and r['settings']['sv_fps']=='20'
+assert r['termination_reason']=='owned supervisor request'
+assert r['process']['owned_child_reaped'] and r['process']['terminated']
+assert r['owner']==snap[0]['owner'] and r['owner']['pid']>0
+assert Path(r['owner']['image']).resolve()==(rdir/'runtime/WolfSP.exe').resolve()
+assert len(snap)>=4
+checks={k:r[k] for k in ('original_assets_unchanged','original_runtime_unchanged','runtime_unchanged','steam_inputs_unchanged','mesa_inputs_unchanged')}
+assert all(v is True for v in checks.values())
+inputs={v['name']:{k:v[k] for k in ('bytes','sha256')} for v in r['runtime_inputs']}
+assert inputs==pair['artifacts']
+for name,h in inputs.items():
+    assert digest(rdir/'runtime'/name)==h
+    if name=='qagamex86.dll':assert h==approved['artifacts'][name]
+    elif name=='WolfSP.exe':assert h==pair['engine']['engine']==digest(root/'iteration-0626/pcm/bin/WolfSP.exe')
+    else:assert digest(origin/'observer/bin'/name)==h
+seen=[]
+assert r['process']==snap[-1]['process'] and digest(rdir/'report.json')['sha256']==snap[-1]['report']['sha256']
+items=snap[1:-1]
+exts=[x for x in items if x['status']=='watchdog_extended']
+record=r.get('watchdog_extensions',[])
+assert len(exts)==len(record)
+budget=900
+for x,y in zip(exts,record):
+    assert x['owner']==r['owner'] and y['previous_deadline_seconds']==budget
+    assert 0<y['elapsed_seconds']<budget and x['deadline_seconds']==y['deadline_seconds']>budget
+    budget=y['deadline_seconds']
+assert budget==r['deadline_seconds']
+runs=[t for t in items if t['status']=='running']
+assert len(runs)+len(exts)==len(items) and len(runs)>=2
+assert all(a['elapsed_seconds']<b['elapsed_seconds'] for a,b in zip(runs,runs[1:]))
+for n,item in enumerate(runs):
+    assert item['status']=='running' and item['owner']==r['owner']
+    modules={x['module']:x['sha256'] for x in item['loaded_modules']['modules']}
+    present={k for k in modules if k in inputs}
+    seen.append(sorted(present))
+    for name in present:assert modules[name]==inputs[name]['sha256']
+assert ['cgamex86.dll','qagamex86.dll','uix86.dll'] in seen and len(seen)>=2
+assert all(set(a)<=set(pair['artifacts']) for a in seen)
+
+console=rdir/'profile/main/console.log'
+rows=console.read_bytes().decode('cp1252','replace').splitlines()
+def matches(pat):return [(i,m) for i,l in enumerate(rows,1) if (m:=re.search(pat,l))]
+def one(pat):
+    answer=matches(pat)
+    assert len(answer)==1,(pat,len(answer))
+    return answer[0]
+maps=[m[1] for i,m in matches(r'^Server: (\w+)')]
+starts=[(i,int(m[1]))for i,m in matches(r'^\[GSC R77\] started at game time (\d+)ms')]
+buttons=[i for i,m in matches(r'^\[E0337 UI\] stock pregame click start=1 pause=0 catcher=0')]
+retained={f.name:digest(f) for f in [console,rdir/'report.json',w/'plan.txt',w/'run.err']}
+result=dict(experiment=pair['experiment'],parent=pair['parent'],source_set=approved['source']['after'],candidate_build=pair['game_iteration'],
+    active_src=r['production_src_tree'],runtime_inputs=inputs,checks=checks,reaped=True,termination=r['termination_reason'],
+    module_observations=seen,maps=maps,starts=starts,stock_buttons=buttons,
+    watchdog_extensions=record,deadline_seconds=budget,private_hashes=retained,performance_measured=False,full_transition=False,natural_entry_before=previous(596,'ENTRY.json')['natural_entry'])
+map_rows=[i for i,m in matches(r'^Server: (\w+)')]
+def scope_rows(a,b,pattern):return [(i,m) for i,m in matches(pattern) if a<=i<b]
+def scoped(a,b,pattern):
+    found=scope_rows(a,b,pattern)
+    assert len(found)==1,(pattern,len(found))
+    return found[0]
+import zipfile
+expected=previous(336,'NATURAL_CAMPAIGN.json')['e0330-full-continuous']
+assets=Path(sys.argv[1])
+scripts={}
+for arch in sorted(assets.glob("pak*.pk3"),reverse=True):
+    with zipfile.ZipFile(arch) as pack:
+        for path in pack.namelist():
+            k=path.casefold()
+            if k in expected['original_roots'] and k not in scripts:
+                scripts[k]=pack.read(path)
+    if len(scripts)==3:break
+assert {k:pin(v)['sha256'] for k,v in scripts.items()}==expected['original_roots']
+mission=scripts['maps/pathfinder.gsc'].splitlines()
+assert b'thread objectives();' in mission[70] and b'thread plane_intro();' in mission[73]
+assert b'objective_add(0, "active",' in mission[1211] and b'objective_current(0);' in mission[1212]
+result['original_roots']=expected['original_roots']
+
+def scenes(first):
+    items=[]
+    for i,m in matches(r'^\[E0595 SCENE\] (.*)'):
+        assert i>first
+        data={k:(list(map(float,v.split(','))) if k in ('pos','player') else int(v))for k,v in (w.split('=',1) for w in m[1].split())}
+        assert data['n']==len(items)+1 and data['flight']<=data['vehicles']
+        assert not items or items[-1]['snap']<data['snap']
+        items.append(dict(line=i,**data))
+    return items
+
+first=map_rows[0]
+def prefix(s):return scoped(first,len(rows)+1,r'^'+re.escape(s))[0]
+def star(n):
+    padding=[' '*9]*3
+    return padding+[' '*(n-i-1)+'*'*(2*i+1) for i in list(range(n))+list(range(n-2,-1,-1))]+padding
+pf_steps=[prefix(p) for p in ('[Campaign] map Actor providers selected with loaded damage table',
+    '[GSC R76] program compiled before BSP allocation',
+    '[Actor catalog] prepared=1','[GSC R77] prepared maps/pathfinder.gsc','[GSC R109] retained BSP runtime promoted in place',
+    '[GSC R110] native constructors complete','[GSC R104] prepared startup awaits completed ClientBegin; no script executed',
+    '[GSC R110] pre-player graph published receipt=1 nodes=1057 links=5655 BeginRefs=8; acquisition world consumed',
+    'CL_InitCGame:', '[GSC R203] ACTOR_PREFIX_COMPLETE placed=1 returned=1 resources=7 hooks=99; controller/postinit/publication held')]
+assert pf_steps==sorted(pf_steps),pf_steps
+pos,late=scoped(first,len(rows)+1,r'^\[Campaign\] late owners=(\d+) dynamic=(\d+) links=(\d+) traces=(\d+) blocked=(\d+) tick=(\d+)')
+prepared=prefix('[Campaign] prepared 288 ordinary BSP script fields')
+returned=prefix('[Training startup] completed late path scan after 1 placed actors')
+assert pf_steps[-2]<prepared<pos<returned<pf_steps[-1]
+assert not matches(r'start failed: placed currentstate')
+start_of_loader=pf_steps[-1]
+sizes=[n for n in range(4,8) if rows[start_of_loader:start_of_loader+len(star(n))]==star(n)]
+assert len(sizes)==1
+starLast=start_of_loader+len(star(sizes[0]))
+map_effect=prefix('level.script: pathfinder')
+assert starLast<map_effect
+ordinals=[int(m[1]) for i,m in scope_rows(first,len(rows)+1,r'\[377 locomotion resource\] ordinal=(\d+)')]
+assert len(ordinals)==782 and ordinals==previous(592,'ENTRY.json')['resource_ordinals']
+vehicle_prefix=prefix('CoD1 vehicle node catalog: 199 class3 nodes; ready')
+with zipfile.ZipFile(assets/'pak4.pk3') as z:
+    loader=z.read('maps/_load.gsc')
+    assert z.read('maps/pathfinder.gsc')==scripts['maps/pathfinder.gsc']
+assert pin(loader)['sha256']=='b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff'
+assert mission[2].strip()==b'maps\\_load::main();'
+assert b'star (4 + randomint(4))' in loader.splitlines()[3] and b'level.script: ' in loader.splitlines()[59]
+assert b'PATHFINDER_OBJ0' in mission[1211] and b'legbag.origin' in mission[1211]
+assert b'wait (0.05);' in mission[2313] and b'"xmodel/c47"' in mission[2314]
+assert b'getvehiclenode ("player plane","targetname")' in mission[2315]
+assert b'plane attachPath(' in mission[2316] and b'plane startPath();' in mission[2318]
+assert b'plane waittill ("reached_end_node");' in mission[2319]
+assert b'plane delete();' in mission[2320]
+assert previous(592,'BUILD_INPUTS.json')['catalog']['row']==1606
+assert previous(591,'ENTRY.json')['effect']['vehicle_node_refused']
+draw=origin/'observer/obj/inputs/src/cgame/cg_draw.c'
+view=draw.read_text('utf-8-sig')
+assert view.index('trap_R_RenderScene(',view.rindex('void CG_DrawActive('))<view.rindex('CG_Draw2D(')<view.rindex('CG_E0595Scene();')
+assert 'cg_norender.integer' in view and 'SNAPFLAG_NOT_ACTIVE' in view
+assert 'PATHFINDER_OBJ0' in view and '"xmodel/c47"' in view and 'CS_COD1_OBJECTIVES' in view
+effects=dict(loader=pin(loader),ordered=pf_steps,vehicle_catalog=vehicle_prefix,ordinals=len(ordinals),late_owners_line=pos,
+             owners_dynamic_links_traces_blocked_tick=list(map(int,late.groups())),
+             loader_star_size=sizes[0],placed_return=returned,field_preparation=prepared,loader_first=start_of_loader+1,loader_last=starLast,level_script=map_effect,client_observer=digest(draw),
+             pixels_read_back=False,complete_pathfinder=False,comparison_with_retail=False)
+check,cover=one(r'^\[E0631 COVER\] t=(\d+) records=(\d+) matched=(\d+) sealed=(\d+) pending=(\d+) failed=(\d+) record=(\d+)$')
+assert list(map(int,cover.groups()))==[0,4479,182,1,0,0,4479]
+assert pf_steps[1]<check<pf_steps[3]
+assert len(matches(r"^trigger_friendlychain doesn't have a spawn function"))==4
+assert len(matches(r"^script_vehicle_collmap doesn't have a spawn function"))==2
+effects['map_coverage']=dict(line=check,records=4479,matched=182,sealed=True,friendly_not_spawned=4,collmap_not_spawned=2)
+assert list(map(int,late.groups()))==before['pathfinder']['owners_dynamic_links_traces_blocked_tick']
+assert not matches(r'start failed: placed currentstate')
+fx=matches(r'^CoD1 SCRIPT_FX_R115: definition refused ')
+save=matches(r'^CoD1 save refused: GSC VM/Session state is not serialized')
+ambient=matches(r'^CoD1 ambience: sound engine refused opening track')
+events=[(i,int(m[1]),int(m[2]),int(m[3])) for i,m in matches(r'^\[GSC R86\] entity event entity=(\d+) generation=(\d+) name=trigger awakened=(\d+)$')]
+assert not matches('entity target/targetname metadata is read-only|frame failed: line 2519:|weapon classname refused:|spawn native dispatch: R84')
+assert b'ai playloopsound ("Pissing_Guy");' in mission[1567]
+assert b'waittill ("stop trigger")' in mission[1572]
+assert previous(602,'ENTRY.json')['failed']['script_line']==1568
+assert mission[1551].find(b'gun_leave_behind')!=-1
+assert lf(source/'timeline.py').rstrip()==lf(w/'timeline.py').rstrip()
+probe=runpy.run_path(str(w/'timeline.py'),run_name='verify')
+assert probe['r']==rdir
+watch=[json.loads(line) for line in (w/'startup.jsonl').read_text('ascii').splitlines()]
+assert watch[0]==dict(pid=r['owner']['pid'],creation=r['owner']['creation_filetime'],trial=trial)
+raw=console.read_bytes()
+timeline={}
+ticks=[]
+for rec in watch[1:-1]:
+    event=rec['event']
+    assert event in probe['markers'] and event not in timeline
+    offset=rec['offset']
+    assert offset==raw.index(probe['markers'][event])
+    stop=rec['length']
+    assert offset<stop<=len(raw)
+    assert rec['sha256']==pin(raw[:stop])['sha256']
+    assert rec['lower_ns'] is None or rec['lower_ns']<rec['upper_ns']
+    ticks.append(rec['upper_ns'])
+    rel=rec['when_utc_ns']//10**6-(r['owner']['creation_filetime']//10000-11644473600000)
+    assert -1000<=rel<=r['process']['wall_seconds']*1000+1000
+    timeline[event]=dict(line=raw.count(b'\n',0,offset)+1,observed_ms=rel)
+assert ticks==sorted(ticks)
+assert sorted(set(probe['markers'])-set(timeline))==watch[-1]['pending']
+def estimate(a,b):
+    first,second=[next(row for row in watch[1:-1]if row['event']==k)for k in (a,b)]
+    assert first['upper_ns']<=second['upper_ns']
+    if first['lower_ns'] is None or second['lower_ns'] is None:return None
+    return dict(minimum=max(0,(second['lower_ns']-first['upper_ns'])//10**6),maximum=(second['upper_ns']-first['lower_ns']+999999)//10**6)
+retained['startup.jsonl']=digest(w/'startup.jsonl')
+result['observations']=dict(first_visible=timeline,
+    graph_interval_ms=estimate('fields','late'),game_cpu=False,
+    scope='First sightings in the flushed local log at half-second intervals, including scheduling and output latency.')
+assert timeline['fields']['line']==prepared and timeline['late']['line']==pos
+assert timeline['coverage']['line']==check
+assert not (w/'run.err').read_bytes() and r['process']['exit_code']==1
+def all_event(label):
+    output=[]
+    for i,m in matches(r'^\[E0631 '+label+r'\] (.*)'):
+        values={}
+        for word in m[1].split(' '):
+            k,sep,v=word.partition('=')
+            if not sep or not k or k in values:continue
+            values[k]=int(v,16) if k=='mask' else int(v) if re.fullmatch(r'-?\d+',v) else v
+        output.append(dict(line=i,**values))
+    return output
+wakes=all_event('WAKE')
+applications=all_event('APPLY')
+method_calls=all_event('METHOD')
+visions=all_event('VISION')
+targets=all_event('TARGET')
+touches=all_event('TOUCH')
+clocks=all_event('CLOCK')
+controllers=all_event('CONTROL')
+notes=all_event('EVENT')
+rejected=all_event('FAIL')
+failures=[(i,m.group())for i,m in matches(r'^\[GSC R77\] (?:frame|start) failed:.*|^ERROR: .*')]
+shutdown=[i for i,m in matches('^----- Server Shutdown -----')]
+for tag,seq in [('touch',touches),('target',targets),('wake',wakes),('apply',applications),('method',method_calls),('clock',clocks),('control',controllers),('note',notes),('vision',visions),('reject',rejected)]:
+    if seq:assert timeline[tag]['line']==seq[0]['line']
+    else:assert tag not in timeline
+assert all(x['t']>=starts[0][1] for x in clocks+controllers+notes+rejected+visions+wakes+applications+method_calls+targets+touches)
+effects.update(phase6_observations=wakes,model_applications=applications,model_calls=method_calls,clock_samples=clocks,controller_samples=controllers,events=notes,refusals=rejected,sight_checks=visions,enemy_checks=targets,contact_checks=touches)
+assert b'anim_loop ( guy, "idle", undefined, "player approaches", node)' in mission[1477]
+def archive_data(pak,key):
+    with zipfile.ZipFile(assets/pak) as z:
+        names=[k for k in z.namelist() if k.lower().replace('\\','/')==key]
+        assert len(names)==1
+        return z.read(names[0])
+plan=archive_data('pak4.pk3','maps/pathfinder_anim.gsc')
+anim=archive_data('pak4.pk3','maps/_anim.gsc')
+assert pin(plan)['sha256']=='758311517645a5d7906b5299d10a84525d9119a067e7aa46b3a8bc516c9c6fd1'
+assert pin(anim)['sha256']=='47ff164b8e5e3f65100129fd904058434bca13ec10eabc2f0216f5de07e879b7'
+assert b'anim_weight (guy, anime)' in anim.splitlines()[99] and b'randomint (total_anims)' in anim.splitlines()[598]
+assert b'idleweight' not in plan.lower()
+import struct
+clips=[]
+for n,person,which,row in ((928,'sit',0,54),(919,'stand',0,32),(927,'sit',1,55),(918,'stand',1,33)):
+    spelling='chess_'+person+'guy_think'+('twitch'if which else 'idle')
+    line=plan.splitlines()[row-1]
+    assert ('["%s"]["idle"][%d]'%(person,which)).encode()in line and ('%'+spelling).encode()in line
+    entry=archive_data('pak0.pk3','xanim/'+spelling)
+    version,frames,bones,flags,fps=struct.unpack_from('<HHHBH',entry,0)
+    assert (version,frames,bones,flags,fps)==(14,76 if which else 25,54,2 if which else 3,30)
+    key='anim_gunhand = "'+('none' if person=='sit' else 'left')+'"'
+    count=int(n!=927)
+    if count:assert entry.endswith(b'\x01'+key.encode()+b'\0\x01\0')
+    else:assert entry.endswith(b'\0')
+    index,m=one(r'^\[377 locomotion resource\] ordinal='+str(n)+' name='+spelling+r' frames=(\d+) intervals=(\d+) fps=(\d+) notes=(\d+)$')
+    assert index<pos and list(map(int,m.groups()))==[frames,frames-which,30,count]
+    clips.append(dict(ordinal=n,actor=person,slot=which,resource=pin(entry),model_tracks=bones,
+       frames=frames,intervals=frames-which,fps=30,loop=bool(flags&1),note_frame=count or None))
+effects.update(idle_inputs=clips,script_choices=[pin(plan),pin(anim)])
+prior_observation=previous(615,'ENTRY.json')
+assert prior_observation['failed']['tick']==1200 and prior_observation['pathfinder']['controller']['clip']==927
+assert prior_observation['original_roots']==result['original_roots']
+def checked_source(unit):
+    key='src/game/gsc_host/g_cod1_actor_'+unit+'.inc'
+    f=w/'candidate-src'/key
+    assert digest(f)==read(w/'game-inputs.json')[key]
+    return f.read_text('utf-8-sig')
+step=checked_source('map_step')
+controller=checked_source('controller_animation')
+methods=checked_source('model_methods')
+model=checked_source('model_apply')
+assert 'E631Gate(41,3,!!(memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))))' in step
+assert 'if(ran!=1||!ActorControllerAnimationCurrent(o))goto done;' in controller
+assert controller.index('E631Mark(46,')<controller.index('ran=ActorMapMethodRun(o);')<controller.index('E631Mark(55,')
+method=checked_source('map_attachment')
+assert method.index('E631Command(0,')<method.index('E631Mark(81,1);')<method.index('E631Command(1,')<method.index('if(ok)ActorMapMethodCapture(w,a);')
+assert method.index('ran=o->api.run_current(o->api.context);',method.index('o->map.wake=&w'))<method.index('E631Mark(82,ran);')<method.index('else o->dobj=w.dobj;')
+assert methods.count('E631Mark(67,method)')==methods.count('E631Mark(72,')==methods.count('ActorApplyModel(')==2
+assert methods.index('ActorMethodRemove(&composition,&attachments,found);')<methods.index('E631Mark(67,method)')<methods.index('if(!ActorApplyModel(&base,&composition,&attachments,0,&assigned,error,size,1))')<methods.index('E631Mark(72,')
+assert methods.rindex('E631Mark(67,method)')<methods.index('if(!ActorApplyModel(&base,&composition,&attachments,relink')<methods.rindex('E631Mark(72,')
+assert model.index('a->dobj.summary=result.topology;')<model.index('E631Mark(75,')<model.index('*out=assigned;accepted=1;')
+assert methods.count('ActorApplyModel(')==2
+assert 'result.disposition=COD1_ACTOR_METHOD_SCRIPT_ERROR;result.errorKind=COD1_ACTOR_METHOD_ERROR_DUPLICATE;' in methods
+dispatch=checked_source('script_fields')
+assert 'if(disposition==COD1_ACTOR_METHOD_VOID)return 1;' in dispatch
+assert 'if(disposition==COD1_ACTOR_METHOD_SCRIPT_ERROR||disposition==COD1_ACTOR_METHOD_PARAMETER_ERROR)' in dispatch
+shared=archive_data('pak5.pk3','animscripts/shared.gsc')
+assert pin(shared)['sha256']=='f44705b1df96f7697cf589bcd2b766819d694fe733453cde8fb95784115ac1ef'
+assert b'animscriptDoNoteTracksThread("looping anim")'in anim.splitlines()[145]
+assert b'animscripts\\shared::DoNoteTracks(animstring)' in anim.splitlines()[308]
+assert b'[[anim.PutGunInHand]]("none")'in shared.splitlines()[277]
+for i in (42,46):assert b'self detach(self.anim_gunInHand,'in shared.splitlines()[i]
+assert b'self.anim_gunHand = "none";' in shared.splitlines()[64]
+assert previous(617,'ENTRY.json')['pathfinder']['controller']['clip']==928
+assert previous(617,'ENTRY.json')['pathfinder']['controller']['compound_guard']==17
+assert previous(620,'BUILD_INPUTS.json')['observed']['wake']['late_after']==0
+assert previous(620,'BUILD_INPUTS.json')['observed']['attachments']['completed']==28
+assert previous(619,'ENTRY.json')['pathfinder']['controller']['phase6_predicate']==3
+effects.update(shared_script=pin(shared),method_id_directly_observed=bool(method_calls),task_named_by_observer=False)
+
+assert maps==['pathfinder'] and starts==[(timeline['main']['line'],1150)]
+assert map_effect<starts[0][0] and starts[0][1]==int(late.groups()[-1])
+init=[(i,*map(int,m.groups()))for i,m in matches(r'^\[Foley private\] original scripted init returned slot=(\d+) gen=(\d+) ordinal=(\d+) admitted=1 argc=4$')]
+assert [z[1:3]for z in init[:2]]==[(536,50),(537,1)]
+assert init[0][3] in (927,928) and init[1][3] in (918,919)
+assert map_effect<init[0][0]<init[1][0]<starts[0][0]
+assert [tuple(a[k]for k in ('t','frame','slot','serial')) for a in clocks[:3]]==[(1200,1,178,1),(1200,1,536,3),(1200,1,537,4)]
+assert not matches(r'^\[Foley private\] init rejected ActorControllerMapCapture\(o\)')
+def select_at(items,subject):
+    return [x for x in items if x['slot']==subject and x['t']==1200]
+audio=one(r'^\[E0331 PCM\] software output active rate=22050 channels=2 bits=16 frames=16384$')[0]
+
+for subject,clip in [(x[1],x[3])for x in init[:2]]:
+    hit=select_at(method_calls,subject)
+    if not hit:continue
+    marks=select_at(wakes,subject)
+    apps=select_at(applications,subject)
+    assert len(marks)==len(apps)==1
+    wake=marks[0];applied=apps[0]
+    assert wake['line']<applied['line'] and hit[-1]['line']<wake['line']
+    assert [wake[k] for k in ('check','closed','note','accepted','round','ran','owner','cancelled','changed','result','steps')]==[0,0,subject,1,1,1,1,0,0,1,2]
+    old_parts=list(map(int,wake['from'].split(',')))
+    new_parts=list(map(int,wake['to'].split(',')))
+    assert old_parts[0]<new_parts[0] and old_parts[4:]==new_parts[4:]
+    assert old_parts[5:]==[1,0]
+    for j,item in enumerate(hit):
+        assert [item[k]for k in ('i','count','target','argc','returned','valid','started','vm','fail')]==[1+j,len(hit),subject,2,1,1,1,1,0]
+        assert item['serial']>(old_parts[0]if not j else hit[j-1]['serial'])
+    assert [applied[k]for k in ('methodOwner','argc','relink','change','applyOwner','new','owned','models','attachments')]==[subject,2,0,1,subject,new_parts[0],1,new_parts[1],new_parts[2]]
+    assert hit[-1]['serial']==applied['serial']==new_parts[0]
+    assert applied['old']==(old_parts[0]if len(hit)==1 else hit[-2]['serial'])
+sight=checked_source('spawn_sight')
+query=checked_source('point_sight')
+rank=checked_source('threat_update')
+watcher=checked_source('map_perception')
+assert sight.index('enemy=ActorSightOwner(&o->from.enemy,t);')<sight.index('required=ActorSightRequired(')<sight.index('E631Mark(22,required+1);')
+assert sight.index('if(!ActorSightQuery(o,&eye,end,&hit))goto done;')<sight.index('ActorSightStore(a->observations.row+j')<sight.index('E631Mark(30,')
+assert 'E631Mark(23,enemy+1);' in sight and 'E631Mark(28,o->actor.observations.row[j].word[2]);' in sight
+assert query.index('++a->nativeVisibilityQueriesF0;')<query.index('E631Mark(120,1);')<query.index('status=trap_Cod1SpatialPointSight(&sent,previous,&result);')<query.index('E631Mark(123,1);')
+assert query.index('if(status!=COD1_SPATIAL_OK')<query.index('E631Mark(126,1);')<query.index('memcpy(hit,&result,sizeof(*hit));')
+assert rank.index('E631Mark(128,')<rank.index('!ActorThreatScan(')<rank.index('E631Mark(129,1);')<rank.index('E631Mark(134,1);')<rank.index('ActorThreatRelay(l,&prior,&relay);')
+assert watcher.index('E631Mark(35,')<watcher.index('if(!ActorThreatUpdate(')<watcher.index('E631Mark(139,')
+assert 'if(method==GSC_ENTITY_METHOD_ATTACH)nativeMethod=COD1_ACTOR_METHOD_ATTACH;' in dispatch
+assert 'if(method==GSC_ENTITY_METHOD_DETACH)nativeMethod=COD1_ACTOR_METHOD_DETACH;' in dispatch
+assert 'tag_weapon_right' in method and 'tag_weapon_left' in method
+def owner_source(key):
+    path='src/game/'+key+'.inc'
+    f=w/'candidate-src'/path
+    assert digest(f)==read(w/'game-inputs.json')[path]
+    return f.read_text('utf-8-sig')
+shape=owner_source('g_cod1_contact_damage')
+limits=owner_source('g_cod1_contact_world')
+vm=owner_source('cod1_gsc/gsc_vm_map_touch')
+game=owner_source('gsc_host/g_cod1_actor_map_touch')
+assert limits.index('E631Mark(140,')<limits.index('narrow=Cod1ContactCapsule(')<limits.index('E631Mark(146,narrow)')
+assert shape.index('E631Mark(148,1)')<shape.index('solid=trap_EntityContactCapsule(')<shape.index('E631Mark(149,solid+1)')
+assert shape.index('E631Mark(150,1)')<shape.index('ok=notify(ctx,')<shape.index('E631Mark(151,ok+1)')
+assert game.index('E631Mark(153,1)')<game.index('return MapSessionControllerTouch(')
+assert vm.index('E631Mark(155,1)')<vm.index('for(side=0;side<2;side++)')<vm.index('E631Mark(156+side')<vm.index('matched=payload_deliver_guarded(')<vm.index('E631Mark(160+side')<vm.index('E631Mark(162,1)')
+assert 'const GscEntityRef*owner=side?&p.actor:&p.brush;' in vm
+assert 'value.entity=side?p.brush:p.actor;' in vm
+reference=previous(626,'ENTRY.json')
+assert reference['failed']['tick']==1200 and reference['failed']['slot']==536
+assert not matches('ENGINE point sight raw result required')
+assert base['observed']['contacts']['pairs']==240 and base['observed']['contacts']['replacements']==6
+assert not ambient
+effects.update(original_controller_inits=init,triggers=events,fx_refusals=len(fx),save_refusals=len(save),
+    ambience_refused=[a for a,_ in ambient],old_failure_reached=False,exact_assignment_traced_in_live_run=False,input_tested=False)
+
+assert b'array_thread (stop_triggers, ::trigger_stop, start_trigger);' in mission[1409]
+assert b'self enableGrenadeTouchDamage();' in mission[1640]
+assert b'self waittill ("trigger");' in mission[1641] and b'trigger notify ("stop trigger");' in mission[1642]
+from collections import Counter
+def contactBsp():
+    with zipfile.ZipFile(Path(sys.argv[1])/'pak4.pk3') as z:
+        path,=[k for k in z.namelist()if k.replace('\\','/').lower()=='maps/pathfinder.bsp']
+        data=z.read(path)
+    digest=pin(data)
+    assert digest==dict(bytes=12537132,sha256='64afbf1369e174745630af4688548558838302af2c68151b6bedebade6e125c0')
+    assert data[:8]==b'IBSP'+struct.pack('<I',59)
+    n,start=struct.unpack_from('<ii',data,8+29*8)
+    blocks=re.findall(r'\{([^}]*)\}',data[start:start+n].decode('cp1252'))
+    rows=[dict(re.findall(r'"([^"]*)"\s*"([^"]*)"',x))for x in blocks]
+    assert len(rows)==4480 and rows[0]['classname']=='worldspawn'
+    assert all(r.get('classname') and 'notsingle' not in r and 'notfree' not in r for r in rows)
+    inline=[r for r in rows if r.get('model','').startswith('*')]
+    assert all(r in inline for r in rows if r['classname'].startswith('trigger_'))
+    assert Counter(r['classname']for r in inline)=={'script_brushmodel':74,'trigger_damage':51,'trigger_multiple':41,
+      'trigger_use':8,'trigger_friendlychain':4,'func_door_rotating':2,'script_vehicle_collmap':2}
+    for r in inline:
+        if r['classname']=='trigger_friendlychain':
+            assert not 'spawnflags'in r and r['target'] and len([t for t in rows if t.get('targetname')==r['target']])==1
+    assert Counter(int(r.get('spawnflags','0'))for r in inline if r['classname']=='trigger_multiple')=={0:31,2:5,10:3,24:1,3:1}
+    return data,rows,inline,digest
+scene,entities,models,map_pin=contactBsp()
+assert map_pin==previous(627,'CONTACT.json')['map']
+sv=w/'candidate-src/src/server/sv_game.c'
+assert digest(sv)==read(w/'wolf-inputs.json')['src/server/sv_game.c']
+assert 'ent->s.modelindex = atoi( name + 1 );' in sv.read_text('utf-8-sig')
+node,=[r for r in entities if r.get('targetname')=='chess']
+chess_targets=[r for r in entities if r.get('targetname')==node['target']]
+starter,=[r for r in chess_targets if r['classname']=='trigger_multiple']
+damage_row,=[r for r in models if r['classname']=='trigger_damage' and r.get('targetname')==starter['target']]
+assert node['classname']=='node_scripted' and entities.index(node)==90 and starter['model']=='*23'
+assert damage_row['model']=='*33' and entities.index(damage_row)==1261 and int(damage_row.get('spawnflags',0))==0
+assert starter['target']=='auto1251'
+assert sum(m['model']==damage_row['model']for m in models)==1
+ss=scenes(buttons[0] if buttons else 0)
+after_ground=[z for z in ss if z['ground']==1022]
+assert all(len(row['player'])==3 for row in ss)
+assert all(row['ui']==0 and row['fog']==1 and row['state']==4 and row['org']==row['key']==1 for row in ss)
+player=[dict(line=z['line'],snapshot=z['snap'],link=z['link'],ground=z['ground'],blocked=z['ignore'],mode=z['pm']) for n,z in enumerate(ss)
+    if n==0 or any(z[k]!=ss[n-1][k]for k in ('ground','ignore','pm','link'))]
+effects.update(first_client_delay=ss[0]['snap']-1150 if ss else None,last_client_delay=ss[-1]['snap']-1150 if ss else None,
+    post_draw=ss,objective='PATHFINDER_OBJ0' if ss else None,snapshots=len(ss),player_transitions=player,
+    first_ground=after_ground[0]['snap'] if after_ground else None,last_ground=after_ground[-1]['snap']if after_ground else None,ground_samples=len(after_ground),
+    stop_observed=bool(matches(r'^\[E0607 STOP\]')),opening_ambient=None)
+assert seen==[['cgamex86.dll','qagamex86.dll','uix86.dll']]*4+[['uix86.dll']]
+assert not (events or fx or save or buttons or ss or rejected or ambient)
+assert not matches(r'^\[E0606 SAMPLE\]|^\[E0607 (STOP|AMBIENT|RETIRE)\]') and 'button' not in timeline
+assert [z[1:]for z in init]==[(536,50,928),(537,1,919)]
+assert len(clocks)==6 and len(targets)==len(visions)==len(touches)==4 and len(wakes)==len(applications)==len(controllers)==2
+assert [(m['target'],m['command'],m['tag'])for m in method_calls]==[(536,2,1),(537,2,1),(537,1,2)]
+assert [(m['slot'],m['frame'],m['t'],m['serial']) for m in clocks]==[
+    (slot,n,1150+50*n,serial) for n in (1,2) for slot,serial in ((178,1),(536,3),(537,4))]
+for j,(contact,target,view) in enumerate(zip(touches,targets,visions)):
+    actor=536+j%2
+    tick=1200+50*(j//2)
+    assert contact['line']<target['line']<view['line']
+    assert [contact[k]for k in ('t','slot','brush','model','generation','kind','mask','extra')]==[tick,actor,214,33,1,25,0x40000,0]
+    assert [contact[k] for k in ('capsule','solid','sending','actor','vm','target1','arg1','matched1','target2','arg2','matched2')]==[1,1,1,1,1,214,actor,0,actor,214,0]
+    assert [contact[k]for k in ('done','returned','areas','count','narrow','fail')]==[1,1,2,0,2,'0,0,0,0']
+    assert [target[k]for k in ('t','slot','query','cache','attempts','back','status','raw','accepted','stored')]==[tick,actor,1,3845 if j>=2 else 0,1+j//2,1,1,3845,1,3845]
+    assert [target[k]for k in ('stage','previous','scored','next','change','event','attackers','commit','peers','graph','after','due')]==[0,0,1,0,0,0,2,1,0,0,0,2150]
+    assert [view[k]for k in ('t','slot','target','required','enemy','team','stamp','last','source')]==[tick,actor,0,1,1,1,tick,1150,928 if actor==536 else 919]
+    if j<2:
+        ctl=controllers[j]
+        assert view['line']<ctl['line'] and ctl['task']>0 and ctl['receipt']>0
+        assert [ctl[k]for k in ('t','frame','slot','serial','call','change','selection','frontier','present','leaf')]==[1200,1,actor,3+j,1,1,1,5,1,view['source']]
+assert controllers[0]['task']!=controllers[1]['task'] and controllers[0]['receipt']!=controllers[1]['receipt']
+assert [(e['t'],e['slot'],e['payload'],e['status'],e['wakes'])for e in notes]==[(2000,536,'end',1,1),(2000,537,'end',1,2)]
+assert len(failures)==2 and len(shutdown)==1
+assert notes[0]['line']<notes[1]['line']<failures[0][0]<failures[1][0]<shutdown[0]
+assert failures[0][1].strip()=='[GSC R77] frame failed: map actor clock refused'
+assert failures[1][1].strip()=='ERROR: CoD script record lost its current owner'
+assert timeline['failure']['line']==failures[0][0] and timeline['shutdown']['line']==shutdown[0]
+driver=owner_source('gsc_host/g_cod1_map_clock_driver')
+outer=owner_source('gsc_host/g_cod1_native_thread_frame')
+assert driver.index('ok=gsc_session_notify_entity_with_payload(')<driver.index('[E0631 EVENT]')<driver.index('return ok==1&&awakened>=0')
+assert 'if(!result)return GscTestNativeFrameError(error,cap,"map actor clock refused");' in outer
+assert 'GscProfilePhase53(c->session,c->id,c->generation,0,NULL,error,cap,GSC53_CURRENT)!=1' in driver
+effects.update(controller=dict(slots=[536,537],clips=[928,919],serials=[3,4],tick=1200,
+    frontier='First observed loop end with a map clock refusal after two successful payload calls',
+    point_query_returned=True,enemy_is_player=True,retained=True,attempts=[1,2],raw=3845,
+    contact_slot=214,contact_generation=1,inline=33,map_record=entities.index(damage_row),damage_type=damage_row['classname'],
+    team_mask=0x40000,sampled_pairs=4,matched=[0,0],masks_completed=True,first_frontier=5,
+    wake_tick=2000,wake_counts=[1,2],specific_failed_actor_known=False,inner_reason_known=False,
+    script_listener='trigger',actor_event='touch',scope_proven_by_message=False))
+result.update(status='PATHFINDER_DAMAGE_TOUCH_THEN_CLOCK_AFTER_END',pathfinder=effects,first_failure_changed=True,diagnostic_output=audio,
+    complete_mission=False,observed_source=pair['observed_source']['after'],observer_cgame_module_observed=True,
+    failed=dict(line=failures[0][0],text=failures[0][1].strip(),terminal=failures[1][0],shutdown=shutdown[0],slot=None,
+        last_event_slot=notes[-1]['slot'],last_event_tick=notes[-1]['t'],tick=None),
+    stop='controlled shutdown after two end payloads and an undifferentiated clock failure')
+if source.resolve()==w and not (w/'ENTRY.json').exists():put(w/'ENTRY.json',result)
+assert read(w/'ENTRY.json')==json.loads(json.dumps(result))
+assert read(source/'ENTRY.json')==read(w/'ENTRY.json')
+print(result['status'],seen,effects['map_coverage'],estimate('fields','late'),estimate('map','main'))

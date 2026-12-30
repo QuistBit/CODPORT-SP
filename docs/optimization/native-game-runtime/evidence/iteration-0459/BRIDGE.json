@@ -1,0 +1,133 @@
+{
+  "game": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "cgame": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+  "cases": [
+    {
+      "case": "trigger_zero",
+      "owner": "trigger",
+      "selector": 7,
+      "hint": 7,
+      "target": 155,
+      "index": 0,
+      "dispatch": [
+        [
+          81,
+          0
+        ],
+        [
+          58,
+          8
+        ]
+      ]
+    },
+    {
+      "case": "trigger_no_hint",
+      "owner": "trigger",
+      "selector": 0,
+      "hint": 0,
+      "target": 2047,
+      "index": -1,
+      "dispatch": []
+    },
+    {
+      "case": "actor_1",
+      "owner": "actor",
+      "selector": 1,
+      "hint": 0,
+      "target": 2047,
+      "index": 0,
+      "dispatch": []
+    },
+    {
+      "case": "actor_2",
+      "owner": "actor",
+      "selector": 2,
+      "hint": 10,
+      "target": 156,
+      "index": 0,
+      "dispatch": [
+        [
+          81,
+          0
+        ],
+        [
+          58,
+          8
+        ]
+      ]
+    },
+    {
+      "case": "actor_3",
+      "owner": "actor",
+      "selector": 3,
+      "hint": 10,
+      "target": 156,
+      "index": 0,
+      "dispatch": [
+        [
+          81,
+          0
+        ],
+        [
+          58,
+          8
+        ]
+      ]
+    },
+    {
+      "case": "cleared_actor",
+      "owner": "actor",
+      "selector": 2,
+      "hint": 10,
+      "target": 156,
+      "index": -1,
+      "dispatch": [
+        "0x3001d8a2"
+      ]
+    },
+    {
+      "case": "cleared_trigger",
+      "owner": "trigger",
+      "selector": 7,
+      "hint": 7,
+      "target": 155,
+      "index": -1,
+      "dispatch": [
+        "0x3001d8a2"
+      ]
+    },
+    {
+      "case": "last",
+      "owner": "trigger",
+      "selector": 7,
+      "hint": 7,
+      "target": 155,
+      "index": 31,
+      "dispatch": [
+        [
+          81,
+          31
+        ],
+        [
+          58,
+          9
+        ]
+      ]
+    },
+    {
+      "case": "missing_text",
+      "owner": "trigger",
+      "selector": 7,
+      "hint": 7,
+      "target": 155,
+      "index": 31,
+      "dispatch": [
+        [
+          81,
+          31
+        ],
+        "0x3001d942"
+      ]
+    }
+  ]
+}

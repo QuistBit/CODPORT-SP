@@ -1,0 +1,38 @@
+# E0227 / iteration0225 — language selection and translation gate
+
+Parent `d7186ed13b979bdb8844f5287b40f14fbcabfea9`. Active src `79991b77caad96c7e8fee48d73e122eca62f3bef` / tools `1c3ae2d052ae519de08b765f8184485b6f5f9d46` unchanged. New configuration review full `8458e6995857a09473ad8ecd1bdb2cbaaeaad475` / src `a26254292a4d92e6d8bac6a0a3a43bb85e429262`,14files, unactivated. Four-path increment and [complete review patches](proposal-inputs.json) replay exactly. No common/Cvar/Windows/GAME/UI/CG/renderer source or public DLL/syscall ABI increment.
+
+Implemented native selected-first language admission, ordered retries and final force-zero around the real StringEd catalog. Registered cl_languagetranslate with its actual bare-key ENGINE gate. Default warning-policy behavior is component-qualified; native error7/UI delivery and Asian text/glyph consumers are explicit client integration dependencies.
+
+## Production behavior
+
+The availability producer still counts unique localized metadata IDs0..13 independently of pack/directory/ignore eligibility. It now tries the current selection even when its metadata bit is absent. On failure it force-sets/Get-refreshes each available language in ascending order, potentially retrying the original selection, and returns on success. Exhaustion force-sets language0 without another load or invented catalog cleanup. Existing init/restart/post-config consumers and the original ARCHIVE-clear boundary remain unchanged.
+
+The real attempt performs entry/cache reset and catalog-folder admission, releases that discovery list, then performs a fresh selected-language reset/discovery/load. It preserves the original two-pass provider sequence. Missing folders or parse failure return failure; a folder inventory with zero selected matches can succeed, matching the original loader. It does not force English merely because metadata availability is missing. Developer diagnostics remain; original warning/error7 delivery is outside this accepted default-warnings0 scope.
+
+cl_languagetranslate is registered with default1/flags32 LATCH before mounts. FS_StringEdTranslate is its actual49f050 consumer: absent owner, zero current integer or fewer than2bytes returns the input pointer unchanged. Other valid input performs the raw-key effective getter, includingNULL for a missing key. Negative current integers are enabled too. Pending latched text does not replace the current integer; the gate follows current committed state. A null-input guard is explicit; retail invalid-pointer behavior is not claimed. This is not the UI @marker/substitution parser, nor a cross-DLL pointer interface. Current UI/CG text transport and the106visible escape discrepancies remain pending.
+
+## Verification
+
+Two complete original functions49ed40 (371bytes) and49f050 (42bytes) execute privately.7inventory/reset groups,6attempt-order groups and17translation-gate cases compare actual changed production bodies/real Cvar owners. Selected-unavailable-first, duplicate retry, exhaustion/no-extra-attempt, enabled/disabled/short/missing/raw-marker input, pending latch and absent owner pass plain+ASan. Gate lookup binds the actual candidate getter. The selection comparison uses a recorded49ef30 catalog-attempt boundary for controlled success/failure; the real provider executes in the separate VFS component. All21conditional instructions/nonoperand bytes remain unchanged;28absolute operands/12direct-call sites are rebound. Native Asian writes remain reference evidence only, not a restored candidate consumer. [Bindings](NATIVE_BINDINGS.json), [audit](CONTROL_FLOW_AUDIT.json), [plain](policy-plain-receipt.json), [ASan](policy-asan-receipt.json).
+
+17actual production files.c/ZIP/OS/Cvar/command VFS groups pass plain+ASan, retaining original3resource reads, legacy/native-empty config authority, home/main/mod writes and localized filtering. Current Steam51effective .str files/2666entries still load; LF/optional overlay/French/shutdown checks pass. New real-provider checks prove a Polish selection with no availability bit and no selected files can stay selected when other folders exist; an inventory containing no StringEd catalogs exhausts all attempts and commits0 without a pending latch. Actual translation returns decoded text and preserves input identity when disabled. [VFS plain](vfs-plain-receipt.json), [ASan](vfs-asan-receipt.json).
+
+E0226 typed catalog/parser source is an exact unchanged prefix; the localized helper differs only in the added translation pointer/registration. Its19groups/57archived records/2667entries/RB invariants and20-function159-branch reference are reused. The effective51-file projection is distinct from that archived sequence. ENGINE rebuilt one files.c TU and linked61qualified objects;3DLLs hash-reused, no warnings. SourceDependencies confirms all changed includes. [Commands/source/object/module hashes/CPU/wall/memory and reuse proof](validation-summary.json). ASan covers the candidate policy/full FS/catalog and relevant host/Cvar/ZIP owners; original instructions and unchanged Cmd/q_shared objects are not instrumented.
+
+All final owned children bounded/reaped. No game launch, new distribution, asset modification/publication, activation or performance claim. Full Windows/menu/Training acceptance remains pending.
+
+## Explicit integration dependencies
+
+Native error7 is not equivalent to the RTCW fatal/drop path.42e660 handles codes6/7 through UI VM calls9 and7 and can return normally. The controlling Cvar owner14e440c is **cl_paused**, proven by its4300ac registration and literal55b170; nonzero cl_paused changes the code to1. The initial dedicated-mode interpretation was rejected before publication. Current UI export9 is UI_CONSOLE_COMMAND, and its equivalence to the native error-route call is unverified. No replacement Com_Error(7), forced ERR_DROP, no-op error callback or inert cl_languagewarnings/errors registration is added. Restore native error delivery/export semantics in a separate reviewed common/client patch. [Blockers and original/source provenance](INTEGRATION_BLOCKERS.json).
+
+Asian flagC950B0 feeds multi-byte decoder49f850 and font/render paths, with additional saved operand consumers. No unused replacement flag is added while those consumers remain in a separate client/renderer integration. Native8..12 classification remains fixed reference evidence. These dependencies block full E3 acceptance but do not block independent filesystem reconstruction or require user confirmation.
+
+Reproduce in configured x86 MSVC developer environment:
+
+```text
+python docs/optimization/native-game-runtime/evidence/iteration-0225/run_policy.py --root . --image <private-ENGINE-image> --build-dir <fresh-output>
+python docs/optimization/native-game-runtime/evidence/iteration-0225/run_vfs.py --root . --steam <original-install> --resources <private-E0219-inputs> --build-dir <fresh-output>
+```
+
+Add --asan. Next: P9M2A5F audit and reconstruct the independent native pack reference/export/pure/checksum consumers in exact iteration0225/proposal. Map actual consumers and original marking/query semantics for FS_ClearPakReferences, FS_ReferencedPakChecksums/Names/PureChecksums, FS_LoadedPakChecksums/Names/PureChecksums, FS_PakIsPure and FS_ComparePaks, especially localized packs. Use existing20Bsearchpath/PK3/read/list evidence; implement only a demonstrated mismatch and run changed-source/components, without repeating closed catalog/selection/parser or GUI/hardware grids. Error7 warning delivery/folder-list UI and Asian text/glyph consumers remain BLOCKED on the separate reviewed client/common/renderer integration, not on user approval or the independent filesystem task. No automatic integration or new inert settings.

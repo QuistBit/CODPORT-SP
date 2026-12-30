@@ -1,0 +1,53 @@
+{
+  "producer": "Real R232 Session selectors with original generic_human/mg42 ATRs: #using_animtree, %combat_stand/%notetracktest -> V_NAMESPACED_ANIMATION; #animtree -> V_ANIMATION_TREE",
+  "not_producer": "Isolated loaded-clip V_ANIMATION profile, mutable V_ANIM owner and native playback handles are not admitted",
+  "Runtime_owner": "animation_namespace_select_full stages complete inline catalog descriptors, declaration records and atoms, checks real certificate, publishes once before Runtime starts; no borrowed catalog access after the callback",
+  "declaration_layout": "GscAnimationCatalogEntry = ordinal,parent,flags,source_offset,name[64], no clip/resource pointers",
+  "identity": "Unique nonzero Namespace token plus exact Program/Runtime scope, nonzero object and kind-specific current entry/tree bounds; Runtime array cookie must match the namespace Runtime identity",
+  "mutability": "Selector is quiescent-only; only animation_namespace_select_full assigns the Runtime namespace. Script code cannot replace catalog records or reuse IDs.",
+  "currentness": "Copied receipt/current callback pointers must match anim_data. Archive validation calls no provider. External map currentness and callback/reentry/time-root revalidation remain in anim_data_current/Session execution.",
+  "teardown": "Runtime frees wait archives before Task/stack storage and Runtime allocation; Session destroy calls session_drop before freeing parsed catalogs",
+  "new_owner_edges": false,
+  "new_GC_edges": false,
+  "changed_lifetime": false,
+  "shared_interface_changed": false,
+  "original_scope": "Reuse E0264 literal tag11=animation, tag9 Function refusal; port namespace ordinals are declared metadata, not claimed native XAnim IDs or clip playback",
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "f8a8f294107c691af3f52ca671a9c69a5cefddb93a7b09ec13cca4fde10654c1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "sha256": "e30bc1b0ec19f97aaebcc05d994cf5cf343d648f29293226184a6efc5805bd41"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_anim_owner.inc",
+      "sha256": "0038473c5d0e7e0f9964aeeae30259898bd8b477aa206b12b25a7455f69cc505"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "sha256": "3f31d571f2316893b00e3a6a9676420c26f677c877d774b7941770f643182a2c"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_r232_turret_animations.inc",
+      "sha256": "ed19227883c548f479813c85b3fa68eed02854dbdb0ec5ea3bc65f1bf7f203a4"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_value.inc",
+      "sha256": "a52986794ff09f5140916a0ae2d430387275b7c71ee2c7308ddef8fe377edf47"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "c5cf2fe839471130bd0345194832af019016aa4f063b0bda57dea42884c01c91"
+    }
+  ]
+}

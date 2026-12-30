@@ -1,0 +1,864 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "task": "NGR-0117B4D3",
+  "status": "BOUNDED_STOCK_LOCAL_REACHING_VALUE_AND_GUARD_PROOF",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "generator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\finalize_corner_loop_e50.py",
+    "bytes": 10909,
+    "sha256": "c0fea0d30b7d6544df717fcb711023cbb0b3a48e71c764a2b716760321e890d7"
+  },
+  "prior_conditional_flow": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\corner-value-flow.json",
+    "bytes": 17294,
+    "sha256": "4eb3e5e2280870bbe8c6da5e98d5eb87931d4a3053b0e78c8fa34ee296ef2245"
+  },
+  "metadata_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner-loop-initial.json",
+      "bytes": 109020,
+      "sha256": "1531b5b2512d41ca851546c1bdbbb5878073ae68ae424f485e1c3c3d4d31048b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner-guard.json",
+      "bytes": 3628,
+      "sha256": "39f81679ae3d9c0035983202e528ec181a357d288aff8bc250226ce80decd0ea"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\corner-local-closure.json",
+      "bytes": 22956,
+      "sha256": "faff589ca5269f86a5eae8d144f6a123d1e12f60bea705f4583d9a9f433df089"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\corner-selector-trace.json",
+      "bytes": 2944,
+      "sha256": "ed7cfce9dfbfbfe5dd7c1a7752976abe0ccc9e71b8431ed5469ae1b75b86814d"
+    }
+  ],
+  "probe_sources": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner_loop_probe_e50.py",
+      "bytes": 9001,
+      "sha256": "e05a8d4f388f734c3f99f5199bfc12695e86f6d4f4e05b22e8beb7073177136a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\corner_guard_e50.py",
+      "bytes": 5078,
+      "sha256": "8c19e31885b3823ad2723309c4dadd56caba0a7ac4265e14365921bfe3e65cd4"
+    }
+  ],
+  "original_member_identities": [
+    {
+      "key": "animscripts/corner.gsc",
+      "member_sha256": "658aba916a591f7772a3da12dbc6767862a3a5c310ab76e97fd65a7af5e7e521"
+    },
+    {
+      "key": "animscripts/cover_left.gsc",
+      "member_sha256": "90df9321e1cacb84c5c2bc900ef3c40c1db9ed448dae6ecd1125f09b11ca13ef"
+    },
+    {
+      "key": "animscripts/cover_right.gsc",
+      "member_sha256": "0ce6e5f1fad6a982ac2158ed9b518b213ab19e8f22fb87c29cfb3d859e0d0270"
+    }
+  ],
+  "target": {
+    "module": "animscripts/corner.gsc",
+    "function": "CornerRambo",
+    "line": 270,
+    "argc": 3,
+    "argument0": "unchanged parameter0, supplied by CornerBehavior39 exact target slot",
+    "interval": "whole normalized clip: literal_zero to literal_one"
+  },
+  "bounded_incoming_edges": [
+    {
+      "module": "animscripts/cover_left.gsc",
+      "function": "SubState_StandingCorner",
+      "constructor_chooser_assignment_line": 195,
+      "call_line": 197,
+      "caller_root_uses": 2,
+      "other_root_aliases_stores_transfers": 0,
+      "explicit_thread_keyword_in_call_statement": false
+    },
+    {
+      "module": "animscripts/cover_left.gsc",
+      "function": "SubState_CrouchingCorner",
+      "constructor_chooser_assignment_line": 355,
+      "call_line": 357,
+      "caller_root_uses": 2,
+      "other_root_aliases_stores_transfers": 0,
+      "explicit_thread_keyword_in_call_statement": false
+    },
+    {
+      "module": "animscripts/cover_right.gsc",
+      "function": "SubState_StandingCorner",
+      "constructor_chooser_assignment_line": 203,
+      "call_line": 205,
+      "caller_root_uses": 2,
+      "other_root_aliases_stores_transfers": 0,
+      "explicit_thread_keyword_in_call_statement": false
+    },
+    {
+      "module": "animscripts/cover_right.gsc",
+      "function": "SubState_CrouchingCorner",
+      "constructor_chooser_assignment_line": 363,
+      "call_line": 365,
+      "caller_root_uses": 2,
+      "other_root_aliases_stores_transfers": 0,
+      "explicit_thread_keyword_in_call_statement": false
+    }
+  ],
+  "new_control_fact": {
+    "CornerBehavior_function_lines": [
+      4,
+      46
+    ],
+    "while17_body_lines": [
+      18,
+      29
+    ],
+    "Rambo39_inside_while17": false,
+    "Attack43_inside_while17": false,
+    "Rambo39_true_guard_body_lines": [
+      38,
+      40
+    ],
+    "Attack43_after_Rambo_guard": true,
+    "backedge_from_Attack43_to_Rambo39_in_same_function": false,
+    "previous_later_loop_hypothesis": "REJECTED by exact balanced source statement regions; while17 precedes both sites"
+  },
+  "exact_key_guard": {
+    "line": 37,
+    "top_level_operator": "&&",
+    "conjuncts": 3,
+    "positive_exact_key_predicate": {
+      "conjunct_ordinal": 1,
+      "predicate": "positive whole isDefined(table[static_key])",
+      "negated": false,
+      "root_parameter": 2,
+      "key_id": "4bcb27b56a83"
+    },
+    "true_body_lines": [
+      38,
+      40
+    ],
+    "Rambo_line": 39,
+    "guard_and_Rambo_argument_share_base_and_key": true,
+    "intervening_statements_or_calls_before_Rambo": 0,
+    "unary_not_in_exact_key_predicate": false,
+    "earlier_exclamation_token_was": "inequality != in a distinct conjunct"
+  },
+  "pre_target_table_boundary": {
+    "Behavior_root_uses": 13,
+    "static_indexed_reads": 12,
+    "whole_root_transfers_before_guard_or_Rambo": 0,
+    "root_assignments_or_index_writes": 0,
+    "other_alias_or_field_store_uses": 0,
+    "whole_table_transfer_after_target": {
+      "line": 43,
+      "callee": "CornerAttack",
+      "argument": 1
+    },
+    "reentrant_or_waiting_callees_before_target": "Receive static-indexed values or no table-derived arguments; containing root is not supplied. No claim that all callees are nonreentrant or wait-free."
+  },
+  "Attack_boundary": {
+    "function_lines": [
+      62,
+      223
+    ],
+    "static_index_reads": 17,
+    "root_or_index_writes": 0,
+    "whole_root_transfers_aliases_stores": 0,
+    "target_slot_reads": 0,
+    "source_wait_or_thread_boundaries": [
+      {
+        "line": 73,
+        "kind": "thread"
+      },
+      {
+        "line": 86,
+        "kind": "wait"
+      },
+      {
+        "line": 89,
+        "kind": "thread"
+      },
+      {
+        "line": 107,
+        "kind": "thread"
+      },
+      {
+        "line": 108,
+        "kind": "thread"
+      },
+      {
+        "line": 109,
+        "kind": "waittill"
+      },
+      {
+        "line": 114,
+        "kind": "notify"
+      },
+      {
+        "line": 129,
+        "kind": "thread"
+      },
+      {
+        "line": 130,
+        "kind": "thread"
+      },
+      {
+        "line": 131,
+        "kind": "waittill"
+      },
+      {
+        "line": 151,
+        "kind": "wait"
+      },
+      {
+        "line": 158,
+        "kind": "notify"
+      },
+      {
+        "line": 171,
+        "kind": "wait"
+      },
+      {
+        "line": 176,
+        "kind": "wait"
+      },
+      {
+        "line": 186,
+        "kind": "wait"
+      },
+      {
+        "line": 199,
+        "kind": "wait"
+      },
+      {
+        "line": 208,
+        "kind": "wait"
+      },
+      {
+        "line": 218,
+        "kind": "notify"
+      },
+      {
+        "line": 222,
+        "kind": "notify"
+      }
+    ],
+    "thread73_receives": "Two static-indexed values; containing table is not supplied.",
+    "post_target_effect": "No source backedge to prior target in the same Behavior invocation; no backward mutation hypothesis needed."
+  },
+  "static_indexed_value_call_edges": [
+    {
+      "owner": "CornerBehavior",
+      "line": 9,
+      "callee": "CornerAlertIdle",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerBehavior",
+      "line": 12,
+      "callee": "TryGrenade",
+      "arguments_with_static_indexed_values": [
+        0,
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerBehavior",
+      "line": 13,
+      "callee": "Reload",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerBehavior",
+      "line": 25,
+      "callee": "CornerAlertIdle",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerBehavior",
+      "line": 28,
+      "callee": "TryGrenade",
+      "arguments_with_static_indexed_values": [
+        0,
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerBehavior",
+      "line": 32,
+      "callee": "isDefined",
+      "arguments_with_static_indexed_values": [
+        0
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerBehavior",
+      "line": 34,
+      "callee": "setflaggedanimknobAll",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerBehavior",
+      "line": 37,
+      "callee": "isDefined",
+      "arguments_with_static_indexed_values": [
+        0
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerBehavior",
+      "line": 39,
+      "callee": "CornerRambo",
+      "arguments_with_static_indexed_values": [
+        0,
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 73,
+      "callee": "UpdateCornerAimThread",
+      "arguments_with_static_indexed_values": [
+        1,
+        2
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 75,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 83,
+      "callee": "SetAnimKnobRestart",
+      "arguments_with_static_indexed_values": [
+        0
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 84,
+      "callee": "SetAnimKnobRestart",
+      "arguments_with_static_indexed_values": [
+        0
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 85,
+      "callee": "SetAnimKnobRestart",
+      "arguments_with_static_indexed_values": [
+        0
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 101,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 118,
+      "callee": "WaitForAmbush",
+      "arguments_with_static_indexed_values": [
+        0
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 123,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 147,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 162,
+      "callee": "WaitForAmbush",
+      "arguments_with_static_indexed_values": [
+        0
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 168,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 174,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 189,
+      "callee": "WaitForAmbush",
+      "arguments_with_static_indexed_values": [
+        0
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 195,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 207,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    },
+    {
+      "owner": "CornerAttack",
+      "line": 215,
+      "callee": "Set3FlaggedAnimKnobs",
+      "arguments_with_static_indexed_values": [
+        1
+      ],
+      "whole_container_arguments": 0
+    }
+  ],
+  "constructor_boundary": {
+    "constructors": [
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_CrouchingPanzerfaust",
+        "line": 203,
+        "return_line": 229,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_CrouchingPistol",
+        "line": 231,
+        "return_line": 257,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_CrouchingRifleA",
+        "line": 259,
+        "return_line": 292,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_CrouchingRifleB",
+        "line": 294,
+        "return_line": 327,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_StandingPistol",
+        "line": 69,
+        "return_line": 95,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_StandingRifleA",
+        "line": 97,
+        "return_line": 132,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_StandingRifleB",
+        "line": 134,
+        "return_line": 169,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_CrouchingPanzerfaust",
+        "line": 211,
+        "return_line": 237,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_CrouchingPistol",
+        "line": 239,
+        "return_line": 265,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_CrouchingRifleA",
+        "line": 267,
+        "return_line": 300,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_CrouchingRifleB",
+        "line": 302,
+        "return_line": 335,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_StandingPistol",
+        "line": 75,
+        "return_line": 101,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_StandingRifleA",
+        "line": 103,
+        "return_line": 139,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_StandingRifleB",
+        "line": 141,
+        "return_line": 176,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      }
+    ],
+    "exact_target_slot_writes": [
+      {
+        "module": "animscripts/cover_left.gsc",
+        "line": 126,
+        "owner": "Anims_StandingRifleA",
+        "target": {
+          "kind": "value_expression",
+          "identifier_ids": [
+            "cd222340189d"
+          ],
+          "static_key_ids": [],
+          "animation_references": [],
+          "callees": [],
+          "has_field": false,
+          "has_index": false,
+          "tokens": 1
+        },
+        "key_id": "4bcb27b56a83",
+        "value": {
+          "kind": "animation_reference",
+          "leaf": "corner2rambo_right"
+        }
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "line": 132,
+        "owner": "Anims_StandingRifleA",
+        "target": {
+          "kind": "value_expression",
+          "identifier_ids": [
+            "cd222340189d"
+          ],
+          "static_key_ids": [],
+          "animation_references": [],
+          "callees": [],
+          "has_field": false,
+          "has_index": false,
+          "tokens": 1
+        },
+        "key_id": "4bcb27b56a83",
+        "value": {
+          "kind": "animation_reference",
+          "leaf": "corner2rambo_left"
+        }
+      }
+    ],
+    "target_key_id": "4bcb27b56a83",
+    "no_literal_fresh_array_claim": true
+  },
+  "reaching_value_conclusion": {
+    "scope": "Only the four identified synchronous stock-local SubState -> chooser -> constructor -> CornerBehavior -> CornerRambo chains.",
+    "if_control_reaches_target_from_these_edges_argument0_in": [
+      "corner2rambo_left",
+      "corner2rambo_right"
+    ],
+    "missing_target_slot_paths": "Positive exact-key definedness guard does not enter Rambo true body.",
+    "conditional_slot_stability_assumption_from_E0049_replaced_by": "Direct no-root-write/no-root-exposure proof before target plus corrected loop ordering; post-target Attack boundary qualified separately.",
+    "stock_local_source_reaching_set_closed": true,
+    "exported_or_arbitrary_direct_CornerRambo_domain_closed": false,
+    "dynamic_or_reflected_call_domain_closed": false,
+    "runtime_reachability_or_branch_frequency_claim": false,
+    "whole_campaign_or_GAME_provider_authority": false
+  },
+  "semantic_qualification": {
+    "source_structure": "In-memory balanced original source statements plus exact predicate token shapes, independently reviewable; not a new public Program CFG API.",
+    "port_VM_semantics": "Indexed reads pass values; constructor local storage and normal call arguments require existing production semantics/compile-only AST witness qualification separately. No original x86 execution oracle is asserted.",
+    "R238_COW_or_implicit_COW_assumed": false,
+    "metadata_probe_limits": [
+      "method_receiver_self and threaded fields in the initial broad probe are statement-prefix hints, not parsed receiver bindings. Final direct-call thread absence is used only for the four complete standalone qualified incoming statements.",
+      "root_use labels in initial probe describe a tracked identifier syntactically; they do not establish runtime Value kind for arbitrary formal parameters.",
+      "No traversal of every transitive callee body is claimed: absence of the containing-root argument/alias is the relevant table capability boundary."
+    ]
+  },
+  "remaining": [
+    "Actual production Program compile/syntax witness and independent source semantics review are separate acceptance inputs.",
+    "Arbitrary exported/dynamic/reflection callers may supply different formal0 values; no global CornerRambo domain or GAME bank restriction follows.",
+    "Other seven saved dynamic GetMoveDelta sites remain separate tasks; no recensus was performed.",
+    "No new ENGINE/runtime/VM/Session/GAME query or full startup/tick/speed/original numeric equivalence claim."
+  ],
+  "original_archives_before": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+      "bytes": 167895169,
+      "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+      "bytes": 126070475,
+      "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+      "bytes": 17592,
+      "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+      "bytes": 8501,
+      "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+      "bytes": 9544,
+      "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+      "bytes": 165964103,
+      "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+      "bytes": 165555454,
+      "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+      "bytes": 167888227,
+      "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+      "bytes": 613326,
+      "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+      "bytes": 1091088,
+      "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+      "bytes": 18971056,
+      "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+      "bytes": 3101786,
+      "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+      "bytes": 5087181,
+      "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+    }
+  ],
+  "original_archives_after": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+      "bytes": 167895169,
+      "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+      "bytes": 126070475,
+      "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+      "bytes": 17592,
+      "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+      "bytes": 8501,
+      "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+      "bytes": 9544,
+      "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+      "bytes": 165964103,
+      "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+      "bytes": 165555454,
+      "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+      "bytes": 167888227,
+      "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+      "bytes": 613326,
+      "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+      "bytes": 1091088,
+      "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+      "bytes": 18971056,
+      "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+      "bytes": 3101786,
+      "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+      "bytes": 5087181,
+      "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+    }
+  ],
+  "GetMoveDelta_recensus": false,
+  "original_GSC_snippets_published": false,
+  "original_payloads_written": false,
+  "production_edits": 0,
+  "index_mutations": 0,
+  "native_jobs": 0
+}

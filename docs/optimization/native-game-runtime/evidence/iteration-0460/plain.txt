@@ -1,0 +1,22 @@
+vm=0 case=0 calls=6 reads=11 writes=3 frame_result=1
+vm=0 case=1 calls=1 reads=1 writes=0 frame_result=0
+vm=0 case=2 calls=1 reads=1 writes=1 frame_result=0
+expired state=4 expected=4
+vm=0 case=3 calls=1 reads=1 writes=1 frame_result=1
+vm=0 case=4 calls=1 reads=1 writes=0 frame_result=0
+vm=0 case=5 calls=1 reads=1 writes=1 frame_result=0
+vm=0 case=6 calls=1 reads=1 writes=0 frame_result=0
+vm=0 case=7 calls=1 reads=1 writes=1 frame_result=0
+vm=0 case=8 calls=1 reads=0 writes=0 frame_result=0
+vm=1 case=0 calls=6 reads=11 writes=3 frame_result=1
+vm=1 case=1 calls=1 reads=1 writes=0 frame_result=0
+vm=1 case=2 calls=1 reads=1 writes=1 frame_result=0
+expired state=4 expected=4
+vm=1 case=3 calls=1 reads=1 writes=1 frame_result=1
+vm=1 case=4 calls=1 reads=1 writes=0 frame_result=0
+vm=1 case=5 calls=1 reads=1 writes=1 frame_result=0
+vm=1 case=6 calls=1 reads=1 writes=0 frame_result=0
+vm=1 case=7 calls=1 reads=1 writes=1 frame_result=0
+vm=1 case=8 calls=1 reads=0 writes=0 frame_result=0
+pool=32 capacity_refusal=1 reuse=1 clear=1 epoch=1 foreign=1
+PASS hints stale=27

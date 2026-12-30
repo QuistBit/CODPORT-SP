@@ -1,0 +1,151 @@
+{
+  "build": {
+    "ABI": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+    "translation_units": 60,
+    "warnings": 2090,
+    "C4013": 0,
+    "compiler_inputs": {
+      "g_cod1_actor_generic_host.inc": {
+        "bytes": 77339,
+        "sha256": "8892e1fc74edac426b569b654fce56692b357e543fa48a8706670a1a04ea49ec"
+      },
+      "g_cod1_actor_active_prone.inc": {
+        "bytes": 10073,
+        "sha256": "633db72e78e4c166cc652eab33293659eff362a23eb1e0a89bb9564800fff123"
+      },
+      "g_cod1_actor_aim_at_pos.inc": {
+        "bytes": 5878,
+        "sha256": "6aa0eaa7f2722e2bcc7ef73cf72a3071d1fd8309fa6f12d95f3dc2e84e25d2aa"
+      },
+      "g_cod1_actor_immediate_host.inc": {
+        "bytes": 15045,
+        "sha256": "8771824dd4f5d124b885e857a424e23da2e1518b9ffbb175a5bde6ed726af8ff"
+      }
+    },
+    "active_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "source_parent": "5ba3f02227cd1919ac689d3863aac446c504e7f0",
+    "modified_production": false,
+    "baseline": {
+      "bytes": 329626,
+      "sha256": "f0ed424e50e9dcaa5c578e74c48e374850d2c281bffcb9c3c487060d0732eee6"
+    },
+    "candidate": {
+      "translation_units": 60,
+      "warnings": 2090,
+      "C4013": 0,
+      "ABI": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+      "binary": {
+        "bytes": 4079104,
+        "sha256": "62412f658bae9ed965ce02b3e0190cbb05e6c600a85caa70705ef17db052f444"
+      },
+      "compiler_inputs": {
+        "g_cod1_actor_generic_host.inc": {
+          "bytes": 77339,
+          "sha256": "8892e1fc74edac426b569b654fce56692b357e543fa48a8706670a1a04ea49ec"
+        },
+        "g_cod1_actor_active_prone.inc": {
+          "bytes": 9362,
+          "sha256": "d2bf066db5e1393a160722921ee11b3b26676dba0fdd6f85675d094af3b2f38d"
+        },
+        "g_cod1_actor_aim_at_pos.inc": {
+          "bytes": 5878,
+          "sha256": "6aa0eaa7f2722e2bcc7ef73cf72a3071d1fd8309fa6f12d95f3dc2e84e25d2aa"
+        },
+        "g_cod1_actor_immediate_host.inc": {
+          "bytes": 15045,
+          "sha256": "8771824dd4f5d124b885e857a424e23da2e1518b9ffbb175a5bde6ed726af8ff"
+        }
+      }
+    }
+  },
+  "components": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "source_bodies": {
+        "core": "572d475db882e5273f86d27d247f8e2c156ddf5d3c65a9d43855708339062ea8",
+        "transaction": "22f71543f7063989f87da06e97a7efe98e6d14709129e28a800fc2ff7fcc43b0",
+        "prone_apply": "f9ecf3551e645f5d7cedc8860603dd38479898bf041ae925e7fcb187fe75e76b"
+      },
+      "prepared_phase_fixture_sha256": "bca102c58b399e63972dbbb1b8c4b9b4cea505ef359bde9b7c25d2362e75b0d9",
+      "prone_clips": {
+        "prone-280.clip": {
+          "path": "xanim/prone_painB_holdhead",
+          "bytes": 9727,
+          "sha256": "464d8903f5689e1ef44cc2208f02190c36e4e8c094103fc4d63cdebace55c304",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        "prone-284.clip": {
+          "path": "xanim/prone_shootfeet_straight45down",
+          "bytes": 190,
+          "sha256": "0ae3729be321fc894b0a828ac19d9db0b933dad43dd41349110fd220e72cffbd",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        "prone-282.clip": {
+          "path": "xanim/prone_shootfeet_straight45up",
+          "bytes": 190,
+          "sha256": "0688f360377bf2ab5ccf69344bcfcd157754af83d0a0d1f47101c0c667df9cb9",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      },
+      "output": "PRONE_COMMAND_RESULT cases=12 frame_and_notify_unchanged=1 late_revocation_atomic=1",
+      "report_hash": {
+        "bytes": 29499,
+        "sha256": "3710bfba5b54b1c8db21831ac17736494c8109c54bf3645a1c4bd3ed86530899"
+      }
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "source_bodies": {
+        "core": "572d475db882e5273f86d27d247f8e2c156ddf5d3c65a9d43855708339062ea8",
+        "transaction": "22f71543f7063989f87da06e97a7efe98e6d14709129e28a800fc2ff7fcc43b0",
+        "prone_apply": "f9ecf3551e645f5d7cedc8860603dd38479898bf041ae925e7fcb187fe75e76b"
+      },
+      "prepared_phase_fixture_sha256": "bca102c58b399e63972dbbb1b8c4b9b4cea505ef359bde9b7c25d2362e75b0d9",
+      "prone_clips": {
+        "prone-280.clip": {
+          "path": "xanim/prone_painB_holdhead",
+          "bytes": 9727,
+          "sha256": "464d8903f5689e1ef44cc2208f02190c36e4e8c094103fc4d63cdebace55c304",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        "prone-284.clip": {
+          "path": "xanim/prone_shootfeet_straight45down",
+          "bytes": 190,
+          "sha256": "0ae3729be321fc894b0a828ac19d9db0b933dad43dd41349110fd220e72cffbd",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        "prone-282.clip": {
+          "path": "xanim/prone_shootfeet_straight45up",
+          "bytes": 190,
+          "sha256": "0688f360377bf2ab5ccf69344bcfcd157754af83d0a0d1f47101c0c667df9cb9",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      },
+      "output": "PRONE_COMMAND_RESULT cases=12 frame_and_notify_unchanged=1 late_revocation_atomic=1",
+      "report_hash": {
+        "bytes": 29497,
+        "sha256": "f8a70fe75781d5f47a13497db829d05948649da524f40a6522c3051dccc324e9"
+      }
+    }
+  }
+}

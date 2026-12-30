@@ -1,0 +1,88 @@
+{
+  "experiment": "E0462",
+  "status": "RUNTIME_PREPARATION_STOPPED_DODAMAGE_1338",
+  "source_head": "9d2c3ced4552852e8b9fd78a2fa91ae600957624",
+  "active_src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "candidate_set": {
+    "bytes": 244315,
+    "sha256": "291493e9494b627e760839f366e60fe26c464e10f1df203efc7f7b919c25f6ca"
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 2051584,
+      "sha256": "1f3bacaaba86861967f156fb23f9f96273c873edbc60bdf608091947eefdf3cf"
+    },
+    "qagamex86.dll": {
+      "bytes": 4299264,
+      "sha256": "4319bf7a0b5429e3065ad684b97b1348f686e6cc3b746002f809df900f6dde30"
+    },
+    "cgamex86.dll": {
+      "bytes": 1223680,
+      "sha256": "f32881027c79899159ffe7e85674b548d4923de3d2c4dd29b25053378d54632c"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "26e39d6840859ba032a858f825c462916dfa5d5e19b7e168f4b0e64a987194a3"
+    }
+  },
+  "game_module_observed_in_process": true,
+  "cgame_module_observed": false,
+  "markers": [
+    {
+      "line": 239,
+      "marker": "[Campaign R47E] native map profile=pathfinder epoch=1"
+    },
+    {
+      "line": 246,
+      "marker": "[Actor catalog] selected prefix, direct start and explicit stop before link"
+    },
+    {
+      "line": 250,
+      "marker": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+    },
+    {
+      "line": 291,
+      "marker": "[612 clip storage] sealed 5995648 bytes for current map"
+    },
+    {
+      "line": 566,
+      "marker": "[Actor catalog] resources=1 peer=1 verified=1 mapProgram=1 legacy=0 clips=263"
+    },
+    {
+      "line": 567,
+      "marker": "[Actor catalog] prepared=0 epoch=1 id=1 early=1 program=1 source=6 declared=2077 runtime=0 namespace=0 definition=0 nodes=0 rows=0"
+    },
+    {
+      "line": 571,
+      "marker": "[GSC R203] prefix intake: placed=1 declarations=1; hidden pending originals, controller/publication held"
+    },
+    {
+      "line": 576,
+      "marker": "[GSC R70] runtime preparation failed: maps/pathfinder line 1338: unsupported receiver method/thread DoDamage"
+    }
+  ],
+  "scope": "Isolated startup. No prepared Actor VM or root execution. No natural transition.",
+  "unchanged_and_reaped": {
+    "owned_child_reaped": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "stop": "owned supervisor request",
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 63131,
+      "sha256": "70f04253856669b478b46dd7edadbe90b52b5896c3638f73806bdffd766bf178"
+    },
+    "supervisor": {
+      "bytes": 33727,
+      "sha256": "6e6fef55131fb98526c19450d957400b6cc3cb110dd506fe4108049ab9db4507"
+    },
+    "inventory_output": {
+      "bytes": 2312,
+      "sha256": "6eae44167870a593dbea2cc84515ec613d7d31720b6f5e488d49189ca5bae7ba"
+    }
+  }
+}

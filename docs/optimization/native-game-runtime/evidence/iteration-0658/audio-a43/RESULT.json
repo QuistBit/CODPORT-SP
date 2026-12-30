@@ -1,0 +1,224 @@
+{
+  "overlay": {
+    "g_cod1_frame_profile35.h": {
+      "old": "c08f17321a4186859fce29257bbd419cfb5bcf27b4da25b11c48fb67dee492af",
+      "new": "069cfba923e6ac45197fe95d590e7e58373a7cbffed3a8fae581442881e1980d",
+      "net_lines": 2
+    },
+    "g_cod1_vm_profile53.h": {
+      "old": "7d44a0aa8d266fd9695e765c1efcde610b0e815a839e48cd35c995f8740140c5",
+      "new": "dfe2bee6acd2d9c9f6c43e7421f5112abfe547493af36097b89c36490c9ad15c",
+      "net_lines": 63
+    },
+    "g_cod1_trigger_queue_host.inc": {
+      "old": "584a60ad9e6471e2a471f15777294dfd888e2f936577c7ad5c25d1fa5a4e1de4",
+      "new": "7488021ef24cfa6c6aaf18ec1dc029ad1d6f72225c5ccd2dd26dae2ad4550d74",
+      "net_lines": 11
+    }
+  },
+  "reader": {
+    "name": "profile43.pyz",
+    "bytes": 84208,
+    "sha256": "e6a01c6dd88e709e2b3bb14c9aa137621a5d3f06e5f469757bb14048a5ad6579"
+  },
+  "base_reader": {
+    "name": "profile42.pyz",
+    "bytes": 78280,
+    "sha256": "977901051ad25b608e369f1486272c0947c5159caa50da59b87b7cb12b4b3ab1"
+  },
+  "inputs": [
+    {
+      "name": "gsc_vm_r237_frame_buckets.inc",
+      "bytes": 18009,
+      "sha256": "c8c92baade491bafbada7c12994224b17acd909bfcbe0c8a97887a7ba379cfd2"
+    },
+    {
+      "name": "gsc_r237_profile53.h",
+      "bytes": 1828,
+      "sha256": "8460895d994760dc8a5ed6e41e5e023ed910e5e41c923274104fe5e1e5c78418"
+    },
+    {
+      "name": "gsc_session_r237_frame_buckets.inc",
+      "bytes": 8863,
+      "sha256": "12991f2d7b15893dd7cadf079eac2f5f5fc2ee9bc47eec94c2f86ac0d2eaf818"
+    },
+    {
+      "name": "g_cod1_trigger_queue.h",
+      "bytes": 5389,
+      "sha256": "d99967c9fcd23a889dc3ea51a7772a5860d3b2c8922b80d2d187e1da8789fa60"
+    },
+    {
+      "name": "gsc_fixture.c",
+      "bytes": 539933,
+      "sha256": "0e9ae57afe7bb35eba3b4b6e9086b816f9e4d16401076e70e94d6b9eb2202778"
+    },
+    {
+      "name": "g_cod1_native_thread_frame.inc",
+      "bytes": 15163,
+      "sha256": "0b0b9947484262c7bd70058f49fd3f5f243047debc1a194b6b90b7ac4d044362"
+    },
+    {
+      "name": "pose-inputs.json",
+      "bytes": 170235,
+      "sha256": "dcaa5ae69ced0f4c93bcd3073411bb7c28adbd85f79ada6828cefaf9fdb86e30"
+    }
+  ],
+  "objects": [
+    {
+      "name": "main.obj",
+      "bytes": 12545,
+      "sha256": "00aba5647d7f17436fbd4cdc43077bc14867577af50ef194c2f3f50b1bcd4eff"
+    },
+    {
+      "name": "host.obj",
+      "bytes": 43170,
+      "sha256": "fae01b71cdb2b3136576e7b2c900c36b763b17b49b4675d0e7b3642fe914e8b0"
+    },
+    {
+      "name": "anim1.obj",
+      "bytes": 14336,
+      "sha256": "ae5d5910a9a1b194cf73873c19f9e3a2ca6535ff19bbfa507d9535d40c82049b"
+    },
+    {
+      "name": "driver.exe",
+      "bytes": 140800,
+      "sha256": "22277e339a64c2bc89f6987c6a974ba0c91e0baf9334936652d90fcb0b97fc6d"
+    }
+  ],
+  "modes": [
+    {
+      "mode": 0,
+      "rc": 0,
+      "bytes": 8183
+    },
+    {
+      "mode": 1,
+      "rc": 0,
+      "bytes": 7812
+    },
+    {
+      "mode": 2,
+      "rc": 0,
+      "bytes": 8281
+    },
+    {
+      "mode": 3,
+      "rc": 0,
+      "bytes": 16812
+    },
+    {
+      "mode": 4,
+      "rc": 0,
+      "bytes": 0
+    },
+    {
+      "mode": 5,
+      "rc": 0,
+      "bytes": 8200
+    },
+    {
+      "mode": 6,
+      "rc": 0,
+      "bytes": 8183
+    }
+  ],
+  "check": {
+    "synthetic": true,
+    "negative": 82,
+    "total": {
+      "initial": 5,
+      "drains": 13,
+      "drain_pauses": 1,
+      "notified": 3,
+      "woken": 3,
+      "notify_ticks": 300,
+      "early_requested": 14,
+      "after_wave_one": 1,
+      "generations": 12,
+      "early": {
+        "calls": 14,
+        "paused": 1,
+        "no_dispatch": 10,
+        "no_source": 11,
+        "scans": 17,
+        "examined": 187,
+        "dispatches": 4,
+        "source_calls": 3,
+        "phase_ticks": 1400,
+        "scan_ticks": 34,
+        "dispatch_ticks": 16,
+        "source_ticks": 9
+      },
+      "late": {
+        "calls": 13,
+        "paused": 1,
+        "no_dispatch": 7,
+        "no_source": 7,
+        "scans": 18,
+        "examined": 198,
+        "dispatches": 6,
+        "source_calls": 6,
+        "phase_ticks": 1300,
+        "scan_ticks": 36,
+        "dispatch_ticks": 24,
+        "source_ticks": 18
+      },
+      "early_and_late_source": 1,
+      "late_source_after_idle_early": 5,
+      "late_incomplete_or_absent": 0
+    },
+    "empty": {
+      "initial": 0,
+      "drains": 8,
+      "drain_pauses": 0,
+      "notified": 0,
+      "woken": 0,
+      "notify_ticks": 0,
+      "early_requested": 8,
+      "after_wave_one": 0,
+      "generations": 8,
+      "early": {
+        "calls": 8,
+        "paused": 0,
+        "no_dispatch": 6,
+        "no_source": 7,
+        "scans": 10,
+        "examined": 110,
+        "dispatches": 2,
+        "source_calls": 1,
+        "phase_ticks": 800,
+        "scan_ticks": 20,
+        "dispatch_ticks": 8,
+        "source_ticks": 3
+      },
+      "late": {
+        "calls": 9,
+        "paused": 1,
+        "no_dispatch": 5,
+        "no_source": 5,
+        "scans": 12,
+        "examined": 132,
+        "dispatches": 4,
+        "source_calls": 4,
+        "phase_ticks": 900,
+        "scan_ticks": 24,
+        "dispatch_ticks": 16,
+        "source_ticks": 12
+      },
+      "early_and_late_source": 0,
+      "late_source_after_idle_early": 4,
+      "late_incomplete_or_absent": 0
+    },
+    "max_line": 88,
+    "bytes": 1075
+  },
+  "status": {
+    "stage": 0,
+    "prepare": 0,
+    "pack": 0,
+    "test": 0,
+    "gate": 0,
+    "absent": 2
+  },
+  "live": false
+}

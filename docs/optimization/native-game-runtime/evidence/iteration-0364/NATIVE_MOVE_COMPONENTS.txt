@@ -1,0 +1,9 @@
+GAME x86 and ASan
+PASS GAME forecast owner late refusal cases=1
+PASS GAME flight and forecast producer cases=14 masks=0280e091/0280e0b1/00802091
+PASS original GAME/native forecast cases=17 rays=39 times exact, coordinates within 3e-6
+PASS native movement refusal, same-rocket reentry, support restoration and link replacement
+PASS original movement prefix cases=20 rays=33
+PASS original forecast cache cases=10 rays=13
+Configured GAME DLL
+PASS configured GAME ABI=78 paired location request=64 result=112 point=28 calls=0

@@ -1,0 +1,113 @@
+{
+  "experiment": "E0134",
+  "iteration": 132,
+  "status": "QUALIFIED_ORIGINAL_CHANNEL_REGISTRATION_ORDINALS",
+  "original_ENGINE_capture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+    "bytes": 21393408,
+    "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+  },
+  "original_decoder_PE": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-fixed-pe.bin",
+    "bytes": 21393408,
+    "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+  },
+  "checks": {
+    "table_exact_10_names": true,
+    "table_lookup": true,
+    "lookup_count10": true,
+    "matched_ordinal_return": true,
+    "CSV_registration_calls_lookup": true,
+    "CSV_temporary_ordinal_store": true
+  },
+  "table": [
+    {
+      "ordinal": 0,
+      "name": "auto",
+      "pointer": "0x5577b4",
+      "spatial": true
+    },
+    {
+      "ordinal": 1,
+      "name": "menu",
+      "pointer": "0x557858",
+      "spatial": false
+    },
+    {
+      "ordinal": 2,
+      "name": "weapon",
+      "pointer": "0x554da0",
+      "spatial": true
+    },
+    {
+      "ordinal": 3,
+      "name": "voice",
+      "pointer": "0x5577ac",
+      "spatial": true
+    },
+    {
+      "ordinal": 4,
+      "name": "item",
+      "pointer": "0x5577a4",
+      "spatial": true
+    },
+    {
+      "ordinal": 5,
+      "name": "body",
+      "pointer": "0x55779c",
+      "spatial": false
+    },
+    {
+      "ordinal": 6,
+      "name": "local",
+      "pointer": "0x557860",
+      "spatial": false
+    },
+    {
+      "ordinal": 7,
+      "name": "music",
+      "pointer": "0x557794",
+      "spatial": false
+    },
+    {
+      "ordinal": 8,
+      "name": "announcer",
+      "pointer": "0x557788",
+      "spatial": false
+    },
+    {
+      "ordinal": 9,
+      "name": "shellshock",
+      "pointer": "0x55777c",
+      "spatial": false
+    }
+  ],
+  "spans": [
+    {
+      "role": "channel_lookup",
+      "start": "0x42b6e0",
+      "end_exclusive": "0x42b76e",
+      "sha256": "d6be1cac3988e04e0c94c8803dd8c5343179b2aa8b55e3807f16712f2c149630"
+    },
+    {
+      "role": "CSV_channel_registration_case",
+      "start": "0x42bc39",
+      "end_exclusive": "0x42bc4b",
+      "sha256": "816a2963164b07382d5d76b59083d4d2ae48b920326ce36071baa8eac2d66018"
+    },
+    {
+      "role": "channel_pointer_table",
+      "start": "0x56da1c",
+      "end_exclusive": "0x56da44",
+      "sha256": "8f7f1239f81162d208e44994186b2e4ad81d7a97f0ad435d0116895068a9e5e3"
+    }
+  ],
+  "method": "Bounded static lookup/CSV converter/table qualification. Reuse E0133 record/ranking and E0132 worker spatial-class evidence; no original game/native replay.",
+  "limits": [
+    "Canonical native channel ordinals are distinct from RTCW CHAN and six-value script packet channel enums.",
+    "Existing ASCII profile casefold/default handling retained; no broader locale/string comparator equivalence claimed.",
+    "CSV converter stores ordinal in temporary+0x10e0. This does not claim restored native alias record layout/registration lifetime.",
+    "Full native paired transport/current entity-resource membership/stamp derivation/producer remain to implement. No parser/provider or selector admission change."
+  ],
+  "raw_bytes_published": false
+}

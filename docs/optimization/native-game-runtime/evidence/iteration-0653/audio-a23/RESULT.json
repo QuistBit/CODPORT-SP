@@ -1,0 +1,572 @@
+{
+  "abi": [
+    86,
+    61
+  ],
+  "archive_count": 488,
+  "archives": {
+    "bytes": 73142,
+    "sha256": "98a3d5e57eb09be43a5bda812513449e11aaf27c4e57eb2972db7877321d2266"
+  },
+  "baseline": {
+    "bytes": 2093568,
+    "sha256": "056b4dc4ebe3965cae9d8028b5562a64d8ee619a7391c371de484dc5715d4a0f"
+  },
+  "changes": {
+    "src/client/snd_cod1_loaded_owner.inc": {
+      "after": {
+        "bytes": 19714,
+        "sha256": "7f9539a894611d51c34c75ef09390ddb2396e4760816b9f762986802dc17dcb0"
+      },
+      "before": {
+        "bytes": 15618,
+        "sha256": "cf272c4b692a407e8489e8cd6c5d69ee7946c8d11318dc1f21bc4cb9c391b3f2"
+      }
+    },
+    "src/client/snd_dma.c": {
+      "after": {
+        "bytes": 78863,
+        "sha256": "1081612d069040c296a5a1cf326e9132ee00a00e18c07316906379903665de67"
+      },
+      "before": {
+        "bytes": 78644,
+        "sha256": "99e5c016d9cbd1f6c18ed5cc0464c2588577fe33ee4252f28f561b29773b386c"
+      }
+    },
+    "src/client/snd_mix.c": {
+      "after": {
+        "bytes": 29463,
+        "sha256": "a7befe92762856ddf0abb9dec34340310a29e3200ce385998d78e5c3fa523d2f"
+      },
+      "before": {
+        "bytes": 29152,
+        "sha256": "cb101d7c9b99aae876d192a7ec35831fcd7f30089f6563dbb117ef8299a122a5"
+      }
+    }
+  },
+  "consumers": {
+    "src/client/snd_cod1_loaded_owner.inc": [
+      "src/client/snd_dma.c"
+    ],
+    "src/client/snd_dma.c": [
+      "src/client/snd_dma.c"
+    ],
+    "src/client/snd_mix.c": [
+      "src/client/snd_mix.c"
+    ]
+  },
+  "drivers": {
+    "GAME": {
+      "bytes": 84,
+      "sha256": "56f99d52ba60c69daa4f5095464ccfcd36ee2f35c745d5ca6c9a6b9bf10af97e"
+    },
+    "PAIR": {
+      "bytes": 64,
+      "sha256": "326350fc2e969a45ddb0a8e80cbab5a3d12521f21673658dae6ccef583e682c0"
+    }
+  },
+  "edges": {
+    "bytes": 7170,
+    "sha256": "6166a201566bf3bd46af32e2f79076c12ce65f56bee4173d40c4a7192c99e6d0"
+  },
+  "engine": {
+    "bytes": 2094592,
+    "sha256": "d94f9cd4050911cb20237f3fb52ddafcf7145a50b42279f24466f850f5586e63"
+  },
+  "libraries": [
+    "renderer",
+    "botlib",
+    "splines"
+  ],
+  "modules": {
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4623872,
+      "sha256": "a63e28b036d8b1d8036d22b47292778c0050fe22d9c0aa21ec647be5ced0068d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "objects": 62,
+  "operations": {
+    "abi-GAME": {
+      "inputs": [
+        {
+          "bytes": 136704,
+          "name": "abi.exe",
+          "sha256": "3378007ffd1fea46369ec20e326f51be18e41c432ef27ea630b0b0ac9334d5c9"
+        },
+        {
+          "bytes": 4623872,
+          "name": "qagamex86.dll",
+          "sha256": "a63e28b036d8b1d8036d22b47292778c0050fe22d9c0aa21ec647be5ced0068d"
+        }
+      ],
+      "log": {
+        "bytes": 84,
+        "sha256": "56f99d52ba60c69daa4f5095464ccfcd36ee2f35c745d5ca6c9a6b9bf10af97e"
+      },
+      "outputs": [],
+      "tool": {
+        "bytes": 136704,
+        "name": "abi.exe",
+        "sha256": "3378007ffd1fea46369ec20e326f51be18e41c432ef27ea630b0b0ac9334d5c9"
+      }
+    },
+    "abi-PAIR": {
+      "inputs": [
+        {
+          "bytes": 117248,
+          "name": "pair.exe",
+          "sha256": "82184d07325c3fb304b36fb0b67301697d0e02d44e75e1cac8a3f4006c2003a5"
+        },
+        {
+          "bytes": 4623872,
+          "name": "qagamex86.dll",
+          "sha256": "a63e28b036d8b1d8036d22b47292778c0050fe22d9c0aa21ec647be5ced0068d"
+        },
+        {
+          "bytes": 1231872,
+          "name": "cgamex86.dll",
+          "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+        }
+      ],
+      "log": {
+        "bytes": 64,
+        "sha256": "326350fc2e969a45ddb0a8e80cbab5a3d12521f21673658dae6ccef583e682c0"
+      },
+      "outputs": [],
+      "tool": {
+        "bytes": 117248,
+        "name": "pair.exe",
+        "sha256": "82184d07325c3fb304b36fb0b67301697d0e02d44e75e1cac8a3f4006c2003a5"
+      }
+    },
+    "before": {
+      "inputs": [],
+      "log": {
+        "bytes": 169,
+        "sha256": "2d3774db973e0a22a861221befbf183b5f63f45bb305455c4c551043db0c5fc1"
+      },
+      "outputs": [],
+      "tool": {
+        "bytes": 105696,
+        "name": "python.exe",
+        "sha256": "d4e19e9a33268fb0ce575a24ab2d4b85972524f1933df008a6befc14dce19fbd"
+      }
+    },
+    "compile-snd_dma": {
+      "inputs": [
+        {
+          "bytes": 712592,
+          "name": "cl.exe",
+          "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+        },
+        {
+          "bytes": 1590,
+          "name": "snd_dma.rsp",
+          "sha256": "d1d2f22472b7890c785a8fe351995fe0be81c718cf57a92a45d6b254ea2a4be2"
+        }
+      ],
+      "log": {
+        "bytes": 11,
+        "sha256": "d81f485041d15ca34e80e6def7bb7f524dd7cc65a10fba2566fa60a1f06e97e5"
+      },
+      "outputs": [
+        {
+          "bytes": 201377,
+          "name": "snd_dma.obj",
+          "sha256": "690d94b6cc28ad8e271be635bc2df8faf9013b48fedfec0dc9b96f51f3a644be"
+        },
+        {
+          "bytes": 12363,
+          "name": "snd_dma.json",
+          "sha256": "7b251436fe41a1b9498ca3c355fc9680068f12f0dbc58b9d2587fa92e129a788"
+        }
+      ],
+      "tool": {
+        "bytes": 712592,
+        "name": "cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      }
+    },
+    "compile-snd_mix": {
+      "inputs": [
+        {
+          "bytes": 712592,
+          "name": "cl.exe",
+          "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+        },
+        {
+          "bytes": 1590,
+          "name": "snd_mix.rsp",
+          "sha256": "6e4caf4e7cd57475c07cf355b82aa49c03b78ed234c3c57444eee244e5fa9c43"
+        }
+      ],
+      "log": {
+        "bytes": 11,
+        "sha256": "72ea75c71808056d78ac9a0d5fb7fedd27ccc24bdee91335cd8261b6b63836e3"
+      },
+      "outputs": [
+        {
+          "bytes": 15649,
+          "name": "snd_mix.obj",
+          "sha256": "ce7e611ca36c7da18170b86260a246578abe8baeff3a0ecbc37061527bca7a54"
+        },
+        {
+          "bytes": 6472,
+          "name": "snd_mix.json",
+          "sha256": "f66c09f2521bf1b3c77c7f0a6cd7f2fba4febd8d514805aff06d4a36dc5dc18d"
+        }
+      ],
+      "tool": {
+        "bytes": 712592,
+        "name": "cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      }
+    },
+    "compiled": {
+      "inputs": [],
+      "log": {
+        "bytes": 171,
+        "sha256": "52c0f90134a522bbcbc2c126984bfd6dacf9f6c835af9fe648916d698ad35aa5"
+      },
+      "outputs": [],
+      "tool": {
+        "bytes": 105696,
+        "name": "python.exe",
+        "sha256": "d4e19e9a33268fb0ce575a24ab2d4b85972524f1933df008a6befc14dce19fbd"
+      }
+    },
+    "link": {
+      "inputs": [
+        {
+          "bytes": 3109216,
+          "name": "link.exe",
+          "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+        },
+        {
+          "bytes": 18812,
+          "name": "link.rsp",
+          "sha256": "1b0992767de86d018f28724b594e6ff76d73cf4e5fd606ee034f1761a1e9109a"
+        },
+        {
+          "bytes": 201377,
+          "name": "snd_dma.obj",
+          "sha256": "690d94b6cc28ad8e271be635bc2df8faf9013b48fedfec0dc9b96f51f3a644be"
+        },
+        {
+          "bytes": 15649,
+          "name": "snd_mix.obj",
+          "sha256": "ce7e611ca36c7da18170b86260a246578abe8baeff3a0ecbc37061527bca7a54"
+        }
+      ],
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "outputs": [
+        {
+          "bytes": 2094592,
+          "name": "WolfSP.exe",
+          "sha256": "d94f9cd4050911cb20237f3fb52ddafcf7145a50b42279f24466f850f5586e63"
+        },
+        {
+          "bytes": 1630844,
+          "name": "engine.map",
+          "sha256": "5ff5461927992a0f1564e53af86731f0886f376622f5c82ae066e10d54a3fab8"
+        }
+      ],
+      "tool": {
+        "bytes": 3109216,
+        "name": "link.exe",
+        "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+      }
+    },
+    "linked": {
+      "inputs": [],
+      "log": {
+        "bytes": 171,
+        "sha256": "52c0f90134a522bbcbc2c126984bfd6dacf9f6c835af9fe648916d698ad35aa5"
+      },
+      "outputs": [],
+      "tool": {
+        "bytes": 105696,
+        "name": "python.exe",
+        "sha256": "d4e19e9a33268fb0ce575a24ab2d4b85972524f1933df008a6befc14dce19fbd"
+      }
+    },
+    "symbols-snd_dma": {
+      "inputs": [
+        {
+          "bytes": 21376,
+          "name": "dumpbin.exe",
+          "sha256": "12736faca82117d653b92cbc3b64f43e84a8637411a5eedf46894eb7e42a8f69"
+        },
+        {
+          "bytes": 201377,
+          "name": "snd_dma.obj",
+          "sha256": "690d94b6cc28ad8e271be635bc2df8faf9013b48fedfec0dc9b96f51f3a644be"
+        }
+      ],
+      "log": {
+        "bytes": 146952,
+        "sha256": "4c1ca72f09c78ad34756f331f07eb129da10595c26e36a08052825cfb6f0fe49"
+      },
+      "outputs": [],
+      "tool": {
+        "bytes": 21376,
+        "name": "dumpbin.exe",
+        "sha256": "12736faca82117d653b92cbc3b64f43e84a8637411a5eedf46894eb7e42a8f69"
+      }
+    },
+    "symbols-snd_mix": {
+      "inputs": [
+        {
+          "bytes": 21376,
+          "name": "dumpbin.exe",
+          "sha256": "12736faca82117d653b92cbc3b64f43e84a8637411a5eedf46894eb7e42a8f69"
+        },
+        {
+          "bytes": 15649,
+          "name": "snd_mix.obj",
+          "sha256": "ce7e611ca36c7da18170b86260a246578abe8baeff3a0ecbc37061527bca7a54"
+        }
+      ],
+      "log": {
+        "bytes": 13761,
+        "sha256": "c6b0c6ce7bb1eaff31605c97bafed6b8562b7a12f52c4c22280f4d3dad9427e4"
+      },
+      "outputs": [],
+      "tool": {
+        "bytes": 21376,
+        "name": "dumpbin.exe",
+        "sha256": "12736faca82117d653b92cbc3b64f43e84a8637411a5eedf46894eb7e42a8f69"
+      }
+    }
+  },
+  "protocol": 61,
+  "return_codes": {
+    "abi-GAME": 0,
+    "abi-PAIR": 0,
+    "before": 0,
+    "compile-snd_dma": 0,
+    "compile-snd_mix": 0,
+    "compiled": 0,
+    "link": 0,
+    "linked": 0,
+    "symbols-snd_dma": 0,
+    "symbols-snd_mix": 0
+  },
+  "reused": 60,
+  "scripts": {
+    "pins.json": {
+      "bytes": 1429,
+      "sha256": "04fab7bcc95e541c9a240a0467f8c222f6dc35b71f7a12138f35e6d8d3667d82"
+    },
+    "prepare.py": {
+      "bytes": 8523,
+      "sha256": "e389b89cd471afb920d7469a2d2babbd83e1deab0385e384e846429ce6979c91"
+    }
+  },
+  "symbols": {
+    "snd_dma": [
+      "SLD_Request",
+      "SLD_PaintChannels",
+      "S_Cod1LoadedLoop",
+      "S_Cod1LoadedMix",
+      "S_Update_Mix"
+    ],
+    "snd_mix": [
+      "S_Cod1LoadedPaint",
+      "S_Cod1LoadedPaintFinite",
+      "S_PaintChannelFrom16Cod1Loop",
+      "S_PaintChannels"
+    ],
+    "win_snd": [
+      "E0331PcmBegin",
+      "E0331PcmCursor",
+      "E0331PcmInit",
+      "E0331PcmShutdown",
+      "E0331PcmSubmit"
+    ]
+  },
+  "units": {
+    "src/client/snd_dma.c": {
+      "after": {
+        "bytes": 6824,
+        "sha256": "42ac4da266f6acb4837545164300d0cac0e8158a34acf7d71b7bef2e08aab0e7"
+      },
+      "before": {
+        "bytes": 6824,
+        "sha256": "c0c9be3e0ed2991050f664bd942f8d12239afbe56dff8e9c73f657bab279a2d9"
+      },
+      "consumes": [
+        "src/client/snd_cod1_loaded_owner.inc",
+        "src/client/snd_dma.c"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/W3",
+        "/fp:precise",
+        "/TC",
+        "/std:c11",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D__USEA3D",
+        "/D__A3D_GEOM",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/D_MBCS",
+        "/MP1"
+      ],
+      "inputs": 56,
+      "mapping": {
+        "src/cgame/cg_public.h": "src/cgame/cg_public.h",
+        "src/cgame/tr_types.h": "src/cgame/tr_types.h",
+        "src/client/client.h": "tools/source-revisions/118c/client/client.h",
+        "src/client/cod1_mp3.h": "src/client/cod1_mp3.h",
+        "src/client/keys.h": "src/client/keys.h",
+        "src/client/minimp3/minimp3.h": "src/client/minimp3/minimp3.h",
+        "src/client/snd_al_lab.h": "src/client/snd_al_lab.h",
+        "src/client/snd_al_lab.inc": "src/client/snd_al_lab.inc",
+        "src/client/snd_cod1_alias.h": "src/client/snd_cod1_alias.h",
+        "src/client/snd_cod1_alias_slave.inc": "src/client/snd_cod1_alias_slave.inc",
+        "src/client/snd_cod1_ambient.inc": "src/client/snd_cod1_ambient.inc",
+        "src/client/snd_cod1_loaded_al.inc": "src/client/snd_cod1_loaded_al.inc",
+        "src/client/snd_cod1_loaded_owner.h": "src/client/snd_cod1_loaded_owner.h",
+        "src/client/snd_cod1_loaded_owner.inc": "src/client/snd_cod1_loaded_owner.inc",
+        "src/client/snd_cod1_loop_sample.inc": "src/client/snd_cod1_loop_sample.inc",
+        "src/client/snd_cod1_loop_sound.inc": "src/client/snd_cod1_loop_sound.inc",
+        "src/client/snd_cod1_menu.inc": "src/client/snd_cod1_menu.inc",
+        "src/client/snd_cod1_mp3.h": "src/client/snd_cod1_mp3.h",
+        "src/client/snd_cod1_music.inc": "src/client/snd_cod1_music.inc",
+        "src/client/snd_cod1_stream_wav.h": "src/client/snd_cod1_stream_wav.h",
+        "src/client/snd_cod1_voice.inc": "src/client/snd_cod1_voice.inc",
+        "src/client/snd_dma.c": "src/client/snd_dma.c",
+        "src/client/snd_local.h": "src/client/snd_local.h",
+        "src/client/snd_public.h": "src/client/snd_public.h",
+        "src/game/bg_cod1_alias_slave.h": "src/game/bg_cod1_alias_slave.h",
+        "src/game/bg_cod1_ambient.h": "src/game/bg_cod1_ambient.h",
+        "src/game/bg_cod1_debug_line.h": "src/game/bg_cod1_debug_line.h",
+        "src/game/bg_cod1_debug_text.h": "src/game/bg_cod1_debug_text.h",
+        "src/game/bg_cod1_keybinding.h": "src/game/bg_cod1_keybinding.h",
+        "src/game/bg_cod1_loop_parameters.h": "src/game/bg_cod1_loop_parameters.h",
+        "src/game/bg_cod1_loop_sound.h": "src/game/bg_cod1_loop_sound.h",
+        "src/game/bg_cod1_music.h": "src/game/bg_cod1_music.h",
+        "src/game/bg_cod1_script_quake.h": "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+        "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+        "src/game/bg_cod1_sound_channel.h": "src/game/bg_cod1_sound_channel.h",
+        "src/game/bg_cod1_sound_duration.h": "src/game/bg_cod1_sound_duration.h",
+        "src/game/bg_cod1_sound_notify.h": "tools/source-revisions/118c/game/bg_cod1_sound_notify.h",
+        "src/game/bg_cod1_sound_notify_packet.h": "src/game/bg_cod1_sound_notify_packet.h",
+        "src/game/bg_cod1_soundalias.h": "src/game/bg_cod1_soundalias.h",
+        "src/game/bg_cod1_viewhands.h": "src/game/bg_cod1_viewhands.h",
+        "src/game/bg_cod1_viewprofile.h": "src/game/bg_cod1_viewprofile.h",
+        "src/game/bg_cod1_voice_stream.h": "src/game/bg_cod1_voice_stream.h",
+        "src/game/bg_cod1_weapondef.h": "tools/source-revisions/118c/game/bg_cod1_weapondef.h",
+        "src/game/bg_public.h": "tools/source-revisions/118c/game/bg_public.h",
+        "src/game/cod1_navigation_resource.h": "src/game/cod1_navigation_resource.h",
+        "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+        "src/game/surfaceflags.h": "src/game/surfaceflags.h",
+        "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+        "src/qcommon/cod1_ambient_module.h": "src/qcommon/cod1_ambient_module.h",
+        "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h",
+        "src/qcommon/qfiles.h": "src/qcommon/qfiles.h",
+        "src/renderer/cod1_turret_actor_state.h": "src/renderer/cod1_turret_actor_state.h",
+        "src/renderer/tr_public.h": "src/renderer/tr_public.h",
+        "src/ui/keycodes.h": "src/ui/keycodes.h",
+        "src/ui/ui_public.h": "src/ui/ui_public.h"
+      }
+    },
+    "src/client/snd_mix.c": {
+      "after": {
+        "bytes": 2435,
+        "sha256": "9aeeee35e4d30db270e7f520943508399d9acf74c4a71b4ec3dee60fec9e295b"
+      },
+      "before": {
+        "bytes": 2435,
+        "sha256": "12d0c2a4068bec473b09029c9540dc50f2af51c0231b9b647059b24158ca4dab"
+      },
+      "consumes": [
+        "src/client/snd_mix.c"
+      ],
+      "flags": [
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob1",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/W3",
+        "/fp:precise",
+        "/TC",
+        "/std:c11",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D__USEA3D",
+        "/D__A3D_GEOM",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/D_MBCS",
+        "/MP1"
+      ],
+      "inputs": 20,
+      "mapping": {
+        "src/cgame/tr_types.h": "src/cgame/tr_types.h",
+        "src/client/snd_al_lab.h": "src/client/snd_al_lab.h",
+        "src/client/snd_cod1_alias.h": "src/client/snd_cod1_alias.h",
+        "src/client/snd_cod1_loaded_loop.inc": "src/client/snd_cod1_loaded_loop.inc",
+        "src/client/snd_cod1_loaded_owner.h": "src/client/snd_cod1_loaded_owner.h",
+        "src/client/snd_local.h": "src/client/snd_local.h",
+        "src/client/snd_mix.c": "src/client/snd_mix.c",
+        "src/client/snd_public.h": "src/client/snd_public.h",
+        "src/game/bg_cod1_loop_parameters.h": "src/game/bg_cod1_loop_parameters.h",
+        "src/game/bg_cod1_script_quake.h": "src/game/bg_cod1_script_quake.h",
+        "src/game/bg_cod1_script_sound.h": "tools/source-revisions/118c/game/bg_cod1_script_sound.h",
+        "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118c/game/bg_cod1_script_sound_packet.h",
+        "src/game/bg_cod1_sound_channel.h": "src/game/bg_cod1_sound_channel.h",
+        "src/game/cod1_navigation_resource.h": "src/game/cod1_navigation_resource.h",
+        "src/game/q_shared.h": "tools/source-revisions/118c/game/q_shared.h",
+        "src/game/surfaceflags.h": "src/game/surfaceflags.h",
+        "src/qcommon/cm_public.h": "tools/source-revisions/118c/qcommon/cm_public.h",
+        "src/qcommon/qcommon.h": "tools/source-revisions/118c/qcommon/qcommon.h",
+        "src/qcommon/qfiles.h": "src/qcommon/qfiles.h",
+        "src/renderer/cod1_turret_actor_state.h": "src/renderer/cod1_turret_actor_state.h"
+      }
+    }
+  }
+}

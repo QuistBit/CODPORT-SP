@@ -3,6 +3,7 @@
  * spawned notification or network actor publication is supplied here. */
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "../g_cod1_actor_bootstrap.h"
+#include "../g_cod1_actor_module_name.h"
 #include "../g_cod1_actor_weapon_fields_cw.h"
 #include <stdlib.h>
 #include "../g_cod1_node_host.h"
@@ -372,12 +373,11 @@ done:
     return ok;
 }
 static int Cod1ActorPrefixAddModuleName(GscSessionActorBootstrapHost *host,const char *name){
-    size_t n;uint32_t i;
-    if(!name||strncmp(name,"actor_",6))return 0;
-    name+=6;for(n=0;name[n];++n)if(n>=120||!((name[n]>='a'&&name[n]<='z')||(name[n]>='0'&&name[n]<='9')||name[n]=='_'))return 0;
-    if(!n)return 0;for(i=0;i<host->module_count;++i)if(!strcmp(host->module_roots[i]+7,name))return 1;
+    char module[128];uint32_t i;
+    if(!C1ActorModuleName(name,module,sizeof(module)))return 0;
+    for(i=0;i<host->module_count;++i)if(!strcmp(host->module_roots[i],module))return 1;
     if(host->module_count>=GSC_ACTOR_BOOTSTRAP_MODULE_CAPACITY)return 0;
-    strcpy(host->module_roots[host->module_count],"aitype/");strcat(host->module_roots[host->module_count++],name);return 1;
+    strcpy(host->module_roots[host->module_count++],module);return 1;
 }
 static int Cod1ActorPrefixAddModule(GscSessionActorBootstrapHost *host,const GscEntityRef *ref){
     return G_Cod1EntitySameAllocation(ref)&&Cod1ActorPrefixAddModuleName(host,g_entities[ref->slot].classname);

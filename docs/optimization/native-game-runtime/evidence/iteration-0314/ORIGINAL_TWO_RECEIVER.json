@@ -1,0 +1,57 @@
+{
+  "plain": {
+    "asan": false,
+    "original_game": {
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "original_game_preserved": true,
+    "source_exact": {
+      "bytes": 6000,
+      "sha256": "2c474fe164217c0acd21b16925fc9aa5e358e59d249ebc38a193cd0fc8b395f5"
+    },
+    "executable": {
+      "bytes": 566784,
+      "sha256": "20b6000f012a03059ee8519f729a1b46285ecd9fa7727a2dee84c651bb5f5623"
+    },
+    "stdout": "ORIGINAL_EYE case=first_cold receiver=1 tick=1000 imports=6 neighbor_preserved=1 xyz=11,12,13\r\nORIGINAL_EYE case=second_cold receiver=2 tick=1000 imports=6 neighbor_preserved=1 xyz=21,22,23\r\nORIGINAL_EYE case=second_same_tick receiver=2 tick=1000 imports=0 neighbor_preserved=1 xyz=21,22,23\r\nORIGINAL_EYE case=first_same_tick receiver=1 tick=1000 imports=0 neighbor_preserved=1 xyz=11,12,13\r\nORIGINAL_EYE case=second_next_cold receiver=2 tick=1050 imports=6 neighbor_preserved=1 xyz=221,22,23\r\nORIGINAL_EYE case=first_next_ready receiver=1 tick=1050 imports=3 neighbor_preserved=1 xyz=111,12,13\r\nORIGINAL_EYE case=first_next_cached receiver=1 tick=1050 imports=0 neighbor_preserved=1 xyz=111,12,13\r\nORIGINAL_EYE case=second_next_cached receiver=2 tick=1050 imports=0 neighbor_preserved=1 xyz=221,22,23\r\nORIGINAL_EYE_RESULT cases=8 cold=3 ready=1 same_tick_cached=4 publications=8 receiver_isolation=8\r\n",
+    "exit_code": 0,
+    "debug_method": "isolated retail GAME getter with controlled ENGINE imports",
+    "original_engine_executed": false,
+    "original_game_asan_instrumented": false,
+    "real_map_or_controller": false
+  },
+  "asan": {
+    "asan": true,
+    "original_game": {
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "original_game_preserved": true,
+    "executable": {
+      "bytes": 461312,
+      "sha256": "247a26852d66d30fb9a4da7dc5d726191e71c459f20833a591470b6e153f0961"
+    },
+    "exit_code": 0,
+    "debug_method": "isolated retail GAME getter with controlled ENGINE imports",
+    "original_engine_executed": false,
+    "original_game_asan_instrumented": false,
+    "real_map_or_controller": false
+  },
+  "unique_cases": 8,
+  "result_stdout_identical": true,
+  "cold_imports": [
+    "0x83",
+    "0x78",
+    "0x7c",
+    "0x7d",
+    "0x7e",
+    "0x84"
+  ],
+  "ready_imports": [
+    "0x83",
+    "0x78",
+    "0x84"
+  ],
+  "same_tick_imports": []
+}

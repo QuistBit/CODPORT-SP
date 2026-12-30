@@ -1,0 +1,231 @@
+{
+  "schema": "actor-series-v1",
+  "platform": "win32-x86-llvmpipe",
+  "date": "2026-12-27",
+  "benchmarks": {
+    "m12": {
+      "matrix": "m12/matrix.json",
+      "trials": "m12/trials.tsv",
+      "source": "cb2dea50a0e9b983e51d0e4f35fdba1157cd0336",
+      "settings": {
+        "cap": 60,
+        "duration": 6000,
+        "profile": 0,
+        "resolution": [
+          960,
+          540
+        ],
+        "seed": 2003,
+        "software": true,
+        "warmup": 1000
+      },
+      "count": 24,
+      "measured": 24
+    },
+    "m19": {
+      "matrix": "m19/matrix.json",
+      "trials": "m19/trials.tsv",
+      "source": "4039540e1409a2327b29671779e35350419bffb1",
+      "settings": {
+        "cap": 60,
+        "duration": 6000,
+        "profile": 1,
+        "resolution": [
+          960,
+          540
+        ],
+        "seed": 2003,
+        "software": true,
+        "warmup": 1000
+      },
+      "count": 2,
+      "measured": 2
+    },
+    "m20": {
+      "matrix": "m20/matrix.json",
+      "trials": "m20/trials.tsv",
+      "source": "4039540e1409a2327b29671779e35350419bffb1",
+      "settings": {
+        "cap": 60,
+        "duration": 6000,
+        "profile": 1,
+        "resolution": [
+          960,
+          540
+        ],
+        "seed": 2003,
+        "software": true,
+        "warmup": 1000
+      },
+      "count": 3,
+      "measured": 3
+    },
+    "m21": {
+      "matrix": "m21/matrix.json",
+      "trials": "m21/trials.tsv",
+      "source": "4039540e1409a2327b29671779e35350419bffb1",
+      "settings": {
+        "cap": 60,
+        "duration": 6000,
+        "profile": 0,
+        "resolution": [
+          960,
+          540
+        ],
+        "seed": 2003,
+        "software": true,
+        "warmup": 1000
+      },
+      "count": 9,
+      "measured": 9
+    },
+    "m22": {
+      "matrix": "m22/matrix.json",
+      "trials": "m22/trials.tsv",
+      "source": "4c737a15467e06da46157187d0a0bdc16f7475f8",
+      "settings": {
+        "cap": 60,
+        "duration": 6000,
+        "profile": 0,
+        "resolution": [
+          960,
+          540
+        ],
+        "seed": 2003,
+        "software": true,
+        "warmup": 1000
+      },
+      "count": 9,
+      "measured": 9
+    },
+    "m23": {
+      "matrix": "m23/matrix.json",
+      "trials": "m23/trials.tsv",
+      "source": "fe587acb2d2555ffc856cffc34432d9cb4a02134",
+      "settings": {
+        "cap": 60,
+        "duration": 6000,
+        "profile": 0,
+        "resolution": [
+          960,
+          540
+        ],
+        "seed": 2003,
+        "software": true,
+        "warmup": 1000
+      },
+      "count": 9,
+      "measured": 9
+    },
+    "m24": {
+      "matrix": "m24/matrix.json",
+      "trials": "m24/trials.tsv",
+      "source": "8b4f2e08f6350c0d57bfd7592be67b6095194c0f",
+      "settings": {
+        "cap": 60,
+        "duration": 6000,
+        "profile": 0,
+        "resolution": [
+          960,
+          540
+        ],
+        "seed": 2003,
+        "software": true,
+        "warmup": 1000
+      },
+      "count": 9,
+      "measured": 9
+    },
+    "m25": {
+      "matrix": "m25/matrix.json",
+      "trials": "m25/trials.tsv",
+      "source": "5e6319a4ff54d7f467cd14e2c95c566bb810d5c6",
+      "settings": {
+        "cap": 60,
+        "duration": 6000,
+        "profile": 0,
+        "resolution": [
+          960,
+          540
+        ],
+        "seed": 2003,
+        "software": true,
+        "warmup": 1000
+      },
+      "count": 9,
+      "measured": 9
+    }
+  },
+  "comparisons": [
+    {
+      "path": "m21-m22.json",
+      "verdict": "REGRESSION",
+      "regressions": [
+        "move/16 frame_ms.p50",
+        "move/32 engine_tick_ms.p999",
+        "move/32 engine_tick_ms.max"
+      ],
+      "warnings": []
+    },
+    {
+      "path": "m22-m23.json",
+      "verdict": "REGRESSION",
+      "regressions": [
+        "move/32 engine_tick_ms.p99",
+        "move/32 frame_ms.p95"
+      ],
+      "warnings": []
+    },
+    {
+      "path": "m23-m24.json",
+      "verdict": "REGRESSION",
+      "regressions": [
+        "move/16 frame_ms.p99",
+        "move/16 frame_ms.p999",
+        "move/16 frame_ms.max"
+      ],
+      "warnings": []
+    },
+    {
+      "path": "m24-m25.json",
+      "verdict": "WITHIN_GATE",
+      "regressions": [],
+      "warnings": []
+    },
+    {
+      "path": "m21-m25.json",
+      "verdict": "WITHIN_GATE",
+      "regressions": [],
+      "warnings": []
+    },
+    {
+      "path": "m21-m24.json",
+      "verdict": "REGRESSION",
+      "regressions": [
+        "move/16 frame_ms.p50",
+        "move/16 frame_ms.p99",
+        "move/16 frame_ms.p999",
+        "move/16 frame_ms.max"
+      ],
+      "warnings": []
+    },
+    {
+      "path": "m22-m24.json",
+      "verdict": "REGRESSION",
+      "regressions": [
+        "move/16 frame_ms.p99",
+        "move/16 frame_ms.p999",
+        "move/16 frame_ms.max"
+      ],
+      "warnings": []
+    },
+    {
+      "path": "m23-m25.json",
+      "verdict": "WITHIN_GATE",
+      "regressions": [],
+      "warnings": []
+    }
+  ],
+  "phases": "phases.json",
+  "scaling": "scaling.tsv"
+}

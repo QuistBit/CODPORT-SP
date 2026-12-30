@@ -1,0 +1,179 @@
+{
+  "experiment": "E0065",
+  "iteration": 63,
+  "server_parent": "8c76f5a8ee9b6b090995c7bb51dce6d7abd1456a",
+  "port": {
+    "experiment": "E0060",
+    "status": "executed",
+    "source_head": "8c76f5a8ee9b6b090995c7bb51dce6d7abd1456a",
+    "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+    "owner": {
+      "pid": 10344,
+      "creation_filetime": 134408799736373223,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0065-port\\runtime\\WolfSP.exe"
+    },
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 1044.1865336999763,
+      "user_cpu_seconds": 1212.40625,
+      "kernel_cpu_seconds": 195.9375,
+      "cpu_seconds": 1408.34375,
+      "peak_working_set_bytes": 891928576,
+      "peak_pagefile_bytes": 1139924992
+    },
+    "process_outcome": "owned_termination",
+    "termination_reason": "owned supervisor request",
+    "owned_child_reaped": true,
+    "runtime_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true,
+    "GL_facts": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "initial_test_controls": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0065-port\\profile\\main\\codport_test_controls.cfg",
+      "bytes": 655,
+      "sha256": "72026b3f32237ca46046c2f9170f8d404c58ffb4c4b9e6fcb17f75e9d2c0d6ab"
+    },
+    "runtime_input_pins": [
+      {
+        "name": "WolfSP.exe",
+        "bytes": 1988096,
+        "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+      },
+      {
+        "name": "qagamex86.dll",
+        "bytes": 3994624,
+        "sha256": "6a3f24a1d45892c1acf75e1f6c77d7811cbbf740fc3735392e2b2a0a7d928c2c"
+      },
+      {
+        "name": "cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263"
+      },
+      {
+        "name": "uix86.dll",
+        "bytes": 318976,
+        "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22"
+      }
+    ],
+    "private_report": {
+      "path": "build\\native-campaign-runtime\\e0065-port\\report.json",
+      "bytes": 1617520,
+      "sha256": "abacf652e7eab2b6d29a8d7ed72a72900967bb6d73abd9e775c16e92aa13d9b9"
+    },
+    "private_log": {
+      "path": "build\\native-campaign-runtime\\e0065-port\\profile\\main\\rtcwconsole.log",
+      "bytes": 1196008,
+      "sha256": "217675e72bc3f2516a4aa0c439982c1413ec42fb263ca094dc3a7cc31b2d0543"
+    }
+  },
+  "numeric_input_events": [
+    {
+      "line": 549,
+      "kind": "CONTROLS_READY"
+    },
+    {
+      "line": 9575,
+      "kind": "viewpos",
+      "camera_xyz_int": [
+        4283,
+        -4612,
+        -30
+      ],
+      "yaw_int": -82
+    },
+    {
+      "line": 9789,
+      "kind": "viewpos",
+      "camera_xyz_int": [
+        4283,
+        -4612,
+        -30
+      ],
+      "yaw_int": -65
+    },
+    {
+      "line": 10871,
+      "kind": "viewpos",
+      "camera_xyz_int": [
+        4283,
+        -4612,
+        -30
+      ],
+      "yaw_int": 154
+    },
+    {
+      "line": 11154,
+      "kind": "FORWARD_ON"
+    },
+    {
+      "line": 11286,
+      "kind": "FORWARD_OFF"
+    },
+    {
+      "line": 11869,
+      "kind": "viewpos",
+      "camera_xyz_int": [
+        3980,
+        -4803,
+        -25
+      ],
+      "yaw_int": -173
+    },
+    {
+      "line": 13453,
+      "kind": "FORWARD_ON"
+    },
+    {
+      "line": 13580,
+      "kind": "viewpos",
+      "camera_xyz_int": [
+        4465,
+        -3408,
+        -27
+      ],
+      "yaw_int": 74
+    },
+    {
+      "line": 13768,
+      "kind": "FORWARD_OFF"
+    }
+  ],
+  "zero_scroll_camera": {
+    "method": "Supported Sky scroll API with scrollX=scrollY=0 and an offset window-relative point; no drag or mouse-button action requested",
+    "before": {
+      "camera_xyz_int": [
+        4283,
+        -4612,
+        -30
+      ],
+      "yaw_int": -82
+    },
+    "after": {
+      "camera_xyz_int": [
+        4283,
+        -4612,
+        -30
+      ],
+      "yaw_int": -65
+    },
+    "forward_on_off_markers_during_this_pair": 0,
+    "physical_button_state_or_weapon_ammo_witness": false,
+    "all_five_signs_subsequently_reached_through_zero_scroll": true,
+    "exact_timing_replay_claim": false
+  },
+  "original_gameplay_executed_this_iteration": false,
+  "first_three_objectives_done": true,
+  "full_training_accepted": false,
+  "performance_claim": false,
+  "CoD_compilation": "NOT_RUN: accepted source/binaries unchanged",
+  "client_tool_head": "fc7206c69a0694e855167e518284b4e2a462c634",
+  "branches_merged": false
+}

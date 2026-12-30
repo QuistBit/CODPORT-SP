@@ -1,0 +1,12 @@
+{
+  "fixture_before": "671c85b4aa964bab7317cfc00e2fca20fc7e248c5658191da22a6e425928b196",
+  "fixture_after": "e72304a0a02bb4445e473c08aa9a8515a9e94101619ff132ae1fe323603c053c",
+  "result": "Fixture-only correction: report(9) is itself an authored GSC function, so its native setorigin callback observes child+waiter+report depth3. The actual EVENT after report returns still has depth2. No VM/Task state changed.",
+  "attempt_receipt_sha256": "0d13c88a358d55e512f31b15dd4ac39335bb2bed12c4c6b56c2880222670c302",
+  "second_correction": {
+    "fixture_before": "e72304a0a02bb4445e473c08aa9a8515a9e94101619ff132ae1fe323603c053c",
+    "fixture_after": "d3d1ec64991d1fe8cd05dcd8ac709d8676a31101cd2b9996bfb11f0857284cbe",
+    "result": "Notify certificate reentry must use an actually matching payload. The earlier one-value payload did not match the two-filter waiter, so it correctly never reached the certificate callback. Use real ok/67 delivery; no matcher/map/Session guard changed.",
+    "attempt_receipt_sha256": "b5e62c1f7d7b5e92183a8e4bb6174e68991b8896051d963004fff8a50c4034a2"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "original_engine_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "game_writer": {
+    "held_set": "0x2005de0b",
+    "release_clear": "0x2005df1d",
+    "offset": 160,
+    "mask": 1
+  },
+  "engine_snapshot_test": "0x44d6b0",
+  "engine_snapshot_count": "0x0152bcd4",
+  "engine_skip_before_append": "0x44d7e3",
+  "controlled_flag_cases": [
+    {
+      "sv_flags": 0,
+      "snapshot_candidates": "continue"
+    },
+    {
+      "sv_flags": 1,
+      "snapshot_candidates": "skip"
+    },
+    {
+      "sv_flags": 8,
+      "snapshot_candidates": "continue"
+    },
+    {
+      "sv_flags": 9,
+      "snapshot_candidates": "skip"
+    },
+    {
+      "sv_flags": 32,
+      "snapshot_candidates": "continue"
+    },
+    {
+      "sv_flags": 33,
+      "snapshot_candidates": "skip"
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "schema": 1,
+  "iteration": 277,
+  "experiment": "E0279",
+  "status": "PRIVATE_VARIABLE_FRAME_LEDGER_PASS",
+  "parent": "0291e031b153eac14c52873532cf18f4f07cbd4b",
+  "source_before": "2344a0ea62df0f5380eea1a13ed756c43ab5587f",
+  "source_after": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "game_after": "5a3c28f205e958dddf917448dc7931098454c76b",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "active_production_changed": true,
+  "shared_interface_changed": false,
+  "private_Runtime_layout_changed": false,
+  "private_archive_header_changed": true,
+  "variable_layout_implemented": true,
+  "archive_queue_active": false,
+  "results": {
+    "cost-plain": {
+      "path": "cost-plain-receipt.json",
+      "sha256": "2f0943ec037afd7248d39dfb0e12a74dfc32a00543bc9994a976b6b5b252b757",
+      "build_folder": "cost-plain",
+      "fixture": "archive_cost_test.c",
+      "runner": "run_archive_cost.py"
+    },
+    "cost-asan": {
+      "path": "cost-asan-receipt.json",
+      "sha256": "34b9eaba1593d0320814ede212130168d0f9cc6f9b04eab8453b3da5c9c51d7a",
+      "build_folder": "cost-asan",
+      "fixture": "archive_cost_test.c",
+      "runner": "run_archive_cost.py"
+    },
+    "owned-plain": {
+      "path": "owned-plain-receipt.json",
+      "sha256": "34ba15a80b840c47abe19aeeb5fe66015d23855dd9bfa5fc0e52de6b0d38b4a5",
+      "build_folder": "owned-plain",
+      "fixture": "owned_event_test.c",
+      "runner": "run_owned_event.py"
+    },
+    "owned-asan": {
+      "path": "owned-asan-receipt.json",
+      "sha256": "aa22608bcc6fee31499eae3288509ec68f3fedaeb22786b4f38dffc87b4f1e43",
+      "build_folder": "owned-asan",
+      "fixture": "owned_event_test.c",
+      "runner": "run_owned_event.py"
+    },
+    "timed-asan": {
+      "path": "timed-asan-receipt.json",
+      "sha256": "c3b47ae2d15f7fb42fb7250a5abf252c1845042530c19f8ff70cb156a486343e",
+      "build_folder": "timed-asan",
+      "fixture": "timed_regression_test.c",
+      "runner": "run_timed_regression.py"
+    },
+    "event-asan": {
+      "path": "event-asan-receipt.json",
+      "sha256": "175c0bb09fbf9938301a1c01b2cc209c1daca724f2a7442235edfa2a3c4e1b28",
+      "build_folder": "event-asan-v2",
+      "fixture": "event_archive_test.c",
+      "runner": "run_event_archive.py"
+    },
+    "prepared-asan": {
+      "path": "prepared-asan-receipt.json",
+      "sha256": "dd3880b8a8fc25483e2178404efb064bdc0d9bc8e0d2534ce17fee5486f07d70",
+      "build_folder": "prepared-asan-v2",
+      "fixture": "prepared_event_test.c",
+      "runner": "run_prepared_event.py"
+    },
+    "shape-asan": {
+      "path": "shape-asan-receipt.json",
+      "sha256": "ed37391058ab1052720ad896d3ebd3764566cc96733a3e24f1c4ba96e5c17d66",
+      "build_folder": "shape-asan-v2",
+      "fixture": "stack_wait_archive_test.c",
+      "runner": "run_stack_wait_archive.py"
+    },
+    "array-asan": {
+      "path": "array-asan-receipt.json",
+      "sha256": "4aa19aad89e12270eb57563591c11daaac7d1e12ac794c4e918bd3f5e72543ca",
+      "build_folder": "array-asan",
+      "fixture": "array_archive_test.c",
+      "runner": "run_array_archive.py"
+    }
+  },
+  "owner_contract_sha256": "3d34940d1acb7766f5a966472bd507b574f80387c05188719634d8910a002414",
+  "source_manifest_sha256": "780161473b534668022819661621843599d6a7557461249ea56a692bba7396de",
+  "measurements_sha256": "fedec4f954aecf81c467b51b0f73160d30914bce84197eecf3f1f422a50a9711",
+  "comparison_receipt_sha256": "d5ecb4f281b49467f7c57ece6010b6ce9da83c36f261cb8aab7a169ea08d21a4",
+  "GAME": {
+    "sha256": "52f05119e06c321e2db6e73dd182fcfd04ccd9302d40607fa01ef34522c0eeb3",
+    "objects": 60,
+    "warnings": 2090,
+    "distributed": false
+  },
+  "actual_game_runs": 0,
+  "actual_GAME_component_executed": true,
+  "actual_GAME_component_scope": "Inline-event GAME clip/provider component using fresh GAME objects, not a full Actor/ENGINE level",
+  "actual_VM_Session_component_executed": true,
+  "actual_audio_runs": 0,
+  "new_original_runs": 0,
+  "performance_claim": false,
+  "memory_reduction_measured": true,
+  "child_archive_bytes_before": 776,
+  "child_archive_bytes_after": [
+    328,
+    392,
+    520,
+    712
+  ],
+  "suspended_depths": [
+    2,
+    4,
+    8,
+    14
+  ],
+  "limits": [
+    "KVM vCPU/cache/allocator/accounting noise; CPU not wall and no original native timing comparison",
+    "Authored map77/Actor/certificate/GSC on real production VM/Session; not full GAME/ENGINE Actor heap or campaign depth distribution",
+    "No general CPU speedup/full-server tick or complete lifetime peak claim"
+  ],
+  "preserved_FS_review": {
+    "parent": "093330eb31f3fe3eed6b0839d0aec105bfb6bdbf",
+    "previous_candidate": "7f6b9649d5f3358b3e3787654409a78ac836ab47",
+    "candidate_tree": "190a7bcc824a462ab7e868bb8e14f34c8359c9c8",
+    "candidate_src_tree": "c93e81ea406840035ce47d62e167613bce3bd3b4",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_fs_language_availability.h",
+        "sha256": "bbcf0133f092e3f7ab13c479225950431d0dfe4d917c1f4dc7d264f9ba4b391a",
+        "git_blob": "6751996276676929733bf62b1479c20170eb3e8c"
+      },
+      {
+        "path": "src/qcommon/cod1_fs_localized_owner.inc",
+        "sha256": "76660e368329303fb7eae76327bc3ec3bae7396f675c2d2153c49675536627d0",
+        "git_blob": "414fb506228ea658c17a459a939f3ef6fc305b73"
+      },
+      {
+        "path": "src/qcommon/cod1_recommended_config.inc",
+        "sha256": "b8bb1154206644855642150667b2a46c0d1b54a4750b56f0e3a92547c4b48a8f",
+        "git_blob": "c14052338af50108272b36152734fb8707568530"
+      },
+      {
+        "path": "src/qcommon/cod1_recommended_hardware.h",
+        "sha256": "afd587dea271a8f3ab40f22b0715a020a81a37249cfa80a9bfc97cb8543e189a",
+        "git_blob": "0100ce7e24eb05e8f6a4d92128ded6b291032070"
+      },
+      {
+        "path": "src/qcommon/cod1_startup_safe_mode.h",
+        "sha256": "78b8c8c20dbe9dde8b1452a05e519d8671ec95bce1cdda1765997cef8930c561",
+        "git_blob": "781eb6852c3293a56d8b6aa21bd3c9cfa3049b20"
+      },
+      {
+        "path": "src/qcommon/cod1_stringed_catalog.h",
+        "sha256": "a102153f8271582c40ddd7731857dd76141e6f13bb08f7f48b3a0765a7eb3a1e",
+        "git_blob": "86e418348a2feef44f32744f896b78fc16724bd8"
+      },
+      {
+        "path": "src/qcommon/cod1_stringed_catalog.inc",
+        "sha256": "ed7564dd08dbbcb7a727a269125ea70e39d3cc783954963bef1eae6c6705ec67",
+        "git_blob": "1758be32e2511e74aa9fd29b2cf6d3a637e40d1c"
+      },
+      {
+        "path": "src/qcommon/cod1_user_config_owner.h",
+        "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e",
+        "git_blob": "2950f662478524691a4af627322185cc833e5b9c"
+      },
+      {
+        "path": "src/qcommon/common.c",
+        "sha256": "0bcea93b248f795f9abea9ad92c9d241ef5dc2d9d90c9754c16bd076ee54eaed",
+        "git_blob": "eb625c781fa8125d4d28736aa219378b9abc3f1e"
+      },
+      {
+        "path": "src/qcommon/cvar.c",
+        "sha256": "213c3df0777d92b73bff73a00eabf7f601162874ab9ef1f805b88ef13d7691a9",
+        "git_blob": "38f44f102be80b64e85513bae3f93569b75b343e"
+      },
+      {
+        "path": "src/qcommon/files.c",
+        "sha256": "f28299c1102ad4424f8636a66ae39032aee6a07d4e1a0c9a6ac17d6e3e8b43be",
+        "git_blob": "89c3806d956d410199f06d524ea11454c4824fef"
+      },
+      {
+        "path": "src/qcommon/qcommon.h",
+        "sha256": "cc9efdba028c71c60f537c5a446449daf3802d38df48b1a4a95fbfa60d9844df",
+        "git_blob": "569aec6e28f7b697b99b9adcc019d90540d6e4ec"
+      },
+      {
+        "path": "src/qcommon/unzip.c",
+        "sha256": "2e9bb0ba43f439abb71a9a0f5d8fa3d7cde65d54d99665a616f155f8c251dcac",
+        "git_blob": "1990e5a46e3bcb3cd280e72ab629ef26d1f886e4"
+      },
+      {
+        "path": "src/win32/win_cod1_recommended_hardware.inc",
+        "sha256": "3b4f14f49db20ffd0f1541e45ad427bfe7f4f14d203746f4956ce9b036f92c95",
+        "git_blob": "6b9bcbbc7f5a6919bed3e2a1ea8398a53f5fe0e2"
+      },
+      {
+        "path": "src/win32/win_cod1_startup_owner.inc",
+        "sha256": "991d93b5728b9f07e01ec24843b263d8711af5d2e778a34cc40b0485988134b1",
+        "git_blob": "602ac5e2d23023a54ee8a61f769175fc6bfaab7b"
+      },
+      {
+        "path": "src/win32/win_main.c",
+        "sha256": "6f95413e886fb9555dcdc41964a42a8487c262a573a46ea46d0d3f44ec019c0f",
+        "git_blob": "27047436b1a77f2f97b9104c05b0e679765f864f"
+      }
+    ],
+    "changed_since_E0238": [
+      "src/qcommon/unzip.c"
+    ],
+    "patches": {
+      "crc-stream": {
+        "path": "proposed-crc-stream-filesystem-owner.patch",
+        "sha256": "d0e41aa42700a850ed9cd25067e4696e2bd43d7f0a5c7c9f5eeaef6f716082cb",
+        "source_base": "7f6b9649d5f3358b3e3787654409a78ac836ab47",
+        "replay": "PASS exact candidate src tree"
+      },
+      "complete": {
+        "path": "proposed-complete-filesystem-owner.patch",
+        "sha256": "bde65362b9d6edc8c4a44b1510c6e4da152c76d09dcd1e91a0a2562d2260e350",
+        "source_base": "093330eb31f3fe3eed6b0839d0aec105bfb6bdbf",
+        "replay": "PASS exact candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true,
+    "native_server_owner_not_applied": true,
+    "OFF_sound_not_applied": true
+  },
+  "server_owner_preserved": {
+    "schema": 1,
+    "parent": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+    "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
+    "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_native_string_pool.h",
+        "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3",
+        "git_blob": "24330ac993aba6c3a9bb077dd404d1efe3caa99a"
+      },
+      {
+        "path": "src/server/sv_cod1_config_owner.inc",
+        "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a",
+        "git_blob": "6ab74ca30234566d7439eef8c14e6b3c6e4e01a7"
+      },
+      {
+        "path": "src/server/sv_cod1_hud_marker.inc",
+        "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba",
+        "git_blob": "0e85a28bd41c5a0e3c2d7c4bc687621345822f06"
+      },
+      {
+        "path": "src/server/sv_cod1_localized_map.inc",
+        "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744",
+        "git_blob": "9da832c64e655e4075e7b451dae10a5ae2236cfb"
+      },
+      {
+        "path": "src/server/sv_init.c",
+        "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41",
+        "git_blob": "0978919d7e52e5978356923222293e82ee48c8c6"
+      }
+    ],
+    "changed_since_E0207": [
+      "src/server/sv_cod1_config_owner.inc",
+      "src/server/sv_init.c"
+    ],
+    "patches": {
+      "common": {
+        "path": "proposed-common-owner.patch",
+        "sha256": "67961047b9e3ab01c28fa9c78402cf5ad50be4a72ffad3df2486638fcd8b94db",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "server": {
+        "path": "proposed-server-owner.patch",
+        "sha256": "917fe3607d5ececf8fab55c2e3b936addfb7d8ed3104744f140ca35241cb0ed4",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "complete": {
+        "path": "proposed-complete-owner.patch",
+        "sha256": "765db42cde347ae1d6121c0421667a8e601515b91fbf5195202b4d4a5bdeaad8",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "reentry": {
+        "path": "proposed-reentry-owner.patch",
+        "sha256": "22a2ddb3d0027955b4cfad77846762e3adc1fb38af54ddcbe1f3f5e2bc5f127a",
+        "source_base": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+        "replay": "PASS exact selected Git blobs and candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "raw_save_guard": {
+    "path": "src/game/g_save.c",
+    "sha256": "65674329e56dcc344880650aa6b28fd5737ea9d5a8f9ac52d76e6855d1bf513c"
+  },
+  "vehicle_review_preserved": {
+    "candidate_src": "e44369d37d788fd10ea8e68e998f61373a0bb0e1",
+    "GAME": "780f2cca9f31e34f68ee9ce3315e5951fbc61a880018019604b5d7dac98344cc",
+    "not_applied": true
+  }
+}

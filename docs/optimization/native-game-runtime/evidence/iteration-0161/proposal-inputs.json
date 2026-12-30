@@ -1,0 +1,117 @@
+{
+  "parent": "bc13174144bb05bd53028fd6cf774fdf99c2424b",
+  "base_candidate_tree": "b08950e7e085d56ca69ea0161f44a966c26e7e34",
+  "base_candidate_src_tree": "1c958f967692e41e3a4adfa8b66aceaaf522f5c2",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "sha256": null
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": null
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "sha256": "de773bbcd03394b9da9ebf7b9cab0b3831a0108caf546a5f6b1bf7471ae9ed98"
+    },
+    {
+      "path": "src/client/snd_cod1_native_alias.inc",
+      "sha256": "cbdedea11b7aea854681ff199fad9333541c0547cdd8620590f3e92fd4f6c643"
+    },
+    {
+      "path": "src/client/snd_cod1_loaded_owner.inc",
+      "sha256": "866ff32789064b393f4723e0b1b6e4787da122cf59c9c0056bc69a4298e14763"
+    },
+    {
+      "path": "src/client/snd_cod1_native_clock.inc",
+      "sha256": "03eef4625f5fad78996ec2bc1d4b42dfc3859b76f431a9c4262b8a1d44607695"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_operation.inc",
+      "sha256": "9a3bd01f2a32da07b3e0bc6a6207ec466ece58e7a9e425591dfcf42cfc53aab4"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "sha256": "947026c5c70e4c7f9a41649b8838b9ee256fa6483ef4a67e2d065b739393f09e"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "sha256": "402d5fa570e975641dcac7a06bc3fe5134f5ca1e6568bfbc61e8421a9f12d8ca"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Real finite native voice record initialization/PCM ownership/native pools/Fresh at actual CNO callsite and exact lifecycle retirement. Backend/frame/loop playback not implemented; no audio ACK; separate OFF ENGINE review patch.",
+  "candidate_tree": "d88978c3b1a18f7f3307a51750539a74191fa016",
+  "candidate_src_tree": "48238d1edd76c25edc9d98952047eaae58b81f23",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "proposal_sha256": "6d12cc78986fbb7ed6869438a9ccf877611864504092645400127aa943e05ea9",
+      "proposal_git_blob_sha256": "a787265758a10bb051ed8b878057c57034beceb0d00004504f7eea184fb7a227",
+      "normalized_sha256": "a787265758a10bb051ed8b878057c57034beceb0d00004504f7eea184fb7a227"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "75d2e3f2ebd5fb5546a6a55f890a5a9c46e6ca520bbbeb1e6635cb2428060324",
+      "proposal_git_blob_sha256": "7fbd1109b91434026991661585f4287a3b32c9d73d14dc8be457cd33f42b1853",
+      "normalized_sha256": "7fbd1109b91434026991661585f4287a3b32c9d73d14dc8be457cd33f42b1853"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "proposal_sha256": "41e51561eed6ccc793f10db65a53c125dd02372ae1508352e456f8815cf35898",
+      "proposal_git_blob_sha256": "c7d58a56a52474af2cda8ca04280db6edca4f340cf3eda2c976cdea400dc1ac2",
+      "normalized_sha256": "c7d58a56a52474af2cda8ca04280db6edca4f340cf3eda2c976cdea400dc1ac2"
+    },
+    {
+      "path": "src/client/snd_cod1_native_alias.inc",
+      "proposal_sha256": "dff8232f8fdd8ac9ceb92f379f371c944b6b7c2535e04c728a66c82dd0ab5176",
+      "proposal_git_blob_sha256": "f7bba77552362131ccbc8a1f7bfd25df8b4c1bc3718aade9108cc0dafd8a138a",
+      "normalized_sha256": "f7bba77552362131ccbc8a1f7bfd25df8b4c1bc3718aade9108cc0dafd8a138a"
+    },
+    {
+      "path": "src/client/snd_cod1_loaded_owner.inc",
+      "proposal_sha256": "78410546cd174e36abf9d4e1e946fa6ff79e367ae789195ede4c996e7d229e83",
+      "proposal_git_blob_sha256": "aa2d1cc8ace12db4afb669212fd9b55af88cc7c4c604ef0d40f3060464195501",
+      "normalized_sha256": "aa2d1cc8ace12db4afb669212fd9b55af88cc7c4c604ef0d40f3060464195501"
+    },
+    {
+      "path": "src/client/snd_cod1_native_clock.inc",
+      "proposal_sha256": "69f0bbae8e54d7add574b21d67d28384300c3daa6bb01c59283a313e60639088",
+      "proposal_git_blob_sha256": "103f663f8a4d911385b54ef28b5767a5a5caafdcf7da0cf7c24b93fa1db5fe42",
+      "normalized_sha256": "103f663f8a4d911385b54ef28b5767a5a5caafdcf7da0cf7c24b93fa1db5fe42"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_operation.inc",
+      "proposal_sha256": "d174a0c4f3f525a967e99ba7840764f338bd9757b24b777a5f9545b2a776e9fe",
+      "proposal_git_blob_sha256": "d39783fd6413b19422539abdbbb050ea70a64c3e5be7a6e247a0d5c18f8e7b8a",
+      "normalized_sha256": "d39783fd6413b19422539abdbbb050ea70a64c3e5be7a6e247a0d5c18f8e7b8a"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "proposal_sha256": "d95d8a34bdc150d6853766ca767231c33ae4f1dd6c2990c8dc2eca8d5d98e311",
+      "proposal_git_blob_sha256": "cdfb64035e3bf7f531daf86d62cbbf4e4ae5ebda0bd5c1924bde28e06c928194",
+      "normalized_sha256": "cdfb64035e3bf7f531daf86d62cbbf4e4ae5ebda0bd5c1924bde28e06c928194"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "proposal_sha256": "d3a72c7fc02b16bf32ad3eda83a0b0eec370afeb1c745df8ed55faa9ee06ed3f",
+      "proposal_git_blob_sha256": "531388c741a55d49c03b802c6c36015c3fa06f14c3772639d1eb77254155a60a",
+      "normalized_sha256": "531388c741a55d49c03b802c6c36015c3fa06f14c3772639d1eb77254155a60a"
+    }
+  ],
+  "patch_sha256": "f1f0ce70ec61816aca2387b9573640383c87197a14dfe5e5c3aaee521013cc21",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

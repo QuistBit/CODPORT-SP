@@ -1,0 +1,89 @@
+{
+  "id": "E0515",
+  "event": {
+    "attribution": "TEMPORAL",
+    "end": "2026-12-15T00:22:01.000Z",
+    "id": "E0515",
+    "marker": "2026-12-15T00:21:28.900158+00:00",
+    "owner": "lead",
+    "published": "2026-12-15T00:32:27+00:00",
+    "start": "2026-12-14T20:37:15.000Z"
+  },
+  "reason": "Автоматическая проверка среды остановила сессию из-за возможного киберриска. Конкретный вызвавший её материал и фактическая опасность не установлены.",
+  "confirmed": "Поздняя публикация содержит сверку 42 ссылок, 24 сессий и 13 случаев проверки владельца. Подтверждена ограниченная подготовка банка.",
+  "unconfirmed": "Эквивалентность последующего чтения длительностей, начальных поз и поведения при повторном входе общему пути.",
+  "sources": [
+    {
+      "blob": "bb4782a3425314fabb48e60168f8feea62b2fa4c",
+      "bytes": 780,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 12,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/map-api.inc",
+      "sha256": "1e738f8a389b0a542d052e940762562f3e4178c30f54328883c3735dae352b15",
+      "symbol": "gsc_bound_map_leaves"
+    },
+    {
+      "blob": "84b340258418c27d90d016bb619c6133470015d6",
+      "bytes": 434,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "kind": "public",
+      "line": 1,
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/game.inc",
+      "sha256": "86f945ac4fd70fca135f69204a2795976eb68ec2dbc6c5edb3d3e6135ac8799d",
+      "symbol": "G_Cod1GscPreparedActorLeaves"
+    }
+  ],
+  "observations": [
+    {
+      "bytes": 16073,
+      "exit_code": null,
+      "finding": "Локальная временная отметка последнего выбранного артефакта до остановки. Она не устанавливает причину срабатывания проверки.",
+      "head": "b83963455ee28173ca2dedaad1888080269dc3af",
+      "kind": "local",
+      "observed_utc": "2026-12-15T00:21:28.900158+00:00",
+      "operation": "Артефакт asan.txt",
+      "path": "build/native-game-runtime/iteration-0513/asan.txt",
+      "sha256": "2599fc58aef017f900590f39cbb1d6dfec82944b25050463b39349f0386b2810",
+      "state": "OBSERVED"
+    }
+  ],
+  "receipts": [
+    {
+      "blob": "d906565d76ad8523c8cd923c7a800c0f5478f8a9",
+      "bytes": 839,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Исходная формулировка вопроса до получения результата.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/QUESTION.txt",
+      "sha256": "e33d10e177083eb550abbb54295a147c763ba1257951aa0b39ea625f264226f2"
+    },
+    {
+      "blob": "7131eae3ff0f0c36343a9ff8ca1ac0fc633a8118",
+      "bytes": 10322,
+      "commit": "954c1ea4618a73956830f271a3d7983564143b29",
+      "finding": "Публикация после остановки. Само продолжение не является приёмкой в составе движка.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0513/README.md",
+      "sha256": "e27652138812134d3376acd317af388ff9578d8e5f5c39afda1a929156d7e92b"
+    },
+    {
+      "blob": "440f5da7b916df4102c8169bc7b63f127ac9bd8c",
+      "bytes": 10544,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0514. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0512/README.md",
+      "sha256": "76e5c78a31646fe3cb0c29fb3b431fd4a21f95dd08fe0bf05ffdb4ca48f400bc"
+    },
+    {
+      "blob": "3103732ce23589b62b4371fa6787628d1294f360",
+      "bytes": 9278,
+      "commit": "6f6fb90292e7eacb4079e243cd036807c41bdff9",
+      "finding": "Материал E0570. Контекст исследования, сам по себе не подтверждает техническую приёмку.",
+      "kind": "public",
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0568/README.md",
+      "sha256": "d541a359f80d5999379a2a05464b17530fe537c5802aff8cab37ac2060f8ec9b"
+    }
+  ]
+}

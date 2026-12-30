@@ -13,23 +13,47 @@ static int FoleyPrivateBeforeVm(int now,uint64_t generation,int resume,int (*exp
  GscSessionSnapshot session;
  const GscEntityRef *actor=&gscTestTurret.instructor;
  if(!gscTestTurret.programSelected || gscTestTurret.instructorStopped)return !resume;
- if(!resume && !GscTestResolveInstructor())return 0;
- if(!actor->epoch)return !resume;
+ const int resolved=resume||gscTestTurret.instructorDeleteTransaction||GscTestResolveInstructor();
+ if(!actor->epoch)return resolved&&!resume;
  if(!gsc_session_snapshot(gscTestSession,&session) || session.session_id!=gscTestId || session.busy ||
     session.error[0] || session.last_host_ms!=now || session.origin_host_ms<0 ||
     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view) || !view.frame_open ||
     view.frame_generation!=generation || view.host_now_ms!=session.logical_ms ||
     now-session.origin_host_ms!=session.logical_ms || actor->epoch!=gscTestTurret.epoch)return 0;
- return TrainingCourseClocksBeforeVmSlice(actor,now,generation,GscTestTurretCurrent,NULL,resume,expired);
+ if(!resolved){
+  cod1ActorDeleteReceipt_t receipt;
+  if(!gscTestTurret.instructorResolved||!GscTestTurretCurrent(NULL)||
+     !GscTestReadPlacedRetirement(actor,&receipt))return 0;
+  gscTestTurret.instructorDeleteTransaction=receipt.transaction;
+  if(g_debugMove.integer)G_Printf("[course] original actor retired entity=%u/%u tick=%d transaction=%llu\n",
+    actor->slot,actor->generation,now,(unsigned long long)receipt.transaction);
+ }
+ return TrainingCourseClocksBeforeVmSlice(gscTestTurret.instructorDeleteTransaction?NULL:actor,
+                                         now,generation,GscTestTurretCurrent,NULL,resume,expired);
 }
 int TrainingMoodyFrame(const GscEntityRef*,int,uint64_t,int,int(*)(void*),void*);
 int TrainingJumperClock(int,uint64_t,int,int(*)(void*),void*);
+int TrainingJumperClockEndSlice(int,uint64_t,int,int(*)(void*),void*,int(*)(void));
+int TrainingMoodyEndSlice(const GscEntityRef*,int,uint64_t,int,int(*)(void*),void*,int(*)(void));
 static int TrainingMoodyBeforeVm(int now,uint64_t generation,int prepare){
  const GscEntityRef *actor=&gscTestCarbine.moodyRef;
  if(!gscTestCarbine.moodyCharacter||!actor->epoch)return 1;
  return actor->epoch==gscTestCarbine.epoch && GscTestCarbineCurrent(NULL) &&
     G_Cod1EntitySameAllocation(actor) &&
     TrainingMoodyFrame(actor,now,generation,prepare,GscTestTurretCurrent,NULL);
+}
+/* Keep the selector's admission separate from numeric DONE/YIELD results. */
+static int TrainingMoodyEndBeforeVm(int now,uint64_t generation,int resume,int(*expired)(void)){
+ const GscEntityRef*actor=&gscTestCarbine.moodyRef;
+ if(!gscTestCarbine.moodyCharacter||!actor->epoch){
+  (void)TrainingMoodyEndSlice(NULL,now,generation,resume,GscTestTurretCurrent,NULL,expired);
+  return !resume;
+ }
+ if(actor->epoch!=gscTestCarbine.epoch||!GscTestCarbineCurrent(NULL)||!G_Cod1EntitySameAllocation(actor)){
+  (void)TrainingMoodyEndSlice(NULL,now,generation,resume,GscTestTurretCurrent,NULL,expired);
+  return 0;
+ }
+ return TrainingMoodyEndSlice(actor,now,generation,resume,GscTestTurretCurrent,NULL,expired);
 }
 int TrainingRigFrame(int,int(*)(const GscEntityRef*,const char*,const char*));
 static int TrainingRigNote(const GscEntityRef *ref,const char *event,const char *payload){
@@ -63,10 +87,31 @@ static int GscVehicleSessionAdvance(int now,int*advanced,char*error,size_t cap){
  if(!gsc_session_r237_frame_begin(c.session,c.id,now,&c.generation,error,cap)||!GscVehicleSessionCurrent(&c)||!GscVehicleFrames(now,GscVehicleSessionCurrent,&c,GscVehicleSessionNote,&c)||!GscTurretFactoryFrames(now,GscVehicleSessionCurrent,&c))return GscTestNativeFrameError(error,cap,"vehicle firstthink/frame/world boundary refused");
  return GscProfilePhase53(c.session,c.id,c.generation,0,NULL,error,cap,GSC53_CURRENT)&&GscProfilePhase53(c.session,c.id,c.generation,1,NULL,error,cap,GSC53_EXCLUSIVE);
 }
-enum { NATIVE_BEGIN,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
+#include "g_cod1_trigger_queue_host.inc"
+enum { NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
        NATIVE_COURSE,NATIVE_MOODY_END,NATIVE_JUMPER_END,NATIVE_CURRENT,NATIVE_EXCLUSIVE };
+#include "../g_cod1_actor_read_phase.h"
+int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
+ GscSessionTiming s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
+ if(!out||!gscTestSession||!gscTestId||gscTestStopRequested||gscTestCompleted||level.spawning||level.restarted||
+     gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.nativeStage<NATIVE_TRIGGERS||
+     gscFrameCursor.nativeStage>NATIVE_EXCLUSIVE||
+    gscFrameCursor.sessionId!=gscTestId||!gscFrameCursor.generation||
+    !(epoch=G_Cod1EntityMapEpoch())||!gsc_session_r237_frame_buckets_selected(gscTestSession)||
+    !gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||
+    !s.busy||s.has_error||s.origin_host_ms<0||s.last_host_ms!=level.time||
+    (int64_t)level.time-s.origin_host_ms!=s.logical_ms||
+    !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||!v.frame_open||
+    v.frame_generation!=gscFrameCursor.generation||v.host_now_ms!=s.logical_ms)return 0;
+ memset(&p,0,sizeof(p));p.instance=gscTestSession;p.epoch=epoch;p.session=gscTestId;p.generation=v.frame_generation;p.origin=s.origin_host_ms;
+  /* A VM bucket may run between partial actor steps or in the later phases.
+   * This receipt seals that invocation context, not any actor's readiness.
+   * Row consumers still authenticate their own clock/notify/resource owner. */
+  p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;p.nativeStage=gscFrameCursor.nativeStage;
+ *out=p;return 1;
+}
 static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
- GscSessionSnapshot s;GscR237FrameView view;int decision,result;
+ GscSessionTiming s;GscR237FrameView view;int decision,result;
  if(!advanced)return 0;*advanced=1;
  if(gscFrameCursor.nativeStage==NATIVE_BEGIN){
   if(gscVehicleFramesSelected)return GscVehicleSessionAdvance(now,advanced,error,cap);
@@ -76,7 +121,7 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
   }
   if(!gscTestTurret.nativeThreads||G_Cod1GscFeature47(C1CP47_F_NATIVE_THREADS)!=1||
      !GscTestEarlyCurrent()||gscTestStopRequested||level.restarted||
-     !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0]||
+     !gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.has_error||
      !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view)||view.frame_open||s.origin_host_ms<0||
      s.last_host_ms<s.origin_host_ms||now<s.last_host_ms)
    return GscTestNativeFrameError(error,cap,"native thread/frame owner or monotonic host clock retired");
@@ -87,23 +132,30 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
    * Earlier committed event producers retain the caller delivery order. */
   if(decision==C1_NATIVE_FRAME_SAME){*advanced=0;return 1;}
   if(!gsc_session_r237_frame_begin(gscTestSession,gscTestId,now,&gscFrameCursor.generation,error,cap))return 0;
-  gscFrameCursor.nativeStage=NATIVE_GOALS;
+  gscFrameCursor.nativeStage=GscTestTriggerQueueSelected()?NATIVE_TRIGGERS:NATIVE_GOALS;
  }
  for(;;){
   uint64_t generation=gscFrameCursor.generation;
   const int stageAtStart=gscFrameCursor.nativeStage;
   c1fp35Token profilePart=C1FP35_Begin(now);
   switch(gscFrameCursor.nativeStage){
+   case NATIVE_TRIGGERS: result=GscTestTriggerQueueFrame(now,generation,expired,error,cap);break;
    case NATIVE_GOALS: result=!!G_Cod1TrainingStationaryGoals(now,GscTestTurretCurrent,GscTestTurretGoal,NULL);break;
    case NATIVE_RIG: result=!!TrainingRigFrame(now,TrainingRigNote);break;
    case NATIVE_JUMPER_BEGIN: result=!!TrainingJumperClock(now,generation,1,GscTestTurretCurrent,NULL);break;
    case NATIVE_MOODY_BEGIN: result=!!TrainingMoodyBeforeVm(now,generation,1);break;
    case NATIVE_COURSE:
-    result=FoleyPrivateBeforeVm(now,generation,gscFrameCursor.coursePaused,expired);
-    gscFrameCursor.coursePaused=result==2;
+    result=FoleyPrivateBeforeVm(now,generation,gscFrameCursor.actorClockPaused,expired);
+    gscFrameCursor.actorClockPaused=result==2;
     break;
-   case NATIVE_MOODY_END: result=!!TrainingMoodyBeforeVm(now,generation,0);break;
-   case NATIVE_JUMPER_END: result=!!TrainingJumperClock(now,generation,0,GscTestTurretCurrent,NULL);break;
+   case NATIVE_MOODY_END:
+    result=TrainingMoodyEndBeforeVm(now,generation,gscFrameCursor.actorClockPaused,expired);
+    gscFrameCursor.actorClockPaused=result==2;
+    break;
+   case NATIVE_JUMPER_END:
+    result=TrainingJumperClockEndSlice(now,generation,gscFrameCursor.actorClockPaused,GscTestTurretCurrent,NULL,expired);
+    gscFrameCursor.actorClockPaused=result==2;
+    break;
    case NATIVE_CURRENT:
    case NATIVE_EXCLUSIVE:
     result=GscProfilePhase53(gscTestSession,gscTestId,generation,
@@ -116,6 +168,18 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
              stageAtStart==NATIVE_EXCLUSIVE?C1FP35_VM_EXCLUSIVE:C1FP35_NATIVE_OTHER,profilePart,result);
   if(!result){G_Printf("[native frame] tick=%d failed phase=%d\n",now,gscFrameCursor.nativeStage);return 0;}
   if(result==2)return 2;
+  if(stageAtStart==NATIVE_TRIGGERS){
+   if(!gsc_session_timing(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.has_error)
+    return GscTestNativeFrameError(error,cap,"trigger wave retired its Session");
+   /* The new early current pass can finish the last script. Close its
+    * logical frame before POST; do not enter actor producers on a completed
+    * Session or leave an open R237 frame behind. */
+   if(s.state==GSC_SESSION_COMPLETED){
+    gscFrameCursor.nativeStage=NATIVE_EXCLUSIVE;
+    if(expired&&expired())return 2;
+    continue;
+   }
+  }
   if(gscFrameCursor.nativeStage==NATIVE_EXCLUSIVE)return 1;
   ++gscFrameCursor.nativeStage;
   if(expired && expired())return 2;

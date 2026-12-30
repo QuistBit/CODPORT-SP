@@ -4,7 +4,7 @@
  * animation namespace.
  * It still requires a genuine map-certified root at startup and on draws. */
 int gsc_program_select_map_source_float(GscProgram*g){
- if(!g||g->invalid||g->linked||g->module_count||g->float_arithmetic_selected||!g->dynamic_randomfloat_syntax||g->random_range_selected)return 0;
+ if(!g||g->invalid||g->linked||g->module_count||g->float32_randomfloat_selected||g->float_arithmetic_selected||!g->dynamic_randomfloat_syntax||g->random_range_selected)return 0;
  g->map_source_float_selected=1;g->r232_source_float_selected=1;g->float_arithmetic_selected=1;g->random_range_selected=1;
  g->float_arithmetic_profile.precision_bits=53;g->float_arithmetic_profile.rounding=GSC_FLOAT_ROUND_NEAREST;return 1;
 }
@@ -13,7 +13,7 @@ int gsc_runtime_select_map_source_float(GscRuntime*r){
  r->map_source_float_enabled=1;r->random_range_enabled=1;return 1;
 }
 int gsc_program_select_r232_source_float_arithmetic(GscProgram *g) {
-    if(!g||g->invalid||g->linked||g->module_count||g->float_arithmetic_selected||
+    if(!g||g->invalid||g->linked||g->module_count||g->float32_randomfloat_selected||g->float_arithmetic_selected||
        !g->turret_animations_selected||!g->dynamic_randomfloat_syntax||!g->random_range_selected)return 0;
     g->r232_source_float_selected=1;g->float_arithmetic_selected=1;
     g->float_arithmetic_profile.precision_bits=53;g->float_arithmetic_profile.rounding=GSC_FLOAT_ROUND_NEAREST;
@@ -21,7 +21,7 @@ int gsc_program_select_r232_source_float_arithmetic(GscProgram *g) {
 }
 int gsc_runtime_select_r232_source_float_arithmetic(GscRuntime *r) {
     if(!r||r->started||r->advancing||r->executing_task||r->task_count||r->error[0]||
-       r->float_arithmetic_enabled||!r->program->r232_source_float_selected||!r->random_range_enabled||
+       r->float32_randomfloat_enabled||r->float_arithmetic_enabled||!r->program->r232_source_float_selected||!r->random_range_enabled||
        !r->turret_animations_enabled||!r->dynamic_randomfloat_enabled||!r->randomfloat_enabled||!r->randomfloat.draw||
        r->entity_prepare_busy||r->entity_certificate_busy||r->entity_sequence_busy||r->entity_inheritance_busy||r->entity_field_busy||r->entity_method_busy)return 0;
     if(!animation_namespace_quiescent(r)||!animation_namespace_scope(r)||!anim_data_current(r,NULL)||

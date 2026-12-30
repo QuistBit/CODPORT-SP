@@ -1,4 +1,7 @@
 #include "gsc_fixture.h"
+#include "gsc_native_turret_events.h"
+#include "gsc_declaration_namespace.h"
+#include "gsc_float32_randomfloat.h"
 #include "gsc_native_imports.h"
 #include "stance-profile.h"
 #include "actor-float-profile.h"
@@ -146,7 +149,7 @@ typedef struct { int scope, module, line, col, code_start, code_end,
  * tables. These IR tables grow only as source is successfully compiled; the
  * caps above are explicit refusal boundaries, not preallocated storage. */
 #include "gsc_vm_r243_staged_types.h"
-struct GscProgram { int r243s_requested;R243SProgramDescriptor r243s_descriptor; Expr *expr; int expr_count, expr_capacity;
+struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243SProgramDescriptor r243s_descriptor; Expr *expr; int expr_count, expr_capacity;
                     Instr *code; int code_count, code_capacity;
                     ForNode *loops; int loop_count, loop_capacity;
                     WhileNode *whiles; int while_count, while_capacity;
@@ -184,8 +187,9 @@ struct GscProgram { int r243s_requested;R243SProgramDescriptor r243s_descriptor;
                     int keybinding_syntax, keybinding_mode;
                     int computed_randomint_syntax, computed_randomint_mode;
                     int actor_critical_selected,actor_presence_selected,attachment_queries_selected;int actor_drop_selected,native_animation_roots_selected,owned_numeric_delete_selected,flagged_all_restart_selected,flagged_all_selected;int r238_array_value_cow_selected,r239_mixed_scalar_equality_selected;int configured_precache_interval_selected;int r243_thread_start_selected,r243_same_bucket_wait_selected,r243_scripted_prefix_selected,r243_script_state_selected,r243_scripted_start_selected;
+                    int declaration_items_selected;
                     int delete_transactions_selected,grenade_items_selected,yaw_motion_selected,map_moveto_selected,actor_goal_selected,map_actor_goal_selected,carbine_items_selected;
-                    int turrets_selected;int turret_animations_selected,training_rigs_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
+                    int turrets_selected;int turret_animations_selected,training_rigs_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected,float32_random_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
                     int endon_selected,waittillmatch_selected,owned_wait_delivery_selected;
                     int bullet_trace_selected;int local_identifier_case_selected;int loop_sound_selected;int sound_notify_selected; int training_opening_selected;int script_sound_selected,player_natives_selected,player_normal_health_selected,player_viewmodel_selected,player_max_ammo_selected,player_stance_permissions_selected,entity_links_selected,entity_operations_selected,spatial_natives_selected,entity_coordinates_selected; int entity_model_methods_selected,spawner_team_method_selected,vehicle_spawn_selected,turret_spawn_selected,turret_precache_selected,vehicle_methods_selected,model_part_selected,weapon_classname_selected,weapon_model_selected,namespace_length_selected,map_animation_length_selected,animation_length_selected,animation_methods_selected,anim_data_selected,animation_refs_selected; int start_origin_selected; int animation_namespace_selected; GscMapAnimationNames map_animation_names; int namespace_start_origin_selected,map_start_pose_selected; int stance_selected,animtime_selected,move_delta_selected;unsigned actor_float_selected;
                     int console_int32_selected; int vector_arithmetic_selected; int large_sources_selected;int vector_math_selected,integer_bitwise_selected,string_int_concat_selected,node_queries_selected,vehicle_nodes_selected,hud_elements_selected,entity_collision_selected,disconnectpaths_selected,ai_arrays_selected;
@@ -207,6 +211,8 @@ struct GscProgram { int r243s_requested;R243SProgramDescriptor r243s_descriptor;
                     int dynamic_randomint_syntax, dynamic_randomint_mode;
                     int numeric_randomint_syntax, numeric_randomint_mode;
                     int dynamic_randomfloat_syntax, dynamic_randomfloat_mode;
+                    int float32_randomfloat_selected;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
+                    int declaration_length_selected;GscModuleFloatArithmeticProfile declaration_length_profile;
                     int float_arithmetic_selected,timed_arithmetic_selected,frame_cadence_selected,r237_frame_buckets_selected; char float_arithmetic_module[MAX_MODULE_PATH];
                     GscModuleFloatArithmeticProfile float_arithmetic_profile; };
 
@@ -252,7 +258,7 @@ typedef struct ResultsTask ResultsTask;
 typedef struct { int scope;uint32_t struct_id;GscEntityRef owner;char event[128]; } EndonSubscription;
 typedef struct { int status, depth, retired_depth, wake_ms,cadence_event_resume; uint64_t serial,frame_sequence; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id; GscEntityRef event_owner; Value initial_self;
-                 unsigned host_entry_pins,retained_owner_refs; int context_retired;
+                 unsigned host_entry_pins,retained_owner_refs,retained_archive_refs; int context_retired;
                  GscEntityExecutionCertificate certificate;
                  GscMapExecutionCertificate map_certificate;
                  int event_frame, event_count, event_slots[GSC_EVENT_PAYLOAD_CAPACITY];
@@ -260,7 +266,7 @@ typedef struct { int status, depth, retired_depth, wake_ms,cadence_event_resume;
                  int event_match_active,event_filter_count;
                  Value event_filters[GSC_EVENT_PAYLOAD_CAPACITY];
                  uint64_t blast_wait_serial;
-                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; Value *initial_thread_result; } Task;
+                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; struct StackWaitArchive *wait_archive; Value *initial_thread_result; } Task;
 typedef struct {Task *task;uint64_t serial;GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;} ConfiguredPrecacheNode;
 #include "gsc_placed_cohort_private.h"
 typedef struct PlacedCohortWitness PlacedCohortWitness;
@@ -297,7 +303,9 @@ static int move_delta_private(const void*,size_t);
 static int r243_animtime_vm_private(const void*,size_t);
 static int r243_command_vm_private(const void*,size_t);
 static int r243_critical_vm_private(const void*,size_t);
-struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
+typedef struct StackWaitArchive StackWaitArchive;
+static int stack_wait_archive_private(const GscRuntime *,const void *,size_t);
+struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; int stack_wait_queue_enabled; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
                     int started, advancing, now_ms, task_count; uint64_t next_serial;
                     int bootstrap_started,bootstrap_returned,configured_main_attempted;
@@ -316,13 +324,13 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uint
                     GscAttachmentQueryHost attachment_queries;int attachment_queries_enabled;
                     int float_arithmetic_enabled,map_source_float_enabled,timed_arithmetic_enabled,frame_cadence_enabled,console_int32_enabled;int vector_arithmetic_enabled,vector_math_enabled,integer_bitwise_enabled,string_int_concat_enabled;int cadence_drain_ms;
                     int *execution_budget; unsigned entity_entry_depth; int entity_inheritance_busy;
-                    int entity_sequence_busy,entity_prepare_busy,entity_certificate_busy;int placed_init_initial_scope;PlacedInitReturnScope *placed_return;PlacedCohortWitness *placed_cohort;PlacedCohortPost *placed_cohort_post;
+                    int entity_sequence_busy,entity_prepare_busy,entity_certificate_busy;struct PreparedEntryScriptScope *prepared_entry_script_scope;int placed_init_initial_scope;PlacedInitReturnScope *placed_return;PlacedCohortWitness *placed_cohort;PlacedCohortPost *placed_cohort_post;
                     GscEntityFieldHost entity_fields; int entity_fields_enabled,entity_field_busy;
                     GscLoopSoundHost loop_sound;int loop_sound_enabled;GscSoundNotifyHost sound_notify;int sound_notify_enabled,sound_notify_call_active;GscEntityRef sound_notify_owner; GscScriptSoundHost script_sound; int script_sound_enabled;
                     GscPlayerNativeHost player_natives;int player_natives_enabled;
                     GscYawMotionHost yaw_motion;int yaw_motion_enabled;
                     GscActorGoalHost actor_goal;int actor_goal_enabled;
-                    GscTurretHost turrets;int turrets_enabled;GscTurretAnimationHost turret_animations;int turret_animations_enabled;GscActorAnimationHost actor_animations;int actor_animations_enabled,map_actor_animations_enabled;int flagged_all_restart_enabled,flagged_all_enabled;GscActorLookHost actor_look;int actor_look_enabled,map_actor_look_enabled;int random_range_enabled;
+                    GscTurretHost turrets;int turrets_enabled,native_turret_events_enabled;GscTurretAnimationHost turret_animations;int turret_animations_enabled;GscActorAnimationHost actor_animations;int actor_animations_enabled,map_actor_animations_enabled;int flagged_all_restart_enabled,flagged_all_enabled;GscActorLookHost actor_look;int actor_look_enabled,map_actor_look_enabled;int random_range_enabled,float32_random_range_enabled;
                     GscEntityDeleteHost entity_delete;int entity_operations_enabled;
                     GscEntityOriginMethodHost origin_method;int origin_method_enabled,origin_method_busy;
     GscEntityLinkHost entity_links;int entity_links_enabled;
@@ -409,9 +417,11 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uint
                     GscSpawnerArrayHost spawner_arrays; int spawner_arrays_enabled;
                     GscRandomIntHost randomint; int randomint_enabled, computed_randomint_enabled, dynamic_randomint_enabled, numeric_randomint_enabled; uint64_t next_randomint_operation;
                     GscRandomFloatHost randomfloat; int randomfloat_enabled, dynamic_randomfloat_enabled; uint64_t next_randomfloat_operation;
+                    int float32_randomfloat_enabled;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
+                    int declaration_length_enabled;GscModuleFloatArithmeticProfile declaration_length_profile;
                     GscKeyBindingHost keybinding; int keybinding_enabled, keybinding_busy; uint64_t next_keybinding_operation;
                     uint64_t array_token;
-                    int structs_enabled,training_tower_bootstrap_waited; uint32_t struct_count;
+                    int structs_enabled; uint32_t struct_count;
                     GscEntityQueryHost entity_queries; int entity_queries_enabled;
                     GscNodeQueryHost node_queries; int node_queries_enabled,node_query_busy;
                     GscVehicleNodeHost vehicle_nodes;int vehicle_nodes_enabled,vehicle_node_busy;
@@ -428,6 +438,9 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uint
 
 static int run_selected_task(GscRuntime *, Task *, int *);
 static void stack_task_free(Task *);
+static void stack_wait_queue_retire(Task *);
+static int stack_event_delivery_validate(GscRuntime *,Task *);
+static void stack_event_delivery_commit(GscRuntime *,Task *);
 static int r237_busy(const GscRuntime *);
 static int r237_queue_available(GscRuntime *,int,int);
 static int r237_queue_offer(GscRuntime *,Task *,int,int);
@@ -458,10 +471,12 @@ static int actor_animation_binding(GscRuntime *,const Value *,int,GscAnimationLe
  * VM memory into legal host output/error storage. Allocator reentry poisons. */
 static void stack_owners_track(GscRuntime*,const void*,size_t);
 static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
+static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
+static int prepared_entry_script_scope_private(const GscRuntime*,const void*,size_t);
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
- return Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
+ return prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
   (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
   (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||
@@ -549,7 +564,8 @@ enum { ENTITY_GLOBAL_GETENT=0, ENTITY_GLOBAL_SPAWN=1, ENTITY_GLOBAL_GETENTARRAY=
        ENTITY_METHOD_SETORIGIN=0, ENTITY_METHOD_SETMODEL=1,
        ENTITY_METHOD_HIDE=2, ENTITY_METHOD_SHOW=3, ENTITY_METHOD_DOSPAWN=4, ENTITY_METHOD_GETNUMBER=5,
        ENTITY_METHOD_ATTACH=6, ENTITY_METHOD_DETACH=7, ENTITY_METHOD_DETACH_ALL=8,ENTITY_METHOD_SETSPAWNERTEAM=9,ENTITY_METHOD_SETANIMKNOB=10,ENTITY_METHOD_SETANIMKNOBALL=11,ENTITY_METHOD_SETFLAGGEDANIMKNOBALL=12,
-       ENTITY_METHOD_ENTERCRITICAL=13,ENTITY_METHOD_LEAVECRITICAL=14,ENTITY_METHOD_ISCRITICAL=15,ENTITY_METHOD_PLAYSOUND=16,ENTITY_METHOD_PLAYLOOPSOUND=17,ENTITY_METHOD_STOPLOOPSOUND=18,ENTITY_METHOD_STALINGRADSPAWN=19 };
+       ENTITY_METHOD_ENTERCRITICAL=13,ENTITY_METHOD_LEAVECRITICAL=14,ENTITY_METHOD_ISCRITICAL=15,ENTITY_METHOD_PLAYSOUND=16,ENTITY_METHOD_PLAYLOOPSOUND=17,ENTITY_METHOD_STOPLOOPSOUND=18,ENTITY_METHOD_STALINGRADSPAWN=19,
+       ENTITY_METHOD_SETSOUNDBLEND=20 };
 static int actor_spawn_native_descriptor(int d){return d==ENTITY_METHOD_DOSPAWN||d==ENTITY_METHOD_STALINGRADSPAWN;}
 static const char*actor_spawn_native_name(int d){return d==ENTITY_METHOD_STALINGRADSPAWN?"stalingradspawn":"dospawn";}
 static int music_descriptor(const GscProgram *g,const char *name) {
@@ -760,6 +776,24 @@ static int weapon_model_descriptor(const GscProgram *g,const char *name) { retur
 static int animation_length_descriptor(const GscProgram *g,const char *name) { return g->animation_length_selected&&callable_name_equal(g,name,"getanimlength"); }
 static int native_query_descriptor(const GscProgram *,const char *);
 static int float_arithmetic_literal_bits(const GscProgram *,int,uint32_t *);
+/* Explicit typed profile: parsed floats or proved int32 GetFloat conversion.
+ * Other constructors retain the old exact-domain capability. */
+static int float32_randomfloat_literal_bits(const GscProgram *g,int index,uint32_t *bits) {
+ const Expr *e;int negative=0;
+ if(!g||!g->float32_randomfloat_selected||index<0||index>=g->expr_count||!bits)return 0;
+ e=g->expr+index;if(e->kind==E_UNARY&&e->op=='-'){
+  if(e->a<0||e->a>=g->expr_count)return 0;negative=1;e=g->expr+e->a;
+ }
+ if(e->kind!=E_NUMBER)return 0;
+ if(e->integer==1){
+  int32_t value=e->integer_value;
+  if(negative){if(value==INT32_MIN)return 0;value=-value;}
+  return native_getfloat_int32_bits(value,g->float32_randomfloat_profile.rounding,bits)&&float_arithmetic_bound_valid(*bits);
+ }
+ if(e->integer!=0)return 0;
+ memcpy(bits,&e->number,sizeof(*bits));if(negative)*bits^=UINT32_C(0x80000000);
+ return float_arithmetic_bound_valid(*bits);
+}
 #include "gsc_dynamic_randomfloat_descriptor.inc"
 #include "gsc_r232_random_range_payload.inc"
 #include "gsc_r232_source_float_payload.inc"
@@ -779,6 +813,7 @@ static int randomfloat_descriptor(const GscProgram *g,const char *name,
     if(argc==0)return GSC_RANDOMFLOAT_DRAW;
     return argc==1&&args&&randomfloat_literal_bits(g,args[0],&bits)?GSC_RANDOMFLOAT_DRAW:-1;
 }
+#include "gsc_randomfloat_refusal.inc"
 static int float_arithmetic_literal_bits(const GscProgram *g,int index,uint32_t *bits) {
     const Expr *e;
     if(!g||index<0||index>=g->expr_count)return 0;
@@ -822,21 +857,32 @@ static int entity_spawn_flags_literal(const GscProgram *g,int index,int32_t *out
     *out=value;return 1;
 }
 int gsc_program_select_r222_carbine_items(GscProgram *g) {
- if(!g||g->invalid||g->linked||g->module_count||g->carbine_items_selected||g->grenade_items_selected)return 0;
+ if(!g||g->invalid||g->linked||g->module_count||g->carbine_items_selected||g->grenade_items_selected||g->declaration_items_selected)return 0;
  g->carbine_items_selected=1;return 1;
+}
+static int entity_spawn_declared_item_class(const GscProgram *g,int index) {
+ const Expr *e;if(!g||index<0||index>=g->expr_count)return 0;e=&g->expr[index];
+ return e->kind==E_STRING&&(!strcmp(e->name,"item_ammo_stielhandgranate_open")||
+                           !strcmp(e->name,"item_ammo_stielhandgranate_closed"));
+}
+int gsc_program_select_declaration_items(GscProgram *g) {
+ if(!g||g->invalid||g->linked||g->module_count||g->declaration_items_selected||
+    g->grenade_items_selected||g->carbine_items_selected)return 0;
+ g->declaration_items_selected=1;return 1;
 }
 static int entity_spawn_flags_class(const GscProgram *g,int index) {
     const Expr *e;
     if(!g||index<0||index>=g->expr_count)return 0;e=&g->expr[index];
     /* Same currently implemented class domain as the production GAME host.
      * Item/actor classes remain held until their constructors are supported. */
-    return e->kind==E_STRING&&(!strcmp(e->name,"script_origin")||
+    return (g->declaration_items_selected&&entity_spawn_declared_item_class(g,index))||
+           (e->kind==E_STRING&&(!strcmp(e->name,"script_origin")||
                               !strcmp(e->name,"script_model")||
         (g->carbine_items_selected&&!strcmp(e->name,"weapon_m1carbine"))||
         ((g->grenade_items_selected || g->carbine_items_selected==2)&&(!strcmp(e->name,"weapon_fraggrenade")||
          !strcmp(e->name,"weapon_stielhandgranate")||
          !strcmp(e->name,"item_ammo_stielhandgranate_open")||
-         !strcmp(e->name,"item_ammo_stielhandgranate_closed"))));
+         !strcmp(e->name,"item_ammo_stielhandgranate_closed")))));
 }
 static int native_query_descriptor(const GscProgram *,const char *);
 #include "gsc_dynamic_randomint_descriptor.inc"
@@ -2735,9 +2781,17 @@ static int valid_module_path(const char *path) {
     return component;
 }
 
+int gsc_program_select_float32_randomfloat(GscProgram *g,const GscModuleFloatArithmeticProfile *input) {
+ GscModuleFloatArithmeticProfile copy;
+ if(!g||!input||g->invalid||g->linked||g->module_count||!g->dynamic_randomfloat_syntax||
+    g->float32_randomfloat_selected||g->float_arithmetic_selected||g->random_range_selected||
+    Cod1ModelStringOverlap(input,sizeof(*input),g,sizeof(*g)))return 0;
+ copy=*input;if(!gsc_float32_randomfloat_profile_valid(&copy))return 0;
+ g->float32_randomfloat_profile=copy;g->float32_randomfloat_selected=1;return 1;
+}
 int gsc_program_select_module_float_arithmetic(GscProgram *g,const char *module,const GscModuleFloatArithmeticProfile *input) {
     GscModuleFloatArithmeticProfile profile;char canonical[MAX_MODULE_PATH];
-    if(!g||!module||!input||g->invalid||g->linked||g->float_arithmetic_selected||!g->dynamic_randomfloat_syntax||
+    if(!g||!module||!input||g->invalid||g->linked||g->float32_randomfloat_selected||g->float_arithmetic_selected||!g->dynamic_randomfloat_syntax||
        !gsc_module_identity_canonical(module,canonical,sizeof(canonical))||!valid_module_path(canonical)||find_module(g,canonical)>=0||
        Cod1ModelStringOverlap(input,sizeof(*input),g,sizeof(*g))||Cod1ModelStringOverlap(module,strlen(module)+1,g,sizeof(*g)))return 0;
     profile=*input;if(!float_arithmetic_profile_valid(&profile))return 0;
@@ -2771,7 +2825,7 @@ int gsc_program_select_ai_arrays(GscProgram *g) {
     g->ai_arrays_selected=1;return 1;
 }
 int gsc_program_select_r216_items(GscProgram *g) {
-    if(!g||g->invalid||g->linked||g->module_count||g->grenade_items_selected)return 0;
+    if(!g||g->invalid||g->linked||g->module_count||g->grenade_items_selected||g->declaration_items_selected)return 0;
     g->grenade_items_selected=1;return 1;
 }
 int gsc_program_select_hud_elements(GscProgram *g) {
@@ -3710,6 +3764,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
                     if(error&&error_size)snprintf(error,error_size,
                         "line %d: unresolved/unsupported native expression call %s",
                         e->line,e->kind==E_ISDEFINED?"isdefined":e->name);
+                    randomfloat_refusal_append(g,e,error,error_size);
                     return 0;
                 }
                 if(e->kind==E_ISDEFINED) {
@@ -4706,6 +4761,7 @@ static int refresh_state_context(GscRuntime *,Task *);
 static int entity_task_current(GscRuntime *);
 static int entity_validate(GscRuntime *,const GscEntityRef *);
 static int array_value_valid(const GscRuntime *,uint32_t);
+static int r238_array_value_valid(const GscRuntime *,const Value *);
 static int animation_compare(GscRuntime *,int,const Value *,const Value *,int,Value *);
 static int animation_value_valid(const GscRuntime *,const Value *);
 static int animation_namespace_kind(int);
@@ -4846,6 +4902,7 @@ static int loop_fx_call(GscRuntime *,const Value *,int,int,Value *);
 #include "gsc_vm_spawner_arrays.inc"
 #include "gsc_randomint_payload.inc"
 #include "gsc_vm_randomint.inc"
+#include "gsc_vm_float32_randomfloat.inc"
 #include "gsc_vm_randomfloat.inc"
 #include "gsc_vm_keybinding.inc"
 #include "gsc_vm_entity_number.inc"
@@ -5171,6 +5228,9 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
         out->kind=V_NUMBER;out->integer=1;out->number=1;return 1;
     }
     if(!eval(r,f,e->b,depth+1,&b,line))return 0;
+    if(a.kind==V_STRUCT||b.kind==V_STRUCT||
+       ((e->op==T_EQ||e->op==T_NE)&&(a.kind==V_ARRAY||b.kind==V_ARRAY)))
+        return object_reference_compare(r,e->op,&a,&b,line,out);
     if(animation_namespace_kind(a.kind)||animation_namespace_kind(b.kind))return animation_namespace_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_ANIMATION||b.kind==V_ANIMATION)return animation_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_VEHICLE_NODE||b.kind==V_VEHICLE_NODE)return vehicle_node_compare(r,e->op,&a,&b,line,out);
@@ -5619,7 +5679,7 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
             }
             if(i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE) {
                 int method=hud_elem_method(g,i->name);
-                if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||i->argc!=hud_elem_arity(method))return rfail(r,i->line,"invalid HUD method binding");
+                if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||!hud_elem_argc_valid(method,i->argc))return rfail(r,i->line,"invalid HUD method binding");
                 if(!eval(r,f,i->receiver,0,&v,i->line))return 0;
                 for(n=0;n<i->argc;n++)if(!eval(r,f,i->args[n],0,&args[n],i->line))return 0;
                 if(!hud_method_invoke(r,&v,method,args,i->argc,i->line))return 0;break;
@@ -5789,6 +5849,7 @@ int gsc_runtime_select_stack_vm(GscRuntime *r, char *error, size_t cap) {
 }
 
 #include "gsc_vm_array_collect.inc"
+#include "gsc_stack_wait_archive.inc"
 #include "gsc_vm_array_cow_r238.inc"
 
 /* These syntax-only accessors intentionally do not require link(). Corpus
@@ -5956,7 +6017,7 @@ static int entity_runtime_preflight(const GscProgram *g,const Func *selected,
         }
         if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE) {
             int method=hud_elem_method(g,i->name);
-            if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||i->argc!=hud_elem_arity(method)) {
+            if(!method||i->receiver_native_target!=method||i->receiver_script_target!=-1||i->receiver_event_target!=-1||i->module[0]||!hud_elem_argc_valid(method,i->argc)) {
                 if(error&&size)snprintf(error,size,"line %d: invalid HUD method binding",i->line);return 0;
             }continue;
         }
@@ -7172,6 +7233,7 @@ void gsc_runtime_free(GscRuntime *runtime) {
     int n;
     if(runtime->hud_elements_enabled&&!runtime->hud_elements_retired)(void)gsc_runtime_retire_hud_elements(runtime,NULL,0);
     r243_time_root_release_mains(runtime);
+    stack_wait_archive_clear(runtime);
     for(n=0;n<runtime->task_count;n++) {
         Task *task=task_at(runtime,n);task_results_clear(task);
         if(runtime->lifetime_enabled)GSC_RUNTIME_FREE(task);
@@ -7192,6 +7254,7 @@ void gsc_runtime_free(GscRuntime *runtime) {
     GSC_RUNTIME_FREE(runtime);
 }
 static int runtime_start_capabilities(GscRuntime *r) {
+ if(!float32_randomfloat_matches(r))return rfail(r,0,"typed float32 randomfloat requires matching explicit Runtime profile");
  if(r->program->move_delta_selected&&!r->move_delta_enabled)return rfail(r,0,"selected GetMoveDelta requires typed current resource host");
     if(r->program->namespace_start_origin_selected&&!r->namespace_start_origin_enabled)return rfail(r,0,"selected namespace start-origin query requires typed host capability");
     if(r->program->actor_float_selected&&(!r->actor_float_enabled||r->actor_float_mask!=r->program->actor_float_selected||!r->results_enabled))return rfail(r,0,"selected actor float query requires matching typed Results host");
@@ -7211,7 +7274,7 @@ static int runtime_start_capabilities(GscRuntime *r) {
     if(r->program->vector_math_selected&&!r->vector_math_enabled)return rfail(r,0,"selected vector math requires runtime capability");
     if(r->program->ai_arrays_selected&&!r->ai_arrays_enabled)return rfail(r,0,"selected AI arrays require runtime capability");
     if(r->program->carbine_items_selected==2&&!r->entity_fields_enabled)return rfail(r,0,"selected training hints require typed native fields");
-    if(r->program->grenade_items_selected&&!r->entity_fields_enabled)return rfail(r,0,"selected grenade items require typed native field capability");
+    if((r->program->grenade_items_selected||r->program->declaration_items_selected)&&!r->entity_fields_enabled)return rfail(r,0,"selected grenade items require typed native field capability");
     if(r->program->turret_animations_selected&&!r->turret_animations_enabled)return rfail(r,0,"selected turret animation methods require a real runtime host");
     if(r->program->random_range_selected&&(!r->random_range_enabled||!r->randomfloat_enabled||!r->randomfloat.draw))return rfail(r,0,"randomFloatRange requires real selected shared draw owner");
     if(r->program->actor_drop_selected&&!r->actor_drop_enabled)return rfail(r,0,"selected DropWeapon requires a real runtime host");

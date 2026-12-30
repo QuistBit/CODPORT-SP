@@ -1,0 +1,129 @@
+{
+  "branch": "experimental/actor-runtime-architecture",
+  "source": "38175ac2654da25a8307b9e048b41e40b33c4ed4",
+  "checkout_during_build": "38175ac2654da25a8307b9e048b41e40b33c4ed4",
+  "staged_sources": {
+    "count": 142,
+    "differences": []
+  },
+  "profile_map": {
+    "bytes": 41913,
+    "sha256": "eaa9346cbd8037b856bf7aabd3ac7af58c59997f27f6a7998cdaf2ac2ee88423"
+  },
+  "observer": {
+    "cg_draw.c": [
+      "368151be8c044024d8706e70c875aab5b793f0d233bfb4471c7c2397b9a9b295",
+      "0874512713716099e8861ad3601febc25c324c06f4946ccbffadbef40873afb6"
+    ],
+    "cg_view.c": [
+      "dfcf3fdc80209f866aa3e74070008bb34542782f1a5dd4d65bdbdce25e3f36d7",
+      "cfa33106e5b8e56fbab14002932bf0fce87854ce51ff75b8d3d79819c9c4443b"
+    ],
+    "route": {
+      "bytes": 7830,
+      "sha256": "81dc6ac1006a9d7efe0921f797c239450bdd0872d7f6313e03e74c48229bcb6f"
+    }
+  },
+  "modules": {
+    "cgamex86.dll": {
+      "bytes": 1380864,
+      "sha256": "2cb41d98c36f05a492e50eec66976586dbc7895bf7f2c07b256b75adc74b4a42"
+    },
+    "libgallium_wgl.dll": {
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+    },
+    "opengl32.dll": {
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+    },
+    "qagamex86.dll": {
+      "bytes": 5790208,
+      "sha256": "7b4319986773ab3b0406045236ebeaa2ab2a87c0f3f76e5167334d05eab544df"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    },
+    "WolfSP.exe": {
+      "bytes": 2272256,
+      "sha256": "0e5eea00aa38a8fc8119d02770a3523509e155f91786170560f7088ba0ef7e46"
+    }
+  },
+  "console": {
+    "bytes": 2387293,
+    "sha256": "e33be44c6940dafc2f009d771c3c8fb3eb4f8cea0fbccf1214662bd1793ccbac"
+  },
+  "trace": {
+    "bytes": 188416943,
+    "sha256": "4186357b2fbd95bbb934870023c6313dfd5f66d87b41faab1f4d21fd9d368a9b"
+  },
+  "settings": {
+    "r_cod1NativeXModel": "0",
+    "com_maxfps": "85",
+    "r_picmip": "2",
+    "r_mode": "3",
+    "r_fullscreen": "0",
+    "logfile": "1",
+    "com_introplayed": "1",
+    "com_recommendedSet": "1",
+    "r_allowSoftwareGL": "1",
+    "r_ignorehwgamma": "1",
+    "sv_fps": "20",
+    "g_skill": "1",
+    "cl_anglespeedkey": ".1",
+    "ui_e0337ClickPregame": "1",
+    "sv_gscTickProfile": "1",
+    "com_speeds": "1",
+    "ab_profile": "1",
+    "ab_from": "310000",
+    "ab_until": "360000",
+    "ab_exit": "1",
+    "g_cod1GscStackVm": "1"
+  },
+  "renderer": "llvmpipe (LLVM 23.1.6, 256 bits)",
+  "mode": "3, 640 x 480 windowed hz:60",
+  "audio": "Initialize=0x88780078",
+  "god": true,
+  "pregame": 1,
+  "swaps": 7,
+  "zero_ms": 183450,
+  "second_activate_ms": 159000,
+  "executor": "stack",
+  "module_hashes": {
+    "cgamex86.dll": {
+      "bytes": 1380864,
+      "sha256": "2cb41d98c36f05a492e50eec66976586dbc7895bf7f2c07b256b75adc74b4a42"
+    },
+    "libgallium_wgl.dll": {
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+    },
+    "opengl32.dll": {
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+    },
+    "qagamex86.dll": {
+      "bytes": 5790208,
+      "sha256": "7b4319986773ab3b0406045236ebeaa2ab2a87c0f3f76e5167334d05eab544df"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    },
+    "WolfSP.exe": {
+      "bytes": 2272256,
+      "sha256": "0e5eea00aa38a8fc8119d02770a3523509e155f91786170560f7088ba0ef7e46"
+    }
+  },
+  "armed_interval_ms": [
+    161000,
+    282000
+  ],
+  "input_count": 402,
+  "input_sha256": "acf1c9d9093d8de78312630568519e8b6659abefb11ad1fe65e6c9abca4b0dda",
+  "logged_swaps": 7,
+  "initial_seed": "clock-unobserved",
+  "last_game_tick": 282000,
+  "result": "ROUTE_END"
+}

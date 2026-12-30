@@ -1,0 +1,496 @@
+{
+  "arm": "candidate",
+  "artifacts": {
+    "console.log": {
+      "bytes": 2934495,
+      "sha256": "cae0e93a5fc97a311054d6035bbe2144397b92eb70d37aeb9c35300065cc26a9"
+    },
+    "gate.log": {
+      "bytes": 10363,
+      "sha256": "a2ce2cb87264d47f82adb85d70ad0a462c9240aace706520df2c4c5923bb6556"
+    },
+    "launcher-exit.json": {
+      "bytes": 72,
+      "sha256": "44b7d84f743cb091d1df141e61438452d48495a6c33716c84ebe44a81b6c38be"
+    },
+    "owner-launch.json": {
+      "bytes": 171,
+      "sha256": "5a57ddd66e8ecbec41974e9b3d37de6332d8c01527b98072c5c0ea05fac6c9af"
+    },
+    "owner-results.json": {
+      "bytes": 95,
+      "sha256": "06f9b95b2ca3502f84dc27e3ad62961c6fb25fbe004e28c4215f0a1292ace81e"
+    },
+    "plan.txt": {
+      "bytes": 6539,
+      "sha256": "6f4f54743223e83e04548bfc021dbe43e36adba9e3f2469cefd00fd3fadcba73"
+    },
+    "report.json": {
+      "bytes": 33936,
+      "sha256": "1e3765a9061999b252f260f10ae6824b6774aa2ba12031edc83ce5d81020fb60"
+    },
+    "run.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "startup.jsonl": {
+      "bytes": 2382,
+      "sha256": "93dc8edf418addc5c860ca9109ad999cc8eb658f8671a9478c51b1042fa10d10"
+    },
+    "startup.log": {
+      "bytes": 621,
+      "sha256": "5dcd90d337c96921da515997d07a430a8a14fbac5275a2c9439e23e7288ab81d"
+    }
+  },
+  "checks": {
+    "mesa_inputs_unchanged": true,
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true
+  },
+  "commands": {
+    "F": 5,
+    "P": 56,
+    "R": 2,
+    "d": 3,
+    "l": 6,
+    "r": 7,
+    "u": 2
+  },
+  "component_mutation_observed_in_live": false,
+  "control_sequence": {
+    "bytes": 405,
+    "sha256": "ebb098e1c8c57315ccc7a57abaf848ec6b13a2a530d979ec46fe708fa787f3bc"
+  },
+  "controls": 81,
+  "course_completed": false,
+  "experiment": "E0661",
+  "final": [
+    3,
+    3,
+    3,
+    4
+  ],
+  "frame_or_surface_weight_calls": "not instrumented",
+  "gate_completed": true,
+  "inputs": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "qagamex86.dll": {
+      "bytes": 4079104,
+      "sha256": "9b3f3172f45151c90dec829669f39669baf1611a4fcafaa25cfd38947b88aa26"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "loaded_samples": [
+    [
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ],
+    [
+      "cgamex86.dll",
+      "qagamex86.dll",
+      "uix86.dll"
+    ]
+  ],
+  "objectives": [
+    [
+      {
+        "index": 1,
+        "line": 2335,
+        "seq": 1,
+        "state": 4
+      },
+      {
+        "index": 1,
+        "line": 12738,
+        "seq": 42,
+        "state": 3
+      }
+    ],
+    [
+      {
+        "index": 2,
+        "line": 2336,
+        "seq": 1,
+        "state": 1
+      },
+      {
+        "index": 2,
+        "line": 12739,
+        "seq": 42,
+        "state": 4
+      },
+      {
+        "index": 2,
+        "line": 15316,
+        "seq": 54,
+        "state": 3
+      }
+    ],
+    [
+      {
+        "index": 3,
+        "line": 2337,
+        "seq": 1,
+        "state": 1
+      },
+      {
+        "index": 3,
+        "line": 15317,
+        "seq": 54,
+        "state": 4
+      },
+      {
+        "index": 3,
+        "line": 19664,
+        "seq": 70,
+        "state": 3
+      }
+    ],
+    [
+      {
+        "index": 4,
+        "line": 2338,
+        "seq": 1,
+        "state": 1
+      },
+      {
+        "index": 4,
+        "line": 19665,
+        "seq": 70,
+        "state": 4
+      }
+    ]
+  ],
+  "origin": 950,
+  "process": {
+    "cpu_seconds": 175.78125,
+    "exit_code": 0,
+    "kernel_cpu_seconds": 6.03125,
+    "owned_child_reaped": true,
+    "peak_pagefile_bytes": 935059456,
+    "peak_working_set_bytes": 679895040,
+    "terminated": false,
+    "user_cpu_seconds": 169.75,
+    "wall_seconds": 119.73098079999909
+  },
+  "refusal": {
+    "command_line": 31202,
+    "core_line": 499,
+    "core_reason": "ActorFaceClockSelected and stage.tick != now",
+    "core_sha256": "1469a0ca7f66633cc0657c3fc07c5d8d0264dad9ddb8ce70674e179df1a61e1b",
+    "earlier_same_tick": [
+      {
+        "duration": 0,
+        "fit": 0,
+        "line": 31200,
+        "method": 3,
+        "owner": 141,
+        "start": 0,
+        "tick": 67350,
+        "traces": 0
+      },
+      {
+        "duration": 1000,
+        "fit": 1,
+        "line": 31201,
+        "method": 4,
+        "owner": 141,
+        "start": 67350,
+        "tick": 67350,
+        "traces": 7
+      }
+    ],
+    "frame_line": 31203,
+    "generation": 1,
+    "issuer": "SetPoseMovement::CrouchRunToProne",
+    "logical": 66400,
+    "method": 9,
+    "ordinal": 282,
+    "phase": 1,
+    "refusal_line": 31204,
+    "script_line": 1062,
+    "slot": 141,
+    "tick": 67350
+  },
+  "reports_397": 0,
+  "reports_398": 0,
+  "reports_417": [
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1539,
+      "method": 5,
+      "owner": 174,
+      "start": 0,
+      "tick": 1000,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1598,
+      "method": 5,
+      "owner": 223,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1603,
+      "method": 5,
+      "owner": 221,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1608,
+      "method": 5,
+      "owner": 141,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1613,
+      "method": 5,
+      "owner": 224,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1618,
+      "method": 5,
+      "owner": 220,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1623,
+      "method": 5,
+      "owner": 225,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 1628,
+      "method": 5,
+      "owner": 222,
+      "start": 0,
+      "tick": 1050,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 2023,
+      "method": 5,
+      "owner": 208,
+      "start": 0,
+      "tick": 1750,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 3906,
+      "method": 5,
+      "owner": 240,
+      "start": 0,
+      "tick": 6950,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 8879,
+      "method": 5,
+      "owner": 233,
+      "start": 0,
+      "tick": 19700,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 13578,
+      "method": 5,
+      "owner": 240,
+      "start": 0,
+      "tick": 31700,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 18798,
+      "method": 5,
+      "owner": 233,
+      "start": 0,
+      "tick": 45300,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23267,
+      "method": 5,
+      "owner": 221,
+      "start": 0,
+      "tick": 55400,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23356,
+      "method": 5,
+      "owner": 141,
+      "start": 0,
+      "tick": 55550,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23447,
+      "method": 5,
+      "owner": 225,
+      "start": 0,
+      "tick": 55700,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23483,
+      "method": 5,
+      "owner": 222,
+      "start": 0,
+      "tick": 55750,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23504,
+      "method": 5,
+      "owner": 223,
+      "start": 0,
+      "tick": 55800,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 23827,
+      "method": 5,
+      "owner": 224,
+      "start": 0,
+      "tick": 56250,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 24020,
+      "method": 5,
+      "owner": 220,
+      "start": 0,
+      "tick": 56500,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 25148,
+      "method": 5,
+      "owner": 240,
+      "start": 0,
+      "tick": 58100,
+      "traces": 0
+    },
+    {
+      "duration": 0,
+      "fit": 0,
+      "line": 31200,
+      "method": 3,
+      "owner": 141,
+      "start": 0,
+      "tick": 67350,
+      "traces": 0
+    },
+    {
+      "duration": 1000,
+      "fit": 1,
+      "line": 31201,
+      "method": 4,
+      "owner": 141,
+      "start": 67350,
+      "tick": 67350,
+      "traces": 7
+    }
+  ],
+  "save_refusals": 3,
+  "shutdown_line": 31206,
+  "source_tag_eye": 2935,
+  "src": "7bd561bc3c96c6cbc925d295760e6b4c0d413166",
+  "subject": {
+    "bytes": 4079104,
+    "sha256": "9b3f3172f45151c90dec829669f39669baf1611a4fcafaa25cfd38947b88aa26"
+  },
+  "successful_update_observed": false,
+  "sv_fps": 20,
+  "timing_scope": "owned process only, not a paired game time comparison",
+  "ui_click_line": 2140,
+  "voices": [
+    {
+      "alias": "training_elder1",
+      "line": 19737,
+      "seq": 126,
+      "slot": 223,
+      "tick": 47600
+    },
+    {
+      "alias": "training_elder2",
+      "line": 21850,
+      "seq": 142,
+      "slot": 223,
+      "tick": 52200
+    }
+  ],
+  "wall_performance_accepted": false,
+  "whole_training": false
+}

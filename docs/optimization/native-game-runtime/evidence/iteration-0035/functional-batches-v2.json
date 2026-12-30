@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "utc_declared_before_followup_children": "2026-12-03T19:45:45.713941+00:00",
+  "source_and_binaries_unchanged": true,
+  "supersedes_only_batching_of": "functional-batches.json",
+  "unchanged_timeout_seconds": 60,
+  "plain_accepted_ranges": [
+    [
+      0,
+      4860
+    ],
+    [
+      4860,
+      9720
+    ],
+    [
+      9720,
+      14580
+    ],
+    [
+      14580,
+      19440
+    ]
+  ],
+  "asan_followup_ranges": [
+    [
+      0,
+      512
+    ],
+    [
+      512,
+      1024
+    ],
+    [
+      1024,
+      1536
+    ],
+    [
+      1536,
+      2048
+    ],
+    [
+      2048,
+      2560
+    ],
+    [
+      2560,
+      3072
+    ],
+    [
+      3072,
+      3584
+    ],
+    [
+      3584,
+      4096
+    ],
+    [
+      4096,
+      4608
+    ],
+    [
+      4608,
+      5120
+    ],
+    [
+      5120,
+      5632
+    ],
+    [
+      5632,
+      6144
+    ],
+    [
+      6144,
+      6656
+    ],
+    [
+      6656,
+      7168
+    ],
+    [
+      7168,
+      7680
+    ],
+    [
+      7680,
+      8192
+    ],
+    [
+      8192,
+      8704
+    ],
+    [
+      8704,
+      9216
+    ],
+    [
+      9216,
+      9728
+    ],
+    [
+      9728,
+      10240
+    ],
+    [
+      10240,
+      10752
+    ],
+    [
+      10752,
+      11264
+    ],
+    [
+      11264,
+      11776
+    ],
+    [
+      11776,
+      12288
+    ],
+    [
+      12288,
+      12800
+    ],
+    [
+      12800,
+      13312
+    ],
+    [
+      13312,
+      13824
+    ],
+    [
+      13824,
+      14336
+    ],
+    [
+      14336,
+      14848
+    ],
+    [
+      14848,
+      15360
+    ],
+    [
+      15360,
+      15872
+    ],
+    [
+      15872,
+      16384
+    ],
+    [
+      16384,
+      16896
+    ],
+    [
+      16896,
+      17408
+    ],
+    [
+      17408,
+      17920
+    ],
+    [
+      17920,
+      18432
+    ],
+    [
+      18432,
+      18944
+    ],
+    [
+      18944,
+      19440
+    ]
+  ],
+  "range_convention": "half-open [start,end)",
+  "configuration_comparison": "same unique raw-byte/selected-row/state case domains; exact repeated counts differ and are retained",
+  "per_child_selected_row_cases": 144,
+  "per_child_state_cases": 18,
+  "maximum_parallel_functional_children": 2,
+  "functional_parallelism_is_not_performance_measurement": true,
+  "formal_timing_remains_sequential": true,
+  "failed_original_asan_report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0035\\functional\\asan-0-4860\\report.json",
+    "bytes": 102198,
+    "sha256": "2045bc921e2807f8e802a1b673171d13e6dd332b8e4f0d7df1f5b9204290777a"
+  },
+  "failed_original_asan_partial_coverage_accepted": false,
+  "probe": "functional-asan-range-probe: one byte plus all fixed guards/reset/reload PASS; diagnostic only excluded from canonical accepted coverage",
+  "reason": "Original4860-byteASan child reached60s and was reaped; reduce finite batching without changing correctness guards, source or complete19440-byte domain. No watchdog/floor relaxation."
+}

@@ -1,0 +1,41 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "default_radius_squared": 262144.0,
+  "cases": {
+    "at_499ms": {
+      "time": 499,
+      "previous": 0,
+      "last": 0,
+      "recipients_without_prior_reference": [],
+      "draws": 0
+    },
+    "first_500ms_XYZ_and_all_teams": {
+      "time": 500,
+      "previous": 0,
+      "last": 500,
+      "recipients_without_prior_reference": [
+        0,
+        1,
+        4
+      ],
+      "draws": 3
+    },
+    "second_visit_same_tick": {
+      "time": 500,
+      "previous": 500,
+      "last": 500,
+      "recipients_without_prior_reference": [],
+      "draws": 0
+    },
+    "next_500ms_existing_refs_and_new_Z_boundary": {
+      "time": 1000,
+      "previous": 500,
+      "last": 1000,
+      "recipients_without_prior_reference": [
+        2
+      ],
+      "draws": 1
+    }
+  },
+  "scope": "Actual missile prefix, AI roster and acquisition dispatch; RNG, forecast and late position are controlled boundaries."
+}

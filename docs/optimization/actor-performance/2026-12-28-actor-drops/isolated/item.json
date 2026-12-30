@@ -1,0 +1,188 @@
+{
+  "scope": "Static-ammunition production GAME navigation fixture with 48 local WeaponDefs on Windows x86, inherited one-core affinity. Cost per Begin/End operation including an extra Current where explicit=1. Unrelated providers are fixture barriers. No Renderer, campaign, FPS or original-game equivalence inferred.",
+  "revisions": {
+    "baseline": "#1140",
+    "candidate_sha256": "e87daf203c8d99dc5b1b957a6135b32fa15f56ee1eec9ff9d3478a85152b9935",
+    "case_sha256": "8de226437a1ee2c302fd20019bcc6b2e7f8620d8337a36a80dc0a745a286e9a4",
+    "a_source": "03b4a32fc0038ac5064446a0628241f5d33b6f6a27c5b76686632ba46f174acc",
+    "b_source": "27c11d3fc4703ba259f206de31204755cbfd1a7854ddf02302f8fc9359b92d3a",
+    "a_binary": "62b39a868511cbc1367737888c6a8c1ca58ba177a8e03f45d6f746e21b6eea78",
+    "b_binary": "489187d2a7cb5ab81ee296faebc69f63cbbc837e39c8380d6d67e65cb3e6f291",
+    "data_sha256": "8bacd8286b01d67fc31b61706ae705a0dd7c344b3701d9a149f60882194d1d55"
+  },
+  "settings": {
+    "optimization": "MSVC x86 /O2 /fp:precise /MT",
+    "pairs": 32,
+    "warmup_pairs": 2,
+    "order": "AB / BA alternating",
+    "world_slots": 517,
+    "warmups_per_scenario": 5,
+    "clock": "QueryPerformanceCounter and QueryThreadCycleTime",
+    "percentages": "median of 32 pairwise reductions relative to A",
+    "criterion": "mechanism only"
+  },
+  "cases": [
+    {
+      "name": "empty",
+      "explicit_current": 1,
+      "operations": 380,
+      "a_scans": 0,
+      "b_scans": 0,
+      "microseconds": {
+        "a_median": 12.9457,
+        "b_median": 13.8638,
+        "delta_median": 0.2487,
+        "percent": 1.7423,
+        "mad_pct": 11.8383,
+        "ab_percent": 4.4352,
+        "ba_percent": 0.2144,
+        "faster": 17
+      },
+      "cycles": {
+        "a_median": 27324.9013,
+        "b_median": 28452.3026,
+        "delta_median": 474.9539,
+        "percent": 1.4436,
+        "mad_pct": 9.1751,
+        "ab_percent": -0.0909,
+        "ba_percent": 3.5548,
+        "faster": 16
+      }
+    },
+    {
+      "name": "static_4",
+      "explicit_current": 1,
+      "operations": 90,
+      "a_scans": 3,
+      "b_scans": 2,
+      "microseconds": {
+        "a_median": 124.1322,
+        "b_median": 103.19,
+        "delta_median": 22.0222,
+        "percent": 18.3469,
+        "mad_pct": 16.2962,
+        "ab_percent": 17.3999,
+        "ba_percent": 18.3469,
+        "faster": 26
+      },
+      "cycles": {
+        "a_median": 263898.7722,
+        "b_median": 213846.2056,
+        "delta_median": 40837.3611,
+        "percent": 17.2069,
+        "mad_pct": 12.5335,
+        "ab_percent": 14.4721,
+        "ba_percent": 18.6013,
+        "faster": 29
+      }
+    },
+    {
+      "name": "compat",
+      "explicit_current": 1,
+      "operations": 90,
+      "a_scans": 3,
+      "b_scans": 3,
+      "microseconds": {
+        "a_median": 121.1244,
+        "b_median": 123.3033,
+        "delta_median": -3.3772,
+        "percent": -3.1701,
+        "mad_pct": 19.7546,
+        "ab_percent": 5.729,
+        "ba_percent": -10.1596,
+        "faster": 15
+      },
+      "cycles": {
+        "a_median": 257987.5944,
+        "b_median": 246225.1167,
+        "delta_median": -6683.7333,
+        "percent": -2.7389,
+        "mad_pct": 10.1067,
+        "ab_percent": 2.1536,
+        "ba_percent": -3.5432,
+        "faster": 14
+      }
+    },
+    {
+      "name": "foreign",
+      "explicit_current": 1,
+      "operations": 60,
+      "a_scans": 6,
+      "b_scans": 6,
+      "microseconds": {
+        "a_median": 175.6908,
+        "b_median": 184.05,
+        "delta_median": 0.3225,
+        "percent": 0.1686,
+        "mad_pct": 15.178,
+        "ab_percent": 2.0717,
+        "ba_percent": -5.6623,
+        "faster": 16
+      },
+      "cycles": {
+        "a_median": 374035.575,
+        "b_median": 389288.2833,
+        "delta_median": -2085.3167,
+        "percent": -0.5465,
+        "mad_pct": 7.9678,
+        "ab_percent": 0.6609,
+        "ba_percent": -2.3646,
+        "faster": 15
+      }
+    },
+    {
+      "name": "immediate",
+      "explicit_current": 0,
+      "operations": 100,
+      "a_scans": 2,
+      "b_scans": 1,
+      "microseconds": {
+        "a_median": 64.078,
+        "b_median": 41.119,
+        "delta_median": 23.4765,
+        "percent": 39.109,
+        "mad_pct": 10.722,
+        "ab_percent": 37.9185,
+        "ba_percent": 39.8524,
+        "faster": 30
+      },
+      "cycles": {
+        "a_median": 139264.545,
+        "b_median": 87823.97,
+        "delta_median": 50736.41,
+        "percent": 38.5997,
+        "mad_pct": 7.819,
+        "ab_percent": 37.9801,
+        "ba_percent": 39.0704,
+        "faster": 32
+      }
+    },
+    {
+      "name": "immediate",
+      "explicit_current": 1,
+      "operations": 90,
+      "a_scans": 3,
+      "b_scans": 2,
+      "microseconds": {
+        "a_median": 97.3344,
+        "b_median": 75.3278,
+        "delta_median": 20.9261,
+        "percent": 23.874,
+        "mad_pct": 14.9299,
+        "ab_percent": 18.0343,
+        "ba_percent": 30.1272,
+        "faster": 26
+      },
+      "cycles": {
+        "a_median": 207568.8944,
+        "b_median": 159646.2278,
+        "delta_median": 55236.2389,
+        "percent": 26.6242,
+        "mad_pct": 6.8764,
+        "ab_percent": 24.0742,
+        "ba_percent": 29.3384,
+        "faster": 32
+      }
+    }
+  ]
+}

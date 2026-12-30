@@ -1,0 +1,108 @@
+{
+  "artifacts": {
+    "WolfSP.exe": {
+      "bytes": 2088448,
+      "sha256": "f09bce9b435fe9fbe7a20aa27ea4ea4fff7a3542fef0663ed7c935827bf02a1d"
+    },
+    "cgamex86.dll": {
+      "bytes": 1231872,
+      "sha256": "805e1591047ca94f604ce56b5aca84a19604a59580bb10e107315ed88420f005"
+    },
+    "qagamex86.dll": {
+      "bytes": 4544000,
+      "sha256": "4b2f5a91d91c3ca13eb27e560bac6f28fc61b80259fbd011ea96ebed176e472f"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    }
+  },
+  "candidate": "76251bf59e00f5ce15a47d08a732a97d7ec9476076f3c3cf93a8e3a24017512f",
+  "controls": {
+    "generated": {
+      "advance_charge.py": "817970ebdc1828cc3282f31dbaeae3af5bd7490d197f3b11ddc46ea04931134f",
+      "advance_grenade_entry.py": "01d6887ac4188d22aea91ff85953bc3423be53807747dbc25f32ee373b643623",
+      "advance_range.py": "4b8d13c0d9a233a2eab1252e5ef0e26a0ff51435a21ebb326b9f9d05590f3a31",
+      "advance_smg.py": "16e0e9daa58f6b991cf877b80547d7e410cc18a0183b643f7defd0810bcd1261",
+      "advance_sniper.py": "827a87a021e4eff57cf5abd63c85ea2f8a5d0a9d933f63129ed5f245e44042aa",
+      "advance_training_end.py": "711880146ace65246aecd0baf6fdb519bcef8e3c7125591b759c4206d129d2a5",
+      "collect_stock_grenades.py": "e7c74b44e8abc758782f6538757c585a9227c3e9bb70c8721bdd0db4cbdb5568",
+      "exit_tower.py": "62919a8828828f9cbdcc8c12a97351a62633a5dec033c0e09e02a1187e06c207",
+      "range_driver.py": "47573f951f5308bb9f21e7466ba39c395ea1dd48c784e69a4b042802aa594a5b",
+      "send_route_step.py": "e5d0dad68d9c16356fcb458d47963782bcc1cf0811b588f3fb75a01d184b9471",
+      "throw_precisely.py": "e49ec8bff872f0c38cc8167652fd91314821978f62544770919ce0baf4e89ca1",
+      "throw_stock_grenades.py": "889eeb3965c1b7de8ea789afb82bdb0606845aabf2d9a85f05ef18beff72e07e",
+      "walk_to_gate.py": "827904fc4dd91ac9e6934253c2ecf82d129e16ea7123028cd5d5bb6ebe4ea3af"
+    },
+    "previous": {
+      "bytes": 3415,
+      "sha256": "d2396ec19969cfcbe053ae0403f7ec0236a2a1de1977188ddc52d15b2c81315b"
+    },
+    "source": "e0669-clear",
+    "trial": "e0671-linked"
+  },
+  "experiment": "E0671",
+  "files": {
+    "WolfSP.exe": "build/native-game-runtime/iteration-0605/pcm/bin/WolfSP.exe",
+    "cgamex86.dll": "build/native-game-runtime/iteration-0605/observer/bin/cgamex86.dll",
+    "qagamex86.dll": "build/native-game-runtime/iteration-0669/p0linked/bin/qagamex86.dll",
+    "uix86.dll": "build/native-game-runtime/iteration-0605/observer/bin/uix86.dll"
+  },
+  "guard": {
+    "bytes": 6470,
+    "sha256": "58061a00bd8707dc884bed2bb76847e5b51263db775dd1f517030739ce48251f"
+  },
+  "observer_abi": {
+    "output": {
+      "bytes": 64,
+      "sha256": "77fff2ce6acfeddabb1034330749702d2da62ed5acad4482565fb728f5b95ece"
+    },
+    "result": "GAME=85 CGAME=61 player=1568 usercmd=40 bad_sizes=8 syscalls=0",
+    "status": 0
+  },
+  "observer_receipt": {
+    "bytes": 64,
+    "sha256": "77fff2ce6acfeddabb1034330749702d2da62ed5acad4482565fb728f5b95ece"
+  },
+  "parent": "ac1e34c646884d38b09a506803e1b15213ea0c71",
+  "production_src_tree": "fb04f205d3263931f2af52dbfa9a4bee3f6b9d96",
+  "question": {
+    "bytes": 576,
+    "sha256": "eef91991cabd6863021b417f2177233015728bee7b24a29af1495df771bf68c5"
+  },
+  "settings": {
+    "cg_e0330Route": "maps/training.bsp",
+    "cl_anglespeedkey": "0.1",
+    "g_debugMove": "2",
+    "s_e0331Pcm": "1",
+    "ui_e0337ClickPregame": "1"
+  },
+  "side": "candidate",
+  "supervision": {
+    "late.py": {
+      "bytes": 1741,
+      "sha256": "b5cebb8de908f875c65e3b0af8a4b47d12ead9bf6109d22955d29eca71cc0c5e"
+    },
+    "launch_local.py": {
+      "bytes": 2538,
+      "sha256": "6346c5983dfaf73bbfa54f4f47d65ae0dc86882454856b3cf014b97bc10f7b86"
+    },
+    "live.py": {
+      "bytes": 7364,
+      "sha256": "fca8a89d99655c0351b3851c4ed71ecb47d3cb7a61f1804da6e9678ade7a7f3a"
+    },
+    "timeline.py": {
+      "bytes": 17246,
+      "sha256": "1052f458fff16d4268f0e21053c65ea889af2e89ffc34741bcc122a1e3f65957"
+    },
+    "track.py": {
+      "bytes": 3764,
+      "sha256": "d1fa22b0b08c8e0430cb164563138d9fc7db505d6b3cba474ecd4612edfdd06c"
+    },
+    "victory_ui.py": {
+      "bytes": 6173,
+      "sha256": "c181712f436195567e188a00ace919766acfdf6fa16d8c12b421dbde687008e0"
+    }
+  },
+  "trial": "e0671-linked"
+}

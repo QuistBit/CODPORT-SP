@@ -95,13 +95,57 @@ static int CHF_Quad(const CHFScope*c,const CHFGlyph*g,float x,float y,float use,
  if(!CHF_Current(c)||g->shader<=0)return 0;trap_R_SetColor(color);if(!CHF_Current(c))return 0;
  trap_R_DrawStretchPic(x*sx,y*sy,g->width*use*sx,g->height*use*sy,g->s,g->t,g->s2,g->t2,g->shader);return CHF_Current(c);
 }
+/* 17A00..17B81. Countdowns use ceiling and countups use floor.
+ * Apply the signed 32-bit clock difference before dividing into units. */
+static int CHF_TimerText(const cod1ScriptHud_t *s,int now,char *out,size_t cap){
+    int tenths=s->content>=6,up=s->content&1,unit=tenths?100:1000;
+    int32_t elapsed;
+    int hours,minutes,seconds,ticks,n;
+    uint32_t start=(uint32_t)s->timer_end;
+    if(!CH_Timer(s)||now<0||!out||!cap)return 0;
+    elapsed=CH_I32(up?(uint32_t)now-start:start-(uint32_t)now+(uint32_t)(unit-1));
+    ticks=elapsed>0?elapsed/unit:0;
+    seconds=tenths?ticks/10:ticks;
+    hours=seconds/3600;minutes=(seconds/60)%60;seconds%=60;
+    if(tenths)n=hours?snprintf(out,cap,"%i:%02i:%02i.%i",hours,minutes,seconds,ticks%10):
+                      snprintf(out,cap,"%i:%02i.%i",minutes,seconds,ticks%10);
+    else n=hours?snprintf(out,cap,"%i:%02i:%02i",hours,minutes,seconds):
+                 snprintf(out,cap,"%i:%02i",minutes,seconds);
+    return n>=0&&(size_t)n<cap;
+}
+/* 17E20. Replace only the first literal %s. With no placeholder the
+ * value follows the label exactly, including its authored whitespace. */
+static void CHF_Compose(char *out,size_t cap,const char *label,const char *value){
+    size_t i=0;
+    if(!cap)return;
+    if(*value){
+        while(*label&&i+1<cap){
+            if(label[0]=='%'&&label[1]=='s'){label+=2;break;}
+            out[i++]=*label++;
+        }
+        while(*value&&i+1<cap)out[i++]=*value++;
+    }
+    while(*label&&i+1<cap)out[i++]=*label++;
+    out[i]=0;
+}
 static int CHF_DrawText(const cod1ScriptHud_t*s,uint64_t incarnation,uint64_t epoch,int time,uint64_t sequence){
- CHFScope c;const CHFFont*f;const char*localized;char text[1024];float scale=s->font_scale*.25f,use,pen,baseline,front[4]={1,1,1,1},black[4]={0,0,0,1};int size,lang,width,height,ok=0,colored=0;size_t i,n;
+ CHFScope c;const CHFFont*f;const char*localized;char text[8192],label[8192],digits[32];float scale=s->font_scale*.25f,use,pen,baseline,front[4]={1,1,1,1},black[4]={0,0,0,1};int size,lang,width,height,ok=0,colored=0;size_t i,n;
  if(chfBusy){chfCancelled=1;return 0;}
  c.incarnation=incarnation;c.epoch=epoch;c.sequence=sequence;c.time=time;c.width=cgs.glconfig.vidWidth;c.height=cgs.glconfig.vidHeight;chfBusy=1;chfCancelled=0;
  if(!CHF_Current(&c))goto done;
- localized=CG_Cod1MessageLocalize(s->text);if(!CHF_Current(&c)||!localized)goto done;
- n=strlen(localized);if(n>=sizeof(text))goto done;memcpy(text,localized,n+1);
+ label[0]=0;
+ if(s->label[0]){
+  localized=CG_Cod1MessageLocalize(s->label);if(!CHF_Current(&c)||!localized)goto done;
+  n=strlen(localized);if(n>=sizeof(label))goto done;memcpy(label,localized,n+1);
+ }
+ if(CH_Timer(s)){
+  if(!CHF_TimerText(s,time,digits,sizeof(digits)))goto done;
+  localized=digits;
+ }else if(s->content==2&&s->text[0]){
+  localized=CG_Cod1MessageLocalize(s->text);if(!CHF_Current(&c)||!localized)goto done;
+ }else localized="";
+ CHF_Compose(text,sizeof(text),label,localized);n=strlen(text);
+ if(!n){ok=1;goto done;}
  if(!CHF_Configuration(&c,scale,&size,&lang)||!(f=CHF_Load(&c,size,lang))||!CHF_Measure(f,text,scale,&width,&height))goto done;
  use=scale*f->scale;pen=s->x-width*(s->align_x*.5f);baseline=s->y+height*(1.0f-s->align_y*.5f);
  front[3]=black[3]=CH_Alpha(s,time);

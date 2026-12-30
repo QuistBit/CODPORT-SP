@@ -1,0 +1,166 @@
+{
+  "status": "passed",
+  "asan": false,
+  "runner_sha256": "89e325cf687e1a8644a8fa2890b9bc419d31ed3f85aed076bfb32db7d2bf9a7c",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "production_inputs": [
+    {
+      "path": "src/qcommon/cod1_native_string_pool.h",
+      "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3"
+    },
+    {
+      "path": "src/server/sv_cod1_config_owner.inc",
+      "sha256": "c7cbde92a829bb737498946968b9cd2d0bf4c213464ff2a2d8c55b8b734910aa"
+    },
+    {
+      "path": "src/server/sv_init.c",
+      "sha256": "7c0949c7b9b915199a6512009c440503e23a0d83be0d342d2a26ef3c4e0bd1a2"
+    },
+    {
+      "path": "src/server/sv_cod1_localized_map.inc",
+      "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744"
+    },
+    {
+      "path": "src/server/sv_cod1_hud_marker.inc",
+      "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba"
+    },
+    {
+      "path": "src/server/server.h",
+      "sha256": "8905692ac4250d96853d2a7277b352c5f144b5ed20e5f76d5193e4054ad3333e"
+    },
+    {
+      "path": "src/game/q_shared.c",
+      "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+    },
+    {
+      "path": "src/game/q_shared.h",
+      "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+    },
+    {
+      "path": "src/game/bg_cod1_script_hud.h",
+      "sha256": "64dc42d3c73ebe7c885e4a8c4221ef741c277e2c0cddb7d91758f2c52de46d59"
+    }
+  ],
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/we4013",
+        "/wd4505",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/fp:strict",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\proposal\\src\\server",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\proposal\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle\\test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle\\test.obj",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.5431311000138521,
+      "user_cpu_seconds": 1.171875,
+      "kernel_cpu_seconds": 0.296875,
+      "cpu_seconds": 1.46875,
+      "peak_working_set_bytes": 29868032,
+      "peak_pagefile_bytes": 24657920,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.1841812999919057,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 28835840,
+      "peak_pagefile_bytes": 24190976,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\oracle\\run.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/we4013",
+        "/wd4505",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/fp:strict",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\proposal\\src\\server",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\proposal\\src\\qcommon",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server\\test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server\\test.obj",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.5667279999470338,
+      "user_cpu_seconds": 1.296875,
+      "kernel_cpu_seconds": 0.296875,
+      "cpu_seconds": 1.59375,
+      "peak_working_set_bytes": 33558528,
+      "peak_pagefile_bytes": 25559040,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server\\test.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.09571150003466755,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 8114176,
+      "peak_pagefile_bytes": 3268608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\accepted-plain\\server\\run.stderr.log"
+    }
+  ],
+  "results": {
+    "oracle": "PASS NATIVE_VS_C operation_snapshots=11028 actual_native_MT_SL=1 production_C=1\n",
+    "server": "PASS CONNECTED_SERVER groups=22 slots=2560 native_ID_authority=1 ordinary_localized_HUD=1 alias_reentry_refusal_cleanup=1 authored_transport=1\n"
+  },
+  "generated_sources": {
+    "oracle": "00f2fc881c406852c58bb6a090c8af8b135c762f30a662262632d48ad0aebbab",
+    "server": "694216ba937c45bd2049273c96acd77932c758b034406df8957ae8426b56584b"
+  },
+  "limits": "Native instructions not ASan instrumented; C pool ASan covers its arena, not individual allocations. Explicit native tree/header/bucket/ID comparisons supplement this. SV transport/publication predicates are authored leaves; real queue encoder/whole server/map/save/VM unwind remain integration acceptance."
+}

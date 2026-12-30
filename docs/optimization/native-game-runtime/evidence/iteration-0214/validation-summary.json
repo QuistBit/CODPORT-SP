@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "iteration": 214,
+  "experiment": "E0216",
+  "parent": "07684f67688a9357b7a296b89da9efec7c7ad658",
+  "status": "NATIVE_HARDWARE_PROFILE_POLICY_BOUNDED_QUALIFIED",
+  "source_unchanged": "79991b77caad96c7e8fee48d73e122eca62f3bef",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "game_folder_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "active_production_changed": false,
+  "proposal_changed": false,
+  "proposal_reused": {
+    "parent": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
+    "previous_candidate": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+    "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
+    "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_startup_safe_mode.h",
+        "sha256": "78b8c8c20dbe9dde8b1452a05e519d8671ec95bce1cdda1765997cef8930c561",
+        "git_blob": "781eb6852c3293a56d8b6aa21bd3c9cfa3049b20"
+      },
+      {
+        "path": "src/qcommon/cod1_user_config_owner.h",
+        "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e",
+        "git_blob": "2950f662478524691a4af627322185cc833e5b9c"
+      },
+      {
+        "path": "src/qcommon/common.c",
+        "sha256": "a4473a3b4cfc8816e1b702f717c8020b3581c6ac90b2da0a8a9cc9469b22de8a",
+        "git_blob": "78225a25017177b34aa0ee704e8f05dc1a1fd652"
+      },
+      {
+        "path": "src/qcommon/files.c",
+        "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2",
+        "git_blob": "27105aab88791a07b3e06d188f185a9c22f15f04"
+      },
+      {
+        "path": "src/win32/win_cod1_startup_owner.inc",
+        "sha256": "991d93b5728b9f07e01ec24843b263d8711af5d2e778a34cc40b0485988134b1",
+        "git_blob": "602ac5e2d23023a54ee8a61f769175fc6bfaab7b"
+      },
+      {
+        "path": "src/win32/win_main.c",
+        "sha256": "adeeb3e031d2be84fedac4d9c8d64624e4c483d69966b9281b2ce276289dc333",
+        "git_blob": "fffeb19348b97d4918c608b955c6987f621ddcd4"
+      }
+    ],
+    "changed_since_E0211": [
+      "src/qcommon/cod1_startup_safe_mode.h",
+      "src/qcommon/common.c",
+      "src/win32/win_cod1_startup_owner.inc",
+      "src/win32/win_main.c"
+    ],
+    "patches": {
+      "common": {
+        "path": "proposed-common-startup-owner.patch",
+        "sha256": "62bc51f142e9867bb1c31a59c5a900bf0a29588ab07b9a46647e9297fc0ca4d9",
+        "source_base": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+        "replay": "PASS exact selected Git blobs",
+        "paired_dependency": "common/windows require each other"
+      },
+      "windows": {
+        "path": "proposed-windows-startup-owner.patch",
+        "sha256": "963d21e1737744ade1aa4d8c51dd6dbb120931b57b08beeddffcc77267fc64ee",
+        "source_base": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+        "replay": "PASS exact selected Git blobs",
+        "paired_dependency": "common/windows require each other"
+      },
+      "bridge": {
+        "path": "proposed-bridge-startup-owner.patch",
+        "sha256": "956cf41781fb78636eb1aa67dbd545d6775fcb0a788d7e6c0338f091ba0b2887",
+        "source_base": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+        "replay": "PASS exact selected Git blobs",
+        "paired_dependency": null
+      },
+      "complete": {
+        "path": "proposed-complete-startup-owner.patch",
+        "sha256": "07f2418a18bc5d4c0eedf29df43179ceab0c334d0cc02f76971c78ad8508da32",
+        "source_base": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
+        "replay": "PASS exact selected Git blobs",
+        "paired_dependency": null
+      }
+    },
+    "review_only": true,
+    "not_applied": true,
+    "native_server_owner_not_applied": true,
+    "OFF_sound_not_applied": true
+  },
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "runner_sha256": "fb4953b62b9ad204b63880ba70e690ac849c33f7019d783fbdd9ed5fe34a78cf",
+      "fixture_sha256": "48f079d5f96b774729a44b20e37b33501d3b54af935897ef03869b81ad839d2b",
+      "generated_source_sha256": "354bf88edfa548cb1910022517ff406d956d151921477d132cd3b3501f77598c",
+      "descriptor_sha256": "d2e09c490a142fd3a3c331bc65d7cd8733dc6ff638c56e767885c8236f027245",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\test.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.356120500015095,
+          "user_cpu_seconds": 1.921875,
+          "kernel_cpu_seconds": 0.328125,
+          "cpu_seconds": 2.25,
+          "peak_working_set_bytes": 49930240,
+          "peak_pagefile_bytes": 41623552,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.416833900148049,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.0625,
+          "cpu_seconds": 0.09375,
+          "peak_working_set_bytes": 27668480,
+          "peak_pagefile_bytes": 22511616,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\run.stderr.log"
+        }
+      ],
+      "scope": "Actual CPU TSC/QPC/Sleep250 and native mul, actual system memory/collector/profile register/change/save, video outer fallback/rounding. Recording memory/COM/video/Cvar/dialog/error leaves; real QPC/TSC result checked against callback timestamp brackets, no hardware benchmark. Native instructions not ASan instrumented; authored observers are.",
+      "result": "PASS HARDWARE_PROFILE groups=152 native_memory_profile_collector=1 video_fallback_policy=1 live_QPC_TSC_bracket=1 actual_devices_and_Cvar_persistence=UNQUALIFIED\n"
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "runner_sha256": "fb4953b62b9ad204b63880ba70e690ac849c33f7019d783fbdd9ed5fe34a78cf",
+      "fixture_sha256": "48f079d5f96b774729a44b20e37b33501d3b54af935897ef03869b81ad839d2b",
+      "generated_source_sha256": "354bf88edfa548cb1910022517ff406d956d151921477d132cd3b3501f77598c",
+      "descriptor_sha256": "d2e09c490a142fd3a3c331bc65d7cd8733dc6ff638c56e767885c8236f027245",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan\\test.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 3.319132999982685,
+          "user_cpu_seconds": 2.109375,
+          "kernel_cpu_seconds": 0.296875,
+          "cpu_seconds": 2.40625,
+          "peak_working_set_bytes": 53215232,
+          "peak_pagefile_bytes": 46280704,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.44584230007603765,
+          "user_cpu_seconds": 0.046875,
+          "kernel_cpu_seconds": 0.078125,
+          "cpu_seconds": 0.125,
+          "peak_working_set_bytes": 46940160,
+          "peak_pagefile_bytes": 320843776,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-asan\\run.stderr.log"
+        }
+      ],
+      "scope": "Actual CPU TSC/QPC/Sleep250 and native mul, actual system memory/collector/profile register/change/save, video outer fallback/rounding. Recording memory/COM/video/Cvar/dialog/error leaves; real QPC/TSC result checked against callback timestamp brackets, no hardware benchmark. Native instructions not ASan instrumented; authored observers are.",
+      "result": "PASS HARDWARE_PROFILE groups=152 native_memory_profile_collector=1 video_fallback_policy=1 live_QPC_TSC_bracket=1 actual_devices_and_Cvar_persistence=UNQUALIFIED\n"
+    }
+  },
+  "contract": "HARDWARE_PROFILE_CONTRACT.json",
+  "contract_sha256": "55c7cc56d5f765540a6c42fd4f5e8d1814eb5ef0aa234ef20f20fa8b0eee0ef4",
+  "control_flow": "CONTROL_FLOW_AUDIT.json",
+  "control_flow_sha256": "a878bb2e28aef2e57176dcf216da6009dc9ef9fa96279d7228600bd6a746ed56",
+  "native_bindings_sha256": "d2e09c490a142fd3a3c331bc65d7cd8733dc6ff638c56e767885c8236f027245",
+  "GDI_binding_sha256": "bc9fff85069f24e911d39643e0d0122851b18d8777f1c4b5df7830e4a62c099e",
+  "modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0211\\engine-v2-windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1987584,
+      "sha256": "649d44c5d44c56115238793d00a9137bcd05d5e0bb4c25976b8112ef0b85c9af"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "61d45ac12860a2eb11e6beb5db84c4e6836a5ac05c98f03c2f5bd05ec346c3ba"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "24e4359f94fedfd0e0f6f6d30cfd7e7f7eacb19693f073777b61202b2a393f4f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a"
+    }
+  },
+  "ENGINE_rebuild": false,
+  "E0213_Windows_bridge_reused": true,
+  "E0214_checksum_row_gates_reused": true,
+  "E0215_CSV_full_body_reused": true,
+  "server_owner_preserved": {
+    "schema": 1,
+    "parent": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+    "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
+    "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_native_string_pool.h",
+        "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3",
+        "git_blob": "24330ac993aba6c3a9bb077dd404d1efe3caa99a"
+      },
+      {
+        "path": "src/server/sv_cod1_config_owner.inc",
+        "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a",
+        "git_blob": "6ab74ca30234566d7439eef8c14e6b3c6e4e01a7"
+      },
+      {
+        "path": "src/server/sv_cod1_hud_marker.inc",
+        "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba",
+        "git_blob": "0e85a28bd41c5a0e3c2d7c4bc687621345822f06"
+      },
+      {
+        "path": "src/server/sv_cod1_localized_map.inc",
+        "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744",
+        "git_blob": "9da832c64e655e4075e7b451dae10a5ae2236cfb"
+      },
+      {
+        "path": "src/server/sv_init.c",
+        "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41",
+        "git_blob": "0978919d7e52e5978356923222293e82ee48c8c6"
+      }
+    ],
+    "changed_since_E0207": [
+      "src/server/sv_cod1_config_owner.inc",
+      "src/server/sv_init.c"
+    ],
+    "patches": {
+      "common": {
+        "path": "proposed-common-owner.patch",
+        "sha256": "67961047b9e3ab01c28fa9c78402cf5ad50be4a72ffad3df2486638fcd8b94db",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "server": {
+        "path": "proposed-server-owner.patch",
+        "sha256": "917fe3607d5ececf8fab55c2e3b936addfb7d8ed3104744f140ca35241cb0ed4",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "complete": {
+        "path": "proposed-complete-owner.patch",
+        "sha256": "765db42cde347ae1d6121c0421667a8e601515b91fbf5195202b4d4a5bdeaad8",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "reentry": {
+        "path": "proposed-reentry-owner.patch",
+        "sha256": "22a2ddb3d0027955b4cfad77846762e3adc1fb38af54ddcbe1f3f5e2bc5f127a",
+        "source_base": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+        "replay": "PASS exact selected Git blobs and candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "limits": [
+    "OS memory/DDraw/WGL/window/dialog/file/Cvar operations are recording leaves; no actual graphics devices, marker deletion, window, dialog or disk profile persistence",
+    "Real QPC/frequency/Sleep250 and native RDTSC were used only for one bracketed producer witness per mode, not a MHz calibration or performance claim; original timer failure outputs have no proven safe policy",
+    "Collector SSE detection450380 remains an authored return1; no SSE detection acceptance",
+    "Original native renderer-table body runs for two known private strings and unknown ASCII input; CRT case-fold comparator is authored and locale behavior remains unqualified",
+    "Native instructions and stack frames are not ASan instrumented; authored observers are",
+    "No production candidate change/activation, full startup/profile/CFG/game or performance acceptance"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "experiment": "E0173",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "loaded_start": {
+    "start": "0x44280b",
+    "end_exclusive": "0x442832",
+    "bytes": 39,
+    "sha256": "ce255635fe97abf0127c18ed4b15a8df6de22b4d0d3aa2ebf319ed96d008d3a6"
+  },
+  "loaded_ongoing_scalar_suffix": {
+    "start": "0x444ea9",
+    "end_exclusive": "0x444ecc",
+    "bytes": 35,
+    "sha256": "cf3a4f419c419b5567498ae02ac3843d92f81505af920d359e7f931ff2334a44"
+  },
+  "relocations": "Three exact absolute operands per span: master, class array, sample-volume-pan import; appended RET only. Original FP/call construction unchanged.",
+  "loaded_sample_import": "_AIL_set_sample_volume_pan@12",
+  "rejected_helper_mapping": {
+    "helper": "0x441fe0",
+    "direct_calls": [
+      "0x442f87",
+      "0x444f60"
+    ],
+    "actual_consumers": "Stream startup/update using _AIL_set_stream_volume_pan@12",
+    "decision": "Do not apply stream spatial pan/attenuation helper to loaded native2D samples or every base path"
+  },
+  "loaded_ongoing_worker": {
+    "start": "0x444e40",
+    "end_exclusive": "0x444ece",
+    "bytes": 142,
+    "sha256": "e268a478683532453b412edd694a71c06e4246256035e14383d3aba9416ae6f0"
+  },
+  "semantics": {
+    "startup": "master*class*voice, final float store only",
+    "ongoing": "voice*class*master, final float store only",
+    "pan": 0.5,
+    "voice": "Input after optional original ducking branch; this suffix does not qualify ducking"
+  },
+  "cases": 9072,
+  "finite_bit_identical": 8400,
+  "nonfinite_explicitly_refused": 672,
+  "control_words": 12,
+  "digest": "1ec8e49e5eb26e7d",
+  "runtime": "Actual native2D AL Fresh uses startup order, refresh/output ongoing order. Current unit class and port master retained; no127quantization/RT CW normalization for this parameter.",
+  "limits": [
+    "Original startup/per-frame scalar suffixes execute, not whole loaded worker/ducking/provider PCM.",
+    "Original441FE0helper is stream-only at its direct callers; streams/raw-sample helpers are not the current loaded source domain.",
+    "Runtime unit class1/current port master is not original class automation/volume-controller equivalence.",
+    "Native2D remains centered/dry; base mixer law deliberately unchanged until comparable provider/mixer evidence.",
+    "Original bytes/dumps/DLL/resources stay private; only authored observer/relocation, hashes and contract published."
+  ]
+}

@@ -27,6 +27,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+#include "tr_cod1_range_capture.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
 
 volatile renderCommandList_t    *renderCommandList;
@@ -458,7 +459,9 @@ void RE_BeginFrame( stereoFrame_t stereoFrame ) {
 	//
 
 	// fog control
-	if ( glConfig.NVFogAvailable && r_nv_fogdist_mode->modified ) {
+	/* GLW_InitExtensions clears NVFogMode on a new context. The archived
+	 * cvar can already be clean at this point. Mode 0 is invalid for glFog. */
+	if ( glConfig.NVFogAvailable && ( !glConfig.NVFogMode || r_nv_fogdist_mode->modified ) ) {
 		r_nv_fogdist_mode->modified = qfalse;
 		if ( !Q_stricmp( r_nv_fogdist_mode->string, "GL_EYE_PLANE_ABSOLUTE_NV" ) ) {
 			glConfig.NVFogMode = (int)GL_EYE_PLANE_ABSOLUTE_NV;
@@ -531,19 +534,40 @@ RE_EndFrame
 Returns the number of msec spent in the back end
 =============
 */
+#include "tr_cod1_range_front.inc"
+
 void RE_EndFrame( int *frontEndMsec, int *backEndMsec ) {
+	rtFrameCommand_t *capture = NULL;
 	swapBuffersCommand_t    *cmd;
 
 	if ( !tr.registered ) {
 		return;
 	}
-	cmd = R_GetCommandBuffer( sizeof( *cmd ) );
+	if (*rtFrameName) {
+		int w=glConfig.vidWidth, h=glConfig.vidHeight;
+		byte *block=NULL;
+		if (w>0 && w<=8192 && h>0 && h<=8192) block=malloc(18+w*h*4);
+		if (block) capture=R_GetCommandBuffer( sizeof(*capture)+sizeof(*cmd) );
+		if (capture) {
+			capture->commandId=RT_FRAME_COMMAND;
+			capture->width=w; capture->height=h;
+			capture->copied=0; capture->rgba=block+18;
+		} else {
+			free(block); R_RangeCancel();
+			ri.Printf(PRINT_WARNING,"[render_test] stage=capture reason=allocation\n");
+		}
+	}
+	cmd = capture ? (swapBuffersCommand_t *)(capture+1) : R_GetCommandBuffer( sizeof( *cmd ) );
 	if ( !cmd ) {
 		return;
 	}
 	cmd->commandId = RC_SWAP_BUFFERS;
 
 	R_IssueRenderCommands( qtrue );
+	if (capture) {
+		if (glConfig.smpActive) GLimp_FrontEndSleep();
+		R_RangeFinish(capture);
+	}
 
 	// use the other buffers next frame, because another CPU
 	// may still be rendering into the current ones

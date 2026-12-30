@@ -1,0 +1,169 @@
+{
+  "iteration": 180,
+  "experiment": "E0182",
+  "parent": "b423dc30181b69df9a7c61a2eeb54ba00bd0c641",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "production_changed": false,
+  "proposal_changed": false,
+  "candidate_src_tree": "9ede726bd479ad13dfa3db2240420b6afb6aae21",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "activation": "HOLD / selector OFF",
+  "contract_sha256": "3da9eb5a9505be08c7b4a3b711eefaf9be7d074738176983cc336dc4d5aaa6f3",
+  "tests": {
+    "status": "passed",
+    "provider_sha256": "37faa064ea1e5ae4909ab97f96a43f1d8fc5e40380c0d30ee78e61560daed264",
+    "source_sha256": "39d7c25efcb6ad27d1cf5cdd04e7ad693836e038af53306d44da5386e72c4f30",
+    "compiler": {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+      "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+    },
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/W4",
+          "/O2",
+          "/Oy-",
+          "/MT",
+          "/std:c11",
+          "/DWIN32",
+          "/D_CRT_SECURE_WARNINGS",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0180\\eax3_provider_oracle.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first\\eax3_provider_oracle.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first\\"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.688179700053297,
+        "user_cpu_seconds": 0.671875,
+        "kernel_cpu_seconds": 0.1875,
+        "cpu_seconds": 0.859375,
+        "peak_working_set_bytes": 27611136,
+        "peak_pagefile_bytes": 20209664,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first\\compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first\\compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first\\eax3_provider_oracle.exe",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\msseax.m3d"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.10967779997736216,
+        "user_cpu_seconds": 0.0,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 6131712,
+        "peak_pagefile_bytes": 1134592,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first\\run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first\\run.stderr.log"
+      }
+    ],
+    "output": "PASS 1968 finite original EAX3 wet cases/12CW vectors=41 digest=793602b2b24d70ef gates=6 room=240 nonfinite_observations=4; properties8then7, room2, COM/lock/HRESULT observer leaves; no DSP/PCM/source-init claim\n"
+  },
+  "supervisor": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0180\\run_eax3_provider.py",
+      "--proposal-root",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal",
+      "--provider",
+      "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/miles/msseax.m3d",
+      "--build-dir",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-first"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 240,
+    "owned_child_reaped": true,
+    "wall_seconds": 2.353495700052008,
+    "user_cpu_seconds": 0.203125,
+    "kernel_cpu_seconds": 0.3125,
+    "cpu_seconds": 0.515625,
+    "peak_working_set_bytes": 25083904,
+    "peak_pagefile_bytes": 14798848,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-supervisor.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0180\\provider-supervisor.stderr.log"
+  },
+  "source_pins": [
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0180/eax3_provider_oracle.c",
+      "sha256": "39d7c25efcb6ad27d1cf5cdd04e7ad693836e038af53306d44da5386e72c4f30"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0180/run_eax3_provider.py",
+      "sha256": "367ef1238c0b26797956e6c3fe73eae2209bc44dd34e71899245d6823fb7b6ab"
+    }
+  ],
+  "production_build": "Unchanged modules reused by exact hashes; new observer executable compiled and ran",
+  "modules": [
+    {
+      "name": "WolfSP.exe",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\WolfSP.exe",
+      "sha256": "3110699ffa9309fa3b077624b91022efaf25d7bb167e46fad1bb71d1fe5b5d5c",
+      "bytes": 2110464,
+      "recompiled": [],
+      "reused_TUs": 62,
+      "dependencies": 62,
+      "built_this_iteration": false
+    },
+    {
+      "name": "qagamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\qagamex86.dll",
+      "sha256": "2aed67e0df071a9a90e86c261670062aaa2dfca0f6478a99867c0885c821e24d",
+      "bytes": 4084224,
+      "recompiled": [],
+      "reused_TUs": 60,
+      "dependencies": 60,
+      "built_this_iteration": false
+    },
+    {
+      "name": "cgamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\cgamex86.dll",
+      "sha256": "10149c9c12e4487821ce2dff248eb9915696bd20ae2422597bb9e08d29290b42",
+      "bytes": 1242624,
+      "recompiled": [
+        "src/cgame/cg_view.c"
+      ],
+      "reused_TUs": 32,
+      "dependencies": 33,
+      "built_this_iteration": true
+    },
+    {
+      "name": "uix86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\uix86.dll",
+      "sha256": "86dbd2d9716c5e977550ab3b0ce4314e21d99316a7b11eface49bf1e37a5a791",
+      "bytes": 318976,
+      "recompiled": [],
+      "reused_TUs": 10,
+      "dependencies": 10,
+      "built_this_iteration": false
+    }
+  ],
+  "game_runs": 0,
+  "ASan": false,
+  "UBSan": false,
+  "performance_AB": false,
+  "user_archive_sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b",
+  "limits": [
+    "EAX1/EAX2 laws",
+    "real COM/device/provider DSP/PCM",
+    "full provider initialization/start/lifecycle",
+    "original imported lock implementation",
+    "full ENGINE S_Update",
+    "original software2D/stream reverb DSP",
+    "full campaign/save/Proton behavior",
+    "performance acceleration",
+    "ASan/UBSan original instructions"
+  ]
+}

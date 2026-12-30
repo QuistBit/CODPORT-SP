@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "kind": "private_minidump_x86_cpp_metadata",
+  "dump": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-original-crash-capture\\debug\\process-001.dmp",
+    "bytes": 326291294,
+    "sha256": "123047bbece5972228e9a620f138afee229912e0229870b6ae45625c4bac53dd"
+  },
+  "dump_flags": "0x1822",
+  "stream_types": [
+    3,
+    4,
+    6,
+    7,
+    9,
+    13,
+    15,
+    16,
+    17,
+    21,
+    22
+  ],
+  "memory_range_count": 623,
+  "module_count": 56,
+  "exception_code": "0xc0000005",
+  "exception_stream": {
+    "present": true,
+    "matches_debug_event": true,
+    "matches_wow64_control": true,
+    "context_bytes": 1232,
+    "context_flags": "0x10007"
+  },
+  "cpp": {
+    "contract": "Classic MSVC x86 EH3 absolute-pointer implementation detail",
+    "supported": false,
+    "types": [],
+    "root_cause": "UNKNOWN",
+    "refusal": "Requires x86 C++ exception code and exactly three parameters"
+  },
+  "frame_pointer_witnesses": {
+    "method": "Bounded increasing x86 EBP chain, not a complete unwind",
+    "register_pc": {
+      "address": "0x51e04a",
+      "mapping": {
+        "module": "CoDSP.exe",
+        "rva": "0x11e04a"
+      }
+    },
+    "frames": [
+      {
+        "ebp": "0x206e81c",
+        "return_address": "0x51b520",
+        "mapping": {
+          "module": "CoDSP.exe",
+          "rva": "0x11b520"
+        }
+      },
+      {
+        "ebp": "0x206e858",
+        "return_address": "0x40e1d7",
+        "mapping": {
+          "module": "CoDSP.exe",
+          "rva": "0xe1d7"
+        }
+      }
+    ],
+    "stop": "Return address not in captured loaded module"
+  },
+  "commercial_memory_bytes_emitted": false,
+  "limits": [
+    "Implementation-detail x86 EH3 decoder, not a future ABI guarantee.",
+    "No arbitrary exception-object/message strings are emitted.",
+    "EBP records are conservative witnesses, not symbolized or complete stackwalk.",
+    "No type or module metadata alone establishes the root cause."
+  ],
+  "capture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-original-crash-capture\\debug\\exception-001.json",
+    "bytes": 11275,
+    "sha256": "ce641df4287ea6ec9c38d2384d9aa7713549ce58e32f1e41066e72d1b924f769"
+  }
+}

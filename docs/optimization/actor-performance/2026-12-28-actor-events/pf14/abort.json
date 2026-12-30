@@ -1,0 +1,67 @@
+{
+  "schema": "campaign-abort-diagnostic-v1",
+  "status": "GSC_ABORT",
+  "trailer": {
+    "offset": 60641590,
+    "index": 4281,
+    "flags": 8,
+    "diagnostic": "UNBALANCED",
+    "unread_histogram_count": 93590,
+    "unread_edge_count": 678
+  },
+  "duration_comparable": false,
+  "source": "104ddab6e37d641779ea1a995bc7ea2d3154577c",
+  "stage": {
+    "count": 137,
+    "differences": []
+  },
+  "modules": {
+    "cgamex86.dll": {
+      "bytes": 1373696,
+      "sha256": "109a7f49b1114f935e9edbe39244f148b3c2a173a63fc14b05694e6f337fc70c"
+    },
+    "libgallium_wgl.dll": {
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+    },
+    "opengl32.dll": {
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+    },
+    "qagamex86.dll": {
+      "bytes": 5764096,
+      "sha256": "a51c45ac0185ab5192a210334171220a98de0e353cf6668f88f5e70858be70a2"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "5837de95c4e8a94b89e99e4663cb001a0346b68e9c07f67aa5a62823186a9ea1"
+    },
+    "WolfSP.exe": {
+      "bytes": 2269184,
+      "sha256": "987ff757b3a56110a0bd4425cc25b6116274a5baf9b273bfc4c845e7ba02d602"
+    }
+  },
+  "console": {
+    "bytes": 1906062,
+    "sha256": "20f7ae3fd5089942f70f7ba901b4271b4b2bb6765c2321f04c9e6cb64f49c21a"
+  },
+  "trace": {
+    "bytes": 61781006,
+    "sha256": "b9674f741c6e1cda2c46e5e30ce80a14413cf92d169d17279f1b0f05fcb876c0"
+  },
+  "actor": 555,
+  "refusal": "replaced-goal",
+  "zero_ms": 189200,
+  "second_activate_ms": 164750,
+  "last_gsc_tick_ms": 209850,
+  "last_profile_tick_ms": 209850,
+  "last_profile_frame_ms": 209850,
+  "aborted_ms": 209900,
+  "uncommitted_profile_steps": [],
+  "god": true,
+  "mode": 1,
+  "memory": true,
+  "hot": false,
+  "hz": 10000000,
+  "owned_child_reaped": true
+}

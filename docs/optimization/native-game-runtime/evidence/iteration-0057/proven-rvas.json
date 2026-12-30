@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "mapping_proof": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\relink-proof.json",
+  "mapping_proof_sha256": "2643a7d16453a745572cddb3144dfd9146e959eefb675a6fb2711d52d61f410f",
+  "read_guard": "Before using RVAs, require accepted module file SHA256 below and module load base obtained for the intended own-process module. Add RVA to actual module load base; never assume preferred address.",
+  "modules": {
+    "wolf": {
+      "accepted_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\WolfSP.exe",
+      "accepted_sha256": "385d5d348a9c6f8f0016e124f9959a35cd4450bea67568ed52a02777c8964abd",
+      "map": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf\\WolfSP.map",
+      "map_sha256": "45d374ce67bd47eda1b4c7a8884d97f941f8e8c9f475457da998ff2d4bb4f58c",
+      "preferred_image_base": 4194304,
+      "symbols": {
+        "_Key_GetCatcher": {
+          "rva": 97136,
+          "rva_hex": "0x17b70"
+        },
+        "_Key_SetCatcher": {
+          "rva": 97200,
+          "rva_hex": "0x17bb0"
+        },
+        "_cls": {
+          "rva": 19550336,
+          "rva_hex": "0x12a5080"
+        }
+      }
+    },
+    "ui": {
+      "accepted_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\uix86.dll",
+      "accepted_sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+      "map": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\uix86.map",
+      "map_sha256": "5579ae7d85e2ef85a9f1e2d1445f62867ce9627da9cb48110dfe1671adbb8b5e",
+      "preferred_image_base": 1073741824,
+      "symbols": {
+        "__UI_MouseEvent": {
+          "rva": 62752,
+          "rva_hex": "0xf520"
+        },
+        "_Item_Action": {
+          "rva": 85232,
+          "rva_hex": "0x14cf0"
+        },
+        "_Item_RunScript": {
+          "rva": 97664,
+          "rva_hex": "0x17d80"
+        },
+        "_Menu_GetFocused": {
+          "rva": 106736,
+          "rva_hex": "0x1a0f0"
+        },
+        "_Menu_HandleKey": {
+          "rva": 107024,
+          "rva_hex": "0x1a210"
+        },
+        "_DC": {
+          "rva": 2265040,
+          "rva_hex": "0x228fd0"
+        },
+        "_g_waitingForKey": {
+          "rva": 2265044,
+          "rva_hex": "0x228fd4"
+        },
+        "_g_editingField": {
+          "rva": 2265048,
+          "rva_hex": "0x228fd8"
+        },
+        "_g_editItem": {
+          "rva": 2265052,
+          "rva_hex": "0x228fdc"
+        },
+        "_menuCount": {
+          "rva": 2265056,
+          "rva_hex": "0x228fe0"
+        },
+        "_openMenuCount": {
+          "rva": 2265060,
+          "rva_hex": "0x228fe4"
+        },
+        "_menuStack": {
+          "rva": 3729120,
+          "rva_hex": "0x38e6e0"
+        },
+        "_Menus": {
+          "rva": 3729184,
+          "rva_hex": "0x38e720"
+        },
+        "_ui_debug": {
+          "rva": 3879456,
+          "rva_hex": "0x3b3220"
+        },
+        "_uiInfo": {
+          "rva": 3880032,
+          "rva_hex": "0x3b3460"
+        },
+        "_captureData": {
+          "rva": 2265100,
+          "rva_hex": "0x22900c"
+        },
+        "_itemCapture": {
+          "rva": 2265104,
+          "rva_hex": "0x229010"
+        },
+        "_debugMode": {
+          "rva": 2265112,
+          "rva_hex": "0x229018"
+        }
+      }
+    }
+  }
+}

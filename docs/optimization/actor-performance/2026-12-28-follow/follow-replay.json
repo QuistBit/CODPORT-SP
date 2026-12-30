@@ -1,0 +1,124 @@
+{
+  "schema": "actor-replay-prefix-v1",
+  "scene": "follow",
+  "actors": 16,
+  "seed": 2003,
+  "reference_begin_ms": 118350,
+  "results": {
+    "early_control": {
+      "begin_ms": 1050,
+      "end_ms": 33050,
+      "refused_ms": null,
+      "refused_actor": null,
+      "comparison": {
+        "main": {
+          "reference_count": 111,
+          "repeat_count": 106,
+          "common_prefix": 49
+        },
+        "face": {
+          "reference_count": 1068,
+          "repeat_count": 1220,
+          "common_prefix": 0
+        },
+        "samples": {
+          "reference_count": 13,
+          "repeat_count": 33,
+          "common_prefix": 13
+        }
+      }
+    },
+    "release_with_fixed_initial_time": {
+      "begin_ms": 118350,
+      "end_ms": null,
+      "refused_ms": 143350,
+      "refused_actor": 207,
+      "comparison": {
+        "main": {
+          "reference_count": 111,
+          "repeat_count": 111,
+          "common_prefix": 111
+        },
+        "face": {
+          "reference_count": 1068,
+          "repeat_count": 1068,
+          "common_prefix": 1068
+        },
+        "samples": {
+          "reference_count": 13,
+          "repeat_count": 25,
+          "common_prefix": 13
+        }
+      }
+    },
+    "before_transition_fix": {
+      "begin_ms": 118350,
+      "end_ms": null,
+      "refused_ms": 143350,
+      "refused_actor": 207,
+      "comparison": {
+        "main": {
+          "reference_count": 111,
+          "repeat_count": 111,
+          "common_prefix": 111
+        },
+        "face": {
+          "reference_count": 1068,
+          "repeat_count": 1068,
+          "common_prefix": 1068
+        },
+        "samples": {
+          "reference_count": 13,
+          "repeat_count": 25,
+          "common_prefix": 13
+        }
+      }
+    },
+    "after_transition_fix": {
+      "begin_ms": 118350,
+      "end_ms": 150350,
+      "refused_ms": null,
+      "refused_actor": null,
+      "comparison": {
+        "main": {
+          "reference_count": 111,
+          "repeat_count": 120,
+          "common_prefix": 111
+        },
+        "face": {
+          "reference_count": 1068,
+          "repeat_count": 1149,
+          "common_prefix": 1068
+        },
+        "samples": {
+          "reference_count": 13,
+          "repeat_count": 33,
+          "common_prefix": 13
+        }
+      }
+    },
+    "stationary_runner": {
+      "begin_ms": 118350,
+      "end_ms": 150350,
+      "refused_ms": null,
+      "refused_actor": null,
+      "comparison": {
+        "main": {
+          "reference_count": 111,
+          "repeat_count": 120,
+          "common_prefix": 111
+        },
+        "face": {
+          "reference_count": 1068,
+          "repeat_count": 1149,
+          "common_prefix": 1068
+        },
+        "samples": {
+          "reference_count": 13,
+          "repeat_count": 33,
+          "common_prefix": 13
+        }
+      }
+    }
+  }
+}

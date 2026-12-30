@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Independent pure-read E0034 reused IR/current tree/new-main/link/raw-runtime/protocol readback; no new native jobs",
+  "source_parent": "4a474499019ac548309ae6dfe01a0556d9a74abe",
+  "parent_E0033_source_head": "4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "production_changed": false,
+  "performance_claim": false,
+  "components_sha256": "93a2d3f55f69f2de9e2c05bbfac200f02bd1ac8cfd6c1c4192d5c20df2a4050c",
+  "protocol_sha256": "8b6a453d3dc03d5905057e460fb0b200bfadc462ec9e83fc6e136d5ccc8adf39",
+  "reused_game_objects": 120,
+  "fresh_main_objects": 2,
+  "fresh_GAME_compilations": 0,
+  "active_reused_GAME_dependencies": 120,
+  "fresh_main_dependencies": 2,
+  "active_provenance_dependency_records": 122,
+  "reused_GAME_context_input_records": 2620,
+  "old_parent_mains_excluded": true,
+  "new_symbol_map_bindings": 24,
+  "functional_children": 5,
+  "cases_per_child": 18,
+  "case_executions": 90,
+  "typed_protocol_negatives": 832,
+  "input_tampers_restored": 14,
+  "native_cli_refusals": 2,
+  "source_function_hashes_rechecked": 58,
+  "configurations": [
+    {
+      "configuration": "plain",
+      "parent_source_head": "4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da",
+      "current_source_head": "4a474499019ac548309ae6dfe01a0556d9a74abe",
+      "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+      "parent_manifest_sha256": "09ec0037da6d7fc4af9f56c64afebea38f4b238919bb0e7c25bbe2da89df15b2",
+      "new_manifest_sha256": "6add5b834fbe594e2fb03c05468ff64a3c06e7baa5d34bbd971cd940d07d0871",
+      "new_build_id": "e4f05286be2c8c9dfb0e201a7cb7817ec7028494719564a3963c8a3f9d74858f",
+      "reused_game_objects": 60,
+      "fresh_main_objects": 1,
+      "active_reused_game_dependencies": 60,
+      "fresh_main_dependencies": 1,
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\plain\\actor-entity-lifecycle.exe",
+        "sha256": "ce495e03b5a375e3693f0711333bdd488769cfa1efe34054440b20192a087582",
+        "bytes": 3832320
+      },
+      "map_sha256": "f4d169dfff8d9493373a58a93dc516b411cb4e3689c6431f14747217b6595c88",
+      "symbol_owners": {
+        "G_Cod1EntityMapBegin": " 0001:00172500       _G_Cod1EntityMapBegin      00573500 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityMapReady": " 0001:001726c0       _G_Cod1EntityMapReady      005736c0 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityMapEnd": " 0001:00172710       _G_Cod1EntityMapEnd        00573710 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityBorn": " 0001:00172870       _G_Cod1EntityBorn          00573870 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityCapture": " 0001:00172fa0       _G_Cod1EntityCapture       00573fa0 f   g_cod1_entity_host.obj",
+        "G_Cod1EntitySameAllocation": " 0001:00172f10       _G_Cod1EntitySameAllocation 00573f10 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityFree": " 0001:00172d40       _G_Cod1EntityFree          00573d40 f   g_cod1_entity_host.obj",
+        "G_Cod1ActorReserve": " 0001:00153a00       _G_Cod1ActorReserve        00554a00 f   g_cod1_entity_host.obj",
+        "G_Spawn": " 0001:002fe360       _G_Spawn                   006ff360 f   g_utils.obj",
+        "G_FreeEntity": " 0001:002fe730       _G_FreeEntity              006ff730 f   g_utils.obj",
+        "G_InitGentity": " 0001:002fe140       _G_InitGentity             006ff140 f   g_utils.obj",
+        "dllEntry": " 0001:002efdd0       _dllEntry                  006f0dd0 f   g_syscalls.obj"
+      },
+      "old_main_excluded": true
+    },
+    {
+      "configuration": "asan",
+      "parent_source_head": "4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da",
+      "current_source_head": "4a474499019ac548309ae6dfe01a0556d9a74abe",
+      "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+      "parent_manifest_sha256": "a99739f3b564152e60924e70530598cd3de2943c621245ad51cfb5396c4222b7",
+      "new_manifest_sha256": "eaa3bfb54b712a235bed017a8e91b81e687de4830730dc9760a8caea99e5940b",
+      "new_build_id": "c1c7e81ec4d01d10afdd10de32dc699362d7e0afaf1c3d5f02c58f0ba03424c2",
+      "reused_game_objects": 60,
+      "fresh_main_objects": 1,
+      "active_reused_game_dependencies": 60,
+      "fresh_main_dependencies": 1,
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0032\\final\\asan\\actor-entity-lifecycle.exe",
+        "sha256": "9b6f777976a6d90045ddecb52bbe63d5eccbb0e1b89a6c974f508a75895b014c",
+        "bytes": 8197632
+      },
+      "map_sha256": "147f1f4d126c5ebc7d9f478c1b99b0a9fe51c30da6ce5c562caf0666e76f42e8",
+      "symbol_owners": {
+        "G_Cod1EntityMapBegin": " 0001:003a1c60       _G_Cod1EntityMapBegin      007a2c60 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityMapReady": " 0001:003a1f50       _G_Cod1EntityMapReady      007a2f50 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityMapEnd": " 0001:003a1df0       _G_Cod1EntityMapEnd        007a2df0 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityBorn": " 0001:003a0070       _G_Cod1EntityBorn          007a1070 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityCapture": " 0001:003a0850       _G_Cod1EntityCapture       007a1850 f   g_cod1_entity_host.obj",
+        "G_Cod1EntitySameAllocation": " 0001:003a3100       _G_Cod1EntitySameAllocation 007a4100 f   g_cod1_entity_host.obj",
+        "G_Cod1EntityFree": " 0001:003a11e0       _G_Cod1EntityFree          007a21e0 f   g_cod1_entity_host.obj",
+        "G_Cod1ActorReserve": " 0001:0038bba0       _G_Cod1ActorReserve        0078cba0 f   g_cod1_entity_host.obj",
+        "G_Spawn": " 0001:0056d660       _G_Spawn                   0096e660 f   g_utils.obj",
+        "G_FreeEntity": " 0001:0056c190       _G_FreeEntity              0096d190 f   g_utils.obj",
+        "G_InitGentity": " 0001:0056c500       _G_InitGentity             0096d500 f   g_utils.obj",
+        "dllEntry": " 0001:00551660       _dllEntry                  00952660 f   g_syscalls.obj"
+      },
+      "old_main_excluded": true
+    }
+  ],
+  "runtime": [
+    {
+      "configuration": "plain",
+      "round": 1,
+      "stdout_sha256": "366599e4d40b712cf1c6b64c57817b8e64c17acbd5d2f1e7dd612bc5ba94b161",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cases": 18
+    },
+    {
+      "configuration": "plain",
+      "round": 2,
+      "stdout_sha256": "366599e4d40b712cf1c6b64c57817b8e64c17acbd5d2f1e7dd612bc5ba94b161",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cases": 18
+    },
+    {
+      "configuration": "plain",
+      "round": 3,
+      "stdout_sha256": "366599e4d40b712cf1c6b64c57817b8e64c17acbd5d2f1e7dd612bc5ba94b161",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cases": 18
+    },
+    {
+      "configuration": "plain",
+      "round": 4,
+      "stdout_sha256": "366599e4d40b712cf1c6b64c57817b8e64c17acbd5d2f1e7dd612bc5ba94b161",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cases": 18
+    },
+    {
+      "configuration": "asan",
+      "round": 1,
+      "stdout_sha256": "ffed59440e1ef1eb40f3c9c38466f9f4e917081ab75d1b6dc1bb4bea7fc1fedc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cases": 18
+    }
+  ],
+  "new_native_jobs_by_audit": 0,
+  "limits": [
+    "initial3fieldGAMEprefixfixtureonce, notfullGAMEinit",
+    "strict2importadapterunderemptyserverSpatial/worldsectorassumption",
+    "pre-readyordinaryentityidentity; noActor/Generic/GetEye/warmcost success",
+    "client2248compiler/crossTUwitness, notmanualindependentlayoutcalculation",
+    "implicitCRTbytesnotindividuallypinned"
+  ]
+}

@@ -17,25 +17,31 @@ static void C1APSetS(unsigned char*p,unsigned at,unsigned x){uint16_t y=(uint16_
 static void C1APSetF(unsigned char*p,unsigned at,float x){memcpy(p+at,&x,4);}
 static int C1APVec(const float*p){unsigned i;for(i=0;i<3;i++)if(!isfinite(p[i])||fabsf(p[i])>1000000)return 0;return 1;}
 static int C1APTouch(unsigned char*p,unsigned entity){unsigned i,n=C1APU(p,0x6c);if(n>32||entity>2047)return 0;if(entity==2046||n==32)return 1;for(i=0;i<n;i++)if(C1APU(p,0x70+i*4)==entity)return 1;C1APSetU(p,0x70+n*4,entity);C1APSetU(p,0x6c,n+1);return 1;}
-static int C1APQueryCall(C1APQuery fn,void*ctx,const float*s,const float*e,const unsigned char*p,uint32_t mask,C1APTrace*out){
+/* Actor and vehicle movement share trace 33 and the same callback
+ * boundary. Bounds and pass identity are caller-owned, not inferred. */
+static int C1APQueryHull(C1APQuery fn,void*ctx,const float*s,const float*e,
+    const float*mins,const float*maxs,int pass,uint32_t mask,C1APTrace*out){
  float a[3],b[3],lo[3],hi[3];C1APTrace tr;int ok;
- memcpy(a,s,12);memcpy(b,e,12);memcpy(lo,p+0x4c,12);memcpy(hi,p+0x58,12);memset(&tr,0,sizeof(tr));
+ memcpy(a,s,12);memcpy(b,e,12);memcpy(lo,mins,12);memcpy(hi,maxs,12);memset(&tr,0,sizeof(tr));
 #if defined(_MSC_VER)&&defined(_M_IX86)
  {unsigned char saved[108],discard[108];uint32_t mx,nearMx=0x1f80;const unsigned short cw=0x027f;
  __asm fnsave saved
  __asm stmxcsr mx
  __asm fldcw cw
  __asm ldmxcsr nearMx
- ok=fn(ctx,a,b,lo,hi,(int)C1APU(p,0x3c),mask,&tr);
+ ok=fn(ctx,a,b,lo,hi,pass,mask,&tr);
  __asm fnsave discard
  __asm ldmxcsr mx
  __asm frstor saved
  }
 #else
- ok=fn(ctx,a,b,lo,hi,(int)C1APU(p,0x3c),mask,&tr);
+ ok=fn(ctx,a,b,lo,hi,pass,mask,&tr);
 #endif
- if(ok!=1||memcmp(a,s,12)||memcmp(b,e,12)||memcmp(lo,p+0x4c,12)||memcmp(hi,p+0x58,12)||!isfinite(tr.fraction)||tr.fraction<0||tr.fraction>1||!C1APVec(tr.end)||!C1APVec(tr.normal)||tr.entity>2047||tr.startsolid>1||tr.allsolid>1)return 0;
+ if(ok!=1||memcmp(a,s,12)||memcmp(b,e,12)||memcmp(lo,mins,12)||memcmp(hi,maxs,12)||!isfinite(tr.fraction)||tr.fraction<0||tr.fraction>1||!C1APVec(tr.end)||!C1APVec(tr.normal)||tr.entity>2047||tr.startsolid>1||tr.allsolid>1)return 0;
  *out=tr;return 1;
+}
+static int C1APQueryCall(C1APQuery fn,void*ctx,const float*s,const float*e,const unsigned char*p,uint32_t mask,C1APTrace*out){
+ return C1APQueryHull(fn,ctx,s,e,(const float*)(p+0x4c),(const float*)(p+0x58),(int)C1APU(p,0x3c),mask,out);
 }
 /* GAME664B0 +65890, exact ground probe and touch list. Caller pins physics
  * owner and world; local scratch is the native EA568..EA5C4 projection. */

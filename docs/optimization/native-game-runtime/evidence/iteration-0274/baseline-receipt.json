@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "asan": false,
+  "runner_sha256": "7ed678a5818d534de6ae0b2c6563bd2ef9be1360df4e40357e26d92646e833ad",
+  "fixture_sha256": "c16ad2904a9b4118c2dc488c9d363b81f0a41efc590f7a8992896be6f81531e2",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "88b85339084a04564d775026ce24864d0577f108a12973a63a83519620d7a91e",
+  "factory_sha256": "d7786e892f7d7fc12a82e637870ec685f7c7bad7d4002aef9e9d8af3c78eb452",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain/",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0274\\prepared_event_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\session_bridge.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\archive.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 16.06359410006553,
+      "user_cpu_seconds": 43.25,
+      "kernel_cpu_seconds": 0.65625,
+      "cpu_seconds": 43.90625,
+      "peak_working_set_bytes": 97624064,
+      "peak_pagefile_bytes": 90890240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\archive.exe",
+        "--baseline"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-vur0tbhy",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.47763990005478263,
+      "user_cpu_seconds": 0.25,
+      "kernel_cpu_seconds": 0.1875,
+      "cpu_seconds": 0.4375,
+      "peak_working_set_bytes": 9965568,
+      "peak_pagefile_bytes": 6930432,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\run.stderr.log"
+    }
+  ],
+  "resources": [
+    {
+      "path": "animtrees/generic_human.atr",
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "animtrees/mg42.atr",
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    }
+  ],
+  "commercial_bytes_published": false,
+  "temporary_assets_removed": true,
+  "result": "PREPARED pending matching=0 selected=0 typed_scope=0 seq=1 entry=1 root=1 archive=0 live=1\nPREPARED selected=0 match=0 scenario=0 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=0 selected=1 typed_scope=1 seq=1 entry=1 root=2 archive=0 live=1\nPREPARED selected=1 match=0 scenario=0 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=0 selected=1 typed_scope=1 seq=1 entry=1 root=3 archive=0 live=1\nPREPARED delivered while actual parent borrowed READY/root/Frame=PASS no_child_execution=PASS\nPREPARED selected=1 match=0 scenario=1 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=0 selected=1 typed_scope=1 seq=1 entry=1 root=4 archive=0 live=1\nPREPARED selected=1 match=0 scenario=3 expected_refusal_terminal_release=PASS\nPREPARED pending matching=0 selected=1 typed_scope=1 seq=1 entry=1 root=5 archive=0 live=1\nPREPARED selected=1 match=0 scenario=4 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=0 selected=1 typed_scope=1 seq=1 entry=1 root=6 archive=0 live=1\nPREPARED selected=1 match=0 scenario=5 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=0 selected=0 typed_scope=0 seq=1 entry=1 root=7 archive=0 live=1\nPREPARED selected=0 match=0 scenario=6 expected_refusal_terminal_release=PASS\nPREPARED pending matching=0 selected=1 typed_scope=1 seq=1 entry=1 root=8 archive=0 live=1\nPREPARED selected=1 match=0 scenario=6 expected_refusal_terminal_release=PASS\nPREPARED pending matching=1 selected=0 typed_scope=0 seq=1 entry=1 root=9 archive=0 live=1\nPREPARED selected=0 match=1 scenario=0 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=1 selected=1 typed_scope=1 seq=1 entry=1 root=10 archive=0 live=1\nPREPARED selected=1 match=1 scenario=0 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=1 selected=1 typed_scope=1 seq=1 entry=1 root=11 archive=0 live=1\nPREPARED delivered while actual parent borrowed READY/root/Frame=PASS no_child_execution=PASS\nPREPARED selected=1 match=1 scenario=1 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=1 selected=1 typed_scope=1 seq=1 entry=1 root=12 archive=0 live=1\nPREPARED selected=1 match=1 scenario=3 expected_refusal_terminal_release=PASS\nPREPARED pending matching=1 selected=1 typed_scope=1 seq=1 entry=1 root=13 archive=0 live=1\nPREPARED selected=1 match=1 scenario=4 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=1 selected=1 typed_scope=1 seq=1 entry=1 root=14 archive=0 live=1\nPREPARED selected=1 match=1 scenario=5 converge_scope_ownership=PASS no_child_resume=PASS\nPREPARED pending matching=1 selected=0 typed_scope=0 seq=1 entry=1 root=15 archive=0 live=1\nPREPARED selected=0 match=1 scenario=6 expected_refusal_terminal_release=PASS\nPREPARED pending matching=1 selected=1 typed_scope=1 seq=1 entry=1 root=16 archive=0 live=1\nPREPARED selected=1 match=1 scenario=6 expected_refusal_terminal_release=PASS\nPASS prepared_event baseSessions=16 bounded_typed_release\n",
+  "exe_sha256": "06334410b305fc65e791c4d4fe5b15efb0e71e43329c328b7f5130a35a3268f5",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\dependencies\\prepared_event_test.c.json",
+      "sha256": "61beef22d2c147a5cc3be0b1eafaa54bdfeb0fe7d02171d85fb24bbece1e5f33"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\baseline-plain\\dependencies\\session_bridge.c.json",
+      "sha256": "613b5c7f40dff4468a790ad0d1994ae0c80be6e729bd5348c150497d1f63f6fb"
+    }
+  ]
+}

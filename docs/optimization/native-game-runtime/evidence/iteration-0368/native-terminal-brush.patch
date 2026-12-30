@@ -1,0 +1,219 @@
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -34,6 +34,8 @@
+ } cod1NativeGrenadeMove_t;
+ 
+ int G_Cod1NativeGrenadeSegment(const GscEntityRef *shot,const vec3_t start,const vec3_t end);
++int G_Cod1NativeGrenadeImpactBrush(const GscEntityRef *shot,const GscEntityRef *launcher,
++    const vec3_t published,const vec3_t contact);
+ 
+ /* A READY move has already linked this allocation. Its contact and original
+  * segment feed the subsequent segment/impact phases; STILL has no contact. */
+diff --git a/src/game/g_cod1_trigger_damage.inc b/src/game/g_cod1_trigger_damage.inc
+--- a/src/game/g_cod1_trigger_damage.inc
++++ b/src/game/g_cod1_trigger_damage.inc
+@@ -197,36 +197,52 @@
+         G_FreeEntity(trigger);
+ }
+ 
+-static int Cod1NativeSegmentCurrent(const GscEntityRef *shot,const vec3_t end,int now,int damage) {
++typedef struct {
++    GscEntityRef shot,source;
++    vec3_t published;
++    int now,damage;
++    qboolean markedOnly;
++} cod1DamageSegment_t;
++
++static int Cod1NativeSegmentCurrent(const cod1DamageSegment_t *segment) {
+     const gentity_t *missile;
+ 
+-    if (level.time!=now || !G_Cod1EntitySameAllocation(shot))
+-        return 0;
+-    missile=g_entities+shot->slot;
+-    return missile->s.eType==ET_MISSILE && missile->damage==damage &&
+-        VectorCompare(missile->r.currentOrigin,end);
+-}
+-
+-static int Cod1NativeGrenadeActivate(const GscEntityRef *trigger,const GscEntityRef *shot,
+-    const vec3_t end,int now,int damage) {
++    if (level.time!=segment->now || !G_Cod1EntitySameAllocation(&segment->shot))
++        return 0;
++    missile=g_entities+segment->shot.slot;
++    if (missile->s.eType!=ET_MISSILE || missile->damage!=segment->damage ||
++        !VectorCompare(missile->r.currentOrigin,segment->published))
++        return 0;
++    return segment->markedOnly ||
++        (missile->methodOfDeath==MOD_GRENADE && missile->r.ownerNum==(int)segment->source.slot &&
++         missile->parent==g_entities+segment->source.slot &&
++         G_Cod1EntitySameAllocation(&segment->source));
++}
++
++static int Cod1NativeSegmentTrigger(const cod1DamageSegment_t *segment,const GscEntityRef *trigger) {
++    return nativeDamageTriggers[trigger->slot].selected && Cod1DamageTriggerSame(trigger) &&
++        (!segment->markedOnly || ScriptGrenadeTouch(trigger));
++}
++
++static int Cod1NativeGrenadeActivate(const cod1DamageSegment_t *segment,const GscEntityRef *trigger) {
+     gentity_t *entity=g_entities+trigger->slot;
+     cod1NativeDamageTrigger_t *native=nativeDamageTriggers+trigger->slot;
+     qboolean retire;
+-    int64_t due=(int64_t)now+100;
++    int64_t due=(int64_t)segment->now+100;
+ 
+     /* Native filter 43DD0 rejects class 3 with flag 4. A pending
+      * damage-trigger rearm or release holds the activation, not damage. */
+     if (entity->nextthink || (entity->spawnflags&4) ||
+-        (native->threshold>0 && damage<native->threshold) ||
++        (native->threshold>0 && segment->damage<native->threshold) ||
+         (native->accumulate && (int64_t)32000-entity->health<native->accumulate)) {
+         if (!native->accumulate)
+             entity->health=32000;
+         return 1;
+     }
+-    if ((entity->wait>0 && !G_Cod1RngOwnerReady()) || !G_Cod1NativeTriggerQueueOffer(trigger,shot) ||
+-        !Cod1NativeSegmentCurrent(shot,end,now,damage))
+-        return 0;
+-    if (!Cod1DamageTriggerSame(trigger))
++    if ((entity->wait>0 && !G_Cod1RngOwnerReady()) ||
++        !G_Cod1NativeTriggerQueueOffer(trigger,&segment->source) || !Cod1NativeSegmentCurrent(segment))
++        return 0;
++    if (!Cod1NativeSegmentTrigger(segment,trigger))
+         return 1;
+     retire=entity->wait<=0;
+     if (!retire) {
+@@ -238,7 +254,7 @@
+         delay=(entity->wait+(((double)draw/16384.0)-1.0)*entity->random)*1000.0;
+         if (!(delay>=INT_MIN && delay<=INT_MAX))
+             return 0;
+-        due=(int64_t)now+(int)delay;
++        due=(int64_t)segment->now+(int)delay;
+     }
+     if (due<INT_MIN || due>INT_MAX)
+         return 0;
+@@ -249,23 +265,30 @@
+     return 1;
+ }
+ 
+-int G_Cod1NativeGrenadeSegment(const GscEntityRef *shot,const vec3_t start,const vec3_t end) {
+-    const int now=level.time;
+-    int slots[MAX_GENTITIES],count=0,live=0,i,j,damage;
+-    GscEntityRef identity,receivers[MAX_GENTITIES];
++static int Cod1NativeDamageSegment(const GscEntityRef *shot,const GscEntityRef *launcher,
++    const vec3_t start,const vec3_t end) {
++    int slots[MAX_GENTITIES],count=0,live=0,i,j;
++    GscEntityRef receivers[MAX_GENTITIES];
++    cod1DamageSegment_t segment={0};
+     cod1SpatialAreaQuery_t area={0};
+     GscEventValue values[2]={0};
+     vec3_t from,to;
+ 
+-    if (!start || !end || !G_Cod1EntitySameAllocation(shot))
+-        return 0;
+-    identity=*shot;
+-    shot=&identity;
+-    damage=g_entities[shot->slot].damage;
++    if (!start || !end || !G_Cod1EntitySameAllocation(shot) ||
++        (launcher && (launcher->slot>=ENTITYNUM_WORLD || !G_Cod1EntitySameAllocation(launcher))))
++        return 0;
++    segment.shot=*shot;
++    segment.source=launcher ? *launcher : *shot;
++    segment.now=level.time;
++    segment.damage=g_entities[shot->slot].damage;
++    segment.markedOnly=(launcher==NULL);
+     VectorCopy(start,from);
+     VectorCopy(end,to);
+-    if (!Cod1NativeSegmentCurrent(shot,to,now,damage))
+-        return 0;
++    VectorCopy(launcher ? from : to,segment.published);
++    if (!Cod1NativeSegmentCurrent(&segment))
++        return 0;
++    if (launcher && !segment.damage)
++        return 1;
+     area.version=COD1_SPATIAL_VERSION;
+     area.bytes=sizeof(area);
+     area.contentsMask=CONTENTS_TRIGGER;
+@@ -276,20 +299,19 @@
+         area.maxs[j]=from[j]>to[j] ? from[j] : to[j];
+     }
+     if (trap_Cod1SpatialArea(&area,slots,MAX_GENTITIES,&count)!=COD1_SPATIAL_OK ||
+-        count<0 || count>MAX_GENTITIES || !Cod1NativeSegmentCurrent(shot,to,now,damage))
++        count<0 || count>MAX_GENTITIES || !Cod1NativeSegmentCurrent(&segment))
+         return 0;
+     for (i=0;i<count;++i) {
+         const int slot=slots[i];
+         if (slot<0 || slot>=ENTITYNUM_WORLD)
+             return 0;
+-        if (nativeDamageTriggers[slot].selected && Cod1DamageTriggerSame(cod1DamageTriggerRefs+slot) &&
+-            ScriptGrenadeTouch(cod1DamageTriggerRefs+slot))
++        if (Cod1NativeSegmentTrigger(&segment,cod1DamageTriggerRefs+slot))
+             receivers[live++]=cod1DamageTriggerRefs[slot];
+     }
+     values[0].kind=GSC_EVENT_NUMBER;
+-    values[0].number=(float)damage;
++    values[0].number=(float)segment.damage;
+     values[1].kind=GSC_EVENT_ENTITY;
+-    values[1].entity=*shot;
++    values[1].entity=segment.source;
+     for (i=0;i<live;++i) {
+         const GscEntityRef *trigger=receivers+i;
+         gentity_t *entity=g_entities+trigger->slot;
+@@ -298,28 +320,39 @@
+         vec3_t origin,angles;
+         int model;
+ 
+-        if (!Cod1DamageTriggerSame(trigger) || !ScriptGrenadeTouch(trigger))
++        if (!Cod1NativeSegmentTrigger(&segment,trigger))
+             continue;
+         model=entity->s.modelindex;
+         VectorCopy(entity->r.currentOrigin,origin);
+         VectorCopy(entity->r.currentAngles,angles);
+         contact.fraction=1;
+         trap_TraceUseEntity(&contact,from,to,trigger->slot);
+-        if (!Cod1NativeSegmentCurrent(shot,to,now,damage))
+-            return 0;
+-        if (!Cod1DamageTriggerSame(trigger) || !ScriptGrenadeTouch(trigger) ||
++        if (!Cod1NativeSegmentCurrent(&segment))
++            return 0;
++        if (!Cod1NativeSegmentTrigger(&segment,trigger) ||
+             entity->s.modelindex!=model || !VectorCompare(entity->r.currentOrigin,origin) ||
+             !VectorCompare(entity->r.currentAngles,angles) || !(contact.fraction>=0 && contact.fraction<=1))
+             continue;
+         if (contact.fraction==1 && !contact.startsolid && !contact.allsolid)
+             continue;
+         if (!G_Cod1GscTestEntityEventWithPayload(entity,"damage",values,2,&awakened) ||
+-            !Cod1NativeSegmentCurrent(shot,to,now,damage))
+-            return 0;
+-        if (Cod1DamageTriggerSame(trigger) && ScriptGrenadeTouch(trigger) &&
++            !Cod1NativeSegmentCurrent(&segment))
++            return 0;
++        if (Cod1NativeSegmentTrigger(&segment,trigger) &&
+             entity->s.modelindex==model && VectorCompare(entity->r.currentOrigin,origin) &&
+-            VectorCompare(entity->r.currentAngles,angles) && !Cod1NativeGrenadeActivate(trigger,shot,to,now,damage))
++            VectorCompare(entity->r.currentAngles,angles) && !Cod1NativeGrenadeActivate(&segment,trigger))
+             return 0;
+     }
+     return 1;
+ }
++
++int G_Cod1NativeGrenadeSegment(const GscEntityRef *shot,const vec3_t start,const vec3_t end) {
++    return Cod1NativeDamageSegment(shot,NULL,start,end);
++}
++
++int G_Cod1NativeGrenadeImpactBrush(const GscEntityRef *shot,const GscEntityRef *launcher,
++    const vec3_t published,const vec3_t contact) {
++    /* 44170 names the launcher, and its segment can start at the adjusted
++     * post-link position and go back to the unadjusted contact of the trace. */
++    return launcher && Cod1NativeDamageSegment(shot,launcher,published,contact);
++}
+diff --git a/src/game/g_trigger.c b/src/game/g_trigger.c
+--- a/src/game/g_trigger.c
++++ b/src/game/g_trigger.c
+@@ -32,6 +32,7 @@
+ #include "g_cod1_entity_host.h"
+ #include "g_cod1_path_entity_host.h"
+ #include "g_cod1_gsc_event_payload.h"
++#include "g_cod1_native_grenade.h"
+ #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ #include "../qcommon/cod1_bsp.h"
+ #include <limits.h>

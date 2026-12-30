@@ -1,0 +1,65 @@
+{
+  "status": "CONNECTED_STRINGED_CATALOG_COMPONENT_PASS_OUTER_BOOTSTRAP_PENDING",
+  "scope": "P9M2A5E3B2B1 production catalog owner/selected-language producer, not full49ed40/error policy or UI bridge",
+  "production_changes": [
+    "src/qcommon/cod1_stringed_catalog.h",
+    "src/qcommon/cod1_stringed_catalog.inc",
+    "src/qcommon/files.c"
+  ],
+  "representation": "Native-shaped28B small-string/104B stable red-black nodes/164B context on x86; two independent effective/secondary strings, exact owned keys and ordered flags; engine zone allocation/private growth policy, no original STL allocation-cost identity",
+  "lifecycle": "Existing availability publisher invokes real catalog rebuild at FS init/restart/post-config; FS_Shutdown clears entries and flag registry. Rebuild resets entries/cache/END while retaining flag names, recursively enumerates actual FS, loads selected-folder required.str and optional.ste.",
+  "native_comparison": {
+    "groups": 19,
+    "source_records": 57,
+    "entries": 2667,
+    "digest": "4d55ff8931cf880c",
+    "native_functions": 20,
+    "conditional_instructions": 159,
+    "red_black_invariants": true,
+    "typed_x86_sizes": true
+  },
+  "actual_VFS": {
+    "groups": 17,
+    "Steam_unique_str_files": 51,
+    "result": "StringEd_Steam_files=51 entries=2666\nPASS VFS groups=17 original_resources=3 real_files_ZIP_Cvar_cmd=1 empty_native_authoritative=1 legacy_read_only=1 home_game_writes=1 foreign_locale_filtered=1 localized_directories=PASS availability_count_and_UI_gate=PASS native_PK3_localization=PASS StringEd_catalog=PASS\n",
+    "authored_checks": [
+      "decoded LF",
+      "required.str plus optional.ste overlay",
+      "selected French effective versus English cache",
+      "reset/retirement at FS shutdown"
+    ]
+  },
+  "discovery_provenance": [
+    {
+      "address": "0x4a15b0",
+      "bytes": 1249,
+      "sha256": "19093ff5b8af5b2634ddc315745dabe00149d78e06d6245fc4902e051bbdc110"
+    },
+    {
+      "address": "0x4a1bc0",
+      "bytes": 377,
+      "sha256": "5e5491af4d62200140bba86213d08449eb2506f6eb4f255b4c5d643580f4d167"
+    },
+    {
+      "address": "0x4a4ee0",
+      "bytes": 354,
+      "sha256": "db8caeaa496585dee13580f655e0015ef454acc890d6f8ef69332e1c5bad882f"
+    },
+    {
+      "address": "0x4a5050",
+      "bytes": 65,
+      "sha256": "e0423cd00c35ae62014d81f9c6adf3a50f19f04cc218b76a77dc1b5fc5bcedd1"
+    }
+  ],
+  "discovery_correction": "4a15b0 discovers unique catalog folder names (English prioritized), not a base-English parse.4a4ee0 traverses child directories before current.str files using real FS_ListFilteredFiles; selected loader filters folder. Empty selected match set can succeed if some catalog folders exist.",
+  "guards": "Explicit too-long line/language/path/integer-size failure instead of native unchecked writes; no resource edits. Empty-read allocation cleanup explicit.",
+  "remaining": [
+    "original cl_languagewarnings/errors/translate and49ef30/49ed40 fallback/Asian/error-category semantics",
+    "native catalog-folder list publication/40dd8b lifecycle",
+    "actual UI/CG consumers/shared ABI/visible106escape gap",
+    "localized reference/export/pure/checksum policy/full Windows/startup/game acceptance"
+  ],
+  "no_public_module_ABI_change": true,
+  "no_original_resources_published": true,
+  "no_speed_or_game_claim": true
+}

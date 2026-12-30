@@ -1,0 +1,34 @@
+{
+  "status": "NATIVE_LOADED_CONTRACT_QUALIFIED_BLIND_TRANSPLANT_REJECTED",
+  "native_entry": "0x434760",
+  "native_clear": "0x425800",
+  "entry_abi": "two stack args/cdecl;32KiB locals with original stack probe",
+  "observations": {
+    "cold": "valid incoming2/current0 leaves native count0; frees staged names, no helper8",
+    "count_change": "growth/shrink/empty differing from current count leave existing owner unchanged",
+    "same_count": "incoming pairs searched independently against old pairs; checksum plus ASCII-case-insensitive raw name; order changes and repeated incoming pairs can reuse old owner",
+    "replacement": "same count with at least one pair absent invokes4458a0(8), frees old names then adopts staged arrays",
+    "slash": "case folds, slash/backslash remain distinct for this comparison",
+    "clear": "explicit425800 retires old names/count unconditionally; empty setter input is not equivalent to clear when old count differs"
+  },
+  "counterexample": {
+    "native_count": 0,
+    "current_production_count": 2,
+    "valid_input": "two paired checksums/names",
+    "decision": "Do not replace current admission with this captured entry before its actual wrapper/producer role is established; retain pure checks"
+  },
+  "rejected_hypotheses": [
+    "critical-section8 helper interpretation",
+    "monotonic/ordered pair search",
+    "blind loaded-setter transplant"
+  ],
+  "scope": "13valid paired metadata traces with synthetic valid old owners, not full original metadata producer/sound/error/OOM/peer integration",
+  "G2B": {
+    "status": "BLOCKED_UNQUALIFIED_PRODUCER_AND_MSS_BOUNDARY",
+    "needs": "actual loaded producer/caller role and real typed audio-resource retirement contract; frozen OFF composition not automatically integrated",
+    "does_not_block_G3": true
+  },
+  "next_independent": "G3 qualify native common shutdown at42ea13/42ea18 and connect explicit loaded/referenced clear primitives, not empty-loaded setter or arbitrary FS_Shutdown",
+  "production_changes": 0,
+  "review_unchanged": "8d7447ec05192c1983d977ce176d79d3ff8e5a6d"
+}

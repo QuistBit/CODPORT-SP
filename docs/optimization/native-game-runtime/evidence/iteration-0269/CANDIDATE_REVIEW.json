@@ -1,0 +1,11 @@
+{
+  "status": "PRIVATE_SCOPE_AND_GUARD_REVIEW_CORRECTED",
+  "first_scope_rejected": "New private event selector initially excluded blast_enabled, but the actual R209 constructor chain enables that capability even with no blast provider. The established E0270 registration path already issues its normal wait serial. The unnecessary new clause was removed; existing blast matching/currentness/publication code is untouched. Blast caller integration is not accepted.",
+  "source_support": [
+    "src/game/cod1_gsc/gsc_session.c:707",
+    "src/game/cod1_gsc/gsc_fixture.c:6471"
+  ],
+  "membership": "Review retained membership-before-dereference for the shared Frame predicate; new pure invalid Task pointer leaves exercise both typed predicates without injecting VM state.",
+  "logging": "Pending witness now reports actual event archive presence rather than inherited literal archive0.",
+  "production_guards_disabled": false
+}

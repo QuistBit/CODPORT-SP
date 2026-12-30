@@ -1,0 +1,62 @@
+{
+  "status": "PASS_COMPONENT_SCOPE_ONLY",
+  "source": {
+    "parent": "c3fb259bff9eb5017f6c5e9fb8ecab8ff6168942",
+    "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+    "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "results": {
+    "final-control-plain": {
+      "cases": 61,
+      "receipt": "final-control-plain-receipt.json",
+      "sha256": "901c44f9fc7ff241b9b2004e82b0ce2b37907bd62412a55bb711c8b065f05741"
+    },
+    "final-candidate-plain": {
+      "cases": 91,
+      "receipt": "final-candidate-plain-receipt.json",
+      "sha256": "411f609097adfcc9ccc160b5f6cadc58c9e982bf47b70e2c5d96e4fa5daf6894"
+    },
+    "final-candidate-asan": {
+      "cases": 91,
+      "receipt": "final-candidate-asan-receipt.json",
+      "sha256": "c19380d02c6a885f90c8a1fdc79eeda529b3f00467b26880fd3ec5b94dbd6573"
+    },
+    "phase-plain": {
+      "cases": 43,
+      "receipt": "phase-plain-receipt.json",
+      "sha256": "c11482c69d6cc5eb2ec86cf7c50ac8569c2c5943b9c6b568ad38330b1094007f"
+    },
+    "phase-asan": {
+      "cases": 43,
+      "receipt": "phase-asan-receipt.json",
+      "sha256": "7f8066c41223720a95fb3896730278ebfa07d9933f82aa0b489af850dba04a8c"
+    },
+    "scripted-plain": {
+      "cases": 139,
+      "receipt": "scripted-plain-receipt.json",
+      "sha256": "27ad4e38854417770e07c7ebeb2fd10a614ace5a73a78c403e972fea8389cf70"
+    },
+    "scripted-asan": {
+      "cases": 139,
+      "receipt": "scripted-asan-receipt.json",
+      "sha256": "8ecfd567cd84e37135e42aff26a4086235a856bd2c603222b5af4d7bbbf6c052"
+    }
+  },
+  "typed_providers_actual": [
+    "GenericInvoke→GenericMutate→LocomotionMutate",
+    "FaceInvoke→FaceMutate",
+    "Retained actual ScriptedInvoke/ScriptedMutate suite"
+  ],
+  "resources": "Real2078-node ATR,47base/face clips plus11run descendants166..176",
+  "authored_leaves": [
+    "Session receipt and controller/admission flags",
+    "General-clock selector and face closure entry delegates to actual LocomotionClosure in the new component",
+    "Outer GAME/VM scheduling not executed"
+  ],
+  "extra_control_refusals": 8,
+  "candidate_matching_admissions": 8,
+  "clock_advance": false,
+  "full_phase_matrix_accepted": false,
+  "game_acceptance": false,
+  "performance_claim": false
+}

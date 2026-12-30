@@ -1,0 +1,48 @@
+[
+  {
+    "path": "game/cod1_gsc/gsc_vm_state.inc",
+    "name": "actor_query_member",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "    if(slot && slot<=NOTIFY_SLOTS",
+        "before": "    C1PERF_WORK(\"query_member\",1);\n"
+      },
+      {
+        "anchor": "    return task_member(r,t);",
+        "before": "    C1PERF_WORK(\"query_member_scan\",1);\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/actor-float-vm.inc",
+    "name": "r243_actor_float_current",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "  ok=(entered||(anim_data_current(r,c->seal.t)",
+        "before": "  C1PERF_WORK(\"query_float_entry\",entered);\n  if(entered&&native){C1PERF_WORK(\"query_float_program\",1);}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/stance-vm.inc",
+    "name": "r243_stance_current_validated",
+    "group": "VM",
+    "actor": "-1",
+    "hot": true,
+    "wrap": false,
+    "metrics": [
+      {
+        "anchor": "  ok=(entered||(anim_data_current(r,c->seal.t)",
+        "before": "  C1PERF_WORK(\"query_stance_entry\",entered);\n  if(entered&&native){C1PERF_WORK(\"query_stance_program\",1);}\n"
+      }
+    ]
+  }
+]

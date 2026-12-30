@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "experiment": "E0055",
+  "status": "passed",
+  "launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 33648,
+    "sha256": "abcc20eb12d27f5ae59a94537ab00d90d50e8856a0e767d1fdd2ab61a385e57d"
+  },
+  "debug_module": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_debug.py",
+    "bytes": 22737,
+    "sha256": "3fa3e2143683810cd5f715463d89b1bd48cb9da30ef43d89cffa4027a189044e"
+  },
+  "probe_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-probe.py",
+    "bytes": 8079,
+    "sha256": "ac6162b62ca495fedfcbb6bd6604ff4cb9d391251b95fd48d149c3d2d7b1e1e6"
+  },
+  "fixture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-debug-probe-v5\\fixture.exe",
+    "bytes": 90112,
+    "sha256": "48a105ea36399dc6047c934ad4fa8e395374f2c058129026bba4e452f0d50f5c"
+  },
+  "checks": [
+    "default_non_debug_clean_exit",
+    "actual_native_x86_second_chance",
+    "exception_and_WOW64_context_validated_in_private_dump",
+    "natural_nonzero_exit_distinct_from_owned_termination",
+    "debug_deadline_pumps_reaps_and_closes",
+    "constructor_failure_emergency_reaps_and_preserves_failed_receipt",
+    "fixture_copy_unchanged"
+  ],
+  "game_processes_launched": 0,
+  "raw_payloads_private": true,
+  "scope": "Actual authored fixture lifecycle/capture only; no retail/port/game acceptance.",
+  "cases": [
+    {
+      "name": "nondebug-clean",
+      "report_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\nondebug-clean\\report.json",
+        "bytes": 4233,
+        "sha256": "cd0df1731c88ed96a71b0ee0a814642c8488cd2f92efeb1dd5aa191b073bde9e"
+      },
+      "process": {
+        "exit_code": 0,
+        "owned_child_reaped": true,
+        "terminated": false,
+        "wall_seconds": 0.30154779995791614,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.03125,
+        "peak_working_set_bytes": 5451776,
+        "peak_pagefile_bytes": 892928
+      },
+      "process_outcome": "natural_clean_exit",
+      "debug_capture_outcome": null,
+      "debug_capture": null
+    },
+    {
+      "name": "debug-crash",
+      "report_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-crash\\report.json",
+        "bytes": 11689,
+        "sha256": "0aa178a3618e2215a48a3da25f1b474db25e71e8472f5ab142a4c88242e5f287"
+      },
+      "process": {
+        "exit_code": 3765269347,
+        "owned_child_reaped": true,
+        "terminated": false,
+        "wall_seconds": 0.9917563999770209,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 11792384,
+        "peak_pagefile_bytes": 724992
+      },
+      "process_outcome": "natural_nonzero_exit",
+      "debug_capture_outcome": "second_chance_dump_and_context_captured",
+      "debug_capture": {
+        "schema": 1,
+        "mode": "DEBUG_ONLY_THIS_PROCESS",
+        "pid": 9888,
+        "creation_filetime": 134408565212430112,
+        "memory_writes": 0,
+        "attach_calls": 0,
+        "events": 16,
+        "initial_breakpoints": [
+          {
+            "code": 2147483651,
+            "address": 140705289095049
+          },
+          {
+            "code": 1073741855,
+            "address": 2000773337
+          }
+        ],
+        "application_first_chance": [
+          {
+            "code": 3765269347,
+            "thread_id": 16540,
+            "address": 1970730180
+          }
+        ],
+        "second_chance": [
+          {
+            "thread_id": 16540,
+            "code": 3765269347,
+            "flags": 1,
+            "address": 1970730180,
+            "parameters": [
+              429065504,
+              8387876,
+              2835116
+            ],
+            "first_chance": false,
+            "modules": [
+              {
+                "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-crash\\runtime\\fixture.exe",
+                "name": "fixture.exe",
+                "base": 2752512,
+                "size": 98304
+              },
+              {
+                "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+                "name": "ntdll.dll",
+                "base": 140705287897088,
+                "size": 2510848
+              },
+              {
+                "path": "C:\\Windows\\System32\\wow64.dll",
+                "name": "wow64.dll",
+                "base": 140705285799936,
+                "size": 348160
+              },
+              {
+                "path": "C:\\Windows\\System32\\wow64base.dll",
+                "name": "wow64base.dll",
+                "base": 140705264041984,
+                "size": 45056
+              },
+              {
+                "path": "C:\\Windows\\System32\\wow64win.dll",
+                "name": "wow64win.dll",
+                "base": 140705273085952,
+                "size": 561152
+              },
+              {
+                "path": "C:\\Windows\\System32\\wow64con.dll",
+                "name": "wow64con.dll",
+                "base": 140705274200064,
+                "size": 98304
+              },
+              {
+                "path": "C:\\Windows\\System32\\wow64cpu.dll",
+                "name": "wow64cpu.dll",
+                "base": 1999568896,
+                "size": 40960
+              },
+              {
+                "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-crash\\runtime\\fixture.exe",
+                "name": "fixture.exe",
+                "base": 2752512,
+                "size": 98304
+              },
+              {
+                "path": "C:\\Windows\\SysWOW64\\ntdll.dll",
+                "name": "ntdll.dll",
+                "base": 1999634432,
+                "size": 1814528
+              },
+              {
+                "path": "C:\\Windows\\SysWOW64\\KERNEL32.DLL",
+                "name": "KERNEL32.DLL",
+                "base": 1990131712,
+                "size": 983040
+              },
+              {
+                "path": "C:\\Windows\\SysWOW64\\KERNELBASE.dll",
+                "name": "KERNELBASE.dll",
+                "base": 1969291264,
+                "size": 2899968
+              },
+              {
+                "path": "C:\\Windows\\SysWOW64\\apphelp.dll",
+                "name": "apphelp.dll",
+                "base": 1946091520,
+                "size": 708608
+              }
+            ],
+            "context": {
+              "Eip": 1970730180,
+              "Esp": 8387728,
+              "Ebp": 8387816,
+              "Eax": 8387728,
+              "Ebx": 8387876,
+              "Ecx": 3,
+              "Edx": 0,
+              "Esi": 13039384,
+              "Edi": 2835116,
+              "EFlags": 534
+            },
+            "private_context": {
+              "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-crash\\debug\\wow64-context-001.bin",
+              "bytes": 716,
+              "sha256": "8ae19c9bba6262410d0070f3e0d38a2a855fba089f5a3e5ad4c01f08a0079bb6"
+            },
+            "private_stack": {
+              "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-crash\\debug\\stack-001.bin",
+              "bytes": 880,
+              "sha256": "667d2c291235baa46ddbe95701ade349af2ed847240356c744b7199e187809ef",
+              "base": 8387728,
+              "read_complete": false,
+              "read_error": 299
+            },
+            "ebp_chain_witness": [
+              {
+                "frame": 8387816,
+                "return_address": 2760310
+              },
+              {
+                "frame": 8387860,
+                "return_address": 2756761
+              },
+              {
+                "frame": 8387880,
+                "return_address": 2756874
+              },
+              {
+                "frame": 8387888,
+                "return_address": 2757490
+              },
+              {
+                "frame": 8387960,
+                "return_address": 1990221129
+              },
+              {
+                "frame": 8387976,
+                "return_address": 2000081051
+              },
+              {
+                "frame": 8388064,
+                "return_address": 2000080929
+              },
+              {
+                "frame": 8388080,
+                "return_address": 0
+              }
+            ],
+            "unwind_scope": "Bounded raw EBP-chain witness only; optimized/FPO frames may be absent, not a complete stack walk.",
+            "private_dump": {
+              "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-crash\\debug\\process-001.dmp",
+              "bytes": 11790406,
+              "sha256": "fb98027c83e47ece56606aebe60fe4dad9865563d81bb282ca5fccbfe566c6a0",
+              "writer_succeeded": true,
+              "writer_error": 0
+            },
+            "dump_inspection": {
+              "stream_types": [
+                3,
+                17,
+                4,
+                13,
+                9,
+                16,
+                6,
+                7,
+                15,
+                21,
+                22,
+                0,
+                0,
+                0,
+                0
+              ],
+              "exception_stream": true,
+              "thread_id": 16540,
+              "code": 3765269347,
+              "address": 1970730180,
+              "parameters": [
+                429065504,
+                8387876,
+                2835116
+              ],
+              "context_bytes": 1232,
+              "thread_contexts": [],
+              "wow64": {
+                "Ebp": 8387816,
+                "Eip": 1970730180,
+                "Esp": 8387728
+              }
+            },
+            "dump_exception_context_validated": true,
+            "dump_thread_context_validated": false,
+            "metadata_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-crash\\debug\\exception-001.json"
+          }
+        ],
+        "errors": [],
+        "exit_event_seen": true,
+        "private_payloads": true,
+        "exit_code": 3765269347,
+        "closed": true
+      }
+    },
+    {
+      "name": "debug-owned-timeout",
+      "report_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-owned-timeout\\report.json",
+        "bytes": 5301,
+        "sha256": "097c2c270fe9982fdf50485927737dcce93259b18e9e2fa25fa226dda8e48613"
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 3.0345805999822915,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.0,
+        "cpu_seconds": 0.015625,
+        "peak_working_set_bytes": 5079040,
+        "peak_pagefile_bytes": 729088
+      },
+      "process_outcome": "owned_termination",
+      "debug_capture_outcome": "no_second_chance_observed",
+      "debug_capture": {
+        "schema": 1,
+        "mode": "DEBUG_ONLY_THIS_PROCESS",
+        "pid": 14512,
+        "creation_filetime": 134408565225116819,
+        "memory_writes": 0,
+        "attach_calls": 0,
+        "events": 14,
+        "initial_breakpoints": [
+          {
+            "code": 2147483651,
+            "address": 140705289095049
+          },
+          {
+            "code": 1073741855,
+            "address": 2000773337
+          }
+        ],
+        "application_first_chance": [],
+        "second_chance": [],
+        "errors": [],
+        "exit_event_seen": true,
+        "private_payloads": true,
+        "exit_code": 1,
+        "closed": true
+      }
+    }
+  ],
+  "constructor_fault": {
+    "report_pin": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-runtime-integration-v2\\debug-constructor-fault\\report.json",
+      "bytes": 4213,
+      "sha256": "fbd74c5e005345d8d15fc9adb59fe1e12f9ffb5a9d9f956b4cab5a59261e8a23"
+    },
+    "status": "failed",
+    "owned_child_reaped": true,
+    "cleanup": {
+      "owned_child_reaped": true,
+      "exit_event_seen": true,
+      "wall_seconds": 0.053867400041781366,
+      "target_reads": 0
+    }
+  }
+}

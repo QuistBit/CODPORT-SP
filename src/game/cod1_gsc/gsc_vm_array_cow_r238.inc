@@ -118,6 +118,7 @@ static int r238_cow_references_reference(GscRuntime*r,const ArrayLvalue*path,int
   }
  }
 #undef R238_COUNT
+ if(!stack_wait_archive_handles(r,r238_count_task_handle,&task_refs))return rfail(r,line,"R238 array COW root identity invalid");
  return 1;
 }
 static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int line){
@@ -165,6 +166,7 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
    for(j=0;j<MAX_PARAMS;j++)R238_COUNT(&p->args[j]);
   }
  }
+ if(!stack_wait_archive_handles(r,r238_count_task_handle,&task_refs))goto original;
  for(k=0;k<c.count;k++)for(n=first[c.queue[k]-1];n>=0;n=next[n])R238_COUNT(&r->array_entries[n].value);
 #undef R600_VISIT
 #undef R238_COUNT

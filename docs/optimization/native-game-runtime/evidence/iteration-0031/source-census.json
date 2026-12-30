@@ -1,0 +1,2031 @@
+{
+  "schema": 1,
+  "scope": "Source-only lexical dependency census; not a runtime trace, compiler proof, reachable-domain proof or cost measurement.",
+  "parent": "4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "roots": [
+    "ActorGoalBuffers",
+    "ActorGoalLease",
+    "ActorGoalPrivate",
+    "ActorArguments",
+    "ActorOverlap",
+    "G_Cod1EntityStorageProtected"
+  ],
+  "functions": [
+    {
+      "name": "ActorAnimationMotionPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_animation_motion.inc",
+      "source_raw_sha256": "c25aaf8e888f3f1200652a85eab5c3b5ec7de0bc9cabd217d21510c749ea1a21",
+      "source_encoding": "utf-8-sig",
+      "start_line": 55,
+      "end_line": 55,
+      "body_lf_utf8_sha256": "4ab8fb5dc0696d02ae84b0339f1577d68a7c09fe4d635abc2e781afe1af38897",
+      "body": "static int ActorAnimationMotionPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1ActorAnimationMotions,sizeof(cod1ActorAnimationMotions))||ActorOverlap(p,n,&cod1ActorAnimationMotionOperation,sizeof(cod1ActorAnimationMotionOperation))||ActorOverlap(p,n,cod1ActorAnimationMotionOperation.stage,cod1ActorAnimationMotionOperation.bytes);}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorArguments",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 240,
+      "end_line": 244,
+      "body_lf_utf8_sha256": "89ae4f4dd1b1ccd7ae0285d9662d4480fc738ecf1eacfabf97b3765ee95598e9",
+      "body": "static int ActorArguments( const void *input, size_t inputSize,\n    const void *output, size_t outputSize, char *error, size_t errorSize ) {\n    return !ActorOverlap( input, inputSize, error, errorSize ) &&\n        !ActorOverlap( output, outputSize, error, errorSize );\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorAttachmentStoragePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_attachment_queries.inc",
+      "source_raw_sha256": "723623a24cf05726474153dfe1724b881c2590a87afb3c1171bba02dcc7d1250",
+      "source_encoding": "utf-8-sig",
+      "start_line": 31,
+      "end_line": 42,
+      "body_lf_utf8_sha256": "269b5c598d2998a6c957d2d40aead0eb025aaa03971b944fabab0dfdb8e1d70c",
+      "body": "static int ActorAttachmentStoragePrivate(const void *p,size_t n) {\n    return ActorOverlap(p,n,G_Cod1ActorAttachmentQueryHost(),sizeof(GscAttachmentQueryHost)) ||\n        ActorOverlap(p,n,cod1Actors,sizeof(cod1Actors)) ||\n        ActorOverlap(p,n,cod1Sentients,sizeof(cod1Sentients)) ||\n        ActorOverlap(p,n,cod1ActorByEntity,sizeof(cod1ActorByEntity)) ||\n        ActorOverlap(p,n,cod1SentientByEntity,sizeof(cod1SentientByEntity)) ||\n        ActorOverlap(p,n,cod1ActorRegisteredModels,sizeof(cod1ActorRegisteredModels)) ||\n        ActorOverlap(p,n,&cod1ActorModelRegistryBusyEpoch,sizeof(cod1ActorModelRegistryBusyEpoch)) ||\n        ActorOverlap(p,n,&cod1ActorAttachmentQueryBusy,sizeof(cod1ActorAttachmentQueryBusy)) ||\n        ActorOverlap(p,n,&cod1ActorAttachmentQueryCancelled,sizeof(cod1ActorAttachmentQueryCancelled)) ||\n        ActorOverlap(p,n,g_entities,sizeof(g_entities)) || ActorOverlap(p,n,&level,sizeof(level));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "G_Cod1ActorAttachmentQueryHost"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorControllerAnimationPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+      "source_raw_sha256": "36ce15aa52586e5d01f1898f40abf13a94c035af3933723da794b2b225aaffbd",
+      "source_encoding": "utf-8-sig",
+      "start_line": 32,
+      "end_line": 32,
+      "body_lf_utf8_sha256": "5474f514cebbe4b8f68b63b5ed2854293e5cf1cbeece80d01462cec63485b5b9",
+      "body": "static int ActorControllerAnimationPrivate(const void*p,size_t n){return ActorOverlap(p,n,&cod1ControllerAnimation,sizeof(cod1ControllerAnimation));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorControllerPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+      "source_raw_sha256": "3b1834b7d51cb92d59d83e1f486e03851eb0bb36186de1502d6513aebf0cf562",
+      "source_encoding": "utf-8-sig",
+      "start_line": 190,
+      "end_line": 204,
+      "body_lf_utf8_sha256": "2401ced7e74f21aa8c5c211579cf29e7d8eaa0818b4d9ba3dbbbc7160f6b56f8",
+      "body": "static int ActorControllerPrivate(const void*p,size_t n){C1ControllerOperation*o=&cod1ControllerOperation;\n C1ControllerExpected*e=o->expected;\n return ActorOverlap(p,n,&g_cod1AIDebugThreat,sizeof(g_cod1AIDebugThreat))||\n  ActorOverlap(p,n,&cod1SpawnControllerScope,sizeof(cod1SpawnControllerScope))||\n  ActorOverlap(p,n,&cod1PlacedControllerScope,sizeof(cod1PlacedControllerScope))||\n  ActorOverlap(p,n,&cod1PlacedInitBusy,sizeof(cod1PlacedInitBusy))||ActorOverlap(p,n,&cod1PlacedInitCancelled,sizeof(cod1PlacedInitCancelled))||\n  ActorControllerAnimationPrivate(p,n)||ActorOverlap(p,n,&cod1ControllerHost,sizeof(cod1ControllerHost))||\n  ActorOverlap(p,n,&cod1ControllerProviderGate,sizeof(cod1ControllerProviderGate))||\n  ActorOverlap(p,n,o,sizeof(*o))||ActorOverlap(p,n,o->before,o->before?sizeof(*o->before):0)||\n  ActorOverlap(p,n,o->stage,o->stage?sizeof(*o->stage):0)||\n  ActorOverlap(p,n,o->entity,o->entity?sizeof(*o->entity):0)||\n  ActorOverlap(p,n,e,e?sizeof(*e):0)||\n  (e&&(ActorOverlap(p,n,e->generic.nodes,e->generic.nodes?C1GA_COUNT*sizeof(*e->generic.nodes):0)||\n       ActorGenericNamesPrivate(p,n,&e->generic)||ActorOverlap(p,n,e->generic.notify,e->generic.notify?sizeof(*e->generic.notify):0)));\n}",
+      "direct_lexical_calls": [
+        "ActorControllerAnimationPrivate",
+        "ActorGenericNamesPrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorFaceDataPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_face_host.inc",
+      "source_raw_sha256": "28d29bba890eecdaafe5ab00a6f9ec04edcf73f69e6dc1061d8acb5ddc661393",
+      "source_encoding": "utf-8-sig",
+      "start_line": 15,
+      "end_line": 15,
+      "body_lf_utf8_sha256": "b31c4ab7288954db78cbf5cc6b95b707f11918db1be5189d007442f3b3310771",
+      "body": "static int ActorFaceDataPrivate(const void*p,size_t n,const C1FaceResources*r){unsigned i;for(i=0;i<5;i++)if(TurretBodyPrivate(p,n,r->body[i])||ActorOverlap(p,n,r->root[i],r->root[i]?sizeof(*r->root[i]):0))return 1;return 0;}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "TurretBodyPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorFaceFramePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "source_raw_sha256": "b5838842c1e156b4abd3ecd99a5621b156718c003948b870a5e0906e32bf3620",
+      "source_encoding": "utf-8-sig",
+      "start_line": 321,
+      "end_line": 332,
+      "body_lf_utf8_sha256": "d8e8f35ab104c31a4af2909c810680c4689e175872de527605af194740f74c86",
+      "body": "static int ActorFaceFramePrivate(const void *p,size_t n){\n#if defined(_MSC_VER) && defined(_M_IX86) && _M_IX86_FP >= 2\n if(ActorOverlap(p,n,&faceTopology,sizeof(faceTopology)))return 1;\n#endif\n const c1XAnimTxn_t *tx=cod1FaceFrameOperation ? cod1FaceFrameOperation->xanim : NULL;\n if(tx && (ActorOverlap(p,n,tx,sizeof(*tx)) ||\n           ActorOverlap(p,n,tx->changes,tx->capacity*sizeof(*tx->changes)) ||\n           ActorOverlap(p,n,tx->table,2*tx->capacity*sizeof(*tx->table))))return 1;\n return ActorOverlap(p,n,cod1FaceFrames,sizeof(cod1FaceFrames)) ||\n        ActorOverlap(p,n,&cod1FaceFrameOperation,sizeof(cod1FaceFrameOperation)) ||\n        ActorFaceFrameWorkspacePrivate(p,n);\n}",
+      "direct_lexical_calls": [
+        "ActorFaceFrameWorkspacePrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorFaceFrameWorkspacePrivate",
+      "path": "src/game/gsc_host/g_cod1_face_frame_workspace45.h",
+      "source_raw_sha256": "4c690702e164b4f04bd5f5146a00d9346c29853a5f3ea9c35812ef116ee56477",
+      "source_encoding": "utf-8-sig",
+      "start_line": 40,
+      "end_line": 47,
+      "body_lf_utf8_sha256": "18acde521de1930ff22986a63c79666aab1d7cf0583093fc459074b3092e7ea4",
+      "body": "static int ActorFaceFrameWorkspacePrivate(const void*p,size_t n){\n C1FaceFrameAllocation *a;\n if(ActorOverlap(p,n,&actorFaceIdle45,sizeof(actorFaceIdle45))||\n    ActorOverlap(p,n,&actorFaceActive45,sizeof(actorFaceActive45))||\n    (actorFaceIdle45&&ActorOverlap(p,n,actorFaceIdle45,sizeof(*actorFaceIdle45))))return 1;\n for(a=actorFaceActive45;a;a=a->next)if(ActorOverlap(p,n,a,sizeof(*a)))return 1;\n return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorFacePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_face_host.inc",
+      "source_raw_sha256": "28d29bba890eecdaafe5ab00a6f9ec04edcf73f69e6dc1061d8acb5ddc661393",
+      "source_encoding": "utf-8-sig",
+      "start_line": 16,
+      "end_line": 22,
+      "body_lf_utf8_sha256": "107e90386e9b1e9ae3e57c0bcfbaa053b5cdb1d29e458abc558905727b638ae9",
+      "body": "static int ActorFacePrivate(const void*p,size_t n){C1FaceResources*r=&cod1FaceResources;\n if(ActorScriptedPrivate(p,n)||ActorFaceFramePrivate(p,n)||ActorFaceTagPrivate(p,n))return 1;\n if(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->stage,r->stageBytes))return 1;\n if(!r->epoch&&!r->stage)return 0;\n if(ActorFaceDataPrivate(p,n,r))return 1;\n return r->stage&&r->stageBytes==sizeof(C1FaceResources)&&ActorFaceDataPrivate(p,n,(const C1FaceResources*)r->stage);\n}",
+      "direct_lexical_calls": [
+        "ActorFaceDataPrivate",
+        "ActorFaceFramePrivate",
+        "ActorFaceTagPrivate",
+        "ActorOverlap",
+        "ActorScriptedPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorFaceTagPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_face_tags.inc",
+      "source_raw_sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 64,
+      "end_line": 78,
+      "body_lf_utf8_sha256": "b32b236d7ee4d215d02bc9c812e4a1e04f651a6a7bf1c0f41a1bdabd28b1ff94",
+      "body": "static int ActorFaceTagPrivate(const void *p,size_t n){\n C1FActorTagCall *c=cod1FaceTagOperation;C1FActorTagResource*r;unsigned i;\n if(ActorOverlap(p,n,cod1ActorServerBones,sizeof(cod1ActorServerBones))||\n ActorOverlap(p,n,&cod1FaceTagResources,sizeof(cod1FaceTagResources))||\n ActorOverlap(p,n,&cod1FaceTagBusy,sizeof(cod1FaceTagBusy))||\n ActorOverlap(p,n,&cod1FaceTagSerial,sizeof(cod1FaceTagSerial))||\n ActorOverlap(p,n,&cod1FaceTagExhausted,sizeof(cod1FaceTagExhausted))||\n ActorOverlap(p,n,&cod1FaceTagOperation,sizeof(cod1FaceTagOperation)))return 1;\n for(r=cod1FaceTagResources;r;r=r->next)if(ActorOverlap(p,n,r,sizeof(*r))||ActorFaceTagResourcePrivate(p,n,r->full))return 1;\n if(!c)return 0;\n if(ActorOverlap(p,n,c,sizeof(*c))||ActorOverlap(p,n,c->stageResource,sizeof(*c->stageResource))||\n ActorOverlap(p,n,c->readBuffer,c->readBytes)||ActorFaceTagResourcePrivate(p,n,c->stageFull))return 1;\n for(i=0;i<8;i++)if(ActorOverlap(p,n,c->models[i],c->modelBytes[i])||ActorOverlap(p,n,c->parts[i],c->partBytes[i]))return 1;\n return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorFaceTagResourcePrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorFaceTagResourcePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_face_tags.inc",
+      "source_raw_sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 57,
+      "end_line": 63,
+      "body_lf_utf8_sha256": "409787d61d9b8adc7be0aefcfd9f8d6f923303b60037a44d534a73e95e93e11d",
+      "body": "static int ActorFaceTagResourcePrivate(const void *p,size_t n,const c1ad14Resource_t *r){\n unsigned j;\n if(!r)return 0;\n if(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->assembly,sizeof(*r->assembly)))return 1;\n for(j=0;j<8;j++)if(r->raw[j]&&ActorOverlap(p,n,r->raw[j],sizeof(*r->raw[j])))return 1;\n return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorFactoryPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
+      "source_raw_sha256": "d2b99bcf4c48b77c284c4b569b50b4a095971de5788f090502da35714cdcfc7a",
+      "source_encoding": "utf-8-sig",
+      "start_line": 11,
+      "end_line": 15,
+      "body_lf_utf8_sha256": "b162d0d924798b45c22fa1c197a1c91b384ecaa06e11123a6715375dcf3dffcc",
+      "body": "static int ActorFactoryPrivate(const void*p,size_t n){return\n ActorOverlap(p,n,&cod1ActorFactory,sizeof(cod1ActorFactory))||\n ActorOverlap(p,n,&cod1ActorFactorySerial,sizeof(cod1ActorFactorySerial))||\n ActorOverlap(p,n,&g_cod1AIDisableSpawn,sizeof(g_cod1AIDisableSpawn))||\n ActorOverlap(p,n,&g_developer,sizeof(g_developer));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorFloatPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_float.inc",
+      "source_raw_sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58",
+      "source_encoding": "utf-8-sig",
+      "start_line": 21,
+      "end_line": 26,
+      "body_lf_utf8_sha256": "413b4b6b02073da9891c7ad79622cffae7ac563fc1a1ac3f10265b1cce2db2a2",
+      "body": "static int ActorFloatPrivate(const void*p,size_t n){\n return ActorOverlap(p,n,&r243ActorFloatGameActive,sizeof(r243ActorFloatGameActive))||\n  ActorOverlap(p,n,&r243ActorFloatGameNonce,sizeof(r243ActorFloatGameNonce))||\n  ActorOverlap(p,n,&r243ActorFloatGameHost,sizeof(r243ActorFloatGameHost))||\n  (r243ActorFloatGameActive&&ActorOverlap(p,n,r243ActorFloatGameActive,sizeof(*r243ActorFloatGameActive)));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorGenericClipRanges",
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "source_raw_sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11",
+      "source_encoding": "utf-8-sig",
+      "start_line": 101,
+      "end_line": 112,
+      "body_lf_utf8_sha256": "55b0cfc035c8190c4d5916249d891c0b0cf2aa228417ad144e20ba9545932f46",
+      "body": "static int ActorGenericClipRanges(const void *p,size_t n,TurretClipExtent *extent){\n unsigned i;\n for(i=0;i<C1AL14_COUNT;i++){\n  if(TurretBodyRanges(p,n,cod1GenericLookBank.body[i],extent)||\n     TurretClipRange(p,n,cod1GenericLookBank.root[i],sizeof(c1ar14Root_t),extent))return 1;\n }\n for(i=0;i<2;i++){\n  if(TurretBodyRanges(p,n,cod1GenericUnmountedBank.body[i],extent)||\n     TurretClipRange(p,n,cod1GenericUnmountedBank.root[i],sizeof(c1ar14Root_t),extent))return 1;\n }\n return 0;\n}",
+      "direct_lexical_calls": [
+        "TurretBodyRanges",
+        "TurretClipRange"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorGenericNamesPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_notify_names.inc",
+      "source_raw_sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556",
+      "source_encoding": "utf-8-sig",
+      "start_line": 31,
+      "end_line": 33,
+      "body_lf_utf8_sha256": "8829ec467b611349a8fe0895a4c774fe6e74ffe719f5bed32af6531ec83366b1",
+      "body": "static int ActorGenericNamesPrivate(const void*p,size_t n,const C1GARecord*r){\n return r&&r->names&&ActorOverlap(p,n,r->names,C1GA_COUNT*sizeof(*r->names));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorGenericPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "source_raw_sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11",
+      "source_encoding": "utf-8-sig",
+      "start_line": 113,
+      "end_line": 138,
+      "body_lf_utf8_sha256": "cddbb432fc76e6e121909f5e55d7abea1529b6df85fdc2a4b85d8ae6b289ed09",
+      "body": "static int ActorGenericPrivate(const void *p,size_t n) {\n unsigned i;if(ActorOverlap(p,n,cod1GenericOperation.proposalStage,cod1GenericOperation.proposalBytes)||ActorXAnimCommandPrivate(cod1GenericOperation.commandGuard,p,n)||ActorLocomotionPrivate(p,n)||ActorOverlap(p,n,actorGenericEmptyName,sizeof(actorGenericEmptyName))||ActorFacePrivate(p,n)||ActorOverlap(p,n,actorClonePool,sizeof(actorClonePool)))return 1;\n for(i=0;i<2;i++)if(actorClonePool[i].nodes &&\n   (ActorOverlap(p,n,actorClonePool[i].nodes,C1GA_COUNT*sizeof(c1atl14Node_t))||\n    ActorOverlap(p,n,actorClonePool[i].names,C1GA_COUNT*sizeof(C1GANameEntry))||ActorOverlap(p,n,actorClonePool[i].notify,sizeof(C1GANotifyState))))return 1;\n if(ActorOverlap(p,n,&cod1GenericMGMap,sizeof(cod1GenericMGMap))||\n    ActorOverlap(p,n,&cod1GenericClipExtent,sizeof(cod1GenericClipExtent))||\n    ActorOverlap(p,n,cod1GenericActors,sizeof(cod1GenericActors))||ActorOverlap(p,n,cod1ActorXAnim,sizeof(cod1ActorXAnim))||\n    ActorOverlap(p,n,&cod1GenericUnmountedBank,sizeof(cod1GenericUnmountedBank))||\n    ActorOverlap(p,n,&cod1GenericLookEpoch,sizeof(cod1GenericLookEpoch))||ActorOverlap(p,n,&cod1GenericLookBusy,sizeof(cod1GenericLookBusy))||ActorOverlap(p,n,&cod1GenericLookRevision,sizeof(cod1GenericLookRevision))||\n    ActorOverlap(p,n,&cod1GenericSourceOrder,sizeof(cod1GenericSourceOrder))||ActorOverlap(p,n,&cod1GenericTopology,sizeof(cod1GenericTopology))||\n    ActorOverlap(p,n,cod1GenericDefinitions,sizeof(cod1GenericDefinitions))||\n    ActorOverlap(p,n,cod1GenericNames,sizeof(cod1GenericNames))||\n    ActorOverlap(p,n,&cod1GenericEpoch,sizeof(cod1GenericEpoch))||\n    ActorOverlap(p,n,&cod1GenericReceipt,sizeof(cod1GenericReceipt))||ActorOverlap(p,n,&cod1GenericNotifyIdentity,sizeof(cod1GenericNotifyIdentity))||\n    ActorOverlap(p,n,&cod1GenericOperation,sizeof(cod1GenericOperation))||\n    ActorOverlap(p,n,cod1GenericOperation.stage,cod1GenericOperation.bytes)||ActorOverlap(p,n,cod1GenericOperation.nameStage,cod1GenericOperation.nameBytes)||ActorOverlap(p,n,cod1GenericOperation.notifyStage,cod1GenericOperation.notifyBytes))return 1;\n for(i=0;i<COD1_ACTOR_CAPACITY;i++)if((cod1NativeAnimEnabled&&ActorXAnimStoragePrivate(i,p,n))||ActorGenericNamesPrivate(p,n,cod1GenericActors+i)||ActorOverlap(p,n,cod1GenericActors[i].nodes,\n     cod1GenericActors[i].nodes?C1GA_COUNT*sizeof(c1atl14Node_t):0)||ActorOverlap(p,n,cod1GenericActors[i].notify,cod1GenericActors[i].notify?sizeof(C1GANotifyState):0))return 1;\n if(cod1GenericLookEpoch && p && n){\n  const uintptr_t address=(uintptr_t)p;\n  if(address>cod1GenericClipExtent.hi ||\n     (address<cod1GenericClipExtent.lo && n<=cod1GenericClipExtent.lo-address))return 0;\n }\n return ActorGenericClipRanges(p,n,NULL);\n}",
+      "direct_lexical_calls": [
+        "ActorFacePrivate",
+        "ActorGenericClipRanges",
+        "ActorGenericNamesPrivate",
+        "ActorLocomotionPrivate",
+        "ActorOverlap",
+        "ActorXAnimCommandPrivate",
+        "ActorXAnimStoragePrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorGoalBuffers",
+      "path": "src/game/gsc_host/g_cod1_actor_goal.inc",
+      "source_raw_sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 12,
+      "end_line": 15,
+      "body_lf_utf8_sha256": "f1f0639cdbc283847b86f82d9886bf9d8d64621da246d67c584e410a2bfc009f",
+      "body": "static int ActorGoalBuffers(const void *p,size_t n,void *out,size_t bytes,char *error,size_t size) {\n    return !ActorGoalPrivate(p,n)&&!ActorGoalPrivate(out,bytes)&&!ActorGoalPrivate(error,size)&&\n        !ActorOverlap(p,n,out,bytes)&&ActorArguments(p,n,out,bytes,error,size);\n}",
+      "direct_lexical_calls": [
+        "ActorArguments",
+        "ActorGoalPrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorGoalLease",
+      "path": "src/game/gsc_host/g_cod1_actor_goal.inc",
+      "source_raw_sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 16,
+      "end_line": 24,
+      "body_lf_utf8_sha256": "880616e24c1fe71af9cd752f3f4ec9e262bb369c070ab6f7060b9703b177b302",
+      "body": "static int ActorGoalLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {\n    unsigned i;cod1ActorRecord_t *a;\n    if(!ref||!G_Cod1EntitySameAllocation(ref)||ref->slot>=MAX_GENTITIES||!cod1ActorByEntity[ref->slot])return 0;\n    i=cod1ActorByEntity[ref->slot]-1;if(i>=COD1_ACTOR_CAPACITY)return 0;a=&cod1Actors[i];\n    memset(lease,0,sizeof(*lease));lease->entity=*ref;lease->actorIndex=i;lease->sentientIndex=a->sentientIndex;\n    lease->serial=a->serial;lease->kind=COD1_ACTOR_LEASE_ACTOR;\n    return ActorLeaseValid(lease)&&a->alive&&a->nativeDataInitialized&&!a->initialized&&\n        !a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy;\n}",
+      "direct_lexical_calls": [
+        "ActorLeaseValid",
+        "G_Cod1EntitySameAllocation",
+        "memset"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorGoalPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_goal.inc",
+      "source_raw_sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 4,
+      "end_line": 11,
+      "body_lf_utf8_sha256": "f27e0ec836db6f2055cf7f5b3d925355d6be0b314a13183db725153cf500c2b9",
+      "body": "static int ActorGoalPrivate(const void *p,size_t n) {\n    return (n&&(!p||n>UINTPTR_MAX-(uintptr_t)p))||\n        ActorOverlap(p,n,cod1Actors,sizeof(cod1Actors))||ActorOverlap(p,n,cod1Sentients,sizeof(cod1Sentients))||\n        ActorOverlap(p,n,g_entities,sizeof(g_entities))||ActorOverlap(p,n,g_clients,sizeof(g_clients))||\n        ActorOverlap(p,n,&level,sizeof(level))||ActorOverlap(p,n,&cod1ActorGoalBusy,sizeof(cod1ActorGoalBusy))||\n        ActorOverlap(p,n,&cod1ActorGoalCancelled,sizeof(cod1ActorGoalCancelled))||\n        ActorOverlap(p,n,G_Cod1ActorGoalHost(),sizeof(GscActorGoalHost))||G_Cod1EntityStorageProtected(p,n);\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "G_Cod1ActorGoalHost",
+        "G_Cod1EntityStorageProtected"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorGroupTagPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_group_bones.inc",
+      "source_raw_sha256": "7804902b591c0fef2dd5ef5c4ce0260ebcdbb850f9d0ee8b89d1bed6b92813d5",
+      "source_encoding": "utf-8-sig",
+      "start_line": 19,
+      "end_line": 21,
+      "body_lf_utf8_sha256": "a1b3af08097f1a8c60c2e87aef3a909c56a3323e46a21d5b92f5eaf72e753db1",
+      "body": "static int ActorGroupTagPrivate(const void *p,size_t size){\n    return ActorOverlap(p,size,cod1GroupTagInputs,sizeof(cod1GroupTagInputs));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorImmediatePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+      "source_raw_sha256": "1750f63d6031ee8fa7f237010dcc5e78fe23671d8b0910fcf4d7f6f3e70b9abb",
+      "source_encoding": "utf-8-sig",
+      "start_line": 13,
+      "end_line": 13,
+      "body_lf_utf8_sha256": "d86b9c0fbb5619e35eda14e44735a2cfefe8b31b3eb094db65517c63a51bff2d",
+      "body": "static int ActorImmediatePrivate(const void*p,size_t n){return ActorOrientationPrivate(p,n)||MoveDeltaGamePrivate(p,n)||ActorFloatPrivate(p,n)||ActorStancePrivate(p,n)||ActorAnimationMotionPrivate(p,n)||ActorOverlap(p,n,&cod1ActorImmediateOperation,sizeof(cod1ActorImmediateOperation))||ActorOverlap(p,n,cod1ActorImmediate,sizeof(cod1ActorImmediate))||ActorOverlap(p,n,&cod1ActorImmediateFacade,sizeof(cod1ActorImmediateFacade))||(cod1ActorImmediateOperation.stage&&ActorOverlap(p,n,cod1ActorImmediateOperation.stage,cod1ActorImmediateOperation.bytes));}",
+      "direct_lexical_calls": [
+        "ActorAnimationMotionPrivate",
+        "ActorFloatPrivate",
+        "ActorOrientationPrivate",
+        "ActorOverlap",
+        "ActorStancePrivate",
+        "MoveDeltaGamePrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorJumperDataPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_jumper_resources.inc",
+      "source_raw_sha256": "00ac457eddf06e39e4dd1e2ed2d76be505a2a83c73434d62e852fefbb95a8926",
+      "source_encoding": "utf-8-sig",
+      "start_line": 18,
+      "end_line": 20,
+      "body_lf_utf8_sha256": "9460c2dd82c733fa94ea3387b58e8fbb8d47705dd72ae10cbd46926d2ec5bc10",
+      "body": "static int ActorJumperDataPrivate(const void*p,size_t n,const C1JumperResources*r){\n return TurretBodyPrivate(p,n,r->body)||ActorOverlap(p,n,r->root,r->root?sizeof(*r->root):0);\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "TurretBodyPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorJumperPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_jumper_resources.inc",
+      "source_raw_sha256": "00ac457eddf06e39e4dd1e2ed2d76be505a2a83c73434d62e852fefbb95a8926",
+      "source_encoding": "utf-8-sig",
+      "start_line": 21,
+      "end_line": 24,
+      "body_lf_utf8_sha256": "86955c8cf056a8d864ac8b83c9bb4af3215a75ccfee2c9197aac9d1288f336a7",
+      "body": "static int ActorJumperPrivate(const void*p,size_t n){C1JumperResources*r=&cod1JumperResources;\n return ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->stage,r->stage?sizeof(*r):0)||\n  ActorJumperDataPrivate(p,n,r)||(r->stage&&ActorJumperDataPrivate(p,n,r->stage));\n}",
+      "direct_lexical_calls": [
+        "ActorJumperDataPrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorLeaseRecordsValid",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 442,
+      "end_line": 461,
+      "body_lf_utf8_sha256": "7ef88ee893ffb62da8b31e098ea4d0e0f143411ec22a419e5b408f936a6cc2da",
+      "body": "static int ActorLeaseRecordsValid( const cod1ActorLease_t *lease ) {\n    const cod1SentientRecord_t *s;\n    const cod1ActorRecord_t *a;\n    if ( !lease->serial ||\n         lease->sentientIndex >= COD1_SENTIENT_CAPACITY ) return 0;\n    s = &cod1Sentients[lease->sentientIndex];\n    if ( s->activation < 0 || s->serial != lease->serial ||\n         !ActorRefEqual( &s->owner, &lease->entity ) ||\n         s->kind != lease->kind || s->actorIndex != lease->actorIndex ||\n         cod1SentientByEntity[lease->entity.slot] != lease->sentientIndex + 1 ) return 0;\n    if ( lease->kind == COD1_ACTOR_LEASE_PLAYER )\n        return lease->actorIndex == COD1_ACTOR_NO_INDEX;\n    if ( lease->kind != COD1_ACTOR_LEASE_ACTOR ||\n         lease->actorIndex >= COD1_ACTOR_CAPACITY ) return 0;\n    a = &cod1Actors[lease->actorIndex];\n    return a->activation >= 0 && a->serial == lease->serial &&\n        ActorRefEqual( &a->owner, &lease->entity ) &&\n        a->sentientIndex == lease->sentientIndex &&\n        cod1ActorByEntity[lease->entity.slot] == lease->actorIndex + 1;\n}",
+      "direct_lexical_calls": [
+        "ActorRefEqual"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorLeaseValid",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 462,
+      "end_line": 465,
+      "body_lf_utf8_sha256": "be485e779c14f273f7f3462aa253d692efca9b17ef6a087f802251ca8f22712e",
+      "body": "static int ActorLeaseValid( const cod1ActorLease_t *lease ) {\n    return lease && ActorMapAvailable() && G_Cod1EntitySameAllocation(&lease->entity) &&\n           ActorLeaseRecordsValid(lease);\n}",
+      "direct_lexical_calls": [
+        "ActorLeaseRecordsValid",
+        "ActorMapAvailable",
+        "G_Cod1EntitySameAllocation"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorLocomotionPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc",
+      "source_raw_sha256": "84e86fab8ba0e6734e91016a777a5c445c65bc886b4b3276b77556ad930b09ea",
+      "source_encoding": "utf-8-sig",
+      "start_line": 33,
+      "end_line": 51,
+      "body_lf_utf8_sha256": "cfeade68d88a46698e4cb29ccf2842fdb200505be712c7209699fb57a719c2a1",
+      "body": "static int ActorLocomotionPrivate(const void*p,size_t n){\n C1LocoResources*r;unsigned stage,i,k;uintptr_t address=(uintptr_t)p;\n if(!p||!n)return 0;\n if(ActorOverlap(p,n,&cod1LocoResources,sizeof(cod1LocoResources))||ActorOverlap(p,n,&cod1LocoStage,sizeof(cod1LocoStage)))return 1;\n for(stage=0;stage<2;stage++){\n  r=stage?cod1LocoStage:&cod1LocoResources;if(!r)continue;\n  if(ActorOverlap(p,n,r,sizeof(*r)))return 1;\n  if(!stage&&r->epoch&&(address>r->extent.hi||(address<r->extent.lo&&n<=r->extent.lo-address)))continue;\n  for(k=0;k<r->count;k++){i=r->ordinals[k];\n   C1LocoLeaf*l=r->leaf+i;\n   if(!stage&&r->epoch&&(address>l->extent.hi||(address<l->extent.lo&&n<=l->extent.lo-address)))continue;\n   if(l->metadata&&ActorOverlap(p,n,l->metadata,sizeof(*l->metadata)))return 1;\n   /* An in-flight stage may outlive its source bank after a VFS callback. */\n   if(stage&&l->borrowed&&r->revision!=cod1LocoResources.revision)continue;\n   if(l->root&&(TurretBodyPrivate(p,n,l->body)||ActorOverlap(p,n,l->root,sizeof(*l->root))))return 1;\n  }\n }\n return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "TurretBodyPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorLookPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_raw_sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 16,
+      "end_line": 16,
+      "body_lf_utf8_sha256": "26a3392ab865166c58efd74b653ad47ac588f7cbccb252326488779136841a68",
+      "body": "static int ActorLookPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1ActorShotClocks,sizeof(cod1ActorShotClocks))||ActorOverlap(p,n,cod1ActorMuzzles,sizeof(cod1ActorMuzzles))||ActorOverlap(p,n,&cod1ActorLookOperation,sizeof(cod1ActorLookOperation))||ActorOverlap(p,n,cod1ActorLookClocks,sizeof(cod1ActorLookClocks))||ActorOverlap(p,n,&cod1ActorLookFacade,sizeof(cod1ActorLookFacade))||ActorOverlap(p,n,&cod1ActorEyeFacade,sizeof(cod1ActorEyeFacade))||ActorOverlap(p,n,cod1ActorLookOperation.stage,cod1ActorLookOperation.bytes);}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorMapAvailable",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 338,
+      "end_line": 342,
+      "body_lf_utf8_sha256": "3b83030623977e325f30bb3cdeb55d0d02c15f0741a88355619f57e01b540e68",
+      "body": "static int ActorMapAvailable( void ) {\n    return cod1EntityActive && cod1EntityEpoch &&\n        G_Cod1MapEntities() && g_gametype.integer == GT_SINGLE_PLAYER &&\n        level.num_entities >= MAX_CLIENTS && level.num_entities <= MAX_GENTITIES;\n}",
+      "direct_lexical_calls": [
+        "G_Cod1MapEntities"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorModelReadStoragePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_model_read.inc",
+      "source_raw_sha256": "bab1b7488ca7e9402f0b72ac1b6ed16630c8564cd104003fd5e1ff98580ae737",
+      "source_encoding": "utf-8-sig",
+      "start_line": 14,
+      "end_line": 17,
+      "body_lf_utf8_sha256": "443ec5e128dd91b244f0c101f363c3039ac48276b642099dc5e2c6850517b0ee",
+      "body": "static int ActorModelReadStoragePrivate(const void *p,size_t n) {\n    return ActorOverlap(p,n,&r243ActorModelReadActive,sizeof(r243ActorModelReadActive)) ||\n        (r243ActorModelReadActive && ActorOverlap(p,n,r243ActorModelReadActive,sizeof(*r243ActorModelReadActive)));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorNormalPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_record.inc",
+      "source_raw_sha256": "fc1161acc94be706f93800f328834317cd459c26348c0273b5601a1b67381e4e",
+      "source_encoding": "utf-8-sig",
+      "start_line": 23,
+      "end_line": 30,
+      "body_lf_utf8_sha256": "1c18850bcaee1892468a801c55fae035867a9960a1a7fbc478ea6e5911dfe2c2",
+      "body": "static int ActorNormalPrivate(const void*p,size_t n){\n unsigned i;if(ActorNormalUpdatePrivate(p,n)||ActorOverlap(p,n,&cod1NormalHost,sizeof(cod1NormalHost))||\n  ActorOverlap(p,n,&cod1NormalOperation,sizeof(cod1NormalOperation))||\n  ActorOverlap(p,n,cod1NormalRecords,sizeof(cod1NormalRecords))||\n  ActorOverlap(p,n,cod1NormalOperation.record,cod1NormalOperation.record?sizeof(C1NormalRecord):0))return 1;\n for(i=0;i<COD1_ACTOR_CAPACITY;i++)if(ActorOverlap(p,n,cod1NormalRecords[i],cod1NormalRecords[i]?sizeof(C1NormalRecord):0))return 1;\n return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorNormalUpdatePrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorNormalUpdatePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_record.inc",
+      "source_raw_sha256": "fc1161acc94be706f93800f328834317cd459c26348c0273b5601a1b67381e4e",
+      "source_encoding": "utf-8-sig",
+      "start_line": 170,
+      "end_line": 170,
+      "body_lf_utf8_sha256": "74b6228403a251353e7776285d6310e6e56ebc7a559d0518de79894839dda68e",
+      "body": "static int ActorNormalUpdatePrivate(const void*p,size_t n){return ActorOverlap(p,n,&cod1NormalUpdate,sizeof(cod1NormalUpdate));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorOrientationPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_orientation.inc",
+      "source_raw_sha256": "efedfd6bf6dcc5c6f33c8e45fd92d45d45d69fdbe9e5026cca287af5e626dade",
+      "source_encoding": "utf-8-sig",
+      "start_line": 11,
+      "end_line": 11,
+      "body_lf_utf8_sha256": "23f02aa5178d7d1de6d42643205dd6dc1cf45b9e5e2c352c49cab44e02880deb",
+      "body": "static int ActorOrientationPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1OrientationClocks,sizeof(cod1OrientationClocks))||ActorOverlap(p,n,&cod1OrientationCall,sizeof(cod1OrientationCall))||ActorOverlap(p,n,&cod1OrientationSerial,sizeof(cod1OrientationSerial))||ActorOverlap(p,n,&cod1OrientationCancelled,sizeof(cod1OrientationCancelled))||(cod1OrientationCall&&ActorOverlap(p,n,cod1OrientationCall,sizeof(*cod1OrientationCall)));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorOverlap",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 235,
+      "end_line": 239,
+      "body_lf_utf8_sha256": "17dcbbbd736d5b46677c964593fa9848d09439db42fd2e6c9df7ab862c3bae7b",
+      "body": "static inline int ActorOverlap( const void *a, size_t an, const void *b, size_t bn ) {\n    uintptr_t ap = (uintptr_t)a, bp = (uintptr_t)b;\n    if ( !a || !b || !an || !bn ) return 0;\n    return ap <= bp ? bp - ap < an : ap - bp < bn;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorRefEqual",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 231,
+      "end_line": 234,
+      "body_lf_utf8_sha256": "31f1e3b8de03ca2a647fc88461c685a9d18a60bb7d697c30c6acdaf319cb56a0",
+      "body": "static int ActorRefEqual( const GscEntityRef *a, const GscEntityRef *b ) {\n    return a->epoch == b->epoch && a->slot == b->slot &&\n        a->generation == b->generation;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorScriptStatePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_script_state.inc",
+      "source_raw_sha256": "186e970f1915bdb9052c5dbf78d33bc0a5e5af42c8597b316758bdda96e83fb5",
+      "source_encoding": "utf-8-sig",
+      "start_line": 9,
+      "end_line": 15,
+      "body_lf_utf8_sha256": "9fb750de54054314e6f3533f908a898ada1f08c4b1093da85b01863c5a593cd4",
+      "body": "static int ActorScriptStatePrivate(const void*p,size_t n){\n return ActorOverlap(p,n,&cod1ScriptStateHost,sizeof(cod1ScriptStateHost))||\n  ActorOverlap(p,n,&cod1ScriptStateSnapshot,sizeof(cod1ScriptStateSnapshot))||\n  ActorOverlap(p,n,&cod1ScriptStateBusy,sizeof(cod1ScriptStateBusy))||\n  ActorOverlap(p,n,&cod1ScriptStateCancelled,sizeof(cod1ScriptStateCancelled))||\n  ActorOverlap(p,n,cod1ScriptStateSnapshot,cod1ScriptStateSnapshot?sizeof(*cod1ScriptStateSnapshot):0);\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorScriptedDataPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_resources.inc",
+      "source_raw_sha256": "03e3f29f2b726f412087c6774123183959e6b87110f04098f3d6c7b4030c9dea",
+      "source_encoding": "utf-8-sig",
+      "start_line": 13,
+      "end_line": 28,
+      "body_lf_utf8_sha256": "f1f804cf9eec9b65caba468ab05b749322d41ece1e947096b73935558a1ac997",
+      "body": "static int ActorScriptedDataPrivate(const void *p,size_t n,const C1ScriptedResources *r){\n unsigned i;\n uintptr_t address=(uintptr_t)p;\n if(!p || !n)return 0;\n for(i=0;i<C1ASB14_COUNT;i++){\n  /* Only the committed bank has immutable clip allocations. The staging\n   * owner remains visible to callbacks while individual clips are loaded. */\n  if(r==&cod1ScriptedResources && r->epoch){\n   const TurretClipExtent *extent=&r->clipExtent[i];\n   if(address>extent->hi || (address<extent->lo && n<=extent->lo-address))continue;\n  }\n  if(TurretBodyPrivate(p,n,r->bank.body[i]) ||\n     ActorOverlap(p,n,r->bank.root[i],r->bank.root[i]?sizeof(*r->bank.root[i]):0))return 1;\n }\n return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "TurretBodyPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorScriptedPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_resources.inc",
+      "source_raw_sha256": "03e3f29f2b726f412087c6774123183959e6b87110f04098f3d6c7b4030c9dea",
+      "source_encoding": "utf-8-sig",
+      "start_line": 29,
+      "end_line": 34,
+      "body_lf_utf8_sha256": "c65d0fcef4a976f15ac1649ac913a58164c3da12b838351aa823807bd38edcdb",
+      "body": "static int ActorScriptedPrivate(const void*p,size_t n){C1ScriptedResources*r=&cod1ScriptedResources;\n if(ActorJumperPrivate(p,n))return 1;\n if(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->stage,r->stageBytes))return 1;\n if(!r->epoch&&!r->stage)return 0;if(ActorScriptedDataPrivate(p,n,r))return 1;\n return r->stage&&r->stageBytes==sizeof(*r)&&ActorScriptedDataPrivate(p,n,(const C1ScriptedResources*)r->stage);\n}",
+      "direct_lexical_calls": [
+        "ActorJumperPrivate",
+        "ActorOverlap",
+        "ActorScriptedDataPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorStancePrivate",
+      "path": "src/game/gsc_host/g_cod1_r243_stance.inc",
+      "source_raw_sha256": "2ddfbd0554cd75f8727f67150f99121a8e6e0b09731b908f90df5bae7568fed9",
+      "source_encoding": "utf-8-sig",
+      "start_line": 12,
+      "end_line": 17,
+      "body_lf_utf8_sha256": "f3dd727fed5ff9fc794bf8d0e3311dc257e9830a214a9e2d5e007ee96c4dbb85",
+      "body": "static int ActorStancePrivate(const void*p,size_t n){\n return ActorOverlap(p,n,&r243StanceGameActive,sizeof(r243StanceGameActive))||\n  ActorOverlap(p,n,&r243StanceGameNonce,sizeof(r243StanceGameNonce))||\n  ActorOverlap(p,n,&r243StanceGameHost,sizeof(r243StanceGameHost))||\n  (r243StanceGameActive&&ActorOverlap(p,n,r243StanceGameActive,sizeof(*r243StanceGameActive)));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorUnmountedPublisherPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_unmounted_publisher.inc",
+      "source_raw_sha256": "acb4aee1ae41d9b189e9f6121e33fcd8742fcb8a2864ba2ca53e0253b211e376",
+      "source_encoding": "utf-8-sig",
+      "start_line": 13,
+      "end_line": 13,
+      "body_lf_utf8_sha256": "814b8d352609f868ae24464c56d30af718321fda0b492221cd7663c9732d24cd",
+      "body": "static int ActorUnmountedPublisherPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1UnmountedPublished,sizeof(cod1UnmountedPublished))||ActorOverlap(p,n,&cod1UnmountedPublishBusy,sizeof(cod1UnmountedPublishBusy))||ActorOverlap(p,n,&cod1UnmountedPublishSerial,sizeof(cod1UnmountedPublishSerial));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorUnmountedTagPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_unmounted_tags.inc",
+      "source_raw_sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f",
+      "source_encoding": "utf-8-sig",
+      "start_line": 9,
+      "end_line": 9,
+      "body_lf_utf8_sha256": "cbe64bbbbc1f9bb0b29aaccbfbba2c6625a22265c2487b880f74d4c6338e47f6",
+      "body": "static int ActorUnmountedTagPrivate(const void*p,size_t n){unsigned i,j;if(ActorGroupTagPrivate(p,n)||ActorOverlap(p,n,cod1UnmountedTagResources,sizeof(cod1UnmountedTagResources))||ActorOverlap(p,n,&cod1UnmountedTagBusy,sizeof(cod1UnmountedTagBusy))||ActorOverlap(p,n,&cod1UnmountedTagSerial,sizeof(cod1UnmountedTagSerial)))return 1;for(i=0;i<8;i++){c1ad14Resource_t*r=cod1UnmountedTagResources[i].full;if(ActorOverlap(p,n,cod1UnmountedTagResources[i].binding[0],sizeof(C1GroupTagBinding))||ActorOverlap(p,n,cod1UnmountedTagResources[i].binding[1],sizeof(C1GroupTagBinding)))return 1;if(r){if(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->assembly,sizeof(*r->assembly)))return 1;for(j=0;j<8;j++)if(r->raw[j]&&ActorOverlap(p,n,r->raw[j],sizeof(*r->raw[j])))return 1;}}return 0;}",
+      "direct_lexical_calls": [
+        "ActorGroupTagPrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorXAnimCommandPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_xanim.inc",
+      "source_raw_sha256": "911a57b797a91db8c642a14249d1bfc14b33e77eda8509bc3e49cfba21379f9a",
+      "source_encoding": "utf-8-sig",
+      "start_line": 211,
+      "end_line": 216,
+      "body_lf_utf8_sha256": "0c539bad9d0a59b73ccabbd3fe4dda7db864026c82e7c24047c3cafd2040c0f9",
+      "body": "static int ActorXAnimCommandPrivate(const C1ActorXAnimCommand *edit,const void *p,size_t bytes){\n    if(!edit)return 0;\n    return ActorOverlap(p,bytes,edit,sizeof(*edit)) ||\n           ActorOverlap(p,bytes,edit->tx.changes,edit->tx.capacity*sizeof(*edit->tx.changes)) ||\n           ActorOverlap(p,bytes,edit->tx.table,2*edit->tx.capacity*sizeof(*edit->tx.table));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "ActorXAnimStoragePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_xanim.inc",
+      "source_raw_sha256": "911a57b797a91db8c642a14249d1bfc14b33e77eda8509bc3e49cfba21379f9a",
+      "source_encoding": "utf-8-sig",
+      "start_line": 24,
+      "end_line": 28,
+      "body_lf_utf8_sha256": "203f079930e20e66be613a1cbd63956b49bc16e39e3a6acb29f14335fd3c874d",
+      "body": "static int ActorXAnimStoragePrivate(unsigned index, const void *p, size_t n) {\n    const c1XAnimTree_t *t = &cod1ActorXAnim[index].tree;\n    return t->slots && (ActorOverlap(p,n,t->slots,t->count*sizeof(*t->slots)) ||\n            (t->rows && ActorOverlap(p,n,t->rows,(t->capacity+1)*sizeof(*t->rows))));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "AmmoAnglesPrivate",
+      "path": "src/game/gsc_host/g_cod1_ammo_angles.inc",
+      "source_raw_sha256": "d48dc53374905127185556b485636dbae84d57167edd6a3a35a378b3a7cd72ac",
+      "source_encoding": "utf-8-sig",
+      "start_line": 13,
+      "end_line": 41,
+      "body_lf_utf8_sha256": "4d27256a06afa4c57384b78fed2c7d7e17c3ad4879bd6d663e07446f0c3e22c7",
+      "body": "static int AmmoAnglesPrivate( const void *p, size_t n ) {\n    return ActorOverlap( p, n, g_entities, sizeof( g_entities ) ) ||\n        ( level.clients && level.maxclients > 0 && level.maxclients <= MAX_CLIENTS &&\n          ActorOverlap( p, n, level.clients, sizeof( gclient_t ) * (size_t)level.maxclients ) ) ||\n        ActorOverlap( p, n, &level, sizeof( level ) ) ||\n        ActorOverlap( p, n, &cod1EntityEpoch, sizeof( cod1EntityEpoch ) ) ||\n        ActorOverlap( p, n, cod1EntityGeneration, sizeof( cod1EntityGeneration ) ) ||\n        ActorOverlap( p, n, cod1EntityRetired, sizeof( cod1EntityRetired ) ) ||\n        ActorOverlap( p, n, &cod1EntityReady, sizeof( cod1EntityReady ) ) ||\n        ActorOverlap( p, n, &cod1EntityActive, sizeof( cod1EntityActive ) ) ||\n        ActorOverlap( p, n, &cod1ActorEngineSceneBusyEpoch, sizeof( cod1ActorEngineSceneBusyEpoch ) ) ||\n        ActorOverlap( p, n, &cod1AmmoCandidateBusy, sizeof( cod1AmmoCandidateBusy ) ) ||\n        ActorOverlap( p, n, &cod1AmmoCandidateCancelled, sizeof( cod1AmmoCandidateCancelled ) ) ||\n        ActorOverlap( p, n, &cod1AmmoSpawnModelBusy, sizeof( cod1AmmoSpawnModelBusy ) ) ||\n        ActorOverlap( p, n, &cod1AmmoSpawnModelCancelled, sizeof( cod1AmmoSpawnModelCancelled ) ) ||\n        ActorOverlap( p, n, cod1AmmoCandidates, sizeof( cod1AmmoCandidates ) ) ||\n        ActorOverlap( p, n, cod1Actors, sizeof( cod1Actors ) ) ||\n        ActorOverlap( p, n, cod1Sentients, sizeof( cod1Sentients ) ) ||\n        ActorOverlap( p, n, cod1ActorByEntity, sizeof( cod1ActorByEntity ) ) ||\n        ActorOverlap( p, n, cod1SentientByEntity, sizeof( cod1SentientByEntity ) ) ||\n        ActorOverlap( p, n, &cod1ActorCounter, sizeof( cod1ActorCounter ) ) ||\n        ActorOverlap( p, n, &cod1SentientCounter, sizeof( cod1SentientCounter ) ) ||\n        ActorOverlap( p, n, &cod1ActorSerial, sizeof( cod1ActorSerial ) ) ||\n        ActorOverlap( p, n, &cod1ActorCriticalDisabled, sizeof( cod1ActorCriticalDisabled ) ) ||\n        ActorOverlap( p, n, &cod1ActorCriticalBusy, sizeof( cod1ActorCriticalBusy ) ) ||\n        ActorOverlap( p, n, cod1EntityNativeStatic, sizeof( cod1EntityNativeStatic ) ) ||\n        ActorOverlap( p, n, &cod1AmmoAnglesGuard, sizeof( cod1AmmoAnglesGuard ) ) ||\n        ActorOverlap( p, n, &cod1AmmoAnglesSerial, sizeof( cod1AmmoAnglesSerial ) );\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "AmmoInventoryRange",
+      "path": "src/game/gsc_host/g_cod1_ammo_inventory.inc",
+      "source_raw_sha256": "473a1e1a4100948cc5616fcb40f0b50260ce22f66a4863835299f5cdf235784b",
+      "source_encoding": "utf-8-sig",
+      "start_line": 6,
+      "end_line": 8,
+      "body_lf_utf8_sha256": "fce6fd9784ecd950b2bc07cc81457286dd08c243955a3838bf8c77f5ba636beb",
+      "body": "static int AmmoInventoryRange(const void *p,size_t n) {\n    return !n || (p && n<=UINTPTR_MAX-(uintptr_t)p);\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "C1TS14_Overlap",
+      "path": "src/game/bg_cod1_turret_constructor14.h",
+      "source_raw_sha256": "6c8ee9cfffb2f69b50de772e9d0324bf28bae10ff47d9a7646fa1ecff52d81de",
+      "source_encoding": "utf-8-sig",
+      "start_line": 45,
+      "end_line": 45,
+      "body_lf_utf8_sha256": "447a1f893eeadbca0360d667826da3847c59334a1da4b0116a2529be7a97cf31",
+      "body": "static int C1TS14_Overlap(const void*a,size_t na,const void*b,size_t nb){uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;return x<y?y-x<na:x-y<nb;}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "CAR_Overlap",
+      "path": "src/game/bg_cod1_ammo_registry.h",
+      "source_raw_sha256": "e6ad15811463277f147bbd01b6855072fd310761a42dbf2c0eb41ec93c33e228",
+      "source_encoding": "utf-8-sig",
+      "start_line": 48,
+      "end_line": 53,
+      "body_lf_utf8_sha256": "dfa480a3f2d919b9ff0051c470e96efb403597d659c9cceb2f0b86dba30066e3",
+      "body": "static int CAR_Overlap(const void *a,size_t na,const void *b,size_t nb) {\n    uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;\n    if(!a||!b||!na||!nb)return 0;\n    if(na>UINTPTR_MAX-x||nb>UINTPTR_MAX-y)return 1;\n    return x<y+nb&&y<x+na;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "CAR_StorageProtected",
+      "path": "src/game/bg_cod1_ammo_registry.h",
+      "source_raw_sha256": "e6ad15811463277f147bbd01b6855072fd310761a42dbf2c0eb41ec93c33e228",
+      "source_encoding": "utf-8-sig",
+      "start_line": 54,
+      "end_line": 56,
+      "body_lf_utf8_sha256": "75ad529bd29d4a83414c5a35ee91fd6bb2a5bb460f8b93df35115fd61b5cef81",
+      "body": "static int CAR_StorageProtected(const void *p,size_t n) {\n    return CAR_Overlap(p,n,&carCurrentCache,sizeof(carCurrentCache));\n}",
+      "direct_lexical_calls": [
+        "CAR_Overlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "Cod1AiOverlap",
+      "path": "src/game/gsc_host/g_cod1_ai_array_host.inc",
+      "source_raw_sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b",
+      "source_encoding": "utf-8-sig",
+      "start_line": 24,
+      "end_line": 27,
+      "body_lf_utf8_sha256": "569f251ca57ba07772082ca5c53d689853a0bbde498a9e2bc086bab9a5b0406f",
+      "body": "static int Cod1AiOverlap(const void *a,size_t na,const void *b,size_t nb) {\n    uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;\n    return a&&b&&na&&nb&&(x<=y?y-x<na:x-y<nb);\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "Cod1ModelStringOverlap",
+      "path": "src/game/cod1_gsc/gsc_string_cast.inc",
+      "source_raw_sha256": "ebef97ed092d0d31c97593d65ed50fd3f18a872159f2350b9f97904ab76eaa6f",
+      "source_encoding": "utf-8-sig",
+      "start_line": 11,
+      "end_line": 15,
+      "body_lf_utf8_sha256": "33bf997aed3b5113ad44a07ffaf82329b92cc54ae00569a626e885e981f7b7a7",
+      "body": "static int Cod1ModelStringOverlap(const void *a,size_t as,const void *b,size_t bs) {\n    uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;\n    if(!a || !b || !as || !bs)return 0;\n    return x>UINTPTR_MAX-as || y>UINTPTR_MAX-bs || (x<y+bs && y<x+as);\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "Cod1PathWorldOverlap",
+      "path": "src/game/g_cod1_path_world.inc",
+      "source_raw_sha256": "e6d8bc7c98f422f75c1c149595e5ebaabe15a9882c5c2e4ed6ae60de7f178db4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 23,
+      "end_line": 25,
+      "body_lf_utf8_sha256": "4c2ad0de2633fc31e620c8cba774610a4584391bb37f9ade8441cc16b422f951",
+      "body": "static int Cod1PathWorldOverlap(const void*p,size_t n,const void*q,size_t m){\n uintptr_t a=(uintptr_t)p,b=(uintptr_t)q;return p&&q&&n&&m&&(a<=b?b-a<n:a-b<m);\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "Cod1PlayerLifeOverlap",
+      "path": "src/game/g_cod1_player_lifetime.inc",
+      "source_raw_sha256": "a552bbf0100c11b8e122126acf03f8e6da8a26daff8826911a3c7df0286d6719",
+      "source_encoding": "utf-8-sig",
+      "start_line": 21,
+      "end_line": 23,
+      "body_lf_utf8_sha256": "bf616a9a26eec96f27120b91307b2106f0d061c522fc824fb51e1fcf39da36a0",
+      "body": "static int Cod1PlayerLifeOverlap(const void*a,size_t n,const void*b,size_t m){\n uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;return a&&b&&n&&m&&(x<=y?y-x<n:x-y<m);\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "DeleteStoragePrivate",
+      "path": "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+      "source_raw_sha256": "11f3eff15b65c89835fd68568ddc24c1a433e51c17c4be8f793f4dd75ef6b066",
+      "source_encoding": "utf-8-sig",
+      "start_line": 70,
+      "end_line": 78,
+      "body_lf_utf8_sha256": "ed1428d8cef59527d0df42be60a4415bc552d8aee8a8210344733c6a05e0c0f3",
+      "body": "static int DeleteStoragePrivate(const void *p,size_t n) {\n    return RuntimeActorDeletePrivate(p,n)||\n        ActorOverlap(p,n,cod1DeleteAttempts,sizeof(cod1DeleteAttempts))||\n        ActorOverlap(p,n,&cod1DeleteOwnerHooks,sizeof(cod1DeleteOwnerHooks))||\n        ActorOverlap(p,n,&cod1DeleteOwnerEpoch,sizeof(cod1DeleteOwnerEpoch))||\n        ActorOverlap(p,n,&cod1DeleteFreeFence,sizeof(cod1DeleteFreeFence))||\n        ActorOverlap(p,n,&cod1EntityDeleteBusy,sizeof(cod1EntityDeleteBusy))||\n        ActorOverlap(p,n,&cod1EntityDeleteCancelled,sizeof(cod1EntityDeleteCancelled));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "RuntimeActorDeletePrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "DropActorStorage",
+      "path": "src/game/gsc_host/g_cod1_actor_drop_factory.inc",
+      "source_raw_sha256": "eccfb283b49a73c42f268da7355c904d8566d251c8981d60a2edabd025acfd32",
+      "source_encoding": "utf-8-sig",
+      "start_line": 15,
+      "end_line": 15,
+      "body_lf_utf8_sha256": "b9da536051cf9bf936e3c9e9c753003ba5b5dd7d290b267904d28f795692e264",
+      "body": "static int DropActorStorage(const void*p,size_t n){return ActorOverlap(p,n,&cod1ActorDrop,sizeof(cod1ActorDrop));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "EntityHintStoragePrivate",
+      "path": "src/game/gsc_host/g_cod1_entity_hints.inc",
+      "source_raw_sha256": "c69ce2c146b262e7e5cb26690dd28f736c4169194bbee99857490d059de7fe1a",
+      "source_encoding": "utf-8-sig",
+      "start_line": 9,
+      "end_line": 11,
+      "body_lf_utf8_sha256": "514d76a1e3f0c76a138d3f14034a1f31327a1143b1e2ac6bc2cbf1ea1ab2acd9",
+      "body": "static int EntityHintStoragePrivate(const void *p,size_t n){\n return ActorOverlap(p,n,&cod1HintBusy,sizeof(cod1HintBusy))||ActorOverlap(p,n,&cod1HintCancelled,sizeof(cod1HintCancelled))||ActorOverlap(p,n,cod1HintOwners,sizeof(cod1HintOwners))||ActorOverlap(p,n,&cod1HintMap,sizeof(cod1HintMap))||ActorOverlap(p,n,&cod1HintNext,sizeof(cod1HintNext));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "EntityLinkPrivate",
+      "path": "src/game/gsc_host/g_cod1_entity_links.inc",
+      "source_raw_sha256": "f62869a5cdd28a653646ac360e9dc9ea4f77c0eb3646a57211789a5500e75c58",
+      "source_encoding": "utf-8-sig",
+      "start_line": 9,
+      "end_line": 11,
+      "body_lf_utf8_sha256": "97290d80f522d05ff108a7e2af99f7334b0b41de2dad6bea85e4fa2ebae18292",
+      "body": "static int EntityLinkPrivate(const void*p,size_t n){return\n ActorOverlap(p,n,cod1EntityLinks,sizeof(cod1EntityLinks))||ActorOverlap(p,n,cod1EntityLinkParents,sizeof(cod1EntityLinkParents))||ActorOverlap(p,n,cod1EntityLinkHeads,sizeof(cod1EntityLinkHeads))||\n ActorOverlap(p,n,&cod1EntityLinkBusy,sizeof(cod1EntityLinkBusy))||ActorOverlap(p,n,&cod1EntityLinkCancelled,sizeof(cod1EntityLinkCancelled))||ActorOverlap(p,n,G_Cod1EntityLinkHost(),sizeof(GscEntityLinkHost));}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "G_Cod1EntityLinkHost"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "FreshStoragePrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc",
+      "source_raw_sha256": "01f8a4517f46bd07948ce59143a7aa14caf93b26447a6d1fcddc70c4feefe036",
+      "source_encoding": "utf-8-sig",
+      "start_line": 25,
+      "end_line": 31,
+      "body_lf_utf8_sha256": "d1653ec568df6adccb3eafc554a662fbf4e05149e472d2c2f13d5b33f7ce98a4",
+      "body": "static int FreshStoragePrivate(const void*p,size_t n){\n FreshPrefixCall*c=freshOperation.stage;\n return ActorOverlap(p,n,&freshPrefixHost,sizeof(freshPrefixHost))||ActorOverlap(p,n,&freshOperation,sizeof(freshOperation))||\n  (c&&(ActorOverlap(p,n,c,sizeof(*c))||\n   ActorOverlap(p,n,c->edit.nodes,c->edit.nodes?C1GA_COUNT*sizeof(*c->edit.nodes):0)||\n   ActorGenericNamesPrivate(p,n,&c->edit)||ActorOverlap(p,n,c->edit.notify,c->edit.notify?sizeof(*c->edit.notify):0)));\n}",
+      "direct_lexical_calls": [
+        "ActorGenericNamesPrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1ActorAttachmentQueryHost",
+      "path": "src/game/gsc_host/g_cod1_actor_attachment_queries.inc",
+      "source_raw_sha256": "723623a24cf05726474153dfe1724b881c2590a87afb3c1171bba02dcc7d1250",
+      "source_encoding": "utf-8-sig",
+      "start_line": 151,
+      "end_line": 153,
+      "body_lf_utf8_sha256": "716c5a2401147230823425de29448078853fa7146ade7e68078f8bf4a39a0334",
+      "body": "const GscAttachmentQueryHost *G_Cod1ActorAttachmentQueryHost(void) {\n    static const GscAttachmentQueryHost host={NULL,ActorAttachmentInvoke};return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1ActorGoalHost",
+      "path": "src/game/gsc_host/g_cod1_actor_goal.inc",
+      "source_raw_sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 217,
+      "end_line": 217,
+      "body_lf_utf8_sha256": "40b77528d0826e90876fd8cca2c7c7801443025ee4318582d03b5a45454f0068",
+      "body": "const GscActorGoalHost *G_Cod1ActorGoalHost(void){static const GscActorGoalHost h={NULL,ActorGoalInvoke};return &h;}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1ActorThreadAuthorityHost",
+      "path": "src/game/gsc_host/g_cod1_actor_thread_authority.inc",
+      "source_raw_sha256": "542c7b3e6dcd3c76e50903991a22b0ad4432b64672031143947f31ba743d8131",
+      "source_encoding": "utf-8-sig",
+      "start_line": 37,
+      "end_line": 39,
+      "body_lf_utf8_sha256": "e07307cb39f1b286356c72b80ab9b0f03f775b42edf8f832fbef62fbfe89f820",
+      "body": "const GscThreadEntityAuthorityHost *G_Cod1ActorThreadAuthorityHost(void){\n static const GscThreadEntityAuthorityHost host={NULL,ActorThreadResolve};return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1Bsp592SealPrivate",
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "source_raw_sha256": "200e8bdd67e423e71fcef4030a08d4968cc5a769082b0c6b30b7b4942652eb16",
+      "source_encoding": "utf-8-sig",
+      "start_line": 43,
+      "end_line": 43,
+      "body_lf_utf8_sha256": "cef17a1f78d5a5b926af0dd557bf177e88e6451188aeddc2db041963bb37fd33",
+      "body": "int G_Cod1Bsp592SealPrivate(const void*p,size_t n){return Cod1AiOverlap(p,n,cod1PrepassFieldSealed,sizeof(cod1PrepassFieldSealed));}",
+      "direct_lexical_calls": [
+        "Cod1AiOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1DroppedItemStorageProtected",
+      "path": "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "source_raw_sha256": "9f6e1bfb448da67959b6cd55f3072a4919e27c3fa992a403e31574d7198deec6",
+      "source_encoding": "utf-8-sig",
+      "start_line": 18,
+      "end_line": 18,
+      "body_lf_utf8_sha256": "dc22d67678c5b5584aeb060d06288c75b650ac88e794803b1d9d4ea326164de2",
+      "body": "int G_Cod1DroppedItemStorageProtected(const void*p,size_t n){return CAR_Overlap(p,n,&cod1DropsStopping,sizeof(cod1DropsStopping))||DropActorStorage(p,n)||CAR_Overlap(p,n,&cod1DropPickup,sizeof(cod1DropPickup))||CAR_Overlap(p,n,&cod1Drops,sizeof(cod1Drops))||CAR_Overlap(p,n,&cod1DropCall,sizeof(cod1DropCall));}",
+      "direct_lexical_calls": [
+        "CAR_Overlap",
+        "DropActorStorage"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1EntityAccessHost",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 897,
+      "end_line": 902,
+      "body_lf_utf8_sha256": "5bd32d7d70dcfd82824478d6b990e9e77754695936c340e158ac2db7787ec53a",
+      "body": "const GscEntityAccessHost *G_Cod1EntityAccessHost( void ) {\n    static const GscEntityAccessHost host = {\n        NULL, EntitySetModel, EntityGetOrigin, EntityGetAngles, EntitySetAngles\n    };\n    return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1EntityControlHost",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 1160,
+      "end_line": 1165,
+      "body_lf_utf8_sha256": "f5aa6b4cc42ebf34818c1c75e8718769ae56bba1d4b25a199b041749829c0228",
+      "body": "const GscEntityControlHost *G_Cod1EntityControlHost( void ) {\n    static const GscEntityControlHost host = {\n        NULL, EntityGetString, EntitySetVisible, EntityControlSetOrigin\n    };\n    return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1EntityHost",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 739,
+      "end_line": 744,
+      "body_lf_utf8_sha256": "17933e9578ed2c927eaf91651da423298adeb0f5d7e42ce0d547eac5a9b34083",
+      "body": "const GscEntityHost *G_Cod1EntityHost( void ) {\n    static const GscEntityHost host = {\n        NULL, EntityLookup, EntitySetOrigin, EntityValidate, EntitySpawn, EntitySpawnWithFlags\n    };\n    return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1EntityLinkHost",
+      "path": "src/game/gsc_host/g_cod1_entity_links.inc",
+      "source_raw_sha256": "f62869a5cdd28a653646ac360e9dc9ea4f77c0eb3646a57211789a5500e75c58",
+      "source_encoding": "utf-8-sig",
+      "start_line": 81,
+      "end_line": 81,
+      "body_lf_utf8_sha256": "7c49b92edc2d65ad0253d3585ae246d2891b3fa5181ba705bbcee0615153f4ee",
+      "body": "const GscEntityLinkHost*G_Cod1EntityLinkHost(void){static const GscEntityLinkHost h={NULL,EntityLinkInvoke};return &h;}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1EntitySameAllocation",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 348,
+      "end_line": 357,
+      "body_lf_utf8_sha256": "f701195197df03e1ac2a4a1fed146396bd1bf79011d3b5d97de56733ff969ef3",
+      "body": "int G_Cod1EntitySameAllocation( const GscEntityRef *ref ) {\n    const gentity_t *ent;\n    if ( !cod1EntityActive || !ref || !ref->epoch || !ref->generation ||\n         ref->epoch != cod1EntityEpoch || ref->slot >= MAX_GENTITIES ||\n         cod1EntityRetired[ref->slot] ||\n         ref->generation != cod1EntityGeneration[ref->slot] ||\n         ref->slot >= (uint32_t)level.num_entities ) return 0;\n    ent = &g_entities[ref->slot];\n    return ent->inuse && ent->s.number == (int)ref->slot;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1EntityStorageProtected",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 927,
+      "end_line": 946,
+      "body_lf_utf8_sha256": "6e130440b25e2a0a97bc2c18378a18cccf96948e0e8ba69eee914f68b7da846d",
+      "body": "int G_Cod1EntityStorageProtected(const void *pointer,size_t size) {\n    if (!size) return 0;\n    if(PlacedFieldProofPrivate(pointer,size)||G_Cod1Bsp592SealPrivate(pointer,size))return 1;\n    if(ActorOverlap(pointer,size,scriptModelThreads,sizeof(scriptModelThreads)))return 1;\n    if(G_Cod1TurretFactoryPrivate(pointer,size)||G_Cod1LateDisconnectPrivate(pointer,size)||G_Cod1PlayerLifetimePrivate(pointer,size)||WeaponClassnamePrivate(pointer,size)||EntityLinkPrivate(pointer,size)||ActorFactoryPrivate(pointer,size))return 1;\n    if(ActorModelReadStoragePrivate(pointer,size)||ActorAttachmentStoragePrivate(pointer,size)||DeleteStoragePrivate(pointer,size)||RuntimeActorDeletePrivate(pointer,size)||TurretStoragePrivate(pointer,size)||G_Cod1DroppedItemStorageProtected(pointer,size))return 1;\n    if(ActorControllerPrivate(pointer,size)||ActorNormalPrivate(pointer,size)||ActorScriptStatePrivate(pointer,size)||EntityHintStoragePrivate(pointer,size)||FreshStoragePrivate(pointer,size))return 1;\n    return ActorOverlap(pointer,size,&cod1CarbineSpawn,sizeof(cod1CarbineSpawn)) ||\n        ActorOverlap(pointer,size,&cod1CarbineSpawnEpoch,sizeof(cod1CarbineSpawnEpoch)) ||\n        G_Cod1ItemLifecycleStorageProtected(pointer,size) ||\n        G_Cod1YawMotionStorageProtected(pointer,size) ||\n        ActorOverlap(pointer,size,G_Cod1GrenadePlayerNativeHost(),sizeof(GscPlayerNativeHost)) ||\n        StartOriginPrivate(pointer,size) ||\n        ActorOverlap(pointer,size,G_Cod1EntityHost(),sizeof(GscEntityHost)) ||\n        ActorOverlap(pointer,size,G_Cod1EntityAccessHost(),sizeof(GscEntityAccessHost)) ||\n        ActorOverlap(pointer,size,G_Cod1EntityControlHost(),sizeof(GscEntityControlHost)) ||\n        ActorOverlap(pointer,size,G_Cod1ActorThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost)) ||\n        ActorOverlap(pointer,size,G_Cod1ScriptThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost)) ||\n        ActorOverlap(pointer,size,&g_gametype,sizeof(g_gametype));\n}",
+      "direct_lexical_calls": [
+        "ActorAttachmentStoragePrivate",
+        "ActorControllerPrivate",
+        "ActorFactoryPrivate",
+        "ActorModelReadStoragePrivate",
+        "ActorNormalPrivate",
+        "ActorOverlap",
+        "ActorScriptStatePrivate",
+        "DeleteStoragePrivate",
+        "EntityHintStoragePrivate",
+        "EntityLinkPrivate",
+        "FreshStoragePrivate",
+        "G_Cod1ActorThreadAuthorityHost",
+        "G_Cod1Bsp592SealPrivate",
+        "G_Cod1DroppedItemStorageProtected",
+        "G_Cod1EntityAccessHost",
+        "G_Cod1EntityControlHost",
+        "G_Cod1EntityHost",
+        "G_Cod1GrenadePlayerNativeHost",
+        "G_Cod1ItemLifecycleStorageProtected",
+        "G_Cod1LateDisconnectPrivate",
+        "G_Cod1PlayerLifetimePrivate",
+        "G_Cod1ScriptThreadAuthorityHost",
+        "G_Cod1TurretFactoryPrivate",
+        "G_Cod1YawMotionStorageProtected",
+        "PlacedFieldProofPrivate",
+        "RuntimeActorDeletePrivate",
+        "StartOriginPrivate",
+        "TurretStoragePrivate",
+        "WeaponClassnamePrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1GrenadePlayerNativeHost",
+      "path": "src/game/gsc_host/g_cod1_grenade_player_natives.inc",
+      "source_raw_sha256": "41889c0e3e4f8f6f6e9b9dd704ddc283f255931bbb80e8777887f79aca3c9829",
+      "source_encoding": "utf-8-sig",
+      "start_line": 72,
+      "end_line": 74,
+      "body_lf_utf8_sha256": "f56bb4bf32fc0567135313dc1dce8098312e92320a97ae3c5744055d985bcfd0",
+      "body": "const GscPlayerNativeHost *G_Cod1GrenadePlayerNativeHost(void) {\n    static const GscPlayerNativeHost host={NULL,GrenadePlayerNativeInvoke};return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1ItemLifecycleStorageProtected",
+      "path": "src/game/gsc_host/g_cod1_item_lifecycle.inc",
+      "source_raw_sha256": "d3eabf0532f095f0ffb05ff748bb712924f9cb3baef3b14b93d00d743dd7fb75",
+      "source_encoding": "utf-8-sig",
+      "start_line": 56,
+      "end_line": 64,
+      "body_lf_utf8_sha256": "da019784568870e11638f92945db461830f427b334b447b11efe2671a598ec29",
+      "body": "int G_Cod1ItemLifecycleStorageProtected(const void *p,size_t n) {\n    return !AmmoInventoryRange(p,n) || CAR_StorageProtected(p,n) ||\n        CAR_Overlap(p,n,&cod1PreparedItems,sizeof(cod1PreparedItems)) ||\n        CAR_Overlap(p,n,&cod1PreparedItemSerial,sizeof(cod1PreparedItemSerial)) ||\n        CAR_Overlap(p,n,&cod1PreparedBegin,sizeof(cod1PreparedBegin)) ||\n        CAR_Overlap(p,n,&cod1LiveItems,sizeof(cod1LiveItems)) ||\n        CAR_Overlap(p,n,&cod1LiveItemGuard,sizeof(cod1LiveItemGuard)) ||\n        CAR_Overlap(p,n,&cod1LiveItemSerial,sizeof(cod1LiveItemSerial));\n}",
+      "direct_lexical_calls": [
+        "AmmoInventoryRange",
+        "CAR_Overlap",
+        "CAR_StorageProtected"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1LateDisconnectPrivate",
+      "path": "src/game/g_cod1_late_disconnect_world.inc",
+      "source_raw_sha256": "da181ca202d1d69559af956678da753bd8a690ed319213506107ad939b3b0b95",
+      "source_encoding": "utf-8-sig",
+      "start_line": 12,
+      "end_line": 14,
+      "body_lf_utf8_sha256": "c8c061fb5a37168fe204dd7809d8ba5dd0d435b603e479bebbcbac9e6efca1ff",
+      "body": "int G_Cod1LateDisconnectPrivate(const void*p,size_t n){\n return Cod1PathWorldOverlap(p,n,&cod1LateDisconnectWorld,sizeof(cod1LateDisconnectWorld));\n}",
+      "direct_lexical_calls": [
+        "Cod1PathWorldOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1MapEntities",
+      "path": "src/game/g_spawn.c",
+      "source_raw_sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046",
+      "source_encoding": "utf-8-sig",
+      "start_line": 52,
+      "end_line": 54,
+      "body_lf_utf8_sha256": "2386217bc34353179aafac993cd461c0ba5075a8762a12559c424df1d542d38b",
+      "body": "qboolean G_Cod1MapEntities( void ) {\n\treturn g_cod1MapEntities;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1PlayerLifetimePrivate",
+      "path": "src/game/g_cod1_player_lifetime.inc",
+      "source_raw_sha256": "a552bbf0100c11b8e122126acf03f8e6da8a26daff8826911a3c7df0286d6719",
+      "source_encoding": "utf-8-sig",
+      "start_line": 24,
+      "end_line": 32,
+      "body_lf_utf8_sha256": "e7e69bae0f4788585e94663b59f1f5b90cfe59f7809ce424dfbf35b82af3a7e6",
+      "body": "int G_Cod1PlayerLifetimePrivate(const void*p,size_t n){\n return Cod1PlayerLifeOverlap(p,n,&cod1BeginEvent,sizeof(cod1BeginEvent))||\n  Cod1PlayerLifeOverlap(p,n,&cod1BeginEventPlayer,sizeof(cod1BeginEventPlayer))||\n  Cod1PlayerLifeOverlap(p,n,cod1PlayerLife,sizeof(cod1PlayerLife))||\n  Cod1PlayerLifeOverlap(p,n,&cod1PlayerLifeTransaction,sizeof(cod1PlayerLifeTransaction))||\n  Cod1PlayerLifeOverlap(p,n,&cod1PlayerLifeCompletion,sizeof(cod1PlayerLifeCompletion))||\n  Cod1PlayerLifeOverlap(p,n,&cod1PlayerLifeActivity,sizeof(cod1PlayerLifeActivity))||\n  Cod1PlayerLifeOverlap(p,n,&cod1PlayerLifeExhausted,sizeof(cod1PlayerLifeExhausted));\n}",
+      "direct_lexical_calls": [
+        "Cod1PlayerLifeOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1ScriptThreadAuthorityHost",
+      "path": "src/game/gsc_host/g_cod1_script_thread_authority.inc",
+      "source_raw_sha256": "ed5faf27c4ab5f88dba68907fa2f4537ef1053d29ade9314ed40ed8b41fba006",
+      "source_encoding": "utf-8-sig",
+      "start_line": 138,
+      "end_line": 141,
+      "body_lf_utf8_sha256": "6278a9ae9ebe400b60a110b9b0f1c824681db1edab658770e420b3e1df3799f8",
+      "body": "const GscThreadEntityAuthorityHost *G_Cod1ScriptThreadAuthorityHost(void) {\n    static const GscThreadEntityAuthorityHost host={NULL,ScriptThreadResolve};\n    return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1TurretControlHost",
+      "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+      "source_raw_sha256": "b977f37eae467f0d82a2dcab5e52b5758b5d6d8ed529e6fbea13c8a8ec0a8dcd",
+      "source_encoding": "utf-8-sig",
+      "start_line": 337,
+      "end_line": 339,
+      "body_lf_utf8_sha256": "81a50d100ec9d58df481fb3650563d5f952144229e380171bda193a4bcae8ef4",
+      "body": "const GscTurretHost *G_Cod1TurretControlHost(void) {\n static const GscTurretHost host={NULL,TurretControlInvoke};return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1TurretFactoryPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "source_raw_sha256": "3a3b11c15bbc86a8531e1e0a16e049da6e77de1be2cf943d52d36cb644891bf8",
+      "source_encoding": "utf-8-sig",
+      "start_line": 21,
+      "end_line": 21,
+      "body_lf_utf8_sha256": "4be81d01d24dac1b2c6ce9f478cafe52d2a7f2a6143a467f91855729328ae2ab",
+      "body": "int G_Cod1TurretFactoryPrivate(const void*p,size_t n){return C1TS14_Overlap(p,n,gscFactoryTurrets,sizeof(gscFactoryTurrets))||C1TS14_Overlap(p,n,gscFactoryTurretBefore,sizeof(gscFactoryTurretBefore))||C1TS14_Overlap(p,n,gscFactoryTurretBodies,sizeof(gscFactoryTurretBodies))||C1TS14_Overlap(p,n,gscFactoryTurretSounds,sizeof(gscFactoryTurretSounds))||C1TS14_Overlap(p,n,&gscFactoryTurretSerial,sizeof(gscFactoryTurretSerial))||C1TS14_Overlap(p,n,&gscFactoryTurretBusy,sizeof(gscFactoryTurretBusy))||C1TS14_Overlap(p,n,&gscFactoryTurretCancelled,sizeof(gscFactoryTurretCancelled));}",
+      "direct_lexical_calls": [
+        "C1TS14_Overlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1WeaponClassnameHost",
+      "path": "src/game/gsc_host/g_cod1_weapon_classname.inc",
+      "source_raw_sha256": "f5400fead5494ed0f778944ede9c85121bc4ca7343d6b2600d444a21fe06e48b",
+      "source_encoding": "utf-8-sig",
+      "start_line": 88,
+      "end_line": 88,
+      "body_lf_utf8_sha256": "5746d139b80dc91a04db131e257e430e2adc8897f2d63f53b50c7a0a1671b4ac",
+      "body": "const GscWeaponClassnameHost*G_Cod1WeaponClassnameHost(void){static const GscWeaponClassnameHost h={NULL,WeaponClassnameQuery};return &h;}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1YawMotionHost",
+      "path": "src/game/gsc_host/g_cod1_yaw_motion.inc",
+      "source_raw_sha256": "0df7d48014e6959c658a175b3298c0dc094d036f686d83ede224c0118d4d07b4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 288,
+      "end_line": 290,
+      "body_lf_utf8_sha256": "c69ba1375f6d547948ec4b1d422fa5f80115225b679eb5bd094cf384f9203462",
+      "body": "const GscYawMotionHost *G_Cod1YawMotionHost(void) {\n    static const GscYawMotionHost host={NULL,YawInvoke};return &host;\n}",
+      "direct_lexical_calls": [],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "G_Cod1YawMotionStorageProtected",
+      "path": "src/game/gsc_host/g_cod1_yaw_motion.inc",
+      "source_raw_sha256": "0df7d48014e6959c658a175b3298c0dc094d036f686d83ede224c0118d4d07b4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 195,
+      "end_line": 200,
+      "body_lf_utf8_sha256": "d85f39174cf4a9c88056306d2b2f010e83d09b8dbfee5d59ebdfeecec9e0eb48",
+      "body": "int G_Cod1YawMotionStorageProtected(const void *p,size_t n) {\n    return CAR_Overlap(p,n,scriptLaunch,sizeof(scriptLaunch))||CAR_Overlap(p,n,&scriptLaunchCall,sizeof(scriptLaunchCall))||!AmmoInventoryRange(p,n)||CAR_Overlap(p,n,scriptMotion,sizeof(scriptMotion))||CAR_Overlap(p,n,cod1YawOwners,sizeof(cod1YawOwners))||\n        CAR_Overlap(p,n,&cod1YawSerial,sizeof(cod1YawSerial))||\n        CAR_Overlap(p,n,&cod1YawGuard,sizeof(cod1YawGuard))||\n        CAR_Overlap(p,n,G_Cod1YawMotionHost(),sizeof(GscYawMotionHost));\n}",
+      "direct_lexical_calls": [
+        "AmmoInventoryRange",
+        "CAR_Overlap",
+        "G_Cod1YawMotionHost"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "MoveDeltaBankPrivate",
+      "path": "src/game/gsc_host/g_cod1_move_delta.inc",
+      "source_raw_sha256": "6a6118f3330d6d498270fc43472596c6dd786b37ae429e0bc9567baeafc4a90f",
+      "source_encoding": "utf-8-sig",
+      "start_line": 13,
+      "end_line": 14,
+      "body_lf_utf8_sha256": "e075a1fb1d2d389ccf8be3fdc58103e75e4057e972eb0022545ce04407fc0d95",
+      "body": "static int MoveDeltaBankPrivate(const void*p,size_t n,const R243MoveDeltaBank*b){unsigned i;if(!b)return 0;if(ActorOverlap(p,n,b,sizeof(*b))||ActorOverlap(p,n,b->atr,b->atrBytes)||gsc_animation_catalog_storage_overlap(b->catalog,p,n))return 1;\n for(i=0;i<R243_MOVE_DELTA_RESOURCES;i++)if(ActorOverlap(p,n,b->rows[i].raw,b->rows[i].bytes)||ActorOverlap(p,n,b->rows[i].root,sizeof(c1ar14Root_t)))return 1;return 0;}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "gsc_animation_catalog_storage_overlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "MoveDeltaGamePrivate",
+      "path": "src/game/gsc_host/g_cod1_move_delta.inc",
+      "source_raw_sha256": "6a6118f3330d6d498270fc43472596c6dd786b37ae429e0bc9567baeafc4a90f",
+      "source_encoding": "utf-8-sig",
+      "start_line": 15,
+      "end_line": 15,
+      "body_lf_utf8_sha256": "0a859ec039284c260dffc52acaaf3ff8b841d7d1d2d45b21b2490ce3226e378b",
+      "body": "static int MoveDeltaGamePrivate(const void*p,size_t n){return ActorOverlap(p,n,&r243MoveDeltaBank,sizeof(r243MoveDeltaBank))||ActorOverlap(p,n,&r243MoveDeltaBankSerial,sizeof(r243MoveDeltaBankSerial))||ActorOverlap(p,n,&r243MoveDeltaGameHost,sizeof(r243MoveDeltaGameHost))||ActorOverlap(p,n,&r243MoveDeltaLoad,sizeof(r243MoveDeltaLoad))||ActorOverlap(p,n,&r243MoveDeltaGameActive,sizeof(r243MoveDeltaGameActive))||MoveDeltaBankPrivate(p,n,r243MoveDeltaBank)||MoveDeltaBankPrivate(p,n,r243MoveDeltaLoad.stage)||(r243MoveDeltaGameActive&&(ActorOverlap(p,n,r243MoveDeltaGameActive,sizeof(*r243MoveDeltaGameActive))||MoveDeltaBankPrivate(p,n,r243MoveDeltaGameActive->bank)));}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "MoveDeltaBankPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "PlacedFieldProofPrivate",
+      "path": "src/game/gsc_host/g_cod1_placed_actor_intake.inc",
+      "source_raw_sha256": "ada7ea7f3ef8d0deec8b606dd6add2876c2d03e57d912345782820aa64646906",
+      "source_encoding": "utf-8-sig",
+      "start_line": 18,
+      "end_line": 18,
+      "body_lf_utf8_sha256": "38f4f0170f34491b2ec4f7d9b8e4a747398072393bd1dddeda6963c8e894e8a1",
+      "body": "static int PlacedFieldProofPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1PlacedFieldProof,sizeof(cod1PlacedFieldProof));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "RuntimeActorDeletePrivate",
+      "path": "src/game/gsc_host/g_cod1_entity_delete_runtime_actor.inc",
+      "source_raw_sha256": "0cff7269b6f85e4ee65751dc55a56f78624cf25813cf503c65a2d49125a06857",
+      "source_encoding": "utf-8-sig",
+      "start_line": 6,
+      "end_line": 6,
+      "body_lf_utf8_sha256": "45345a9820d203766c3c68a8966ef90677e34c45362511eebc83a47d37acaf18",
+      "body": "static int RuntimeActorDeletePrivate(const void*p,size_t n){return ActorOverlap(p,n,&cod1RuntimeDeleteOwner,sizeof(cod1RuntimeDeleteOwner));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "StartOriginPrivate",
+      "path": "src/game/gsc_host/g_cod1_animation_start_origin.inc",
+      "source_raw_sha256": "74beb5e1782e8d3d2f292595cc564133fd83fb6b62e94593f68b7118248ff4c3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 33,
+      "end_line": 54,
+      "body_lf_utf8_sha256": "2e5c3227819ac8c89dac269d9c9f8d1c96ca5518e6347cd118d878a0c34564fb",
+      "body": "static int StartOriginPrivate(const void *p, size_t n) {\n    return ActorOverlap(p,n,&cod1StartOriginTypedHost,sizeof(cod1StartOriginTypedHost)) ||\n        ActorOverlap(p,n,&cod1NamespaceStartOriginTypedHost,sizeof(cod1NamespaceStartOriginTypedHost)) ||\n        AmmoAnglesPrivate(p, n) ||\n        ActorOverlap(p,n,&cod1StartOrigins,sizeof(cod1StartOrigins)) ||\n        ActorOverlap(p,n,&cod1StartOriginsStage,sizeof(cod1StartOriginsStage)) ||\n        ActorOverlap(p,n,&cod1StartOriginGuard,sizeof(cod1StartOriginGuard)) ||\n        ActorOverlap(p,n,&cod1StartOriginReceiptSerial,sizeof(cod1StartOriginReceiptSerial)) ||\n        ActorOverlap(p,n,&cod1StartOriginOperationSerial,sizeof(cod1StartOriginOperationSerial)) ||\n        ActorOverlap(p,n,&animDataSerial,sizeof(animDataSerial)) ||\n        ActorOverlap(p,n,&animDataEpoch,sizeof(animDataEpoch)) ||\n        ActorOverlap(p,n,&animDataReceipt,sizeof(animDataReceipt)) ||\n        ActorOverlap(p,n,&animDataPending,sizeof(animDataPending)) ||\n        ActorOverlap(p,n,&animDataRuntime,sizeof(animDataRuntime)) ||\n        ActorOverlap(p,n,&animDataBusy,sizeof(animDataBusy)) ||\n        ActorOverlap(p,n,&animationRefsSerial,sizeof(animationRefsSerial)) ||\n        ActorOverlap(p,n,&animationRefsEpoch,sizeof(animationRefsEpoch)) ||\n        ActorOverlap(p,n,&animationRefsReceipt,sizeof(animationRefsReceipt)) ||\n        ActorOverlap(p,n,&animationRefsPending,sizeof(animationRefsPending)) ||\n        ActorOverlap(p,n,&animationRefsRuntime,sizeof(animationRefsRuntime)) ||\n        ActorOverlap(p,n,&animationRefsBusy,sizeof(animationRefsBusy));\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "AmmoAnglesPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretActorPublisherPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_actor_publisher.inc",
+      "source_raw_sha256": "41756785c3592ca4d969e4b28227f6c0b8e18db791bfbd4496b87765a305d95f",
+      "source_encoding": "utf-8-sig",
+      "start_line": 8,
+      "end_line": 8,
+      "body_lf_utf8_sha256": "21cfaa0b7364a0d8204e659257041e5f78d1615c1ad8ebfabdaae9003ed5ad18",
+      "body": "static int TurretActorPublisherPrivate(const void*p,size_t n){return ActorUnmountedPublisherPrivate(p,n)||ActorOverlap(p,n,cod1TurretPublished,sizeof(cod1TurretPublished))||ActorOverlap(p,n,cod1TurretActorConfigs,sizeof(cod1TurretActorConfigs))||ActorOverlap(p,n,&cod1TurretActorConfigEpoch,sizeof(cod1TurretActorConfigEpoch))||ActorOverlap(p,n,&cod1TurretActorConfigBusy,sizeof(cod1TurretActorConfigBusy));}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "ActorUnmountedPublisherPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretActorTagPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_actor_tags.inc",
+      "source_raw_sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429",
+      "source_encoding": "utf-8-sig",
+      "start_line": 13,
+      "end_line": 13,
+      "body_lf_utf8_sha256": "0d88f3806c8a31b331bff825a4b442c0152c2c60c808692874ea54d6a85b6975",
+      "body": "static int TurretActorTagPrivate(const void*p,size_t n){unsigned i,j;if(ActorGroupTagPrivate(p,n)||ActorOverlap(p,n,cod1TurretActorTagResources,sizeof(cod1TurretActorTagResources))||ActorOverlap(p,n,&cod1TurretActorTagBusy,sizeof(cod1TurretActorTagBusy))||ActorOverlap(p,n,&cod1TurretActorTagSerial,sizeof(cod1TurretActorTagSerial)))return 1;for(i=0;i<8;i++){c1ad14Resource_t*full=cod1TurretActorTagResources[i].full;c1at14Resource_t*r=cod1TurretActorTagResources[i].resource;if(ActorOverlap(p,n,cod1TurretActorTagResources[i].genericBinding,sizeof(C1GroupTagBinding)))return 1;if(r&&(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->body,sizeof(*r->body))))return 1;if(full){if(ActorOverlap(p,n,full,sizeof(*full)))return 1;for(j=0;j<8;j++)if(full->raw[j]&&ActorOverlap(p,n,full->raw[j],sizeof(*full->raw[j])))return 1;}}return 0;}",
+      "direct_lexical_calls": [
+        "ActorGroupTagPrivate",
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretAnimationPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_host.inc",
+      "source_raw_sha256": "4de0eb6998832a38b020234e590fc91a92827a479c10aeaee32d45530338e290",
+      "source_encoding": "utf-8-sig",
+      "start_line": 33,
+      "end_line": 50,
+      "body_lf_utf8_sha256": "d9e6b886c10f70b93218713a78dec9c355fb958d2678c561c774803d60da5547",
+      "body": "static int TurretAnimationPrivate(const void *p,size_t n) {\n int i;\n if(ActorOverlap(p,n,cod1TurretSeals,sizeof(cod1TurretSeals))||ActorOverlap(p,n,cod1TurretWatches,sizeof(cod1TurretWatches))||\n    ActorOverlap(p,n,cod1TurretAnimations,sizeof(cod1TurretAnimations))||\n    ActorOverlap(p,n,cod1TurretActorOrdinals,sizeof(cod1TurretActorOrdinals))||ActorOverlap(p,n,cod1TurretAnimationDeclarations,sizeof(cod1TurretAnimationDeclarations))||\n    ActorOverlap(p,n,cod1TurretAnimationReference,sizeof(cod1TurretAnimationReference))||\n    ActorOverlap(p,n,cod1TurretAnimationATR,sizeof(cod1TurretAnimationATR))||\n    ActorOverlap(p,n,cod1TurretAnimationATRBytes,sizeof(cod1TurretAnimationATRBytes))||\n    ActorOverlap(p,n,cod1TurretAnimationHash,sizeof(cod1TurretAnimationHash))||\n    ActorOverlap(p,n,&cod1TurretAnimationEpoch,sizeof(cod1TurretAnimationEpoch))||\n    ActorOverlap(p,n,&cod1TurretAnimationReceipt,sizeof(cod1TurretAnimationReceipt))||\n    ActorOverlap(p,n,&cod1TurretAnimationSerial,sizeof(cod1TurretAnimationSerial))||\n    ActorOverlap(p,n,&cod1TurretAnimationFacade,sizeof(cod1TurretAnimationFacade))||\n    ActorOverlap(p,n,&cod1TurretAnimationOperation,sizeof(cod1TurretAnimationOperation))||\n    ActorOverlap(p,n,cod1TurretAnimationOperation.bytes,cod1TurretAnimationOperation.size))return 1;\n for(i=0;i<2;i++)if(ActorOverlap(p,n,cod1TurretAnimationATR[i],cod1TurretAnimationATRBytes[i])||ActorOverlap(p,n,cod1TurretAnimationReference[i],cod1TurretAnimationATRBytes[i]))return 1;\n return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretBankData",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_bank.inc",
+      "source_raw_sha256": "195b2616e724fb11bae9bfdcead10223595618ab37c9b33772445e79e0c5bc83",
+      "source_encoding": "utf-8-sig",
+      "start_line": 48,
+      "end_line": 54,
+      "body_lf_utf8_sha256": "2989695583c211e9f85148bb08e683dd9e71f40e848a98a525361dc1305b4047",
+      "body": "static int TurretBankData(const void*p,size_t n,TurretClipExtent *build){int i,j;\n for(i=0;i<2;i++){\n  for(j=0;j<21;j++)if(TurretBodyRanges(p,n,cod1TurretBodies[i][j],build)||TurretClipRange(p,n,cod1TurretRoots[i][j],sizeof(c1ar14Root_t),build))return 1;\n  if(TurretBodyRanges(p,n,cod1TurretGunBodies[i],build)||TurretClipRange(p,n,cod1TurretGunRoots[i],sizeof(c1ar14Root_t),build))return 1;\n }\n return 0;\n}",
+      "direct_lexical_calls": [
+        "TurretBodyRanges",
+        "TurretClipRange"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretBankPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_bank.inc",
+      "source_raw_sha256": "195b2616e724fb11bae9bfdcead10223595618ab37c9b33772445e79e0c5bc83",
+      "source_encoding": "utf-8-sig",
+      "start_line": 55,
+      "end_line": 65,
+      "body_lf_utf8_sha256": "d9b5cf0805eb9fa3330aa0fcb67b141f807e16a473063da5ff660198b1e946a6",
+      "body": "static int TurretBankPrivate(const void *p,size_t n){uintptr_t start=(uintptr_t)p;\n if(ActorOverlap(p,n,&cod1SealedTurretClips,sizeof(cod1SealedTurretClips))||\n    (cod1SealedTurretClips&&ActorOverlap(p,n,cod1SealedTurretClips,cod1SealedTurretClips->bytes)))return 1;\n if(ActorOverlap(p,n,&cod1TurretExtent,sizeof(cod1TurretExtent))||ActorOverlap(p,n,cod1TurretBodies,sizeof(cod1TurretBodies))||ActorOverlap(p,n,cod1TurretGunBodies,sizeof(cod1TurretGunBodies))||ActorOverlap(p,n,cod1TurretRoots,sizeof(cod1TurretRoots))||\n    ActorOverlap(p,n,cod1TurretGunRoots,sizeof(cod1TurretGunRoots))||\n    ActorOverlap(p,n,&cod1TurretBankEpoch,sizeof(cod1TurretBankEpoch))||\n    ActorOverlap(p,n,&cod1TurretBankBusyEpoch,sizeof(cod1TurretBankBusyEpoch)))return 1;\n if(cod1TurretBankEpoch && cod1TurretExtent.lo<=cod1TurretExtent.hi && p && n &&\n    (start>cod1TurretExtent.hi || (start<cod1TurretExtent.lo && n<=cod1TurretExtent.lo-start)))return 0;\n return TurretBankData(p,n,NULL);\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "TurretBankData"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretBodyPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_bank.inc",
+      "source_raw_sha256": "195b2616e724fb11bae9bfdcead10223595618ab37c9b33772445e79e0c5bc83",
+      "source_encoding": "utf-8-sig",
+      "start_line": 47,
+      "end_line": 47,
+      "body_lf_utf8_sha256": "93af6e7de6ca855fd0594db6fcee33b42f288b36a759f1b7152b21fd3e198190",
+      "body": "static int TurretBodyPrivate(const void *p,size_t n,const c1ab14Clip_t *c){return TurretBodyRanges(p,n,c,NULL);}",
+      "direct_lexical_calls": [
+        "TurretBodyRanges"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretBodyRanges",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_bank.inc",
+      "source_raw_sha256": "195b2616e724fb11bae9bfdcead10223595618ab37c9b33772445e79e0c5bc83",
+      "source_encoding": "utf-8-sig",
+      "start_line": 39,
+      "end_line": 46,
+      "body_lf_utf8_sha256": "6eb01055dbd9e024d83086c4e209c5a610ca220a70bff16ca2c3bf8890ebb034",
+      "body": "static int TurretBodyRanges(const void *p,size_t n,const c1ab14Clip_t *c,TurretClipExtent *build){unsigned k;\n if(c && c->packedBytes)return TurretClipRange(p,n,c,c->packedBytes,build);\n if(!c)return 0;if(TurretClipRange(p,n,c,sizeof(*c),build))return 1;\n for(k=0;k<c->bones;k++){const c1ab14Bone_t *b=&c->bone[k];\n  if(TurretClipRange(p,n,b->qi,b->nq*sizeof(*b->qi),build)||TurretClipRange(p,n,b->q,b->nq*sizeof(*b->q),build)||\n     TurretClipRange(p,n,b->ti,b->nt*sizeof(*b->ti),build)||TurretClipRange(p,n,b->t,b->nt*sizeof(*b->t),build))return 1;\n }return 0;\n}",
+      "direct_lexical_calls": [
+        "TurretClipRange"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretClipRange",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_bank.inc",
+      "source_raw_sha256": "195b2616e724fb11bae9bfdcead10223595618ab37c9b33772445e79e0c5bc83",
+      "source_encoding": "utf-8-sig",
+      "start_line": 18,
+      "end_line": 25,
+      "body_lf_utf8_sha256": "3c762387e83111a56022d5378d2a54ae9efb567bbb8091b30879c10643ef24e7",
+      "body": "static int TurretClipRange(const void *p,size_t n,const void *owner,size_t bytes,TurretClipExtent *build){\n uintptr_t lo=(uintptr_t)owner,hi;\n if(!build)return ActorOverlap(p,n,owner,bytes);\n if(!owner||!bytes)return 0;\n hi=bytes-1>UINTPTR_MAX-lo?UINTPTR_MAX:lo+bytes-1;\n if(lo<build->lo)build->lo=lo;if(hi>build->hi)build->hi=hi;\n return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretFitPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_mount_fit.inc",
+      "source_raw_sha256": "8924227e2ba63ddce60b45c7ae11de7783c4034132a7becb02a4d6169fe7dee6",
+      "source_encoding": "utf-8-sig",
+      "start_line": 10,
+      "end_line": 10,
+      "body_lf_utf8_sha256": "07d58c0b9060eb1a0d553596f0d53d516b403b3241388adf8804cf215895e071",
+      "body": "static int TurretFitPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1TurretFits,sizeof(cod1TurretFits))||ActorOverlap(p,n,&cod1TurretFitBusyEpoch,sizeof(cod1TurretFitBusyEpoch));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretMountPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_mount_host.inc",
+      "source_raw_sha256": "dd1521aade0827d00861e8b6baf73fe8b58a4ad0c4801a637bcbd2db434c4ef3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 8,
+      "end_line": 8,
+      "body_lf_utf8_sha256": "7d6d06cee2193ad51c3001b464ff5e66be0060ec6dcfbec1ea72850e1bc16ff2",
+      "body": "static int TurretMountPrivate(const void*p,size_t n){return ActorOverlap(p,n,&cod1TurretMountBusyEpoch,sizeof(cod1TurretMountBusyEpoch));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretMountedPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_mounted_frame.inc",
+      "source_raw_sha256": "1f6bfb3a9c3d50a673dbf840cedf808abb5d30036425a6469999ada39da51cfb",
+      "source_encoding": "utf-8-sig",
+      "start_line": 6,
+      "end_line": 6,
+      "body_lf_utf8_sha256": "439c3e841cd168410e90db6cf90c6b9ff195c5b1a8e673ade9f0c5fc63fe4588",
+      "body": "static int TurretMountedPrivate(const void*p,size_t n){return ActorOverlap(p,n,&cod1TurretMountedBusyEpoch,sizeof(cod1TurretMountedBusyEpoch))||ActorOverlap(p,n,cod1TurretFitProducers,sizeof(cod1TurretFitProducers))||ActorOverlap(p,n,&cod1TurretFitProducerRevision,sizeof(cod1TurretFitProducerRevision));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretShotPrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_shot_host.inc",
+      "source_raw_sha256": "9b2df248552c8565f5ecf4eba60d3bd0799dae898059a3a1c34f020d03eaffd9",
+      "source_encoding": "utf-8-sig",
+      "start_line": 13,
+      "end_line": 13,
+      "body_lf_utf8_sha256": "47adde78e028c1a4b01e0f52041c8a4f896516937d99acd61cdc03ebdc265053",
+      "body": "static int TurretShotPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1TurretShots,sizeof(cod1TurretShots))||ActorOverlap(p,n,&cod1TurretShotRandom,sizeof(cod1TurretShotRandom))||ActorOverlap(p,n,&cod1TurretShotEpoch,sizeof(cod1TurretShotEpoch))||ActorOverlap(p,n,&cod1TurretShotBusyEpoch,sizeof(cod1TurretShotBusyEpoch))||ActorOverlap(p,n,&cod1TurretShotRifle,sizeof(cod1TurretShotRifle));}",
+      "direct_lexical_calls": [
+        "ActorOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "TurretStoragePrivate",
+      "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+      "source_raw_sha256": "b977f37eae467f0d82a2dcab5e52b5758b5d6d8ed529e6fbea13c8a8ec0a8dcd",
+      "source_encoding": "utf-8-sig",
+      "start_line": 30,
+      "end_line": 36,
+      "body_lf_utf8_sha256": "b291fd8615b00a1f60d7737ae062390b8b0d59841848925bb2246b822410469c",
+      "body": "static int TurretStoragePrivate(const void *p,size_t n) {\n return ActorOverlap(p,n,cod1TurretMasks,sizeof(cod1TurretMasks))||ActorUnmountedTagPrivate(p,n)||ActorImmediatePrivate(p,n)||ActorGenericPrivate(p,n)||ActorLookPrivate(p,n)||TurretActorTagPrivate(p,n)||TurretShotPrivate(p,n)||TurretActorPublisherPrivate(p,n)||TurretMountedPrivate(p,n)||TurretFitPrivate(p,n)||TurretAnimationPrivate(p,n)||TurretMountPrivate(p,n)||ActorOverlap(p,n,&cod1TurretAnimatedSkeleton,sizeof(cod1TurretAnimatedSkeleton))||ActorOverlap(p,n,cod1TurretAnimatedSkeleton,sizeof(c1aw14Skeleton_t))||TurretBankPrivate(p,n)||ActorOverlap(p,n,cod1Turrets,sizeof(cod1Turrets))||ActorOverlap(p,n,&cod1TurretModel,sizeof(cod1TurretModel))||\n  ActorOverlap(p,n,&cod1TurretWeapon,sizeof(cod1TurretWeapon))||ActorOverlap(p,n,&cod1TurretResourceEpoch,sizeof(cod1TurretResourceEpoch))||\n  ActorOverlap(p,n,&cod1TurretBusy,sizeof(cod1TurretBusy))||\n  ActorOverlap(p,n,&cod1TurretFrameBusyEpoch,sizeof(cod1TurretFrameBusyEpoch))||\n  ActorOverlap(p,n,G_Cod1TurretControlHost(),sizeof(GscTurretHost));\n}",
+      "direct_lexical_calls": [
+        "ActorGenericPrivate",
+        "ActorImmediatePrivate",
+        "ActorLookPrivate",
+        "ActorOverlap",
+        "ActorUnmountedTagPrivate",
+        "G_Cod1TurretControlHost",
+        "TurretActorPublisherPrivate",
+        "TurretActorTagPrivate",
+        "TurretAnimationPrivate",
+        "TurretBankPrivate",
+        "TurretFitPrivate",
+        "TurretMountPrivate",
+        "TurretMountedPrivate",
+        "TurretShotPrivate"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "WeaponClassnamePrivate",
+      "path": "src/game/gsc_host/g_cod1_weapon_classname.inc",
+      "source_raw_sha256": "f5400fead5494ed0f778944ede9c85121bc4ca7343d6b2600d444a21fe06e48b",
+      "source_encoding": "utf-8-sig",
+      "start_line": 7,
+      "end_line": 7,
+      "body_lf_utf8_sha256": "089b2b9594f7a6f505b1fa6f7b9054d68d0f0c4636590aa8f133fe382dd234d4",
+      "body": "static int WeaponClassnamePrivate(const void*p,size_t n){return ActorOverlap(p,n,&weaponClassView,sizeof(weaponClassView))||ActorOverlap(p,n,&g_developer,sizeof(g_developer))||ActorOverlap(p,n,G_Cod1WeaponClassnameHost(),sizeof(GscWeaponClassnameHost));}",
+      "direct_lexical_calls": [
+        "ActorOverlap",
+        "G_Cod1WeaponClassnameHost"
+      ],
+      "method_pointer_values_are_not_calls": true
+    },
+    {
+      "name": "gsc_animation_catalog_storage_overlap",
+      "path": "src/game/cod1_gsc/gsc_animation_catalog.inc",
+      "source_raw_sha256": "127efd1c7620fd10b55c25269e5a6cf38a457ac28ad55a5726cd46a70606a5ba",
+      "source_encoding": "utf-8-sig",
+      "start_line": 60,
+      "end_line": 60,
+      "body_lf_utf8_sha256": "4b1dbf3a0c4e40c6c2be71476647468e76534ace1e4155b0179595968cfe80cd",
+      "body": "int gsc_animation_catalog_storage_overlap(const GscAnimationCatalog*c,const void*p,size_t n){return c&&p&&n&&Cod1ModelStringOverlap(c,sizeof(*c),p,n);}",
+      "direct_lexical_calls": [
+        "Cod1ModelStringOverlap"
+      ],
+      "method_pointer_values_are_not_calls": true
+    }
+  ],
+  "unresolved_calls": [],
+  "external_call_boundaries": [
+    {
+      "name": "memset",
+      "classification": "CRT/compiler intrinsic",
+      "reason": "MSVC native GAME uses the CRT/intrinsic; bg_lib.c defines the alternative Q3_VM implementation and is not the selected native definition."
+    }
+  ],
+  "function_count": 98,
+  "native_jobs": 0,
+  "census_script_sha256": "3b074faecdeaba5f177a13f845e1d8fb195267b66d87ddcf7f489afc834b91b4",
+  "graph_analysis": {
+    "method": "Tarjan SCC over direct lexical call edges, excluding uncalled facade method pointer values",
+    "source_function_sccs": 98,
+    "recursive_sccs": [],
+    "recursive_direct_calls_found": false,
+    "limits": "Source call graph only; not a runtime trace or proof about corrupted dynamic pointer chains."
+  },
+  "root_closures": [
+    {
+      "root": "ActorGoalBuffers",
+      "source_functions": [
+        "ActorAnimationMotionPrivate",
+        "ActorArguments",
+        "ActorAttachmentStoragePrivate",
+        "ActorControllerAnimationPrivate",
+        "ActorControllerPrivate",
+        "ActorFaceDataPrivate",
+        "ActorFaceFramePrivate",
+        "ActorFaceFrameWorkspacePrivate",
+        "ActorFacePrivate",
+        "ActorFaceTagPrivate",
+        "ActorFaceTagResourcePrivate",
+        "ActorFactoryPrivate",
+        "ActorFloatPrivate",
+        "ActorGenericClipRanges",
+        "ActorGenericNamesPrivate",
+        "ActorGenericPrivate",
+        "ActorGoalBuffers",
+        "ActorGoalPrivate",
+        "ActorGroupTagPrivate",
+        "ActorImmediatePrivate",
+        "ActorJumperDataPrivate",
+        "ActorJumperPrivate",
+        "ActorLocomotionPrivate",
+        "ActorLookPrivate",
+        "ActorModelReadStoragePrivate",
+        "ActorNormalPrivate",
+        "ActorNormalUpdatePrivate",
+        "ActorOrientationPrivate",
+        "ActorOverlap",
+        "ActorScriptStatePrivate",
+        "ActorScriptedDataPrivate",
+        "ActorScriptedPrivate",
+        "ActorStancePrivate",
+        "ActorUnmountedPublisherPrivate",
+        "ActorUnmountedTagPrivate",
+        "ActorXAnimCommandPrivate",
+        "ActorXAnimStoragePrivate",
+        "AmmoAnglesPrivate",
+        "AmmoInventoryRange",
+        "C1TS14_Overlap",
+        "CAR_Overlap",
+        "CAR_StorageProtected",
+        "Cod1AiOverlap",
+        "Cod1ModelStringOverlap",
+        "Cod1PathWorldOverlap",
+        "Cod1PlayerLifeOverlap",
+        "DeleteStoragePrivate",
+        "DropActorStorage",
+        "EntityHintStoragePrivate",
+        "EntityLinkPrivate",
+        "FreshStoragePrivate",
+        "G_Cod1ActorAttachmentQueryHost",
+        "G_Cod1ActorGoalHost",
+        "G_Cod1ActorThreadAuthorityHost",
+        "G_Cod1Bsp592SealPrivate",
+        "G_Cod1DroppedItemStorageProtected",
+        "G_Cod1EntityAccessHost",
+        "G_Cod1EntityControlHost",
+        "G_Cod1EntityHost",
+        "G_Cod1EntityLinkHost",
+        "G_Cod1EntityStorageProtected",
+        "G_Cod1GrenadePlayerNativeHost",
+        "G_Cod1ItemLifecycleStorageProtected",
+        "G_Cod1LateDisconnectPrivate",
+        "G_Cod1PlayerLifetimePrivate",
+        "G_Cod1ScriptThreadAuthorityHost",
+        "G_Cod1TurretControlHost",
+        "G_Cod1TurretFactoryPrivate",
+        "G_Cod1WeaponClassnameHost",
+        "G_Cod1YawMotionHost",
+        "G_Cod1YawMotionStorageProtected",
+        "MoveDeltaBankPrivate",
+        "MoveDeltaGamePrivate",
+        "PlacedFieldProofPrivate",
+        "RuntimeActorDeletePrivate",
+        "StartOriginPrivate",
+        "TurretActorPublisherPrivate",
+        "TurretActorTagPrivate",
+        "TurretAnimationPrivate",
+        "TurretBankData",
+        "TurretBankPrivate",
+        "TurretBodyPrivate",
+        "TurretBodyRanges",
+        "TurretClipRange",
+        "TurretFitPrivate",
+        "TurretMountPrivate",
+        "TurretMountedPrivate",
+        "TurretShotPrivate",
+        "TurretStoragePrivate",
+        "WeaponClassnamePrivate",
+        "gsc_animation_catalog_storage_overlap"
+      ],
+      "source_function_count": 91,
+      "external_calls": []
+    },
+    {
+      "root": "ActorGoalLease",
+      "source_functions": [
+        "ActorGoalLease",
+        "ActorLeaseRecordsValid",
+        "ActorLeaseValid",
+        "ActorMapAvailable",
+        "ActorRefEqual",
+        "G_Cod1EntitySameAllocation",
+        "G_Cod1MapEntities"
+      ],
+      "source_function_count": 7,
+      "external_calls": [
+        "memset"
+      ]
+    },
+    {
+      "root": "ActorGoalPrivate",
+      "source_functions": [
+        "ActorAnimationMotionPrivate",
+        "ActorAttachmentStoragePrivate",
+        "ActorControllerAnimationPrivate",
+        "ActorControllerPrivate",
+        "ActorFaceDataPrivate",
+        "ActorFaceFramePrivate",
+        "ActorFaceFrameWorkspacePrivate",
+        "ActorFacePrivate",
+        "ActorFaceTagPrivate",
+        "ActorFaceTagResourcePrivate",
+        "ActorFactoryPrivate",
+        "ActorFloatPrivate",
+        "ActorGenericClipRanges",
+        "ActorGenericNamesPrivate",
+        "ActorGenericPrivate",
+        "ActorGoalPrivate",
+        "ActorGroupTagPrivate",
+        "ActorImmediatePrivate",
+        "ActorJumperDataPrivate",
+        "ActorJumperPrivate",
+        "ActorLocomotionPrivate",
+        "ActorLookPrivate",
+        "ActorModelReadStoragePrivate",
+        "ActorNormalPrivate",
+        "ActorNormalUpdatePrivate",
+        "ActorOrientationPrivate",
+        "ActorOverlap",
+        "ActorScriptStatePrivate",
+        "ActorScriptedDataPrivate",
+        "ActorScriptedPrivate",
+        "ActorStancePrivate",
+        "ActorUnmountedPublisherPrivate",
+        "ActorUnmountedTagPrivate",
+        "ActorXAnimCommandPrivate",
+        "ActorXAnimStoragePrivate",
+        "AmmoAnglesPrivate",
+        "AmmoInventoryRange",
+        "C1TS14_Overlap",
+        "CAR_Overlap",
+        "CAR_StorageProtected",
+        "Cod1AiOverlap",
+        "Cod1ModelStringOverlap",
+        "Cod1PathWorldOverlap",
+        "Cod1PlayerLifeOverlap",
+        "DeleteStoragePrivate",
+        "DropActorStorage",
+        "EntityHintStoragePrivate",
+        "EntityLinkPrivate",
+        "FreshStoragePrivate",
+        "G_Cod1ActorAttachmentQueryHost",
+        "G_Cod1ActorGoalHost",
+        "G_Cod1ActorThreadAuthorityHost",
+        "G_Cod1Bsp592SealPrivate",
+        "G_Cod1DroppedItemStorageProtected",
+        "G_Cod1EntityAccessHost",
+        "G_Cod1EntityControlHost",
+        "G_Cod1EntityHost",
+        "G_Cod1EntityLinkHost",
+        "G_Cod1EntityStorageProtected",
+        "G_Cod1GrenadePlayerNativeHost",
+        "G_Cod1ItemLifecycleStorageProtected",
+        "G_Cod1LateDisconnectPrivate",
+        "G_Cod1PlayerLifetimePrivate",
+        "G_Cod1ScriptThreadAuthorityHost",
+        "G_Cod1TurretControlHost",
+        "G_Cod1TurretFactoryPrivate",
+        "G_Cod1WeaponClassnameHost",
+        "G_Cod1YawMotionHost",
+        "G_Cod1YawMotionStorageProtected",
+        "MoveDeltaBankPrivate",
+        "MoveDeltaGamePrivate",
+        "PlacedFieldProofPrivate",
+        "RuntimeActorDeletePrivate",
+        "StartOriginPrivate",
+        "TurretActorPublisherPrivate",
+        "TurretActorTagPrivate",
+        "TurretAnimationPrivate",
+        "TurretBankData",
+        "TurretBankPrivate",
+        "TurretBodyPrivate",
+        "TurretBodyRanges",
+        "TurretClipRange",
+        "TurretFitPrivate",
+        "TurretMountPrivate",
+        "TurretMountedPrivate",
+        "TurretShotPrivate",
+        "TurretStoragePrivate",
+        "WeaponClassnamePrivate",
+        "gsc_animation_catalog_storage_overlap"
+      ],
+      "source_function_count": 89,
+      "external_calls": []
+    },
+    {
+      "root": "ActorArguments",
+      "source_functions": [
+        "ActorArguments",
+        "ActorOverlap"
+      ],
+      "source_function_count": 2,
+      "external_calls": []
+    },
+    {
+      "root": "ActorOverlap",
+      "source_functions": [
+        "ActorOverlap"
+      ],
+      "source_function_count": 1,
+      "external_calls": []
+    },
+    {
+      "root": "G_Cod1EntityStorageProtected",
+      "source_functions": [
+        "ActorAnimationMotionPrivate",
+        "ActorAttachmentStoragePrivate",
+        "ActorControllerAnimationPrivate",
+        "ActorControllerPrivate",
+        "ActorFaceDataPrivate",
+        "ActorFaceFramePrivate",
+        "ActorFaceFrameWorkspacePrivate",
+        "ActorFacePrivate",
+        "ActorFaceTagPrivate",
+        "ActorFaceTagResourcePrivate",
+        "ActorFactoryPrivate",
+        "ActorFloatPrivate",
+        "ActorGenericClipRanges",
+        "ActorGenericNamesPrivate",
+        "ActorGenericPrivate",
+        "ActorGroupTagPrivate",
+        "ActorImmediatePrivate",
+        "ActorJumperDataPrivate",
+        "ActorJumperPrivate",
+        "ActorLocomotionPrivate",
+        "ActorLookPrivate",
+        "ActorModelReadStoragePrivate",
+        "ActorNormalPrivate",
+        "ActorNormalUpdatePrivate",
+        "ActorOrientationPrivate",
+        "ActorOverlap",
+        "ActorScriptStatePrivate",
+        "ActorScriptedDataPrivate",
+        "ActorScriptedPrivate",
+        "ActorStancePrivate",
+        "ActorUnmountedPublisherPrivate",
+        "ActorUnmountedTagPrivate",
+        "ActorXAnimCommandPrivate",
+        "ActorXAnimStoragePrivate",
+        "AmmoAnglesPrivate",
+        "AmmoInventoryRange",
+        "C1TS14_Overlap",
+        "CAR_Overlap",
+        "CAR_StorageProtected",
+        "Cod1AiOverlap",
+        "Cod1ModelStringOverlap",
+        "Cod1PathWorldOverlap",
+        "Cod1PlayerLifeOverlap",
+        "DeleteStoragePrivate",
+        "DropActorStorage",
+        "EntityHintStoragePrivate",
+        "EntityLinkPrivate",
+        "FreshStoragePrivate",
+        "G_Cod1ActorAttachmentQueryHost",
+        "G_Cod1ActorThreadAuthorityHost",
+        "G_Cod1Bsp592SealPrivate",
+        "G_Cod1DroppedItemStorageProtected",
+        "G_Cod1EntityAccessHost",
+        "G_Cod1EntityControlHost",
+        "G_Cod1EntityHost",
+        "G_Cod1EntityLinkHost",
+        "G_Cod1EntityStorageProtected",
+        "G_Cod1GrenadePlayerNativeHost",
+        "G_Cod1ItemLifecycleStorageProtected",
+        "G_Cod1LateDisconnectPrivate",
+        "G_Cod1PlayerLifetimePrivate",
+        "G_Cod1ScriptThreadAuthorityHost",
+        "G_Cod1TurretControlHost",
+        "G_Cod1TurretFactoryPrivate",
+        "G_Cod1WeaponClassnameHost",
+        "G_Cod1YawMotionHost",
+        "G_Cod1YawMotionStorageProtected",
+        "MoveDeltaBankPrivate",
+        "MoveDeltaGamePrivate",
+        "PlacedFieldProofPrivate",
+        "RuntimeActorDeletePrivate",
+        "StartOriginPrivate",
+        "TurretActorPublisherPrivate",
+        "TurretActorTagPrivate",
+        "TurretAnimationPrivate",
+        "TurretBankData",
+        "TurretBankPrivate",
+        "TurretBodyPrivate",
+        "TurretBodyRanges",
+        "TurretClipRange",
+        "TurretFitPrivate",
+        "TurretMountPrivate",
+        "TurretMountedPrivate",
+        "TurretShotPrivate",
+        "TurretStoragePrivate",
+        "WeaponClassnamePrivate",
+        "gsc_animation_catalog_storage_overlap"
+      ],
+      "source_function_count": 87,
+      "external_calls": []
+    }
+  ],
+  "existing_fixture_cuts": [
+    {
+      "name": "G_Cod1EntityStorageProtected",
+      "fixture_path": "tools/tests/actor_setanim_transaction_test.c",
+      "source_raw_sha256": "2da8545a6f0d61efe60f41f3046b13374f7596472f1cf8f75043d8b364b00fe6",
+      "status": "reduced fixture",
+      "explanation": "Only size0 rejection and ActorGenericPrivate are executed; broad actual EntityStorageProtected/TurretStoragePrivate facade/subsystem graph is absent.",
+      "definitions": [
+        {
+          "start_line": 51,
+          "body": "int G_Cod1EntityStorageProtected(const void *p,size_t n){if(!n)return 0;return ActorGenericPrivate(p,n);}",
+          "body_lf_utf8_sha256": "68b7e7a9447e06f3f2461842384f672bfc1a13e64fa3b3113729f52eeda1e672"
+        }
+      ],
+      "existing_compiled_fragment": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\eye_face_benchmark_setanim.inc",
+        "sha256": "9f34093a0f8f0429162c4a1aaf76a726805cdc292cd7d2bb1a6a72d26bb09880",
+        "final_dependency_includes_fragment": true,
+        "exact_fixture_body_occurrences": 1
+      }
+    },
+    {
+      "name": "G_Cod1ActorGoalHost",
+      "fixture_path": "tools/tests/actor_setanim_transaction_test.c",
+      "source_raw_sha256": "2da8545a6f0d61efe60f41f3046b13374f7596472f1cf8f75043d8b364b00fe6",
+      "status": "zero-method facade fixture",
+      "explanation": "Static table has the real type/size, but method initializer is zero rather than actual ActorGoalInvoke. Methods are not called by privacy predicates.",
+      "definitions": [
+        {
+          "start_line": 50,
+          "body": "const GscActorGoalHost *G_Cod1ActorGoalHost(void){static const GscActorGoalHost host={0};return &host;}",
+          "body_lf_utf8_sha256": "8970206638ff6f3cab66008b7971b566ac0caf0d331ac1694295f2065389c792"
+        }
+      ],
+      "existing_compiled_fragment": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\eye_face_benchmark_setanim.inc",
+        "sha256": "9f34093a0f8f0429162c4a1aaf76a726805cdc292cd7d2bb1a6a72d26bb09880",
+        "final_dependency_includes_fragment": true,
+        "exact_fixture_body_occurrences": 1
+      }
+    },
+    {
+      "name": "G_Cod1MapEntities",
+      "fixture_path": "tools/tests/actor_float_query_test.c",
+      "source_raw_sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f",
+      "status": "controlled scalar map authority",
+      "explanation": "GoalLease dependencies otherwise use actual copied production bodies. This getter reads mapAuthority instead of production g_cod1MapEntities.",
+      "definitions": [
+        {
+          "start_line": 81,
+          "body": "qboolean G_Cod1MapEntities(void) { return mapAuthority ? qtrue : qfalse; }",
+          "body_lf_utf8_sha256": "dad2fd6ac91d4bec49a1ae4d02f7e92bfce1836fa7b4da3a0abd8291ebddddd3"
+        }
+      ]
+    },
+    {
+      "name": "ActorLocomotionPrivate",
+      "fixture_path": "tools/tests/actor_setanim_transaction_test.c",
+      "source_raw_sha256": "2da8545a6f0d61efe60f41f3046b13374f7596472f1cf8f75043d8b364b00fe6",
+      "status": "reduced fixture",
+      "explanation": "Protects only cod1LocoResources header; excludes actual stage pointer/header, per-leaf metadata/root/body private extents.",
+      "definitions": [
+        {
+          "start_line": 97,
+          "body": "static int ActorLocomotionPrivate(const void *p,size_t n){return ActorOverlap(p,n,&cod1LocoResources,sizeof(cod1LocoResources));}",
+          "body_lf_utf8_sha256": "c08b0c5589b576e0eb0142659ae34158cd2f192fdd6779392c33dd2f5a701d97"
+        }
+      ],
+      "existing_compiled_fragment": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\eye_face_benchmark_setanim.inc",
+        "sha256": "9f34093a0f8f0429162c4a1aaf76a726805cdc292cd7d2bb1a6a72d26bb09880",
+        "final_dependency_includes_fragment": true,
+        "exact_fixture_body_occurrences": 1
+      }
+    },
+    {
+      "name": "ActorGenericClipRanges",
+      "fixture_path": "tools/tests/actor_setanim_transaction_test.c",
+      "source_raw_sha256": "2da8545a6f0d61efe60f41f3046b13374f7596472f1cf8f75043d8b364b00fe6",
+      "status": "empty resource-range fixture",
+      "explanation": "Returns0 instead of traversing actual generic Look/unmounted bank root/body allocations.",
+      "definitions": [
+        {
+          "start_line": 99,
+          "body": "static int ActorGenericClipRanges(const void *p,size_t n,TurretClipExtent *extent){(void)p;(void)n;(void)extent;return 0;}",
+          "body_lf_utf8_sha256": "b9db2968be7e2d237aa76c738055d5a82ed3c5db485e3f8e654cdde9a2effccc"
+        }
+      ],
+      "existing_compiled_fragment": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\eye_face_benchmark_setanim.inc",
+        "sha256": "9f34093a0f8f0429162c4a1aaf76a726805cdc292cd7d2bb1a6a72d26bb09880",
+        "final_dependency_includes_fragment": true,
+        "exact_fixture_body_occurrences": 1
+      }
+    },
+    {
+      "name": "EFStoragePrivate",
+      "fixture_path": "tools/tests/actor_eye_face_test.c",
+      "source_raw_sha256": "2a8704723ecaf2a06d91b716fd134d1c493682b949b6b55e51a5626710d89c19",
+      "status": "selected FACE/Look storage fixture",
+      "explanation": "E30 replaces the zero ActorFacePrivate with this explicit subset: actual FaceTagPrivate and LookPrivate plus frame array/face resource header. Scripted/Jumper/Frame workspace/dynamic Face data closure remains outside.",
+      "definitions": [
+        {
+          "start_line": 128,
+          "body": "static int EFStoragePrivate(const void*p,size_t n){return ActorFaceTagPrivate(p,n)||ActorLookPrivate(p,n)||ActorOverlap(p,n,cod1FaceFrames,sizeof(cod1FaceFrames))||ActorOverlap(p,n,&cod1FaceResources,sizeof(cod1FaceResources));}",
+          "body_lf_utf8_sha256": "336dac8c437494a47ffb76420a0eea15f640e4665742946a3868a1dddb6fb845"
+        }
+      ]
+    }
+  ],
+  "existing_actual_extraction": [
+    {
+      "generator": "tools/tests/run_actor_float_query_test.py",
+      "raw_sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce",
+      "actual_bodies": [
+        "ActorRefEqual",
+        "ActorOverlap",
+        "ActorMapAvailable",
+        "ActorLeaseRecordsValid",
+        "ActorLeaseValid",
+        "G_Cod1EntitySameAllocation"
+      ],
+      "role": "Actual exact production body extraction in the existing float ancestor; static GAME record layouts also extracted."
+    },
+    {
+      "generator": "tools/tests/run_actor_eye_query_test.py",
+      "raw_sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5",
+      "actual_bodies": [
+        "ActorArguments",
+        "ActorGoalPrivate",
+        "ActorGoalBuffers",
+        "ActorGoalLease"
+      ],
+      "role": "Actual exact body extraction with transparent definition renames/count wrappers; private-provider fixture cuts above remain."
+    }
+  ],
+  "selected_new_scope": {
+    "entry": "G_Cod1EntityStorageProtected",
+    "kind": "complete actual linked cold root",
+    "implementation": "Link the complete 60 production GAME objects with a new console main; preserve actual state/initializers/facades without copied predicate substitutes.",
+    "production_patch": false,
+    "performance_experiment": false,
+    "not_established": [
+      "complete GoalBuffers public admission",
+      "warm actors/resources/cache costs",
+      "VM/Session authority",
+      "dynamic frequency",
+      "full server tick",
+      "campaign/player startup"
+    ],
+    "why_not_goal_lease": "Already actual in the accepted component ancestry; reconstructing it again adds no missing production provider.",
+    "why_not_manual_full_storage_extraction": "87 transitive source functions and substantial actual static/dynamic state; manual stubs would reintroduce the boundary being investigated."
+  },
+  "existing_compiled_admission_readback": {
+    "scope": "Pure readback of already-completed E0032 control CPU-quiet compilation, accepted source5aee; no native rerun/new compile",
+    "dependency_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor-face-sampling-includes.json",
+    "dependency_sha256": "13f0e015bb25de3f5294d5742a7ae4ebd0d511c6db3257f361dad334701af7a3",
+    "primary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_face_sampling_test.c",
+    "actual_bodies": [
+      {
+        "name": "ActorRefEqual",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "body_lf_utf8_sha256": "31f1e3b8de03ca2a647fc88461c685a9d18a60bb7d697c30c6acdaf319cb56a0",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_float_core.inc",
+        "fragment_sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "ActorOverlap",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "body_lf_utf8_sha256": "17dcbbbd736d5b46677c964593fa9848d09439db42fd2e6c9df7ab862c3bae7b",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_float_core.inc",
+        "fragment_sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "ActorMapAvailable",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "body_lf_utf8_sha256": "3b83030623977e325f30bb3cdeb55d0d02c15f0741a88355619f57e01b540e68",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_float_core.inc",
+        "fragment_sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "ActorLeaseRecordsValid",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "body_lf_utf8_sha256": "7ef88ee893ffb62da8b31e098ea4d0e0f143411ec22a419e5b408f936a6cc2da",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_float_core.inc",
+        "fragment_sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "ActorLeaseValid",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "body_lf_utf8_sha256": "be485e779c14f273f7f3462aa253d692efca9b17ef6a087f802251ca8f22712e",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_float_core.inc",
+        "fragment_sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "G_Cod1EntitySameAllocation",
+        "actual_source": "src/game/gsc_host/g_cod1_entity_host.c",
+        "body_lf_utf8_sha256": "f701195197df03e1ac2a4a1fed146396bd1bf79011d3b5d97de56733ff969ef3",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_float_core.inc",
+        "fragment_sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "ActorArguments",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_registry.inc",
+        "body_lf_utf8_sha256": "89ae4f4dd1b1ccd7ae0285d9662d4480fc738ecf1eacfabf97b3765ee95598e9",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_eye_goals.inc",
+        "fragment_sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "ActorGoalPrivate",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_goal.inc",
+        "body_lf_utf8_sha256": "f27e0ec836db6f2055cf7f5b3d925355d6be0b314a13183db725153cf500c2b9",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_eye_goals.inc",
+        "fragment_sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "ActorGoalBuffers",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_goal.inc",
+        "body_lf_utf8_sha256": "f1f0639cdbc283847b86f82d9886bf9d8d64621da246d67c584e410a2bfc009f",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_eye_goals.inc",
+        "fragment_sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      },
+      {
+        "name": "ActorGoalLease",
+        "actual_source": "src/game/gsc_host/g_cod1_actor_goal.inc",
+        "body_lf_utf8_sha256": "880616e24c1fe71af9cd752f3f4ec9e262bb369c070ab6f7060b9703b177b302",
+        "compiled_fragment": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0030\\final-v2\\control\\cpu-quiet\\actor_eye_goals.inc",
+        "fragment_sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d",
+        "final_dependency_includes_fragment": true,
+        "exact_source_body_occurrences": 1
+      }
+    ],
+    "body_count": 10,
+    "no_new_native_jobs": true
+  }
+}

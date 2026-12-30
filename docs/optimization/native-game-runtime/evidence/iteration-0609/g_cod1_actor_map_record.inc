@@ -1,0 +1,202 @@
+/* This fresh Actor belongs to a map controller. A direct, stand-alone
+ * script entry has a different operation and cannot consume the queue. */
+extern GscActorCatalogView G_Cod1MapStartView(const cod1ActorBankOwner_t*,
+ const GscActorScriptedStartHost*,const GscActorScriptedPrefixRequest*,int(*)(void*),void*,int,
+ const cod1ActorLease_t*,uint64_t,uint64_t,uint64_t);
+typedef struct {
+ cod1ActorRecord_t actor;gentity_t entity;
+ C1GARecord graph;C1FaceFrame frame;c1XAnimTree_t tree;
+ cod1ActorBankOwner_t bank;GscActorCatalogView view;
+ C1MapClipRead clips[2];C1MCResources resources;
+ uint64_t identity;
+} C1MapStartSeal;
+
+static int ActorMapRecordOwner(C1NormalOperation*o,C1MapStartSeal*s,int finish){
+ const GscActorScriptedPrefixRequest*q=&o->q;
+ const cod1ActorLease_t*l=&o->record->lease;
+ unsigned i=l->actorIndex,n=q->animation.ordinal,root=q->root.ordinal;
+ const cod1ActorRecord_t*a;
+ const cod1ActorScriptedController_t*m;
+ const cod1ActorScriptedAux_t*aux;
+ const C1GARecord*r;
+ const C1FaceFrame*f;
+ const C1ActorXAnim*x;
+ const gentity_t*ent;
+ cod1ActorLease_t current;
+ GscAnimationLengthRequest args[2];
+ GscActorCatalogView view;
+ C1MCResources resources=G_Cod1ActorMapClockResources();
+ if(!o->busy||o->cancelled||o->checking||o->direct!=l->serial||i>=COD1_ACTOR_CAPACITY||
+    memcmp(o->input,q,sizeof(*q))||!q->runtime_identity||!q->catalog_identity||q->argc!=6||
+    q->root_present!=1||q->now_ms!=level.time||!q->notify[0]||
+    !memchr(q->notify,0,sizeof(q->notify))||strlen(q->notify)>=64||
+    !n||n>=C1GA_COUNT||!root||root>=C1GA_COUNT||!(q->root.flags&GSC_ANIMATION_NODE_BRANCH)||
+    !cod1GenericDefinitions[root].children||cod1GenericDefinitions[n].children||
+    !ActorGenericBinding(&q->animation,q->runtime_identity)||!ActorGenericBinding(&q->root,q->runtime_identity)||
+    !cod1EntityActive||!cod1EntityReady||level.spawning||level.restarted||
+    !ActorGoalLease(&q->entity,&current)||memcmp(l,&current,sizeof(current))||
+    !ActorCriticalReady(l)||!ActorInheritedCertificate(&l->entity,l->serial)||
+    !ActorControllerAnimationMutationAllowed()||!ActorControllerForeignMutationAllowed()||
+    cod1ControllerOperation.busy||cod1ActorCriticalBusy||cod1GenericOperation.busy||cod1GenericOperation.cancelled||
+    cod1TurretAnimationOperation.busy||cod1ActorLookOperation.busy||cod1FaceFrameOperation||freshOperation.busy||
+    cod1NormalUpdate.busy||cod1NormalRecords[i]||actorStop.busy||cod1MapActorCall||
+    cod1NativeAnimEnabled||cod1NativeDObjEnabled||cod1MapReview||cod1DisplacedReview||
+    cod1MapTrees.poseBusy||cod1MapTrees.closing||cod1MapTrees.moving||cod1MapTrees.deferred[i].used||
+    !G_Cod1ActorReserveSettled()||!G_Cod1ActorPlacedMapDataCurrent(&s->bank,C1GA_COUNT-1)||
+    !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,cod1EntityEpoch,s->bank.program)||
+    !resources.bankGeneration||memcmp(&s->resources,&resources,sizeof(resources))||
+    o->record->resources!=cod1ScriptedResources.revision)return 0;
+ a=cod1Actors+i;m=&a->scriptedController;aux=&a->scriptedAux;
+ r=cod1GenericActors+i;f=cod1FaceFrames+i;x=cod1ActorXAnim+i;ent=g_entities+l->entity.slot;
+ if(!m->initialized||!m->entered||!m->initTask||m->invalid||m->actorSerial!=l->serial||
+    m->runtime!=q->runtime_identity||m->catalog!=q->catalog_identity||m->currentSource!=4||
+    !m->selectionSerial||m->lastSelectionFrame!=f->frame||!ActorControllerFreshDomain(a)||
+    a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
+    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||
+    (a->nativeData.entity.nativeEntityFlags&0x30000u)!=0x20000u||a->nativeData.entity.nativeKind!=0x0bu||
+    ent->health<=0||a->modelBusy||a->modelMethodBusy||a->dobj.busy||a->spatial.busy||!ActorMapLookModel(l,a)||
+    aux->actorSerial!=l->serial||!aux->revision||aux->revision==UINT64_MAX||aux->revision!=o->auxRevision||
+    aux->record!=FRESH_AUX_EMPTY||aux->link!=FRESH_LINK_UNATTACHED||aux->prefix!=FRESH_PREFIX_QUEUE_COMMITTED||
+    !s->identity||!f->selected||!f->scripted||f->open||!f->done||f->poisoned||f->count||f->nextNote||
+    f->tick!=q->now_ms||f->gameFrame!=level.framenum||!f->frame||f->identity!=s->identity||
+    f->runtime!=m->runtime||f->catalog!=m->catalog||memcmp(&f->lease,l,sizeof(*l))||
+    !r->used||r->detachedMG||r->tick!=f->tick||r->runtime!=m->runtime||r->catalog!=m->catalog||
+    memcmp(&r->lease,l,sizeof(*l))||!r->nodes||!r->names||!r->notify||r->notify->ownerIdentity!=s->identity||
+    r->notify->serial||r->notify->nameCount||ActorOrdinaryClockOwner(r)||!ActorReserveProjection(r)||
+    x->identity!=s->identity||x->importChecked||x->importedRevision||x->commandBaseValid||x->closureBaseValid||
+    ActorMapTreeForLease(l)!=&x->tree||!x->tree.revision||x->tree.revision==UINT64_MAX||
+    x->tree.revision!=cod1MapTrees.projection[i].tree||!r->revision||r->revision==UINT64_MAX||
+    r->revision!=cod1MapTrees.projection[i].record)return 0;
+ if(a->spawnCompletion.operation){
+  if(a->spawnCompletion.program!=s->bank.program||!ActorFactoryCompletedTarget(l,m->runtime,m->catalog))return 0;
+ }else if(!FreshBootstrapTarget(l))return 0;
+ if(finish){
+  if(memcmp(a,&s->actor,sizeof(*a))||memcmp(ent,&s->entity,sizeof(*ent))||
+     memcmp(f,&s->frame,sizeof(*f))||memcmp(r,&s->graph,sizeof(*r))||
+     memcmp(&x->tree,&s->tree,sizeof(x->tree)))return 0;
+ }else{
+  memcpy(&s->actor,a,sizeof(*a));memcpy(&s->entity,ent,sizeof(*ent));
+  memcpy(&s->frame,f,sizeof(*f));memcpy(&s->graph,r,sizeof(*r));memcpy(&s->tree,&x->tree,sizeof(x->tree));
+ }
+ view=G_Cod1MapStartView(&s->bank,&cod1DirectHost,o->input,o->current,o->context,!finish,
+       l,s->identity,m->selectionSerial,f->frame);
+ if(!view.source||view.declared!=C1GA_COUNT-1||!view.definition||!view.nodes||
+    view.instance!=r->runtime||view.space!=r->catalog||view.program!=s->bank.program||
+    (finish&&!ActorMapSameView(&s->view,&view)))return 0;
+ if(!finish)s->view=view;
+ args[0]=q->animation;args[1]=q->root;
+ return ActorMapReadList(args,2,&view,&x->tree,s->bank.epoch,s->clips,finish);
+}
+/* Run the native clear-children and named SetAnim commands on one journal.
+ * The registration, root correction and record must all be available before
+ * the tree is applied. No external callbacks occur after the final review. */
+static int ActorMapRecordStage(C1NormalOperation*o,C1MapSetReview*check,C1GARecord*r){
+ C1NormalRecord*record=o->record;
+ const GscActorScriptedPrefixRequest*q=&o->q;
+ const unsigned n=q->animation.ordinal,root=q->root.ordinal;
+ const c1anm14Metadata_t*meta=cod1LocoResources.metadata[n];
+ const c1ar14Root_t*bank[1]={cod1LocoResources.leaf[n].root};
+ c1arc14Node_t node={0};c1arc14Result_t sample;
+ c1XAnimTxn_t*tx=&check->tx;
+ c1XAnimCommand_t cmd;
+ c1XAnimRow_t*leaf;
+ c1al14State_t look;
+ const gentity_t*ent=g_entities+q->entity.slot;
+ float origin[3],angles[3];
+ unsigned i;
+ if(!meta||!bank[0]||!meta->count)return 0;
+ memcpy(origin,q->origin_bits,12);memcpy(angles,q->angles_bits,12);
+ if(!C1ASR14_NormalBasis(&record->value,n,root,origin,angles))return 0;
+ memcpy(&look,r->lookCells,sizeof(look));
+ if(!isfinite(look.yaw))return 0;
+ if(look.yaw!=0&&look.ready){
+  unsigned s=look.nodes[0],l=look.nodes[1],rr=look.nodes[2],side;
+  if(s!=4||l!=2040||rr!=2059||strcmp(cod1GenericNames[s].name,"look_straight")||
+     strcmp(cod1GenericNames[l].name,"look_left")||strcmp(cod1GenericNames[rr].name,"look_right"))return 0;
+  side=r->nodes[l].currentWeight>0?l:rr;
+  if(r->nodes[side].currentWeight>0){
+   cmd=(c1XAnimCommand_t){C1XANIM_KNOB_ALL,side,cod1GenericDefinitions[side].parent,0,
+       r->nodes[side].currentWeight,.2f,1,0};
+   if(!C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata))return 0;
+  }
+  cmd=(c1XAnimCommand_t){C1XANIM_SET,s,0,0,r->nodes[s].currentWeight,.2f,1,0};
+  if(!C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata))return 0;
+ }
+ cmd=(c1XAnimCommand_t){C1XANIM_CLEAR_CHILDREN,root,0,0,0,.2f,0,0};
+ if(!C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata))return 0;
+ cmd=(c1XAnimCommand_t){C1XANIM_SET,n,0,n+1,1,.2f,1,!meta->loop};
+ if(!C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata))return 0;
+ leaf=C1XAnimEdit(tx,n);
+ if(!leaf||leaf->flag.token!=n+1||leaf->registrationGeneration||leaf->flag.cursor<0||
+    (unsigned)leaf->flag.cursor>=meta->count||!C1XAnimValidClock(&leaf->server))return 0;
+ leaf->registrationGeneration=r->notify->serial+1;
+ record->clipNative=cod1GenericSourceOrder.order[n];
+ node.ordinal=record->clipNative;node.parent=-1;node.leaf=0;node.runtime_present=1;
+ node.goalWeight=leaf->server.goalWeight;node.currentWeight=leaf->server.currentWeight;node.phase=leaf->server.phase;
+ if(!C1ARC14_Current(bank,1,&node,1,0,&sample)||
+    !C1ASR14_StartCorrection(&record->value,sample.q2,sample.translation,ent->r.currentOrigin,ent->r.currentAngles)||
+    !C1ASR14_Record(&record->value))return 0;
+ for(i=0;i<tx->count;i++){
+  const c1XAnimChange_t*edit=tx->changes+i;
+  const c1XAnimRow_t*row=&edit->row;
+  unsigned k=edit->ordinal;
+  C1MapClipRead read={0};
+  if(!edit->present||k>=C1GA_COUNT||row->ordinal!=k||!C1XAnimValidClock(&row->server)||
+     r->notify->pending[k]||r->notify->pendingTick[k]||r->notify->flags[k].token||r->notify->generation[k]||
+     (k!=n&&(row->flag.token||row->registrationGeneration))||
+     (!tx->tree->slots[k]&&(r->nodes[k].currentWeight||r->nodes[k].goalWeight))||
+     (!cod1GenericDefinitions[k].children&&(row->server.currentWeight||row->server.goalWeight)&&
+      !ActorMapClipRead(k,cod1EntityEpoch,&read)))return 0;
+ }
+ record->present=1;record->created=q->now_ms;record->updated=-1;record->revision=1;
+ return 1;
+}
+static int ActorMapRecordStart(const GscActorScriptedPrefixRequest*input,char*error,size_t cap,
+ int(*current)(void*),void*ctx,const cod1ActorLease_t*l,uint64_t serial){
+ C1NormalOperation*o=&cod1NormalOperation;
+ C1MapSetReview check={0};
+ C1NormalRecord*record=NULL;
+ C1MapStartSeal*s=NULL;
+ C1GARecord*r;
+ unsigned i=l->actorIndex,n;
+ int ok=0,live;
+ if(actorStop.busy){actorStop.cancelled=1;return 0;}
+ if(o->busy){o->cancelled=1;return 0;}
+ if(!input||!current||!serial||serial!=l->serial||i>=COD1_ACTOR_CAPACITY||
+    !ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||
+    !FreshExternal(input,sizeof(*input))||!FreshExternal(error,cap)||
+    ActorNormalPrivate(input,sizeof(*input))||ActorNormalPrivate(error,cap))return 0;
+ memset(o,0,sizeof(*o));o->q=*input;o->input=input;o->current=current;o->context=ctx;
+ n=o->q.animation.ordinal;
+ record=calloc(1,sizeof(*record));s=calloc(1,sizeof(*s));if(!record||!s)goto done;
+ o->direct=serial;o->record=record;o->auxRevision=cod1Actors[i].scriptedAux.revision;
+ record->lease=*l;record->runtime=o->q.runtime_identity;record->catalog=o->q.catalog_identity;
+ record->resources=cod1ScriptedResources.revision;
+ s->resources=G_Cod1ActorMapClockResources();s->identity=cod1ActorXAnim[i].identity;
+ s->bank=cod1GenericMapOwner;
+ r=cod1GenericActors+i;check.items=check.local;check.capacity=4;
+ check.snapshot=s;check.snapshotBytes=sizeof(*s);o->busy=1;
+ if(!ActorMapRecordOwner(o,s,0)||!C1XAnimStart(&check.tx,&cod1ActorXAnim[i].tree)||
+    !ActorMapReviewRows(&check,r,0))goto done;
+ cod1MapReview=&check;o->checking=1;
+ live=current(ctx)==1;
+ o->checking=0;cod1MapReview=NULL;
+ if(!live||!ActorMapRecordOwner(o,s,1)||!ActorMapReviewRows(&check,r,1)||
+    !ActorMapRecordStage(o,&check,r)||!C1XAnimApply(&check.tx))goto done;
+ /* Names are preallocated. The reviewed prefix is empty and the input is a
+  * nonempty terminated string shorter than one cell. */
+ ActorXAnimFrameMirror(r,&check.tx,0);
+ r->notify->generation[n]=++r->notify->serial;
+ (void)ActorGenericNameSet(r,n,o->q.notify,strlen(o->q.notify));
+ cod1MapTrees.projection[i].record=++r->revision;
+ cod1MapTrees.projection[i].tree=cod1ActorXAnim[i].tree.revision;
+ cod1NormalRecords[i]=record;record=NULL;
+ cod1Actors[i].scriptedAux.record=FRESH_AUX_OWNED;
+ cod1Actors[i].scriptedAux.prefix=FRESH_PREFIX_UNUSED;
+ ++cod1Actors[i].scriptedAux.revision;
+ ok=1;
+done:
+ C1XAnimDiscard(&check.tx);
+ if(check.items!=check.local)free(check.items);
+ free(s);free(record);memset(o,0,sizeof(*o));return ok;
+}

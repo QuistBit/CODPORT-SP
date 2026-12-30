@@ -1,0 +1,96 @@
+[
+  {
+    "label": "replace",
+    "calls": [
+      {
+        "ip": "0x20057610",
+        "phase": "exit",
+        "actor": true,
+        "related": 9,
+        "live": true,
+        "actual": 1,
+        "future": {
+          "top": 1,
+          "queue": [
+            [
+              1,
+              9
+            ]
+          ]
+        },
+        "name": 43
+      },
+      {
+        "ip": "0x200575d0",
+        "phase": "enter",
+        "actor": true,
+        "related": 9,
+        "live": false,
+        "actual": 1,
+        "future": {
+          "top": 1,
+          "queue": [
+            [
+              1,
+              9
+            ]
+          ]
+        },
+        "name": 43
+      }
+    ],
+    "after": {
+      "top": 1,
+      "queue": []
+    },
+    "flags": 1,
+    "cell774": 0
+  },
+  {
+    "label": "pop",
+    "calls": [
+      {
+        "ip": "0x20057610",
+        "phase": "exit",
+        "actor": true,
+        "related": 4,
+        "live": true,
+        "actual": 1,
+        "future": {
+          "top": 0,
+          "queue": [
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        "name": 43
+      },
+      {
+        "ip": "0x20065310",
+        "phase": "resume",
+        "actor": true,
+        "related": 9,
+        "live": false,
+        "actual": 0,
+        "future": {
+          "top": 0,
+          "queue": [
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        "name": 43
+      }
+    ],
+    "after": {
+      "top": 0,
+      "queue": []
+    },
+    "flags": 0,
+    "cell774": 13
+  }
+]

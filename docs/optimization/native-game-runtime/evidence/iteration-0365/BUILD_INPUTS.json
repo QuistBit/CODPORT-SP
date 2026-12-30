@@ -1,0 +1,118 @@
+{
+  "parent": "653a8dda1016b908389268ebc1348ea0f730ee71",
+  "source_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "game": {
+    "units": 60,
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "project_count": 1018,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 165910,
+      "sha256": "a56e66bb3a51c601ea766dd004b2bef984e91a786d8775bcd619b05a9e6ac0aa"
+    },
+    "direct_project_inputs": {
+      "modules-final/obj/inputs/src/game/bg_cod1_material_impact.h": {
+        "bytes": 2444,
+        "sha256": "324ebf4b035779f2a96412634ea5c80e4f5e94e4a1e6de666ad072627950828e"
+      },
+      "modules-final/obj/inputs/src/game/bg_misc.c": {
+        "bytes": 118496,
+        "sha256": "7997d12ed332417bdb6f3c444b8a3563e9d744dae4498026fe7246aeb1a77a3b"
+      },
+      "modules-final/obj/inputs/src/game/bg_public.h": {
+        "bytes": 53099,
+        "sha256": "45c3159a6105973c6ad8ab2d723ef90e9ba1ef4fd7b3e1117cf74a12bbbd287f"
+      },
+      "modules-final/obj/inputs/src/game/g_cod1_native_grenade_move.inc": {
+        "bytes": 6786,
+        "sha256": "da11923dd4e9a584de73c803814834a6e710ed3cf4b27f6bcc5939b7d5e7c4bd"
+      }
+    }
+  },
+  "cgame": {
+    "units": 33,
+    "warnings": 3,
+    "warnings_C4013": 0,
+    "project_count": 260,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 40148,
+      "sha256": "c204fc1a7186086d17e50f783198b349649d4c046a40f7540edce82dafdaa90b"
+    },
+    "direct_project_inputs": {
+      "modules-final/obj/inputs/src/cgame/cg_cod1_impacts.h": {
+        "bytes": 12381,
+        "sha256": "ed94a58ae55c2634dad6f962f310428a1116a2de3d5939aa28e3d9e2daa1643a"
+      },
+      "modules-final/obj/inputs/src/cgame/cg_event.c": {
+        "bytes": 88783,
+        "sha256": "eb07aba9d033fd23e8858eab5b56bdd9a7bff7b2414ec35f8bec193022bc3d5f"
+      },
+      "modules-final/obj/inputs/src/game/bg_cod1_material_impact.h": {
+        "bytes": 2444,
+        "sha256": "324ebf4b035779f2a96412634ea5c80e4f5e94e4a1e6de666ad072627950828e"
+      },
+      "modules-final/obj/inputs/src/game/bg_misc.c": {
+        "bytes": 118496,
+        "sha256": "7997d12ed332417bdb6f3c444b8a3563e9d744dae4498026fe7246aeb1a77a3b"
+      },
+      "modules-final/obj/inputs/src/game/bg_public.h": {
+        "bytes": 53099,
+        "sha256": "45c3159a6105973c6ad8ab2d723ef90e9ba1ef4fd7b3e1117cf74a12bbbd287f"
+      }
+    }
+  },
+  "engine_wire_header_profile": "118C",
+  "engine_wire_inputs": {
+    "src/game/q_shared.h": {
+      "bytes": 53482,
+      "sha256": "d0443d7c6a67ab4eda4f54f9f4668b12f84b4d4da385e1fca289f828d94bd5c6"
+    },
+    "src/qcommon/qcommon.h": {
+      "bytes": 35371,
+      "sha256": "ab9c214dae6005e85e0a38b4e20a1e989a4b1bb6999fadae0c15ceceac379908"
+    },
+    "src/qcommon/msg.c": {
+      "bytes": 75224,
+      "sha256": "00bc8cec4df50c24756b42543f665508e995b2579c80e7b0161f16f1b2275959"
+    },
+    "src/qcommon/huffman.c": {
+      "bytes": 12054,
+      "sha256": "b65846c90fa2f7862ddeebcd8c23b8c370d0c66df87e1e25fefc7a9db5e4d314"
+    },
+    "src/game/q_shared.c": {
+      "bytes": 26221,
+      "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+    }
+  },
+  "raw_binary_sha256": {
+    "modules-final/bin/qagamex86.dll": {
+      "bytes": 4083200,
+      "sha256": "19a828f031049ef50044164afeff5480adf620719b9a2b5a4ebc96fd6769b24c"
+    },
+    "modules-final/bin/cgamex86.dll": {
+      "bytes": 1222144,
+      "sha256": "20af3632395f4fdc460d915c94f3a217d031e04f1e09c1d129ef8402ca6455c7"
+    },
+    "material_probe.exe": {
+      "bytes": 266240,
+      "sha256": "9729a47c293e724089f2d77356b90c55af885d66059961dd744490de6cb7e877"
+    },
+    "material_probe_asan.exe": {
+      "bytes": 409600,
+      "sha256": "54e4979bd4fe123ba660aba3ab2b8407660a5c83f8a8c0f9e675078a9e8a1b53"
+    },
+    "material_cgame_abi_probe.exe": {
+      "bytes": 135680,
+      "sha256": "15a8001ed6daee4cb6f06ec4774514302cd38d80ce8b63e9770f898c62520f45"
+    }
+  },
+  "reused_game_abi_consumer": {
+    "bytes": 136704,
+    "sha256": "d75f9f5e725b3f10fb2783d9bc5df3acfc5d68bf1c896a9f707fc80e69df2437"
+  },
+  "qualifying_runtime_games": 0,
+  "performance_timing": false
+}

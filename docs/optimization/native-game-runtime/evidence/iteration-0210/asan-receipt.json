@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "asan": true,
+  "runner_sha256": "b5bc3a97ff3e59c0688bc2c37e05e9aa74a9433698141143ffa72331747c6336",
+  "fixture_sha256": "ac32ac37590eccef5ce8d53f34de23c718fdaac0a7bc093f95926ea07e2ada2b",
+  "generated_source_sha256": "ac32ac37590eccef5ce8d53f34de23c718fdaac0a7bc093f95926ea07e2ada2b",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.546680900035426,
+      "user_cpu_seconds": 1.0625,
+      "kernel_cpu_seconds": 0.328125,
+      "cpu_seconds": 1.390625,
+      "peak_working_set_bytes": 32116736,
+      "peak_pagefile_bytes": 28905472,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.19849000009708107,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 46714880,
+      "peak_pagefile_bytes": 319721472,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0210\\windows-v3-asan\\run.stderr.log"
+    }
+  ],
+  "scope": "Complete native452c10 startup controller and452b80 basename builder,451f62 clean-delete window. Authored OS/dialog/other-process/localization/CRT/security-cookie leaves; no actual Windows marker/dialog/process enumeration or full shutdown. Original instructions not ASan instrumented; authored observers are.",
+  "result": "PASS WINDOWS_OWNER groups=20 complete_native_controller=1 native_basename=1 native_clean_delete_window=1 recorded_OS_leaves=1 actual_dialog_or_marker_IO=0 port_bridge=PENDING\n"
+}

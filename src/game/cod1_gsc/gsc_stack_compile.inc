@@ -106,10 +106,12 @@ static int sb_add_target(StackCompiler *c,int id) {
 }
 static int sb_bind_locals(StackCompiler *c,const Func *f) {
     int pc,k;
-    /* The parser rejects duplicate formals. Their key is their argument index. */
+    /* A repeated name reuses its key. For it and all following formals
+     * the positional shortcut no longer applies. Bind those by name. */
     for(k=0;k<f->argc;k++){
         if(!sb_add_local(c,f->params[k]))return 0;
-        if(sb_special_name(f->params[k])||strlen(f->params[k])>=sizeof(((Local*)0)->name))
+        if(c->code.locals[c->fn].count!=k+1||
+           sb_special_name(f->params[k])||strlen(f->params[k])>=sizeof(((Local*)0)->name))
             c->code.locals[c->fn].special_formals|=1u<<k;
     }
     for(pc=f->start;pc<f->end;pc++) {

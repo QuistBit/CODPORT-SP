@@ -1,0 +1,188 @@
+{
+  "added": {
+    "tools/tests/actor_retirement_links_test.c": {
+      "new_blob": "8f8b4b5c46b9155dc65ca3ae9b8baa1a88f5491f",
+      "origin": "ordinary-src/tools/tests/actor_retirement_links_test.c",
+      "result": {
+        "bytes": 18622,
+        "sha256": "024df2520eb9aefc9a29a161fe37fa72714cbd87708647d1361af2b2171619c8"
+      }
+    },
+    "tools/tests/run_actor_retirement_links_test.py": {
+      "new_blob": "7970ad11d5b40c6983fdcd1ebf470ef43492e1de",
+      "origin": "ordinary-src/tools/tests/run_actor_retirement_links_test.py",
+      "result": {
+        "bytes": 5940,
+        "sha256": "3b0f6aaeaaff5e46ed337f0a144175f3d706554960aceac047e312bfc682c393"
+      }
+    }
+  },
+  "before": "fb04f205d3263931f2af52dbfa9a4bee3f6b9d96",
+  "before_tools": "64114127239f95ea5791c6d63b043c0b4ff78b53",
+  "consumers": [
+    "src/game/gsc_host/g_cod1_entity_host.c"
+  ],
+  "cumulative_game": [
+    "src/game/g_cod1_entity_host.h",
+    "src/game/gsc_host/g_cod1_actor_active_prone.inc",
+    "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+    "src/game/gsc_host/g_cod1_actor_delete_receipts.inc",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+    "src/game/gsc_host/g_cod1_actor_named_notify.inc",
+    "src/game/gsc_host/g_cod1_actor_observation.inc",
+    "src/game/gsc_host/g_cod1_actor_registry.inc",
+    "src/game/gsc_host/g_cod1_actor_scripted_record.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc",
+    "src/game/gsc_host/g_cod1_turret_host.inc",
+    "src/qcommon/cod1_actor_aim_weight14.h"
+  ],
+  "files": {
+    "src/game/gsc_host/g_cod1_actor_observation.inc": {
+      "canonical_before": {
+        "bytes": 11822,
+        "sha256": "8debef5e5f4db89a6eb77ed7267b46b07d0f441a4fad839973c23c6c55aef8a2"
+      },
+      "input": {
+        "bytes": 12011,
+        "sha256": "a8a62ac00516c4c6aceb71618e5cbc6937394ebcfc4416fb8096a60f2eb298d8"
+      },
+      "new_blob": "6cbeb2461d05fcbd40bb2875550f65f40408adce",
+      "old_blob": "5593c0e64376ec7f348bcac1e3bcfdd2c75f44ff",
+      "origin": "ordinary-src/src/game/gsc_host/g_cod1_actor_observation.inc",
+      "result": {
+        "bytes": 11726,
+        "sha256": "33a206c307726463da653f1f3fd70b1c5f301790e27344b1b6c51d795b74a325"
+      }
+    },
+    "src/game/gsc_host/g_cod1_actor_registry.inc": {
+      "canonical_before": {
+        "bytes": 37236,
+        "sha256": "5361e96dcff284ff0ca948fa0ed615fff4b90451e4b52fbd5267e45efc0ae4da"
+      },
+      "input": {
+        "bytes": 37981,
+        "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+      },
+      "new_blob": "735f85a932716f127e721cf714001b7b4b9b74fd",
+      "old_blob": "fd54ecc2a50e7ee8e4794fdb9dc9d23febd92472",
+      "origin": "ordinary-src/src/game/gsc_host/g_cod1_actor_registry.inc",
+      "result": {
+        "bytes": 39860,
+        "sha256": "2dff2ec2efe7ef2641947df6c337b5e5259054d4600b0f969cdc4cebb8f2c707"
+      }
+    }
+  },
+  "game": {
+    "bytes": 134520,
+    "sha256": "99b80b3105708b48d75e9aa2a1c4c6bd3e9cb24d1335960c30004b7b5abea4c0"
+  },
+  "groups": {
+    "bytes": 84439,
+    "sha256": "c782c228b178e6c7eb57bcc055d67e28bf9d1e0052d1f083b82f28906ef8d67c"
+  },
+  "parent": "ac1e34c646884d38b09a506803e1b15213ea0c71",
+  "patch": {
+    "bytes": 32390,
+    "sha256": "f4286ddf643483c7db358bfa77600fcbefe459ec0ebe3f35ac0dae3df3350c8e"
+  },
+  "previous_game": {
+    "bytes": 4079104,
+    "sha256": "2620b4488769c6158092d1f812364830177238f356e9dba60285ce0efb12b394"
+  },
+  "reused": [
+    "src/botai/ai_chat.c",
+    "src/botai/ai_cmd.c",
+    "src/botai/ai_dmnet.c",
+    "src/botai/ai_dmq3.c",
+    "src/botai/ai_main.c",
+    "src/botai/ai_team.c",
+    "src/game/ai_cast.c",
+    "src/game/ai_cast_characters.c",
+    "src/game/ai_cast_debug.c",
+    "src/game/ai_cast_events.c",
+    "src/game/ai_cast_fight.c",
+    "src/game/ai_cast_func_attack.c",
+    "src/game/ai_cast_func_boss1.c",
+    "src/game/ai_cast_funcs.c",
+    "src/game/ai_cast_script.c",
+    "src/game/ai_cast_script_actions.c",
+    "src/game/ai_cast_script_ents.c",
+    "src/game/ai_cast_sight.c",
+    "src/game/ai_cast_think.c",
+    "src/game/bg_animation.c",
+    "src/game/bg_misc.c",
+    "src/game/bg_pmove.c",
+    "src/game/bg_slidemove.c",
+    "src/game/cod1_gsc/gsc_fixture.c",
+    "src/game/cod1_gsc/gsc_native_imports.c",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod_jump_land.c",
+    "src/game/cod_step.c",
+    "src/game/g_active.c",
+    "src/game/g_alarm.c",
+    "src/game/g_bot.c",
+    "src/game/g_client.c",
+    "src/game/g_cmds.c",
+    "src/game/g_combat.c",
+    "src/game/g_items.c",
+    "src/game/g_main.c",
+    "src/game/g_mem.c",
+    "src/game/g_misc.c",
+    "src/game/g_missile.c",
+    "src/game/g_mover.c",
+    "src/game/g_props.c",
+    "src/game/g_save.c",
+    "src/game/g_script.c",
+    "src/game/g_script_actions.c",
+    "src/game/g_session.c",
+    "src/game/g_spawn.c",
+    "src/game/g_svcmds.c",
+    "src/game/g_syscalls.c",
+    "src/game/g_target.c",
+    "src/game/g_team.c",
+    "src/game/g_tramcar.c",
+    "src/game/g_trigger.c",
+    "src/game/g_utils.c",
+    "src/game/g_weapon.c",
+    "src/game/gsc_host/cod1_author_fog.c",
+    "src/game/gsc_host/g_cod1_author_fog.c",
+    "src/game/gsc_host/g_cod1_gsc_test.c",
+    "src/game/q_math.c",
+    "src/game/q_shared.c"
+  ],
+  "reviews": {
+    "D04.json": {
+      "bytes": 2029,
+      "sha256": "7acb8f9761018fcd4b9602b91afb6d8bf95e53639e4dd85d1c9391f1b6d92be8"
+    },
+    "DIRECT_ENTRY.json": {
+      "bytes": 3486,
+      "sha256": "ef3d06dd5097156b094afaef978b86e969b4c06b0a90263902ff204626702a22"
+    },
+    "GAME_LINKED.json": {
+      "bytes": 4861,
+      "sha256": "cfc80abc2127521fe991acdbeca0fee99c1d1d7868f24a2c951b22a3a33d99dc"
+    },
+    "candidate/ENTRY.json": {
+      "bytes": 93952,
+      "sha256": "b01ba512e6778205054f6d24a42a32aab7c4027afd9b5e19c81db083f5041da7"
+    },
+    "m75-asan": {
+      "bytes": 5838,
+      "sha256": "bf1e8580822ed82f73fa2eef9114ebc9025cb2def1b49ce443c51dce73b51ec8"
+    },
+    "m75-plain": {
+      "bytes": 5839,
+      "sha256": "01fc187778d5c5560f77ade57833451e079758f52ffb012f36ea5456a898c9b0"
+    }
+  },
+  "source_count": 1870,
+  "source_sha256": {
+    "bytes": 237442,
+    "sha256": "c165742ba69f10fda5ce8458e14142419970934363ddf1f2513cbc28a783de90"
+  },
+  "src_tree": "dcc17d5ce92a5a5c0fa4021db9c4eee4188646ec",
+  "tools_tree": "d9507c8fd58f6b60dd0bab4bd22b90f9028bf961"
+}

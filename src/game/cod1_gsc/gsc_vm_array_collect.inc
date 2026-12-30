@@ -12,6 +12,7 @@ typedef struct {
 /* Locals and suspended operands own their cells. Visit just array handles,
  * by address, so collection rewrites the actual slot and COW sees each alias. */
 typedef int (*ArrayTaskHandleVisit)(GscRuntime *,uint32_t *,const uint64_t *,void *);
+static int stack_wait_archive_handles(GscRuntime *,ArrayTaskHandleVisit,void *);
 static int array_task_handles(GscRuntime *r,Task *t,ArrayTaskHandleVisit visit,void *context) {
     int f,k;
     for(f=0;f<t->depth;f++) {
@@ -73,6 +74,7 @@ static int array_sparse_unshared(GscRuntime *r,uint32_t owner,const ArrayLvalue 
         }
     }
 #undef R233_ARRAY_REF
+    if(!stack_wait_archive_handles(r,array_unshared_handle,&alias))return 0;
     return 1;
 }
 static int r238_array_reference_valid(const GscRuntime *r,uint32_t id,uint64_t token) {
@@ -127,6 +129,7 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
             }
         }
     }
+    if(!stack_wait_archive_handles(r,array_collect_handle,c))c->failed=1;
 }
 /* Build a temporary owner-to-entry index only at the existing safe point.
  * The original graph walk rescans all entries for every reachable container.

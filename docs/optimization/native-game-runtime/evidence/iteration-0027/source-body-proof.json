@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "source_parent": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+  "source_head_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+  "actual_candidate_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "actual_candidate_root_tree": "5c7fc76ee2901b292d134d43c5ead9dd4af3e18d",
+  "changed_paths": [
+    "src/game/gsc_host/g_cod1_actor_look_host.inc"
+  ],
+  "head_blob_raw_look_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+  "control_raw_look_sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39",
+  "control_worktree_serialization": "CRLF",
+  "candidate_raw_look_sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3",
+  "control_snapshot_body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+  "candidate_snapshot_body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+  "exact_two_predicate_whole_file_reverse": true,
+  "production_overlay_applied": false,
+  "compiler_body_proofs": 54,
+  "fixture_main_include_reversals": 6,
+  "actual_dependency_lists": 19,
+  "scope": "nine exact functions per actual Eye build; old parent manifests explicitly intermediate; no invented ancestor compilation"
+}

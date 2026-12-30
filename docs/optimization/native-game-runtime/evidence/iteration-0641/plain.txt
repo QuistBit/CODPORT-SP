@@ -1,0 +1,1355 @@
+test case=0 vm=0 wide=0 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=21200 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=2 final=1 checks=4 denied=160 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=83
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=0 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=0 vm=1 wide=1 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=5250 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=2 final=1 checks=4 denied=160 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=82
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=0 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=1 vm=0 wide=0 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=1 ok=1
+goal assigned=2 changed=1 node=1 at=12 clip=912 phase=0.150000021
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=1 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=0 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=5250 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=2 final=1 checks=142 denied=5680 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=82
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=1 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=1 vm=1 wide=1 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=1 ok=1
+goal assigned=2 changed=1 node=1 at=12 clip=912 phase=0.150000021
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=1 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=0 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=21200 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=2 final=1 checks=142 denied=5680 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=83
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=1 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=2 vm=0 wide=1 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=21200 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=0 final=0 checks=0 denied=0 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=83
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=2 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=2 vm=1 wide=0 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=5250 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=0 final=0 checks=0 denied=0 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=82
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=2 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=3 vm=0 wide=1 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=1 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=5250 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=1 final=1 checks=4 denied=160 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=82
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=3 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=3 vm=1 wide=0 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=1 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=21200 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=1 final=1 checks=4 denied=160 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=83
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=3 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=4 vm=0 wide=0 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=0 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=21200 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=2 final=1 checks=4 denied=160 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=83
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=4 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=4 vm=1 wide=1 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=0 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=912 step=82 phase=1 prior=1 time=5250 signals=7 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=2 final=1 checks=4 denied=160 selection=1 task=6 receipt=1
+closed n=912 poses=81 release=82 events=7 woken=1 pauses=5 final=82
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=62
+counts before close case=4 areas=162 boxes=81 moves=20 stayed=62 resume=1
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=5 vm=0 wide=0 variant=5 fault=0 trial=3
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=927 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=927 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=9.17393 entity=9.17393
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=927 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0200000014 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=927 again=0 first=0.0500000007 last=0 old=0
+next clip=927 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+long clip=927 step=50 phase=0.999999642 prior=0.979999661 time=3650 signals=0 wakes=0 payload= changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=927 error=
+end branch=0 at=3700 payload=end woken=1 ok=1
+end branch=0 at=3700 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=51 clip=927 phase=1
+long clip=927 step=51 phase=1 prior=0.999999642 time=3700 signals=2 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=927 step=52 phase=1 prior=1 time=3750 signals=2 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=2 final=1 checks=4 denied=160 selection=1 task=6 receipt=1
+closed n=927 poses=51 release=52 events=2 woken=1 pauses=1 final=52
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=7 position=7 angles=2 unchanged=45
+counts before close case=5 areas=102 boxes=51 moves=7 stayed=45 resume=1
+empty coverage=51 maskcalls=102 neighbor=3
+world links=7 position=7 angles=2 stale=7 outside=0 bounds=8 sectors=0 lost=7
+test case=5 vm=1 wide=1 variant=7 fault=0 trial=3
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=927 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=927 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=9.17393 entity=9.17393
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=927 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0200000014 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=927 again=0 first=0.0500000007 last=0 old=0
+next clip=927 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+long clip=927 step=50 phase=0.999999642 prior=0.979999661 time=19600 signals=0 wakes=0 payload= changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=927 error=
+end branch=0 at=19650 payload=end woken=1 ok=1
+end branch=0 at=19650 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=51 clip=927 phase=1
+long clip=927 step=51 phase=1 prior=0.999999642 time=19650 signals=2 wakes=1 payload=end changes=1 tree=1 name=0 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=58 blocked=14 result=3 now=0 error=
+long clip=927 step=52 phase=1 prior=1 time=19700 signals=2 wakes=1 payload=end changes=0 tree=0 name=0 available=0 rc=2 select=1 start=0 stepCall=0 update=1 read=15 blocked=14 result=2 now=0 error=
+preserved assignment=2 final=1 checks=4 denied=160 selection=1 task=6 receipt=1
+closed n=927 poses=51 release=52 events=2 woken=1 pauses=1 final=53
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=7 position=7 angles=2 unchanged=45
+counts before close case=5 areas=102 boxes=51 moves=7 stayed=45 resume=1
+empty coverage=51 maskcalls=102 neighbor=3
+world links=7 position=7 angles=2 stale=7 outside=0 bounds=8 sectors=0 lost=7
+test case=6 vm=0 wide=1 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=2 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=6 step=81 select=0 update=0 status=0 state=5
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=6 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=6 vm=1 wide=0 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=2 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=6 step=81 select=0 update=0 status=0 state=5
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=6 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=7 vm=0 wide=1 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=7 step=81 select=0 update=0 status=0 state=5
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=7 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=7 vm=1 wide=0 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=7 step=81 select=0 update=0 status=0 state=5
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=7 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=8 vm=0 wide=0 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=8 step=81 select=0 update=0 status=0 state=5
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=8 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=8 vm=1 wide=1 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=8 step=81 select=0 update=0 status=0 state=5
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=8 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=9 vm=0 wide=0 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=9 step=81 select=0 update=0 status=0 state=5
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=9 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=9 vm=1 wide=1 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=9 step=81 select=0 update=0 status=0 state=5
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=9 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=10 vm=0 wide=1 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=10 step=81 select=0 update=0 status=0 state=5
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=10 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=10 vm=1 wide=0 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=10 step=81 select=0 update=0 status=0 state=5
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=10 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=11 vm=0 wide=1 variant=5 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=3650 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=5200 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=11 step=81 select=0 update=0 status=0 state=5
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=11 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=11 vm=1 wide=0 variant=7 fault=0 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+long clip=912 step=50 phase=0.624999702 prior=0.612499714 time=19600 signals=5 wakes=0 payload=other changes=1 tree=0 name=1 available=1 rc=2 select=1 start=0 stepCall=0 update=1 read=51 blocked=14 result=3 now=912 error=
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+long clip=912 step=81 phase=1 prior=0.999999344 time=21150 signals=7 wakes=1 payload=end changes=0 tree=0 name=1 available=1 rc=0 select=0 start=0 stepCall=0 update=0 read=0 blocked=0 result=0 now=912 error=line 0: controller select prefix refused:
+goal refusal case=11 step=81 select=0 update=0 status=0 state=5
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=11 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=12 vm=0 wide=0 variant=7 fault=1 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=1 step=81 select=1 grant=1 refused=0 state=5 old=912 names=1 closed=0
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=12 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=12 vm=1 wide=1 variant=5 fault=1 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=1 step=81 select=1 grant=1 refused=0 state=5 old=912 names=1 closed=0
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=12 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=13 vm=0 wide=0 variant=5 fault=2 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=2 step=81 select=1 grant=1 refused=0 state=5 old=912 names=1 closed=0
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=13 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=13 vm=1 wide=1 variant=7 fault=2 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=2 step=81 select=1 grant=1 refused=0 state=5 old=912 names=1 closed=0
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=13 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=14 vm=0 wide=1 variant=7 fault=3 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=3 step=81 select=1 grant=1 refused=0 state=5 old=912 names=1 closed=0
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=14 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=14 vm=1 wide=0 variant=5 fault=3 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=3 step=81 select=1 grant=1 refused=0 state=5 old=912 names=1 closed=0
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=14 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=15 vm=0 wide=1 variant=5 fault=4 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=4 step=81 select=1 grant=1 refused=0 state=5 old=912 names=1 closed=0
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=15 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=15 vm=1 wide=0 variant=7 fault=4 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=4 step=81 select=1 grant=1 refused=0 state=5 old=912 names=1 closed=0
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=15 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=16 vm=0 wide=0 variant=7 fault=5 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=5 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=16 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=16 vm=1 wide=1 variant=5 fault=5 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=5 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=16 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=17 vm=0 wide=0 variant=5 fault=6 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=6 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=17 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=17 vm=1 wide=1 variant=7 fault=6 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=6 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=17 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=18 vm=0 wide=1 variant=7 fault=7 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=7 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=18 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=18 vm=1 wide=0 variant=5 fault=7 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=7 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=18 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=19 vm=0 wide=1 variant=5 fault=8 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=8 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=19 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=19 vm=1 wide=0 variant=7 fault=8 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=8 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=19 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=20 vm=0 wide=0 variant=7 fault=9 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=9 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=20 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=20 vm=1 wide=1 variant=5 fault=9 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=9 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=20 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=21 vm=0 wide=0 variant=5 fault=10 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=10 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=21 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=21 vm=1 wide=1 variant=7 fault=10 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+end-refusal fault=10 step=82 select=1 grant=0 refused=0 state=5 old=0 names=0 closed=1
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=6
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=21 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+test case=22 vm=0 wide=1 variant=7 fault=11 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=7 model=1 now=17050 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 1 500 17100 19050 0 4162 0 17050 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=1 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=22 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+end-reuse fault=11 step=81 events=6 woken=1 calls=0
+end wide=1 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=0
+test case=22 vm=1 wide=0 variant=5 fault=11 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=5 model=1 now=1150 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 256 500 1200 3150 0 4162 0 1150 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+observed links=20 position=20 angles=13 unchanged=60
+counts before close case=22 areas=160 boxes=80 moves=20 stayed=60 resume=0
+empty coverage=80 maskcalls=160 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+end-reuse fault=11 step=81 events=6 woken=1 calls=0
+end wide=0 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=0
+test case=23 vm=0 wide=1 variant=5 fault=12 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=1 variant=5 model=1 now=1150 low=4162 block=1 ok=1 returns=1 frames=2 drift=0
+stored 1150 4162 1 500 1200 3150 0 4162 0 1150 2
+vm=0 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=1 ordinal=912 tick=1 delta=50 command=1 actual=4 future=9 ready=1 faceDelta=50 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=1 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=1200 age=1200 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=1250 revision=3 error=
+end branch=0 at=1750 payload=step woken=0 ok=1
+end branch=0 at=1950 payload=attach gun left woken=0 ok=1
+end branch=0 at=2000 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=2300 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=3100 payload=step woken=0 ok=1
+end branch=0 at=5200 payload=end woken=1 ok=1
+end branch=0 at=5200 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=23 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+end-reuse fault=12 step=82 events=7 woken=1 calls=0
+end wide=1 case=2 model=1 installed=4 look=1 reviews=1 expired=2 rejected=4 live=0
+test case=23 vm=1 wide=0 variant=7 fault=12 trial=6
+contacts records=5 rejected=7 cases=20 accepted=3 boxes=18 areas=21 current=39 projected=1 edge=3 beyond=3
+placed wide=0 variant=7 model=1 now=17050 low=4162 block=256 ok=1 returns=1 frames=2 drift=0
+stored 17050 4162 256 500 17100 19050 0 4162 0 17050 2
+vm=1 case=2 constructed=1 hooks=1 entries=1 init=1 returned=1 checks=1 accepted=1 invokes=1 injected=0 rc=1 state=3 reason=
+map placed=1 wide=0 ordinal=0 tick=1 delta=50 command=0 actual=4 future=4 ready=0 faceDelta=50 revisions=2 paused=1
+empty control
+map placed=1 wide=0 ordinal=912 tick=2 delta=100 command=1 actual=4 future=9 ready=1 faceDelta=100 revisions=2 paused=1
+select ordinal=912 result=2 state=3 actual=9 queue=0 source=4 serial=1 frame=2 record=1 why=
+updated grant=1 reads=52 blocked=14 rc=2 session=3 ready=1 first=1 changed=1 selection=1 task=6 receipt=1 result=3 present=1 now=17150 age=17150 revision=2 actor=23.4464 entity=23.4464
+physical boxes=1 areas=2 checksum=0
+phase6 leaf=912 admits=1 permits=38 blocked=15 open=0 done=1 count=0 r=4 tree=2 phase=0.0125000002 cursor=0 current=0.001 goal=1 rate=1 wake=0 partial=0 bytes=0
+reference leaf=912 again=0 first=0.0500000007 last=0 old=0
+next clip=912 rc=2 state=3 attempt=1 select=1 start=0 step=0 update=1 read=52 changed=0 selection=1 task=6 receipt=1 result=3 present=1 now=17200 revision=3 error=
+end branch=0 at=17700 payload=step woken=0 ok=1
+end branch=0 at=17900 payload=attach gun left woken=0 ok=1
+end branch=0 at=17950 payload=anim_gunhand = "left" woken=0 ok=1
+end branch=0 at=18250 payload=anim_gunhand = "right" woken=0 ok=1
+end branch=0 at=19050 payload=step woken=0 ok=1
+end branch=0 at=21150 payload=end woken=1 ok=1
+end branch=0 at=21150 payload=end woken=0 ok=1
+goal assigned=2 changed=1 node=1 at=81 clip=912 phase=1
+observed links=20 position=20 angles=13 unchanged=61
+counts before close case=23 areas=162 boxes=81 moves=20 stayed=61 resume=0
+empty coverage=81 maskcalls=162 neighbor=3
+world links=20 position=20 angles=13 stale=20 outside=0 bounds=21 sectors=1 lost=20
+end-reuse fault=12 step=82 events=7 woken=1 calls=0
+end wide=0 case=2 model=1 installed=6 look=1 reviews=1 expired=2 rejected=4 live=0
+PASS 48 goals
+driver exit 0
+step coverage 1 268

@@ -1,0 +1,33 @@
+{
+  "bytes": 264105,
+  "sha256": "086a70abf05af59b59ddf614dae97d891b0ae1f7114bf6881cad5080db720dc1",
+  "opened": "Mon Dec7 22:06:46 2026",
+  "failure": {
+    "host": 3800,
+    "prior_tree": 3750,
+    "method": 6,
+    "ordinal": 1647,
+    "notify": "animscript faceanim",
+    "guard_line": 486,
+    "source": "animscripts/face::PlayFaceThread/6340",
+    "lane": "CURRENT phase1",
+    "result": 0
+  },
+  "fresh": true,
+  "actual_loaded_DLL_hash": "not present; shifted line matches E0138 source but is not binary identity",
+  "route": [
+    "ActorScriptedInvoke",
+    "ActorScriptedIndex(1647)=1 in production scripted bank",
+    "ActorGenericTransaction with ActorScriptedMutate",
+    "Core prephase branch previously admitted only ActorGenericMutate",
+    "selected clock guard refuses before dedicated frame"
+  ],
+  "correction": "E0138 general-bank/Generic route diagnosis was wrong for this actual call; 1647 is ALSO an authenticated scripted-bank member, so ScriptedInvoke never delegates it to Face/Generic. E0138 test stubbed ScriptedIndex=-1 and invoked Generic directly.",
+  "exclusions": [
+    "not a new VM clock-origin failure:3050+750=3800",
+    "not a five-idle-face mapping problem",
+    "save serialization and unsupported FX remain separate",
+    "later OPT_FRAME failed=0 does not erase the native phase1 failure",
+    "no full Training/us_intro success"
+  ]
+}

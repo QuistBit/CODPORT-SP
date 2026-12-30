@@ -1,0 +1,581 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "original_engine_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "sequence": [
+    {
+      "mode": "ordinary opener without GAME 11",
+      "before": {
+        "stamp": 12,
+        "bank": 0,
+        "frame": 40,
+        "time": 2000,
+        "open": 0,
+        "phase": 0,
+        "cursor": 0,
+        "arena": 2048
+      },
+      "events": [
+        {
+          "export": 10,
+          "stamp": 12,
+          "bank": 1,
+          "frame": 40,
+          "time": 2000,
+          "open": 0,
+          "phase": 0,
+          "cursor": 0,
+          "arena": 2048
+        },
+        {
+          "export": 22,
+          "stamp": 12,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 0,
+          "cursor": 0,
+          "arena": 2048
+        }
+      ],
+      "writes": [],
+      "after": {
+        "stamp": 12,
+        "bank": 1,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 0,
+        "cursor": 0,
+        "arena": 2048
+      }
+    },
+    {
+      "mode": "first positive opportunity",
+      "before": {
+        "stamp": 12,
+        "bank": 1,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 0,
+        "cursor": 0,
+        "arena": 2048
+      },
+      "events": [
+        {
+          "export": 11,
+          "stamp": 13,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 0,
+          "cursor": 0,
+          "arena": 512,
+          "full": 0,
+          "deadline": 1300
+        }
+      ],
+      "writes": [
+        {
+          "at": "0044D32D",
+          "from": 12,
+          "to": 13
+        },
+        {
+          "at": "0044D479",
+          "from": 13,
+          "to": 14
+        }
+      ],
+      "after": {
+        "stamp": 14,
+        "bank": 0,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 6,
+        "cursor": 1,
+        "arena": 512
+      }
+    },
+    {
+      "mode": "second positive opportunity in same logical frame",
+      "before": {
+        "stamp": 14,
+        "bank": 0,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 6,
+        "cursor": 1,
+        "arena": 512
+      },
+      "events": [
+        {
+          "export": 11,
+          "stamp": 15,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 6,
+          "cursor": 1,
+          "arena": 512,
+          "full": 0,
+          "deadline": 1300
+        }
+      ],
+      "writes": [
+        {
+          "at": "0044D32D",
+          "from": 14,
+          "to": 15
+        },
+        {
+          "at": "0044D479",
+          "from": 15,
+          "to": 16
+        }
+      ],
+      "after": {
+        "stamp": 16,
+        "bank": 0,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 6,
+        "cursor": 2,
+        "arena": 512
+      }
+    },
+    {
+      "mode": "between entries, an ordinary usercmd",
+      "before": {
+        "stamp": 16,
+        "bank": 0,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 6,
+        "cursor": 2,
+        "arena": 512
+      },
+      "events": [
+        {
+          "export": 6,
+          "stamp": 16,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 6,
+          "cursor": 2,
+          "arena": 512
+        }
+      ],
+      "writes": [],
+      "after": {
+        "stamp": 16,
+        "bank": 1,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 6,
+        "cursor": 2,
+        "arena": 512
+      }
+    },
+    {
+      "mode": "full continuation followed by publication",
+      "before": {
+        "stamp": 16,
+        "bank": 1,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 6,
+        "cursor": 2,
+        "arena": 512
+      },
+      "events": [
+        {
+          "export": 22,
+          "stamp": 16,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 6,
+          "cursor": 2,
+          "arena": 512
+        },
+        {
+          "export": 11,
+          "stamp": 17,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 6,
+          "cursor": 2,
+          "arena": 512,
+          "full": 1,
+          "deadline": 0
+        },
+        {
+          "export": 24,
+          "stamp": 17,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 6,
+          "cursor": 3,
+          "arena": 512
+        },
+        {
+          "send": true,
+          "stamp": 17,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 6,
+          "cursor": 3,
+          "arena": 512
+        }
+      ],
+      "writes": [
+        {
+          "at": "0044CEC0",
+          "from": 16,
+          "to": 17
+        }
+      ],
+      "after": {
+        "stamp": 17,
+        "bank": 1,
+        "frame": 41,
+        "time": 2050,
+        "open": 0,
+        "phase": 6,
+        "cursor": 3,
+        "arena": 512
+      }
+    },
+    {
+      "mode": "zero-budget opener and return to client bank",
+      "before": {
+        "stamp": 17,
+        "bank": 1,
+        "frame": 41,
+        "time": 2050,
+        "open": 0,
+        "phase": 6,
+        "cursor": 3,
+        "arena": 512
+      },
+      "events": [
+        {
+          "export": 10,
+          "stamp": 17,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 0,
+          "phase": 6,
+          "cursor": 3,
+          "arena": 512
+        }
+      ],
+      "writes": [
+        {
+          "at": "0044D479",
+          "from": 17,
+          "to": 18
+        }
+      ],
+      "after": {
+        "stamp": 18,
+        "bank": 0,
+        "frame": 42,
+        "time": 2100,
+        "open": 1,
+        "phase": 0,
+        "cursor": 3,
+        "arena": 512
+      }
+    },
+    {
+      "mode": "zero-budget opportunity on an open frame",
+      "before": {
+        "stamp": 18,
+        "bank": 0,
+        "frame": 42,
+        "time": 2100,
+        "open": 1,
+        "phase": 0,
+        "cursor": 3,
+        "arena": 512
+      },
+      "events": [],
+      "writes": [
+        {
+          "at": "0044D479",
+          "from": 18,
+          "to": 19
+        }
+      ],
+      "after": {
+        "stamp": 19,
+        "bank": 0,
+        "frame": 42,
+        "time": 2100,
+        "open": 1,
+        "phase": 0,
+        "cursor": 3,
+        "arena": 512
+      }
+    },
+    {
+      "mode": "disabled opportunity",
+      "before": {
+        "stamp": 19,
+        "bank": 0,
+        "frame": 42,
+        "time": 2100,
+        "open": 1,
+        "phase": 0,
+        "cursor": 3,
+        "arena": 512
+      },
+      "events": [],
+      "writes": [],
+      "after": {
+        "stamp": 19,
+        "bank": 0,
+        "frame": 42,
+        "time": 2100,
+        "open": 1,
+        "phase": 0,
+        "cursor": 3,
+        "arena": 512
+      }
+    },
+    {
+      "mode": "three full catch-up entries",
+      "before": {
+        "stamp": 12,
+        "bank": 0,
+        "frame": 40,
+        "time": 2000,
+        "open": 0,
+        "phase": 0,
+        "cursor": 0,
+        "arena": 2048
+      },
+      "events": [
+        {
+          "export": 10,
+          "stamp": 12,
+          "bank": 1,
+          "frame": 40,
+          "time": 2000,
+          "open": 0,
+          "phase": 0,
+          "cursor": 0,
+          "arena": 2048
+        },
+        {
+          "export": 22,
+          "stamp": 12,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 0,
+          "cursor": 0,
+          "arena": 2048
+        },
+        {
+          "export": 11,
+          "stamp": 13,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 0,
+          "cursor": 0,
+          "arena": 2048,
+          "full": 1,
+          "deadline": 0
+        },
+        {
+          "export": 10,
+          "stamp": 13,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 1,
+          "phase": 6,
+          "cursor": 1,
+          "arena": 512
+        },
+        {
+          "export": 11,
+          "stamp": 14,
+          "bank": 1,
+          "frame": 42,
+          "time": 2100,
+          "open": 1,
+          "phase": 0,
+          "cursor": 1,
+          "arena": 512,
+          "full": 1,
+          "deadline": 0
+        },
+        {
+          "export": 10,
+          "stamp": 14,
+          "bank": 1,
+          "frame": 42,
+          "time": 2100,
+          "open": 1,
+          "phase": 6,
+          "cursor": 2,
+          "arena": 512
+        },
+        {
+          "export": 11,
+          "stamp": 15,
+          "bank": 1,
+          "frame": 43,
+          "time": 2150,
+          "open": 1,
+          "phase": 0,
+          "cursor": 2,
+          "arena": 512,
+          "full": 1,
+          "deadline": 0
+        },
+        {
+          "export": 24,
+          "stamp": 15,
+          "bank": 1,
+          "frame": 43,
+          "time": 2150,
+          "open": 1,
+          "phase": 6,
+          "cursor": 3,
+          "arena": 512
+        },
+        {
+          "send": true,
+          "stamp": 15,
+          "bank": 1,
+          "frame": 43,
+          "time": 2150,
+          "open": 1,
+          "phase": 6,
+          "cursor": 3,
+          "arena": 512
+        }
+      ],
+      "writes": [
+        {
+          "at": "0044CEC0",
+          "from": 12,
+          "to": 13
+        },
+        {
+          "at": "0044CEC0",
+          "from": 13,
+          "to": 14
+        },
+        {
+          "at": "0044CEC0",
+          "from": 14,
+          "to": 15
+        }
+      ],
+      "after": {
+        "stamp": 15,
+        "bank": 1,
+        "frame": 43,
+        "time": 2150,
+        "open": 0,
+        "phase": 6,
+        "cursor": 3,
+        "arena": 512
+      }
+    },
+    {
+      "mode": "partial end wraps without issuing generation zero",
+      "before": {
+        "stamp": 4294967294,
+        "bank": 0,
+        "frame": 40,
+        "time": 2000,
+        "open": 0,
+        "phase": 0,
+        "cursor": 0,
+        "arena": 2048
+      },
+      "events": [
+        {
+          "export": 10,
+          "stamp": 4294967294,
+          "bank": 1,
+          "frame": 40,
+          "time": 2000,
+          "open": 0,
+          "phase": 0,
+          "cursor": 0,
+          "arena": 512
+        },
+        {
+          "export": 11,
+          "stamp": 4294967295,
+          "bank": 1,
+          "frame": 41,
+          "time": 2050,
+          "open": 0,
+          "phase": 0,
+          "cursor": 0,
+          "arena": 512,
+          "full": 0,
+          "deadline": 1300
+        }
+      ],
+      "writes": [
+        {
+          "at": "0044D32D",
+          "from": 4294967294,
+          "to": 4294967295
+        },
+        {
+          "at": "0044D479",
+          "from": 4294967295,
+          "to": 0
+        },
+        {
+          "at": "0044D480",
+          "from": 0,
+          "to": 1
+        }
+      ],
+      "after": {
+        "stamp": 1,
+        "bank": 0,
+        "frame": 41,
+        "time": 2050,
+        "open": 1,
+        "phase": 6,
+        "cursor": 1,
+        "arena": 512
+      }
+    }
+  ]
+}

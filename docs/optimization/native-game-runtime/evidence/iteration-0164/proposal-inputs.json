@@ -1,0 +1,77 @@
+{
+  "parent": "4a7e8f8be384845ab85fd5df3cd791ca26b290c3",
+  "base_candidate_tree": "20cbcbe37425242ca01a975e40dbc4189183b548",
+  "base_candidate_src_tree": "1d016e8bea54ec2c415670a2a97a7b755ffe2395",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "e6cbaba794fc8f66e40450f872b6cfec03fbd359dbc1a45920a6c4e79f6374b4"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "sha256": "a3d1dcd6fae6ff4810551d37e8951c2d365aea3da991993e7c32b32dd2aec0dd"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "sha256": "41e51561eed6ccc793f10db65a53c125dd02372ae1508352e456f8815cf35898"
+    },
+    {
+      "path": "src/client/snd_al_native.inc",
+      "sha256": "c556175d0ed30dd911ef6545907acce2786055dfe5f023515f821dfd8a547e33"
+    },
+    {
+      "path": "src/client/snd_al_lab.h",
+      "sha256": "b651b057d8017f79d97ba38f5f3e7cd9bfa8c6d295857403575e561091bbc39a"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Actual native loop fresh/refresh and real looping backend at existing CNO, separate actual S_ClearLoopingSounds stale phase/raw-clock mark, partial minimum-gain prefix and exact cleanup. Finite/pause/rate/sealed output retained. Shared OFF ENGINE review patch; full scene/base fallback/spatial/thread/error acceptance pending.",
+  "candidate_tree": "c2171fe27a8a2a49491a4c799a485e054612f624",
+  "candidate_src_tree": "4d05e5e79a2f6d2fb54c67ff2b2cce6cfab9d3ea",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "7de32f9e0078dedb18774b3cbbab5c6cac043d72a080ebb02712c9884d1f82bc",
+      "proposal_git_blob_sha256": "01b50b0b95bfa770170c0d6ba80fe96ea24881ddbbc28c942aa2099c4bb4ddfe",
+      "normalized_sha256": "01b50b0b95bfa770170c0d6ba80fe96ea24881ddbbc28c942aa2099c4bb4ddfe"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "proposal_sha256": "dc438932e9e478be02ad03a634ca18aca6423cd4ddea25aa7b664a074ec27413",
+      "proposal_git_blob_sha256": "ed9e419bebf879dd6b9ad74bcf301a8991b1f7b608bda8f7deb020001b5d89f5",
+      "normalized_sha256": "ed9e419bebf879dd6b9ad74bcf301a8991b1f7b608bda8f7deb020001b5d89f5"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "proposal_sha256": "9f92f426812c2c14c49562ce35e17f932540894d7110f957cad14c8408e7507f",
+      "proposal_git_blob_sha256": "5dddee816c8bf67a78deafa0348495e1694bad8c5f6aa9f33f7a050cece98dc6",
+      "normalized_sha256": "5dddee816c8bf67a78deafa0348495e1694bad8c5f6aa9f33f7a050cece98dc6"
+    },
+    {
+      "path": "src/client/snd_al_native.inc",
+      "proposal_sha256": "c68ba26dfa4583ce01d0672e7d28bb155e55b373c43c06319b23a031377e7592",
+      "proposal_git_blob_sha256": "dea56b33d8ee5eee34a5f7b18e804bdb7fd44d64f208a8892710d504e7bb1e61",
+      "normalized_sha256": "dea56b33d8ee5eee34a5f7b18e804bdb7fd44d64f208a8892710d504e7bb1e61"
+    },
+    {
+      "path": "src/client/snd_al_lab.h",
+      "proposal_sha256": "97a889ef1fe47cb359f3b27be8f14c3297aaae1d8ddc8786b9cc7d6e0281312b",
+      "proposal_git_blob_sha256": "204caa5887a605307b1322560d9e5ac98d31ca7698897253d1ab730570bbe57d",
+      "normalized_sha256": "204caa5887a605307b1322560d9e5ac98d31ca7698897253d1ab730570bbe57d"
+    }
+  ],
+  "patch_sha256": "ca64182c75b42b8625884fda3cad8588516eb499ec41ac2d6a9cdb745b3c8efb",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

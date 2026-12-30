@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "passed_source_and_real_build_metadata_readback",
+  "production_edits": false,
+  "native_jobs_invoked": 0,
+  "old_default_E41_object_proof": {
+    "passed": true,
+    "objects": 60,
+    "unchanged_return_shape": true
+  },
+  "fresh_GAME_proof": {
+    "passed": true,
+    "mode": "fresh_verified_build",
+    "source_parent": "b87c3f469655a537f4d0df3fc740443f53635340",
+    "production_src_tree": "9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25",
+    "objects": 60,
+    "full_build": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\build-manifest.json",
+      "bytes": 638522,
+      "sha256": "987889cddae6a531d89d2a5c17b509b5aa0831318c97a9f91ceba223e7226746"
+    },
+    "compile_link_stable_objects": true,
+    "header_contexts": [
+      54,
+      5,
+      1
+    ]
+  },
+  "runner": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_game_rng_owner_test.py",
+    "bytes": 25998,
+    "sha256": "2204429ac1e7e032e948c8a14d87faa245c5f8ffdfeba42808505c8a90c317c3"
+  },
+  "C_fixture_unchanged": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_game_rng_owner_test.c",
+    "bytes": 14300,
+    "sha256": "8fc426394579d4f9234cea362ede0ad8f94c634bc09febc5642cf8b41e224bbe"
+  },
+  "scope": "Root must compile/relink new test mains; no accepted old executable is reused as proof of changed code. C SOURCE.Game_recompiled=false is component-only; GAME_reuse.production_build_precedes_component=true records the earlier fresh production compile."
+}

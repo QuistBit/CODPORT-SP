@@ -1,0 +1,68 @@
+{
+ "new": [
+  "src/game/cod1_gsc/gsc_vm_map_main.inc",
+  "src/game/cod1_gsc/gsc_session_map_main.inc",
+  "src/game/gsc_host/g_cod1_map_controller_start.inc",
+  "src/game/gsc_host/g_cod1_actor_map_record.inc"
+ ],
+ "edits": {
+  "src/game/cod1_gsc/gsc_vm_entity_entry.inc": [
+   [
+    "static int execute_entity_values_owned_map_r243",
+    "/* This destination belongs to the calling entry. The returned reference\n * does not yet exist during the first interpreter pass. */\nstatic int r243_map_main_running(GscRuntime*,Task*,Task**,int,int);\nstatic int execute_entity_values_owned_map_r243"
+   ],
+   [
+    "    ok=run_selected_task(r,task,r->execution_budget);",
+    "    if(outer&&owned_task&&r->map_actor_animations_enabled&&r->r243_controller_capture&&r->r243_actor_script_scope){\n        if(!r243_map_main_running(r,task,owned_task,fn,1)){\n            rfail(r,0,\"map MAIN entry identity unavailable\");goto done;\n        }\n        ok=run_selected_task(r,task,r->execution_budget);\n        if(!r243_map_main_running(r,task,owned_task,fn,0))\n            ok=rfail(r,0,\"map MAIN entry identity changed\");\n    }else ok=run_selected_task(r,task,r->execution_budget);"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": [
+   [
+    " int armed,claimed,initial_stop,ordinary_source;",
+    " int armed,claimed,initial_stop,ordinary_source;\n Task*running;uint64_t runningSerial;int runningFunction;"
+   ],
+   [
+    "#include \"gsc_vm_map_controller.inc\"",
+    "#include \"gsc_vm_map_controller.inc\"\n#include \"gsc_vm_map_main.inc\""
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_session_map_scripted_pair.inc": [
+   [
+    "} SessionMapScripted;",
+    "    int recordTaken;\n} SessionMapScripted;"
+   ],
+   [
+    "    l->expected=l->physical;",
+    "    l->expected=l->physical;l->recordTaken=0;"
+   ]
+  ],
+  "src/game/cod1_gsc/gsc_session_map_controller_select.inc": [
+   [
+    " if(claim)l->taken=1;\n return 1;\n}",
+    " if(claim)l->taken=1;\n return 1;\n}\n#include \"gsc_session_map_main.inc\""
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_map_controller_select.inc": [
+   [
+    "int G_Cod1MapControllerSelection(const cod1ActorBankOwner_t*b,\n const GscActorScriptedControllerHost*provider,GscControllerSelectWithCleanup select,\n const GscActorControllerRequest*q,int(*current)(void*),void*token,int claim,\n const cod1ActorLease_t*lease,uint64_t identity){\n GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};\n const C1MCCursor*c=&gscFrameCursor.mapClock;\n const C1MCRequest*frame=&c->q;\n const C1MCPrepared*row;\n C1MCResources resources=G_Cod1ActorMapClockResources();\n if(!b||!q||!lease||!identity||!GscMapReceiverScope(b,map)||\n    gscFrameCursor.stage!=GSC_FRAME_ACTORS||gscFrameCursor.sessionId!=b->id||\n    frame->stage||!frame->generation||frame->generation!=q->frame_generation||\n    c->next!=c->count||c->count>COD1_ACTOR_CAPACITY||c->controller>=c->count||\n    level.spawning||level.restarted||frame->gameFrame!=level.framenum||\n    q->now_ms!=level.time||frame->now!=q->now_ms||frame->previous!=level.previousTime||\n    memcmp(b,&frame->binding.bank,sizeof(*b))||memcmp(&gscMapClockBinding,&frame->binding,sizeof(frame->binding))||\n    memcmp(&resources,&frame->binding.resources,sizeof(resources)))return 0;\n row=c->owners+c->controller;\n return identity==row->identity&&q->actor_serial==lease->serial&&\n    !memcmp(&row->lease,lease,sizeof(*lease))&&\n    !memcmp(&q->entity,&lease->entity,sizeof(q->entity))&&\n    MapSessionControllerSelect(gscTestSession,b->id,b->early,map,frame->binding.key,\n       G_Cod1ActorPresenceHost(),provider,select,q,current,token,claim);\n}",
+    "static int GscMapControllerRow(const cod1ActorBankOwner_t*b,\n const GscEntityRef*entity,int now,uint64_t generation,const cod1ActorLease_t*lease,uint64_t identity){\n GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};\n const C1MCCursor*c=&gscFrameCursor.mapClock;\n const C1MCRequest*frame=&c->q;\n const C1MCPrepared*row;\n C1MCResources resources=G_Cod1ActorMapClockResources();\n if(!b||!entity||!lease||!identity||!GscMapReceiverScope(b,map)||\n    gscFrameCursor.stage!=GSC_FRAME_ACTORS||gscFrameCursor.sessionId!=b->id||\n    frame->stage||!frame->generation||frame->generation!=generation||\n    c->next!=c->count||c->count>COD1_ACTOR_CAPACITY||c->controller>=c->count||\n    level.spawning||level.restarted||frame->gameFrame!=level.framenum||\n    now!=level.time||frame->now!=now||frame->previous!=level.previousTime||\n    memcmp(b,&frame->binding.bank,sizeof(*b))||memcmp(&gscMapClockBinding,&frame->binding,sizeof(frame->binding))||\n    memcmp(&resources,&frame->binding.resources,sizeof(resources)))return 0;\n row=c->owners+c->controller;\n return identity==row->identity&&lease->serial&&!memcmp(&row->lease,lease,sizeof(*lease))&&\n    !memcmp(entity,&lease->entity,sizeof(*entity));\n}\nint G_Cod1MapControllerSelection(const cod1ActorBankOwner_t*b,\n const GscActorScriptedControllerHost*provider,GscControllerSelectWithCleanup select,\n const GscActorControllerRequest*q,int(*current)(void*),void*token,int claim,\n const cod1ActorLease_t*lease,uint64_t identity){\n GscMapExecutionCertificate map={G_Cod1EntityMapEpoch(),GscCampaignProgramCurrent};\n const C1MCRequest*frame=&gscFrameCursor.mapClock.q;\n return q&&GscMapControllerRow(b,&q->entity,q->now_ms,q->frame_generation,lease,identity)&&\n    q->actor_serial==lease->serial&&\n    MapSessionControllerSelect(gscTestSession,b->id,b->early,map,frame->binding.key,\n       G_Cod1ActorPresenceHost(),provider,select,q,current,token,claim);\n}\n#include \"g_cod1_map_controller_start.inc\""
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_actor_scripted_record.inc": [
+   [
+    "static int ActorNormalDirect(void*u,",
+    "static int ActorMapRecordStart(const GscActorScriptedPrefixRequest*,char*,size_t,\n int(*)(void*),void*,const cod1ActorLease_t*,uint64_t);\nstatic int ActorNormalDirect(void*u,"
+   ],
+   [
+    " return ActorNormalInvoke(u,q,error,cap,current,ctx,serial);",
+    " if(cod1GenericMapOwner.program){\n  cod1ActorLease_t lease;\n  if(!ActorGoalLease(&q->entity,&lease)||lease.actorIndex>=COD1_ACTOR_CAPACITY)return 0;\n  if(cod1Actors[lease.actorIndex].scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED)\n   return ActorMapRecordStart(q,error,cap,current,ctx,&lease,serial);\n }\n return ActorNormalInvoke(u,q,error,cap,current,ctx,serial);"
+   ]
+  ],
+  "src/game/gsc_host/g_cod1_entity_host.c": [
+   [
+    "#include \"g_cod1_actor_map_ready.inc\"",
+    "#include \"g_cod1_actor_map_ready.inc\"\n#include \"g_cod1_actor_map_record.inc\""
+   ]
+  ]
+ }
+}

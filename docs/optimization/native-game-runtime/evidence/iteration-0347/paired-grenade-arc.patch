@@ -1,0 +1,261 @@
+diff --git a/src/game/cod1_spatial.h b/src/game/cod1_spatial.h
+--- a/src/game/cod1_spatial.h
++++ b/src/game/cod1_spatial.h
+@@ -9,0 +10 @@
++#define G_COD1_SPATIAL_BOX_SIGHT 1031 /* private paired GAME/engine ABI78 */
+diff --git a/src/game/g_local.h b/src/game/g_local.h
+--- a/src/game/g_local.h
++++ b/src/game/g_local.h
+@@ -1306,0 +1307 @@
++int trap_Cod1SpatialBoxSight(const cod1SpatialTraceQuery_t *query, int *blocked);
+diff --git a/src/game/g_syscalls.c b/src/game/g_syscalls.c
+--- a/src/game/g_syscalls.c
++++ b/src/game/g_syscalls.c
+@@ -309,0 +310,4 @@
++
++int trap_Cod1SpatialBoxSight(const cod1SpatialTraceQuery_t *query, int *blocked) {
++    return syscall(G_COD1_SPATIAL_BOX_SIGHT, query, blocked);
++}
+diff --git a/src/game/q_shared.h b/src/game/q_shared.h
+--- a/src/game/q_shared.h
++++ b/src/game/q_shared.h
+@@ -802 +802 @@
+-#define COD1_STATE_ABI 77 /* Paired original path capsule sight. No snapshot layout change. */
++#define COD1_STATE_ABI 78 /* Paired positive-volume sight. No snapshot layout change. */
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade_arc.h b/src/game/gsc_host/g_cod1_actor_grenade_arc.h
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_actor_grenade_arc.h
+@@ -0,0 +1,224 @@
++/* Original GAME trajectory selection and arc sight, 2005CCA0 / 2005CD80
++ * and 2005C830. The caller retains Actor/Sentient and missile ownership. */
++#ifndef G_COD1_ACTOR_GRENADE_ARC_H
++#define G_COD1_ACTOR_GRENADE_ARC_H
++#include "../q_shared.h"
++#include "../cod1_spatial.h"
++#include <math.h>
++
++#define COD1_ACTOR_GRENADE_MASK UINT32_C(0x0280e091)
++
++typedef enum {
++    COD1_ARC_MIN_ENERGY, COD1_ARC_MIN_TIME, COD1_ARC_MAX_TIME
++} cod1ActorArcMode_t;
++
++typedef enum {
++    COD1_ARC_UNAVAILABLE = -1, COD1_ARC_BLOCKED, COD1_ARC_CLEAR
++} cod1ActorArcResult_t;
++
++typedef struct {
++    vec3_t sightEnd[3];
++    float sightTop[3];
++    int sightCount;
++} cod1ActorArcPlan_t;
++
++typedef struct {
++    int shooterSlot, hostileTeam;
++    int (*current)(void *context);
++    int (*worldTeam)(void *context, int *team);
++    void *context;
++} cod1ActorArcOwner_t;
++
++/* The original stores velocity before validating the path. On a blocked
++ * result the Actor owner still needs the selected scratch velocity, while
++ * failure to select a root leaves that scratch unchanged. */
++typedef struct {
++    vec3_t velocity;
++    int hasVelocity;
++} cod1ActorArcPreparation_t;
++
++static float C1AG_Float(double input) {
++    volatile float result = (float)input;
++    return result;
++}
++
++static int C1AG_FiniteVector(const vec3_t input) {
++    return isfinite(input[0]) && isfinite(input[1]) && isfinite(input[2]);
++}
++
++static int C1AG_Select(cod1ActorArcMode_t mode, const vec3_t start, const vec3_t target,
++                       float gravity, vec3_t velocity) {
++    const double speedSquared = 360000.0;
++    double x, z, distanceSquared, time, speedBudget, discriminant, root;
++    float y;
++    vec3_t result;
++
++    if (!C1AG_FiniteVector(start) || !C1AG_FiniteVector(target) ||
++        !isfinite(gravity) || gravity <= 0.0f)
++        return 0;
++    x = (double)target[0] - start[0];
++    y = C1AG_Float((double)target[1] - start[1]);
++    z = (double)target[2] - start[2];
++    distanceSquared = ((double)y * y + z * z) + x * x;
++    switch (mode) {
++    case COD1_ARC_MIN_ENERGY:
++        distanceSquared = sqrt(distanceSquared);
++        if ((distanceSquared + z) * gravity > speedSquared)
++            return 0;
++        time = sqrt(2.0 * (distanceSquared / gravity));
++        break;
++    case COD1_ARC_MIN_TIME:
++    case COD1_ARC_MAX_TIME:
++        speedBudget = speedSquared - (double)gravity * z;
++        discriminant = speedBudget * speedBudget - distanceSquared * gravity * gravity;
++        if (discriminant < 0.0)
++            return 0;
++        root = sqrt(discriminant);
++        if (mode == COD1_ARC_MIN_TIME)
++            root = -root;
++        time = sqrt(2.0 * (speedBudget + root)) / gravity;
++        break;
++    default:
++        return 0;
++    }
++    if (!isfinite(time) || time <= 0.0)
++        return 0;
++    result[0] = C1AG_Float(x * (1.0 / time));
++    result[1] = C1AG_Float(y * (1.0 / time));
++    result[2] = C1AG_Float(z * (1.0 / time) + (double)gravity * time * 0.5);
++    if (!C1AG_FiniteVector(result))
++        return 0;
++    VectorCopy(result, velocity);
++    return 1;
++}
++
++static int C1AG_Plan(const vec3_t start, const vec3_t target, const vec3_t velocity,
++                    float gravity, cod1ActorArcPlan_t *out) {
++    cod1ActorArcPlan_t plan = {0};
++    float apexTime = 0.0f, risingHalf = 0.0f, fallingHalf, lastSightTime;
++    double inverseGravity = 1.0 / gravity;
++    double drop = (double)start[2] - target[2];
++    double fallingRoot, fullTime;
++    float vertical = velocity[2];
++    int i, step;
++
++    if (vertical > 0.0f) {
++        double apex = inverseGravity * vertical;
++        apexTime = C1AG_Float(apex);
++        risingHalf = C1AG_Float(apex * 0.5);
++        fallingRoot = 2.0 * (drop * inverseGravity) + (double)apexTime * apexTime;
++        if (fallingRoot < 0.0)
++            return 0;
++        fallingRoot = sqrt(fallingRoot);
++    } else {
++        fallingRoot = (2.0 * (drop * gravity)) + (double)vertical * vertical;
++        if (fallingRoot < 0.0)
++            return 0;
++        fallingRoot = (sqrt(fallingRoot) + vertical) / gravity;
++    }
++    fallingHalf = C1AG_Float(fallingRoot * 0.5);
++    fullTime = ((double)fallingHalf + apexTime) + fallingHalf;
++    for (i = 0; i < 2; ++i) {
++        float difference = C1AG_Float((fullTime * velocity[i] + start[i]) - target[i]);
++        if (fabsf(difference) > 0.1f)
++            return 0;
++    }
++
++    if (apexTime > 0.0f) {
++        double rise = (double)gravity * risingHalf * risingHalf;
++        for (i = 0; i < 2; ++i) {
++            plan.sightEnd[0][i] = C1AG_Float((double)risingHalf * velocity[i] + start[i]);
++            plan.sightEnd[1][i] = C1AG_Float((double)apexTime * velocity[i] + start[i]);
++        }
++        plan.sightEnd[0][2] = C1AG_Float(rise * 1.5 + start[2]);
++        plan.sightEnd[1][2] = C1AG_Float((double)gravity * apexTime * apexTime * 0.5 + start[2]);
++        plan.sightTop[0] = plan.sightTop[1] = C1AG_Float(rise * 0.125 + 1.0);
++        plan.sightCount = 2;
++    }
++    lastSightTime = C1AG_Float((double)fallingHalf + apexTime);
++    step = plan.sightCount++;
++    for (i = 0; i < 2; ++i)
++        plan.sightEnd[step][i] = C1AG_Float((double)lastSightTime * velocity[i] + start[i]);
++    plan.sightEnd[step][2] = C1AG_Float(
++        (vertical - (double)gravity * lastSightTime * 0.5) * lastSightTime + start[2]);
++    plan.sightTop[step] = C1AG_Float((double)gravity * fallingHalf * fallingHalf * 0.125 + 1.0);
++    for (i = 0; i < plan.sightCount; ++i) {
++        if (!C1AG_FiniteVector(plan.sightEnd[i]) || !isfinite(plan.sightTop[i]))
++            return 0;
++    }
++    *out = plan;
++    return 1;
++}
++
++static cod1ActorArcResult_t C1AG_Trace(const cod1ActorArcOwner_t *owner,
++                  const vec3_t start, const vec3_t target, const cod1ActorArcPlan_t *plan) {
++    cod1SpatialTraceQuery_t q = {0};
++    trace_t trace;
++    int i, result, team;
++
++    q.version = COD1_SPATIAL_VERSION;
++    q.bytes = sizeof(q);
++    q.contentsMask = COD1_ACTOR_GRENADE_MASK;
++    q.passEntity[0] = owner->shooterSlot;
++    q.passEntity[1] = ENTITYNUM_NONE;
++    VectorSet(q.mins, -1.0f, -1.0f, -1.0f);
++    q.maxs[0] = q.maxs[1] = 1.0f;
++    VectorCopy(start, q.start);
++    for (i = 0; i < plan->sightCount; ++i) {
++        VectorCopy(plan->sightEnd[i], q.end);
++        q.maxs[2] = plan->sightTop[i];
++        if (trap_Cod1SpatialBoxSight(&q, &result) != COD1_SPATIAL_OK ||
++            !owner->current(owner->context))
++            return COD1_ARC_UNAVAILABLE;
++        if (result)
++            return COD1_ARC_BLOCKED;
++        VectorCopy(q.end, q.start);
++    }
++    VectorCopy(target, q.end);
++    if (trap_Cod1SpatialBoxTrace(&q, &trace) != COD1_SPATIAL_OK ||
++        !owner->current(owner->context))
++        return COD1_ARC_UNAVAILABLE;
++    if (trace.fraction == 1.0f)
++        return COD1_ARC_CLEAR;
++    if (trace.entityNum != ENTITYNUM_WORLD || !owner->worldTeam)
++        return COD1_ARC_BLOCKED;
++    result = owner->worldTeam(owner->context, &team);
++    if (!owner->current(owner->context))
++        return COD1_ARC_UNAVAILABLE;
++    return result && team == owner->hostileTeam ? COD1_ARC_CLEAR : COD1_ARC_BLOCKED;
++}
++
++static cod1ActorArcResult_t C1AG_Prepare(const cod1ActorArcOwner_t *owner, cod1ActorArcMode_t mode,
++                        const vec3_t start, const vec3_t target, float gravity, cod1ActorArcPreparation_t *out) {
++    cod1ActorArcPreparation_t prepared = {0};
++    cod1ActorArcPlan_t plan;
++    cod1ActorArcResult_t status;
++    int planned;
++
++    if (!owner || !owner->current || !out || owner->shooterSlot < 0 || owner->shooterSlot >= ENTITYNUM_WORLD ||
++        !owner->current(owner->context))
++        return COD1_ARC_UNAVAILABLE;
++#if defined(_MSC_VER) && defined(_M_IX86)
++    {
++        unsigned char saved[108], discard[108];
++        unsigned mx, nearestMx = 0x1f80;
++        unsigned short nearest = 0x027f;
++        __asm fnsave saved
++        __asm stmxcsr mx
++        __asm fldcw nearest
++        __asm ldmxcsr nearestMx
++#endif
++        prepared.hasVelocity = C1AG_Select(mode, start, target, gravity, prepared.velocity);
++        planned = prepared.hasVelocity && C1AG_Plan(start, target, prepared.velocity, gravity, &plan);
++#if defined(_MSC_VER) && defined(_M_IX86)
++        __asm fnsave discard
++        __asm ldmxcsr mx
++        __asm frstor saved
++    }
++#endif
++    status = planned ? C1AG_Trace(owner, start, target, &plan) : COD1_ARC_BLOCKED;
++    if (status != COD1_ARC_UNAVAILABLE)
++        *out = prepared;
++    return status;
++}
++#endif
+diff --git a/src/server/sv_game.c b/src/server/sv_game.c
+--- a/src/server/sv_game.c
++++ b/src/server/sv_game.c
+@@ -468,0 +469,4 @@
++	case G_COD1_SPATIAL_BOX_SIGHT:
++		if (!gvm || !gvm->dllHandle || !gvm->entryPoint || currentVM != gvm)
++			return COD1_SPATIAL_UNAVAILABLE;
++		return SV_Cod1BoxSight(VMA(1),VMA(2));

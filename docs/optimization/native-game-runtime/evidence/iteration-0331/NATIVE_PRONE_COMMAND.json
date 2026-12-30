@@ -1,0 +1,770 @@
+{
+  "experiment": "E0333",
+  "parent": "5ba3f02227cd1919ac689d3863aac446c504e7f0",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "arms": {
+    "dense": {
+      "profile": "dense",
+      "origin": 950,
+      "final_objective_states": [
+        3,
+        3,
+        3,
+        4
+      ],
+      "latest_trusted_GAME_progress_ms": 203000,
+      "raw_previous_baseline": {
+        "logical": 58050,
+        "host": 59000,
+        "method": 9,
+        "ordinal": 282,
+        "core_line": 499,
+        "gsc_line": 1062,
+        "actor": "141/1",
+        "root": "animscripts/setposemovement::CrouchRunToProne/7501"
+      },
+      "accepted": 28,
+      "previous_ticks_accepted": 14,
+      "same_ticks_accepted": 14,
+      "first_previous_by_actor": [
+        {
+          "owner": "220/1",
+          "host": 57550,
+          "before": 57500,
+          "after": 57500,
+          "first": 282,
+          "second": 284,
+          "rev_before": 2824,
+          "rev_after": 2825,
+          "probe": 0,
+          "prone_tick": 57550
+        },
+        {
+          "owner": "141/1",
+          "host": 58300,
+          "before": 58250,
+          "after": 58250,
+          "first": 282,
+          "second": 284,
+          "rev_before": 2849,
+          "rev_after": 2850,
+          "probe": 0,
+          "prone_tick": 58300
+        },
+        {
+          "owner": "221/1",
+          "host": 58450,
+          "before": 58400,
+          "after": 58400,
+          "first": 282,
+          "second": 284,
+          "rev_before": 2910,
+          "rev_after": 2911,
+          "probe": 0,
+          "prone_tick": 58450
+        },
+        {
+          "owner": "225/1",
+          "host": 59600,
+          "before": 59550,
+          "after": 59550,
+          "first": 282,
+          "second": 284,
+          "rev_before": 2972,
+          "rev_after": 2973,
+          "probe": 0,
+          "prone_tick": 59600
+        },
+        {
+          "owner": "224/1",
+          "host": 60200,
+          "before": 60150,
+          "after": 60150,
+          "first": 282,
+          "second": 284,
+          "rev_before": 2988,
+          "rev_after": 2989,
+          "probe": 0,
+          "prone_tick": 60200
+        },
+        {
+          "owner": "223/1",
+          "host": 61050,
+          "before": 61000,
+          "after": 61000,
+          "first": 282,
+          "second": 284,
+          "rev_before": 4515,
+          "rev_after": 4516,
+          "probe": 0,
+          "prone_tick": 61050
+        },
+        {
+          "owner": "222/1",
+          "host": 61400,
+          "before": 61350,
+          "after": 61350,
+          "first": 282,
+          "second": 284,
+          "rev_before": 3086,
+          "rev_after": 3087,
+          "probe": 0,
+          "prone_tick": 61400
+        }
+      ],
+      "last_update": {
+        "owner": "222/1",
+        "host": 86750,
+        "before": 86700,
+        "after": 86700,
+        "first": 282,
+        "second": 284,
+        "rev_before": 4502,
+        "rev_after": 4503,
+        "probe": 0,
+        "prone_tick": 86750
+      },
+      "prone_rejections": [],
+      "frame_failures": [],
+      "distinct_original_elder_dialogs": [
+        {
+          "owner": "223/1",
+          "task": "198",
+          "root": "maps/training::go_gate",
+          "frame": "830",
+          "tick": "41500",
+          "open": "1",
+          "event": "dialog_done"
+        },
+        {
+          "owner": "223/1",
+          "task": "198",
+          "root": "maps/training::go_gate",
+          "frame": "873",
+          "tick": "43650",
+          "open": "1",
+          "event": "dialog_done"
+        }
+      ],
+      "last_walk_samples": [
+        {
+          "sequence": 44,
+          "time": 38084,
+          "snap": 38050,
+          "player_cmd": 38012,
+          "xyz": [
+            4460.72,
+            -3425.72,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": 68.917
+        },
+        {
+          "sequence": 45,
+          "time": 38714,
+          "snap": 38700,
+          "player_cmd": 38664,
+          "xyz": [
+            4463.86,
+            -3417.58,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": 68.917
+        },
+        {
+          "sequence": 46,
+          "time": 115103,
+          "snap": 115100,
+          "player_cmd": 115079,
+          "xyz": [
+            4463.86,
+            -3417.58,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": 68.917
+        },
+        {
+          "sequence": 48,
+          "time": 116556,
+          "snap": 116550,
+          "player_cmd": 116532,
+          "xyz": [
+            4463.86,
+            -3417.58,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": -21.802
+        },
+        {
+          "sequence": 50,
+          "time": 117962,
+          "snap": 117950,
+          "player_cmd": 117929,
+          "xyz": [
+            4615.91,
+            -3478.4,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": -21.802
+        },
+        {
+          "sequence": 52,
+          "time": 119896,
+          "snap": 119850,
+          "player_cmd": 119832,
+          "xyz": [
+            4621.91,
+            -3480.8,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": 148.436
+        },
+        {
+          "sequence": 54,
+          "time": 120950,
+          "snap": 120950,
+          "player_cmd": 120926,
+          "xyz": [
+            4581.7,
+            -3456.1,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": 148.436
+        },
+        {
+          "sequence": 55,
+          "time": 150113,
+          "snap": 150100,
+          "player_cmd": 150080,
+          "xyz": [
+            4577.0,
+            -3453.21,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": 148.436
+        },
+        {
+          "sequence": 57,
+          "time": 151895,
+          "snap": 151850,
+          "player_cmd": 151835,
+          "xyz": [
+            4577.0,
+            -3453.21,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": -79.547
+        },
+        {
+          "sequence": 59,
+          "time": 155518,
+          "snap": 155500,
+          "player_cmd": 155442,
+          "xyz": [
+            4614.41,
+            -3564.87,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": -79.547
+        },
+        {
+          "sequence": 61,
+          "time": 156456,
+          "snap": 156450,
+          "player_cmd": 156413,
+          "xyz": [
+            4614.41,
+            -3564.87,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": -87.105
+        },
+        {
+          "sequence": 63,
+          "time": 159742,
+          "snap": 159700,
+          "player_cmd": 159659,
+          "xyz": [
+            4618.15,
+            -3564.87,
+            -63.87
+          ],
+          "pitch": -3.779,
+          "yaw": -87.105
+        }
+      ],
+      "final_objectives": {
+        "1": {
+          "state": 3,
+          "origin": [
+            4330,
+            -4623,
+            -52
+          ]
+        },
+        "2": {
+          "state": 3,
+          "origin": [
+            4043,
+            -4450,
+            -70
+          ]
+        },
+        "3": {
+          "state": 3,
+          "origin": [
+            4479,
+            -3434,
+            -50
+          ]
+        },
+        "4": {
+          "state": 4,
+          "origin": [
+            4772,
+            -5868,
+            -60
+          ]
+        }
+      },
+      "loaded": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7",
+          "runtime_dll_hash_verified": false
+        },
+        "qagamex86.dll": {
+          "bytes": 4086272,
+          "sha256": "60aa283a483c95e8585a925878e64417b0af6b09e1245febf84ebddb76f1a352",
+          "runtime_dll_hash_verified": true
+        },
+        "cgamex86.dll": {
+          "bytes": 1223168,
+          "sha256": "1a60d97e0f3a25908a11feda0fe1a8e279a7ba66dc5cab3328f82d66c736c9de",
+          "runtime_dll_hash_verified": true
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "runtime_dll_hash_verified": true
+        }
+      },
+      "supervisor": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "process_outcome": "owned supervisor request",
+      "raw_private_pins": {
+        "supervisor": {
+          "bytes": 33619,
+          "sha256": "87110b88ac52b8d12e1bc35246946f2f0b8b782e58045ce6cc9f9992d052c61b"
+        },
+        "console": {
+          "bytes": 306883,
+          "sha256": "57235af03c560fbd9c0ec34c1bceb995617c4fe54584441fc4418c6c1267bca8"
+        },
+        "stderr": {
+          "bytes": 105967,
+          "sha256": "ee845809e325dbb3989abc024712852e6bd39a88bd21132b658006884768d7b0"
+        }
+      }
+    },
+    "sparse_dobj": {
+      "profile": "sparse_dobj",
+      "origin": 950,
+      "final_objective_states": [
+        3,
+        3,
+        3,
+        4
+      ],
+      "latest_trusted_GAME_progress_ms": 101250,
+      "raw_previous_baseline": {
+        "logical": 60400,
+        "host": 61350,
+        "method": 9,
+        "ordinal": 282,
+        "core_line": 499,
+        "gsc_line": 1062,
+        "actor": "141/1",
+        "root": "animscripts/setposemovement::CrouchRunToProne/7501"
+      },
+      "accepted": 28,
+      "previous_ticks_accepted": 14,
+      "same_ticks_accepted": 14,
+      "first_previous_by_actor": [
+        {
+          "owner": "141/1",
+          "host": 71650,
+          "before": 71600,
+          "after": 71600,
+          "first": 282,
+          "second": 284,
+          "rev_before": 3425,
+          "rev_after": 3426,
+          "probe": 0,
+          "prone_tick": 71650
+        },
+        {
+          "owner": "220/1",
+          "host": 71800,
+          "before": 71750,
+          "after": 71750,
+          "first": 282,
+          "second": 284,
+          "rev_before": 3487,
+          "rev_after": 3488,
+          "probe": 0,
+          "prone_tick": 71800
+        },
+        {
+          "owner": "223/1",
+          "host": 72200,
+          "before": 72150,
+          "after": 72150,
+          "first": 282,
+          "second": 284,
+          "rev_before": 5007,
+          "rev_after": 5008,
+          "probe": 0,
+          "prone_tick": 72200
+        },
+        {
+          "owner": "222/1",
+          "host": 72900,
+          "before": 72850,
+          "after": 72850,
+          "first": 282,
+          "second": 284,
+          "rev_before": 3516,
+          "rev_after": 3517,
+          "probe": 0,
+          "prone_tick": 72900
+        },
+        {
+          "owner": "224/1",
+          "host": 73300,
+          "before": 73250,
+          "after": 73250,
+          "first": 282,
+          "second": 284,
+          "rev_before": 3609,
+          "rev_after": 3610,
+          "probe": 0,
+          "prone_tick": 73300
+        },
+        {
+          "owner": "225/1",
+          "host": 73400,
+          "before": 73350,
+          "after": 73350,
+          "first": 282,
+          "second": 284,
+          "rev_before": 3586,
+          "rev_after": 3587,
+          "probe": 0,
+          "prone_tick": 73400
+        },
+        {
+          "owner": "221/1",
+          "host": 74600,
+          "before": 74550,
+          "after": 74550,
+          "first": 282,
+          "second": 284,
+          "rev_before": 3719,
+          "rev_after": 3720,
+          "probe": 0,
+          "prone_tick": 74600
+        }
+      ],
+      "last_update": {
+        "owner": "221/1",
+        "host": 100950,
+        "before": 100900,
+        "after": 100900,
+        "first": 282,
+        "second": 284,
+        "rev_before": 5186,
+        "rev_after": 5187,
+        "probe": 0,
+        "prone_tick": 100950
+      },
+      "prone_rejections": [],
+      "frame_failures": [],
+      "distinct_original_elder_dialogs": [
+        {
+          "owner": "223/1",
+          "task": "198",
+          "root": "maps/training::go_gate",
+          "frame": "1086",
+          "tick": "54300",
+          "open": "1",
+          "event": "dialog_done"
+        },
+        {
+          "owner": "223/1",
+          "task": "198",
+          "root": "maps/training::go_gate",
+          "frame": "1134",
+          "tick": "56700",
+          "open": "1",
+          "event": "dialog_done"
+        }
+      ],
+      "last_walk_samples": [
+        {
+          "sequence": 38,
+          "time": 35530,
+          "snap": 35500,
+          "player_cmd": 35410,
+          "xyz": [
+            4401.34,
+            -4821.41,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": -55.827
+        },
+        {
+          "sequence": 39,
+          "time": 36473,
+          "snap": 36450,
+          "player_cmd": 36381,
+          "xyz": [
+            4401.34,
+            -4821.41,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": -55.827
+        },
+        {
+          "sequence": 40,
+          "time": 37576,
+          "snap": 37550,
+          "player_cmd": 37476,
+          "xyz": [
+            4401.34,
+            -4821.41,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": -55.827
+        },
+        {
+          "sequence": 42,
+          "time": 39672,
+          "snap": 39650,
+          "player_cmd": 39605,
+          "xyz": [
+            4401.34,
+            -4821.41,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": 89.357
+        },
+        {
+          "sequence": 44,
+          "time": 43447,
+          "snap": 43400,
+          "player_cmd": 43363,
+          "xyz": [
+            4407.59,
+            -4267.67,
+            -65.52
+          ],
+          "pitch": -0.978,
+          "yaw": 89.357
+        },
+        {
+          "sequence": 46,
+          "time": 47098,
+          "snap": 47050,
+          "player_cmd": 47016,
+          "xyz": [
+            4413.89,
+            -3704.5,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": 89.357
+        },
+        {
+          "sequence": 48,
+          "time": 48220,
+          "snap": 48200,
+          "player_cmd": 48162,
+          "xyz": [
+            4413.94,
+            -3699.79,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": 81.936
+        },
+        {
+          "sequence": 50,
+          "time": 50900,
+          "snap": 50900,
+          "player_cmd": 50856,
+          "xyz": [
+            4459.22,
+            -3380.17,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": 81.936
+        },
+        {
+          "sequence": 52,
+          "time": 53274,
+          "snap": 53250,
+          "player_cmd": 53203,
+          "xyz": [
+            4460.02,
+            -3374.56,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": -97.322
+        },
+        {
+          "sequence": 54,
+          "time": 54870,
+          "snap": 54800,
+          "player_cmd": 54649,
+          "xyz": [
+            4460.02,
+            -3374.56,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": -102.645
+        },
+        {
+          "sequence": 56,
+          "time": 56270,
+          "snap": 56200,
+          "player_cmd": 55933,
+          "xyz": [
+            4442.37,
+            -3453.23,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": -102.645
+        },
+        {
+          "sequence": 57,
+          "time": 57462,
+          "snap": 57450,
+          "player_cmd": 57231,
+          "xyz": [
+            4438.64,
+            -3469.84,
+            -63.87
+          ],
+          "pitch": -0.978,
+          "yaw": -102.645
+        }
+      ],
+      "final_objectives": {
+        "1": {
+          "state": 3,
+          "origin": [
+            4330,
+            -4623,
+            -52
+          ]
+        },
+        "2": {
+          "state": 3,
+          "origin": [
+            4387,
+            -4816,
+            -70
+          ]
+        },
+        "3": {
+          "state": 3,
+          "origin": [
+            4479,
+            -3434,
+            -50
+          ]
+        },
+        "4": {
+          "state": 4,
+          "origin": [
+            4772,
+            -5868,
+            -60
+          ]
+        }
+      },
+      "loaded": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7",
+          "runtime_dll_hash_verified": false
+        },
+        "qagamex86.dll": {
+          "bytes": 4086272,
+          "sha256": "60aa283a483c95e8585a925878e64417b0af6b09e1245febf84ebddb76f1a352",
+          "runtime_dll_hash_verified": true
+        },
+        "cgamex86.dll": {
+          "bytes": 1223168,
+          "sha256": "1a60d97e0f3a25908a11feda0fe1a8e279a7ba66dc5cab3328f82d66c736c9de",
+          "runtime_dll_hash_verified": true
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "runtime_dll_hash_verified": true
+        }
+      },
+      "supervisor": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "process_outcome": "owned supervisor request",
+      "raw_private_pins": {
+        "supervisor": {
+          "bytes": 33812,
+          "sha256": "2c37dbd10ac896cf74f48bfc5a67b05a3cb64b5fa321b0be3c9ba6b9a526cbeb"
+        },
+        "console": {
+          "bytes": 288321,
+          "sha256": "4b8c9891a2e0b6f69de88fd22dc68aa71b6443784f2ef415bb3e89055f5697a5"
+        },
+        "stderr": {
+          "bytes": 51624,
+          "sha256": "13e92c59e55d028dafafd35612b9ce447c8eccd0ea8df2b920fb08bd08e47759"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,898 @@
+{
+  "schema": 1,
+  "experiment": "E0043",
+  "status": "BEFORE_EDIT_SOURCE_BOUNDARY_FROZEN",
+  "source_parent": "b87c3f469655a537f4d0df3fc740443f53635340",
+  "production_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "snapshot_source": "Immutable HEAD source; raw source pins recorded independently before production GO",
+  "files": [
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_animation_namespace.inc",
+      "bytes": 13306,
+      "sha256": "4c68d40cbfa8a086a59ec8cc4afe6009ded328fe56169d207514ea023d4d04e5",
+      "git_blob": "69852d9929b941440b36f68eaf226dafec379d70",
+      "canonical_bytes": 13118,
+      "canonical_sha256": "ef03b7b3ee73574d542d1fdb067a15afff1616c794d2d904c5feeaa00eb870fe",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 215693,
+      "sha256": "325bbeb15b0551e456d9d26f7b45d6ea3926bc41d2c2d0a192ceddcad24c10f6",
+      "git_blob": "563ca9788a385d314170377ac396b066feae1161",
+      "canonical_bytes": 212913,
+      "canonical_sha256": "8f2698a2ab7f2a223acb43c36e85bf5991818b9a58fe92acab72e86a4c8de0ca",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_modules.inc",
+      "bytes": 23689,
+      "sha256": "f54af9922dfe37a9717b7d7c8bd8aac871a2dfc07607f74ed2c8a5ebd2b9e1f4",
+      "git_blob": "d59497ded07f215990aac91c5b2eeac760adab37",
+      "canonical_bytes": 23424,
+      "canonical_sha256": "1f299c4d118f4641df99c3b29d49596fc674fb5a534b811937f4d32d11eab8db",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_root_map.inc",
+      "bytes": 2081,
+      "sha256": "8ac1825dc941db42ca36931c056250c802e314f8a73f7ac5f759b6a6f366c24e",
+      "git_blob": "034f5e9d0b4d2b808d2fbda2a2cdcf544e135de7",
+      "canonical_bytes": 2059,
+      "canonical_sha256": "9d72addd466b7e0bc491d99958e8ce81401c552104827107486e8643af5eacc2",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_actor_bootstrap.inc",
+      "bytes": 38706,
+      "sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3",
+      "git_blob": "9a0b9521b117d92ab4166e1741d9c4067f83b2e0",
+      "canonical_bytes": 38319,
+      "canonical_sha256": "0c8b02919de07da431b1e3bbecc8e79ef2f40ded861627d0876bd15fcd937767",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_animation_namespace.inc",
+      "bytes": 16225,
+      "sha256": "87aeaa56e99d953926aa2afcd194178cb9ae84ae4cc9171db7516f9d002e7a05",
+      "git_blob": "795f75fffa6cae8886e88fbd6c09f97d4eb0331d",
+      "canonical_bytes": 16026,
+      "canonical_sha256": "c046cddd66d30c634ec6772125d5f4d147b887eec6bd11dcfe3388bf5cc3d87e",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_anim_owner.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_anim_owner.inc",
+      "bytes": 7447,
+      "sha256": "b61eb9f15bd643d150bc6255ed4bc1083b7dc5e0130a837bbbb418d9030da55b",
+      "git_blob": "e8da8d88c17e820ae9451ce1a5aa7162ed53ffa9",
+      "canonical_bytes": 7350,
+      "canonical_sha256": "df75e2a2c5212f888aaa3ba133d70e1c6c497ed3226afc03df1417358ec48810",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_start_origin.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_start_origin.inc",
+      "bytes": 8279,
+      "sha256": "dc2944c2079e086d33043977bd6a586e75356b21dd0bdff14ec67ea0b6aee933",
+      "git_blob": "e809aaf2e1f7e015848c302669ec3d808420c49a",
+      "canonical_bytes": 8150,
+      "canonical_sha256": "b696b6f41c8611bb18b943138944e8f9bc81456e3d619f5d0bf24e12ce3b6366",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_turret_program.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_turret_program.inc",
+      "bytes": 6517,
+      "sha256": "8be374fbfd138472b0b195041fb3a76fc4d85325a85d41eed6a8c522b6bc1bfd",
+      "git_blob": "bc0a7e2a50b4c743d160bb54de704c5f58683fef",
+      "canonical_bytes": 6442,
+      "canonical_sha256": "617e03887460fc8d7e721ff045c5bb7b9339aabc1e10962619a6018174115339",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_namespace_start_origin.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_namespace_start_origin.inc",
+      "bytes": 8404,
+      "sha256": "e11614f71310f2d0aeab1ddce9d70933f74fb7a4eaec8b8b7d590ef31056f0b8",
+      "git_blob": "2ec0134e0a628fe50fa0f043db13b616adc1bf65",
+      "canonical_bytes": 8296,
+      "canonical_sha256": "2ccb7a5dc3541ff2190d1226603347662ce2bba88420c3a9cebe59313e99979f",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r233_namespace_length.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_r233_namespace_length.inc",
+      "bytes": 7984,
+      "sha256": "e727449cd7d1a243190eab5eefe82c2854394ea8785495047452ec4acb835b6b",
+      "git_blob": "20c109806e150c83d303a9a22ffaac5c9a8595f5",
+      "canonical_bytes": 7928,
+      "canonical_sha256": "807bfc6da73b867c6624cbed77a05267c7aa4f20e6188c3fcd6b91ce34fc4939",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_developer.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_r232_developer.inc",
+      "bytes": 2627,
+      "sha256": "2ba85ea5d7372c568d72165cba330e7d1370ce05174f7c4e23b5687aafe55179",
+      "git_blob": "044e7718c0e16fbc980b7fabcd4e3bb09b7e73aa",
+      "canonical_bytes": 2600,
+      "canonical_sha256": "a4754c9e8b54092438adda6d86f73f05deea00a88485d74f261cbc660b2dce6f",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_quoted_strings.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_r232_quoted_strings.inc",
+      "bytes": 1820,
+      "sha256": "108dff7f83b99f15af9f8ea574497537bf6a2cef0ab7e8376b90f6f9e5b3a72c",
+      "git_blob": "2ada56c9386aa13e0f68e0506077c14f81bea6bb",
+      "canonical_bytes": 1797,
+      "canonical_sha256": "d9d3a737eb7a2868546872b215dbf32667ad88a16475dca7d9a0402c1d4ac29a",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_map_actor_animations.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_map_actor_animations.inc",
+      "bytes": 8578,
+      "sha256": "b998189817219df6d19bf868def50181eac0dc87eb7c6a7199086a2fff555a08",
+      "git_blob": "31f4d5ace9cdb5b36225cc84ebc7eb365994dea7",
+      "canonical_bytes": 8471,
+      "canonical_sha256": "5a93a073c2293d760c2e0df2122f0b3ce926b2bc10743d6bcf7d74c34582df23",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_map_actor_look.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_map_actor_look.inc",
+      "bytes": 6197,
+      "sha256": "8f2bed28283311d516c3ebd379128174f99a983d6e1c98c650fdf372d1e80cd7",
+      "git_blob": "72c8d05a5b907f17bd8b9571304cc8725d87996c",
+      "canonical_bytes": 6124,
+      "canonical_sha256": "e1dabfe1aa5e18f920fe5c4fb6cf37c007f5aec7c91d049740f2e34db490965c",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_float32_randomfloat.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_float32_randomfloat.inc",
+      "bytes": 990,
+      "sha256": "b99e50f54afe55876075228dab54ee2e76258a67f6468658797578e955fc341b",
+      "git_blob": "4877ab18d1952e8b5c2f14affa3ea5317b8b5c75",
+      "canonical_bytes": 990,
+      "canonical_sha256": "b99e50f54afe55876075228dab54ee2e76258a67f6468658797578e955fc341b",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/move-delta-session.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\move-delta-session.inc",
+      "bytes": 6233,
+      "sha256": "4c70171053827576bbc31aeccc6dc91af40d2bbbb708211479034a182b044933",
+      "git_blob": "caaa95821033e28c7d81f7f555a2441c7464a45e",
+      "canonical_bytes": 6185,
+      "canonical_sha256": "7b558e229405381ad9a9fb40aaeca99e1228251685ae81cbc368f466e23f9f1a",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.h",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.h",
+      "bytes": 72887,
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc",
+      "git_blob": "fb6b80fa0db10a63de7d36ad4e1da7d8f8fe9554",
+      "canonical_bytes": 71993,
+      "canonical_sha256": "a2e96a7563afb9b13dc933f9977e40f53e6917a3dbbec6e87242688dcf03e90a",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.h",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.h",
+      "bytes": 193350,
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd",
+      "git_blob": "9ca3a56420150f290e50b3290f4c9769f244f552",
+      "canonical_bytes": 190593,
+      "canonical_sha256": "3c3993b5774b403f60572d314e8c9959ff8c3281aff330df0e3608895e38d2f6",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_map_animation_namespace.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_map_animation_namespace.inc",
+      "bytes": 1925,
+      "sha256": "d0eca7a11dde43114495daa0dd2e07ee0176028a6ae4f53b37085dc9f9055324",
+      "git_blob": "cf4c503c0e5e41a7317068832d63186f2b8080cc",
+      "canonical_bytes": 1906,
+      "canonical_sha256": "9d22b99034cc608d287a05c5650fc0602ba4d4a2566417a4a93d1d536e288d0b",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_early_program_handoff.inc",
+      "bytes": 6489,
+      "sha256": "f2c9f51deb1e7f5b5e203e955270ba03212541bccabfca3029cbc8af6fb124fe",
+      "git_blob": "5bd70f27b051aeb78d82cb98d293e39ed6379c72",
+      "canonical_bytes": 6364,
+      "canonical_sha256": "2161492ca641bcfa4c36e95db0737e699aba0a42dbc35d14a2711a4dbc941e18",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_move_delta.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_move_delta.inc",
+      "bytes": 10575,
+      "sha256": "6a6118f3330d6d498270fc43472596c6dd786b37ae429e0bc9567baeafc4a90f",
+      "git_blob": "bd774cb258251d4fc4a58b56fafa52c719308577",
+      "canonical_bytes": 10492,
+      "canonical_sha256": "5993b1df89dbb7c8634b9d23df6ba58577fd5d9fbf838349248dfed68ef8a420",
+      "physical_canonical_EOL_equivalent": true
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 192639,
+      "sha256": "3f8963cbea57f35785af3d020e61a46e304b7e97921db49f3f3532d946c70516",
+      "git_blob": "11be96a5c7dbf3b8264ab31e896056f60cd7301a",
+      "canonical_bytes": 190031,
+      "canonical_sha256": "3f403d4f87f24baa479b0600e3c499d4431d5948081df69731f7ad2750f85814",
+      "physical_canonical_EOL_equivalent": true
+    }
+  ],
+  "bodies": [
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "name": "session_animation_namespace_private",
+      "start_line": 8,
+      "end_line": 15,
+      "canonical_body_bytes": 875,
+      "canonical_body_sha256": "40b721f06031d41674e8201059e714953fe75f869443ff304c56f9953fcb453e"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "name": "session_animation_namespace_certificate",
+      "start_line": 16,
+      "end_line": 32,
+      "canonical_body_bytes": 929,
+      "canonical_body_sha256": "8f529a9cc03b8e42a429b3b7b8f238b467267fbd01ec0134ef699463ac8a7f2a"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "name": "session_animation_namespace_map_current",
+      "start_line": 33,
+      "end_line": 44,
+      "canonical_body_bytes": 658,
+      "canonical_body_sha256": "71c243a03a1fa04a6ac9da97b13945ec633c936e120491c6412e92b9f85a8cd7"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "name": "session_animation_resources_current",
+      "start_line": 46,
+      "end_line": 49,
+      "canonical_body_bytes": 320,
+      "canonical_body_sha256": "e9b63de4e441e474b4a3538a13e273c02b4ee419813d2b41999c710b5ea400ff"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "name": "session_animation_namespace_destroy",
+      "start_line": 50,
+      "end_line": 62,
+      "canonical_body_bytes": 696,
+      "canonical_body_sha256": "c61fc80de90a7f9737b1d46f0a63705805399ea38d94d01b5b6769b4b9b09821"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "name": "gsc_session_select_r211_animation_namespace",
+      "start_line": 63,
+      "end_line": 115,
+      "canonical_body_bytes": 3263,
+      "canonical_body_sha256": "2cd2ca14b56648cc43d46c4feade147105c9f255e788364edd38771d39c30c2d"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "name": "gsc_session_select_map_animation_namespace",
+      "start_line": 162,
+      "end_line": 188,
+      "canonical_body_bytes": 3146,
+      "canonical_body_sha256": "abf1aa0729c17bc703f692170f04d1a6ca133e286a60e1fe317843afb0a4b8bd"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "name": "session_drop",
+      "start_line": 204,
+      "end_line": 229,
+      "canonical_body_bytes": 1866,
+      "canonical_body_sha256": "1e28c535f4385b9a8cb0c21862758b987d1f88e61d499e89cfc7da0e1863f639"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "name": "session_clear",
+      "start_line": 230,
+      "end_line": 243,
+      "canonical_body_bytes": 884,
+      "canonical_body_sha256": "74e665ab65f0839c6302670743d56439cdbdcf7339a43c1c29c9a54b4df7495e"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "name": "gsc_session_prepare_runtime",
+      "start_line": 1869,
+      "end_line": 2393,
+      "canonical_body_bytes": 52684,
+      "canonical_body_sha256": "7e370dce3b71edd38d7bf022a34e6a3bb787ddd9f64cf6a5717c9df1439adb92"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "name": "gsc_session_start",
+      "start_line": 2414,
+      "end_line": 2445,
+      "canonical_body_bytes": 2824,
+      "canonical_body_sha256": "8e45b6f9a809de36362f84f801aa5d835e5741181e9fd55726b266957d8675f1"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "name": "gsc_session_advance",
+      "start_line": 2446,
+      "end_line": 2462,
+      "canonical_body_bytes": 1179,
+      "canonical_body_sha256": "a2f29fd63e9e824c31d05ffe888fa41afa13d4380168b694b08bc77c0e8d7586"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "name": "gsc_session_select_root_map",
+      "start_line": 2,
+      "end_line": 10,
+      "canonical_body_bytes": 796,
+      "canonical_body_sha256": "bf4b0a02976458f92548bdf0158498144f5f106a20ff87a1f3f1ed8619a235d3"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "name": "gsc_session_select_map_source_float",
+      "start_line": 16,
+      "end_line": 22,
+      "canonical_body_bytes": 741,
+      "canonical_body_sha256": "0b2695244b14631d18839252b5128fdc1b526fcfee85a9b5c4e5a7ecb64999be"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "name": "gsc_session_select_r203_actor_bootstrap",
+      "start_line": 76,
+      "end_line": 84,
+      "canonical_body_bytes": 792,
+      "canonical_body_sha256": "51724427d991091c8ecb7fa85f8bf9a88c27ac3845f9e7fcb58cc2732be135b6"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "name": "gsc_session_select_actor_program",
+      "start_line": 93,
+      "end_line": 115,
+      "canonical_body_bytes": 2165,
+      "canonical_body_sha256": "2ebf5e17857989f6e9aafbfcffa9e8e8846f49fd4263a7aadfa8037710213a6b"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "name": "gsc_session_select_map_actor_program",
+      "start_line": 118,
+      "end_line": 129,
+      "canonical_body_bytes": 1133,
+      "canonical_body_sha256": "63517e5330482c612ee5d982966bcb50310af4952d93b8bd6d21a26d8bad7dd0"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "name": "gsc_session_admit_actor_bootstrap",
+      "start_line": 130,
+      "end_line": 149,
+      "canonical_body_bytes": 2169,
+      "canonical_body_sha256": "63f9370dcd09d8d3c3cb2705037af1b859f1f7a044bb0dc84bc908c71d4f19d6"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "name": "gsc_program_select_map_animation_namespace",
+      "start_line": 20,
+      "end_line": 31,
+      "canonical_body_bytes": 788,
+      "canonical_body_sha256": "225c231a1a08759050488034ea88356f988ec51edaa625a184e3d16147d8afbc"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "name": "animation_namespace_select_full",
+      "start_line": 103,
+      "end_line": 154,
+      "canonical_body_bytes": 5081,
+      "canonical_body_sha256": "947cc9653c6109ac8b6e0b8123eccf0064cd3461edb4904685d2370035526e86"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "name": "gsc_runtime_select_map_animation_namespace",
+      "start_line": 157,
+      "end_line": 157,
+      "canonical_body_bytes": 166,
+      "canonical_body_sha256": "513ad274506b5bcbfab47e4a7c2ecd05a0342b1d16672790ce5caaea1de96eef"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "name": "animation_namespace_reference_value",
+      "start_line": 176,
+      "end_line": 187,
+      "canonical_body_bytes": 851,
+      "canonical_body_sha256": "5217947df1dc77a650f370f87453db8dc9624fe52a071ccd68d016664a173cd1"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_anim_owner.inc",
+      "name": "gsc_program_select_anim_data",
+      "start_line": 3,
+      "end_line": 6,
+      "canonical_body_bytes": 217,
+      "canonical_body_sha256": "f0783e9e1040aeeeb4f5b5cc2c8ce05be69a5249a0d151197ca0e72574e8cd1d"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_anim_owner.inc",
+      "name": "gsc_runtime_select_anim_data",
+      "start_line": 58,
+      "end_line": 68,
+      "canonical_body_bytes": 979,
+      "canonical_body_sha256": "525376f911a8b7b42f3012aa9e8baff1b97434883b1f6b0b30465812ee565dd6"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_anim_owner.inc",
+      "name": "anim_data_current",
+      "start_line": 72,
+      "end_line": 93,
+      "canonical_body_bytes": 2052,
+      "canonical_body_sha256": "52a9171e1770c8d8bd8bb53f256228d10cbcacc9553bf949f7a91ce1620fd58a"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_start_origin.inc",
+      "name": "gsc_session_select_r209_start_origin",
+      "start_line": 36,
+      "end_line": 83,
+      "canonical_body_bytes": 3038,
+      "canonical_body_sha256": "7ba84e8ca51ed1574f036299c348b5850464fadb797a2328778ade6a3d5d2b92"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_turret_program.inc",
+      "name": "gsc_session_select_turret_program",
+      "start_line": 11,
+      "end_line": 44,
+      "canonical_body_bytes": 2658,
+      "canonical_body_sha256": "6ec5e7f41e0b756ddd4ce49ff30727d64d9743eec09170a89ca1f877722a8efc"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_namespace_start_origin.inc",
+      "name": "gsc_session_select_map_start_pose",
+      "start_line": 2,
+      "end_line": 9,
+      "canonical_body_bytes": 1097,
+      "canonical_body_sha256": "67fd93cd06e988f648f9f46d0feacd09a950c0656755d74a3a6e0ac9fa213aff"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_namespace_start_origin.inc",
+      "name": "gsc_session_select_r212_namespace_start_origin",
+      "start_line": 11,
+      "end_line": 48,
+      "canonical_body_bytes": 2457,
+      "canonical_body_sha256": "19ee5e2f4dc3838cab3da6f9618dcbf125cd4754757963024f68930fe3f24a8a"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r233_namespace_length.inc",
+      "name": "gsc_session_select_map_animation_length",
+      "start_line": 25,
+      "end_line": 32,
+      "canonical_body_bytes": 1182,
+      "canonical_body_sha256": "7278e78c8a722fed8b8d198ed74d5b1d7610913f7c04fcad4f7278c9c445a0a1"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_developer.inc",
+      "name": "gsc_session_select_map_developer_script",
+      "start_line": 18,
+      "end_line": 27,
+      "canonical_body_bytes": 1296,
+      "canonical_body_sha256": "19d0e2f7c71a976fb94be9ab46067fa963c2f7baf70ee9ab609638cb2cb2b7f2"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_quoted_strings.inc",
+      "name": "gsc_session_select_map_quoted_strings",
+      "start_line": 15,
+      "end_line": 23,
+      "canonical_body_bytes": 816,
+      "canonical_body_sha256": "6ed4ae971c71104160cd2ce9af352f5cc96b10f997aeecdb796a12b64403077b"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_map_actor_animations.inc",
+      "name": "gsc_session_select_map_actor_animations",
+      "start_line": 2,
+      "end_line": 16,
+      "canonical_body_bytes": 1485,
+      "canonical_body_sha256": "3e6f33844bbcd172b61855df077392fdfbfe1f5896d671c991a43bb5d74a34cd"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_map_actor_look.inc",
+      "name": "gsc_session_select_map_actor_look",
+      "start_line": 2,
+      "end_line": 16,
+      "canonical_body_bytes": 1473,
+      "canonical_body_sha256": "8601d283d73b23fc9e9eb2eed5e8bb02e4136b2c1b26616f814016b64e602955"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_float32_randomfloat.inc",
+      "name": "gsc_session_select_float32_randomfloat",
+      "start_line": 1,
+      "end_line": 12,
+      "canonical_body_bytes": 989,
+      "canonical_body_sha256": "d28a38e138a486f19153e96b01d1ec2a86ca0c532bedf3b81dbdd2b1e9175d66"
+    },
+    {
+      "file": "src/game/cod1_gsc/move-delta-session.inc",
+      "name": "gsc_session_select_r243_move_delta",
+      "start_line": 41,
+      "end_line": 46,
+      "canonical_body_bytes": 801,
+      "canonical_body_sha256": "bb4a67a786106a1aaa5a1ff8927e6e229e9e0d69dff750fc6023fbb23a3484d2"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_map_animation_namespace.inc",
+      "name": "GscMapAnimationNamespace",
+      "start_line": 4,
+      "end_line": 19,
+      "canonical_body_bytes": 1706,
+      "canonical_body_sha256": "cd0acf25f4c562abebd3a9c5370e430475e43d5b1336432df2d30e1e40cb89a5"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "name": "GscCampaignProgramCurrent",
+      "start_line": 112,
+      "end_line": 125,
+      "canonical_body_bytes": 1094,
+      "canonical_body_sha256": "8c8c9d1443cc2176934b51c9a4a4b279746ccdd6aff9e2017f2e86599b345353"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_move_delta.inc",
+      "name": "MoveDeltaPrepareInternal",
+      "start_line": 37,
+      "end_line": 64,
+      "canonical_body_bytes": 2836,
+      "canonical_body_sha256": "f343f9a6c27335cf3064a2f3b25e4d8ac68542e1e8c36c424bd7ef9c7101b73e"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_move_delta.inc",
+      "name": "MoveDeltaGameScope",
+      "start_line": 67,
+      "end_line": 70,
+      "canonical_body_bytes": 575,
+      "canonical_body_sha256": "7297f8d5a16c6ba111d4a8cd930f37c6c5a482af015eb5011184ec669f53114d"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "name": "GscTestSelectFloat32RandomFloat",
+      "start_line": 1116,
+      "end_line": 1136,
+      "canonical_body_bytes": 1483,
+      "canonical_body_sha256": "cc5a4510ac45f275b2d5cc8dc7ebecb074d01770160a9da5d2c5e0a0e6d48928"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "name": "session_load_modules_with_storage",
+      "start_line": 50,
+      "end_line": 249,
+      "canonical_body_bytes": 20064,
+      "canonical_body_sha256": "4cf363cb95338829eba2deef16407781ce93e00acb76e8d08b5af4d0d20efd3c"
+    }
+  ],
+  "body_names_not_found": [],
+  "mapnames_consumers": [
+    {
+      "file": "src/game/cod1_gsc/gsc_fixture.c",
+      "line": 191,
+      "text": "int bullet_trace_selected;int local_identifier_case_selected;int loop_sound_selected;int sound_notify_selected; int training_opening_selected;int script_sound_selected,player_natives_selected,player_normal_health_selected,player_viewmodel_selected,player_max_ammo_selected,player_stance_permissions_selected,entity_links_selected,entity_operations_selected,spatial_natives_selected,entity_coordinates_selected; int entity_model_methods_selected,spawner_team_method_selected,vehicle_spawn_selected,turret_spawn_selected,turret_precache_selected,vehicle_methods_selected,model_part_selected,weapon_classname_selected,weapon_model_selected,namespace_length_selected,map_animation_length_selected,animation_length_selected,animation_methods_selected,anim_data_selected,animation_refs_selected; int start_origin_selected; int animation_namespace_selected; GscMapAnimationNames map_animation_names; int namespace_start_origin_selected,map_start_pose_selected; int stance_selected,animtime_selected,move_delta_selected;unsigned actor_float_selected;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_r232_developer.inc",
+      "line": 75,
+      "text": "if(!g||!input||g->invalid||g->linked||g->module_count||!g->animation_namespace_selected||!g->map_animation_names.count||g->function_admission_selected||g->turret_animations_selected||g->developer_selected)return 0;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "line": 159,
+      "text": "GscAnimationCatalog *animation_namespace_catalogs[GSC_MAP_ANIMATION_CATALOGS];GscMapAnimationNames map_animation_names;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "line": 2202,
+      "text": "memset(&mapSelection,0,sizeof(mapSelection));for(n=0;n<(int)s->map_animation_names.count;n++)mapSelection.catalogs[n]=s->animation_namespace_catalogs[n];mapSelection.map_certificate=s->animation_namespace_map;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "line": 2209,
+      "text": "!(s->map_animation_names.count?gsc_runtime_select_map_animation_namespace(s->runtime,&mapSelection):s->turret_animations_enabled?session_turret_animation_runtime(s):"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "line": 123,
+      "text": "!s->root_map_enabled||s->root_map.receipt!=copy.epoch||!s->root_map.current||!s->map_animation_names.count||!s->animation_namespace_enabled||!s->map_source_float_enabled)"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "line": 37,
+      "text": "for(n=0;n<(s->map_animation_names.count?(int)s->map_animation_names.count:s->training_rigs?4:s->turret_animations_enabled?2:3);n++)if(!s->animation_namespace_catalogs[n])return 0;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "line": 58,
+      "text": "s->animation_namespace_enabled=0;memset(&s->map_animation_names,0,sizeof(s->map_animation_names));"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "line": 162,
+      "text": "int gsc_session_select_map_animation_namespace(GscSession*s,const GscSessionMapAnimationSelection*input,char*error,size_t cap){"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "line": 184,
+      "text": "s->map_animation_names=copy.names;s->animation_namespace_map=copy.map_certificate;s->animation_namespace_enabled=1;ok=1;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_map_actor_animations.inc",
+      "line": 9,
+      "text": "!s->animation_namespace_enabled||!s->map_animation_names.count||strcmp(s->map_animation_names.names[0],\"generic_human\")||"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_map_actor_look.inc",
+      "line": 9,
+      "text": "!s->map_actor_animations_enabled||!s->animation_namespace_enabled||!s->map_animation_names.count||strcmp(s->map_animation_names.names[0],\"generic_human\")||"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "line": 91,
+      "text": "!(s->map_animation_names.count?gsc_program_select_map_animation_namespace(s->program,&s->map_animation_names):s->turret_animations_enabled?gsc_program_select_r232_turret_animations(s->program):gsc_program_select_animation_namespace(s->program)))) {"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_namespace_start_origin.inc",
+      "line": 6,
+      "text": "if(!copy.query||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||!s->animation_namespace_enabled||!s->map_animation_names.count||s->namespace_start_origin_enabled||s->start_origin_enabled||!s->root_map_enabled)return session_leave_rejected(s,\"map pose requires idle map namespace and real provider\",error,cap);"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_namespace_start_origin.inc",
+      "line": 94,
+      "text": "if((copy.query_kind==1||copy.query_kind==2)&&copy.ordinal)for(i=0;i<(int)s->map_animation_names.count;i++)if(!strcmp(copy.tree,s->map_animation_names.names[i])&&gsc_animation_catalog_entry(s->animation_namespace_catalogs[i],copy.ordinal-1,&entry)&&!entry.flags&&entry.ordinal==copy.ordinal&&!strcmp(entry.name,copy.name))match=i;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_developer.inc",
+      "line": 22,
+      "text": "if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||!s->root_map_enabled||!s->animation_namespace_enabled||!s->map_animation_names.count||s->actor_bootstrap_enabled||s->turret_animations_enabled||s->function_admission_selected||s->developer_selected||(copy.enabled!=0&&copy.enabled!=1)||!copy.certificate.receipt||!copy.certificate.current)"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r232_quoted_strings.inc",
+      "line": 18,
+      "text": "if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||!s->root_map_enabled||!s->animation_namespace_enabled||!s->map_animation_names.count||s->actor_bootstrap_enabled||s->turret_animations_enabled||s->quoted_strings_enabled)"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r233_namespace_length.inc",
+      "line": 29,
+      "text": "if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||!s->root_map_enabled||!s->animation_namespace_enabled||!s->map_animation_names.count||!s->map_source_float_enabled||s->native_animation_roots_enabled||s->turret_animations_enabled||s->actor_bootstrap_enabled||s->namespace_length_enabled||!h.query)return session_leave_rejected(s,\"map length requires exclusive idle map namespace and metadata provider\",error,cap);"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r233_namespace_length.inc",
+      "line": 35,
+      "text": "return !l->cancelled&&s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&s->view.state==GSC_SESSION_RUNNING&&s->view.session_id==l->id&&l->id&&s->runtime==l->r&&gsc_runtime_instance_identity(s->runtime)==l->instance&&s->view.logical_ms==l->now&&s->namespace_length_enabled&&s->map_animation_length_enabled&&s->root_map_enabled&&s->map_animation_names.count&&s->animation_namespace_enabled&&(!s->actor_bootstrap_enabled||s->map_actor_program_enabled)&&s->root_map.receipt==l->map.receipt&&s->root_map.current==l->map.current&&s->animation_namespace_map.receipt==l->map.receipt&&s->animation_namespace_map.current==l->map.current&&!memcmp(&s->namespace_length,&l->host,sizeof(l->host))&&!memcmp(l->input,&l->copy,sizeof(l->copy));"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_r233_namespace_length.inc",
+      "line": 47,
+      "text": "for(i=0;i<s->map_animation_names.count;i++)if(!strcmp(q.tree,s->map_animation_names.names[i])&&gsc_animation_catalog_entry(s->animation_namespace_catalogs[i],q.ordinal-1,&entry)&&!entry.flags&&entry.ordinal==q.ordinal&&!strcmp(entry.name,q.name))found++;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_actor_goal.inc",
+      "line": 7,
+      "text": "!g->map_actor_animations_selected||!g->map_animation_names.count)return 0;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "line": 7,
+      "text": "static int animation_namespace_count(const GscProgram *g){return g->map_animation_names.count?(int)g->map_animation_names.count:g->training_rigs_selected?4:g->turret_animations_selected?2:GSC_ANIMATION_NAMESPACE_CATALOGS;}"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "line": 8,
+      "text": "static const char *animation_namespace_name(const GscProgram *g,int n){return g->map_animation_names.count?g->map_animation_names.names[n]:g->turret_animations_selected?r232_animation_namespace_trees[n]:animation_namespace_trees[n];}"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "line": 20,
+      "text": "int gsc_program_select_map_animation_namespace(GscProgram*g,const GscMapAnimationNames*input){"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "line": 22,
+      "text": "if(!g||!input||g->map_animation_names.count||g->turret_animations_selected||g->training_rigs_selected)return 0;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "line": 30,
+      "text": "g->map_animation_names=copy;g->native_animation_roots_selected=1;return 1;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "line": 112,
+      "text": "(!!map!=!!r->program->map_animation_names.count))goto refused;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "line": 157,
+      "text": "int gsc_runtime_select_map_animation_namespace(GscRuntime*r,const GscMapAnimationNamespaceSelection*input){return animation_namespace_select_full(r,NULL,NULL,input);}"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_namespace_start_origin.inc",
+      "line": 27,
+      "text": "if(!g||!g->map_animation_names.count||g->map_start_pose_selected||!gsc_program_select_namespace_start_origin_query(g))return 0;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+      "line": 35,
+      "text": "!g->map_animation_names.count||strcmp(g->map_animation_names.names[0],\"generic_human\")||"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+      "line": 42,
+      "text": "!r->program->actor_animations_selected||!r->program->map_animation_names.count||r->turret_animations_enabled||"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+      "line": 19,
+      "text": "!g->map_animation_names.count||strcmp(g->map_animation_names.names[0],\"generic_human\")||"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+      "line": 26,
+      "text": "!r->program->actor_look_selected||!r->program->map_animation_names.count||r->turret_animations_enabled||"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r233_namespace_length.inc",
+      "line": 16,
+      "text": "if(!g||!g->map_animation_names.count||!g->map_source_float_selected||g->map_animation_length_selected||!gsc_program_select_r233_namespace_animation_length(g))return 0;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r233_namespace_length.inc",
+      "line": 47,
+      "text": "if((r->program->map_animation_length_selected?entry->catalog>=r->program->map_animation_names.count:entry->catalog>=2)||!entry->declaration.ordinal||(entry->declaration.flags&GSC_ANIMATION_NODE_BRANCH))return rfail(r,line,\"getanimlength requires a declared leaf animation\");"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_vm_r233_namespace_length.inc",
+      "line": 71,
+      "text": "if(e->catalog>=r->program->map_animation_names.count)return -1;"
+    }
+  ],
+  "facts": [
+    {
+      "id": "N01",
+      "claim": "Generic Program selection owns arbitrary1..8 canonical lowercase catalog names and selects metadata namespace/native implicit-root semantics; no root_map execution or broad arithmetic flag is set.",
+      "source": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "function": "gsc_program_select_map_animation_namespace"
+    },
+    {
+      "id": "N02",
+      "claim": "Generic Runtime namespace selection clones catalog declarations/atoms into owned staging before callback and retains no borrowed catalog pointers afterward; identity is tied to Program/runtime token and anim_data certificate.",
+      "source": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+      "function": "animation_namespace_select_full"
+    },
+    {
+      "id": "N03",
+      "claim": "Session generic map selector alone requires root_map plus matching receipt/current and excludes already selected Actor bootstrap. It parses owned catalogs before the first callback.",
+      "source": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "function": "gsc_session_select_map_animation_namespace"
+    },
+    {
+      "id": "N04",
+      "claim": "Session certificate snapshots runtime/sessionID/state/logical time and rejects callback reentry, abort/error, descriptor receipt/current changes; callback result must be exactly1.",
+      "source": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "function": "session_animation_namespace_certificate"
+    },
+    {
+      "id": "N05",
+      "claim": "Common Program/runtime pipelines route generic namespace from copied map_animation_names.count without needing root_map; selectors already include separate anim_data.",
+      "source": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "function": "session_load_modules_with_storage"
+    },
+    {
+      "id": "N06",
+      "claim": "Ordinary root_map plus Actor bootstrap remains refused unless composed map Actor capability is selected; real construction completeness is independently required before start.",
+      "source": "src/game/cod1_gsc/gsc_session.c",
+      "function": "gsc_session_start"
+    },
+    {
+      "id": "N07",
+      "claim": "Composed map Actor selection additionally requires root_map receipt==ActorPlan.epoch and broad map_source_float. Actor bootstrap map certificate instead matches ActorPlan.receipt; epoch and receipt must not be conflated.",
+      "source": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "function": "gsc_session_select_map_actor_program"
+    },
+    {
+      "id": "N08",
+      "claim": "Ordinary ActorProgram selection is declarations only and detaches old cohort; later admit/construct/start remain separate real authority boundaries. No new namespace Actor co-exclusion or epoch==receipt rule is justified by D2A.",
+      "source": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "function": "gsc_session_select_actor_program"
+    },
+    {
+      "id": "N09",
+      "claim": "Owned namespace/certificate/catalog selection survives unload/reset to EMPTY; namespace_destroy owns catalog freeing. New mode flag must have the same lifetime.",
+      "source": "src/game/cod1_gsc/gsc_session.c",
+      "function": "session_drop"
+    },
+    {
+      "id": "N10",
+      "claim": "Root-map reverse selection currently excludes duplicates and Actor bootstrap but not namespace modes; a new private D2A flag/reverse guard is intentional to prevent reinterpretation by old map-only selectors. Legacy namespace paths must remain unchanged.",
+      "source": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "function": "gsc_session_select_root_map"
+    },
+    {
+      "id": "N11",
+      "claim": "Map pose, length, developer, quoted-string and composed-Actor command consumers of mapnames require root_map or stronger map capability. Both-order new-mode/root-map exclusion blocks accidental widening through those consumers.",
+      "source": "src/game/cod1_gsc/gsc_session_namespace_start_origin.inc",
+      "function": "gsc_session_select_map_start_pose"
+    },
+    {
+      "id": "N12",
+      "claim": "R211 fixed3 and turret/start-origin selections remain exclusive via animation_namespace_enabled/start_origin checks; new metadata must not change their names, callback count or selection defaults.",
+      "source": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "function": "gsc_session_select_r211_animation_namespace"
+    },
+    {
+      "id": "N13",
+      "claim": "Typed float32 randomfloat selection is independent of namespace metadata; only map/source/range arithmetic profiles conflict. New metadata should coexist without enabling broad arithmetic.",
+      "source": "src/game/cod1_gsc/gsc_session_float32_randomfloat.inc",
+      "function": "gsc_session_select_float32_randomfloat"
+    },
+    {
+      "id": "N14",
+      "claim": "GetMoveDelta Session provider still requires explicit nonzero owner/query plus current namespace/execution extensions. New metadata alone supplies no decoder/resource/playback host.",
+      "source": "src/game/cod1_gsc/move-delta-session.inc",
+      "function": "gsc_session_select_r243_move_delta"
+    },
+    {
+      "id": "N15",
+      "claim": "Current GAME broad namespace caller loads six catalogs then pose/length/developer/quoted strings/GetMoveDelta21 and is downstream of map-source arithmetic; it is not the narrow integration caller to copy.",
+      "source": "src/game/gsc_host/g_cod1_map_animation_namespace.inc",
+      "function": "GscMapAnimationNamespace"
+    },
+    {
+      "id": "N16",
+      "claim": "Existing campaign declaration certificate seals real epoch/SP/restart/Session/time/early configuration. A later narrow GAME caller must use an authentic phase certificate, not an always-true GameReady substitute.",
+      "source": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "function": "GscCampaignProgramCurrent"
+    }
+  ],
+  "stage": "D2A independent metadata selection only; no GAME config integration or genuine Actor construct/start proof",
+  "required_patch_scope": [
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+    "src/game/cod1_gsc/gsc_session_root_map.inc",
+    "new GAME-private declaration namespace header"
+  ],
+  "required_preserved_byte_bodies": [
+    "gsc_session_start",
+    "gsc_session_select_actor_program",
+    "gsc_session_select_r203_actor_bootstrap",
+    "gsc_session_select_map_actor_program",
+    "gsc_session_admit_actor_bootstrap"
+  ],
+  "component_authority": "Authored catalogs plus typed diagnostic current provider test the API contract only; public Actor declaration plan may coexist but does not grant Actor/MapReady. Existing actor_stance World raw-seeding fixture must not be reused.",
+  "native_jobs_invoked": 0,
+  "production_edits": false,
+  "original_resource_access": false,
+  "GameInit_or_live_host_or_full_tick_claim": false,
+  "generator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0041\\namespace_source_boundary.py",
+    "bytes": 12327,
+    "sha256": "a64e44d1381fe51520d45a7a27a9372068048cb33bad7dc6d03803ffc16a3e51"
+  },
+  "metadata_corrections": [
+    {
+      "kind": "function-name metadata label only",
+      "old_requested_name": "session_graph_program",
+      "actual_function": "session_load_modules_with_storage",
+      "previous_json_sha256": "be85452b7e3a174df2afb3c2456b07e3aeeb09d978349355789e6d0b1785674f",
+      "previous_snapshot": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0041\\namespace-source-boundary-v1.json",
+      "source_or_native_reexecution": false
+    }
+  ],
+  "metadata_correction_generator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0041\\namespace_baseline_metadata_fix.py",
+    "bytes": 1970,
+    "sha256": "d1df5bd2ac698d2f9336c5d000a6d5d3e0c9b10e5c4f07d1fca3de1255470141"
+  }
+}

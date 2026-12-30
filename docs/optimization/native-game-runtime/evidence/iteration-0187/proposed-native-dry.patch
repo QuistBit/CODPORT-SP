@@ -1,0 +1,201 @@
+diff --git a/src/client/snd_cod1_native_levels.h b/src/client/snd_cod1_native_levels.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..633f17f0a520d54b0b9cdbb97c593bd4dd1cfabf
+--- /dev/null
++++ b/src/client/snd_cod1_native_levels.h
+@@ -0,0 +1,32 @@
++#ifndef SND_COD1_NATIVE_LEVELS_H
++#define SND_COD1_NATIVE_LEVELS_H
++#include <math.h>
++typedef struct {float volume,left,right;} C1MSSSampleLevels;
++static int C1MSS_Levels(float raw,C1MSSSampleLevels*out){
++ double power,panPower;float volume,left;const double gamma=1.6666666666666667;float panExponent=.3f;
++ if(!out||!C1N2_Finite(raw)||raw<0)return 0;
++ power=pow((double)raw,gamma);panPower=pow(.5,(double)panExponent);
++#if defined(_MSC_VER)&&defined(_M_IX86)
++ __asm{fld power}__asm{fstp volume}
++ __asm{fld volume}__asm{fmul panPower}__asm{fstp left}
++#else
++ return 0;
++#endif
++ if(!C1N2_Finite(volume)||!C1N2_Finite(left))return 0;out->volume=volume;out->left=out->right=left;return 1;
++}
++static int C1MSS_Dry(const C1MSSSampleLevels*s,int*left,int*right){
++ int64_t value;double scale=2048;float l;
++ if(!s||!left||!right||!C1N2_Finite(s->left)||!C1N2_Finite(s->right))return 0;
++ l=s->left;
++#if defined(_MSC_VER)&&defined(_M_IX86)
++ __asm{fld l}__asm{fmul scale}__asm{fistp value}
++#else
++ return 0;
++#endif
++ *left=(int32_t)value;if(*left>2048)*left=2048;l=s->right;
++#if defined(_MSC_VER)&&defined(_M_IX86)
++ __asm{fld l}__asm{fmul scale}__asm{fistp value}
++#endif
++ *right=(int32_t)value;if(*right>2048)*right=2048;return 1;
++}
++#endif
+diff --git a/src/client/snd_cod1_native_source.h b/src/client/snd_cod1_native_source.h
+index a2c2d2c937780c87db45efecc0783cdbfb8c8c69..01803d5ccfcf8852e0b7549dba95269d81712939 100644
+--- a/src/client/snd_cod1_native_source.h
++++ b/src/client/snd_cod1_native_source.h
+@@ -2,7 +2,7 @@
+ #define SND_COD1_NATIVE_SOURCE_H
+ /* Original mono PCM source phase. Arithmetic products deliberately use the
+  * x86 low32 result before signed shifts, including the downsample filter.
+- * This produces normalized Q11; the existing BASE gain/Q8 stage is separate. */
++ * Dry coefficients enter before the filter quotient, exactly in Q11 units. */
+ static uint32_t C1PCMNativeStep(uint32_t rate,uint32_t output){
+  int64_t value;float scale=65536.0f;int inputRate=(int)rate,outputRate=(int)output;
+  if(!rate||rate>INT_MAX||!output||output>INT_MAX)return 0;
+@@ -22,9 +22,9 @@ static int C1PCMNativeTake(const C1PCMOriginal*s,C1PCMNativeCursor*c,int loop,in
+  if(c->position>=s->source.samples){if(!loop)return 0;c->position=0;}
+  *out=C1PCMNativeRead(s,c->position++);return 1;
+ }
+-static int C1PCMNativePaint(int*pairs,const C1PCMOriginal*s,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right){
+- C1PCMNativeCursor c;uint32_t step,widthscale,i;int32_t q11,value,current;int64_t l,r;
+- if(!pairs||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||s->bytes!=s->source.data_bytes||!s->serial||(loop!=0&&loop!=1))return 0;
++static int C1PCMNativeMix(int*pairs,const C1PCMOriginal*s,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right){
++ C1PCMNativeCursor c;uint32_t step,widthscale,i,scaleLeft,scaleRight;int32_t value,current;
++ if(left<0||left>2048||right<0||right>2048||!pairs||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||s->bytes!=s->source.data_bytes||!s->serial||(loop!=0&&loop!=1))return 0;
+  c=*cursor;if(c.position>s->source.samples||c.fraction>65535)return 0;
+  step=C1PCMNativeStep(rate,output);if(!step)return 0;
+  /* Actual local ENGINE only changes preference1. MSS default0 tolerance131
+@@ -33,33 +33,42 @@ static int C1PCMNativePaint(int*pairs,const C1PCMOriginal*s,int count,C1PCMNativ
+  /* The original worker bounds source bytes from the requested block, then
+   * bounds destination frames from that prefix. Rounding can leave a zero
+   * suffix in a block even while the whole resource has more bytes. */
+- {uint64_t available=((uint64_t)(unsigned)count*step+c.fraction)>>16,frames;
++ {uint64_t available=((uint64_t)(unsigned)count*step+c.fraction)>>16,advance=available,frames;
+   if(!available)available=1;
+   if(!loop&&available>s->source.samples-c.position)available=s->source.samples-c.position;
+   if(!available)return 1;
++  /* The real worker consumes its source prefix even when both dry gains
++   * are zero, but skips MIXER_merge and leaves filter fraction/history. */
++  if(!left&&!right){uint64_t position;
++   if(!loop&&advance>s->source.samples-c.position)advance=s->source.samples-c.position;
++   position=(uint64_t)c.position+advance;
++   c.position=(uint32_t)(loop&&position>s->source.samples?position%s->source.samples:position);*cursor=c;return 1;
++  }
+   frames=((available<<16)+step-1-c.fraction)/step;if(!frames)frames=1;
+   if(frames<(uint64_t)(unsigned)count)count=(int)frames;
+  }
+  widthscale=s->source.bits==8?256:1;
++ scaleLeft=(uint32_t)left*widthscale;scaleRight=(uint32_t)right*widthscale;
++ if(step>65536){scaleLeft=(uint32_t)(((uint64_t)scaleLeft<<16)/step);scaleRight=(uint32_t)(((uint64_t)scaleRight<<16)/step);}
+  for(i=0;i<(uint32_t)count;i++){
+   if(c.position>=s->source.samples){if(!loop)break;c.position=0;}
+-  if(step==65536){value=C1PCMNativeRead(s,c.position++);q11=C1PCMNativeMul(value,2048*widthscale);}
++  if(step==65536){value=C1PCMNativeRead(s,c.position++);}
+   else if(step<65536){
+    uint32_t next;current=C1PCMNativeRead(s,c.position);
+    value=(C1PCMNativeMul(current-c.history,c.fraction)>>16)+c.history;
+-   q11=C1PCMNativeMul(value,2048*widthscale);next=c.fraction+step;
++   next=c.fraction+step;
+    c.fraction=next&65535;if(next>=65536){c.history=current;c.position++;}
+   }else{
+-   uint32_t scale=(uint32_t)((UINT64_C(134217728)*widthscale)/step);
+    value=C1PCMNativeMul(c.history,65536-c.fraction)>>16;c.fraction+=step;
+    while(c.fraction>=131072){if(!C1PCMNativeTake(s,&c,loop,&current))goto exhausted;value=(int32_t)((uint32_t)value+(uint32_t)current);c.fraction-=65536;}
+    c.fraction&=65535;if(!C1PCMNativeTake(s,&c,loop,&current))goto exhausted;
+-   value=(int32_t)((uint32_t)value+(uint32_t)(C1PCMNativeMul(current,c.fraction)>>16));c.history=current;q11=C1PCMNativeMul(value,scale);
++   value=(int32_t)((uint32_t)value+(uint32_t)(C1PCMNativeMul(current,c.fraction)>>16));c.history=current;
+   }
+-  /* Existing BASE volume/fade is not original MSS gamma/pan or shared wet
+-   * gain. Preserve that boundary while restoring the actual source first. */
+-  l=((int64_t)q11*left>>19)+pairs[i*2];r=((int64_t)q11*right>>19)+pairs[i*2+1];
+-  if(l<INT_MIN||l>INT_MAX||r<INT_MIN||r>INT_MAX)return 0;pairs[i*2]=(int)l;pairs[i*2+1]=(int)r;
++  /* The original shared build buffer accumulates Q11 low32 products.
++   * Convert once after all dry sources, never normalize before coefficient
++   * application or discard low bits separately for each source. */
++  pairs[i*2]=(int32_t)((uint32_t)pairs[i*2]+(uint32_t)C1PCMNativeMul(value,scaleLeft));
++  pairs[i*2+1]=(int32_t)((uint32_t)pairs[i*2+1]+(uint32_t)C1PCMNativeMul(value,scaleRight));
+  }
+  *cursor=c;return 1;
+ exhausted:c.position=s->source.samples;c.fraction=0;*cursor=c;return 1;
+diff --git a/src/client/snd_cod1_native_voice.h b/src/client/snd_cod1_native_voice.h
+index d4974e4e49756efefdfbdebd72b06552efe10f07..38ea14a6e1f9011ac4cc2e15883b4a7a364ef205 100644
+--- a/src/client/snd_cod1_native_voice.h
++++ b/src/client/snd_cod1_native_voice.h
+@@ -21,7 +21,7 @@ int S_Cod1NativeVoiceBaseOutput(int*,int);
+ int S_Cod1NativeVoiceToBase(void);
+ struct sfx_s;
+ /* ENGINE-internal mixer leaf. Levels use existing paintbuffer fixed units. */
+-int S_Cod1NativeOriginalPaint(int*,const struct sfx_s*,const C1PCMOriginal*,uint64_t,int,C1PCMNativeCursor*,uint32_t,uint32_t,int,int,int);
++int S_Cod1NativeOriginalMix(int*,const struct sfx_s*,const C1PCMOriginal*,uint64_t,int,C1PCMNativeCursor*,uint32_t,uint32_t,int,int,int);
+ int S_Cod1NativePaint(int*,const struct sfx_s*,int,double*,double,int,int,int);
+ uint64_t CL_Cod1NativeVoiceCurrent(const SNAScope*,const c1neReceipt_t*,const vec3_t,uint64_t);
+ #endif
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index 0d2668f973aa560afbdb0e38191e269802a16d30..7b1703b7dab1e6fdfe7b40376555830e3ff4f430 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -50,6 +50,7 @@ static int SNV_WetCurrent(void*opaque,int slot,unsigned long long cookie,unsigne
+ #include "snd_cod1_native_spatial.h"
+ #include "snd_cod1_native_position.h"
+ #include "snd_cod1_native_2d.h"
++#include "snd_cod1_native_levels.h"
+ static int SNV_Position(const SNVRow*r,ALabNativePosition*p){memcpy(p->world,r->origin,sizeof(p->world));memset(p->provider,0,sizeof(p->provider));return !C1SC_Spatial(r->fresh.native_channel)||C1NX_Project(r->origin,listener_origin,&listener_axis[0][0],p->provider);}
+ /* Original scalar native3D distance/source-volume stage. Euclidean distance
+  * input remains port-owned; class mix is owned sound state. Original
+@@ -183,19 +184,24 @@ unlocked:Sys_LeaveCriticalSection(lock);return ok;
+  * simulated AL cursor. Backend transitions require separately owned cursor
+  * handoff; until qualified they refuse rather than restart/guess. */
+ int S_Cod1NativeVoiceBaseOutput(int*pairs,int frames){SNVOutputLease l;
+- portable_samplepair_t candidate[PAINTBUFFER_SIZE];double cursors[77];C1PCMNativeCursor originalCursors[77];void*lock;int i,ok=0;
++ portable_samplepair_t candidate[PAINTBUFFER_SIZE];int dry[PAINTBUFFER_SIZE*2];double cursors[77];C1PCMNativeCursor originalCursors[77];void*lock;int i,ok=0;
+  if(!pairs||frames<=0||frames>PAINTBUFFER_SIZE)return 0;
+  if(!S_Cod1NativeVoiceUses(NULL))return 1;
+  if(!crit||snvBusy)return 0;lock=crit;Sys_EnterCriticalSection(lock);
+  if(snvBusy||crit!=lock)goto unlocked;if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.wet_revision=snwRevision;l.rate=dma.speed;
+  if(ALab_Active()||!s_mute||!s_volume||!S_Cod1NativeClockRead(&l.clock))goto failed;
+  l.mute=s_mute->integer;l.volume=s_volume->value;l.fade=snd.volCurrent;l.effects=Cvar_VariableIntegerValue("s_alEffects");memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
+- memcpy(candidate,pairs,(size_t)frames*sizeof(*candidate));
++ memcpy(candidate,pairs,(size_t)frames*sizeof(*candidate));memset(dry,0,(size_t)frames*2*sizeof(*dry));
+  for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];C1NFMath math;const Cod1SSVariant*v;int left,right,master,volume;int64_t leftFixed,rightFixed;float fixedVolume,mix;double step;snvPending=row;
+   if(row.backend!=SNV_BASE||!SNV_OutputCurrent(&l,&row))goto failed;
+   if(!row.fresh.loop&&(row.original?row.original_cursor.position>=row.fresh.source.samples:row.cursor>=row.length)){memset(snvRows+i,0,sizeof(snvRows[i]));memset(&snvPending,0,sizeof(snvPending));continue;}
+   if(!C1NF_Derive(&row.fresh.source,(unsigned)C1SC_Spatial(row.fresh.native_channel),row.fresh.loop,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math))goto failed;
+   step=(double)math.rate/(double)row.fresh.source.rate;cursors[i]=row.cursor;originalCursors[i]=row.original_cursor;
++  if(row.original){C1MSSSampleLevels levels;float gain;int dryLeft,dryRight;
++   if(!SNV_Gain(&row,0,&gain)||!C1MSS_Levels(gain,&levels)||!C1MSS_Dry(&levels,&dryLeft,&dryRight)||!SNV_OutputCurrent(&l,&row))goto failed;
++   if(!l.clock.paused&&!S_Cod1NativeOriginalMix(dry,row.sfx,row.original,row.original_serial,frames,originalCursors+i,math.rate,l.rate,row.fresh.loop,dryLeft,dryRight))goto failed;
++   if(!SNV_OutputCurrent(&l,&row))goto failed;memset(&snvPending,0,sizeof(snvPending));continue;
++  }
+   v=&snaRows[row.fresh.scope.request.index]->plan.variants[row.fresh.variant];master=(int)(127*row.fresh.gain+.5f);
+   if(!C1SC_Spatial(row.fresh.native_channel))left=right=master;
+   else S_Cod1SpatializeSlave(row.origin,master,&left,&right,v->dist_min,v->dist_max,-1);
+@@ -208,12 +214,13 @@ int S_Cod1NativeVoiceBaseOutput(int*pairs,int frames){SNVOutputLease l;
+   volume=(int)fixedVolume;leftFixed=(int64_t)left*volume;rightFixed=(int64_t)right*volume;
+   if(leftFixed<INT_MIN||leftFixed>INT_MAX||rightFixed<INT_MIN||rightFixed>INT_MAX)goto failed;
+   if(!SNV_OutputCurrent(&l,&row))goto failed;
+-  if(!l.clock.paused){
+-   if(row.original){if(!S_Cod1NativeOriginalPaint((int*)candidate,row.sfx,row.original,row.original_serial,frames,originalCursors+i,math.rate,l.rate,row.fresh.loop,(int)leftFixed,(int)rightFixed))goto failed;}
+-   else if(!S_Cod1NativePaint((int*)candidate,row.sfx,frames,&cursors[i],step,row.fresh.loop,(int)leftFixed,(int)rightFixed))goto failed;
+-  }
++  if(!l.clock.paused&&!S_Cod1NativePaint((int*)candidate,row.sfx,frames,&cursors[i],step,row.fresh.loop,(int)leftFixed,(int)rightFixed))goto failed;
+   if(!SNV_OutputCurrent(&l,&row))goto failed;memset(&snvPending,0,sizeof(snvPending));
+  }
++ /* One Q11->Q8 conversion after native dry source accumulation. Existing
++  * legacy/spatial/device-cache paths remain in their accepted Q8 domain. */
++ for(i=0;i<frames;i++){int64_t left=(int64_t)candidate[i].left+(dry[2*i]>>3),right=(int64_t)candidate[i].right+(dry[2*i+1]>>3);
++  if(left<INT_MIN||left>INT_MAX||right<INT_MIN||right>INT_MAX)goto failed;candidate[i].left=(int)left;candidate[i].right=(int)right;}
+  if(!SNV_OutputPure(&l))goto failed;
+  for(i=0;i<77;i++)if(snvRows[i].active){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i))goto failed;memset(&snvPending,0,sizeof(snvPending));}
+  /* Publish samples and source cursors together only after the final seal. */
+diff --git a/src/client/snd_mix.c b/src/client/snd_mix.c
+index e7bb4c8d5576afdd18d30892573462ae1ac64d79..edb77592b42dfd50fc1df1e668840ef5b1df4725 100644
+--- a/src/client/snd_mix.c
++++ b/src/client/snd_mix.c
+@@ -595,8 +595,8 @@ static void S_PaintChannelFrom16Cod1( channel_t *ch, const sfx_t *sc, int count,
+ 
+ #include "snd_cod1_loaded_loop.inc"
+ #include "snd_cod1_native_source.h"
+-int S_Cod1NativeOriginalPaint(int*pairs,const sfx_t*sfx,const C1PCMOriginal*source,uint64_t serial,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right){
+- return sfx&&source&&serial&&sfx->cod1Original==source&&source->serial==serial&&count>0&&count<=PAINTBUFFER_SIZE&&C1PCMNativePaint(pairs,source,count,cursor,rate,output,loop,left,right);
++int S_Cod1NativeOriginalMix(int*pairs,const sfx_t*sfx,const C1PCMOriginal*source,uint64_t serial,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right){
++ return sfx&&source&&serial&&sfx->cod1Original==source&&source->serial==serial&&count>0&&count<=PAINTBUFFER_SIZE&&C1PCMNativeMix(pairs,source,count,cursor,rate,output,loop,left,right);
+ }
+ int S_Cod1NativePaint(int*pairs,const sfx_t*sfx,int count,double*cursor,double step,int loop,int left,int right){
+  return count>0&&count<=PAINTBUFFER_SIZE&&S_Cod1PaintCursor((portable_samplepair_t*)pairs,sfx,count,cursor,step,loop,left,right);

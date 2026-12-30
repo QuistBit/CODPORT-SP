@@ -1,0 +1,200 @@
+{
+  "iteration": 125,
+  "experiment": "E0127",
+  "status": "QUALIFIED_NATIVE_LOADED_ALIAS_PATH_AND_PORT_HOLD",
+  "original_CGAME": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll",
+    "bytes": 462848,
+    "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b"
+  },
+  "original_ENGINE_capture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+    "bytes": 21393408,
+    "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+  },
+  "original_decoder_PE": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-fixed-pe.bin",
+    "bytes": 21393408,
+    "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+  },
+  "original_capture_reference": "../iteration-0078/original-world-object-contract.json",
+  "dumpbin": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\bin\\Hostx64\\x86\\dumpbin.exe",
+    "bytes": 23424,
+    "sha256": "485553dfcfe7ea2c8817c44db5ea9104bb8d4e1e0b03363632a9f82ded627c65"
+  },
+  "spans": [
+    {
+      "role": "CG_common_pre_type_prefix",
+      "start": "0x300166b0",
+      "end_exclusive": "0x300166cd",
+      "bytes": 29,
+      "sha256": "7d8a13401da5a4e2201765d5d6f8cb4510a32ac7c7dcb86da44f8b92d9c61e41"
+    },
+    {
+      "role": "CG_loop_alias_prefix",
+      "start": "0x30013e10",
+      "end_exclusive": "0x30013ecd",
+      "bytes": 189,
+      "sha256": "5601daba02da0a991bcdd61e37d64a08096182d9e5ea03187f1bd2e8f3af791a"
+    },
+    {
+      "role": "CG_event_dispatch_head",
+      "start": "0x30016c63",
+      "end_exclusive": "0x30016c79",
+      "bytes": 22,
+      "sha256": "3a47d293c0c0dad9169fa70547a08e7dc1aa3f7fa1ebfb740447fd7f790f7f6e"
+    },
+    {
+      "role": "CG_event_AC",
+      "start": "0x300173aa",
+      "end_exclusive": "0x300173d4",
+      "bytes": 42,
+      "sha256": "f0af6fb65b9b630e90dcd67cfd722ce2d0753f74fb84bd4a51c181433981e9de"
+    },
+    {
+      "role": "CG_alias_play",
+      "start": "0x30019db0",
+      "end_exclusive": "0x30019e65",
+      "bytes": 181,
+      "sha256": "3dcc1dc434c58d1030e9c34a1e6d1328223cd5b980da9a7fdbc45fcf78511bbe"
+    },
+    {
+      "role": "ENGINE_C0_case",
+      "start": "0x40256c",
+      "end_exclusive": "0x402598",
+      "bytes": 44,
+      "sha256": "0276c910771aecf370735698d63afed87143d459a9d8edff4d21f3837e5c915a"
+    },
+    {
+      "role": "ENGINE_alias_play_wrapper",
+      "start": "0x4435a0",
+      "end_exclusive": "0x4435c2",
+      "bytes": 34,
+      "sha256": "c8cde36fc422deda52a38cd69a9a8ce9b2b4f73735d3a649766366fd314e5b9e"
+    },
+    {
+      "role": "ENGINE_refresh_and_resource_type_dispatch",
+      "start": "0x443440",
+      "end_exclusive": "0x44359a",
+      "bytes": 346,
+      "sha256": "7f12b901e18131045c57699e1617fdfe34728f72550db1881ec87df5d717738c"
+    },
+    {
+      "role": "ENGINE_loaded_wrapper",
+      "start": "0x442c80",
+      "end_exclusive": "0x442d02",
+      "bytes": 130,
+      "sha256": "d60719f7dc4fc387f3dd3a4ebc6fcde1ac9759a2f146effda54d4beff99c3009"
+    },
+    {
+      "role": "ENGINE_loaded_spatial_sample_worker",
+      "start": "0x442930",
+      "end_exclusive": "0x442c80",
+      "bytes": 848,
+      "sha256": "685d3000343d011789ffb6a86909ea6849c23bdfb19dd1854fdff8bab9fc88fe"
+    },
+    {
+      "role": "ENGINE_refresh_existing_pools",
+      "start": "0x443010",
+      "end_exclusive": "0x443390",
+      "bytes": 896,
+      "sha256": "89222ed2ab5a1c480f2b6952e9f5e5af739fddd676e948cd22ee94e3168b8ef8"
+    },
+    {
+      "role": "ENGINE_retire_stale_loop",
+      "start": "0x4443d0",
+      "end_exclusive": "0x44456d",
+      "bytes": 413,
+      "sha256": "4b5236d36fc107798756163927ee725aa8920eeb500b9bb54808e1c5d4b9e9c0"
+    }
+  ],
+  "checks": {
+    "CG_loop_before_type_dispatch": true,
+    "CG_alias_byte1": true,
+    "CG_loop_alias_namespace": true,
+    "CG_loop_common_alias_play": true,
+    "CG_event_AC_case": true,
+    "CG_event_index_domain": true,
+    "CG_event_AC_alias_namespace": true,
+    "CG_shared_register_BE_play_C0": true,
+    "ENGINE_C0_table": true,
+    "ENGINE_direct_play": true,
+    "ENGINE_refresh_before_fresh": true,
+    "ENGINE_loaded_streamed_dispatch": true,
+    "ENGINE_loaded_spatial_worker": true
+  },
+  "table_checks": {
+    "CG_event_cases": 59,
+    "CG_entity_types": 16,
+    "native_event_AC_target": "0x300173aa",
+    "native_entity_type10_passes_loop_prefix_before_render_dispatch": true,
+    "ENGINE_C0_case": "0x40256c"
+  },
+  "MSS": {
+    "file": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll",
+      "bytes": 370688,
+      "sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea"
+    },
+    "inferred_base": "0x21100000",
+    "basis": "Three exact captured IAT targets minus local export RVAs independently agree on64KiB-aligned base; sample/3D sample backend roles inferred from matched symbols, not intercepted audio execution.",
+    "selected_IAT": {
+      "0x533350": "_AIL_3D_sample_status@4",
+      "0x5333ac": "_AIL_sample_status@4",
+      "0x53339c": "_AIL_set_3D_sample_playback_rate@8",
+      "0x533420": "_AIL_set_3D_sample_info@8",
+      "0x533334": "_AIL_set_3D_sample_loop_count@8"
+    }
+  },
+  "new_findings": {
+    "loop": "CG common entity processing invokes byte1 loop-alias prefix before type dispatch, including type10. Ordinary non-bmodel path resolves alias at native configstring0x11f+index and uses render/interpolated origin+0x150, entity word+6. It calls shared alias play; alias channel is not overwritten with auto. Brush-style alternate origin branch remains separate.",
+    "event_AC": "Actual case0xAC resolves unsigned event parameter byte+4 through same namespace and plays its alias using event origin+0x20/entity word+6. This is the cooldown/one-shot alias event, NOT a direct mixer stop command or fabricated sounddone notification. Server clearing loop alias removes subsequent refresh; stale-loop retirement is a separate existing mixer phase.",
+    "backend": "Both loop prefix and0xAC reach CG alias registration0xBE, play0xC0, ENGINE wrapper4435A0 -> shared443440. Existing refresh precedes fresh random parameter operation. Resource type1 branches to loaded wrapper442C80 -> 3D sample442930 or nonspatial sample442720 using alias channel; type2 goes to stream442FC0. Actual loaded worker binds sample info/loop count via MSS, so streaming-only port is not a general native substitute. Existing arithmetic/kernel proof reused.",
+    "port_gap": "Pinned original MG42 loaded loop/cooldown rows carry numeric master/slave fields and map alternatives. Actual unmodified production parser returns HELD/UNSUPPORTED at those matching rows in both training and pavlov. Native resource class exists; parser/provider refusal reflects missing loaded sample/mixing/loop consumer. Do not ignore master/slave fields, force channel auto or reclassify resource as streamed."
+  },
+  "source_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\bg_cod1_script_sound.h",
+      "bytes": 20243,
+      "sha256": "067bc39fc3a2a5fb9d8118430ad9b870a95381f7f62a46af86d301b301e401d2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\bg_cod1_loop_sound.h",
+      "bytes": 4736,
+      "sha256": "ed8fbd2c042579311c3023f15943a580c485a7d4ce491a0dce8718a731f9d607"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\bg_cod1_loop_parameters.h",
+      "bytes": 3050,
+      "sha256": "43f331de5d2277d28bdd0c28235190185c2e7d00d20a15b3e47155623f4d8819"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_loop_sound_host.inc",
+      "bytes": 10557,
+      "sha256": "c58c3dcfe85a7b10dfe9a3cfcccbafa6c865dc5acdfd82a5be4810a34401a8ac"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\client\\snd_cod1_loop_sound.inc",
+      "bytes": 13176,
+      "sha256": "bfb70f26336e54c89c5d7705c78d40bc54ec3302decf2dd5d131e88c8afb8852"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\cgame\\cg_cod1_script_sound.inc",
+      "bytes": 1579,
+      "sha256": "a5cfb903d52d6307d7106d20fd8a7d4d232541ad4af890a2755e0a5a9cc0c70b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\cgame\\cg_cod1_loop_sound.inc",
+      "bytes": 7330,
+      "sha256": "c4a37a4d48361d47b5306b323690e45d5da79a36ceee6e2318e9062981881ca5"
+    }
+  ],
+  "limits": [
+    "Static matching-local-original CGAME/ENGINE pairing, no intercepted native call, new original launch, audio/native numeric execution or complete resource-loader/mixer/campaign acceptance",
+    "Prefix qualification excludes unrelated entity light/brush origin details and caption tail semantics; those were not reconstructed or simplified",
+    "Do not change native channel/subset/master-slave guards without actual loaded mixer owner and explicit reviewable shared/client proposal",
+    "No client/server production or accepted33file proposal changes in this iteration; full audio still HOLD, selectorOFF"
+  ],
+  "next": "NGR-0117B4T2S2B2: implement actual general loaded sample/loop ownership, exact alias/channel/entity identity and refresh/retirement using existing parameter math; preserve numeric master/slave in real mixer. Own isolated client/sound branch with recorded base and separately reviewable transport ABI; do not broaden server parser admission before real consumers."
+}
