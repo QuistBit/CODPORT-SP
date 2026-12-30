@@ -21,6 +21,20 @@ static int ActorDeathGroundCurrent(void*ctx,const Ground6Request*request){
     !memcmp(request->origin,e->r.currentOrigin,12)&&!memcmp(&request->yaw,e->r.currentAngles+1,4)&&
     a->spatial.linked&&e->r.linked&&!a->pathPlanning&&BodyPoseUnattached(&l->entity);
 }
+/* Ground6Sample only distinguishes a touch from an empty segment.
+ * Keep the V59 endpoint (including its inset) and report a touch at
+ * the start of this sample. Never extend that rule to an entity hit. */
+static int ActorDeathGroundContact(const trace_t*t,unsigned mask,float*sample){
+ if(!isfinite(t->fraction)||t->fraction>1)return 0;
+ if(t->fraction<0){
+  if(t->entityNum!=ENTITYNUM_WORLD||t->allsolid||!(t->contents&mask)||
+     !isfinite(t->plane.dist)||!C1WorldMeshInset(t->fraction,t->plane.normal))return 0;
+  for(int j=0;j<3;j++)
+   if(!isfinite(t->endpos[j])||!isfinite(t->plane.normal[j]))return 0;
+  *sample=0;
+ }else *sample=t->fraction;
+ return 1;
+}
 static int ActorDeathGroundTrace(void*ctx,const Ground6Capsule*in,c1ap14Trace_t*out){
  C1MapPoseCall*c=ctx;
  cod1SpatialTraceQuery_t q={0},before;
@@ -32,7 +46,9 @@ static int ActorDeathGroundTrace(void*ctx,const Ground6Capsule*in,c1ap14Trace_t*
  q.passEntity[0]=in->slot;q.passEntity[1]=ENTITYNUM_NONE;q.contentsMask=in->mask;before=q;
  if(trap_Cod1SpatialCapsuleTrace(&q,&tr)!=COD1_SPATIAL_OK||memcmp(&q,&before,sizeof(q))||
     (tr.startsolid!=0&&tr.startsolid!=1)||(tr.allsolid!=0&&tr.allsolid!=1))return 0;
- memset(out,0,sizeof(*out));out->fraction=tr.fraction;memcpy(out->end,tr.endpos,12);
+ memset(out,0,sizeof(*out));
+ if(!ActorDeathGroundContact(&tr,q.contentsMask,&out->fraction))return 0;
+ memcpy(out->end,tr.endpos,12);
  out->startsolid=(unsigned char)tr.startsolid;out->allsolid=(unsigned char)tr.allsolid;
  return 1;
 }

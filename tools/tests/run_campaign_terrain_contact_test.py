@@ -63,9 +63,14 @@ static int trace(void*u,int capsule,const float*a,const float*b,const float*lo,c
 }
 static void validate(void){
  trace_t v=last;
+ float sample=-1;
+ assert(ActorDeathGroundContact(&v,1,&sample)&&sample==0&&v.fraction<0);
  assert(v.fraction>=-C1_V59_MESH_EPSILON&&v.fraction<0&&v.plane.normal[2]>.99f);
  assert(!v.allsolid&&!v.startsolid&&!CS_TraceValid(&v)&&CS_WorldTraceValid(&v,1));
  v.fraction=-C1_V59_MESH_EPSILON;assert(CS_WorldTraceValid(&v,1));
+ assert(ActorDeathGroundContact(&v,1,&sample)&&sample==0);
+ v.fraction=0.25f;assert(ActorDeathGroundContact(&v,1,&sample)&&sample==0.25f);
+ v.fraction=1;assert(ActorDeathGroundContact(&v,1,&sample)&&sample==1);
  for(int i=1;i<=9;i++){
   v=last;
   switch(i){
@@ -80,6 +85,7 @@ static void validate(void){
    case 9:v.plane.dist=NAN;break;
   }
   assert(!CS_WorldTraceValid(&v,1));
+  assert(!ActorDeathGroundContact(&v,1,&sample)&&sample==1);
  }
 }
 int main(void){
@@ -133,6 +139,8 @@ def main():
     server = (overlay / "server/sv_cod1_spatial.inc").read_text(encoding="utf-8")
     game = (ROOT / "src/game/gsc_host/g_cod1_actor_reacquire.inc").read_text(encoding="utf-8")
     checks = "\n".join(routine(server, name) for name in ("CS_Finite", "CS_TraceValid", "CS_WorldTraceValid"))
+    death = (ROOT / "src/game/gsc_host/g_cod1_actor_map_death.inc").read_text(encoding="utf-8")
+    checks += "\n" + routine(death, "ActorDeathGroundContact")
     fixture = FIXTURE.replace("@SERVER@", checks).replace("@GAME@", routine(game, "ActorMapReachTrace"))
     with tempfile.TemporaryDirectory() as work:
         d = Path(work)
