@@ -9,7 +9,7 @@ typedef struct {
  entityShared_t bounds;
  unsigned serverFlags;
  float base[3],origin[3];
- int now,falling;
+ int now,falling,playerTeam;
 } C1MapDetour;
 
 /* 53500 can still read the same Actor's origin through +6FE after
@@ -35,7 +35,8 @@ static int ActorMapDetourCurrent(const C1MapDetour*w){
     memcmp(&w->bounds,&e->r,sizeof(w->bounds))||memcmp(w->base,e->s.pos.trBase,12))return 0;
  if(w->player.serial)
   return !w->peer.lease.serial&&!w->falling&&ActorMapPlayerObstacle(l)&&
-   cod1Sentients[l->sentientIndex].defaults.team==w->operation->sentient.defaults.team;
+   (w->playerTeam==1||w->playerTeam==2)&&
+   cod1Sentients[l->sentientIndex].defaults.team==w->playerTeam;
  /* Two reads can have different padding after the x86 lease or view.
   * Keep every named field, including the independent native flags. */
  return G_Cod1ActorPathRead(&l->entity,&peer)&&ActorSameSenseOwner(&peer.lease,l)&&
@@ -106,7 +107,7 @@ static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
  const C1AF14Member*m;
  cod1ActorLease_t peer;
  C1MapDetour w={0};
- const int player=C1AF14AlliedClient(v,step);
+ const int player=C1AF14AlliedClient(v,step)||C1AF14OpposingTail(v,step);
  int row=step->nearIndex;
  if(!operation||!ActorLeaseValid(l)||!ActorSameSenseOwner(l,&operation->frame.clock.owner.lease)||
     step->classified!=-1||!ActorMapPathOwner(operation))
@@ -128,7 +129,7 @@ static int ActorMapDetour(C1MapPathOperation*operation,const cod1ActorLease_t*l,
     peer.entity.slot!=(unsigned)m->slot)return ActorMapDetourFailure(l,v,step,m,"peer");
  if(player){
   if(!m->player||!ActorMapPlayerObstacle(&peer))return ActorMapDetourFailure(l,v,step,m,"player");
-  w.player=peer;
+  w.player=peer;w.playerTeam=m->team;
  }else{
   if(m->kind!=C1AF14_ACTOR||peer.kind!=COD1_ACTOR_LEASE_ACTOR||
      !G_Cod1ActorPathRead(&peer.entity,&w.peer)||!w.peer.linked||

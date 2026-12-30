@@ -360,6 +360,22 @@ static int C1AF14Scan(const unsigned char *p,const C1AF14Frame *v,C1AF14Stage *o
 /* Resolve the same physical SP client for the selected obstruction
  * or for a retained tail with no new candidate. The host checks its
  * Sentient lease and both position sources around every trace. */
+/* A scan that selected the opposing client can leave slot zero in
+ * +6FE. When no obstacle wins the next scan, 54862 only measures
+ * distance to that retained body. Never treat it as an allied bend. */
+static int C1AF14OpposingTail(const C1AF14Frame*v,const C1AF14Stage*s){
+    int team,i;
+    if((unsigned)v->owner>=C1AF14_ROWS||s->nearKind||s->tail||
+       s->classified!=-1||s->nearIndex!=C1AF14_ROWS)return 0;
+    team=v->members[v->owner].team;
+    if(team!=1&&team!=2)return 0;
+    for(i=0;i<C1AF14_ROWS;i++)if(v->members[i].player){
+        const C1AF14Member*r=v->members+i;
+        return i!=v->owner&&r->kind==C1AF14_OTHER&&!r->slot&&
+            r->player==1&&r->team==3-team;
+    }
+    return 0;
+}
 static int C1AF14AlliedClient(const C1AF14Frame*v,const C1AF14Stage*s){
     int i=s->nearIndex;
     const C1AF14Member *r;

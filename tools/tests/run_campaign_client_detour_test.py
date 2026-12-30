@@ -125,6 +125,18 @@ int main(int argc,char**argv){
    C1PFSetFloat(p,0x398,1);C1PFSetFloat(p,0x3a4,1);C1PFSetFloat(p,0x3ac,actors?h.look:140);
    C1PFSetWord(p,0x3b8,h.flags);
    C1PFSetFloat(p,0x3b0,h.small?.001f:400);C1PFSetFloat(p,0x3b4,20);C1PFSetFloat(p,0x3c4,160);
+   if(!actors){
+    C1AF14Stage prev={0};
+    prev.classified=-1;prev.nearIndex=C1AF14_ROWS;
+    int team=r->team;
+    assert(!C1AF14OpposingTail(&v,&prev));
+    r->team=3-v.members[v.owner].team;
+    assert(!C1AF14AlliedClient(&v,&prev)&&C1AF14OpposingTail(&v,&prev));
+    prev.nearKind=C1AF14_OTHER;assert(!C1AF14OpposingTail(&v,&prev));
+    prev.nearKind=0;prev.tail=2047;assert(!C1AF14OpposingTail(&v,&prev));
+    prev.tail=0;r->slot=5;assert(!C1AF14OpposingTail(&v,&prev));
+    r->slot=0;r->team=team;
+   }
    assert(C1AF14Scan(p,&v,&step));
    memcpy(out,p,sizeof(p));k=0;fail=0;
    h.hit=step.nearKind!=0;
