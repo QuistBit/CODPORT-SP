@@ -173,7 +173,7 @@ typedef struct {
         int timeout, source, category, kind, singleWait;
         /* Outgoing ordinary MAIN at PUSH 9. The next scripted MAIN
          * replaces its real selection and cancels its own XAnim notes. */
-        struct {uint64_t selection,frame,tree,registration;unsigned lower;} push;
+        struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;} push;
     } mapPath;
     C1ContactPair contacts;
     GscEntityRef grenade1164;

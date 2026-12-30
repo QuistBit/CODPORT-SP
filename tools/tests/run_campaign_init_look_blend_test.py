@@ -55,7 +55,7 @@ typedef struct {
  struct{int active;uint64_t receipt;GscEntityRef enemy;}combat;
  struct{int assigned;uint64_t assignment;}goal;
  uint64_t goalGraphReceipt,positionAssignment,initialGoalAssignment;
- struct{uint64_t frame,goal,directInit,directTree;int source;struct{uint64_t selection,frame,tree,registration;}push;}mapPath;
+ struct{uint64_t frame,goal,directInit,directTree;int source;struct{uint64_t selection,frame,tree,registration;unsigned heldNode;}push;}mapPath;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
 } cod1ActorRecord_t;

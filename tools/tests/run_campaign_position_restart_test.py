@@ -40,7 +40,7 @@ typedef struct {
  struct {int active;U receipt;GscEntityRef enemy;} combat;
  struct {unsigned pathWords[246],cell0774;} defaults;
  struct {U frame,goal,source,directInit,directTree;struct {U serial;} contact;
-  struct {U selection,frame,tree,registration;unsigned lower;} push;} mapPath;
+  struct {U selection,frame,tree,registration;unsigned lower,heldNode;} push;} mapPath;
  GscEntityRef owner;cod1ActorGoalSnapshot_t goal;
  cod1ActorCriticalState_t critical;
  cod1ActorScriptedController_t scriptedController;cod1ActorScriptedAux_t scriptedAux;
@@ -106,6 +106,8 @@ static cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef*n){
 static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord*);
 #define GSC_MAP_REACQUIRE 6
+#define GSC_MAP_COVER_FIRST 7
+#define GSC_MAP_COVER_LAST 16
 #define GSC_MAP_CUSTOM 19
 #define ActorMapRouteScript(...) 0
 #define ActorMapRouteEnter(...) 0
@@ -377,7 +379,7 @@ def source():
 
     parts = []
     for name, functions in (
-        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorControllerRecordDomain"),
+        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
         ("map_update", "ActorMapRecordTracks"),
         ("map_previous", "ActorMapPrefixFrame"),

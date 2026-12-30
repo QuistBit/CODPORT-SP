@@ -48,7 +48,7 @@ typedef struct {
  struct {uint32_t pathWords[246],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
  int nativeMode264;
  struct {uint64_t actorSerial,revision;int record,link,prefix,admitted;} scriptedAux;
- struct {GscEntityRef releasedParent;uint64_t releasedAux,deathGoal,deathSelection,directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,replacement,source;int category,kind,deathFrom,singleWait,timeout;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower;} push;} mapPath;
+ struct {GscEntityRef releasedParent;uint64_t releasedAux,deathGoal,deathSelection,directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,replacement,source;int category,kind,deathFrom,singleWait,timeout;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;} push;} mapPath;
 } cod1ActorRecord_t;
 typedef struct {uint64_t selection_serial,actor_serial,task_serial,main_receipt;GscEntityRef entity;
  int frontier,record_present;} GscActorControllerPrefixRun;
@@ -56,7 +56,7 @@ enum {GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD=7};
 typedef struct {const GscActorControllerPrefixRun*returned;GscActorControllerPrefixRun completion;
  struct {struct {uint64_t generation;int now;}request;}frame;} C1MapPathOperation;
 #define ActorMapCoverReceipt(...) 0
-#define ActorCoverBinding(...) 0
+#define ActorCoverBinding(a) ((a)->turretMount.claimedNode40==1)
 #define ActorMapYieldState(...) 0
 typedef struct {uint64_t receipt;int status;float position[3],yaw;} cod1NodeGoalSource_t;
 static int valid=1,bound=1,unrouted=1,ordinary=1,cod1ActorGoalBusy,cod1NormalRecords[1];
@@ -185,7 +185,7 @@ static int ActorMapPainSource(const cod1ActorRecord_t*a){return 0;}
 typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
 static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
-static int ActorMapCoverTravel(const cod1ActorRecord_t*a){assert(0);return 0;}
+
 static int ActorMapRetainedStop(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
  return !a->pathGraphReceipt&&a->mapPath.category==2&&a->scriptedController.timer28==210&&
@@ -307,7 +307,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  assert(Cod1ActorScriptedQueuePush(&queue)==1&&queue.top==1&&queue.stack[1]==9);
  assert(queue.command_count==1&&queue.commands[0].operation==2&&queue.commands[0].state==9);
  actual.stack[0]=a.turretMount.currentStack[0]=a.critical.stack[0]=base;
- if(base==2){
+ if(base==2||base==1){
   m->timer28=215;a.defaults.allocation.cell0120=4;
   a.combat.active=1;a.combat.receipt=a.goalGraphReceipt;
   s->enemyKnown=1;s->enemy=a.combat.enemy=(GscEntityRef){64,19,3};
@@ -338,6 +338,38 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
   C1PFSetFloat(path,0x3c4,1);C1PFSetFloat(path,0x3b0,3);
   assert(C1PFData(path,g_entities[l->entity.slot].r.currentOrigin));
+ }
+ if(base==1){
+  const int replace=source==3;
+  s->rawGoal.node0040=155;s->claimGraph=a.goalGraphReceipt;
+  a.turretMount.claimedNode40=1;a.combat.coverRoot=2;
+  if(replace){
+   a.turretMount.currentTop=actual.top=1;
+   a.turretMount.currentStack[1]=actual.stack[1]=COD1_CRITICAL_STATE;
+   a.critical.commands[0].operation=queue.commands[0].operation=1;
+   m->timer28=100;
+  }else{
+   m->timer28=101;a.defaults.allocation.cell0120=1;
+   m->currentSource=a.mapPath.source=GSC_MAP_COVER_FIRST;
+   m->nativeClass268=a.mapPath.kind=1;a.mapPath.category=3;
+  }
+  before=a;assert(ActorControllerRecordDomain(&op,&a));
+  ++s->claimGraph;assert(!ActorControllerRecordDomain(&op,&a));--s->claimGraph;
+  a.turretMount.claimedNode40=0;assert(!ActorControllerRecordDomain(&op,&a));a.turretMount.claimedNode40=1;
+  ++a.critical.commands[0].operation;assert(!ActorControllerRecordDomain(&op,&a));--a.critical.commands[0].operation;
+  assert(Cod1ActorStateConsume(&actual,&queue,op.now,&callbacks));
+  assert(actual.top==1&&actual.stack[1]==9&&actual.stack[0]==1&&m->force250&&!queue.command_count);
+  assert(!a.mapPath.frame&&!a.pathGraphReceipt&&!C1PFWord(path,0x380));
+  assert(a.mapPath.push.heldNode==(replace?155:0)&&a.turretMount.claimedNode40==replace);
+  assert(s->rawGoal.node0040==155&&s->claimGraph==a.goalGraphReceipt);
+  if(!replace)s->rawGoal.node0040=s->claimGraph=0;
+  a.turretMount.currentTop=1;a.turretMount.currentStack[1]=9;a.critical.command_count=0;
+  m->force250=0;m->currentSource=4;++m->selectionSerial;m->lastSelectionFrame=71;
+  assert(ActorMapScriptedStack(l,&a,seal.identity,8));
+  ++s->rawGoal.node0040;assert(!ActorMapScriptedStack(l,&a,seal.identity,8));--s->rawGoal.node0040;
+  ++a.mapPath.push.heldNode;assert(!ActorMapScriptedStack(l,&a,seal.identity,8));--a.mapPath.push.heldNode;
+  assert(ActorMapScriptedStack(l,&a,seal.identity,8));*s=saved;
+  return;
  }
  before=a;
  assert(ActorControllerRecordDomain(&op,&a));
@@ -768,6 +800,7 @@ static void first_visit(void){
     {
      moving_push(&l,p,source,direct,4);
      moving_push(&l,p,source,direct,2);
+     if(!direct&&(source==1||source==3))moving_push(&l,p,source,direct,1);
     }
     {
      cod1ActorRecord_t seeking=*p;
@@ -1209,7 +1242,7 @@ def main():
                function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (
         "ActorMapCriticalStopOwner", "ActorMapStopGait", "ActorMapStopShape", "ActorMapStopped",
-        "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced",
+        "ActorMapCoverTravel", "ActorMapCoverOwner", "ActorMapCoverFiring", "ActorMapCombatTravel", "ActorMapCombatGaitSelection", "ActorMapCombatMoving", "ActorMapCombatStopped", "ActorMapGoalReplaced",
         "ActorMapChangedTravelOwner", "ActorMapChangedTravelShape", "ActorMapChangedTravelSelection",
         "ActorMapChangedCoverTravelGoal",
         "ActorMapChangedTravelGoal", "ActorMapHeldTravelGoal", "ActorMapSelectedPath", "ActorMapControllerPath", "ActorMapRouteDomain"))
@@ -1234,7 +1267,7 @@ def main():
         "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapScriptedClockOwner",
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
         "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
-        "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorControllerRecordDomain",
+        "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback")) + "\n" + function(route, "ActorMapScriptedResumeOwner"))
     code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))
     with tempfile.TemporaryDirectory() as temp:

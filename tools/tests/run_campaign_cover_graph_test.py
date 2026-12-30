@@ -70,7 +70,7 @@ typedef struct {
  Ref owner;
  struct {int busy,model;}motion;
  struct {int top,stack[2],command_count;}critical;
- struct {unsigned frame,goal,source,kind;uint64_t directInit,directTree;struct {uint64_t frame,tree,selection,registration;}push;}mapPath;
+ struct {unsigned frame,goal,source,kind;uint64_t directInit,directTree;struct {uint64_t frame,tree,selection,registration;unsigned heldNode;}push;}mapPath;
  struct {int active;uint64_t receipt;Ref enemy;}combat;
  struct {int record,link;}scriptedAux;
  struct {int mounted,currentStack[2],currentTop,claimedNode40;}turretMount;

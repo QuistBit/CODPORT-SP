@@ -191,8 +191,7 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
      !memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))&&
      !memcmp(&row->server,r->nodes+n,sizeof(row->server));
   }
-  if(o->kind==C1CTRL_SELECT&&m->currentSource>=1&&
-     (m->currentSource<=3||m->currentSource==GSC_MAP_REACQUIRE||m->currentSource==GSC_MAP_CUSTOM))
+  if(o->kind==C1CTRL_SELECT&&ActorMapScriptedPredecessor(m->currentSource))
    return ActorMapRouteScript(o,a);
   if(o->kind!=C1CTRL_UPDATE)return o->kind==C1CTRL_SELECT?
      ActorMapBeforeBody(r):!r->notify->nameCount&&!r->notify->serial;

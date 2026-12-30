@@ -565,7 +565,10 @@ static int ActorMapReleasedOwner(const cod1ActorLease_t*l,const cod1ActorRecord_
     !m->entered||!m->resumed4||m->invalid||m->force250||m->currentSource!=4||
     !m->selectionSerial||m->selectionSerial!=run->selection_serial||m->actorSerial!=l->serial||
     !m->lastSelectionFrame||m->lastSelectionFrame>=frame||!ActorControllerUnrouted(a)||
-    !ActorMapOrdinaryStack(a)||a->motion.busy||a->motion.model||
+    (!ActorMapOrdinaryStack(a)&&!(a->combat.active&&a->turretMount.currentStack[0]==1&&
+      a->critical.stack[0]==1&&!a->turretMount.currentTop&&!a->critical.top&&
+      !a->critical.command_count&&a->mapPath.push.selection&&!a->mapPath.push.heldNode&&
+      !a->turretMount.claimedNode40))||a->motion.busy||a->motion.model||
     cod1NormalRecords[l->actorIndex]||cod1MapTrees.projection[l->actorIndex].queued.selection||
     a->mapPath.releasedFrame!=frame||a->mapPath.releasedSelection!=m->selectionSerial||
     !a->mapPath.releasedLeaf||!a->mapPath.releasedSerial||!a->mapPath.releasedSlot||
