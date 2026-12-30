@@ -78,7 +78,7 @@ def source():
         routine(eh, "int G_Cod1ScriptTreeBeforeClear("),
         span(el, "typedef struct {GscEntityRef owner,parent;", "static int EntityLinkPrivate("),
         span(el, "static int EntityLinkSame(", "void G_Cod1EntityLinkBrushBorn("),
-        span(el, "static int EntityLinkDynamicModel(", "/* Scripted action state"),
+        span(el, "static int EntityLinkPlacedModel(", "/* Scripted action state"),
         span(el, "static void EntityLinkPose(", "void G_Cod1EntityLinkPlayerBorn("),
         span(el, "static int EntityLinkContext(", "/* Only a bound immediate item"),
         GAME,

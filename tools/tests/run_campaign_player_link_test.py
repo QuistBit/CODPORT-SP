@@ -67,6 +67,7 @@ static struct {GscTreeModel tree;struct {int recordLive;} playback;} scriptModel
 #define G_Cod1BspHealthPose(...) (abort(),0)
 #define G_Cod1TurretFactoryMove(q,o,a,i) 0
 #define ActorGoalBuffers(...) 1
+#define EntityLinkPlacedModel(q) 0
 #define EntityLinkDynamicModel(q) 0
 #define EntityLinkActor(q) 0
 #define EntityLinkActorAux(q,s) NULL

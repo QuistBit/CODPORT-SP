@@ -190,6 +190,17 @@ static uint64_t EntityLinkActor(const GscEntityRef*r){
 }
 /* A script_model becomes a link receiver through the actual spawn
  * receipt. A classname or a reused entity index cannot create an edge. */
+static int EntityLinkPlacedModel(const GscEntityRef *r){
+    const C1EntityLink *edge=cod1EntityLinks+r->slot;
+    const gentity_t *e=g_entities+r->slot;
+    const ScriptModelThreadOwner *model=scriptModelThreads+r->slot;
+    /* Door hardware may be a separate BSP model. Require the exact
+     * constructor without granting the child a dynamic playback record. */
+    return !model->born&&!model->loading&&!model->releasing&&!model->editing&&
+        (!edge->owner.epoch||(EntityLinkOwner(r)&&!edge->actorSerial&&!edge->brushIndex))&&
+        !e->tagParent&&!e->tagName&&!e->teamchain&&!e->teammaster&&
+        G_Cod1PlacedModelThreadCurrent(r,r->generation);
+}
 static int EntityLinkDynamicModel(const GscEntityRef *r){
     const ScriptModelThreadOwner *model=scriptModelThreads+r->slot;
     const gentity_t *e=g_entities+r->slot;
@@ -227,7 +238,7 @@ static int EntityLinkCapable(const GscEntityRef*r){const gentity_t*e;
         !e->tagParent&&!e->tagName&&!e->teamchain&&!e->teammaster&&
         G_Cod1PathTriggerRole(r)==cod1EntityLinks[r->slot].triggerKind;
  if(e->s.eType==ET_GENERAL && e->s.density==COD1_SCRIPT_MODEL_NET_MARKER)
-    return EntityLinkDynamicModel(r);
+    return EntityLinkDynamicModel(r)||EntityLinkPlacedModel(r);
  if(!EntityLinkOwner(r)||cod1EntityLinks[r->slot].actorSerial)return 0;
  if(r->slot<MAX_CLIENTS)return G_Cod1PlayerLinkReady(r);
  if(e->s.eType==ET_ITEM)return ScriptItemBody(r);
