@@ -29,10 +29,10 @@ static int ActorLinkedBaseRead(C1MapMovement*c,C1LinkedBasePose*pose){
  const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
  const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  float angles[3];
- if(!ActorCustomLinked(a)||a->scriptedController.resumed4)return 0;
+ if(!ActorLinkedBaseCurrent(a)||a->scriptedController.resumed4)return 0;
  pose->edge=cod1EntityLinks[l->entity.slot];
  if(!EntityLinkScriptedFrame(l,pose->parent)||!C1EL_Multiply(pose->edge.local,pose->parent,pose->world)||
-    !C1EL_Angles(pose->world,angles)||!ActorMapMovementCurrent(c)||!ActorCustomLinked(a)||
+    !C1EL_Angles(pose->world,angles)||!ActorMapMovementCurrent(c)||!ActorLinkedBaseCurrent(a)||
     memcmp(&pose->edge,cod1EntityLinks+l->entity.slot,sizeof(pose->edge)))return 0;
  pose->yaw=angles[1];return 1;
 }
@@ -41,10 +41,10 @@ static int ActorLinkedBasePublish(C1MapMovement*c,const C1LinkedBasePose*pose,
  const cod1ActorLease_t*l=&c->owner->clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
  float parent[12],local[12]={0},angles[3]={0,t->body.yaw,0};
- if(plan->traverse||c->world||!ActorMapMovementCurrent(c)||!ActorCustomLinked(a)||
+ if(plan->traverse||c->world||!ActorMapMovementCurrent(c)||!ActorLinkedBaseCurrent(a)||
     !EntityLinkScriptedFrame(l,parent)||memcmp(parent,pose->parent,sizeof(parent))||
     !ActorCustomLocal(parent,pose->world,angles,local)||!ActorMapMovementCurrent(c)||
-    !ActorCustomLinked(a)||a->scriptedController.resumed4||
+    !ActorLinkedBaseCurrent(a)||a->scriptedController.resumed4||
     memcmp(&pose->edge,cod1EntityLinks+l->entity.slot,sizeof(pose->edge)))return 0;
  *stage=7;
  memcpy(a->defaults.pathWords,plan->path,sizeof(plan->path));

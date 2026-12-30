@@ -138,6 +138,7 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const Person*a){
 #define ActorLocomotionControllerCurrent(a,s) ((s)==77)
 #define ActorCustomCurrent(a) (assert(0),0)
 #define ActorCustomLinked(a) 0
+#define ActorLinkedBaseCurrent(a) 0
 #define ActorMapControllerStack(a) ((a)->turretMount.currentStack[0]==1)
 #define FRESH_AUX_EMPTY 0
 #define FRESH_LINK_UNATTACHED 0

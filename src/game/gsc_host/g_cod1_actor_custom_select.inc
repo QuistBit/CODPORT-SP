@@ -83,6 +83,27 @@ static int ActorCustomLinked(const cod1ActorRecord_t*a){
    m->lastSelectionFrame>=a->customReturn.frame&&GscMapOrdinarySource(m->currentSource)&&
    m->currentSource!=GSC_MAP_DEATH&&m->currentSource!=GSC_MAP_PAIN;
 }
+/* An ordinary passenger can finish a scripted clip without running a
+ * custom function. POP pins the attachment separately from EXIT10.
+ * A later relink, even to the same parent, has a different revision. */
+static int ActorLinkedBaseCurrent(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(ActorCustomLinked(a))return 1;
+ if(a->customReturn.selection||!a->alive||!a->serial||m->actorSerial!=a->serial||
+    !m->entered||m->invalid||!m->runtime||a->turretMount.mounted||
+    !a->mapPath.releasedAux||a->mapPath.releasedAux!=a->scriptedAux.revision||
+    !a->mapPath.releasedTree||!a->mapPath.releasedLeaf||!a->mapPath.releasedSlot||
+    !a->mapPath.releasedSelection||!a->mapPath.releasedSerial||!a->mapPath.releasedFrame||
+    a->mapPath.directInit||a->mapPath.directTree||a->scriptedAux.link!=FRESH_LINK_ATTACHED||
+    a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||
+    !EntityLinkScripted(a)||!ActorRefEqual(&a->mapPath.releasedParent,
+      &cod1EntityLinks[a->owner.slot].parent))return 0;
+ if(m->currentSource==4)return m->resumed4==1&&m->selectionSerial==a->mapPath.releasedSelection&&
+    m->lastSelectionFrame&&m->lastSelectionFrame<a->mapPath.releasedFrame;
+ return !m->resumed4&&m->selectionSerial>a->mapPath.releasedSelection&&
+    m->lastSelectionFrame>=a->mapPath.releasedFrame&&GscMapOrdinarySource(m->currentSource)&&
+    m->currentSource!=GSC_MAP_DEATH&&m->currentSource!=GSC_MAP_PAIN;
+}
 static int ActorCustomReturned(const cod1ActorRecord_t*a,uint64_t frame){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return m->currentSource==GSC_MAP_CUSTOM&&ActorCustomLinked(a)&&

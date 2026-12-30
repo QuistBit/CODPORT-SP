@@ -150,6 +150,7 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){(void)a;(void)n
 @OWNER@
 #define ActorCustomCurrent(a) (assert(0),0)
 #define ActorCustomLinked(a) 0
+#define ActorLinkedBaseCurrent(a) 0
 static int ActorMapTurretStack(const cod1ActorRecord_t*a){assert(0);return 0;}
 @STACK@
 static int ActorMapRouteGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);

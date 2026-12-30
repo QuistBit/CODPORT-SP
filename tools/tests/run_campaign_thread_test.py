@@ -34,7 +34,8 @@ typedef struct {
  struct {int busy,model;}motion;
  struct {int assigned;uint64_t assignment;}goal;
  struct {int kind,source;uint64_t goal,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
-         struct {uint64_t serial;}contact;struct {uint64_t selection;}push;}mapPath;
+         uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux;GscEntityRef releasedParent;
+          struct {uint64_t serial;}contact;struct {uint64_t selection;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
  struct {int source;}mapTurret;
  struct {uint64_t actorSerial,revision;int prefix,record,link;}scriptedAux;
@@ -114,7 +115,17 @@ int main(void){
  assert(!ActorCustomResumeSelection(&op,&a)&&ActorCustomLinked(&a));
  ++m->lastSelectionFrame;++a.mapPath.frame;assert(ActorCustomLinked(&a));
  ++a.scriptedAux.revision;assert(!ActorCustomLinked(&a));
- puts("PASS EXIT10 / RESUME4, one pop, previous selection, parent and callback identity");
+ memset(&a.customReturn,0,sizeof(a.customReturn));
+ a.mapPath.releasedParent=cod1EntityLinks[1].parent;
+ a.mapPath.releasedFrame=33;a.mapPath.releasedLeaf=51;a.mapPath.releasedSlot=2;
+ a.mapPath.releasedAux=a.scriptedAux.revision;
+ assert(ActorLinkedBaseCurrent(&a)&&!ActorCustomLinked(&a));
+ ++a.scriptedAux.revision;assert(!ActorLinkedBaseCurrent(&a));--a.scriptedAux.revision;
+ ++cod1EntityLinks[1].parent.generation;assert(!ActorLinkedBaseCurrent(&a));--cod1EntityLinks[1].parent.generation;
+ m->currentSource=4;m->resumed4=1;m->selectionSerial=a.mapPath.releasedSelection;
+ assert(!ActorLinkedBaseCurrent(&a));m->lastSelectionFrame=32;
+ assert(ActorLinkedBaseCurrent(&a));++m->selectionSerial;assert(!ActorLinkedBaseCurrent(&a));
+ puts("PASS EXIT10 / RESUME4, linked POP, previous selection, parent and callback identity");
  return 0;
 }
 """
@@ -1074,7 +1085,7 @@ def main():
                     read_function(controller, "static void ActorControllerActualCommit(")]
         imported += [read_function(select, "static int " + name + "(") for name in
                      ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBody", "ActorCustomCurrent",
-                      "ActorCustomLinked", "ActorCustomReturned", "ActorCustomResumeSelection")]
+                      "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]
         (path / "pop.c").write_text(POP.replace("/* imported POP */", "\n".join(imported)), encoding="utf-8")

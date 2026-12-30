@@ -167,6 +167,8 @@ typedef struct {
         uint64_t directInit, directTree;
         uint64_t releasedFrame, releasedTree, releasedSlot, releasedSelection, releasedSerial;
         unsigned releasedLeaf;
+        GscEntityRef releasedParent;
+        uint64_t releasedAux;
         int timeout, source, category, kind, singleWait;
         /* Outgoing ordinary MAIN at PUSH 9. The next scripted MAIN
          * replaces its real selection and cancels its own XAnim notes. */

@@ -161,6 +161,7 @@ static int cod1NormalRecords[1];
 #define ActorMapOrdinaryStack(a) (assert(0),0)
 #define ActorCustomCurrent(a) (assert(0),0)
 #define ActorCustomLinked(a) 0
+#define ActorLinkedBaseCurrent(a) 0
 @POSE@
 static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
  cod1ActorRecord_t saved=*a;

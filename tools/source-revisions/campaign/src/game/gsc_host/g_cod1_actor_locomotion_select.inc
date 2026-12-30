@@ -774,7 +774,7 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
   m->entered&&!m->invalid&&m->actorSerial==l->serial&&(!m->force250||q->locomotion_source==GSC_MAP_PAIN)&&
   (q->locomotion_source==GSC_MAP_DEATH||ActorMapControllerStack(a))&&!cod1NormalRecords[l->actorIndex]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&
-  (a->scriptedAux.link==FRESH_LINK_UNATTACHED||ActorCustomLinked(a));
+  (a->scriptedAux.link==FRESH_LINK_UNATTACHED||ActorLinkedBaseCurrent(a));
 }
 /* An ordinary MAIN can own the INIT tree without a preceding scripted
  * POP. A factory completion and a placed BSP entry are distinct proofs.
@@ -826,7 +826,7 @@ static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t seria
    (a->combat.active||ActorMapPainCurrent(a))?ActorMapOrdinaryStack(a):
    (a->turretMount.currentStack[0]==4&&(a->turretMount.currentTop==0||
     (a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==8)))))&&
-  (a->scriptedAux.link==FRESH_LINK_UNATTACHED||ActorCustomLinked(a));
+  (a->scriptedAux.link==FRESH_LINK_UNATTACHED||ActorLinkedBaseCurrent(a));
 }
 static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  return ActorLocomotionSourceCurrent(a,serial)&&!cod1NormalRecords[a-cod1Actors]&&

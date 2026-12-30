@@ -801,6 +801,8 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  a->mapPath.directInit=a->mapPath.directTree=0;
  a->mapPath.releasedFrame=a->mapPath.releasedTree=a->mapPath.releasedSlot=0;
  a->mapPath.releasedSelection=a->mapPath.releasedSerial=a->mapPath.releasedLeaf=0;
+ memset(&a->mapPath.releasedParent,0,sizeof(a->mapPath.releasedParent));
+ a->mapPath.releasedAux=0;
  return ActorControllerUnrouted(a);
 }
 /* A loop may restart on an INIT node or position. A spawned crewman
@@ -1394,6 +1396,15 @@ static int ActorControllerNormalUpdate(void*u,const GscActorControllerRequest*in
   a->mapPath.releasedTree=p->endTree;a->mapPath.releasedSlot=p->endSlot;
   a->mapPath.releasedSerial=p->endRegistration;a->mapPath.releasedSelection=p->endSelection;
   a->mapPath.releasedLeaf=p->endOrdinal;
+  if(a->scriptedAux.link==FRESH_LINK_ATTACHED){
+   if(!EntityLinkScripted(a)||!ActorRefEqual(&p->parent,&cod1EntityLinks[a->owner.slot].parent)||
+      !a->scriptedAux.revision||a->scriptedAux.record!=FRESH_AUX_EMPTY)goto done;
+   a->mapPath.releasedParent=p->parent;
+   a->mapPath.releasedAux=a->scriptedAux.revision;
+  }else{
+   memset(&a->mapPath.releasedParent,0,sizeof(a->mapPath.releasedParent));
+   a->mapPath.releasedAux=0;
+  }
  }
  /* The VM frontier marks the held return from source 4. The actual
   * base beneath state 9 remains available in the two state stacks. */

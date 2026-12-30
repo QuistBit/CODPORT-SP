@@ -89,7 +89,7 @@ static int ActorMapPathSightCheck(const C1MapPathOperation*c,uint64_t graph){
  }
  if(!ActorLeaseValid(l)||!a->alive||!ActorLocomotionControllerCurrent(a,l->serial)||
     !ActorMapControllerStack(a)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
-    (a->scriptedAux.link!=FRESH_LINK_UNATTACHED&&!ActorCustomLinked(a)))return 0;
+    (a->scriptedAux.link!=FRESH_LINK_UNATTACHED&&!ActorLinkedBaseCurrent(a)))return 0;
  if(graph&&graph!=a->goalGraphReceipt)return 0;
  if(c->mount.key)return ActorMapTurretSightSame(c,l,a,graph);
  if(a->turretMount.mounted)return 0;
