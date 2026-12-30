@@ -2,6 +2,7 @@
 
 Экспериментальная ветка содержит измерения до принятия изменений в основной цикл.
 
+- [Pathfinder. Вызовы GSC, таблицы и появление группы NPC](2026-12-30-pathfinder-vm/README.md)
 - [Pathfinder. Групповой спавн и первый шаг актёров](2026-12-30-pathfinder-spawn/README.md)
 - [Pathfinder. Высадка, проверка памяти и оружие](2026-12-30-pathfinder-actor-weapon/README.md)
 - [Pathfinder. Actor, VM, звук и запись журнала](2026-12-30-pathfinder-runtime/README.md)
