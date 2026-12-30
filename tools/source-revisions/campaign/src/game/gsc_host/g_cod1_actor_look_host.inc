@@ -962,6 +962,23 @@ static int ActorMapReacquirePoint(const cod1ActorLease_t*target,float point[3]){
  point[2]-=16.0f;
  return C1TeleportFinite(point);
 }
+/* PutGunInHand can deliberately leave both hands empty, even while the
+ * Actor keeps a weapon definition. Reacquisition is a feasibility test.
+ * Only a fully registered human assembly can prove the absence of a hand
+ * attachment. Mounted weapons and unresolved poses use the normal query. */
+static int ActorMapEmptyHands(const cod1ActorRecord_t*a){
+ const cod1ActorModelComposition_t*m=&a->modelComposition;
+ unsigned i;
+ if(!a->alive||a->turretMount.mounted||!a->dobj.present||a->dobj.busy||
+    a->dobj.summary.skippedCount||!m->descriptorCount||m->descriptorCount>COD1_DOBJ_MODELS_MAX||
+    m->descriptorCount!=a->dobj.summary.modelCount)return 0;
+ for(i=0;i<m->descriptorCount;i++){
+  const cod1DObjModel_t*d=m->descriptors+i;
+  if(!d->model[0]||!memchr(d->model,0,sizeof(d->model))||!memchr(d->tag,0,sizeof(d->tag))||
+     !Q_stricmp(d->tag,"tag_weapon_right")||!Q_stricmp(d->tag,"tag_weapon_left"))return 0;
+ }
+ return 1;
+}
 static int ActorMapReacquireFire(C1MapPoseCall*p,const cod1ActorLease_t*target,int*answer,char*error,size_t cap){
  const cod1ActorLease_t*l=&p->clock.owner.lease;
  const int now=p->request.now;
@@ -972,7 +989,9 @@ static int ActorMapReacquireFire(C1MapPoseCall*p,const cod1ActorLease_t*target,i
  int result,ok;
  if(!ActorMapPublishCurrent(p)||!ActorMapReacquirePoint(target,point)||
     !ActorLookBeginScope(&call,&ref,now,&l->entity,sizeof(ref),&ref,ActorMapLookFrameCurrent,p,NULL,4))return 0;
- ok=call.eye.tick==now&&!call.eye.partial&&ActorCanShootPoint(&call,point,offset,&result,error,cap)&&
+ result=0;
+ ok=call.eye.tick==now&&!call.eye.partial&&
+    (ActorMapEmptyHands(cod1Actors+l->actorIndex)||ActorCanShootPoint(&call,point,offset,&result,error,cap))&&
     ActorLookFence(&call);
  cod1ActorLookOperation.busy=0;
  if(!ok||!ActorMapPublishCurrent(p)||!ActorMapReacquirePoint(target,after)||

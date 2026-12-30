@@ -18,7 +18,14 @@ typedef struct {uint32_t epoch,slot,generation;} Ref;
 typedef struct {Ref owner;uint64_t serial;} Cod1ObservationTarget;
 typedef struct {Ref entity;uint64_t serial;unsigned sentientIndex,actorIndex,kind;} cod1ActorLease_t;
 typedef struct {uint32_t word[C1PER14_WORDS];} c1per14Row_t;
+#define Q_stricmp _stricmp
+enum { COD1_DOBJ_MODELS_MAX=8 };
+typedef struct {char model[128],tag[128];} cod1DObjModel_t;
+typedef struct {unsigned descriptorCount;cod1DObjModel_t descriptors[8];} cod1ActorModelComposition_t;
 typedef struct {
+ struct {int mounted;} turretMount;
+ struct {int present,busy;struct {unsigned skippedCount,modelCount;} summary;} dobj;
+ cod1ActorModelComposition_t modelComposition;
  Cod1ObservationTarget observationTargets[COD1_SENTIENT_CAPACITY];
  struct {c1per14Row_t row[COD1_SENTIENT_CAPACITY];} observations;
  uint32_t nativeVisibilityQueriesF0,orientWord130;
@@ -576,7 +583,23 @@ static void deadline(void){
  assert(ActorMapCombatNextPath(&c,0)==-1&&c.actor->combat.nextPath==level.time);
  printf("PASS %d deadline and path publications before short sight, %d rejected changes\n",count,negative);
 }
+static void emptyHands(void){
+ cod1ActorRecord_t a={0};
+ a.alive=a.dobj.present=1;
+ a.modelComposition.descriptorCount=a.dobj.summary.modelCount=2;
+ strcpy(a.modelComposition.descriptors[0].model,"xmodel/body");
+ strcpy(a.modelComposition.descriptors[1].model,"xmodel/gear");
+ assert(ActorMapEmptyHands(&a));
+ strcpy(a.modelComposition.descriptors[1].tag,"TAG_WEAPON_RIGHT");assert(!ActorMapEmptyHands(&a));
+ strcpy(a.modelComposition.descriptors[1].tag,"tag_weapon_left");assert(!ActorMapEmptyHands(&a));
+ a.modelComposition.descriptors[1].tag[0]=0;
+ a.dobj.busy=1;assert(!ActorMapEmptyHands(&a));a.dobj.busy=0;
+ a.turretMount.mounted=1;assert(!ActorMapEmptyHands(&a));a.turretMount.mounted=0;
+ a.dobj.summary.skippedCount=1;assert(!ActorMapEmptyHands(&a));a.dobj.summary.skippedCount=0;
+ a.dobj.summary.modelCount=1;assert(!ActorMapEmptyHands(&a));
+}
 int main(void){
+ emptyHands();
  goalCombat();
  deadline();
  noticed();hiddenHeading();
@@ -663,7 +686,7 @@ def main():
                          (combat, "ActorMapCombatNextPath"), (combat, "ActorMapCombatPathDone"),
                          (eyes, "ActorMapOpponentLease"), (eyes, "ActorMapOpponentPrior"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),
-                         (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapRefreshEnemyHead"),
+                         (eyes, "ActorMapReacquirePoint"), (eyes, "ActorMapEmptyHands"), (eyes, "ActorMapRefreshEnemyHead"),
                          (shoot, "ActorFirePeerBound"), (shoot, "ActorFirePeerCurrent"), (search, "ActorMapSearchEye"),
                          (step, "ActorMapNoticeRead")]:
         start = source.index("static int " + name + "(")
