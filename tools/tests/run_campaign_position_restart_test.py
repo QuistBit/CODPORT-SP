@@ -272,6 +272,12 @@ int main(void){
  o.resourceRevision=rec.resources;o.treeOwnerIdentity=1;o.recordPointerBefore=&rec;o.recordBefore=rec;
  o.before=&before;o.stage=&stage;stage=before=*a;*q=cod1MapTrees.projection[0].queued;
  assert(q->selection==1&&q->ordinal==n&&q->aux==4&&q->record==113);
+ assert(ActorMapQueuedRebind(&lease,a,r,&rec));
+ DENY(ActorMapQueuedRebind(&lease,a,r,&rec),rec.mapRegistration);
+ DENY(ActorMapQueuedRebind(&lease,a,r,&rec),rec.revision);
+ DENY(ActorMapQueuedRebind(&lease,a,r,&rec),aux->revision);
+ DENY(ActorMapQueuedRebind(&lease,a,r,&rec),a->critical.commands[0].operation);
+ DENY(ActorMapQueuedRebind(&lease,a,r,&rec),f->frame);
  {cod1ActorRecord_t fresh=*a;
   fresh.positionAssignment=0;
   assert(ActorControllerFreshDomain(&fresh)&&ActorControllerRecordDomain(&o,&fresh));
@@ -348,7 +354,7 @@ def source():
         ("map_previous", "ActorMapPrefixFrame ActorMapPreviousOwner ActorMapPreviousCommit"),
         ("map_queued", "ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
         ("scripted_controller", "ActorControllerRouteEmptyEnter ActorControllerExitNine ActorControllerStateCallback"),
-        ("map_record", "ActorMapStartPredecessor"),
+        ("map_record", "ActorMapQueuedRebind ActorMapStartPredecessor"),
     ):
         text = read(name)
         parts.extend(function(text, item) for item in functions.split())

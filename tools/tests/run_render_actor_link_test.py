@@ -157,6 +157,12 @@ static int ActorMapAvailable(void){return cod1EntityActive && level.num_entities
 #define G_Cod1BspHealthStatus(...) (abort(),0)
 #define G_Cod1BspHealthPose(...) (abort(),0)
 #define G_Cod1TurretFactoryMove(...) (abort(),0)
+#define EntityPlayerAngles(...) (abort(),0)
+int trap_FS_FOpenFile(const char*path,fileHandle_t*file,fsMode_t mode){
+ assert(mode==FS_READ&&file&&(!strcmp(path,names[1])||!strcmp(path,names[2])));
+ *file=1;return 1;
+}
+void trap_FS_FCloseFile(fileHandle_t file){assert(file==1);}
 #define G_Cod1VehicleSetModel(...) (abort(),0)
 #define G_Cod1TurretFactorySetModel(...) (-1)
 #define EntityLinkActor(...) 0

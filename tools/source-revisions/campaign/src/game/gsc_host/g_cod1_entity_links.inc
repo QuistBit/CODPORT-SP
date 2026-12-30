@@ -697,6 +697,15 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
   * or missing tag does not undo that prefix. No other method resets it. */
  if(q.operation==GSC_ENTITY_PLAYER_LINK_ATTACH&&
     ((q.argc<2&&q.tag[0])||!G_Cod1PlayerLinkScale(&q.child,q.argc>=3?q.scale:NULL)))goto done;
+ /* A passenger can change seats before animscripted has finished.
+  * Keep its live record pinned through both tag samples and the splice. */
+ if(actorSerial&&q.operation==GSC_ENTITY_LINK_ATTACH){
+    const cod1ActorScriptedAux_t*aux=EntityLinkActorAux(&q.child,actorSerial);
+    if(aux&&aux->record==FRESH_AUX_OWNED&&cod1EntityLinks[q.child.slot].parent.epoch){
+        ok=ActorMapUnlinkRecord(input,&q,current,ctx);
+        goto done;
+    }
+ }
  /* The unlink prefix precedes tag errors. Lookup never loads a model. */
  if(!EntityLinkDetach(&q.child,1))goto done;
  if(q.tag[0]&&(!EntityLinkLookup(&q,&tag)||cod1EntityLinkCancelled||

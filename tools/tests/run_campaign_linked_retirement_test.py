@@ -18,7 +18,7 @@ CHECK = r"""
 #include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "bg_cod1_entity_link_math.h"
 #include "bg_cod1_scripted_link.h"
-enum {COD1_ACTOR_CAPACITY=2,GSC_ENTITY_UNLINK=3,C1GA_COUNT=12};
+enum {COD1_ACTOR_CAPACITY=2,GSC_ENTITY_LINK_ATTACH=2,GSC_ENTITY_UNLINK=3,C1GA_COUNT=12};
 static struct {int framenum,time,previousTime,spawning,restarted;} level={15,750,700};
 static struct {int integer;} g_debugMove;
 #define G_Printf(...) ((void)0)
@@ -26,7 +26,7 @@ enum {MAX_GENTITIES=32,FRESH_LINK_ATTACHED=2,FRESH_LINK_UNATTACHED=1,FRESH_PREFI
       FRESH_AUX_OWNED=2,FRESH_AUX_EMPTY=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;unsigned sentientIndex;} cod1ActorLease_t;
-typedef struct {GscEntityRef child;int operation,now_ms;} GscEntityLinkRequest;
+typedef struct {GscEntityRef child;int operation,now_ms;GscEntityRef parent;int explicit_offsets;char tag[16];} GscEntityLinkRequest;
 typedef struct {
  uint64_t epoch,receipt,transaction;unsigned row;GscEntityRef entity;cod1ActorLease_t lease;
 } cod1ActorDeleteReceipt_t;
@@ -70,7 +70,9 @@ static int cod1EntityDeleteBusy=1,cod1EntityLinkBusy,cod1FaceFrameOperation,reti
 static uint64_t cod1EntityEpoch=1;
 static struct {int busy;} cod1NormalOperation,cod1NormalUpdate,actorStop,cod1ControllerOperation,cod1ControllerAnimation,cod1GenericOperation;
 static int cod1EntityLinkCancelled,cod1MapActorCall,fault,explicitUnlink;
-static struct {int poseBusy,moving,closing;struct {int used;}deferred[2];struct {uint64_t tree,record;struct {int selection;}queued;}projection[2];} cod1MapTrees;
+typedef struct {uint64_t aux,record,selection;} C1MapQueued;
+static struct {int poseBusy,moving,closing;struct {int used;}deferred[2];struct {uint64_t tree,record;C1MapQueued queued;}projection[2];} cod1MapTrees;
+#define ActorMapQueuedRebind(l,a,r,n) ((a)->scriptedAux.prefix==1&&cod1MapTrees.projection[(l)->actorIndex].queued.selection==7)
 typedef struct {uint64_t program,epoch;} MapOwner;
 static MapOwner cod1GenericMapOwner={33,1};
 static struct {uint64_t revision;}cod1ScriptedResources={11};
@@ -99,10 +101,17 @@ static int EntityLinkCapable(const GscEntityRef*c){return EntityLinkSame(c,&chil
 static int ActorLeaseValid(const cod1ActorLease_t*l){return !memcmp(l,&live,sizeof(live));}
 static int EntityLinkParentFrame(const GscEntityRef*c,const GscEntityRef*p,const C1LinkTag*t,uint64_t turn,float f[12]){
  assert(EntityLinkSame(c,&child)&&EntityLinkSame(p,&parent)&&!turn);
+ if(t&&t->model==2){
+  float pos[3]={90,0,0};return C1EL_Frame(pos,g_entities[p->slot].r.currentAngles,f);
+ }
  assert(!!t==!!cod1EntityLinks[c->slot].named);
  return C1EL_Frame(g_entities[p->slot].r.currentOrigin,g_entities[p->slot].r.currentAngles,f);
 }
-static int EntityLinkModelCurrent(const GscEntityRef*p,const C1LinkTag*t){return t->model==1&&fault!=9;}
+static int EntityLinkLookup(const GscEntityLinkRequest*q,C1LinkTag*t){
+ if(strcmp(q->tag,"seat"))return 0;
+ t->model=2;return 1;
+}
+static int EntityLinkModelCurrent(const GscEntityRef*p,const C1LinkTag*t){return (t->model==1||t->model==2)&&fault!=9;}
 static int EntityLinkContext(const GscEntityLinkRequest*q,int(*cb)(void*),void*ctx){
  return q->now_ms==level.time&&cb(ctx)==1&&!cod1EntityLinkCancelled;
 }
@@ -260,7 +269,20 @@ static void unlinkCase(unsigned index,int cause,int deleting){
  }
  before=n->value;
  assert(!EntityLinkDetach(&child,1));
- if(deleting){
+ if(deleting==4){
+  a->scriptedAux.prefix=1;
+  cod1MapTrees.projection[1].queued=(C1MapQueued){13,17,7};
+ }
+ if(deleting==3||deleting==4){
+  q.operation=GSC_ENTITY_LINK_ATTACH;q.parent=parent;strcpy(q.tag,"seat");
+  if(!cause){
+   ++q.parent.generation;input=q;assert(!ActorMapUnlinkRecord(&input,&q,review,&input));
+   q.parent=parent;q.explicit_offsets=1;input=q;assert(!ActorMapUnlinkRecord(&input,&q,review,&input));
+   q.explicit_offsets=0;strcpy(q.tag,"missing");input=q;assert(!ActorMapUnlinkRecord(&input,&q,review,&input));
+   strcpy(q.tag,"seat");
+  }
+  input=q;
+ }else if(deleting){
   cod1ActorLease_t lease=n->lease;lease.serial=a->scriptedAux.actorSerial;
   assert(!ActorMapRetireLinkedRecord(&lease,0));
   cod1EntityLinkBusy=0;
@@ -304,6 +326,22 @@ static void unlinkCase(unsigned index,int cause,int deleting){
   assert(!poses&&EntityLinkOwner(&child)&&a->scriptedAux.link==FRESH_LINK_ATTACHED);
   assert(!memcmp(&before,&n->value,sizeof(before))&&EntityLinkSame(&cod1EntityLinks[index].parent,&parent));
  }else{
+  if(deleting==3||deleting==4){
+   if(deleting==4){
+    C1MapQueued*pending=&cod1MapTrees.projection[1].queued;
+    assert(pending->record==18&&pending->aux==15&&pending->selection==7);
+    memset(pending,0,sizeof(*pending));
+   }
+   assert(poses==1&&EntityLinkOwner(&child)&&cod1LinkTags[index].model==2);
+   assert(cod1NormalRecords[1]==n&&n->revision==18&&EntityLinkSame(&n->parent,&parent));
+   assert(n->value.clip==4&&n->mapRegistration==92&&n->value.origin[0]==60);
+   assert(n->bindInverse[9]==-90&&cod1EntityLinks[index].local[9]==-15);
+   assert(a->scriptedAux.link==FRESH_LINK_ATTACHED&&a->scriptedAux.revision==15);
+   unsigned count=0;
+   for(unsigned p=cod1EntityLinkHeads[parent.slot];p;p=cod1EntityLinks[p-1].next)assert(++count<=5);
+   assert(count==5&&cod1EntityLinkHeads[parent.slot]==index+1);
+   cod1NormalRecords[1]=NULL;free(n);return;
+  }
   unsigned cursor=cod1EntityLinkHeads[parent.slot];
   assert(poses==1&&!EntityLinkOwner(&child)&&!cod1LinkTags[index].model);
   assert(cod1NormalRecords[1]==n&&n->revision==18&&!n->parent.epoch&&n->mapRegistration==92);
@@ -443,7 +481,7 @@ int main(void){
   f->identity=28;assert(ActorMapPreparedState(&w->owners[1])==-1);
  }
  for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++){
-   unlinkCase(i,cause,0);
+   unlinkCase(i,cause,0);unlinkCase(i,cause,3);if(!cause)unlinkCase(i,cause,4);
    if(!cause||(cause>=14&&cause!=22)){
     unlinkCase(i,cause,1);unlinkCase(i,cause,2);
    }
