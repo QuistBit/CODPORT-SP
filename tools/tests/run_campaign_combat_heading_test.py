@@ -186,6 +186,7 @@ static int exercise(unsigned team,int action,unsigned age,int fraction,int categ
   @ANGLE@
  }else{
   unsigned char life[256]={0};
+  if(remaining>0){float speed=55;memcpy(life+12,&speed,4);}
   memcpy(plan.path,c.path,sizeof(c.path));plan.history=c.history;
   plan.heading=120;t->category=category;
   if(c.releasedGait){
@@ -303,6 +304,14 @@ int main(void){
  assert(exercise(2,202,50,0,7,0,1,4,3,0)&&fabsf(result.desired-90.f)<.01f&&result.base[2]==39);
  assert(exercise(2,215,550,0,7,3,0,4,0,0)&&fabsf(result.desired-180.f)<.01f);
  assert(exercise(2,215,550,0,1,3,0,4,0,0)&&result.desired==120);
+ /* A moving opponent on Red Square can spend 1050 ms out of sight.
+  * Expiration drops only visibility. Future and stale-owner rows fail. */
+ for(unsigned age=1001;age<=1250;age++){
+  for(int visible=0;visible<=1;visible++)
+   assert(exercise(1,215,age,visible,1,3,0,4,0,0)&&result.desired==120);
+ }
+ for(int fault=1;fault<=11;fault++)
+  if(fault<=4||fault>=9)assert(!exercise(1,215,1050,0,1,3,0,4,0,fault));
  assert(exercise(2,215,550,0,7,0,0,4,0,0)&&invariant());
  /* Keep the first view live across a second call. The same allocation
   * and full row are accepted. A changed serial, lease generation or

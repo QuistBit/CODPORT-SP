@@ -519,9 +519,12 @@ static int ActorMapTravelAngles(const C1MapMovement*c,const C1PathStep*plan,cons
   else{
    /* 55789 skips the one-second sight test on a sidestep. */
    if(a->scriptedController.timer28!=211){
-    if(!row[2]||row[2]>(unsigned)now||(unsigned)now-row[2]>1000){*guard="observation-time";return 0;}
-    memcpy(&visible,row+1,4);
-    if(!isfinite(visible)||visible<0||visible>1){*guard="observation-weight";return 0;}
+    if(now<0||!row[2]||row[2]>(unsigned)now){*guard="observation-time";return 0;}
+    /* The one-second window controls facing, not the lifetime of a
+     * moving Actor. Validate the original sample and its owner before
+     * discarding expired visibility and continuing along the path. */
+    if(!ActorMapSightFraction(a,&c->target,(int)row[2],0,&visible)){*guard="observation-weight";return 0;}
+    if((unsigned)now-row[2]>1000)visible=0;
    }
    if(a->scriptedController.timer28==211||visible>0){
     for(j=0;j<3;j++)toward[j]=(float)((double)c->enemy[j]-origin[j]);
