@@ -217,6 +217,27 @@ static int GscTurretFactoryCurrent(GscTurretFactoryLease*l){GscTurretFactoryRow 
 }
 static int GscTurretFactorySoundGet(void*u,unsigned index,char*out,size_t cap){GscTurretFactoryLease*l=u;if(index<1||index>255||cap<128||!GscTurretFactoryCurrent(l))return 0;memcpy(out,gscSoundIndices[index],128);return 1;}
 static int GscTurretFactorySoundSet(void*u,unsigned index,const char*name){GscTurretFactoryLease*l=u;if(index<1||index>255||!Cod1ScriptSoundText(name)||!GscTurretFactoryCurrent(l))return 0;strcpy(gscSoundIndices[index],name);strcpy(l->sounds[index],name);return GscTurretFactoryCurrent(l);}
+/* Both placed and dynamically allocated guns reach this point with
+ * their own constructor projection and an active registration lease.
+ * Publish the same body, then check both owners across the world link. */
+static int GscTurretFactoryLink(GscTurretFactoryLease*l,int index,const cwDef_t*d){
+ GscTurretFactoryRow*r=l->row,saved;
+ gentity_t*e;
+ if(!r||!d||d!=l->definition||!GscTurretFactoryCurrent(l))return 0;
+ e=g_entities+l->owner.slot;
+ r->definition=index;r->resource=d;r->definitionBytes=*d;r->registry=l->revision;
+ r->itemEpoch=l->items.epoch;r->itemIncarnation=l->items.incarnation;
+ r->handler=r->spawn.handler;r->due=r->spawn.nextThink;
+ e->s.eType=ET_GENERAL;e->s.groundEntityNum=ENTITYNUM_NONE;
+ e->takedamage=qtrue;e->health=r->spawn.health;e->damage=r->spawn.damage;
+ e->r.contents=r->spawn.contents;e->r.svFlags|=SVF_USE_CURRENT_ORIGIN;e->r.svFlags&=~SVF_NOCLIENT;
+ VectorCopy(r->spawn.mins,e->r.mins);VectorCopy(r->spawn.maxs,e->r.maxs);
+ G_SetOrigin(e,r->spawn.origin);G_SetAngle(e,r->spawn.angles);
+ e->s.pos.trType=TR_STATIONARY;e->s.apos.trType=TR_INTERPOLATE;
+ r->pos=e->s.pos;r->apos=e->s.apos;r->tracking.lastTickMs=level.time-50;
+ saved=*r;trap_LinkEntity(e);
+ return !memcmp(&saved,r,sizeof(saved))&&GscTurretFactoryCurrent(l)&&GscTurretFactoryBody(r);
+}
 static int GscTurretFactoryFirstFree(void){
  unsigned i;
  for(i=0;i<C1TS14_CAPACITY;i++)
@@ -247,13 +268,8 @@ static int GscTurretFactoryPrepare(void*u,const GscTurretSpawnRequest*input,GscT
  if(Cod1ScriptSoundIndex(&sounds,CW_String(d,"loopFireSound"),&loop)!=COD1_SS_OK||Cod1ScriptSoundIndex(&sounds,CW_String(d,"stopFireSound"),&stop)!=COD1_SS_OK||!GscTurretFactoryCurrent(&l)||!C1TSR14_Defaults(d,(unsigned)index+1,loop,stop,&weapon))goto done;
  memset(&initial,0,sizeof(initial));initial.time=level.time;memcpy(initial.origin,l.q.origin,12);
  if(!C1TS14_Construct(&weapon,&initial,&r->record,&r->spawn)||!GscTurretFactoryCurrent(&l))goto done;
- r->definition=index;r->resource=d;r->definitionBytes=*d;r->registry=l.revision;r->itemEpoch=gscTestItem.epoch;r->itemIncarnation=gscTestItem.incarnation;r->handler=r->spawn.handler;r->due=r->spawn.nextThink;
  e=g_entities+ref.slot;e->classname=G_NewString(l.q.classname);if(!GscTurretFactoryCurrent(&l))goto done;
- e->s.eType=ET_GENERAL;e->s.groundEntityNum=ENTITYNUM_NONE;e->takedamage=qtrue;e->health=r->spawn.health;e->damage=r->spawn.damage;
- e->r.contents=r->spawn.contents;e->r.svFlags|=SVF_USE_CURRENT_ORIGIN;e->r.svFlags&=~SVF_NOCLIENT;VectorCopy(r->spawn.mins,e->r.mins);VectorCopy(r->spawn.maxs,e->r.maxs);
- G_SetOrigin(e,r->spawn.origin);G_SetAngle(e,r->spawn.angles);e->s.pos.trType=TR_STATIONARY;e->s.apos.trType=TR_INTERPOLATE;
- r->pos=e->s.pos;r->apos=e->s.apos;r->tracking.lastTickMs=level.time-50;
- saved=*r;trap_LinkEntity(e);if(memcmp(&saved,r,sizeof(saved))||!GscTurretFactoryCurrent(&l)||!GscTurretFactoryBody(r))goto done;ok=1;
+ ok=GscTurretFactoryLink(&l,index,d);
 done:gscFactoryTurretBusy=0;if(!ok)GscTestError(error,cap,"turret constructor allocation/precache/script/resource/owner boundary refused");return ok;
 }
 /* Only the native Session observer may avoid the snapshot.

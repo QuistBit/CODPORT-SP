@@ -1003,6 +1003,7 @@ static GscSession *GscTestCreateMode40(const GscSessionHost *host,int mapActors,
 #include "g_cod1_vehicle_weapon.inc"
 #include "g_cod1_vehicle_fire.inc"
 #include "g_cod1_turret_factory.inc"
+#include "g_cod1_bsp_turret.inc"
 #include "g_cod1_training_carbine_host.inc"
 #include "g_cod1_select_thread_entities.inc"
 #include "g_cod1_training_turret_host.inc"
@@ -2131,6 +2132,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
          gscVehicleFramesSelected=1;
          if(mapActors){
             if(!G_Cod1BspFieldsBegin()){G_Printf("[Campaign] BSP declaration owner refused\n");GscTestDrop();GscTestLeave();return;}
+            gscBspTurretCount=0;
             gscOrdinaryBspSelected=1;
             if(!GscProgramSelectDamage()){
                 G_Printf("[Campaign] map damage selection refused\n");GscTestDrop();GscTestLeave();return;
@@ -2800,7 +2802,8 @@ static int GscTestStartPrepared(int levelTime,char *startError){
     if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");goto failed;}
     Cod1LoadProfileMark( &startupProfile, "scene_setup" );
     started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error)) &&
-        GscVehicleWeaponsBegin(error,sizeof(error)) && GscCarryApply(error,sizeof(error));
+        GscVehicleWeaponsBegin(error,sizeof(error)) && GscBspTurretsStart(error,sizeof(error)) &&
+        GscCarryApply(error,sizeof(error));
     Cod1LoadProfileMark( &startupProfile, "prepared_items" );
     if ( started ) {
         if(gscOrdinaryBspSelected){

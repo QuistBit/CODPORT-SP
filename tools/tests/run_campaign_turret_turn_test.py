@@ -1276,7 +1276,8 @@ def main():
         code = code.replace("@MASK@", masks)
         start = (OVERLAY / "g_cod1_path_entity_registry.inc").read_text(encoding="utf-8")
         pos = start.index("static int Cod1PathEntityTurretCurrent(")
-        code = code.replace("@PATH_MASK@", start[pos:start.index("\n}", pos) + 2])
+        code = code.replace("@PATH_MASK@", "static int G_Cod1BspTurretMaskCurrent(const GscEntityRef*r){(void)r;return 0;}\n" +
+                            start[pos:start.index("\n}", pos) + 2])
         code = code.replace("@SHOT_TURNS@", shots[shots.index("static int TurretShotTurns("):])
         calls = []
         for source, names in [

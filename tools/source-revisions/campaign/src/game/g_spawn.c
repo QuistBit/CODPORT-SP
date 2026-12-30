@@ -767,7 +767,14 @@ qboolean G_CallSpawn( gentity_t *ent ) {
 		}
         if ( !Q_stricmp(ent->classname,"misc_mg42") || !Q_stricmp(ent->classname,"misc_turret") ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+            extern int G_Cod1TurretStageMap(gentity_t *);
             extern int G_Cod1TurretSpawn(gentity_t *);
+            int staged=G_Cod1TurretStageMap(ent);
+            if(staged>0){Cod1PathEntityTurretBorn(ent);return qtrue;}
+            if(!staged){
+                G_Error("CoD1 stationary weapon intake refused for entity %d",ent->s.number);
+                return qfalse;
+            }
             if(G_Cod1TurretSpawn(ent)){Cod1PathEntityTurretBorn(ent);return qtrue;}
 #endif
             G_Printf("CoD1 turret spawn refused: native resource/allocation contract unavailable\n");

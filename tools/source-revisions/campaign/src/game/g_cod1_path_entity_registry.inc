@@ -288,12 +288,13 @@ static void Cod1PathEntityTurretBorn(gentity_t*e){
  if(!G_Cod1EntityCapture(e,&ref))return;r=Cod1PathEntityPending(e,&ref,10);
  if(!r)return;r->flags=0;r->nativeContents=0x00200004u;r->present=1;r->birth=3;
 }
+extern int G_Cod1BspTurretMaskCurrent(const GscEntityRef*);
 static int Cod1PathEntityTurretCurrent(const GscEntityRef*ref){
  C1PathEntityRecord*r;
  if(!G_Cod1EntitySameAllocation(ref))return 0;r=cod1PathEntities+ref->slot;
  return r->kind==10&&r->present&&r->birth==3&&
   !memcmp(&r->entity,ref,sizeof(*ref))&&r->flags==0&&r->nativeContents==0x00200004u&&
-  G_Cod1TurretInitialMaskCurrent(ref);
+  (G_Cod1TurretInitialMaskCurrent(ref)||G_Cod1BspTurretMaskCurrent(ref));
 }
 /* Unlike brush/trigger births this native point remains unlinked. Its
  * constructor AND delayed think preserve the allocation's flags134/C4.
