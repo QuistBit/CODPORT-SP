@@ -213,7 +213,7 @@ void Netchan_TransmitNextFragment( netchan_t *chan ) {
 		fragmentLength = chan->unsentLength - chan->unsentFragmentStart;
 	}
 
-	MSG_WriteShort( &send, chan->unsentFragmentStart );
+	MSG_WriteShort( &send, (short)chan->unsentFragmentStart );
 	MSG_WriteShort( &send, fragmentLength );
 	MSG_WriteData( &send, chan->unsentBuffer + chan->unsentFragmentStart, fragmentLength );
 
@@ -341,7 +341,7 @@ qboolean Netchan_Process( netchan_t *chan, msg_t *msg ) {
 
 	// read the fragment information
 	if ( fragmented ) {
-		fragmentStart = MSG_ReadShort( msg );
+		fragmentStart = (unsigned short)MSG_ReadShort( msg );
 		fragmentLength = MSG_ReadShort( msg );
 	} else {
 		fragmentStart = 0;      // stop warning message
@@ -572,7 +572,11 @@ LOOPBACK BUFFERS FOR LOCAL PLAYER
 
 // there needs to be enough loopback messages to hold a complete
 // gamestate of maximum size
-#define MAX_LOOPBACK    16
+/* Allow a complete local SP state to reach the next client pump. */
+#define MAX_LOOPBACK    64
+#if MAX_MSGLEN > 65536 || MAX_LOOPBACK <= MAX_MSGLEN / FRAGMENT_SIZE
+#error Local packet ring or fragment offsets cannot represent a complete message
+#endif
 
 typedef struct {
 	byte data[MAX_PACKETLEN];

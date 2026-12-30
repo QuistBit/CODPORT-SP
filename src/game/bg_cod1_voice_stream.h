@@ -1,5 +1,6 @@
 #ifndef BG_COD1_VOICE_STREAM_H
 #define BG_COD1_VOICE_STREAM_H
+#include "bg_cod1_entity_limits.h"
 #include "bg_cod1_sound_notify_packet.h"
 enum {C1V_STREAM_PLAY=1,C1V_STREAM_STOP=2,C1V_STREAM_RESET=3,C1V_STREAM_STATUS=4};
 typedef struct cod1VoiceRequest_s {unsigned operation;uint64_t incarnation;C1NPacket packet;unsigned mix_mode;float slave_cap;} cod1VoiceRequest;
@@ -7,7 +8,7 @@ typedef struct cod1VoiceRequest_s {unsigned operation;uint64_t incarnation;C1NPa
  * event identity through the duration reply, drain or explicit stop.
  * This bounds in-flight bookkeeping like the GAME notify batch. The
  * mixer still chooses from its own physical stream pool. */
-enum { C1V_ENTITY_TRACKS=1024, C1V_AUTO_TRACKS=128 };
+enum { C1V_ENTITY_TRACKS=COD1_ENTITY_SLOTS, C1V_AUTO_TRACKS=128 };
 typedef struct { C1NIdentity slot[C1V_AUTO_TRACKS];unsigned used; } C1VAutoStreams;
 static int C1V_AutoFind(const C1VAutoStreams*s,const C1NIdentity*id){
  unsigned i;

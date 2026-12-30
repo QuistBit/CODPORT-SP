@@ -182,7 +182,7 @@ static void pacing(int kind,int index,int state){
 }
 int main(void){
     int lengths[]={1,1299,1300,1301,2599,2600,2601,9181,15998,19499,19500,
-                   20799,20800,20801,21678,32500,MAX_MSGLEN-4};
+                   20799,20800,20801,21678,32500,32767,32768,32769,33801,64999,65000,65001,MAX_MSGLEN-4};
     int cases=0;
     Swap_Init();
     for(unsigned i=0;i<sizeof(lengths)/sizeof(lengths[0]);i++){
@@ -190,7 +190,8 @@ int main(void){
             deliver(p,lengths[i],capture);++cases;
         }
     }
-    assert(deliver(0,21678,1)==2);
+    assert(deliver(0,21678,1)==1);
+    assert(deliver(0,MAX_MSGLEN-4,1)==1);
     assert(deliver(0,9181,1)==1);
     pacing(NA_LOOPBACK,0,CS_PRIMED);
     pacing(NA_LOOPBACK,1,CS_ACTIVE);

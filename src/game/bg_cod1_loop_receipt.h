@@ -1,5 +1,6 @@
 #ifndef BG_COD1_LOOP_RECEIPT_H
 #define BG_COD1_LOOP_RECEIPT_H
+#include "bg_cod1_entity_limits.h"
 #include "bg_cod1_loop_sound.h"
 /* Port delivery receipt, never a script notification or sound duration.
  * status: accepted live state, rejected command, loss after acceptance, or
@@ -8,7 +9,7 @@ enum {C1P_REJECTED=0,C1P_ACCEPTED=1,C1P_LOST=2,C1P_SUSPENDED=3,C1P_DEFERRED=4};
 #define C1P_ARGC 9
 #define C1P_CAPACITY 128
 typedef struct {uint64_t epoch,sequence,entity_epoch;uint32_t entity,generation,live,status;} C1PReceipt;
-static int C1P_Valid(const C1PReceipt*p){return p&&p->epoch&&p->sequence&&p->entity_epoch&&p->entity<1024&&p->generation&&p->live<=1&&p->status<=4&&(p->status<C1P_LOST||p->live);}
+static int C1P_Valid(const C1PReceipt*p){return p&&p->epoch&&p->sequence&&p->entity_epoch&&p->entity<COD1_ENTITY_SLOTS&&p->generation&&p->live<=1&&p->status<=4&&(p->status<C1P_LOST||p->live);}
 static C1PReceipt C1P_From(const C1LPacket*p,unsigned status){C1PReceipt r;memset(&r,0,sizeof(r));r.epoch=p->sound.epoch;r.sequence=p->sound.sequence;r.entity_epoch=p->entity_epoch;r.entity=p->sound.entity;r.generation=p->generation;r.live=p->live;r.status=status;return r;}
 static int C1P_Matches(const C1PReceipt*r,const C1LPacket*p){return C1P_Valid(r)&&r->epoch==p->sound.epoch&&r->sequence==p->sound.sequence&&r->entity_epoch==p->entity_epoch&&r->entity==p->sound.entity&&r->generation==p->generation&&r->live==(unsigned)p->live;}
 static int C1P_Encode(char*out,size_t cap,const C1PReceipt*p){char b[C1P_CAPACITY];uint64_t v[7];int i,w;size_t at=6;if(!out||!C1P_Valid(p))return 0;memcpy(b,"c1p 3 ",6);v[0]=p->epoch;v[1]=p->sequence;v[2]=p->entity_epoch;v[3]=p->entity;v[4]=p->generation;v[5]=p->live;v[6]=p->status;for(i=0;i<7;i++){w=i<3?16:8;CQ_WriteHex(b+at,w,v[i]);at+=w;b[at++]=i==6?0:' ';}if(cap<at)return 0;memcpy(out,b,at);return 1;}

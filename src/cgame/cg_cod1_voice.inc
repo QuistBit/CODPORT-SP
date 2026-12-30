@@ -124,7 +124,7 @@ void CG_Cod1VoiceFrame(void){int i,status;uint64_t epoch=cgCod1ScriptQuakeEpoch,
  }
 }
 void CG_Cod1VoiceSubtitleDraw(void){const char*text;CGVTrack*t;
- if(cgvCaption<0||cgvCaption>=1024)return;t=&cgvTracks[cgvCaption];
+ if(cgvCaption<0||cgvCaption>=C1V_ENTITY_TRACKS)return;t=&cgvTracks[cgvCaption];
  if((!t->active&&!t->loadedCaption)||!CGV_Current(t->request.packet.sound.epoch,t->request.incarnation)||cg.time<t->start||cg.time-t->start>=t->duration)return;
  text=CG_Cod1LocaleLookupSubtitle(t->subtitle);if(text)CS240_SubtitleDraw(text);
 }

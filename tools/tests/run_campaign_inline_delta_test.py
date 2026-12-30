@@ -73,7 +73,23 @@ fail:
 }
 
 int main(void){
-    if(MAX_INLINE_MODELS!=510)return 2;
+    if(MAX_INLINE_MODELS!=510||GENTITYNUM_BITS!=11||MAX_GENTITIES!=2048||
+       ENTITYNUM_WORLD!=2046||ENTITYNUM_NONE!=2047)return 2;
+    /* Every ordinary SP slot, including indices formerly interpreted
+     * as the world or end of packet, must survive the real delta codec. */
+    for(int slot=0;slot<ENTITYNUM_WORLD;++slot){
+        entityState_t state={0},source={0};
+        source.number=slot;
+        source.otherEntityNum=ENTITYNUM_WORLD-1-slot;
+        source.otherEntityNum2=ENTITYNUM_NONE;
+        source.groundEntityNum=ENTITYNUM_WORLD;
+        roundTrip(&state,&source,"all slots");
+        source.otherEntityNum=slot;
+        source.otherEntityNum2=1242;
+        source.groundEntityNum=ENTITYNUM_NONE;
+        roundTrip(&state,&source,"owner change");
+        roundTrip(&state,NULL,"high removal");
+    }
     for(int model=1;model<MAX_INLINE_MODELS;++model)for(int flag=0;flag<2;++flag){
         entityState_t state={0},source={0},clear={0};
         source.number=clear.number=752;
@@ -98,7 +114,7 @@ int main(void){
         roundTrip(&state,&source,"rebind");
         roundTrip(&state,NULL,"remove");
     }
-    printf("PASS %d campaign MSG entity deltas, inline 1..509, both collision flags, clear/rebind/remove\n",messages);
+    printf("PASS %d campaign MSG entity deltas, slots 0..2045, inline 1..509, both collision flags, clear/rebind/remove\n",messages);
     return 0;
 }
 """

@@ -4,6 +4,7 @@
  * Entity generation and model cookie are identities, never client pose data. */
 #ifndef BG_COD1_TAG_FX_H
 #define BG_COD1_TAG_FX_H
+#include "bg_cod1_entity_limits.h"
 #include "bg_cod1_script_fx.h"
 
 #define COD1_TAG_FX_COMMAND "c1t"
@@ -58,7 +59,7 @@ static CT_INLINE int CT_FindSlot(const char table[COD1_TAG_FX_SLOTS][COD1_TAG_FX
 static CT_INLINE int CT_Validate(const cod1TagFx_t *event) {
     return event && event->epoch && event->epoch!=UINT64_MAX && event->sequence &&
         event->map_epoch && event->generation && event->model_identity &&
-        event->model_identity!=UINT64_MAX && event->entity_slot<1024 &&
+        event->model_identity!=UINT64_MAX && event->entity_slot<COD1_ENTITY_SLOTS &&
         event->dictionary_slot>0 && event->dictionary_slot<COD1_TAG_FX_SLOTS &&
         CT_TokenLength(event->token);
 }

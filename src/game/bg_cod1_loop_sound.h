@@ -3,6 +3,7 @@
 /* Paired port transport, NOT the original entity snapshot layout. Native
  * evidence: loop alias persists per allocation; client refresh keeps a handle,
  * missing refresh retires it. No sounddone, duration or notify is represented. */
+#include "bg_cod1_entity_limits.h"
 #include "bg_cod1_script_sound_packet.h"
 #include "bg_cod1_loop_parameters.h"
 #define C1L_SOUND_ARGC 23
@@ -13,7 +14,7 @@
 typedef struct {Cod1SoundPacket sound;uint64_t entity_epoch;uint32_t generation;int live;char alias[128];float refresh_gain;unsigned native_parameters;C1LRange range;} C1LPacket;
 static int C1L_Valid(const C1LPacket*p){
  Cod1SoundPacket zero;
- if(!p||!p->sound.epoch||!p->sound.sequence||!p->entity_epoch||!p->generation||p->sound.entity>=1024||(p->live!=0&&p->live!=1))return 0;
+ if(!p||!p->sound.epoch||!p->sound.sequence||!p->entity_epoch||!p->generation||p->sound.entity>=COD1_ENTITY_SLOTS||(p->live!=0&&p->live!=1))return 0;
  if(p->native_parameters>1)return 0;
  if(p->live){Cod1SoundPacket v=p->sound;C1LRange z;memset(&z,0,sizeof(z));
   if(p->native_parameters){if(!C1L_RangeValid(&p->range)||CQ_FloatBits(v.gain)||CQ_FloatBits(v.pitch)||CQ_FloatBits(p->refresh_gain)!=CQ_FloatBits((float)((double)p->range.volume_min*(double).8f)))return 0;v.pitch=1;}

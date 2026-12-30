@@ -126,7 +126,7 @@ static void startup_test(void) {
     int n, bytes, got=0, seq, start=MAX_SERVER_COMMANDS-29;
     char *text, *prior;
     assert(MAX_SERVER_COMMANDS*RELIABLE_COMMANDS_CHARS==96*1024);
-    assert(MAX_RELIABLE_COMMANDS==256 && MAX_MSGLEN==32768);
+    assert(MAX_RELIABLE_COMMANDS==256 && MAX_MSGLEN==65536);
     setup();
     c=&svs.clients[0];
     sv.state=SS_GAME;

@@ -9,9 +9,9 @@
 #endif
 typedef struct {int active,begun,effectiveRate,outputRate,lastClock;float gain;fileHandle_t file;C1VPCM pcm;cod1LoopStreamRequest request;} SCLTrack;
 static SCLTrack sclTracks[MAX_STREAMING_SOUNDS];
-static uint64_t sclRevision=1,sclIncarnation,sclEpoch,sclEndedFrame,sclLastSequence[1024];
+static uint64_t sclRevision=1,sclIncarnation,sclEpoch,sclEndedFrame,sclLastSequence[COD1_ENTITY_SLOTS];
 static uint32_t sclServer;static int sclBusy;
-static C1LPacket sclDeferred[1024];static uint64_t sclDeferredFrame[1024];
+static C1LPacket sclDeferred[COD1_ENTITY_SLOTS];static uint64_t sclDeferredFrame[COD1_ENTITY_SLOTS];
 typedef struct {uint64_t revision,incarnation,epoch;uint32_t server;int clock,rate,mute,started;void*lock;fileHandle_t file;uint32_t position;vec3_t listener;} SCLLease;
 static uint64_t SCL_Epoch(void){uint64_t e=0;int at=cl.gameState.stringOffsets[CS_COD1_SCRIPT_EFFECTS];if(at<=0||at>(int)sizeof(cl.gameState.stringData)-COD1_SCRIPT_QUAKE_METADATA_CAPACITY)return 0;return CQ_DecodeMetadata(cl.gameState.stringData+at,&e)?e:0;}
 static void SCL_Advance(void){if(sclRevision!=UINT64_MAX)++sclRevision;}
@@ -49,7 +49,7 @@ int S_Cod1LoopStream(const struct cod1LoopStreamRequest_s*input){
  }
  if(sclBusy||r.incarnation!=sclIncarnation||r.packet.sound.epoch!=sclEpoch||sclEpoch!=SCL_Epoch()||sclServer!=CL_Cod1AmbientServerId())return 0;
  sclBusy=1;lock=crit;l=SCL_Lease();Sys_EnterCriticalSection(lock);if(!SCL_Current(&l))goto done;
- if(r.operation==C1L_END_FRAME){if(r.frame<=sclEndedFrame)goto done;for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCL_Reserved(i)&&sclTracks[i].request.frame!=r.frame){after=sclRevision;if(!SCL_Close(i)||sclRevision!=after+1)goto done;l.revision=sclRevision;}if(SCL_Current(&l)){for(i=0;i<1024;i++)if(sclDeferredFrame[i]!=r.frame)sclDeferredFrame[i]=0;sclEndedFrame=r.frame;ok=1;}goto done;}
+ if(r.operation==C1L_END_FRAME){if(r.frame<=sclEndedFrame)goto done;for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCL_Reserved(i)&&sclTracks[i].request.frame!=r.frame){after=sclRevision;if(!SCL_Close(i)||sclRevision!=after+1)goto done;l.revision=sclRevision;}if(SCL_Current(&l)){for(i=0;i<COD1_ENTITY_SLOTS;i++)if(sclDeferredFrame[i]!=r.frame)sclDeferredFrame[i]=0;sclEndedFrame=r.frame;ok=1;}goto done;}
  for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(SCL_Reserved(i)&&sclTracks[i].request.packet.sound.entity==r.packet.sound.entity){replace=i;break;}
  if(r.operation==C1L_STOP){if(!replace){i=r.packet.sound.entity;if(sclDeferredFrame[i]&&SCL_SameOwner(&sclDeferred[i],&r.packet)&&sclDeferred[i].sound.sequence==r.packet.sound.sequence){sclDeferredFrame[i]=0;ok=1;}goto done;}if(!SCL_SameOwner(&sclTracks[replace].request.packet,&r.packet)||sclTracks[replace].request.packet.sound.sequence!=r.packet.sound.sequence)goto done;ok=SCL_Close(replace);if(ok)l.revision=sclRevision;sclDeferredFrame[r.packet.sound.entity]=0;goto done;}
  if(snd.s_soundMute||dma.speed<=0||r.frame<=sclEndedFrame)goto done;

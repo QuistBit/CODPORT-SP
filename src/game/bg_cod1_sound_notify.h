@@ -3,6 +3,7 @@
 /* R227 bounded generation/Session-owned counterpart of native GAME
  * 200466A0 (pending sound),20016E50 (duration report),2001EF10 (frame notify).
  * Native unknown-duration fallback is5000ms. This is not its packed ABI. */
+#include "bg_cod1_entity_limits.h"
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
@@ -12,7 +13,7 @@
 typedef struct {uint64_t epoch,session,sequence;uint32_t entity,generation;} C1NIdentity;
 typedef struct {C1NIdentity identity;char notify[128];int64_t start,last;int duration,mode,pending,busy,cancelled;} C1NPending;
 typedef struct {void *user;int (*current)(void *,const C1NIdentity *);int (*notify)(void *,const C1NIdentity *,const char *);} C1NOps;
-static int C1N_Identity(const C1NIdentity *r){return r&&r->epoch&&r->session&&r->sequence&&r->entity<1024&&r->generation;}
+static int C1N_Identity(const C1NIdentity *r){return r&&r->epoch&&r->session&&r->sequence&&r->entity<COD1_ENTITY_SLOTS&&r->generation;}
 static int C1N_Text(const char *p){size_t i;if(!p)return 0;for(i=0;i<128;i++){unsigned c=(unsigned char)p[i];if(!c)return i>0;if(c<32||c>=127)return 0;}return 0;}
 static int C1N_SameOwner(const C1NIdentity*a,const C1NIdentity*b){return a->epoch==b->epoch&&a->session==b->session&&a->entity==b->entity&&a->generation==b->generation;}
 static int C1N_Current(const C1NOps *ops,const C1NIdentity *id){C1NIdentity copy=*id;return ops->current(ops->user,&copy)==1&&!memcmp(&copy,id,sizeof(copy));}

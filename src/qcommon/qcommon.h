@@ -192,10 +192,10 @@ qboolean    NET_GetLoopPacket( netsrc_t sock, netadr_t *net_from, msg_t *net_mes
 void        NET_Sleep( int msec );
 
 
-//----(SA)	increased for larger submodel entity counts
-#define MAX_MSGLEN              32768       // max length of a message, which may
-//#define	MAX_MSGLEN				16384		// max length of a message, which may
-// be fragmented into multiple packets
+/* An opening SP snapshot contains the entire visible cast plus all
+ * pending script commands. Fragment offsets are unsigned 16-bit. Leave
+ * four bytes for the reassembled sequence (SV_MESSAGE_PAYLOAD_LIMIT). */
+#define MAX_MSGLEN              65536
 #define MAX_DOWNLOAD_WINDOW         8       // max of eight download frames
 #define MAX_DOWNLOAD_BLKSIZE        2048    // 2048 byte block chunks
 

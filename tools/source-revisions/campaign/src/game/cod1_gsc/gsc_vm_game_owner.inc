@@ -6,7 +6,7 @@ enum { GAME_PORTABLE_INT=1,GAME_PORTABLE_FLOAT,GAME_PORTABLE_STRING,
 typedef struct { int kind;int32_t integer;float number,vector[3];char string[128];uint32_t array; } GamePortableValue;
 typedef struct { int count,numeric_count; } GamePortableArray;
 typedef struct { int owner;ArrayKey key;GamePortableValue value; } GamePortableEntry;
-typedef struct { int array_count,entry_count;GamePortableArray arrays[GSC_ARRAY_CONTAINER_CAPACITY];GamePortableEntry entries[GSC_ARRAY_ENTRY_CAPACITY]; } GamePortableGraph;
+typedef struct { int array_count,entry_count;GamePortableArray arrays[GSC_ARRAY_CONTAINER_CAPACITY];GamePortableEntry entries[GSC_GAME_TRANSFER_ENTRIES]; } GamePortableGraph;
 struct GscGameArrayOwner { GamePortableGraph *graph; };
 static int game_owner_error(char *error,size_t size,const char *message) {
     if(error&&size)str_copy(error,size,message);
@@ -43,7 +43,7 @@ static int game_portable_graph_valid(const GamePortableGraph *g) {
     int queue[GSC_ARRAY_CONTAINER_CAPACITY],head,tail,n,k,processed;
     unsigned char seen[GSC_ARRAY_CONTAINER_CAPACITY];
     if(!g||g->array_count<1||g->array_count>GSC_ARRAY_CONTAINER_CAPACITY||
-       g->entry_count<0||g->entry_count>GSC_ARRAY_ENTRY_CAPACITY)return 0;
+       g->entry_count<0||g->entry_count>GSC_GAME_TRANSFER_ENTRIES)return 0;
     memset(counts,0,sizeof(counts));memset(numeric,0,sizeof(numeric));
     memset(indegree,0,sizeof(indegree));memset(seen,0,sizeof(seen));
     for(n=0;n<GSC_ARRAY_CONTAINER_CAPACITY;n++)maximum[n]=-1;
@@ -154,7 +154,7 @@ int gsc_game_array_owner_capture(GscGameArrayOwner *owner,const GscRuntime *r,ch
             memset(&value,0,sizeof(value));kept=game_owner_value(r,&e->value,&value,map,source_ids,&arrays,error,size);
             if(!kept)goto failed;
             if(kept==2)continue;
-            if(candidate->entry_count>=GSC_ARRAY_ENTRY_CAPACITY)goto malformed;
+            if(candidate->entry_count>=GSC_GAME_TRANSFER_ENTRIES)goto malformed;
             candidate->entries[candidate->entry_count].owner=local;
             candidate->entries[candidate->entry_count].key=e->key;
             candidate->entries[candidate->entry_count++].value=value;candidate->arrays[local-1].count++;

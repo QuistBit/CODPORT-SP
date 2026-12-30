@@ -1022,18 +1022,19 @@ the drawsurf sort data is packed into a single 32 bit value so it can be
 compared quickly during the qsorting process
 
 21 - 31 : sorted shader index (MAX_SHADERS)
-11 - 20 : entity index (MAX_GENTITIES)
+10 - 20 : entity index (MAX_GENTITIES)
 8       : ATI tessellation
 2 - 6   : fog index
 0 - 1   : dlightmap index
 */
 #define QSORT_SHADERNUM_SHIFT   21
-#define QSORT_ENTITYNUM_SHIFT   11
+#define QSORT_ENTITYNUM_SHIFT   10
 #define QSORT_FOGNUM_SHIFT      2
 #define QSORT_ATI_TESS_SHIFT    8
 
 #if MAX_SHADERS > (1u << (32 - QSORT_SHADERNUM_SHIFT)) || \
-    MAX_GENTITIES > (1u << (QSORT_SHADERNUM_SHIFT - QSORT_ENTITYNUM_SHIFT))
+    MAX_GENTITIES > (1u << (QSORT_SHADERNUM_SHIFT - QSORT_ENTITYNUM_SHIFT)) || \
+    QSORT_ENTITYNUM_SHIFT <= QSORT_ATI_TESS_SHIFT || MAX_ENTITIES < ENTITYNUM_WORLD
 #error drawSurf_t sort key cannot represent all shaders or entities
 #endif
 

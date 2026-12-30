@@ -5,7 +5,7 @@
 #include "../game/bg_cod1_loop_receipt.h"
 /* active retains a desired descriptor; audible alone confirms a PCM stream. */
 typedef struct {int active,pending,audible;uint64_t sequence;C1LPacket accepted,next;} CGLRow;
-static CGLRow cglRows[1024];
+static CGLRow cglRows[COD1_ENTITY_SLOTS];
 static uint64_t cglEpoch,cglIncarnation,cglFrame,cglRevision;
 static int cglTime,cglBlocked,cglBusy,cglResync;
 static int CGL_Current(uint64_t e,uint64_t inc,uint64_t rev){return e&&e==cgCod1ScriptQuakeEpoch&&inc==cgCod1ScriptQuakeIncarnation&&rev==cglRevision;}
@@ -26,12 +26,12 @@ static void CG_Cod1LoopSoundCommand(void){
 }
 /* No active snapshot: retire PCM first, then report temporary unavailability.
  * Keep sequence floors so delayed commands cannot revive an older owner. */
-void CG_Cod1LoopSoundSuspend(void){cod1LoopStreamRequest r;C1PReceipt reports[2048];unsigned count=0;int i;uint64_t e,inc,rev;
+void CG_Cod1LoopSoundSuspend(void){cod1LoopStreamRequest r;C1PReceipt reports[2 * COD1_ENTITY_SLOTS];unsigned count=0;int i;uint64_t e,inc,rev;
  if(cglBusy)return;cglBusy=1;if(!CGL_Scope())goto done;e=cglEpoch;inc=cglIncarnation;rev=cglRevision;
  if(cglFrame>=UINT64_MAX-1)goto done;
  memset(&r,0,sizeof(r));r.operation=C1L_END_FRAME;r.incarnation=inc;r.packet.sound.epoch=e;r.frame=++cglFrame;
  if(!trap_Cod1LoopStream(&r)||!CGL_Current(e,inc,rev))goto done;
- for(i=0;i<1024;i++){
+ for(i=0;i<COD1_ENTITY_SLOTS;i++){
   CGLRow*row=cglRows+i;
   if(row->active)reports[count++]=C1P_From(&row->accepted,C1P_SUSPENDED);
   if(row->pending)reports[count++]=C1P_From(&row->next,row->next.live?C1P_SUSPENDED:C1P_ACCEPTED);
@@ -42,11 +42,11 @@ void CG_Cod1LoopSoundSuspend(void){cod1LoopStreamRequest r;C1PReceipt reports[20
  done:cglBusy=0;
 }
 void CG_Cod1LoopSoundFrame(void){
- cod1LoopStreamRequest r;uint64_t e,inc,rev;int i,ok;C1PReceipt reports[2048];unsigned reportCount=0;
+ cod1LoopStreamRequest r;uint64_t e,inc,rev;int i,ok;C1PReceipt reports[2 * COD1_ENTITY_SLOTS];unsigned reportCount=0;
  if(cglBusy)return;cglBusy=1;if(!CGL_Scope())goto done;
  e=cglEpoch;inc=cglIncarnation;rev=cglRevision;
- if(cg.time<cglTime||cglFrame>=UINT64_MAX-1){cglBlocked=1;for(i=0;i<1024;i++)if(cglRows[i].active){reports[reportCount++]=C1P_From(&cglRows[i].accepted,cglRows[i].audible?C1P_LOST:C1P_REJECTED);cglRows[i].active=cglRows[i].audible=0;}goto retire;}cglTime=cg.time;++cglFrame;
- for(i=0;i<1024;i++){
+ if(cg.time<cglTime||cglFrame>=UINT64_MAX-1){cglBlocked=1;for(i=0;i<COD1_ENTITY_SLOTS;i++)if(cglRows[i].active){reports[reportCount++]=C1P_From(&cglRows[i].accepted,cglRows[i].audible?C1P_LOST:C1P_REJECTED);cglRows[i].active=cglRows[i].audible=0;}goto retire;}cglTime=cg.time;++cglFrame;
+ for(i=0;i<COD1_ENTITY_SLOTS;i++){
   CGLRow row=cglRows[i];int refreshed=0;memset(&r,0,sizeof(r));r.incarnation=inc;r.frame=cglFrame;
   if(row.pending){
    if(row.next.live){r.operation=C1L_UPDATE;r.packet=row.next;ok=trap_Cod1LoopStream(&r);
@@ -90,7 +90,7 @@ void CG_Cod1LoopSoundFrame(void){
   if(trap_Cod1LoopStream(&r)&&e==cgCod1ScriptQuakeEpoch&&inc==cgCod1ScriptQuakeIncarnation){
    /* An earlier receipt may already have escaped through the command sink.
     * Report only verified retirement, using the previously accepted identity. */
-   reportCount=0;for(i=0;i<1024;i++)if(cglRows[i].active){reports[reportCount++]=C1P_From(&cglRows[i].accepted,cglRows[i].audible?C1P_LOST:C1P_REJECTED);cglRows[i].active=cglRows[i].audible=0;}
+   reportCount=0;for(i=0;i<COD1_ENTITY_SLOTS;i++)if(cglRows[i].active){reports[reportCount++]=C1P_From(&cglRows[i].accepted,cglRows[i].audible?C1P_LOST:C1P_REJECTED);cglRows[i].active=cglRows[i].audible=0;}
    for(i=0;i<(int)reportCount;i++){char wire[C1P_CAPACITY];if(C1P_Encode(wire,sizeof(wire),reports+i))trap_SendClientCommand(wire);if(e!=cgCod1ScriptQuakeEpoch||inc!=cgCod1ScriptQuakeIncarnation)break;}
   }
  }

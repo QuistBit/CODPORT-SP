@@ -3,6 +3,7 @@
 /* Paired port transport, NOT the original entity snapshot layout. Native
  * evidence: loop alias persists per allocation; client refresh keeps a handle,
  * missing refresh retires it. No sounddone, duration or notify is represented. */
+#include "bg_cod1_entity_limits.h"
 #include "bg_cod1_script_sound_packet.h"
 #include "bg_cod1_loop_parameters.h"
 /* Canonical v3 remains byte-identical for auto and retirement.
@@ -66,7 +67,7 @@ static int C1L_IsSample(const C1LPacket*p){
 }
 static int C1L_Valid(const C1LPacket*p){
  Cod1SoundPacket zero;
- if(!p||!p->sound.epoch||!p->sound.sequence||!p->entity_epoch||!p->generation||p->sound.entity>=1024||(p->live!=0&&p->live!=1))return 0;
+ if(!p||!p->sound.epoch||!p->sound.sequence||!p->entity_epoch||!p->generation||p->sound.entity>=COD1_ENTITY_SLOTS||(p->live!=0&&p->live!=1))return 0;
  if(p->native_parameters>C1L_STREAM_SLAVE)return 0;
  if(p->native_parameters==C1L_BLEND){
   Cod1SoundPacket v=p->sound;C1LParameters params;

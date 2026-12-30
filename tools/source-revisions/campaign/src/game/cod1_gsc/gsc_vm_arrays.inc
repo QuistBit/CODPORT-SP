@@ -478,11 +478,12 @@ static int array_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int op
 }
 static int array_getentarray(GscRuntime *r,const Value *args,int argc,int line,Value *out) {
     GscEntityRef refs[GSC_MAP_ENTITY_SLOTS];size_t count=(size_t)-1,n;
-    /* The source profile and the two node profiles already accept every
-     * key in the entity slot range. Older readers must be able to index
-     * every member too, so retain their numeric-key bound. */
-    const size_t capacity=array_source_active(r)||r->node_queries_enabled||r->vehicle_nodes_enabled?
-        GSC_MAP_ENTITY_SLOTS:GSC_ARRAY_NUMERIC_KEY_MAX+1;
+    /* Limit each collection to keys its own array reader can address.
+     * The vehicle-only reader stops at 1499, below the SP slot limit. */
+    const size_t keys=array_source_active(r)?GSC_MAP_ENTITY_SLOTS:
+        r->node_queries_enabled?GSC_NODE_QUERY_CAPACITY:
+        r->vehicle_nodes_enabled?GSC_VEHICLE_NODE_CAPACITY:GSC_ARRAY_NUMERIC_KEY_MAX+1;
+    const size_t capacity=keys<GSC_MAP_ENTITY_SLOTS?keys:GSC_MAP_ENTITY_SLOTS;
     char error[256];Value result;int ok,old_arrays=r->array_count,old_entries=r->array_entry_count;
     if(argc!=2||args[0].kind!=V_STRING||args[1].kind!=V_STRING||!r->collections.lookup_array)
         return rfail(r,line,"getentarray requires two strings and collection capability");

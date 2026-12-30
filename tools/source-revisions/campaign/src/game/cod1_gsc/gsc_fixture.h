@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include "gsc_node_script_types.h"
 #include "../bg_cod1_keybinding.h"
+#include "../bg_cod1_entity_limits.h"
 #include "gsc_string_cast.h"
 
 /* Standalone research fixture, deliberately independent of RTCW. */
@@ -182,7 +183,7 @@ typedef struct {
 /* The number of entities in a single map query is independent of the
  * number of simultaneous array objects. GAME checks this against its
  * 10-bit entity pool at the lookup boundary. */
-#define GSC_MAP_ENTITY_SLOTS 1024
+#define GSC_MAP_ENTITY_SLOTS COD1_ENTITY_SLOTS
 /* R93 collection capability is separate from every earlier host ABI. Copies
  * all complete identities atomically; overflow fails, never truncates. Empty
  * success is a defined empty array. Callback retains no input/output pointers. */
@@ -259,7 +260,11 @@ typedef struct {
      * game-effects rollback or retry of a failed finalization is promised. */
     int (*finish)(void *, const GscActorSpawnTicket *, int published, char *, size_t);
 } GscActorSpawnHost;
-enum { GSC_ARRAY_CONTAINER_CAPACITY=256, GSC_ARRAY_ENTRY_CAPACITY=4096,
+/* Nested level-owned effects can retain more than 5,000 members on
+ * Stalingrad. Only game[] crosses the mission boundary. Its portable
+ * envelope remains independent of this in-memory working set. */
+enum { GSC_ARRAY_CONTAINER_CAPACITY=256, GSC_ARRAY_ENTRY_CAPACITY=8192,
+       GSC_GAME_TRANSFER_ENTRIES=4096,
        GSC_ARRAY_NUMERIC_KEY_MAX=255, GSC_ARRAY_KEY_CAPACITY=128 };
 
 typedef struct {
@@ -1586,7 +1591,7 @@ int gsc_runtime_restore_game_array(GscRuntime *,const GscGameArrayOwner *,char *
 /* Private campaign hand-off. A started quiescent runtime exports the R173
  * graph. A prepared runtime accepts it once into the selected empty root,
  * preserving earlier BSP state. Failure leaves destination storage intact. */
-enum { GSC_GAME_TRANSFER_MAX=8+GSC_ARRAY_ENTRY_CAPACITY*(2+1+GSC_ARRAY_KEY_CAPACITY+1+128) };
+enum { GSC_GAME_TRANSFER_MAX=8+GSC_GAME_TRANSFER_ENTRIES*(2+1+GSC_ARRAY_KEY_CAPACITY+1+128) };
 size_t gsc_runtime_game_pack(const GscRuntime *,unsigned char *,size_t);
 int gsc_runtime_game_unpack(GscRuntime *,const unsigned char *,size_t);
 uint64_t gsc_runtime_game_item(GscRuntime *);

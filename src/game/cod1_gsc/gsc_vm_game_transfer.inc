@@ -89,7 +89,7 @@ static int game_wire_graph(GameWire *w,GamePortableGraph *g) {
     if(!game_wire_bytes(w,tag,4)||memcmp(tag,"GSG\1",4)||
        !game_wire_int(w,&g->array_count,2)||!game_wire_int(w,&g->entry_count,2)||
        g->array_count<1||g->array_count>GSC_ARRAY_CONTAINER_CAPACITY||
-       g->entry_count>GSC_ARRAY_ENTRY_CAPACITY)return 0;
+       g->entry_count>GSC_GAME_TRANSFER_ENTRIES)return 0;
     for(i=0;i<g->entry_count;i++){
         GamePortableEntry *e=g->entries+i;
         if(!game_wire_entry(w,e)||e->owner<1||e->owner>g->array_count)return 0;

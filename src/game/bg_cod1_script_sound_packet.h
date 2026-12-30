@@ -2,6 +2,7 @@
 #define BG_COD1_SCRIPT_SOUND_PACKET_H
 /* R194 paired SP transport. Float bits, bounded paths, map epoch and sequence;
  * this does not claim the retail snapshot layout or native channel numbering. */
+#include "bg_cod1_entity_limits.h"
 #include "bg_cod1_script_quake.h"
 #include "bg_cod1_script_sound.h"
 #define C1S_ARGC 14
@@ -18,7 +19,7 @@ typedef struct {
 } Cod1SoundPacket;
 static int C1S_Valid(const Cod1SoundPacket *s) {
  char path[COD1_SS_PATH_BYTES];int i;
- if(!s||!Cod1SS_Length(s->path,sizeof(s->path),NULL)||!s->epoch||!s->sequence||s->entity>=1024||s->channel>5||
+ if(!s||!Cod1SS_Length(s->path,sizeof(s->path),NULL)||!s->epoch||!s->sequence||s->entity>=COD1_ENTITY_SLOTS||s->channel>5||
     strncmp(s->path,"sound/",6)||!Cod1SS_PlaybackPath(s->path+6,path,s->channel==5)||strcmp(path,s->path))return 0;
  for(i=0;i<3;++i)if(!CQ_Finite(s->origin[i]))return 0;
  return CQ_Finite(s->gain)&&s->gain>=0&&s->gain<=C1S_GAIN_MAX&&CQ_Finite(s->pitch)&&s->pitch>0&&s->pitch<=4&&

@@ -20,7 +20,7 @@ void CG_Cod1SubtitleReset(void){
 }
 static int CS240_Current(const CS240Scope*c){
  return c&&!cs240Exhausted&&!cs240Cancelled&&cs240Busy&&c->generation==cs240Generation&&
-  c->caption==cgvCaption&&c->caption>=0&&c->caption<1024&&c->time==cg.time&&c->sequence==cgvSequence&&
+  c->caption==cgvCaption&&c->caption>=0&&c->caption<C1V_ENTITY_TRACKS&&c->time==cg.time&&c->sequence==cgvSequence&&
   c->width==cgs.glconfig.vidWidth&&c->height==cgs.glconfig.vidHeight&&
   CGV_Current(c->track.request.packet.sound.epoch,c->track.request.incarnation)&&
   !memcmp(cgvTracks+c->caption,&c->track,sizeof(c->track));

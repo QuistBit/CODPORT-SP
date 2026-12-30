@@ -29,7 +29,7 @@ CHECK = r"""
 void G_Printf(const char*fmt,...){(void)fmt;}
 extern GscEntityCollectionHost collection(GscEntityCollectionHost);
 
-enum {MAX_GENTITIES=1024,GT_SINGLE_PLAYER=2,C1CP47_F_ENABLE=1,C1CP47_F_MODE};
+enum {MAX_GENTITIES=COD1_ENTITY_SLOTS,GT_SINGLE_PLAYER=2,C1CP47_F_ENABLE=1,C1CP47_F_MODE};
 typedef struct {int inuse;const char*classname,*target,*targetname;} gentity_t;
 typedef struct {int present;const char*text;} cod1NativeStaticText_t;
 typedef struct {
@@ -76,7 +76,7 @@ static void query(unsigned count,int profile,int fault){
  Value args[2]={0},result={0},sentinel;
  int ok,expect;
  assert(r&&count<=MAX_GENTITIES);
- limit=profile?GSC_MAP_ENTITY_SLOTS:GSC_ARRAY_NUMERIC_KEY_MAX+1;
+ limit=profile==3?GSC_VEHICLE_NODE_CAPACITY:profile?GSC_MAP_ENTITY_SLOTS:GSC_ARRAY_NUMERIC_KEY_MAX+1;
  level.num_entities=count;
  for(unsigned i=0;i<count;i++){
   g_entities[i].inuse=1;g_entities[i].classname="trigger_multiple";cod1EntityGeneration[i]=i+7;
@@ -109,7 +109,7 @@ static void query(unsigned count,int profile,int fault){
 }
 int main(void){
  unsigned count,n,maximum=0,touched=0;
- int cases[]={0,1,255,256,257,407,1022,1024};
+ int cases[]={0,1,255,256,257,407,1022,1024,1025,1499,1500,1501,MAX_GENTITIES-2,MAX_GENTITIES};
  for(int profile=0;profile<4;profile++){
   for(int i=0;i<sizeof(cases)/sizeof(*cases);i++)query(cases[i],profile,0);
   for(int fault=1;fault<=4;fault++)query(profile?407:256,profile,fault);

@@ -6,6 +6,7 @@
  * Default round-to-nearest native FPU domain; this code never changes FPU state. */
 #ifndef BG_COD1_LOOP_FX_H
 #define BG_COD1_LOOP_FX_H
+#include "bg_cod1_entity_limits.h"
 #include <stdint.h>
 #include <string.h>
 #include <math.h>
@@ -76,7 +77,7 @@ typedef struct {
 } cod1LoopFxSnapshot_t;
 static int CLF_SnapshotValid(const cod1LoopFxSnapshot_t *s){
  cod1LoopFxValue_t zero;
- if(!s||!s->epoch||!s->sequence||!s->entity_epoch||!s->generation||s->slot>=1024||s->live<0||s->live>2)return 0;
+ if(!s||!s->epoch||!s->sequence||!s->entity_epoch||!s->generation||s->slot>=COD1_ENTITY_SLOTS||s->live<0||s->live>2)return 0;
  if(s->live==COD1_LOOP_FX_VISIBLE)return CLF_ValueValid(&s->value);
  memset(&zero,0,sizeof(zero));return !memcmp(&zero,&s->value,sizeof(zero));
 }

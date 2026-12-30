@@ -207,8 +207,13 @@ void SV_CreateBaseline( void ) {
 		svent->s.number = entnum;
 
 		//
-		// take current state as baseline
-		//
+		// A server-only marker is never a snapshot member. Do not send
+		// hundreds of unused positions in the mandatory SP gamestate.
+		// If it becomes visible later both endpoints use the null baseline.
+		if ( sv_gametype->integer == GT_SINGLE_PLAYER && (svent->r.svFlags & SVF_NOCLIENT) ) {
+			Com_Memset( &sv.svEntities[entnum].baseline, 0, sizeof( entityState_t ) );
+			continue;
+		}
 		sv.svEntities[entnum].baseline = svent->s;
 	}
 }
@@ -442,6 +447,13 @@ void SV_FreeAcknowledgedReliableCommands( client_t *cl ) {
 	}
 }
 
+/* A dense SP opening can exceed the old local ring in a single frame.
+ * Retain complete states for deltas, independently of client count. */
+static int SV_SnapshotEntityCapacity( void ) {
+	if ( sv_gametype->integer == GT_SINGLE_PLAYER ) return 4 * MAX_GENTITIES;
+	return sv_maxclients->integer * (com_dedicated->integer ? PACKET_BACKUP : 4) * 64;
+}
+
 /*
 ===============
 SV_Startup
@@ -469,12 +481,7 @@ void SV_Startup( void ) {
 #endif
 //	SV_InitReliableCommands( svs.clients );	// RF
 
-	if ( com_dedicated->integer ) {
-		svs.numSnapshotEntities = sv_maxclients->integer * PACKET_BACKUP * 64;
-	} else {
-		// we don't need nearly as many when playing locally
-		svs.numSnapshotEntities = sv_maxclients->integer * 4 * 64;
-	}
+	svs.numSnapshotEntities = SV_SnapshotEntityCapacity();
 	svs.initialized = qtrue;
 
 	Cvar_Set( "sv_running", "1" );
@@ -559,12 +566,7 @@ void SV_ChangeMaxClients( void ) {
 	Hunk_FreeTempMemory( oldClients );
 
 	// allocate new snapshot entities
-	if ( com_dedicated->integer ) {
-		svs.numSnapshotEntities = sv_maxclients->integer * PACKET_BACKUP * 64;
-	} else {
-		// we don't need nearly as many when playing locally
-		svs.numSnapshotEntities = sv_maxclients->integer * 4 * 64;
-	}
+	svs.numSnapshotEntities = SV_SnapshotEntityCapacity();
 
 	// RF, allocate reliable commands for newly created client slots
 	if ( oldMaxClients < sv_maxclients->integer ) {
