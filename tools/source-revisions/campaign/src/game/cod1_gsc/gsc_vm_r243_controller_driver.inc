@@ -143,6 +143,28 @@ int gsc_runtime_r243_controller_request_input(const GscRuntime*r,const void*p,si
  return 0;
 }
 
+/* The mapped SELECT/UPDATE command has already proved that q is
+ * the live VM request. Only the exact controller reader is eligible.
+ * A script, animation step or foreign validator may enter arbitrary
+ * code and must keep the original GAME fences. No callbacks here. */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && defined(COD1_GSC_EVAL_SCOPE) && COD1_GSC_EVAL_SCOPE
+int gsc_runtime_controller_local(const GscRuntime *r,const void *session,
+    const GscActorControllerRequest *q,int (*current)(void *),void *context){
+    extern GscActivationReader gsc_session_actor_program_activation(const GscRuntime *,
+        const GscReadOnlyContext *,void *,int (*)(void *,const GscEntityRef *),const GscEntityRef *);
+    const R243ControllerLease *l=context;
+    if(!r||!q||!l||current!=r243_controller_current||!session||
+       r->executing_task||!r->advancing||r->native_readonly_scan!=1||
+       r->entities.user!=session||r->entity_certificate_busy||r->entity_prepare_busy||
+       r->animation_namespace_busy||r->placed_cohort||r->r55_breakdown_scope||
+       r->stack_program.words||!r->anim_data_enabled||!r->animation_namespace_enabled||
+       r->animation_refs_enabled||!gsc_runtime_r243_controller_request_input(r,q,sizeof(*q),current,context)||
+       l->map.current!=r->readonly_context.map.current||l->map.receipt!=r->readonly_context.map.receipt)
+        return 0;
+    return gsc_session_actor_program_activation(r,&r->readonly_context,r->entities.user,
+        r->entities.validate,&q->entity)!=NULL;
+}
+#endif
 #include "gsc_vm_map_controller.inc"
 #include "gsc_vm_map_main.inc"
 static int r243_controller_step_run(void*context){

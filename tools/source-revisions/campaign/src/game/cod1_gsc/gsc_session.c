@@ -2347,6 +2347,26 @@ GscActivationReader gsc_session_actor_program_activation(const GscRuntime *runti
         if(!s->animation_namespace_catalogs[n])return NULL;
     return G_Cod1ProgramActivation;
 }
+/* Query only, immediately before the real session_map_*_current call.
+ * No scope check is consumed. In particular every Session and VM callback
+ * still executes in its original order, with the original busy flags. */
+int gsc_session_controller_local(const GscActorControllerRequest *q,int (*current)(void *),void *token){
+    extern int gsc_runtime_controller_local(const GscRuntime *,const void *,
+        const GscActorControllerRequest *,int (*)(void *),void *);
+    SessionControllerLease *l;
+    GscSession *s;
+    if(current==session_map_selector_current&&(uintptr_t)token==sessionMapSelectorToken)
+        l=sessionMapSelector;
+    else if(current==session_map_update_current&&(uintptr_t)token==sessionMapUpdateToken)
+        l=sessionMapUpdate;
+    else return 0;
+    if(!l||!token||l->checking||l->taken!=1||l->mapped!=1||!q||q!=l->forwardedQ||
+       l->qBytes!=sizeof(*q)||l->originalApi||l->forwardedApi||!l->map||
+       l->map!=sessionMapControllerCall||!(s=l->base.session)||s!=l->map->s||
+       !s->runtime||s->runtime!=l->base.runtime||s->runtime!=l->map->r||
+       !G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user))return 0;
+    return gsc_runtime_controller_local(s->runtime,s,l->originalQ,l->base.current,l->base.context);
+}
 #endif
 /* The native developer read includes the program image, live controls
  * and module settings. Only a synchronous Actor allocation and the exact

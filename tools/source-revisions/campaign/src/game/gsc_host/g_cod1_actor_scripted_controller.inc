@@ -407,15 +407,43 @@ static int ActorControllerScopeGraph(const C1ControllerOperation*o,uint64_t grap
 static int ActorControllerScope(const C1ControllerOperation*o){
  return ActorControllerScopeGraph(o,0);
 }
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && defined(COD1_GSC_EVAL_SCOPE) && COD1_GSC_EVAL_SCOPE
+#include "../../qcommon/cod1_program_input.h"
+#endif
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && defined(COD1_GSC_EVAL_SCOPE) && COD1_GSC_EVAL_SCOPE && defined(COD1_PROGRAM_INPUT_API)
+#define C1_CONTROLLER_LOCAL_READ 1
+/* A live packet cannot outlast an import that can reenter GAME. It changes
+ * on replacement and cannot wrap. Recognize only the private map readers
+ * that use the allocation checker, fixed catalog and live map cohort.
+ * Only a successful check in the same interval shares its first snapshot. */
+static uint64_t ActorControllerLocalInput(const C1ControllerOperation *o){
+ extern int gsc_session_controller_local(const GscActorControllerRequest *,int (*)(void *),void *);
+ uint64_t ticket;
+ if(!o->map.bank.program||(o->kind!=C1CTRL_SELECT&&o->kind!=C1CTRL_UPDATE)||
+    o->inputBytes!=sizeof(o->q.step)||o->before->turretMount.mounted||
+    o->before->avoidance77c.serial||cod1TurretWatches[0].base||cod1TurretWatches[1].base||
+    !(ticket=G_Cod1ProgramInputIdentity()))return 0;
+ return gsc_session_controller_local(o->input,o->current,o->context)?ticket:0;
+}
+#endif
 static int ActorControllerCurrent(void*context){
  C1ControllerOperation*o=context;C1ControllerOperation saved;C1ControllerNotes notes;int ok;
  if(!ActorControllerScope(o))return 0;
  if(o->checking){o->cancelled=1;return 0;}o->checking=1;ActorControllerHold(o,&saved,&notes);
+#if defined(C1_CONTROLLER_LOCAL_READ)
+ const uint64_t ticket=ActorControllerLocalInput(o);
+#endif
  ok=o->current(o->context)==1;
  if(!ActorControllerHoldSame(o,&saved,&notes))ok=0;
+#if defined(C1_CONTROLLER_LOCAL_READ)
+ const int local=ok&&ticket&&ticket==G_Cod1ProgramInputIdentity();
+ if(!local&&!ActorControllerScope(o))ok=0;
+#else
  if(!ActorControllerScope(o))ok=0;
+#endif
  o->checking=0;return ok;
 }
+#undef C1_CONTROLLER_LOCAL_READ
 static void ActorControllerEnd(void){C1ControllerOperation*o=&cod1ControllerOperation;
  ActorControllerProviderReset();ActorControllerExpectedFree(o);
 #if defined(COD1_ACTOR_FACE_BATCH) && COD1_ACTOR_FACE_BATCH
