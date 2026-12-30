@@ -27,7 +27,7 @@ PRE = r"""
 @MODEL@
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 level_locals_t level;
-vmCvar_t g_gametype;
+vmCvar_t g_gametype,g_reloading;
 gentity_t g_entities[MAX_GENTITIES];
 gclient_t g_clients[MAX_CLIENTS];
 enum {CAR=MAX_CLIENTS+1,DUMMY=CAR+1};
@@ -175,6 +175,20 @@ static void trial(int stack,int bad){
  }
  if(!bad){
   MUST(ok&&r->link.revision==2&&r->link.scale[1]==0&&r->link.previous[1]==1&&ps->cod1LinkAngles[1]==3);
+  {
+   int old=ps->cod1LinkMode,hp=ps->stats[STAT_HEALTH];
+   ps->cod1LinkMode=C1LINK_DEAD_BOUND;ps->pm_type=PM_DEAD;
+   g_entities->health=ps->stats[STAT_HEALTH]=-39;
+   MUST(!G_Cod1PlayerPauseMovement(g_entities));
+   g_reloading.integer=RELOAD_SAVEGAME;
+   MUST(G_Cod1PlayerPauseMovement(g_entities));
+   ++r->pending;MUST(!G_Cod1PlayerPauseMovement(g_entities));--r->pending;
+   ps->cod1LinkMode=C1LINK_DEAD;MUST(!G_Cod1PlayerPauseMovement(g_entities));
+   ps->cod1LinkMode=C1LINK_DEAD_BOUND;
+   ps->stats[STAT_HEALTH]=1;MUST(!G_Cod1PlayerPauseMovement(g_entities));
+   ps->stats[STAT_HEALTH]=-39;g_entities->health=100;MUST(!G_Cod1PlayerPauseMovement(g_entities));
+   ps->cod1LinkMode=old;ps->pm_type=PM_NORMAL;ps->stats[STAT_HEALTH]=hp;g_reloading.integer=0;
+  }
   MUST(!G_Cod1PlayerLinkScale(&r->born,NULL));
   MUST(!G_Cod1PlayerLinkScale(&man,r->link.previous));
   MUST(!G_Cod1PlayerLinkScale(&man,(float[]){0,NAN,0}));
@@ -262,6 +276,8 @@ def source():
         span(links, "static int EntityLinkDetachChecked(", "/* GAME 450C0"),
         span(links, "void G_Cod1EntityLinkPlayerBorn(", "int G_Cod1EntityLinkRunEntity("),
         span(life, "int G_Cod1PlayerLinkReady(", "#endif"),
+        "#define Cod1PlayerLifeBound(e,r,s) (assert(0),0)",
+        span(life, "int G_Cod1PlayerPauseMovement(", "/* A server command cannot infer"),
         TEST,
     ])
 

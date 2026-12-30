@@ -85,6 +85,25 @@ int main(void){
   ps->stats[STAT_HEALTH]=-25;
   assert(!G_Cod1PlayerFreeTrail(g_entities,0));
   ps->viewheight=-16;
+  {
+   int time=level.time;
+   ps->cod1LinkMode=C1LINK_DEAD_BOUND;
+   assert(!Cod1PlayerTrailRecord(p,&ref,ps));
+   ps->cod1EyeTarget=60;ps->cod1EyeHeight=51;
+   assert(!Cod1PlayerTrailRecord(p,&ref,ps));
+   ps->stats[STAT_COD1_EDGES]=COD1_LEAN_ACTIVE;
+   ps->cod1EyeStart=1;assert(!Cod1PlayerTrailRecord(p,&ref,ps));ps->cod1EyeStart=0;
+   ps->cod1LinkMode=0;assert(!Cod1PlayerTrailRecord(p,&ref,ps));
+   ps->cod1LinkMode=C1LINK_DEAD_BOUND;
+   assert(Cod1PlayerTrailRecord(p,&ref,ps));
+   level.time+=550;ps->cod1EyeHeight=8;
+   assert(Cod1PlayerTrailRecord(p,&ref,ps)&&G_Cod1PlayerTrailPrevious(&ref,8,pos,&stamp));
+   assert(stamp==time&&pos[2]==51);
+   level.time+=550;assert(Cod1PlayerTrailRecord(p,&ref,ps));
+   assert(G_Cod1PlayerTrailPrevious(&ref,8,pos,&stamp)&&stamp==time+550&&pos[2]==8);
+   cod1TrailOwner=before;level.time=time;
+   ps->cod1LinkMode=0;ps->cod1EyeTarget=ps->stats[STAT_COD1_EDGES]=0;
+  }
   int start=level.time+50;
   for(int j=0;j<90;j++){
    int oldTime=ps->commandTime;

@@ -425,11 +425,18 @@ int G_Cod1PlayerPauseMovement(gentity_t *e) {
        !Cod1PlayerLifeDomain(slot) || !e->client ||
        !Cod1PlayerLifeSelection(e,slot) ||
        e->client->sess.sessionTeam==TEAM_SPECTATOR ||
-       e->client->ps.pm_type!=PM_NORMAL || e->client->cameraPortal ||
-       e->client->noclip || e->health<=0 ||
-       e->client->ps.stats[STAT_HEALTH]<=0)return 0;
+       e->client->cameraPortal || e->client->noclip)return 0;
     r=cod1PlayerLife+slot;
     if(!r->link.revision)return 0;
+    /* The death fade also suppresses input. The verified passenger
+     * command must keep its stance format until the link is released.
+     * No action, requested direction or pending spawn is restored. */
+    if(e->client->ps.pm_type==PM_DEAD)
+        return !slot&&e->inuse&&!r->pending&&e->health<=0&&
+            e->client->ps.stats[STAT_HEALTH]<=0&&e->client->ps.cod1LinkMode==C1LINK_DEAD_BOUND&&
+            Cod1PlayerLifeCompleted(&r->born)==r&&G_Cod1EntityLinkPlayerBound(&r->born);
+    if(e->client->ps.pm_type!=PM_NORMAL || e->health<=0 ||
+       e->client->ps.stats[STAT_HEALTH]<=0)return 0;
     if(!r->pending)return Cod1PlayerLifeCompleted(&r->born)==r;
     return Cod1PlayerLifeBound(e,r,slot) && r->spawn_entered && !r->spawn_returned &&
         e->client->ps.persistant[PERS_SPAWN_COUNT]==r->expected_spawn;
@@ -494,7 +501,8 @@ static int Cod1PlayerTrailRecord(const C1PlayerLife*r,const GscEntityRef*ref,con
     if(ps->pm_type==PM_DEAD&&(!G_Cod1DeadPlayer(g_entities+ref->slot)||
        ps->stats[STAT_HEALTH]>0||g_entities[ref->slot].health>0))return 0;
     return C1TrailAdvance(&cod1TrailOwner,ref->epoch,level.time,g_playerTrailTime.integer,
-                          g_entities[ref->slot].r.currentOrigin,ps)>=0;
+                          g_entities[ref->slot].r.currentOrigin,ps,
+                          ps->cod1LinkMode==C1LINK_DEAD_BOUND)>=0;
 }
 
 /* 863D records the eye on command completion before the new origin is
