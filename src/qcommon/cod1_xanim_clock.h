@@ -82,6 +82,20 @@ static int C1XAnimTarget(const c1XAnimClock_t *clock, const c1XAnimRow_t *row,
     return 1;
 }
 
+/* An exact-end registration has no next note. A sync restart or a
+ * later inherited phase can bring it back into the clip without another
+ * registration. Seek from the phase used by this traversal in both the
+ * split search and the store. Only -1 denotes an unpositioned cursor. */
+static int C1XAnimNoteCursor(const c1anm14Metadata_t *meta, int saved, float phase, unsigned *out) {
+    unsigned cursor;
+    if (!meta || meta->magic != C1ANM14_MAGIC || !meta->count || meta->count > C1ANC14_MAX_NOTES ||
+        saved < -1 || !(phase >= 0 && phase <= 1)) return 0;
+    cursor = saved == -1 ? C1ANC14_Cursor(meta->notes, meta->count, phase) : (unsigned)saved;
+    if (cursor >= meta->count) return 0;
+    *out = cursor;
+    return 1;
+}
+
 static int C1XAnimNamedFraction(const c1XAnimClock_t *clock, const c1XAnimRow_t *row,
                                 const c1agc14Search_t *search, double *fraction) {
     unsigned leaf;
@@ -89,12 +103,13 @@ static int C1XAnimNamedFraction(const c1XAnimClock_t *clock, const c1XAnimRow_t 
     *fraction = 1;
     if (!clock->owner || !row->flag.token) return 1;
     leaf = C1XAnimNamedLeaf(clock, row);
-    if (leaf && row->flag.cursor >= 0) {
+    if (leaf && !(row->flag.cursor == -1 && search->current == 1)) {
         const c1anm14Metadata_t *meta;
+        unsigned cursor;
         if (leaf >= clock->tx->tree->count) return 0;
         meta = clock->metadata[leaf];
-        if (!meta || (unsigned)row->flag.cursor >= meta->count) return 0;
-        notePhase = meta->notes[row->flag.cursor].phase;
+        if (!C1XAnimNoteCursor(meta, row->flag.cursor, search->current, &cursor)) return 0;
+        notePhase = meta->notes[cursor].phase;
     }
     *fraction = C1AGC14_Fraction(search, notePhase);
     return 1;
@@ -190,8 +205,8 @@ static int C1XAnimNotify(c1XAnimClock_t *clock, const c1XAnimRow_t *row,
     if (!leaf) return 1;
     if (leaf >= clock->tx->tree->count) return 0;
     meta = clock->metadata[leaf];
-    cursor = (unsigned)row->flag.cursor;
-    if (!meta || cursor >= meta->count) return 0;
+    if (!C1XAnimNoteCursor(meta, row->flag.cursor, old, &cursor)) return 0;
+    *newCursor = (int)cursor;
     if (next == 1) {
         if (old <= meta->notes[cursor].phase)
             return C1XAnimEmitRange(clock, row, leaf, cursor, meta->count);

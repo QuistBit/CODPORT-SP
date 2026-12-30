@@ -179,6 +179,51 @@ static void Refusal(void) {
     C1XAnimDestroy(&a->tree);
 }
 
+static void RestartedSyncCursor(void) {
+    ClockFixture *a = &fixture;
+    c1XAnimTxn_t tx;
+    c1XAnimRow_t *row;
+    const c1XAnimRow_t *live;
+    unsigned i, cursor;
+    Init(8, 0);
+    assert(C1XAnimStart(&tx, &a->tree));
+    for (i = 0; i < NODE_COUNT; ++i) if (a->created[i]) {
+        row = C1XAnimEdit(&tx, i);
+        assert(row);
+        row->flag.token = 0;
+    }
+    row = C1XAnimEdit(&tx, 8);
+    row->server.phase = row->server.oldPhase = 0;
+    row->server.cycle = row->server.oldCycle = 4;
+    row->flag.token = 22;
+    row->flag.descendant = 1;
+    row->flag.cursor = -1;
+    row->registrationGeneration = 98;
+    assert(C1XAnimCommit(&tx));
+    assert(C1XAnimStart(&tx, &a->tree));
+    assert(C1XAnimStep(&tx, a->metadata, a->frequency, 0, 1, 1, &sparsePacket));
+    assert(!sparsePacket.count && !sparsePacket.resume && C1XAnimRead(&tx, 8)->flag.cursor == 0);
+    C1XAnimDiscard(&tx);
+    assert(C1XAnimGet(&a->tree, 8)->flag.cursor == -1);
+    assert(C1XAnimStart(&tx, &a->tree));
+    assert(C1XAnimStep(&tx, a->metadata, a->frequency, .05f, 1, 1, &sparsePacket));
+    assert(sparsePacket.resume && sparsePacket.count == 1 && sparsePacket.event[0].node == 8 &&
+           sparsePacket.event[0].leaf == 1 && sparsePacket.event[0].notify == 22 &&
+           sparsePacket.event[0].payload == 1 && sparsePacket.usedDt == .001f);
+    assert(C1XAnimCommit(&tx));
+    live = C1XAnimGet(&a->tree, 8);
+    assert(live->flag.cursor == 1 && live->registrationGeneration == 98);
+    assert(C1XAnimStart(&tx, &a->tree));
+    assert(C1XAnimStep(&tx, a->metadata, a->frequency, .05f, 1, 1, &sparsePacket));
+    assert(!sparsePacket.count && C1XAnimCommit(&tx));
+    assert(C1XAnimNoteCursor(clips + 1, -1, .14f, &cursor) && cursor == 1);
+    assert(C1XAnimNoteCursor(clips + 1, -1, .15f, &cursor) && cursor == 3);
+    assert(!C1XAnimNoteCursor(clips + 1, -2, .14f, &cursor));
+    assert(!C1XAnimNoteCursor(clips + 1, 5, .14f, &cursor));
+    assert(!C1XAnimNoteCursor(NULL, -1, 0, &cursor));
+    C1XAnimDestroy(&a->tree);
+}
+
 static void ReopenedStep(void) {
     ClockFixture *a = &fixture;
     c1XAnimTxn_t tx, stale;
@@ -299,6 +344,7 @@ int main(int argc, char **argv) {
     for (scenario = 0; scenario < 256; ++scenario) Compare(scenario, 12);
     Refusal();
     ReopenedStep();
+    RestartedSyncCursor();
 #if defined(_MSC_VER) && defined(_M_IX86)
     CallerFP();
 #endif
