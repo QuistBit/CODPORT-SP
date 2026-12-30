@@ -207,6 +207,11 @@ c1TeleportResult G_Cod1ActorTeleport(const GscEntityRef *ref,const float *destin
     if (actor->defaults.allocation.cell025c == 1)
         actor->defaults.allocation.cell025c = 7;
     sentient->observation58 = 0;
+    /* Other actors can trace through this hull in the same VM wave,
+     * before either this actor or its link tail gets a Think. Refresh
+     * the spatial registration while we still own the exact receiver. */
+    if (actor->teleportLinkCount && !ActorTeleportPublish(&call.actor.entity))
+        return C1_TELEPORT_UNAVAILABLE;
     return C1_TELEPORT_ACCEPTED;
 }
 

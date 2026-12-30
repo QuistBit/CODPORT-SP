@@ -55,7 +55,10 @@ static int CS_PointTarget(C1PointSightWalk *walk, svEntity_t *entry) {
     if (slot >= sv.num_entities || slot >= ENTITYNUM_WORLD || ++walk->visited > sv.num_entities)
         return COD1_SPATIAL_INVALID;
     ent = SV_GEntityForSvEntity(entry);
-    status = CS_Contents(slot, ent, &contents);
+    /* A sight ray never consumes the pose of an excluded hull. An
+     * Actor may already be turning while its spatial pose still belongs
+     * to the last publication. Verify even excluded hulls by lease. */
+    status = CS_AreaContents(slot, ent, q->contentsMask, &contents);
     if (status != COD1_SPATIAL_OK || !(contents & q->contentsMask)) return status;
     if (CS_Ignored(slot, ent, q->passEntity)) return COD1_SPATIAL_OK;
     if (!ent->r.linked || !CS_PointCoordinates(ent->r.currentOrigin)) return COD1_SPATIAL_STALE;

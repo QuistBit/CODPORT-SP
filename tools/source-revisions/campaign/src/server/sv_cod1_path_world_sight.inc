@@ -68,7 +68,7 @@ static int CS_BoxSightTarget(C1BoxSightWalk *walk, svEntity_t *entry) {
     ent = SV_GEntityForSvEntity(entry);
     if (CS_Ignored(slot, ent, q->passEntity))
         return COD1_SPATIAL_OK;
-    status = CS_Contents(slot, ent, &contents);
+    status = CS_AreaContents(slot, ent, q->contentsMask, &contents);
     if (status != COD1_SPATIAL_OK || !(contents & q->contentsMask))
         return status;
     if (!ent->r.linked || !CS_Finite(ent->r.currentOrigin))
