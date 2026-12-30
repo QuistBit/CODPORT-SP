@@ -233,6 +233,19 @@ static int ActorPainConsume(C1MapOverlay*p,int pop){
    a->scriptedController.painEnteredMs);
  return 1;
 }
+/* A completed pain overlay may resume state 4 already inside the
+ * destination radius. In that case there is no moving route to publish.
+ * Retain the completed selection only for this dispatch after POP. */
+static int ActorMapPainRest(const cod1ActorRecord_t*a,uint64_t frame){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->alive&&!a->combat.active&&!a->combat.receipt&&!a->turretMount.currentTop&&
+  a->turretMount.currentStack[0]==4&&!a->critical.top&&a->critical.stack[0]==4&&
+  !a->critical.command_count&&!m->force250&&!m->resumed4&&!m->painHeldNode&&
+  m->currentSource==GSC_MAP_PAIN&&m->selectionSerial&&m->lastSelectionFrame&&
+  m->lastSelectionFrame<frame&&m->lastSelectionFrame==a->mapPath.frame&&
+  a->mapPath.source==GSC_MAP_PAIN&&a->mapPath.category==4&&!a->mapPath.kind&&
+  !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.goal==a->goal.assignment;
+}
 /* A returned MAIN requests POP. The caller runs the resumed Think
  * in this dispatch, without a second selection or a second animation step. */
 static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,

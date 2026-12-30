@@ -541,6 +541,11 @@ int main(void){
  assert(!a->combat.active&&!a->combat.receipt&&a->turretMount.currentStack[0]==4&&m->timer28==500&&m->timer34==19050);
  start(4);assert(step(17000)==1);live=GSC_MAP_PAIN_ENDED;
  assert(step(17050)==0&&notice==1&&sight==1&&m->base_entered_ms==420);
+ m->lastSelectionFrame=a->mapPath.frame;
+ assert(ActorMapPainRest(a,22)&&!ActorMapPainRest(a,21));
+ ++a->critical.command_count;assert(!ActorMapPainRest(a,22));--a->critical.command_count;
+ ++a->mapPath.goal;assert(!ActorMapPainRest(a,22));--a->mapPath.goal;
+ ++m->force250;assert(!ActorMapPainRest(a,22));--m->force250;
  start(1);assert(step(17000)==1&&claim==1&&!a->turretMount.claimedNode40);
  live=GSC_MAP_PAIN_ENDED;assert(step(17050)==0&&notice==1&&attempt==1&&a->turretMount.claimedNode40);
  start(1);assert(step(17000)==1&&claim==1);coverResult=4;

@@ -875,7 +875,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  cod1ActorRouteRequest_t request={0};
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult main;
- int ok=0,stage=0,oldSource,forced,leftCombat=0;
+ int ok=0,stage=0,oldSource,forced,leftCombat=0,returnedPain=0;
  const char*restGate=NULL,*pathGate=NULL;
  uint64_t selection,first=0,fromCustom=0;
  if(!s||!q||!id||id!=q->binding.bank.id||!row||
@@ -953,6 +953,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   stage=15;
   if(!ActorMapPainStep(s,id,c,&pain,error,cap))goto done;
   if(pain)goto selected;
+  returnedPain=ActorMapPainRest(a,q->generation);
   stage=12;
  }
  if(!run&&a->critical.command_count){
@@ -1045,8 +1046,34 @@ goalDecision:
  if((a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
     (a->mapPath.timeout>q->now&&!leftCombat&&!ActorMapOrdinaryWait(a,q->now))||!isfinite(v.radius)||v.radius<0||
     !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0)goto done;
- if(!C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)&&
-    (routeQuery==C1_ROUTE_WAIT||C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c))){
+ /* A completed search can publish no points (an isolated node, a
+  * blocked connection or a cleared path). A zero-length route uses the
+  * ordinary stationary scan without dropping or completing the order.
+  * The next visit can plan again against the current world. */
+ if(C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)||
+    (routeQuery!=C1_ROUTE_WAIT&&!C1TargetRange(v.position,v.goal,a->nativeData.actor.cell074c))){
+  stage=2;
+  memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
+  request.actor=l->entity;request.time=q->now;request.moveAllowanceSquared=25.0f;request.allowTraverse=1;
+  memcpy(request.goal,t->rawGoal.position,sizeof(request.goal));
+  c->actor.pathPlanning=1;
+  pathGate="publish";
+  if(!ActorRoutePublishValue(s,id,request,ActorMapPathPlanning,c))goto done;
+  pathGate="frame";
+  if(!ActorMapPublishCurrent(&c->frame))goto done;
+  pathGate="goal";
+  if(!ActorMapRouteGoal(l,a))goto done;
+  if(C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0){
+   stage=3;
+   if(!ActorMapChoosePath(c,l,a,q->now,q->generation))goto done;
+   goto selected;
+  }
+  pathGate="empty route";
+  if(a->pathGraphReceipt||C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)||
+     C1PFShort((const unsigned char*)a->defaults.pathWords,0x382)||
+     !ActorMapRoutePosition(l,&v))goto done;
+ }
+ {
   /* A pathless position can also be the result of leaving state 9
    * or setting a different goal inside the actual radius. */
   cod1ActorLease_t peer;
@@ -1071,6 +1098,11 @@ goalDecision:
   }else if(c->traverseSelection){
    if(run||!ActorMapTraversalSight(c,a)||a->combat.active||a->turretMount.currentStack[0]!=4||
       !ActorMapControllerStack(a)||!ActorMapRouteGoal(l,a))goto done;
+  }else if(returnedPain){
+   restGate="pain return";
+   if(run||!ActorMapPainRest(a,q->generation)||!ActorMapControllerStack(a)||
+      !ActorMapRouteGoal(l,a)||a->pathPlanning||a->motion.busy||a->motion.active||a->motion.model||
+      C1PFWord((const unsigned char*)a->defaults.pathWords,0x380))goto done;
   }else if(!ActorMapRestOwner(l,a,run,q->generation))goto done;
   restGate="separation peer";
   if(peer.serial&&!ActorMapSeparationPeer(l,&peer))goto done;
@@ -1081,20 +1113,6 @@ goalDecision:
    * selects face-angle. Otherwise a reached goal selects interest. */
   a->defaults.allocation.cell0120=!a->rawGoalCell078f?2:t->defaults.cell0020==-1.0f?4:5;
   a->mapPath.frame=q->generation;
- }else{
-  stage=2;
-  memcpy(&c->actor,a,sizeof(*a));memcpy(&c->sentient,t,sizeof(*t));
-  request.actor=l->entity;request.time=q->now;request.moveAllowanceSquared=25.0f;request.allowTraverse=1;
-  memcpy(request.goal,t->rawGoal.position,sizeof(request.goal));
-  c->actor.pathPlanning=1;
-  pathGate="publish";
-  if(!ActorRoutePublishValue(s,id,request,ActorMapPathPlanning,c))goto done;
-  pathGate="frame";
-  if(!ActorMapPublishCurrent(&c->frame))goto done;
-  pathGate="goal";
-  if(!ActorMapRouteGoal(l,a))goto done;
-  stage=3;
-  if(!ActorMapChoosePath(c,l,a,q->now,q->generation))goto done;
  }
 selected:
  stage=4;
