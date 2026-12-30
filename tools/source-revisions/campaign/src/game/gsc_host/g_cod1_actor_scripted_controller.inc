@@ -846,7 +846,11 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
  if(a->scriptedAux.link==FRESH_LINK_ATTACHED){
   if(!a->spawnCompletion.operation||a->spawnCompletion.serial!=l->serial||
      !a->dynamicTargetApplied||a->placedTargetApplied||a->goal.assigned||
-     a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment!=a->goal.assignment||
+     /* Combat may have supplied the first position without a scripted
+      * goal. Only the suspended, linked combat visit owns that position. */
+     ((a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment!=a->goal.assignment)&&
+      !(base==2&&a->combat.active&&a->goal.assignment==1&&
+        !a->initialGoalAssignment&&!a->positionAssignment))||
      !EntityLinkScripted(a)||a->mapPath.push.lower||
      (a->mapPath.push.selection?
        (!a->mapPath.push.tree||a->scriptedController.selectionSerial<=1||

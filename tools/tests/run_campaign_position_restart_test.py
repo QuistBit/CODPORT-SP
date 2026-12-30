@@ -65,7 +65,7 @@ typedef struct {cod1ActorLease_t lease;const C1NormalRecord*previousRecord;U pre
 typedef struct {unsigned ordinal;int present,created;c1XAnimRow_t row;} c1XAnimChange_t;
 typedef struct {int type;unsigned ordinal,root,token;float weight,blend,rate;int restart;} c1XAnimCommand_t;
 typedef struct {c1XAnimTree_t*tree;U revision;unsigned count;int failed;c1XAnimChange_t changes[1];} c1XAnimTxn_t;
-typedef struct {C1NormalRecord record;C1FaceFrame frame;c1XAnimRow_t row;U dispatch;struct {c1XAnimTxn_t tx;} review;} C1MapPrevious;
+typedef struct {C1NormalRecord record;C1FaceFrame frame;c1XAnimRow_t row;C1MapQueued queued;U dispatch;struct {c1XAnimTxn_t tx;} review;} C1MapPrevious;
 typedef struct {
  struct {struct {U frame_generation,runtime_identity,catalog_identity;int locomotion_source;}step;} q;
  struct {struct {U epoch,program;} bank;C1MapQueued queued;int exited9;} map;
@@ -245,6 +245,11 @@ int main(void){
   assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
   BAD_POS(a->combat.receipt);BAD_POS(a->combat.enemy.generation);BAD_POS(a->critical.stack[0]);
   assert(!ActorMapScriptedPush(a,1,17)&&!ActorMapScriptedPush(a,2,18));
+  a->goal.assignment=1;a->goal.changed=a->initialGoalAssignment=a->positionAssignment=0;
+  assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
+  BAD_POS(a->goal.assignment);BAD_POS(a->goal.changed);BAD_POS(a->initialGoalAssignment);BAD_POS(a->positionAssignment);
+  BAD_POS(a->combat.enemy.generation);BAD_POS(a->mapPath.push.frame);BAD_POS(expiredLink);
+  a->mapPath.push.registration=0;assert(!ActorMapRestartPosition(&lease,a));
   s->enemyKnown=0;memset(&s->enemy,0,sizeof(s->enemy));
   *a=placed;
  }
@@ -266,12 +271,36 @@ int main(void){
  assert(a->critical.command_count==1&&a->critical.commands[0].operation==1&&a->critical.commands[0].state==9);
  assert(!notes.nameCount&&!notes.generation[n]&&!row->registrationGeneration&&row->server.phase==1);
  aux->prefix=FRESH_PREFIX_QUEUE_COMMITTED;aux->admitted=1;++aux->revision;
+ {
+  U tree=x->tree.revision,revision=r->revision,serial=notes.serial;
+  C1MapQueued*pending=&cod1MapTrees.projection[0].queued;
+  FreshPrefixCall again={0};
+  C1MapPrevious replay={0};
+  again.lease=lease;again.scriptedRevision=12;again.treeIdentity=1;
+  assert(ActorMapPreviousOwner(&again,&replay,0)&&replay.queued.selection==1);
+  replay.review.tx.tree=&x->tree;replay.review.tx.revision=tree;admitted=0;
+  DENY(ActorMapPreviousOwner(&again,&replay,1),pending->aux);
+  DENY(ActorMapPreviousOwner(&again,&replay,1),pending->slot);
+  DENY(ActorMapPreviousOwner(&again,&replay,1),pending->registration);
+  DENY(ActorMapPreviousOwner(&again,&replay,1),f->frame);
+  DENY(ActorMapPreviousOwner(&again,&replay,1),row->registrationGeneration);
+  DENY(ActorMapPreviousOwner(&again,&replay,1),a->critical.command_count);
+  DENY(ActorMapPreviousOwner(&again,&replay,1),aux->admitted);
+  DENY(ActorMapPreviousCommit(&again,&replay,&admitted),pending->record);
+  DENY(ActorMapPreviousCommit(&again,&replay,&admitted),replay.review.tx.count);
+  assert(!admitted&&pending->aux==4&&ActorMapPreviousOwner(&again,&replay,1));
+  assert(ActorMapPreviousCommit(&again,&replay,&admitted)&&admitted==1);
+  ++aux->revision;
+  assert(pending->aux==aux->revision&&a->critical.command_count==1&&!notes.generation[n]);
+  assert(x->tree.revision==tree&&r->revision==revision&&notes.serial==serial);
+  assert(!ActorMapPreviousCommit(&again,&replay,&admitted));
+ }
  f->open=0;f->done=1;
  o.lease=lease;o.epoch=o.map.bank.epoch=1;o.map.bank.program=19;o.kind=C1CTRL_SELECT;o.now=level.time;
  o.q.step.frame_generation=f->frame;o.q.step.runtime_identity=r->runtime;o.q.step.catalog_identity=r->catalog;
  o.resourceRevision=rec.resources;o.treeOwnerIdentity=1;o.recordPointerBefore=&rec;o.recordBefore=rec;
  o.before=&before;o.stage=&stage;stage=before=*a;*q=cod1MapTrees.projection[0].queued;
- assert(q->selection==1&&q->ordinal==n&&q->aux==4&&q->record==113);
+ assert(q->selection==1&&q->ordinal==n&&q->aux==5&&q->record==113);
  assert(ActorMapQueuedRebind(&lease,a,r,&rec));
  DENY(ActorMapQueuedRebind(&lease,a,r,&rec),rec.mapRegistration);
  DENY(ActorMapQueuedRebind(&lease,a,r,&rec),rec.revision);
@@ -308,7 +337,7 @@ int main(void){
  assert(Cod1ActorStateConsume(&actual,&queue,o.now,&callbacks));
  assert(releases==1&&o.map.exited9&&!o.replacing9&&!cod1NormalRecords[0]&&!o.recordPointerBefore);
  assert(actual.top==1&&actual.stack[0]==4&&actual.stack[1]==9&&!queue.command_count);
- assert(stage.scriptedController.force250&&stage.scriptedAux.record==FRESH_AUX_EMPTY&&stage.scriptedAux.revision==5);
+ assert(stage.scriptedController.force250&&stage.scriptedAux.record==FRESH_AUX_EMPTY&&stage.scriptedAux.revision==6);
  stage.critical=queue;*a=before=stage;
  assert(ActorControllerRecordDomain(&o,a)&&!ActorMapReplaceRow(&o,&stage));
  {int out=0;o.replacing9=1;
@@ -351,10 +380,12 @@ def source():
         ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorControllerRecordDomain"),
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
         ("map_update", "ActorMapRecordTracks"),
-        ("map_previous", "ActorMapPrefixFrame ActorMapPreviousOwner ActorMapPreviousCommit"),
+        ("map_previous", "ActorMapPrefixFrame"),
         ("map_queued", "ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
+        ("map_record", "ActorMapQueuedRebind"),
+        ("map_previous", "ActorMapPreviousOwner ActorMapPreviousCommit"),
         ("scripted_controller", "ActorControllerRouteEmptyEnter ActorControllerExitNine ActorControllerStateCallback"),
-        ("map_record", "ActorMapQueuedRebind ActorMapStartPredecessor"),
+        ("map_record", "ActorMapStartPredecessor"),
     ):
         text = read(name)
         parts.extend(function(text, item) for item in functions.split())

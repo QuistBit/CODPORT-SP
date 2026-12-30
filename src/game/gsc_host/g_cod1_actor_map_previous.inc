@@ -5,6 +5,7 @@ typedef struct {
  C1MapSetReview review;
  C1NormalRecord record;
  C1FaceFrame frame;
+ C1MapQueued queued;
  c1XAnimRow_t row;
  uint64_t dispatch;
 } C1MapPrevious;
@@ -24,6 +25,8 @@ static uint64_t ActorMapPrefixFrame(const C1FaceFrame*f){
     p.generation!=f->frame+1)return 0;
  return p.generation;
 }
+static int ActorMapQueuedRebind(const cod1ActorLease_t*,const cod1ActorRecord_t*,
+ const C1GARecord*,const C1NormalRecord*);
 static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish){
  const cod1ActorLease_t*l=&c->lease;
  unsigned i=l->actorIndex,n;
@@ -35,8 +38,8 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
  const C1ActorXAnim*x=cod1ActorXAnim+i;
  const c1XAnimRow_t*row;
  uint64_t dispatch;
- if(cod1MapTrees.projection[i].queued.selection)return 0;
- if(!p)return !old&&!c->previousRecord&&a->scriptedAux.record==FRESH_AUX_EMPTY;
+ const C1MapQueued*pending=&cod1MapTrees.projection[i].queued;
+ if(!p)return !old&&!pending->selection&&!c->previousRecord&&a->scriptedAux.record==FRESH_AUX_EMPTY;
  if(!old||!(dispatch=ActorMapPrefixFrame(f))||cod1ControllerOperation.busy||!ActorMapOutsideClock()||actorStop.busy||
     !ActorControllerAnimationMutationAllowed()||!ActorControllerForeignMutationAllowed()||
     (!ActorControllerFreshDomain(a)&&!ActorMapRestartPosition(l,a))||
@@ -50,7 +53,8 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
     (a->turretMount.currentStack[0]!=4&&(a->turretMount.currentStack[0]!=2||
       !ActorMapRestartPosition(l,a)||!ActorMapScriptedPush(a,c->treeIdentity,p->mapRegistration)))||
 
-    a->critical.top!=1||a->critical.stack[0]!=a->turretMount.currentStack[0]||a->critical.stack[1]!=9||a->critical.command_count||
+    a->critical.top!=1||a->critical.stack[0]!=a->turretMount.currentStack[0]||a->critical.stack[1]!=9||
+    (pending->selection?!ActorMapQueuedRebind(l,a,r,p):a->critical.command_count!=0)||
     (a->nativeData.entity.nativeEntityFlags&0x30000u)!=0x20000u||
     !p->present||!p->revision||p->clockSelection||p->created>p->updated||
     p->updated!=level.previousTime||p->updated>=level.time||!p->value.firstUpdate||
@@ -64,16 +68,16 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
  n=p->value.clip;
  if(!n||n>=C1GA_COUNT||cod1GenericDefinitions[n].children||
     p->clipNative!=cod1GenericSourceOrder.order[n]||
-    r->notify->serial==UINT64_MAX||!ActorMapRecordTracks(r,n,p->mapRegistration,1)||
+    r->notify->serial==UINT64_MAX||!ActorMapRecordTracks(r,n,p->mapRegistration,!pending->selection)||
     !(row=C1XAnimGet(&x->tree,n))||
-    !row->generation||row->registrationGeneration!=p->mapRegistration||
+    !row->generation||row->registrationGeneration!=(pending->selection?0:p->mapRegistration)||
     row->server.goalWeight<=0||memcmp(&row->flag,r->notify->flags+n,sizeof(row->flag))||
     memcmp(&row->server,r->nodes+n,sizeof(row->server)))return 0;
  if(p->mapSelection!=m->selectionSerial||p->mapIdentity!=c->treeIdentity||
     p->mapSlot!=row->generation)return 0;
  if(finish)return dispatch==old->dispatch&&p==c->previousRecord&&p->revision==c->previousRevision&&n==c->previousClip&&
-   !memcmp(p,&old->record,sizeof(*p))&&!memcmp(f,&old->frame,sizeof(*f))&&!memcmp(row,&old->row,sizeof(*row));
- old->dispatch=dispatch;
+   !memcmp(pending,&old->queued,sizeof(*pending))&&!memcmp(p,&old->record,sizeof(*p))&&!memcmp(f,&old->frame,sizeof(*f))&&!memcmp(row,&old->row,sizeof(*row));
+ old->dispatch=dispatch;memcpy(&old->queued,pending,sizeof(*pending));
  c->previousRecord=p;c->previousRevision=p->revision;c->previousClip=n;
  memcpy(&old->record,p,sizeof(*p));memcpy(&old->frame,f,sizeof(*f));memcpy(&old->row,row,sizeof(*row));
  return 1;
@@ -91,6 +95,21 @@ static int ActorMapPreviousCommit(const FreshPrefixCall*c,C1MapPrevious*old,int*
  c1XAnimCommand_t cmd={C1XANIM_SET,n,0,0,1,.2f,1,0};
  c1XAnimRow_t*leaf;
  unsigned j;
+ if(old->queued.selection){
+  /* Multiple scripts can replace the same passenger before SELECT.
+   * The first request already cleared the leaf and queued EXIT/ENTER.
+   * Preserve those edits, and advance the seal with the prefix only. */
+  C1MapQueued*pending=&cod1MapTrees.projection[i].queued;
+  const C1NormalRecord*p=cod1NormalRecords[i];
+  if(!p||p!=c->previousRecord||memcmp(p,&old->record,sizeof(*p))||
+     memcmp(pending,&old->queued,sizeof(*pending))||pending->frame!=old->dispatch||
+     pending->ordinal!=n||!ActorMapQueuedRebind(&c->lease,a,r,p)||
+     !ActorCriticalReady(&c->lease)||cod1ActorCriticalBusy||
+     tx->tree!=t||tx->revision!=t->revision||tx->failed||tx->count)return 0;
+  ++pending->aux;
+  *admitted=1;
+  return 1;
+ }
  if(!queue.native_cell02a4||Cod1ActorScriptedQueuePush(&queue)!=1||
     queue.top!=1||queue.stack[0]!=a->turretMount.currentStack[0]||queue.stack[1]!=9||queue.command_count!=1||
     queue.commands[0].operation!=1||queue.commands[0].state!=9||
