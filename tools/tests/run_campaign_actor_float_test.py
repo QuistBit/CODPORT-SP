@@ -92,6 +92,7 @@ static gentity_t g_entities[2];
 #define Q_stricmp _stricmp
 #define EntityError(e,n,s) snprintf(e,n,"%s",s)
 #define ActorArguments(a,...) ((a)!=NULL)
+#define NativeStaticWriteTextField(...) (abort(),0)
 #define ActorMapAvailable() 1
 #define ActorDeathLifetime(a) 0
 #define ActorRetainedFieldOwner(...) 0
@@ -204,6 +205,14 @@ static void controls(void){
   assert(write_field(&owner,fields[i].name,&v)==(i>=1&&i<=3));
   cod1Actors->motion.busy=1;assert(!write_field(&owner,fields[i].name,&v));cod1Actors->motion.busy=0;
  }
+ v=integer_value(1);
+ assert(write_field(&owner,"health",&v)&&g_entities[1].health==1);
+ assert(cod1Actors->nativeData.entity.health==1&&cod1Actors->nativeData.entity.maxhealth==1);
+ v=integer_value(50);
+ assert(write_field(&owner,"maxhealth",&v)&&cod1Actors->nativeData.entity.maxhealth==50&&g_entities[1].health==1);
+ cod1Actors->motion.busy=1;assert(!write_field(&owner,"health",&v));cod1Actors->motion.busy=0;
+ g_entities[1].r.linked=0;assert(!write_field(&owner,"health",&v));g_entities[1].r.linked=1;
+ v=integer_value(0);assert(!write_field(&owner,"health",&v)&&g_entities[1].health==1);
  cod1Actors->motion.active=cod1Actors->spatial.linked=g_entities[1].r.linked=0;
  g_entities[1].r.contents=0;
  /* Health, ammo and special fields must keep their own conversions. */

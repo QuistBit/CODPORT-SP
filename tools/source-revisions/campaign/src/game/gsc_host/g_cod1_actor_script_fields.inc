@@ -449,7 +449,12 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
     }
     /* Plain maxsight storage also accepts the existing checked current-motion lease.
      * Other field writes retain their constructor-only authority. */
-    if(!Q_stricmp(name,"useable")) {
+    /* Scripted damage sequences set health on a passenger after the
+     * physics owner has linked it. Retain the same typed write and use
+     * the live collision lease also used by the runtime field getter. */
+    if(!Q_stricmp(name,"health")||!Q_stricmp(name,"maxhealth")){
+        if(!ActorPoseLease(input,&lease)){EntityError(error,size,"health write requires a current owned actor");return 0;}
+    } else if(!Q_stricmp(name,"useable")) {
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"useable write requires a current owned actor field lease");return 0;}
     } else if(!Q_stricmp(name,"chainfallback")) {
         if(!ActorPoseLease(input,&lease)){EntityError(error,size,"chainfallback write requires a current owned actor field lease");return 0;}
