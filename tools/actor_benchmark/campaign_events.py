@@ -193,13 +193,29 @@ def main():
     parser.add_argument("second", type=Path)
     parser.add_argument("--logs", type=Path, nargs=2, required=True, metavar=("BEFORE", "AFTER"))
     parser.add_argument("--until", type=int, required=True, help="expected final server time, in ms")
+    parser.add_argument("--flow-ms", type=int, nargs=2, metavar=("START", "STOP"),
+                        help="also compare actor_profile.bin next to each log on [START, STOP)")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--channels", action="store_true", help="report all groups even on divergence")
     parser.add_argument("--require-god", action="store_true", help="require exactly one god activation in each run")
     args = parser.parse_args()
     try:
+        if args.flow_ms:
+            require(args.channels, "--flow-ms requires --channels")
+            require(args.flow_ms[1] <= args.until + 50, "flow interval extends beyond the replay")
         result = compare(args.first, args.second, *args.logs, args.until,
                          channels=args.channels, require_god=args.require_god)
+        if args.flow_ms:
+            import route_flow
+            profiles = [log.with_name("actor_profile.bin") for log in args.logs]
+            flow = route_flow.compare(*profiles, *args.flow_ms)
+            result["flow"] = flow
+            if flow["status"] == "DIVERGED":
+                result["differences"].append("flow")
+                result["status"] = "DIVERGED"
+            for log, name in zip(args.logs, ("before", "after"), strict=True):
+                require(digest(log.read_bytes()) == result[name]["console_sha256"],
+                        "console changed during flow comparison")
         data = json.dumps(result, indent=2, sort_keys=True)
         if args.out:
             with args.out.open("x", encoding="utf-8") as f:

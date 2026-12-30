@@ -433,6 +433,8 @@ def main():
                         help="include fixed-step local command capture and comparison hooks")
     parser.add_argument("--campaign-live", action="store_true",
                         help="sample live actor ownership, pose and player state on closed campaign GAME ticks")
+    parser.add_argument("--campaign-flow", action="store_true",
+                        help="sample source instruction order and Actor drops per closed GAME tick")
     parser.add_argument("--storage-calls", action="store_true",
                         help="attribute GAME storage checks to callers (standalone metric set)")
     args = parser.parse_args()
@@ -440,6 +442,8 @@ def main():
         parser.error("--storage-calls selects its own counters and excludes --hot")
     if args.campaign_live and not args.campaign_route:
         parser.error("--campaign-live requires --campaign-route")
+    if args.campaign_flow and not args.campaign_route:
+        parser.error("--campaign-flow requires --campaign-route")
     points = load(args.points)
     if args.storage_calls:
         import storage_calls
@@ -457,6 +461,10 @@ def main():
     if args.campaign_live:
         import route_population
         live = route_population.stage(changes, sites, once, definition)
+    flow = None
+    if args.campaign_flow:
+        import route_flow
+        flow = route_flow.stage(args.root, changes, sites, original, active, once)
     print(f"{len(points)} definitions, {len(sites.rows)} counters, {len(changes)} sources")
     if args.out:
         args.out.mkdir(parents=True, exist_ok=False)
@@ -475,6 +483,8 @@ def main():
             metadata["campaign_input"] = route
         if live:
             metadata["campaign_live"] = live
+        if flow:
+            metadata["campaign_flow"] = flow
         blob = json.dumps(metadata, separators=(",", ":"), sort_keys=True)
         (args.out / "profile.json").write_text(blob + "\n", encoding="ascii")
         parts = [f"#define C1_SITE_COUNT {len(sites.rows)}",
