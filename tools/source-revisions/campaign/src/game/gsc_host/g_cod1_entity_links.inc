@@ -188,14 +188,13 @@ static uint64_t EntityLinkActor(const GscEntityRef*r){
        a->pathPlanning||a->motion.active||!a->dataInitialized)return 0;
     return lease.serial;
 }
-/* A script_model becomes a link receiver through the actual spawn
- * receipt. A classname or a reused entity index cannot create an edge. */
+/* Only the BSP constructor or a spawn receipt can grant a model a link. */
 static int EntityLinkPlacedModel(const GscEntityRef *r){
     const C1EntityLink *edge=cod1EntityLinks+r->slot;
     const gentity_t *e=g_entities+r->slot;
     const ScriptModelThreadOwner *model=scriptModelThreads+r->slot;
-    /* Door hardware may be a separate BSP model. Require the exact
-     * constructor without granting the child a dynamic playback record. */
+    /* Static door hardware needs no animation. Record checks below
+     * additionally require an owned script tree. */
     return !model->born&&!model->loading&&!model->releasing&&!model->editing&&
         (!edge->owner.epoch||(EntityLinkOwner(r)&&!edge->actorSerial&&!edge->brushIndex))&&
         !e->tagParent&&!e->tagName&&!e->teamchain&&!e->teammaster&&
@@ -210,6 +209,10 @@ static int EntityLinkDynamicModel(const GscEntityRef *r){
         !model->loading && !model->releasing && !model->editing &&
         !e->tagParent && !e->tagName && !e->teamchain && !e->teammaster &&
         ScriptModelThreadCurrent(r,r->generation);
+}
+static int EntityLinkRecordModel(const GscEntityRef *r){
+    return EntityLinkDynamicModel(r) ||
+        (EntityLinkPlacedModel(r) && ScriptTreeOwnerCurrent(r));
 }
 static int EntityLinkCapable(const GscEntityRef*r){const gentity_t*e;
  if(!EntityLinkMap()||!r||r->slot>=MAX_GENTITIES||!G_Cod1EntitySameAllocation(r))return 0;
@@ -296,7 +299,7 @@ static int EntityLinkPublishPose(const GscEntityRef*r,gentity_t*e,const float*o,
  * changes on subsequent visits (GAME 13590, 45250, 45280). */
 static int EntityLinkRecordFrame(const GscEntityRef *r,const C1EntityLink *edge,
         uint64_t turn,float parent[12]){
-    return EntityLinkCapable(r) && EntityLinkDynamicModel(r) &&
+    return EntityLinkCapable(r) && EntityLinkRecordModel(r) &&
         !memcmp(edge,cod1EntityLinks+r->slot,sizeof(*edge)) &&
         EntityLinkParentFrame(r,&edge->parent,edge->named?cod1LinkTags+r->slot:NULL,turn,parent) &&
         !cod1EntityLinkCancelled && EntityLinkCapable(r) &&
@@ -323,7 +326,7 @@ int G_Cod1ScriptRecordCommit(const GscEntityRef *r,const cod1ScriptRecordEdge_t 
     if(!in || !G_Cod1EntitySameAllocation(r) || !G_Cod1ScriptFrameEntered())return 0;
     if(!in->parent.epoch)return !ScriptMotionParent(r);
     edge=cod1EntityLinks+r->slot;
-    if(cod1EntityLinkBusy || !EntityLinkCapable(r) || !EntityLinkDynamicModel(r) ||
+    if(cod1EntityLinkBusy || !EntityLinkCapable(r) || !EntityLinkRecordModel(r) ||
        !EntityLinkSame(&edge->parent,&in->parent) || !G_Cod1EntitySameAllocation(&in->parent))return 0;
     memcpy(edge->reference,in->inverse,sizeof(edge->reference));
     return 1;
@@ -709,7 +712,7 @@ static int EntityLinkInvoke(void*u,const GscEntityLinkRequest*input,char*error,s
     bindOrigin[2]+=feet;
     if(!C1EL_Finite(bindOrigin,3))goto done;
  }
- record=EntityLinkDynamicModel(&q.child) && scriptModelThreads[q.child.slot].playback.recordLive;
+ record=EntityLinkRecordModel(&q.child) && scriptModelThreads[q.child.slot].playback.recordLive;
  if((!q.explicit_offsets||record) &&
     !EntityLinkParentFrame(&q.child,&q.parent,q.tag[0]?&tag:NULL,0,frame))goto done;
  if(!C1EL_Bind(frame,q.explicit_offsets,

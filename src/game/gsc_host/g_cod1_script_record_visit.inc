@@ -5,7 +5,7 @@ static int recordVisiting;
 static int RecordEdgeCurrent(const GscEntityRef *ref,const C1EntityLink *edge){
     if(!edge)return !ScriptMotionParent(ref);
     return EntityLinkSame(&edge->owner,ref) && EntityLinkCapable(ref) &&
-        EntityLinkDynamicModel(ref) && G_Cod1EntitySameAllocation(&edge->parent) &&
+        EntityLinkRecordModel(ref) && G_Cod1EntitySameAllocation(&edge->parent) &&
         !memcmp(edge,cod1EntityLinks+ref->slot,sizeof(*edge));
 }
 static int RecordFollow(const GscEntityRef *ref,const C1EntityLink *edge,uint64_t turn,

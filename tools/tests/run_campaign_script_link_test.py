@@ -42,7 +42,7 @@ static C1LinkTag cod1LinkTags[MAX_GENTITIES];
 HOST = r"""
 typedef struct {
     GscEntityRef owner;
-    int kind,loading,releasing,editing;
+    int kind,loading,releasing,editing,born;
     GscTreeModel tree;
     GscScriptPlayback playback;
 } ScriptModelThreadOwner;
@@ -61,6 +61,13 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
 }
 static int ScriptModelThreadCurrent(const GscEntityRef*r,unsigned gen){
     return gen==child.generation&&EntityLinkSame(r,&scriptModelThreads[child.slot].owner);
+}
+static int G_Cod1PlacedModelThreadCurrent(const GscEntityRef*r,unsigned gen){
+    return gen==child.generation&&EntityLinkSame(r,&child);
+}
+static int ScriptTreeOwnerCurrent(const GscEntityRef*r){
+    ScriptModelThreadOwner *m=scriptModelThreads+r->slot;
+    return m->kind==4&&m->tree.key.lease&&EntityLinkSame(r,&m->owner);
 }
 static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*r){
     if(e!=g_entities+child.slot)return 0;*r=child;return 1;
@@ -181,11 +188,17 @@ int main(void){
     edge->owner=child;edge->parent=parent;
     assert(!G_Cod1ScriptRecordCommit(&child,&ref));
     p->r.currentOrigin[0]=100;
+    model->kind=4;
+    assert(EntityLinkPlacedModel(&child)&&!EntityLinkDynamicModel(&child));
+    assert(!G_Cod1ScriptRecordPrepare(&child,&ref)&&!reads);
+    model->tree.key.lease=3;
+    ++model->owner.generation;assert(!G_Cod1ScriptRecordPrepare(&child,&ref));--model->owner.generation;
     assert(G_Cod1ScriptRecordPrepare(&child,&ref)&&reads==1);
     ++edge->parent.generation;assert(!G_Cod1ScriptRecordCommit(&child,&ref));--edge->parent.generation;
     assert(G_Cod1ScriptRecordCommit(&child,&ref));
     p->r.currentOrigin[0]=105;
     assert(G_Cod1ScriptRecordVisit(self)==1&&reads==3&&links==1);
+    model->kind=1;model->born=1;
     assert(self->r.currentOrigin[0]==15&&edge->local[9]==-90);
     assert(edge->reference[9]==-100&&play->clip==4&&play->recordLive);
     p->r.currentOrigin[0]=120;
@@ -267,7 +280,7 @@ def main():
         span(links, "static int EntityLinkSame(", "static int EntityLinkOwner("),
         HOST,
         span(links, "static int EntityLinkOwner(", "static int EntityLinkMap("),
-        span(links, "static int EntityLinkDynamicModel(", "static int EntityLinkCapable("),
+        span(links, "static int EntityLinkPlacedModel(", "static int EntityLinkCapable("),
         span(links, "static void EntityLinkPose(", "static int EntityLinkDetachChecked("),
         span(links, "int G_Cod1EntityLinkRunEntity(", "/* Only a bound immediate item"),
         BIRTH,

@@ -69,6 +69,7 @@ static struct {GscTreeModel tree;struct {int recordLive;} playback;} scriptModel
 #define ActorGoalBuffers(...) 1
 #define EntityLinkPlacedModel(q) 0
 #define EntityLinkDynamicModel(q) 0
+#define EntityLinkRecordModel(q) 0
 #define EntityLinkActor(q) 0
 #define EntityLinkActorAux(q,s) NULL
 #define ScriptItemBody(q) 0

@@ -134,7 +134,10 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
         !gsc_session_entity_tree_physical(s,q,current,ctx,now,0) || current(ctx,q)!=1) return 0;
     start=q->method==GSC_ENTITY_NORMAL_START;
     if (!start && q->method!=GSC_ENTITY_NORMAL_STOP) return 0;
-    model=G_Cod1ScriptTreeAcquire(&q->entity);
+    /* A BSP script_model can already own a selected tree. Reuse its
+     * verified lease for PLAY and STOP without issuing a spawn receipt
+     * or constructing a new tree for an unselected placed model. */
+    model=G_Cod1ScriptTreeSelectAcquire(&q->entity,0);
     if (!model || !model->topology) return 0;
     seal=*model;
     state=G_Cod1ScriptPlayback(&q->entity,model);

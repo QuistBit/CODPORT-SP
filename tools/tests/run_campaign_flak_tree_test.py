@@ -112,6 +112,10 @@ int main(void){
  assert(apply(1)&&builds==1&&trees==1&&relinks==2&&callbacks==2);
  m=G_Cod1ScriptTreeSelected(&owner);
  assert(m&&m->topology==81&&m->revision==2&&m->key.lease);
+ assert(G_Cod1ScriptTreeSelectAcquire(&owner,0)==m);
+ assert(G_Cod1ScriptPlayback(&owner,m)==&r->playback&&!r->born);
+ stale=owner;++stale.generation;
+ assert(!G_Cod1ScriptTreeSelectAcquire(&stale,0)&&builds==1);
  assert(G_Cod1PlacedModelThreadCurrent(&owner,owner.generation));
  assert(!r->born&&!ScriptModelThreadCurrent(&owner,owner.generation));
  assert(!G_Cod1ScriptTreeAcquire(&owner)&&G_Cod1RuntimeScriptContents(&owner)==-1);
