@@ -95,7 +95,8 @@ static int ActorAimAtPos(C1ALCall*c,const GscActorLookRequest*q,GscActorLookRepl
  if(!ActorAimFence(m))goto done;
  /* The public tag provider cannot write into another operation's private
   * snapshot. Receive on this stack, revalidate, then copy into our owner. */
- phase=5;if(!ActorLookTagWorld(c,"TAG_EYE",eye,angles)||!ActorAimFence(m))goto done;
+ char eyeTag[]="TAG_EYE";
+ phase=5;if(!ActorLookTagWorld(c,eyeTag,eye,angles)||!ActorAimFence(m))goto done;
  memcpy(m->eye,eye,sizeof(eye));
  memcpy(target,q->vector_bits,12);
  phase=6;if(!C1AAM14_Weights(target,m->eye,m->weights)||!ActorAimFence(m))goto done;

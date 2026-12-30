@@ -43,6 +43,7 @@ def source():
                            "static void ActorFaceTagReset("),
         "@BUFFERS@": block(read("actor_goal.inc"), "static int cod1ActorGoalBusy",
                            "static int ActorClockLease("),
+        "@TAGBUFFERS@": block(tags, "static int ActorFaceTagBuffers(", "static int ActorFaceTagMatrixRead("),
         "@QUERY@": tags[tags.index("static int ActorFaceTagMatrixRead("):],
     }
     text = CHECKS
@@ -114,7 +115,21 @@ static int CheckBuffers(const void *p,size_t n,void *q,size_t m,char *r,size_t k
     assert(actual==exact&&visits<=inspections-before+1);
     return actual;
 }
+@TAGBUFFERS@
+static unsigned currentVisits;
+static int CheckTagBuffers(const GscEntityRef*a,const char*name,size_t n,float*out){
+    unsigned before=inspections;
+    int actual=ActorFaceTagBuffers(a,name,n,out);
+    currentVisits=inspections-before;
+    batchVisits+=currentVisits;
+    int exact=!ActorGoalPrivate(a,sizeof(*a))&&!ActorGoalPrivate(out,64)&&
+        !ActorGoalPrivate(name,n)&&!ActorOverlap(a,sizeof(*a),out,64)&&
+        !ActorOverlap(name,n,out,64);
+    assert(actual==exact&&currentVisits<=4);
+    return actual;
+}
 #define ActorGoalBuffers CheckBuffers
+#define ActorFaceTagBuffers CheckTagBuffers
 static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef *a,const char *name,int now,
     int (*current)(void *),void *ctx,const C1ActorPoseRead *read){
     assert(!cod1FaceTagOperation);
@@ -140,6 +155,7 @@ static int sample(float *m){
 #define C1DT_String(n) (strlen(n)<sizeof(call.copiedName))
 /* The fixture has a provider and never enters a local sight UPDATE. */
 #define ActorFaceTagStartHeld(c) 0
+#define ActorFaceTagLookupFence ActorFaceTagFence
 #define ActorFaceTagInputsHeld(c,a,n,f,ctx,prior) 0
 #define ActorFaceTagStart(c,f) 1
 #define ActorFaceTagResource(c) (&row)
@@ -258,11 +274,36 @@ static void test(int world,float *origin,float *angles,int valid,int started){
     cases++;
 }
 
+/* Pure address checks, no dereference. Cover all bytes, padding, a
+ * private gap, a split block, wraparound and the two-input alias rule. */
+static void grouped(void){
+    static unsigned char backing[3*65536];
+    unsigned char *p=(unsigned char*)(((uintptr_t)backing+65535u)&~(uintptr_t)65535u);
+    const GscEntityRef*a=(const GscEntityRef*)p;
+    const char*name=(const char*)(p+64);
+    float*out=(float*)(p+128);
+    extra=NULL;
+    assert(CheckTagBuffers(a,name,11,out)&&currentVisits==1);
+    assert(CheckTagBuffers(a,(const char*)a+1,8,out)&&currentVisits==1);
+    assert(!CheckTagBuffers(a,(const char*)out+63,1,out));
+    assert(!CheckTagBuffers(a,name,11,(float*)p));
+    assert(!CheckTagBuffers(a,name,11,(float*)(UINTPTR_MAX-3)));
+    assert(!CheckTagBuffers(a,(const char*)(UINTPTR_MAX-2),11,out));
+    assert(CheckTagBuffers(a,(const char*)(p+65536),11,out)&&currentVisits==2);
+    assert(CheckTagBuffers(a,(const char*)(p+65530),11,out));
+    for(unsigned i=0;i<192;i++){
+        int hidden=i<sizeof(*a)||(i>=64&&i<75)||i>=128;
+        extra=p+i;
+        assert(CheckTagBuffers(a,name,11,out)==!hidden);
+        if(!hidden)assert(currentVisits==4);
+    }
+    extra=NULL;
+}
 int main(void){
     float *out=data.origin,*angles=data.angles;
     const char *ranges[]={(char *)&data.actor,data.name,(char *)out,(char *)angles};
     int world,i,j;
-    publishedRanges();
+    grouped();publishedRanges();
     for(cod1NativeDObjEnabled=0;cod1NativeDObjEnabled<2;cod1NativeDObjEnabled++){
         for(world=0;world<2;world++){
             int sizes[]={sizeof(data.actor),4,world?12:64,12};

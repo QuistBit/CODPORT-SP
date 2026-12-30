@@ -200,7 +200,8 @@ static int ActorMapSideHead(C1MapSide*v){
   int ok;
   GscEntityRef ref=l->entity;
   if(!ActorLookBeginScope(&call,&ref,c->now,&l->entity,sizeof(ref),&ref,ActorMapLookFrameCurrent,p,NULL,5))return 0;
-  ok=call.eye.tick==c->now&&!call.eye.partial&&ActorLookTagMatrix(&call,"BIP01 HEAD",matrix)&&
+  char headTag[]="BIP01 HEAD";
+  ok=call.eye.tick==c->now&&!call.eye.partial&&ActorLookTagMatrix(&call,headTag,matrix)&&
      ActorEyeMatrixOrigin(matrix,next.origin)&&ActorEyeHeading(matrix,next.forward)&&ActorLookFence(&call);
   cod1ActorLookOperation.busy=0;
   if(!ok||!ActorMapPathPlanning(c->operation))return 0;

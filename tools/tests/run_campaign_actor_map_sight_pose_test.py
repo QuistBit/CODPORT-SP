@@ -31,6 +31,9 @@ HEAD = r'''
 typedef struct {c1ad14Resource_t*full;} C1FActorTagResource;
 typedef struct{
  int sourcePose,now;
+ int (*current)(void*);
+ void*context;
+ unsigned sourceRevision;
  struct {unsigned epoch;} actor;
  struct {int used;const c1atl14Node_t*nodes;} genericBefore;
  struct {struct {struct {unsigned boneCount;} summary;} dobj;struct {unsigned selectionSerial;int currentSource;} scriptedController;} actorBefore;
@@ -50,9 +53,42 @@ static c1at14Resource_t model;
 static c1aw14Skeleton_t raw[2];
 static c1ad14Resource_t assembly;
 static c1ab14Clip_t clip[8];
+typedef struct {
+ const void*source,*copy;
+ size_t bytes;
+ struct {unsigned bank;} eye;
+} C1ALCall;
+static C1ALCall borrow;
+static unsigned char request[16],saved[16];
+static int eligible,blocked,control,walkGates,ownerReads,tagReads;
+static int ActorLookFence(void*p){(void)p;abort();return 0;}
+static int ActorMapEyeScopeLocal(const C1FActorTagCall*c,const C1ALCall*v,int tags){
+ assert(c==&frame&&c->sourcePose==3&&v==&borrow&&tags==1);
+ assert(fences==1&&!clips);
+ ++walkGates;
+ return eligible&&!blocked&&!control;
+}
+static int ActorMapEyeTagMatches(const C1FActorTagCall*c,const C1ALCall*v){
+ ++tagReads;
+ return c->current==ActorLookFence&&c->context==v;
+}
+static int ActorMapLocalPoseOwned(const C1FActorTagCall*c){
+ ++ownerReads;
+ if(c->current!=ActorLookFence)return 1;
+ return !blocked&&ActorMapEyeTagMatches(c,&borrow)&&
+     !memcmp(request,saved,sizeof(saved))&&c->sourceRevision==borrow.eye.bank;
+}
 static int ActorMapClipRead(unsigned i,unsigned epoch,C1MapClipRead*out){
  assert(i&&i<=8&&epoch==5);
  if(disrupt==1&&i==2)model.part[0].skeleton.parent[0]=0;
+ /* Fault injection at the second clip tests the checks which remain
+  * inside the loop even when both borrowed addresses are unchanged. */
+ if(i==2){
+  if(disrupt==10)request[sizeof(request)-1]^=1;
+  if(disrupt==11)saved[sizeof(saved)-1]^=1;
+  if(disrupt==12)++frame.sourceRevision;
+  if(disrupt==13)frame.context=NULL;
+ }
  out->body=(uintptr_t)&clip[i-1];clips++;return !(disrupt==2&&i==3);
 }
 static const c1ab14Clip_t*ActorSightClip(C1FActorTagCall*c,unsigned i){
@@ -61,6 +97,12 @@ static const c1ab14Clip_t*ActorSightClip(C1FActorTagCall*c,unsigned i){
 }
 static int ActorFaceTagFence(C1FActorTagCall*c){
  ++fences;
+ if(fences==1){
+  if(disrupt==6)eligible=0;
+  if(disrupt==7)c->current=NULL;
+  if(disrupt==8)return 0;
+  if(disrupt==9)blocked=1;
+ }
  if(!task&&fences==1&&disrupt==5)model.part[1].skeleton.parent[0]=2;
  return disrupt!=3||fences!=2;
 }
@@ -71,7 +113,6 @@ static int ActorFaceTagFence(C1FActorTagCall*c){
 #define ActorMapSightEnclosed(c) task
 #define ActorMapTreeForLease(l) (&anim)
 #define ActorFaceInitialSight(c) 1
-#define ActorMapLocalPoseOwned(c) 1
 #define ActorPronePosePacket(a,n,v) (memset(v,0,24),1)
 #define ActorMapInitialBranches(c,t,b,n,k,o) C1AST14_Node(b,n,k,0,1,o,1,1,0)
 #define G_Printf(...) abort()
@@ -124,6 +165,7 @@ static void prepare(int source,unsigned leaves,unsigned absent){
   }
  }
  fences=clips=disrupt=0;
+ eligible=blocked=control=walkGates=ownerReads=tagReads=0;
 }
 static c1aw14Pose_t posed;
 static c1ab14Accumulator_t accum[128];
@@ -167,6 +209,40 @@ static int attempt(void){
  assert(bones==64);
  assert(C1AD14_Build(&assembly,accum,bones,&posed));reference(bones);return 1;
 }
+static int lookAttempt(unsigned n,int absent,int edit,int baseline){
+ task=0;prepare(3,n,absent);
+ memset(request,70,sizeof(request));memcpy(saved,request,sizeof(saved));
+ borrow.source=request;borrow.copy=saved;borrow.bytes=sizeof(request);
+ borrow.eye.bank=frame.sourceRevision=14;
+ frame.current=ActorLookFence;frame.context=&borrow;
+ eligible=1;control=baseline;disrupt=edit;
+ if(edit==4)model.part[0].skeleton.parent[0]=7;
+ return attempt();
+}
+static void verifyLookWalk(void){
+ int n=0;
+ for(unsigned absent=0;absent<2;++absent)for(unsigned leaves=0;leaves<=8;++leaves){
+  assert(lookAttempt(leaves,absent,0,1));
+  assert(clips==leaves&&fences==2&&ownerReads==leaves&&tagReads==leaves);
+  assert(lookAttempt(leaves,absent,0,0));
+  assert(clips==leaves&&fences==2&&walkGates==1&&!ownerReads&&tagReads==leaves);
+  ++n;
+ }
+ for(int edit=1;edit<=13;++edit){
+  int old=lookAttempt(4,0,edit,1),calls=fences,seen=clips,matches=tagReads;
+  int fresh=lookAttempt(4,0,edit,0);
+  assert(fresh==old&&calls==fences&&seen==clips&&matches==tagReads);
+  if(edit==6||edit==7)assert(fresh&&ownerReads==4&&clips==4);
+  else assert(!fresh);
+  if(edit==7||edit==8)assert(!walkGates);
+  if(edit==8)assert(!clips&&!ownerReads&&fences==1);
+  if(edit==9)assert(!clips&&ownerReads==1&&fences==1);
+  if(edit>=10)assert(clips==2&&tagReads==3&&!ownerReads&&fences==1);
+  ++n;
+ }
+ assert(n==31);
+ printf("PASS %d Look leaf ownership comparisons\n",n);
+}
 static void verify(void){
  int count=0,rejected=0;
  for(unsigned source=2;source<=3;source++)for(unsigned live=0;live<=(source==2);live++){
@@ -174,6 +250,7 @@ static void verify(void){
   for(unsigned absent=0;absent<2;absent++)for(unsigned n=0;n<=8;n++){
    prepare(source,n,absent);if(!attempt()){fprintf(stderr,"source %u live %u absent %u n %u\n",source,live,absent,n);abort();}
    assert(clips==n&&fences==(live?0:2));
+   assert(!walkGates&&ownerReads==(source==3?n:0));
    ++count;
   }
   for(int bad=1;bad<=15;bad++){
@@ -225,7 +302,7 @@ static void verify(void){
  assert(count==57&&rejected==6264);
  printf("PASS %d exact poses, %d invalid inputs and 4 NaN phases in zero-weight rows\n",count,rejected);
 }
-int main(void){verify();return 0;}
+int main(void){verify();verifyLookWalk();return 0;}
 '''
 
 
@@ -269,7 +346,11 @@ def build(poison):
         declaration = " c1ast14Bank_t bank;"
         assert pose.count(declaration) == 1
         pose = pose.replace(declaration, declaration + "\n memset(&bank,0xcd,sizeof(bank));")
-    return HEAD.replace("@COUNT@", count).replace("@ENGINE@", mapper) + pose + "\n" + MAIN
+    look = source("game/gsc_host/g_cod1_actor_look_host.inc")
+    start = look.index("#define C1_ACTOR_LOOK_LEAF_OWNER 1")
+    end = look.index("\n}", look.index("static int ActorMapEyeLeafMatches(", start))
+    helper = look[start:end+2]
+    return HEAD.replace("@COUNT@", count).replace("@ENGINE@", mapper) + helper + "\n" + pose + "\n" + MAIN
 
 
 def stage(folder, code):

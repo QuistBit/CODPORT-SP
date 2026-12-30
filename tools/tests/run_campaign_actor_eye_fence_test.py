@@ -13,12 +13,17 @@ typedef struct {int(*current)(void*);void*context;int scripted,jumper;
  const GscEntityRef*borrowed;const C1ActorPoseRead*poseRead;
  int now;char copiedName[32];cod1ActorLease_t lease;
  uint64_t treeOwnerIdentity;C1GARecord genericBefore;
- int sourcePose;uint64_t sourceRevision,faceRevision,scriptedRevision,serial;
+ int sourcePose,buildingComposition;uint64_t sourceRevision,faceRevision,scriptedRevision,serial;
  GscEntityRef actor;int entityBefore;cod1ActorRecord_t actorBefore;const char*name;
 } C1FActorTagCall;
 static C1FActorTagCall tag,*cod1FaceTagOperation;
 static C1ALCall call;
 static GscSpatialNativeRequest source,copy;
+static GscActorLookRequest method,methodCopy;
+static GscEntityRef frameRef,frameCopy;
+static C1ActorMapCommand aim;
+static const void*protectedByte,*privateInput;
+static int sourceChecks,testingPatched;
 static C1ActorPoseRead prior;
 static struct {unsigned revision;} cod1FaceResources,cod1ScriptedResources;
 static struct {int base;} cod1TurretWatches[2];
@@ -37,7 +42,9 @@ static int ActorLookAllocation(C1ALCall*c,cod1ActorLease_t*out){
  *out=cod1GenericActors[1].lease;return 1;
 }
 static int ActorMapAvailable(void){++scopes;return 1;}
-static int ActorMapLookFrameCurrent(void*p){return p==&prior;}
+static int ActorMapEyeTagInputsHeld(const C1FActorTagCall*);
+static int provider(void*);
+static int ActorMapLookFrameCurrent(void*p){return p==&prior?1:provider(p);}
 static int ActorPoseReadAllowed(const C1GARecord*g,int tick,const C1ActorPoseRead*p){
  return tick==250&&(!p||p==&prior);
 }
@@ -46,9 +53,16 @@ static int ActorMapSightEnclosed(const C1FActorTagCall*c){return c->sourcePose==
 #define ActorMapCommandCurrent(a,b,c,d,e) 0
 #define G_Cod1ActorPlacedMapDataCurrent(a,b) 0
 #define TurretAnimationMapCurrent(a) 0
-#define ActorGoalBuffers(a,b,c,d,e,f) ((a)!=NULL)
+/* A movable protected byte models the storage owner, including a hit
+ * strictly inside a span. Never read a blocked pointer in this mock. */
+static int eyeSpanAllowed(const void*p,size_t n){
+ uintptr_t a=(uintptr_t)p,b=(uintptr_t)protectedByte;
+ if(p==call.source&&n==call.bytes)++sourceChecks;
+ return p&&n<=UINTPTR_MAX-a&&(!protectedByte||b<a||b-a>=n);
+}
+#define ActorGoalBuffers(a,b,c,d,e,f) eyeSpanAllowed(a,b)
 #define ActorGoalRanges(p,n,q,m,r,k) (ActorGoalBuffers(p,n,NULL,0,NULL,0) && ActorGoalBuffers(q,m,NULL,0,NULL,0))
-#define ActorLookPrivate(a,b) 0
+#define ActorLookPrivate(a,b) (privateInput==(a))
 #define ActorSightTagOwned(c,p) 1
 #define ActorFaceInitialSight(c) 0
 #define ActorFaceTagJumperCurrent(c) 0
@@ -110,8 +124,48 @@ static int provider(void*ctx){
  case 38:++cod1FaceFrames[1].identity;break;
  case 39:++cod1FaceFrames[1].frame;break;
  case 40:++cod1FaceFrames[1].gameFrame;break;
+ case 41:((unsigned char*)call.source)[0]^=1;break;
+ case 42:protectedByte=(const unsigned char*)call.source+call.bytes-1;break;
+ case 43:protectedByte=(const unsigned char*)tag.borrowed+sizeof(*tag.borrowed)-1;break;
+ case 44:protectedByte=tag.name+strlen(tag.name);break;
+ case 45:privateInput=call.source;break;
+ case 46:call.source=protectedByte=(const void*)(uintptr_t)1;break;
+ case 47:cod1ActorLookOperation.cancelled=1;call.copy=(const void*)(uintptr_t)1;break;
+ case 48:cod1ActorLookOperation.cancelled=1;call.mapEye=2;call.copy=(const void*)(uintptr_t)1;break;
+ case 49:call.current=provider;break;
+ case 50:cod1NativeDObjEnabled=1;break;
+ case 51:return 2;
+ case 52:call.bytes=1;break;
+ case 53:case 54:{
+  int save=action;
+  if(save==53)protectedByte=call.source;
+  action=1;
+  assert(!(testingPatched?ActorFaceTagFence(&tag):original(&tag)));
+  action=save;protectedByte=NULL;break;
+ }
+ case 55:call.mapCommand=&aim;break;
+ case 56:call.source=(const void*)(UINTPTR_MAX-1);break;
+ case 57:cod1ActorLookOperation.cancelled=1;memset(tag.copiedName,88,sizeof(tag.copiedName));break;
+ case 58:++call.eye.record;break;
+ case 59:methodCopy.method=GSC_ACTOR_LOOK_STOP;break;
+ case 60:call.aimCommand=NULL;break;
  }
  return 1;
+}
+static void liveTag(int eye,int kind,const char*name){
+ size_t bytes=strlen(name)+1;
+ assert(bytes<=sizeof(tag.copiedName)&&bytes<=sizeof(method.tag));
+ call.mapEye=eye;tag.name=name;memcpy(tag.copiedName,name,bytes);
+ if(eye==2){
+  memset(&method,0,sizeof(method));method.method=kind;method.entity=call.entity;
+  method.now_ms=call.now;
+  if(kind==GSC_ACTOR_LOOK_TAG_ORIGIN)memcpy(method.tag,name,bytes);
+  if(kind==GSC_ACTOR_LOOK_AIM_AT_POS)call.aimCommand=&aim;
+  methodCopy=method;call.source=&method;call.copy=&methodCopy;call.bytes=sizeof(method);
+ }else{
+  frameRef=frameCopy=call.entity;call.source=&frameRef;call.copy=&frameCopy;
+  call.bytes=sizeof(frameRef);call.current=ActorMapLookFrameCurrent;
+ }
 }
 static int runCase(int variant,int change,int patched){
  C1FaceFrame*f=cod1FaceFrames+1;cod1ActorRecord_t*a=cod1Actors+1;
@@ -124,6 +178,7 @@ static int runCase(int variant,int change,int patched){
  cod1EntityEpoch=call.epoch=5;cod1EntityReady=1;level.time=250;
  cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;
  cod1ActorLookOperation.serial=call.serial=8;
+ protectedByte=privateInput=NULL;testingPatched=patched;
  source.receiver=lease.entity;source.now_ms=250;copy=source;
  cod1GenericActors[1].lease=lease;cod1GenericActors[1].used=1;cod1GenericActors[1].revision=4;
  cod1LocoResources.revision=7;cod1ActorXAnim[1].tree.revision=8;
@@ -152,11 +207,48 @@ static int runCase(int variant,int change,int patched){
  case 12:++source.now_ms;break;
  case 13:cod1FaceTagOperation=NULL;break;
  case 14:tag.sourcePose=0;tag.current=provider;tag.context=&providerCalls;break;
+ case 15:liveTag(2,GSC_ACTOR_LOOK_SHOOT,"BIP01 HEAD");break;
+ case 16:liveTag(2,GSC_ACTOR_LOOK_CAN_SHOOT,"tag_flash");break;
+ case 17:liveTag(2,GSC_ACTOR_LOOK_TAG_ORIGIN,"tag_user");break;
+ case 18:liveTag(2,GSC_ACTOR_LOOK_AIM_AT_POS,"TAG_EYE");break;
+ case 19:liveTag(3,0,"TAG_EYE");break;
+ case 20:liveTag(4,0,"tag_flash");break;
+ case 21:liveTag(5,0,"BIP01 HEAD");break;
+ case 22:liveTag(2,GSC_ACTOR_LOOK_MELEE,"tag_flash");f->done=0;f->open=1;break;
+ case 23:liveTag(5,0,"BIP01 HEAD");f->done=0;f->open=1;break;
+ case 24:case 25:
+  liveTag(variant==24?2:5,GSC_ACTOR_LOOK_SHOOT,"BIP01 HEAD");
+  f->tick=200;f->gameFrame=4;tag.poseRead=call.poseRead=&prior;break;
+ case 26:liveTag(2,GSC_ACTOR_LOOK_SHOOT,"BIP01 HEAD");live=0;break;
+ case 27:liveTag(5,0,"BIP01 HEAD");cod1NativeDObjEnabled=1;break;
+ case 28:liveTag(3,0,"TAG_EYE");cod1TurretWatches[0].base=1;break;
+ case 29:liveTag(4,0,"tag_flash");a->turretMount.mounted=1;break;
+ case 30:liveTag(5,0,"BIP01 HEAD");live=0;break;
+ case 31:case 32:
+  liveTag(variant==31?2:5,GSC_ACTOR_LOOK_SHOOT,"BIP01 HEAD");
+  protectedByte=(const unsigned char*)call.source+call.bytes-1;break;
+ case 33:liveTag(2,GSC_ACTOR_LOOK_SHOOT,"BIP01 HEAD");--call.bytes;break;
+ case 34:liveTag(3,0,"TAG_EYE");--call.bytes;break;
+ case 35:liveTag(4,0,"tag_flash");call.current=provider;break;
+ case 36:liveTag(5,0,"BIP01 HEAD");protectedByte=tag.borrowed;break;
+ case 37:liveTag(2,GSC_ACTOR_LOOK_CAN_SHOOT,"tag_flash");protectedByte=tag.name;break;
+ case 38:liveTag(2,GSC_ACTOR_LOOK_SHOOT,"BIP01 HEAD");privateInput=call.source;break;
  }
  assert(ActorMapEyeRead(&lease,250,&call.eye,0));
  tag.actorBefore=*a;
- action=change;providerCalls=full=scopes=pendingChecks=0;
+ if(variant>=15)assert(!ActorMapEyeTagInputsHeld(&tag));
+ action=change;providerCalls=full=scopes=pendingChecks=sourceChecks=0;
  ok=patched?ActorFaceTagFence(&tag):original(&tag);
+ if(variant>=15&&variant<=23){
+  if(!change){
+   int expected=patched?(call.mapEye==2?3:2):4;
+   assert(ok&&providerCalls==1&&full==2&&scopes==expected&&sourceChecks==expected);
+  }
+  if((change>=41&&change<=48)||change==51||change==55||change==56||change==57)
+   assert(!ok&&providerCalls==1);
+  if(change==53||change==54)assert(ok&&providerCalls==(change==53?1:2));
+ }
+ if((variant==31||variant==32||variant>=35)&&!change)assert(!ok&&!providerCalls);
  if(variant==2&&!change){
   assert(ok&&providerCalls==1&&full==2);
   if(patched)partialCount=scopes;
@@ -170,14 +262,38 @@ static int runCase(int variant,int change,int patched){
  }
  return ok;
 }
+@LOOKUP@
+/* A cache hit ends at a comparison. A miss can also assemble entirely
+ * from existing parts without opening any model files. */
+static int lookup(int v,int edit,int cold,int optimized){
+ int start=runCase(v,0,1);
+ if(!start)return -1;
+ tag.buildingComposition=cold;
+ if(cold==2)++g_entities[1];
+ action=edit;providerCalls=full=scopes=0;
+ return optimized?ActorFaceTagLookupFence(&tag):ActorFaceTagFence(&tag);
+}
+static void resources(void){
+ int v,edit,cold;
+ for(v=0;v<=14;v++)for(cold=0;cold<=2;cold++)for(edit=0;edit<=40;edit++){
+  int old=lookup(v,edit,cold,0),calls=providerCalls,count=full;
+  int fresh=lookup(v,edit,cold,1);
+  assert(old==fresh&&calls==providerCalls);
+  if(old<0)continue;
+  if(cold==2){assert(!calls&&!fresh);continue;}
+  if(!cold&&(v==0||v==2))assert(calls==1&&count==full+1);
+  else assert(count==full);
+ }
+}
 int main(void){
+ resources();
  int n=0,v,k,ref,newValue,callbacks,checks,pending,oldScopes;
- for(v=0;v<=14;++v)for(k=0;k<=40;++k){
+ for(v=0;v<=38;++v)for(k=0;k<=(v<15?40:60);++k){
   ref=runCase(v,k,0);callbacks=providerCalls;checks=full;pending=pendingChecks;oldScopes=scopes;
   newValue=runCase(v,k,1);
-  assert(newValue==ref&&callbacks==providerCalls&&providerCalls<=1);
+  assert(newValue==ref&&callbacks==providerCalls&&providerCalls<=1+(k==54));
   if(full!=checks||pending!=pendingChecks){printf("mismatch %d %d %d %d %d %d\n",v,k,full,checks,pending,pendingChecks);return 72;}
-  if(v!=0&&v!=2)assert(scopes==oldScopes);
+  if(v!=0&&v!=2&&(v<15||v>23))assert(scopes==oldScopes);
   ++n;
  }
  printf("%d matched cases, ordinary GetEye scope visits 4 -> %d, partial 4 -> %d\n",n,localCount,partialCount);
@@ -216,7 +332,11 @@ enum {GSC_SPATIAL_GET_EYE=2};
         a = look.index("static int ActorMapEyeScopeLocal(")
         end = look.index("\n}", look.index("static int ActorMapEyeTagStep(", a))
         parts.append(look[a:end+2])
-    return "\n".join(parts + [face[b:face.index("\n}", b)+2], CASES])
+    start = look.index("static int ActorMapEyeTagInputsHeld(")
+    get = look[start:look.index("\n}", start)+2]
+    start = face.index("static int ActorFaceTagLookupFence(")
+    lookup = face[start:face.index("\n}", start)+2]
+    return "\n".join(parts + [face[b:face.index("\n}", b)+2], CASES.replace("@LOOKUP@", get + "\n" + lookup)])
 
 
 def run(path, read, asan, expected=0):

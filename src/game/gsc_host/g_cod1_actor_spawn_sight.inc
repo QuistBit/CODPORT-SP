@@ -490,7 +490,8 @@ static int ActorSightPeerEye(C1ActorSight*o,C1ActorEyeCache*out,int*held){
   if(!o->now||(!*held&&!ActorSightCurrent(o)))return 0;
   *held=0;
   p->reading=1;
-  read=ActorFaceTagMatrixRead(p->ref,"BIP01 HEAD",o->now,matrix,ActorSightCurrent,o,p->prior);
+  char headTag[]="BIP01 HEAD";
+  read=ActorFaceTagMatrixRead(p->ref,headTag,o->now,matrix,ActorSightCurrent,o,p->prior);
   p->reading=0;
   if(!read||!ActorEyeMatrixOrigin(matrix,eye.origin)||!ActorEyeHeading(matrix,eye.forward))return 0;
   eye.tick=o->now;eye.valid=eye.direction=1;eye.lease=*t;
@@ -594,7 +595,8 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
  eye=o->cache;
  if(!eye.valid||!eye.direction||eye.tick!=o->now||memcmp(&eye.lease,l,sizeof(*l))){
   held=0;
-  if(!o->now||!ActorFaceTagMatrixRead(&ref,"BIP01 HEAD",o->now,matrix,ActorSightCurrent,o,NULL)||
+  char headTag[]="BIP01 HEAD";
+  if(!o->now||!ActorFaceTagMatrixRead(&ref,headTag,o->now,matrix,ActorSightCurrent,o,NULL)||
      !ActorEyeMatrixOrigin(matrix,eye.origin)||!ActorEyeHeading(matrix,eye.forward))goto done;
   eye.tick=o->now;eye.valid=eye.direction=1;eye.lease=*l;
  }

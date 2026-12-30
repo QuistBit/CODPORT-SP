@@ -90,7 +90,8 @@ static int ActorFirePeerEye(C1ALCall*c,C1ActorFire*f){
  peer.current=ActorFireEyeCurrent;peer.ctx=&read;peer.poseRead=NULL;
  if(!ActorFireEyeCurrent(&read))goto done;
  if(!ActorMapOpponentPrior(&peer,&read.prior))goto done;
- if(!ActorLookFence(&peer)||!ActorLookTagMatrix(&peer,"BIP01 HEAD",matrix)||
+ char headTag[]="BIP01 HEAD";
+ if(!ActorLookFence(&peer)||!ActorLookTagMatrix(&peer,headTag,matrix)||
     !ActorEyeMatrixOrigin(matrix,next.origin)||!ActorEyeHeading(matrix,next.forward)||
     !C1TeleportFinite(next.origin)||!C1TeleportFinite(next.forward)||
     !ActorLookFence(&peer))goto done;
@@ -130,7 +131,8 @@ static int ActorFireExposure(C1ALCall*c,C1ActorFire*f,cod1ActorRecord_t*owner,
  int exposed=0;
  if(owner->turretMount.mounted)return 0;
  if(!head.valid||!head.direction||head.tick!=c->now||memcmp(&head.lease,l,sizeof(*l))){
-  if(!ActorLookTagMatrix(c,"BIP01 HEAD",matrix)||!ActorEyeMatrixOrigin(matrix,head.origin)||
+  char headTag[]="BIP01 HEAD";
+  if(!ActorLookTagMatrix(c,headTag,matrix)||!ActorEyeMatrixOrigin(matrix,head.origin)||
      !ActorEyeHeading(matrix,head.forward)||!ActorLookFence(c))return 0;
  }
  if(d->maxsightdistsqrd&&(!G_Cod1DirectFogVisibility(&fog)||!ActorLookFence(c)))return 0;

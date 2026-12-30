@@ -111,6 +111,9 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  const c1XAnimTree_t*tree;
  unsigned i,count=0;
  int partial=0,enclosed;
+#ifdef C1_ACTOR_LOOK_LEAF_OWNER
+ const C1ALCall*leafOwner;
+#endif
  float controller[6];
  if(!c||!r||!r->full||!r->full->assembly||!out||!bones||
     (c->sourcePose==3?!ActorMapLocalProjection(c):
@@ -118,6 +121,13 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
  enclosed=ActorMapSightEnclosed(c);
  if((!enclosed&&!ActorFaceTagFence(c))||cod1NativeDObjEnabled||
     !(tree=ActorMapTreeForLease(&c->lease))||tree->count!=C1GA_COUNT)return 0;
+#ifdef C1_ACTOR_LOOK_LEAF_OWNER
+ /* ActorFaceTagFence ended in ActorFaceTagCurrent for this reader.
+  * From here to the last binding, tree and clip lookups are local and
+  * writes target only the scratch bank and traversal arrays. Never let
+  * this proof cross an import, callback or storage publication. */
+ leafOwner=enclosed?NULL:ActorMapEyeLeafOwner(c);
+#endif
  /* Only lanes below clip->bones for leaves below count are consumed.
   * A sight leaf uses only the local ActorSightClip and ActorMapClipRead
   * between bindings. No index may survive a call into an owner callback. */
@@ -171,7 +181,13 @@ static int ActorMapSightPose(C1FActorTagCall*c,C1FActorTagResource*r,
    C1MapClipRead read;
    int binding;
    if(c->sourcePose==3){
-    if(!ActorMapLocalPoseOwned(c)||!ActorMapClipRead(i,c->actor.epoch,&read))return 0;
+#ifdef C1_ACTOR_LOOK_LEAF_OWNER
+    if(leafOwner){
+     if(!ActorMapEyeLeafMatches(c,leafOwner))return 0;
+    }else
+#endif
+    if(!ActorMapLocalPoseOwned(c))return 0;
+    if(!ActorMapClipRead(i,c->actor.epoch,&read))return 0;
     clip=(const c1ab14Clip_t*)read.body;
    }else clip=ActorSightClip(c,i);
    if(bank.count>=C1AST14_LEAVES||!clip)return 0;

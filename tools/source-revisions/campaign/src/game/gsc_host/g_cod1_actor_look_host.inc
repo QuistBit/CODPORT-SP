@@ -792,7 +792,8 @@ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpa
  if(hit)memcpy(reply.vector,cache->origin,12);
  else{
   stage=2;if(!ActorLookPrepareQuery(&c,&read))goto done;
-  stage=3;if(!ActorLookTagMatrix(&c,"BIP01 HEAD",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector))goto done;
+  char headTag[]="BIP01 HEAD";
+  stage=3;if(!ActorLookTagMatrix(&c,headTag,matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector))goto done;
  }
  stage=4;if(!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
  if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;
@@ -863,7 +864,8 @@ int G_Cod1ActorLookFrame(const GscEntityRef*input,int now,int(*current)(void*),v
  if(now-cod1ActorLookClocks[index].tick!=50)goto done;
  if(!ActorLookPreparePose(&c))goto done;saved=*row;
  memset(&m,0,sizeof(m));m.frame=1;m.q.entity=ref;m.q.now_ms=now;m.q.runtime_identity=row->runtime;m.q.catalog_identity=row->catalog;
- if(!ActorLookTagWorld(&c,"TAG_EYE",m.eye,angles)||!ActorLookFence(&c)||memcmp(row,&saved,sizeof(saved)))goto done;m.yaw=g_entities[ref.slot].r.currentAngles[1];
+ char eyeTag[]="TAG_EYE";
+ if(!ActorLookTagWorld(&c,eyeTag,m.eye,angles)||!ActorLookFence(&c)||memcmp(row,&saved,sizeof(saved)))goto done;m.yaw=g_entities[ref.slot].r.currentAngles[1];
  if(!ActorGenericTransaction(&ref,m.q.runtime_identity,m.q.catalog_identity,now,&m.q,sizeof(m.q),NULL,0,ActorLookFence,&c,ActorLookApply,&m))goto done;
  cod1ActorLookClocks[index].tick=now;ok=1;
 done:if(ok&&!ActorLookFence(&c))ok=0;cod1ActorLookOperation.busy=0;return ok;
@@ -914,9 +916,10 @@ static int ActorMapRefreshEnemyHead(C1MapPoseCall*p,const cod1ActorLease_t*targe
  before=*cache;ref=target->entity;
  if(!ActorLookBeginScope(&call,&ref,now,&target->entity,sizeof(ref),&ref,
       ActorMapLookFrameCurrent,p,NULL,5))return 0;
+ char headTag[]="BIP01 HEAD";
  ok=!memcmp(&call.lease,target,sizeof(*target))&&!call.eye.partial&&
     ActorMapOpponentPrior(&call,&prior)&&ActorLookFence(&call)&&
-    ActorLookTagMatrix(&call,"BIP01 HEAD",matrix)&&ActorEyeMatrixOrigin(matrix,next.origin)&&
+    ActorLookTagMatrix(&call,headTag,matrix)&&ActorEyeMatrixOrigin(matrix,next.origin)&&
     ActorEyeHeading(matrix,next.forward)&&ActorLookFence(&call);
  cod1ActorLookOperation.busy=0;
  if(!ok||!ActorMapPublishCurrent(p)||!s->enemyKnown||!ActorRefEqual(&s->enemy,&ref)||
@@ -998,7 +1001,8 @@ static int ActorMapLookFrame(C1MapPoseCall*p,int*changed){
  if(now-clock->tick!=50||r->revision==UINT64_MAX||!r->nodes||!r->notify||!r->names||
     !ActorLookBeginScope(&call,&ref,now,&l->entity,sizeof(ref),&ref,ActorMapLookFrameCurrent,p,NULL,3))goto done;
  stage=3;
- ok=call.eye.tick==now&&!call.eye.partial&&ActorLookTagMatrix(&call,"TAG_EYE",matrix)&&
+ char eyeTag[]="TAG_EYE";
+ ok=call.eye.tick==now&&!call.eye.partial&&ActorLookTagMatrix(&call,eyeTag,matrix)&&
     ActorEyeMatrixOrigin(matrix,eye)&&ActorLookFence(&call);
  cod1ActorLookOperation.busy=0;
  if(!ok)goto done;
@@ -1054,16 +1058,20 @@ done:
  return ok;
 }
 
-/* GetEye uses local reads for the live frame. Even at an open note
- * boundary GscMapStepBucket reads the receiver and cursor without invoking
- * a provider. The full ActorMapEyeRead checks the pending row independently
- * on each side. Do not elide the pending lease or prior pose checks. */
-static int ActorMapEyeScopeLocal(const C1FActorTagCall*c,const C1ALCall*v){
+/* In a live frame GetEye, a method tag and the three frame tags all
+ * run ActorLookCommandRead on the same closed or partial row. The open
+ * bucket also reads only local state. With a live ActorGoalLease the
+ * opponent and normal allocation paths need no pending or death reader.
+ * Never extend the GetEye-only proof for lookup or result buffers. */
+static int ActorMapEyeScopeLocal(const C1FActorTagCall*c,const C1ALCall*v,int tags){
  unsigned i;
  cod1ActorLease_t live;
  return c==cod1FaceTagOperation&&!cod1FaceTagExhausted&&c->serial==cod1FaceTagSerial&&
-    c->sourcePose==3&&!c->poseRead&&v&&v->mapEye==1&&!v->mapCommand&&!v->poseRead&&
-    v->bytes==sizeof(GscSpatialNativeRequest)&&v->eye.tick==v->now&&
+    c->sourcePose==3&&!c->poseRead&&v&&(v->mapEye==1||tags)&&!v->mapCommand&&!v->poseRead&&
+    (v->mapEye==1?v->bytes==sizeof(GscSpatialNativeRequest):
+     memchr(c->copiedName,0,sizeof(c->copiedName))&&
+     (v->mapEye==2?v->bytes==sizeof(GscActorLookRequest):
+      v->mapEye>=3&&v->mapEye<=5&&v->bytes==sizeof(GscEntityRef)))&&v->eye.tick==v->now&&
     !cod1NativeDObjEnabled&&c->genericBefore.used&&c->actorBefore.alive&&
     !c->actorBefore.turretMount.mounted&&!cod1TurretWatches[0].base&&!cod1TurretWatches[1].base&&
     (i=v->lease.actorIndex)<COD1_ACTOR_CAPACITY&&cod1FaceFrames[i].frame&&
@@ -1074,14 +1082,31 @@ static int ActorMapEyeScopeLocal(const C1FActorTagCall*c,const C1ALCall*v){
 }
 static int ActorMapEyeTagStep(C1FActorTagCall*c){
  C1ALCall*v=c->context;
+ int eye;
  /* ActorFaceTagCurrent just called ActorLookScope through ActorMapEyeTagOwned. */
- if(!ActorMapEyeScopeLocal(c,v))return ActorLookFence(v)==1&&ActorFaceTagCurrent(c);
+ if(!ActorMapEyeScopeLocal(c,v,1))return ActorLookFence(v)==1&&ActorFaceTagCurrent(c);
+ eye=v->mapEye;
  if(v->current(v->ctx)!=1)return 0;
- /* A changed route must finish the original inner fence. Otherwise the
-  * first owner test in ActorFaceTagCurrent performs that same scope check. */
- if(!ActorMapEyeScopeLocal(c,v)&&!ActorLookScope(v))return 0;
+ /* The method matcher reads v->copy. Run the entire inner return check
+  * first for that route and every route change. Otherwise the first owner
+  * test in ActorFaceTagCurrent checks the source again after the callback. */
+ if((eye==2||v->mapEye!=eye||!ActorMapEyeScopeLocal(c,v,1))&&!ActorLookScope(v))return 0;
  return ActorFaceTagCurrent(c);
 }
 static int ActorMapEyeTagInputsHeld(const C1FActorTagCall*c){
- return ActorMapEyeScopeLocal(c,c->context);
+ return ActorMapEyeScopeLocal(c,c->context,0);
+}
+
+/* Campaign map projection only. Issue after the opening provider fence,
+ * never from a cached owner, and discard before the next provider. */
+#define C1_ACTOR_LOOK_LEAF_OWNER 1
+static const C1ALCall*ActorMapEyeLeafOwner(const C1FActorTagCall*c){
+ return c->sourcePose==3&&c->current==ActorLookFence&&
+    ActorMapEyeScopeLocal(c,c->context,1)?c->context:NULL;
+}
+static int ActorMapEyeLeafMatches(const C1FActorTagCall*c,const C1ALCall*v){
+ /* The request and its copy are borrowed. Compare their current bytes
+  * and resolve the method, tag and lease again on every issued leaf. */
+ return ActorMapEyeTagMatches(c,v)&&!memcmp(v->source,v->copy,v->bytes)&&
+    c->sourcePose==3&&c->sourceRevision==v->eye.bank;
 }

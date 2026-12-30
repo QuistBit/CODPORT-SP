@@ -212,6 +212,7 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*r,const char *nam
 static void ActorFaceTagRelease(C1FActorTagCall*c){assert(c==&call);cod1FaceTagBusy=0;}
 /* ActorTagFxReadCurrent is always a provider, even on a resource hit. */
 #define ActorFaceTagStartHeld(c) 0
+#define ActorFaceTagLookupFence ActorFaceTagFence
 #define ActorFaceTagInputsHeld(c,a,n,f,ctx,prior) 0
 static int ActorFaceTagFence(C1FActorTagCall*c){
     return c==&call&&cod1FaceTagBusy&&ActorTagFxOwned(c,NULL,-1)&&
@@ -246,6 +247,7 @@ static int ActorFaceModelPose(C1FActorTagCall*c,C1FActorTagResource*r,float f[2]
     return 1;
 }
 #define ActorGoalPrivate(p,n) 0
+#define ActorGoalRanges(p,n,o,b,t,s) (!ActorGoalPrivate(p,n)&&!ActorGoalPrivate(o,b)&&!ActorGoalPrivate(t,s))
 #define ActorOverlap C1AB14_Overlap
 #define ActorFaceQueryBones(...) 0
 #define G_Printf(...) ((void)0)
@@ -372,7 +374,7 @@ def source(read):
     face = read(FACE)
     actor = actor.replace('@OWNER@', face[face.index(" if(current==ActorTagFxReadCurrent){"):
                                           face.index(" if(current==ActorMapDropCurrent){")].split("#endif")[0])
-    actor = actor.replace('@MATRIX@', face[face.index("static int ActorFaceTagMatrixRead("):
+    actor = actor.replace('@MATRIX@', face[face.index("static int ActorFaceTagBuffers("):
                                            face.index("int G_Cod1ActorFaceTagMatrix(")])
     s = vehicle.FIXTURE.split("int main(void)")[0]
     s = s.replace("int time,framenum;", "int time,framenum,previousTime;")

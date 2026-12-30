@@ -390,8 +390,13 @@ def main():
     check_pose_callers(pose, tags)
     before, after = function(tags, "ActorFaceTagMatrixRead").split("ActorFaceModelPose(c,r,facial,&pose)")
     assert before.index("ActorFaceTagStart(c,facial)") < before.index("ActorFaceTagResource(c)")
-    assert "if(!r||(!ActorFaceTagStartHeld(c)&&!ActorFaceTagFence(c))||" in before
-    assert before.index("ActorFaceTagResource(c)") < before.index("!ActorFaceTagFence(c)")
+    assert "if(!r||(!ActorFaceTagStartHeld(c)&&!ActorFaceTagLookupFence(c))||" in before
+    assert before.index("ActorFaceTagResource(c)") < before.index("!ActorFaceTagLookupFence(c)")
+    lookup = function(tags, "ActorFaceTagLookupFence")
+    assert "!c->buildingComposition&&c->sourcePose==3&&c->current==ActorLookFence" in lookup
+    assert lookup.index("ActorMapEyeTagInputsHeld(c)){") < lookup.index("return ActorMapEyeTagStep(c);")
+    assert "return ActorFaceTagFence(c);" in lookup
+    assert tags.count("ActorFaceTagLookupFence(") == 2
     assert function(tags, "ActorFaceTagStart").rstrip().endswith("if(!ActorFaceTagFence(c))return 0;\n return 1;\n}")
     resource = tags[tags.index("static C1FActorTagResource *ActorFaceTagResource("):]
     resource = resource[:resource.index("\n}")]

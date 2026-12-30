@@ -79,14 +79,16 @@ static int ActorActionPose(C1ALCall *c,C1ActorAction *s,C1ActorPoseRead *read,un
     eye=s->eye.valid&&s->eye.tick==c->now&&!memcmp(&s->eye.lease,&c->lease,sizeof(c->lease));
     if((!flash||!eye)&&(!ActorLookPrepareQuery(c,read)||!ActorActionCurrent(c,s,cell)))return 0;
     if(!flash){
-        if(!ActorLookTagMatrix(c,"tag_flash",matrix)||!ActorActionCurrent(c,s,cell)||
+        char flashTag[]="tag_flash";
+        if(!ActorLookTagMatrix(c,flashTag,matrix)||!ActorActionCurrent(c,s,cell)||
            !ActorEyeMatrixOrigin(matrix,check))return 0;
         memset(&s->flash,0,sizeof(s->flash));s->flash.valid=1;s->flash.epoch=c->entity.epoch;
         s->flash.lease=c->lease.serial;s->flash.tick=c->now;
         memcpy(s->flash.origin,check,12);memcpy(s->flash.forward,matrix,12);
     }
     if(!eye){
-        if(!ActorLookTagMatrix(c,"BIP01 HEAD",matrix)||!ActorActionCurrent(c,s,cell)||
+        char headTag[]="BIP01 HEAD";
+        if(!ActorLookTagMatrix(c,headTag,matrix)||!ActorActionCurrent(c,s,cell)||
            !ActorEyeMatrixOrigin(matrix,check))return 0;
         memset(&s->eye,0,sizeof(s->eye));s->eye.valid=1;s->eye.tick=c->now;s->eye.lease=c->lease;
         memcpy(s->eye.origin,check,12);
