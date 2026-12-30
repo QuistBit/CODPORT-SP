@@ -154,6 +154,7 @@ static float GscSoundUnit(void) {
 }
 typedef struct {C1NIdentity identity;char notify[128];GscEntityRef owner;} GscSoundEvent;
 static GscSoundEvent gscSoundEvents[128];static unsigned gscSoundEventCount;static int gscSoundNativeCall,gscSoundNotifySelected;
+static int GscVehicleSoundCurrent(const GscEntityRef*);
 static int GscSoundNotifyCurrent(void *user,const C1NIdentity *id){
  GscSoundOwner *side;(void)user;
  if(!id||id->entity>=MAX_GENTITIES||!gscTestSession||gscTestStopRequested||gscTestCompleted||
@@ -161,7 +162,8 @@ static int GscSoundNotifyCurrent(void *user,const C1NIdentity *id){
  side=&gscSoundOwners[id->entity];
  return side->session==id->session&&side->owner.generation==id->generation&&
     G_Cod1EntitySameAllocation(&side->owner)&&
-    !(g_entities[id->entity].takedamage&&g_entities[id->entity].health<=0);
+    (!g_entities[id->entity].takedamage||g_entities[id->entity].health>0||
+     (g_entities[id->entity].health==0&&GscVehicleSoundCurrent(&side->owner)));
 }
 static int GscSoundNotifyQueue(void *user,const C1NIdentity *id,const char *name){
  GscSoundEvent *event;int awakened;char error[384];(void)user;

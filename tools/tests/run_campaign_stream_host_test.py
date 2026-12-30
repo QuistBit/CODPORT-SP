@@ -92,6 +92,10 @@ static int deliver(int session,uint64_t id,const GscEntityRef*r,const char*event
 }
 #define gsc_session_sound_notify_native(...) (++native,deliver(__VA_ARGS__))
 #define gsc_session_notify_entity deliver
+static int hull;
+static int GscVehicleSoundCurrent(const GscEntityRef*r){
+ return hull&&r->slot==2&&r->generation==25&&r->epoch==17;
+}
 #include "gsc_host/g_cod1_script_sound_notify_host.inc"
 static GscSoundOwner*s=gscSoundOwners+2;
 static int frame(int now){
@@ -172,7 +176,20 @@ int main(void){
  assert(s->pending.pending&&!s->voiceFailed&&s->pending.duration==-1);
  report(voice,0,800);assert(frame(1900)&&count==1);
  g_entities[2].health=0;assert(frame(2000)&&stops==3&&stopped[2].sequence==voice.sequence);
- reset();
+ reset();hull=1;g_entities[2].health=0;
+ ad=play("effect",1);report(ad,0,800);
+ assert(frame(1799)&&!count&&s->pending.pending);
+ assert(frame(1800)&&count==1&&!s->pending.pending);
+ assert(frame(1900)&&count==1);
+ for(int i=0;i<3;i++){
+  reset();hull=1;g_entities[2].health=0;
+  ad=play("effect",1);report(ad,0,800);
+  if(!i)hull=0;
+  if(i==1)generation++;
+  if(i==2)g_entities[2].health=-1;
+  assert(frame(1900)&&!count&&!s->pending.pending);
+ }
+ reset();hull=0;
  assert(!GscSoundInvoke(NULL,&owner,"bad",1,error,sizeof(error))&&strstr(error,"alias=bad")&&!sent);
  play("spoken",-1);play("effect",1);play("implicit",-1);
  GscSoundNotifyReset();assert(stops==3&&!gscSoundAuto.used);

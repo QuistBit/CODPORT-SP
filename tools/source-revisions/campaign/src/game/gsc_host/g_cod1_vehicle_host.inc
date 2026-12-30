@@ -612,3 +612,14 @@ void G_Cod1VehicleCompassFrame(void){
             e->s.otherEntityNum2=C1VCM14_FLAG+i;
     }
 }
+
+/* A scripted hull starts damageable with both health fields zero.
+ * It remains an event owner during path following, including the wait
+ * for the shell that sinks a barge. A destroyed or retired hull and a
+ * later allocation of its slot must never receive this callback. */
+static int GscVehicleSoundCurrent(const GscEntityRef*ref){
+ GscVehicleRow*r=GscVehicleFind(ref);
+ return r&&r->serial&&r->program&&!gscVehicleCancelled&&!r->deleteAttempted&&
+    ref->epoch==gscVehicleBankEpoch&&GscVehicleCommitted(r,ref,r->serial)&&
+    !r->maxHealth&&GscVehiclePreparedAtHealth(r,0);
+}
