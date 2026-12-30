@@ -566,6 +566,7 @@ static void ActorBulletContactCommit(const C1ActorBulletContact*v,const GscEntit
  GscActorHit14Write(out,&v->player.entity,v->damage,r->remaining<=0);
 }
 
+#include "../g_cod1_rocket_navigation.h"
 /* GAME56CC0. The actor owns the once-per-tick gate. The GSC thread
  * owns clip count and cadence. Prepare the real end point and event
  * before committing the random streams or transferring observations. */
@@ -574,13 +575,19 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  gentity_t ownerBody=g_entities[c->entity.slot];uint32_t oldSeed=cod1TurretShotRandom.crt;
  C1AMuzzle muzzle;const cwDef_t*def;uint32_t revision=CW_RegistryRevision(),seed=cod1TurretShotRandom.crt;
  cod1LocationTraceRequest_t query;trace_t trace;float basis[3][3],end[3];int index,weapon=WP_NONE,i;
- GscEntityRef events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;int ok=0;
+ GscEntityRef events[2]={{0}},rocket={0};gentity_t*shotEvent=NULL,*impactEvent=NULL;int ok=0,projectile;
  C1ActorFire fire={0};C1ActorBulletContact contact={0};
  int stage=1,damage,rifle;double value;uint8_t asset;
  const uint32_t previousQR=cod1ActorMissRandom;
  fire.qr=previousQR;
  if(!ActorLookFence(c))return 0;
- if(!actor.scriptStrings.weaponPresent||(index=CW_Find(actor.scriptStrings.weapon))<0||!(def=CW_Get(index))||strcmp(CW_String(def,"weaponType"),"bullet")){if(error&&cap)snprintf(error,cap,"shoot: registered bullet WeaponDef required");return 0;}
+ if(!actor.scriptStrings.weaponPresent||(index=CW_Find(actor.scriptStrings.weapon))<0||!(def=CW_Get(index))){
+  if(error&&cap)snprintf(error,cap,"shoot: registered WeaponDef required");return 0;
+ }
+ projectile=def==CW_WeaponDef(WP_PANZERFAUST)&&!strcmp(CW_String(def,"weaponType"),"projectile");
+ if(!projectile&&strcmp(CW_String(def,"weaponType"),"bullet")){
+  if(error&&cap)snprintf(error,cap,"shoot: unsupported WeaponDef type");return 0;
+ }
  for(i=1;i<WP_NUM_WEAPONS;i++)if(CW_WeaponRoot(i)==CW_FamilyRoot(index)){weapon=i;break;}
  if(weapon==WP_NONE||!ActorMuzzle(c,&muzzle,error,cap))return 0;
  if(!ActorFireAsset(c,revision,&asset))goto done;
@@ -588,17 +595,24 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
  if(!CW_String(def,"damage")[0]||!(value>=0&&value<=INT_MAX)||(int)value!=value)goto done;
  damage=(int)value;rifle=CW_Number(def,"rifleBullet")!=0;
  if(!ActorFireDirection(c,&fire,&actor,&sentient,q,def,&muzzle,&seed,basis[0],error,cap))return 0;
- memcpy(basis[1],actor.nativeData.orientation.lookright,12);memcpy(basis[2],actor.nativeData.orientation.lookup,12);
- if(!C1TB_EndPoint(basis[0],basis[1],basis[2],muzzle.origin,0,&seed,end))return 0;
- C1B14TraceRequest(&query,c->entity.slot,rifle,muzzle.origin,end);
- if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage,&seed)){
-  if(stage==10&&trace.entityNum>0&&trace.entityNum<level.num_entities&&trace.entityNum<ENTITYNUM_WORLD){
-   const gentity_t*e=g_entities+trace.entityNum;
-   G_Printf("[actor shoot] refused owner=%u tick=%d hit=%d class=%.48s type=%d model=%d brush=%d linked=%d damageable=%d contents=%08x trace=%08x\n",
-    c->entity.slot,c->now,trace.entityNum,e->inuse&&e->classname?e->classname:"-",e->s.eType,e->s.modelindex,
-    e->r.bmodel,e->r.linked,e->takedamage,(unsigned)e->r.contents,(unsigned)trace.contents);
+ if(projectile){
+  stage=15;
+  if(weapon!=WP_PANZERFAUST||!ActorLookFence(c)||
+     !G_Cod1ActorRocketLaunch(&c->entity,index,muzzle.origin,basis[0],&rocket))goto done;
+  memset(&trace,0,sizeof(trace));trace.entityNum=ENTITYNUM_NONE;trace.fraction=1;
+ }else{
+  memcpy(basis[1],actor.nativeData.orientation.lookright,12);memcpy(basis[2],actor.nativeData.orientation.lookup,12);
+  if(!C1TB_EndPoint(basis[0],basis[1],basis[2],muzzle.origin,0,&seed,end))return 0;
+  C1B14TraceRequest(&query,c->entity.slot,rifle,muzzle.origin,end);
+  if(!ActorBulletTrace(c,&contact,&query,&trace,basis[0],sentient.defaults.team,rifle,damage,&stage,&seed)){
+   if(stage==10&&trace.entityNum>0&&trace.entityNum<level.num_entities&&trace.entityNum<ENTITYNUM_WORLD){
+    const gentity_t*e=g_entities+trace.entityNum;
+    G_Printf("[actor shoot] refused owner=%u tick=%d hit=%d class=%.48s type=%d model=%d brush=%d linked=%d damageable=%d contents=%08x trace=%08x\n",
+     c->entity.slot,c->now,trace.entityNum,e->inuse&&e->classname?e->classname:"-",e->s.eType,e->s.modelindex,
+     e->r.bmodel,e->r.linked,e->takedamage,(unsigned)e->r.contents,(unsigned)trace.contents);
+   }
+   goto done;
   }
-  goto done;
  }
  stage=7;
  shotEvent=TurretShotAllocate(muzzle.origin,&events[0]);if(!shotEvent)goto done;
@@ -632,6 +646,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   if(!ActorBulletPlayerDeath(c,&contact)||!ActorLookFence(c)||!ActorBulletContactCurrent(&contact)||
      !G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
  }
+ if(projectile&&!G_Cod1RocketNavigation(&rocket))goto done;
  if(fire.target.serial){
   cod1ActorRecord_t*owner=cod1Actors+c->lease.actorIndex;
   ActorThreatRelay(&c->lease,&fire.target,&fire.relay);
@@ -649,7 +664,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   stage=14;
   for(;i<contact.strikes&&!contact.struck[i].afterPlayer;++i)
    if(!ActorBulletStrikeCommit(contact.struck+i))goto done;
-  ActorBulletContactCommit(&contact,&c->entity,out);
+  if(!projectile)ActorBulletContactCommit(&contact,&c->entity,out);
   for(;i<contact.strikes;++i)
    if(!ActorBulletStrikeCommit(contact.struck+i))goto done;
  }
@@ -680,6 +695,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   G_Printf("[actor shoot] owner=%u tick=%d weapon=%s damage=%d end=%d\n",c->entity.slot,c->now,
     actor.scriptStrings.weapon,(out->kind==GSC_ACTOR_LOOK_RESULT_DAMAGE||out->kind==GSC_ACTOR_LOOK_RESULT_LETHAL)?contact.damage:0,trace.entityNum);
 done:
+ if(!ok&&rocket.epoch&&G_Cod1EntitySameAllocation(&rocket))G_FreeEntity(g_entities+rocket.slot);
  if(!ok){TurretShotDrop(&events[0]);TurretShotDrop(&events[1]);if(error&&cap)snprintf(error,cap,"shoot: physical discharge stage %d refused",stage);}
  return ok;
 }

@@ -147,7 +147,7 @@ static void negativeControls(gentity_t *e){
  REJECT(unlinkAfterEvent,qtrue);
  REJECT(s.eFlags,EF_BOUNCE);
  REJECT(s.weapon,WP_GRENADE_PINEAPPLE);
- REJECT(s.weapon,owner?WP_PANZERFAUST:WP_NONE);
+ REJECT(s.weapon,v.s.weapon==WP_NONE?WP_PANZERFAUST:WP_NONE);
  REJECT(methodOfDeath,MOD_GRENADE);
  REJECT(splashMethodOfDeath,MOD_GRENADE_SPLASH);
  REJECT(cod1ExplosionType,0);
@@ -247,6 +247,27 @@ int main(int argc,char **argv){
  g_entities[SHOT].think(g_entities+SHOT);check("player timeout",@PLAYER@);
  player();playerImpact(1);check("player marked",@PLAYER@);
  player();playerImpact(0);check("player nomarks",@PLAYER@);
+ {
+  GscEntityRef shooter,rocket={0};
+  gentity_t *e=g_entities+SHOT;
+  const vec3_t start={40,50,60},dir={0,3,4},zero={0};
+  player();G_FreeEntity(e);
+  assert(G_Cod1EntityCapture(allocate(LAUNCHER),&shooter));
+  assert(!G_Cod1ActorRocketLaunch(&shooter,0,start,zero,&rocket)&&!e->inuse);
+  ++generation[LAUNCHER];assert(!G_Cod1ActorRocketLaunch(&shooter,0,start,dir,&rocket));
+  --generation[LAUNCHER];
+  assert(G_Cod1ActorRocketLaunch(&shooter,0,start,dir,&rocket)&&valid(&rocket,SHOT));
+  assert(e->parent==g_entities+LAUNCHER&&e->r.ownerNum==LAUNCHER&&e->s.weapon==WP_PANZERFAUST);
+  assert(e->damage==1000&&e->splashDamage==800&&e->splashRadius==256);
+  assert(e->s.pos.trDelta[0]==0&&fabsf(e->s.pos.trDelta[1]-1680)<.01f&&
+         fabsf(e->s.pos.trDelta[2]-2240)<.01f&&VectorCompare(e->r.currentOrigin,start));
+  assert(!ActorRocketRetired(e));check("actor spawn",1);
+  playerImpact(1);check("actor impact",1);
+  G_FreeEntity(e);
+  assert(G_Cod1ActorRocketLaunch(&shooter,0,start,dir,&rocket));
+  ++generation[LAUNCHER];assert(!G_Cod1RocketNavigation(&rocket));
+  assert(ActorRocketRetired(e)&&!e->inuse);
+ }
  printf("world checks=%d rows=%d receipts=%d stale=%d negatives=%d\n",checks,rows,worlds,stale,negatives);
  return 0;
 }

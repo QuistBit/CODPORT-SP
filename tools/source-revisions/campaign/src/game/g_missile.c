@@ -639,6 +639,7 @@ static void GrenadeRetrace(gentity_t *ent,const vec3_t start,const vec3_t end,tr
 #endif
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 static int VehicleProjectileFrame(gentity_t *entity);
+static int ActorRocketRetired(gentity_t *entity);
 #endif
 void G_RunMissile( gentity_t *ent ) {
 	vec3_t origin, dir;         // 'dir' is 'deltaMove'
@@ -647,6 +648,7 @@ void G_RunMissile( gentity_t *ent ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     GscEntityRef native;
     if (VehicleProjectileFrame(ent)) return;
+    if (ActorRocketRetired(ent)) return;
     if (G_Cod1NativeGrenadeFrameRef(ent,&native)) {
         const cod1NativeGrenadeTurn_t *turn=G_Cod1NativeGrenadeEnter(&native);
         const GscEntityRef *source=G_Cod1NativeGrenadeTurnCurrent(turn);

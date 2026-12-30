@@ -8,18 +8,20 @@ typedef struct {
     unsigned revision, hash;
     int spawn, definition, due, damage, inner, outer, radius;
     trajectory_t position;
-} C1PlayerRocket;
-static C1PlayerRocket cod1PlayerRockets[MAX_GENTITIES];
+} C1HandheldRocket;
+static C1HandheldRocket cod1HandheldRockets[MAX_GENTITIES];
 
-void G_Cod1PlayerRocketBorn(const GscEntityRef *owner, gentity_t *e, int definition) {
-    C1PlayerRocket p={0};
+static int HandheldRocketBorn(const GscEntityRef *owner, gentity_t *e, int definition) {
+    C1HandheldRocket p={0};
     const cwDef_t *w=CW_Get(definition);
-    if (!owner || owner->slot || !G_Cod1EntitySameAllocation(owner) ||
+    if (!owner || owner->slot>=ENTITYNUM_WORLD || !G_Cod1EntitySameAllocation(owner) ||
         !e || !G_Cod1EntityCapture(e,&p.ref) || p.ref.slot<MAX_CLIENTS ||
         p.ref.slot>=ENTITYNUM_WORLD || p.ref.epoch!=owner->epoch ||
-        e!=g_entities+p.ref.slot || e->parent!=g_entities || e->r.ownerNum ||
-        level.clients!=g_clients || g_entities->client!=g_clients ||
-        g_clients->pers.connected!=CON_CONNECTED || g_clients->ps.aiChar ||
+        p.ref.slot==owner->slot || e!=g_entities+p.ref.slot ||
+        e->parent!=g_entities+owner->slot || e->r.ownerNum!=(int)owner->slot ||
+        (owner->slot ? owner->slot<MAX_CLIENTS || g_entities[owner->slot].client :
+         level.clients!=g_clients || g_entities->client!=g_clients ||
+         g_clients->pers.connected!=CON_CONNECTED || g_clients->ps.aiChar) ||
         !w || !w->hash || w!=CW_WeaponDef(WP_PANZERFAUST) ||
         strcmp(CW_String(w,"weaponType"),"projectile") ||
         strcmp(CW_String(w,"projExplosionType"),"rocket") ||
@@ -30,11 +32,73 @@ void G_Cod1PlayerRocketBorn(const GscEntityRef *owner, gentity_t *e, int definit
         e->s.pos.trType!=TR_LINEAR || (int64_t)level.time-e->s.pos.trTime!=MISSILE_PRESTEP_TIME ||
         !NativeGrenadeVector(e->s.pos.trBase) || !NativeGrenadeVector(e->s.pos.trDelta) ||
         !VectorCompare(e->r.currentOrigin,e->s.pos.trBase) ||
-        e->think!=G_ExplodeMissile || (int64_t)e->nextthink-level.time!=20000) return;
+        e->think!=G_ExplodeMissile || (int64_t)e->nextthink-level.time!=20000) return 0;
     p.owner=*owner;p.hash=w->hash;p.definition=definition;
-    p.spawn=g_clients->ps.persistant[PERS_SPAWN_COUNT];
+    if(!owner->slot)p.spawn=g_clients->ps.persistant[PERS_SPAWN_COUNT];
     p.position=e->s.pos;p.due=e->nextthink;
-    cod1PlayerRockets[p.ref.slot]=p;
+    cod1HandheldRockets[p.ref.slot]=p;
+    return 1;
+}
+void G_Cod1PlayerRocketBorn(const GscEntityRef *owner, gentity_t *e, int definition){
+    if(owner&&!owner->slot)HandheldRocketBorn(owner,e,definition);
+}
+
+/* The actor look host has already bound the weapon and sampled the
+ * muzzle. Use the same handheld flight, trigger and impact path as
+ * player fire. Do not resolve a projectile with an instant bullet ray. */
+int G_Cod1ActorRocketLaunch(const GscEntityRef *owner,int definition,const float *origin,
+                            const float *direction,GscEntityRef *out){
+    GscEntityRef ref={0};
+    gentity_t *e;
+    const cwDef_t *w=CW_Get(definition);
+    vec3_t start,dir;
+    int speed,damage,inner,outer,radius;
+    unsigned revision=CW_RegistryRevision(),hash;
+    const int now=level.time;
+    if(!owner||owner->slot<MAX_CLIENTS||owner->slot>=ENTITYNUM_WORLD||
+       !G_Cod1EntitySameAllocation(owner)||g_entities[owner->slot].client||
+       !w||!revision||!(hash=w->hash)||w!=CW_WeaponDef(WP_PANZERFAUST)||
+       strcmp(CW_String(w,"weaponType"),"projectile")||
+       strcmp(CW_String(w,"projExplosionType"),"rocket")||CW_Number(w,"projImpactExplode")!=1||
+       !NativeGrenadeInt(w,"projectileSpeed",&speed)||speed<=0||
+       !NativeGrenadeInt(w,"damage",&damage)||damage<0||
+       !NativeGrenadeInt(w,"explosionInnerDamage",&inner)||inner<0||
+       !NativeGrenadeInt(w,"explosionOuterDamage",&outer)||outer<0||
+       !NativeGrenadeInt(w,"explosionRadius",&radius)||radius<0||
+       !origin||!direction||!out||!NativeGrenadeVector(origin)||!NativeGrenadeVector(direction)||
+       now<0||now>INT_MAX-20000||level.spawning||level.restarted||
+       (level.num_entities>=ENTITYNUM_MAX_NORMAL&&!G_EntitiesFree()))return 0;
+    VectorCopy(origin,start);VectorCopy(direction,dir);
+    if(!(VectorNormalize(dir)>0)||!NativeGrenadeVector(dir))return 0;
+    e=fire_rocket(g_entities+owner->slot,start,dir);
+    if(!e||!G_Cod1EntityCapture(e,&ref))return 0;
+    if(ref.epoch!=owner->epoch||ref.slot<MAX_CLIENTS||ref.slot>=ENTITYNUM_WORLD||
+       ref.slot==owner->slot||e!=g_entities+ref.slot||!G_Cod1EntitySameAllocation(owner)||
+       level.time!=now||revision!=CW_RegistryRevision()||CW_Get(definition)!=w||w->hash!=hash)goto fail;
+    e->s.weapon=WP_PANZERFAUST;e->damage=damage;e->splashDamage=inner;
+    e->splashRadius=(float)radius;e->cod1ExplosionOuterDamage=outer;
+    e->cod1ExplosionType=1;e->cod1ImpactExplode=qtrue;
+    VectorScale(dir,(float)speed,e->s.pos.trDelta);
+    if(!HandheldRocketBorn(owner,e,definition))goto fail;
+    trap_LinkEntity(e);
+    if(level.time!=now||!G_Cod1RocketNavigation(&ref))goto fail;
+    *out=ref;
+    return 1;
+fail:
+    if(ref.epoch==owner->epoch&&ref.slot!=owner->slot&&G_Cod1EntitySameAllocation(&ref))G_FreeEntity(e);
+    return 0;
+}
+
+/* A script may delete the shooter and immediately reuse its slot.
+ * Never attribute a live round to the replacement entity. */
+static int ActorRocketRetired(gentity_t *e){
+    const C1HandheldRocket *p;
+    GscEntityRef ref;
+    if(e->s.weapon!=WP_PANZERFAUST||!G_Cod1EntityCapture(e,&ref)||ref.slot>=ENTITYNUM_WORLD)return 0;
+    p=cod1HandheldRockets+ref.slot;
+    if(!p->owner.slot||memcmp(&p->ref,&ref,sizeof(ref))||G_Cod1EntitySameAllocation(&p->owner))return 0;
+    G_FreeEntity(e);
+    return 1;
 }
 
 /* G_AddEvent uses a ring. Read the actual final event and its direction.
@@ -83,13 +147,16 @@ int G_Cod1RocketNavigation(const GscEntityRef *ref) {
              e->splashRadius==(float)p->radius);
     }
     if (e->s.weapon==WP_PANZERFAUST) {
-        const C1PlayerRocket *p=cod1PlayerRockets+ref->slot;
+        const C1HandheldRocket *p=cod1HandheldRockets+ref->slot;
         return !memcmp(ref,&p->ref,sizeof(*ref)) && G_Cod1EntitySameAllocation(&p->owner) &&
             p->revision==CW_RegistryRevision() && (w=CW_Get(p->definition)) && w->hash==p->hash &&
-            level.clients==g_clients && g_entities->client==g_clients &&
-            g_clients->pers.connected==CON_CONNECTED &&
-            g_clients->ps.persistant[PERS_SPAWN_COUNT]==p->spawn &&
-            e->parent==g_entities && !e->r.ownerNum && e->think==G_ExplodeMissile &&
+            (p->owner.slot ? p->owner.slot>=MAX_CLIENTS && p->owner.slot<ENTITYNUM_WORLD &&
+             !g_entities[p->owner.slot].client :
+             level.clients==g_clients && g_entities->client==g_clients &&
+             g_clients->pers.connected==CON_CONNECTED &&
+             g_clients->ps.persistant[PERS_SPAWN_COUNT]==p->spawn) &&
+            e->parent==g_entities+p->owner.slot && e->r.ownerNum==(int)p->owner.slot &&
+            e->think==G_ExplodeMissile &&
             e->clipmask==MASK_MISSILESHOT && e->damage==p->damage && e->splashDamage==p->inner &&
             e->cod1ExplosionOuterDamage==p->outer && e->splashRadius==(float)p->radius &&
             (flight ? e->nextthink==p->due && !memcmp(&e->s.pos,&p->position,sizeof(p->position)) :
