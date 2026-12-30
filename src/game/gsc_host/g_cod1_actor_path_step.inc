@@ -144,11 +144,14 @@ static int ActorMapContactState(const cod1ActorRecord_t*a){
  const int count=C1PFShort(p,0x380);
  if(a->combat.active){
   if(ActorMapCombatTravel(a))return 1;
-  /* 5AD00 performs the same scan for the empty 210 search as it
-   * does for 211. A retained or unrelated MAIN cannot acquire here. */
+  /* 5AD00 finishes an empty 210 search even if a script assigned
+   * a new goal this frame. Its outgoing MAIN owns this last scan.
+   * Neither the old route nor its target is used to seek the peer. */
   if(a->scriptedController.timer28==210)
    return a->turretMount.currentStack[0]==2&&!a->turretMount.currentTop&&
-     !a->pathGraphReceipt&&!C1PFWord(p,0x380)&&ActorMapCombatRoot(a);
+     !a->pathGraphReceipt&&!C1PFWord(p,0x380)&&
+     (ActorMapCombatRoot(a)||(a->alive&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
+       ActorMapDisplacedSearch(a)));
   /* 5A42F sets 214 on a newly published route. 53500 and 53330
    * test the contact before 5B227 advances the action to 215.
    * This is not a selected travel MAIN or an open-ended stop. */

@@ -1146,6 +1146,18 @@ static void validateStop(void){
    assert(ActorMapDisplacedSearch(&q)==(action!=201));
    q.goal.assigned=1;q.positionAssignment=0;
    assert(ActorMapDisplacedSearch(&q)==(action!=201));
+   {
+    cod1ActorRecord_t held=q;
+    held.mapPath.timeout=204500;held.pair=0;held.mapPath.singleWait=1;
+    assert(ActorMapStopDelay(&held,204300)==(action!=201));
+    assert(!ActorMapStopDelay(&held,204500)&&!ActorMapStopDelay(&held,203999));
+    held.mapPath.source=held.scriptedController.currentSource=GSC_MAP_COMBAT;
+    held.mapPath.category=4;held.defaults.allocation.cell0120=3;
+    assert(ActorMapCombatStationary(&held)&&ActorMapStopDelay(&held,204300));
+    assert(!ActorMapCombatRoot(&held)&&!ActorMapSelectedPath(&held));
+    held.goal.changed=0;assert(!ActorMapStopDelay(&held,204300));held.goal.changed=1;
+    held.pathGraphReceipt=held.goalGraphReceipt;assert(!ActorMapStopDelay(&held,204300));
+   }
    q.mapPath.contact.serial=46;
    q.pathGraphReceipt=q.goalGraphReceipt;assert(!ActorMapSearchContact(&q));q.pathGraphReceipt=0;
    q.goal.changed=0;assert(!ActorMapSearchContact(&q));q.goal.changed=1;

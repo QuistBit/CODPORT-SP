@@ -590,7 +590,7 @@ static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
 }
 /* A new scripted goal retires the path immediately, while the separation
  * peer on +11D0 is released by the next physical visit. Only the outgoing
- * search can read it. This never selects the old goal or scans a new peer. */
+ * search can read it. The final 210 scan still needs an empty route. */
 static int ActorMapDisplacedSearch(const cod1ActorRecord_t*a){
  const int action=a->scriptedController.timer28;
  if(!a->combat.active||!ActorMapGoalReplaced(a)||
@@ -614,7 +614,13 @@ static int ActorMapRootDelay(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int count=C1PFShort(p,0x380),tail=C1PFShort(p,0x38a);
  int pair;
- if(!ActorMapCombatRoot(a)||(a->mapPath.contact.serial&&!ActorMapRootPeerCurrent(a)))return 0;
+ /* A changed destination has already cleared the route and +774.
+  * The same combat or search MAIN keeps its bounded +770 wait until
+  * the next decision. Never promote this to a selected route. */
+ if(!ActorMapCombatRoot(a)&&!(a->alive&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
+     (ActorMapDisplacedSearch(a)||(a->scriptedController.currentSource==GSC_MAP_COMBAT&&
+      ActorMapCombatStationary(a)&&ActorMapGoalReplaced(a)&&ActorMapOrdinaryStack(a)))))return 0;
+ if(a->mapPath.contact.serial&&!ActorMapRootPeerCurrent(a))return 0;
  pair=ActorMapYieldState(a);
  if(pair<0||(pair?a->mapPath.singleWait!=0:a->mapPath.singleWait!=1))return 0;
  if(!count)return !a->pathGraphReceipt&&!C1PFWord(p,0x380);

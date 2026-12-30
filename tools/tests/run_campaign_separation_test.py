@@ -99,8 +99,10 @@ static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
 }
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->chain;}
 #define ActorMapSearchContact(a) 0
+static int displaced;
+#define ActorMapDisplacedSearch(a) (displaced)
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
- return a->alive&&a->combat.active&&a->combat.receipt==12&&!a->travel&&a->scriptedController.timer28!=214;
+ return !displaced&&a->alive&&a->combat.active&&a->combat.receipt==12&&!a->travel&&a->scriptedController.timer28!=214;
 }
 static int ActorGoalLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  if(ref->slot>=2046||!cod1SentientByEntity[ref->slot])return 0;
@@ -222,12 +224,15 @@ int main(void){
    a->pathGraphReceipt=0;C1PFSetWord(p,0x380,0);
    a->mapPath.contact=(cod1ActorLease_t){0};
    assert(ActorMapContactState(a)&&scan(&self)==6);
+   displaced=1;
+   assert(!ActorMapCombatRoot(a)&&ActorMapContactState(a)&&scan(&self)==6);
    a->turretMount.currentTop=1;assert(scan(&self)<0);a->turretMount.currentTop=0;
    C1PFSetShort(p,0x382,3);assert(scan(&self)<0);C1PFSetShort(p,0x382,0);
    a->pathGraphReceipt=12;assert(scan(&self)<0);a->pathGraphReceipt=0;
    a->combat.receipt=11;assert(scan(&self)<0);a->combat.receipt=12;
    a->mapPath.contact=first;assert(scan(&self)==6);++a->mapPath.contact.serial;
    assert(scan(&self)<0);
+   displaced=0;
    puts("PASS 210 search scan with fresh or retained peer and five invalid states");
    *a=ordinary;
    puts("PASS 214 contact during the first goal step and 16 rejected owners, paths or clocks");
