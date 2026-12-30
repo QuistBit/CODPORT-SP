@@ -99,7 +99,10 @@ def check_recipe(builder, build, options, msvc, *, campaign=True):
             # A different group must never restore a shorter command
             # ring, a displaced client_t, or a stale public game API.
             for rel in ("src/client/client.h", "src/server/server.h", "src/qcommon/qcommon.h",
-                        "src/game/cod1_precache.h", "src/game/g_cod1_gsc_test.h"):
+                        "src/game/cod1_precache.h", "src/game/g_cod1_gsc_test.h",
+                        "src/game/q_shared.h", "src/game/bg_cod1_entity_limits.h",
+                        "src/game/bg_cod1_script_sound.h", "src/game/bg_cod1_script_sound_packet.h",
+                        "src/game/bg_cod1_sound_notify.h"):
                 live = ROOT / "tools/source-revisions/campaign" / rel
                 wanted = live if live.is_file() else ROOT / rel
                 if measured and (overlay / rel).is_file():

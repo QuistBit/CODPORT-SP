@@ -172,6 +172,10 @@ def main():
     # must never override the selected campaign ABI.
     shared = {"src/server/server.h", "src/client/client.h", "src/qcommon/qcommon.h",
               "src/game/cod1_precache.h", "src/game/g_cod1_gsc_test.h",
+              # The sound mixer decodes packets originating in GAME/CGAME.
+              # A captured validator caps owners at 1023 and rejects channel 5.
+              "src/game/bg_cod1_script_sound.h", "src/game/bg_cod1_script_sound_packet.h",
+              "src/game/bg_cod1_sound_notify.h",
               # Both profiles share the sort packing, late shader remap
               # and rb_surfaceTable layout across renderer groups.
               "src/renderer/tr_local.h"}

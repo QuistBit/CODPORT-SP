@@ -50,6 +50,20 @@ static void check(const char *file){
  assert(C1V_DecodePacket(cmd_argc,cmd_argv,&q)&&!memcmp(&q,&p,sizeof(p)));
  req.operation=C1V_STREAM_PLAY;req.incarnation=1;req.packet=q.sound;
  assert(C1V_RequestValid(&req));
+ /* Dense SP maps can spawn a voice owner above the legacy 10-bit range. */
+ sound->entity=1242;
+#ifdef CAPTURED_118C
+ /* The historical validator is the regression control. The live recipe
+  * must select the shared headers instead, including inside this group. */
+ assert(!C1V_EncodePacket(b,sizeof(b),&p));
+#else
+ assert(C1V_EncodePacket(b,sizeof(b),&p));Cmd_TokenizeString(b);
+ assert(C1V_DecodePacket(cmd_argc,cmd_argv,&q)&&q.sound.sound.entity==1242);
+ req.packet=q.sound;assert(C1V_RequestValid(&req));
+#endif
+ req.packet.sound.entity=COD1_ENTITY_SLOTS;
+ assert(!C1V_RequestValid(&req));
+ sound->entity=COD1_ENTITY_SLOTS;assert(!C1V_EncodePacket(b,sizeof(b),&p));
 }
 int main(void){
  static const char *bad[]={"dir name/take.wav","dir/ take.wav","take .wav","take  two.wav",
@@ -90,7 +104,8 @@ def main():
                     key = "src/game/" + header
                     src = ROOT / profiles[lane].get(key, key)
                 (folder / header).write_bytes(src.read_bytes())
-            (folder / "test.c").write_text(code, encoding="utf-8")
+            preamble = "#define CAPTURED_118C 1\n" if lane == "118C" else ""
+            (folder / "test.c").write_text(preamble + code, encoding="utf-8")
             subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                             "/I" + str(GAME), "test.c", "/link", "/incremental:no"],
                            check=True, cwd=folder)
