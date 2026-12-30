@@ -125,12 +125,33 @@ int main(void){
  check(&owner,0,NULL,NULL);check(&body,0,NULL,NULL);
  published=owner;
  check(&body,1,"from source",NULL);
+ {
+  GscStringCastValue v={0};
+  v.type=1;strcpy(v.string,"truck");
+  assert(!NativeStaticWriteTextField(&owner,&v,0));
+  assert(NativeStaticWriteTextField(&body,&v,0));
+  assert(record->everChanged&&!record->sourceCertified);
+  strcpy(v.string,"column");assert(NativeStaticWriteTextField(&body,&v,1));
+  check(&body,1,"truck","column");
+  memset(v.string,'a',sizeof(v.string));assert(!NativeStaticWriteTextField(&body,&v,0));
+  v.type=5;assert(!NativeStaticWriteTextField(&body,&v,0));
+  check(&body,1,"truck","column");
+  v.type=0;assert(NativeStaticWriteTextField(&body,&v,0));
+  check(&body,1,NULL,"column");
+ }
  check(&owner,0,NULL,NULL);
  NativeStaticDetachAndRetire(&owner);
  cod1EntityGeneration[i]=body.generation+1;cod1ScriptReservation[i]=0;
  assert(G_Cod1EntityCapture(e,&owner));
  NativeStaticSpawnNames(e);
  check(&body,0,NULL,NULL);check(&owner,1,NULL,NULL);
+ {
+  GscStringCastValue v={0};
+  v.type=1;strcpy(v.string,"new");
+  assert(!NativeStaticWriteTextField(&body,&v,0));
+  assert(NativeStaticWriteTextField(&owner,&v,0));
+  check(&owner,1,"new",NULL);
+ }
  cod1EntityRetired[i]=1;
  check(&owner,0,NULL,NULL);cod1EntityRetired[i]=0;
  NativeStaticMapReset();

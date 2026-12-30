@@ -388,6 +388,14 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
     float *number,converted;void *cell;uint16_t *shortCell;uint8_t *byteCell;uint32_t team;size_t n;int cast;(void)user;
     if(!ActorArguments(input,sizeof(*input),NULL,0,error,size)||
        !ActorArguments(value,sizeof(*value),NULL,0,error,size)||!value||!name)return 0;
+    if(!Q_stricmp(name,"script_noteworthy")||!Q_stricmp(name,"export")){
+        if(ScriptSentientProtected(error,size)||ScriptSentientProtected(value,sizeof(*value))||
+           ActorOverlap(input,sizeof(*input),value,sizeof(*value))||
+           ActorOverlap(value,sizeof(*value),cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic))||
+           ActorOverlap(error,size,cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic)))return 0;
+        copy=*value;
+        return NativeStaticWriteTextField(input,&copy,!Q_stricmp(name,"export"));
+    }
     /* GAME 20041750, Sentient 4001 takes ENGINE 469B20 parameter zero.
      * This assignment does not alter the current AI target. */
     if(!Q_stricmp(name,"threatbias")){

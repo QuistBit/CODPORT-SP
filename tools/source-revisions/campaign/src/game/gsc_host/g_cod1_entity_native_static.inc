@@ -126,6 +126,27 @@ int G_Cod1EntityCaptureNativeStaticSource(const GscEntityRef *input,
     if(!NativeStaticCaptureLive(&g_entities[ref.slot],&copy,error,size))return 0;
     *out=copy;return 1;
 }
+/* Both names are type-4 entity fields. A vehicle is addressed by
+ * its published script generation but stores the string on the same
+ * physical allocation used by getent, field reads and destruction. */
+static int NativeStaticWriteTextField(const GscEntityRef *ref,const GscStringCastValue *value,
+                                     int exportField) {
+    cod1NativeStaticText_t text;
+    cod1EntityNativeStaticRecord_t *record;
+    GscEntityRef owner;
+    if(!ref||!value||level.spawning||level.restarted||!cod1EntityReady||
+       (exportField!=0&&exportField!=1)||!EntityValidate(NULL,ref)||
+       (value->type!=1&&value->type!=0)||
+       (value->type==1&&!memchr(value->string,0,sizeof(value->string)))||
+       !NativeStaticTextCapture(value->type?value->string:NULL,&text))return 0;
+    owner=*ref;owner.generation=cod1EntityGeneration[ref->slot];
+    record=NativeStaticFind(&owner);
+    if(!record||(!record->extrasPresent&&!record->bspNames&&!record->spawnNames))return 0;
+    NativeStaticTextCopy(exportField?&record->stored.exportName:&record->stored.scriptNoteworthy,&text);
+    record->sourceCertified=0;
+    record->everChanged=1;
+    return 1;
+}
 static int NativeStaticReadTextField(const GscEntityRef *ref,GscStringCastValue *out,
     char *error,size_t size,int exportField) {
     const cod1EntityNativeStaticRecord_t *record;
