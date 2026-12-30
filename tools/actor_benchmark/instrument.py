@@ -433,11 +433,22 @@ def main():
                         help="include fixed-step local command capture and comparison hooks")
     parser.add_argument("--campaign-live", action="store_true",
                         help="sample live actor ownership, pose and player state on closed campaign GAME ticks")
+    parser.add_argument("--storage-calls", action="store_true",
+                        help="attribute GAME storage checks to callers (standalone metric set)")
     args = parser.parse_args()
+    if args.storage_calls and args.hot:
+        parser.error("--storage-calls selects its own counters and excludes --hot")
     if args.campaign_live and not args.campaign_route:
         parser.error("--campaign-live requires --campaign-route")
     points = load(args.points)
+    if args.storage_calls:
+        import storage_calls
+        args.no_memory = True
+        points = storage_calls.lean(points)
     changes, sites, original = staging(args.root, points, hot=args.hot, trace_memory=not args.no_memory)
+    if args.storage_calls:
+        origins = storage_calls.augment(args.root, changes, sites, original)
+        print(f"Attributed {len(origins)} GAME storage call sites")
     route = None
     if args.campaign_route:
         import campaign_input
