@@ -2,7 +2,7 @@
 #include "../g_cod1_world_shot.h"
 #include "g_cod1_actor_damage_owner.h"
 /* The selecting Session is the only host. Its executing statement
- * is fenced separately from the native Actor allocation in GAME. */
+ * is fenced separately from the native receiver allocation in GAME. */
 typedef struct {
     GscSession *session;
     const GscDamageRequest *input;
@@ -20,7 +20,13 @@ static int C1DamageStable(const C1DamageCall *c){
         !memcmp(c->input,&c->request,sizeof(c->request))&&
         c->world.kind==COD1_DAMAGE_SOURCE_WORLD&&c->world.worldEpoch==c->request.owner.epoch&&
         G_Cod1DamageSourceCurrent(&c->world)&&G_Cod1EntitySameAllocation(&c->request.owner)&&
-        c->entity==g_entities+c->request.owner.slot&&!c->entity->client;
+        c->entity==g_entities+c->request.owner.slot&&
+        (c->request.owner.slot?!c->entity->client:!!c->entity->client);
+}
+static int C1DamagePlayerFinal(void *opaque){
+    C1DamageCall *c=opaque;
+    return !c->request.owner.slot&&C1DamageStable(c)&&G_Cod1MapEntities()&&
+           GscTestModuleReadCurrent()&&C1DamageStable(c);
 }
 static int C1DamageFinal(void *opaque){
     C1DamageCall *c=opaque;
@@ -39,7 +45,9 @@ static int GscTestDamageDispatch(void *user,const GscDamageRequest *q,GscDamageG
     c.frame=level.framenum;c.mode=gscTestEntityMode;
     if(!G_Cod1DamageSourceCapture(g_entities+ENTITYNUM_WORLD,&c.world)||
        !G_Cod1EntityCapture(c.entity,&captured)||memcmp(&captured,&q->owner,sizeof(captured))||
-       !C1DamageStable(&c)||!G_Cod1MapEntities()||!GscTestModuleReadCurrent()||!C1DamageStable(&c)||
+       !C1DamageStable(&c))return 0;
+    if(!q->owner.slot)return G_Cod1ScriptPlayerDamage(q,gate,token,C1DamagePlayerFinal,&c);
+    if(!G_Cod1MapEntities()||!GscTestModuleReadCurrent()||!C1DamageStable(&c)||
        !G_Cod1DamageTableCurrent(c.request.owner.epoch)||!(c.serial=G_Cod1ActorDamageIdentity(c.request.owner))||
        !gate(token,q,DD_CHECK,0,C1DamageFinal,&c))return 0;
     result=G_Cod1ActorDamageApply(c.request.owner,c.serial,q->runtime,q->amount,q->point,&plan);

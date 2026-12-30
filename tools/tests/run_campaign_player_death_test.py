@@ -101,6 +101,48 @@ int G_Cod1GscVehicleImpactEvent(const GscCombatEventTicket*q,int take,int damage
 }
 @PLAYER_HOST@
 @COMMIT@
+static int scriptCount,scriptState[4],scriptAmount[4],retireAtDamage;
+static int inScript(void *ctx){return ctx==&scriptCount&&current;}
+static int postScript(uintptr_t token,const GscDamageRequest *q,int action,int32_t take,
+                      GscDamageFence valid,void *ctx){
+ assert(token==8&&ActorRefEqual(&q->owner,&player));
+ if(!valid(ctx))return 0;
+ if(action==DD_CHECK)return take==0;
+ assert(scriptCount<4);
+ scriptState[scriptCount]=action;scriptAmount[scriptCount++]=take;
+ if(action==DD_DAMAGE&&retireAtDamage)lifetime=0;
+ return 1;
+}
+static void scriptPlayerTests(void){
+ gentity_t*t=g_entities;
+ GscDamageRequest q={0};
+ int before=events;
+ q.now_ms=level.time;q.owner=player;q.amount=45.75f;
+ memset(&client,0,sizeof(client));client.ps.pm_type=PM_NORMAL;
+ client.ps.stats[STAT_HEALTH]=t->health=100;t->flags=0;
+ t->takedamage=qtrue;t->r.maxs[2]=48;t->r.contents=CONTENTS_BODY;
+ t->s.eType=ET_PLAYER;t->s.weapon=WP_COLT;t->enemy=NULL;client.ps.ammo[3]=30;
+ #define RunScriptDamage() G_Cod1ScriptPlayerDamage(&q,postScript,8,inScript,&scriptCount)
+ current=0;assert(!RunScriptDamage());current=1;
+ same=0;assert(!RunScriptDamage());same=1;
+ lifetime=0;assert(!RunScriptDamage());lifetime=1;
+ ++q.now_ms;assert(!RunScriptDamage());--q.now_ms;
+ assert(!scriptCount&&t->health==100);
+ assert(RunScriptDamage()&&scriptCount==1&&scriptState[0]==DD_DAMAGE&&scriptAmount[0]==45);
+ assert(t->health==55&&client.ps.stats[STAT_HEALTH]==55&&!client.ps.pm_time&&events==before);
+ t->flags=FL_GODMODE;q.point[0]=-32;
+ assert(RunScriptDamage()&&scriptCount==2&&scriptState[1]==DD_IGNORED&&t->health==55);
+ t->flags=0;q.amount=60;scriptCount=0;
+ assert(RunScriptDamage()&&scriptCount==2&&scriptState[0]==DD_DAMAGE&&scriptAmount[0]==60&&scriptState[1]==DD_DEATH);
+ assert(t->health==-5&&client.ps.pm_type==PM_DEAD&&events==before+1&&t->enemy==g_entities+ENTITYNUM_WORLD);
+ assert(RunScriptDamage()&&scriptCount==3&&scriptState[2]==DD_IGNORED&&events==before+1);
+ client.ps.pm_type=PM_NORMAL;t->r.contents=CONTENTS_BODY;client.ps.stats[STAT_HEALTH]=t->health=80;
+ t->flags=0;scriptCount=0;retireAtDamage=1;
+ assert(!RunScriptDamage()&&scriptCount==1&&t->health==20&&!lifetime);
+ lifetime=1;retireAtDamage=0;
+ #undef RunScriptDamage
+ puts("PASS player DoDamage, directed and coincident sources, life, world, god, lethal and repeat");
+}
 #define G_Cod1MapEntities() campaign
 #define g_gametype testGametype
 static vmCvar_t testGametype={.integer=GT_SINGLE_PLAYER};
@@ -346,6 +388,7 @@ int main(void){
   assert(!G_Cod1VehiclePlayerImpact(&vehicle,&player,zero,100,1)&&projectileNotes==1&&t->health==25);
  }
  puts("PASS vehicle bullet and 2000 projectile hits, three-quarter damage, direct impulse, splash, yaw and god");
+ scriptPlayerTests();
  SourceDeathTests();
  puts("PASS bullet and radius death, view, drop, player event, receipt, stale and excluded causes");
  return 0;

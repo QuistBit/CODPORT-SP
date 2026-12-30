@@ -145,6 +145,63 @@ static int ActorWorldPlayerCommit(const cod1WorldShot_t*shot,C1ActorBulletContac
  return C1WSPost(shot,SH_CHECK,NULL,0);
 }
 
+/* The player form of DoDamage has its own live VM statement. In particular
+ * it must not start a second world-shot notification or use vehicle scaling.
+ * Keep both the local player life and the requesting statement across drops
+ * and delivery. A second tick of a scripted burst may reach the dead player. */
+typedef struct {
+ const GscDamageRequest *request;
+ GscDamageGate gate;
+ uintptr_t token;
+ GscDamageFence current;
+ void *context;
+ C1ActorBulletContact *hit;
+} C1PlayerScriptHit;
+static int ActorScriptPlayerCurrent(void *opaque){
+ const C1PlayerScriptHit *b=opaque;
+ const C1ActorBulletContact *v=b->hit;
+ return level.time==b->request->now_ms&&b->current(b->context)==1&&
+        G_Cod1EntitySameAllocation(&b->request->owner)&&
+        (!v->player.serial||(ActorRefEqual(&b->request->owner,&v->player.entity)&&
+         G_Cod1PlayerLifetimeOwnsSentient(&v->player.entity,v->player.serial)&&ActorBulletContactCurrent(v)));
+}
+static int ActorScriptPlayerCheck(void *opaque){
+ C1PlayerScriptHit *b=opaque;
+ return b->gate(b->token,b->request,DD_CHECK,0,ActorScriptPlayerCurrent,b)==1&&ActorScriptPlayerCurrent(b);
+}
+int G_Cod1ScriptPlayerDamage(const GscDamageRequest *q,GscDamageGate gate,uintptr_t token,
+                             GscDamageFence current,void *context){
+ C1ActorBulletContact v={0};
+ C1PlayerScriptHit b={q,gate,token,current,context,&v};
+ C1ScriptDamage plan;
+ gentity_t *p=g_entities;
+ int death;
+ if(!q||!gate||!token||!current||!context||q->owner.slot||!q->owner.epoch||!q->owner.generation||
+    !G_Cod1GscNativeCampaignActive()||!ActorScriptPlayerCheck(&b)||!p->client||p->client!=level.clients)return 0;
+ if(!p->takedamage||p->client->noclip||(p->health<=0&&p->client->ps.pm_type==PM_DEAD))
+    return gate(token,q,DD_IGNORED,0,ActorScriptPlayerCurrent,&b)==1;
+ if(!ActorPlayerContactCapture(q->owner.epoch,&v,0)||!ActorScriptPlayerCurrent(&b)||
+    !SDPlan(SD_PLAYER,q->amount,v.before.origin,q->point,v.health,1,1,NULL,&plan)||
+    !ActorPlayerImpactDamage(&v,plan.direction,plan.take,!plan.hasDirection))return 0;
+ death=v.after.remaining<=0&&!(v.flags&FL_GODMODE);
+ if(death&&!ActorPlayerDeathLaunch(&v,g_entities+ENTITYNUM_WORLD,q->now_ms,
+                                    ActorScriptPlayerCheck,&b,NULL,NULL))return 0;
+ if(!ActorScriptPlayerCheck(&b))return 0;
+ if(!ActorPlayerImpactApply(&v)){
+    if(!(v.flags&FL_GODMODE))return 0;
+    v.before=v.client->ps;
+    return gate(token,q,DD_IGNORED,0,ActorScriptPlayerCurrent,&b)==1;
+ }
+ v.before=v.client->ps;v.blood=v.after.feedback;v.health=v.after.remaining;
+ if(gate(token,q,DD_DAMAGE,v.damage,ActorScriptPlayerCurrent,&b)!=1||!ActorScriptPlayerCheck(&b))return 0;
+ if(death){
+    if(gate(token,q,DD_DEATH,0,ActorScriptPlayerCurrent,&b)!=1||!ActorScriptPlayerCheck(&b))return 0;
+    ActorBulletPlayerDie(&v,NULL);
+ }
+ return current(context)==1&&G_Cod1EntitySameAllocation(&q->owner)&&
+        G_Cod1PlayerLifetimeOwnsSentient(&q->owner,v.player.serial);
+}
+
 /* 1885B scales projectile damage before impulse and the minimum take.
  * 191C1 supplies flags 1|8 for radius hits. A direct hit has flags 0.
  * A round in flight has its own entity turn, outside the firing statement. */

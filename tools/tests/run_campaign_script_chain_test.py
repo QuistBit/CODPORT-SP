@@ -409,6 +409,10 @@ static uint64_t G_Cod1ActorDamageIdentity(GscEntityRef ref){
 }
 static int G_Cod1MapEntities(void){return valid;}
 static int GscTestModuleReadCurrent(void){return valid;}
+int G_Cod1ScriptPlayerDamage(const GscDamageRequest *q,GscDamageGate gate,uintptr_t token,
+                             GscDamageFence alive,void*context){
+    assert(0 && "actor command routed to player");return 0;
+}
 /* game command */
 static int command(void*user,const GscDamageRequest*q,GscDamageGate gate,uintptr_t token){
     Trial*t=user;
