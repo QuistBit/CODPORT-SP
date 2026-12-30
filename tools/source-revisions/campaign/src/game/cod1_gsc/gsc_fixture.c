@@ -83,6 +83,20 @@ typedef struct { const char *source; size_t pos, length; int line, col; Token to
                  control_depth, in_dev_block,integer_bitwise_syntax,native_quoted_strings;
                  ControlContext controls[MAX_CONTROL_DEPTH]; } Parser;
 
+/* Link closed operand groups by default. Allow an exact classic
+ * interpreter control build with COD1_GSC_RESULTS_CLOSED=0. */
+#ifndef COD1_GSC_RESULTS_CLOSED
+#define COD1_GSC_RESULTS_CLOSED 1
+#endif
+/* The closed-operand run and the two earlier experiments have
+ * different commit points. Never compose them in the same interpreter. */
+#if defined(COD1_GSC_RESULTS_CLOSED) && COD1_GSC_RESULTS_CLOSED && \
+    (!defined(COD1_GSC_RESULTS_PLAN) || !COD1_GSC_RESULTS_PLAN) && \
+    (!defined(COD1_GSC_RESULTS_LINEAR) || !COD1_GSC_RESULTS_LINEAR)
+#define RESULTS_CLOSED_BUILD 1
+#else
+#define RESULTS_CLOSED_BUILD 0
+#endif
 enum { E_NUMBER, E_STRING, E_LOCALIZED_STRING, E_VAR, E_UNARY, E_BINARY, E_ISDEFINED,
        E_FIELD, E_INDEX, E_NATIVE_CALL, E_METHOD_CALL, E_VECTOR, E_ANIM_REF,
        E_DYNAMIC_CALL, E_EMPTY_ARRAY, E_SCOPED_CALL, E_CAST, E_FUNC_REF,
@@ -106,7 +120,7 @@ typedef struct { int kind, op, a, b, integer, argc, line, target, owner_module, 
                  /* R69: separate static receiver script namespace, never builtin. */
                  int receiver_binding_kind, receiver_script_target, receiver_native_target, receiver_event_target;
                  unsigned char field_write_target, grouped_undefined;
-#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+#if (defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN) || RESULTS_CLOSED_BUILD
                  unsigned char results_plan, results_loads;
 #endif
                } Expr;
@@ -3764,7 +3778,7 @@ static int objective_preflight_args(const GscProgram *g,int kind,const int *args
 
 #include "gsc_event_payload_preflight.inc"
 
-#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+#if (defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN) || RESULTS_CLOSED_BUILD
 /* Two bytes in the private IR tail. The linker resolves sources, operand
  * order and the first suspension point. All descriptors stay relative to
  * the linked expression table. Staging copies no runtime pointers. */
@@ -3806,7 +3820,14 @@ static void results_link_plan(GscProgram *g,int begin,int end){
             if((unsigned)argc>MAX_PARAMS||(!argc&&e->kind!=E_METHOD_CALL)||
                (e->kind==E_VECTOR&&argc!=3))break;
             for(k=argc;k>0&&results_link_leaf(g,begin,n,e->args[k-1]);--k){}
+#if RESULTS_CLOSED_BUILD
+            if(k||(e->kind==E_METHOD_CALL&&!results_link_leaf(g,begin,n,e->a))){
+                if(k<argc){plan=RP_ARGUMENTS;loads=argc-k;}
+                break;
+            }
+#else
             if(k)break;
+#endif
             if(e->kind==E_METHOD_CALL){
                 if(!results_link_leaf(g,begin,n,e->a))break;
                 plan=RP_METHOD;loads=argc+1;
@@ -4383,7 +4404,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
          if((type>=0&&type!=want)||g->expr[e->args[a]].kind==E_ANIM_REF||g->expr[e->args[a]].kind==E_ANIMTREE_VALUE){if(error&&error_size)snprintf(error,error_size,"checkProne expression literal type mismatch");return 0;}}
     }
     commit_receiver_bindings(g,&range);
-#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+#if (defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN) || RESULTS_CLOSED_BUILD
     if(results)results_link_plan(g,range.expr_start,range.expr_end);
 #endif
     developer_index_code(g);g->linked=1;return 1;

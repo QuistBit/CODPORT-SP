@@ -879,7 +879,7 @@ static int results_local_atom(const GscRuntime *r,const Frame *f,const Expr *e){
 #define RESULTS_LINEAR 0
 #endif
 enum { RESULTS_ATOM_READY=4 };
-#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
+#if (defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN) || RESULTS_CLOSED_BUILD
 /* A plan contains symbols and an operand schedule only. Never save a
  * variable address, allocation identity, native read or computed result.
  * Variable bindings retain the original reverse lookup and missing value.
@@ -912,6 +912,8 @@ static int results_plan_load(const Frame *f,const Expr *e,Value *dst){
     if(src!=dst)*dst=*src;
     return 1;
 }
+#endif
+#if defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN
 enum { RP_MISS=-1, RP_FAILED=0, RP_DELIVER=1, RP_MATERIALIZED=2 };
 /* No transition can leave this register pair live. An unsupported type
  * materializes its operands before the original operator, including the
@@ -1040,6 +1042,71 @@ static int results_plan_enter(GscRuntime *r,Task *task,Frame *f,int frame,int ex
     return results_plan_call(r,task,f,frame,expression,destination,line,budget);
 }
 #endif
+#if RESULTS_CLOSED_BUILD
+#define RESULTS_CLOSED 1
+/* These are exactly the runtime choices in eval_inner for the linked
+ * RP_* leaves. No namespace, compact frame, game cell, validator or
+ * provider is admitted by results_link_leaf. Never borrow a pointer
+ * between leaves. The only persisted information is the immutable tag. */
+static int results_closed_mode(const GscRuntime *r,const Frame *f){
+    return r->program->linked&&r->state_enabled&&r->flow_enabled&&
+        r->scalar_switch_enabled&&f->classic&&!f->compact&&
+        (unsigned)f->local_count<=MAX_LOCALS;
+}
+static int results_closed_load(const Frame *f,const Expr *table,
+    int parent,int child,Value *dst){
+    /* A refused child stays unstarted. The original parent can still
+     * issue its ordinary invalid-expression error, with the old cursor. */
+    return (unsigned)child<(unsigned)parent&&results_plan_load(f,table+child,dst);
+}
+/* The current node and its opening budget step already exist. A leaf
+ * skips the temporary child node iff results_operand would do so as well.
+ * Consequently each committed leaf costs one child step plus the next
+ * parent step. Leave every boundary case to the ordinary interpreter.
+ * All roots (including the old inactive prefix) keep their exact bytes. */
+static void results_closed_operands(GscRuntime *r,Frame *f,ResultsTask *state,
+    ResultsNode *node,const Expr *e,int frame,int *budget,int checked){
+    const Expr *table=r->program->expr;
+    int k,argc,loads=e->results_loads;
+    if(!loads||node->phase||node->argument||node->receiver_guard||node->function_guard||
+       *budget<2*loads||!results_local_read(r,checked)||r->placed_cohort||
+       !state->active[frame]||state->node_count<=0||
+       state->node_count>=state->written_nodes||state->written_nodes>RESULTS_EXPR_CAPACITY||
+       !results_closed_mode(r,f)||node->expression<0||node->expression>=r->program->expr_count||
+       e!=table+node->expression)return;
+    switch(e->results_plan){
+    case RP_SINGLE:
+        if(!results_closed_load(f,table,node->expression,e->a,&node->a))return;
+        node->phase=1;*budget-=2;
+        return;
+    case RP_PAIR:{
+        int reverse=e->kind==E_INDEX&&array_source_active(r);
+        if(!results_closed_load(f,table,node->expression,reverse?e->b:e->a,reverse?&node->b:&node->a))return;
+        node->phase=1;*budget-=2;
+        /* The linker excludes && and ||. Preserve the undefined-left
+         * diagnostic before even looking up the right local variable. */
+        if(e->kind==E_BINARY&&node->a.kind==V_UNDEFINED&&e->op!=T_EQ&&e->op!=T_NE)return;
+        if(!results_closed_load(f,table,node->expression,reverse?e->a:e->b,reverse?&node->a:&node->b))return;
+        node->phase=2;*budget-=2;
+        return;
+    }
+    case RP_METHOD:case RP_ARGUMENTS:
+        argc=e->argc;
+        if((unsigned)argc>MAX_PARAMS||loads>argc+(e->results_plan==RP_METHOD))return;
+        for(k=argc-1;k>=0&&node->argument<loads;--k){
+            if(!results_closed_load(f,table,node->expression,e->args[k],node->args+k))return;
+            ++node->argument;*budget-=2;
+        }
+        if(e->results_plan==RP_METHOD&&node->argument==argc&&loads==argc+1){
+            if(!results_closed_load(f,table,node->expression,e->a,&node->receiver))return;
+            node->phase=1;*budget-=2;
+        }
+        return;
+    }
+}
+#else
+#define RESULTS_CLOSED 0
+#endif
 /* Only replace a child whose caller carries a native read across the
  * push. The parent phase and argument cursor have already advanced. A
  * plain local child cannot suspend, call the host or fail with a positive
@@ -1066,6 +1133,14 @@ static int results_operand(GscRuntime *r,Task *task,Frame *f,int frame,int expre
             Value *slot=destination==-1?&parent->a:destination==-2?&parent->b:
                 destination==-3?&parent->receiver:&parent->args[destination];
             const Value *source=slot;
+#if RESULTS_CLOSED_BUILD
+            if(RESULTS_CLOSED&&r->program->expr[expression].results_plan>RP_NONE&&
+               r->program->expr[expression].results_plan<RP_SINGLE&&
+               results_closed_mode(r,f)&&results_plan_load(f,&r->program->expr[expression],slot)){
+                --*budget;
+                return 1;
+            }
+#endif
             if(!flow_budget(r,budget,line)||
                !eval_inner(r,f,expression,0,slot,line,NULL,&source))return 0;
             if(source!=slot)*slot=*source;
@@ -1139,6 +1214,14 @@ static int results_open_root(GscRuntime *r,Task *task,Frame *f,int expression,Va
        expression>=0&&expression<r->program->expr_count&&
        results_local_atom(r,f,&r->program->expr[expression])){
         const Value *source=out;
+#if RESULTS_CLOSED_BUILD
+        if(RESULTS_CLOSED&&r->program->expr[expression].results_plan>RP_NONE&&
+           r->program->expr[expression].results_plan<RP_SINGLE&&
+           results_closed_mode(r,f)&&results_plan_load(f,&r->program->expr[expression],out)){
+            --*budget;
+            return RESULTS_ATOM_READY;
+        }
+#endif
         if(!flow_budget(r,budget,line)||
            !eval_inner(r,f,expression,0,out,line,NULL,&source))return 0;
         if(source!=out)*out=*source;
@@ -1175,6 +1258,10 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
         }else if(continuationChecked){
             nativeRead=continuationChecked;continuationChecked=0;
         }else if(!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&nativeRead)))return 0;
+#if RESULTS_CLOSED_BUILD
+        if(RESULTS_CLOSED&&e->results_loads)
+            results_closed_operands(r,f,state,node,e,frame,budget,nativeRead);
+#endif
         /* Scratch is not a continuation root. Clear it only on paths that
          * can produce a value; child pushes do not use or publish it. */
         switch(e->kind) {
@@ -1748,7 +1835,7 @@ static int results_eval_data(GscRuntime *r,Task *task,Frame *f,int expression,Va
     if(planned==RP_DELIVER){*entryRead=checked;return 1;}
     if(planned==RP_FAILED)return 0;
 #endif
-    if(RESULTS_LINEAR){
+    if(RESULTS_LINEAR||RESULTS_CLOSED){
         ResultsTask *state=task->results;
         int frame=task->depth-1;
         ResultsPending *pending=&state->pending[frame];
