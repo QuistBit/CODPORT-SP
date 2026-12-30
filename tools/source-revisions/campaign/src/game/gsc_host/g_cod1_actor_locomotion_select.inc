@@ -585,6 +585,23 @@ static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
   ActorMapSelectedPath(a)&&(ActorMapCombatSearching(a)||ActorMapCombatStationary(a)||
     ActorMapCoverFiring(a)||ActorMapCoverCritical(a));
 }
+/* A new scripted goal retires the path immediately, while the separation
+ * peer on +11D0 is released by the next physical visit. Only the outgoing
+ * search can read it. This never selects the old goal or scans a new peer. */
+static int ActorMapDisplacedSearch(const cod1ActorRecord_t*a){
+ const int action=a->scriptedController.timer28;
+ if(!a->combat.active||!ActorMapGoalReplaced(a)||
+    a->turretMount.currentStack[0]!=2||a->turretMount.claimedNode40||
+    a->mapPath.source!=GSC_MAP_REACQUIRE||a->scriptedController.currentSource!=a->mapPath.source||
+    a->mapPath.kind||!ActorMapOrdinaryStack(a))return 0;
+ if(a->mapPath.category==7)return (action==200||action==202)&&
+    (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4);
+ return a->mapPath.category==2&&a->defaults.allocation.cell0120==4&&
+    action>=203&&action<=210;
+}
+static int ActorMapSearchContact(const cod1ActorRecord_t*a){
+ return a->mapPath.contact.serial&&ActorMapDisplacedSearch(a);
+}
 /* Enemy proximity at 53F4A starts the half-second +770 delay.
  * 52A30 retires +6F4 and +774 but leaves +770 on the Actor. On
  * success 5A670 can select the search MAIN and install a new route

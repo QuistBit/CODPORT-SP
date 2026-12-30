@@ -392,8 +392,16 @@ static int ActorMapPursuitStep(C1MapEngagement*c,const cod1ActorLease_t*target,i
  cod1DirectFogVisibility_t fog={0};
  int pending=0,point=a->combat.sightPoint,step=a->combat.sightLimit;
  if((action!=207&&action!=209)||!ActorMapPathOwner(c->operation)||a->pathPlanning||
-    !ActorLeaseValid(target)||!ActorRefEqual(&target->entity,&t->enemy)||
-    !a->pathGraphReceipt||a->pathGraphReceipt!=a->goalGraphReceipt)return 0;
+    !ActorLeaseValid(target)||!ActorRefEqual(&target->entity,&t->enemy))return 0;
+ /* setgoalnode/setgoalpos can clear the route between the bounded
+  * sight visits. Consume that exhausted search exactly as C1PGSight
+  * does below, without walking a cursor from the previous order. */
+ if(!a->pathGraphReceipt){
+  if(!ActorMapDisplacedSearch(a)||a->mapPath.category!=2)return 0;
+  a->defaults.cell0774=0;
+  *next=action+1;return 1;
+ }
+ if(a->pathGraphReceipt!=a->goalGraphReceipt)return 0;
  v.c=c;v.target=*target;
  if(!ActorMapReacquireEye(target,f->target))return 0;
  v.head=cod1ActorEyes[l->actorIndex];

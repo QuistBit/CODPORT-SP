@@ -98,6 +98,7 @@ static int SentientLeaseForEntity(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorPerceptionMemberLease(cod1Sentients+n-1,l);
 }
 static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->chain;}
+#define ActorMapSearchContact(a) 0
 static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
  return a->alive&&a->combat.active&&a->combat.receipt==12&&!a->travel&&a->scriptedController.timer28!=214;
 }
@@ -173,7 +174,7 @@ int main(void){
  }
  {
   char message[128],small[6];
-  for(int n=-1;n<=24;n++){
+  for(int n=-1;n<=25;n++){
    message[0]=0;
    assert(!ActorMapRouteFailure(&self,n,message,sizeof(message)));
    assert(strstr(message,"actor 121/4 route ")==message);
@@ -182,7 +183,8 @@ int main(void){
    if(n==21)assert(strstr(message,"combat exit"));
    if(n==22)assert(strstr(message,"traversal"));
    if(n==23)assert(strstr(message,"scripted combat resume"));
-   if(n<0||n>23)assert(strstr(message,"unknown phase"));else assert(!strstr(message,"unknown phase"));
+   if(n==24)assert(strstr(message,"custom resume"));
+   if(n<0||n>24)assert(strstr(message,"unknown phase"));else assert(!strstr(message,"unknown phase"));
    memcpy(message,"script reason",14);
    assert(!ActorMapRouteFailure(&self,n,message,sizeof(message))&&!strcmp(message,"script reason"));
    memset(small,'x',sizeof(small));small[0]=0;

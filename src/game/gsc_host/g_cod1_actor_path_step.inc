@@ -188,7 +188,7 @@ static int ActorMapContactHeld(const cod1ActorLease_t*l,const cod1ActorRecord_t*
     * no longer owns a route. Neither reaction can acquire a peer. */
    (!a->alive?(a->turretMount.currentStack[0]==6&&ActorDeathLifetime(a)):
     ActorMapPainCurrent(a)?ActorMapPainStack(a):
-    (ActorMapContactState(a)||ActorMapCombatRoot(a)))&&
+    (ActorMapContactState(a)||ActorMapCombatRoot(a)||ActorMapSearchContact(a)))&&
    ActorMapSeparationPeer(l,&a->mapPath.contact);
 }
 /* +770 and its two participants are checked separately from +11D0.

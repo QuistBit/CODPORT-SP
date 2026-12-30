@@ -1134,6 +1134,23 @@ static void validateStop(void){
    side.scriptedController.timer28=action;
    assert(ActorMapSelectedPath(&side)==((action>=203&&action<=206)||action==208||action==210));
   }
+  for(int action=200;action<=210;action++){
+   cod1ActorRecord_t q=side;
+   q.scriptedController.timer28=action;q.scriptedController.currentSource=GSC_MAP_REACQUIRE;
+   q.mapPath.category=action<=202?7:2;
+   q.mapPath.contact.serial=46;
+   q.goal.assigned=0;q.goal.changed=1;q.positionAssignment=++q.goal.assignment;
+   assert(ActorMapSearchContact(&q)==(action!=201));
+   assert(!ActorMapSelectedPath(&q)&&!ActorMapCombatRoot(&q));
+   q.mapPath.contact.serial=0;assert(!ActorMapSearchContact(&q));
+   assert(ActorMapDisplacedSearch(&q)==(action!=201));
+   q.goal.assigned=1;q.positionAssignment=0;
+   assert(ActorMapDisplacedSearch(&q)==(action!=201));
+   q.mapPath.contact.serial=46;
+   q.pathGraphReceipt=q.goalGraphReceipt;assert(!ActorMapSearchContact(&q));q.pathGraphReceipt=0;
+   q.goal.changed=0;assert(!ActorMapSearchContact(&q));q.goal.changed=1;
+   q.turretMount.claimedNode40=1;assert(!ActorMapSearchContact(&q));
+  }
   /* A two-point remainder was still present when 202 missed both
    * side tests. No provider has replaced it yet. */
   for(int count=1;count<=32;++count){
