@@ -257,7 +257,11 @@ int G_Cod1ActorBlastTarget(int slot,cod1ActorBlastTarget_t*out){
     if(!cod1ActorByEntity[slot])return 0;
     if(!G_Cod1ActorShotActive()||!G_Cod1EntityCapture(g_entities+slot,&target.entity)||
        !(actor=ActorDamageRecord(target.entity,0))||!(target.serial=actor->serial))return -1;
-    target.damageable=actor->nativeData.entity.takedamage!=0;
+    /* The area query can still return a registered corpse. After the
+     * physical transition to corpse contents it has no damageable
+     * Sentient head. A falling Actor retains normal impact handling. */
+    target.damageable=actor->nativeData.entity.takedamage!=0&&
+        (actor->alive||actor->nativeData.entity.nativeContents!=CONTENTS_CORPSE);
     *out=target;
     return 1;
 }

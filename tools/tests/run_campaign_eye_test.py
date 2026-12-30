@@ -119,7 +119,8 @@ static int MapSessionEyeReceiver(const GscSpatialNativeRequest*q,int now,int(*cu
 static int MapSessionTagReader(const GscEntityRef*e,const GscActorLookRequest*q,uint64_t rt,int now,int(*cb)(void*),void*p){return 0;}
 /* initial request */
 static int ActorGoalLease(const GscEntityRef*e,cod1ActorLease_t*l){++normalReads;return live;}
-static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){++deathReads;return !live;}
+static int priorFall;
+static int ActorMapDeathPoseLease(const GscEntityRef*e,cod1ActorLease_t*l){++deathReads;return !live&&!priorFall;}
 static int attached;
 static int ActorFireEyeCurrent(void*p){return p==&attached;}
 static int ActorMapDeathSightLease(const GscEntityRef*e,cod1ActorLease_t*l){
@@ -358,6 +359,10 @@ int main(void){
     call.current=ActorBlastEyeCurrent;
     assert(ActorMapPendingEyeRead(&call,&lease));
     live=1;assert(!ActorMapPendingEyeRead(&call,&lease));
+    live=0;priorFall=1;attached=1;
+    assert(ActorMapPendingEyeRead(&call,&lease)==C1_POSE_DEATH_SIGHT);
+    attached=0;assert(!ActorMapPendingEyeRead(&call,&lease));
+    live=1;priorFall=0;
     pending=1;assert(ActorMapPendingEyeRead(&call,&lease));
     ++copy.receiver.generation;assert(!ActorMapPendingEyeRead(&call,&lease));
     pending=0;call.current=SessionShot;

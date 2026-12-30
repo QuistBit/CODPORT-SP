@@ -22,6 +22,7 @@ typedef struct {unsigned kind,model,bone,topology,hitGroup;cod1SpatialActorKey_t
 typedef struct {
  unsigned version,bytes;struct {int entityNum;float endpos[3];}trace;cod1LocationPart_t part;
 } cod1LocationTraceResult_t;
+#define CONTENTS_CORPSE 0x04000000
 typedef struct {int health;void*client;}gentity_t;
 typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {
@@ -31,7 +32,7 @@ typedef struct {
  struct {GscEntityRef owner;uint64_t serial;} damageAttacker;
  struct {int busy,linked;}spatial;
  struct {int busy,present;struct {unsigned topologySerial,modelCount,boneCount;}summary;}dobj;
- struct {struct {int health,takedamage,cell01bc,cell01c0;unsigned cell0010,nativeEntityFlags;}entity;}nativeData;
+ struct {struct {int health,takedamage,cell01bc,cell01c0;unsigned cell0010,nativeEntityFlags,nativeContents;}entity;}nativeData;
  struct {int currentTop,currentStack[4];}turretMount;
  struct {int lifeWords[32];}defaults;
  cod1ActorCriticalState_t critical;
@@ -431,6 +432,11 @@ int main(void){
  assert(G_Cod1ActorBlastTarget(4,&disabled)==1&&disabled.damageable);
  a->nativeData.entity.takedamage=0;
  assert(G_Cod1ActorBlastTarget(4,&disabled)==1&&!disabled.damageable);
+ reset();cod1Actors->alive=0;cod1Actors->nativeData.entity.health=g_entities[4].health=-10;
+ assert(G_Cod1ActorBlastTarget(4,&disabled)==1&&disabled.damageable);
+ cod1Actors->nativeData.entity.nativeContents=CONTENTS_CORPSE;
+ assert(G_Cod1ActorBlastTarget(4,&disabled)==1&&!disabled.damageable);
+ reset();
  for(int amount=-5;amount<=0;amount++){
   float zero[3]={0};C1ScriptDamage probe;
   reset();a->nativeData.entity.health=g_entities[4].health=80;

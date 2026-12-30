@@ -139,8 +139,12 @@ static int ActorMapPendingEye(const GscSpatialNativeRequest*q,int now,int(*curre
  void*ctx,cod1ActorLease_t*l){
  if(!q||q->kind!=GSC_SPATIAL_GET_EYE||q->now_ms!=now||
     q->other.epoch||q->other.slot||q->other.generation)return 0;
- if(current==ActorBlastEyeCurrent)
-  return ActorMapPendingTagLease(&q->receiver,l)||ActorMapDeathPoseLease(&q->receiver,l);
+ if(current==ActorBlastEyeCurrent){
+  /* A second blast may run before this frame's fall animation.
+   * Only a still attached death MAIN owns its preceding HEAD pose. */
+  if(ActorMapPendingTagLease(&q->receiver,l)||ActorMapDeathPoseLease(&q->receiver,l))return 1;
+  return ActorMapDeathSightLease(&q->receiver,l)?C1_POSE_DEATH_SIGHT:0;
+ }
  if(TurretTurnEyeReceiver(q,now,current,ctx,l))return C1_POSE_DEATH_SIGHT;
  if(!MapSessionEyeReceiver(q,now,current,ctx))return 0;
  if(ActorMapPendingTagLease(&q->receiver,l))return 1;
@@ -306,8 +310,7 @@ static int ActorMapDeathHeadLease(C1FActorTagCall*c){
     (c->poseRead?(v->eye.tick>=v->now||c->poseRead->pendingMuzzle!=C1_POSE_DEATH_SIGHT):
                  v->eye.tick!=v->now))return 0;
  if(v->mapEye==1){
-  if(v->current==ActorBlastEyeCurrent||
-     ActorMapPendingEyeRead(v,&c->lease)!=C1_POSE_DEATH_SIGHT)return 0;
+  if(ActorMapPendingEyeRead(v,&c->lease)!=C1_POSE_DEATH_SIGHT)return 0;
  }else{
   if(v->mapEye==2){
    if(v->current!=ActorFireEyeCurrent||v->bytes!=sizeof(*q)||!(q=v->copy)||
