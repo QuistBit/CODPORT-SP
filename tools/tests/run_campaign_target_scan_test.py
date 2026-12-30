@@ -13,7 +13,10 @@ TEST = r"""
 typedef struct {int api,session,id,program,frame;} ActorTargetScope;
 typedef struct {uint64_t serial; unsigned sentientIndex;} cod1ActorLease_t;
 typedef struct {int status;uint32_t physicalIndex,authoredIndex,type;float origin[3];} GscActorBootstrapNodeTarget;
-static struct {struct {float position[3];}rawGoal;}cod1Sentients[2];
+typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
+typedef struct {struct {float position[3];unsigned node004c;}rawGoal;
+                uint64_t followSerial;unsigned followDirect,followPending;}cod1SentientRecord_t;
+static cod1SentientRecord_t cod1Sentients[2];
 static int cod1PlacedTargetBusy,cod1PlacedTargetCancelled,mode,sight,threat;
 static ActorTargetScope scope;
 static cod1ActorLease_t lease;
@@ -64,6 +67,19 @@ static int drive(void){
     return ok;
 }
 int main(void){
+    {
+        cod1SentientRecord_t s={0};
+        const GscEntityRef dest={10,200,7},empty={0};
+        GscEntityRef bound=dest;
+        uint32_t row[4]={0};
+        assert(ActorTargetTracking(&s,&dest,NULL,&bound)&&!memcmp(&bound,&empty,sizeof(bound)));
+        assert(ActorTargetTracking(&s,&dest,row,&bound)&&!memcmp(&bound,&dest,sizeof(bound)));
+        s.followSerial=1;assert(!ActorTargetTracking(&s,&dest,NULL,&bound));
+        s.followSerial=0;s.followPending=1;assert(!ActorTargetTracking(&s,&dest,NULL,&bound));
+        s.followPending=0;s.followDirect=1;assert(!ActorTargetTracking(&s,&dest,NULL,&bound));
+        s.followDirect=0;s.rawGoal.node004c=1;assert(!ActorTargetTracking(&s,&dest,NULL,&bound));
+        assert(!memcmp(&bound,&dest,sizeof(bound)));
+    }
     unsigned j;
     for(j=0;j<=17;++j){
         reset();node.type=j;

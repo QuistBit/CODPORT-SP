@@ -74,6 +74,16 @@ static int ActorTargetScanNode(const ActorTargetScope*c,const cod1ActorLease_t*l
     cod1TargetScan=NULL;
     return ok;
 }
+/* 73A80 also accepts named triggers and spawn points. The resulting
+ * point is a complete order. Only a Sentient has an observation row
+ * and can be tracked as a leader. Keep the map's target string intact. */
+static int ActorTargetTracking(const cod1SentientRecord_t*s,const GscEntityRef*target,
+                               const uint32_t*observation,GscEntityRef*out){
+    if(observation){*out=*target;return 1;}
+    if(s->followSerial||s->followPending||s->followDirect||s->rawGoal.node004c)return 0;
+    memset(out,0,sizeof(*out));
+    return 1;
+}
 /* Only fields that determine the decision travel across the query. A live
  * callback cannot silently retarget an actor or change its path preconditions. */
 static int ActorTargetRead(const ActorTargetScope*c,const cod1ActorLease_t*l,ActorTargetInputs*out){
@@ -150,6 +160,7 @@ static int ActorTargetNode(const ActorTargetScope*c,const cod1ActorLease_t*l,con
 }
 static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,char*error,size_t cap){
     ActorTargetInputs saved,last;
+    GscEntityRef tracking={0};
     GscActorBootstrapNodeTarget node={0},repeat={0};
     cod1ActorRecord_t*a;cod1SentientRecord_t*s;
     const uint32_t*observation=NULL;
@@ -213,7 +224,8 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
                !(directSerial=cod1Sentients[index-1].serial)||
                !(directGraph=G_Cod1PositionGoalGraph(l->entity.epoch)))goto lost;
         }
-        if(!C1PostinitEntityTargetApply(&saved.v,position,0))goto lost;
+        if(!ActorTargetTracking(s,&picked,observation,&tracking)||
+           !C1PostinitEntityTargetApply(&saved.v,position,0))goto lost;
     }
     /* No further provider calls. Commit the 739A0 or 73810 prefix before
      * 73941. Failure of a required hostile pass cannot replay the prefix. */
@@ -221,7 +233,7 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
         memcpy(s->rawGoal.position,saved.v.goal,12);s->defaults.cell0020=saved.v.cell20;
         if(entity){
             ActorCommitFollowGoal(s,&plan);
-            s->rawGoal.entityGoal=picked;
+            s->rawGoal.entityGoal=tracking;
             if(directSerial)ActorCommitDirectGoal(s,directSerial,directGraph,c->now);
         }
         else if(changed)memset(&s->rawGoal.entityGoal,0,sizeof(s->rawGoal.entityGoal));
