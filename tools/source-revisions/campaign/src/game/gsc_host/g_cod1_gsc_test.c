@@ -2812,6 +2812,8 @@ static int GscTestStartPrepared(int levelTime,char *startError){
     }
     if(started && gscTestCarbine.selected)
         started=GscTestRegisterPlacedWeapons(error,sizeof(error));
+    if(started&&gscTestEntityMode==43&&gscOrdinaryBspSelected&&g_entities[0].client)
+        started=GscMapInventoryModels(error,sizeof(error));
     if(scoped){scope.operation=COD1_LOCALIZED_STARTUP_END;ended=trap_Cod1LocalizedStartup(&scope);
       if(ended&&started&&gscTestClientStartup.serial==serial&&gscTestClientStartup.phase==2&&!gscTestClientStartup.cancelled)gscTestClientStartup.phase=3;else started=0;
       if(!ended)GscTestError(error,sizeof(error),"localized startup scope lost its owner");}

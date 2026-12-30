@@ -322,3 +322,40 @@ static int GscTestRegisterPlacedWeapons(char *error,size_t capacity) {
     }
     return 1;
 }
+
+/* A startup giveWeapon may be the only reference to a model which
+ * a teammate later requests with getWeaponModel / attach. Register
+ * the player's actual weapon families while this map can still load
+ * models. Revalidate the inventory after every resource transaction. */
+static int GscMapInventoryModels(char *error,size_t capacity){
+    GscSessionSnapshot snapshot;
+    GscEntityRef ref;
+    cod1PlayerLifetime_t life;
+    const gclient_t *player=g_entities[0].client;
+    unsigned char owned[sizeof(player->ps.weapons)];
+    int wp;
+    if(!player||!G_Cod1EntityCapture(g_entities,&ref)||!G_Cod1PlayerLifetimeRead(&ref,&life)||
+       !gsc_session_snapshot(gscTestSession,&snapshot))return 0;
+    memcpy(owned,player->ps.weapons,sizeof(owned));
+    for(wp=1;wp<WP_NUM_WEAPONS;++wp){
+        const cwDef_t *weapon;
+        GscPrecacheItemEvent registration={0};
+        cod1ItemDescriptor_t descriptor;
+        int def;
+        if(!COM_BitCheck(player->ps.weapons,wp))continue;
+        def=CW_WeaponRoot(wp);
+        if(def<0)continue; /* No campaign definition for this legacy slot. */
+        if(!(weapon=CW_Get(def))||!memchr(weapon->name,0,sizeof(weapon->name))||
+           !CI_Resolve(weapon->name,&descriptor)||!descriptor.dynamic||
+           descriptor.type!=1||descriptor.weapon_index!=def||descriptor.index!=def+1||
+           descriptor.index>=COD1_ITEM_COUNT||strlen(weapon->name)>=sizeof(registration.name))return 0;
+        if(gscTestItem.complete[descriptor.index])continue;
+        registration.operation_id=gscTestItem.operation_id+1;
+        strcpy(registration.name,weapon->name);
+        if(!GscTestItemPublish(NULL,gscTestId,snapshot.logical_ms,&registration,error,capacity)||
+           !G_Cod1PlayerLifetimeSameCompleted(&life)||g_entities[0].client!=player||
+           memcmp(owned,player->ps.weapons,sizeof(owned))||CW_WeaponRoot(wp)!=def)return 0;
+        G_Printf("[CoD1 items] registered startup weapon %s\n",registration.name);
+    }
+    return 1;
+}
