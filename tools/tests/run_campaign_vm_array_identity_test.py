@@ -1134,7 +1134,64 @@ static void check_results_depth(void){
     }
     printf("PASS nesting up to %d, %u private Results workspaces, LIFO and overflow\n",R243_THREAD_DEPTH,moves);
 }
+static void check_statement_child_collection(void){
+    int budget=5;
+    Task *parent,*child;
+    reset();v.task_count=2;parent=v.tasks;child=parent+1;
+    parent->status=child->status=TASK_READY;
+    parent->depth=child->depth=1;
+    parent->host_entry_pins=child->host_entry_pins=1;
+    v.advancing=1;v.execution_budget=&budget;v.r243_thread_start_depth=1;
+    v.array_dispatch_root=parent;v.executing_task=child;
+    reference(&parent->frames[0].self,4);
+    reference(&child->frames[0].self,9);
+    parent->results=&result;result.active[0]=1;reference(&result.pending[0].args[0],N);
+    /* A pin by itself never authorizes relocation. An external return
+     * buffer, another pin, or a deeper call also excludes the child. */
+    assert(array_collect_at_boundary(&v,child)&&!rootPasses);
+    v.array_dispatch_child=child;
+    child->initial_thread_result=&result.pending[0].value;
+    assert(array_collect_at_boundary(&v,child)&&!rootPasses);
+    child->initial_thread_result=NULL;
+    ++parent->host_entry_pins;
+    assert(array_collect_at_boundary(&v,child)&&!rootPasses);
+    --parent->host_entry_pins;
+    ++v.r243_thread_start_depth;
+    assert(array_collect_at_boundary(&v,child)&&!rootPasses);
+    --v.r243_thread_start_depth;
+    assert(array_collect_at_boundary(&v,child)&&rootPasses==1);
+    assert(v.array_count==3&&v.array_entry_count==6);
+    assert(parent->frames[0].self.array==1&&child->frames[0].self.array==2);
+    assert(result.pending[0].args[0].array==3&&v.array_entries[5].value.number==N);
+}
+static void check_hud_and_binding_tokens(void){
+    Value hud={0},alias,plain={0},localized={0},out={0};
+    reset();
+    hud.kind=V_HUDELEM;hud.hud.owner=v.array_token;hud.hud.epoch=4;hud.hud.index=5;hud.hud.generation=3;
+    alias=hud;alias.hud.generation++;
+    states[0].used=1;states[0].owner_kind=V_HUDELEM;
+    strcpy(states[0].name,"blank");states[0].hud_owner=hud.hud;
+    reference(&states[0].value,9);
+    assert(state_field_index(&v,&hud,"blank")==0);
+    assert(state_field_index(&v,&alias,"blank")==-1);
+    state_fields_retire_hud(&v,&alias.hud);
+    assert(states[0].used);
+    state_fields_retire_hud(&v,&hud.hud);
+    assert(!states[0].used);
+    assert(array_collect_safe_point(&v));
+    assert(!v.array_entry_count);
+    v.objectives_enabled=1;plain.kind=V_STRING;localized.kind=V_LOCALIZED_STRING;
+    strcpy(plain.str,"KEY_UNBOUND");strcpy(localized.str,plain.str);
+    assert(localized_token_equal(&v,T_EQ,&plain,&localized,&out)&&out.kind==V_NUMBER&&out.integer&&out.number==1);
+    assert(localized_token_equal(&v,T_NE,&localized,&plain,&out)&&out.number==0);
+    strcpy(plain.str,"KEY_SPACE");
+    assert(localized_token_equal(&v,T_NE,&plain,&localized,&out)&&out.number==1);
+    assert(!localized_token_equal(&v,T_NE,&hud,&localized,&out));
+    assert(!localized_token_equal(&v,'+',&plain,&localized,&out));
+}
 int main(void){
+    check_statement_child_collection();
+    check_hud_and_binding_tokens();
     check_results_depth();check_wait_workspace();check_wait_result_groups();check_field_bits();check_pair_store();check_cow_directory();check_wait_directory();check_empty_wait();check_identity();check_tail();check_move();check_invalid();check_interleaved();check_root_log();check_pending();
     puts("PASS array roots identity tail compaction sparse remap validation pins");return 0;
 }

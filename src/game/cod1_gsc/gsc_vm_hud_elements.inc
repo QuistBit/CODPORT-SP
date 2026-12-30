@@ -42,7 +42,13 @@ static int hud_value_live(GscRuntime *r,const Value *v,int line,int *out){
     if(!hud_ref_equal(&copy,&expected))return rfail(r,line,"HUD validator mutated its borrowed identity");
     if(ok!=1)return rfail(r,line,"HUD validation refused: %s",error[0]?error:"host callback failed");
     if(alive!=0&&alive!=1)return rfail(r,line,"HUD validator returned invalid alive flag");
-    if(!alive)r->hud_live[v->hud.index]=0;*out=alive;return 1;
+    if(!alive){
+        r->hud_live[v->hud.index]=0;
+#ifdef GSC_HUD_SCRIPT_FIELDS
+        state_fields_retire_hud(r,&v->hud);
+#endif
+    }
+    *out=alive;return 1;
 }
 static int hud_receiver(GscRuntime *r,const Value *v,int line){
     int alive;if(!hud_value_live(r,v,line,&alive))return 0;
@@ -201,6 +207,12 @@ static int hud_method_invoke(GscRuntime *r,const Value *receiver,int method,cons
     if(!hud_receiver(r,receiver,line))return 0;request.element=receiver->hud;
     if(!hud_service(r,&request,line,&result))return 0;
     if(result.kind!=GSC_HUDELEM_RESULT_VOID)return rfail(r,line,"HUD method returned wrong result kind");
-    if(method==GSC_HUDELEM_DESTROY){r->hud_live[receiver->hud.index]=0;return 1;}
+    if(method==GSC_HUDELEM_DESTROY){
+        r->hud_live[receiver->hud.index]=0;
+#ifdef GSC_HUD_SCRIPT_FIELDS
+        state_fields_retire_hud(r,&receiver->hud);
+#endif
+        return 1;
+    }
     return hud_receiver(r,receiver,line);
 }

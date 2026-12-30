@@ -40,6 +40,7 @@ static unsigned state_field_bucket(int kind,uint32_t owner,const char *name){
 static unsigned state_field_slot_bucket(const StateField *field){
     int kind=field->owner_kind;
     return state_field_bucket(kind,kind==V_LEVEL?0:
+        kind==V_HUDELEM?field->hud_owner.index:
         kind==V_VEHICLE_NODE?field->vehicle_owner.index:
         (kind==V_STRUCT||kind==V_ANIM)?field->struct_owner:field->owner.slot,field->name);
 }

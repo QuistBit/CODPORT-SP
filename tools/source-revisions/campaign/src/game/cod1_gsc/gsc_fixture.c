@@ -398,7 +398,7 @@ typedef struct PlacedInitReturnScope {
  uint64_t serial,instance,catalog;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map,animMap;
  GscPlacedInitReturnHost host;GscActorInitReturnRequest request,seal;
 } PlacedInitReturnScope;
-typedef struct { int used, owner_kind; GscEntityRef owner; char name[128]; Value value; uint32_t struct_owner;GscVehicleNodeRef vehicle_owner; } StateField;
+typedef struct { int used, owner_kind; GscEntityRef owner; char name[128]; Value value; uint32_t struct_owner;GscVehicleNodeRef vehicle_owner; GscHudElemRef hud_owner; } StateField;
 typedef struct { int kind, number; char string[GSC_ARRAY_KEY_CAPACITY]; } ArrayKey;
 typedef struct { int owner; ArrayKey key; Value value; } ArrayEntry;
 /* Private VM backing. Reserve the existing root budget plus at most one
@@ -622,7 +622,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     GscHudElemHost hud_elements;int hud_elements_enabled,hud_elements_busy,hud_elements_retired;
                     uint64_t hud_elements_operation,hud_elements_epoch;GscHudElemRef hud_refs[GSC_HUDELEM_CAPACITY];int hud_live[GSC_HUDELEM_CAPACITY];
                     int map_start_loop_limit,map_start_loop_count;
-                    uint64_t map_model_start_stamp; Task *map_model_start_root, *array_dispatch_root; int array_next_scan, array_next_entry_scan;
+                    uint64_t map_model_start_stamp; Task *map_model_start_root, *array_dispatch_root, *array_dispatch_child; int array_next_scan, array_next_entry_scan;
                     int array_count, array_entry_count;
                     int array_lookup_entries, array_lookup_owners;
                     uint16_t array_lookup_head[GSC_ARRAY_CONTAINER_STORAGE],array_lookup_tail[GSC_ARRAY_CONTAINER_STORAGE],array_lookup_next[GSC_ARRAY_ENTRY_CAPACITY];
@@ -5409,6 +5409,7 @@ static int node_value_valid(const GscRuntime *,const Value *);
 static int node_value_live(GscRuntime *,const Value *,int,int *);
 static int node_field_read(GscRuntime *,const Value *,const char *,int,Value *);
 static int node_compare(GscRuntime *,int,const Value *,const Value *,int,Value *);
+static int hud_ref_equal(const GscHudElemRef *,const GscHudElemRef *);
 static int hud_receiver(GscRuntime *,const Value *,int);
 static int hud_value_valid(const GscRuntime *,const Value *);
 static int hud_value_live(GscRuntime *,const Value *,int,int *);
@@ -5417,6 +5418,18 @@ static int hud_field_write(GscRuntime *,const Value *,const char *,const Value *
 static int hud_compare(GscRuntime *,int,const Value *,const Value *,int,Value *);
 #include "gsc_vm_scalar.inc"
 #include "gsc_vm_mixed_scalar_equality_r239.inc"
+/* Bindings provide ordinary key tokens. Both immediate expressions and
+ * resumed calls compare them with the untranslated localized identifier. */
+static int localized_token_equal(const GscRuntime *r,int op,const Value *a,const Value *b,Value *out){
+    int equal;
+    if(!r->objectives_enabled||(op!=T_EQ&&op!=T_NE)||
+       (a->kind!=V_LOCALIZED_STRING&&b->kind!=V_LOCALIZED_STRING)||
+       (a->kind!=V_STRING&&a->kind!=V_LOCALIZED_STRING)||
+       (b->kind!=V_STRING&&b->kind!=V_LOCALIZED_STRING))return 0;
+    equal=!strcmp(a->str,b->str);
+    out->kind=V_NUMBER;out->integer=1;out->number=(float)(op==T_EQ?equal:!equal);
+    return 1;
+}
 #include "gsc_vm_float_arithmetic.inc"
 #include "gsc_vm_vector_arithmetic.inc"
 #include "gsc_vm_vector_math.inc"
@@ -5826,7 +5839,9 @@ static int entity_damage_invoke(GscRuntime *,const Value *,const Value *,int,int
 #include "gsc_vm_ai_arrays.inc"
 #include "gsc_vm_badplace.inc"
 #include "gsc_vm_scene.inc"
+#define GSC_HUD_SCRIPT_FIELDS 1
 #include "gsc_vm_hud_elements.inc"
+#undef GSC_HUD_SCRIPT_FIELDS
 #include "gsc_vm_entity_collision.inc"
 
 static int magicbullet_invoke(GscRuntime *,const Value *,int,int);
@@ -6218,6 +6233,7 @@ static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,
     if(a.kind==V_VEHICLE_NODE||b.kind==V_VEHICLE_NODE)return vehicle_node_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_NODE||b.kind==V_NODE)return node_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_HUDELEM||b.kind==V_HUDELEM)return hud_compare(r,e->op,&a,&b,line,out);
+    if(localized_token_equal(r,e->op,&a,&b,out))return 1;
     if(b.kind==V_UNDEFINED)return rfail(r,line,"undefined value in expression");
     if(r->integer_bitwise_enabled&&(e->op=='|'||e->op=='^'||e->op=='&'))
         return integer_bitwise_binary(r,e->op,&a,&b,line,out);

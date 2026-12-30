@@ -177,7 +177,14 @@ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,cons
  if(!r237_owner_current(r,time_root)){rfail(r,line,"R243 time-root changed during child formal binding");goto child_done;}
  joined=configured_precache_child_begin(r,parent,child);
  child->initial_thread_result=initial_result;
+ /* A statement thread owns its arguments once the child frame is bound.
+  * At a fresh child statement both continuations are enumerable. Keep
+  * the scheduler root pinned and exclude calls with an external result. */
+ if(!initial_result&&parent==r->array_dispatch_root&&r->r243_thread_start_depth==1&&
+    !r->array_dispatch_child&&!parent->initial_thread_result&&parent->host_entry_pins==1&&
+    child->host_entry_pins==1)r->array_dispatch_child=child;
  ran=1;ok=run_selected_task(r,child,r->execution_budget);
+ if(child==r->array_dispatch_child)r->array_dispatch_child=NULL;
  child->initial_thread_result=NULL;
  if(!r237_owner_current(r,time_root))rfail(r,line,"R243 time-root changed during child source");
 child_done:

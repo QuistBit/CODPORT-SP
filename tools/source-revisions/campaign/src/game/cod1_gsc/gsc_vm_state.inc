@@ -255,7 +255,8 @@ static int state_field_match(const GscRuntime *r,const StateField *field,
                              const Value *receiver,const char *name){
     return field->used&&field->owner_kind==receiver->kind&&
            (receiver->kind==V_LEVEL||
-            (receiver->kind==V_VEHICLE_NODE?vehicle_node_ref_equal(&field->vehicle_owner,&receiver->vehicle_node):
+            (receiver->kind==V_HUDELEM?hud_ref_equal(&field->hud_owner,&receiver->hud):
+             receiver->kind==V_VEHICLE_NODE?vehicle_node_ref_equal(&field->vehicle_owner,&receiver->vehicle_node):
             (receiver->kind==V_STRUCT||receiver->kind==V_ANIM)?field->struct_owner==receiver->object:
              state_ref_equal(&field->owner,&receiver->entity)))&&
            (r->controls_enabled?control_field_equal(field->name,name):!strcmp(field->name,name));
@@ -265,6 +266,7 @@ static int state_field_index(GscRuntime *r,const Value *receiver,const char *nam
     if(state_fields_indexed(r)&&name&&receiver){
         int kind=receiver->kind,previous=0;
         unsigned bucket=state_field_bucket(kind,kind==V_LEVEL?0:
+            kind==V_HUDELEM?receiver->hud.index:
             kind==V_VEHICLE_NODE?receiver->vehicle_node.index:
             (kind==V_STRUCT||kind==V_ANIM)?receiver->object:receiver->entity.slot,name);
         int slot=r->field_heads[bucket];
@@ -286,6 +288,16 @@ static void state_fields_retire_entity(GscRuntime *r,const GscEntityRef *owner) 
     for(n=0;n<end;n++) {
         StateField *field=r->state_fields+n;
         if(field->used&&field->owner_kind==V_ENTITY&&state_ref_equal(&field->owner,owner))
+            state_field_erase(r,n);
+    }
+}
+/* Unregistered HUD properties belong to the script allocation. Retire
+ * its array roots on destruction, even if a stale script alias survives. */
+static void state_fields_retire_hud(GscRuntime *r,const GscHudElemRef *owner){
+    int n,end=state_fields_scan_end(r);
+    for(n=0;n<end;n++){
+        StateField *field=r->state_fields+n;
+        if(field->used&&field->owner_kind==V_HUDELEM&&hud_ref_equal(&field->hud_owner,owner))
             state_field_erase(r,n);
     }
 }
@@ -328,7 +340,7 @@ static int state_field_value(GscRuntime *r,const Value *receiver,const char *nam
 static int state_field_read(GscRuntime *r,const Value *receiver,const char *name,
                             int line,Value *out) {
     int property=control_property_descriptor(r->program,name);
-    if(receiver&&receiver->kind==V_HUDELEM)return hud_field_read(r,receiver,name,line,out);
+    if(receiver&&receiver->kind==V_HUDELEM&&hud_elem_field(name))return hud_field_read(r,receiver,name,line,out);
     if(receiver&&receiver->kind==V_NODE)return node_field_read(r,receiver,name,line,out);
     if(!state_field_receiver(r,receiver,name,line))return 0;
     return state_field_value(r,receiver,name,line,out,property,NULL);
@@ -336,7 +348,7 @@ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name
 static int state_field_commit(GscRuntime *r,const Value *receiver,const char *name,
                               const Value *value,int line,int entry) {
     StateField copy;int n,index,property=control_property_descriptor(r->program,name);
-    if(receiver&&receiver->kind==V_HUDELEM)return hud_field_write(r,receiver,name,value,line);
+    if(receiver&&receiver->kind==V_HUDELEM&&hud_elem_field(name))return hud_field_write(r,receiver,name,value,line);
     if(receiver&&receiver->kind==V_VEHICLE_NODE&&vehicle_node_field_builtin(name))return rfail(r,line,"vehicle-node builtin field write is not qualified");
     if(receiver&&receiver->kind==V_NODE)return rfail(r,line,"node fields are read-only");
     if(value&&animation_namespace_kind(value->kind)&&!animation_namespace_value_valid(r,value))return rfail(r,line,"invalid animation metadata field value");
@@ -385,6 +397,7 @@ static int state_field_commit(GscRuntime *r,const Value *receiver,const char *na
     /* Copy every input before a reserve may move the arena. */
     memset(&copy,0,sizeof(copy));copy.used=1;copy.owner_kind=receiver->kind;
     if(receiver->kind==V_ENTITY)copy.owner=receiver->entity;
+    if(receiver->kind==V_HUDELEM)copy.hud_owner=receiver->hud;
     if(receiver->kind==V_VEHICLE_NODE)copy.vehicle_owner=receiver->vehicle_node;
     if(receiver->kind==V_STRUCT||receiver->kind==V_ANIM)copy.struct_owner=receiver->object;
     str_copy(copy.name,sizeof(copy.name),name);copy.value=*value;

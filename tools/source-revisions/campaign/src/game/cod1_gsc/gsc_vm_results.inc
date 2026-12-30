@@ -664,6 +664,7 @@ static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line
     if(animation_namespace_kind(a.kind)||animation_namespace_kind(b.kind))return animation_namespace_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_ANIMATION||b.kind==V_ANIMATION)return animation_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_HUDELEM||b.kind==V_HUDELEM)return hud_compare(r,e->op,&a,&b,line,out);
+    if(localized_token_equal(r,e->op,&a,&b,out))return 1;
     if(a.kind==V_VEHICLE_NODE||b.kind==V_VEHICLE_NODE)return vehicle_node_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_NODE||b.kind==V_NODE)return node_compare(r,e->op,&a,&b,line,out);
     if(e->kind==E_UNARY) {
@@ -2263,9 +2264,9 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
         if(task->depth>state->written_frames)state->written_frames=(unsigned char)task->depth;
         f=&task->frames[statementFrame];fun=&g->funcs[f->fn];p=&state->pending[statementFrame];
         if(!state->active[statementFrame]) {
-            /* A top-level scheduler invocation owns this fresh statement.
-             * No native evaluator or child thread holds a borrowed Value. */
-            if(task==r->array_dispatch_root &&
+            /* Only enumerated continuations at fresh statement boundaries
+             * may move handles. A native or result-bearing call still pins. */
+            if((task==r->array_dispatch_root||task==r->array_dispatch_child) &&
                ((r->array_count>=array_container_scan_threshold(r) && r->array_count>=r->array_next_scan) ||
                 (r->array_entry_count>=GSC_ARRAY_ENTRY_CAPACITY*3/4 && r->array_entry_count>=r->array_next_entry_scan))){
                 entryRead=0; /* Collection rewrites VM-owned handles. */

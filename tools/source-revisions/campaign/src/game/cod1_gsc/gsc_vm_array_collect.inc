@@ -357,6 +357,7 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
     ArrayCollection c;ArrayRootLog log;int n,live=0,entries=0,old_arrays,old_entries;
     if(!(r->program->grenade_items_selected||r->program->carbine_items_selected||r->r238_array_value_cow_enabled)||!r->arrays_enabled)return 1;
     if(r->array_count<GSC_ARRAY_CONTAINER_CAPACITY/2&&r->array_entry_count<GSC_ARRAY_ENTRY_CAPACITY/2)return 1;
+    const int child=root&&root==r->array_dispatch_child;
     if(hook_budget){
         /* The bootstrap dispatcher still owns the sequence. Its previous
          * root has returned, dropped its results and pin, and completed
@@ -367,14 +368,22 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
            r->r243_thread_start_depth||r->entity_inheritance_busy||r->error[0]||
            r->placed_cohort||gsc_active_threads(r))return 1;
     }else if(root){
-        if(root!=r->array_dispatch_root || root!=r->executing_task || !r->advancing ||
-           !r->execution_budget || r->r243_thread_start_depth || root->initial_thread_result ||
-           r->entity_inheritance_busy)return 1;
+        if(root!=r->executing_task||!r->advancing||!r->execution_budget||
+           root->initial_thread_result||r->entity_inheritance_busy)return 1;
+        if(child){
+            Task *parent=r->array_dispatch_root;
+            if(!parent||parent==root||parent->status!=TASK_READY||parent->context_retired||
+               parent->initial_thread_result||r->r243_thread_start_depth!=1||
+               parent->host_entry_pins!=1||root->host_entry_pins!=1)return 1;
+        }else if(root!=r->array_dispatch_root||r->r243_thread_start_depth)return 1;
     }else if(r->advancing || r->executing_task || r->execution_budget)return 1;
     if(r->entity_entry_depth||
        (!hook_budget&&r->entity_sequence_busy)||r->entity_prepare_busy||r->entity_certificate_busy||
        r->entity_field_busy||r->entity_method_busy||r->hud_elements_busy)return 1;
-    for(n=0;n<r->task_count;n++)if(task_at(r,n)->host_entry_pins)return 1;
+    for(n=0;n<r->task_count;n++){
+        Task *t=task_at(r,n);
+        if(t->host_entry_pins&&(!child||(t!=root&&t!=r->array_dispatch_root)))return 1;
+    }
     if(r->array_count<0||r->array_count>array_container_limit(r)||
        r->array_entry_count<0||r->array_entry_count>GSC_ARRAY_ENTRY_CAPACITY)
         return rfail(r,0,"selected array collector arena invalid");
