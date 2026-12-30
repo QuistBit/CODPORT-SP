@@ -352,3 +352,26 @@ static int ActorMapUnlinkRecord(const GscEntityLinkRequest*input,const GscEntity
         child->slot,edge.parent.slot,level.time,n->value.clip,n->updated);
  return 1;
 }
+
+/* A delete can retire a passenger during animscripted. Reuse the
+ * explicit unlink ownership checks and the incoming list walk. The
+ * departing actor has no remaining clip to rebase on the parent. */
+static int ActorMapRetireLinkedRecord(const cod1ActorLease_t*l,int commit){
+ const unsigned i=l->actorIndex;
+ C1EntityLink edge;
+ cod1ActorScriptedAux_t*aux;
+ int ok;
+ if(i>=COD1_ACTOR_CAPACITY||l->entity.slot>=MAX_GENTITIES)return 0;
+ aux=&cod1Actors[i].scriptedAux;
+ if(aux->link!=FRESH_LINK_ATTACHED||aux->record!=FRESH_AUX_OWNED)return 1;
+ if(cod1EntityLinkBusy||cod1EntityLinkCancelled||!!commit!=!!cod1EntityDeleteBusy)return 0;
+ edge=cod1EntityLinks[l->entity.slot];
+ cod1EntityLinkBusy=1;
+ ok=ActorMapUnlinkOwner(l,&edge,cod1NormalRecords[i]);
+ if(ok&&commit){
+    ok=EntityLinkDetachChecked(&l->entity,1,aux);
+    if(ok)ActorNormalReleaseOwned(i,aux);
+ }
+ cod1EntityLinkBusy=0;
+ return ok;
+}

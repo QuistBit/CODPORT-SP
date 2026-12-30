@@ -216,7 +216,7 @@ static int review(void*context){
  }
  return 1;
 }
-static void unlinkCase(unsigned index,int cause){
+static void unlinkCase(unsigned index,int cause,int deleting){
  const float origin[]={10,30,4},zero[3]={0};
  float bind[12];
  GscEntityLinkRequest input,q;
@@ -260,6 +260,33 @@ static void unlinkCase(unsigned index,int cause){
  }
  before=n->value;
  assert(!EntityLinkDetach(&child,1));
+ if(deleting){
+  cod1ActorLease_t lease=n->lease;lease.serial=a->scriptedAux.actorSerial;
+  assert(!ActorMapRetireLinkedRecord(&lease,0));
+  cod1EntityLinkBusy=0;
+  if(!cause){
+   assert(ActorMapRetireLinkedRecord(&lease,0));
+   assert(cod1NormalRecords[1]==n&&EntityLinkOwner(&child)&&a->scriptedAux.revision==13);
+  }
+  cod1EntityDeleteBusy=1;
+  assert(ActorMapRetireLinkedRecord(&lease,1)==!cause);
+  assert(!cod1EntityLinkBusy&&poses==!cause);
+  if(cause){
+   assert(a->scriptedAux.record==FRESH_AUX_OWNED&&a->scriptedAux.link==FRESH_LINK_ATTACHED);
+   assert(EntityLinkOwner(&child)&&!memcmp(&before,&n->value,sizeof(before)));
+   cod1NormalRecords[1]=NULL;free(n);
+  }else{
+   unsigned cursor=cod1EntityLinkHeads[parent.slot];
+   assert(!EntityLinkOwner(&child)&&!cod1LinkTags[index].model);
+   assert(!cod1NormalRecords[1]&&a->scriptedAux.record==FRESH_AUX_EMPTY);
+   assert(a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->scriptedAux.revision==15);
+   for(unsigned i=6;i<=10;i++)if(i!=index){
+    assert(cursor==i+1);cursor=cod1EntityLinks[i].next;
+   }
+   assert(!cursor);
+  }
+  return;
+ }
  assert(ActorMapUnlinkRecord(&input,&q,review,&input)==!cause);
  assert(a->scriptedAux.record==FRESH_AUX_OWNED);
  if(cause){
@@ -404,7 +431,10 @@ int main(void){
   f->identity=99;assert(!ActorMapPreparedState(&w->owners[1]));
   f->identity=28;assert(ActorMapPreparedState(&w->owners[1])==-1);
  }
- for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++)unlinkCase(i,cause);
+ for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++){
+   unlinkCase(i,cause,0);
+   if(!cause||(cause>=14&&cause!=22))unlinkCase(i,cause,1);
+ }
  puts("PASS explicit unlink retains world pose and animation across 5 list positions and 160 failures");
  puts("PASS current and later clock rows, drained notes, 190 invalidations, retired actor and reused index");
  puts("PASS 10 routed Actor retirements, stale selections, busy frames, stray links and cover ownership");
@@ -434,7 +464,8 @@ def main():
     code = CHECK.replace("@RECORD@", record_type).replace("@EQUAL@", eq).replace("@OWNERS@", "\n".join([
         routine(links, "int EntityLinkDetachChecked"), routine(links, "int EntityLinkDetach"),
         routine(update, "int ActorMapLiveRecord"), routine(mapping, "int ActorMapUnlinkOwner"),
-        routine(mapping, "int ActorMapUnlinkRecord"), routine(records, "void ActorNormalReleaseOwned"), owner]))
+        routine(mapping, "int ActorMapUnlinkRecord"), routine(records, "void ActorNormalReleaseOwned"),
+        routine(mapping, "int ActorMapRetireLinkedRecord"), owner]))
     ready = (host / "g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     code = code.replace("@ROUTE_OWNER@", routine(ready, "const char*ActorMapRunningGoalProblem"))
     header = (host / "g_cod1_map_clock.h").read_text(encoding="utf-8")

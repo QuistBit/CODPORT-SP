@@ -241,6 +241,7 @@ static int DeleteTransactionShape(const GscEntityRef *ref,const cod1ActorLease_t
 static int DeleteTransactionTopology(const GscEntityRef *ref,const cod1ActorLease_t *lease) {
     return DeleteTransactionShape(ref,lease)&&ActorDObjStageValid(lease,0);
 }
+static int ActorMapRetireLinkedRecord(const cod1ActorLease_t*,int);
 static int DeleteActorEntry(const cod1ActorDeleteOwnerHooks_t *owner,const GscEntityRef *ref,
                             const cod1ActorLease_t *lease,int *lane,const char **failure){
     if(owner->candidate==factoryRetireHooks.candidate){
@@ -249,7 +250,8 @@ static int DeleteActorEntry(const cod1ActorDeleteOwnerHooks_t *owner,const GscEn
         *lane=DELETE_FACTORY_ACTOR;
         return 1;
     }
-    if(owner->candidate!=jumperRetireHooks.candidate&&DeleteTransactionTopology(ref,lease))return 1;
+    if(owner->candidate!=jumperRetireHooks.candidate&&DeleteTransactionTopology(ref,lease))
+        return ActorMapRetireLinkedRecord(lease,0);
     *lane=RuntimeActorDeleteEntry(ref,lease);
     return *lane!=0;
 }
@@ -382,6 +384,9 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
                 FactoryRetireQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall):
                 RuntimeActorDeleteQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall))||
            !DeleteTransactionTopology(&request.entity,&actor))goto done;
+    }
+    if(isActor&&!runtimeActor&&!ActorMapRetireLinkedRecord(&actor,1)){
+        failure="linked animation";goto done;
     }
     /* Final pure admission to actual production free. No host callback here. */
     cod1DeleteFreeFence.active=1;cod1DeleteFreeFence.isActor=isActor;
