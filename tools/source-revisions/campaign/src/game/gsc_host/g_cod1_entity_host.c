@@ -1652,8 +1652,15 @@ static int EntitySetVisible( void *user, const GscEntityRef *ref,
         return 0;
     }
     if ( !EntityVisibilityEligible( ent ) && !EntityVisibilityPlaced(ref) ) {
-        EntityError( error, size, "visibility requires a supported CoD script entity" );
-        return 0;
+        /* Hide leaves the vehicle active. The script can still read its
+         * pose, use attached effects and replace the image with a wreck.
+         * A detached wreck has its own receipt after the row is reused. */
+        GscEntityExecutionCertificate owner;
+        if ( !(ent->classname && !strcmp(ent->classname,"script_vehicle") &&
+               G_Cod1VehicleThreadRead(ref,&owner)) && !G_Cod1VehicleBodyPublished(ref) ) {
+            EntityError( error, size, "visibility requires a supported CoD script entity" );
+            return 0;
+        }
     }
     /* GAME 33070 / 330C0 change the entity flag only. As in 1EF74,
      * G_RunFrameEntity transfers it to the non-client snapshot on visit.

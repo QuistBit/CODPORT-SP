@@ -56,6 +56,9 @@ static void bspSpawn(int kind){
 }
 static int G_Cod1ScriptFrameEntered(void){return 1;}
 static int EntityVisibilityPlaced(const GscEntityRef*r){return 0;}
+static int liveVehicle,retainedVehicle;
+#define G_Cod1VehicleThreadRead(r,c) (liveVehicle&&(r)->slot==SLOT)
+#define G_Cod1VehicleBodyPublished(r) (retainedVehicle&&(r)->slot==SLOT)
 static int ScriptItemSetVisible(const GscEntityRef*r,int visible){return 0;}
 static void ActorNativeStaticInvalidateSource(const GscEntityRef*r){assert(EntityValidate(NULL,r));calls++;}
 #define G_Cod1VehicleSetModel(...) (abort(),0)
@@ -313,6 +316,23 @@ static void solidityGuards(void){
  assert(linked==2&&unlinked==1&&!warnings);G_FreeEntity(e);
  puts("PASS solid/notsolid dynamic and placed roles, stale leases, warning reentry and brush mutation");
 }
+static void vehicleVisibility(void){
+ gentity_t*e=G_Spawn();
+ GscEntityRef q={cod1EntityEpoch,SLOT,cod1EntityGeneration[SLOT]},stale=q;
+ assert(e==g_entities+SLOT);
+ e->classname="script_vehicle";e->r.contents=0x2080;e->r.linked=qtrue;
+ assert(!EntitySetVisible(NULL,&q,0,NULL,0)&&!(e->flags&FL_NODRAW));
+ liveVehicle=1;stale.generation++;
+ assert(!EntitySetVisible(NULL,&stale,0,NULL,0));
+ assert(EntitySetVisible(NULL,&q,0,NULL,0)&&(e->flags&FL_NODRAW));
+ assert(e->r.linked&&e->r.contents==0x2080&&!(e->s.eFlags&EF_NODRAW));
+ e->classname="script_vehicle_corpse";liveVehicle=0;
+ assert(!EntitySetVisible(NULL,&q,1,NULL,0)&&(e->flags&FL_NODRAW));
+ retainedVehicle=1;
+ assert(EntitySetVisible(NULL,&q,1,NULL,0)&&!(e->flags&FL_NODRAW));
+ retainedVehicle=0;G_FreeEntity(e);
+ puts("PASS vehicle and retained body visibility, stale allocation and unchanged collision");
+}
 int main(void){
  int i,j;
  g_gametype.integer=GT_SINGLE_PLAYER;level.num_entities=SLOT+1;
@@ -322,6 +342,7 @@ int main(void){
  }
  guards();
  solidityGuards();
+ vehicleVisibility();
  return 0;
 }
 """
