@@ -28,21 +28,26 @@ def fixture(read):
     base = base[:base.index(" ok=patched?ActorFaceTagFence(&tag):original(&tag);")] + " return 1;\n}\n"
     base = base.replace(" int ok;\n memset(a,0", " memset(a,0")
     base = base.replace("} C1FActorTagCall;", " void*models[8];\n} C1FActorTagCall;")
-    base = base.replace("case 1:return 0;", "case 41:extra=target;break;\n  case 1:return 0;")
+    # The eye fixture already owns edits 1..60. Use a distinct publication edit.
+    assert base.count("case 1:return 0;") == 1 and "case 101:" not in base
+    base = base.replace("case 1:return 0;", "case 101:extra=target;break;\n  case 1:return 0;")
     base = base.replace("static int ActorMapSightEnclosed(const C1FActorTagCall*c){return c->sourcePose==2;}",
                         SIGHT + between(sight, "static int ActorSightLocalPath(", "static int ActorSightCurrent(")
                         + between(sight, "static int ActorSightSynchronous(", "static int ActorSightDeathTagLease(")
                         + between(pose, "static int ActorMapSightEnclosed(", "/* INIT can select"))
-    base = base.replace("#define ActorGoalBuffers(a,b,c,d,e,f) ((a)!=NULL)",
+    # Replace both test macros with the real storage implementation.
+    macros = between(base, "#define ActorGoalBuffers(", "#define ActorLookPrivate(")
+    assert macros.count("#define ActorGoalRanges(") == 1 and base.count(macros) == 1
+    base = base.replace(macros,
                         STORAGE + between(registry, "static inline int ActorOverlap(",
                                           '#include "g_cod1_actor_scripted_lifecycle.inc"')
-                        + between(goal, "static int cod1ActorGoalBusy", "static int ActorClockLease("))
+                        + between(goal, "static int cod1ActorGoalBusy", "static int ActorClockLease(") + "\n")
     base += between(look, "static int ActorMapEyeTagInputsHeld(", "\n}") + "\n}\n"
     base += "\n#undef ActorGoalRanges\n"
     base += between(face, "static int ActorFaceTagInputsHeld(", "static int ActorFaceTagMatrixRead(")
     matrix = between(face, "static int ActorFaceTagMatrixRead(", "int G_Cod1ActorFaceTagMatrix(")
     code = between(matrix, " if(!ActorFaceTagFence(c))goto done;", " if(c->sourcePose&&c->jumper&&g_debugMove.integer>1)")
-    assert "ActorFaceTagInputsHeld" in code and "case 41:extra=target;" in base
+    assert "ActorFaceTagInputsHeld" in code and "case 101:extra=target;" in base
     return base + CASES.replace("@PUBLICATION@", code)
 
 
@@ -50,7 +55,7 @@ SIGHT = r"""
 typedef struct {int interrupt,cover;} Route;
 typedef struct {int owner;Route*path;} C1MapPerception;
 typedef struct {struct {int mounted;}turretMount;struct {int serial;}avoidance77c;int alive;} Observer;
-typedef struct {int prior;Observer actor;} Peer;
+typedef struct {int prior,reading;Observer actor;} Peer;
 typedef struct {int cancelled,script,initial,checking;C1MapPerception*update;Observer actor;Peer*pair;} C1ActorSight;
 static C1ActorSight sight,*cod1Sight;
 static C1MapPerception update;
@@ -164,7 +169,7 @@ int main(void){
  for(r=0;r<=20;r+=2)if(!r||r==2||r==20){
   for(k=1;k<=4;++k)pair(r,0,0,0,k);
   for(h=1;h<=3;++h)for(i=0;i<(h==1?(int)sizeof(refData):h==2?11:64);++i)
-   pair(r,r==20?0:41,h,i,0);
+   pair(r,r==20?0:101,h,i,0);
  }
  printf("%d publication checks, %d current routes retained an independent output check\n",total,elided);
  return elided==3?0:1;
