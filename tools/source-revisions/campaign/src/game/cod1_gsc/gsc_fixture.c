@@ -36,6 +36,7 @@
 /* Test-only allocator hooks; default lifecycle remains calloc/free. */
 #ifndef GSC_RUNTIME_CALLOC
 #define GSC_RUNTIME_CALLOC calloc
+#define GSC_FRAME_LIBC_CALLOC 1
 #endif
 #ifndef GSC_RUNTIME_FREE
 #define GSC_RUNTIME_FREE free
@@ -558,6 +559,9 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     void *r329_cow_scratch;size_t r329_cow_scratch_bytes;
                     ResultsPool results_pool;
                     ClassicFrameStorage *classic_spare;
+                    ClassicFrameStorage *classic_extra[MAX_FRAMES-1];
+                    unsigned classic_extra_count;
+                    ControllerOwners classic_extra_owners;
                     ControllerOwners task_owners;
                     ControllerOwners stack_name_owners;
                     const StackLocalLayout *stack_owner_layouts;
@@ -627,11 +631,14 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     /* Private candidates, never pointers into the movable arena. */
                     uint16_t field_heads[GSC_STATE_FIELD_BUCKET_COUNT],field_next[GSC_STATE_FIELD_OWNED_LIMIT];
                     uint32_t field_array_bits[(GSC_STATE_FIELD_OWNED_LIMIT+31)/32];
-                    int field_index_end_plus1;
+                    int field_index_end_plus1,field_dense_prefix;
                     R237LiveQueue live_queue;
                     /* Private, generation-scoped. The address of the existing
                      * shared r237_frame_budget remains the work owner. */
-                    int r237_frame_loop_limit,r237_frame_loop_count; };
+                    int r237_frame_loop_limit,r237_frame_loop_count;
+                    /* Endpoints excluded from the proven empty interval. */
+                    uintptr_t stack_gap_left,stack_gap_right;
+                  };
 
 static int run_selected_task(GscRuntime *, Task *, int *);
 static void stack_task_free(Task *);
@@ -717,6 +724,45 @@ static ResultsTask *results_pop_empty(GscRuntime *r) {
     pool->spans.tracked=(int)pool->count;
     return storage;
 }
+/* Only zero blocks detached from completed classic calls enter here.
+ * Keep the original single-spare policy for injected allocators. No
+ * allocator hook may disappear from an instrumented owner contract. */
+static GSC_STATE_INLINE int classic_frame_full(const GscRuntime *r){
+#if defined(GSC_FRAME_LIBC_FREE) && defined(GSC_FRAME_LIBC_CALLOC)
+    return r->classic_spare&&r->classic_extra_count>=MAX_FRAMES-1u;
+#else
+    return r->classic_spare!=NULL;
+#endif
+}
+static GSC_STATE_INLINE int classic_frames_private(const GscRuntime *r,const void *p,size_t n){
+    unsigned i;
+    if(r->classic_spare&&Cod1ModelStringOverlap(p,n,r->classic_spare,sizeof(*r->classic_spare)))return 1;
+    if(!r->classic_extra_count||!controller_owners_may_overlap(&r->classic_extra_owners,(int)r->classic_extra_count,p,n))
+        return 0;
+    for(i=0;i<r->classic_extra_count;i++)
+        if(Cod1ModelStringOverlap(p,n,r->classic_extra[i],sizeof(*r->classic_spare)))return 1;
+    return 0;
+}
+/* MAX_FRAMES bounds total retained storage per runtime, independent of
+ * task count. The top block keeps the original one-slot transfer proof.
+ * Nothing below this top can strengthen an expression continuation. */
+static void classic_frame_save(GscRuntime *r,ClassicFrameStorage *block){
+    if(r->classic_spare){
+        r->classic_extra[r->classic_extra_count++]=r->classic_spare;
+        controller_owners_extend(&r->classic_extra_owners,r->classic_spare,sizeof(*block));
+        r->classic_extra_owners.tracked=(int)r->classic_extra_count;
+    }
+    r->classic_spare=block;
+}
+static ClassicFrameStorage *classic_frame_take(GscRuntime *r){
+    ClassicFrameStorage *out=r->classic_spare;
+    if(r->classic_extra_count){
+        r->classic_spare=r->classic_extra[--r->classic_extra_count];
+        r->classic_extra[r->classic_extra_count]=NULL;
+        r->classic_extra_owners.tracked=(int)r->classic_extra_count;
+    }else r->classic_spare=NULL;
+    return out;
+}
 static size_t task_directory_bytes(int);
 static GSC_STATE_INLINE int runtime_private_before_stack(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
@@ -731,7 +777,7 @@ static GSC_STATE_INLINE int runtime_private_before_stack(const GscRuntime*r,cons
   (r->state_scratch&&Cod1ModelStringOverlap(p,bytes,r->state_scratch,r->state_scratch_bytes))||
   (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes))||
   results_pool_overlap(r,p,bytes)||
-  (r->classic_spare&&Cod1ModelStringOverlap(p,bytes,r->classic_spare,sizeof(*r->classic_spare)));
+  classic_frames_private(r,p,bytes);
 }
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  return r&&bytes&&(runtime_private_before_stack(r,p,bytes)||stack_frame_owners_private(r,p,bytes));
@@ -6327,7 +6373,7 @@ static int check_shared_formals(GscRuntime *r,const Func *fn,const Value *args,
     }
     return 1;
 }
-/* One returned classic frame per running map VM. Only a normal return
+/* Keep a bounded set of classic blocks per map VM. Only a normal return
  * can detach the allocation. Suspended and retired frames keep their
  * own storage through unwind. No compact frame or staged INIT enters. */
 static int classic_frame_lane(const GscRuntime *r,const Task *t) {
@@ -6338,7 +6384,7 @@ static int classic_frame_lane(const GscRuntime *r,const Task *t) {
 }
 static void classic_frame_finish(GscRuntime *r,Task *t,Frame *f) {
     ClassicFrameStorage *storage;
-    if(r->classic_spare||!f->classic||f->compact||!f->allocation||
+    if(classic_frame_full(r)||!f->classic||f->compact||!f->allocation||
        !t->results||!classic_frame_lane(r,t)||(unsigned)f->local_count>MAX_LOCALS||
        (unsigned)f->loop_count>MAX_CONTROL_DEPTH)return;
     /* The zeroed classic allocation grows its local prefix only in
@@ -6348,7 +6394,7 @@ static void classic_frame_finish(GscRuntime *r,Task *t,Frame *f) {
     memset(storage->locals,0,(size_t)f->local_count*sizeof(*storage->locals));
     memset(storage->loops,0,sizeof(storage->loops));
     f->classic=NULL;
-    r->classic_spare=storage;
+    classic_frame_save(r,storage);
 }
 static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,const StackValue *reverse_args,
                            int argc,const Value *self,int line,int *transfer) {
@@ -6400,8 +6446,7 @@ static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,con
         stack_owners_track(r,f->compact,bytes);
     }else{
         if(r->classic_spare&&classic_frame_lane(r,task)){
-            f->classic=r->classic_spare;
-            r->classic_spare=NULL;
+            f->classic=classic_frame_take(r);
             if(transfer)*transfer=1; /* No allocation hook on this branch. */
         }else{
             f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));
@@ -8317,9 +8362,8 @@ void gsc_runtime_free(GscRuntime *runtime) {
         Task *task=task_at(runtime,n);task_results_clear(task);
         if(runtime->lifetime_enabled)GSC_RUNTIME_FREE(task);
     }
-    if(runtime->classic_spare) {
-        ClassicFrameStorage *spare=runtime->classic_spare;
-        runtime->classic_spare=NULL;
+    while(runtime->classic_spare) {
+        ClassicFrameStorage *spare=classic_frame_take(runtime);
         GSC_RUNTIME_FREE(spare);
     }
     while(runtime->results_pool.count) {
@@ -8603,7 +8647,9 @@ int gsc_advance(GscRuntime *r,int now_ms) {
 }
 #include "gsc_vm_r237_frame_buckets.inc"
 #include "gsc_vm_entity_inheritance.inc"
+#define C1_VM_STACK_OWNER_GAP 1
 #include "gsc_vm_entity_entry.inc"
+#undef C1_VM_STACK_OWNER_GAP
 #include "gsc_vm_r243_actor_script_context.inc"
 #include "gsc_vm_r243_controller_driver.inc"
 #include "gsc_vm_locomotion_main.inc"

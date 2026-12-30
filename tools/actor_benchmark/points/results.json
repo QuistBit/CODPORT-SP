@@ -53,7 +53,7 @@
     "hot": true,
     "metrics": [
       {
-        "anchor": "    r->classic_spare=storage;",
+        "anchor": "    classic_frame_save(r,storage);",
         "before": "C1PERF_WORK(\"frame_classic_reset\",(size_t)f->local_count*sizeof(*storage->locals)+sizeof(storage->loops));"
       }
     ]
@@ -247,7 +247,7 @@
         "after": "C1PERF_END();"
       },
       {
-        "anchor": "            f->classic=r->classic_spare;",
+        "anchor": "            f->classic=classic_frame_take(r);",
         "before": "C1PERF_WORK(\"frame_classic_reused\",sizeof(*f->classic));"
       },
       {

@@ -390,8 +390,11 @@ static int state_field_commit(GscRuntime *r,const Value *receiver,const char *na
     str_copy(copy.name,sizeof(copy.name),name);copy.value=*value;
     index=state_field_index(r,receiver,name);
     if(index<0){if(!state_fields_reserve_free(r,1,line))return 0;
-     for(n=0;n<r->state_field_capacity;n++)if(!r->state_fields[n].used){index=n;break;}
-     if(index<0)return rfail(r,line,"state arena reserved slot unavailable");}
+     for(n=state_fields_search_start(r);n<r->state_field_capacity;n++)if(!r->state_fields[n].used){index=n;break;}
+     if(index<0)return rfail(r,line,"state arena reserved slot unavailable");
+     /* Every lower slot is occupied. No callback or allocation occurs
+      * between this ordered search and the publication directly below. */
+     if(state_fields_indexed(r))r->field_dense_prefix=index;}
     state_field_publish(r,index,&copy);return 1;
 }
 static int state_field_write(GscRuntime *r,const Value *receiver,const char *name,

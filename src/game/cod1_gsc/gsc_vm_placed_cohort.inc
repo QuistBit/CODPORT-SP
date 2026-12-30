@@ -69,6 +69,20 @@ static void stack_owners_track(GscRuntime*r,const void*p,size_t bytes){
  uintptr_t start=(uintptr_t)p,end;
  if(!start||!bytes)return;
  end=bytes-1>UINTPTR_MAX-start?UINTPTR_MAX:start+bytes-1;
+#if defined(C1_VM_STACK_OWNER_GAP) && C1_VM_STACK_OWNER_GAP
+ /* Split the historical envelope at a fixed object in this translation
+  * unit. Its address only selects the split. Every actual owner narrows
+  * the open interval, including synthetic or image-backed allocations.
+  * A pre-populated envelope without tracked endpoints stays disabled. */
+ {
+  const uintptr_t split=(uintptr_t)&r243_time_root_registry;
+  if(!r->stack_owners_lo&&!r->stack_owners_hi)r->stack_gap_right=UINTPTR_MAX;
+  if(bytes>UINTPTR_MAX-start||(start<=split&&end>=split))r->stack_gap_right=0;
+  else if(end<split){
+   if(end>r->stack_gap_left)r->stack_gap_left=end;
+  }else if(start<r->stack_gap_right)r->stack_gap_right=start;
+ }
+#endif
  if(!r->stack_owners_lo||start<r->stack_owners_lo)r->stack_owners_lo=start;
  if(end>r->stack_owners_hi)r->stack_owners_hi=end;
 }
@@ -93,11 +107,36 @@ static GSC_STATE_INLINE int stack_owner_hits(const void*p,size_t n,const void*q,
  const void*owned,size_t bytes){
  return Cod1ModelStringOverlap(p,n,owned,bytes)||(q&&Cod1ModelStringOverlap(q,m,owned,bytes));
 }
+#if defined(C1_VM_STACK_OWNER_GAP) && C1_VM_STACK_OWNER_GAP
+/* Positive answers are a proof of disjointness only for the allocations
+ * sent through stack_owners_track. The ordinary gate still owns archives,
+ * strings and overflow. Check each range separately, never the gap between
+ * query arguments. A zero upper bound always forces the exact walk. */
+static GSC_STATE_INLINE int stack_owner_gap_contains(const GscRuntime*r,const void*p,size_t n){
+ const uintptr_t a=(uintptr_t)p;
+ return a>r->stack_gap_left&&a<r->stack_gap_right&&n<=r->stack_gap_right-a;
+}
+/* A query in the old envelope must still refuse malformed depths, even
+ * with no overlapping frame. Re-read all tasks, including retired slots.
+ * No frame, operand or Task pointer survives the call. */
+static int stack_owner_depth_invalid(const GscRuntime*r){
+ int i;
+ for(i=0;i<r->task_count;i++){
+  const Task*t=task_at(r,i);
+  if(t&&(unsigned)placed_owned_depth(t)>MAX_FRAMES)return 1;
+ }
+ return 0;
+}
+#endif
 /* p and optional q have independently passed the same envelope gate.
  * While visiting each owner compare both ranges, never their hull. */
 static GSC_STATE_INLINE int stack_owner_walk(const GscRuntime*r,const void*p,size_t size,
  const void*q,size_t bytes){
  int n,f;
+#if defined(C1_VM_STACK_OWNER_GAP) && C1_VM_STACK_OWNER_GAP
+ if(stack_owner_gap_contains(r,p,size)&&(!q||stack_owner_gap_contains(r,q,bytes)))
+  return stack_owner_depth_invalid(r);
+#endif
  for(n=0;n<r->task_count;n++){
   const Task *t=task_at(r,n);int owned;
   if(!t)continue;

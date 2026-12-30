@@ -355,7 +355,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  countedArrays=r->array_count;
  if(!r238_cow_references_bound(r,path,refs,line,1))return 0;
  if(root->kind==E_FIELD&&state_index<0){if(!state_fields_reserve_free(r,1,line))return 0;
-  for(n=0;n<r->state_field_capacity;n++)if(!r->state_fields[n].used){state_index=n;break;}
+  for(n=state_fields_search_start(r);n<r->state_field_capacity;n++)if(!r->state_fields[n].used){state_index=n;break;}
   if(state_index<0)return rfail(r,line,"COW state reservation unavailable");}
  if(r->state_scratch)return rfail(r,line,"R238 array COW scratch is already owned");
  /* The private stage does not escape this callback-free transaction. Reuse

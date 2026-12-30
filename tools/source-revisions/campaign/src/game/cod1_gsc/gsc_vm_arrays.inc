@@ -406,7 +406,7 @@ static int array_lvalue_commit_read(GscRuntime *r,Task *task,Frame *f,const Arra
      if(!(path->base.kind==V_UNDEFINED?live.kind==V_UNDEFINED:
        path->base.kind==V_ARRAY&&live.kind==V_ARRAY&&path->base.array==live.array&&path->base.object_token==live.object_token))return rfail(r,line,"array captured root changed");
      if(state_index<0){if(!state_fields_reserve_free(r,1,line))return 0;
-      for(n=0;n<r->state_field_capacity;n++)if(!r->state_fields[n].used){state_index=n;break;}
+      for(n=state_fields_search_start(r);n<r->state_field_capacity;n++)if(!r->state_fields[n].used){state_index=n;break;}
       if(state_index<0)return rfail(r,line,"array state reservation unavailable");}
     }
     if(root->kind==E_VAR&&!global_root&&!array_local_publish(r,f,local_index,root->name,&root_value,line))return 0;

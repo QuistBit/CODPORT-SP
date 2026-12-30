@@ -557,6 +557,18 @@
   },
   {
     "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
+    "name": "array_collect_existing_graph",
+    "group": "VM",
+    "actor": "-1",
+    "metrics": [
+      {
+        "anchor": "    if(seen==r->array_entry_count)return 1;",
+        "before": "    if(seen==r->array_entry_count){C1PERF_WORK(\"gc_index_reuse\",r->array_entry_count);if(c->count==r->array_count){C1PERF_WORK(\"gc_index_dense_reuse\",r->array_entry_count);}}\n"
+      }
+    ]
+  },
+  {
+    "path": "game/cod1_gsc/gsc_vm_array_collect.inc",
     "name": "array_collect_mark_graph",
     "group": "VM",
     "actor": "-1",

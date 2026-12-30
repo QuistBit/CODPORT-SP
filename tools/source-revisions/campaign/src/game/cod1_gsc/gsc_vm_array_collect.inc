@@ -264,6 +264,52 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
     c->record=NULL;
     if(!stack_wait_archive_handles(r,array_collect_handle,c))c->failed=1;
 }
+/* Every active slot in an indexed arena must occur once, in increasing
+ * order within its owner chain. Owner equality excludes a duplicate in
+ * another chain. The final count excludes omissions. Verify those facts
+ * while walking roots, without rebuilding a directory on every yield.
+ * No host callback or allocator runs during this walk. */
+static int array_collect_existing_graph(GscRuntime *r,ArrayCollection *c){
+    int seen=0,k,start=c->count,owner;
+    unsigned slot,last;
+    const unsigned entries=(unsigned)r->array_entry_count;
+    if(r->array_lookup_entries!=r->array_entry_count||
+       r->array_lookup_owners!=r->array_count||c->record||c->remap)return 0;
+    for(k=0;k<c->count;k++){
+        owner=(int)c->queue[k];
+        last=0;
+        for(slot=r->array_lookup_head[owner-1];slot;slot=r->array_lookup_next[slot-1]){
+            ArrayEntry *e;
+            if(slot<=last||slot>entries)goto stale;
+            e=r->array_entries+slot-1;
+            if(e->owner!=owner)goto stale;
+            last=slot;
+            seen++;
+            array_collect_value(r,c,&e->value);
+            if(c->failed)goto stale;
+        }
+        if(last!=r->array_lookup_tail[owner-1])goto stale;
+    }
+    /* A sparse graph can hide entries that are not roots. Validate their
+     * owner and order. The collector does not follow unreachable values. */
+    if(c->count<r->array_count)for(owner=1;owner<=r->array_count;owner++){
+        if(c->marked[owner-1])continue;
+        last=0;
+        for(slot=r->array_lookup_head[owner-1];slot;slot=r->array_lookup_next[slot-1]){
+            if(slot<=last||slot>entries||r->array_entries[slot-1].owner!=owner)goto stale;
+            last=slot;
+            seen++;
+        }
+        if(last!=r->array_lookup_tail[owner-1])goto stale;
+    }
+    if(seen==r->array_entry_count)return 1;
+stale:
+    /* Only the appended suffix and its marks have been changed. Replay
+     * from the physical store for stale links and invalid references. */
+    while(c->count>start)c->marked[c->queue[--c->count]-1]=0;
+    c->failed=0;
+    return 0;
+}
 /* Link every physical member once in source order. The collector needs
  * the same per-owner chains as regular indexed lookup. Build a private
  * candidate and publish it only if the graph is valid and ALL containers
@@ -338,7 +384,7 @@ static int array_collect_selected(GscRuntime *r,Task *root,const int *hook_budge
     memset(c.marked,0,(size_t)r->array_count);
     c.count=c.failed=c.remap=0;log.count=0;c.record=&log;
     array_collect_roots(r,&c);c.record=NULL;
-    array_collect_mark_graph(r,&c);
+    if(!c.failed&&c.count&&!array_collect_existing_graph(r,&c))array_collect_mark_graph(r,&c);
     if(c.failed)return rfail(r,0,"selected array collector root invalid");
     /* A nonempty root walk checked every owner, including those of
      * unreachable entries, without crossing a callback or allocation.

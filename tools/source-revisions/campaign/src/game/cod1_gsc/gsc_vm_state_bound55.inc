@@ -16,6 +16,14 @@ static int state_fields_indexed(const GscRuntime *r){
     return bound>1 && bound==r->field_index_end_plus1 &&
            bound-1<=r->state_field_capacity && r->state_field_capacity<=GSC_STATE_FIELD_OWNED_LIMIT;
 }
+/* Lower bound on the first unoccupied field in the same private
+ * directory. No field pointer or value survives a reserve. In a sparse
+ * arena the bound may be below the first hole but never above it.
+ * Unindexed or external storage always starts from physical slot zero. */
+static int state_fields_search_start(const GscRuntime *r){
+    if(!state_fields_indexed(r))return 0;
+    return (unsigned)r->field_dense_prefix<(unsigned)r->field_index_end_plus1?r->field_dense_prefix:0;
+}
 /* Controls can be enabled by BSP promotion. A prefix folded the same
  * way as control_field_equal groups candidates for both policies.
  * The caller still compares the entire name and owner, including the
@@ -55,6 +63,7 @@ static int state_field_reindex(GscRuntime *r,int index,const StateField *next){
     unsigned bucket=next&&next->used?state_field_slot_bucket(next):GSC_STATE_FIELD_BUCKET_COUNT;
     if(r->state_field_scan_end_plus1==1&&r->state_field_capacity<=GSC_STATE_FIELD_OWNED_LIMIT){
         memset(r->field_array_bits,0,sizeof(r->field_array_bits));
+        r->field_dense_prefix=0;
         memset(r->field_heads,0,sizeof(r->field_heads));
         memset(r->field_next,0,sizeof(r->field_next));
     }else if(!state_fields_indexed(r))return 0;
@@ -80,6 +89,11 @@ static void state_field_publish(GscRuntime*r,int index,const StateField*field){
      * in place but cannot add a handle or change a value's kind. */
     if(indexed){
         uint32_t bit=(uint32_t)1<<(index&31);
+        /* For out-of-order bulk publications extend by at most one.
+         * Do not turn repeated reuse of a low slot into a tail scan. */
+        if(!field->used){
+            if(index<r->field_dense_prefix)r->field_dense_prefix=index;
+        }else if(index==r->field_dense_prefix)r->field_dense_prefix=index+1;
         if(field->used&&field->value.kind==V_ARRAY)r->field_array_bits[index>>5]|=bit;
         else r->field_array_bits[index>>5]&=~bit;
     }
@@ -90,6 +104,7 @@ static void state_field_publish(GscRuntime*r,int index,const StateField*field){
 static void state_field_erase(GscRuntime*r,int index){
     if(!state_field_reindex(r,index,NULL))r->field_index_end_plus1=0;
     else r->field_array_bits[index>>5]&=~((uint32_t)1<<(index&31));
+    if(state_fields_indexed(r)&&index<r->field_dense_prefix)r->field_dense_prefix=index;
     memset(r->state_fields+index,0,sizeof(*r->state_fields));
 }
 /* Ascending physical order is significant for root traversal and diagnostics.
