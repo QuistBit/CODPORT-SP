@@ -2312,8 +2312,8 @@ int gsc_session_actor_receiver_read(const GscRuntime *runtime,const GscReadOnlyC
  * inspecting a pointer or a generation alone. GAME must still observe the
  * actual program and current controls in the normal developer invocation. */
 typedef int (*GscActivationReader)(const GscMapExecutionCertificate *,int *);
-/* Only interpreter admission may use the live placed-row plan. Classify,
- * drop, controller and animation providers keep their existing contracts.
+/* Interpreter admission and a native GAME drop may consult an active
+ * placed-row plan. Script drops still require their own frame checks.
  * A fresh selection precedes each complete actor guard. A cold plan must
  * be filled by the normal map callback, never by this selector. */
 static int session_expression_readers(GscSession *s){

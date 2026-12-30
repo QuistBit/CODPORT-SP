@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 from run_actor_eye_query_test import function
-from run_campaign_vehicle_event_test import ROOT, CAMPAIGN
+from run_campaign_vehicle_event_test import CAMPAIGN
 
 
 INTRO = r"""
