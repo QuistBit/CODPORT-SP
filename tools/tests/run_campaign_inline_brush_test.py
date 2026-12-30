@@ -55,6 +55,9 @@ static int AmmoCandidateOwned(const GscEntityRef*q){return 0;}
 @THREAD@
 @LINK@
 #include "gsc_host/g_cod1_r200_collision_owner.inc"
+#include <math.h>
+@SETORIGIN@
+@BRUSHORIGIN@
 #include "g_cod1_r200_collision.inc"
 static gentity_t* Init(int index,char *path){
  gentity_t *e=g_entities+ref.slot;
@@ -98,13 +101,22 @@ int main(void){
   cod1ActorByEntity[ref.slot]=0;
   assert(G_Cod1ScriptBrushNotSolid(&ref,level.time,error,sizeof(error),Current,&ref));
   assert(links==1&&unlinks==1);
+  vec3_t pos={81,-72,23};
+  e->s.pos.trType=TR_LINEAR;
+  assert(EntityBrushOrigin(&ref,pos)&&links==2&&e->s.pos.trType==TR_STATIONARY);
+  assert(e->r.currentAngles[2]==30&&G_Cod1ScriptBrushNonsolidOwned(&ref));
+  pos[1]=INFINITY;assert(!EntityBrushOrigin(&ref,pos)&&links==2);pos[1]=0;
+  cod1EntityLinks[ref.slot].parent.epoch=1;
+  assert(!EntityBrushOrigin(&ref,pos)&&links==2);cod1EntityLinks[ref.slot].parent.epoch=0;
   GscEntityRef stale=ref;stale.generation++;
   assert(!G_Cod1ScriptBrushNonsolidOwned(&stale)&&!ScriptBrushThreadCurrent(&ref,stale.generation));
   e->s.modelindex=id>255?id&255:id+1;
   assert(!G_Cod1ScriptBrushNonsolidOwned(&ref)&&!EntityLinkBrushCurrent(&ref,e));
   e->s.modelindex=id;
   assert(G_Cod1ScriptBrushSolid(&ref,level.time,error,sizeof(error),Current,&ref));
-  assert(links==2&&unlinks==1&&e->r.contents==CONTENTS_SOLID&&e->s.eFlags==EF_NODRAW);
+  assert(links==3&&unlinks==1&&e->r.contents==CONTENTS_SOLID&&e->s.eFlags==EF_NODRAW);
+  assert(!EntityBrushOrigin(&stale,pos)&&EntityBrushOrigin(&ref,pos)&&links==4);
+  assert(e->r.contents==CONTENTS_SOLID&&e->s.eFlags==EF_NODRAW&&e->s.modelindex==id);
   assert(!G_Cod1ScriptBrushNonsolidOwned(&ref)&&EntityLinkBrushCurrent(&ref,e));
  }
  for(int n=1;n<=3;n++){
@@ -144,7 +156,12 @@ def main():
                links[links.index("static int EntityLinkSame("):links.index("static int ScriptMotionParent(")],
                extract(filename, "G_Cod1EntityLinkBrushBorn", "void "),
                extract(filename, "EntityLinkBrushCurrent")]
+    fields.append(next(line for line in links.splitlines() if line.startswith("static int ScriptMotionParent(")))
     code = code.replace("@LINK@", "\n".join(fields))
+    source = (GAME / "g_utils.c").read_text(encoding="utf-8")
+    a = source.index("void G_SetOrigin(")
+    code = code.replace("@SETORIGIN@", source[a:source.index("\n}",a)+2])
+    code = code.replace("@BRUSHORIGIN@", extract(filename, "EntityBrushOrigin"))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(code, encoding="utf-8")

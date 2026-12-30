@@ -30,6 +30,7 @@ static int GscTestQuakeCurrent(const GscTestQuakeScene*s){return GscTestQuakeIde
 static int GscTestQuakePlayerCurrent(const GscEntityRef*r){return !memcmp(r,&player,sizeof(player));}
 static int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*r){if(e!=g_entities)return 0;*r=player;return 1;}
 #define GscTestError EntityError
+#define GscCatalogResolve Cod1ScriptSoundResolveModeCached56
 typedef struct {
  GscEntityRef owner;Cod1ScriptSoundState state;struct {int pending;}pending;int voiceActive;
 } GscSoundOwner;

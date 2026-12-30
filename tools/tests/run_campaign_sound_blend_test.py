@@ -40,6 +40,7 @@ static int ActorMapAvailable(void){return cod1EntityReady&&!level.spawning;}
 static int AmmoCandidateOwned(const GscEntityRef*r){return 0;}
 static int EntityDiagnosticsEnabled(void){return 0;}
 #define G_Cod1PlayerSetOrigin(...) (abort(),0)
+#define EntityBrushOrigin(...) (abort(),0)
 #define G_Cod1PlayerLinkReady(...) (abort(),0)
 static int ScriptItemService(void){return 1;}
 static int G_Cod1ItemLifecycleSpawn(const char*c,const float*o,int f,GscEntityRef*r,char*err,size_t n){items++;return 0;}

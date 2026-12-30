@@ -19,6 +19,7 @@ HOST = r"""
 #define G_Cod1EntityMapEpoch() cod1EntityEpoch
 #define ActorMapAvailable() 1
 #define G_Cod1PlayerSetOrigin(...) (abort(),0)
+#define EntityBrushOrigin(...) (abort(),0)
 #define G_Cod1PlayerLinkReady(...) 0
 #define G_Cod1PlayerLinkScale(...) 0
 #define G_Cod1PathTriggerRelink(...) (abort(),0)

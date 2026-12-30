@@ -619,6 +619,7 @@ static int EntityLookup( void *user, const char *name, const char *field,
     return 1;
 }
 
+static int EntityBrushOrigin(const GscEntityRef *,const float *);
 static int EntitySetOrigin( void *user, const GscEntityRef *ref,
                             const float origin[3], char *error, size_t size ) {
     gentity_t *ent;
@@ -643,6 +644,11 @@ static int EntitySetOrigin( void *user, const GscEntityRef *ref,
     if ( !ref->slot ) {
         if ( G_Cod1PlayerSetOrigin(ref,origin,1) ) return 1;
         EntityError(error,size,"player setorigin requires a current client and finite position");
+        return 0;
+    }
+    if ( ent->classname && !strcmp(ent->classname,"script_brushmodel") ) {
+        if ( EntityBrushOrigin(ref,origin) ) return 1;
+        EntityError(error,size,"setorigin requires a live unparented inline brush and finite position");
         return 0;
     }
     blend=G_Cod1SoundBlendCurrent(ref);
