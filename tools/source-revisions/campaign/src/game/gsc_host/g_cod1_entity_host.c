@@ -1231,27 +1231,92 @@ int G_Cod1LateDisconnectInputsPrivate(const void*p,size_t n){
 static int PlayerStockPrivate(const void*,size_t);
 static int ActorSightPrivate(const void*,size_t);
 int G_Cod1EntityStorageProtected(const void *pointer,size_t size) {
+    const void *p=pointer;
+    size_t n=size;
+    int checkFixed=1,pageProbe=0;
+#if defined(C1_ACTOR_STORAGE_ISSUED) && !defined(COD1_ENTITY_STORAGE_FULL)
+    /* Two bits per x86 64 KiB page. Only a proven miss permits omission.
+     * GAME is serialized. No borrowed addresses or caller results persist. */
+    enum { C1_PAGE_NEW, C1_PAGE_EXACT, C1_PAGE_CLEAR };
+    static uint32_t cod1EntityPageFacts[4096];
+    const uintptr_t a=(uintptr_t)pointer;
+    const unsigned spanPage=(unsigned)(a>>16), bitShift=(spanPage&15u)*2u;
+    unsigned pageState=C1_PAGE_EXACT;
+#endif
     if (!size) return 0;
-    if(ActorSightPrivate(pointer,size))return 1;
-    if(PlayerStockPrivate(pointer,size)||PlacedFieldProofPrivate(pointer,size)||G_Cod1Bsp592SealPrivate(pointer,size))return 1;
-    if(ActorOverlap(pointer,size,scriptModelThreads,sizeof(scriptModelThreads)))return 1;
-    if(ActorOverlap(pointer,size,scriptPlaying,sizeof(scriptPlaying)))return 1;
-    if(G_Cod1TurretFactoryPrivate(pointer,size)||G_Cod1LateDisconnectPrivate(pointer,size)||G_Cod1PlayerLifetimePrivate(pointer,size)||WeaponClassnamePrivate(pointer,size)||EntityLinkPrivate(pointer,size)||ActorFactoryPrivate(pointer,size))return 1;
-    if(ActorModelReadStoragePrivate(pointer,size)||ActorAttachmentStoragePrivate(pointer,size)||DeleteStoragePrivate(pointer,size)||RuntimeActorDeletePrivate(pointer,size)||TurretStoragePrivate(pointer,size)||G_Cod1DroppedItemStorageProtected(pointer,size))return 1;
-    if(ActorControllerPrivate(pointer,size)||ActorNormalPrivate(pointer,size)||ActorScriptStatePrivate(pointer,size)||EntityHintStoragePrivate(pointer,size)||FreshStoragePrivate(pointer,size))return 1;
-    return ActorOverlap(pointer,size,&cod1CarbineSpawn,sizeof(cod1CarbineSpawn)) ||
-        ActorOverlap(pointer,size,&cod1CarbineSpawnEpoch,sizeof(cod1CarbineSpawnEpoch)) ||
-        G_Cod1ItemLifecycleStorageProtected(pointer,size) ||
-        G_Cod1YawMotionStorageProtected(pointer,size) ||
-        G_Cod1NativeGrenadeStorageProtected(pointer,size) ||
-        ActorOverlap(pointer,size,G_Cod1GrenadePlayerNativeHost(),sizeof(GscPlayerNativeHost)) ||
-        StartOriginPrivate(pointer,size) ||
-        ActorOverlap(pointer,size,G_Cod1EntityHost(),sizeof(GscEntityHost)) ||
-        ActorOverlap(pointer,size,G_Cod1EntityAccessHost(),sizeof(GscEntityAccessHost)) ||
-        ActorOverlap(pointer,size,G_Cod1EntityControlHost(),sizeof(GscEntityControlHost)) ||
-        ActorOverlap(pointer,size,G_Cod1ActorThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost)) ||
-        ActorOverlap(pointer,size,G_Cod1ScriptThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost)) ||
-        ActorOverlap(pointer,size,&g_gametype,sizeof(g_gametype));
+#if defined(C1_ACTOR_STORAGE_ISSUED) && !defined(COD1_ENTITY_STORAGE_FULL)
+    /* Page zero and the top page cannot form a full nonnull, nonwrapping
+     * probe. All spans across page boundaries keep the exact path too. */
+    if(spanPage && spanPage<65535u && size<=65536u-(a&65535u)){
+        pageState=(cod1EntityPageFacts[spanPage>>4]>>bitShift)&3u;
+        checkFixed=pageState!=C1_PAGE_CLEAR;
+    }
+#endif
+    /* Every ordinary call retains the original refusal order. New readers,
+     * external modules and mutable ranges belong on the !pageProbe path with
+     * the original pointer,size. Only pure, fixed-lifetime interval tests
+     * may use p,n. The second pass is reached after a complete negative. */
+    for(;;){
+        if(!pageProbe && ActorSightPrivate(pointer,size))return 1;
+        if(checkFixed && (PlayerStockPrivate(p,n) ||
+            PlacedFieldProofPrivate(p,n)))break;
+        if(!pageProbe && G_Cod1Bsp592SealPrivate(pointer,size))return 1;
+        if(checkFixed && (ActorOverlap(p,n,scriptModelThreads,sizeof(scriptModelThreads)) ||
+            ActorOverlap(p,n,scriptPlaying,sizeof(scriptPlaying))))break;
+        if(!pageProbe && (G_Cod1TurretFactoryPrivate(pointer,size) ||
+            G_Cod1LateDisconnectPrivate(pointer,size) ||
+            G_Cod1PlayerLifetimePrivate(pointer,size)))return 1;
+        if(checkFixed && (WeaponClassnamePrivate(p,n) ||
+            EntityLinkPrivate(p,n) ||
+            ActorFactoryPrivate(p,n)))break;
+        if(!pageProbe && ActorModelReadStoragePrivate(pointer,size))return 1;
+        if(checkFixed && (ActorAttachmentStoragePrivate(p,n) ||
+            DeleteStoragePrivate(p,n) ||
+            RuntimeActorDeletePrivate(p,n)))break;
+        if(!pageProbe && TurretStoragePrivate(pointer,size))return 1;
+        if(checkFixed && G_Cod1DroppedItemStorageProtected(p,n))break;
+        if(!pageProbe && (ActorControllerPrivate(pointer,size) ||
+            ActorNormalPrivate(pointer,size) ||
+            ActorScriptStatePrivate(pointer,size)))return 1;
+        if(checkFixed && EntityHintStoragePrivate(p,n))break;
+        if(!pageProbe && FreshStoragePrivate(pointer,size))return 1;
+        if(checkFixed && (ActorOverlap(p,n,&cod1CarbineSpawn,sizeof(cod1CarbineSpawn)) ||
+            ActorOverlap(p,n,&cod1CarbineSpawnEpoch,sizeof(cod1CarbineSpawnEpoch)) ||
+            G_Cod1ItemLifecycleStorageProtected(p,n) ||
+            G_Cod1YawMotionStorageProtected(p,n)))break;
+        if(!pageProbe && G_Cod1NativeGrenadeStorageProtected(pointer,size))return 1;
+        if(checkFixed && ActorOverlap(p,n,G_Cod1GrenadePlayerNativeHost(),sizeof(GscPlayerNativeHost)))break;
+        if(!pageProbe && StartOriginPrivate(pointer,size))return 1;
+        if(checkFixed && (ActorOverlap(p,n,G_Cod1EntityHost(),sizeof(GscEntityHost)) ||
+            ActorOverlap(p,n,G_Cod1EntityAccessHost(),sizeof(GscEntityAccessHost)) ||
+            ActorOverlap(p,n,G_Cod1EntityControlHost(),sizeof(GscEntityControlHost)) ||
+            ActorOverlap(p,n,G_Cod1ActorThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost)) ||
+            ActorOverlap(p,n,G_Cod1ScriptThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost)) ||
+            ActorOverlap(p,n,&g_gametype,sizeof(g_gametype))))break;
+#if defined(C1_ACTOR_STORAGE_ISSUED) && !defined(COD1_ENTITY_STORAGE_FULL)
+        /* Protect the page table after the existing owners, before publication. */
+        if(!pageProbe && ActorOverlap(pointer,size,cod1EntityPageFacts,sizeof(cod1EntityPageFacts)))return 1;
+        if(pageProbe){
+            cod1EntityPageFacts[spanPage>>4]|=(uint32_t)C1_PAGE_CLEAR<<bitShift;
+            return 0;
+        }
+        if(pageState==C1_PAGE_NEW){
+            p=(const void *)(a&~(uintptr_t)65535u);
+            n=65536u;
+            pageProbe=1;
+            continue;
+        }
+#endif
+        return 0;
+    }
+#if defined(C1_ACTOR_STORAGE_ISSUED) && !defined(COD1_ENTITY_STORAGE_FULL)
+    if(pageProbe){
+        /* An occupied page says nothing about holes within that page. */
+        cod1EntityPageFacts[spanPage>>4]|=(uint32_t)C1_PAGE_EXACT<<bitShift;
+        return 0;
+    }
+#endif
+    return 1;
 }
 
 #include "g_cod1_actor_inherited_entry.inc"
