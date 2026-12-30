@@ -237,6 +237,15 @@ int main(void){
   BAD_POS(expiredLink);BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.frame);
   BAD_POS(a->mapPath.push.lower);BAD_POS(a->spawnCompletion.serial);
   BAD_POS(a->initialGoalAssignment);BAD_POS(a->goal.assignment);BAD_POS(a->positionAssignment);
+  a->turretMount.currentStack[0]=a->critical.stack[0]=2;
+  a->combat.active=1;a->combat.receipt=a->goalGraphReceipt;
+  s->enemyKnown=1;s->enemy=a->combat.enemy=lease.entity;
+  assert(!ActorMapRestartPosition(&lease,a));
+  a->mapPath.push.registration=17;
+  assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
+  BAD_POS(a->combat.receipt);BAD_POS(a->combat.enemy.generation);BAD_POS(a->critical.stack[0]);
+  assert(!ActorMapScriptedPush(a,1,17)&&!ActorMapScriptedPush(a,2,18));
+  s->enemyKnown=0;memset(&s->enemy,0,sizeof(s->enemy));
   *a=placed;
  }
  a->positionAssignment=a->initialGoalAssignment=0;assert(ActorControllerFreshDomain(a));
@@ -333,7 +342,7 @@ def source():
 
     parts = []
     for name, functions in (
-        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorControllerRecordDomain"),
+        ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorControllerRecordDomain"),
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
         ("map_update", "ActorMapRecordTracks"),
         ("map_previous", "ActorMapPrefixFrame ActorMapPreviousOwner ActorMapPreviousCommit"),

@@ -46,8 +46,11 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
     m->actorSerial!=l->serial||m->runtime!=r->runtime||m->catalog!=r->catalog||
     m->currentSource!=4||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
     !m->lastSelectionFrame||m->lastSelectionFrame>=dispatch||
-    a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=4||a->turretMount.currentStack[1]!=9||
-    a->critical.top!=1||a->critical.stack[0]!=4||a->critical.stack[1]!=9||a->critical.command_count||
+    a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=9||
+    (a->turretMount.currentStack[0]!=4&&(a->turretMount.currentStack[0]!=2||
+      !ActorMapRestartPosition(l,a)||!ActorMapScriptedPush(a,c->treeIdentity,p->mapRegistration)))||
+
+    a->critical.top!=1||a->critical.stack[0]!=a->turretMount.currentStack[0]||a->critical.stack[1]!=9||a->critical.command_count||
     (a->nativeData.entity.nativeEntityFlags&0x30000u)!=0x20000u||
     !p->present||!p->revision||p->clockSelection||p->created>p->updated||
     p->updated!=level.previousTime||p->updated>=level.time||!p->value.firstUpdate||
@@ -89,7 +92,7 @@ static int ActorMapPreviousCommit(const FreshPrefixCall*c,C1MapPrevious*old,int*
  c1XAnimRow_t*leaf;
  unsigned j;
  if(!queue.native_cell02a4||Cod1ActorScriptedQueuePush(&queue)!=1||
-    queue.top!=1||queue.stack[0]!=4||queue.stack[1]!=9||queue.command_count!=1||
+    queue.top!=1||queue.stack[0]!=a->turretMount.currentStack[0]||queue.stack[1]!=9||queue.command_count!=1||
     queue.commands[0].operation!=1||queue.commands[0].state!=9||
     tx->tree!=t||tx->revision!=t->revision||tx->failed||tx->count||
     !C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata)||!(leaf=C1XAnimEdit(tx,n))||

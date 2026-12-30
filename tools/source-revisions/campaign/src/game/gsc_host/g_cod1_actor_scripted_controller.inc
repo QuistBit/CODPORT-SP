@@ -836,7 +836,10 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  * existing graph, require the same receiver and exclude routed goals. */
 static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const cod1SentientRecord_t*s;
- if(!a->goal.assignment||a->turretMount.currentStack[0]!=4)return 0;
+ const int base=a->turretMount.currentStack[0];
+ if(!a->goal.assignment||base!=a->critical.stack[0]||
+    (base!=4&&(base!=2||a->scriptedAux.link!=FRESH_LINK_ATTACHED||
+     !a->mapPath.push.selection||!a->mapPath.push.registration)))return 0;
  /* A spawned passenger can be told to play the next clip without
   * leaving the vehicle. Check the original position, attachment and
   * (for the first restart) the exact selection displaced by PUSH 9. */
@@ -884,7 +887,9 @@ static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1A
     (a->scriptedController.currentSource<=3||a->scriptedController.currentSource==GSC_MAP_REACQUIRE||
      a->scriptedController.currentSource==GSC_MAP_CUSTOM))
   return ActorMapRouteScript(o,a);
- if(a->turretMount.currentStack[0]==2)return ActorMapRecordGoal(o,a,0);
+ if(a->turretMount.currentStack[0]==2)
+  return (o->map.bank.program&&o->map.queued.selection)?
+    ActorMapRestartSelection(o,a):ActorMapRecordGoal(o,a,0);
  return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a,0)||
     (o->map.bank.program&&o->map.queued.selection&&ActorMapRestartSelection(o,a));
 }
@@ -1337,8 +1342,15 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
    m->resumed4=0;
   }
   if(!C1AST14_MainSelected(&a->scriptState))goto done;
-  if(replaced&&o->map.bank.program&&a->mapPath.push.selection)
-   memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
+  if(replaced&&o->map.bank.program&&a->mapPath.push.selection){
+   if(base==2){
+    /* REPLACE 9 keeps combat suspended. The live queue certified the old
+     * clip and tree before EXIT. Chain its registration to the next MAIN. */
+    a->mapPath.push.selection=selection;
+    a->mapPath.push.frame=input->frame_generation;
+    a->mapPath.push.registration=o->map.queued.registration;
+   }else memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
+  }
   m->currentSource=4;m->selectionSerial=selection+1;
   m->lastSelectionFrame=input->frame_generation;
  }else if(!m->selectionSerial)goto done;
