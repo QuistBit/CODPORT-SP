@@ -133,7 +133,8 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
         !gsc_session_running_at(s,id,q->now_ms,now) ||
         !gsc_session_entity_tree_physical(s,q,current,ctx,now,0) || current(ctx,q)!=1) return 0;
     start=q->method==GSC_ENTITY_NORMAL_START;
-    if (!start && q->method!=GSC_ENTITY_NORMAL_STOP) return 0;
+    if ((!start && q->method!=GSC_ENTITY_NORMAL_STOP)||q->death_plant>1||
+        (q->death_plant&&(!start||q->argc<5||q->argc>6))) return 0;
     /* A BSP script_model can already own a selected tree. Reuse its
      * verified lease for PLAY and STOP without issuing a spawn receipt
      * or constructing a new tree for an unselected placed model. */
@@ -162,7 +163,7 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
         memcmp(&state->space,&in.space,sizeof(in.space))) return 0;
     if (start) {
         const gentity_t *entity=g_entities+q->entity.slot;
-        if (!G_Cod1ScriptRecordPrepare(&q->entity,&edge) ||
+        if (!G_Cod1ScriptRecordPrepare(&q->entity,&edge) || (q->death_plant&&edge.parent.epoch) ||
             !GscTreeModelCurrent(model,&seal,NULL,s,q,current,ctx,now,frame,0) ||
             state!=G_Cod1ScriptPlayback(&q->entity,model) || state->cursor!=in.cursor ||
             memcmp(&state->space,&in.space,sizeof(in.space))) return 0;
@@ -173,7 +174,7 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
     } else {
         if (!state->clip) {
             if (state->recordLive) {
-                state->recordLive=0;
+                state->recordLive=state->deathPlant=0;
                 memset(state->record,0,sizeof(state->record));
             }
             return 1;
@@ -188,6 +189,7 @@ static int GscPlaybackInvoke(void *user,const GscEntityTreeRequest *q,char *erro
     state->cursor=out.cursor;
     state->clip=start?in.clip:0;
     state->recordLive=start;
+    state->deathPlant=start?q->death_plant:0;
     if(!G_Cod1ScriptPlayingSet(&q->entity,model))return 0;
     /* The constructor writes through +54. The tail is not its property. */
     if (start) memcpy(state->record,out.record,88);

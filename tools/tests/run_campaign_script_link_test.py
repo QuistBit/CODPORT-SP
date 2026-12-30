@@ -147,6 +147,23 @@ static void NativeStaticSpawnNames(gentity_t *e){nameBirth=cod1EntityGeneration[
 """
 
 TEST = r"""
+#define ENTITYNUM_NONE 2047
+typedef struct {int startsolid,allsolid;float fraction,endpos[3];struct {float normal[3];}plane;} trace_t;
+static int floorMode,probes;
+static int trap_Cod1SpatialBoxTrace(const cod1SpatialTraceQuery_t *q,trace_t *hit){
+    assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+    assert(q->passEntity[0]==(int)child.slot&&q->passEntity[1]==ENTITYNUM_NONE);
+    assert(q->contentsMask==COD1_SPATIAL_FLOOR_MASK&&q->start[2]>q->end[2]);
+    ++probes;
+    if(floorMode==1)return COD1_SPATIAL_UNAVAILABLE;
+    if(floorMode==2){hit->fraction=1;return COD1_SPATIAL_OK;}
+    if(floorMode==3)hit->startsolid=1;
+    if(floorMode==4)scriptModelThreads[child.slot].playback.deathPlant=0;
+    hit->fraction=.25f;hit->endpos[2]=q->start[2]+(q->end[2]-q->start[2])*.25f;
+    hit->plane.normal[0]=floorMode==5?1.f:.6f;hit->plane.normal[2]=floorMode==5?0.f:.8f;
+    if(floorMode==6)hit->plane.normal[2]=0;
+    return COD1_SPATIAL_OK;
+}
 #include "g_cod1_script_record_visit.inc"
 
 int main(void){
@@ -251,6 +268,23 @@ int main(void){
     memcpy(play->record,&record,sizeof(record));finish=1;replaceStop=1;
     assert(G_Cod1ScriptRecordVisit(self)==-1&&stops==2&&links==7&&play->cursor==2);
     assert(!memcmp(play->record,&replacement,sizeof(replacement)));
+    assert(!probes);
+    replaceRead=replaceStop=finish=0;
+    play->deathPlant=1;
+    assert(G_Cod1ScriptRecordVisit(self)==-1&&!probes&&links==7);
+    memset(edge,0,sizeof(*edge));
+    for(floorMode=0;floorMode<7;++floorMode){
+        const int before=links;
+        const int ok=floorMode!=1&&floorMode!=4&&floorMode!=6;
+        memcpy(play->record,&record,sizeof(record));play->deathPlant=1;
+        assert(G_Cod1ScriptRecordVisit(self)==(ok?1:-1));
+        assert(links==before+ok&&probes==floorMode+1);
+        if(ok)assert(fabsf(self->r.currentOrigin[2]-(floorMode?7.f:4.5f))<.001f);
+    }
+    floorMode=0;finish=1;
+    assert(G_Cod1ScriptRecordVisit(self)==1&&!play->clip&&!play->deathPlant&&play->recordLive);
+    assert(G_Cod1ScriptRecordVisit(self)==1&&!play->recordLive&&probes==8);
+    puts("PASS deathplant support, missing floor, stale playback, terminal release and attached exclusion");
     puts("PASS reused launch slots, linked corrections, callback replacements, terminal double publication and live detach");
     return 0;
 }

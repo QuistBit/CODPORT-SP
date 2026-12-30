@@ -21,7 +21,7 @@ typedef struct {
 typedef struct {
     uint64_t cursor;
     cod1PlaySpace_t space;
-    uint32_t clip,pending,recordLive;
+    uint32_t clip,pending,recordLive,deathPlant;
     unsigned char record[104];
 } GscScriptPlayback;
 int G_Cod1ScriptTag(const GscEntityRef *,const GscTreeModel *,const char *,int,cod1ScriptTagResult_t *);

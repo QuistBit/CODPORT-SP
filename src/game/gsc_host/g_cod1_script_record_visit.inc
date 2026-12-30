@@ -1,4 +1,4 @@
-/* Normal script_model, including a bound model. The existing entity visit owns the
+/* A normal or deathplant script_model. The existing entity visit owns the
  * update, including retirement after the first terminal pose. */
 #include "../../qcommon/cod1_actor_scripted_record14.h"
 static int recordVisiting;
@@ -23,12 +23,46 @@ static int RecordFollow(const GscEntityRef *ref,const C1EntityLink *edge,uint64_
 }
 static int RecordCurrent(const GscEntityRef *ref,const GscTreeModel *tree,
         uint64_t turn,const GscScriptPlayback *play,uint64_t cursor,
-        uint32_t clip,const GscTreeModel *seal,int now,int frame,const C1EntityLink *edge) {
+        uint32_t clip,unsigned plant,const GscTreeModel *seal,int now,int frame,const C1EntityLink *edge) {
     return level.time==now && level.framenum==frame &&
         G_Cod1LinkReadStamp(ref)==turn && G_Cod1ScriptPlayback(ref,tree)==play &&
         !memcmp(tree,seal,sizeof(*seal)) && play->cursor==cursor &&
-        play->clip==clip && !play->pending && RecordEdgeCurrent(ref,edge) &&
+        play->clip==clip && play->deathPlant==plant && plant<=1 && !(plant&&edge) &&
+        !play->pending && RecordEdgeCurrent(ref,edge) &&
         !scriptMotion[ref->slot][0].owner.epoch && !scriptMotion[ref->slot][1].owner.epoch;
+}
+
+/* A detached scripted death follows the sampled root horizontally.
+ * Project onto the local walkable plane and tilt in the model's yaw
+ * frame. Always use the fresh sample so corrections never accumulate.
+ * Allow one step up and one standing height down. A cliff or a steep
+ * face is not support. Preserve the authored motion there. */
+static int RecordDeathPlant(const GscEntityRef *ref,c1asr14Pose_t *pose){
+    const double rad=3.14159265358979323846/180.0;
+    cod1SpatialTraceQuery_t input={0},sent;
+    trace_t hit={0};
+    double yaw,x,y,z,n2;
+    input.version=COD1_SPATIAL_VERSION;input.bytes=sizeof(input);
+    input.passEntity[0]=(int)ref->slot;input.passEntity[1]=ENTITYNUM_NONE;
+    input.contentsMask=COD1_SPATIAL_FLOOR_MASK;
+    memcpy(input.start,pose->origin,sizeof(input.start));
+    memcpy(input.end,pose->origin,sizeof(input.end));
+    input.start[2]+=18.f;input.end[2]-=64.f;
+    sent=input;
+    if(trap_Cod1SpatialBoxTrace(&sent,&hit)!=COD1_SPATIAL_OK||memcmp(&input,&sent,sizeof(input))||
+       !isfinite(hit.fraction)||hit.fraction<0||hit.fraction>1)return 0;
+    if(hit.startsolid||hit.allsolid||hit.fraction==1)return 1;
+    if(!isfinite(hit.endpos[2])||hit.endpos[2]<input.end[2]||hit.endpos[2]>input.start[2])return 0;
+    yaw=pose->angles[1]*rad;
+    x=cos(yaw)*hit.plane.normal[0]+sin(yaw)*hit.plane.normal[1];
+    y=cos(yaw)*hit.plane.normal[1]-sin(yaw)*hit.plane.normal[0];
+    z=hit.plane.normal[2];n2=x*x+y*y+z*z;
+    if(!isfinite(n2)||n2<.99||n2>1.01)return 0;
+    if(z<.7)return 1;
+    pose->origin[2]=hit.endpos[2];
+    pose->angles[0]+=(float)(atan2(x,z)/rad);
+    pose->angles[2]+=(float)(atan2(-y,sqrt(x*x+z*z))/rad);
+    return isfinite(pose->angles[0])&&isfinite(pose->angles[2]);
 }
 
 /* Return 0 for no record, 1 for published, -1 for loss of authority.
@@ -47,6 +81,7 @@ static int RecordVisitOwned(gentity_t *entity) {
     cod1PlayResult_t out={0};
     cod1PlaySample_t sample;
     uint64_t turn;
+    unsigned plant;
     int end=0,now=level.time,frame=level.framenum;
     r=scriptModelThreads+entity->s.number;
     p=&r->playback;
@@ -56,8 +91,8 @@ static int RecordVisitOwned(gentity_t *entity) {
         snapshot=cod1EntityLinks[ref.slot];
         edge=&snapshot;
     }
-    seal=r->tree;
-    if (!RecordCurrent(&ref,&r->tree,turn,p,p->cursor,p->clip,&seal,now,frame,edge))return -1;
+    seal=r->tree;plant=p->deathPlant;
+    if (!RecordCurrent(&ref,&r->tree,turn,p,p->cursor,p->clip,plant,&seal,now,frame,edge))return -1;
     memcpy(&record,p->record,sizeof(record));
     if (record.clip!=p->clip || record.firstUpdate>1 || !C1ASR14_Record(&record))return -1;
     if (record.clip && p->space.definition) {
@@ -69,7 +104,7 @@ static int RecordVisitOwned(gentity_t *entity) {
         if (trap_Cod1DObjPlayback(&in,NULL,&out,NULL)!=COD1_DOBJ_OK ||
             out.version!=in.version || out.bytes!=sizeof(out) || !out.frame ||
             out.cursor!=in.cursor || out.resume || out.count ||
-            !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,&seal,now,frame,edge) ||
+            !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,plant,&seal,now,frame,edge) ||
             memcmp(&in.space,&p->space,sizeof(in.space)) ||
             !p->recordLive || memcmp(&record,p->record,sizeof(record)))return -1;
         memcpy(&sample,out.record,sizeof(sample));
@@ -80,9 +115,13 @@ static int RecordVisitOwned(gentity_t *entity) {
          * a separate writer and cannot enter through this owner. */
         if (sample.clip!=record.clip || sample.present!=!!p->cursor ||
             !C1ASR14_UpdatePose(&record,sample.q,sample.translation,540.f,&pose))return -1;
+        if (plant && (!RecordDeathPlant(&ref,&pose) ||
+            !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,plant,&seal,now,frame,edge) ||
+            !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
+            memcmp(&in.space,&p->space,sizeof(in.space))))return -1;
         if (edge) {
             if (!RecordFollow(&ref,edge,turn,&pose,&followed) ||
-                !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,&seal,now,frame,edge) ||
+                !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,plant,&seal,now,frame,edge) ||
                 !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
                 memcmp(&in.space,&p->space,sizeof(in.space)))return -1;
             pose=followed.pose;
@@ -96,11 +135,12 @@ static int RecordVisitOwned(gentity_t *entity) {
             in.operation=COD1_PLAY_STOP;
             if (trap_Cod1DObjPlayback(&in,NULL,&out,NULL)!=COD1_DOBJ_OK ||
                 out.version!=in.version || out.bytes!=sizeof(out) || out.frame!=work ||
-                out.cursor<=in.cursor || !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,&seal,now,frame,edge) ||
+                out.cursor<=in.cursor || !RecordCurrent(&ref,&r->tree,turn,p,in.cursor,in.clip,plant,&seal,now,frame,edge) ||
                 !p->recordLive || memcmp(&prior,p->record,sizeof(prior)) ||
                 memcmp(&in.space,&p->space,sizeof(in.space)))return -1;
             p->cursor=out.cursor;
             record.clip=p->clip=0;
+            plant=p->deathPlant=0;
             if (!in.cursor && !G_Cod1ScriptPlayingSet(&ref,&r->tree))return -1;
         }
         memcpy(p->record,&record,sizeof(record));
@@ -114,7 +154,7 @@ static int RecordVisitOwned(gentity_t *entity) {
         } else if (!record.firstUpdate)return -1;
         memcpy(pose.origin,entity->r.currentOrigin,sizeof(pose.origin));
         memcpy(pose.angles,entity->r.currentAngles,sizeof(pose.angles));
-        p->recordLive=0;
+        plant=p->deathPlant=p->recordLive=0;
         memset(p->record,0,sizeof(p->record));
     }
     {
@@ -123,7 +163,7 @@ static int RecordVisitOwned(gentity_t *entity) {
         G_SetOrigin(entity,pose.origin);
         G_SetAngle(entity,pose.angles);
         trap_LinkEntity(entity);
-        if (!RecordCurrent(&ref,&r->tree,turn,p,cursor,clip,&seal,now,frame,edge) ||
+        if (!RecordCurrent(&ref,&r->tree,turn,p,cursor,clip,plant,&seal,now,frame,edge) ||
             live!=p->recordLive || (live && memcmp(&record,p->record,sizeof(record))) ||
             memcmp(pose.origin,entity->r.currentOrigin,12) ||
             memcmp(pose.angles,entity->r.currentAngles,12))return -1;

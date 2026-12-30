@@ -155,6 +155,12 @@ static int invoke(void*u,const GscEntityTreeRequest*q,char*err,size_t n,GscEntit
   if(failAt==4){play.space.definition++;row.treeSpace.definition++;}
   return 1;
  }
+ if(q->method==GSC_ENTITY_NORMAL_START){
+  assert(failAt>=10&&failAt<=12&&q->argc==(unsigned)(failAt==12?6:5));
+  assert(q->death_plant==(failAt!=10)&&!strcmp(q->notify,"fall"));
+  assert(f(c,q));
+  steps++;return 1;
+ }
  if(syncCase==1&&!steps)assert(q->method==1413&&!strcmp(q->notify,"animdone"));
  ok=GscEntityGoalInvoke(&bridge,q,f,c);
  if(ok)assert(!gsc_session_entity_tree_physical(&bridge,q,f,c,level.time,1));
@@ -215,7 +221,7 @@ static void run(int stack,int veh,int bad,int sync){
  GscEntityHost entities={NULL,lookup,writepos,valid};
  GscEntityAccessHost access={0};
  GscEntityControlHost controls={0};
- GscEntityTreeHost host={&bridge,session_entity_tree_invoke};
+ GscEntityTreeHost host={&bridge,session_entity_tree_invoke,invoke};
  GscActorAnimationHost h={NULL,unused_check,unused_command};
  GscNodeQueryHost nodes={NULL,query,node,readnode};
  GscMapAnimationNames names={0};
@@ -226,7 +232,11 @@ static void run(int stack,int veh,int bad,int sync){
                  sync==2?"discarded\nwalk_run : nonloopsync { lane : complete { idle drive } }\n":
                  "discarded\nidle\ndrive\n";
  const char*event=sync==1?"animdone":"arrive";
- const char*command=bad==1?"self setflaggedanimrestart(\"arrive\",%drive,0);":
+ const char*command=bad==10?"self animscripted(\"fall\",(1,2,3),(0,90,0),a,\"normal\");":
+  bad==11?"self animscripted(\"fall\",(1,2,3),(0,90,0),a,\"deathplant\");":
+  bad==12?"self animscripted(\"fall\",(1,2,3),(0,90,0),a,\"deathplant\",%root);":
+  bad==13?"self animscripted(\"fall\",(1,2,3),(0,90,0),a,\"bogus\");":
+  bad==1?"self setflaggedanimrestart(\"arrive\",%drive,0);":
   bad==2?"self setflaggedanimrestart(\"arrive\",%drive,1,0,-1);":
   bad==3?"self setflaggedanimrestart(\"\",%drive);":
   sync==1?"self setflaggedanimknob(\"animdone\",a,1,0,1);":
@@ -248,7 +258,7 @@ static void run(int stack,int veh,int bad,int sync){
  resources.map_certificate=map;resources.catalogs[0]=def;resources.catalogs[1]=rig;
  MUST(g&&def&&rig&&gsc_program_select_anim_data(g)&&
       gsc_program_select_map_animation_namespace(g,&names)&&
-      gsc_program_select_entity_tree(g)&&gsc_program_select_map_actor_animations(g)&&
+      gsc_program_select_entity_tree(g)&&gsc_program_select_entity_scripted(g)&&gsc_program_select_map_actor_animations(g)&&
       gsc_program_select_node_queries(g)&&gsc_program_select_waittillmatch(g)&&
       R243ProgramSelectFlaggedAll(g)&&gsc_program_select_r233_flagged_all_restart(g));
  MUST(gsc_module_compile(g,"caller","#using_animtree(\"rig\");"
@@ -278,7 +288,9 @@ static void run(int stack,int veh,int bad,int sync){
  bridge.map_animation_names=names;bridge.animation_namespace_catalogs[0]=def;bridge.animation_namespace_catalogs[1]=rig;
  bridge.entity_tree=(GscEntityTreeHost){&bridge,invoke};
  ok=gsc_start_with_map(rt,&map,running,NULL);
- if(!bad){
+ if(bad>=10){
+  MUST(ok==(bad!=13)&&steps==(bad!=13)&&!loads&&!registered&&!play.cursor&&!tree.playback);
+ }else if(!bad){
   int woken=-1,delivered=0,resumes=0;
   GscEventValue ev={0};
   cod1PlayRequest_t q={0};
@@ -339,6 +351,7 @@ int main(void){
   assert(fread(fileData[i],1,fileBytes[i],stdin)==fileBytes[i]);
  }
  for(int s=0;s<2;s++){
+  for(int b=10;b<=13;b++)run(s,0,b,0);
   for(int v=0;v<=1;v++){
    for(int b=0;b<=9;b++)run(s,v,b,0);
    run(s,v,0,1);

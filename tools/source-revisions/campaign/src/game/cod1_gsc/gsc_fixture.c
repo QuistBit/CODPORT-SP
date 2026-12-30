@@ -5720,8 +5720,10 @@ static int entity_scripted_operands(const GscRuntime *r,const Value *a,int argc,
     if(!a||argc<4||argc>6||a[0].kind!=V_STRING||a[1].kind!=V_VECTOR||a[2].kind!=V_VECTOR||
        !(end=memchr(a[0].str,0,sizeof(a[0].str)))||end==a[0].str||
        (size_t)(end-a[0].str)>=sizeof(q->notify)||
-       (argc>4&&(a[4].kind!=V_STRING||!memchr(a[4].str,0,sizeof(a[4].str))||strcmp(a[4].str,"normal")))||
+       (argc>4&&(a[4].kind!=V_STRING||!memchr(a[4].str,0,sizeof(a[4].str))||
+                 (strcmp(a[4].str,"normal")&&strcmp(a[4].str,"deathplant"))))||
        !entity_scripted_operand(r,a+3,0,&q->clip,&clip))return 0;
+    q->death_plant=argc>4&&!strcmp(a[4].str,"deathplant");
     c=&r->animation_namespace.catalogs[clip->catalog];
     q->tree_index=clip->catalog+1;
     q->root=q->tree_index<<16;
@@ -5809,7 +5811,7 @@ static int entity_tree_invoke(GscRuntime *r,const Value *receiver,int descriptor
         if(!entity_goal_operands(r,args,argc,line,&q))return 0;
     }else if(q.method==GSC_ENTITY_NORMAL_START){
         if(!entity_scripted_operands(r,args,argc,&q))
-            return rfail(r,line,"scripted Entity requires normal mode, vectors and retained clip/root");
+            return rfail(r,line,"scripted Entity requires normal or deathplant mode, vectors and retained clip/root");
     }else if(q.method!=GSC_ANIMATION_STOP_USE_TREE&&q.method!=GSC_ENTITY_NORMAL_STOP)
         return rfail(r,line,"unknown entity tree operation");
     l.r=r;l.task=task;l.serial=task->serial;l.program=r->program;l.host=r->entity_tree;

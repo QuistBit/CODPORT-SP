@@ -1694,7 +1694,7 @@ typedef struct {
     char tree[64];
     /* Normal root motion and dynamic weight commands. High word is
      * the 1-based namespace index, low word is the retained native row. */
-    uint32_t argc,clip,root,origin_bits[3],angles_bits[3];
+    uint32_t argc,clip,root,origin_bits[3],angles_bits[3],death_plant;
     char animation[64],notify[128];
 } GscEntityTreeRequest;
 enum {GSC_ENTITY_NORMAL_START=1404,GSC_ENTITY_NORMAL_STOP=1405};
