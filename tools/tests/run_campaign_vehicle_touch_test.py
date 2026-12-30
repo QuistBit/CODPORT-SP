@@ -16,6 +16,7 @@ typedef struct {uint64_t generation;int now,gameFrame;
  struct {struct{uint64_t id;}bank;struct{uint64_t runtime;}key;}binding;} C1MCRequest;
 typedef struct {unsigned controller,count;C1MCRequest q;C1MCPrepared owners[C1MC_CAPACITY];} C1MCCursor;
 typedef struct {GscEntityRef owner;uint64_t serial;int nativeDataInitialized,deathPendingD0,allowDeathCC;
+ int deferredDirectionValid;float deferredDirection[3];
  struct {struct {int nativeKind,takedamage,health;}entity;}nativeData;} cod1ActorRecord_t;
 typedef struct {int tracked,sourceTracked;GscEntityRef owner;GscEventValue attacker;} GscCombatEventTicket;
 static struct {unsigned hurtCount,hurtDelivery;int stage;C1MCCursor mapClock;} gscFrameCursor;

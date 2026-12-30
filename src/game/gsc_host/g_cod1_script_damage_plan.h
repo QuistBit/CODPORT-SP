@@ -13,6 +13,16 @@ typedef struct {
     int prevented,hasDirection,hasActorVector;
     float request[3],direction[3];
 } C1ScriptDamage;
+/* A lethal hit during protected animation may only reduce health to one.
+ * Pin that hit on its Actor allocation, including a hit with zero take.
+ * Later impacts cannot redirect the already pending death. */
+static void SDDeferImpact(const C1ScriptDamage *p,int32_t *pending,int *valid,float saved[3]){
+    if(!p->prevented||*pending)return;
+    *pending=1;
+    *valid=p->hasDirection||p->hasActorVector;
+    if(*valid)memcpy(saved,p->direction,sizeof(p->direction));
+}
+
 static int SDQueueValid(const cod1ActorCriticalState_t *q){
     int i;
     if(!Cod1ActorCriticalStackValid(q)||q->top<0||q->command_count<0||

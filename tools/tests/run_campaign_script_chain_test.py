@@ -276,6 +276,7 @@ typedef struct {struct {struct {uint64_t runtime;}key;}binding;int gameFrame,now
 typedef struct {struct {const C1MCRequest*q;C1MCPrepared owner;}clock;const C1MCPrepared*borrowed;} C1MapPoseCall;
 typedef struct {
     int alive,allowDeathCC,deathPendingD0;
+ int deferredDirectionValid;float deferredDirection[3];
     struct {struct {int health,takedamage,nativeEntityFlags,cell01bc,cell01c0;}entity;} nativeData;
     cod1ActorCriticalState_t states;
 } cod1ActorRecord_t;
@@ -316,8 +317,11 @@ static int G_Cod1ActorDamageComplete(GscEntityRef ref,uint64_t serial,uint64_t r
     assert(a&&runtime==runtimeId&&a->alive&&p->take>0);
     assert(a->nativeData.entity.health==g_entities[ref.slot].health&&
            killed==(a->nativeData.entity.health<=0));
-    assert(p->hasActorVector==expectVector);
-    if(p->hasActorVector){
+    if(killed&&a->deathPendingD0){
+        assert(!p->hasDirection&&p->hasActorVector==a->deferredDirectionValid);
+        if(p->hasActorVector)assert(!memcmp(p->direction,a->deferredDirection,12));
+    }else assert(p->hasActorVector==expectVector);
+    if(expectVector&&p->hasActorVector){
         const uint32_t bits[3]={1,14,0};
         assert(!p->hasDirection&&!memcmp(p->direction,bits,sizeof(bits)));
     }
@@ -487,6 +491,10 @@ static void deferred(int stack,int hp,int protection,int allow){
     a->states.stack[1]=protection;a->states.top=1;e->health=a->nativeData.entity.health=hp;
     assert(G_Cod1ActorDamageApply(actor,81,runtimeId,300.0f,point,&plan)==C1_DAMAGE_APPLIED);
     assert(a->deathPendingD0&&plan.prevented&&plan.take==hp-1&&e->health==1&&a->nativeData.entity.health==1);
+    assert(a->deferredDirectionValid&&plan.hasDirection&&!memcmp(a->deferredDirection,plan.direction,12));
+    {C1ScriptDamage next=plan;next.direction[1]+=1;
+     SDDeferImpact(&next,&a->deathPendingD0,&a->deferredDirectionValid,a->deferredDirection);
+     assert(!memcmp(a->deferredDirection,plan.direction,12));}
     a->allowDeathCC=allow;e->health=a->nativeData.entity.health=hp;
     holdContacts=1;
     assert(!ActorMapDeferredHit(&c)&&!done&&!finalChecks&&e->health==hp&&a->deathPendingD0);

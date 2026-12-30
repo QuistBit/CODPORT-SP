@@ -28,6 +28,7 @@ typedef struct {int used;uint64_t runtime;cod1ActorLease_t lease;} C1GARecord;
 typedef struct {
  GscEntityRef owner;uint64_t serial;unsigned sentientIndex;int alive,modelBusy,modelMethodBusy,nativeDataInitialized,dataInitialized;
  int damageTaken21c,damageStateUnavailable,damageLocation230,allowDeathCC,deathPendingD0;
+ int deferredDirectionValid;float deferredDirection[3];
  uint64_t damageWorldEpoch,damageReportedEpoch;
  struct {GscEntityRef owner;uint64_t serial;} damageAttacker;
  struct {int busy,linked;}spatial;

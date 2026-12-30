@@ -136,6 +136,7 @@ typedef struct {
     /* Actor allocation lifetime. Field 899F4 is signed type0. 4E84B
      * sets the second word even if health is already one. */
     int32_t allowDeathCC,deathPendingD0;
+    int deferredDirectionValid;float deferredDirection[3];
     /* Actor-owned projection of the corresponding entity cells, valid
      * only during this allocation. Zero location means unobserved. */
     uint64_t damageWorldEpoch;

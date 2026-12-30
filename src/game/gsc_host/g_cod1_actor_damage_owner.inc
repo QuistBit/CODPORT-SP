@@ -55,7 +55,7 @@ int G_Cod1ActorDamageApply(GscEntityRef ref,uint64_t serial,uint64_t runtime,flo
     if(!SDPlan(SD_ACTOR,amount,entity->r.currentOrigin,point,entity->health,
                a->allowDeathCC,cod1DamageTable.values[C1_DAMAGE_SCRIPT_LOCATION],&q,&p))return 0;
     if(p.take&&!ActorDamageAdmitted(a,runtime,&p))return 0;
-    if(p.prevented)a->deathPendingD0=1;
+    SDDeferImpact(&p,&a->deathPendingD0,&a->deferredDirectionValid,a->deferredDirection);
     if(p.take)entity->health=a->nativeData.entity.health=p.after;
     *out=p;
     return C1_DAMAGE_APPLIED;

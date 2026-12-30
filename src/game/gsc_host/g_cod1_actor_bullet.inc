@@ -96,7 +96,7 @@ static int ActorBulletStrikeCommit(const C1ActorBulletStrike*h){
     C1GunPain hit;
     if(!ActorBulletStrikeCurrent(h))return 0;
     a=cod1Actors+v->actorIndex;
-    if(h->plan.prevented)a->deathPendingD0=1;
+    SDDeferImpact(&h->plan,&a->deathPendingD0,&a->deferredDirectionValid,a->deferredDirection);
     if(!h->plan.take)return 1;
     killed=SDDeath(h->plan.after,&hp);
     g_entities[v->entity.slot].health=a->nativeData.entity.health=hp;
@@ -201,7 +201,7 @@ static int ActorPhysicalImpact(const GscEntityRef*instigator,const cod1WorldShot
         cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,hp,a->allowDeathCC,&state,&plan,&location))goto fail;
     stage=5;
     if(plan.take&&ActorDamageProjection(a,runtime,plan.after<=0,attacker,vehicle,1,&projected,&gunPain)==SD_INVALID)goto fail;
-    if(plan.prevented)a->deathPendingD0=1;
+    SDDeferImpact(&plan,&a->deathPendingD0,&a->deferredDirectionValid,a->deferredDirection);
     if(!plan.take)return 1;
     /* Damage precedes death. A notification can change health, the target
      * stack or allocation. Do not retain an unvalidated pointer across it. */

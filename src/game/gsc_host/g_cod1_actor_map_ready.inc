@@ -586,6 +586,13 @@ static int ActorMapDeferredHit(C1MapPoseCall*c){
  if(!isfinite(coefficient)||coefficient<0)return 0;
  memcpy(point,e->r.currentOrigin,sizeof(point));
  if(!isfinite(point[0])||!isfinite(point[1])||!isfinite(point[2]))return 0;
+ /* The WORLD event still has a null direction. Carry only the protected
+  * impact into the Actor animation fields so a deferred pain/death visit
+  * can read a deterministic damageYaw without borrowing another hit. */
+ if(a->deferredDirectionValid){
+  input.hasActorVector=1;
+  memcpy(input.direction,a->deferredDirection,sizeof(input.direction));
+ }
  input.amount=amount;states=ActorStateQueueKernel(a);
  if(!SDTake(SD_ACTOR,e->health,a->allowDeathCC,coefficient,&states,input,&plan)||
     plan.prevented||!plan.take||!ActorDamageAdmitted(a,runtime,&plan))return 0;

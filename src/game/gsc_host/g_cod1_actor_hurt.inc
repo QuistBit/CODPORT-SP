@@ -41,7 +41,7 @@ int G_Cod1ActorHurtApply(const C1MCRequest *q,const C1MCPrepared *row,
        !SDTake(SD_ACTOR,e->health,a->allowDeathCC,coefficient,&states,input,&plan))return 0;
     if(plan.take&&((double)(float)plan.take!=(double)plan.take||
        ActorDamageProjection(a,runtime,plan.after<=0,NULL,source,1,&projected,NULL)==SD_INVALID))return 0;
-    if(plan.prevented)a->deathPendingD0=1;
+    SDDeferImpact(&plan,&a->deathPendingD0,&a->deferredDirectionValid,a->deferredDirection);
     if(!plan.take)return 1;
     e->health=a->nativeData.entity.health=plan.after;
     if(!G_Cod1GscHurtEvent(q,row,source,DD_DAMAGE,plan.take)||!ActorLeaseValid(l))return 0;
