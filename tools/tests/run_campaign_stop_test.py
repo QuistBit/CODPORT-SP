@@ -1489,6 +1489,15 @@ static void validateStop(void){
    level.time+=50;
    assert(ActorMapCriticalStopOwner(&overlay)&&ActorMapSelectedPath(&overlay));
    assert(!ActorMapStopDelay(&overlay,level.time)&&!ActorMapCombatWait(&overlay,level.time));
+   /* A bend retry has no pair or half-second timeout. At the exact
+    * expiry and afterwards a closed state 8 still owns stance queries. */
+   bad=overlay;bad.pair=0;bad.mapPath.timeout=0;bad.defaults.cell0774=level.time;
+   assert(ActorMapRetainedStop(&bad)&&ActorMapSelectedPath(&bad)&&!ActorMapStopDelay(&bad,level.time));
+   bad.defaults.cell0774-=50;
+   assert(ActorMapRetainedStop(&bad)&&ActorMapOrdinaryStack(&bad)&&ActorMapSelectedPath(&bad));
+   bad.defaults.cell0774=0;assert(!ActorMapRetainedStop(&bad));
+   bad.defaults.cell0774=level.time-50;bad.mapPath.frame+=2;assert(!ActorMapRetainedStop(&bad));
+   bad.mapPath.frame-=2;bad.turretMount.currentTop=0;assert(!ActorMapRetainedStop(&bad));
 #define REFUSE_CRITICAL_STOP(op) do{bad=overlay;op;assert(!ActorMapSelectedPath(&bad));}while(0)
    REFUSE_CRITICAL_STOP(bad.pair=-1);
    REFUSE_CRITICAL_STOP(bad.mapPath.timeout=0);

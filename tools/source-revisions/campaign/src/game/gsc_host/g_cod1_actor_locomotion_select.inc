@@ -266,7 +266,10 @@ static int ActorMapRetainedStop(const cod1ActorRecord_t*a){
     count>0&&count<=C1PFShort(p,0x382)&&C1PFShort(p,0x382)<=32&&
     (tail==2047||held||
    (!pair&&!a->mapPath.singleWait&&
-    (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000))));
+    (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000)||
+     /* Like the travel stop, the critical MAIN still owns this pose
+      * when the wall retry expires. Do not schedule another delay. */
+     (a->defaults.cell0774>0&&a->defaults.cell0774<=now&&ActorMapCriticalStopOwner(a)))));
 }
 /* 5B227 selects the ordinary stop source while action 215 and
  * orientation mode 4 still belong to combat. */
