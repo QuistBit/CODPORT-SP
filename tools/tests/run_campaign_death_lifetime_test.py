@@ -149,7 +149,7 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRe
  uint64_t frame,int source,uint64_t selected,int partial){
  return poseOwned&&ActorLeaseValid(l)&&id==92&&G_Cod1EntitySameAllocation(r)&&v&&runtime==11&&
      catalog==23&&selection==93&&frame==10&&selected==9&&
-     ((poseOwned==1&&source==2)||(poseOwned==2&&source==GSC_MAP_DEATH)||
+     ((poseOwned==1&&!partial&&source==2)||(poseOwned==6&&partial&&source>=1&&source<=3)||(poseOwned==(partial?5:2)&&source==GSC_MAP_DEATH)||
       (poseOwned==(partial?4:3)&&source==GSC_MAP_PAIN));
 }
 enum{FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0};
@@ -235,6 +235,16 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
    m->nativeClass268=a->mapPath.kind=0;
    assert(!strcmp(a->scriptStrings.pose,"crouch")&&WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
    assert(a->turretMount.currentStack[0]==base&&a->critical.stack[0]==6&&f->open&&!f->done);
+   for(int movement=1;movement<=3;movement++){
+    m->currentSource=a->mapPath.source=movement;
+    a->mapPath.category=7;a->defaults.allocation.cell0120=4;poseOwned=6;
+    assert(WRITE_POSE);
+    DENY_POSE(a->mapPath.category,4);DENY_POSE(a->mapPath.kind,1);
+    DENY_POSE(a->pathPlanning,1);DENY_POSE(a->stationaryGoal,1);
+    DENY_POSE(a->critical.command_count,0);DENY_POSE(a->critical.commands[0].state,7);
+    DENY_POSE(m->lastSelectionFrame,8);DENY_POSE(f->done,1);
+    DENY_POSE(f->frame,11);DENY_POSE(f->count,1);DENY_POSE(poseOwned,3);
+   }
   }
   f->done=1;f->open=0;
   poseOwned=1;*a=combat;
@@ -297,7 +307,16 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
  DENY_POSE(v.type,2);DENY_POSE(a->nativeData.actor.zeroCells[4],1);
  assert(!strcmp(a->scriptStrings.pose,"crouch"));
  assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
- puts("PASS completed death MAIN pose after note drain and stale selection refusals");
+ f->open=1;f->done=0;
+ strcpy(v.string,"crouch");assert(!WRITE_POSE);poseOwned=5;
+ assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"crouch"));
+ strcpy(v.string,"stand");
+ DENY_POSE(f->done,1);DENY_POSE(f->open,2);DENY_POSE(f->suppressed,1);DENY_POSE(f->count,1);
+ DENY_POSE(f->nextNote,1);DENY_POSE(f->tick,10850);DENY_POSE(f->frame,11);
+ DENY_POSE(m->timer28,401);DENY_POSE(m->selectionSerial,94);DENY_POSE(m->lastSelectionFrame,8);
+ DENY_POSE(m->invalid,1);DENY_POSE(a->mapPath.kind,1);DENY_POSE(a->stationaryGoal,1);
+ assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+ puts("PASS completed and interrupted death MAIN pose, owner, note and stale selection refusals");
  *a=saved;*f=old;
 #undef DENY_POSE
 #undef WRITE_POSE

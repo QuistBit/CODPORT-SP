@@ -205,15 +205,16 @@ static int ActorMapDeathClockLease(const GscEntityRef*ref,cod1ActorLease_t*l,uin
     ((predictionFrame==f->frame&&ActorMapSuppressedDeath(a,f))||
      (!f->open&&f->done&&(f->frame==a->mapPath.frame||
        (f->frame==predictionFrame&&predictionFrame>a->mapPath.frame)))||
-     (f->open&&!f->done&&f->frame>a->mapPath.frame&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
+     (predictionFrame==f->frame&&f->open&&!f->done&&f->frame>a->mapPath.frame&&
+       G_Cod1GscMapPathPartial(l,f->identity,f->frame)));
 }
 static int ActorMapDeathPoseLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorMapDeathClockLease(ref,l,0);
 }
 /* Lethal damage queues SET 6 before the outgoing MAIN is replaced.
- * Only its own pending pain note can also borrow an open STEP. An
- * ordinary caller still needs a completed row, and a selected death
- * MAIN still needs the entire frame to have drained. */
+ * A note can resume the outgoing movement or pain MAIN, or the
+ * selected death MAIN in its own STEP. Each still needs the exact
+ * owner row and the VM's retained root task. */
 extern int G_Cod1GscMapPoseStore(const cod1ActorLease_t*,uint64_t,const GscEntityRef*,
  const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,int);
 static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastValue*value,cod1ActorLease_t*l){
@@ -232,7 +233,16 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
      !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame)return 0;
  }else if(!ActorMapPendingCommand(a,NULL))return 0;
  if(f->open){
-  if(f->open!=1||f->done||m->currentSource!=GSC_MAP_PAIN||
+  if(f->open!=1||f->done)return 0;
+  if(m->currentSource==GSC_MAP_DEATH){
+   if(!ActorMapDeathSource(a))return 0;
+  }else if(m->currentSource>=1&&m->currentSource<=3){
+   /* A final gait transition can report a stance after a fatal hit
+    * has queued SET 6, before that transition exits its own STEP. */
+   if(a->mapPath.kind||(a->mapPath.category!=1&&a->mapPath.category!=7)||
+      a->defaults.allocation.cell0120!=4||a->pathPlanning||a->stationaryGoal||
+      m->force250||m->resumed4)return 0;
+  }else if(m->currentSource!=GSC_MAP_PAIN||
      a->mapPath.category!=4||a->mapPath.kind||a->defaults.allocation.cell0120!=1||
      a->pathGraphReceipt||a->pathPlanning||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
      a->stationaryGoal||m->force250||m->resumed4)return 0;

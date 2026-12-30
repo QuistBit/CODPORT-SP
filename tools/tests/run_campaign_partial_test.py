@@ -61,7 +61,7 @@ static int MapSessionPoseWrite(const void*s,uint64_t id,int logical,const GscEnt
  uint64_t selection,uint64_t frame,int source,uint64_t selected,int rootOnly){
  return s==&timing&&id==12&&logical==450&&e->slot==41&&v->type==1&&runtime==21&&catalog==31&&
     serial==101&&selection==3&&frame==10&&selected==9&&
-    ((source==2&&!rootOnly)||(source==GSC_MAP_DEATH&&rootOnly)||
+    ((source==2&&!rootOnly)||(source>=1&&source<=3&&rootOnly==1)||(source==GSC_MAP_DEATH&&rootOnly)||
      (source==GSC_MAP_PAIN&&rootOnly==1));
 }
 /* pose store */
@@ -91,10 +91,14 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
   const C1MCCursor saved=*w;
   w->owners[0].lease.entity.slot=40;w->owners[2].lease.entity.slot=42;q->slot=41;
 #define PAIN_HERE pain(81,GSC_MAP_PAIN,1)
+#define DEATH_HERE pain(81,GSC_MAP_DEATH,1)
+  assert(DEATH_HERE&&!pain(80,GSC_MAP_DEATH,1)&&!pain(88,GSC_MAP_DEATH,1));
+  assert(!pain(81,GSC_MAP_DEATH,0)&&!pain(81,GSC_MAP_DEATH,2));
   assert(PAIN_HERE&&!pain(80,GSC_MAP_PAIN,1)&&!pain(88,GSC_MAP_PAIN,1));
-  assert(!pain(81,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,2)&&!pain(81,2,1)&&!pain(81,GSC_MAP_DEATH,1));
+  assert(!pain(81,GSC_MAP_PAIN,0)&&!pain(81,GSC_MAP_PAIN,2)&&!pain(81,5,1));
+  for(int m=1;m<=3;++m)assert(pain(81,m,1)&&!pain(80,m,1)&&!pain(88,m,1));
 #define OPAQUE(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
-   (x)=(y);assert(!PAIN_HERE);memcpy(&(x),orig,sizeof(x));assert(PAIN_HERE);}while(0)
+   (x)=(y);assert(!PAIN_HERE&&!DEATH_HERE);memcpy(&(x),orig,sizeof(x));assert(PAIN_HERE&&DEATH_HERE);}while(0)
   OPAQUE(w->next,0);OPAQUE(w->next,3);OPAQUE(w->owners[0].lease.entity.slot,41);
   OPAQUE(w->owners[2].lease.entity.slot,41);OPAQUE(q->slot,40);OPAQUE(q->expected.identity,1234);
   OPAQUE(owner.lease.serial,102);OPAQUE(owner.lease.entity.generation,2);
@@ -107,6 +111,7 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
   *w=saved;
   assert(!PAIN_HERE);
 #undef OPAQUE
+#undef DEATH_HERE
 #undef PAIN_HERE
  }
 #define CLOSED(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \

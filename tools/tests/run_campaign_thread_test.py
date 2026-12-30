@@ -445,7 +445,13 @@ static void resumed(Task parent,Task child){
    poseSelected=o->last_frame=474;assert(!POSE("anim_pose"));
    poseSelected=o->last_frame=476;assert(!POSE("anim_pose"));
    poseSelected=o->last_frame=475;
-   poseSource=o->ordinary_source=2;assert(!POSE("anim_pose"));
+   for(int movement=1;movement<=3;movement++){
+    poseSource=o->ordinary_source=movement;
+    assert(POSE("anim_pose"));
+    NO_POSE(parent.retained_owner_refs,0);NO_POSE(parent.frames[1].self.entity.generation,77);
+    r.executing_task=&child;assert(!POSE("anim_pose"));r.executing_task=&parent;
+   }
+   poseSource=o->ordinary_source=GSC_MAP_COMBAT;assert(!POSE("anim_pose"));
    poseRootOnly=0;
    poseSource=o->ordinary_source=2;poseSelected=o->last_frame=472;
    parent=saved;r.executing_task=&child;

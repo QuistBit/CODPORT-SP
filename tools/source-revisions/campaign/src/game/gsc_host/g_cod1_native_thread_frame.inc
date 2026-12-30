@@ -126,7 +126,7 @@ extern int G_Cod1ActorMapPredictionRead(const GscEntityRef*,const C1MCRequest*,
  C1MCPrepared*,uint64_t*,uint64_t*);
 extern int64_t MapSessionPrediction(GscSession*,uint64_t,uint64_t,GscEntityClock,
  const GscActorMethodRequest*,int(*)(void*),void*,uint64_t,uint64_t,uint64_t,uint64_t);
-/* A pending pain note can resume the retained MAIN inside its own
+/* A gait, pain or death note can resume the retained MAIN inside its own
  * STEP. Never treat another prepared row as that interrupt. */
 extern int MapSessionPoseWrite(const void*,uint64_t,int,const GscEntityRef*,
  const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,int);
@@ -140,7 +140,8 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEn
     !gscVehicleFramesSelected||g_gametype.integer!=GT_SINGLE_PLAYER||
     gscTestMapEpoch!=b->bank.epoch||gscFrameCursor.nativeStage!=NATIVE_BEGIN||
     frame!=GscActorMethodFrame()||b->key.runtime!=runtime||b->key.catalog!=catalog||
-    (partial?(partial!=1||source!=GSC_MAP_PAIN||!GscMapCurrentPoseRow(l,identity,frame)):
+    (partial?(partial!=1||((source<1||source>3)&&source!=GSC_MAP_PAIN&&source!=GSC_MAP_DEATH)||
+              !GscMapCurrentPoseRow(l,identity,frame)):
               !GscMapSteppedActor(l,identity,frame,source==GSC_MAP_DEATH))||memcmp(entity,&l->entity,sizeof(*entity))||
     !gsc_session_timing(gscTestSession,&t)||t.session_id!=gscTestId||!t.busy||t.has_error||
     t.state!=GSC_SESSION_RUNNING||t.last_host_ms!=level.time||t.origin_host_ms<0||
