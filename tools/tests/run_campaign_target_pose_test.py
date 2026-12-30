@@ -15,6 +15,10 @@ FIXTURE = r"""
 #include "src/qcommon/cod1_exact_bytes_r242.h"
 #include "src/qcommon/cod1_actor_prone_pose_apply14.h"
 #include "src/qcommon/cod1_actor_sparse_tree14.h"
+#include "src/qcommon/cod1_xanim_instance.h"
+#include "src/game/bg_cod1_actor_look14.h"
+enum {C1GA_COUNT=12};
+static c1agt14Definition_t cod1GenericDefinitions[C1GA_COUNT];
 #include "src/game/gsc_host/g_cod1_actor_tag_matrix584.h"
 #include "src/game/cod1_gsc/gsc_map_ordinary_source.h"
 
@@ -22,7 +26,7 @@ enum {MAX_GENTITIES=2,COD1_ACTOR_CAPACITY=1,COD1_ACTOR_LEASE_ACTOR=1};
 typedef struct {unsigned slot,generation;uint64_t epoch;} GscEntityRef;
 typedef struct {unsigned actorIndex,sentientIndex,kind;uint64_t serial;GscEntityRef entity;} cod1ActorLease_t;
 typedef struct {uint64_t serial;unsigned nameCount;} Notify;
-typedef struct {int used,revision,tick,runtime,catalog;Notify*notify;void*nodes;} C1GARecord;
+typedef struct {int used,revision,tick,runtime,catalog;Notify*notify;c1atl14Node_t*nodes;uint32_t lookCells[16];} C1GARecord;
 typedef struct {int selected,open,poisoned,count,nextNote,tick;uint64_t frame;unsigned notes[65];} C1FaceFrame;
 @SIGHT_CLOCK@
 typedef struct {
@@ -45,7 +49,7 @@ typedef struct {
     GscEntityRef owner;
     cod1ActorScriptedController_t scriptedController;
 } cod1ActorRecord_t;
-typedef struct {int revision,high,live,capacity;void*rows;} Tree;
+typedef c1XAnimTree_t Tree;
 typedef struct {
     int importChecked,importedRevision,commandBaseValid,closureBaseValid;
     uint64_t identity;
@@ -95,7 +99,7 @@ static int ActorFaceTagFence(C1FActorTagCall*c){return fence;}
 static float control[6];
 static int ActorPronePosePacket(const cod1ActorRecord_t*a,int time,float*v){memcpy(v,control,sizeof(control));return time==50;}
 @TAG@
-typedef Tree c1XAnimTree_t;
+
 static struct {uint64_t program,epoch;} cod1GenericMapOwner={7,31};
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
     return a->slot==b->slot&&a->epoch==b->epoch&&a->generation==b->generation;
@@ -230,7 +234,7 @@ static void leases(void){
 static void firstBranches(void){
     C1FActorTagCall c={0};
     cod1ActorScriptedController_t*m=&c.actorBefore.scriptedController;
-    Tree tree={1,2,2,8,&c};
+    Tree tree={0};tree.revision=1;tree.high=tree.live=2;tree.capacity=8;
     Notify notify={0};
     c1ast14Node_t nodes[3]={{0,-1,-1,1,0},{9,0,-1,1,0},{2,0,-1,.3f,0}};
     c1ast14Bank_t bank={5};
@@ -259,6 +263,33 @@ static void firstBranches(void){
     BAD(c.jumper);BAD(c.lease.serial);BAD(m->invalid);BAD(m->selectionSerial);BAD(m->currentSource);
     BAD(m->runtime);BAD(m->catalog);BAD(c.genericBefore.tick);BAD(notify.serial);BAD(notify.nameCount);
     BAD(tree.live);BAD(bank.count);BAD(nodes[1].leaf);BAD(nodes[0].leaf);
+    /* Both configured side leaves have local weight one. Neither
+     * contributes while its branch is closed. */
+    {
+        c1XAnimRow_t rows[9]={0};uint16_t slots[C1GA_COUNT]={0};
+        c1atl14Node_t projection[C1GA_COUNT]={0};
+        c1al14State_t look={0};
+        look.ready=1;look.nodes[0]=9;look.nodes[1]=3;look.nodes[2]=6;look.stamp=50;
+        memcpy(c.genericBefore.lookCells,&look,sizeof(look));
+        tree.count=C1GA_COUNT;tree.defs=cod1GenericDefinitions;
+        tree.rows=rows;tree.slots=slots;tree.live=tree.high=6;
+        c.genericBefore.nodes=projection;
+        for(unsigned j=0;j<6;++j){
+            unsigned ord=((unsigned[]){0,9,3,4,6,7})[j];
+            slots[ord]=rows[j+1].slot=j+1;rows[j+1].generation=1;rows[j+1].ordinal=ord;
+            if(ord==3||ord==6)cod1GenericDefinitions[ord].children=1;
+            else projection[ord].currentWeight=rows[j+1].server.currentWeight=1;
+            if(ord==4||ord==7)cod1GenericDefinitions[ord].parent=ord-1;
+        }
+        assert(SAMPLE&&!memcmp(out,empty,sizeof(out)));
+        --tree.high;assert(!SAMPLE);++tree.high;
+        BAD(tree.live);BAD(rows[4].registrationGeneration);BAD(rows[4].slot);
+        BAD(rows[4].ordinal);BAD(rows[5].server.currentWeight);BAD(c.genericBefore.lookCells[13]);
+        BAD(cod1GenericDefinitions[4].parent);BAD(cod1GenericDefinitions[7].children);
+        rows[3].server.currentWeight=projection[3].currentWeight=1;assert(!SAMPLE);
+        tree.rows=NULL;tree.slots=NULL;tree.live=tree.high=2;c.genericBefore.nodes=NULL;
+        memset(c.genericBefore.lookCells,0,sizeof(c.genericBefore.lookCells));
+    }
     m->entered_ms=51;assert(!SAMPLE);m->entered_ms=0;
     c.genericBefore.notify=NULL;assert(!SAMPLE);c.genericBefore.notify=&notify;
 #define LOST(x) do{(x)=0;assert(!SAMPLE);(x)=1;}while(0)
@@ -366,7 +397,7 @@ static void firstBranches(void){
 }
 int main(void){
     C1FActorTagCall c={0};
-    Tree tree={1};
+    Tree tree={0};tree.revision=1;
     c1ab14Accumulator_t channels[128];
     c1aw14Pose_t pose,full;
     float xyz[3],angles[3],matrix[16];
@@ -395,7 +426,7 @@ int main(void){
     REJECT(c.genericBefore.used);REJECT(c.poseRead);REJECT(c.treeOwnerIdentity);
     REJECT(c.scripted);REJECT(c.sourcePose);REJECT(c.now);REJECT(tree.high);
     REJECT(tree.capacity);REJECT(tree.live);
-    tree.rows=&tree;assert(!readNew(&c,&tree,channels,&bones));tree.rows=NULL;
+    tree.rows=(c1XAnimRow_t*)&tree;assert(!readNew(&c,&tree,channels,&bones));tree.rows=NULL;
     owner=0;assert(!readNew(&c,&tree,channels,&bones));owner=1;
     fence=0;assert(!readNew(&c,&tree,channels,&bones));
     puts("PASS 4096 world head matrices, root control, duplicate attachment, native clock, first branches and retired-owner checks");
@@ -426,7 +457,7 @@ def main():
                          ("@COMBAT@", "ActorMapCombatStationary")):
         start = selector.index("static int " + name + "(")
         code = code.replace(marker, selector[start:selector.index("\n}", start) + 2])
-    code = code.replace("@BRANCHES@", pose[pose.index("static int ActorMapInitialBranches("):
+    code = code.replace("@BRANCHES@", pose[pose.index("static int ActorMapDormantLook("):
                                            pose.index("static int ActorMapSightPose(")])
     code = code.replace("@BRANCH@", pose[pose.index(" if(!c->genericBefore.used){"):
                                          pose.index(" /* The immutable definitions")])

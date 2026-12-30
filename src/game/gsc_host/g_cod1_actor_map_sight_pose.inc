@@ -56,6 +56,33 @@ static int ActorMapSightEnclosed(const C1FActorTagCall*c){
     c->context==cod1Sight&&!cod1NativeDObjEnabled&&cod1Sight&&cod1Sight->update&&
     ActorSightSynchronous(cod1Sight);
 }
+/* SetLookAtAnimNodes can install the left/right knobs before a body
+ * clip exists. Their local weights do not reach the root while each
+ * group's own weight is zero. Account for every extra physical row,
+ * using the two groups declared by this actor, never fixed ordinals. */
+static int ActorMapDormantLook(const C1GARecord*r,const c1XAnimTree_t*tree,unsigned count){
+ c1al14State_t look;
+ unsigned extra=0;
+ if(tree->live<=count||tree->live>tree->high||tree->high>tree->capacity||
+    !tree->slots||!tree->rows||!r->nodes||tree->count!=C1GA_COUNT||
+    tree->defs!=cod1GenericDefinitions)return 0;
+ memcpy(&look,r->lookCells,sizeof(look));
+ if(!look.ready||!C1AL14_StateValid(&look)||look.stamp<0||look.stamp>r->tick)return 0;
+ for(unsigned side=1;side<=2;++side){
+  unsigned root=look.nodes[side];
+  if(root>=tree->count||!tree->defs[root].children||tree->defs[root].parent)return 0;
+  if(!tree->slots[root]||C1ASP14_Positive(r->nodes[root].currentWeight))continue;
+  for(unsigned i=root;i<tree->count;++i){
+   const c1XAnimRow_t*row;
+   if((i!=root&&tree->defs[i].parent!=root)||!tree->slots[i])continue;
+   if(tree->slots[i]>tree->high||!(row=C1XAnimGet(tree,i))||!row->generation||
+      row->slot!=tree->slots[i]||row->ordinal!=i||row->registrationGeneration||
+      (i!=root&&tree->defs[i].children)||memcmp(&row->server,r->nodes+i,sizeof(row->server)))return 0;
+   ++extra;
+  }
+ }
+ return extra==tree->live-count;
+}
 /* INIT can select branch weights before the first MAIN has selected
  * a clip. The projection and the parent walk below have already checked
  * each positive row against its server clock. Require the complete live
@@ -80,7 +107,10 @@ static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*t
     m->entered_ms<0||m->entered_ms>r->tick||
     r->tick>c->now||!r->used||m->runtime!=r->runtime||m->catalog!=r->catalog||
     !r->notify||r->notify->serial||r->notify->nameCount||
-    !count||count>C1AST14_NODES||tree->live!=count||bank->count)return 0;
+    !count||count>C1AST14_NODES||bank->count)return 0;
+ if(tree->live!=count&&
+    (m->selectionSerial||m->currentSource||!c->actorBefore.alive||
+     !ActorMapDormantLook(r,tree,count)))return 0;
  if(m->currentSource||m->selectionSerial){
   const cod1ActorRecord_t*a=&c->actorBefore;
   if(c->sourcePose!=3||m->selectionSerial!=1||m->currentSource<1||
