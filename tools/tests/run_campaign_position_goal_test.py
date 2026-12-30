@@ -187,6 +187,10 @@ static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapCoverTravel(const cod1ActorRecord_t*a){assert(0);return 0;}
 static int ActorMapRetainedStop(const cod1ActorRecord_t*a){return 0;}
+static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
+ return !a->pathGraphReceipt&&a->mapPath.category==2&&a->scriptedController.timer28==210&&
+        a->defaults.allocation.cell0120==4&&a->mapPath.source==GSC_MAP_REACQUIRE;
+}
 static int ActorMapCombatShape(const cod1ActorRecord_t*a){return a->combat.active&&a->combat.receipt==a->goalGraphReceipt;}
 static int physical;
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return physical&&l->entity.slot==18;}
@@ -311,13 +315,15 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  a.critical.commands[0].operation=2;a.critical.commands[0].state=9;
  m->currentSource=a.mapPath.source=source;m->selectionSerial=direct?1:3;
  m->lastSelectionFrame=a.mapPath.frame=70;a.mapPath.goal=a.goal.assignment;
- a.mapPath.category=source==1?7:1;
+ const int search=source==GSC_MAP_REACQUIRE;
+ a.mapPath.category=search?2:source==1?7:1;
+ if(search)m->timer28=210;
  if(direct){a.mapPath.directInit=m->initTask;a.mapPath.directTree=seal.identity;}
  else{
   a.mapPath.releasedFrame=60;a.mapPath.releasedTree=seal.identity;a.mapPath.releasedSerial=6;
   a.mapPath.releasedLeaf=25;a.mapPath.releasedSlot=30;a.mapPath.releasedSelection=2;
  }
- if(source!=1){
+ if(source!=1&&!search){
   a.pathGraphReceipt=a.goalGraphReceipt;
   C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,4);C1PFSetShort(path,0x386,1);
   C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
@@ -326,7 +332,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  }
  before=a;
  assert(ActorControllerRecordDomain(&op,&a));
- if(base==2)moving_commands(&op,&a);
+ if(base==2&&!search)moving_commands(&op,&a);
 #define BAD_PUSH(x) do{ ++x;assert(!ActorControllerRecordDomain(&op,&a));--x; }while(0)
  BAD_PUSH(a.goal.assignment);BAD_PUSH(a.initialGoalAssignment);BAD_PUSH(a.goalGraphReceipt);
  BAD_PUSH(a.mapPath.frame);BAD_PUSH(a.mapPath.source);BAD_PUSH(a.mapPath.goal);
@@ -347,7 +353,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  }
  if(direct){BAD_PUSH(a.mapPath.directInit);BAD_PUSH(a.mapPath.directTree);}
  else {BAD_PUSH(a.mapPath.releasedSelection);BAD_PUSH(a.mapPath.releasedTree);}
- if(source!=1){
+ if(source!=1&&!search){
   BAD_PUSH(a.pathGraphReceipt);C1PFSetShort(path,0x382,3);
   assert(!ActorControllerRecordDomain(&op,&a));C1PFSetShort(path,0x382,4);
  }
@@ -357,8 +363,8 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  assert(actual.stack[0]==base&&queue.stack[0]==base&&actual.base_entered_ms==1400);
  assert(a.mapPath.push.selection==m->selectionSerial&&a.mapPath.push.registration==7&&
         !a.mapPath.directInit&&!a.mapPath.releasedTree&&!a.mapPath.frame&&!a.pathGraphReceipt);
- assert(!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==(source!=1));
- if(source!=1)assert(C1PFFloat(path,0x3b0)==13);
+ assert(!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==(source!=1&&!search));
+ if(source!=1&&!search)assert(C1PFFloat(path,0x3b0)==13);
  a.turretMount.currentTop=1;a.turretMount.currentStack[1]=9;a.critical.command_count=0;
  m->force250=0;before=a;
  assert(ActorControllerRecordDomain(&op,&a));
@@ -370,7 +376,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  assert(ActorMapScriptedStartDomain(l,&a)&&!memcmp(&owner->goal,&a.goal,sizeof(a.goal)));
  assert(ActorMapStartPredecessor(&seal,l,&a,r,&f));
  assert(ActorMapScriptedGoalPath(&a,seal.identity,8));
- if(source!=1){
+ if(source!=1&&!search){
   assert(!ActorMapScriptedGoalPath(&a,seal.identity+1,8));
   assert(!ActorMapScriptedGoalPath(&a,seal.identity,7));
 #define BAD_GOAL_ROUTE(x) do{++(x);assert(!ActorMapScriptedGoalPath(&a,seal.identity,8));--(x);}while(0)
@@ -753,6 +759,13 @@ static void first_visit(void){
     {
      moving_push(&l,p,source,direct,4);
      moving_push(&l,p,source,direct,2);
+    }
+    {
+     cod1ActorRecord_t seeking=*p;
+     seeking.positionAssignment=seeking.initialGoalAssignment=0;
+     seeking.goal.assignment=1;seeking.goal.assigned=seeking.goal.changed=0;
+     memset(&seeking.goal.node,0,sizeof(seeking.goal.node));
+     moving_push(&l,&seeking,GSC_MAP_REACQUIRE,1,2);
     }
     scripted_goal(&l,p);
     *p=original;cod1Nodes[2].type=1;

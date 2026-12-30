@@ -518,7 +518,12 @@ static int ActorMapScriptedBase(const cod1ActorLease_t*l,const cod1ActorRecord_t
  if(base!=a->critical.stack[0])return 0;
  if(base==4)return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch;
  if(base!=2||a->combat.active!=1||!a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
-    !a->goal.assignment||(!a->goal.assigned&&a->positionAssignment!=a->goal.assignment)||
+    /* ActorMapFirstGoal publishes the spawn position as assignment one.
+     * It has no explicit positionAssignment. Only the authenticated
+     * search MAIN or its still-current PUSH can retain this goal. */
+    !a->goal.assignment||(!a->goal.assigned&&a->positionAssignment!=a->goal.assignment&&
+      (a->goal.assignment!=1||a->positionAssignment||a->initialGoalAssignment||
+       (a->scriptedController.currentSource!=GSC_MAP_REACQUIRE&&!a->mapPath.push.selection)))||
     a->turretMount.claimedNode40||!ActorLeaseValid(l))return 0;
  t=cod1Sentients+l->sentientIndex;
  return !t->rawGoal.node0040&&!t->claimGraph&&t->enemyKnown&&ActorRefEqual(&a->combat.enemy,&t->enemy);
@@ -616,7 +621,9 @@ static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 /* PUSH 9 clears the route count and retains the Sentient position
  * and the script's node from INIT or the intervening ordinary MAIN. */
 static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
- return (a->goal.assigned==1||(!a->goal.assigned&&a->positionAssignment==a->goal.assignment))&&
+ return (a->goal.assigned==1||(!a->goal.assigned&&(a->positionAssignment==a->goal.assignment||
+      (a->combat.active&&a->goal.assignment==1&&!a->initialGoalAssignment&&!a->positionAssignment&&
+       a->mapPath.push.selection))))&&
     a->goal.assignment&&
    (a->initialGoalAssignment==a->goal.assignment||
     /* A spawned crewman may have received a new vector between two
@@ -675,7 +682,9 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
     !o->before||!ActorControllerUnrouted(a)||a->motion.busy||a->motion.model||
     a->stationaryGoal||cod1ActorGoalBusy||!g->assignment||
     a->positionAssignment!=o->before->positionAssignment||
-    (a->positionAssignment?(g->assigned||g->assignment!=a->positionAssignment):g->assigned!=1)||
+    (a->positionAssignment?(g->assigned||g->assignment!=a->positionAssignment):
+      g->assigned!=1&&(g->assigned||!a->combat.active||g->assignment!=1||
+       a->initialGoalAssignment||!a->mapPath.push.selection))||
     memcmp(g,&o->before->goal,sizeof(*g))||
     !m->entered||m->invalid||m->actorSerial!=l->serial||m->currentSource!=4||
     m->force250||m->resumed4||!m->selectionSerial||!m->lastSelectionFrame||
@@ -699,7 +708,7 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
   if(graph)return o->kind==C1CTRL_UPDATE&&o->busy&&o->recordPointerBefore&&
      p->updated==o->now&&a->initialGoalAssignment==o->before->initialGoalAssignment&&
      graph==o->before->goalGraphReceipt&&ActorMapSightGoal(l,a,graph);
-  if(a->positionAssignment)
+  if(a->positionAssignment||!g->assigned)
    return a->initialGoalAssignment==o->before->initialGoalAssignment&&
      a->goalGraphReceipt==o->before->goalGraphReceipt&&ActorMapStoredGoal(l,a);
  if(a->initialGoalAssignment==g->assignment)
@@ -714,6 +723,7 @@ static int ActorMapRecordGoal(const C1ControllerOperation*o,const cod1ActorRecor
 }
 static int ActorMapSelectedPath(const cod1ActorRecord_t*);
 static int ActorMapCombatMoving(const cod1ActorRecord_t*);
+static int ActorMapCombatSearching(const cod1ActorRecord_t*);
 static int ActorMapCombatStopped(const cod1ActorRecord_t*);
 static int ActorMapClearPath(cod1ActorRecord_t*,const float*);
 static int ActorMapDirectInitOwner(const cod1ActorRecord_t*,const cod1ActorLease_t*,uint64_t);
@@ -729,7 +739,8 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
     !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
     !m->entered||!m->initialized||!m->initTask||m->invalid||m->force250||m->resumed4||
     m->actorSerial!=l->serial||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
-    !m->lastSelectionFrame||m->lastSelectionFrame>=frame||m->currentSource<1||m->currentSource>3||
+    !m->lastSelectionFrame||m->lastSelectionFrame>=frame||m->currentSource<1||
+    (m->currentSource>3&&(m->currentSource!=GSC_MAP_REACQUIRE||!a->combat.active))||
     !ActorControllerMobileBase(a)||!ActorMapScriptedBase(l,a)||
     a->stationaryGoal||a->pathPlanning||a->motion.busy||a->motion.model||
     a->mapPath.contact.serial||cod1ActorGoalBusy||!a->goal.assignment||!a->goalGraphReceipt||
@@ -753,7 +764,8 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
     !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||
     /* OrdinaryStack would reject the prospective 9. Check the real
      * outgoing travel action against its own path and orientation. */
-    !(a->combat.active?(ActorMapCombatMoving(a)||ActorMapCombatStopped(a)):ActorMapSelectedPath(a))||
+    !(a->combat.active?(m->currentSource==GSC_MAP_REACQUIRE?ActorMapCombatSearching(a):
+      (ActorMapCombatMoving(a)||ActorMapCombatStopped(a))):ActorMapSelectedPath(a))||
     (a->pathGraphReceipt&&!C1PFData((const unsigned char*)a->defaults.pathWords,
       g_entities[l->entity.slot].r.currentOrigin)))return 0;
  if(a->mapPath.directInit||a->mapPath.directTree)
@@ -841,7 +853,8 @@ static int ActorMapRestartSelection(const C1ControllerOperation*o,const cod1Acto
     ActorMapQueuedSelection(o,cod1GenericActors+l->actorIndex);
 }
 static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
- if(o->map.bank.program&&a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3)
+ if(o->map.bank.program&&a->scriptedController.currentSource>=1&&
+    (a->scriptedController.currentSource<=3||a->scriptedController.currentSource==GSC_MAP_REACQUIRE))
   return ActorMapRouteScript(o,a);
  if(a->turretMount.currentStack[0]==2)return ActorMapRecordGoal(o,a,0);
  return ActorControllerFreshDomain(a)||ActorMapFirstRecordGoal(o,a)||ActorMapRecordGoal(o,a,0)||
@@ -1163,7 +1176,8 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
   if(phase!=COD1_ACTOR_STATE_ENTER||o->recordPointerBefore||
      cod1NormalRecords[o->lease.actorIndex]||a->scriptedAux.record!=FRESH_AUX_EMPTY)return 0;
   o->replacing9=0;
- }else if(o->map.bank.program&&a->scriptedController.currentSource>=1&&a->scriptedController.currentSource<=3){
+ }else if(o->map.bank.program&&a->scriptedController.currentSource>=1&&
+    (a->scriptedController.currentSource<=3||a->scriptedController.currentSource==GSC_MAP_REACQUIRE)){
   if(!ActorMapRouteScript(o,a)||a->mapPath.push.selection)return 0;
   if(phase==COD1_ACTOR_STATE_SUSPEND&&state==a->turretMount.currentStack[0]&&related==9){*out=0;return 1;}
   if(phase!=COD1_ACTOR_STATE_ENTER||state!=9||related!=a->turretMount.currentStack[1]||!ActorMapRouteEnter(o,a))return 0;
@@ -1252,7 +1266,8 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  changed=m->force250||m->currentSource!=4;
  /* On restart, native 57080 retires the retained MAIN before clearing tracking. */
  if(changed){
-  int route=o->map.bank.program&&m->currentSource>=1&&m->currentSource<=3&&
+  int route=o->map.bank.program&&m->currentSource>=1&&
+     (m->currentSource<=3||m->currentSource==GSC_MAP_REACQUIRE)&&
      a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame==input->frame_generation;
   int repeat=m->resumed4 || replaced || route;
   /* The service exists only for an actual retained reference. The initial

@@ -17,6 +17,7 @@ CHECK = r"""
 #include <assert.h>
 #include <limits.h>
 #include <stdint.h>
+#define GSC_MAP_REACQUIRE 6
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,7 +54,7 @@ typedef struct {
  cod1ActorQueuedState_t critical;
  struct{int active;uint64_t receipt;GscEntityRef enemy;}combat;
  struct{int assigned;uint64_t assignment;}goal;
- uint64_t goalGraphReceipt,positionAssignment;
+ uint64_t goalGraphReceipt,positionAssignment,initialGoalAssignment;
  struct{uint64_t frame,goal;int source;struct{uint64_t selection,frame,tree,registration;}push;}mapPath;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorScriptedAux_t scriptedAux;
