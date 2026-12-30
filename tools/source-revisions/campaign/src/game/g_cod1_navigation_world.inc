@@ -158,6 +158,15 @@ static int C1NW_ImagesMatch(const C1NWView*w,const C1NWRow*v,const unsigned char
  return !memcmp(w->owner,v,sizeof(w->owner))&&!memcmp(w->state,head,sizeof(w->state))&&!memcmp(w->shape,tail,sizeof(w->shape));
 #endif
 }
+#if defined(C1WM_NAVIGATION_READ) && defined(C1NW_PRIVATE_SPAN)
+/* The discriminator belongs to the just-completed capture, not an
+ * earlier turn. Never cast the unaligned byte array to a live row. */
+static int C1NW_CapturedKind(const C1NWView*view){
+ int kind;
+ memcpy(&kind,view->owner+offsetof(C1NWRow,kind),sizeof(kind));
+ return kind;
+}
+#endif
 /* Keep the exact empty header. The fast path does not enter the
  * nonempty row constructor or read any inactive payload. */
 static int C1NW_Empty(C1NWView*view,C1NWAction action){
@@ -516,6 +525,37 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
   v.itemSelection=item.selection;v.itemSerial=item.serial;
  }
 #ifdef C1WM_NAVIGATION_READ
+#ifdef C1NW_PRIVATE_SPAN
+ /* Only Begin's uninterrupted private pair owns both the GAME entity
+  * and the completed BSP record. Never bypass an earlier role, weapon
+  * or resource reader. Re-read all indirect string inputs and the live
+  * indices that exclude an Actor, body, client or script owner.
+  *
+  * Kind 7 already proved the immutable intake and absent Actor. Trigger
+  * kind 13 proved the translated shape. Kind 10 on a registered damage
+  * trigger proved the complete projection; require the unmasked shape
+  * contents so no projection operation can be due. No reader here owns
+  * writes to these records. Rebuild the owner from the live record and
+  * retain the final exact owner, state, shape and allocation comparisons. */
+ else if(first&&action==C1NW_CURRENT&&!checked&&
+     (r->kind==11||(r->kind>=3&&r->kind<=5))&&
+     !e->client&&!e->neverFree&&!e->freeAfterEvent&&r->present&&r->birth==3&&
+     !memcmp(&r->entity,&v.ref,sizeof(v.ref))&&G_Cod1WeaponItemReadersIdle(slot)&&
+     (r->kind==11?
+       (C1NW_CapturedKind(view)==7&&r->spawnerIntake&&e->s.eType==ET_GENERAL&&
+        !level.spawning&&!level.restarted&&(!e->aiName||!strcmp(e->aiName,"player"))):
+       (C1NW_CapturedKind(view)==(r->kind==5?10:C1NW_TRIGGER)&&r->projected&&
+        e->s.eType==ET_INVISIBLE&&e->r.contents==CONTENTS_TRIGGER&&
+        e->r.contents==r->shape.contents&&e->classname&&
+        !strcmp(e->classname,r->kind==5?"trigger_damage":r->kind==3?"trigger_use":"trigger_lookat")&&
+        !((r->nativeContents|(unsigned)e->r.contents)&mask)))){
+  if(r->kind==11)v.kind=7;
+  else{
+   v.kind=r->kind==5?10:C1NW_TRIGGER;v.nativeContents=r->nativeContents;
+   if(r->kind==5)v.flags=r->flags;
+  }
+ }
+#endif
  /* On these completed, nonempty BSP rows the dispatcher has no
   * client, turret, translated trigger, model or nonsolid brush path.
   * The same live indices used for weapon reads rule out Actor, body
@@ -634,7 +674,8 @@ flagsAvailable:
 #ifdef C1NW_PRIVATE_SPAN
   /* Only Begin can arm first for its immediate Current. The receipt
    * and busy guard have already been checked on entry.
-   * Do not skip any classifier, side reader or allocation check. The
+   * Only the local, side-effect-free BSP cases above can reuse a
+   * classification. Always compare ownership and allocation. The
    * registered configstring reader can change its answer but cannot
    * write GAME. The other local readers may update their private state,
    * never the entity storage or these snapshot bytes. A new opaque reader
@@ -750,7 +791,7 @@ int G_Cod1NavigationWorldBegin(unsigned mask,uint64_t*out){
   * a script-thread rejection nor an expired player writes CW or CAR.
   * A new external reader in this sweep must disarm the pair before entry.
   * The same closed interval can lend the private span in full GAME.
-  * All role probes, configuration strings and owner comparisons run. */
+  * Configuration reads, dynamic owners and exact image checks still run. */
  cod1NavigationWorld.first=(C1NWFirstRead){0};
  if(G_Cod1ModelReadsActive()&&G_Cod1NavigationDefinitionReadersReady())
   cod1NavigationWorld.first.phase=C1NW_CAPTURE;
