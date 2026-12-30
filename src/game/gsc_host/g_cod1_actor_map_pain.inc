@@ -144,7 +144,8 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
   return ActorMapCoverReplace(c,phase,state,related,out);
  }
  if(phase!=COD1_ACTOR_STATE_RESUME||
-    (related!=7&&related!=11&&!(state==2&&related==9&&c->operation->returned)))return 0;
+    (related!=7&&related!=11&&!(state==2&&
+     ((related==9&&c->operation->returned)||(related==10&&c->operation->customSelection)))))return 0;
  /* Re-entry, not EXIT7, retires the base claim. EXIT7 can be
   * immediately followed by ENTER7 after another hit. */
  if(related==7&&m->painHeldNode!=t->rawGoal.node0040)return 0;
@@ -167,7 +168,7 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
  }
 }
 /* Resume the suspended combat entry after the script releases
- * the clip. The state consumer already did EXIT9 and popped the stack.
+ * the clip. The state consumer already did EXIT9 or EXIT10 and popped the stack.
  * Run the remaining re-entry here with the live session and map pose,
  * before choosing a new source. Only a redirected return (1 or 4)
  * requires an EXIT2 and ENTER of the next base. */
@@ -180,13 +181,16 @@ static int ActorMapResumeScriptedCombat(C1MapOverlay*p){
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t callbacks={p,ActorMapOverlayTransition};
  int next=0;
- if(!op||!op->returned||memcmp(op->returned,&op->completion,sizeof(op->completion))||
-    !m->resumed4||m->currentSource!=4||!m->revision||
+ if(!op||!m->resumed4||!m->revision||
+    (op->customSelection?
+     (op->returned||op->customSelection!=m->selectionSerial||m->currentSource!=GSC_MAP_CUSTOM||
+      !ActorCustomReturned(a,op->frame.request.generation)):
+     (!op->returned||memcmp(op->returned,&op->completion,sizeof(op->completion))||m->currentSource!=4))||
     m->revision==UINT64_MAX||!a->combat.active||!ActorMapPathPlanning(op)||
     !ActorLeaseValid(c->owner)||!ActorMapRouteGoal(c->owner,a))return 0;
  ActorControllerActualRead(a,&actual);
  if(actual.top||actual.stack[0]!=2||queue.top||queue.stack[0]!=2||queue.command_count||
-    !ActorMapOverlayTransition(p,COD1_ACTOR_STATE_RESUME,2,9,&next))return 0;
+    !ActorMapOverlayTransition(p,COD1_ACTOR_STATE_RESUME,2,op->customSelection?10:9,&next))return 0;
  if(next){
   if((next!=1&&next!=4)||!Cod1ActorCriticalAppend(&queue,1,next))return 0;
   queue.stack[0]=next;

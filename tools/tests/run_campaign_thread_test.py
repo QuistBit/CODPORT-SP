@@ -22,7 +22,7 @@ typedef struct {
  uint64_t selectionSerial,lastSelectionFrame,actorSerial,runtime,revision;
 } cod1ActorScriptedController_t;
 typedef struct {
- uint64_t serial,pathGraphReceipt,positionAssignment;
+ uint64_t serial,pathGraphReceipt,positionAssignment,initialGoalAssignment,goalGraphReceipt;
  int alive,pathPlanning,stationaryGoal;
  GscEntityRef owner;
  GscActorCallable custom244;
@@ -35,7 +35,7 @@ typedef struct {
  struct {int assigned;uint64_t assignment;}goal;
  struct {int kind,source;uint64_t goal,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
          uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux;GscEntityRef releasedParent;
-          struct {uint64_t serial;}contact;struct {uint64_t selection;}push;}mapPath;
+          struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration;unsigned lower;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
  struct {int source;}mapTurret;
  struct {uint64_t actorSerial,revision;int prefix,record,link;}scriptedAux;
@@ -89,6 +89,39 @@ int main(void){
  a.turretMount.currentStack[0]=a.critical.stack[0]=4;
  a.turretMount.currentStack[1]=a.critical.stack[1]=10;
  assert(ActorCustomCurrent(&a)&&!ActorCustomLinked(&a));
+ {
+  cod1ActorRecord_t q=a;
+  q.turretMount.currentStack[0]=q.critical.stack[0]=2;
+  assert(!ActorCustomCurrent(&q));
+  q.combat.active=1;q.combat.receipt=q.goalGraphReceipt=5;
+  q.positionAssignment=q.initialGoalAssignment=q.goal.assignment;
+  q.mapPath.releasedFrame=21;q.mapPath.releasedSlot=12;q.mapPath.releasedLeaf=7;
+  assert(ActorCustomCurrent(&q));
+#define STALE_COMBAT(x) do{++(x);assert(!ActorCustomCurrent(&q));--(x);}while(0)
+  STALE_COMBAT(q.critical.stack[0]);STALE_COMBAT(q.goalGraphReceipt);
+  STALE_COMBAT(q.mapPath.push.frame);STALE_COMBAT(q.mapPath.push.selection);
+  STALE_COMBAT(q.mapPath.push.registration);STALE_COMBAT(q.mapPath.push.tree);
+  STALE_COMBAT(q.positionAssignment);STALE_COMBAT(q.initialGoalAssignment);
+  STALE_COMBAT(q.combat.active);STALE_COMBAT(q.mapPath.push.lower);
+#undef STALE_COMBAT
+  q.positionAssignment=q.initialGoalAssignment=0;
+  assert(ActorCustomCurrent(&q));
+  q.mapPath.releasedFrame=32;assert(!ActorCustomCurrent(&q));q.mapPath.releasedFrame=21;
+  before=q;
+  q.scriptedController.currentSource=4;
+  assert(!ActorCustomBase(&q));
+  q.mapPath.push.selection=3;q.mapPath.push.frame=32;q.mapPath.push.tree=9;q.mapPath.push.registration=10;
+  assert(ActorCustomBase(&q));
+  ++q.mapPath.push.selection;assert(!ActorCustomBase(&q));--q.mapPath.push.selection;
+  ++q.mapPath.push.frame;assert(!ActorCustomBase(&q));--q.mapPath.push.frame;
+  q.mapPath.push.registration=0;assert(!ActorCustomBase(&q));
+  q=before;
+  assert(ActorCustomPop(&q,1550)&&!resumes&&ActorCustomReturned(&q,32));
+  assert(q.combat.active&&q.combat.receipt==5&&q.turretMount.currentStack[0]==2&&
+         !q.turretMount.currentTop&&q.critical.stack[0]==2&&!q.critical.top);
+  ++q.combat.receipt;assert(!ActorCustomReturned(&q,32));
+ }
+
  assert(Cod1ActorCriticalAppend(&a.critical,1,10));before=a;
  assert(!ActorCustomPop(&a,1550)&&!memcmp(&before,&a,sizeof(a))&&!resumes);
  a.critical.command_count=0;
@@ -1082,9 +1115,10 @@ def main():
         imported = [read_function(registry, "static cod1ActorCriticalState_t ActorStateQueueKernel("),
                     read_function(registry, "static void ActorStateQueueCommit("),
                     read_function(controller, "static void ActorControllerActualRead("),
-                    read_function(controller, "static void ActorControllerActualCommit(")]
+                    read_function(controller, "static void ActorControllerActualCommit("),
+                    read_function(controller, "static int ActorMapScriptedPush(")]
         imported += [read_function(select, "static int " + name + "(") for name in
-                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBody", "ActorCustomCurrent",
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBase", "ActorCustomBody", "ActorCustomCurrent",
                       "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]

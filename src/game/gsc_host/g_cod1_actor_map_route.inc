@@ -933,11 +933,14 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
     !ActorMapRoutePosition(l,&v))goto done;
  /* Consume the real transition before choosing the state to visit.
   * A GSC goal change can coincide with the exit from the stop blend. */
- if(run&&a->combat.active){
+ if((run||fromCustom)&&a->combat.active){
   C1MapOverlay resume={{l,a,t,q->now,c,s,id},error,cap};
   stage=23;
-  if(!ActorMapScriptedResumeOwner(l,a,run,q->generation))goto done;
-  c->returned=run;c->completion=*run;c->actor=*a;c->sentient=*t;
+  if(run){
+   if(fromCustom||!ActorMapScriptedResumeOwner(l,a,run,q->generation))goto done;
+   c->returned=run;c->completion=*run;
+  }
+  c->actor=*a;c->sentient=*t;
   if(!ActorMapResumeScriptedCombat(&resume)||!ActorMapRoutePosition(l,&v))goto done;
   leftCombat=!a->combat.active;
  }

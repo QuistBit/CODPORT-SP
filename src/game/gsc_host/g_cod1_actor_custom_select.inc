@@ -43,12 +43,13 @@ static int ActorCustomRequested(const cod1ActorRecord_t*a){
 /* Actual and planned state are distinct. A MAIN may push 8 inside
  * PlayTransition and still set its flagged animation in this dispatch.
  * Only the canonical push, reduced replace, pop or unchanged stack can
- * keep this particular 4/10 owner. A new SET 10 is a replacement. */
+ * keep this particular 10 owner. A new SET 10 is a replacement. */
 static int ActorCustomStack(const cod1ActorRecord_t*a){
  const int actual=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
  if((actual!=1&&actual!=2)||(planned!=1&&planned!=2)||
-    a->turretMount.currentStack[0]!=4||a->critical.stack[0]!=4||a->critical.stack[1]!=10||
+    (a->turretMount.currentStack[0]!=4&&a->turretMount.currentStack[0]!=2)||
+    a->turretMount.currentStack[0]!=a->critical.stack[0]||a->critical.stack[1]!=10||
     (actual==2&&a->turretMount.currentStack[2]!=COD1_CRITICAL_STATE)||
     (planned==2&&a->critical.stack[2]!=COD1_CRITICAL_STATE))return 0;
  if(a->turretMount.currentStack[1]==9)
@@ -65,12 +66,34 @@ static int ActorCustomShape(const cod1ActorRecord_t*a){
    a->custom244.program&&a->custom244.runtime&&a->custom244.module>=0&&a->custom244.function>=0&&
    !memcmp(a->customLabel248,"<custom>",sizeof(a->customLabel248));
 }
+/* REPLACE(9,10) does not pop or resume a suspended combat base.
+ * Before EXIT9 use the same PUSH witness as a linked clip restart.
+ * Once the custom MAIN is installed, that witness is retired and
+ * the released clip must precede the live selection on this actor. */
+static int ActorCustomBase(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(a->turretMount.currentStack[0]==4)
+  return !a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch&&
+     !a->mapPath.push.selection&&!a->positionAssignment;
+ if(a->turretMount.currentStack[0]!=2||a->combat.active!=1||
+    !a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
+    !a->goal.assignment||a->initialGoalAssignment!=a->positionAssignment||
+    (a->positionAssignment?a->positionAssignment!=a->goal.assignment:a->goal.assignment!=1)||
+    a->mapPath.push.lower)return 0;
+ if(m->currentSource==4)
+  return a->mapPath.push.registration&&ActorMapScriptedPush(a,a->mapPath.push.tree,0);
+ return m->currentSource==GSC_MAP_CUSTOM&&!a->mapPath.push.selection&&
+    !a->mapPath.push.frame&&!a->mapPath.push.tree&&!a->mapPath.push.registration&&
+    a->mapPath.releasedFrame&&a->mapPath.releasedFrame<m->lastSelectionFrame&&
+    a->mapPath.releasedSelection&&a->mapPath.releasedSelection<m->selectionSerial&&
+    a->mapPath.releasedSerial&&a->mapPath.releasedLeaf&&a->mapPath.releasedSlot;
+}
 static int ActorCustomBody(const cod1ActorRecord_t*a){
- return ActorCustomShape(a)&&ActorControllerUnrouted(a)&&!a->combat.active&&!a->combat.receipt&&
-  !a->combat.enemy.epoch&&!a->mapPath.push.selection&&!a->mapPath.directInit&&!a->mapPath.directTree&&
+ return ActorCustomShape(a)&&ActorControllerUnrouted(a)&&ActorCustomBase(a)&&
+  !a->mapPath.directInit&&!a->mapPath.directTree&&
   !a->mapPath.contact.serial&&!a->mapTraverse.serial&&!a->mapTurret.source&&
   !a->pathPlanning&&!a->pathGraphReceipt&&!a->motion.busy&&!a->motion.model&&
-  !a->stationaryGoal&&!a->goal.assigned&&!a->positionAssignment&&
+  !a->stationaryGoal&&!a->goal.assigned&&
   a->scriptedAux.actorSerial==a->serial&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
   a->scriptedAux.link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a);
 }
@@ -133,9 +156,9 @@ static int ActorCustomReturned(const cod1ActorRecord_t*a,uint64_t frame){
  return m->currentSource==GSC_MAP_CUSTOM&&ActorCustomLinked(a)&&
    m->lastSelectionFrame==frame&&!m->force250&&m->nativeClass268==1&&
    a->mapPath.source==GSC_MAP_CUSTOM&&a->mapPath.kind==1&&
-   !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
-   !a->critical.top&&a->critical.stack[0]==4&&!a->critical.command_count&&
-   !a->combat.active&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment;
+   !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+   a->turretMount.currentStack[0]==a->critical.stack[0]&&ActorCustomBase(a)&&
+   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment;
 }
 static int ActorCustomResumeSelection(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  const GscActorControllerRequest*q=&o->q.step;
@@ -164,7 +187,13 @@ static int ActorCustomDomain(const C1ControllerOperation*o,const cod1ActorRecord
  n=cod1NormalRecords[l->actorIndex];
  if(a->turretMount.currentStack[1]==9)
   return !o->map.exited9&&m->currentSource==4&&!m->force250&&
-    a->scriptedAux.record==FRESH_AUX_OWNED&&n&&n->value.clip&&n->updated==level.previousTime;
+    a->scriptedAux.record==FRESH_AUX_OWNED&&n&&n->value.clip&&n->updated==level.previousTime&&
+    /* Visit already validated the empty restart path. The current
+     * request now owns mapPath, so check the same incoming record and
+     * combat owner against this selection without expecting it empty. */
+    (!a->combat.active||(ActorMapScriptedBase(l,a)&&n->mapIdentity==o->treeOwnerIdentity&&
+      n->mapSelection==m->selectionSerial&&n->mapRegistration&&!memcmp(&n->lease,l,sizeof(*l))&&
+      ActorMapScriptedPush(a,n->mapIdentity,n->mapRegistration)));
  if(n||a->scriptedAux.record!=FRESH_AUX_EMPTY||!a->mapPath.releasedSerial||
     a->mapPath.releasedTree!=o->treeOwnerIdentity)return 0;
  if(m->currentSource==4)return o->map.exited9&&!a->critical.command_count&&
@@ -226,7 +255,8 @@ static int ActorCustomConsume(C1ControllerOperation*o){
  if(!ActorCustomDomain(o,a)||a->scriptedController.force250)return 0;
  ActorControllerActualRead(a,&actual);
  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=queue.top||
-    (actual.top!=1&&actual.top!=2)||actual.stack[0]!=4||actual.stack[1]!=10||
+    (actual.top!=1&&actual.top!=2)||actual.stack[0]!=a->turretMount.currentStack[0]||
+    actual.stack[0]!=queue.stack[0]||actual.stack[1]!=10||
     (actual.top==2&&actual.stack[2]!=COD1_CRITICAL_STATE)||queue.command_count)return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  *o->before=cod1Actors[o->lease.actorIndex]=*a;

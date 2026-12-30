@@ -57,6 +57,7 @@ typedef struct {struct {C1MCPrepared owner;const C1MCRequest*q;}clock;C1MCReques
 typedef struct {uint64_t selection_serial,task_serial,main_receipt;} GscActorControllerPrefixRun;
 typedef struct {C1MapPoseCall frame;cod1ActorRecord_t actor;cod1SentientRecord_t sentient;
  uint64_t traverseSelection;int traverseSource;
+ uint64_t customSelection;
  const GscActorControllerPrefixRun*returned;GscActorControllerPrefixRun completion;
 } C1MapPathOperation;
 typedef struct {int state;}GscSession;
@@ -149,6 +150,7 @@ static int ActorMapYieldState(const cod1ActorRecord_t*a){return a->pair;}
 static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){(void)a;(void)now;return 0;}
 @OWNER@
 #define ActorCustomCurrent(a) (assert(0),0)
+#define ActorCustomReturned(a,f) (assert(0),0)
 #define ActorCustomLinked(a) 0
 #define ActorLinkedBaseCurrent(a) 0
 static int ActorMapTurretStack(const cod1ActorRecord_t*a){assert(0);return 0;}

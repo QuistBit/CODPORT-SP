@@ -4,8 +4,12 @@ extern GscLocomotionMainResult gsc_session_owned_custom_main(GscSession*,uint64_
  * result. The resumed base owns perception and movement in this visit. */
 enum { C1_CUSTOM_RESUME_BASE = 3 };
 static int ActorCustomPopState(void*ctx,int phase,int state,int related,int*out){
- if(!out)return 0;
- if(state==10&&related==4&&phase==COD1_ACTOR_STATE_EXIT){*out=0;return 1;}
+ const cod1ActorRecord_t*a=ctx;
+ if(!a||!out)return 0;
+ if(state==10&&related==a->turretMount.currentStack[0]&&phase==COD1_ACTOR_STATE_EXIT){*out=0;return 1;}
+ /* RESUME2 needs the map pose. Defer the live observation to Route
+  * in this same visit, just like the normal POP9. */
+ if(state==2&&related==10&&phase==COD1_ACTOR_STATE_RESUME&&a->combat.active){*out=0;return 1;}
  return state==4&&related==10&&phase==COD1_ACTOR_STATE_RESUME&&
    ActorLocomotionState(ctx,phase,state,related,out);
 }
@@ -19,8 +23,9 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
     !Cod1ActorCriticalAppend(&queue,3,0))return 0;
  --queue.top;
  ActorControllerActualRead(a,&actual);
- if(!Cod1ActorStateConsume(&actual,&queue,now,&cb)||actual.top||actual.stack[0]!=4||
-    queue.top||queue.stack[0]!=4||queue.command_count)return 0;
+ if(!Cod1ActorStateConsume(&actual,&queue,now,&cb)||actual.top||
+    actual.stack[0]!=a->turretMount.currentStack[0]||queue.top||
+    queue.stack[0]!=actual.stack[0]||queue.command_count)return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  a->customReturn.selection=a->scriptedController.selectionSerial;
  a->customReturn.frame=a->scriptedController.lastSelectionFrame;
@@ -76,6 +81,8 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
   if(!ActorCustomSet(a)||m->currentSource!=4||!n||!n->value.clip||!n->mapRegistration||
      n->mapIdentity!=row->identity||n->updated!=level.previousTime||
      n->mapSelection!=selection||memcmp(&n->lease,l,sizeof(*l))||
+     (a->combat.active&&(!ActorMapRestartPosition(l,a)||
+      !ActorMapScriptedPush(a,row->identity,n->mapRegistration)))||
      a->mapPath.frame||a->mapPath.source||a->mapPath.goal||
      !ActorMapLiveRecord(cod1GenericActors+i,&cod1ActorXAnim[i].tree,n))goto done;
   /* Same position proof as the first base-4 visit: the actual post-init

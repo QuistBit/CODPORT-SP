@@ -54,7 +54,7 @@ typedef struct { cod1ActorLease_t lease; } C1MCPrepared;
 typedef struct { int now; uint64_t generation; struct { struct {uint64_t id,program;} bank; } binding; } C1MCRequest;
 typedef struct {
  struct { struct { C1MCPrepared owner; } clock; C1MCRequest request; } frame;
- uint64_t firstInit,releasedTurret;
+ uint64_t firstInit,releasedTurret,customSelection;
  struct {uint64_t selection;int key,previous;} mount;
  const GscActorControllerPrefixRun*returned;
  GscActorControllerPrefixRun completion;
@@ -181,9 +181,14 @@ static void retire(const GscEntityRef*r){assert(ActorRefEqual(r,&actors->entity)
 static int ActorMapCombatOrder(const cod1ActorRecord_t*a,const cod1SentientRecord_t*s){
  return a==cod1Actors&&s==cod1Sentients&&s->enemyKnown&&s->enemy.epoch;
 }
+static int ActorCustomReturned(const cod1ActorRecord_t*a,uint64_t frame){
+ return a==cod1Actors&&a->scriptedController.currentSource==GSC_MAP_CUSTOM&&
+        a->scriptedController.lastSelectionFrame==frame&&frame==68;
+}
 static int ActorMapCombatTarget(C1MapEngagement*c,int latency,cod1ActorLease_t*enemy,float*value){
  assert(ActorMapPathPlanning(c->operation));
  if(c->operation->returned)assert(c->operation->returned==&resume&&c->actor->scriptedController.resumed4);
+ else if(c->operation->customSelection)assert(ActorCustomReturned(c->actor,68));
  else assert(ActorMapPreviousTurret(c->operation,c->actor));
  assert(ActorRefEqual(&c->member->enemy,&actors[1].entity));
  *enemy=actors[1];*value=exitKind==2?0.0f:1.0f;return 1;
@@ -199,7 +204,8 @@ static int ActorMapTakeCover(C1MapEngagement*c,int replace){
 static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
  C1MapEngagement*c=ctx;
  if(phase==COD1_ACTOR_STATE_EXIT){
-  assert(state==2&&related==1&&exitKind==3&&c->operation->returned==&resume);
+  assert(state==2&&related==1&&exitKind==3&&
+         (c->operation->customSelection?ActorCustomReturned(c->actor,68):c->operation->returned==&resume));
  }else assert(phase==COD1_ACTOR_STATE_ENTER&&state==1&&related==2&&exitKind==3);
  assert(c->member->rawGoal.node0040==165&&c->actor->turretMount.claimedNode40);
  *out=0;return 1;
@@ -208,8 +214,9 @@ static int ActorMapCoverEnter(void*ctx,int phase,int state,int related,int*out){
 static int ActorMapPathObserve(C1MapPathOperation*p,char*err,size_t cap){
  const cod1ActorLease_t*l=&p->frame.clock.owner.lease;
  cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
- if(p->returned&&!p->mount.key&&a->turretMount.currentStack[0]==2){
-  assert(err&&cap&&ActorMapPathPlanning(p)&&p->returned==&resume);
+ if((p->returned||p->customSelection)&&!p->mount.key&&a->turretMount.currentStack[0]==2){
+  assert(err&&cap&&ActorMapPathPlanning(p)&&
+         (p->customSelection?ActorCustomReturned(a,68):p->returned==&resume));
   assert(a->scriptedController.resumed4&&!cod1Sentients->enemy.epoch);
   if(exitKind==4)cod1Sentients->enemy=actors[1].entity;
   p->sentient=*cod1Sentients;++sights;return fail!=6;
@@ -456,7 +463,7 @@ static void refused(void){
  assert(visit(0,NULL)==-1&&!signals&&!claim&&!sights&&!resets);
  assert(!memcmp(&a,cod1Actors,sizeof(a))&&!memcmp(&s,cod1Sentients,sizeof(s))&&!memcmp(&gun,&r,sizeof(r)));
 }
-static void scripted_resume(int kind){
+static void scripted_resume(int kind,int custom){
  char error[128]={0};
  cod1ActorRecord_t*a=cod1Actors;
  cod1ActorScriptedController_t*m=&a->scriptedController;
@@ -478,6 +485,16 @@ static void scripted_resume(int kind){
  ++operation.sentient.enemy.generation;assert(!ActorMapResumeScriptedCombat(&p));--operation.sentient.enemy.generation;
  ++a->critical.command_count;++operation.actor.critical.command_count;
  assert(!ActorMapResumeScriptedCombat(&p));--a->critical.command_count;--operation.actor.critical.command_count;
+ if(custom){
+  operation.customSelection=m->selectionSerial;
+  assert(!ActorMapResumeScriptedCombat(&p));operation.returned=NULL;
+  assert(!ActorMapResumeScriptedCombat(&p));
+  m->currentSource=GSC_MAP_CUSTOM;m->lastSelectionFrame=operation.frame.request.generation;
+  operation.actor=*a;
+  ++operation.customSelection;assert(!ActorMapResumeScriptedCombat(&p));--operation.customSelection;
+  ++operation.frame.request.generation;assert(!ActorMapResumeScriptedCombat(&p));--operation.frame.request.generation;
+  operation.returned=&resume;assert(!ActorMapResumeScriptedCombat(&p));operation.returned=NULL;
+ }
  assert(!sights&&!signals&&m->revision==2);
  assert(ActorMapResumeScriptedCombat(&p));
  int next=!kind?4:kind==3?1:2;
@@ -493,7 +510,7 @@ static void scripted_resume(int kind){
 }
 int main(void){
  int count=0;
- for(int k=0;k<5;k++)scripted_resume(k);
+ for(int k=0;k<5;k++){scripted_resume(k,0);scripted_resume(k,1);}
  puts("PASS scripted combat resumes for lost, visible, hidden, covered and reacquired targets");
  for(source=GSC_MAP_TURRET_FIRST;source<GSC_MAP_TURRET_LIMIT;source++)
   for(int weapon=0;weapon<3;weapon++)for(int tracking=0;tracking<3;tracking++){
