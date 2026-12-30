@@ -95,10 +95,14 @@ static U G_Cod1PositionGoalGraph(U epoch){return epoch==1?graph:0;}
 static int C1MMP14_Vec(const float*v){return isfinite(v[0])&&isfinite(v[1])&&isfinite(v[2]);}
 static void*ActorFollowTarget(const cod1SentientRecord_t*s){return (void*)s;}
 typedef struct {int status;U receipt;float position[3],yaw;} cod1NodeGoalSource_t;
+static int expectNode;
 static cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef*n){
- assert(!"a retained vector is never a node lookup");return (cod1NodeGoalSource_t){0};
+ cod1NodeGoalSource_t node={1,1,{-23.3f,-19468.8f,-1.2f},0};
+ assert(expectNode);
+ if(n->epoch!=1||n->index!=7||n->generation!=1)node.status=0;
+ return node;
 }
-#define FreshBootstrapTarget(...) 0
+#define FreshBootstrapTarget(...) expectNode
 static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord*);
 #define ActorMapRouteScript(...) 0
@@ -205,6 +209,24 @@ int main(void){
  BAD_POS(cod1ActorGoalBusy);BAD_POS(a->defaults.pathWords[(0x6f4-0x374)/4]);
  s->rawGoal.entityGoal.epoch=s->chainGraph=1;assert(!ActorMapRestartPosition(&lease,a));
  s->rawGoal.entityGoal.epoch=s->chainGraph=0;
+ {
+  cod1ActorRecord_t placed=*a;
+  expectNode=1;a->goal.assigned=1;a->positionAssignment=0;
+  a->goal.node.epoch=1;a->goal.node.index=7;a->goal.node.generation=1;
+  assert(ActorMapRestartPosition(&lease,a));
+  BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);
+  BAD_POS(a->goal.position[1]);BAD_POS(a->initialGoalAssignment);
+  BAD_POS(a->positionAssignment);BAD_POS(a->spawnCompletion.operation);
+  expectNode=0;*a=placed;
+  a->placedTargetApplied=0;a->dynamicTargetApplied=1;
+  a->spawnCompletion.operation=4;a->spawnCompletion.serial=lease.serial;
+  a->initialGoalAssignment=0;a->goal.assignment=a->positionAssignment=2;
+  assert(ActorMapRestartPosition(&lease,a));
+  BAD_POS(a->spawnCompletion.serial);BAD_POS(a->goal.assignment);
+  BAD_POS(a->initialGoalAssignment);BAD_POS(a->mapPath.frame);
+  BAD_POS(a->goalGraphReceipt);BAD_POS(s->followPending);
+  *a=placed;
+ }
  a->positionAssignment=a->initialGoalAssignment=0;assert(ActorControllerFreshDomain(a));
  a->positionAssignment=a->initialGoalAssignment=1;
  assert(ActorMapPreviousOwner(&c,&old,0)&&c.previousRecord==&rec&&old.dispatch==113);

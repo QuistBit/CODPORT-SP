@@ -619,6 +619,13 @@ static int ActorMapScriptedGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t
  return (a->goal.assigned==1||(!a->goal.assigned&&a->positionAssignment==a->goal.assignment))&&
     a->goal.assignment&&
    (a->initialGoalAssignment==a->goal.assignment||
+    /* A spawned crewman may have received a new vector between two
+     * scripted clips, with no route and no intervening ordinary MAIN. */
+    (a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
+     a->dynamicTargetApplied&&!a->placedTargetApplied&&!a->initialGoalAssignment&&
+     !a->goal.assigned&&a->positionAssignment==a->goal.assignment&&
+     !a->mapPath.push.selection&&a->scriptedController.currentSource==4&&
+     a->scriptedController.selectionSerial&&a->scriptedController.lastSelectionFrame)||
     (a->mapPath.push.selection&&a->scriptedController.currentSource==4&&
      a->mapPath.push.selection==a->scriptedController.selectionSerial-1&&
      a->mapPath.push.frame==a->scriptedController.lastSelectionFrame))&&
@@ -796,16 +803,20 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  a->mapPath.releasedSelection=a->mapPath.releasedSerial=a->mapPath.releasedLeaf=0;
  return ActorControllerUnrouted(a);
 }
-/* An INIT position can outlive its first scripted MAIN. Keep the
- * original unrouted placed Actor and the live position graph. A new
- * goal, a retained route, a follow target or a claim has no such proof. */
+/* A loop may restart on an INIT node or position. A spawned crewman
+ * can also receive setgoalpos between two scripted clips. Keep the
+ * existing graph, require the same receiver and exclude routed goals. */
 static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const cod1SentientRecord_t*s;
- if(a->goal.assigned||!a->positionAssignment||a->initialGoalAssignment!=a->positionAssignment||
-    a->spawnCompletion.operation||!a->placedTargetApplied||a->turretMount.currentStack[0]!=4||
+ if(!a->goal.assignment||a->turretMount.currentStack[0]!=4||
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
-    a->mapPath.push.registration||a->mapPath.push.lower||!ActorMapScriptedGoal(l,a))return 0;
+    a->mapPath.push.registration||a->mapPath.push.lower)return 0;
+ if(a->spawnCompletion.operation){
+  if(a->initialGoalAssignment||a->goal.assigned)return 0;
+ }else if(!a->placedTargetApplied||a->dynamicTargetApplied||
+    a->initialGoalAssignment!=a->goal.assignment)return 0;
+ if(!ActorMapScriptedGoal(l,a))return 0;
  s=cod1Sentients+l->sentientIndex;
  return !s->rawGoal.entityGoal.epoch&&!s->followPending&&!s->rawGoal.node0040&&!s->claimGraph;
 }
