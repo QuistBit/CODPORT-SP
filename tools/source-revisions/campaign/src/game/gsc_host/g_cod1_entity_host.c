@@ -1032,6 +1032,7 @@ static int EntityGetAngles( void *user, const GscEntityRef *ref, float out[3],
     return EntityGetPose( ref, out, 1, error, size );
 }
 
+static int EntityPlayerAngles(const GscEntityRef*,const float*,char*,size_t);
 static int EntitySetAngles( void *user, const GscEntityRef *ref,
                             const float angles[3], char *error, size_t size ) {
     gentity_t *ent;
@@ -1045,6 +1046,8 @@ static int EntitySetAngles( void *user, const GscEntityRef *ref,
         return 0;
     }
     ent = &g_entities[ref->slot];
+    if ( !ref->slot && ent->client )
+        return EntityPlayerAngles(ref,angles,error,size);
     if ( ent->s.eType==ET_ITEM && G_Cod1ScriptHealthOwner(ref) ) {
         if ( G_Cod1ScriptHealthPose(ref,angles,1) ) return 1;
         EntityError(error,size,"script health angles lost their live owner");return 0;
@@ -1095,6 +1098,20 @@ static int ScriptSetModelReady(const GscEntityRef *ref,ScriptModelThreadOwner *r
         ScriptModelThreadCurrent(ref,ref->generation);
 }
 
+/* Only probe the validated path returned by the model registry. An
+ * absent optional model on a new, empty script_model gets no topology.
+ * Malformed assets and replacements of a live tree still fail normally. */
+static int ScriptModelFilePresent(const char *path){
+    fileHandle_t file=0;
+    int length=trap_FS_FOpenFile(path,&file,FS_READ);
+    if(file)trap_FS_FCloseFile(file);
+    if(length<0&&!file){
+        G_Printf("^3WARNING: optional script model '%s' was not found\n",path);
+        return 0;
+    }
+    return 1;
+}
+
 /* A spawn receipt is required. Registration failures are before the
  * native field prefix. A failed refresh after it cannot restore old fields. */
 static int ScriptTreeSetModel(const GscEntityRef *input,const char *model) {
@@ -1106,14 +1123,21 @@ static int ScriptTreeSetModel(const GscEntityRef *input,const char *model) {
     uint64_t lease=r->tree.key.lease,revision=r->tree.revision;
     if (!model || r->editing || !ScriptSetModelReady(&ref,r)) return 0;
     if (*model) {
+        int missing=0;
         r->loading=1;
         index=G_Cod1ScriptModelResolve(model,&path);
+        if(!lease&&!r->parts.count&&!ent->s.modelindex&&index>0&&index<MAX_MODELS&&path&&
+           !ScriptModelFilePresent(path))missing=1;
         if (!r->loading || lease!=r->tree.key.lease ||
             memcmp(&r->owner,&ref,sizeof(ref))) return 0;
         r->loading=0;
         if (index<=0 || index>=MAX_MODELS || !path || strlen(path)>=sizeof(((cod1ScriptModelRequest_t*)0)->path) ||
             level.time!=now || level.framenum!=frame || r->tree.revision!=revision ||
             !ScriptSetModelReady(&ref,r)) return 0;
+        if(missing){
+            if(lease||r->parts.count||ent->s.modelindex||!G_Cod1EntitySameAllocation(&ref))return 0;
+            index=0;path=NULL;
+        }
     }
     if (!lease) {
         if (!ScriptTreeBeginLease(&ref,r)) return 0;
@@ -2010,6 +2034,20 @@ const GscEntityPredicateHost *G_Cod1EntityPredicateHost( void ) {
     return &host;
 }
 #include "g_cod1_player_natives.inc"
+
+/* A direct player.angles assignment must also update the command delta.
+ * Publishing just the entity axis would lose the turn on the next input. */
+static int EntityPlayerAnglesCurrent(void *context){
+    return G_Cod1ScriptFrameEntered()&&PlayerNativePlayer((const GscEntityRef*)context);
+}
+static int EntityPlayerAngles(const GscEntityRef *ref,const float *angles,char *error,size_t size){
+    GscPlayerNativeRequest request={0};
+    GscPlayerNativeResult result={0};
+    if(!angles||!ref||!PlayerNativePlayer(ref))return 0;
+    request.player=*ref;request.kind=GSC_PLAYER_SET_ANGLES;request.now_ms=level.time;
+    memcpy(request.angles_bits,angles,sizeof(request.angles_bits));
+    return PlayerViewAnglesInvoke(&request,&result,error,size,EntityPlayerAnglesCurrent,&request.player);
+}
 #include "g_cod1_script_thread_authority.inc"
 #include "g_cod1_ammo_inventory.inc"
 #include "g_cod1_campaign_player.inc"

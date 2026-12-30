@@ -30,6 +30,7 @@ static int GscVehicleRef(const GscEntityRef*a,const GscEntityRef*b){return !memc
 static int G_Cod1EntityCapture(gentity_t*e,GscEntityRef*r){
  if(e!=g_entities+DUMMY)return 0;*r=dummy;return e->inuse;
 }
+static int EntityPlayerAngles(const GscEntityRef*r,const float*angles,char*error,size_t n){abort();return 0;}
 #define G_Cod1ItemLifecycleOwns(q) 0
 #define G_Cod1ItemLifecycleSetAngles(...) 0
 /* Any ET_ITEM health dispatch here is a failed turret/brush test. */
