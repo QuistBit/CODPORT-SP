@@ -2139,13 +2139,17 @@ void Com_Init( char *commandLine ) {
 	FS_InitFilesystem();
 
 	/* PATCH15: start a flushed log as soon as the write filesystem is ready. */
-	com_logfile = Cvar_Get( "logfile", "2", CVAR_TEMP );
+	com_logfile = Cvar_Get( "logfile", "1", CVAR_TEMP );
 	Cvar_Set( "logfile", "2" );
-	Com_Printf( "CoD1 automatic console log enabled (logfile 2), fs_homepath: %s\n",
+	Com_Printf( "CoD1 automatic console log enabled (logfile 2 during initialization), fs_homepath: %s\n",
 		Cvar_VariableString( "fs_homepath" ) );
 
 	Com_InitJournaling();
 
+	/* Startup has a synchronously flushed log. Give configuration and
+	 * +set a frame-buffered default after the initial file is open.
+	 * Explicit logfile 2 still flushes every write. */
+	Cvar_Set( "logfile", "1" );
 	Cbuf_AddText( "exec default.cfg\n" );
 
 	Cbuf_AddText( "exec language.cfg\n" ); //----(SA)	added
@@ -2182,9 +2186,12 @@ void Com_Init( char *commandLine ) {
 	com_blood = Cvar_Get( "com_blood", "1", CVAR_ARCHIVE );
 
 	com_developer = Cvar_Get( "developer", "0", CVAR_TEMP );
-	/* Config files may contain logfile 0; restore automatic logging at startup. */
-	com_logfile = Cvar_Get( "logfile", "2", CVAR_TEMP );
-	Cvar_Set( "logfile", "2" );
+	/* Restore automatic logging after a config containing logfile 0.
+	 * A late +set logfile 0 is still honored by Com_AddStartupCommands. */
+	com_logfile = Cvar_Get( "logfile", "1", CVAR_TEMP );
+	if ( !com_logfile->integer ) {
+		Cvar_Set( "logfile", "1" );
+	}
 
 	com_timescale = Cvar_Get( "timescale", "1", CVAR_CHEAT | CVAR_SYSTEMINFO );
 	com_fixedtime = Cvar_Get( "fixedtime", "0", CVAR_CHEAT );
