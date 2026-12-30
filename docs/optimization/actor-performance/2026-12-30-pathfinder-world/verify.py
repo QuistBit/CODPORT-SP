@@ -189,6 +189,38 @@ def timings(w):
     return out
 
 
+def check_flow():
+    import struct
+    d = read("flow.json")
+    w = read("diagnostics.json")
+    require(d["source_base"] == w["base"], "flow source")
+    require(d["events"] == w["signals"]["events"] and d["route"] == w["signals"]["tape"], "flow route")
+    require(d["method"] == dict(version=1, sha256="446a18bccd76938d0ca32f332ae6b3caa823943d4658fc49627c9aed1616731f"), "flow method")
+    a, b = d["runs"]
+    require((a["name"], b["name"]) == ("pf81", "pf82"), "flow pair")
+    for name in ("server", "client", "game"):
+        require((a["text_section"][name] != b["text_section"][name]) == (name == "game"), "PE code sections")
+    f = d["flow"]
+    require(f["status"] == "MATCHED_SAMPLES" and f["different_ticks"] == 0
+            and f["first_difference"] is None and f["window"] == [101500, 256500], "flow interval")
+    require(f["profiles"] == [q["profile_sha256"] for q in (a, b)], "flow profiles")
+    raw = (HERE / "flow.csv").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == d["csv_sha256"], "flow CSV fingerprint")
+    reader = csv.reader(io.StringIO(raw.decode("ascii")))
+    require(next(reader) == "game_ms count order actors drops items motion".split(), "flow columns")
+    rows = [tuple(map(int, row)) for row in reader]
+    require([r[0] for r in rows] == list(range(*f["window"], 50)), "closed GAME times")
+    data = b"".join(struct.pack("<7I", *r) for r in rows)
+    proof = dict(sha256=hashlib.sha256(data).hexdigest(), ticks=len(rows),
+                 statements=sum(r[1] for r in rows), drops=sum(r[4] for r in rows))
+    require(proof == f["before"] == f["after"] and proof["statements"] == 785513 and
+            proof["sha256"] == "e131d027650a87df54db7b470ca966989ec3ddff9b79b4ea52bdb8e7fa84b6ed", "flow signature")
+    items = read("counters.json")["observations"]["baseline"]["events"]
+    require([row[0] for row in rows for _ in range(row[4])] ==
+            [t for t, *_ in items if f["window"][0] <= t < f["window"][1]], "drop schedule")
+    print("GSC flow", proof["ticks"], "ticks,", proof["statements"], "statements,", proof["drops"], "drops")
+
+
 def main():
     w = read("diagnostics.json")
     check_witness(w)
@@ -198,6 +230,7 @@ def main():
         ids = {w["builds"][p["profiles"][j]["run"]]["game_sha256"] for p in data}
         require(len(ids) == 1, "inconsistent GAME in a comparison column")
     check_counters()
+    check_flow()
     table = timings(w)
     require(table["all"]["step"]["a"]["n"] == 1994, "pooled tick count")
     for label in ("empty", "all", "landing", "spawn_both", "sustained", "combat", "deaths"):
