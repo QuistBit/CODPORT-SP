@@ -41,7 +41,8 @@ def main():
             return text[start:text.index("\n}", start) + 2]
         (work / "snapshot_publication.inc").write_text("\n".join((
             body(server, "void SV_SetXAnimPublishSupport("),
-            body(network, "qboolean SV_SendClientMessagesWithResult("),
+            body(network, "static void SV_SendLocalFragments("),
+            body(network, "qboolean SV_SendClientMessagesForPublish("),
             body(server, "static void SV_PublishFrame("),
         )))
         for name in ("root_interval", "publication"):
