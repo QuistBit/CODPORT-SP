@@ -25,6 +25,10 @@ typedef struct {
     unsigned char record[104];
 } GscScriptPlayback;
 int G_Cod1ScriptTag(const GscEntityRef *,const GscTreeModel *,const char *,int,cod1ScriptTagResult_t *);
+/* A copied tree pins an existing DObj. Script FX may query an absent
+ * tag (-1) without conflating it with a failed read (0). */
+GscTreeModel *G_Cod1ScriptTreeBound(const GscEntityRef *);
+int G_Cod1ScriptFxTag(const GscEntityRef *,const GscTreeModel *,const char *,int,cod1ScriptTagResult_t *);
 int G_Cod1ScriptPlayingSet(const GscEntityRef *,GscTreeModel *);
 int G_Cod1ScriptPlayingNext(unsigned,GscEntityRef *);
 GscTreeModel *G_Cod1ScriptTreePlaying(const GscEntityRef *);

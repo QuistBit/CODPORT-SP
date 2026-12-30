@@ -46,7 +46,7 @@ static int testModel(const cod1ScriptModelRequest_t *q,cod1ScriptModelResult_t *
 SELECT = r"""
 typedef struct {
  struct {uint64_t topologySerial;} topology;
- uint64_t treeRevision,treeCursor; unsigned treePending;cod1PlaySpace_t treeSpace;
+ char model[128];uint64_t treeRevision,treeCursor; unsigned treePending;cod1PlaySpace_t treeSpace;
 } GscVehicleRow;
 static GscVehicleRow *GscVehicleFind(const GscEntityRef *q){return NULL;}
 static cod1SpatialActorKey_t GscVehicleKey(GscVehicleRow *row){abort();}
@@ -69,6 +69,61 @@ static int testPhysical(const GscSession *s,const GscEntityTreeRequest *q,GscEnt
 #define trap_Cod1DObjTree testTree
 #define gsc_session_entity_tree_physical testPhysical
 #define GscReplaceRecordTree(...) (abort(),0)
+"""
+
+FX = r"""
+static int tagCalls,tagFault;
+static int testTag(const cod1ScriptTagRequest_t *in,cod1ScriptTagResult_t *out){
+ assert(in->model.key.slot==owner.slot&&in->model.key.generation==owner.generation&&
+        in->model.topology==topology&&in->model.expected==revision&&in->model.gameTime==level.time);
+ memset(out,0,sizeof(*out));out->version=in->version;out->bytes=sizeof(*out);
+ out->topology=topology;out->revision=revision;out->frame=9;
+ ++tagCalls;
+ if(!strcmp(in->name,"absent")){out->index=-1;return COD1_DOBJ_TAG_ABSENT;}
+ assert(!strcmp(in->name,"tag_flash"));out->index=5;
+ if(in->expectedIndex>=0){
+  assert(in->expectedIndex==5);
+  out->hasMatrix=1;out->matrix[0][0]=out->matrix[1][1]=out->matrix[2][2]=1;
+  out->matrix[3][0]=42;
+  if(tagFault==1)++out->frame;
+  if(tagFault==2)++scriptModelThreads[owner.slot].playback.cursor;
+ }
+ return COD1_DOBJ_OK;
+}
+#define G_Cod1LinkReadStamp(...) (abort(),0)
+#define trap_Cod1DObjScriptTag testTag
+#define G_Cod1VehicleScriptTag(...) (abort(),0)
+#define G_Cod1VehicleScriptTree(...) (abort(),0)
+#define G_Cod1GscNativeCampaignActive() 1
+#define G_Cod1EntityTagFxQuery(...) (abort(),0)
+@TAGS@
+#include "bg_cod1_entity_link_math.h"
+#include "gsc_host/g_cod1_vehicle_tag_fx.inc"
+static void fx(void){
+ GscVehicleFxPin pin={0};
+ GscTagFxQuery q={0};
+ cod1TagPose_t pose;
+ gentity_t *e=g_entities+owner.slot;
+ ScriptModelThreadOwner *r=scriptModelThreads+owner.slot;
+ q.phase=GSC_TAG_FX_MODEL;q.entity=owner;q.bone_index=-1;
+ e->r.currentOrigin[0]=100;
+ assert(GscVehicleFxQuery(&pin,&q,0)&&pin.active&&pin.script&&q.model_present&&!tagCalls);
+ assert(q.model_identity==topology&&!strcmp(q.model_name,e->model));
+ q.phase=GSC_TAG_FX_BONE;strcpy(q.tag,"absent");
+ assert(GscVehicleFxQuery(&pin,&q,0)&&q.bone_index==-1&&tagCalls==1);
+ strcpy(q.tag,"tag_flash");
+ assert(GscVehicleFxQuery(&pin,&q,0)&&q.bone_index==5&&tagCalls==2);
+ assert(!GscVehicleFxSampleError(&pin,&q,&pose)&&tagCalls==3&&pose.origin[0]==142);
+ ++r->tree.revision;assert(GscVehicleFxSampleError(&pin,&q,&pose));--r->tree.revision;
+ ++q.entity.generation;assert(GscVehicleFxSampleError(&pin,&q,&pose));--q.entity.generation;
+ ++level.framenum;assert(GscVehicleFxSampleError(&pin,&q,&pose));--level.framenum;
+ e->r.currentOrigin[0]=99;assert(GscVehicleFxSampleError(&pin,&q,&pose));e->r.currentOrigin[0]=100;
+ ++r->playback.cursor;assert(GscVehicleFxSampleError(&pin,&q,&pose));--r->playback.cursor;
+ assert(tagCalls==3);
+ tagFault=1;assert(GscVehicleFxSampleError(&pin,&q,&pose)&&tagCalls==4);
+ tagFault=2;assert(GscVehicleFxSampleError(&pin,&q,&pose)&&tagCalls==5);--r->playback.cursor;
+ tagFault=0;e->r.currentOrigin[0]=0;
+}
 """
 
 TEST = r"""
@@ -114,6 +169,7 @@ int main(void){
  assert(m&&m->topology==81&&m->revision==2&&m->key.lease);
  assert(G_Cod1ScriptTreeSelectAcquire(&owner,0)==m);
  assert(G_Cod1ScriptPlayback(&owner,m)==&r->playback&&!r->born);
+ fx();
  stale=owner;++stale.generation;
  assert(!G_Cod1ScriptTreeSelectAcquire(&stale,0)&&builds==1);
  assert(G_Cod1PlacedModelThreadCurrent(&owner,owner.generation));
@@ -176,6 +232,7 @@ def source():
         extract(model, "/* Each registration has one stable owner", "/* Caller owns the script action"),
         routine(model, "int G_Cod1RuntimeScriptContents("),
         SELECT,
+        FX.replace("@TAGS@", extract(model, "static int ScriptTagQuery(", "/* A model starts at C4=")),
         extract(dispatch, "static int GscTreeModelCurrent(", '#include "g_cod1_record_replace.inc"'),
         routine(ROOT / "src/game/gsc_host/g_cod1_record_replace.inc", "static int GscTreeModelApply("),
         routine(dispatch, "static int GscEntityTreeApply("),

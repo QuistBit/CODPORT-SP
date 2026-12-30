@@ -15,6 +15,11 @@ FIXTURE = r"""
 #include "src/game/bg_cod1_tag_pose.h"
 #define COD1_VEHICLE_TAG_FX 1
 #define COD1_VEHICLE_NET_MARKER 679
+#define COD1_SCRIPT_MODEL_NET_MARKER 680
+#define G_Cod1ScriptTreeBound(...) (abort(),(GscTreeModel*)0)
+#define G_Cod1ScriptTreeSelectAcquire(...) (abort(),(GscTreeModel*)0)
+#define G_Cod1ScriptPlayback(...) (abort(),(GscScriptPlayback*)0)
+#define G_Cod1ScriptFxTag(...) (abort(),0)
 #define MAX_COD1_SCRIPT_FX 64
 #define CS_COD1_SCRIPT_FX_TABLE 102
 #define MAX_STRING_CHARS 1024
@@ -22,9 +27,11 @@ typedef int GscSession;
 typedef struct {uint64_t topologySerial;} cod1ActorDObjLease_t;
 typedef struct {int key;uint64_t topology,revision;} GscTreeModel;
 typedef struct {unsigned runtime;} cod1PlaySpace_t;
+typedef struct {uint64_t cursor;cod1PlaySpace_t space;} GscScriptPlayback;
 typedef struct {char model[128];cod1PlaySpace_t treeSpace;uint64_t treeCursor;} GscVehicleRow;
 typedef struct {uint64_t frame;int index,hasMatrix;float matrix[4][3];} cod1ScriptTagResult_t;
 typedef struct {
+    const char *model;
     struct {int density;} s;
     struct {float currentOrigin[3],currentAngles[3];} r;
 } gentity_t;
@@ -267,14 +274,14 @@ int main(void){
     for(i=1;i<=26;i++){
         reset(i);
         assert(!emit()&&!sends&&!actors&&!gscTestTagFx.sequence&&!gscTestTagFx.tokens[1][0]);
-        if(i==4||i==5||i==11)assert(strstr(reason,"vehicle bone frame"));
-        if(i==6||i==9||i==10)assert(strstr(reason,"vehicle changed during sample"));
+        if(i==4||i==5||i==11)assert(strstr(reason,"model bone frame"));
+        if(i==6||i==9||i==10)assert(strstr(reason,"model changed during sample"));
         if(i==7)assert(strstr(reason,"world pose"));
         if(i==8)assert(strstr(reason,"world transform"));
         if(i==18)assert(strstr(reason,"resource after sample"));
         if(i==19)assert(strstr(reason,"reliable queue")&&strstr(reason,"entity=4 fx=12 bone=7 tag=Tag_Muzzle"));
         if(i==23||i==24||i==25)assert(strstr(reason,"request or scene"));
-        if(i==26)assert(strstr(reason,"vehicle bone sample"));
+        if(i==26)assert(strstr(reason,"model bone sample"));
     }
     dispatch_check();
     cg.time=400;cgCod1ScriptFx.epoch=3;cgCod1ScriptFx.sequence=99;

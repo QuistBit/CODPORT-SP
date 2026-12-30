@@ -224,13 +224,16 @@ GscScriptPlayback *G_Cod1ScriptPlayback(const GscEntityRef *ref,const GscTreeMod
 }
 /* An animation goal is not permission to construct a DObj, select a
  * tree or displace its normal record. Borrow only a previous selection. */
-GscTreeModel *G_Cod1ScriptTreeSelected(const GscEntityRef *ref) {
+GscTreeModel *G_Cod1ScriptTreeBound(const GscEntityRef *ref) {
     ScriptModelThreadOwner *r;
     if (!ref || ref->slot>=MAX_GENTITIES || !G_Cod1ScriptFrameEntered()) return NULL;
     r=scriptModelThreads+ref->slot;
-    if (!r->tree.topology || !r->playback.space.definition ||
-        !G_Cod1ScriptTreeCurrent(ref,&r->tree)) return NULL;
+    if (!r->tree.topology || r->editing || !G_Cod1ScriptTreeCurrent(ref,&r->tree)) return NULL;
     return &r->tree;
+}
+GscTreeModel *G_Cod1ScriptTreeSelected(const GscEntityRef *ref) {
+    GscTreeModel *model=G_Cod1ScriptTreeBound(ref);
+    return model && scriptModelThreads[ref->slot].playback.space.definition ? model : NULL;
 }
 GscTreeModel *G_Cod1ScriptTreeAcquire(const GscEntityRef *input) {
     GscEntityRef ref;
@@ -251,7 +254,7 @@ GscTreeModel *G_Cod1ScriptTreeAcquire(const GscEntityRef *input) {
     return G_Cod1ScriptTreeCurrent(&ref,&r->tree) ? &r->tree : NULL;
 }
 
-/* Selecting a tree or attaching parts may start a placed model lease.
+/* A selector, part edit or first tag query may start a placed model lease.
  * A clear or a playback command can only reuse the existing lease. */
 GscTreeModel *G_Cod1ScriptTreeSelectAcquire(const GscEntityRef *input,int select) {
     GscEntityRef ref;
@@ -336,6 +339,15 @@ static int ScriptTagRead(const GscEntityRef *ref,const GscTreeModel *model,
 int G_Cod1ScriptTag(const GscEntityRef *ref,const GscTreeModel *model,
         const char *name,int expected,cod1ScriptTagResult_t *result) {
     return ScriptTagRead(ref,model,name,expected,result,NULL,0);
+}
+
+int G_Cod1ScriptFxTag(const GscEntityRef *ref,const GscTreeModel *snapshot,
+        const char *name,int expected,cod1ScriptTagResult_t *result) {
+    GscTreeModel *model=G_Cod1ScriptTreeBound(ref);
+    int missing=0;
+    if(!model || !snapshot || memcmp(model,snapshot,sizeof(*model)))return 0;
+    if(ScriptTagQuery(ref,model,name,expected,result,NULL,0,&missing))return 1;
+    return missing?-1:0;
 }
 
 /* A model starts at C4=2080 and only makeFakeAI adds 8000.
