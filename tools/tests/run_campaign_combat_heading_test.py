@@ -108,7 +108,17 @@ static C1MapMovement bound;
 static C1PredictionMotion result;
 static const char*headingRefused;
 static int ActorInterestPoint(C1MapMovement*c,float origin[3],const float**point){
- assert(c->releasedFacing&&!c->target.serial);
+ if(c->target.serial){
+  assert(!c->releasedFacing&&c->target.serial==opponent.serial);
+  requests++;*point=NULL;
+  if(query==-1)return 0;
+  if(query==-2)return 1;
+  if(query==-3)actor.observations.row[1].word[2]++;
+  if(query==-4)actor.observationTargets[1].serial++;
+  origin[0]=-10;origin[1]=20;origin[2]=5;*point=origin;
+  return 1;
+ }
+ assert(c->releasedFacing);
  requests++;*point=NULL;
  if(query==15)cod1Sentients[0].enemy=opponent.entity;
  if(query==14)return 0;
@@ -294,13 +304,21 @@ int main(void){
  assert(exercise(2,202,50,0,7,0,1,3,0,0)&&fabsf(result.desired-90.f)<.01f);
  assert(exercise(1,202,50,0,7,0,1,4,0,0)&&fabsf(result.desired-90.f)<.01f);
  assert(exercise(2,211,50,0,7,0,1,4,0,0)&&fabsf(result.desired-90.f)<.01f);
- assert(!exercise(1,202,550,0,7,0,1,4,0,0));
- assert(!exercise(2,211,550,0,7,0,1,4,0,0));
- assert(headingRefused&&!strcmp(headingRefused,"direct"));
- assert(!exercise(2,202,550,0,7,0,1,3,0,0));
+ assert(exercise(1,202,500,0,7,0,1,4,0,0)&&!requests&&fabsf(result.desired-90.f)<.01f);
+ assert(exercise(1,202,550,0,7,0,1,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ assert(exercise(2,211,550,0,7,0,1,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ assert(exercise(2,202,550,0,7,0,1,3,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+ for(int aiming=0;aiming<=1;aiming++){
+  assert(exercise(1,215,550,0,aiming?7:1,0,aiming,4,0,0)&&requests==1&&fabsf(result.desired-180.f)<.01f);
+  assert(exercise(1,215,550,0,aiming?7:1,0,aiming,4,0,-2)&&requests==1&&invariant());
+  for(int fault=-4;fault<0;fault++)if(fault!=-2){
+   assert(!exercise(1,215,550,0,aiming?7:1,0,aiming,4,0,fault)&&requests==1);
+   assert(headingRefused&&!strcmp(headingRefused,aiming?"combat-node":"travel-node"));
+  }
+ }
  assert(exercise(2,202,550,0,7,0,1,4,1,0)&&result.desired==171);
  assert(exercise(2,202,550,0,7,0,1,4,2,0)&&result.desired==171);
- assert(!exercise(2,202,550,0,7,0,1,4,3,0));
+ assert(exercise(2,202,550,0,7,0,1,4,3,0)&&requests==1&&fabsf(result.desired-180.f)<.01f&&result.base[2]==39);
  assert(exercise(2,202,50,0,7,0,1,4,3,0)&&fabsf(result.desired-90.f)<.01f&&result.base[2]==39);
  assert(exercise(2,215,550,0,7,3,0,4,0,0)&&fabsf(result.desired-180.f)<.01f);
  assert(exercise(2,215,550,0,1,3,0,4,0,0)&&result.desired==120);

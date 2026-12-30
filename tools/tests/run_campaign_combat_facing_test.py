@@ -288,7 +288,7 @@ def main():
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     cost = step[step.index("static double ActorInterestCost("):step.index("static int ActorInterestTarget(")]
     index = step.index("static int ActorMapDirectFacing(")
-    function_for_path = step[index:step.index("static int ActorMapTravelAngles(", index)]
+    function_for_path = step[index:step.index("static int ActorInterestPoint(", index)]
     route = (ROOT / "src/game/gsc_host/g_cod1_actor_map_route.inc").read_text(encoding="utf-8")
     start = route.index("static int ActorMapCombatGait(")
     gait = route[start:route.index("\n}", start) + 2]

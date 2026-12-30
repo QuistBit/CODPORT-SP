@@ -494,10 +494,27 @@ static int ActorMapApproachFacing(const unsigned char*p,const float*origin,const
  }
  return 1;
 }
+static int ActorInterestPoint(C1MapMovement*,float[3],const float**);
+/* 55560 after the direct window. Keep this particular enemy reserved
+ * throughout the node query. A graph with no visible approach point
+ * preserves the selected angles, just as in the released-enemy path. */
+static int ActorMapHiddenPoint(C1MapMovement*c,const cod1ActorRecord_t*a,int now,
+ float origin[3],const float**point){
+ const uint32_t*row;
+ uint32_t sample[3];
+ float seen;
+ if(!c->target.serial||c->target.sentientIndex>=COD1_SENTIENT_CAPACITY||now<0)return 0;
+ row=a->observations.row[c->target.sentientIndex].word;
+ memcpy(sample,row,sizeof(sample));
+ if((sample[0]&255u)||sample[2]>(unsigned)now||
+    !ActorMapSightFraction(a,&c->target,(int)sample[2],0,&seen))return 0;
+ return ActorInterestPoint(c,origin,point)&&!memcmp(sample,row,sizeof(sample))&&
+    ActorMapSightFraction(a,&c->target,(int)sample[2],0,&seen);
+}
 /* 55700, team one with a current enemy and a live path. The path
  * delta and heading ring are already advanced by 550D0 when 55840
  * selects the destination for this tick. */
-static int ActorMapTravelAngles(const C1MapMovement*c,const C1PathStep*plan,const cod1ActorRecord_t*a,
+static int ActorMapTravelAngles(C1MapMovement*c,const C1PathStep*plan,const cod1ActorRecord_t*a,
  int now,const float*origin,const unsigned char*life,C1PredictionMotion*t,const char **guard){
  const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
  const uint32_t*row=a->observations.row[c->target.sentientIndex].word;
@@ -541,8 +558,11 @@ static int ActorMapTravelAngles(const C1MapMovement*c,const C1PathStep*plan,cons
   }
  }
  if(face){
-  if(!ActorMapDirectFacing(now,plan->path,row)){*guard="travel-node";return 0;}
-  if(!ActorVisibleAngles(origin,c->enemy,offset,mode?t->alternate:t->base)){*guard="travel-angle";return 0;}
+  float node[3];
+  const float*point=c->enemy;
+  if(!ActorMapDirectFacing(now,plan->path,row)&&
+     !ActorMapHiddenPoint(c,a,now,node,&point)){*guard="travel-node";return 0;}
+  if(point&&!ActorVisibleAngles(origin,point,offset,mode?t->alternate:t->base)){*guard="travel-angle";return 0;}
  }else if(!mode){
   C1PathStepFacing(plan,o->pitch,o->yaw,o->yawCopy,t->base);
  }else if(mode!=1){*guard="travel-mode";return 0;}
@@ -616,14 +636,21 @@ static int ActorInterestPoint(C1MapMovement*c,float origin[3],const float**point
  int selected=-1;
  *point=NULL;
  q.motion=c;
- if(!ActorInterestTarget(l,&q.target))return 0;
+ if(c->target.serial){
+  q.target=c->target;
+  if(!ActorLeaseValid(&q.target)||q.target.sentientIndex==l->sentientIndex)return 0;
+ }else if(!ActorInterestTarget(l,&q.target))return 0;
  if(!q.target.serial)return 1;
  q.team=cod1Sentients[q.target.sentientIndex].defaults.team;
+ if((q.team!=1&&q.team!=2)||cod1Sentients[l->sentientIndex].defaults.team!=3-q.team)return 0;
  if(!ActorEnemyEndpoint(l,q.point)||!ActorEnemyEndpoint(&q.target,q.point+1)||
     !ActorInterestCurrent(&q,0))return 0;
  result=G_Cod1NodeInterest(c->graph,q.team,now,q.point,ActorInterestTrace,&q,&selected,origin);
  if(!result.receipt||result.receipt!=c->graph||!ActorInterestCurrent(&q,0)||
-    !ActorInterestTarget(l,&after)||!ActorSameSenseOwner(&after,&q.target))return 0;
+    cod1Sentients[l->sentientIndex].defaults.team!=3-q.team)return 0;
+ if(c->target.serial)after=c->target;
+ else if(!ActorInterestTarget(l,&after))return 0;
+ if(!ActorSameSenseOwner(&after,&q.target))return 0;
  /* Cache stores occur in Sentient order. Empty lookup preserves the
   * previous slot. Its fallback/valid bytes still belong to this graph. */
  for(unsigned j=0;j<2;j++)if(result.refresh[j]){
@@ -1136,8 +1163,6 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
       !SentientLeaseForEntity(&from->enemy,&c.target)||!c.target.serial){headingRefused="target";goto fail;}
    if(!c.overrideMode&&orientation==4&&from->defaults.team==2&&a->scriptedController.timer28!=211&&
       !ActorMapHeadingSight(l,a,&c.target,q->now,&c.sight)){headingRefused="sight";goto fail;}
-   if(aiming&&!c.sight.path&&(c.overrideMode==3||(!cover&&!c.overrideMode))&&
-      !ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word)){headingRefused="direct";goto fail;}
    c.offset130=a->orientWord130;
    memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
   }
@@ -1206,6 +1231,10 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
    if(!C1PathHeldHeading(&c.history,c.path,category,f.base))goto fail;
    f.enemy=NULL;
   }else if(dying||pain||traversal||c.overrideMode==1||(cover&&!c.overrideMode))f.enemy=NULL;
+  else if(c.target.serial&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word)&&
+          (!ActorMapHiddenPoint(&c,a,q->now,interestOrigin,&f.enemy)||!ActorMapMovementCurrent(&c))){
+   headingRefused="combat-node";goto fail;
+  }
   if(!c.overrideMode)memcpy(&f.offset130,&c.offset130,4);
   if(!ActorPredictionCompute(&f,category,&t->root,t)||
      t->physics!=(category==3||category==7?1:category==5?3:category==6?4:2))goto fail;
