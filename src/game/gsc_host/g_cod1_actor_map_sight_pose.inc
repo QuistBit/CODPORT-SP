@@ -69,7 +69,11 @@ static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*t
  const cod1ActorScriptedController_t*m=&c->actorBefore.scriptedController;
  const C1GARecord*r=&c->genericBefore;
  unsigned i;
- if(!c->scripted||c->jumper||!c->treeOwnerIdentity||!c->actorBefore.alive||
+ /* Between INIT and SET 6, an unselected casualty still has the
+  * component skeleton. No death clip has been sampled on this clock. */
+ if(!c->scripted||c->jumper||!c->treeOwnerIdentity||
+    (!c->actorBefore.alive&&!ActorMapInitDeath(&c->lease,&c->actorBefore)&&
+     m->currentSource!=GSC_MAP_DEATH)||
     c->actorBefore.initialized||!c->actorBefore.nativeDataInitialized||
     !c->actorBefore.dataInitialized||!m->initialized||!m->entered||m->invalid||
     !m->initTask||m->actorSerial!=c->lease.serial||!m->revision||
@@ -80,11 +84,15 @@ static int ActorMapInitialBranches(const C1FActorTagCall*c,const c1XAnimTree_t*t
  if(m->currentSource||m->selectionSerial){
   const cod1ActorRecord_t*a=&c->actorBefore;
   if(c->sourcePose!=3||m->selectionSerial!=1||m->currentSource<1||
-     (m->currentSource>3&&m->currentSource!=GSC_MAP_COMBAT)||
+     (m->currentSource>3&&m->currentSource!=GSC_MAP_COMBAT&&m->currentSource!=GSC_MAP_DEATH)||
      m->currentSource!=a->mapPath.source||!m->lastSelectionFrame||
      m->lastSelectionFrame!=a->mapPath.frame||m->lastSelectionFrame!=cod1FaceFrames[c->lease.actorIndex].frame||
      r->tick!=c->now||m->initTask!=a->mapPath.directInit||a->mapPath.directTree!=c->treeOwnerIdentity||
      !ActorMapDirectInitOwner(a,&c->lease,cod1GenericMapOwner.program))return 0;
+  /* A direct death may call DropWeapon before starting the first
+   * death clip. Only use the live drop's hand tag and pose receipt. */
+  if(m->currentSource==GSC_MAP_DEATH&&(a->alive||!ActorMapDeathSource(a)||
+     !ActorMapDropTagOwned(c,NULL)))return 0;
   /* The first open-combat MAIN can query a tag after setting branch
    * weights but before selecting its first leaf. SELECT published the
    * same direct INIT receipt as for stop/run/walk. Accept only the live

@@ -87,6 +87,28 @@ static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRe
 }
 /* The command is queued after PLAYER think. Wait for a complete next
  * frame, including the previous MAIN's notes, before changing source. */
+static int ActorMapInitDeath(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ uint64_t graph;
+ /* Damage can queue SET 6 on an idle actor after INIT, before it has
+  * ever owned a MAIN. Bind the real INIT task and its untouched body.
+  * The state consumer will acquire the position graph on ENTER. */
+ return a->turretMount.currentStack[0]==4&&!m->currentSource&&!m->selectionSerial&&
+     ActorDeathLifetime(a)&&ActorMapBaseDeath(a)&&
+     ActorMapDirectInitOwner(a,l,cod1GenericMapOwner.program)&&!m->lastSelectionFrame&&
+     m->initialized&&m->entered&&m->initTask&&!m->invalid&&!m->force250&&!m->resumed4&&
+     m->actorSerial==l->serial&&m->runtime&&m->catalog&&
+     !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&!a->mapPath.contact.serial&&
+     !a->mapPath.directInit&&!a->mapPath.directTree&&!a->mapPath.releasedFrame&&
+     !a->mapPath.releasedSelection&&!a->mapPath.releasedTree&&!a->mapPath.releasedLeaf&&
+     !a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.push.selection&&
+     !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->stationaryGoal&&
+     !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+     a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.revision&&
+     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+     a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&ActorMapFaceBound(i)&&ActorMapDeathPosition(l,a,&graph);
+}
 static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
  const cod1ActorLease_t*l=&row->lease;
  const unsigned i=l->actorIndex;
@@ -94,6 +116,7 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
  if(base==4&&m->currentSource==4)return ActorMapScriptedDeathReady(l,a,frame);
+ if(base==4&&!m->currentSource&&!m->selectionSerial)return frame&&ActorMapInitDeath(l,a);
  return ActorDeathLifetime(a)&&a->goalGraphReceipt&&
     (base==6?ActorMapDeathSource(a):base==3?ActorMapGunnerDeath(a):
      base==4?ActorMapGoalDeath(a):
@@ -115,7 +138,7 @@ static int ActorMapPendingTagLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  if(!cod1EntityReady||level.spawning||level.restarted||!ActorClockLease(ref,l)||
     cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
  a=cod1Actors+l->actorIndex;
- return !a->alive&&(ActorMapPendingCommand(a,NULL)||
+ return !a->alive&&(ActorMapPendingCommand(a,NULL)||ActorMapInitDeath(l,a)||
    (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
 }
 /* 6AA70 selects opponents. Physical location traces can independently
@@ -131,7 +154,8 @@ static int ActorMapFallingLease(const GscEntityRef*ref,cod1ActorLease_t*l,int ph
  team=cod1Sentients[l->sentientIndex].defaults.team;
  if(a->alive||!a->spatial.linked||(team!=1&&team!=2&&!(physical&&team==3)))return 0;
  if(a->turretMount.currentStack[0]!=6)
-  return !physical&&(ActorMapPendingCommand(a,NULL)||(a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
+  return !physical&&(ActorMapPendingCommand(a,NULL)||ActorMapInitDeath(l,a)||
+       (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
  return ActorMapDeathSource(a)&&a->scriptedController.timer28==400&&
    a->scriptedController.currentSource==GSC_MAP_DEATH&&
    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&

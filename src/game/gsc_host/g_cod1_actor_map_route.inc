@@ -540,9 +540,11 @@ static int ActorMapPositionFields(const cod1ActorRecord_t*a,const cod1SentientRe
 static int ActorMapDeathPosition(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t*graph){
  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
  if(!ActorLeaseValid(l)||a->goal.assignment||a->goalGraphReceipt||cod1ActorGoalBusy||
-    t->rawGoal.node0040||t->claimGraph||t->rawGoal.entityGoal.epoch||!ActorMapPositionFields(a,t))return 0;
+    t->rawGoal.node0040||t->claimGraph||!ActorMapPositionFields(a,t))return 0;
+ /* INIT can bind an actor to the player before its first MAIN. Keep
+  * the observed position until the death action detaches relations. */
  *graph=G_Cod1PositionGoalGraph(l->entity.epoch);
- return *graph!=0;
+ return *graph!=0&&(!t->rawGoal.entityGoal.epoch||t->chainGraph==*graph);
 }
 static int ActorMapPositionOnGraph(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t graph){
  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;

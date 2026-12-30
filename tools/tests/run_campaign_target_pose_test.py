@@ -111,6 +111,13 @@ static short C1PFShort(const unsigned char*p,unsigned off){
 }
 @INIT_OWNER@
 @COMBAT@
+static int beforeFirstDeath,directDeath,dropOwned;
+static int ActorMapDeathSource(const cod1ActorRecord_t*a){return directDeath;}
+static int ActorMapDropTagOwned(const C1FActorTagCall*c,uint64_t*bind){return dropOwned&&!bind;}
+static int ActorMapInitDeath(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return beforeFirstDeath&&!a->alive&&l->serial==a->scriptedController.actorSerial&&
+        !a->scriptedController.currentSource&&!a->scriptedController.selectionSerial;
+}
 @BRANCHES@
 static c1aw14Skeleton_t body,head;
 static c1at14Resource_t model;
@@ -256,6 +263,9 @@ static void firstBranches(void){
     c.genericBefore.notify=NULL;assert(!SAMPLE);c.genericBefore.notify=&notify;
 #define LOST(x) do{(x)=0;assert(!SAMPLE);(x)=1;}while(0)
     LOST(c.scripted);LOST(c.treeOwnerIdentity);LOST(c.actorBefore.alive);BAD(c.actorBefore.initialized);
+    c.actorBefore.alive=0;beforeFirstDeath=1;
+    assert(SAMPLE);BAD(m->selectionSerial);BAD(m->currentSource);BAD(c.lease.serial);BAD(notify.serial);
+    beforeFirstDeath=0;assert(!SAMPLE);c.actorBefore.alive=1;
     LOST(c.actorBefore.nativeDataInitialized);LOST(c.actorBefore.dataInitialized);
     LOST(m->initialized);LOST(m->entered);LOST(m->revision);LOST(m->initTask);LOST(c.genericBefore.used);
     /* The first ordinary MAIN has selected branches but not its clip.
@@ -279,6 +289,11 @@ static void firstBranches(void){
         BAD(m->lastSelectionFrame);BAD(c.actorBefore.serial);BAD(cod1GenericMapOwner.program);BAD(c.now);
         BAD(nodes[1].leaf);BAD(bank.count);BAD(tree.live);BAD(notify.serial);BAD(notify.nameCount);
     }
+    m->currentSource=c.actorBefore.mapPath.source=GSC_MAP_DEATH;
+    c.actorBefore.alive=0;directDeath=dropOwned=1;assert(SAMPLE);
+    BAD(c.actorBefore.alive);BAD(c.actorBefore.mapPath.directTree);BAD(m->selectionSerial);
+    directDeath=0;assert(!SAMPLE);directDeath=1;dropOwned=0;assert(!SAMPLE);
+    directDeath=0;c.actorBefore.alive=1;
     m->currentSource=c.actorBefore.mapPath.source=4;assert(!SAMPLE);
     puts("PASS head and attachment before direct stop/run/walk clips, 49 stale projections rejected");
     /* The first muzzle query belongs to the same committed tree. A

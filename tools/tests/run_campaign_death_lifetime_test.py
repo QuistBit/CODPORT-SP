@@ -92,6 +92,7 @@ typedef struct {
 } C1FActorTagCall;
 static C1ActorSight*cod1Sight;
 static int ActorSightCurrent(void*ctx){return ctx==cod1Sight;}
+static int ActorMapInitDeath(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){return 0;}
 @FLOAT@
 static void check_sight(const GscEntityRef*r,const cod1ActorLease_t*l){
  C1ActorPoseRead prior={C1_POSE_DEATH_SIGHT};

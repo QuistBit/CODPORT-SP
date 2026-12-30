@@ -748,7 +748,8 @@ static int ActorMapRouteDomain(const C1ControllerOperation*o,const cod1ActorReco
  if(m->currentSource==GSC_MAP_CUSTOM){
   if(!ActorCustomResumeSelection(o,a))return 0;
  }else if(!m->selectionSerial){
-  if(!o->before||q->locomotion_source==GSC_MAP_DEATH||q->locomotion_source==GSC_MAP_PAIN||
+  if(!o->before||q->locomotion_source==GSC_MAP_PAIN||
+     ((q->locomotion_source==GSC_MAP_DEATH)!=!a->alive)||
      !ActorMapNewController(a,l,o->map.bank.program)||
      o->before->scriptedController.initTask!=m->initTask)return 0;
  }else if(!m->lastSelectionFrame||m->lastSelectionFrame>q->frame_generation||
@@ -795,8 +796,9 @@ static int ActorMapDirectInitOwner(const cod1ActorRecord_t*a,const cod1ActorLeas
  * have changed the actual state before this first selection commits. */
 static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_t*l,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return a->alive&&ActorMapDirectInitOwner(a,l,program)&&
-   (a->spawnCompletion.operation||((a->goal.assigned==1||
+ const int death=!a->alive&&a->mapPath.source==GSC_MAP_DEATH&&ActorMapDeathSource(a);
+ return (a->alive||death)&&ActorMapDirectInitOwner(a,l,program)&&
+   (death||a->spawnCompletion.operation||((a->goal.assigned==1||
     (!a->goal.assigned&&a->positionAssignment==a->goal.assignment))&&a->goal.assignment&&
     a->initialGoalAssignment==a->goal.assignment&&a->goalGraphReceipt))&&
    !a->stationaryGoal&&m->initialized&&m->entered&&!m->invalid&&m->initTask&&
@@ -809,7 +811,7 @@ static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_
    !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
    !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&
    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
-   a->scriptedAux.link==FRESH_LINK_UNATTACHED&&ActorMapControllerStack(a);
+   a->scriptedAux.link==FRESH_LINK_UNATTACHED&&(death||ActorMapControllerStack(a));
 }
 /* Shared canonical native MAIN source and actual state queue. The selected
  * ordinary domain admits a single critical section over base 4 or 2. */

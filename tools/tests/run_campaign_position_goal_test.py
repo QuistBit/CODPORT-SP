@@ -592,6 +592,25 @@ static void first_visit(void){
   REJECT(cod1NodePublication++);cod1NodePublication--;
 #undef REJECT
   {
+   const C1MCPrepared row={l};
+   cod1ActorRecord_t *p=cod1Actors;
+   *p=original;p->alive=0;p->turretMount.currentStack[0]=4;p->critical.stack[0]=6;
+   p->scriptedAux.actorSerial=l.serial;p->scriptedAux.revision=1;
+   assert(ActorMapInitDeath(&l,p)&&ActorMapDeathReady(&row,4)&&!ActorMapDeathReady(&row,0));
+   ++p->scriptedController.selectionSerial;assert(!ActorMapDeathReady(&row,4));--p->scriptedController.selectionSerial;
+   ++p->mapPath.releasedFrame;assert(!ActorMapDeathReady(&row,4));--p->mapPath.releasedFrame;
+   ++p->spawnCompletion.serial;assert(!ActorMapDeathReady(&row,4));--p->spawnCompletion.serial;
+   ++p->mapPath.directInit;assert(!ActorMapDeathReady(&row,4));--p->mapPath.directInit;
+   ++p->goal.assignment;assert(!ActorMapDeathReady(&row,4));--p->goal.assignment;
+   assert(ActorMapDeathReady(&row,4)&&!ActorMapFirstVisit(&l,p));
+   s->rawGoal.entityGoal=(GscEntityRef){64,0,4};s->rawGoal.node004c=3;
+   s->chainGraph=G_Cod1PositionGoalGraph(l.entity.epoch);
+   assert(ActorMapInitDeath(&l,p)&&ActorMapDeathReady(&row,4));
+   ++s->chainGraph;assert(!ActorMapDeathReady(&row,4));--s->chainGraph;
+   ++s->rawGoal.entityGoal.generation;assert(!ActorMapDeathReady(&row,4));
+   s->rawGoal.entityGoal=(GscEntityRef){0};s->rawGoal.node004c=0;s->chainGraph=0;
+  }
+  {
    C1MapGoalOwner first={0},current={0};
    Notify notify={183,0,0};
    C1GARecord *record=cod1GenericActors;
@@ -779,7 +798,7 @@ static void first_visit(void){
   }
   for(source=-1;source<=GSC_MAP_PAIN+1;source++){
    int admit=(source>=1&&source<=3)||(source>=GSC_MAP_COMBAT&&source<=GSC_MAP_COVER_LAST);
-   assert(locomotion_first_source(source,1,1,0)==admit);
+   assert(locomotion_first_source(source,1,1,0)==(admit||source==GSC_MAP_DEATH));
    assert(!locomotion_first_source(source,1,0,0)&&!locomotion_first_source(source,1,1,1));
    assert(locomotion_first_source(source,0,0,0)==(source==1||source==2));
    if(!admit)continue;
@@ -1158,9 +1177,9 @@ def main():
     code = code.replace("@RETRY@", function(endpoint, "ActorSameEndpoint") + "\n" + "\n".join(function(step, name) for name in (
         "ActorMapReplanCheck", "ActorMapReplanCurrent", "ActorMapReplanPinned")))
     vm = (ROOT / "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_locomotion_main.inc").read_text(encoding="utf-8")
-    initial = [function(ready, "ActorMapDeathReady"),
+    initial = [function(selection, "ActorMapDirectInitOwner"), function(ready, "ActorMapInitDeath"), function(ready, "ActorMapDeathReady"),
                function(selection, "ActorMapTurretStack"), function(selection, "ActorMapControllerStack"),
-               function(selection, "ActorMapDirectInitOwner"), function(selection, "ActorMapNewController"),
+               function(selection, "ActorMapNewController"),
                function(ready, "ActorMapFirstVisit"), function(ready, "ActorMapFirstDispatch"),
                function(route, "ActorMapFirstGoal")]
     initial.extend(function(selection, name) for name in (

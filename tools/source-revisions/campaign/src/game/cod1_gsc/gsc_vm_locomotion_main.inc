@@ -87,7 +87,7 @@ static int locomotion_end_death(R243ControllerLease*l,R243ControllerMainOwner*o)
 static int locomotion_first_source(int source,int mapped,int owned,uint64_t retainedSelection){
  if(!mapped)return source==1||source==2;
  return owned&&!retainedSelection&&GscMapControllerSource(source)&&
-        source!=GSC_MAP_CUSTOM&&source!=GSC_MAP_DEATH&&source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source);
+        source!=GSC_MAP_CUSTOM&&source!=GSC_MAP_PAIN&&!GscMapTraverseSource(source);
 }
 /* Both adapters supply either checked borrowed ranges or their own C locals.
  * The final application still sees the current map and certificate. */
