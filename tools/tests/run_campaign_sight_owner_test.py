@@ -426,7 +426,8 @@ def main():
     assert sight.count("ActorSightSame(") == 3
     code = "\n".join((function(sense, "ActorMapPerceptionSame"),
                       function(sense, "ActorMapPerceptionCurrent"),
-                      function(sight, "ActorSightLocalPath"), function(sight, "ActorSightCurrent"),
+                      function(sight, "ActorSightLocalPath"), function(sight, "ActorSightSpawnReadOnly"),
+                      function(sight, "ActorSightCurrent"),
                       function(sight, "ActorSightSynchronous"), function(sight, "ActorSightPeerEye"),
                       function(pose, "ActorMapSightEnclosed"),
                       function(tags, "ActorFaceTagFence"), function(tags, "ActorFaceTagStartHeld")))

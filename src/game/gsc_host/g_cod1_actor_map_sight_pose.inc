@@ -53,7 +53,8 @@ static int ActorMapSightUpdate(void){
 static int ActorMapSightEnclosed(const C1FActorTagCall*c){
  return c==cod1FaceTagOperation&&c->sourcePose==2&&c->genericBefore.used&&
     c->scripted&&!c->jumper&&!c->poseRead&&c->current==ActorSightCurrent&&
-    c->context==cod1Sight&&!cod1NativeDObjEnabled&&ActorSightSynchronous(cod1Sight);
+    c->context==cod1Sight&&!cod1NativeDObjEnabled&&cod1Sight&&cod1Sight->update&&
+    ActorSightSynchronous(cod1Sight);
 }
 /* INIT can select branch weights before the first MAIN has selected
  * a clip. The projection and the parent walk below have already checked

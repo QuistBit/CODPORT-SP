@@ -393,6 +393,34 @@ static int ActorSightLocalPath(const C1ActorSight*o){
  return !o->cancelled&&!o->script&&!o->initial&&p&&!p->owner&&p->path&&!p->path->interrupt&&!p->path->cover&&
    !o->actor.avoidance77c.serial&&!cod1TurretWatches[0].base&&!cod1TurretWatches[1].base;
 }
+/* A successful dynamic node scan or returned INIT reads only the live
+ * lease, spawner and the issued Session/VM owner. Run that check in full,
+ * including the factory's independent addresses. Arena reentry always
+ * fails before we can use a read. No permit survives this call.
+ *
+ * Classify before the first full read. A stale live peer can already be
+ * mounted, dead or in a partial clock even if the image says otherwise.
+ * In those cases the first read itself could reach a provider. */
+static int ActorSightSpawnReadOnly(const C1ActorSight*o){
+#if defined(C1_ACTOR_DIRECT_SPAWN_READ) && C1_ACTOR_DIRECT_SPAWN_READ
+ const cod1ActorRecord_t*a;
+ unsigned i;
+ if(!o||o!=cod1Sight||o!=&cod1SightStorage.sample||o->cancelled||o->script||o->update||
+    o->actor.avoidance77c.serial||o->actor.turretMount.mounted||
+    cod1TurretWatches[0].base||cod1TurretWatches[1].base)return 0;
+ if(o->initial){
+  if(o->initial!=cod1TargetScan||cod1PlacedTargetBusy!=1||cod1PlacedTargetCancelled)return 0;
+ }else if(!cod1SpawnControllerScope.active||!cod1SpawnControllerScope.session)return 0;
+ if(!o->pair)return 1;
+ i=o->target.actorIndex;
+ if(o->pair!=&cod1SightStorage.peer||o->pair->prior||!o->pair->actor.alive||
+    o->pair->actor.turretMount.mounted||i>=COD1_ACTOR_CAPACITY)return 0;
+ a=cod1Actors+i;
+ return a->alive&&!a->turretMount.mounted&&!cod1FaceFrames[i].open&&cod1FaceFrames[i].tick==o->now;
+#else
+ (void)o;return 0;
+#endif
+}
 static int ActorSightCurrent(void*ctx){
  C1ActorSight*o=ctx;
  int ok;
@@ -406,6 +434,7 @@ static int ActorSightCurrent(void*ctx){
   * of a player obstruction or a writable catalog under WriteWatch.
   * Classify before the first read. A callback can change the route. */
  int local=ActorSightLocalPath(o);
+ int spawn=!o->update&&!o->script&&ActorSightSpawnReadOnly(o);
  ok=ActorSightSame(o,0);
  if(ok&&!local){
   const int controller=!o->script&&!o->initial&&o->update&&!o->update->path;
@@ -413,16 +442,18 @@ static int ActorSightCurrent(void*ctx){
       o->initial?ActorTargetScanCurrent(o->initial,&o->observer):
       o->update?(o->update->path?ActorMapPerceptionCurrent(o->update):
                  ActorControllerCurrent(o->update->owner)):
-      ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&ActorSightSame(o,controller);
+      ActorSpawnControllerCurrent(&cod1SpawnControllerScope))&&
+      ((spawn&&o==cod1Sight&&!o->cancelled)||ActorSightSame(o,controller));
  }
  o->checking=0;
  return ok;
 }
-/* Only these UPDATE owners have no provider, prior-frame read, mounted
- * weapon, death lease, player obstruction or watched resource in their
- * validation. This is a local classification, never a saved receipt. */
+/* One local interval for the cached eyes or the pre-trace arithmetic.
+ * Only UPDATE can also close the inner face-tag checks. */
 static int ActorSightSynchronous(const C1ActorSight*o){
- return o&&o==cod1Sight&&!o->checking&&ActorSightLocalPath(o)&&!o->actor.turretMount.mounted&&
+ if(!o||o!=cod1Sight||o->checking)return 0;
+ if(!o->update)return ActorSightSpawnReadOnly(o)&&(!o->pair||!o->pair->reading);
+ return ActorSightLocalPath(o)&&!o->actor.turretMount.mounted&&
     (!o->pair||(!o->pair->prior&&o->pair->actor.alive&&!o->pair->actor.turretMount.mounted));
 }
 static int ActorSightDeathTagLease(C1FActorTagCall*c){
@@ -578,6 +609,9 @@ static int ActorSightSample(const C1VisibilityPlan*p,const cod1ActorLease_t*t,ch
   * Any actual matrix request consumes this proof before entering the
   * resource/pose path. Never carry it over a provider or a fog query. */
  held=ActorSightSynchronous(o);
+ /* A fresh review has no edit rows. At most one dependency per slot
+  * can be appended. Never carry the spawn read over heap growth. */
+ if(held&&!update&&o->tree.high>sizeof(((C1MapSetReview*)0)->local)/sizeof(((C1MapSetReview*)0)->local[0]))held=0;
  if(!ActorSightCurrent(o)||!ActorSightProjection(o))goto done;
  why="target";
  d=&o->actor.defaults.allocation;ps=&o->ps;

@@ -82,7 +82,7 @@ TEST = r"""
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-static unsigned walks,queries,refusals,pairs,session_cases;
+static unsigned walks,queries,refusals,pairs,session_cases,shallow,frame_hits;
 #include "gsc_fixture.c"
 void G_Printf(const char*fmt,...){(void)fmt;}
 uint64_t run_session_case(GscRuntime*,const GscEntityRef*,const GscEntityRef*,int,int,int);
@@ -259,6 +259,134 @@ static void session_matrix(void) {
     run_session_case(NULL,NULL,NULL,0,-1,0);
 }
 
+/* Add an empty interval containing every real allocation in this process.
+ * No object is dereferenced at either synthetic end. The storage checker
+ * only compares these addresses. New publications must narrow it before
+ * the following query, even for an already active Task and serial. */
+static void gap_start(void) {
+    vm->stack_owners_lo=vm->stack_owners_hi=0;
+    vm->stack_gap_left=vm->stack_gap_right=0;
+    stack_owners_track(vm,(const void*)(uintptr_t)1,1);
+    stack_owners_track(vm,(const void*)(UINTPTR_MAX-1),1);
+    assert(vm->stack_gap_left==1&&vm->stack_gap_right==UINTPTR_MAX-1);
+}
+static void gap_cases(void) {
+    const size_t n=sizeof(source);
+    const uintptr_t split=(uintptr_t)&r243_time_root_registry;
+    uintptr_t low=vm->stack_owners_lo,high=vm->stack_owners_hi;
+    uintptr_t left=vm->stack_gap_left,right=vm->stack_gap_right;
+    StackLocalLayout layout={0};
+    size_t bytes=stack_local_storage_bytes(&layout);
+    StackLocalFrame *compact=calloc(1,bytes);
+    ClassicFrameStorage *classic=calloc(1,sizeof(*classic));
+    StackTask *operands=calloc(1,sizeof(*operands));
+    StackWaitArchive *ar=calloc(1,sizeof(*ar));
+    const void *p[32];
+    int count=0;
+    assert(ar&&compact&&classic&&operands);
+    operands->capacity=11;
+    operands->values=calloc(11,sizeof(*operands->values));assert(operands->values);
+    stack_local_init_storage(compact,&layout,&vm->stack_strings);
+    assert(!last->depth&&!last->retired_depth&&!last->stack&&!vm->stack_wait_archives);
+    assert(!vm->stack_gap_right); /* Manually supplied outer envelope. */
+    gap_start();
+    assert(stack_owner_gap_contains(vm,&source,n)&&stack_owner_gap_contains(vm,&owner,n));
+    assert(!stack_owner_gap_contains(vm,(const void*)(uintptr_t)1,n));
+    assert(stack_owner_gap_contains(vm,(const void*)(uintptr_t)2,n));
+    assert(stack_owner_gap_contains(vm,(const void*)(UINTPTR_MAX-1-n),n));
+    assert(!stack_owner_gap_contains(vm,(const void*)(UINTPTR_MAX-n),n));
+    /* The prefix, wait archive and arena gates still precede the interval. */
+    ar->bytes=sizeof(*ar);vm->stack_wait_archives=ar;
+    shallow=0;
+    assert(!gsc_runtime_storage_separate(vm,ar,n));
+    assert(!spawn_owner_storage_separate(vm,&source,(const GscEntityRef*)ar));
+    assert(!gsc_runtime_storage_separate(vm,&r243_time_root_registry,sizeof(void*)));
+    assert(!gsc_runtime_storage_separate(vm,&vm->stack_gap_left,1));
+    assert(!shallow);vm->stack_wait_archives=NULL;
+    assert(gsc_runtime_storage_separate(vm,&source,n)&&shallow==1);
+    assert(spawn_owner_storage_separate(vm,&source,&owner)&&shallow==2);
+    /* Keep every invalid-depth refusal in the historical envelope. */
+    last->depth=MAX_FRAMES+1;
+    assert(!gsc_runtime_storage_separate(vm,&source,n));
+    last->depth=0;last->retired_depth=MAX_FRAMES+1;
+    assert(!spawn_owner_storage_separate(vm,&source,&owner));
+    last->depth=last->retired_depth=-1;
+    assert(!gsc_runtime_storage_separate(vm,&owner,n));
+    last->depth=0;last->retired_depth=-1;
+    assert(gsc_runtime_storage_separate(vm,&owner,n));
+    last->retired_depth=0;
+    {
+        int count_before=vm->task_count;
+        Task *extra[1]={last};
+        assert(!vm->extra_capacity&&!vm->extra_tasks&&vm->lifetime_enabled);
+        vm->lifetime_tasks[1]=NULL;
+        vm->extra_tasks=extra;vm->task_count=GSC_LIFETIME_TASK_CAPACITY+1;
+        last->retired_depth=MAX_FRAMES+1;
+        assert(stack_frame_owners_private(vm,&owner,n));
+        last->retired_depth=0;
+        assert(!stack_frame_owners_private(vm,&owner,n));
+        vm->lifetime_tasks[1]=last;vm->extra_tasks=NULL;vm->task_count=count_before;
+    }
+    shallow=0;session_matrix();assert(shallow>0);
+    /* Empty under one query, live on the very next query. */
+    assert(gsc_runtime_storage_separate(vm,classic,sizeof(*classic)));
+    stack_owners_track(vm,classic,sizeof(*classic));
+    last->frames[0].classic=classic;last->depth=1;
+    assert(!stack_owner_gap_contains(vm,classic,sizeof(*classic)));
+    shallow=frame_hits=0;
+    assert(!gsc_runtime_storage_separate(vm,classic,1)&&!shallow&&frame_hits);
+    assert(!spawn_owner_storage_separate(vm,&source,(const GscEntityRef*)classic));
+    assert(!spawn_owner_storage_separate(vm,(const GscEntityRef*)classic,&owner));
+    /* The split itself always stays in the open interval until covered. */
+    assert(stack_owner_gap_contains(vm,(const void*)split,1));
+    shallow=frame_hits=0;
+    assert(!stack_frame_owners_private(vm,(const void*)split,1)&&shallow==1&&!frame_hits);
+    stack_owners_track(vm,compact,bytes);
+    last->frames[1].compact=compact;last->depth=2;
+    stack_owners_track(vm,operands,sizeof(*operands));
+    stack_owners_track(vm,operands->values,(size_t)operands->capacity*sizeof(*operands->values));
+    last->stack=operands;
+#define EDGES(base,size) do{ \
+        uintptr_t first=(uintptr_t)(base),end=first+(size); \
+        p[count++]=(const void*)(first-n);p[count++]=(const void*)(first-n+1); \
+        p[count++]=(base);p[count++]=(const void*)(end-1);p[count++]=(const void*)end; \
+        assert(!stack_owner_gap_contains(vm,(base),1)); \
+        assert(!stack_owner_gap_contains(vm,(const void*)(end-1),1)); \
+        assert(!gsc_runtime_storage_separate(vm,(const void*)(end-1),1)); \
+    }while(0)
+    EDGES(classic,sizeof(*classic));
+    EDGES(compact,bytes);
+    EDGES(operands,sizeof(*operands));
+    EDGES(operands->values,(size_t)operands->capacity*sizeof(*operands->values));
+#undef EDGES
+    p[count++]=&source;p[count++]=&owner;
+    p[count++]=(const void*)split;p[count++]=NULL;
+    p[count++]=(const void*)(UINTPTR_MAX-n+1);
+    span_matrix(p,count);
+    task_retire_frames(last);assert(last->retired_depth==2);
+    span_matrix(p,count);
+    last->frames[0].classic=NULL;
+    assert(gsc_runtime_storage_separate(vm,classic,1));
+    last->frames[0].classic=classic;
+    assert(!gsc_runtime_storage_separate(vm,classic,1));
+    last->frames[0].classic=NULL;last->frames[1].compact=NULL;
+    last->retired_depth=0;last->stack=NULL;
+    assert(gsc_runtime_storage_separate(vm,classic,1));
+    /* A real range crossing the split or overflowing saturates to fallback. */
+    stack_owners_track(vm,(const void*)(split-1),3);
+    assert(!vm->stack_gap_right);
+    stack_owners_track(vm,classic,sizeof(*classic));assert(!vm->stack_gap_right);
+    shallow=0;
+    assert(spawn_owner_storage_separate(vm,&source,&owner)&&!shallow);
+    gap_start();
+    stack_owners_track(vm,(const void*)(UINTPTR_MAX-3),8);
+    assert(!vm->stack_gap_right);
+    vm->stack_owners_lo=low;vm->stack_owners_hi=high;
+    vm->stack_gap_left=left;vm->stack_gap_right=right;
+    free(ar);free(compact);free(classic);free(operands->values);free(operands);
+    puts("PASS stack owner gap, paired and single checks, publication, retirement, invalid depths and reentry");
+}
+
 int main(void) {
     vm=calloc(1,sizeof(*vm));assert(vm);
     program.funcs=&fn;program.func_count=program.func_capacity=program.linked=1;
@@ -278,7 +406,7 @@ int main(void) {
     vm->actor_spawn_preparing_source=source;
     vm->actor_spawn_issued.owner=owner;vm->actor_spawn_issued.current=owner_current;vm->actor_spawn_issued.serial=47;
     vm->stack_owners_lo=1;vm->stack_owners_hi=UINTPTR_MAX;
-    boundary_cases();private_cases();session_matrix();
+    boundary_cases();private_cases();session_matrix();gap_cases();
     assert(!owner_calls);
     vm->actor_spawn_preparing=vm->executing_task=NULL;
     vm->execution_budget=NULL;vm->advancing=0;
@@ -305,7 +433,8 @@ def main():
         path = Path(work)
         stage(path)
         # Instrument the staged translation unit only. Release builds have no counters.
-        for symbol, count in (("stack_owner_query", "queries"), ("stack_owner_walk", "walks")):
+        for symbol, count in (("stack_owner_query", "queries"), ("stack_owner_walk", "walks"),
+                              ("stack_owner_depth_invalid", "shallow"), ("stack_owner_hits", "frame_hits")):
             count_entry(path, "gsc_vm_placed_cohort.inc", "int " + symbol + "(", count)
         count_entry(path, "gsc_fixture.c", "static int rfail(GscRuntime *r,", "refusals")
         (path / "session_case.c").write_text(SESSION, encoding="utf-8")

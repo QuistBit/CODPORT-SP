@@ -2181,7 +2181,12 @@ static int ActorMapFirstCapsule(int(*current)(void*),void*ctx,uint64_t*world,uns
 #include "g_cod1_actor_map_record.inc"
 #include "g_cod1_actor_look_host.inc"
 #include "g_cod1_actor_tag_fx.inc"
+/* The two dynamic spawn owners in this GAME translation unit only read
+ * the Session and VM on success. A pluggable owner must retain the
+ * ordinary callback fences. Keep this contract private to this include. */
+#define C1_ACTOR_DIRECT_SPAWN_READ 1
 #include "g_cod1_actor_spawn_sight.inc"
+#undef C1_ACTOR_DIRECT_SPAWN_READ
 #include "g_cod1_turret_use.inc"
 #include "g_cod1_turret_map_think.inc"
 #include "g_cod1_turret_scripted.inc"
