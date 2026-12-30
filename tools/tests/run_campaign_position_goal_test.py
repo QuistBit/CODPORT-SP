@@ -998,10 +998,12 @@ int main(void){
    d.scriptedController.lastSelectionFrame=d.mapPath.releasedFrame;
    d.scriptedController.initTask=d.scriptedController.initialized=1;
    d.scriptedAux.actorSerial=lease.serial;d.scriptedAux.revision=2;
+   assert(ActorMapScriptedDeathPose(&lease,&d));
+   assert(!ActorMapScriptedDeathReady(&lease,&d,d.mapPath.releasedFrame));
    assert(ActorMapScriptedDeathReady(&lease,&d,frame));
    assert(ActorMapDeathPosition(&lease,&d,&receipt)&&receipt==5);
 #define DEAD(field,value) do{unsigned char stash[sizeof(field)];memcpy(stash,&(field),sizeof(field));field=value;\
- assert(!ActorMapScriptedDeathReady(&lease,&d,frame));memcpy(&(field),stash,sizeof(field));++checks;}while(0)
+ assert(!ActorMapScriptedDeathPose(&lease,&d)&&!ActorMapScriptedDeathReady(&lease,&d,frame));memcpy(&(field),stash,sizeof(field));++checks;}while(0)
    DEAD(d.alive,1);DEAD(d.turretMount.currentStack[0],2);DEAD(d.scriptedController.resumed4,1);
    DEAD(d.scriptedController.lastSelectionFrame,frame);DEAD(d.scriptedController.force250,1);
    DEAD(d.scriptedController.currentSource,3);DEAD(d.scriptedController.actorSerial,9);
@@ -1168,7 +1170,7 @@ def main():
     actual.extend(function(route, name) for name in (
         "ActorMapPositionFields", "ActorMapDeathPosition", "ActorMapPositionOnGraph", "ActorMapPositionBound", "ActorMapReleasedOwner", "ActorMapResumedOwner", "ActorMapBindPosition", "ActorMapStoredGoal"))
     actual.extend([function(selection, "ActorMapGoalDeath"), function(selection, "ActorMapBaseDeath"),
-                   function(route, "ActorMapRouteGoal"), function(route, "ActorMapSightGoal"), function(ready, "ActorMapScriptedDeathReady")])
+                   function(route, "ActorMapRouteGoal"), function(route, "ActorMapSightGoal"), function(ready, "ActorMapScriptedDeathPose"), function(ready, "ActorMapScriptedDeathReady")])
     perception = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
     actual.append(function(perception, "ActorMapCombatReturnSame"))
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))

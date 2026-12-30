@@ -63,14 +63,14 @@ static int ActorMapRunningGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out,
 /* ActorDamageFinish has already popped state 9 and freed its record.
  * Do not treat this as a completed clip or grant a live actor a resume. */
 static int ActorMapDeathPosition(const cod1ActorLease_t*,const cod1ActorRecord_t*,uint64_t*);
-static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t frame){
+static int ActorMapScriptedDeathPose(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  const unsigned i=l->actorIndex;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  uint64_t graph;
  return ActorDeathLifetime(a)&&a->turretMount.currentStack[0]==4&&
     ActorMapBaseDeath(a)&&m->currentSource==4&&!m->resumed4&&!m->force250&&
     m->entered&&m->initialized&&m->initTask&&!m->invalid&&m->actorSerial==l->serial&&
-    m->selectionSerial&&m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
+    m->selectionSerial&&m->lastSelectionFrame&&
     !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&
     /* GAME stores the frame of the initial selection. The VM separately
      * proves that the same task ran in the preceding update. */
@@ -84,6 +84,12 @@ static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRe
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
     a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&ActorMapFaceBound(i)&&
     (a->goal.assignment?ActorMapRouteGoal(l,a):ActorMapDeathPosition(l,a,&graph));
+}
+/* A damage command can immediately be followed by a blast. Its
+ * synchronous head query reads the released clip, but a change of
+ * controller still needs a strictly newer selection frame. */
+static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t frame){
+ return a->scriptedController.lastSelectionFrame<frame&&ActorMapScriptedDeathPose(l,a);
 }
 /* The command is queued after PLAYER think. Wait for a complete next
  * frame, including the previous MAIN's notes, before changing source. */
@@ -139,6 +145,7 @@ static int ActorMapPendingTagLease(const GscEntityRef*ref,cod1ActorLease_t*l){
     cod1ActorEngineSceneBusyEpoch==ref->epoch||!ActorMapFaceBound(l->actorIndex))return 0;
  a=cod1Actors+l->actorIndex;
  return !a->alive&&(ActorMapPendingCommand(a,NULL)||ActorMapInitDeath(l,a)||
+   (a->scriptedController.currentSource==4&&ActorMapScriptedDeathPose(l,a))||
    (a->turretMount.currentStack[0]==3&&ActorMapGunnerDeath(a)));
 }
 /* 6AA70 selects opponents. Physical location traces can independently
