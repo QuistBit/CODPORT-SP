@@ -101,7 +101,14 @@ static cod1ActorLease_t spawn(unsigned index,unsigned j,unsigned slot,unsigned g
 static void retire(const cod1ActorLease_t*l){
  assert(ActorLeaseValid(l));
  if(l->kind==COD1_ACTOR_LEASE_PLAYER)ActorRetireSentient(l->sentientIndex);
- else ActorRetireActor(l->actorIndex);
+ else {
+  const C1AIRecord empty={0};
+  C1AIRecord *p=cod1ActorImmediate+l->actorIndex;
+  p->lease=*l;p->runtime=11;p->catalog=7;p->knownAngle=p->known144=1;
+  p->cell0138=0x3f800000u;p->tick=level.time;
+  ActorRetireActor(l->actorIndex);
+  assert(!memcmp(p,&empty,sizeof(*p)));
+ }
  assert(!ActorLeaseValid(l));
  memset(&g_entities[l->entity.slot],0,sizeof(g_entities[0]));
 }
@@ -481,6 +488,8 @@ def source():
     registry = read("registry")
     observation = read("observation")
     pool = part(registry, "static cod1ActorRecord_t cod1Actors[", "static int32_t cod1ActorCriticalDisabled;")
+    pool += part(registry, "typedef struct {int known144,tick;", "static C1AIRecord cod1ActorImmediate[")
+    pool += "static C1AIRecord cod1ActorImmediate[COD1_ACTOR_CAPACITY];"
     pool += body(registry, "static int ActorRefEqual(")
     reset = part(registry, "    memset( cod1Actors, 0,", "    memset( cod1SentientByEntity, 0,")
     reset += "    memset(cod1SentientByEntity,0,sizeof(cod1SentientByEntity));"

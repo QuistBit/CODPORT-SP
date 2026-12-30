@@ -397,6 +397,7 @@ static void ActorPoolReset( void ) {
     FreshAuxReset();
     memset( cod1Actors, 0, sizeof( cod1Actors ) );
     memset(cod1History, 0, sizeof(cod1History));
+    memset(cod1ActorImmediate, 0, sizeof(cod1ActorImmediate));
     memset( cod1Sentients, 0, sizeof( cod1Sentients ) );
     memset( cod1ActorByEntity, 0, sizeof( cod1ActorByEntity ) );
     memset( cod1SentientByEntity, 0, sizeof( cod1SentientByEntity ) );
@@ -586,6 +587,9 @@ static void ActorRetireActor( uint32_t index ) {
         if ( s->serial == a->serial && ActorRefEqual( &s->owner, &a->owner ) &&
              s->actorIndex == index ) ActorRetireSentient( a->sentientIndex );
     }
+    /* This projection is indexed by the pool slot. A replacement can
+     * request look nodes before it has made any orientation call. */
+    memset(&cod1ActorImmediate[index],0,sizeof(cod1ActorImmediate[index]));
     memset(cod1History[index],0,sizeof(cod1History[index]));
     memset( a, 0, sizeof( *a ) );
     a->sentientIndex = COD1_ACTOR_NO_INDEX;
