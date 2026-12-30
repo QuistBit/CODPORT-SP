@@ -17,6 +17,18 @@ typedef struct {uint64_t revision,incarnation,epoch;uint32_t server;int clock,ra
 static uint64_t SCL_Epoch(void){uint64_t e=0;int at=cl.gameState.stringOffsets[CS_COD1_SCRIPT_EFFECTS];if(at<=0||at>(int)sizeof(cl.gameState.stringData)-COD1_SCRIPT_QUAKE_METADATA_CAPACITY)return 0;return CQ_DecodeMetadata(cl.gameState.stringData+at,&e)?e:0;}
 static void SCL_Advance(void){if(sclRevision!=UINT64_MAX)++sclRevision;}
 static int SCL_Reserved(int i){return i>0&&i<MAX_STREAMING_SOUNDS&&sclTracks[i].active;}
+#define C1S_LOOP_MASTER_READER 1
+static int SCL_MasterActive(void){
+ int i;
+ for(i=1;i<MAX_STREAMING_SOUNDS;i++){
+  const SCLTrack*t=sclTracks+i;
+  if(SCL_Reserved(i)&&t->request.packet.native_parameters==C1L_STREAM_MASTER&&
+     t->file&&streamingSounds[i].file==t->file&&!streamingSounds[i].kill&&
+     t->outputRate==dma.speed&&t->lastClock<=s_soundtime&&
+     t->request.packet.sound.epoch==sclEpoch&&sclEpoch==SCL_Epoch()&&sclServer==CL_Cod1AmbientServerId())return 1;
+ }
+ return 0;
+}
 static SCLLease SCL_Lease(void){SCLLease l;memset(&l,0,sizeof(l));l.revision=sclRevision;l.incarnation=sclIncarnation;l.epoch=SCL_Epoch();l.server=CL_Cod1AmbientServerId();l.clock=s_soundtime;l.rate=dma.speed;l.mute=snd.s_soundMute;l.started=snd.s_soundStarted;l.lock=crit;memcpy(l.listener,listener_origin,sizeof(l.listener));return l;}
 static int SCL_Current(void*u){SCLLease*l=u;return l&&l->revision==sclRevision&&sclRevision!=UINT64_MAX&&l->incarnation==sclIncarnation&&l->epoch&&l->epoch==sclEpoch&&l->epoch==SCL_Epoch()&&l->server==sclServer&&l->server==CL_Cod1AmbientServerId()&&l->clock==s_soundtime&&l->rate==dma.speed&&l->mute==snd.s_soundMute&&l->started==snd.s_soundStarted&&l->lock==crit&&!memcmp(l->listener,listener_origin,sizeof(l->listener))&&crit&&snd.s_soundStarted&&cls.state==CA_ACTIVE&&CL_Cod1AmbientAuthorityReady();}
 static int SCL_Position(SCLLease*l,uint32_t at){unsigned char discard[8192];uint32_t n;if(!SCL_Current(l)||at>INT_MAX)return 0;if(at<l->position){if(FS_Seek(l->file,0,FS_SEEK_SET)<0||!SCL_Current(l))return 0;l->position=0;}while(l->position<at){n=at-l->position;if(n>sizeof(discard))n=sizeof(discard);if(FS_Read(discard,(int)n,l->file)!=(int)n||!SCL_Current(l))return 0;l->position+=n;}return 1;}
@@ -166,7 +178,9 @@ int S_Cod1LoopStream(const struct cod1LoopStreamRequest_s*input){
  t=sclTracks+slot;memset(t,0,sizeof(*t));t->active=t->begun=1;t->file=file;t->pcm=pcm;t->request=r;t->gain=gain;t->effectiveRate=rate;t->outputRate=dma.speed;t->lastClock=s_soundtime;sclLastSequence[r.packet.sound.entity]=r.packet.sound.sequence;sclDeferredFrame[r.packet.sound.entity]=0;++numStreamingSounds;file=0;begun=0;ok=1;
  done:if(file){if(begun)Sys_EndStreamedFile(file);FS_FCloseFile(file);}after=sclRevision;Sys_LeaveCriticalSection(lock);if(after!=sclRevision||!SCL_Current(&l))ok=0;sclBusy=0;return ok;
 }
-static void SCL_Gains(const SCLTrack*t,float*left,float*right){const Cod1SoundPacket*p=&t->request.packet.sound;int l,r;vec3_t origin;float gain=t->gain*s_volume->value*snd.volCurrent,range=S_Cod1AliasRtcwRange(p->dist_min,p->dist_max,SOUND_RANGE_DEFAULT);memcpy(origin,p->origin,sizeof(origin));S_SpatializeOrigin(origin,255,&l,&r,range);if(s_mute->value)gain=0;*left=l/255.f*gain;*right=r/255.f*gain;}
+static void SCL_Gains(const SCLTrack*t,float*left,float*right){const Cod1SoundPacket*p=&t->request.packet.sound;int l,r;vec3_t origin;float gain=t->gain*s_volume->value*snd.volCurrent,range=S_Cod1AliasRtcwRange(p->dist_min,p->dist_max,SOUND_RANGE_DEFAULT);memcpy(origin,p->origin,sizeof(origin));S_SpatializeOrigin(origin,255,&l,&r,range);
+ if(s_mute->value||(t->request.packet.native_parameters==C1L_STREAM_SLAVE&&S_Cod1AliasMasterActive()))gain=0;
+ *left=l/255.f*gain;*right=r/255.f*gain;}
 static int SCL_Tick(int i){
  SCLTrack*t;streamingSound_t*ss;SCLLease l;unsigned char raw[8192];int frames,bytes,got,oldEnd;float lv,rv;
  if(!SCL_Reserved(i))return 0;if(sclBusy)return 1;t=sclTracks+i;ss=streamingSounds+i;

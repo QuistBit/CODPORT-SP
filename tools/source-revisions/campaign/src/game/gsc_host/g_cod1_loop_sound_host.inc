@@ -66,10 +66,10 @@ static int GscLoopSoundAlias(void*u,char*out,size_t n){
  * stream conversion. Both auto and voice own spatial sample lanes. */
 static int GscLoopSoundProfile(const Cod1SSVariant *v){
  int channel=Cod1SS_LoopChannel(v->channel);
- if(v->streamed==1)return channel>=0?1:0;
- if(v->streamed || (channel!=0&&channel!=3) || !v->channel[0] || v->mix_mode ||
-    v->subtitle[0] || !memchr(v->path,0,64))return 0;
- return C1L_SAMPLE;
+ if(channel<0||v->mix_mode>2||v->slave_cap!=0||v->subtitle[0])return 0;
+ if(v->streamed==1)return v->mix_mode==1?C1L_STREAM_MASTER:v->mix_mode==2?C1L_STREAM_SLAVE:1;
+ if(v->streamed || (channel!=0&&channel!=3) || !v->channel[0] || !memchr(v->path,0,64))return 0;
+ return v->mix_mode==1?C1L_SAMPLE_MASTER:v->mix_mode==2?C1L_SAMPLE_SLAVE:C1L_SAMPLE;
 }
 static int GscLoopSoundResolve(void*u,const char*alias){
  GscLoopSoundStage*s=&gscLoopSoundStage;Cod1SSFiles f;int status;

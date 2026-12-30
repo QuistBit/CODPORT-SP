@@ -34,7 +34,7 @@ CHECK = r"""
 #include "bg_cod1_script_sound.h"
 #include "bg_cod1_voice_packet.h"
 enum {MAX_STREAMING_SOUNDS=12, MAX_RAW_SAMPLES=4096, CA_ACTIVE=1,
-      CHAN_VOICE=3,CHAN_AUTO=0,qtrue=1,FS_SEEK_SET=0};
+      CHAN_VOICE=3,CHAN_LOCAL=5,CHAN_AUTO=0,qtrue=1,FS_SEEK_SET=0};
 typedef int fileHandle_t;
 typedef struct {int file,samples,entnum,channel,kill;
  struct {int format,channels,width,rate,samples;}info;char name[256];}streamingSound_t;
@@ -56,6 +56,9 @@ static uint64_t SCV_EffectsEpoch(void){return cgCod1ScriptQuakeEpoch;}
 static void Sys_EnterCriticalSection(void *p){assert(p==crit);lockDepth++;}
 static void Sys_LeaveCriticalSection(void *p){assert(p==crit&&lockDepth>0);lockDepth--;}
 static int SCA_Reserved(int i){return 0;}
+static int S_Cod1MusicPath(const char*from,char*to,int n){
+ assert(strlen(from)<(size_t)n);strcpy(to,from);return 1;
+}
 static int SCL_Reserved(int i){return 0;}
 static void ALab_ResetStream(int i){assert(i>=MAX_STREAMING_SOUNDS&&i<MAX_STREAMING_SOUNDS+160);}
 static int SCL_DisplaceLoop(const cod1VoiceRequest *r){
@@ -157,16 +160,16 @@ static int slot(int sequence){
 }
 static void playAt(int seq,int voice,int ms,int owner){
  char b[C1V_CAPACITY];
- C1VPacket p=packet(voice?3:0);
+ C1VPacket p=packet(voice==2?5:voice?3:0);
  p.sound.sound.sequence=seq;p.sound.sound.entity=owner;
  p.sound.sound.epoch=cgCod1ScriptQuakeEpoch;
- if(voice){strcpy(p.subtitle,"SUBTITLE_TEST");p.mix_mode=1;}
+ if(voice==1){strcpy(p.subtitle,"SUBTITLE_TEST");p.mix_mode=1;}
  int prev=replies;
  assert(C1V_EncodePacket(b,sizeof(b),&p));
  argc=split(b,argv);CG_Cod1VoiceCommand();
  assert(!lockDepth&&replies==prev+1&&code[prev]==(ms?'d':'f'));
  assert(sent[prev].identity.sequence==(unsigned)seq&&sent[prev].duration==ms);
- if(ms)assert(slot(seq)&&S_Cod1VoiceMixerAt(slot(seq))->stream.channel==(voice?CHAN_VOICE:CHAN_AUTO));
+ if(ms)assert(slot(seq)&&S_Cod1VoiceMixerAt(slot(seq))->stream.channel==(voice==2?CHAN_LOCAL:voice?CHAN_VOICE:CHAN_AUTO));
 }
 static void play(int seq,int voice,int ms){playAt(seq,voice,ms,80);}
 static void stop(int seq,int generation){
@@ -201,7 +204,7 @@ int main(void){
   assert(!sum.left&&!sum.right);
  }
  wave();
- play(1,1,100);play(2,0,100);play(3,0,100);
+ play(1,1,100);play(2,0,100);play(3,2,100);
  assert(scvCount==3&&SCV_MasterActive()&&displacements==1&&cgvCaption==80);
  int original=slot(1),retired=slot(2);
  play(4,1,100);

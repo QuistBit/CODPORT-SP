@@ -31,7 +31,7 @@ static C1VAutoStreams scvAuto;
 static int SCV_ResultIndex(const C1NPacket *packet,int open){
  C1NIdentity id=C1N_PacketIdentity(packet);
  int i;
- if(packet->sound.channel)return (int)id.entity;
+ if(packet->sound.channel==3)return (int)id.entity;
  i=open?C1V_AutoOpen(&scvAuto,&id):C1V_AutoFind(&scvAuto,&id);
  return i<0?-1:C1V_ENTITY_TRACKS+i;
 }
@@ -45,7 +45,7 @@ static int SCV_Status(const C1NPacket *packet){
  int status;
  if(i<0||memcmp(&id,&scvResults[i].identity,sizeof(id)))return -1;
  status=scvResults[i].status;
- if(!packet->sound.channel&&status<=0)C1V_AutoClose(&scvAuto,&id);
+ if(packet->sound.channel!=3&&status<=0)C1V_AutoClose(&scvAuto,&id);
  return status;
 }
 static uint64_t scvRevision=1,scvIncarnation,scvEpoch,scvSequence;
@@ -131,7 +131,7 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
    break;
   }
   /* A stop may arrive between drain and the next status query. */
-  if(!r.packet.sound.channel)SCV_Status(&r.packet);
+  if(r.packet.sound.channel!=3)SCV_Status(&r.packet);
   goto done;
  }
  if(r.packet.sound.channel==3){
@@ -154,7 +154,13 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
   index=i;
  }
  SCV_TRACE_STAGE("open");
- length=FS_Cod1VoiceOpen(r.packet.sound.path,&file,&retain);
+ if(r.packet.sound.channel==5){
+  char localPath[COD1_SS_PATH_BYTES];
+  /* Use the same validated virtual-file PCM conversion as other MP3
+   * streams. The request keeps the original filename for STOP/status. */
+  if(!S_Cod1MusicPath(r.packet.sound.path,localPath,sizeof(localPath))||!SCV_Current(&lease))goto done;
+  length=FS_Cod1VoiceOpen(localPath,&file,&retain);
+ }else length=FS_Cod1VoiceOpen(r.packet.sound.path,&file,&retain);
 #ifdef COD1_VOICE_TRACE
  bytes=length;
 #endif
@@ -166,7 +172,7 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
  rate=(int)((double)pcm.rate*r.packet.sound.pitch+0.5);duration=C1V_Duration(&pcm,rate);if(duration<=0||duration>C1N_MAX_DURATION_MS){duration=-1;goto done;}
  SCV_TRACE_STAGE("position");
  if(!SCV_Position(&lease,pcm.offset)||!SCV_Current(&lease)){duration=-1;goto done;}
- memset(&pending,0,sizeof(pending));pending.file=file;pending.info.format=1;pending.info.channels=pcm.channels;pending.info.width=pcm.width;pending.info.rate=pcm.rate;pending.info.samples=pcm.frames;pending.samples=pcm.frames;pending.entnum=r.packet.sound.entity;pending.channel=r.packet.sound.channel?CHAN_VOICE:CHAN_AUTO;Q_strncpyz(pending.name,r.packet.sound.path,sizeof(pending.name));
+ memset(&pending,0,sizeof(pending));pending.file=file;pending.info.format=1;pending.info.channels=pcm.channels;pending.info.width=pcm.width;pending.info.rate=pcm.rate;pending.info.samples=pcm.frames;pending.samples=pcm.frames;pending.entnum=r.packet.sound.entity;pending.channel=r.packet.sound.channel==3?CHAN_VOICE:r.packet.sound.channel==5?CHAN_LOCAL:CHAN_AUTO;Q_strncpyz(pending.name,r.packet.sound.path,sizeof(pending.name));
  /* Build the next stream privately. No current channel is consumed
   * for a failed read, a refused allocation or an unsupported WAV. */
  SCV_TRACE_STAGE("ring-allocation");
@@ -230,7 +236,7 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
   }
   for(i=1;i<=scvUpper;i++)if(SCV_Reserved(i)){
    ++voices;
-   if(!scvTracks[i].request.packet.sound.channel)++automatic;
+   if(scvTracks[i].request.packet.sound.channel!=3)++automatic;
   }
   freeSlots=SCV_CAPACITY-voices;
   readers=scvFiles;memory=(int)scvBytes;
@@ -258,6 +264,9 @@ int S_Cod1VoiceStream(const struct cod1VoiceRequest_s *input){
 static int SCV_MasterActive(void){int i;
 #ifdef C1S_MUSIC_MASTER_READER
  if(S_Cod1MusicMasterActive())return 1;
+#endif
+#ifdef C1S_AMBIENT_MASTER_READER
+ if(SCA_MasterActive())return 1;
 #endif
  for(i=1;i<=scvUpper;i++){SCVTrack *t=&scvTracks[i];if(SCV_Reserved(i)&&t->request.mix_mode==1&&SCV_SourceActive(t)&&!t->mix->stream.kill&&(!t->draining||t->mix->end>s_soundtime)&&t->request.incarnation==scvIncarnation&&t->request.packet.sound.epoch==scvEpoch&&scvEpoch==SCV_EffectsEpoch()&&scvModule==CL_Cod1AmbientServerId())return 1;}return 0;}
 /* Unpublished GSC actors have no CG_SetEntitySoundPosition update.
@@ -289,6 +298,10 @@ static const float *SCV_Origin(const SCVTrack *track) {
     return packet->sound.origin;
 }
 static void SCV_Gains(const SCVTrack *t,float *left,float *right){const Cod1SoundPacket *p=&t->request.packet.sound;float range,gain,atten,scale=1;vec3_t delta,origin;int l,r;
+ if(p->channel==5){
+  *left=*right=s_mute->value?0:p->gain*s_volume->value*snd.volCurrent;
+  return;
+ }
  memcpy(origin,SCV_Origin(t),sizeof(origin));
  range=S_Cod1AliasRtcwRange(p->dist_min,p->dist_max,SOUND_RANGE_DEFAULT);S_SpatializeOrigin(origin,255,&l,&r,range);
  gain=p->gain;

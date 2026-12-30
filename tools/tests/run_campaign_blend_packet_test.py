@@ -66,6 +66,19 @@ static void residentVoice(void){
  p.sound.dist_min=v.dist_min;p.sound.dist_max=v.dist_max;
  p.range.volume_min=v.volume_min;p.range.volume_max=v.volume_max;
  p.range.pitch_min=v.pitch_min;p.range.pitch_max=v.pitch_max;p.refresh_gain=.8f;
+ for(int stream=0;stream<2;stream++)for(int role=1;role<=2;role++)for(int voice=0;voice<2;voice++){
+  char table[256];Cod1SSPlan m={0};
+  int len=snprintf(table,sizeof(table),"name,file,channel,type,loop,masterslave\nfall,env/first take.wav,%s,%s,looping,%s\n",
+     voice?"voice":"auto",stream?"streamed":"loaded",role==1?"master":"slave");
+  assert(Cod1LoopSoundParseTable(table,len,"fall","alpha",&m,&diag)==1&&m.count==1);
+  assert(m.variants[0].mix_mode==(unsigned)role);
+  p.native_parameters=GscLoopSoundProfile(m.variants);
+  p.sound.channel=voice?3:0;
+  assert(!!C1L_IsSample(&p)==!stream);
+  check(&p,stream?(voice?"c1o b ":"c1o a "):(voice?"c1o 9 ":"c1o 8 "));
+  cmd_argv[1]=voice?"4":"3";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
+ }
+ p.native_parameters=C1L_SAMPLE;p.sound.channel=3;
  assert(C1L_IsSample(&p));check(&p,"c1o 7 ");
  assert(!C1L_Decode(C1L_SOUND_ARGC,cmd_argv,&q));
  cmd_argv[1]="4";assert(!C1L_Decode(cmd_argc,cmd_argv,&q));
@@ -79,7 +92,9 @@ static void residentVoice(void){
  p.live=0;assert(!C1L_Valid(&p));p.live=1;
  memset(p.sound.path,'a',64);p.sound.path[64]=0;assert(!C1L_Valid(&p));
  v.streamed=1;assert(GscLoopSoundProfile(&v)==1);v.streamed=0;
- v.mix_mode=1;assert(!GscLoopSoundProfile(&v));v.mix_mode=0;
+ v.mix_mode=1;assert(GscLoopSoundProfile(&v)==C1L_SAMPLE_MASTER);
+ v.mix_mode=2;assert(GscLoopSoundProfile(&v)==C1L_SAMPLE_SLAVE);
+ v.mix_mode=3;assert(!GscLoopSoundProfile(&v));v.mix_mode=0;
  v.subtitle[0]='x';assert(!GscLoopSoundProfile(&v));v.subtitle[0]=0;
  strcpy(v.channel,"weapon");assert(!GscLoopSoundProfile(&v));
  strcpy(v.channel,"auto");assert(GscLoopSoundProfile(&v)==C1L_SAMPLE);

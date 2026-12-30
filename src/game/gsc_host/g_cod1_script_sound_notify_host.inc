@@ -67,7 +67,7 @@ static int GscSoundAutoPlan(const Cod1SSPlan*plan){
     !plan->count||plan->count>COD1_SS_VARIANTS)return 0;
  for(i=0;i<plan->count;i++){
   const Cod1SSVariant *v=plan->variants+i;
-  if(!v->streamed||!Cod1SS_Equal(v->channel,"auto")||v->subtitle[0]||
+  if(!v->streamed||(!Cod1SS_Equal(v->channel,"auto")&&!Cod1SS_Equal(v->channel,"local"))||v->subtitle[0]||
      v->mix_mode||v->slave_cap!=0)return 0;
  }
  return 1;
@@ -183,9 +183,14 @@ static int GscSoundDeliveryVoice(const GscSoundEvent *event){
  const C1NIdentity *id=&event->identity;
  const GscSoundOwner *side;
  C1NIdentity voice;
+ /* The sound scene advances on every audio reset. Entity allocations
+  * advance on map changes. Match each epoch to its own authority. */
  if(id->entity>=MAX_GENTITIES||event->owner.slot!=id->entity||
-    event->owner.epoch!=id->epoch||event->owner.generation!=id->generation)return 0;
+    !event->owner.epoch||event->owner.generation!=id->generation)return 0;
  side=&gscSoundOwners[id->entity];
+ if(side->owner.epoch!=event->owner.epoch||side->owner.slot!=event->owner.slot||
+    side->owner.generation!=event->owner.generation||side->session!=id->session||
+    id->epoch!=gscTestQuake.epoch)return 0;
  if(!side->voiceActive||!side->voiced||!side->voiceHasNotify||side->voiceFailed||
     side->loadedCaption||side->pendingAuto||side->pendingSeparate||
     side->pending.pending||side->pending.busy||side->pending.cancelled||
@@ -363,7 +368,9 @@ static int GscSoundInvokeSelected(void *user,const GscEntityRef *owner,const cha
  packet.pitch=v->pitch_min+(v->pitch_max-v->pitch_min)*GscSoundUnit();packet.dist_min=v->dist_min;packet.dist_max=v->dist_max;
  if(v->streamed){C1VPacket p;memset(&p,0,sizeof(p));p.sound.sound=packet;p.sound.session=gscTestId;p.sound.generation=owner->generation;strcpy(p.subtitle,v->subtitle);p.mix_mode=v->mix_mode;p.slave_cap=v->slave_cap;
   if(!gscSoundStreamedSelected||!C1V_EncodePacket(command,sizeof(command),&p))goto refuse;
-  if(!channel){
+  /* Local effects have independent playback and completion records.
+   * They must not replace the speaker's voice or its subtitle. */
+  if(!channel||channel==5){
    autoId=C1N_PacketIdentity(&p.sound);
    if(request&&!c.unregisteredVoice)side->pendingAuto=1;
   }else{

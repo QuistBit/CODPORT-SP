@@ -89,6 +89,17 @@ static float SCA_Gain(int relative) {
     if(gain<0.0)gain=0.0;
     return (float)gain;
 }
+#define C1S_AMBIENT_MASTER_READER 1
+static int SCA_MasterActive(void){
+    int i;
+    if(!s_cod1Ambient.acquired||s_cod1Ambient.server_id!=CL_Cod1AmbientServerId())return 0;
+    for(i=0;i<2;i++){
+        const cod1AmbientSoundTrack_t *track=&s_cod1Ambient.track[i];
+        if(track->plan.looping==COD1_AMBIENT_LOOP_MASTER&&SCA_Owns(s_cod1Ambient.slot[i])&&
+           !streamingSounds[s_cod1Ambient.slot[i]].kill&&SCA_Gain(i)>0.0f)return 1;
+    }
+    return 0;
+}
 static void SCA_Ramp(int relative,float target,int milliseconds,int fresh) {
     cod1AmbientSoundTrack_t *track=&s_cod1Ambient.track[relative];
     float previous=track->target,current=fresh?0.0f:SCA_Gain(relative);
@@ -318,7 +329,7 @@ int S_Cod1ScriptAmbient(const struct cod1AmbientPlayback_s *input) {
        !Cod1MusicAliasToken(event.alias) || !memchr(event.plan.path,0,sizeof(event.plan.path)) ||
        !CW_ViewPath(checked,event.plan.path,"sound/",0) || strcmp(checked,event.plan.path) ||
        !CQ_Finite(event.plan.gain) || event.plan.gain<0.0f || event.plan.gain>4.0f ||
-       (event.plan.looping!=0 && event.plan.looping!=1))return 0;
+       (event.plan.looping<COD1_AMBIENT_ONCE || event.plan.looping>COD1_AMBIENT_LOOP_MASTER))return 0;
     if((int64_t)s_soundtime<s_cod1Ambient.last_clock || s_cod1Ambient.clock_rate!=dma.speed)return 0;
     s_cod1AmbientBusy=1;s_cod1Ambient.operation_id=event.operation_id;lease=SCA_Lease();
     if(!s_cod1Ambient.acquired) {

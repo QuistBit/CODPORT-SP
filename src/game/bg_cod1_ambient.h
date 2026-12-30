@@ -21,6 +21,9 @@
 #error ambience metadata exceeds configstring storage
 #endif
 enum { COD1_AMBIENT_PLAY=1, COD1_AMBIENT_STOP=2, COD1_AMBIENT_RESET=3 };
+/* Keep the playback layout stable. Both loop modes reopen the source
+ * and only a master loop owns the corresponding gain priority. */
+enum { COD1_AMBIENT_ONCE=0, COD1_AMBIENT_LOOP=1, COD1_AMBIENT_LOOP_MASTER=2 };
 typedef struct { char path[CW_VIEW_PATH]; float gain; int looping; } cod1AmbientPlan;
 typedef cod1MusicFiles cod1AmbientFiles;
 /* Executable import payload; copied by the receiver before callbacks. */
@@ -131,7 +134,7 @@ static CA_INLINE int CA_DecodeMetadata(const char *text,uint64_t *out) {
 #undef CA_INLINE
 /* Selected bounded alias admission, not recovered native CSV parity. Only a
  * single fixed-gain local streamed row is represented; random/duplicate,
- * pitch/master/sequence/probability variants are refused. */
+ * pitch/sequence/probability variants are refused. */
 static int Cod1AmbientTable(const char *data,int size,const char *alias,
                          const char *map,cod1AmbientPlan *out) {
     enum {N,F,V0,V1,P0,P1,CH,TYPE,PROB,LOOP,MASTER,LOAD,SEQ,COUNT};
@@ -158,10 +161,11 @@ static int Cod1AmbientTable(const char *data,int size,const char *alias,
                !Cod1MusicNumber(values[P0],1.0f,&pitch)||!Cod1MusicNumber(values[P1],pitch,&pitchMax)||
                !Cod1MusicNumber(values[PROB],1.0f,&probability)||!Cod1MusicNumber(values[SEQ],0.0f,&sequence)||
                gain<0||gain>4||gain!=gainMax||pitch!=1||pitchMax!=1||probability!=1||sequence!=0||
-               !CW_AliasEqual(values[CH],"local")||!CW_AliasEqual(values[TYPE],"streamed")||values[MASTER][0]||
+               !CW_AliasEqual(values[CH],"local")||!CW_AliasEqual(values[TYPE],"streamed")||
+               (values[MASTER][0]&&(!CW_AliasEqual(values[MASTER],"master")||!CW_AliasEqual(values[LOOP],"looping")))||
                !CW_SoundAliasLoadSpecMatches(values[LOAD],map))return -1;
             if(!values[LOOP][0]||CW_AliasEqual(values[LOOP],"nonlooping"))out->looping=0;
-            else if(CW_AliasEqual(values[LOOP],"looping"))out->looping=1;
+            else if(CW_AliasEqual(values[LOOP],"looping"))out->looping=values[MASTER][0]?COD1_AMBIENT_LOOP_MASTER:COD1_AMBIENT_LOOP;
             else return -1;
             {size_t length=strlen(out->path);
                 if(length<4||(!CW_AliasEqual(out->path+length-4,".wav")&&!CW_AliasEqual(out->path+length-4,".mp3")))return -1;}

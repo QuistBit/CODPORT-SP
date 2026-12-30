@@ -33,7 +33,7 @@ static int C1V_AutoClose(C1VAutoStreams*s,const C1NIdentity*id){
  return 1;
 }
 static int C1V_StreamChannel(unsigned channel,unsigned mix,int subtitle){
- return channel==3||(!channel&&!mix&&!subtitle);
+ return channel==3||((!channel||channel==5)&&!mix&&!subtitle);
 }
 /* Return duration only after a real PCM stream has been accepted. Stop/reset
  * return zero on success, -1 on rejection. Identity is never a path command. */

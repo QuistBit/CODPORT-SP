@@ -131,9 +131,9 @@ static int Cod1SS_Sequence(const char *p,uint32_t *out) {
  while(*p>='0'&&*p<='9'){x=x*10u+(unsigned)(*p++-'0');++n;if(x>65535u)return 0;}
  while(*p==' '||*p=='\t')++p;if(*p||!n)return 0;*out=x;return 1;
 }
-static int Cod1SS_Path(const char *p,char out[COD1_SS_PATH_BYTES]) {
+static int Cod1SS_PlaybackPath(const char *p,char out[COD1_SS_PATH_BYTES],int localStream) {
  int spaced=0;size_t n,i,start=0;if(!Cod1SS_Length(p,COD1_SS_PATH_BYTES,&n)||n<5||n+6>=COD1_SS_PATH_BYTES||p[0]=='/')return 0;
- if(!Cod1SS_Equal(p+n-4,".wav"))return 0;
+ if(!Cod1SS_Equal(p+n-4,".wav")&&!(localStream&&Cod1SS_Equal(p+n-4,".mp3")))return 0;
  for(i=0;i<=n;++i){unsigned c=(unsigned char)p[i];
   if(!c||c=='/'){size_t len=i-start;if((c&&spaced)||!len||(len==1&&p[start]=='.')||(len==2&&p[start]=='.'&&p[start+1]=='.'))return 0;start=i+1;}
   /* Authored alternate takes have spaces inside the WAV stem. */
@@ -144,6 +144,9 @@ static int Cod1SS_Path(const char *p,char out[COD1_SS_PATH_BYTES]) {
   else if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'||c=='@'))return 0;
  }
  memcpy(out,"sound/",6);memcpy(out+6,p,n+1);return 1;
+}
+static int Cod1SS_Path(const char *p,char out[COD1_SS_PATH_BYTES]){
+ return Cod1SS_PlaybackPath(p,out,0);
 }
 /* Retained port loadspec contract: positive map tokens and ! exclusions.
  * Reject malformed/overlong selectors rather than truncating them. */
@@ -216,7 +219,7 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
   p=next;if(!Cod1SS_Equal(values[NAME],alias))continue;
   selected=Cod1SS_Loadspec(values[LOADSPEC],map);if(selected<0)return Cod1SS_Fail(diag,COD1_SS_REASON_LOADSPEC,line);if(!selected)continue;
   if(plan.count==COD1_SS_VARIANTS)return Cod1SS_Fail(diag,COD1_SS_REASON_CAPACITY,line);
-  if((loopMode?!Cod1SS_Equal(values[LOOP],"looping"):(values[LOOP][0]&&!Cod1SS_Equal(values[LOOP],"nonlooping")))||(values[MASTER][0]&&loopMode!=COD1_SS_BLEND_LOOP&&(loopMode||allowVoice<2)))return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
+  if((loopMode?!Cod1SS_Equal(values[LOOP],"looping"):(values[LOOP][0]&&!Cod1SS_Equal(values[LOOP],"nonlooping")))||(values[MASTER][0]&&!loopMode&&allowVoice<2))return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
   memset(&v,0,sizeof(v));
   v.streamed=Cod1SS_Equal(values[TYPE],"streamed");
   if(!v.streamed && values[TYPE][0] && !Cod1SS_Equal(values[TYPE],"loaded"))
@@ -230,7 +233,8 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
   }else if(v.streamed && (loopMode?Cod1SS_LoopChannel(values[CHANNEL])<0:
     (allowVoice!=COD1_SS_CAMPAIGN_VOICE_PROFILE||
      (!Cod1SS_Equal(values[CHANNEL],"voice")&&
-      (Cod1SS_LoopChannel(values[CHANNEL])!=0||values[MASTER][0]))))){
+      ((Cod1SS_LoopChannel(values[CHANNEL])!=0&&!Cod1SS_Equal(values[CHANNEL],"local"))||
+       values[MASTER][0]))))){
    /* The default channel is auto even for a streamed one-shot.
     * Only explicit voice can carry a subtitle or master/slave mix. */
    return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
@@ -245,11 +249,20 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
      return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
     v.mix_mode=1;
    }
+  }else if(loopMode&&values[MASTER][0]){
+   /* Plain loops preserve the authored mix role on both transports.
+    * A textual slave supplies no positive ceiling. */
+   if(Cod1SS_LoopChannel(values[CHANNEL])<0)
+    return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
+   if(Cod1SS_Equal(values[MASTER],"master"))v.mix_mode=1;
+   else if(Cod1SS_Equal(values[MASTER],"slave"))v.mix_mode=2;
+   else return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
   }else if(values[MASTER][0]){if(!v.streamed)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
    if(Cod1SS_Equal(values[MASTER],"master"))v.mix_mode=1;
    else {v.mix_mode=2;if(!Cod1SS_Number(values[MASTER],0,&v.slave_cap))return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);}
   }
-  if(!Cod1SS_Path(values[FILEPATH],v.path))return Cod1SS_Fail(diag,COD1_SS_REASON_PATH,line);
+  if(!Cod1SS_PlaybackPath(values[FILEPATH],v.path,
+      v.streamed&&!loopMode&&Cod1SS_Equal(values[CHANNEL],"local")))return Cod1SS_Fail(diag,COD1_SS_REASON_PATH,line);
   if(!Cod1SS_Sequence(values[SEQUENCE],&v.sequence)||!Cod1SS_Number(values[VMIN],1,&v.volume_min)||!Cod1SS_Number(values[VMAX],v.volume_min,&v.volume_max)||!Cod1SS_Number(values[PMIN],1,&v.pitch_min)||!Cod1SS_Number(values[PMAX],v.pitch_min,&v.pitch_max)||!Cod1SS_Number(values[DMIN],120,&v.dist_min)||!Cod1SS_Number(values[DMAX],0,&v.dist_max)||!Cod1SS_Number(values[PROB],1,&v.probability)||v.volume_max<v.volume_min||v.pitch_max<v.pitch_min||v.pitch_min<=0)return Cod1SS_Fail(diag,COD1_SS_REASON_NUMBER,line);
   if(!values[CHANNEL][0])strcpy(v.channel,"auto");else {
    static const char *allowed[]={"auto","body","weapon","voice","item","local"};int found=0;for(k=0;k<6;++k)if(Cod1SS_Equal(values[CHANNEL],allowed[k])){strcpy(v.channel,allowed[k]);found=1;break;}

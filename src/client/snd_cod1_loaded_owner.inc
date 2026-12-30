@@ -238,7 +238,12 @@ int S_Cod1LoadedMasterActive(void) {
     for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].start<=s_paintedtime && SLD_Alive(sldLanes+i,s_paintedtime) && sldLanes[i].request.mix_mode==1 && SLD_ResourceCurrent(sldLanes+i))return 1;
     return 0;
 }
-static int S_Cod1AliasMasterActive(void) {return SCV_MasterActive() || S_Cod1LoadedMasterActive();}
+static int S_Cod1AliasMasterActive(void) {
+#ifdef C1S_LOOP_MASTER_READER
+    if(SCL_MasterActive())return 1;
+#endif
+    return SCV_MasterActive() || S_Cod1LoadedMasterActive();
+}
 void S_Cod1LoadedMix(int clock,int count) {
     int i;if(sldBusy || count<=0 || !sldScene.incarnation)return;
     if(clock<0 || clock>INT_MAX-count || !SLD_Current()){S_Cod1LoadedClear(1);return;}

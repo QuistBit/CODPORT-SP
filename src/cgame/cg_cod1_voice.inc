@@ -78,7 +78,7 @@ static void CG_Cod1VoiceCommand(void){
  translated=packet.subtitle[0]?CG_Cod1LocaleLookupSubtitle(packet.subtitle):"";if((packet.subtitle[0]&&(!translated||!*translated))||cg.time<0||cg.time>INT_MAX-C1N_MAX_DURATION_MS){CGV_Refusal227(&packet.sound,"subtitle-or-clock",0);CGV_Report(&packet.sound,0,'f');return;}if(!CGV_Current(epoch,inc))return;
  id=C1N_PacketIdentity(&packet.sound);
  index=(int)id.entity;
- if(!packet.sound.sound.channel){
+ if(packet.sound.sound.channel!=3){
   index=C1V_AutoOpen(&cgvAuto,&id);
   if(index<0){CGV_Refusal227(&packet.sound,"auto-full",0);CGV_Report(&packet.sound,0,'f');return;}
   index+=C1V_ENTITY_TRACKS;
@@ -88,14 +88,14 @@ static void CG_Cod1VoiceCommand(void){
  if(!CGV_Current(epoch,inc))return;
  if(duration<=0||duration>C1N_MAX_DURATION_MS){
   CGV_Refusal227(&packet.sound,"stream-play",duration);
-  if(!packet.sound.sound.channel)C1V_AutoClose(&cgvAuto,&id);
+  if(packet.sound.sound.channel!=3)C1V_AutoClose(&cgvAuto,&id);
   CGV_Report(&packet.sound,0,'f');return;
  }
  /* Successful engine replacement retires the older allocation/channel. Do
   * not stop it by entity number after publication of its successor. */
  memset(&track,0,sizeof(track));track.active=1;track.start=cg.time;track.duration=duration;track.request=request;strcpy(track.subtitle,packet.subtitle);
  cgvTracks[index]=track;
- if(packet.sound.sound.channel)cgvCaption=packet.subtitle[0]?index:-1;
+ if(packet.sound.sound.channel==3)cgvCaption=packet.subtitle[0]?index:-1;
  {C1DReport report;char text[C1D_CAPACITY];memset(&report,0,sizeof(report));report.identity=C1N_PacketIdentity(&packet.sound);report.duration=duration;if(C1D_Encode(text,sizeof(text),&report))trap_SendClientCommand(text);}
 }
 static void CG_Cod1VoiceStopCommand(void){char copied[C1D_ARGC][32];const char *a[C1D_ARGC];C1DReport report;C1NIdentity id;int i;if(trap_Argc()!=C1D_ARGC)return;for(i=0;i<C1D_ARGC;i++){memset(copied[i],0,sizeof(copied[i]));trap_Argv(i,copied[i],sizeof(copied[i]));a[i]=copied[i];}if(!C1V_ControlDecode(C1D_ARGC,a,&report,'x')||report.duration||report.identity.entity>=C1V_ENTITY_TRACKS)return;

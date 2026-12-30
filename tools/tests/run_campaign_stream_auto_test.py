@@ -14,8 +14,8 @@ CHECK = r"""
 #include "bg_cod1_script_sound.h"
 #include "bg_cod1_voice_packet.h"
 static void aliases(void){
- const char*channel[]={"","auto","AuTo","voice","weapon"};
- for(int ch=0;ch<5;ch++)for(int profile=0;profile<=4;profile++)
+ const char*channel[]={"","auto","AuTo","voice","weapon","local"};
+ for(int ch=0;ch<6;ch++)for(int profile=0;profile<=4;profile++)
  for(int sub=0;sub<2;sub++)for(int mix=0;mix<2;mix++)for(int loop=0;loop<2;loop++){
   char table[512];
   int n=snprintf(table,sizeof(table),"name,file,channel,type,subtitle,masterslave,loop\n"
@@ -23,14 +23,14 @@ static void aliases(void){
    mix?"master":"",loop?"looping":"nonlooping");
   Cod1SSPlan plan={0};Cod1SSDiagnostic diag={0};
   int ok=Cod1ScriptSoundParseTableSelected(table,n,"test","map",&plan,&diag,profile);
-  int yes=!loop&&((ch<3&&!mix&&!sub&&profile==COD1_SS_CAMPAIGN_VOICE_PROFILE)||
+  int yes=!loop&&(((ch<3||ch==5)&&!mix&&!sub&&profile==COD1_SS_CAMPAIGN_VOICE_PROFILE)||
    (ch==3&&(sub?profile!=0:profile==COD1_SS_CAMPAIGN_VOICE_PROFILE)&&(!mix||profile>=2)));
   assert((ok==COD1_SS_RESOURCE_READY)==yes);
   if(yes)assert(plan.count==1&&plan.variants[0].streamed&&
-   !strcmp(plan.variants[0].channel,ch==3?"voice":"auto"));
+   !strcmp(plan.variants[0].channel,ch==3?"voice":ch==5?"local":"auto"));
   else assert(ok==COD1_SS_RESOURCE_HELD&&!plan.count);
  }
- puts("PASS 200 profile and channel combinations with one-shot, loop, subtitle and mix guards");
+ puts("PASS 240 profile and channel combinations with one-shot, loop, subtitle and mix guards");
 }
 static C1VPacket packet(unsigned channel){
  C1VPacket p={0};
@@ -42,17 +42,27 @@ static C1VPacket packet(unsigned channel){
  return p;
 }
 static void packets(void){
+ const char*local="name,file,channel,type\nprobe,fx/ride.mp3,local,streamed\n";
+ Cod1SSPlan a={0};Cod1SSDiagnostic d={0};
+ assert(Cod1ScriptSoundParseTableSelected(local,strlen(local),"probe","map",&a,&d,
+   COD1_SS_CAMPAIGN_VOICE_PROFILE)==COD1_SS_RESOURCE_READY);
+ assert(a.count==1&&a.variants[0].streamed&&!strcmp(a.variants[0].path,"sound/fx/ride.mp3"));
+ C1VPacket localPacket=packet(5);
+ strcpy(localPacket.sound.sound.path,a.variants[0].path);
+ char command[C1V_CAPACITY];
+ assert(C1V_EncodePacket(command,sizeof(command),&localPacket));
+ localPacket.sound.sound.channel=3;assert(!C1V_EncodePacket(command,sizeof(command),&localPacket));
  char b[C1V_CAPACITY];
  const char*args[C1V_ARGC];C1VPacket read;
  for(unsigned ch=0;ch<6;ch++)for(int sub=0;sub<2;sub++)for(int mix=0;mix<=2;mix++){
   C1VPacket p=packet(ch);cod1VoiceRequest r={0};
   if(sub)strcpy(p.subtitle,"SUBTITLE_TEST");
   p.mix_mode=mix;p.slave_cap=mix==2?.4f:0;
-  int ok=ch==3||(!ch&&!sub&&!mix);
+  int ok=ch==3||((!ch||ch==5)&&!sub&&!mix);
   assert(C1V_EncodePacket(b,sizeof(b),&p)==ok);
   r.packet=p.sound;r.mix_mode=p.mix_mode;r.slave_cap=p.slave_cap;r.incarnation=1;
   for(unsigned j=1;j<=4;j++)if(j!=C1V_STREAM_RESET){
-   r.operation=j;assert(C1V_RequestValid(&r)==(ch==3||(!ch&&!mix)));
+   r.operation=j;assert(C1V_RequestValid(&r)==(ch==3||((!ch||ch==5)&&!mix)));
   }
   if(!ok)continue;
   int n=0;for(char*t=strtok(b," ");t;t=strtok(NULL," ")){assert(n<C1V_ARGC);args[n++]=t;}

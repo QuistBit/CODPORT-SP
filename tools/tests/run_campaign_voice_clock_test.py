@@ -27,7 +27,7 @@ static unsigned generation,count,stops,native;
 static char error[128],args[C1D_ARGC][32];
 static int GscTestQuakeCurrent(const void*q){return q==&gscTestQuake;}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
- return r&&r->slot==2&&r->epoch==17&&r->generation==generation;
+ return r&&r->slot==2&&r->epoch==7&&r->generation==generation;
 }
 static int trap_Argc(void){return C1D_ARGC;}
 static void trap_Argv(int i,char*b,int n){assert(strlen(args[i])<(unsigned)n);strcpy(b,args[i]);}
@@ -73,7 +73,8 @@ static C1NIdentity setup(int stream,int mode,int start){
  count=stops=native=0;generation=25;level.time=start;
  memset(gscSoundOwners,0,sizeof(gscSoundOwners));
  g_entities[0].client=&client;g_entities[2].health=80;g_entities[2].takedamage=1;
- s->owner=(GscEntityRef){17,2,25};s->session=31;
+ /* The map allocation and audio scene have independent epochs. */
+ s->owner=(GscEntityRef){7,2,25};s->session=31;
  s->voiced=stream;s->loadedCaption=!stream;s->voiceActive=s->voiceHasNotify=1;
  s->voicePacket.sound.channel=3;s->voicePacket.session=31;s->voicePacket.generation=25;
  s->voicePacket.sound.entity=2;s->voicePacket.sound.epoch=17;s->voicePacket.sound.sequence=49;
@@ -109,11 +110,12 @@ static int inside_notify(int *awakened){
  case 13:s->pending.busy=1;break;
  case 14:s->pendingSeparate=1;break;
  case 15:s->pendingAuto=1;break;
+ case 16:++s->owner.epoch;break;
  }
  return 1;
 }
 static void late_cancel(void){
- for(mutation=0;mutation<16;mutation++){
+ for(mutation=0;mutation<17;mutation++){
   C1NIdentity id=setup(1,1,182300);
   report(id,0,1550);
   assert(frame(183800)&&!count&&s->pending.pending);

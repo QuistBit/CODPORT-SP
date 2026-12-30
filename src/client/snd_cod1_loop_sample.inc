@@ -100,7 +100,11 @@ static int SCL_SampleUpdate(SCLLease *l, const cod1LoopStreamRequest *r) {
     if(paired){
         a.mix_mode=1;
         C1L_BlendRanges(&p->blend,&a.range,&second);
-    }else a.range = p->range;
+    }else{
+        a.range = p->range;
+        if(p->native_parameters==C1L_SAMPLE_MASTER)a.mix_mode=1;
+        if(p->native_parameters==C1L_SAMPLE_SLAVE)a.mix_mode=2;
+    }
     a.dist_min = p->sound.dist_min;
     a.dist_max = p->sound.dist_max;
     memcpy(a.origin, p->sound.origin, sizeof(a.origin));

@@ -31,7 +31,7 @@ static int cod1EntityRetired[MAX_GENTITIES],cod1EntityActive=1,cod1EntityReady=1
 static int (*cod1CarbineSpawn)(const char*,const float*,int32_t,GscEntityRef*,char*,size_t);
 static int active=1,items,linked,freed,fault;
 typedef struct {GscEntityRef owner;int born,broken,kind;unsigned nativeContents;
-    int loading,releasing,editing;GscTreeModel tree;} ScriptModelThreadOwner;
+    int loading,releasing,editing;GscTreeModel tree;struct {unsigned count;} parts;} ScriptModelThreadOwner;
 static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 static int G_Cod1VehicleBodyPublished(const GscEntityRef*r){return 0;}
 static int G_Cod1GscNativeCampaignActive(void){return active;}

@@ -121,9 +121,9 @@ static int Cod1SS_Sequence(const char *p,uint32_t *out) {
  while(*p>='0'&&*p<='9'){x=x*10u+(unsigned)(*p++-'0');++n;if(x>65535u)return 0;}
  while(*p==' '||*p=='\t')++p;if(*p||!n)return 0;*out=x;return 1;
 }
-static int Cod1SS_Path(const char *p,char out[COD1_SS_PATH_BYTES]) {
+static int Cod1SS_PlaybackPath(const char *p,char out[COD1_SS_PATH_BYTES],int localStream) {
  int spaced=0;size_t n,i,start=0;if(!Cod1SS_Length(p,COD1_SS_PATH_BYTES,&n)||n<5||n+6>=COD1_SS_PATH_BYTES||p[0]=='/')return 0;
- if(!Cod1SS_Equal(p+n-4,".wav"))return 0;
+ if(!Cod1SS_Equal(p+n-4,".wav")&&!(localStream&&Cod1SS_Equal(p+n-4,".mp3")))return 0;
  for(i=0;i<=n;++i){unsigned c=(unsigned char)p[i];
   if(!c||c=='/'){size_t len=i-start;if((c&&spaced)||!len||(len==1&&p[start]=='.')||(len==2&&p[start]=='.'&&p[start+1]=='.'))return 0;start=i+1;}
   /* Authored alternate takes have spaces inside the WAV stem. */
@@ -134,6 +134,9 @@ static int Cod1SS_Path(const char *p,char out[COD1_SS_PATH_BYTES]) {
   else if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'||c=='@'))return 0;
  }
  memcpy(out,"sound/",6);memcpy(out+6,p,n+1);return 1;
+}
+static int Cod1SS_Path(const char *p,char out[COD1_SS_PATH_BYTES]){
+ return Cod1SS_PlaybackPath(p,out,0);
 }
 /* Retained port loadspec contract: positive map tokens and ! exclusions.
  * Reject malformed/overlong selectors rather than truncating them. */

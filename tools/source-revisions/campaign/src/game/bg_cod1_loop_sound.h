@@ -15,6 +15,15 @@
  * A voice stream (3) and resident weapon master (2) are distinct owners.
  * No extra bytes in the CGAME to sound-engine request. */
 #define C1L_BLEND 3u
+/* v8/v9 keep the sample range and identify the mix role in the
+ * parameter word. v9 carries the explicit spatial voice channel. */
+#define C1L_SAMPLE_MASTER 4u
+#define C1L_SAMPLE_SLAVE 5u
+#define C1L_STREAM_MASTER 6u
+#define C1L_STREAM_SLAVE 7u
+static int C1L_ResidentMode(unsigned mode){
+ return mode==C1L_SAMPLE||mode==C1L_SAMPLE_MASTER||mode==C1L_SAMPLE_SLAVE;
+}
 typedef struct {float first,second,fraction,pitch;} C1LBlend;
 #define C1L_SOUND_ARGC 23
 #define C1L_CHANNEL_ARGC (C1L_SOUND_ARGC+1)
@@ -53,12 +62,12 @@ static int C1L_BlendPair(const Cod1SSVariant*a,const Cod1SSVariant*b,float fract
  *out=x;return channel;
 }
 static int C1L_IsSample(const C1LPacket*p){
- return p->native_parameters==C1L_SAMPLE||(p->native_parameters==C1L_BLEND&&p->sound.channel==2);
+ return C1L_ResidentMode(p->native_parameters)||(p->native_parameters==C1L_BLEND&&p->sound.channel==2);
 }
 static int C1L_Valid(const C1LPacket*p){
  Cod1SoundPacket zero;
  if(!p||!p->sound.epoch||!p->sound.sequence||!p->entity_epoch||!p->generation||p->sound.entity>=1024||(p->live!=0&&p->live!=1))return 0;
- if(p->native_parameters>C1L_BLEND)return 0;
+ if(p->native_parameters>C1L_STREAM_SLAVE)return 0;
  if(p->native_parameters==C1L_BLEND){
   Cod1SoundPacket v=p->sound;C1LParameters params;
   if(!p->live||(v.channel!=2&&v.channel!=3)||(v.channel==2&&!memchr(v.path,0,64))||
@@ -68,7 +77,7 @@ static int C1L_Valid(const C1LPacket*p){
   v.pitch=params.pitch;v.gain=params.gain;
   return C1S_Valid(&v)&&Cod1SS_Token(p->alias,sizeof(p->alias));
  }
- if(p->native_parameters==C1L_SAMPLE && (!p->live||(p->sound.channel&&p->sound.channel!=3)||
+ if(C1L_ResidentMode(p->native_parameters) && (!p->live||(p->sound.channel&&p->sound.channel!=3)||
     !memchr(p->sound.path,0,64)))return 0;
  if(p->live){Cod1SoundPacket v=p->sound;C1LRange z;memset(&z,0,sizeof(z));
   if(p->native_parameters){if(!C1L_RangeValid(&p->range)||CQ_FloatBits(v.gain)||CQ_FloatBits(v.pitch)||CQ_FloatBits(p->refresh_gain)!=CQ_FloatBits((float)((double)p->range.volume_min*(double).8f)))return 0;v.pitch=1;}
@@ -82,6 +91,9 @@ static int C1L_Valid(const C1LPacket*p){
 static char C1L_Version(const C1LPacket*p){
  if(p->native_parameters==C1L_BLEND)return '6';
  if(p->native_parameters==C1L_SAMPLE)return p->sound.channel?'7':'5';
+ if(C1L_ResidentMode(p->native_parameters))return p->sound.channel?'9':'8';
+ if(p->native_parameters==C1L_STREAM_MASTER||p->native_parameters==C1L_STREAM_SLAVE)
+    return p->sound.channel?'b':'a';
  return p->sound.channel?'4':'3';
 }
 static int C1L_Encode(char*out,size_t cap,const C1LPacket*p){

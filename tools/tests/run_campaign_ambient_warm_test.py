@@ -238,7 +238,7 @@ def fixture():
         piece(view,"static int CW_ViewPath(","/* Internal renderer resource key:"),
         '#include "bg_cod1_music.h"',
         piece(base,"#define COD1_AMBIENT_ALIAS_BYTES","#define COD1_AMBIENT_COMMAND "),
-        piece(base,"typedef struct { char path[CW_VIEW_PATH]","/* Executable import payload"),
+        piece(base,"enum { COD1_AMBIENT_ONCE=","/* Executable import payload"),
         piece(base,"static int Cod1AmbientTable(","static int Cod1AmbientFileCompare("),
         piece(local,"#define WAV_FORMAT_PCM","} wavinfo_t;")+"} wavinfo_t;",
         piece(music,"static unsigned int S_Cod1MusicU32(","static int S_Cod1MusicMedia("),
