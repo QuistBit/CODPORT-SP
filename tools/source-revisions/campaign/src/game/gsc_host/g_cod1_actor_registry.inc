@@ -296,6 +296,8 @@ typedef struct {
     /* A live formation order can be waiting for its first available
      * point. It still owns a graph and a leader, never a made-up slot. */
     unsigned followPending;
+    /* A direct entity order pins the leader but reserves no formation node. */
+    unsigned followDirect;
     /* Lifetime-owned nearest node shared with the perception snapshot.
      * Zero is null; nonzero stores one plus the placed physical index. */
     uint64_t nearestGraphReceipt;
@@ -864,7 +866,7 @@ void G_Cod1SentientGraphReleased(uint64_t receipt){
             if(s->kind==COD1_ACTOR_LEASE_PLAYER)s->rawGoal.node004c=0;
         }
         if(s->chainGraph!=receipt)continue;
-        s->chainGraph=0;s->node0044=0;s->anchorTime=s->followTime=0;s->followSerial=0;s->followPending=0;
+        s->chainGraph=0;s->node0044=0;s->anchorTime=s->followTime=0;s->followSerial=0;s->followPending=0;s->followDirect=0;
         if(s->kind==COD1_ACTOR_LEASE_ACTOR)s->rawGoal.node004c=0;
     }
 }
@@ -904,7 +906,7 @@ static const char*SentientChainWrite(const cod1ActorLease_t*lease,C1SentientNode
     s->node0044=node.slot;
     if(destination){
         if(s->rawGoal.node004c!=node.slot)s->rawGoal.node004c=node.slot;
-        s->followPending=0;
+        s->followPending=0;s->followDirect=0;
         if(radius!=0){s->defaults.goalradius=radius;s->defaults.goalradiusSquared=square;}
     }
     return NULL;

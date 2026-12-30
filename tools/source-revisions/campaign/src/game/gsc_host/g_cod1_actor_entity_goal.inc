@@ -89,7 +89,7 @@ static void ActorCommitFollowGoal(cod1SentientRecord_t *self,const C1FollowGoalP
     self->followSerial=plan->target->serial;
     self->chainGraph=plan->graph;
     self->rawGoal.node004c=r->destination;
-    self->followPending=!r->destination;
+    self->followPending=!r->destination;self->followDirect=0;
     if(r->destination&&r->radius!=0){
         self->defaults.goalradius=r->radius;
         self->defaults.goalradiusSquared=r->square;
@@ -97,6 +97,11 @@ static void ActorCommitFollowGoal(cod1SentientRecord_t *self,const C1FollowGoalP
     if(g_debugMove.integer>1&&changed)
         G_Printf("[follow goal] owner=%u target=%u tick=%d anchor=%u destination=%u\n",
                  self->owner.slot,plan->target->owner.slot,plan->now,r->anchor,r->destination);
+}
+
+static void ActorCommitDirectGoal(cod1SentientRecord_t*s,uint64_t serial,uint64_t graph,int now){
+    s->followSerial=serial;s->followTime=now;s->chainGraph=graph;
+    s->followPending=s->followDirect=1;s->rawGoal.node004c=0;
 }
 
 /* Reacquire the actual Sentient, independently of any current enemy.
@@ -112,7 +117,10 @@ static cod1SentientRecord_t *ActorFollowTarget(const cod1SentientRecord_t *self)
     index=cod1SentientByEntity[ref->slot];
     if(!index||index>COD1_SENTIENT_CAPACITY)return NULL;
     target=cod1Sentients+index-1;
-    return target->serial==self->followSerial&&target->chainGraph==self->chainGraph&&target->node0044&&
+    return target!=self&&target->serial==self->followSerial&&
+        (self->followDirect?(!self->rawGoal.node004c&&self->followPending&&
+         (!target->chainGraph||target->chainGraph==self->chainGraph)):
+         (target->chainGraph==self->chainGraph&&target->node0044))&&
         ActorPerceptionMemberLease(target,&lease)&&lease.serial==self->followSerial&&
         ActorRefEqual(&lease.entity,ref)?target:NULL;
 }
@@ -126,11 +134,21 @@ static int ActorRefreshFollowGoal(cod1ActorRecord_t *a,cod1SentientRecord_t *s,
     cod1SentientRecord_t *target=ActorFollowTarget(s);
     C1FollowGoalPlan plan={0};
     if(!target||a->goal.assigned||!a->goal.assignment||a->goalGraphReceipt!=s->chainGraph||
-       s->defaults.team>=4||oppositeTeam[s->defaults.team]==target->defaults.team||
-       a->defaults.allocation.followmin>a->defaults.allocation.followmax||
+       s->defaults.team>=4||(!s->followDirect&&oppositeTeam[s->defaults.team]==target->defaults.team)||
+       (!s->followDirect&&a->defaults.allocation.followmin>a->defaults.allocation.followmax)||
        !ActorRefEqual(&a->owner,&s->owner)||!G_Cod1EntitySameAllocation(&s->owner)||
        memcmp(a->goal.position,s->rawGoal.position,12)){
         EntityError(error,capacity,"follow route lost its entity, range or graph");return 0;
+    }
+    if(s->followDirect){
+        /* Direct orders use the live position without acquiring an
+         * anchor or reserving a formation point. */
+        const gentity_t *body=g_entities+target->owner.slot;
+        const float *point=body->client?body->client->ps.origin:body->r.currentOrigin;
+        if(!isfinite(point[0])||!isfinite(point[1])||!isfinite(point[2]))return 0;
+        memcpy(s->rawGoal.position,point,12);memcpy(a->goal.position,point,12);
+        s->followTime=level.time;
+        return 1;
     }
     plan.current=current;plan.context=context;
     if(!ActorChooseFollowGoal(a,s,target,&plan,error,capacity))return 0;
@@ -191,7 +209,8 @@ typedef struct {
     cod1SentientRecord_t roster[COD1_SENTIENT_CAPACITY];
     float origin[3];
     uint32_t observation[5];
-    int same;
+    int same,direct;
+    uint64_t graph;
 } C1MapLeaderOrder;
 static int ActorMapLeaderBind(C1MapLeaderOrder*o,const cod1SentientRecord_t*s,
                               const GscEntityRef*ref,uint64_t graph){
@@ -200,11 +219,12 @@ static int ActorMapLeaderBind(C1MapLeaderOrder*o,const cod1SentientRecord_t*s,
     if(!G_Cod1EntitySameAllocation(ref)||(index=cod1SentientByEntity[ref->slot])==0||
        index>COD1_SENTIENT_CAPACITY)return 0;
     t=cod1Sentients+index-1;
-    if(t==s||!t->node0044||t->chainGraph!=graph||!ActorPerceptionMemberLease(t,&o->leader)||
+    if(t==s||!graph||(t->chainGraph&&t->chainGraph!=graph)||!ActorPerceptionMemberLease(t,&o->leader)||
        o->leader.sentientIndex!=index-1||!ActorRefEqual(ref,&o->leader.entity)||!o->leader.serial)return 0;
-    o->same=ActorRefEqual(ref,&s->rawGoal.entityGoal);
+    o->graph=graph;o->same=ActorRefEqual(ref,&s->rawGoal.entityGoal);
     if(o->same&&ActorFollowTarget(s)!=t)return 0;
-    memcpy(o->origin,g_entities[ref->slot].r.currentOrigin,12);
+    const gentity_t*e=g_entities+ref->slot;
+    memcpy(o->origin,e->client?e->client->ps.origin:e->r.currentOrigin,12);
     memcpy(o->roster,cod1Sentients,sizeof(o->roster));
     return 1;
 }
@@ -215,7 +235,14 @@ static int ActorMapLeaderPlan(C1MapLeaderOrder*o,const cod1ActorRecord_t*a,const
     if(o->same)return 1;
     o->plan.replacing=1;o->plan.current=current;o->plan.context=ctx;
     if(!ActorEntityGoalData(a,s,&o->leader.entity,&row,&point,&o->plan,error,size)||
-       !row||o->plan.target!=cod1Sentients+o->leader.sentientIndex)return 0;
+       !row)return 0;
+    if(!o->plan.target){
+        const cod1SentientRecord_t*t=cod1Sentients+o->leader.sentientIndex;
+        if(a->defaults.allocation.followmin<=a->defaults.allocation.followmax||
+           s->defaults.team!=t->defaults.team||!isfinite(o->origin[0])||
+           !isfinite(o->origin[1])||!isfinite(o->origin[2]))return 0;
+        o->direct=1;
+    }else if(o->plan.target!=cod1Sentients+o->leader.sentientIndex)return 0;
     memcpy(o->observation,row,sizeof(o->observation));
     return 1;
 }
@@ -224,7 +251,8 @@ static int ActorMapLeaderCurrent(const C1MapLeaderOrder*o){
     cod1ActorLease_t lease;
     return G_Cod1EntitySameAllocation(ref)&&cod1SentientByEntity[ref->slot]==o->leader.sentientIndex+1&&
         !memcmp(o->roster,cod1Sentients,sizeof(o->roster))&&
-        !memcmp(o->origin,g_entities[ref->slot].r.currentOrigin,12)&&
+        !memcmp(o->origin,g_entities[ref->slot].client?g_entities[ref->slot].client->ps.origin:
+                 g_entities[ref->slot].r.currentOrigin,12)&&
         ActorPerceptionMemberLease(cod1Sentients+o->leader.sentientIndex,&lease)&&
         ActorSameSenseOwner(&lease,&o->leader);
 }
@@ -234,6 +262,11 @@ static void ActorMapLeaderCommit(const C1MapLeaderOrder*o,cod1ActorRecord_t*a,co
     a->rawGoalCell07e4=o->observation[0];
     memcpy(a->goalObservationTail,o->observation+1,sizeof(a->goalObservationTail));
     s->rawGoal.entityGoal=o->leader.entity;
+    if(o->direct){
+        ActorCommitDirectGoal(s,o->leader.serial,o->graph,level.time);
+        memcpy(s->rawGoal.position,o->origin,12);
+        return;
+    }
     ActorCommitFollowGoal(s,&o->plan);
     if(o->plan.result.destination)memcpy(s->rawGoal.position,o->plan.result.position,12);
 }

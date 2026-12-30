@@ -37,7 +37,7 @@ typedef struct {
 } cod1ActorRecord_t;
 typedef struct {
  int enemyKnown;GscEntityRef enemy;
- unsigned followPending,node0044;
+ unsigned followDirect,followPending,node0044;
  uint64_t followSerial,chainGraph,claimGraph;
  int followTime,anchorTime;
  struct {GscEntityRef entityGoal;unsigned node004c,node0040;float position[3];} rawGoal;

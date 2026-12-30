@@ -206,7 +206,7 @@ static void ActorGoalPublishPosition(cod1ActorRecord_t*a,const cod1SentientRecor
 extern uint64_t G_Cod1PositionGoalGraph(uint64_t);
 static void ActorGoalReleasePoint(cod1SentientRecord_t*s){
     memset(&s->rawGoal.entityGoal,0,sizeof(s->rawGoal.entityGoal));
-    s->rawGoal.node004c=0;s->followSerial=0;s->followPending=0;
+    s->rawGoal.node004c=0;s->followSerial=0;s->followPending=0;s->followDirect=0;
     /* +44 is an independent anchor. +50 keeps the last refresh time. */
     if(!s->node0044)s->chainGraph=0;
 }

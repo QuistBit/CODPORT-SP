@@ -726,8 +726,17 @@ static int ActorMapScriptSight(C1ALCall*c,const cod1ActorLease_t*t,int latency,f
  return 1;
 }
 
-/* Threat selection has distinct issued-node and returned-INIT owners.
- * Neither can act for a held UPDATE or a placed map constructor. */
+/* Called while the BSP constructor owns this exact returned row. The
+ * target scope expires at the end of the synchronous sight/threat pass. */
+static int ActorPlacedTargetBank(ActorTargetScope*c,const cod1ActorLease_t*l){
+ if(!c||!c->api||c->session||!c->api->current||c->api->current(c->api->context)!=1||
+    !ActorTargetPhaseCurrent(c,l,1)||!cod1GenericMapOwner.id||!cod1GenericMapOwner.program||
+    cod1GenericMapOwner.epoch!=l->entity.epoch||
+    !G_Cod1ActorPlacedMapDataCurrent(&cod1GenericMapOwner,C1GA_COUNT-1))return 0;
+ c->id=cod1GenericMapOwner.id;c->program=cod1GenericMapOwner.program;
+ return 1;
+}
+/* Node scans and returned INIT are distinct from a held UPDATE. */
 static int ActorThreatMapOwner(const cod1ActorLease_t*l){
  C1SpawnControllerScope*f=&cod1SpawnControllerScope;
  const cod1ActorScriptedController_t*m=&cod1Actors[l->actorIndex].scriptedController;

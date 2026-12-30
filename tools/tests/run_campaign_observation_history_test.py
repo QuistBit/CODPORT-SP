@@ -29,7 +29,7 @@ typedef struct {
  struct {unsigned team;} defaults;
  struct {GscEntityRef entityGoal;float position[3];unsigned node0040,node004c;} rawGoal;
  uint64_t claimGraph,chainGraph,followSerial;
- unsigned followPending,node0044;
+ unsigned followDirect,followPending,node0044;
  int followTime;
 } cod1SentientRecord_t;
 typedef struct {

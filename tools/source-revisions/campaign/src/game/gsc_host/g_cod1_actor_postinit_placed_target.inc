@@ -41,7 +41,8 @@ static int ActorTargetScopeCurrent(const ActorTargetScope*c,const cod1ActorLease
     return ActorTargetPhaseCurrent(c,l,0);
 }
 
-/* 73941 runs inside the issued target operation, before script INIT.
+static int ActorPlacedTargetBank(ActorTargetScope*,const cod1ActorLease_t*);
+/* 73941 runs inside the issued or placed target operation, before script INIT.
  * Keep this authority local to the node's two scans. It cannot authorize
  * an ordinary UPDATE, replay the goal write or complete the factory. */
 typedef struct {
@@ -52,7 +53,7 @@ typedef struct {
 static const C1TargetScan *cod1TargetScan;
 static int ActorTargetScanCurrent(const C1TargetScan *p,const cod1ActorLease_t *l){
     return p&&p==cod1TargetScan&&cod1PlacedTargetBusy==1&&!cod1PlacedTargetCancelled&&
-        p->scope.session&&!p->scope.api&&p->scope.id&&p->node.status==2&&
+        (!!p->scope.session!=!!p->scope.api)&&p->scope.id&&p->scope.program&&p->node.status==2&&
         p->node.type>=2&&p->node.type<=12&&l&&!memcmp(l,&p->observer,sizeof(*l))&&
         ActorTargetPhaseCurrent(&p->scope,l,1)&&p==cod1TargetScan&&!cod1PlacedTargetCancelled&&
         !memcmp(cod1Sentients[l->sentientIndex].rawGoal.position,p->node.origin,12);
@@ -62,9 +63,10 @@ static int ActorTargetScanNode(const ActorTargetScope*c,const cod1ActorLease_t*l
     C1TargetScan scan;
     int ok;
     if(cod1TargetScan){cod1PlacedTargetCancelled=1;return 0;}
-    /* Placed initialization has its own bootstrap owner. */
-    if(!c->session)return ActorSpawnNative6AA70(l,error,cap)&&ActorSpawnNative6BA60(l,error,cap);
     scan.scope=*c;scan.observer=*l;scan.node=*node;
+    /* A BSP row has a synchronous bootstrap facade and no issued spawn.
+     * Pin the live map bank without borrowing a controller's INIT. */
+    if(!c->session&&!ActorPlacedTargetBank(&scan.scope,l))return 0;
     cod1TargetScan=&scan;
     ok=ActorTargetScanCurrent(&scan,l)&&ActorSpawnNative6AA70(l,error,cap)&&
        ActorTargetScanCurrent(&scan,l)&&ActorSpawnNative6BA60(l,error,cap)&&
@@ -155,6 +157,7 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
     C1FollowGoalPlan plan={0};
     const char*text;GscEntityRef picked={0},again={0};
     int found=0,vector=0,warning=0,entity=0,mask=0,changed=0;
+    uint64_t directGraph=0,directSerial=0;
     float goal[3];unsigned i;
     if(!ActorTargetRead(c,l,&saved))goto lost;
     text=saved.target.text;
@@ -202,6 +205,14 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
         if(!C1PostinitTargetApply(&saved.v,goal))goto lost;
     }else if(entity){
         if(!ActorEntityGoalData(a,s,&picked,&observation,&position,&plan,error,cap))return 0;
+        /* Spawn markers resolve to the player. A hostile or direct
+         * target has an observation row without a formation plan. */
+        if(observation&&!plan.target){
+            unsigned index=cod1SentientByEntity[picked.slot];
+            if(!index||index>COD1_SENTIENT_CAPACITY||
+               !(directSerial=cod1Sentients[index-1].serial)||
+               !(directGraph=G_Cod1PositionGoalGraph(l->entity.epoch)))goto lost;
+        }
         if(!C1PostinitEntityTargetApply(&saved.v,position,0))goto lost;
     }
     /* No further provider calls. Commit the 739A0 or 73810 prefix before
@@ -211,6 +222,7 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
         if(entity){
             ActorCommitFollowGoal(s,&plan);
             s->rawGoal.entityGoal=picked;
+            if(directSerial)ActorCommitDirectGoal(s,directSerial,directGraph,c->now);
         }
         else if(changed)memset(&s->rawGoal.entityGoal,0,sizeof(s->rawGoal.entityGoal));
         a->defaults.pathWords[(0x6f4-0x374)/4]=saved.v.path6f4;

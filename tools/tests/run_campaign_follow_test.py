@@ -217,7 +217,7 @@ typedef struct {
 typedef struct {
     GscEntityRef owner,enemy;
     uint64_t serial,claimGraph,chainGraph,followSerial;
-    unsigned kind,node0044,observation54,followPending,actorIndex;
+    unsigned kind,node0044,observation54,followDirect,followPending,actorIndex;
     unsigned char observation58,observation59;
     uint64_t nearestGraphReceipt;
     int activation,anchorTime,followTime,enemyKnown;
@@ -900,6 +900,24 @@ static void mappedOrders(void){
  }
  assert(!fclose(f)&&total==1152&&released==64&&repeat==512);
  baseClaims();
+ /* Direct leader without any formation node, including movement
+  * after dispatch, a recycled slot and a foreign graph. */
+ {
+  client_t client={0};
+  setupOrder(0,0,0,2,4930,0,350);
+  a->defaults.allocation.followmin=0;
+  cod1Sentients->node0044=0;cod1Sentients->chainGraph=0;
+  g_entities[0].client=&client;client.ps.origin[0]=375;
+  assert(mappedOrder()&&s->followDirect&&s->followPending&&!s->rawGoal.node004c);
+  assert(ActorFollowTarget(s)==cod1Sentients&&a->goal.position[0]==375);
+  client.ps.origin[0]=390;level.time+=50;
+  char reason[96]={0};
+  assert(ActorRefreshFollowGoal(a,s,reason,sizeof(reason),frame,NULL)&&a->goal.position[0]==390);
+  assert(a->goal.assignment==9&&s->rawGoal.position[0]==390);
+  ++cod1Sentients->serial;assert(!ActorFollowTarget(s));--cod1Sentients->serial;
+  cod1Sentients->chainGraph=8;assert(!ActorFollowTarget(s));
+  g_entities[0].client=NULL;
+ }
  for(int i=1;i<=12;i++){
   setupOrder(2,4,1,7,5000,0,350);replacementFault=i;
   assert(!mappedOrder()&&!swapped&&s->rawGoal.node0040==4&&s->rawGoal.node004c==4);

@@ -371,7 +371,10 @@ static int Cod1ActorPrefixRun(void *user,const GscActorBootstrapServices *servic
          if(!G_Cod1ActorPostinitPosition(&lease)){
           ok=0;Cod1ActorPrefixFail(error,size,"actor postinit position/yaw admission refused");goto done;}}
         if(api.node_target&&!G_Cod1ActorPlacedPostinitTarget(&api,&lease,error,size)){
-         ok=0;Cod1ActorPrefixFail(error,size,"actor optional target postinit refused");goto done;}
+         ok=0;
+         if(!error||!size||!error[0])Cod1ActorPrefixFail(error,size,"actor optional target postinit refused");
+         else if(!cod1ActorPrefix.error[0])Cod1AiError(cod1ActorPrefix.error,sizeof(cod1ActorPrefix.error),error);
+         goto done;}
         if(api.placed_init_initial){GscPlacedInitRun init;int accepted;
          if(row->placedInitAttempted){ok=0;Cod1ActorPrefixFail(error,size,"placed INIT row already attempted");goto done;}
          row->placedInitAttempted=1;memset(&init,0,sizeof(init));

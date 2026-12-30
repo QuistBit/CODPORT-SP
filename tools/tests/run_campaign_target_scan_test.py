@@ -1,4 +1,4 @@
-"""Exercise the dynamic target's synchronous sight and threat owner."""
+"""Exercise issued and BSP node targets under their synchronous sight and threat owners."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -23,6 +23,10 @@ static int ActorTargetPhaseCurrent(const ActorTargetScope*c,const cod1ActorLease
 }
 static int ActorSpawnNative6AA70(const cod1ActorLease_t*,char*,size_t);
 static int ActorSpawnNative6BA60(const cod1ActorLease_t*,char*,size_t);
+static int ActorPlacedTargetBank(ActorTargetScope*c,const cod1ActorLease_t*l){
+    if(!c->api||c->session||l->serial!=lease.serial||mode==11)return 0;
+    c->program=9;c->id=7;return 1;
+}
 @SCAN@
 static int ActorSpawnNative6AA70(const cod1ActorLease_t*l,char*e,size_t size){
     cod1ActorLease_t wrong=*l;
@@ -72,7 +76,13 @@ int main(void){
     for(mode=1;mode<=10;++mode){
         reset();assert(!drive()&&sight==1&&threat==(mode>=8));
     }
-    puts("PASS issued node range, visibility before ranking, stale goal and lease, frame change, reentry and cancellation");
+    for(mode=0;mode<=11;++mode){
+        reset();scope.session=0;scope.api=1;scope.id=0;
+        assert(drive()==(mode==0));
+        assert(sight==(mode!=11)&&threat==(mode==0||mode==8||mode==9||mode==10));
+    }
+    reset();scope.session=0;assert(!drive()&&!sight);
+    puts("PASS issued and placed node sight/ranking, lease, frame, cancellation and reentry");
     return 0;
 }
 """
