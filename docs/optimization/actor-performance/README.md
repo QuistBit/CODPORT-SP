@@ -2,6 +2,7 @@
 
 Экспериментальная ветка содержит измерения до принятия изменений в основной цикл.
 
+- [Pathfinder. Высадка, проверка памяти и оружие](2026-12-30-pathfinder-actor-weapon/README.md)
 - [Pathfinder. Actor, VM, звук и запись журнала](2026-12-30-pathfinder-runtime/README.md)
 - [Pathfinder. Высадка, бой и время кадра](2026-12-29-pathfinder-landing/README.md)
 - [Подготовка выражений GSC, 384 тика и 64 замера](2026-12-29-results-plan/README.md)
