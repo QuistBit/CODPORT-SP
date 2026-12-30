@@ -36,7 +36,7 @@ struct GscSession {
     GscEntityHost entities;
     GscMapExecutionCertificate animation_namespace_map,root_map;
     GscDeveloperScriptSelection developer;
-    struct {GscMapExecutionCertificate map_certificate;int placed_count,spawner_count;} actor_bootstrap;
+    GscSessionActorBootstrapHost actor_bootstrap;
     struct {unsigned count;} map_animation_names;
     const void *animation_namespace_catalogs[GSC_MAP_ANIMATION_CATALOGS];
 };
@@ -52,7 +52,7 @@ static int generation,serial,enabled,allocated,action,shape,trap_shadow;
 static int dispatch,reads,writes,foreign,sequence;
 static float sink;
 enum {
-    SAME, LEGACY, ALIEN_DEVELOPER, WRONG_SESSION, WRONG_CATALOG, PLACED, RESERVED,
+    SAME, PLACED_MATCH, LEGACY, ALIEN_DEVELOPER, WRONG_SESSION, WRONG_CATALOG, PLACED, RESERVED,
     BAD_PROGRAM, NO_FRAME, ALIEN_ACTOR, REENTER_SOURCE, WRONG_NAMESPACE, DISABLED,
     CHANGE_CONTROL, RETIRE_ACTOR, REUSE_SLOT, STOP_CLOCK, LOST_PROVIDER, WRONG_MAP,
     ALTER_TOKEN, REENTER_VM, BAD_FIELD, READ_REFUSED, WRITE_REFUSED, CHANGE_SESSION, END_CASES
@@ -96,6 +96,10 @@ int G_Cod1NativeAnimationPair(const GscSession *h,uint64_t id,
 }
 int G_Cod1NativeAnimationCohort(GscMapExecutionCertificate c){
     return c.current==cohort&&c.receipt==13;
+}
+int G_Cod1PlacedExpressionCohort(const GscSessionActorBootstrapHost *h){
+    return action==PLACED_MATCH&&h==&s.actor_bootstrap&&h->placed_count==1&&
+        h->spawner_count==1&&G_Cod1NativeAnimationCohort(h->map_certificate);
 }
 int G_Cod1ProgramValuesActive(void){return mode&&action!=DISABLED;}
 int G_Cod1ProgramActivation(const GscMapExecutionCertificate *dev,int *native){
@@ -285,7 +289,7 @@ static Task *setup(Value *result){
     s.map_developer_selected=s.developer_selected=s.animation_namespace_enabled=1;
     s.root_map=s.animation_namespace_map=v.anim_data;
     s.actor_bootstrap.map_certificate=t->map_certificate;
-    s.actor_bootstrap.spawner_count=1;s.actor_bootstrap.placed_count=action==PLACED;
+    s.actor_bootstrap.spawner_count=1;s.actor_bootstrap.placed_count=action==PLACED||action==PLACED_MATCH;
     s.entities.user=&v;s.entities.validate=allocation;
     s.map_animation_names.count=1;
     s.animation_namespace_catalogs[0]=action==WRONG_CATALOG?NULL:&p;
@@ -329,7 +333,7 @@ static void pair(int steps){
         assert(0);
     }
     if(!issued)assert(prior==setting_reads);
-    if(action==SAME&&steps==1000){
+    if((action==SAME||action==PLACED_MATCH)&&steps==1000){
         if(!now.ok)fprintf(stderr,"shape=%d error=%s\n",shape,now.error);
         assert(now.ok&&now.resultKind==V_NUMBER);
         assert(now.result==(shape==FIELD?4.75f:12.5f));
@@ -366,8 +370,8 @@ int main(void){
                 if(action>=CHANGE_CONTROL&&shape!=FIELD&&shape!=STORE)continue;
                 pair(1000);
             }
-            action=SAME;
-            for(int steps=0;steps<=48;steps++)pair(steps);
+            for(action=SAME;action<=PLACED_MATCH;action++)
+                for(int steps=0;steps<=48;steps++)pair(steps);
         }
     }
 #if GSC_EVAL_VERIFY
@@ -394,6 +398,7 @@ def body(game):
     code += function(session, "static int session_map_scan_matches(")
     code += function(session, "int gsc_session_actor_receiver_read(")
     code += function(actor, "static int session_actor_native_pair(")
+    code += function(session, "static int session_expression_readers(")
     code += function(session, "GscActivationReader gsc_session_actor_program_activation(")
     return code + DRIVER
 

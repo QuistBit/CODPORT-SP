@@ -22,6 +22,7 @@ int G_Cod1NativeActorClassifier(const GscEntityFieldHost *f,const GscEntityHost 
                                const GscEntityRef *q,const GscReadOnlyContext *s){UNEXPECTED_READER();}
 int G_Cod1NativeAnimationFrame(const GscReadOnlyContext *s){UNEXPECTED_READER();}
 int G_Cod1NativeAnimationCohort(GscMapExecutionCertificate m){UNEXPECTED_READER();}
+int G_Cod1PlacedExpressionCohort(const GscSessionActorBootstrapHost *h){UNEXPECTED_READER();}
 int G_Cod1NativeAnimationPair(const GscSession *s,uint64_t id,GscMapExecutionCertificate a,
                               GscMapExecutionCertificate b,GscDeveloperAfterProgram after){UNEXPECTED_READER();}
 int G_Cod1NativeProgramReader(int (*current)(void *,uint64_t,uint64_t),void *user){UNEXPECTED_READER();}

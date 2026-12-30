@@ -2312,6 +2312,27 @@ int gsc_session_actor_receiver_read(const GscRuntime *runtime,const GscReadOnlyC
  * inspecting a pointer or a generation alone. GAME must still observe the
  * actual program and current controls in the normal developer invocation. */
 typedef int (*GscActivationReader)(const GscMapExecutionCertificate *,int *);
+/* Only interpreter admission may use the live placed-row plan. Classify,
+ * drop, controller and animation providers keep their existing contracts.
+ * A fresh selection precedes each complete actor guard. A cold plan must
+ * be filled by the normal map callback, never by this selector. */
+static int session_expression_readers(GscSession *s){
+    extern int G_Cod1NativeAnimationPair(const GscSession *,uint64_t,
+        GscMapExecutionCertificate,GscMapExecutionCertificate,GscDeveloperAfterProgram);
+    extern int G_Cod1PlacedExpressionCohort(const GscSessionActorBootstrapHost *);
+    GscDeveloperAfterProgram after;
+    if(!s->actor_bootstrap.placed_count)return session_actor_native_pair(s);
+    if(!s->actor_bootstrap.spawner_count||s->start_origin_enabled||s->turret_program_enabled||
+       !s->entities_enabled||!s->developer_selected||!s->map_developer_selected||
+       !s->animation_namespace_enabled||!s->map_animation_names.count||s->actor_program_busy||
+       s->actor_map_busy||s->animation_namespace_map_busy||
+       s->root_map.current!=s->animation_namespace_map.current||
+       s->root_map.receipt!=s->animation_namespace_map.receipt)return 0;
+    after=gsc_runtime_namespace_developer(s->runtime,s->program,s,session_entity_validate,
+        &s->actor_bootstrap.map_certificate,&s->animation_namespace_map,&s->developer.certificate);
+    return after&&G_Cod1NativeAnimationPair(s,s->view.session_id,s->animation_namespace_map,
+        s->developer.certificate,after)&&G_Cod1PlacedExpressionCohort(&s->actor_bootstrap);
+}
 GscActivationReader gsc_session_actor_program_activation(const GscRuntime *runtime,
     const GscReadOnlyContext *scan,void *user,
     int (*validate)(void *,const GscEntityRef *),const GscEntityRef *owner){
@@ -2321,7 +2342,7 @@ GscActivationReader gsc_session_actor_program_activation(const GscRuntime *runti
     unsigned n;
     if(!gsc_session_actor_receiver_read(runtime,scan,user,validate,owner)||
        !s->view.session_id||s->map_animation_names.count>GSC_MAP_ANIMATION_CATALOGS||
-       !session_actor_native_pair(s)||G_Cod1ProgramValuesActive()!=1)return NULL;
+       !session_expression_readers(s)||G_Cod1ProgramValuesActive()!=1)return NULL;
     for(n=0;n<s->map_animation_names.count;n++)
         if(!s->animation_namespace_catalogs[n])return NULL;
     return G_Cod1ProgramActivation;

@@ -84,7 +84,62 @@ static int G_Cod1BspLiveRows(const cod1BspLiveRow_t *live,unsigned count,uint64_
     }
     return 1;
 }
+/* This host exposes only the identity and row fields read by the
+ * production selector below. None of its callbacks may be invoked. */
+typedef struct {
+    unsigned placed_count,spawner_count,module_count;
+    int placed_cohort;
+    uint64_t bsp_epoch;
+    int (*construct)(uint64_t),(*run)(uint64_t);
+    GscMapExecutionCertificate map_certificate;
+    GscEntityRef placed[COD1_ACTOR_CAPACITY];
+} GscSessionActorBootstrapHost;
+static GscSessionActorBootstrapHost cod1ActorPrefixHost;
 /* CHECKS */
+static int construct(uint64_t unused){(void)unused;abort();}
+static int run(uint64_t unused){(void)unused;abort();}
+static GscSessionActorBootstrapHost placedHost(void){
+    GscSessionActorBootstrapHost h={0};
+    h.placed_count=cod1ActorPrefix.placedRows;
+    h.spawner_count=7;h.module_count=3;h.placed_cohort=1;h.bsp_epoch=cod1ActorPrefix.epoch;
+    h.construct=construct;h.run=run;
+    h.map_certificate.current=Cod1ActorBspCohortCurrent;
+    h.map_certificate.receipt=cod1ActorPrefix.receipt;
+    for(unsigned i=0;i<h.placed_count;++i)h.placed[i]=cod1ActorPrefix.rows[i].entity;
+    return h;
+}
+static void checkSelection(void){
+    GscSessionActorBootstrapHost copy=cod1ActorPrefixHost;
+    unsigned n=fullReads;
+    assert(!G_Cod1PlacedExpressionCohort(NULL));
+    assert(G_Cod1PlacedExpressionCohort(&copy));
+#define MISMATCH(field,value) do { \
+    copy.field=(value); \
+    assert(!G_Cod1PlacedExpressionCohort(&copy)); \
+    copy=cod1ActorPrefixHost; \
+} while(0)
+    MISMATCH(bsp_epoch,88);
+    MISMATCH(placed_cohort,0);
+    MISMATCH(placed_count,0);
+    MISMATCH(placed_count,COD1_ACTOR_CAPACITY+1);
+    MISMATCH(spawner_count,8);
+    MISMATCH(module_count,4);
+    MISMATCH(construct,NULL);
+    MISMATCH(run,NULL);
+    MISMATCH(map_certificate.current,Cod1NodeScriptMapCurrent);
+    MISMATCH(map_certificate.receipt,41);
+    for(unsigned i=0;i<copy.placed_count;++i){
+        MISMATCH(placed[i].epoch,88);
+        MISMATCH(placed[i].generation,4);
+        MISMATCH(placed[i].slot,copy.placed[i].slot+1);
+    }
+#undef MISMATCH
+    cod1ActorPrefix.runComplete=0;
+    assert(!G_Cod1PlacedExpressionCohort(&copy));
+    cod1ActorPrefix.runComplete=1;
+    assert(G_Cod1PlacedExpressionCohort(&copy));
+    assert(n==fullReads);
+}
 static int readers(void){
     GscMapExecutionCertificate a={39,Cod1ActorBspCohortCurrent}, n={87,Cod1NodeScriptMapCurrent};
     assert(!G_Cod1PostCohortReaders(a,n,NULL,Cod1ActorProgramCurrent));
@@ -140,11 +195,15 @@ int main(void){
             row->accounted=row->startupConsumed=1;
             row->stage=COD1_ACTOR_ENTRY_ENTERED;
         }
+        cod1ActorPrefixHost=placedHost();
         fullReads=liveReads=0;
+        assert(!G_Cod1PlacedExpressionCohort(&cod1ActorPrefixHost));
+        assert(!fullReads&&!liveReads);
         assert(Cod1ActorBspCohortCurrent(39) && fullReads==count);
         assert(readers() && liveReads==2);
         for(i=0;i<64;i++)assert(Cod1ActorBspCohortCurrent(39));
         assert(fullReads==count && liveReads==66);
+        checkSelection();
         GscMapExecutionCertificate current={39,Cod1ActorBspCohortCurrent}, other={39,Cod1NodeScriptMapCurrent};
         assert(G_Cod1PlacedMapRead(current) && !G_Cod1PlacedMapRead(other));
         current.receipt=40;assert(!G_Cod1PlacedMapRead(current));current.receipt=39;
@@ -153,6 +212,7 @@ int main(void){
         for(k=first;k<=last;k++){
             cod1ActorRecordOwners[k].program++;
             assert(!Cod1CohortPlanCurrent(39));
+            assert(!G_Cod1PlacedExpressionCohort(&cod1ActorPrefixHost));
             cod1ActorRecordOwners[k].program--;
             assert(readers());
         }
@@ -166,17 +226,21 @@ int main(void){
             assert(!readers() && !Cod1ActorBspCohortCurrent(39));
             --row->entity.generation;
             cod1ActorDeletes[i].state=COD1_ACTOR_DELETE_FAILED;
+            assert(!G_Cod1PlacedExpressionCohort(&cod1ActorPrefixHost));
             assert(!readers() && !Cod1ActorBspCohortCurrent(39));
             cod1ActorDeletes[i].state=0;
             cod1PrepassFieldSealed[k]=0;
+            assert(!G_Cod1PlacedExpressionCohort(&cod1ActorPrefixHost));
             assert(!G_Cod1PlacedMapRead(current));
             assert(!readers() && Cod1ActorBspCohortCurrent(39) && !readers());
             cod1PrepassFieldSealed[k]=1;
             assert(Cod1ActorBspCohortCurrent(39) && readers());
             invalidSlot=row->entity.slot;
+            assert(!G_Cod1PlacedExpressionCohort(&cod1ActorPrefixHost));
             assert(!G_Cod1PlacedMapRead(current));
             assert(!readers() && !Cod1ActorBspCohortCurrent(39));
             invalidSlot=0;
+            assert(G_Cod1PlacedExpressionCohort(&cod1ActorPrefixHost));
             assert(readers());
         }
         cod1ActorPrefix.epoch++;

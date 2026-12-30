@@ -774,6 +774,25 @@ int G_Cod1NativeAnimationCohort(GscMapExecutionCertificate map){
         map.receipt==cod1ActorPrefix.receipt&&cod1ActorPrefix.runComplete&&
         !cod1ActorPrefix.placedRows;
 }
+/* This predicate only selects a reader. A miss cannot rebuild a plan.
+ * The actual map callback and every entity certificate remain in the
+ * interpreter's ordinary guard before it can enter a local expression. */
+int G_Cod1PlacedExpressionCohort(const GscSessionActorBootstrapHost *h){
+    const GscSessionActorBootstrapHost *bound=&cod1ActorPrefixHost;
+    unsigned i;
+    if(!h||!cod1ActorPrefix.runComplete||!h->placed_count||!h->placed_cohort||
+       !h->bsp_epoch||h->bsp_epoch!=cod1ActorPrefix.epoch||h->bsp_epoch!=bound->bsp_epoch||
+       h->placed_count!=cod1ActorPrefix.placedRows||h->placed_count>COD1_ACTOR_CAPACITY||
+       h->placed_count!=bound->placed_count||h->spawner_count!=bound->spawner_count||
+       h->module_count!=bound->module_count||!bound->placed_cohort||!h->construct||
+       h->construct!=bound->construct||!h->run||h->run!=bound->run||
+       h->map_certificate.current!=bound->map_certificate.current||
+       h->map_certificate.receipt!=bound->map_certificate.receipt||
+       !G_Cod1PlacedMapRead(h->map_certificate))return 0;
+    for(i=0;i<h->placed_count;i++)
+        if(!Cod1AiRefEqual(h->placed+i,bound->placed+i))return 0;
+    return 1;
+}
 /* Only a hit in the existing plan is callback-free by construction.
  * On a miss Cod1ActorBspCohortCurrent must try the full path in the
  * ordinary caller. Do not refresh or remember a plan while selecting. */
