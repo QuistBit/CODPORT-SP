@@ -189,7 +189,10 @@ static int state_receiver_after_entry(GscRuntime *r,const Value *receiver,int li
     if(receiver->kind==V_STRUCT)return struct_value_valid(r,receiver)?1:
         rfail(r,line,"state structure receiver is invalid or belongs to another runtime");
     if(receiver->kind==V_VEHICLE_NODE){if(!vehicle_node_value_live(r,receiver,line,&alive))return 0;return alive?1:rfail(r,line,"vehicle-node receiver is stale");}
-    if(receiver->kind==V_NODE)return rfail(r,line,"node fields are read-only and node script receivers are unsupported");
+    if(receiver->kind==V_NODE){
+        if(!node_value_live(r,receiver,line,&alive))return 0;
+        return alive?1:rfail(r,line,"path-node receiver is stale");
+    }
     if(receiver->kind!=V_ENTITY)return rfail(r,line,"state field/script receiver requires an entity or level");
     /* entity_task_current above already fenced this operation. The selected
      * validator reads the bound allocation table only, as in refresh_state_context.

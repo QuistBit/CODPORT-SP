@@ -1,4 +1,4 @@
-"""Build the campaign's immediate thread entry with its class 3 node validator."""
+"""Build the campaign's immediate thread entry with path and vehicle node validators."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -16,10 +16,11 @@ FIXTURE = r"""
 
 enum { V_UNDEFINED, V_ENTITY, V_LEVEL, V_STRUCT, V_NODE, V_VEHICLE_NODE };
 enum { TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD };
-enum { MAX_PARAMS=5, GSC_VEHICLE_NODE_CAPACITY=64, CONFIGURED_PRECACHE_ACTIVE=7 };
+enum { MAX_PARAMS=5, GSC_NODE_QUERY_CAPACITY=128, GSC_VEHICLE_NODE_CAPACITY=64, CONFIGURED_PRECACHE_ACTIVE=7 };
 typedef struct { uint64_t epoch; unsigned index, generation; } GscVehicleNodeRef;
 typedef struct { uint64_t epoch; unsigned slot, generation; } GscEntityRef;
-typedef struct { int kind, object; GscEntityRef entity; GscVehicleNodeRef vehicle_node; } Value;
+typedef GscVehicleNodeRef GscNodeRef;
+typedef struct { int kind, object; GscEntityRef entity; GscVehicleNodeRef vehicle_node; GscNodeRef node; } Value;
 typedef struct { uint64_t receipt; int (*current)(uint64_t); } GscMapExecutionCertificate;
 typedef struct { uint64_t serial; GscEntityRef owner; int (*current)(void); } GscEntityExecutionCertificate;
 typedef struct {
@@ -34,9 +35,10 @@ typedef struct {
  GscMapExecutionCertificate map_certificate;
  Value initial_self, *initial_thread_result;
 } Task;
-typedef struct { int vehicle_nodes_selected; } GscProgram;
+typedef GscVehicleNodeHost GscNodeQueryHost;
+typedef struct { int vehicle_nodes_selected,node_queries_selected; } GscProgram;
 typedef struct {
- Task *executing_task;
+ Task *executing_task,*array_dispatch_root,*array_dispatch_child;
  int now_ms,advancing,*execution_budget,anim_data_enabled,configured_precache_phase;
  unsigned r243_thread_start_depth;
  uint64_t next_serial,root;
@@ -45,6 +47,8 @@ typedef struct {
  GscProgram *program;
  GscMapExecutionCertificate anim_data;
  GscVehicleNodeHost vehicle_nodes;
+ GscNodeQueryHost node_queries;
+ int node_query_busy,node_queries_enabled;
  char error[128];
 } GscRuntime;
 
@@ -94,6 +98,11 @@ static int push_frame(GscRuntime*r,Task*t,int fn,const Value*args,int argc,const
 static int run_selected_task(GscRuntime*r,Task*t,int*b){
  assert(b==&budget&&t==&newborn&&r->executing_task==t);
  assert(t->map_certificate.receipt==91&&t->map_certificate.current==current_map);
+ if(t->initial_self.kind==V_NODE){
+  assert(!t->certificate.serial&&!t->certificate.current&&!t->map_path_main);
+  assert(t->initial_self.node.index==17&&t->initial_self.node.generation==4);
+  assert(t->initial_self.node.epoch==UINT64_C(0x1000000EF));
+ }
  if(t->initial_self.kind==V_VEHICLE_NODE){
   assert(!t->certificate.serial&&!t->certificate.current&&!t->map_path_main);
   assert(t->initial_self.vehicle_node.index==17&&t->initial_self.vehicle_node.generation==4);
@@ -131,7 +140,8 @@ static void task_results_suspend(GscRuntime *r,Task *t,uint64_t serial){
 static int validate(void*u,const GscVehicleNodeRef*ref,int now,int*alive,char*error,size_t n,
                      int(*current)(void*),void*ctx){
  GscRuntime *r=u;
- assert(current(ctx)&&now==710&&r->vehicle_node_busy&&r->entity_method_busy);
+ assert(current(ctx)&&now==710&&r->entity_method_busy);
+ assert((receiver.kind==V_NODE?r->node_query_busy:r->vehicle_node_busy)&&ref!=&receiver.node);
  assert(ref!=&receiver.vehicle_node&&r->executing_task==&parent&&parent.host_entry_pins==1);
  ++calls;
  *alive=ref->epoch==UINT64_C(0x1000000EF)&&ref->index==17&&ref->generation==4;
@@ -150,10 +160,10 @@ static int validate(void*u,const GscVehicleNodeRef*ref,int now,int*alive,char*er
  case 12:r->program=&other;break;
  case 13:r->execution_budget=NULL;break;
  case 14:--budget;break;
- case 15:r->vehicle_nodes.user=NULL;break;
+ case 15:r->node_queries.user=r->vehicle_nodes.user=NULL;break;
  case 16:parent.status=TASK_SLEEP;break;
  case 17:parent.context_retired=1;break;
- case 18:receiver.vehicle_node.index=1;break; /* caller storage is no longer borrowed */
+ case 18:receiver.node.index=receiver.vehicle_node.index=1;break; /* caller storage is no longer borrowed */
  }
  return 1;
 }
@@ -166,6 +176,8 @@ static void reset(void){
  runtime.advancing=runtime.anim_data_enabled=runtime.vehicle_nodes_enabled=runtime.arrays_enabled=runtime.state_enabled=1;
  runtime.now_ms=710;runtime.bucket=700;runtime.root=9;runtime.next_serial=46;
  runtime.vehicle_nodes=(GscVehicleNodeHost){&runtime,validate};
+ runtime.node_queries=runtime.vehicle_nodes;runtime.node_queries_enabled=1;
+ program.node_queries_selected=other.node_queries_selected=1;
  parent.map_certificate=runtime.anim_data=(GscMapExecutionCertificate){91,current_map};
  parent.status=TASK_READY;parent.serial=45;parent.map_path_main=44;
  parent.certificate=(GscEntityExecutionCertificate){33,{99,17,4},current_entity};
@@ -187,7 +199,7 @@ static void attempt(int expected,int validations){
  assert(ok==expected&&acquired==expected&&queued==expected&&executed==expected&&calls==validations);
  assert(runtime.next_serial==46+expected&&!target_calls&&runtime.executing_task==&parent);
  assert(!runtime.r243_thread_start_depth&&!parent.host_entry_pins&&!newborn.host_entry_pins);
- assert(!runtime.vehicle_node_busy&&!runtime.entity_method_busy);
+ assert(!runtime.vehicle_node_busy&&!runtime.node_query_busy&&!runtime.entity_method_busy);
  if(!expected)assert(runtime.error[0]);
 }
 #define REJECT(change,n) do{reset();change;attempt(0,n);}while(0)
@@ -208,11 +220,24 @@ int main(void){
  REJECT(runtime.entity_field_busy=1,0);
  REJECT(parent.map_certificate.receipt=runtime.anim_data.receipt=0,0);
  REJECT(receiver.kind=V_NODE,0);
+ #define PATH_NODE() do{reset();receiver.kind=V_NODE;receiver.node=receiver.vehicle_node;}while(0)
+ PATH_NODE();attempt(1,1);
+ PATH_NODE();mode=18;attempt(1,1);
+ PATH_NODE();parent.map_certificate=(GscMapExecutionCertificate){0};attempt(1,1);
+ for(i=1;i<=17;i++){PATH_NODE();mode=i;attempt(0,1);}
+ PATH_NODE();runtime.node_queries_enabled=0;attempt(0,0);
+ PATH_NODE();program.node_queries_selected=0;attempt(0,0);
+ PATH_NODE();receiver.node.generation=0;attempt(0,0);
+ PATH_NODE();receiver.node.index=GSC_NODE_QUERY_CAPACITY;attempt(0,0);
+ PATH_NODE();--receiver.node.generation;attempt(0,1);
+ PATH_NODE();--receiver.node.index;attempt(0,1);
+ PATH_NODE();++receiver.node.epoch;attempt(0,1);
+ #undef PATH_NODE
  REJECT(receiver.kind=V_STRUCT,0);
  reset();receiver.kind=V_STRUCT;receiver.object=1;attempt(1,0);
  reset();receiver.kind=V_ENTITY;attempt(1,0);
  assert(newborn.certificate.serial==33&&newborn.map_path_main==44);
- puts("PASS node thread identity, map ownership, event suspension and 29 invalid contexts");
+ puts("PASS path and vehicle node thread identity, map ownership, event suspension and stale contexts");
  return 0;
 }
 """
@@ -227,6 +252,8 @@ def main():
     limits = (CAMPAIGN / "gsc_fixture.c").read_text(encoding="utf-8").splitlines()
     depth, = (s for s in limits if s.startswith("#define R243_THREAD_DEPTH "))
     body = depth + "\n" + nodes[:nodes.index("static int vehicle_node_compare(")]
+    path_nodes = (CAMPAIGN / "gsc_vm_node_queries.inc").read_text(encoding="utf-8")
+    body += path_nodes[:path_nodes.index("static int node_compare(")]
     body += source[source.index("static uint64_t r243_map_path_child("):]
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:

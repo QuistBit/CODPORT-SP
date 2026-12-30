@@ -6438,7 +6438,13 @@ static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,con
     if(fn<0||fn>=r->program->func_count||argc<0||argc>MAX_PARAMS||(!args&&!reverse_args&&argc))
         return rfail(r,line,"invalid script call frame arguments");
     if(self&&(self->kind==V_ANIM||self->kind==V_ANIMATION||animation_namespace_kind(self->kind)))return rfail(r,line,"whole anim owner script receiver is unsupported");
-    if(self&&self->kind==V_NODE)return rfail(r,line,"node script receiver is unsupported");
+    /* A map node may own script calls, including a nested thread.
+     * It never acquires an entity certificate or writable fields. */
+    if(self&&self->kind==V_NODE){
+        int live;
+        if(!node_value_live(r,self,line,&live))return 0;
+        if(!live)return rfail(r,line,"path-node script receiver is stale");
+    }
     if(self&&self->kind==V_HUDELEM)return rfail(r,line,"HUD element script receiver is unsupported");
     function=&r->program->funcs[fn];
     if(function->missing_map_tree){

@@ -118,21 +118,23 @@ static uint64_t r243_map_path_child(const Task*parent,const Task*child){
 /* Class 3 nodes belong to the map's path catalog. A thread holds the full
  * identity by value. Like a local crossing wait, field access still checks
  * the catalog. A matching GAME slot never grants an entity certificate. */
-static int r243_thread_vehicle_node(GscRuntime*r,Task*parent,const Value*self,int line){
+static int r243_thread_node(GscRuntime*r,Task*parent,const Value*self,int line){
  const GscProgram*program=r->program;
  GscEntityExecutionCertificate entity=parent->certificate;
  GscMapExecutionCertificate map=parent->map_certificate,anim=r->anim_data;
  uint64_t serial=parent->serial;
  int bucket=r237_bucket(r),*budget=r->execution_budget,remaining,live;
- if(!budget)return rfail(r,line,"R243 vehicle-node thread lost its execution budget");
+ if(!budget)return rfail(r,line,"R243 node thread lost its execution budget");
  remaining=*budget;
- if(!vehicle_node_value_live(r,self,line,&live))return 0;
+ if(self->kind==V_NODE){
+  if(!node_value_live(r,self,line,&live))return 0;
+ }else if(!vehicle_node_value_live(r,self,line,&live))return 0;
  if(r->executing_task!=parent||parent->serial!=serial||parent->status!=TASK_READY||parent->context_retired||
     r->program!=program||r237_bucket(r)!=bucket||r->execution_budget!=budget||*budget!=remaining||
     memcmp(&parent->certificate,&entity,sizeof(entity))||memcmp(&parent->map_certificate,&map,sizeof(map))||
     memcmp(&r->anim_data,&anim,sizeof(anim)))
-  return rfail(r,line,"R243 vehicle-node thread changed its guarded context");
- return live?1:rfail(r,line,"R243 vehicle-node thread receiver is stale");
+  return rfail(r,line,"R243 node thread changed its guarded context");
+ return live?1:rfail(r,line,"R243 node thread receiver is stale");
 }
 static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,const Value*self,int line,Value *initial_result){
  Task*parent=r->executing_task,*child=NULL;Value owned_args[MAX_PARAMS],owned_self;
@@ -158,8 +160,8 @@ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,cons
   if(parent->certificate.serial&&parent->certificate.current&&
      state_ref_equal(&parent->certificate.owner,&owned_self.entity))entity=parent->certificate;
   else if(!r243_thread_target(r,parent,&owned_self.entity,&entity,line))goto done;
- }else if(owned_self.kind==V_VEHICLE_NODE){
-  if(!r243_thread_vehicle_node(r,parent,&owned_self,line))goto done;
+ }else if(owned_self.kind==V_VEHICLE_NODE||owned_self.kind==V_NODE){
+  if(!r243_thread_node(r,parent,&owned_self,line))goto done;
  }else if(owned_self.kind!=V_LEVEL&&owned_self.kind!=V_UNDEFINED&&
           !(owned_self.kind==V_STRUCT&&!world_handle(r,owned_self.object)&&struct_value_valid(r,&owned_self))){
   rfail(r,line,"R243 thread self is not an owned script receiver");goto done;
