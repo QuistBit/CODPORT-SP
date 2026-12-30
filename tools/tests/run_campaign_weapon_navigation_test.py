@@ -19,6 +19,7 @@ static int scans,compared,adjacent,sideReads,probeReads,bodyReads,scriptReads,fa
 static int healthScans;
 static int spanFull,spanOwned,spanVisits,spanFault;
 static unsigned spanActor;
+static int childBuilds,childReads;
 static void changeSpan(void);
 static int selectedProbe(void);
 static void changeSavedHealth(void);
@@ -268,6 +269,7 @@ static int selectedProbe(void){
  if(!spanFault||!spanActor)return 1;
  CHECK(!cod1NavigationWorld.first.phase);
  if(spanFault==1&&selectedReads==1)changeSpan();
+ if(spanFault==20&&selectedReads==1)g_entities[spanActor].tagParent=g_entities+SLOT+11;
  if(selectedReads==2){
   uint64_t id=cod1NavigationWorld.receipt;
   CHECK(id&&cod1NavigationWorld.busy);
@@ -357,6 +359,86 @@ static void privateSpan(unsigned mask){
  memset(e,0,sizeof(*e));spanActor=0;
  printf("PASS immediate span ownership, fallback, reentry and late write mask=%u\n",mask);
 }
+/* The host and scene are synthetic. Check the real body, allocation
+ * and operation readers, including the legacy all-child scan. */
+static void addLoop(unsigned slot){
+ gentity_t*e=g_entities+slot;
+ GscTestLoopFxRow*r=gscTestLoops+slot;
+ memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));
+ ++cod1EntityGeneration[slot];e->s.number=(int)slot;
+ e->inuse=qtrue;e->s.eType=ET_GENERAL;e->classname=(char*)gscTestLoopClass;
+ e->r.linked=qtrue;e->r.svFlags=SVF_NOCLIENT;
+ CHECK(G_Cod1EntityCapture(e,&r->entity));
+ r->scene.map_epoch=r->entity.epoch;r->scene.incarnation=4;
+ r->request.runtime=1;r->request.operation=slot+2;
+ r->body=*e;r->present=r->committed=1;
+}
+static void checkChildren(unsigned mask){
+ const unsigned slotsFx[]={SLOT+1,SLOT+3,SLOT+11,SLOT+28,SLOT+29,SLOT+61};
+ const unsigned n=sizeof(slotsFx)/sizeof(slotsFx[0]);
+ const int oldCount=level.num_entities;
+ unsigned i;
+ uint64_t id;
+ gentity_t*child=g_entities+SLOT+15;
+ spanActor=SLOT+15;
+ level.num_entities=SLOT+62;
+ memset(child,0,sizeof(*child));child->inuse=qtrue;child->r.linked=qtrue;
+ child->s.number=(int)spanActor;child->classname="actor";++cod1EntityGeneration[spanActor];
+ for(i=0;i<n;++i)addLoop(slotsFx[i]);
+ for(agreement=0;agreement<=1;++agreement){
+  int paired=0;
+#ifdef C1NW_PRIVATE_SPAN
+  paired=agreement;
+#endif
+  childBuilds=childReads=0;reset();
+  CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&queries==24);
+  CHECK(childBuilds==paired&&childReads==(int)(2*n)*paired);
+  CHECK(G_Cod1NavigationWorldCurrent(id)&&queries==36);
+  CHECK(childBuilds==paired&&childReads==(int)(2*n)*paired);
+  G_Cod1NavigationWorldEnd(id);
+  /* A non-body edge can change with identical tick, epoch, s, r and IDs.
+   * Check both the saved image path and a fresh Begin after failure. */
+  for(i=0;i<n;++i){
+   CHECK(G_Cod1NavigationWorldBegin(mask,&id));
+   child->tagParent=g_entities+slotsFx[i];
+   CHECK(!G_Cod1NavigationWorldCurrent(id)&&!cod1NavigationWorld.receipt);
+   reset();id=912;
+   CHECK(!G_Cod1NavigationWorldBegin(mask,&id)&&id==912&&failures==1);
+   CHECK(!cod1NavigationWorld.busy&&!cod1NavigationWorld.receipt&&!cod1NavigationWorld.first.phase);
+   /* Discovering a blocked later target cannot suppress intervening imports. */
+   CHECK(queries==(i==0?1:i==1?2:i==2?9:12));
+   child->tagParent=NULL;
+  }
+  g_entities[SLOT+16].tagParent=g_entities+slotsFx[1]; /* unused child */
+  child->tagParent=(gentity_t*)((unsigned char*)(g_entities+slotsFx[0])+1);
+  CHECK(G_Cod1NavigationWorldBegin(mask,&id));
+  child->tagParent=g_entities+level.num_entities; /* outside the active array */
+  CHECK(G_Cod1NavigationWorldCurrent(id));G_Cod1NavigationWorldEnd(id);
+  child->tagParent=g_entities+slotsFx[0]-1; /* live, non-FX parent */
+  CHECK(G_Cod1NavigationWorldBegin(mask,&id));
+  child->tagParent=NULL;g_entities[SLOT+16].tagParent=NULL;
+  ++gscTestLoops[slotsFx[1]].request.operation;
+  CHECK(!G_Cod1NavigationWorldCurrent(id));--gscTestLoops[slotsFx[1]].request.operation;
+  ++g_entities[slotsFx[2]].health;id=912;
+  CHECK(!G_Cod1NavigationWorldBegin(mask,&id)&&id==912);--g_entities[slotsFx[2]].health;
+ }
+ /* An opaque selected-weapon reader attaches a child AFTER an earlier
+  * FX probe. The previous negative index must not hide that edge. */
+ agreement=1;selectedSlot=GAP;cod1HealthMasks[GAP].phase=5;
+ spanFault=20;reset();id=912;
+ CHECK(!G_Cod1NavigationWorldBegin(mask,&id)&&id==912&&failures==1&&selectedReads==1);
+ CHECK(child->tagParent==g_entities+SLOT+11&&!cod1NavigationWorld.receipt);
+ selectedSlot=spanFault=0;cod1HealthMasks[GAP].phase=4;child->tagParent=NULL;
+ reset();CHECK(G_Cod1NavigationWorldBegin(mask,&id)&&G_Cod1NavigationWorldCurrent(id));
+ G_Cod1NavigationWorldEnd(id);
+ for(i=0;i<n;++i){
+  memset(g_entities+slotsFx[i],0,sizeof(gentity_t));
+  memset(gscTestLoops+slotsFx[i],0,sizeof(GscTestLoopFxRow));
+ }
+ level.num_entities=oldCount;
+ memset(child,0,sizeof(*child));spanActor=0;
+ printf("PASS private loop edges, invalidation and public checks mask=%u\n",mask);
+}
 int main(void){
  int n,final;
  load();g_gametype.integer=GT_SINGLE_PLAYER;
@@ -369,6 +451,7 @@ int main(void){
  CHECK(!cod1NavigationWorld.receipt);
  final=level.num_entities;
  privateSpan(0x820011u);privateSpan(0x2820011u);
+ checkChildren(0x820011u);checkChildren(0x2820011u);
  damage(0x820011u);damage(0x2820011u);
  CHECK(passed==(FULL?706:90));
  printf("refusals=%d final=%d\n",passed,final);
@@ -452,6 +535,23 @@ static int runtimeContents(const GscEntityRef*r){
             "#define G_Cod1ItemLifecycleMaskCurrent(...) selectedProbe()")
     c=one(c,"#define G_Printf(...) abort()","#define G_Printf(...) (++failures)")
     nav=health.source("g_cod1_navigation_world.inc")
+    fx=health.source("gsc_host/g_cod1_loop_fx_host.inc")
+    loop=r"""
+#define C1NW_LOCAL_LOOP_READ 1
+typedef struct { uint64_t map_epoch; int incarnation; } GscTestFxScene;
+typedef struct {
+ GscEntityRef entity;GscTestFxScene scene;struct { uint64_t runtime,operation; } request;
+ gentity_t body;int present,committed,published,retiring,death;
+} GscTestLoopFxRow;
+static GscTestLoopFxRow gscTestLoops[MAX_GENTITIES];
+static int gscTestLoopBusy,gscTestLoopFreeBusy;
+static int GscTestLoopScene(const GscTestFxScene*r){return r->incarnation==4;}
+"""
+    loop+=fx[fx.index("static const char gscTestLoopClass"):fx.index("static int GscTestLoopScene(")]
+    loop+=fx[fx.index("static uint64_t GscTestLoopNavigation("):fx.index("static int GscTestLoopResource(")]
+    c=one(c,"#define G_Cod1LoopFxNavigation(...) 0",loop)
+    c=one(c,"first->childrenReady=1;","++childBuilds;first->childrenReady=1;")
+    c=one(c,"return !!(bits[slot>>5]","++childReads;return !!(bits[slot>>5]")
     c=one(c,"#define Cod1PathProjectionRecord(...) 0","")
     registry=health.source("g_cod1_path_entity_registry.inc")
     projection="\n".join(health.function(registry, name) for name in (

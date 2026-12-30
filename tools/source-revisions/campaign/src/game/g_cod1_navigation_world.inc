@@ -53,12 +53,20 @@ typedef struct {
  int armed,index;
  uint64_t weapon,selection,serial,registry;
  GscEntityRef weaponRef,itemRef;
+#if defined(C1NW_LOCAL_LOOP_READ) && defined(C1NW_PRIVATE_SPAN)
+ /* Valid only while this private pair still owns the entity bytes.
+  * The bitmap itself is cold until a qualified FX row is reached. */
+ int childrenReady;
+#endif
 } C1NWFirstRead;
 int G_Cod1NavigationDefinitionReadersReady(void);
 #endif
 static struct {uint64_t serial,receipt,epoch;int now,count,busy,cancelled;unsigned mask;
 #ifdef C1WM_NAVIGATION_READ
  C1NWFirstRead first;
+#if defined(C1NW_LOCAL_LOOP_READ) && defined(C1NW_PRIVATE_SPAN)
+ uint32_t children[(MAX_GENTITIES+31)/32];
+#endif
 #endif
  C1NWAmmoRead ammo;
  C1NWView rows[MAX_GENTITIES];unsigned char span[MAX_GENTITIES][C1NW_SPAN];
@@ -235,6 +243,33 @@ static unsigned C1NW_FirstFxWithChild(unsigned start,unsigned count){
  }
  return limit;
 }
+#if defined(C1WM_NAVIGATION_READ) && defined(C1NW_PRIVATE_SPAN)
+/* The local FX candidate has no callbacks. Between this first search
+ * and its last use the private Begin pair owns inuse and tagParent as
+ * well as the snapshot bytes. A new opaque edge must expire first.
+ * Keep exact pointer equality: even an unregistered child is a blocker,
+ * an unaligned or stale address outside the live array is not. Build
+ * once on demand. A later target is rejected only at its own visit. */
+static int C1NW_PrivateFxChild(C1NWFirstRead*first,unsigned slot,unsigned count){
+ uint32_t*bits=cod1NavigationWorld.children;
+ if(!first->childrenReady){
+  const uintptr_t base=(uintptr_t)g_entities;
+  memset(bits,0,((count+31)/32)*sizeof(*bits));
+  for(unsigned i=0;i<count;i++){
+   const gentity_t*parent;
+   uintptr_t d;
+   if(!g_entities[i].inuse||!(parent=g_entities[i].tagParent))continue;
+   d=(uintptr_t)parent-base;
+   if(d<count*sizeof(gentity_t)){
+    unsigned index=(unsigned)(d/sizeof(gentity_t));
+    if(parent==g_entities+index)bits[index>>5]|=(uint32_t)1u<<(index&31);
+   }
+  }
+  first->childrenReady=1;
+ }
+ return !!(bits[slot>>5]&((uint32_t)1u<<(slot&31)));
+}
+#endif
 #endif
 /* Keep the original constructor receipt. Only the exact makeFakeAI
  * shape contributes the additional 8000 to current excluded-mask reads. */
@@ -405,6 +440,12 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
      level.num_entities==cod1NavigationWorld.count&&(unsigned)level.num_entities<=MAX_GENTITIES){
    /* Do not pay for an ordered search for a solitary effect. A hint
     * about the next slot never qualifies its owner or body. */
+#if defined(C1WM_NAVIGATION_READ) && defined(C1NW_PRIVATE_SPAN)
+   if(first){
+    v.loopOperation=G_Cod1LoopFxNavigationCandidate(&v.ref);
+    if(!v.loopOperation||C1NW_PrivateFxChild(first,slot,(unsigned)level.num_entities))return 0;
+   }else
+#endif
    if(slot!=nextFx&&(slot+1>=(unsigned)level.num_entities||!g_entities[slot+1].inuse||
       g_entities[slot+1].classname!=e->classname)){
     v.loopOperation=G_Cod1LoopFxNavigation(&v.ref);

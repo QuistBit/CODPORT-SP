@@ -11,6 +11,10 @@
         "after": "unsigned c1nwStatic=0,c1nwProjected=0;unsigned c1nwFx=0,c1nwRuns=0,c1nwLast=MAX_GENTITIES;unsigned c1nwSpanLive=0,c1nwSpanScan=0,c1nwSpanNonzero=0;"
       },
       {
+        "anchor": "if(!v.loopOperation||C1NW_PrivateFxChild(first,slot,(unsigned)level.num_entities))return 0;",
+        "before": "if(v.loopOperation){C1PERF_WORK(\"nav_edge_lookup\",1);if(!first->childrenReady){C1PERF_WORK(\"nav_edge_build\",1);C1PERF_WORK(\"nav_edge_slots\",level.num_entities);}if(action==C1NW_CURRENT)C1PERF_WORK(\"nav_edge_replay\",1);}"
+      },
+      {
         "anchor": "projectionChecked=1;",
         "after": "++c1nwStatic;"
       },
