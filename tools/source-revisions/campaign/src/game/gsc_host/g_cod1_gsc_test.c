@@ -1066,6 +1066,12 @@ static int GscMapDropInvoke(void*user,const GscActorDropRequest*input,char*error
            input->now_ms==level.time&&GscMapDropCurrent(&gscMapDrops);
 }
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+/* This first half has no Session, VM or script dispatch. A match never
+ * authorizes skipping the caller, a CAR check or a publication fence. */
+int G_Cod1DropMapReader(int (*map)(void *),void *mapUser){
+    return map==GscMapDropCurrent&&mapUser==&gscMapDrops;
+}
+
 /* This exact current() reads the live map header only. The Session
  * separately verifies the second callback, its borrowed request and
  * the complete native VM binding. Neither result outlives one read. */

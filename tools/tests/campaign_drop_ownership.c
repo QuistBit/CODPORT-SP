@@ -70,7 +70,7 @@ static int sample(int mode,int selected,cod1WeaponRegistrationRow_t *row,
     witness.mode=mode;witness.fault=reason;
     witness.fail_callback=callback;witness.fail_allocation=alloc;
     badAt=failRead;tamperAt=dirtyRead;
-    if(mode==PUBLISHED || mode==UNKNOWN || mode==ALIASED || mode==WORLD)
+    if(mode==PUBLISHED || mode==UNKNOWN || mode==ALIASED || mode==WORLD || mode==ADJACENT_DROP)
         CHECK(offer_drop(0,0,0)==COD1_DROP_REGISTRATION_API);
     int ok=run_drop(selected,row!=NULL,row);
     CHECK(!weaponRegistrationGuard.active&&!weaponRegistrationGuard.cancelled);
@@ -91,7 +91,7 @@ static void compare(const DropChecks *before){
 static int terminal_trial(int mode,int target,int seed,int bad){
     reset(1);
     memset(&witness,0,sizeof(witness));witness.mode=mode;
-    if(mode==PUBLISHED)CHECK(offer_drop(0,0,0)==COD1_DROP_REGISTRATION_API);
+    if(mode==PUBLISHED||mode==ADJACENT_DROP)CHECK(offer_drop(0,0,0)==COD1_DROP_REGISTRATION_API);
     int status=run_terminal(target,seed,bad);
     CHECK(!weaponRegistrationGuard.active && !weaponRegistrationGuard.cancelled);
     return status;
@@ -102,6 +102,10 @@ static int terminal_pair(int target,int seed,int bad){
     int count=reads,next_draw=rand();
     if(status)snapshot_drop(0);
     CHECK(status==terminal_trial(PUBLISHED,target,seed,bad));
+    CHECK(count==reads && before.ammo_draws==witness.ammo_draws && next_draw==rand());
+    compare(&before);
+    if(status)snapshot_drop(1);
+    CHECK(status==terminal_trial(ADJACENT_DROP,target,seed,bad));
     CHECK(count==reads && before.ammo_draws==witness.ammo_draws && next_draw==rand());
     compare(&before);
     if(status)snapshot_drop(1);
@@ -136,7 +140,7 @@ static void reset_trial(int mode,int stage,int nonlocal_exit){
     reset(mode!=LEGACY);
     memset(&witness,0,sizeof(witness));
     witness.mode=mode;witness.fault=RESET_REGISTER+stage;
-    if(mode==PUBLISHED || mode==UNKNOWN || mode==WORLD)
+    if(mode==PUBLISHED || mode==UNKNOWN || mode==WORLD || mode==ADJACENT_DROP)
         CHECK(offer_drop(0,0,0)==COD1_DROP_REGISTRATION_API);
     run_reset(selected,nonlocal_exit);
     if(nonlocal_exit)return;
@@ -144,6 +148,39 @@ static void reset_trial(int mode,int stage,int nonlocal_exit){
     reset(1);memset(&witness,0,sizeof(witness));witness.mode=PUBLISHED;
     CHECK(offer_drop(0,0,0)==COD1_DROP_REGISTRATION_API);
     CHECK(run_drop(selected,0,NULL) && witness.calls==16 && !witness.allocations);
+}
+static void check_adjacent(int selected,int imports){
+    static const int reasons[]={SPAWN_BYTES,SPAWN_ROOT,SPAWN_CACHE,SPAWN_REVOKE,SPAWN_CANCEL,
+        LINK_BODY,LINK_TOKEN,LINK_TABLE,LINK_SERIAL,LINK_REPRIME,LINK_REVOKE,LINK_REALLOCATED,
+        OWNER_CHANGED,QUEUE_CHANGED,REENTER_SPAWN,UNCOVERED_BEFORE_LINK,UNCOVERED_BEFORE_MODEL};
+    DropChecks before;
+    /* Post-caller validation remains exact, including the tail of a
+     * definition unrelated to the selected gun with unchanged revision. */
+    for(int n=5;n<=16;++n){
+        CHECK(!sample(UNKNOWN,selected,NULL,TAMPER_AFTER_REGISTRATION+n,0,0,0,0));
+        before=witness;
+        CHECK(!sample(ADJACENT_DROP,selected,NULL,TAMPER_AFTER_REGISTRATION+n,0,0,0,0));
+        CHECK(witness.calls==n && witness.car_visits[n]==1);
+        compare(&before);
+    }
+    for(int n=1;n<=16;++n){
+        CHECK(!sample(UNKNOWN,selected,NULL,0,n,0,0,0));before=witness;
+        CHECK(!sample(ADJACENT_DROP,selected,NULL,0,n,0,0,0));compare(&before);
+    }
+    for(int i=1;i<=imports;++i){
+        /* Include even a violating MODEL or CS_MODELS provider. The
+         * matching pre-caller check must fail before dispatch. */
+        CHECK(!sample(UNKNOWN,selected,NULL,0,0,0,0,i));before=witness;
+        CHECK(!sample(ADJACENT_DROP,selected,NULL,0,0,0,0,i));compare(&before);
+        CHECK(!sample(UNKNOWN,selected,NULL,0,0,0,i,0));before=witness;
+        CHECK(!sample(ADJACENT_DROP,selected,NULL,0,0,0,i,0));compare(&before);
+    }
+    for(unsigned i=0;i<sizeof(reasons)/sizeof(reasons[0]);++i){
+        int ok=sample(UNKNOWN,selected,NULL,reasons[i],0,0,0,0);
+        before=witness;if(ok)snapshot_drop(0);
+        CHECK(sample(ADJACENT_DROP,selected,NULL,reasons[i],0,0,0,0)==ok);
+        compare(&before);if(ok)snapshot_drop(1);
+    }
 }
 int main(int argc,char **argv){
     cod1WeaponRegistrationRow_t row,other;
@@ -162,6 +199,9 @@ int main(int argc,char **argv){
         CHECK(witness.covered==1&&!witness.allocations&&!witness.bytes);
         CHECK(!before.allocations&&!before.bytes);
         compare(&before);
+        CHECK(sample(ADJACENT_DROP,k,&other,0,0,0,0,0));
+        CHECK(probes==6 && witness.entity_car==2 && !memcmp(&row,&other,sizeof(row)));
+        compare(&before);
         int ready=sample(OLD,k,NULL,0,0,0,0,0);
         before=witness;
         if(ready)snapshot_drop(0);
@@ -178,12 +218,23 @@ int main(int argc,char **argv){
         CHECK(witness.car_points==((1u<<4)|(1u<<8)|(1u<<9)|(1u<<11)|(1u<<15)));
         CHECK(before.definitions==13u*CW_Count()&&witness.definitions==6u*CW_Count());
         CHECK(witness.spawns==1&&witness.links==1&&!witness.rollback);
+        CHECK(sample(ADJACENT_DROP,k,NULL,0,0,0,0,0));
+        compare(&before);snapshot_drop(1);
+        CHECK(!witness.covered && witness.entity_car==19 && probes==6 && reads==original_reads);
+        CHECK(witness.definitions==20u*CW_Count());
+        /* A shared boundary still has the preceding post, never two
+         * omissions. All four imports and both write boundaries stay exact. */
+        for(int n=4;n<=16;n++){
+            int single=n==4||n==5||n==8||n==10||n==12||n==15||n==16;
+            CHECK(witness.car_visits[n]==(single?1u:2u));
+        }
         if(!selected||!strcmp(CW_Get(k-1)->name,"fg42")){
             selected=k;budget=reads-4;reads_before=reads;
         }
         ++spawns;
     }
     CHECK(linked==10&&spawns&&selected&&budget>0);
+    check_adjacent(selected,reads_before);
     CHECK(sample(OLD,selected,NULL,0,0,0,0,0));before=witness;snapshot_drop(0);
     for(int i=UNKNOWN;i<=LEGACY;++i){
         CHECK(sample(i,selected,NULL,0,0,0,0,0));
@@ -261,7 +312,8 @@ int main(int argc,char **argv){
     for(int stage=2;stage<=3;stage++){
         reset_trial(PUBLISHED,stage,0);reset_trial(UNKNOWN,stage,0);reset_trial(WORLD,stage,0);
     }
-    printf("8 nested resets followed by a fresh drop\n");
+    reset_trial(ADJACENT_DROP,2,0);reset_trial(ADJACENT_DROP,3,0);
+    printf("10 nested resets followed by a fresh drop, 24 -> 19 local non-native CAR reads\n");
     terminal_matrix();
     return 0;
 }

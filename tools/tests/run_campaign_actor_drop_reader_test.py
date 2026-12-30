@@ -98,7 +98,7 @@ static int car_reads,actor_reads,queue_reads,map_reads,armed;
 static unsigned world_calls,accepted;
 static struct {
     int(*current)(void*);void*user;uint64_t epoch,key,serial;
-    Row rows[MAX_GENTITIES];GscEntityRef queue[32];
+    int world;Row rows[MAX_GENTITIES];GscEntityRef queue[32];
 } cod1Drops;
 static struct {
     int(*current)(void*);void*user;int busy,cancelled,time,count,registered,hasItem;
@@ -130,8 +130,14 @@ static int DropActorLease(const GscEntityRef*owner,cod1ActorLease_t*lease){
     return owner->slot==3&&G_Cod1EntitySameAllocation(owner);
 }
 static const cwDef_t*CW_Get(int i){return i==1?&weapon:NULL;}
+static const void *blocked_source;
+static unsigned generic_calls;
+#ifndef COD1_DROP_MAP_REFERENCE
+#define COD1_DROP_MAP_REFERENCE 0
+#endif
+#define MAP_ONLY (COD1_GSC_TEST_WIP && COD1_GSC_R216_GAMEPLAY_WIP && !COD1_DROP_MAP_REFERENCE)
 static int ActorGoalBuffers(const void*p,size_t n,void*b,size_t bn,char*e,size_t en){
-    (void)b;(void)bn;(void)e;(void)en;return !n||p;
+    (void)b;(void)bn;(void)e;(void)en;return !n||(p&&p!=blocked_source);
 }
 static int G_Cod1EntityCollectionReady(uint64_t epoch,int count){
     if(armed)map_reads++;
@@ -147,7 +153,9 @@ enum {
     NATIVE, UNREGISTERED, EXTERNAL_ITEM, INVALID_RANGE, EXTERNAL_STANDALONE, STANDALONE, BEFORE_LOOKUP, INACTIVE, OLDER_ENGINE, PLACED, OTHER_PLAN, OTHER_FRAME,
     PROFILING, RESERVED, OTHER_NAME, OTHER_OWNER, OTHER_HAND, OTHER_READER,
     OTHER_MAP, OTHER_CALLER, OTHER_MAP_AND_CALLER,
+    EXCHANGE_GENERIC, EXCHANGE_NATIVE, AFTER_EXTERNAL,
     DAMAGE_RECORD, DAMAGE_BODY, DAMAGE_QUEUE, DAMAGE_REGISTRY, DAMAGE_HASH,
+    PROTECT_AFTER, RAW_AFTER, POST_INNER, POST_OUTER, PRE_INNER, PRE_OUTER, PRE_CACHE,
     RESTORE_MAP, RESTORE_CALLER, REENTER, REFUSE_CALLER, REFUSE_MAP, CANCELLED,
     REPLACE_TASK_MAP, REPLACE_ENTITY, REPLACE_TASK_OWNER,
     ALIAS_FLAG, ALIAS_CAR, ALIAS_INNER, ALIAS_INNER_STANDALONE,
@@ -180,9 +188,23 @@ static void introduce_unregistered_item(void){
     g_entities[6]=g_entities[5];cod1EntityGeneration[6]=1;
 }
 static int caller_observer(void *ctx){
-    int ok=real_callback(ctx);
+    int ok;
+    ++generic_calls;
+    assert(cod1ActorDrop.checking);
+    ok=real_callback(ctx);
     assert(ok==1);
     switch(variant){
+    case AFTER_EXTERNAL:
+        introduce_unregistered_item();g_entities[6].item=&external_item;break;
+    case PROTECT_AFTER:blocked_source=cod1ActorDrop.handSource;break;
+    case RAW_AFTER:cod1ActorDrop.hand[0]^=1;break;
+    case POST_INNER:case POST_OUTER:
+        /* Even when this fixture permits an input in protected storage,
+         * a match only while a guard equals one must fail on release. */
+        cod1ActorDrop.nameSource=(const char*)(variant==POST_INNER?
+            &cod1ActorDrop.checking:&cod1DropCall.checking);
+        cod1ActorDrop.nameBytes=2;cod1ActorDrop.name[0]=1;cod1ActorDrop.name[1]=0;
+        break;
     case DAMAGE_RECORD:cod1Actors[0].image[0]++;break;
     case DAMAGE_BODY:g_entities[3].identity++;break;
     case DAMAGE_QUEUE:introduce_unregistered_item();break;
@@ -246,6 +268,54 @@ static void check_reads(void){
     puts("DropActor canonical queue intervals, revocation and callback mutation verified");
 }
 
+/* A local map is not a native caller. Even a typed owner gets neither
+ * continuity nor queue approval. Verify one pre- and one post-caller
+ * observation, then force a fresh failure at the very next entry. */
+static void check_map_only(void){
+    C1DropReads continuity={0};
+    int native=9,a=actor_reads,q=queue_reads,c=car_reads,seen=generic_calls;
+    assert(variant==NATIVE);
+    registration_active=1;cod1DropCall.owner.typed=1;
+    cod1ActorDrop.callerCurrent=caller_observer;
+    DropActorReadBegin();
+    assert(DropFenceRead(&continuity,&native));
+    assert(!native&&!continuity.native&&!continuity.adjacent&&!cod1ActorDrop.read.allow&&!cod1ActorDrop.read.approved);
+    assert(actor_reads-a==(MAP_ONLY?2:6)&&queue_reads-q==actor_reads-a&&car_reads-c==2);
+    assert(generic_calls==seen+1&&!cod1ActorDrop.checking&&!cod1DropCall.checking);
+    a=actor_reads;q=queue_reads;
+    assert(DropActorFence(NULL));
+    assert(actor_reads-a==(MAP_ONLY?2:4)&&queue_reads-q==actor_reads-a);
+    assert(generic_calls==seen+2);
+    blocked_source=cod1ActorDrop.handSource;
+    assert(!DropFence(NULL)&&generic_calls==seen+2);
+    blocked_source=NULL;
+    assert(!cod1ActorDrop.checking&&!cod1DropCall.checking);
+    cod1ActorDrop.callerCurrent=real_callback;
+    cod1DropCall.owner.typed=0;
+    /* Use the actual VM and Session with a caller that cannot borrow
+     * either native approval. The next Actor admission still runs. */
+    cod1ActorDrop.callerCurrent=caller_observer;
+    registry.registryRevision=registry_version;registry.weaponCount=CW_Count();
+    cod1DropTable=registry;
+    a=actor_reads;c=car_reads;seen=generic_calls;
+    assert(DropFenceRead(&continuity,&native)&&!native&&!continuity.native);
+    assert(!!continuity.adjacent==!!MAP_ONLY&&car_reads==c+2);
+    assert(DropFenceRead(&continuity,&native)&&!native&&!continuity.native);
+    assert(car_reads==c+(MAP_ONLY?3:4)&&generic_calls==seen+2);
+    assert(actor_reads==a+(MAP_ONLY?4:12));
+    blocked_source=cod1ActorDrop.handSource;
+    assert(!DropFenceRead(&continuity,&native)&&!continuity.adjacent&&!continuity.native);
+    assert(generic_calls==seen+2);
+    blocked_source=NULL;
+    assert(DropFenceRead(&continuity,&native)&&!native);
+    variant=DAMAGE_REGISTRY;
+    assert(!DropFenceRead(&continuity,&native)&&!continuity.adjacent&&!continuity.native);
+    assert(generic_calls==seen+4);
+    --registry.bytes[0];variant=NATIVE;
+    cod1ActorDrop.callerCurrent=real_callback;
+    registration_active=0;
+}
+
 /* A changed byte on either side must fail before the queue is read.
  * Vary the bits and use the exact same active lease throughout. */
 static void check_images(void){
@@ -279,7 +349,7 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
     GscEntityRef local=*owner;
     char aliasName[64],aliasHand[64];
     (void)out;(void)error;(void)cap;(void)speed;
-    ++world_calls;
+    ++world_calls;blocked_source=NULL;generic_calls=0;
     strcpy(aliasName,name);strcpy(aliasHand,hand);
     memset(&cod1Drops,0,sizeof(cod1Drops));memset(&cod1ActorDrop,0,sizeof(cod1ActorDrop));
     memset(&cod1DropCall,0,sizeof(cod1DropCall));memset(&registry,0,sizeof(registry));
@@ -301,6 +371,10 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
                 &cod1ActorDrop.flag_item:&external_item;
     }
     cod1EntityGeneration[5]=12;cod1Drops.rows[5].ref=(GscEntityRef){7,5,12};
+    memset(cod1Exchanges,0,sizeof(cod1Exchanges));
+    if(variant==EXCHANGE_GENERIC||variant==EXCHANGE_NATIVE){
+        cod1Exchanges[5]=cod1Drops.rows[5];memset(cod1Drops.rows+5,0,sizeof(Row));
+    }
     cod1ActorDrop.active=variant!=INACTIVE;cod1ActorDrop.now=cod1DropCall.time=level.time;
     cod1ActorDrop.epoch=cod1Drops.epoch=cod1DropCall.epoch=7;
     cod1ActorDrop.key=cod1Drops.key=cod1DropCall.key=5;
@@ -310,6 +384,7 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
     cod1ActorDrop.user=cod1Drops.user=cod1DropCall.user=&gscMapDrops;
     cod1ActorDrop.callerUser=ctx;real_callback=current;
     cod1ActorDrop.callerCurrent=(variant==OTHER_CALLER||variant==OTHER_MAP_AND_CALLER||
+        variant==EXCHANGE_GENERIC||variant==AFTER_EXTERNAL||
         (variant>=DAMAGE_RECORD&&variant<=CANCELLED&&variant!=RESTORE_MAP&&variant!=REFUSE_MAP))
         ?caller_observer:current;
     cod1ActorDrop.actor=*owner;cod1ActorDrop.borrowed=variant==OTHER_OWNER?&local:owner;
@@ -333,6 +408,14 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
     cod1DropCall.owner.table=&cod1DropTable;
     if(variant==BEFORE_LOOKUP){
         cod1ActorDrop.handSource=NULL;cod1ActorDrop.handBytes=0;cod1ActorDrop.cwIndex=-1;
+    }
+    if(variant==PRE_INNER||variant==PRE_OUTER||variant==PRE_CACHE){
+        /* The classifier sees a non-native caller. Changing one of these
+         * bytes before that caller must still invalidate the input. */
+        cod1ActorDrop.nameSource=(const char*)(variant==PRE_CACHE?&car_item.giType:
+            variant==PRE_INNER?&cod1ActorDrop.checking:&cod1DropCall.checking);
+        cod1ActorDrop.nameBytes=1;cod1ActorDrop.name[0]=0;
+        if(variant==PRE_CACHE)rebuild_car=1;
     }
     if(variant==REPLACE_TASK_MAP)task.map_certificate.current=change_task_map;
     if(variant==REPLACE_ENTITY)s.entities.validate=change_entity;
@@ -358,8 +441,11 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
     assert(!cod1ActorDrop.checking&&!cod1DropCall.checking);
     if(variant<DAMAGE_RECORD){
         int direct=COD1_GSC_TEST_WIP&&COD1_GSC_R216_GAMEPLAY_WIP&&
-            (variant==NATIVE||variant==UNREGISTERED||variant==STANDALONE||variant==BEFORE_LOOKUP);
-        int expected=variant==INACTIVE?0:direct?1:standalone?4:6;
+            (variant==NATIVE||variant==UNREGISTERED||variant==STANDALONE||
+             variant==BEFORE_LOOKUP||variant==EXCHANGE_NATIVE);
+        int local=MAP_ONLY&&((variant>=OLDER_ENGINE&&variant<=OTHER_READER)||
+            variant==OTHER_CALLER||variant==AFTER_EXTERNAL);
+        int expected=variant==INACTIVE?0:direct?1:local?(variant==AFTER_EXTERNAL?4:2):standalone?4:6;
         if(!ok||actor_reads!=expected)
             fprintf(stderr,"drop case %d got=%d actor=%d expected=%d\n",variant,ok,actor_reads,expected);
         assert(ok&&actor_reads==expected&&queue_reads==(variant==BEFORE_LOOKUP?0:expected)&&map_reads==1);
@@ -373,7 +459,9 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
         assert(plan_reads-programs==(variant==INACTIVE?0:held?1+2*COD1_VERIFY_ACTOR_FRAME:2));
         assert(resources-before==(variant==INACTIVE?0:held?1+4*COD1_VERIFY_ACTOR_FRAME:4));
         if(variant==NATIVE)check_images();
-        if(variant==NATIVE&&direct)check_reads();
+        if(variant==AFTER_EXTERNAL||variant==EXCHANGE_GENERIC||variant==OTHER_CALLER)
+            assert(generic_calls==1);
+        if(variant==NATIVE&&direct){check_reads();check_map_only();}
     }else{
         assert(!ok);
         if(variant==RESTORE_CALLER||variant==DAMAGE_REGISTRY||
@@ -382,6 +470,22 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
         if(variant==REPLACE_ENTITY)assert(s.entities.validate==EntityValidate);
         if(variant==REPLACE_TASK_OWNER)assert(task.certificate.current==ActorInheritedCertificate);
         if(variant==REENTER)assert(cod1DropCall.cancelled);
+        if(variant==PRE_CACHE||variant==PRE_OUTER){
+            assert(actor_reads==2&&queue_reads==1&&car_reads==1&&!map_reads);
+            assert(cod1ActorDrop.cancelled&&!generic_calls);
+        }
+        if(variant==PRE_INNER){
+            assert(actor_reads==3&&queue_reads==2&&car_reads==1&&map_reads==1);
+            assert(!generic_calls);
+        }
+        if(variant==PROTECT_AFTER||variant==RAW_AFTER||variant==POST_INNER||variant==POST_OUTER)
+            assert(generic_calls==1&&map_reads==1&&car_reads==1);
+        if(variant==PROTECT_AFTER||variant==RAW_AFTER)
+            assert(actor_reads==(MAP_ONLY?2:4)&&queue_reads==(MAP_ONLY?1:3));
+        if(variant==POST_INNER||variant==POST_OUTER){
+            int checks=(MAP_ONLY?3:5)+(variant==POST_OUTER);
+            assert(actor_reads==checks&&queue_reads==checks-1);
+        }
         if(variant==ALIAS_CAR||variant==ALIAS_FLAG){
             assert(actor_reads==2&&car_reads==1&&queue_reads==3);
             assert(cod1ActorDrop.cancelled&&!map_reads&&plan_reads==programs&&resources==before);
@@ -473,6 +577,7 @@ def body(game):
               g.index("static int GscMapDropStop(")]
     code += function(g, "static int GscMapDropInvoke(")
     code += "\n#if COD1_GSC_TEST_WIP\n"
+    code += function(g, "int G_Cod1DropMapReader(")
     code += function(g, "int G_Cod1NativeDropReader(")
     code += "\n#endif\n"
     actor = host("g_cod1_actor_drop_factory.inc")
@@ -481,13 +586,22 @@ def body(game):
     # Only the fixture aliases each real flag to its own Item.
     code += query.edit(header, "int active,cancelled,checking,now;",
                        "int active,cancelled;union {int checking; Item flag_item;};int now;")
+    code += function((ROOT / "src/game/bg_cod1_ammo_registry.h").read_text(encoding="utf-8"),
+                     "static int CAR_Overlap(")
+    code += r"""
+static int CAR_StorageProtected(const void *p,size_t n){
+    return CAR_Overlap(p,n,&car_item,sizeof(car_item));
+}
+"""
     code += function(actor, "static int DropActorQueueCovered(")
     for name in ("DropActorReadEnd", "DropActorReadBegin", "DropActorApprove"):
         code += function(actor, "static void " + name + "(")
-    for name in ("DropActorQueueRead", "DropActorScopeRead", "DropActorScope", "DropActorFenceCurrent",
+    for name in ("DropActorQueueRead", "DropActorScopeRead", "DropActorScope", "DropActorInputSeparate",
+                 "DropActorSourcesSeparate", "DropActorFenceCurrent",
                  "DropActorFence", "DropActorProfileCurrent"):
         code += function(actor, "static int " + name + "(")
-    for name in ("DropOwnRegistry", "DropRegistryCurrent", "DropScope", "DropFenceRead", "DropFence"):
+    code += next(line + "\n" for line in items.splitlines() if line.endswith("} C1DropReads;"))
+    for name in ("DropOwnRegistry", "DropRegistryCurrent", "DropCallScope", "DropScope", "DropFenceRead", "DropFence"):
         code += function(items, ("static void " if name == "DropOwnRegistry" else "static int ") + name + "(")
     return code + CASES
 
@@ -502,14 +616,16 @@ def main():
         fixture = body(path / "src/game")
         (path / "drop_reader.c").write_text(fixture, encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
-        for campaign, gameplay, reference, verify in (
-                (0, 0, 0, 0), (1, 0, 0, 0), (1, 1, 1, 0), (1, 1, 0, 0), (1, 1, 0, 1)):
-            exe = f"drop_reader_{campaign}_{gameplay}_{reference}_{verify}.exe"
+        for campaign, gameplay, reference, verify, map_reference in (
+                (0, 0, 0, 0, 0), (1, 0, 0, 0, 0), (1, 1, 1, 0, 0),
+                (1, 1, 0, 0, 0), (1, 1, 0, 1, 0), (1, 1, 0, 0, 1)):
+            exe = f"drop_reader_{campaign}_{gameplay}_{reference}_{verify}_{map_reference}.exe"
             subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                             "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
                             "/I" + str(ROOT / "src/qcommon"), "/arch:SSE2",
                             f"/DCOD1_ACTOR_FRAME_REFERENCE={reference}", f"/DCOD1_VERIFY_ACTOR_FRAME={verify}",
                             f"/DCOD1_GSC_TEST_WIP={campaign}", f"/DCOD1_GSC_R216_GAMEPLAY_WIP={gameplay}",
+                            f"/DCOD1_DROP_MAP_REFERENCE={map_reference}",
                             f"/DCOD1_VERIFY_DROP_READ={verify}",
                             "/Fe:" + exe, "drop_reader.c", "/link", "/incremental:no", "/stack:8388608"],
                            check=True, cwd=path)

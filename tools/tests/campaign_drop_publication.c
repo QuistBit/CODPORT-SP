@@ -54,17 +54,20 @@ static int DropActorScopeRead(int *covered){
     return 1;
 }
 static int current(void *unused){(void)unused;return 1;}
-static int DropActorProfileCurrent(int *native,int covered){
+static int DropActorProfileCurrent(int *native,int covered,int *closedActor){
+    *closedActor=0;
     int n=++witness.calls;
     event(4000u+(unsigned)n);
     CHECK(cod1DropCall.busy && cod1DropCall.checking);
-    *native=covered && witness.mode!=UNKNOWN && witness.mode!=WORLD;
+    *native=covered && witness.mode!=UNKNOWN && witness.mode!=WORLD && witness.mode!=ADJACENT_DROP;
+    if(n>=5 && witness.fault==TAMPER_AFTER_REGISTRATION+n)change_source(RAW_CHANGED);
     if(n==witness.fail_callback)return 0;
     if((n==11 && witness.fault==UNCOVERED_BEFORE_LINK) ||
        (n==13 && witness.fault==UNCOVERED_BEFORE_MODEL)){
         /* The new queue read lost coverage. Require a fresh CAR before a
          * callback that changes an unrelated byte without a revision bump. */
         CHECK(!*native&&(witness.car_points&(1u<<(n-1))));
+        if(witness.mode==ADJACENT_DROP)CHECK(witness.car_visits[n-1]==2);
         change_source(RAW_CHANGED);
     }
     if(witness.fault==QUEUE_CHANGED && n==9){
@@ -77,10 +80,12 @@ static int DropActorProfileCurrent(int *native,int covered){
            witness.fault==RAW_MODEL || witness.fault==SESSION_CLOCK)
             change_source(witness.fault);
     }
+    *closedActor=witness.mode==ADJACENT_DROP && covered==1;
     return 1;
 }
 static int entity_car(const cod1AmmoRegistryReceipt_t *table){
     ++witness.entity_car;
+    if((unsigned)witness.calls<17)++witness.car_visits[witness.calls];
     if((unsigned)witness.calls<32)witness.car_points|=1u<<witness.calls;
     CHECK(cod1DropCall.publication&&cod1DropCall.publication->table==table);
     if(cod1DropCall.publication->typed)++witness.covered;
@@ -208,7 +213,7 @@ void snapshot_drop(int compare){
     }
 }
 static int read_one(int selected,cod1WeaponRegistrationRow_t *row){
-    const cod1DropPublication_t *continuity=NULL;
+    C1DropReads continuity={0};
     int prepared=0;
     if(!DropBeginRead(NULL,&prepared))return 0;
     cod1DropCall.request.cwIndex=selected-1;
@@ -223,7 +228,8 @@ static int read_one(int selected,cod1WeaponRegistrationRow_t *row){
     cod1DropPublication_t publication=cod1DropCall.owner;
     if(ok){
         CHECK(publication.table && publication.typed==(witness.mode==PUBLISHED));
-        CHECK(!!continuity==publication.typed);
+        CHECK(!!continuity.native==publication.typed);
+        CHECK(!!continuity.adjacent==(witness.mode==ADJACENT_DROP));
         CHECK(!G_Cod1PendingDropPublication());
     }
     DropEnd();

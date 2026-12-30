@@ -22,7 +22,10 @@ static void DropActorReset(void){if(cod1ActorDrop.active)cod1ActorDrop.cancelled
  * has its own generation and no queue cell. An unregistered dropped gun,
  * a broken owner or conflicting registrations still invalidate the scan. */
 static int DropActorQueueCovered(int *covered){
- int i,local=1;C1DropRoots roots;
+ /* Zero is uncovered. 1 is a fresh canonical moving-item scan. 2
+  * retains the existing native contract but cannot cross a flag change
+  * on the generic path (an exchange borrows an indirect classname). */
+ int i,local=1,plain=1;C1DropRoots roots;
  if(covered)*covered=0;
  memset(roots.seen,0,sizeof(roots.seen));
  for(i=MAX_CLIENTS;i<level.num_entities;i++){
@@ -42,6 +45,7 @@ static int DropActorQueueCovered(int *covered){
   if(!G_Cod1EntityCapture(e,&ref))return 0;
   if(LiveItemRefEqual(&ref,&cod1Exchanges[i].ref)){
    unsigned j;
+   plain=0;
    if(!ExchangeBody(cod1Exchanges+i)||LiveItemRefEqual(&ref,&cod1Drops.rows[i].ref)||
       (cod1DropPickup.active&&LiveItemRefEqual(&ref,&cod1DropPickup.item)))return 0;
    for(j=0;j<32;j++)if(LiveItemRefEqual(&ref,cod1Drops.queue+j))return 0;
@@ -49,7 +53,7 @@ static int DropActorQueueCovered(int *covered){
   }
   if(!LiveItemRefEqual(&ref,&cod1Drops.rows[i].ref)||!DropBodyRead(cod1Drops.rows+i,&roots))return 0;
  }
- if(covered)*covered=local;
+ if(covered)*covered=local?(plain?1:2):0;
  return 1;
 }
 static int DropActorLease(const GscEntityRef*ref,cod1ActorLease_t*l){
@@ -97,7 +101,7 @@ static int DropActorQueueRead(int *covered){
   }
  }
 #endif
- if(covered)*covered=1;
+ if(covered)*covered=2; /* Prior approval is never a fresh scan. */
  return 1;
 }
 static int DropActorScopeRead(int *covered){cod1ActorLease_t lease;const cwDef_t*d;
@@ -115,20 +119,26 @@ static int DropActorScopeRead(int *covered){cod1ActorLease_t lease;const cwDef_t
  d=cod1ActorDrop.cwIndex<0?NULL:CW_Get(cod1ActorDrop.cwIndex);return cod1ActorDrop.cwIndex<0||(d&&d->hash==cod1ActorDrop.definitionHash&&DropActorQueueRead(covered));
 }
 static int DropActorScope(void){return DropActorScopeRead(NULL);}
-/* The Actor admission covers only this synchronous read. The separate
- * queue interval below may survive it until the next publication boundary.
- * Its full Actor, weapon, allocation and queue check has already succeeded.
- * GAME reads the map header. The private Session reader validates only the
- * bound VM, program and allocation. It cannot change the active registry,
- * queues, entity storage or Actor snapshot. Every other provider retains
- * every ordered check, including the final one after clearing checking. */
-static int DropActorFenceCurrent(int *nativeRead,int covered){
- int ok,native=0;
- /* Only DropFence may supply a completed scope from its own entry.
-  * Until this point DropScope only reads GAME and can populate CAR's
-  * separate cache. The checking flag and that cache are outside all live
-  * rows. The native reader also requires exact VM owner/name/hand storage.
-  * Any other provider repeats the original check before its first call. */
+/* The caller's bytes cannot share any of the few writable objects between
+ * the outer Actor check and map read, or during release of both guards.
+ * This is a separate condition for reuse. Failing it changes no verdict. */
+static int DropActorInputSeparate(const void *p,size_t n){
+ return !n||(p&&!CAR_Overlap(p,n,&cod1ActorDrop,sizeof(cod1ActorDrop))&&
+     !CAR_Overlap(p,n,&cod1DropCall,sizeof(cod1DropCall))&&!CAR_StorageProtected(p,n));
+}
+static int DropActorSourcesSeparate(void){
+ return DropActorInputSeparate(cod1ActorDrop.borrowed,sizeof(GscEntityRef))&&
+     DropActorInputSeparate(cod1ActorDrop.nameSource,cod1ActorDrop.nameBytes)&&
+     DropActorInputSeparate(cod1ActorDrop.handSource,cod1ActorDrop.handBytes);
+}
+/* Two independent contracts. The full native pair can retain the original
+ * queue/registration admission. With only GAME's exact map reader known,
+ * use a fresh, directly owned Actor scope up to the caller, then take a
+ * different full scope immediately after it. Neither crosses that call.
+ * closedActor is valid only through the two checking-flag clears and never
+ * authorizes a registration, native read or subsequent DropFence. */
+static int DropActorFenceCurrent(int *nativeRead,int covered,int *closedActor){
+ int ok,native=0,mapRead=0,after=0,closed=0;
  int borrowed=cod1ActorDrop.read.approved;
  int nested=covered&&!cod1ActorDrop.checking&&!cod1ActorDrop.cancelled;
  if(!cod1ActorDrop.active||(!nested&&!DropActorScopeRead(&covered))||cod1ActorDrop.checking){
@@ -138,38 +148,55 @@ static int DropActorFenceCurrent(int *nativeRead,int covered){
  {
   extern int G_Cod1NativeDropReader(int (*)(void *),void *,int (*)(void *),void *,
       const GscEntityRef *,const char *,const char *);
-  /* Even an ignored external item can alias this inner checking flag.
-   * Keep every ordered scope while either flag changes unless the queue
-   * read used canonical item storage. Before lookup no item was read. */
   native=(cod1ActorDrop.cwIndex<0||covered)&&
       G_Cod1NativeDropReader(cod1ActorDrop.current,cod1ActorDrop.user,
       cod1ActorDrop.callerCurrent,cod1ActorDrop.callerUser,cod1ActorDrop.borrowed,
       cod1ActorDrop.nameSource,cod1ActorDrop.handSource);
+#if !defined(COD1_DROP_MAP_REFERENCE) || !COD1_DROP_MAP_REFERENCE
+  /* The only intervening writes in DropScope are to the private CAR
+   * cache and the outer checking flag. All item pointers must have been
+   * checked directly, including ignored rows. No exchange or prior scan. */
+  {
+   extern int G_Cod1DropMapReader(int (*)(void *),void *);
+   mapRead=!native&&!borrowed&&covered==1&&cod1ActorDrop.callerCurrent&&
+       G_Cod1DropMapReader(cod1ActorDrop.current,cod1ActorDrop.user)&&
+       DropActorSourcesSeparate();
+  }
+#endif
  }
 #endif
  if(!native){
-  /* Nothing in an arbitrary callback can borrow or grant this scope.
-   * Recheck an inherited result before even the first such call. */
   DropActorReadEnd();
-  if((borrowed||nested)&&!DropActorScope()){
+  if((borrowed||nested)&&!mapRead&&!DropActorScope()){
    cod1ActorDrop.cancelled=1;return 0;
   }
  }
  cod1ActorDrop.checking=1;
- ok=cod1ActorDrop.current(cod1ActorDrop.user)==1&&(native||DropActorScope());
- if(ok&&cod1ActorDrop.callerCurrent)
-  ok=cod1ActorDrop.callerCurrent(cod1ActorDrop.callerUser)==1&&(native||DropActorScope());
+ ok=cod1ActorDrop.current(cod1ActorDrop.user)==1&&(native||mapRead||DropActorScope());
+ if(ok&&cod1ActorDrop.callerCurrent){
+  ok=cod1ActorDrop.callerCurrent(cod1ActorDrop.callerUser)==1;
+  if(ok&&!native){
+   ok=mapRead?DropActorScopeRead(&after):DropActorScope();
+   /* An opaque caller can install an external item, cancel a lease or
+    * change the source addresses. Decide anew before clearing checking. */
+   closed=ok&&mapRead&&after==1&&cod1ActorDrop.checking==1&&DropActorSourcesSeparate();
+  }
+ }
  cod1ActorDrop.checking=0;
- if(!ok||!native){DropActorReadEnd();return ok&&DropActorScope();}
+ if(!ok||!native){
+  DropActorReadEnd();
+  if(closed){if(closedActor)*closedActor=1;return 1;}
+  return ok&&DropActorScope();
+ }
  if(!cod1ActorDrop.active||cod1ActorDrop.cancelled){DropActorReadEnd();return 0;}
  if(covered)DropActorApprove();
  if(nativeRead)*nativeRead=1;
  return 1;
 }
-static int DropActorFence(void*u){(void)u;return DropActorFenceCurrent(NULL,0);}
-static int DropActorProfileCurrent(int *nativeRead,int covered){
- return cod1ActorDrop.active?DropActorFenceCurrent(nativeRead,covered):
-    cod1Drops.current&&cod1Drops.current(cod1Drops.user)==1;
+static int DropActorFence(void*u){(void)u;return DropActorFenceCurrent(NULL,0,NULL);}
+static int DropActorProfileCurrent(int *nativeRead,int covered,int *closedActor){
+ return cod1ActorDrop.active?DropActorFenceCurrent(nativeRead,covered,closedActor):
+     cod1Drops.current&&cod1Drops.current(cod1Drops.user)==1;
 }
 static int DropActorDraw(void*u,int*out){int value;(void)u;if(!out||!DropActorFence(NULL))return 0;value=rand();if(value<0||value>32767||!DropActorFence(NULL))return 0;*out=value;return 1;}
 static int DropActorString(const char*input,int allowEmpty,char copy[64],size_t*bytes,GscEntityRef*out,char*error,size_t cap){size_t n;if(!input)return 0;for(n=0;n<64&&input[n];n++){}if(n==64||(!n&&!allowEmpty)||!DropBuffers(input,n+1,out,sizeof(*out),error,cap)||!ActorGoalBuffers(input,n+1,out,sizeof(*out),error,cap))return 0;memcpy(copy,input,n+1);*bytes=n+1;return 1;}

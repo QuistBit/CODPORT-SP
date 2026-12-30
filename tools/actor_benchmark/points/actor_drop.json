@@ -184,7 +184,7 @@
     "hot": true,
     "metrics": [
       {
-        "anchor": "return DropActorScopeRead(covered)&&cod1DropCall.busy",
+        "anchor": "return DropActorScopeRead(covered)&&DropCallScope(",
         "before": "if(cod1DropCall.registered){C1PERF_WORK(\"drop_scope_registered\",1);}"
       }
     ]

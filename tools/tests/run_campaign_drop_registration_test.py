@@ -22,11 +22,12 @@ typedef struct {
     int mode, fail_callback, fault, fail_allocation;
     int calls, covered, allocations, frees, entity_car, spawns, links, rollback;
     int registered, material, effective_weapon, clip, reserve, ammo_draws;
-    unsigned car_points, definitions;
+    unsigned car_points, definitions, car_visits[17];
     size_t bytes;
     unsigned order[1024],events;
 } DropChecks;
-enum { OLD, PUBLISHED, UNKNOWN, ALIASED, LEGACY, WORLD };
+enum { OLD, PUBLISHED, UNKNOWN, ALIASED, LEGACY, WORLD, ADJACENT_DROP };
+enum { TAMPER_AFTER_REGISTRATION=100 };
 enum {
     SPAWN_BYTES=1, LINK_BYTES, SPAWN_ROOT, LINK_TOKEN, SPAWN_SCENE,
     LINK_SCENE, SPAWN_EPOCH, LINK_SERIAL, LINK_BODY, SPAWN_CANCEL,
@@ -171,7 +172,7 @@ def main():
         compile_units(path, args.asan)
         # ERR_DROP unloads the module before longjmp. Each aborted call
         # therefore runs in a disposable process, never an unlocked mock VM.
-        for mode, stage in ((4, 0), (5, 1), (1, 2), (1, 3), (2, 2), (2, 3), (5, 2), (5, 3)):
+        for mode, stage in ((4, 0), (5, 1), (1, 2), (1, 3), (2, 2), (2, 3), (5, 2), (5, 3), (6, 2), (6, 3)):
             subprocess.run([path / "test.exe", str(mode), str(stage)], cwd=path, input=data, check=True)
         subprocess.run([path / "test.exe"], cwd=path, input=data, check=True)
 
