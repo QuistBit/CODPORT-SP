@@ -16,7 +16,7 @@ FIXTURE = r"""
 #include "g_cod1_actor_state_consumer_core.h"
 #include "g_cod1_actor_scripted_queue_core.h"
 enum { COD1_ACTOR_CAPACITY=1,C1GA_COUNT=4,COD1_ACTOR_LEASE_ACTOR=1,C1CTRL_SELECT=1,C1CTRL_UPDATE=2,
- FRESH_LINK_UNATTACHED=1,FRESH_PREFIX_QUEUE_COMMITTED=1,FRESH_AUX_EMPTY=1,FRESH_AUX_OWNED=2,C1XANIM_SET=1 };
+ FRESH_LINK_UNATTACHED=1,FRESH_LINK_ATTACHED=2,FRESH_PREFIX_QUEUE_COMMITTED=1,FRESH_AUX_EMPTY=1,FRESH_AUX_OWNED=2,C1XANIM_SET=1 };
 typedef uint64_t U;
 typedef struct {U epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {U epoch;unsigned index,generation;} GscNodeRef;
@@ -39,7 +39,7 @@ typedef struct {
  struct {int currentTop,currentStack[4],claimedNode40;} turretMount;
  struct {int active;U receipt;GscEntityRef enemy;} combat;
  struct {unsigned pathWords[246],cell0774;} defaults;
- struct {U frame,goal,source;struct {U serial;} contact;
+ struct {U frame,goal,source,directInit,directTree;struct {U serial;} contact;
   struct {U selection,frame,tree,registration;unsigned lower;} push;} mapPath;
  GscEntityRef owner;cod1ActorGoalSnapshot_t goal;
  cod1ActorCriticalState_t critical;
@@ -90,7 +90,7 @@ static U graph=1;
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return !invalidLease&&l->kind==1&&!l->sentientIndex&&!l->actorIndex;}
 static int ActorControllerMobileBase(const cod1ActorRecord_t*a){return !a->motion.active;}
-static int EntityLinkScripted(const cod1ActorRecord_t*a){return !expiredLink&&a->scriptedAux.link==FRESH_LINK_UNATTACHED;}
+static int EntityLinkScripted(const cod1ActorRecord_t*a){return !expiredLink&&(a->scriptedAux.link==FRESH_LINK_UNATTACHED||a->scriptedAux.link==FRESH_LINK_ATTACHED);}
 static U G_Cod1PositionGoalGraph(U epoch){return epoch==1?graph:0;}
 static int C1MMP14_Vec(const float*v){return isfinite(v[0])&&isfinite(v[1])&&isfinite(v[2]);}
 static void*ActorFollowTarget(const cod1SentientRecord_t*s){return (void*)s;}
@@ -106,6 +106,7 @@ static cod1NodeGoalSource_t G_Cod1NodeActorGoalSource(const GscNodeRef*n){
 static int ActorMapStoredGoal(const cod1ActorLease_t*,const cod1ActorRecord_t*);
 static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord*);
 #define GSC_MAP_REACQUIRE 6
+#define GSC_MAP_CUSTOM 19
 #define ActorMapRouteScript(...) 0
 #define ActorMapRouteEnter(...) 0
 #define ActorMapRecordGoal(...) 0
@@ -226,6 +227,16 @@ int main(void){
   BAD_POS(a->spawnCompletion.serial);BAD_POS(a->goal.assignment);
   BAD_POS(a->initialGoalAssignment);BAD_POS(a->mapPath.frame);
   BAD_POS(a->goalGraphReceipt);BAD_POS(s->followPending);
+  a->scriptedAux.link=FRESH_LINK_ATTACHED;
+  assert(!ActorMapRestartPosition(&lease,a));
+  a->initialGoalAssignment=2;
+  assert(ActorMapRestartPosition(&lease,a));
+  m->selectionSerial=2;a->mapPath.push.selection=1;
+  a->mapPath.push.tree=1;a->mapPath.push.frame=m->lastSelectionFrame;
+  assert(ActorMapRestartPosition(&lease,a));
+  BAD_POS(expiredLink);BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.frame);
+  BAD_POS(a->mapPath.push.lower);BAD_POS(a->spawnCompletion.serial);
+  BAD_POS(a->initialGoalAssignment);BAD_POS(a->goal.assignment);BAD_POS(a->positionAssignment);
   *a=placed;
  }
  a->positionAssignment=a->initialGoalAssignment=0;assert(ActorControllerFreshDomain(a));

@@ -8,6 +8,30 @@ static int ActorCustomPreviousFrame(const cod1ActorScriptedController_t*m,uint64
  return m->lastSelectionFrame&&m->lastSelectionFrame<frame&&
    (m->currentSource==4||(m->currentSource==GSC_MAP_CUSTOM&&m->lastSelectionFrame==frame-1));
 }
+/* A scripted SET 9 replaces the custom action, optionally after
+ * leaving its critical transition. DC40 consumes both commands in
+ * order. Neither a plain POP nor another custom call matches here. */
+static int ActorCustomScriptQueue(const cod1ActorRecord_t*a){
+ const int top=a->turretMount.currentTop;
+ const cod1ActorStateCommand_t*cmd=a->critical.commands;
+ if((top!=1&&top!=2)||a->turretMount.currentStack[0]!=4||
+    a->turretMount.currentStack[1]!=10||a->critical.top!=1||
+    a->critical.stack[0]!=4||a->critical.stack[1]!=9||
+    a->critical.command_count!=top)return 0;
+ if(top==2&&(a->turretMount.currentStack[2]!=COD1_CRITICAL_STATE||
+    cmd[0].operation!=3||cmd[0].state))return 0;
+ return cmd[top-1].operation==1&&cmd[top-1].state==9;
+}
+static int ActorCustomScriptOwner(const cod1ActorRecord_t*a,uint64_t program){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return ActorCustomScriptQueue(a)&&a->alive&&ActorControllerUnrouted(a)&&
+   m->currentSource==GSC_MAP_CUSTOM&&m->nativeClass268==1&&
+   a->custom244.program==program&&a->custom244.runtime==m->runtime&&
+   a->custom244.module>=0&&a->custom244.function>=0&&
+   !memcmp(a->customLabel248,"<custom>",sizeof(a->customLabel248))&&
+   !a->combat.active&&!a->pathGraphReceipt&&!a->mapTraverse.serial&&!a->mapTurret.source&&
+   !a->mapPath.directInit&&!a->mapPath.directTree&&a->scriptedAux.link==FRESH_LINK_ATTACHED;
+}
 static int ActorCustomSet(const cod1ActorRecord_t*a){
  return a->critical.command_count==1&&a->critical.commands[0].operation==1&&
         a->critical.commands[0].state==10;

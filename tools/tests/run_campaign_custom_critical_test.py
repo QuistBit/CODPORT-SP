@@ -140,6 +140,17 @@ static void exercise(int timeout,int repeat){
 }
 int main(void){
  int n;
+ for(int top=1;top<=2;top++){
+  cod1ActorRecord_t a={0};
+  a.turretMount.currentStack[0]=4;a.turretMount.currentStack[1]=10;
+  a.turretMount.currentTop=top;a.turretMount.currentStack[2]=8;
+  a.critical.native_cell02a4=1;a.critical.top=1;a.critical.stack[0]=4;a.critical.stack[1]=9;
+  if(top==2)assert(Cod1ActorCriticalAppend(&a.critical,3,0));
+  assert(Cod1ActorCriticalAppend(&a.critical,1,9)&&ActorCustomScriptQueue(&a));
+  a.critical.commands[top-1].state=10;assert(!ActorCustomScriptQueue(&a));
+  a.critical.commands[top-1].state=9;a.critical.commands[0].operation=2;
+  assert(!ActorCustomScriptQueue(&a));
+ }
  for(n=0;n<4;n++)exercise(n&1,n&2);
  puts("PASS linked custom PUSH8, REPLACE8, POP8, timeout and RESUME10");
  return 0;
@@ -156,7 +167,7 @@ def source():
                 "ActorControllerRouteEmptyEnter"),
         extract("locomotion_select", "ActorLocomotionState"),
         extract("map_route", "ActorMapCriticalLimit"),
-        extract("custom_select", "ActorCustomRequested", "ActorCustomSet", "ActorCustomStack",
+        extract("custom_select", "ActorCustomScriptQueue", "ActorCustomRequested", "ActorCustomSet", "ActorCustomStack",
                 "ActorCustomCriticalTransition"),
         extract("custom_visit", "ActorCustomCriticalTimeout"),
         TEST,

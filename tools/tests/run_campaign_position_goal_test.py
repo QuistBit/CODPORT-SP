@@ -65,7 +65,7 @@ static struct {struct {C1MapQueued queued;} projection[1];} cod1MapTrees;
 typedef struct {uint64_t identity;int count,nextNote,tick;uint64_t frame;} C1FaceFrame;
 static C1FaceFrame cod1FaceFrames[1];
 static cod1SentientRecord_t cod1Sentients[1];
-enum { FRESH_AUX_EMPTY=0,FRESH_AUX_OWNED=1,FRESH_LINK_UNATTACHED=0,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1,COD1_ACTOR_CAPACITY=1 };
+enum { FRESH_AUX_EMPTY=0,FRESH_AUX_OWNED=1,FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=2,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1,COD1_ACTOR_CAPACITY=1 };
 #include "bg_cod1_path_follow.h"
 static int ActorDeathLifetime(const cod1ActorRecord_t*a){return !a->alive;}
 static int ActorLeaseValid(const cod1ActorLease_t*l){return valid;}
@@ -197,13 +197,17 @@ static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return physical&&l-
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
  return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
+#define ActorCustomScriptOwner(a,p) (assert(0),0)
 #define ActorCustomCurrent(a) (assert(0),0)
 #define ActorCustomLinked(a) 0
 #define ActorLinkedBaseCurrent(a) 0
 #define ActorCustomResumeSelection(o,a) 0
 #define ActorCustomDomain(o,a) (assert(0),0)
 @FIRST@
-static int EntityLinkScripted(const cod1ActorRecord_t*a){return a->scriptedAux.link==FRESH_LINK_UNATTACHED;}
+static int currentLink;
+static int EntityLinkScripted(const cod1ActorRecord_t*a){
+ return a->scriptedAux.link==FRESH_LINK_UNATTACHED||(a->scriptedAux.link==FRESH_LINK_ATTACHED&&currentLink);
+}
 static int TrainingJumperLanding(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
 static int FoleyArrivedSelect(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
 static int FoleyArrivedBody(C1ControllerOperation*o,cod1ActorRecord_t*a){return 0;}
@@ -282,6 +286,11 @@ static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_
  assert(sessionReads==21);
  sessionAccept=0;assert(!ActorMapPathCommandCurrent(&cmd,1));assert(sessionReads==23);
  assert(!strcmp(rejectedClaim,"session"));
+ sessionAccept=1;
+ a->scriptedAux.link=FRESH_LINK_ATTACHED;currentLink=1;
+ assert(ActorMapPathCommandCurrent(&cmd,0)&&ActorMapPathCommandCurrent(&cmd,1));
+ currentLink=0;assert(!ActorMapPathCommandCurrent(&cmd,1));
+ a->scriptedAux.link=FRESH_LINK_UNATTACHED;
  assert(!memcmp(a,owner,sizeof(*a)));cod1FaceFrames[0]=f;*a=saved;
 }
 static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,int source,int direct,int base){

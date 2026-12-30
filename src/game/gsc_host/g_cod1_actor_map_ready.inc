@@ -474,7 +474,9 @@ static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t gener
     f->tick!=now||f->frame!=generation||f->open||f->count||f->nextNote||f->poisoned||
     memcmp(&f->lease,&row->lease,sizeof(f->lease)))return ActorMapRunningReject(row,"clock");
  if(!f->done&&!ActorMapSuppressedDeath(cod1Actors+i,f))return 0;
- if(ActorCustomRequested(cod1Actors+i))return 3;
+ if(ActorCustomRequested(cod1Actors+i)&&
+    !(cod1Actors[i].scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
+      ActorCustomScriptQueue(cod1Actors+i)))return 3;
  ready=ActorMapRunningPath(row,generation);
  if(ready)return ready;
  ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
