@@ -44,8 +44,12 @@ typedef struct {
     const model_t *model;
 } cv709Receipt;
 
-static cv709Receipt cv709Saved[8];
-static int cv709Count;
+/* A late weapon may be the first to need explicit player hands.
+ * Bound storage by actual retained bytes, including descriptors. The
+ * registry already limits the number of distinct owner handles. */
+#define CV709_RETAINED_LIMIT (2*1024*1024)
+static cv709Receipt *cv709Saved[sizeof(tr.models)/sizeof(tr.models[0])];
+static int cv709Count,cv709Bytes;
 
 static void R_CV14ReleaseReceipt(cv709Receipt *r) {
     int i;
@@ -53,7 +57,12 @@ static void R_CV14ReleaseReceipt(cv709Receipt *r) {
     memset(r,0,sizeof(*r));
 }
 static void R_CV14ForgetEquivalences(void) {
-    while(cv709Count)R_CV14ReleaseReceipt(&cv709Saved[--cv709Count]);
+    while(cv709Count){
+        cv709Receipt *r=cv709Saved[--cv709Count];
+        cv709Saved[cv709Count]=NULL;
+        R_CV14ReleaseReceipt(r);free(r);
+    }
+    cv709Bytes=0;
 }
 static void R_CV14CaptureFile(cv709Receipt *r,const char *path,int size,const void *data) {
     int i;cv709File *f;
@@ -64,8 +73,10 @@ static void R_CV14CaptureFile(cv709Receipt *r,const char *path,int size,const vo
         if(size!=f->size||memcmp(f->data,data,size))r->refused=1;
         return;
     }
-    /* Bound retained bytes across eight default weapons to two MiB. */
-    if(r->count==sizeof(r->files)/sizeof(r->files[0])||size>256*1024-r->bytes){r->refused=1;return;}
+    if(r->count==sizeof(r->files)/sizeof(r->files[0]) || size>256*1024-r->bytes ||
+       size>CV709_RETAINED_LIMIT-cv709Bytes-(int)sizeof(*r)-r->bytes){
+        r->refused=1;return;
+    }
     f=&r->files[r->count];f->data=malloc(size);
     if(!f->data){r->refused=1;return;}
     memcpy(f->data,data,size);strcpy(f->path,path);f->size=size;r->bytes+=size;r->count++;
@@ -88,15 +99,103 @@ static int R_CV14SourceKey(cv709Receipt *r,const cwViewProfile *p,const char *we
 #endif
 }
 
+/* Private to one R_LoadCod1ViewWeapon. The source copy in the slot is
+ * immutable. No pose plan survives its replacement, even on address reuse. */
+typedef struct { unsigned x87,mxcsr; } cv14PoseFP;
+typedef struct { cv14PoseFP fp; cv14PoseIndex index; } cv14PosePlan;
+typedef struct { cv14PoseFP fp; cv14Skeleton base; } cv14PartsPlan;
+
+static int R_CV14PoseMode(cv14PoseFP *fp) {
+#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
+    fp->x87=0;
+#ifdef _M_IX86
+    if(!__control87_2(0,0,&fp->x87,NULL) || (fp->x87&_MCW_EM)!=_MCW_EM)return 0;
+    fp->x87&=_MCW_PC|_MCW_RC|_MCW_EM|_MCW_DN|_MCW_IC;
+#endif
+    fp->mxcsr=_mm_getcsr()&0xffc0u;
+#elif defined(__GNUC__) && defined(__SSE__) && (defined(__i386__) || defined(__x86_64__))
+    unsigned short word;
+    __asm__ __volatile__("fnstcw %0" : "=m"(word));
+    if((word&63u)!=63u)return 0;
+    fp->x87=word;
+    fp->mxcsr=__builtin_ia32_stmxcsr()&0xffc0u;
+#else
+    (void)fp;
+    return 0;
+#endif
+    /* Unmasked floating-point traps always use the complete readers. */
+    return (fp->mxcsr&0x1f80u)==0x1f80u;
+}
+
+static int R_CV14SamePoseMode(cv14PoseFP a,cv14PoseFP b) {
+    return a.x87==b.x87 && a.mxcsr==b.mxcsr;
+}
+
 /* Raw geometry, parts and clips are immutable inputs to a single viewmodel
  * bake. Release FS temporary memory immediately, including on allocation
- * failure. The usual readers still decode the live pose for each frame. */
+ * failure. Only complete, validated reads can publish a pose or parts plan. */
 typedef struct {
     char path[MAX_QPATH];
     byte *data;
     int size;
+    cv14MeshPlan *meshPlan;
     cv709Receipt *receipt;
+    cv14PartsPlan *partsPlan;
+    cv14PosePlan *posePlan;
+    struct cv14NormalBake_s *normalBake;
 } cv14BakeFile;
+
+static void R_CV14DropPosePlans(cv14BakeFile *slot) {
+    free(slot->partsPlan);slot->partsPlan=NULL;
+    free(slot->posePlan);slot->posePlan=NULL;
+}
+
+static int R_CV14BakePose(cv14BakeFile *slot,const void *data,int n,float at,cv14Pose *p) {
+    cv14PoseFP fp;
+    cv14PosePlan *plan;
+    /* Never associate a temporary FS allocation with an older slot. */
+    if(!slot || slot->data!=data || slot->size!=n || !R_CV14PoseMode(&fp))
+        return CV14_SamplePose(data,(size_t)n,at,p);
+    plan=slot->posePlan;
+    if(plan){
+        if(R_CV14SamePoseMode(plan->fp,fp) &&
+           CV14_SampleIndexedPose(data,(size_t)n,at,&plan->index,p))return 1;
+        /* Includes out-of-range samples and preserves partial results on failure. */
+        return CV14_SamplePose(data,(size_t)n,at,p);
+    }
+    if(!CV14_SamplePose(data,(size_t)n,at,p))return 0;
+    plan=malloc(sizeof(*plan));
+    if(plan){
+        if(CV14_IndexAcceptedPose(data,(size_t)n,at,p,&plan->index)){
+            plan->fp=fp;
+            slot->posePlan=plan;
+        }else free(plan);
+    }
+    return 1;
+}
+
+static int R_CV14BakeParts(cv14BakeFile *slot,const void *data,int n,cv14Skeleton *sk) {
+    cv14PoseFP fp;
+    cv14PartsPlan *plan;
+    if(!slot || slot->data!=data || slot->size!=n || !R_CV14PoseMode(&fp))
+        return CV14_Parts(data,(size_t)n,sk);
+    plan=slot->partsPlan;
+    if(plan){
+        if(!R_CV14SamePoseMode(plan->fp,fp))return CV14_Parts(data,(size_t)n,sk);
+        memcpy(sk,&plan->base,sizeof(*sk));
+        return 1;
+    }
+    if(!CV14_Parts(data,(size_t)n,sk))return 0;
+    plan=malloc(sizeof(*plan));
+    if(plan){
+        /* Save the rest state only. The caller still poses a private copy
+         * for this sample, attachment, root transform and visibility. */
+        plan->fp=fp;
+        memcpy(&plan->base,sk,sizeof(*sk));
+        slot->partsPlan=plan;
+    }
+    return 1;
+}
 
 static int R_CV14ReadInput(cv14BakeFile *files,unsigned index,const char *path,void **data) {
     int size;
@@ -114,6 +213,7 @@ static int R_CV14ReadInput(cv14BakeFile *files,unsigned index,const char *path,v
     memcpy(copy,*data,size);
     copy[size]=0;
     ri.FS_FreeFile(*data);
+    R_CV14DropPosePlans(slot);
     free(slot->data);
     strcpy(slot->path,path);
     slot->data=copy;
@@ -128,7 +228,7 @@ static void R_CV14ReleaseInput(const cv14BakeFile *files,unsigned index,void *da
 
 static int R_CV14PoseInput(const char *path,cv14Pose *p,float sample,cv14BakeFile *file) {
     void *data=NULL;int n=R_CV14ReadInput(file,0,path,&data),ok=0;
-    if(n>0 && data)ok=CV14_SamplePose(data,(size_t)n,sample,p);
+    if(n>0 && data)ok=R_CV14BakePose(file,data,n,sample,p);
     R_CV14ReleaseInput(file,0,data);return ok;
 }
 static int R_CV14Pose(const char *path,cv14Pose *p,float sample) {
@@ -140,11 +240,24 @@ static int R_CV14PartInput(const char *name,const cv14Pose *pose,const cv14Trans
     if(!CW_ViewPath(path,name,"xmodel/",0))return 0;n=R_CV14ReadInput(files,0,path,&data);
     ok=n>0 && data && XM14_Model(data,(size_t)n,model);R_CV14ReleaseInput(files,0,data);if(!ok)return 0;data=NULL;
     if(!CW_ViewPath(path,model->lod[0],"xmodelparts/",0))return 0;n=R_CV14ReadInput(files,1,path,&data);
-    ok=n>0 && data && CV14_Parts(data,(size_t)n,sk);R_CV14ReleaseInput(files,1,data);if(!ok)return 0;data=NULL;
+    ok=n>0 && data && R_CV14BakeParts(files?files+1:NULL,data,n,sk);R_CV14ReleaseInput(files,1,data);if(!ok)return 0;data=NULL;
     if(parentTag)CV14_ApplyAttachedPose(sk,pose,root,parentTag);
     else CV14_ApplyPose(sk,pose,root);
-    if(!CW_ViewPath(path,model->lod[0],"xmodelsurfs/",0))return 0;n=R_CV14ReadInput(files,2,path,&data);
-    ok=n>0 && data && CV14_Mesh(data,(size_t)n,sk,mesh);R_CV14ReleaseInput(files,2,data);
+    if(!CW_ViewPath(path,model->lod[0],"xmodelsurfs/",0))return 0;
+    {
+        cv14BakeFile *slot=files?files+2:NULL;
+        /* Single-frame and uncached reads need no persistent decoder.
+         * Only a second use of this private FS slot can start recording. */
+        int repeated=slot && slot->data && !strcmp(slot->path,path);
+        if(slot && !repeated){
+            CV14_FreeMeshPlan(slot->meshPlan);slot->meshPlan=NULL;
+        }
+        n=R_CV14ReadInput(files,2,path,&data);
+        ok=n>0 && data && (repeated && data==slot->data && n==slot->size ?
+            CV14_BakeMesh(data,(size_t)n,sk,mesh,&slot->meshPlan) :
+            CV14_Mesh(data,(size_t)n,sk,mesh));
+        R_CV14ReleaseInput(files,2,data);
+    }
     return ok && model->ns[0]==mesh->ns;
 }
 static int R_CV14Part(const char *name,const cv14Pose *pose,const cv14Transform *root,
@@ -188,22 +301,52 @@ static int R_CV14ViewPartVisibility(const cwViewProfile *profile,const char *cli
  * MD3 stores 1/64-unit signed shorts. Collapse each connected triangle island
  * that leaves that range, instead of overflowing it or rejecting the weapon.
  * This is only the temporary first-person adapter, never the world mesh. */
+static int R_CV14VertexFar(const xm14Vertex *v) {
+    int k,outside=0;
+    for(k=0;k<3;k++)if(v->xyz[k]<-500 || v->xyz[k]>500)outside=1;
+    return outside;
+}
+static int R_CV14IslandRoot(unsigned short *parent,int v) {
+    while(parent[v]!=v){
+        parent[v]=parent[parent[v]];
+        v=parent[v];
+    }
+    return v;
+}
+/* Only a surface with a far vertex needs connectivity or scratch space.
+ * Mesh decoding bounds the vertex count by CV14_VERTS (3999) and the
+ * indices by that count. Read the current triangles on every such call. */
+#ifdef _MSC_VER
+__declspec(noinline)
+#endif
+static void R_CV14HideFarSurface(xm14Surface *s,int first) {
+    unsigned short parent[CV14_VERTS];
+    unsigned char hidden[CV14_VERTS];
+    int j,k,a,b;
+    for(j=0;j<s->nv;j++){
+        parent[j]=(unsigned short)j;
+        hidden[j]=(unsigned char)(j==first || (j>first && R_CV14VertexFar(s->v+j)));
+    }
+    /* Only roots own a flag. The representative of the first corner
+     * stays a root during both unions, even for repeated corners. */
+    for(j=0;j<s->nt;j++){
+        a=R_CV14IslandRoot(parent,s->idx[3*j]);
+        for(k=1;k<3;k++){
+            b=R_CV14IslandRoot(parent,s->idx[3*j+k]);
+            if(a!=b){parent[b]=(unsigned short)a;hidden[a]|=hidden[b];}
+        }
+    }
+    for(j=0;j<s->nv;j++)if(hidden[R_CV14IslandRoot(parent,j)])
+        memset(s->v[j].xyz,0,sizeof(s->v[j].xyz));
+}
 static void R_CV14HideFarParts(xm14Mesh *mesh) {
-    int parent[CV14_VERTS],hidden[CV14_VERTS],i,j,k,a,b,c;xm14Surface *s;
-    for(i=0;i<mesh->ns;i++) {
-        s=&mesh->s[i];memset(hidden,0,s->nv*sizeof(int));
-        for(j=0;j<s->nv;j++)parent[j]=j;
-        for(j=0;j<s->nt;j++)for(k=1;k<3;k++) {
-            a=s->idx[j*3];b=s->idx[j*3+k];
-            while(parent[a]!=a)a=parent[a];while(parent[b]!=b)b=parent[b];
-            if(a!=b)parent[b]=a;
+    int i,j;
+    for(i=0;i<mesh->ns;i++){
+        xm14Surface *s=mesh->s+i;
+        for(j=0;j<s->nv;j++)if(R_CV14VertexFar(s->v+j)){
+            R_CV14HideFarSurface(s,j);
+            break;
         }
-        for(j=0;j<s->nv;j++) {
-            a=j;while(parent[a]!=a)a=parent[a];b=j;
-            while(parent[b]!=b){c=parent[b];parent[b]=a;b=c;}
-            for(k=0;k<3;k++)if(s->v[j].xyz[k]<-500 || s->v[j].xyz[k]>500)hidden[a]=1;
-        }
-        for(j=0;j<s->nv;j++)if(hidden[parent[j]])memset(s->v[j].xyz,0,sizeof(s->v[j].xyz));
     }
 }
 static int R_CV14SurfaceSize(const xm14Surface *s) {
@@ -215,6 +358,57 @@ static short R_CV14Normal(const float *n) {
     lat=(int)(atan2(n[1],n[0])*255.0/(2.0*M_PI));lng=(int)(acos(z)*255.0/(2.0*M_PI));
     return (short)(((lat&255)<<8)|(lng&255));
 }
+/* Cache only the conversion to MD3 latitude/longitude within this bake.
+ * Neither positions, vertex numbers nor file names identify normals. */
+#define CV14_NORMAL_TABLE 1024
+typedef struct {
+    unsigned bits[3];
+    short value;
+    unsigned short valid;
+} cv14NormalSlot;
+
+typedef struct cv14NormalBake_s {
+    cv14PoseFP fp;
+    int known;
+    cv14NormalSlot table[CV14_NORMAL_TABLE];
+} cv14NormalBake;
+
+/* Registering a shader or reporting a warning can cross an engine
+ * boundary. Read the FP mode again after both callbacks. No callback
+ * occurs within the vertex loop. */
+static cv14NormalSlot *R_CV14NormalSurface(cv14NormalBake *b) {
+    cv14PoseFP fp;
+    if(!b || sizeof(float)!=4 || sizeof(unsigned)!=4 || !R_CV14PoseMode(&fp))return NULL;
+    if(b->known && !R_CV14SamePoseMode(b->fp,fp))memset(b->table,0,sizeof(b->table));
+    b->fp=fp;b->known=1;
+    return b->table;
+}
+
+static unsigned R_CV14NormalBucket(const unsigned *key) {
+    unsigned h=key[0]*0x9e3779b1u;
+    h=(h<<11)|(h>>21);
+    h^=key[1]*0x85ebca77u;
+    h=(h<<13)|(h>>19);
+    h^=key[2]*0xc2b2ae3du;
+    return (h^(h>>11)^(h>>22))&(CV14_NORMAL_TABLE-1);
+}
+
+static short R_CV14NormalOnce(cv14NormalSlot *table,const float *n) {
+    unsigned key[3];
+    cv14NormalSlot *slot;
+    if(!table)return R_CV14Normal(n);
+    memcpy(key,n,sizeof(key));
+    if((key[0]&0x7f800000u)==0x7f800000u || (key[1]&0x7f800000u)==0x7f800000u ||
+       (key[2]&0x7f800000u)==0x7f800000u)return R_CV14Normal(n);
+    slot=&table[R_CV14NormalBucket(key)];
+    if(!slot->valid || slot->bits[0]!=key[0] || slot->bits[1]!=key[1] || slot->bits[2]!=key[2]){
+        slot->value=R_CV14Normal(n);
+        memcpy(slot->bits,key,sizeof(key));
+        slot->valid=1;
+    }
+    return slot->value;
+}
+
 static qboolean R_LoadCod1ViewFrame(model_t *mod,const cwViewProfile *profile,const char *clip,int sample,cv14BakeFile *files) {
     cv14Pose *idle=NULL,*hip=NULL;cv14Skeleton *sk=NULL;xm14Model *models=NULL;xm14Mesh mesh[2];
     cv14Transform root,attachment;md3Tag_t tags[CV14_WEAPON_TAGS];int numTags;md3Header_t *header;md3Frame_t *frame;md3Surface_t *surf;
@@ -277,6 +471,7 @@ static qboolean R_LoadCod1ViewFrame(model_t *mod,const cwViewProfile *profile,co
         material->shaderIndex=shader->defaultShader?0:shader->index;
         if(shader->defaultShader)ri.Printf(PRINT_WARNING,"CoD1 viewmodel: missing material %s\n",texture);
         tri=(md3Triangle_t*)((byte*)surf+surf->ofsTriangles);st=(md3St_t*)((byte*)surf+surf->ofsSt);
+        cv14NormalSlot *normals=R_CV14NormalSurface(files?files[0].normalBake:NULL);
         xyz=(md3XyzNormal_t*)((byte*)surf+surf->ofsXyzNormals);
         for(k=0;k<src->nt;k++)for(q=0;q<3;q++)tri[k].indexes[q]=src->idx[k*3+q];
         for(k=0;k<src->nv;k++){
@@ -285,7 +480,7 @@ static qboolean R_LoadCod1ViewFrame(model_t *mod,const cwViewProfile *profile,co
                 float value=src->v[k].xyz[q];xyz[k].xyz[q]=(short)(value/MD3_XYZ_SCALE);
                 if(value<frame->bounds[0][q])frame->bounds[0][q]=value;if(value>frame->bounds[1][q])frame->bounds[1][q]=value;
             }
-            xyz[k].normal=R_CV14Normal(src->v[k].normal);
+            xyz[k].normal=R_CV14NormalOnce(normals,src->v[k].normal);
         }
         surf=(md3Surface_t*)((byte*)surf+surf->ofsEnd);
     }
@@ -403,7 +598,7 @@ done:
 static int R_CV14ReuseViewModel(model_t *mod,const cv709Receipt *wanted) {
     int i,j,size,sawHands;
     for(i=0;i<cv709Count;i++){
-        const cv709Receipt *r=&cv709Saved[i];
+        const cv709Receipt *r=cv709Saved[i];
         const model_t *owner;
         const md3Header_t *md3;
         if(r->index<=0||r->index>=tr.numModels||tr.models[r->index]!=r->model||
@@ -483,6 +678,7 @@ static qboolean R_LoadCod1ViewWeapon(model_t *mod,const char *resourceName) {
         if(anim[a].frames<0 || n>8192-anim[a].frames){R_Cod1ViewFailureSet(mod?mod->name:NULL,clips[a],0,"frame count limit");goto done;}
         n+=anim[a].frames;
     }
+    if(n>1)files[0].normalBake=calloc(1,sizeof(cv14NormalBake));
     memset(&pose,0,sizeof(pose));clip=profile.idle;sample=0;clipIndex=-1;
     if(!R_CV14LoadViewPose(&pose,&profile,definitionName,clip,sample,clipIndex,files))goto done;
     out=R_CV14MergedAlloc(pose.md3[0],n,&size);
@@ -506,12 +702,25 @@ static qboolean R_LoadCod1ViewWeapon(model_t *mod,const char *resourceName) {
     R_Cod1ViewFailureClear();
     ri.Printf(PRINT_ALL,"CoD1 PATCH35 viewmodel %s: fire=%d reload=%d empty=%d switch=%d ADSfire=%d frames, total=%d\n",definitionName,anim[0].frames,anim[1].frames,anim[2].frames,anim[3].frames,anim[4].frames,n);ok=qtrue;
 done:
-    if(capture && ok && !capture->refused && capture->count && cv709Count<sizeof(cv709Saved)/sizeof(cv709Saved[0])){
-        capture->model=mod;capture->index=mod->index;
-        cv709Saved[cv709Count++]=*capture;
-    }else if(capture)R_CV14ReleaseReceipt(capture);
+    if(capture && ok && !capture->refused && capture->count &&
+       cv709Count<sizeof(cv709Saved)/sizeof(cv709Saved[0]) &&
+       capture->bytes<=CV709_RETAINED_LIMIT-cv709Bytes-(int)sizeof(*capture)){
+        /* Recheck the budget after registration callbacks. A failed
+         * optional allocation must not fail the completed model. */
+        cv709Receipt *saved=malloc(sizeof(*saved));
+        if(saved){
+            *saved=*capture;saved->model=mod;saved->index=mod->index;
+            cv709Saved[cv709Count++]=saved;
+            cv709Bytes+=saved->bytes+(int)sizeof(*saved);
+            capture=NULL;
+        }
+    }
+    if(capture)R_CV14ReleaseReceipt(capture);
+    for(i=0;i<8;i++)R_CV14DropPosePlans(&files[i]);
     for(i=0;i<8;i++)free(files[i].data);
+    for(i=0;i<8;i++)CV14_FreeMeshPlan(files[i].meshPlan);
     if(pose.md3[0])free(pose.md3[0]);
+    free(files[0].normalBake);
     return ok;
 }
 

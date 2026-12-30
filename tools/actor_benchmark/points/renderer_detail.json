@@ -37,18 +37,12 @@
     "actor": "-1",
     "metrics": [
       {
-        "anchor": "s=&mesh->s[i];",
-        "before": "int farPart=0;",
-        "after": "C1PERF_WORK(\"r_view_hide_triangles\",s->nt);C1PERF_WORK(\"r_view_hide_vertices\",s->nv);"
+        "anchor": "xm14Surface *s=mesh->s+i;",
+        "after": "C1PERF_WORK(\"r_view_hide_vertices\",s->nv);"
       },
       {
-        "anchor": "hidden[a]=1;",
-        "before": "{farPart=1;",
-        "after": "}"
-      },
-      {
-        "anchor": "for(j=0;j<s->nv;j++)if(hidden[parent[j]])",
-        "before": "C1PERF_WORK(\"r_view_hide_surface\",farPart);"
+        "anchor": "R_CV14HideFarSurface(s,j);",
+        "before": "C1PERF_WORK(\"r_view_hide_triangles\",s->nt);C1PERF_WORK(\"r_view_hide_surface\",1);"
       }
     ]
   }

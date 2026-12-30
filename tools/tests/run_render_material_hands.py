@@ -261,6 +261,7 @@ static void single(const char *weapon,const char *hands,int bare){
         surface=(md3Surface_t*)((byte*)surface+surface->ofsEnd);
     }
     free(header);free(native.cod1Native);
+    for(i=0;i<8;i++)R_CV14DropPosePlans(&input[i]);
     for(i=0;i<8;i++)free(input[i].data);
     if(profile.selectedHands)nations++;else profiles++;
 }
@@ -291,7 +292,113 @@ static void controls(void){
 }
 #endif
 
+/* Standalone synthetic controls for R_CV14HideFarParts. Keep the
+ * previous two-pass union-find here as an independent comparison. */
+static void R_CV14OldHideFarParts(xm14Mesh *mesh) {
+    int parent[CV14_VERTS],hidden[CV14_VERTS],i,j,k,a,b,c;xm14Surface *s;
+    for(i=0;i<mesh->ns;i++) {
+        s=&mesh->s[i];memset(hidden,0,s->nv*sizeof(int));
+        for(j=0;j<s->nv;j++)parent[j]=j;
+        for(j=0;j<s->nt;j++)for(k=1;k<3;k++) {
+            a=s->idx[j*3];b=s->idx[j*3+k];
+            while(parent[a]!=a)a=parent[a];while(parent[b]!=b)b=parent[b];
+            if(a!=b)parent[b]=a;
+        }
+        for(j=0;j<s->nv;j++) {
+            a=j;while(parent[a]!=a)a=parent[a];b=j;
+            while(parent[b]!=b){c=parent[b];parent[b]=a;b=c;}
+            for(k=0;k<3;k++)if(s->v[j].xyz[k]<-500 || s->v[j].xyz[k]>500)hidden[a]=1;
+        }
+        for(j=0;j<s->nv;j++)if(hidden[parent[j]])memset(s->v[j].xyz,0,sizeof(s->v[j].xyz));
+    }
+}
+
+static unsigned farCases;
+static void compareFarParts(const xm14Vertex *input,int n,unsigned short *indices,int t){
+    static xm14Vertex a[CV14_VERTS],b[CV14_VERTS];
+    static unsigned short original[CV14_TRIS*3];
+    xm14Mesh x={0},y={0};
+    const size_t bytes=n*sizeof(*input),topology=t*3*sizeof(*indices);
+    CHECK(n>0&&n<=CV14_VERTS&&t>=0&&t<=CV14_TRIS);
+    memcpy(a,input,bytes);memcpy(b,input,bytes);memcpy(original,indices,topology);
+    x.ns=y.ns=1;x.s[0].nv=y.s[0].nv=n;x.s[0].nt=y.s[0].nt=t;
+    x.s[0].v=a;y.s[0].v=b;x.s[0].idx=original;y.s[0].idx=indices;
+    R_CV14OldHideFarParts(&x);R_CV14HideFarParts(&y);
+    CHECK(y.ns==1&&y.s[0].nv==n&&y.s[0].nt==t&&y.s[0].v==b&&y.s[0].idx==indices);
+    CHECK(!memcmp(a,b,bytes)&&!memcmp(original,indices,topology));
+    ++farCases;
+}
+
+static void hideFarControls(void){
+    static xm14Vertex v[CV14_VERTS];
+    static unsigned short idx[CV14_TRIS*3];
+    static const unsigned edge[]={
+        0x43f9ffffu,0x43fa0000u,0x43fa0001u,0xc3f9ffffu,0xc3fa0000u,0xc3fa0001u,
+        0,0x80000000u,1,0x80000001u,0x7f800000u,0xff800000u,0x7fc01234u
+    };
+    int n,graph,bits,j,k,t,mask,bit,a,b;
+    unsigned q;
+    CHECK(sizeof(float)==sizeof(unsigned));
+    for(j=0;j<CV14_VERTS;j++){
+        v[j].normal[0]=(float)(j+1);
+        v[j].uv[1]=(float)(-j);
+    }
+    /* Every undirected graph and set of far vertices through n=5.
+     * Repeated corners encode a single edge. Include isolated vertices. */
+    for(n=1;n<=5;n++){
+        bits=n*(n-1)/2;
+        for(graph=0;graph<(1<<bits);graph++){
+            t=bit=0;
+            for(a=0;a<n;a++)for(b=0;b<a;b++){
+                if(graph&(1<<bit)){
+                    idx[3*t]=(unsigned short)a;idx[3*t+1]=(unsigned short)b;
+                    idx[3*t+2]=(unsigned short)a;++t;
+                }
+                ++bit;
+            }
+            for(mask=0;mask<(1<<n);mask++){
+                for(j=0;j<n;j++){
+                    v[j].xyz[0]=-.0f;v[j].xyz[1]=500;v[j].xyz[2]=-500;
+                    if(mask&(1<<j))v[j].xyz[j%3]=(j&1)?-501.0f:501.0f;
+                }
+                compareFarParts(v,n,idx,t);
+            }
+        }
+    }
+    /* Actual triangles, adjacent binary32 values around both limits
+     * on every axis, signed zeros and exceptional inputs. */
+    for(j=0;j<6;j++){
+        idx[j]=(unsigned short)j;
+        for(k=0;k<3;k++)v[j].xyz[k]=(float)(1+j+k);
+    }
+    for(j=0;j<6;j++)for(k=0;k<3;k++){
+        for(q=0;q<sizeof(edge)/sizeof(edge[0]);q++){
+            memcpy(&v[j].xyz[k],edge+q,sizeof(float));
+            compareFarParts(v,6,idx,2);
+        }
+        v[j].xyz[k]=(float)(1+j+k);
+    }
+    /* Same mesh storage, vertex values, sizes and index buffer address.
+     * Change which island contains the sole far vertex between calls. */
+    v[0].xyz[2]=-501;compareFarParts(v,6,idx,2);
+    idx[1]=3;idx[2]=4;idx[3]=1;idx[4]=2;compareFarParts(v,6,idx,2);
+    for(j=0;j<CV14_TRIS;j++){
+        int corner=j%(CV14_VERTS-2);
+        idx[3*j]=(unsigned short)(corner+2);
+        idx[3*j+1]=(unsigned short)(corner+1);
+        idx[3*j+2]=(unsigned short)corner;
+    }
+    for(j=0;j<CV14_VERTS;j++)for(k=0;k<3;k++)v[j].xyz[k]=-500;
+    compareFarParts(v,CV14_VERTS,idx,CV14_TRIS);
+    v[CV14_VERTS-1].xyz[2]=501;
+    compareFarParts(v,CV14_VERTS,idx,CV14_TRIS);
+    for(j=0;j<CV14_VERTS;j++)v[j].xyz[0]=501;
+    compareFarParts(v,CV14_VERTS,idx,CV14_TRIS);
+    CHECK(farCases==33866+234+2+3);
+}
+
 int main(void){
+    label="far mesh";hideFarControls();label="start";
     _setmode(_fileno(stdin),_O_BINARY);
     fileCount=word();CHECK(fileCount<=1024);
     for(int i=0;i<fileCount;i++){
