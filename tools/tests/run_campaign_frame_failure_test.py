@@ -65,10 +65,11 @@ static int GscTestEnter(void){assert(!entered);entered=1;return 1;}
 static int GscTestBeginFrame(int now,char*e){
  C1MCCursor*c=&gscFrameCursor.mapClock;
  assert(!e[0]&&now==g_frameSliceTime);
- if(fault==13||fault==14){
+ if(fault==13||fault==14||fault==15){
   GscTestEnter();
   if(fault==13)snprintf(e,GSC_SESSION_ERROR_CAP,"line 1119, getkeybinding 100%% [test::beacon]");
-  GscTestDrop();GscTestLeave();return -1;
+  if(fault==15)snprintf(e,GSC_SESSION_ERROR_CAP,"sound completion lost its owner");
+  GscTestDrop();GscTestLeave();return fault==15?-2:-1;
  }
  c->count=3;c->controller=fault==9?3:2;c->q.generation=11;
  c->owners[2].lease.entity.slot=107;
@@ -147,6 +148,9 @@ int main(void){
  start(14);
  assert(!G_RunScriptSlice(g_frameSliceTime,NULL)&&reported==1&&!boundary&&leave==1&&drop==1);
  assert(strstr(message,"startup owner retired"));
+ start(15);
+ assert(!G_RunScriptSlice(g_frameSliceTime,NULL)&&reported==1&&!boundary&&leave==1&&drop==1);
+ assert(!strcmp(message,"Campaign GSC frame failed at 243800 - sound completion lost its owner"));
  start(13);gscTestEntityMode=20;
  assert(G_RunScriptSlice(g_frameSliceTime,NULL)&&!reported&&boundary==1&&leave==1&&drop==1);
  start(1);gscOrdinaryBspSelected=0;

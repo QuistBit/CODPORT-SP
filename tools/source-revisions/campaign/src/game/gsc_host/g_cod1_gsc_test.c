@@ -3066,22 +3066,32 @@ static int GscTestBeginFrame(int levelTime,char *error){
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
     if(!gscTestCompleted && gscTestGrenades.selected && !GscTestGrenadeBootstrap(error,GSC_SESSION_ERROR_CAP)) {
         G_Printf("[R216] grenade bootstrap/currentness failed: %s\n",error);
-        GscTestDrop();GscTestLeave();return 0;
+        if(!*error)GscTestError(error,GSC_SESSION_ERROR_CAP,"grenade bootstrap lost its owner");
+        GscTestDrop();GscTestLeave();return -2;
     }
 #endif
     if(GscTestFrameSelectionRetired()) {
         G_Printf("[GSC R77] stopped: disabled, save load or level restart\n");
         GscTestDrop(); GscTestLeave(); return 0;
     }
-    if(!GscChangeFrame()){G_Printf("[Campaign] changelevel frame ownership refused\n");GscTestDrop();GscTestLeave();return 0;}
+    if(!GscChangeFrame()){
+        GscTestError(error,GSC_SESSION_ERROR_CAP,"changelevel frame ownership refused");
+        G_Printf("[Campaign] %s\n",error);
+        GscTestDrop();GscTestLeave();return -2;
+    }
     if(gscTestCompleted||gscChangeLevel.phase==3){GscTestLeave();return 0;}
     /* GAME 2001F145 services the previous tick's mission request in phase
      * zero, before script notifications and actor work can post another. */
     if(!GscTestFinaleFrame(error,GSC_SESSION_ERROR_CAP)){
         G_Printf("[R229] finale frame refused: %s\n",error);
-        GscTestDrop();GscTestLeave();return 0;
+        if(!*error)GscTestError(error,GSC_SESSION_ERROR_CAP,"finale frame refused");
+        GscTestDrop();GscTestLeave();return -2;
     }
-    if(!GscSoundNotifyFlush(levelTime,error,GSC_SESSION_ERROR_CAP)){G_Printf("[R227] sound completion failed: %s\n",error);GscTestDrop();GscTestLeave();return 0;}
+    if(!GscSoundNotifyFlush(levelTime,error,GSC_SESSION_ERROR_CAP)){
+        G_Printf("[R227] sound completion failed: %s\n",error);
+        if(!*error)GscTestError(error,GSC_SESSION_ERROR_CAP,"sound completion failed");
+        GscTestDrop();GscTestLeave();return -2;
+    }
     return 1;
 }
 
@@ -3197,14 +3207,15 @@ int G_Cod1GameScriptSlice(int levelTime,int (*deadline)(void),char*report,size_t
     char error[GSC_SESSION_ERROR_CAP]={0};
     int advanced=1,result;
     if(gscFrameCursor.stage==GSC_FRAME_BEGIN){
-        /* A startup failure has already released its owner. Capture the ordinary
+        /* A failed frame has already released its owner. Capture the ordinary
          * GAME receiver before entering, and never run an entity visit after it. */
         int receiver=report&&cap&&gscOrdinaryBspSelected&&gscTestEntityMode==43&&G_Cod1ScriptFrameEntered();
         result=GscTestBeginFrame(levelTime,error);
         if(result<=0){
             if(result<0&&receiver){
-                Com_sprintf(report,cap,"Campaign GSC startup failed at %d - %.600s",
-                            levelTime,*error?error:"startup owner retired");
+                Com_sprintf(report,cap,"Campaign GSC %s failed at %d - %.600s",
+                            result==-1?"startup":"frame",levelTime,
+                            *error?error:result==-1?"startup owner retired":"frame owner retired");
                 return -1;
             }
             return 1;
