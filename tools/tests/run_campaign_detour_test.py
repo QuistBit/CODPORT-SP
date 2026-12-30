@@ -279,6 +279,13 @@ static void owners(void){
  a.mapPath.timeout=6500;a.defaults.cell0774=7500;
  for(i=6500;i<7500;i++)assert(ActorMapTravelStop(&a,i));
  assert(!ActorMapTravelStop(&a,6499)&&!ActorMapTravelStop(&a,7500));
+ b=a;b.turretMount.currentTop=1;b.turretMount.currentStack[1]=COD1_CRITICAL_STATE;
+ b.scriptedController.selectionSerial=4;b.scriptedController.currentSource=1;
+ b.scriptedController.lastSelectionFrame=b.mapPath.frame;
+ assert(ActorMapTravelStop(&b,7500)&&ActorMapTravelStop(&b,7550));
+ b.scriptedController.lastSelectionFrame-=2;assert(!ActorMapTravelStop(&b,7500));
+ b.scriptedController.lastSelectionFrame=b.mapPath.frame;
+ b.turretMount.currentStack[1]=7;assert(!ActorMapTravelStop(&b,7500));
  a.mapPath.singleWait=1;assert(!ActorMapTravelStop(&a,6500));a.mapPath.singleWait=0;
  a.mapPath.timeout=0;assert(!ActorMapTravelStop(&a,6499));
  a.mapPath.timeout=7000;a.defaults.cell0774=0;

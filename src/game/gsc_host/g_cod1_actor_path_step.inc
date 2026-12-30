@@ -259,7 +259,10 @@ static int ActorMapTravelStop(const cod1ActorRecord_t*a,int now){
  if(a->mapPath.timeout<=now&&!(a->mapPath.timeout>0&&(pair||a->mapPath.singleWait==1)&&
     (entering||ActorMapCriticalStopOwner(a))))return !pair&&(tail==2047||
    (!a->mapPath.singleWait&&(unsigned)tail<2046u&&
-    (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000))));
+    (a->mapPath.contact.serial||(a->defaults.cell0774>now&&a->defaults.cell0774-now<=1000)||
+     /* +774 expires for the next scan. The suspended stop MAIN still
+      * owns the selected pose until state 8 returns to the base. */
+     (a->defaults.cell0774>0&&a->defaults.cell0774<=now&&ActorMapCriticalStopOwner(a)))));
  if(a->mapPath.timeout-now>500||(unsigned)tail>2047u||tail==2046)return 0;
  if(a->mapPath.singleWait)return !pair&&a->mapPath.singleWait==1;
  return pair==2?(tail>0&&tail<2046):pair==1&&tail==(int)a->avoidance77c.owner.slot;
