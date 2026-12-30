@@ -4,6 +4,7 @@ typedef struct {
  GscSession*session;uint64_t id,epoch;int now,failed,phase,checking;
  GscNativeTurretEvents services,expected;GscEntityRef victim,attacker;
  const GscTurretRequest*request;GscTurretRequest original;
+ uint64_t factorySerial;
  int frame,previous;int(*placed)(const GscEntityRef*,int,int);
  const GscCombatEventTicket*ticket;
 } GameNativeTurretScope;

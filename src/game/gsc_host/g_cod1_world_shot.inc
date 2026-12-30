@@ -162,7 +162,8 @@ static int WorldRayTrace(const cod1WorldShot_t *shot,C1WorldRay *r,
            (t->entityNum>=level.num_entities||t->entityNum==ray.owner||
             !G_Cod1EntityCapture(g_entities+t->entityNum,&ref)))return 0;
         if(!hit.part.kind&&t->fraction<1&&t->entityNum>0&&t->entityNum<ENTITYNUM_WORLD&&
-           R200BrushShape(g_entities+t->entityNum)&&!BulletBrushRead(&brush,&ref,&hit,ray.mask))return 0;
+           (R200BrushShape(g_entities+t->entityNum)||C1SM_DroneShape(g_entities+t->entityNum))&&
+           !BulletBrushRead(&brush,&ref,&hit,ray.mask))return 0;
         /* 44170 is per segment, including a miss. Damage notification
          * precedes threshold checks and the impact on the blocking body. */
         if(!G_Cod1WorldShotTriggers(shot,ray.start,t->endpos,damage,rifle)||

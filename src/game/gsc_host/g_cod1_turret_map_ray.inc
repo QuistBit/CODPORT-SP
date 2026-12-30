@@ -10,8 +10,9 @@ typedef struct {
 } C1TMapHit;
 static int TurretRayCurrent(void*ctx){
  C1TSTicket*t=ctx;
- return TurretShotTicketCurrent(t,1)&&TurretMapGunSelected()&&
-    ActorMapMountedPhysical(&t->lease);
+ return TurretShotTicketCurrent(t,1)&&(t->factory?
+    (G_Cod1TurretFactoryFiring(&t->request.entity,t->attackerTeam)):
+    (TurretMapGunSelected()&&ActorMapMountedPhysical(&t->lease)));
 }
 static int TurretRayTargets(const C1ActorBulletContact*v,C1TMapHit*contacts,
  GscTurretRayHit*events,unsigned*total,unsigned*count){
@@ -60,7 +61,7 @@ static int TurretRayDrop(C1TSTicket*t,const GscEntityRef*d){
  return t->scene[d->slot].inuse&&t->scene[d->slot].generation==d->generation;
 }
 static int TurretRayApply(C1TSTicket*t,const C1ActorBulletContact*v,const C1TMapHit*p){
- const GscEntityRef*source=&t->lease.entity,*victim=&p->hit.victim;
+ const GscEntityRef*source=t->factory?&t->request.entity:&t->lease.entity,*victim=&p->hit.victim;
  int ok,armed=0,take=p->hit.take,killed=p->hit.killed;
  if(!TurretRayCurrent(t))return 0;
  if(take){
@@ -97,8 +98,9 @@ static int TurretRayApply(C1TSTicket*t,const C1ActorBulletContact*v,const C1TMap
 }
 static int TurretShotMapRay(C1TSTicket*t,const c1tsPlan_t*plan,C1TSRecord*next,trace_t*tr,int*stage){
  c1tsPlan_t committed=*plan;
- C1ActorRay ray={t->lease.entity,t->lease,1,TurretRayCurrent,t,
-   {t->lease.entity,t->request.now_ms,NULL,TurretRayCurrent,t,&committed.random.crt,C1TB_Draw}};
+ const GscEntityRef*source=t->factory?&t->request.entity:&t->lease.entity;
+ C1ActorRay ray={*source,t->lease,1,TurretRayCurrent,t,
+   {*source,t->request.now_ms,NULL,TurretRayCurrent,t,&committed.random.crt,C1TB_Draw},!!t->factory};
  C1ActorBulletContact v={0};
  C1TMapHit contacts[GSC_TURRET_RAY_LIMIT]={0};
  GscTurretRayHit events[GSC_TURRET_RAY_LIMIT]={0};
@@ -111,11 +113,11 @@ static int TurretShotMapRay(C1TSTicket*t,const c1tsPlan_t*plan,C1TSRecord*next,t
  *stage=21;
  if(!TurretRayCurrent(t)||!ActorBulletContactCurrent(&v)||
     !TurretRayTargets(&v,contacts,events,&total,&count)||
-    (count&&!G_Cod1NativeTurretRay(&t->lease.entity,events,count))||
+    (count&&!G_Cod1NativeTurretRay(source,events,count))||
     !TurretRayCurrent(t)||!ActorBulletContactCurrent(&v))return 0;
  *stage=22;
  if(v.damage&&v.after.remaining<=0&&!(v.flags&FL_GODMODE)){
-  if(!ActorPlayerDeathOwned(&v,&t->lease.entity,t->request.now_ms,TurretRayCurrent,t,NULL,NULL)||
+  if(!ActorPlayerDeathOwned(&v,source,t->request.now_ms,TurretRayCurrent,t,NULL,NULL)||
      !TurretRayDrop(t,&v.dropped)||!TurretRayCurrent(t)||!ActorBulletContactCurrent(&v))return 0;
  }
  /* All traces and the Session reservation have succeeded. Consume

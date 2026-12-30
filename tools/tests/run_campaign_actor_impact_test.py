@@ -151,6 +151,9 @@ static int ActorDamageFinish(GscEntityRef r,uint64_t serial,uint64_t runtime,con
  return 1;
 }
 /* blast API */
+static int G_Cod1TurretFactoryFiring(const GscEntityRef*r,unsigned team){
+ return ActorRefEqual(r,&vehicle)&&team==1&&fault!=36;
+}
 /* typed strike */
 /* player damage */
 /* eye cache type */
@@ -225,6 +228,16 @@ static void physical(void){
   h.direction[0]=3;h.direction[1]=4;h.incident=amount;
   assert(ActorBulletStrikePlan(&h)&&ActorBulletStrikeCurrent(&h));
   assert(h.location==location&&h.plan.take==take&&h.health==100&&!finishes&&!events);
+  if(from==1){
+   C1ActorBulletStrike tank=h;tank.turret=vehicle;
+   assert(!ActorBulletStrikePlan(&tank));
+   memset(&tank.source,0,sizeof(tank.source));
+   assert(ActorBulletStrikePlan(&tank)&&ActorBulletStrikeCurrent(&tank));
+   assert(tank.plan.take==take&&tank.location==location);
+   bad=tank;bad.turret.generation++;assert(!ActorBulletStrikeCurrent(&bad));
+   bad=tank;bad.sourceTeam=2;assert(!ActorBulletStrikeCurrent(&bad));
+   fault=36;assert(!ActorBulletStrikeCurrent(&tank));fault=0;
+  }
   bad=h;bad.gunPain.stop++;assert(!ActorBulletStrikeCurrent(&bad));
   bad=h;bad.gunPain.gun.generation++;assert(!ActorBulletStrikeCurrent(&bad));
   bad=h;bad.part.topology++;assert(!ActorBulletStrikeCurrent(&bad));

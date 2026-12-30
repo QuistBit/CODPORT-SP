@@ -18,7 +18,7 @@ from run_campaign_turret_tree_test import GAME, ROOT, extract, source, stage
 
 CHECK = r"""
 static int firing,shoots,gets,draws,actorCount,gunCount;
-static int scenario,deliveries,brushNotes;
+static int scenario,deliveries,brushNotes,unmanned;
 static int gscTestEntityMode=43,gscTestCompleted,gscTestBusy=1;
 static uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
 typedef struct GscCombatEventTicket GscCombatEventTicket;
@@ -27,6 +27,7 @@ static int selectedShot(const GscEntityRef*e,int frame,int previous){
  return ActorRefEqual(e,&ref)&&frame==level.framenum&&previous==level.time-50;
 }
 static void firstHit(const GscTurretRequest*q,const GscNativeTurretEvents*events){
+ GscEntityRef emitter=unmanned?ref:owner;
  GameNativeTurretScope shot={0};
  shot.session=&bridge;shot.id=23;shot.epoch=51;shot.now=level.time;
  shot.services=shot.expected=*events;shot.request=q;shot.original=*q;
@@ -34,60 +35,62 @@ static void firstHit(const GscTurretRequest*q,const GscNativeTurretEvents*events
  assert(!gameNativeTurret&&events->release);gameNativeTurret=&shot;
  assert(!events->release(events->context,events->token,&otherGun));
  assert(events->brush);
- assert(!events->brush(events->context,events->token+1,&owner,&panel,SH_DAMAGE,51));
- assert(!events->brush(events->context,events->token,&owner,&ref,SH_DAMAGE,51));
- assert(!events->brush(events->context,events->token,&owner,&owner,SH_DAMAGE,51));
- assert(!events->brush(events->context,events->token,&owner,&panel,SH_DAMAGE,0));
- assert(!events->brush(events->context,events->token,&owner,&panel,SH_DEATH,0));
- assert(!events->brush(events->context,events->token,&owner,&panel,SH_TRIGGER,1));
- assert(G_Cod1NativeTurretBrush(&owner,&panel,SH_DAMAGE,51));
+ GscEntityRef recycled=ref;++recycled.generation;
+ assert(!events->brush(events->context,events->token,&recycled,&panel,SH_DAMAGE,51));
+ assert(!events->brush(events->context,events->token+1,&emitter,&panel,SH_DAMAGE,51));
+ assert(!events->brush(events->context,events->token,&emitter,&ref,SH_DAMAGE,51));
+ assert(!events->brush(events->context,events->token,&emitter,&emitter,SH_DAMAGE,51));
+ assert(!events->brush(events->context,events->token,&emitter,&panel,SH_DAMAGE,0));
+ assert(!events->brush(events->context,events->token,&emitter,&panel,SH_DEATH,0));
+ assert(!events->brush(events->context,events->token,&emitter,&panel,SH_TRIGGER,1));
+ assert(G_Cod1NativeTurretBrush(&emitter,&panel,SH_DAMAGE,51));
  assert(!events->brush(events->context,events->token,&victim,&panel,SH_TRIGGER,0));
- assert(G_Cod1NativeTurretBrush(&owner,&panel,SH_TRIGGER,0));
+ assert(G_Cod1NativeTurretBrush(&emitter,&panel,SH_TRIGGER,0));
  assert(!deliveries&&!brushNotes&&!shot.phase&&!shot.failed);
  if(scenario!=3){
   GscTurretRayHit batch[2]={{0}};
   batch[0].victim=victim;batch[0].take=17;batch[0].killed=scenario==2;
   if(scenario==1)batch[0].release=otherGun;
   batch[1].victim=behind;batch[1].take=8;
-  assert(events->ray&&!events->ray(events->context,events->token,&owner,batch,14));
-  assert(!events->ray(events->context,events->token,&owner,batch,0));
+  assert(events->ray&&!events->ray(events->context,events->token,&emitter,batch,14));
+  assert(!events->ray(events->context,events->token,&emitter,batch,0));
   for(int k=0;k<8;k++){
    GscTurretRayHit bad[2];memcpy(bad,batch,sizeof(bad));
    if(k==0)++bad[1].victim.generation;
    if(k==1)bad[1].victim=victim;
    if(k==2)bad[1].victim=ref;
-   if(k==3)bad[1].victim=owner;
+   if(k==3)bad[1].victim=emitter;
    if(k==4)bad[1].take=0;
    if(k==5)bad[1].release=victim;
    if(k==6)bad[1].release=ref;
    if(k==7)bad[1].killed=2;
-   assert(!events->ray(events->context,events->token,&owner,bad,2));
+   assert(!events->ray(events->context,events->token,&emitter,bad,2));
   }
-  assert(G_Cod1NativeTurretRay(&owner,batch,2));
-  assert(!events->brush(events->context,events->token,&owner,&panel,SH_DAMAGE,51));
-  assert(!events->ray(events->context,events->token,&owner,batch,2));
-  assert(!events->begin(events->context,events->token,&behind,&owner));
+  assert(G_Cod1NativeTurretRay(&emitter,batch,2));
+  assert(!events->brush(events->context,events->token,&emitter,&panel,SH_DAMAGE,51));
+  assert(!events->ray(events->context,events->token,&emitter,batch,2));
+  assert(!events->begin(events->context,events->token,&behind,&emitter));
   assert(!events->begin(events->context,events->token,&victim,&behind));
  }
- assert(G_Cod1NativeTurretHitBegin(&victim,&owner)==1);
+ assert(G_Cod1NativeTurretHitBegin(&victim,&emitter)==1);
  if(scenario!=3){
   assert(!events->emit(events->context,events->token,GSC_NATIVE_TURRET_DAMAGE,8));
   assert(!events->end(events->context,events->token));
  }
  assert(!events->release(events->context,events->token,&otherGun));
  assert(G_Cod1NativeTurretHitArm());
- assert(G_Cod1NativeTurretHitActor(&victim,&owner,17,scenario==2,scenario==1?&otherGun:NULL));
+ assert(G_Cod1NativeTurretHitActor(&victim,&emitter,17,scenario==2,scenario==1?&otherGun:NULL));
  assert(!events->release(events->context,events->token,&ref));
  assert(!events->release(events->context,events->token,&victim));
- assert(!events->release(events->context,events->token,&owner));
+ assert(!events->release(events->context,events->token,&emitter));
  if(scenario==1)assert(!events->release(events->context,events->token,&otherGun));
  assert(!deliveries&&G_Cod1NativeTurretHitEnd()&&shot.phase==0&&!shot.failed);
  if(scenario!=3){
-  assert(!events->begin(events->context,events->token,&victim,&owner));
-  assert(G_Cod1NativeTurretHitBegin(&behind,&owner)==1&&G_Cod1NativeTurretHitArm());
-  assert(G_Cod1NativeTurretHitActor(&behind,&owner,8,0,NULL));
+  assert(!events->begin(events->context,events->token,&victim,&emitter));
+  assert(G_Cod1NativeTurretHitBegin(&behind,&emitter)==1&&G_Cod1NativeTurretHitArm());
+  assert(G_Cod1NativeTurretHitActor(&behind,&emitter,8,0,NULL));
   assert(G_Cod1NativeTurretHitEnd()&&!deliveries&&!shot.failed);
-  assert(!events->begin(events->context,events->token,&behind,&owner));
+  assert(!events->begin(events->context,events->token,&behind,&emitter));
  }
  assert(!events->release(events->context,events->token,&otherGun));
  gameNativeTurret=NULL;
@@ -160,6 +163,7 @@ static int resolve(void*u,const GscEntityRef*e,GscEntityExecutionCertificate*out
 }
 static int actor(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
  *f=1;*e=owner;
+ if(!strcmp(a,"source"))*e=unmanned?ref:owner;
  if(!strcmp(a,"receiver"))*e=victim;
  if(!strcmp(a,"brush"))*e=panel;
  if(!strcmp(a,"brush_damage"))brushNotes|=1;
@@ -228,9 +232,10 @@ static void run(int stack,int active){
  int length=snprintf(caller,sizeof(caller),
     "main(){anim.PutGunInHand=::place; e=getent(\"one\",\"targetname\");"
     "v=getent(\"receiver\",\"targetname\");g=getent(\"occupied\",\"targetname\");"
-    "if(%d)level thread wound(v,e);if(%d)level thread died(v,e);if(%d)level thread freed(g);"
-    "if(%d)level thread rear(e);"
-  "if(%d){b=getent(\"brush\",\"targetname\");level thread impact(b,e);level thread activated(b,e);}"
+    "s=getent(\"source\",\"targetname\");"
+    "if(%d)level thread wound(v,s);if(%d)level thread died(v,s);if(%d)level thread freed(g);"
+    "if(%d)level thread rear(s);"
+  "if(%d){b=getent(\"brush\",\"targetname\");level thread impact(b,s);level thread activated(b,s);}"
     "e animscripts\\mg42\\stand::main();} place(mode){}"
     "impact(b,e){b waittill(\"damage\",n,a);if(n==51&&a==e)x=getent(\"brush_damage\",\"targetname\");}"
   "activated(b,e){b waittill(\"trigger\",a);if(a==e)x=getent(\"brush_trigger\",\"targetname\");}"
@@ -326,8 +331,8 @@ int main(void){
  _setmode(_fileno(stdin),_O_BINARY);
  for(int i=0;i<4;i++)src[i]=readText();
  for(int s=0;s<2;s++){
-  for(int active=0;active<4;active++)run(s,active);
-  printf("PASS mode=%d installed stand/common idle, stop, timed burst, kill, two hits, death, release, brush damage and trigger, 8 invalid rays\n",s);
+  for(unmanned=0;unmanned<=1;unmanned++)for(int active=0;active<4;active++)run(s,active);
+  printf("PASS mode=%d crew and unoccupied attacker, installed stand/common idle, stop, timed burst, kill, two hits, death, release, brush damage and trigger, 8 invalid rays\n",s);
  }
  for(int i=0;i<4;i++)free(src[i]);
  return 0;

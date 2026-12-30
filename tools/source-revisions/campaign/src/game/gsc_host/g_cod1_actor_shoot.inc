@@ -252,6 +252,7 @@ typedef struct {
  float point[3],direction[3];
  C1ScriptDamage plan;
  C1GunPain gunPain;
+ GscEntityRef turret;
 } C1ActorBulletStrike;
 static int ActorBulletStrikePlan(C1ActorBulletStrike*);
 static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*);
@@ -396,16 +397,17 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
     }else if(trace->contents&CONTENTS_BODY)return 0;
     else if(trace->entityNum!=ENTITYNUM_WORLD&&!overlapMiss){
      /* CS_QueryTrace can merge a losing start overlap into a later
-      * nonzero box entry. A vehicle hull has no DObj part. Require
+      * nonzero box entry. Vehicle and fake AI hulls have no DObj part. Require
       * the physical slot and contents here, then let the ordinary
-      * stage 10 allocation, vehicle bank and damage checks own the hit. */
+      * stage 10 allocation and class checks own the hit. */
      const int n=trace->entityNum;
      const gentity_t*e;
      if(n>=ENTITYNUM_WORLD||n>=level.num_entities||n==query->owner||
         n==query->suppressedEntity||trace->startsolid!=qtrue)return 0;
      e=g_entities+n;
      if(!e->inuse||!e->r.linked||e->r.bmodel||e->s.number!=n||e->s.eType!=ET_GENERAL||
-        e->s.density!=COD1_VEHICLE_NET_MARKER||e->r.contents!=trace->contents)return 0;
+        (e->s.density!=COD1_VEHICLE_NET_MARKER&&!C1SM_DroneShape(e))||
+         e->r.contents!=trace->contents)return 0;
     }
     if(memcmp(&hit->part,&empty,sizeof(empty))||
        (!overlapMiss&&!((unsigned)trace->contents&query->mask))||
@@ -438,6 +440,7 @@ typedef struct {
  int (*current)(void*);
  void*context;
  cod1ActorShot_t trigger;
+ int unmanned;
 } C1ActorRay;
 /* The first exclusion is the physical weapon (the shooter for a hand
  * weapon). Attribution stays with the firing Actor through every pass. */
@@ -484,12 +487,16 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
    }else{
     C1ActorBulletStrike*h;
     *stage=12;
-    if(!c->mapEye||v->strikes>=13||!ActorRefEqual(&c->entity,&c->lease.entity)||
+    if(!c->mapEye||v->strikes>=13||
+        (c->unmanned?(c->lease.serial||!G_Cod1TurretFactoryFiring(&c->entity,team)):
+         !ActorRefEqual(&c->entity,&c->lease.entity))||
        !ActorRefEqual(&ref,&other.entity))return 0;
     for(unsigned i=0;i<v->strikes;++i)
      if(v->struck[i].victim.entity.slot==ref.slot)return 0;
     h=v->struck+v->strikes;
-    h->source=c->lease;h->victim=other;h->part=hit.part;h->incident=damage;
+    if(c->unmanned){h->turret=c->entity;h->sourceTeam=team;}
+     else h->source=c->lease;
+     h->victim=other;h->part=hit.part;h->incident=damage;
     h->afterPlayer=v->damage>0;
     memcpy(h->point,trace->endpos,sizeof(h->point));
     memcpy(h->direction,dir,sizeof(h->direction));
@@ -505,7 +512,7 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
    if(!c->mapEye||trace->entityNum>=level.num_entities||trace->entityNum>=ENTITYNUM_WORLD||
       trace->entityNum==query->owner||trace->entityNum==c->entity.slot||v->hull.serial||
       v->brush.owner.epoch||!G_Cod1EntityCapture(g_entities+trace->entityNum,&ref))return 0;
-   if(R200BrushShape(g_entities+trace->entityNum)){
+   if(R200BrushShape(g_entities+trace->entityNum)||C1SM_DroneShape(g_entities+trace->entityNum)){
     if(!BulletBrushRead(&v->brush,&ref,&hit,query->mask))return 0;
    }else if(!G_Cod1VehicleBulletRead(&ref,damage,&v->hull))return 0;
    terminal=1;

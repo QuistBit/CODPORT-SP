@@ -1851,18 +1851,19 @@ static int GscMapBspTurretScripts(int admission,char*error,size_t cap){
 }
 /* Map commands do not borrow the Training profile or its separate clock.
  * The request has already been translated by the selected Session. */
+#include "g_cod1_turret_factory_fire.inc"
 static int GscMapEventPlaced(const GscEntityRef*ref,int frame,int previous){
  return frame==level.framenum&&previous==level.previousTime&&
   G_Cod1TurretPlacedOwner(ref)&&!G_Cod1TurretFactoryOwns(ref)&&G_Cod1EntityHost()->validate(NULL,ref)==1;
 }
 static int GscMapEventCurrent(void*ctx){
  GameNativeTurretScope*l=ctx;
- if(!GscNativeTurretScopeCurrent(l)||l->placed!=GscMapEventPlaced||l->checking)return 0;
+ if(!GscNativeTurretScopeCurrent(l)||(l->placed!=GscMapEventPlaced&&l->placed!=GscMapEventFactory)||l->checking)return 0;
  return l->services.current(l->services.context,l->services.token)==1&&GscNativeTurretScopeCurrent(l);
 }
 static int GscMapTurretDispatch(void*u,const GscTurretRequest*q,GscTurretReply*out,
  char*error,size_t cap,int(*current)(void*),void*ctx){
- GameNativeTurretScope op={0};const GscTurretHost*h;int ok;
+ GameNativeTurretScope op={0};const GscTurretHost*h;GscTurretFactoryRow*factory;int ok;
  if(!gsc_session_map_turret_pending(u,q,out,error,cap,current,ctx))return 0;
  if(q->kind!=GSC_TURRET_SHOOT)return G_Cod1MapTurretCommand(u,q,out,error,cap,current,ctx);
  if(gameNativeTurret||u!=gscTestSession||!gscTestId||q->now_ms!=level.time||
@@ -1870,9 +1871,12 @@ static int GscMapTurretDispatch(void*u,const GscTurretRequest*q,GscTurretReply*o
     gsc_session_native_turret_events(u,gscTestId,current,ctx,&op.services)!=1)return 0;
  op.session=u;op.id=gscTestId;op.epoch=q->entity.epoch;op.now=q->now_ms;op.request=q;
  op.original=*q;op.expected=op.services;op.frame=level.framenum;op.previous=level.previousTime;op.placed=GscMapEventPlaced;
+ factory=GscTurretFactoryFind(&q->entity);
+ if(factory){op.factorySerial=factory->serial;op.placed=GscMapEventFactory;}
  h=G_Cod1TurretControlHost();gameNativeTurret=&op;
- ok=h&&h->invoke&&GscMapEventCurrent(&op)&&
-    h->invoke(h->user,q,out,error,cap,GscMapEventCurrent,&op)==1&&
+ ok=GscMapEventCurrent(&op)&&
+    (factory?GscFactoryShoot(factory,q,out,error,cap,GscMapEventCurrent,&op):
+      h&&h->invoke&&h->invoke(h->user,q,out,error,cap,GscMapEventCurrent,&op)==1)&&
     !op.phase&&GscMapEventCurrent(&op);
  gameNativeTurret=NULL;
  return ok;

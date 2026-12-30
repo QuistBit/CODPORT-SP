@@ -9,6 +9,7 @@
 #include "../cod1_precache.h"
 typedef struct {
  int present,committed,broken,definition,handler,due;
+ uint32_t shotSerial;
  uint64_t serial,program,sessionId,itemEpoch,itemIncarnation;GscSession*session;GscEntityRef owner;
  unsigned registry;const cwDef_t*resource;cwDef_t definitionBytes;
  C1TS14Record record;C1TS14EntityProjection spawn;
@@ -43,7 +44,8 @@ static int GscTurretFactoryBody(const GscTurretFactoryRow*r){const gentity_t*e;
  e=g_entities+r->owner.slot;
  return e->classname&&!strcmp(e->classname,"misc_turret")&&!e->client&&!e->aiCharacter&&!e->item&&GscTurretFactoryModelBody(r,e)&&!e->r.bmodel&&!e->neverFree&&!e->touch&&!e->use&&!e->die&&!e->think&&!e->nextthink&&
   e->s.eType==ET_GENERAL&&e->r.linked&&e->r.contents==r->spawn.contents&&(e->r.svFlags&SVF_USE_CURRENT_ORIGIN)&&!(e->r.svFlags&SVF_NOCLIENT)&&e->takedamage&&e->health==r->spawn.health&&e->damage==r->spawn.damage&&
-  !memcmp(&e->s.pos,&r->pos,sizeof(r->pos))&&!memcmp(&e->s.apos,&r->apos,sizeof(r->apos))&&!e->s.loopSound&&
+  !memcmp(&e->s.pos,&r->pos,sizeof(r->pos))&&!memcmp(&e->s.apos,&r->apos,sizeof(r->apos))&&
+  e->s.loopSound==(r->shotSerial&&r->record.soundMsec>0)&&
   !memcmp(e->r.mins,r->spawn.mins,12)&&!memcmp(e->r.maxs,r->spawn.maxs,12)&&!memcmp(e->r.currentOrigin,r->pos.trBase,12)&&!memcmp(e->r.currentAngles,r->apos.trBase,12);
 }
 static int GscTurretFactoryCurrentRow(const GscTurretFactoryRow*r,uint64_t serial){
@@ -355,7 +357,13 @@ int G_Cod1TurretFactoryTurn(const GscEntityRef*ref,int*changed){
   step.pool=(int)(r-gscFactoryTurrets);
   step.pitchRate=(float)CW_Number(r->resource,"vertTurnSpeed");
   step.yawRate=(float)CW_Number(r->resource,"horTurnSpeed");
-  if(r->record.soundMsec>0||!G_Cod1ScriptedTurretStep(&step,GscTurretDueCurrent,&t))goto done;
+  if(!G_Cod1ScriptedTurretStep(&step,GscTurretDueCurrent,&t))goto done;
+  if(r->record.soundMsec>0){
+   if(!r->shotSerial)goto done;
+   step.record.soundMsec=r->record.soundMsec>50?r->record.soundMsec-50:0;
+   if(!step.record.soundMsec&&
+      !G_Cod1ScriptedTurretStop(ref,r->shotSerial,GscTurretDueCurrent,&t))goto done;
+  }
  }else if(!step.first){
   float controls[3]={step.tracking.pitch,step.tracking.yaw,step.tracking.pitchCorrection};
   if(step.target.epoch||!C1TU14_Update(&r->record,controls,t.time,&step.record,&projection)||
@@ -366,6 +374,7 @@ int G_Cod1TurretFactoryTurn(const GscEntityRef*ref,int*changed){
  if(!GscTurretDueCurrent(&t))goto done;
  *changed=(step.record.state==0)!=(r->record.state==0);
  r->record=step.record;r->tracking=step.tracking;
+ if(r->shotSerial)G_Cod1ScriptedTurretSample(&step);
  r->due=next;r->handler=handler;ok=1;
 done:
  gscFactoryTurretBusy=0;

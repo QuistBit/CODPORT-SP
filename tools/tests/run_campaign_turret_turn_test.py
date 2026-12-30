@@ -388,6 +388,13 @@ static struct {int prepared,consumed,cancelled;uint64_t epoch,id,receipt;}gscTes
 @SCRIPT_SCOPE@
 #include "gsc_host/g_cod1_turret_map_think.inc"
 #include "gsc_host/g_cod1_turret_scripted.inc"
+static unsigned factoryStops,factorySamples;
+int G_Cod1ScriptedTurretStop(const GscEntityRef*r,uint32_t serial,int(*current)(void*),void*c){
+ assert(serial&&current(c));++factoryStops;return 1;
+}
+void G_Cod1ScriptedTurretSample(const cod1TurretStep_t*step){
+ assert(step->owner.epoch==41);++factorySamples;
+}
 @FACTORY_TURN@
 /* Use the installed gun and the real turn. Supply controlled HEAD data
  * only when its typed request, callback, context and live lease agree. */
@@ -1120,11 +1127,15 @@ static void scriptedTicks(const c1mrResource_t*model,const unsigned char*a,const
   assert(C1TP_WorldMuzzle(&idle,ent.r.currentOrigin,ent.r.currentAngles,&TEST_GUN.flash));
   assert(G_Cod1TurretPlacedTurn(&ent)&&r->due==1200&&r->record.private78==6);
   assert(r->tracking.hasTarget&&r->record.state==r->tracking.trackingState&&notes==!!r->record.state);
+  factoryStops=factorySamples=0;r->shotSerial=7;r->record.soundMsec=150;
   /* A turn that has not closed the 5-degree cone gets up to 250 ms.
    * The transition must wake the script exactly once, including a late tick. */
   for(int j=0;j<5;j++){
    level.time+=50;
    assert(G_Cod1TurretPlacedTurn(&ent)&&r->tracking.hasTarget);
+   assert(factorySamples==j+1&&factoryStops==(j>=2));
+   assert(r->record.soundMsec==(j<2?100-50*j:0));
+   assert(G_Cod1TurretPlacedTurn(&ent)&&factorySamples==j+1&&factoryStops==(j>=2));
    assert(r->record.state==r->tracking.trackingState&&notes==!!r->record.state);
   }
   assert(G_Cod1TurretPlacedTurn(&ent)&&notes==1&&opened==2&&partsRead==model->skeleton.boneCount);

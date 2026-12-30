@@ -14,6 +14,17 @@ typedef struct {
  c1ttState_t tracking;
  float pitchRate,yawRate;
 } cod1TurretStep_t;
+/* Only the active factory allocation can supply this immutable muzzle and
+ * ammunition snapshot. The caller publishes the returned shot after the
+ * physical ray and its map events have both committed. */
+typedef struct {
+ cod1TurretStep_t step;
+ int damage,rifle,fireMs;
+ float accuracy;
+ uint32_t serial;
+} cod1TurretFire_t;
+void G_Cod1ScriptedTurretSample(const cod1TurretStep_t*);
+int G_Cod1ScriptedTurretStop(const GscEntityRef*,uint32_t,int(*)(void*),void*);
 int G_Cod1ScriptedTurretStep(cod1TurretStep_t*,int(*)(void*),void*);
 int G_Cod1TurretFactoryTurn(const GscEntityRef*,int*);
 #endif

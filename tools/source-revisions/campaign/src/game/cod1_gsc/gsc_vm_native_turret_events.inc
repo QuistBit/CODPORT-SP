@@ -96,7 +96,10 @@ static int native_turret_brush(void*p,uint64_t token,const GscEntityRef*source,
     l->checking||l->emitting||!source||!trigger||
     (action==SH_DAMAGE?amount<=0:action!=SH_TRIGGER||amount!=0))return 0;
  a=*source;b=*trigger;
- if(!a.slot||!b.slot||a.slot==b.slot||a.slot==l->request.entity.slot||b.slot==l->request.entity.slot||
+ /* An unoccupied map gun is its own attacker. The owner slot may
+  * identify only the original allocation, never a later occupant. */
+ if(!a.slot||!b.slot||a.slot==b.slot||b.slot==l->request.entity.slot||
+    (a.slot==l->request.entity.slot&&!entity_ref_equal(&a,&l->request.entity))||
     (l->attacker.epoch&&!entity_ref_equal(&l->attacker,&a)))return 0;
  l->emitting=1;
  ok=native_turret_live(l,&a)&&native_turret_live(l,&b)&&
@@ -124,7 +127,8 @@ static int native_turret_ray(void*p,uint64_t token,const GscEntityRef*actor,
  a=*actor;
  memcpy(v,input,count*sizeof(*v));
  if((l->attacker.epoch&&!entity_ref_equal(&l->attacker,&a))||
-    a.slot==l->request.entity.slot||!native_turret_live(l,&a))return 0;
+    (a.slot==l->request.entity.slot&&!entity_ref_equal(&a,&l->request.entity))||
+    !native_turret_live(l,&a))return 0;
  for(unsigned i=0;i<count;++i){
   const GscTurretRayHit*h=v+i;
   if(h->take<=0||(unsigned)h->killed>1||h->victim.slot==a.slot||

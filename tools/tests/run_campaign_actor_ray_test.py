@@ -39,7 +39,7 @@ typedef struct { int mapEye,now; GscEntityRef entity; int(*current)(void*); void
 typedef struct {
  cod1ActorLease_t source,victim;
  cod1LocationPart_t part;
- int incident,afterPlayer;
+ int incident,afterPlayer;GscEntityRef turret;unsigned sourceTeam;
  struct {int take,after;}plan;
  struct {int stop;GscEntityRef gun;}gunPain;
  float point[3],direction[3];
@@ -55,9 +55,14 @@ static cod1ActorRecord_t cod1Actors[1];
 static struct {struct {int team;}defaults;} cod1Sentients[1];
 static int calls,mode,rifle,valid,fence;
 static uint32_t pathSeed;
+static int factoryRay,droneTest;
+#define EMITTER (factoryRay?69:72)
+static int G_Cod1TurretFactoryFiring(const GscEntityRef*r,unsigned team){
+ return factoryRay&&r->slot==69&&r->generation==11&&r->epoch==5&&team==1;
+}
 static int segments,incident[13],rejectSegment;
 int G_Cod1ActorShotTriggers(const cod1ActorShot_t*q,const float*start,const float*end,int amount,int piercing){
- assert(q->source.slot==72&&q->seed&&q->draw&&piercing==rifle);
+ assert(q->source.slot==EMITTER&&q->seed&&q->draw&&piercing==rifle);
  assert(calls>0&&calls<=13&&start[0]==(calls-1)*10);
  incident[calls-1]=amount;segments=calls;
  if(mode==41||mode==46)q->draw(q->seed);
@@ -203,6 +208,11 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   }
   return COD1_SPATIAL_OK;
  }
+ if(droneTest&&!n){
+  out->trace.entityNum=166;out->trace.contents=C1SM_DRONE_CONTENTS;
+  out->trace.startsolid=mode==48;out->trace.plane.normal[0]=-1;
+  return COD1_SPATIAL_OK;
+ }
  if((mode>=41&&mode<=45&&!n)||(mode==46&&n==2)){
   out->trace.entityNum=166;out->trace.contents=mode==42?0:CONTENTS_SOLID;
   if(mode==43)out->part.actor.slot=71;
@@ -306,7 +316,9 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
   h->plan.take=100;h->plan.after=15;
   h->gunPain.stop=1;h->gunPain.gun=(GscEntityRef){5,68,31};
  }
- return (mode==23||mode==24||mode==36||mode==40)&&h->source.entity.slot==72&&h->source.serial==9&&
+ return (mode==23||mode==24||mode==36||mode==40)&&(factoryRay?
+  (!h->source.serial&&G_Cod1TurretFactoryFiring(&h->turret,h->sourceTeam)):
+  (h->source.entity.slot==72&&h->source.serial==9))&&
   h->victim.entity.slot==71&&h->victim.serial==8&&h->incident==125&&
   !h->afterPlayer&&h->point[0]==10&&h->direction[0]==1&&h->part.topology==13;
 }
@@ -404,7 +416,7 @@ static int ActorBulletPlayerDeath(C1ALCall*c,C1ActorBulletContact*v){
  assert(v->after.remaining<=0);++prepared;return mode!=15;
 }
 static void ActorBulletPlayerDie(const C1ActorBulletContact*v,const GscEntityRef*attacker){
- assert(attacker->slot==72&&v->after.remaining<=0);++died;
+ assert(attacker->slot==EMITTER&&v->after.remaining<=0);++died;
 }
 static int StrikeTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResult_t*out){
  assert(q->version==COD1_LOCATION_TRACE_VERSION&&q->bytes==sizeof(*q));
@@ -610,6 +622,29 @@ int main(void){
  g_gametype.integer=GT_SINGLE_PLAYER;
  rayOwner=72;
  level.num_entities=167;
+ droneTest=1;
+ for(mode=47;mode<=48;mode++)for(rifle=0;rifle<=1;rifle++){
+  C1ALCall c={0};C1ActorBulletContact v={0};
+  cod1LocationTraceRequest_t q;trace_t trace={0};int stage=0;
+  float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
+  gentity_t*b=solidBrush();
+  b->classname="script_model";b->s.eType=ET_GENERAL;b->s.solid=0;
+  b->r.bmodel=qfalse;b->s.eFlags=C1SM_FAKE_AI;b->s.density=COD1_SCRIPT_MODEL_NET_MARKER;
+  b->r.contents=C1SM_DRONE_CONTENTS;
+  VectorSet(b->r.mins,-15,-15,0);VectorSet(b->r.maxs,15,15,72);
+  c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
+  C1B14TraceRequest(&q,72,rifle,start,end);valid=fence=1;segments=calls=0;
+  assert(ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed));
+  assert(v.brush.drone&&stage==10&&calls==1&&!v.strikes&&!v.hull.serial&&!v.damage);
+  assert(ActorBulletContactCurrent(&v)&&segments==1);
+  b->takedamage=1;assert(!ActorBulletContactCurrent(&v));b->takedamage=0;
+  b->s.eFlags=0;assert(!ActorBulletContactCurrent(&v));b->s.eFlags=C1SM_FAKE_AI;
+  b->classname="script_origin";assert(!ActorBulletContactCurrent(&v));b->classname="script_model";
+  b->r.maxs[2]=71;assert(!ActorBulletContactCurrent(&v));b->r.maxs[2]=72;
+  ++barrier.generation;assert(!ActorBulletContactCurrent(&v));--barrier.generation;
+ }
+ droneTest=0;
+ puts("PASS 4 script_model drone hits and 20 stale or invalid contacts");
  /* Real script movers use inline BSP handles even when the number
   * exceeds the configstring table. Neither temporary CM hull is legal. */
  static const int inlineId[]={1,14,255,256,378,509,0,-1,510,511};
@@ -791,7 +826,7 @@ typedef struct {int inuse;unsigned generation;}C1TSSceneRow;
 typedef struct {
  uint64_t epoch;cod1ActorLease_t lease;int attackerTeam,sceneCount,hasVictim;C1BulletBrush brush;
  C1TSSceneRow scene[MAX_GENTITIES];GscTurretRequest request;
- C1TRecord gun;C1TSRecord state;c1tsRandom_t random;GscTurretReply*out;
+ C1TRecord gun;C1TSRecord state;c1tsRandom_t random;GscTurretReply*out;int factory;
 }C1TSTicket;
 static C1TSRecord cod1TurretShots[1];
 static C1TRecord cod1Turrets[1];
@@ -801,7 +836,10 @@ static C1TRecord*TurretFind(const GscEntityRef*e){assert(e->slot==69);return cod
 static int TurretMapGunSelected(void){return 1;}
 static int ActorMapMountedPhysical(const cod1ActorLease_t*l){return l->entity.slot==72&&l->serial==9;}
 static int TurretShotTicketCurrent(C1TSTicket*t,int check){
- assert(check&&t->request.entity.slot==69&&t->lease.entity.slot==72);
+ assert(check&&t->request.entity.slot==69&&!!t->factory==factoryRay);
+ if(factoryRay)return fence&&t->sceneCount==level.num_entities&&!t->lease.serial&&
+  !memcmp(&t->random,&cod1TurretShotRandom,sizeof(t->random))&&!cod1TurretShots->serial;
+ assert(t->lease.entity.slot==72);
  return fence&&t->sceneCount==level.num_entities&&!memcmp(&t->state,cod1TurretShots,sizeof(t->state))&&
         !memcmp(&t->random,&cod1TurretShotRandom,sizeof(t->random))&&
         !memcmp(&t->gun,cod1Turrets,sizeof(t->gun));
@@ -812,7 +850,7 @@ static void TurretShotSceneRow(unsigned i,C1TSSceneRow*r){
 int G_Cod1MapDroppedWeapon(const GscEntityRef*q){return q->slot==73&&q->epoch==5&&q->generation==7;}
 static int ActorPlayerDeathOwned(C1ActorBulletContact*v,const GscEntityRef*src,int now,
  int(*guard)(void*),void*ctx,void*ticket,void*shot){
- assert(guard(ctx)&&!ticket&&!shot&&src->slot==72&&now==level.time&&v->after.remaining<=0);
+ assert(guard(ctx)&&!ticket&&!shot&&src->slot==EMITTER&&now==level.time&&v->after.remaining<=0);
  v->dropped=(GscEntityRef){5,73,7};
  ++level.num_entities;
  if(rejected==4)++level.num_entities;
@@ -824,21 +862,21 @@ static int ActorBulletStrikeCommit(const C1ActorBulletStrike*h){
  ++actions;return 1;
 }
 int G_Cod1NativeTurretRay(const GscEntityRef*a,const GscTurretRayHit*h,unsigned n){
- assert(!planned&&a->slot==72&&n>=1&&n<=3&&!cod1TurretShots->serial&&!phase);
+ assert(!planned&&a->slot==EMITTER&&n>=1&&n<=3&&!cod1TurretShots->serial&&!phase);
  memcpy(batch,h,n*sizeof(*h));planned=n;
  if(rejected==2)++truck.topology.topologySerial;
  return rejected!=1;
 }
 int G_Cod1NativeTurretHitBegin(const GscEntityRef*v,const GscEntityRef*a){
- assert(!phase&&a->slot==72&&taken<planned&&ActorRefEqual(v,&batch[taken].victim));
+ assert(!phase&&a->slot==EMITTER&&taken<planned&&ActorRefEqual(v,&batch[taken].victim));
  phase=1;return 1;
 }
 int G_Cod1NativeTurretHitArm(void){assert(phase==1);phase=2;return 1;}
 int G_Cod1NativeTurretHitActor(const GscEntityRef*v,const GscEntityRef*a,int n,int dead,const GscEntityRef*gun){
  const GscTurretRayHit*r=batch+taken;
- assert(phase==2&&ActorRefEqual(v,&r->victim)&&a->slot==72&&n==r->take&&dead==r->killed);
+ assert(phase==2&&ActorRefEqual(v,&r->victim)&&a->slot==EMITTER&&n==r->take&&dead==r->killed);
  assert(!!gun==!!r->release.epoch&&(!gun||ActorRefEqual(gun,&r->release)));
- assert(cod1TurretShots->serial==1&&g_entities[69].s.loopSound);
+ assert(cod1TurretShots->serial==!factoryRay&&g_entities[69].s.loopSound==!factoryRay);
  if(v->slot==71)assert(g_entities[71].health==15&&gun&&gun->slot==68&&n==100);
  if(!v->slot)assert(client.ps.stats[STAT_HEALTH]==g_entities[0].health);
  if(v->slot==70)assert(g_entities[70].health==140-n||(g_entities[70].health==20-n&&hullDeaths==1));
@@ -875,6 +913,7 @@ static void mountedRay(int kind,int god,int lethal,int hull,int immune,int fault
  cod1Actors->dobj.summary.topologySerial=13;cod1Actors->dobj.summary.modelCount=3;
  cod1Actors->dobj.summary.boneCount=10;cod1Actors->modelBusy=0;
  t.epoch=5;t.attackerTeam=1;t.lease.entity=(GscEntityRef){5,72,17};t.lease.serial=9;
+ if(factoryRay){memset(&t.lease,0,sizeof(t.lease));t.factory=1;}
  t.request.entity=(GscEntityRef){5,69,11};t.request.now_ms=level.time;t.sceneCount=73;
  t.gun.placed.weapon.fireMs=100;t.state.damage=125;t.state.rifle=1;
  t.out=&reply;plan.forward[0]=1;plan.end[0]=100;plan.nativeFlags=99;plan.random.crt=100;
@@ -894,18 +933,20 @@ static void mountedRay(int kind,int god,int lethal,int hull,int immune,int fault
  uint32_t seed=100;
  if(kind==41||kind==46)for(int j=0;j<calls;j++)C1TB_Draw(&seed);
  assert(next.serial==1&&next.lastFrame==7100&&next.loopRemaining==300&&t.random.crt==seed);
- assert(t.gun.tracking.flags==99&&g_entities[69].s.loopSound&&reply.kind==GSC_TURRET_RESULT_VOID);
+ assert(t.gun.tracking.flags==99&&g_entities[69].s.loopSound==!factoryRay&&reply.kind==GSC_TURRET_RESULT_VOID);
  assert(actions==foe&&g_entities[71].health==115-first&&g_entities[0].health==hp-second);
  assert(died==!!(second&&lethal)&&level.num_entities==((kind==41||kind==46)?167:73)+died&&t.sceneCount==level.num_entities);
  assert(g_entities[70].health==armor-third&&hullDeaths==!!(armor<=third));
 }
 static void placed(void){
+ for(factoryRay=0;factoryRay<=1;factoryRay++){
  for(int i=0;i<3;i++)for(int g=0;g<2;g++)for(int l=0;l<2;l++)for(int h=0;h<2;h++)for(int x=0;x<2;x++)
   mountedRay(i==2?40:21+i,g,l,h,x,0);
  mountedRay(41,0,0,0,0,0);mountedRay(46,0,0,0,0,0);
  for(int k=1;k<=4;k++)mountedRay(40,0,1,1,0,k);
- rayOwner=72;
- puts("PASS 48 placed rays including 125/62/31, allies, god, weapon drop, gun release and 4 precommit refusals");
+ }
+ factoryRay=0;rayOwner=72;
+ puts("PASS 48 placed and 48 unoccupied rays including 125/62/31, allies, god, weapon drop, gun release and 4 precommit refusals");
 }
 """
 
@@ -932,7 +973,7 @@ def main():
     code = code.replace("@MELEE@", "\n".join(pieces))
     turret = (GAME / "gsc_host/g_cod1_turret_shot_host.inc").read_text(encoding="utf-8")
     a = turret.index("static void TurretShotAdvance(")
-    b = turret.index("static int TurretShotInvoke(", a)
+    b = turret.index("static int TurretShotInvokeCore(", a)
     code = code.replace("@TURRET@", PLACED.replace("@ADVANCE@", turret[a:b]))
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)

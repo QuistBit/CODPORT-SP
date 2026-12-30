@@ -57,17 +57,20 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
     cod1ActorRecord_t*a;
     cod1ActorCriticalState_t state,projected;
     const cod1ActorLease_t*v=&h->victim;
-    if(h->incident<=0||h->source.kind!=COD1_ACTOR_LEASE_ACTOR||
+    const GscEntityRef*gun=h->turret.epoch?&h->turret:NULL;
+    const cod1ActorLease_t*source=gun?NULL:&h->source;
+    if(h->incident<=0||(gun?(h->source.serial||!G_Cod1TurretFactoryFiring(gun,h->sourceTeam)):
+                         h->source.kind!=COD1_ACTOR_LEASE_ACTOR)||
        (h->part.kind!=COD1_LOCATION_BOX&&h->part.kind!=COD1_LOCATION_SURFACE)||
        !ActorLeaseValid(v)||v->kind!=COD1_ACTOR_LEASE_ACTOR)return 0;
     h->now=level.time;
     h->runtime=cod1GenericActors[v->actorIndex].runtime;
-    a=ActorShotOwner(&h->source,v,&h->part,h->runtime,h->now,NULL,NULL);
+    a=ActorShotOwner(source,v,&h->part,h->runtime,h->now,NULL,gun);
     if(!a||!a->nativeDataInitialized||a->nativeData.entity.health!=g_entities[v->entity.slot].health)return 0;
     h->health=a->nativeData.entity.health;
     /* Team assignment does not replace a Sentient. A different pair could
      * still admit damage after the VM has reserved this particular hit. */
-    h->sourceTeam=cod1Sentients[h->source.sentientIndex].defaults.team;
+    if(source)h->sourceTeam=cod1Sentients[source->sentientIndex].defaults.team;
     h->victimTeam=cod1Sentients[a->sentientIndex].defaults.team;
     h->location=0;
     memset(&h->plan,0,sizeof(h->plan));
@@ -78,7 +81,7 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
     state=ActorStateQueueKernel(a);
     return SDBulletPlan(h->incident,h->direction,a->nativeData.entity.cell0010,h->part.hitGroup,
         cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,h->health,a->allowDeathCC,&state,&h->plan,&h->location)&&
-        (!h->plan.take||ActorDamageProjection(a,h->runtime,h->plan.after<=0,&h->source,NULL,1,&projected,&h->gunPain)!=SD_INVALID);
+        (!h->plan.take||ActorDamageProjection(a,h->runtime,h->plan.after<=0,source,gun,1,&projected,&h->gunPain)!=SD_INVALID);
 }
 static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
     C1ActorBulletStrike current=*h;
@@ -100,7 +103,8 @@ static int ActorBulletStrikeCommit(const C1ActorBulletStrike*h){
     if(!h->plan.take)return 1;
     killed=SDDeath(h->plan.after,&hp);
     g_entities[v->entity.slot].health=a->nativeData.entity.health=hp;
-    if(!ActorDamageFinish(v->entity,v->serial,h->runtime,h->point,&h->plan,killed,&h->source,NULL,h->location,1,&hit)||
+    if(!ActorDamageFinish(v->entity,v->serial,h->runtime,h->point,&h->plan,killed,
+        h->turret.epoch?NULL:&h->source,h->turret.epoch?&h->turret:NULL,h->location,1,&hit)||
        hit.stop!=h->gunPain.stop||!ActorRefEqual(&hit.gun,&h->gunPain.gun))return 0;
     if(g_debugMove.integer>1)
         G_Printf("[map damage] tick=%d slot=%u source=%u group=%s amount=%d take=%d hp=%d killed=%d\n",
