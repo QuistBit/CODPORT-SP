@@ -380,8 +380,12 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
     * entering another face. The world still supplies contents and sets
     * startsolid. Only its full, unobstructed segment has no impact. */
    const int exitWorld=trace->fraction==1;
+   /* CS_QueryTrace also ORs startsolid from a losing entity sweep
+    * into the world miss. It keeps NONE, the unmodified end position,
+    * an empty plane and no material or part. It is not a wall hit. */
+   const int overlapMiss=exitWorld&&trace->entityNum==ENTITYNUM_NONE&&!trace->contents;
    if(trace->fraction<=0)return 0;
-   if(exitWorld&&(trace->entityNum!=ENTITYNUM_WORLD||trace->startsolid!=qtrue||
+   if(exitWorld&&((trace->entityNum!=ENTITYNUM_WORLD&&!overlapMiss)||trace->startsolid!=qtrue||
       trace->plane.dist||trace->plane.type!=3||trace->plane.signbits||
       trace->surfaceFlags||trace->plane.normal[0]||trace->plane.normal[1]||
       trace->plane.normal[2]))return 0;
@@ -390,7 +394,7 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
     if(trace->entityNum==0){
      if(query->owner==0||query->suppressedEntity==0||trace->contents!=CONTENTS_BODY)return 0;
     }else if(trace->contents&CONTENTS_BODY)return 0;
-    else if(trace->entityNum!=ENTITYNUM_WORLD){
+    else if(trace->entityNum!=ENTITYNUM_WORLD&&!overlapMiss){
      /* CS_QueryTrace can merge a losing start overlap into a later
       * nonzero box entry. A vehicle hull has no DObj part. Require
       * the physical slot and contents here, then let the ordinary
@@ -404,7 +408,7 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
         e->s.density!=COD1_VEHICLE_NET_MARKER||e->r.contents!=trace->contents)return 0;
     }
     if(memcmp(&hit->part,&empty,sizeof(empty))||
-       !((unsigned)trace->contents&query->mask)||
+       (!overlapMiss&&!((unsigned)trace->contents&query->mask))||
        ((unsigned)trace->contents&COD1_SPATIAL_ACTOR_CONTENTS)||
        (!exitWorld&&!trace->plane.normal[0]&&!trace->plane.normal[1]&&!trace->plane.normal[2]))return 0;
     for(unsigned i=0;i<3;i++){

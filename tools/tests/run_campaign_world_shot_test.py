@@ -325,7 +325,15 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
    volatile float delta=q->end[k]-q->start[k];
    t->endpos[k]=q->start[k]+delta;
   }
+  if(fault>=60){t->entityNum=ENTITYNUM_NONE;t->contents=0;}
   switch(fault){
+   case 60:break;
+   case 61:t->plane.normal[0]=1;break;
+   case 62:t->endpos[2]+=1;break;
+   case 63:t->contents=CONTENTS_SOLID;break;
+   case 64:out->part.actor.slot=2;break;
+   case 65:t->fraction=.5f;break;
+   case 66:t->allsolid=qtrue;break;
    case 40:t->allsolid=qtrue;break;
    case 41:t->plane.normal[1]=1;break;
    case 42:t->plane.type=0;break;
@@ -629,7 +637,14 @@ void setup_world(GscSession*s){
   reset(10,n);
   assert(!run("bar",1,0,err)&&passes==1&&!triggered&&!targets&&!events&&!links&&!shotNotes);
  }
- puts("PASS WORLD brush exit, segment without impact and 18 malformed results");
+ reset(10,60);
+ assert(run("bar",1,0,err)&&passes==1&&triggered==1&&!targets&&shotNotes==1);
+ assert(events==1&&links==1&&used==3&&progress[0]==TRACE&&progress[1]==BRUSH&&progress[2]==SHOT);
+ for(int n=61;n<=66;n++){
+  reset(10,n);
+  assert(!run("bar",1,0,err)&&passes==1&&!triggered&&!targets&&!events&&!links&&!shotNotes);
+ }
+ puts("PASS WORLD brush exit and merged entity overlap miss, 24 malformed results");
  for(int m=1;m<=8;m++){
   reset(m,0);
   assert(run(m==5?"range_only":m==7?"mp40":"bar",1,m==6,err));
