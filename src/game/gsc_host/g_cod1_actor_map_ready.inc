@@ -311,6 +311,29 @@ static int ActorMapPlacedGoalReady(const cod1ActorLease_t*l,const cod1ActorRecor
     !cod1MapTrees.projection[i].queued.selection&&ActorControllerUnrouted(a)&&
     FreshBootstrapTarget(l)&&ActorMapFaceBound(i);
 }
+/* A spawn thread can queue the first scripted PUSH and set its
+ * destination before the controller consumes that PUSH. The order owns
+ * the INIT actor, not a running record or a first movement selection. */
+static int ActorMapQueuedInitGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const unsigned i=l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->alive&&ActorMapDirectInitOwner(a,l,cod1GenericMapOwner.program)&&
+    !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&!a->turretMount.mounted&&
+    a->critical.top==1&&a->critical.stack[0]==4&&a->critical.stack[1]==9&&
+    a->critical.command_count==1&&a->critical.commands[0].operation==2&&a->critical.commands[0].state==9&&
+    a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.admitted==1&&
+    a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
+    a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
+    !a->combat.active&&!a->combat.receipt&&!a->stationaryGoal&&!a->pathPlanning&&!a->pathGraphReceipt&&
+    !a->motion.busy&&!a->motion.active&&!a->motion.model&&
+    !a->mapPath.frame&&!a->mapPath.source&&!a->mapPath.goal&&!a->mapPath.contact.serial&&
+    !a->mapPath.directInit&&!a->mapPath.directTree&&!a->mapPath.releasedFrame&&!a->mapPath.releasedSelection&&
+    !a->mapPath.releasedLeaf&&!a->mapPath.releasedSerial&&!a->mapPath.releasedSlot&&!a->mapPath.releasedTree&&
+    m->initialized&&m->entered&&!m->invalid&&m->initTask&&m->actorSerial==l->serial&&m->runtime&&m->catalog&&
+    !m->currentSource&&!m->selectionSerial&&!m->lastSelectionFrame&&!m->resumed4&&!m->force250&&
+    (!a->spawnCompletion.operation||ActorFactoryCompletedTarget(l,m->runtime,m->catalog))&&
+    ActorControllerUnrouted(a)&&ActorMapFaceBound(i);
+}
 /* Pin the actual placed or spawned owner and the unchanged INIT tree
  * across both node reads. Neither source has selected its first MAIN. */
 static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out){
@@ -319,8 +342,10 @@ static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out)
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const C1GARecord*r=cod1GenericActors+i;
  const C1FaceFrame*f=cod1FaceFrames+i;
+ const int queued=a->critical.command_count!=0;
  if(!ActorGenericMapMatches(&cod1GenericMapOwner)||cod1GenericMapOwner.epoch!=l->entity.epoch||
-    !(a->spawnCompletion.operation?ActorMapFirstVisit(l,a):ActorMapPlacedGoalReady(l,a))||
+    !(queued?ActorMapQueuedInitGoal(l,a):
+      a->spawnCompletion.operation?ActorMapFirstVisit(l,a):ActorMapPlacedGoalReady(l,a))||
     memcmp(&r->lease,l,sizeof(*l))||m->runtime!=r->runtime||
     m->catalog!=r->catalog||f->count||f->nextNote||f->tick>level.time||
     /* Dialogue can run after INIT and before either body entry.
@@ -330,6 +355,7 @@ static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out)
      * Its nonzero assignment is a sequence number, not a graph handle. */
     (!a->stationaryGoal&&
      (a->goal.assignment?!ActorMapStoredGoal(l,a):(a->goal.assigned||a->goalGraphReceipt))))return -1;
+ out->record=queued?(const void*)a->critical.commands:NULL;
  out->controller=*m;out->aux=a->scriptedAux.revision;
  out->program=cod1GenericMapOwner.program;out->bank=cod1GenericMapOwner.id;
  out->early=cod1GenericMapOwner.early;out->peer=cod1GenericMapPeer;

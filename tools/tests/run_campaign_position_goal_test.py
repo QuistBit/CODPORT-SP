@@ -161,6 +161,7 @@ static int ActorMapFaceTrack(const C1GARecord*r,unsigned main,uint64_t registrat
  return !main&&!registration&&r->face&&r->face==r->notify->serial;
 }
 typedef struct {
+ const void*record;
  uint64_t program,bank,early,peer,resources,revision,tree,slot,registration,aux;
  cod1ActorScriptedController_t controller;
 } C1MapGoalOwner;
@@ -611,6 +612,19 @@ static void first_visit(void){
    FAIL(cod1Actors->goalGraphReceipt);FAIL(cod1Actors->goal.assigned);
    FAIL(cod1Actors->scriptedController.selectionSerial);FAIL(cod1Actors->mapPath.frame);
    FAIL(cod1Actors->spawnCompletion.serial);
+   {
+    cod1ActorRecord_t *p=cod1Actors;
+    p->turretMount.currentStack[0]=p->critical.stack[0]=4;
+    p->critical.top=1;p->critical.stack[1]=9;p->critical.command_count=1;
+    p->critical.commands[0].operation=2;p->critical.commands[0].state=9;
+    p->scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;p->scriptedAux.actorSerial=l.serial;p->scriptedAux.admitted=1;
+    assert(ActorMapInitialGoalOwner(&l,&current)==3&&current.record!=first.record);
+    assert(!ActorMapFirstVisit(&l,p));
+    FAIL(p->critical.commands[0].operation);FAIL(p->critical.commands[0].state);
+    FAIL(p->critical.stack[1]);FAIL(p->scriptedAux.admitted);FAIL(p->scriptedAux.actorSerial);
+    FAIL(p->mapPath.frame);FAIL(p->motion.busy);FAIL(p->spawnCompletion.serial);
+    *p=original;
+   }
    {
     cod1ActorRecord_t *p=cod1Actors;
     memset(&p->spawnCompletion,0,sizeof(p->spawnCompletion));
@@ -1160,6 +1174,7 @@ def main():
     initial.append(function(update, "ActorMapBeforeBody"))
     initial.append(function(update, "ActorMapOrdinaryRegistration"))
     initial.append(function(ready, "ActorMapPlacedGoalReady"))
+    initial.append(function(ready, "ActorMapQueuedInitGoal"))
     initial.append(function(ready, "ActorMapInitialGoalOwner"))
     initial.append(function(vm, "locomotion_first_source"))
     code = code.replace("@FIRST@", "\n".join(initial))
