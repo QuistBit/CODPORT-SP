@@ -37,7 +37,7 @@ typedef struct {
  cod1ActorCriticalState_t critical;
  struct {struct {int defaultsightlatency,cell0120,cell024c,cell025c,cell0134;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
  struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;}combat;
- struct {cod1ActorLease_t contact;uint64_t frame,goal;int kind,category,source,timeout,singleWait;}mapPath;
+ struct {cod1ActorLease_t contact;uint64_t frame,goal,replacement;int kind,category,source,timeout,singleWait;}mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive,pair,nativeMode264;unsigned sentientIndex;
  uint64_t serial;

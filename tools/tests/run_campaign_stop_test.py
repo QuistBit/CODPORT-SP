@@ -241,7 +241,7 @@ typedef struct {
  struct {int currentTop,currentStack[6],claimedNode40,mounted;struct {uint64_t epoch;} occupiedGun,requestedGun;} turretMount;
  cod1ActorCriticalState_t critical;
  struct {unsigned char pathWords[C1PF_BYTES];int cell0774;struct {int cell0120,cell0134,cell025c;} allocation;} defaults;
- struct {struct {uint64_t serial;}contact;uint64_t frame,goal,deathSelection,deathGoal;int deathFrom,kind,category,source,timeout,singleWait;} mapPath;
+ struct {struct {uint64_t serial;}contact;uint64_t frame,goal,replacement,deathSelection,deathGoal;int deathFrom,kind,category,source,timeout,singleWait;} mapPath;
  struct {int assigned;uint64_t assignment;int changed;} goal;
  struct {int active,busy;} motion;
 } cod1ActorRecord_t;
@@ -1011,6 +1011,14 @@ static void validateStop(void){
    memcpy(g_entities[0].r.currentOrigin,q.nativeData.entity.origin,12);
    assert(ActorMapGoalFrame(&publish)&&notified==before&&!cod1Actors[0].rawGoalCell078f);
    ++cod1Actors[0].goal.assignment;
+   assert(!ActorMapGoalFrame(&publish)&&notified==before);
+   /* A second accepted node during the same held gait. A bare
+    * assignment increment above must not establish ownership. */
+   cod1Actors[0].mapPath.replacement=cod1Actors[0].goal.assignment;
+   assert(ActorMapHeldTravelGoal(&cod1Actors[0])&&ActorMapOrdinaryStack(&cod1Actors[0]));
+   assert(ActorMapGoalFrame(&publish)&&notified==before);
+   ++cod1Actors[0].goal.assignment;
+   assert(!ActorMapHeldTravelGoal(&cod1Actors[0]));
    assert(!ActorMapGoalFrame(&publish)&&notified==before);
    cod1Actors[0]=saved;cod1Sentients[0]=original;
    assert(Cod1ActorCriticalEnd(&q.critical,0)==COD1_CRITICAL_LEFT);

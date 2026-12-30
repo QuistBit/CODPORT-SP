@@ -297,7 +297,8 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
     (a->defaults.allocation.cell0120!=2&&a->defaults.allocation.cell0120!=4)||
     a->mapPath.contact.serial||a->mapPath.singleWait||a->mapPath.timeout||
     a->goal.changed!=1||!ActorMapGoalReplaced(a)||
-    a->goal.assignment-a->mapPath.goal!=1)return 0;
+    (a->goal.assignment-a->mapPath.goal!=1&&
+     (!a->goal.assigned||a->goal.assignment!=a->mapPath.replacement)))return 0;
  if(a->mapPath.category==1){
   if(a->defaults.allocation.cell025c!=1||a->mapPath.frame!=m->lastSelectionFrame)return 0;
  }else if(a->mapPath.category!=7||a->turretMount.currentTop!=1||

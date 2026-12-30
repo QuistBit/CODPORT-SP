@@ -477,6 +477,14 @@ static int ActorGoalInvoke(void *user,const GscActorGoalRequest *input,char *err
     if(mapped==2&&applyPosition){
         cod1ActorRecord_t*a=cod1Actors+lease.actorIndex;
         if(!applied.path6f4)a->pathGraphReceipt=0;
+        /* Multiple setgoalnode calls can arrive while a critical overlay
+         * retains the same gait. Only the successful, contiguous chain of
+         * writes can extend the owner of the retired path. */
+        if(!applied.node8&&!applied.path6f4&&goal.changed&&a->mapPath.goal&&
+           a->mapPath.goal<goal.assignment&&
+           (old.assignment==a->mapPath.goal||old.assignment==a->mapPath.replacement))
+            a->mapPath.replacement=goal.assignment;
+        else a->mapPath.replacement=0;
         if(g_debugMove.integer)
             G_Printf("[map goal] owner=%u tick=%d node=%u goal=%llu changed=%d path=%d xyz=%.1f %.1f %.1f yaw=%.1f\n",
                q.entity.slot,now,q.node.index,goal.assignment,goal.changed,(int)(int16_t)applied.path6f4,

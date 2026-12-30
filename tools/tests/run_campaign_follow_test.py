@@ -200,7 +200,7 @@ typedef struct {
     uint64_t positionAssignment,initialGoalAssignment;
     struct {struct {float origin[3];} entity;} nativeData;
     struct {int linked;} spatial;
-    struct {struct {uint64_t serial;} contact;uint64_t frame,goal;int kind,source,category,singleWait,timeout;} mapPath;
+    struct {struct {uint64_t serial;} contact;uint64_t frame,goal,replacement;int kind,source,category,singleWait,timeout;} mapPath;
     cod1ActorScriptedController_t scriptedController;
     int nativeMode264;
     unsigned char rawGoalCell078f;

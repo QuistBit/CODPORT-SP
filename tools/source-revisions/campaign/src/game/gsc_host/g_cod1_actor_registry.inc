@@ -157,6 +157,9 @@ typedef struct {
     struct {
         cod1ActorLease_t contact;
         uint64_t frame, goal;
+        /* Latest node accepted while the same travel MAIN was held.
+         * The outgoing assignment remains in goal until selection. */
+        uint64_t replacement;
         /* Previous MAIN and its actual goal across base 4 -> 6. */
         uint64_t deathSelection, deathGoal;
         int deathFrom;
