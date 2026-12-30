@@ -242,6 +242,7 @@ static int DeleteTransactionTopology(const GscEntityRef *ref,const cod1ActorLeas
     return DeleteTransactionShape(ref,lease)&&ActorDObjStageValid(lease,0);
 }
 static int ActorMapRetireLinkedRecord(const cod1ActorLease_t*,int);
+static int ActorMapDetachDyingRecord(const cod1ActorLease_t*,int);
 static int DeleteActorEntry(const cod1ActorDeleteOwnerHooks_t *owner,const GscEntityRef *ref,
                             const cod1ActorLease_t *lease,int *lane,const char **failure){
     if(owner->candidate==factoryRetireHooks.candidate){

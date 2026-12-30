@@ -268,8 +268,19 @@ static void unlinkCase(unsigned index,int cause,int deleting){
    assert(ActorMapRetireLinkedRecord(&lease,0));
    assert(cod1NormalRecords[1]==n&&EntityLinkOwner(&child)&&a->scriptedAux.revision==13);
   }
-  cod1EntityDeleteBusy=1;
-  assert(ActorMapRetireLinkedRecord(&lease,1)==!cause);
+  if(deleting==1){
+   cod1EntityDeleteBusy=1;
+   assert(!ActorMapDetachDyingRecord(&lease,1));
+   assert(ActorMapRetireLinkedRecord(&lease,1)==!cause);
+  }else{
+   assert(!ActorMapRetireLinkedRecord(&lease,1));
+   assert(ActorMapDetachDyingRecord(&lease,1)==!cause);
+   if(!cause){
+    assert(cod1NormalRecords[1]==n&&a->scriptedAux.record==FRESH_AUX_OWNED);
+    assert(!memcmp(&before,&n->value,sizeof(before))&&!ActorMapDetachDyingRecord(&lease,1));
+    ActorNormalReleaseOwned(1,&a->scriptedAux);
+   }
+  }
   assert(!cod1EntityLinkBusy&&poses==!cause);
   if(cause){
    assert(a->scriptedAux.record==FRESH_AUX_OWNED&&a->scriptedAux.link==FRESH_LINK_ATTACHED);
@@ -433,7 +444,9 @@ int main(void){
  }
  for(unsigned i=6;i<=10;i++)for(int cause=0;cause<=32;cause++){
    unlinkCase(i,cause,0);
-   if(!cause||(cause>=14&&cause!=22))unlinkCase(i,cause,1);
+   if(!cause||(cause>=14&&cause!=22)){
+    unlinkCase(i,cause,1);unlinkCase(i,cause,2);
+   }
  }
  puts("PASS explicit unlink retains world pose and animation across 5 list positions and 160 failures");
  puts("PASS current and later clock rows, drained notes, 190 invalidations, retired actor and reused index");
@@ -465,7 +478,8 @@ def main():
         routine(links, "int EntityLinkDetachChecked"), routine(links, "int EntityLinkDetach"),
         routine(update, "int ActorMapLiveRecord"), routine(mapping, "int ActorMapUnlinkOwner"),
         routine(mapping, "int ActorMapUnlinkRecord"), routine(records, "void ActorNormalReleaseOwned"),
-        routine(mapping, "int ActorMapRetireLinkedRecord"), owner]))
+        routine(mapping, "int ActorMapReleaseRecordEdge"), routine(mapping, "int ActorMapRetireLinkedRecord"),
+        routine(mapping, "int ActorMapDetachDyingRecord"), owner]))
     ready = (host / "g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
     code = code.replace("@ROUTE_OWNER@", routine(ready, "const char*ActorMapRunningGoalProblem"))
     header = (host / "g_cod1_map_clock.h").read_text(encoding="utf-8")

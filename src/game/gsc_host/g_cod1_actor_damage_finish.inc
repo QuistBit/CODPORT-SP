@@ -6,7 +6,8 @@ static int ActorDamageExitNineReady(const cod1ActorLease_t *lease,uint64_t runti
     const cod1ActorScriptedAux_t *aux=&cod1Actors[i].scriptedAux;
     const C1GARecord *g=cod1GenericActors+i;
     if(aux->actorSerial!=lease->serial||!aux->revision||aux->revision==UINT64_MAX||
-       aux->link!=FRESH_LINK_UNATTACHED)return 0;
+       (aux->link!=FRESH_LINK_UNATTACHED&&
+        (!record||!ActorMapDetachDyingRecord(lease,0))))return 0;
     if(!record)return aux->record==FRESH_AUX_EMPTY;
     return aux->record==FRESH_AUX_OWNED&&record->present&&record->revision&&
         !memcmp(&record->lease,lease,sizeof(*lease))&&record->runtime==runtime&&
@@ -213,6 +214,8 @@ static int ActorDamageFinish(GscEntityRef ref,uint64_t serial,uint64_t runtime,
         }
         if(m->currentStack[m->currentTop]==9&&cod1NormalRecords[a-cod1Actors]){
             const C1NormalRecord *record=cod1NormalRecords[a-cod1Actors];
+            if(a->scriptedAux.link==FRESH_LINK_ATTACHED&&
+               !ActorMapDetachDyingRecord(&record->lease,1))return 0;
             /* 4E0F0 exits this overlay before SET 6. Preserve only the
              * live leaf identity, never an animation completion or POP. */
             if(record->mapIdentity&&record->value.clip&&!record->endOrdinal&&
