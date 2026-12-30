@@ -141,6 +141,11 @@ void trap_LinkEntity(gentity_t *e){
 """
 TEST=r"""
 #define ScriptModelThreadCurrent(...) (abort(),0)
+#define ScriptTreeOwnerCurrent(...) (abort(),0)
+#define ScriptModelThreadKind(...) (abort(),0)
+#define G_Cod1PlacedModelThreadCurrent(...) (abort(),0)
+#define G_Cod1ScriptTreeSelectAcquire(...) (abort(),0)
+#define SCRIPT_TREE_PLACED 4
 #define ScriptSetModelReady(...) (abort(),0)
 #define ScriptTreeBeginLease(...) (abort(),0)
 #define ScriptTreeRefresh(...) (abort(),0)

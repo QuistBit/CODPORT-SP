@@ -251,9 +251,8 @@ GscTreeModel *G_Cod1ScriptTreeAcquire(const GscEntityRef *input) {
     return G_Cod1ScriptTreeCurrent(&ref,&r->tree) ? &r->tree : NULL;
 }
 
-/* Only the VM tree selector can start a placed model lease. A clear can
- * reuse an existing lease but cannot construct one. Render/link callers
- * retain their previous dynamic-only entry point. */
+/* Selecting a tree or attaching parts may start a placed model lease.
+ * A clear or a playback command can only reuse the existing lease. */
 GscTreeModel *G_Cod1ScriptTreeSelectAcquire(const GscEntityRef *input,int select) {
     GscEntityRef ref;
     ScriptModelThreadOwner *r;

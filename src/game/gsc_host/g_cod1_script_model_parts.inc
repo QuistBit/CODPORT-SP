@@ -96,7 +96,7 @@ static int ScriptPartsGuard(void *context) {
     return r->loading && r->editing && !memcmp(&r->owner,l->ref,sizeof(*l->ref)) &&
         r->tree.key.lease==l->lease && r->tree.revision==l->revision &&
         level.time==l->now && level.framenum==l->frame && G_Cod1ScriptFrameEntered() &&
-        ScriptModelThreadCurrent(l->ref,l->ref->generation) && l->current(l->map);
+        ScriptTreeOwnerCurrent(l->ref) && l->current(l->map);
 }
 static int ScriptPartsApply(const GscEntityRef *ref,ScriptModelThreadOwner *r,
         ScriptPartsArgs *op,int (*current)(void *),void *map) {
@@ -142,11 +142,17 @@ int G_Cod1CampaignEntityMethod(const GscEntityRef *input,uint32_t method,
         if (op.duplicate[0]) { EntityError(error,size,op.duplicate);return 0; }
         return 1;
     }
-    /* A former script object in a reused slot is not the receiver. */
-    if (!r->born || memcmp(&ref,&r->owner,sizeof(ref)))
-        return ActorScriptMethod(NULL,input,method,args,argc,error,size);
-    if (!current || !current(map) || level.restarted || r->editing || r->kind!=1 ||
-        !ScriptSetModelReady(&ref,r)) return 0;
+    /* BSP script models can be dressed before UseAnimTree. Establish
+     * an owned DObj from the map constructor, never from a classname. */
+    if (!r->born || memcmp(&ref,&r->owner,sizeof(ref))) {
+        if (!G_Cod1PlacedModelThreadCurrent(&ref,ref.generation) ||
+            ScriptModelThreadKind(g_entities+ref.slot)!=1)
+            return ActorScriptMethod(NULL,input,method,args,argc,error,size);
+        if (!current || !current(map) || level.restarted ||
+            !G_Cod1ScriptTreeSelectAcquire(&ref,1)) return 0;
+    }
+    if (!current || !current(map) || level.restarted || r->editing ||
+        (r->kind!=1 && r->kind!=SCRIPT_TREE_PLACED) || !ScriptSetModelReady(&ref,r)) return 0;
     r->editing=1;
     ok=ScriptPartsApply(&ref,r,&op,current,map);
     if (memcmp(&ref,&r->owner,sizeof(ref)) || !r->editing) return 0;
