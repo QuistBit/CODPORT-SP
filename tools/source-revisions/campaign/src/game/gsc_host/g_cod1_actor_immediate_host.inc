@@ -398,6 +398,16 @@ static int ActorMapPathLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
  saved->graph=a->goalGraphReceipt;
  return 1;
 }
+/* The first closed face step can resume the look script before the
+ * base controller has ever selected a body. Its look clock is still on
+ * the preceding tick. Keep the idle visit distinct from a queued PUSH. */
+static int ActorMapIdleLookBase(const cod1ActorRecord_t*a,const cod1ActorLease_t*l){
+ return !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4&&
+    !a->critical.top&&a->critical.stack[0]==4&&!a->critical.command_count&&
+    a->scriptedAux.actorSerial==l->serial&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
+    a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    !a->combat.active&&!a->combat.receipt;
+}
 /* All owners use the same validated request and the same sparse journal.
  * Recheck the phase, pose, resources and registrations across current(). */
 static int ActorMapIdleLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
@@ -410,13 +420,12 @@ static int ActorMapIdleLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
  const C1ActorPoseRead*p=m->triggerPose;
  const c1XAnimTree_t*tree=&cod1ActorXAnim[i].tree;
  const C1ActorLookClock*clock=cod1ActorLookClocks+i;
- /* A task resumed on the same frame can have already queued PUSH 9
-  * after closing the face clock, before the next controller visit
-  * advances Look. A previous tick is valid only in that window. */
+ /* Do not advance either clock here. The next controller visit owns
+  * the body step, including when a task has already queued PUSH 9. */
  if(!f->frame||!f->selected||!f->scripted||!f->done||f->open||f->suppressed||
     clock->lease!=l->serial||clock->epoch!=l->entity.epoch||
     (clock->tick!=f->tick&&(p||clock->tick!=level.previousTime||
-     clock->tick>=f->tick||!ActorMapLookPush(a,l)))||
+     clock->tick>=f->tick||(!ActorMapLookPush(a,l)&&!ActorMapIdleLookBase(a,l))))||
     (a->critical.command_count&&!ActorMapLookPush(a,l))||
     (p?(p->frame!=f->frame||!G_Cod1GscMapTriggerPhase(&p->phase)||
         p->phase.session!=cod1GenericMapOwner.id||p->phase.previousTime!=f->tick):

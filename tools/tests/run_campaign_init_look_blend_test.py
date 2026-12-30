@@ -486,6 +486,32 @@ int main(void){
  ActorMapIdleLookClock(&lease,750);assert(cod1ActorLookClocks->tick==750);
  level.time=850;level.previousTime=800;
  ActorMapIdleLookClock(&lease,850);assert(cod1ActorLookClocks->tick==750);
+ /* An idle base can resume the side task after the face step but
+  * before the first body selection. A previous tick has no wider scope. */
+ for(unsigned k=0;k<=8;k++){
+  C1MapLookBlend eye={0};
+  setup();
+  cod1FaceFrames->frame=1;cod1FaceFrames->done=1;cod1FaceFrames->gameFrame=level.framenum;
+  cod1FaceFrames->tick=cod1GenericActors->tick=level.time;
+  cod1Actors->dobj.present=1;
+  cod1Actors->turretMount.currentStack[0]=cod1Actors->critical.stack[0]=4;
+  cod1Actors->scriptedAux.actorSerial=lease.serial;
+  cod1Actors->scriptedAux.prefix=FRESH_PREFIX_UNUSED;
+  cod1Actors->scriptedAux.link=FRESH_LINK_UNATTACHED;
+  cod1Actors->scriptedAux.record=FRESH_AUX_EMPTY;
+  if(k==1)cod1Actors->critical.command_count=1;
+  if(k==2)cod1Actors->turretMount.currentTop=1;
+  if(k==3)cod1Actors->critical.stack[0]=2;
+  if(k==4)cod1Actors->combat.active=1;
+  if(k==5)cod1Actors->scriptedAux.actorSerial++;
+  if(k==6)cod1Actors->scriptedAux.record=FRESH_AUX_OWNED;
+  if(k==7)cod1ActorLookClocks->tick-=50;
+  if(k==8)fault=25;
+  ActorMapFaceProject(0);request(5,2,1);expected=issued;
+  assert(ActorMapBlendCommand(&command,0,&eye)==!k);
+  assert(!command.triggerPose&&(!k==!!C1XAnimGet(&cod1ActorXAnim->tree,5)));
+  if(!k)assert(cod1ActorLookClocks->tick==700&&cod1FaceFrames->tick==level.time);
+ }
  /* Active face clock with no body selection yet. A same-frame edit
   * must still bind the idle controller across the VM callback. */
  for(unsigned k=0;k<4;k++){
