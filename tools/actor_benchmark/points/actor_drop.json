@@ -128,7 +128,7 @@
     "actor": "-1",
     "metrics": [
       {
-        "anchor": " if(!ActorGoalBuffers(cod1ActorDrop.borrowed,",
+        "anchor": " if(!ActorGoalRanges(cod1ActorDrop.borrowed,",
         "before": " C1PERF_WORK(\"drop_actor_record_bytes\",sizeof(cod1ActorDrop.record));\n C1PERF_WORK(\"drop_actor_body_bytes\",sizeof(cod1ActorDrop.body));\n"
       }
     ],

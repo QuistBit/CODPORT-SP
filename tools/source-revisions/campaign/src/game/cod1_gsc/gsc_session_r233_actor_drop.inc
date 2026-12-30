@@ -51,10 +51,13 @@ static int session_map_drop_resources(const SessionMapActorDrop*l){
 }
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 static int session_actor_native_pair(GscSession *);
+#if defined(COD1_GSC_EVAL_SCOPE) && COD1_GSC_EVAL_SCOPE
+static int session_expression_readers(GscSession *);
+#endif
 static int session_map_drop_invoke(void *,const GscActorDropRequest *,char *,size_t,
                                    int (*)(void *),void *);
 /* Both D3 and this Session establish provenance before any reader runs.
- * A foreign allocator, reservation, placed cohort, legacy control ABI,
+ * A foreign allocator, reservation, cold plan, legacy control ABI,
  * replacement reader or changed request must use the full protocol. */
 static int session_map_drop_native(const SessionMapActorDrop *l,int (**frame)(void *)){
     extern int G_Cod1NativeProgramReader(int (*)(void *,uint64_t,uint64_t),void *);
@@ -66,7 +69,15 @@ static int session_map_drop_native(const SessionMapActorDrop *l,int (**frame)(vo
     return s->actor_program.epoch==s->root_map.receipt&&
         s->actor_program.receipt==s->actor_bootstrap.map_certificate.receipt&&
         G_Cod1NativeProgramReader(s->actor_program.current,s->actor_program.user)&&
-        G_Cod1ProgramValuesActive()==1&&session_actor_native_pair(s)&&
+        G_Cod1ProgramValuesActive()==1&&
+        /* The GAME side can classify the caller using the same ordered,
+         * read-only map proof as interpreter admission. A placed current()
+         * must still enter both Session guards and the complete VM read. */
+#if defined(COD1_GSC_EVAL_SCOPE) && COD1_GSC_EVAL_SCOPE
+        (!frame?session_expression_readers(s):session_actor_native_pair(s))&&
+#else
+        session_actor_native_pair(s)&&
+#endif
         gsc_runtime_actor_drop_reader(l->r,&vm,l->input,l->current,l->ctx,frame);
 }
 #endif

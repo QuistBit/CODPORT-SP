@@ -35,6 +35,14 @@ uint64_t gsc_runtime_instance_identity(const GscRuntime *rt){return rt->array_to
 static int session_animation_namespace_private(const GscSession *ss,const void*p,size_t n){
     return ss!=&s||(n&&!p);
 }
+#ifndef COD1_GSC_EVAL_SCOPE
+#define COD1_GSC_EVAL_SCOPE 0
+#endif
+static int placedReady,placedChecks;
+static int Cod1CohortHeader(uint64_t receipt){return receipt==cod1ActorPrefix.receipt;}
+static int Cod1CohortPlanCurrent(uint64_t receipt){
+ ++placedChecks;return receipt==cod1ActorPrefix.receipt&&placedReady;
+}
 static int plan_reads;
 static int original_plan(void*u,uint64_t epoch,uint64_t receipt){
     plan_reads++;return !u&&epoch==7&&receipt==12;
@@ -132,6 +140,10 @@ static int DropActorLease(const GscEntityRef*owner,cod1ActorLease_t*lease){
 static const cwDef_t*CW_Get(int i){return i==1?&weapon:NULL;}
 static const void *blocked_source;
 static unsigned generic_calls;
+static int ActorGoalPrivate(const void*p,size_t n){
+ uintptr_t a=(uintptr_t)p,b=(uintptr_t)blocked_source;
+ return n&&(!p||n>UINTPTR_MAX-a||(blocked_source&&b>=a&&b-a<n));
+}
 #ifndef COD1_DROP_MAP_REFERENCE
 #define COD1_DROP_MAP_REFERENCE 0
 #endif
@@ -150,7 +162,8 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*,const char*,const ch
 
 CASES = r"""
 enum {
-    NATIVE, UNREGISTERED, EXTERNAL_ITEM, INVALID_RANGE, EXTERNAL_STANDALONE, STANDALONE, BEFORE_LOOKUP, INACTIVE, OLDER_ENGINE, PLACED, OTHER_PLAN, OTHER_FRAME,
+    NATIVE, UNREGISTERED, EXTERNAL_ITEM, INVALID_RANGE, EXTERNAL_STANDALONE, STANDALONE, BEFORE_LOOKUP, INACTIVE, OLDER_ENGINE, PLACED,
+    PLACED_READY, PLACED_MISS, PLACED_INCOMPLETE, PLACED_OBSERVER, PLACED_LOST, OTHER_PLAN, OTHER_FRAME,
     PROFILING, RESERVED, OTHER_NAME, OTHER_OWNER, OTHER_HAND, OTHER_READER,
     OTHER_MAP, OTHER_CALLER, OTHER_MAP_AND_CALLER,
     EXCHANGE_GENERIC, EXCHANGE_NATIVE, AFTER_EXTERNAL,
@@ -442,7 +455,8 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
     if(variant<DAMAGE_RECORD){
         int direct=COD1_GSC_TEST_WIP&&COD1_GSC_R216_GAMEPLAY_WIP&&
             (variant==NATIVE||variant==UNREGISTERED||variant==STANDALONE||
-             variant==BEFORE_LOOKUP||variant==EXCHANGE_NATIVE);
+             variant==BEFORE_LOOKUP||variant==EXCHANGE_NATIVE||
+             (COD1_GSC_EVAL_SCOPE&&(variant==PLACED_READY||variant==PLACED_LOST)));
         int local=MAP_ONLY&&((variant>=OLDER_ENGINE&&variant<=OTHER_READER)||
             variant==OTHER_CALLER||variant==AFTER_EXTERNAL);
         int expected=variant==INACTIVE?0:direct?1:local?(variant==AFTER_EXTERNAL?4:2):standalone?4:6;
@@ -454,10 +468,23 @@ static int G_Cod1ActorDropWeaponChecked(const GscEntityRef*owner,const char*name
          * a fresh synchronous VM read. Its own surrounding guards must
          * remain generic. These are counts within exactly one call. */
         int held=COD1_GSC_TEST_WIP&&!COD1_ACTOR_FRAME_REFERENCE&&
-            variant!=OLDER_ENGINE&&variant!=PLACED&&variant!=OTHER_PLAN&&
+            variant!=OLDER_ENGINE&&!(variant>=PLACED&&variant<=PLACED_LOST)&&variant!=OTHER_PLAN&&
             variant!=OTHER_FRAME&&variant!=PROFILING&&variant!=RESERVED&&variant!=OTHER_READER;
         assert(plan_reads-programs==(variant==INACTIVE?0:held?1+2*COD1_VERIFY_ACTOR_FRAME:2));
         assert(resources-before==(variant==INACTIVE?0:held?1+4*COD1_VERIFY_ACTOR_FRAME:4));
+        if(variant==PLACED_READY||variant==PLACED_MISS||variant==PLACED_LOST){
+            int enabled=COD1_GSC_TEST_WIP&&COD1_GSC_R216_GAMEPLAY_WIP&&COD1_GSC_EVAL_SCOPE;
+            assert(placedChecks==enabled);
+            if(variant==PLACED_LOST){
+                /* Same command, same time, no new receipt. A plan miss must
+                 * return to ordered full validation on this next read. */
+                int a=actor_reads,c=car_reads,p=plan_reads,r0=resources;
+                placedReady=0;
+                assert(DropFence(NULL));
+                assert(actor_reads-a==(MAP_ONLY?2:6)&&car_reads-c==2);
+                assert(plan_reads-p==2&&resources-r0==4&&placedChecks==2*enabled);
+            }
+        }
         if(variant==NATIVE)check_images();
         if(variant==AFTER_EXTERNAL||variant==EXCHANGE_GENERIC||variant==OTHER_CALLER)
             assert(generic_calls==1);
@@ -512,7 +539,14 @@ static void exercise_drop(void){
     s.actor_drop=(GscActorDropHost){&s,GscMapDropInvoke};
     s.actor_program.epoch=7;s.actor_program.receipt=12;
     s.actor_program.current=variant==OTHER_PLAN?other_plan:original_plan;
-    if(variant==PLACED)s.actor_bootstrap.placed_count=1;
+    placedReady=placedChecks=0;
+    if(variant>=PLACED&&variant<=PLACED_LOST)s.actor_bootstrap.placed_count=1;
+    if(variant>=PLACED_READY&&variant<=PLACED_LOST){
+        cod1ActorPrefix.placedRows=1;
+        placedReady=variant!=PLACED_MISS;
+        if(variant==PLACED_INCOMPLETE)cod1ActorPrefix.runComplete=0;
+        if(variant==PLACED_OBSERVER)r.r55_breakdown_scope=1;
+    }
     if(variant==OTHER_FRAME)r.readonly_context.frame_active=active;
     if(variant==OLDER_ENGINE)values=0;
     if(variant==PROFILING)r.r55_breakdown_scope=1;
@@ -553,6 +587,14 @@ def body(game):
     code = query.edit(code, "struct GscRuntime {", "struct GscRuntime {" + RUNTIME)
     code = query.edit(code, "struct GscSession {", "struct GscSession {" + SESSION)
     code += SERVICES
+    cohort = host("g_cod1_actor_bootstrap_host.inc")
+    code += function(cohort, "int G_Cod1PlacedMapRead(")
+    code += r"""
+int G_Cod1PlacedExpressionCohort(const GscSessionActorBootstrapHost*h){
+    return h==&s.actor_bootstrap&&h->placed_count&&cod1ActorPrefix.runComplete&&
+        h->placed_count==cod1ActorPrefix.placedRows&&G_Cod1PlacedMapRead(h->map_certificate);
+}
+"""
     code += function(source("gsc_vm_state.inc"), "static int state_entity_live(")
     code += function(source("gsc_vm_state.inc"), "static int actor_frame_task_current(")
     vm = source("gsc_vm_r233_actor_drop.inc")
@@ -565,6 +607,7 @@ def body(game):
     code += function(boot, "static int session_actor_program_native_read(")
     code += function(boot, "static int session_actor_program_current(")
     code += function(source("gsc_session_r237_frame_buckets.inc"), "static int session_r237_frame_resources_current(")
+    code += function(session, "static int session_expression_readers(")
     drop = source("gsc_session_r233_actor_drop.inc")
     code += drop[drop.index("typedef struct {\n    GscSession*s;GscRuntime*r;GscActorDropHost host;"):
                  drop.index("int gsc_session_select_r233_actor_drop(")]
@@ -593,6 +636,7 @@ static int CAR_StorageProtected(const void *p,size_t n){
     return CAR_Overlap(p,n,&car_item,sizeof(car_item));
 }
 """
+    code += function(host("g_cod1_actor_goal.inc"), "static int ActorGoalRanges(")
     code += function(actor, "static int DropActorQueueCovered(")
     for name in ("DropActorReadEnd", "DropActorReadBegin", "DropActorApprove"):
         code += function(actor, "static void " + name + "(")
@@ -616,16 +660,18 @@ def main():
         fixture = body(path / "src/game")
         (path / "drop_reader.c").write_text(fixture, encoding="utf-8")
         flags = ["/Od", "/fsanitize=address", "/Zi"] if args.asan else ["/O2"]
-        for campaign, gameplay, reference, verify, map_reference in (
-                (0, 0, 0, 0, 0), (1, 0, 0, 0, 0), (1, 1, 1, 0, 0),
-                (1, 1, 0, 0, 0), (1, 1, 0, 1, 0), (1, 1, 0, 0, 1)):
-            exe = f"drop_reader_{campaign}_{gameplay}_{reference}_{verify}_{map_reference}.exe"
+        for campaign, gameplay, reference, verify, map_reference, placed in (
+                (0, 0, 0, 0, 0, 0), (1, 0, 0, 0, 0, 0), (1, 1, 1, 0, 0, 0),
+                (1, 1, 0, 0, 0, 0), (1, 1, 0, 1, 0, 0), (1, 1, 0, 0, 1, 0),
+                (1, 1, 0, 0, 0, 1), (1, 1, 0, 1, 0, 1), (1, 1, 0, 0, 1, 1)):
+            exe = f"drop_reader_{campaign}_{gameplay}_{reference}_{verify}_{map_reference}_{placed}.exe"
             subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                             "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
                             "/I" + str(ROOT / "src/qcommon"), "/arch:SSE2",
                             f"/DCOD1_ACTOR_FRAME_REFERENCE={reference}", f"/DCOD1_VERIFY_ACTOR_FRAME={verify}",
                             f"/DCOD1_GSC_TEST_WIP={campaign}", f"/DCOD1_GSC_R216_GAMEPLAY_WIP={gameplay}",
                             f"/DCOD1_DROP_MAP_REFERENCE={map_reference}",
+                            f"/DCOD1_GSC_EVAL_SCOPE={placed}",
                             f"/DCOD1_VERIFY_DROP_READ={verify}",
                             "/Fe:" + exe, "drop_reader.c", "/link", "/incremental:no", "/stack:8388608"],
                            check=True, cwd=path)

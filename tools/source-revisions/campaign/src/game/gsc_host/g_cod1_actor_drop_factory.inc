@@ -114,8 +114,17 @@ static int DropActorScopeRead(int *covered){cod1ActorLease_t lease;const cwDef_t
  /* Check the whole Actor and entity images, including padding, on every read. */
  if(!R242ExactATRBytesEqual(&cod1ActorDrop.record,cod1Actors+lease.actorIndex,sizeof(cod1ActorDrop.record))||
     !R242ExactATRBytesEqual(&cod1ActorDrop.body,g_entities+lease.entity.slot,sizeof(gentity_t)))return 0;
- if(!ActorGoalBuffers(cod1ActorDrop.borrowed,sizeof(GscEntityRef),NULL,0,NULL,0)||memcmp(cod1ActorDrop.borrowed,&cod1ActorDrop.actor,sizeof(GscEntityRef))||!ActorGoalBuffers(cod1ActorDrop.nameSource,cod1ActorDrop.nameBytes,NULL,0,NULL,0)||memcmp(cod1ActorDrop.nameSource,cod1ActorDrop.name,cod1ActorDrop.nameBytes))return 0;
- if(cod1ActorDrop.handBytes&&(!ActorGoalBuffers(cod1ActorDrop.handSource,cod1ActorDrop.handBytes,NULL,0,NULL,0)||memcmp(cod1ActorDrop.handSource,cod1ActorDrop.hand,cod1ActorDrop.handBytes)))return 0;
+ /* All three original buffer checks had empty output and error spans,
+  * so only the live range queries mattered. ActorGoalRanges probes one
+  * enclosing span and checks the exact members on a hit, overflow or
+  * split page. Never carry a range decision across a call. */
+ if(!ActorGoalRanges(cod1ActorDrop.borrowed,sizeof(GscEntityRef),
+     cod1ActorDrop.nameSource,cod1ActorDrop.nameBytes,
+     cod1ActorDrop.handSource,cod1ActorDrop.handBytes)||
+    memcmp(cod1ActorDrop.borrowed,&cod1ActorDrop.actor,sizeof(GscEntityRef))||
+    memcmp(cod1ActorDrop.nameSource,cod1ActorDrop.name,cod1ActorDrop.nameBytes)||
+    (cod1ActorDrop.handBytes&&memcmp(cod1ActorDrop.handSource,cod1ActorDrop.hand,
+                                     cod1ActorDrop.handBytes)))return 0;
  d=cod1ActorDrop.cwIndex<0?NULL:CW_Get(cod1ActorDrop.cwIndex);return cod1ActorDrop.cwIndex<0||(d&&d->hash==cod1ActorDrop.definitionHash&&DropActorQueueRead(covered));
 }
 static int DropActorScope(void){return DropActorScopeRead(NULL);}
