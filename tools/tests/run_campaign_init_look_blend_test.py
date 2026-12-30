@@ -44,12 +44,13 @@ typedef struct {cod1ActorLease_t lease;int tick,used,detachedMG;uint64_t revisio
 typedef struct {int selected,done,open,count,nextNote,poisoned,scripted,tick,gameFrame,suppressed;
  uint64_t frame,identity,runtime,catalog;cod1ActorLease_t lease;} C1FaceFrame;
 @owners@
+typedef struct {int top,stack[2],command_count;struct {int operation,state;}commands[1];}cod1ActorQueuedState_t;
 typedef struct {
  int alive,initialized,nativeDataInitialized,dataInitialized,modelBusy,modelMethodBusy,scriptStateBusy;
  struct{int busy;}spatial;
  struct{int busy,present;}dobj;
  struct{int mounted,currentStack[2],currentTop,claimedNode40;}turretMount;
- struct{int top,stack[2],command_count;}critical;
+ cod1ActorQueuedState_t critical;
  struct{int active;uint64_t receipt;GscEntityRef enemy;}combat;
  struct{int assigned;uint64_t assignment;}goal;
  uint64_t goalGraphReceipt,positionAssignment;
@@ -124,6 +125,9 @@ static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t s
  return a->scriptedController.actorSerial==serial&&!cod1NormalRecords[0]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
   !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4;
+}
+static int ActorMapControllerStack(const cod1ActorRecord_t*a){
+ return a->critical.command_count==1&&a->critical.top==1&&a->critical.stack[1]==8;
 }
 static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return ActorLeaseValid(l)&&a->goal.assignment&&a->goalGraphReceipt;
@@ -473,6 +477,33 @@ int main(void){
  metadata.notes[0].phase=1;strcpy(metadata.payload[0],"end");
  assert(C1AGM14_Valid(&metadata)&&C1AGF14_Build(cod1GenericDefinitions,C1GA_COUNT,order,&topology));
  initial_face_cases();
+ setup();
+ ++cod1ActorLookClocks->lease;ActorMapIdleLookClock(&lease,750);assert(cod1ActorLookClocks->tick==700);
+ --cod1ActorLookClocks->lease;cod1Actors->scriptedController.selectionSerial=1;
+ ActorMapIdleLookClock(&lease,750);assert(cod1ActorLookClocks->tick==700);
+ cod1Actors->scriptedController.selectionSerial=0;
+ ActorMapIdleLookClock(&lease,750);assert(cod1ActorLookClocks->tick==750);
+ level.time=850;level.previousTime=800;
+ ActorMapIdleLookClock(&lease,850);assert(cod1ActorLookClocks->tick==750);
+ /* Active face clock with no body selection yet. A same-frame edit
+  * must still bind the idle controller across the VM callback. */
+ for(unsigned k=0;k<4;k++){
+  C1MapLookBlend eye={0};
+  setup();
+  cod1FaceFrames->frame=1;cod1FaceFrames->done=1;cod1FaceFrames->gameFrame=level.framenum;
+  cod1FaceFrames->tick=cod1GenericActors->tick=cod1ActorLookClocks->tick=level.time;
+  cod1Actors->dobj.present=1;
+  ActorMapFaceProject(0);request(5,2,1);expected=issued;
+  if(!k){
+   cod1ActorLookClocks->tick=700;
+   assert(!ActorMapBlendCommand(&command,0,&eye)&&!callCount);
+   cod1ActorLookClocks->tick=level.time;
+  }
+  fault=k==1?2:k==2?25:k==3?8:0;
+  assert(ActorMapUnroutedLook(&command));
+  assert(ActorMapBlendCommand(&command,0,&eye)==!k);
+  assert(callCount==1&&!command.triggerPose&&(!k==!!C1XAnimGet(&cod1ActorXAnim->tree,5)));
+ }
  setup();request(5,2,1);check(0,1,1);
  assert(nodes[5].goalWeight==1&&!nodes[6].goalWeight&&!nodes[2].goalWeight);
  request(7,3,1);check(0,1,1);assert(nodes[7].goalWeight==1&&nodes[5].goalWeight==1);
@@ -545,6 +576,21 @@ int main(void){
   assert(!strcmp(ActorGenericName(cod1GenericActors,BODY),"body"));
   if(i!=1)assert(!strcmp(ActorGenericName(cod1GenericActors,FACE),"animscript faceanim"));
  }
+ for(unsigned mode=0;mode<2;mode++){
+  moving(BODY,1,1);
+  cod1Actors->critical.command_count=cod1Actors->critical.top=1;
+  cod1Actors->critical.stack[1]=9;cod1Actors->critical.commands[0].operation=2;
+  cod1Actors->critical.commands[0].state=9;
+  cod1Actors->scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+  cod1Actors->scriptedAux.actorSerial=lease.serial;cod1Actors->scriptedAux.admitted=1;
+  if(mode)cod1Actors->critical.commands[0].operation=1;
+  check(0,!mode,!mode);
+ }
+ moving(BODY,1,1);cod1Actors->critical.command_count=cod1Actors->critical.top=1;
+ cod1Actors->critical.stack[1]=8;check(0,1,1);
+ assert(cod1Actors->critical.command_count==1&&cod1Actors->critical.stack[1]==8);
+ moving(BODY,1,1);cod1Actors->critical.command_count=cod1Actors->critical.top=1;
+ cod1Actors->critical.stack[1]=8;fault=42;check(0,0,1);
  moving(6,1,1);check(0,0,0);
  for(i=1;i<=65;++i){
   if(i==31||i==32||i==37||i==38||i==39||i==40||i==47||i==50||i==55)continue;
@@ -603,6 +649,7 @@ def production():
     xanim = actor("xanim")
     code = "\n".join((
         part(actor("generic_host"), "ActorGenericReadOwnerCurrent"),
+        part(read(BASE / "gsc_host/g_cod1_actor_map_ready.inc"), "ActorMapIdleLookClock"),
         read(BASE / "gsc_host/g_cod1_actor_pose_read.inc"),
         part(read(GAME / "gsc_host/g_cod1_native_thread_frame.inc"), "G_Cod1GscMapTriggerPhase"),
         section(xanim, "typedef struct C1ActorXAnimCommand {", "/* The command object owns"),

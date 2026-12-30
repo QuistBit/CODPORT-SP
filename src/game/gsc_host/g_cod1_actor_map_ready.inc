@@ -363,6 +363,21 @@ static int ActorMapInitialGoalOwner(const cod1ActorLease_t*l,C1MapGoalOwner*out)
  out->slot=cod1ActorXAnim[i].tree.revision;out->registration=r->notify->serial;
  return 3;
 }
+/* A closed STEP can have no MAIN to publish. Keep the look clock on
+ * that actor's idle frame so the first body pose advances exactly once.
+ * There are no eye bones or animation weights to sample before MAIN. */
+static void ActorMapIdleLookClock(const cod1ActorLease_t*l,int now){
+ const unsigned i=l->actorIndex;
+ const cod1ActorRecord_t*a=cod1Actors+i;
+ const cod1ActorScriptedController_t*c=&a->scriptedController;
+ C1ActorLookClock*clock=cod1ActorLookClocks+i;
+ if(clock->epoch==l->entity.epoch&&clock->lease==l->serial&&clock->tick==level.previousTime&&
+    now==level.time&&clock->tick>=0&&clock->tick<now&&
+    a->alive&&c->initialized&&c->entered&&c->actorSerial==l->serial&&!c->invalid&&
+    !c->currentSource&&!c->selectionSerial&&!c->lastSelectionFrame&&!a->mapPath.frame&&
+    !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection)
+  clock->tick=now;
+}
 /* Failure-only receipt. Do not query the game, NAV or VM a second time
  * to explain a rejection. Each check below still runs in its original order. */
 static int ActorMapRunningReject(const C1MCPrepared*row,const char*reason){
@@ -434,6 +449,7 @@ static int ActorMapControllerReady(const C1MCPrepared*row,int now,uint64_t gener
  ready=FoleyPrivateQueuedController(&row->lease.entity,now,generation,&serial);
  if(!ready){
   ready=ActorMapFirstDispatch(&row->lease,cod1Actors+i);
+  if(!ready)ActorMapIdleLookClock(&row->lease,now);
   return ready<0?ActorMapRunningReject(row,"first"):ready;
  }
  if(ready<0){
