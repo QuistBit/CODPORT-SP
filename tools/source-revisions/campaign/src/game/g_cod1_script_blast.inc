@@ -8,6 +8,7 @@
 #include "gsc_host/g_cod1_actor_bullet.h"
 #include "gsc_host/g_cod1_vehicle_bullet.h"
 #include "g_cod1_world_shot.h"
+#include "g_cod1_player_lifetime.h"
 #include <math.h>
 #include <limits.h>
 #define COD1_SCRIPT_RADIUS_LOS_MASK UINT32_C(0x0280e091)
@@ -17,9 +18,12 @@ typedef struct {
     GscEntityRef entity;
     uint64_t actorSerial;
     vec3_t origin,absmin,absmax,dir;
+    float collisionZ;
     int bmodel,linked,takedamage,svFlags,eType,eligible,visible,damage;
     gclient_t *client;
     const playerState_t *playerState;
+    const GscEntityRef *vehicle;
+    uint64_t binding;
     vec3_t eye;
     int health;
 } cod1ScriptBlastTarget_t;
@@ -57,15 +61,40 @@ static int Cod1ScriptBlastTargetCurrent(const cod1ScriptBlastTarget_t *target) {
     return entity->r.bmodel==target->bmodel && entity->r.linked==target->linked &&
         entity->takedamage==target->takedamage && entity->r.svFlags==target->svFlags &&
         entity->s.eType==target->eType &&
-        VectorCompare(entity->r.currentOrigin,target->origin) &&
+        entity->r.currentOrigin[0]==target->origin[0] &&
+        entity->r.currentOrigin[1]==target->origin[1] &&
+        entity->r.currentOrigin[2]==target->collisionZ &&
         VectorCompare(entity->r.absmin,target->absmin) &&
         VectorCompare(entity->r.absmax,target->absmax) &&
         (!target->eligible || (target->eligible==2 ?
             Cod1ScriptBlastPlayer(entity) && entity->client==target->client &&
+            (!target->vehicle||(G_Cod1PlayerLinkSerialCurrent(&target->entity,target->binding)&&
+                G_Cod1EntitySameAllocation(target->vehicle))) &&
             entity->health==target->health && target->playerState &&
             !memcmp(&entity->client->ps,target->playerState,sizeof(*target->playerState)) :
             target->eligible==3 ? Cod1ScriptBlastActorCurrent(target,entity) :
             G_Cod1ScriptBlastNonActor(entity)));
+}
+/* A scripted explosion at the passenger's own position is inside the
+ * parent's collision hull. Trace against the world and every other
+ * blocker with the ordinary two-exclusion point query. The hull still
+ * shields passengers from external blasts and vehicle projectiles. */
+static int Cod1PassengerBlastRay(const cod1ScriptBlastTarget_t*t,
+    const cod1LocationTraceRequest_t*ray,cod1LocationTraceResult_t*out){
+    cod1SpatialTraceQuery_t q={0},sent;
+    int status;
+    if(t->entity.slot||!t->binding||!t->vehicle||t->vehicle->slot<MAX_CLIENTS||
+       t->vehicle->slot>=ENTITYNUM_WORLD||t->vehicle->epoch!=t->entity.epoch||
+       !VectorCompare(t->origin,ray->end))return 0;
+    q.version=COD1_SPATIAL_VERSION;q.bytes=sizeof(q);
+    q.passEntity[0]=0;q.passEntity[1]=(int)t->vehicle->slot;
+    q.contentsMask=ray->mask;
+    VectorCopy(ray->start,q.start);VectorCopy(ray->end,q.end);
+    sent=q;
+    status=trap_Cod1SpatialBoxTrace(&sent,&out->trace);
+    if(status!=COD1_SPATIAL_OK||memcmp(&sent,&q,sizeof(q)))return 0;
+    out->version=COD1_LOCATION_TRACE_VERSION;out->bytes=sizeof(*out);
+    return 1;
 }
 static int Cod1ScriptBlastCurrent(int (*current)(void *),void *user,uint64_t epoch,
     const cod1ScriptBlastTarget_t *targets,int count,int first) {
@@ -149,7 +178,10 @@ static int Cod1ScriptBlastVisible(const vec3_t origin,cod1ScriptBlastTarget_t *t
         if(!Cod1AreaVector(ends[probe])||!Cod1AreaVector(origin))return 0;
         VectorCopy(ends[probe],request.start);sent=request;
         memset(&result,0,sizeof(result));
-        status=trap_Cod1LocationTrace(&sent,&result);
+        if(target->vehicle){
+            if(!Cod1PassengerBlastRay(target,&sent,&result))return 0;
+            status=COD1_SPATIAL_OK;
+        }else status=trap_Cod1LocationTrace(&sent,&result);
         if (!Cod1ScriptBlastCurrent(current,user,epoch,targets,count,first) ||
             status!=COD1_SPATIAL_OK||memcmp(&sent,&request,sizeof(request))||
             !Cod1AreaRayReply(&result))return 0;
@@ -205,6 +237,7 @@ static int Cod1MapRadiusDamage(const GscEntityRef *launcher,const GscEntityRef *
     int (*current)(void *),void *user,char *error,size_t capacity) {
     cod1ScriptBlastTarget_t targets[MAX_GENTITIES];
     playerState_t playerSnapshot;
+    cod1CommandEdge_t seat={0};
     int slots[MAX_GENTITIES],count,i,axis,used=0;
     unsigned char seen[MAX_GENTITIES];
     vec3_t origin,mins,maxs,vector;
@@ -253,6 +286,16 @@ static int Cod1MapRadiusDamage(const GscEntityRef *launcher,const GscEntityRef *
         target->takedamage=entity->takedamage;target->svFlags=entity->r.svFlags;
         target->eType=entity->s.eType;
         VectorCopy(entity->r.currentOrigin,target->origin);
+        target->collisionZ=target->origin[2];
+        /* Native player origin is at the feet. The linked collision
+         * origin is higher by -mins[2]. Use one native position for
+         * distance, knockback and the five eye-to-feet probes while
+         * retaining the unmodified world position for callback fences. */
+        if(!native&&Cod1ScriptBlastPlayer(entity)){
+            const float feet=entity->client->ps.mins[2];
+            if(!isfinite(feet))goto invalid;
+            target->origin[2]=(float)((double)target->collisionZ+feet);
+        }
         VectorCopy(entity->r.absmin,target->absmin);VectorCopy(entity->r.absmax,target->absmax);
         for (axis=0;axis<3;++axis) {
             if (!isfinite(target->origin[axis]) || !isfinite(target->absmin[axis]) ||
@@ -277,6 +320,15 @@ static int Cod1MapRadiusDamage(const GscEntityRef *launcher,const GscEntityRef *
                 !isfinite(entity->s.pos.trBase[axis]))goto invalid;
             if(!isfinite(ps->mins[2]) || !isfinite(ps->cod1EyeHeight) || !isfinite(ps->leanf) ||
                 ps->leanf < -1.0f || ps->leanf>1.0f)goto invalid;
+            if(!launcher&&VectorCompare(target->origin,origin)&&G_Cod1EntityLinkPlayerBound(&target->entity)){
+                const gentity_t*parent;
+                if(!G_Cod1PlayerLinkEdge(&target->entity,&seat)||!seat.binding||
+                   seat.parent.slot>=ENTITYNUM_WORLD||!G_Cod1EntitySameAllocation(&seat.parent))goto stale;
+                parent=g_entities+seat.parent.slot;
+                if(parent->classname&&!strcmp(parent->classname,"script_vehicle")){
+                    target->vehicle=&seat.parent;target->binding=seat.binding;
+                }
+            }
             playerSnapshot=*ps;target->playerState=&playerSnapshot;
             target->client=entity->client;target->health=entity->health;target->eligible=2;
         } else {

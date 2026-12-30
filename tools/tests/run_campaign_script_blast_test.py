@@ -76,7 +76,27 @@ int G_Cod1EntityCapture(const gentity_t*e,GscEntityRef*r){
 int G_Cod1EntitySameAllocation(const GscEntityRef*r){
  return r&&r->epoch==41&&r->generation==1&&(!physical||r->slot!=(unsigned)lost);
 }
+#include "g_cod1_player_lifetime.h"
 int G_Cod1ScriptBlastNonActor(const gentity_t*e){return e==g_entities+2;}
+static int cabinRays,cabinFault;
+int G_Cod1EntityLinkPlayerBound(const GscEntityRef*r){assert(!r->slot);return fault==4||fault==5;}
+int G_Cod1PlayerLinkEdge(const GscEntityRef*r,cod1CommandEdge_t*out){
+ assert(!r->slot&&fault==4);
+ out->binding=861;out->parent.epoch=41;out->parent.slot=MAX_CLIENTS+3;out->parent.generation=1;
+ return 1;
+}
+int G_Cod1PlayerLinkSerialCurrent(const GscEntityRef*r,uint64_t serial){
+ assert(!r->slot&&fault==4&&serial==861);return cabinFault!=2||!cabinRays;
+}
+int trap_Cod1SpatialBoxTrace(const cod1SpatialTraceQuery_t*q,trace_t*r){
+ assert(fault==4&&q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
+ assert(!q->passEntity[0]&&q->passEntity[1]==MAX_CLIENTS+3&&q->contentsMask==0x0280e091u);
+ assert((cabinFault==1||q->start[2]==24)&&!q->end[2]&&!q->mins[2]&&!q->maxs[2]);
+ ++cabinRays;
+ if(cabinFault==3)return COD1_SPATIAL_INVALID;
+ r->entityNum=cabinFault==1?ENTITYNUM_WORLD:ENTITYNUM_NONE;
+ r->fraction=cabinFault==1?.25f:1;return COD1_SPATIAL_OK;
+}
 int trap_EntitiesInBox(const vec3_t mins,const vec3_t maxs,int*slots,int cap){
  assert(active&&mins[0]<-128&&maxs[0]>128&&cap>=2);
  slots[0]=0;slots[1]=2;
@@ -389,6 +409,10 @@ static void trial(int stack,int bad){
  g_entities[ENTITYNUM_WORLD].s.number=ENTITYNUM_WORLD;
  g_entities[ENTITYNUM_WORLD].classname="worldspawn";
  g_entities->s.eType=ET_PLAYER;g_entities->client=&client;
+ /* The player stands on the explosion. Native origin is at the feet,
+  * while collision and playerState origins use the raised hull. */
+ g_entities->r.currentOrigin[2]=client.ps.origin[2]=24;client.ps.mins[2]=-24;
+ cabinRays=0;g_entities[MAX_CLIENTS+3].classname="script_vehicle";
  if(bad==5)g_entities->r.currentOrigin[0]=-16;
  controls.setorigin=entity_write;
  s=gscTestSession=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
@@ -540,7 +564,10 @@ static void trial(int stack,int bad){
     MUST(gsc_session_advance(s,gscTestId,level.time,error,sizeof(error)));
     MUST(eyes==1&&probes[0]==(bad==5?10:2)&&hits[0]==(bad!=5)&&hits[2]==2&&entered==2);
    }
-  }else if(bad==4)MUST(ok&&hits[0]==1&&hits[2]==1&&entered==1);
+  }else if(bad==4){
+   if(cabinFault>=2)MUST(!ok&&error[0]&&!hits[0]&&!hits[2]&&cabinRays==1);
+   else MUST(ok&&hits[0]==!cabinFault&&hits[2]==1&&entered==1&&cabinRays==(cabinFault?10:2));
+  }
   else if(bad==9){
    MUST(ok&&!entered&&gsc_session_unload(s,gscTestId,error,sizeof(error)));
    load=1;
@@ -564,6 +591,9 @@ int main(void){
  gscVehicleFramesSelected=gscOrdinaryBspSelected=1;
  for(int stack=0;stack<=1;stack++){
   for(int bad=0;bad<=36;bad++)trial(stack,bad);
+  for(cabinFault=1;cabinFault<=3;++cabinFault)trial(stack,4);
+  cabinFault=0;
+  puts("PASS passenger hull exclusion, external cover, world blocker, stale binding and failed probe");
   puts("PASS 24 typed vehicle area and direct chains, single delivery, 24 rejection paths");
   puts("PASS physical radius filter across modules, two time buckets, stale map, session and reload");
   puts("PASS active WORLD blast trigger, distinct death, deferred waiter and 4 payload refusals");
