@@ -56,7 +56,7 @@ static int ActorRouteSourceCurrent(const Cod1ActorRoute*c) {
         return 0;
     actor=cod1Actors+c->lease.actorIndex;
     sentient=cod1Sentients+c->lease.sentientIndex;
-    if(c->input.request.pursue||c->input.request.regionSearch){
+    if(c->pursuitGraph){
         C1SentientPosition now={0};
         const C1SentientPosition*p=&c->endpoint;
         if(!sentient->enemyKnown||!ActorRefEqual(&sentient->enemy,&c->target.entity)||
@@ -380,17 +380,20 @@ static int ActorRoutePublishBody(GscSession*session,uint64_t id,const cod1ActorR
         return 0;
     if(target){
         C1PNActorRouteRequest*r=&call.input.request;
-        if(!actor->goalGraphReceipt||value.nodeSlot||call.parent.epoch||!sentient->enemyKnown||
+        if(!actor->goalGraphReceipt||value.nodeSlot||!sentient->enemyKnown||
            target->sentientIndex==call.lease.sentientIndex||!ActorRefEqual(&sentient->enemy,&target->entity)||
            !ActorEnemyEndpoint(target,&call.endpoint)||memcmp(value.goal,call.endpoint.origin,12))return 0;
         call.target=*target;
         call.pursuitGraph=actor->goalGraphReceipt;
-        r->pursue=!region;
+        /* A linked passenger still observes the current enemy. The
+         * parent controls movement, so request the native linked clear
+         * and keep both identities pinned across its graph callbacks. */
+        r->pursue=!call.parent.epoch&&!region;
         r->targetNode=-1;
-        if(region){
+        if(!call.parent.epoch&&region){
             r->regionSearch=1;
             r->region=*region;
-        }else if(call.endpoint.graph==call.pursuitGraph){
+        }else if(!call.parent.epoch&&call.endpoint.graph==call.pursuitGraph){
             r->targetNode=(int)call.endpoint.slot-1;
             r->targetValid=call.endpoint.valid;
             r->targetFallback=call.endpoint.fallback;

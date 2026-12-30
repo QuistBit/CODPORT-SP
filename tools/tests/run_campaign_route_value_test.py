@@ -213,7 +213,9 @@ static int Cod1RouteGraphEnd(Cod1RouteGraphPin*p){
 static const C1PNGraph *Cod1RouteGraphView(void){++borrowed;return &graph;}
 @GRAPH@
 static int ActorEnemyEndpoint(const cod1ActorLease_t*l,C1SentientPosition*p){
- (void)l;(void)p;abort();return 0;
+ if(!l||l->serial!=71||l->sentientIndex!=3)return 0;
+ memset(p,0,sizeof(*p));p->graph=41;p->slot=2;p->valid=1;p->origin[0]=14;
+ return 1;
 }
 static int ActorRouteSight(void*opaque,const float*a,const float*mins,const float*maxs,const float*b,
                            unsigned pass,unsigned skip,unsigned mask,int*hit){
@@ -291,6 +293,8 @@ static int current(void *ctx){
  case 28:actor->nativeDataInitialized=0;break;
  case 29:actor->pathPlanning=0;break;
  case 30:cod1EntityReady=0;break;
+ case 31:++sentient->enemy.generation;break;
+ case 32:++actor->goalGraphReceipt;break;
  default:abort();
  }
  return 1;
@@ -360,6 +364,20 @@ int main(void){
  graph=(C1PNGraph){records,2,tree,nodes};
  assert(tree&&C1PNGraphMatchesSearch(&graph));
  for(int i=0;i<3;i++)compare(i,0,0);
+ for(int bounded=0;bounded<=1;bounded++)for(int k=0;k<4;k++){
+  C1PSRegion region={0};
+  cod1ActorLease_t target={{17,4,10},71,2,3,COD1_ACTOR_LEASE_ACTOR};
+  setup(1);actor->goalGraphReceipt=41;
+  sentient->enemyKnown=1;sentient->enemy=target.entity;
+  edit=k==1?22:k==2?31:k==3?32:0;when=edit?2:0;
+  assert(ActorRoutePublish(&session,11,&request,&target,bounded?&region:NULL,current,&checks,&output)==!edit);
+  assert(!borrowed&&!sights&&!actor->pathPlanning);
+  if(!edit){
+   assert(output.action==C1PN_ACTOR_ROUTE_LINKED_CLEAR&&!actor->pathGraphReceipt);
+   assert(!actor->defaults.cell0774&&!C1PFWord(actor->defaults.pathWords,0x380));
+  }else assert(actor->pathGraphReceipt==41&&actor->defaults.cell0774==297);
+ }
+ puts("PASS linked pursuit and region search clear without borrowing a route, 6 changed owners");
  for(int e=1;e<=30;e++)for(int p=1;p<=3;p++){
   if(e==21)observe(0,0,e,p,&actual); /* only the caller's pointer can be mutated */
   else compare(e==22||e==23,e,p);
