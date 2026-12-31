@@ -1,7 +1,8 @@
 """Compare the active x86 reverb math with the branch's archived C components.
 
 Optional --game reads the installed room coefficients through the normal data
-reader. No original library is loaded. Synthetic rooms work on a clean checkout.
+reader. No original library is loaded. Use --evidence when the archived
+reference patches are stored outside the checkout.
 """
 import argparse
 import hashlib
@@ -13,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs/optimization/native-game-runtime/evidence"
 
 
-def archived(folder, patch, name, expected):
-    path = EVIDENCE / ("iteration-%04d" % folder) / ("proposed-" + patch + ".patch")
+def archived(evidence, folder, patch, name, expected):
+    path = evidence / ("iteration-%04d" % folder) / ("proposed-" + patch + ".patch")
     delta = path.read_text(encoding="utf-8").split("diff --git a/src/client/snd_cod1_" + name, 1)[1]
     content = "\n".join(line[1:] for line in delta.split("\ndiff --git ", 1)[0].splitlines()
                         if line.startswith("+") and not line.startswith("+++ ")) + "\n"
@@ -22,14 +23,14 @@ def archived(folder, patch, name, expected):
     return content
 
 
-def reference():
-    controller = archived(181, "shock-wet", "native_wet_math.h",
+def reference(evidence=EVIDENCE):
+    controller = archived(evidence, 181, "shock-wet", "native_wet_math.h",
                           "c701b49ec7ff9d1492a0ec325d5a8e378151d4bb7dd590155499dfdfd98bf8df")
-    levels = archived(187, "native-dry", "native_levels.h",
+    levels = archived(evidence, 187, "native-dry", "native_levels.h",
                       "92f001f4f2dcbbad66aa8ea2a51f99933d9cdbd205f9bff8c01a7426673603e0")
-    wet = archived(189, "native-software-wet", "native_levels.h",
+    wet = archived(evidence, 189, "native-software-wet", "native_levels.h",
                    "663a1eb43d4fafdaa91f2731380b820ee0ecd3595eff221ed471f3b952f6d635")
-    core = archived(189, "native-software-wet", "software_core.h",
+    core = archived(evidence, 189, "native-software-wet", "software_core.h",
                     "2e95c2379c663af75498f544bd4b9a36bd61d38beda1375d46867544d762eb64")
     core = core.replace("C1SW", "Archive").replace("c1swDelay", "archiveDelay")
     core = core.replace("SND_COD1_SOFTWARE_CORE_H", "ARCHIVED_CORE_H")
@@ -179,13 +180,14 @@ int main(int argc,char **argv){
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--evidence", type=Path, default=EVIDENCE, help="Archived native runtime evidence directory")
     parser.add_argument("--game", type=Path)
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
-        (path / "reference.h").write_text(reference(), encoding="utf-8")
+        (path / "reference.h").write_text(reference(args.evidence), encoding="utf-8")
         (path / "reverb.c").write_text(CHECK, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/I", ROOT / "src/client", "reverb.c",
