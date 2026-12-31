@@ -14,7 +14,7 @@ typedef struct {
  int index,weapon,named,tag;
  float local[12];
  char name[128];
- struct { unsigned queue,definition;int clip,reserve,owner,until,serverId; } drop;
+ struct { unsigned queue,definition;int clip,reserve,owner,until,serverId,evictionDue; } drop;
 } C1CWItem;
 int G_Cod1ContactDropRead(const GscEntityRef*,C1CWItem*);
 int G_Cod1ContactItemRead(const GscEntityRef*,C1CWItem*);

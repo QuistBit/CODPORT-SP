@@ -3,7 +3,7 @@
 #include "../g_cod1_dropped_item.h"
 #include "../bg_cod1_drop_queue.h"
 #include "g_cod1_drop_registration.h"
-typedef struct {GscEntityRef ref;c1dfState state;cod1ModelResourceReference_t model;int modelSlot,itemIndex,wp,cwIndex,broken,reserve,clip,touching;unsigned definitionHash;char classname[64];} C1DroppedRow;
+typedef struct {GscEntityRef ref;c1dfState state;cod1ModelResourceReference_t model;int modelSlot,itemIndex,wp,cwIndex,broken,reserve,clip,touching,evictionDue;unsigned definitionHash;char classname[64];} C1DroppedRow;
 static struct {uint64_t epoch,key,serial;int world;int(*current)(void*);void*user;GscEntityRef queue[32];C1DroppedRow rows[MAX_GENTITIES];} cod1Drops;
 static struct {int busy,cancelled,checking,hasItem,time,count,registered,queuePinned;GscEntityRef player,queueRefs[32];float playerOrigin[3],queueOrigins[32][3];int queueAlive[32];uint64_t epoch,key,serial;int(*current)(void*);void*user;GscEntityRef ref;gentity_t before;const cod1DroppedItemRequest_t*source;cod1DroppedItemRequest_t request;c1dfState state;cod1DropPublication_t owner;const cod1DropPublication_t *publication;} cod1DropCall;
 /* Spawn is exclusive. Never carry a calloc across a GAME import: ERR_DROP
@@ -216,9 +216,10 @@ static int ExchangeRead(const C1ExchangeWeapon*x,C1CWItem*out){
  *out=v;
  return 1;
 }
-/* Area queries do not advance dropped trajectories. Match the exact
- * allocation to one queue cell and its committed model/body. The next
- * sweep checks this projection along with the entire shared shape. */
+/* Area queries do not advance dropped trajectories. 1B880 can reuse
+ * the farthest weapon's queue cell before the old entity runs its
+ * deferred free. Until that visit, bind the same allocation to the
+ * scheduled free instead. A missing cell alone proves nothing. */
 int G_Cod1ContactDropRead(const GscEntityRef*input,C1CWItem*out){
  C1CWItem v;
  const C1DroppedRow*r;
@@ -239,11 +240,15 @@ int G_Cod1ContactDropRead(const GscEntityRef*input,C1CWItem*out){
   if(slot||!LiveItemRefEqual(input,cod1Drops.queue+i))return 0;
   slot=i+1;
  }
- if(!slot)return 0;
+ if(r->evictionDue){
+  if(slot||r->evictionDue<1||e->think!=G_FreeEntity||e->nextthink!=r->evictionDue||
+     level.time<r->evictionDue-1||level.previousTime>=r->evictionDue)return 0;
+ }else if(!slot)return 0;
  memset(&v,0,sizeof(v));
  v.selection=cod1Drops.key;v.serial=cod1Drops.serial;v.registry=r->cwIndex;
  v.index=r->itemIndex;v.weapon=r->wp;v.model=r->model.scene;v.revision=r->modelSlot;
  v.drop.queue=slot;v.drop.definition=r->definitionHash;v.drop.serverId=r->model.serverId;
+ v.drop.evictionDue=r->evictionDue;
  v.drop.clip=r->clip;v.drop.reserve=r->reserve;
  v.drop.owner=e->cod1DropOwner;v.drop.until=e->cod1DropOwnerUntil;
  memcpy(v.name,r->model.name,sizeof(r->model.name));*out=v;
@@ -429,7 +434,13 @@ int G_Cod1DroppedItemSpawn(const cod1DroppedItemRequest_t*input,GscEntityRef*out
  cod1DropCall.count=level.num_entities;cod1DropCall.hasItem=1;
  cod1DropCall.ref=ref;cod1DropCall.before=*e;
  if(!DropFenceRead(&prior,NULL)||e->client||e->r.bmodel||e->neverFree||cod1ActorByEntity[ref.slot])goto done;
- if(plan.evictEntity){GscEntityRef old=cod1Drops.queue[plan.slot];if(!G_Cod1EntitySameAllocation(&old)||!DropBody(cod1Drops.rows+old.slot))goto done;g_entities[old.slot].think=G_FreeEntity;g_entities[old.slot].nextthink=plan.nextThink;}
+ if(plan.evictEntity){
+  GscEntityRef old=cod1Drops.queue[plan.slot];
+  if(!G_Cod1EntitySameAllocation(&old)||!LiveItemRefEqual(&old,&cod1Drops.rows[old.slot].ref)||
+     cod1Drops.rows[old.slot].evictionDue||!DropBody(cod1Drops.rows+old.slot))goto done;
+  g_entities[old.slot].think=G_FreeEntity;g_entities[old.slot].nextthink=plan.nextThink;
+  cod1Drops.rows[old.slot].evictionDue=plan.nextThink;
+ }
  cod1DropCall.queuePinned=0;row=cod1Drops.rows+ref.slot;*row=staged;row->ref=ref;row->state.alive=1;row->state.kind=5;row->state.ground=0;row->state.time=level.time;row->state.angularKind=q.angular?2:0;row->state.angularTime=q.angular?level.time:0;row->state.number=ref.slot;row->state.owner=2047;row->state.flags=16;row->state.weapon=1;for(j=0;j<3;j++){row->state.base[j]=row->state.origin[j]=q.origin[j];row->state.delta[j]=q.velocity[j];row->state.angles[j]=row->state.angularBase[j]=q.angles[j];row->state.angularDelta[j]=q.angular?q.angularDelta[j]:0;row->state.mins[j]=-C1DM_RADIUS;row->state.maxs[j]=C1DM_RADIUS;}
  e->classname=row->classname;e->item=bg_itemlist+item;e->s.eType=ET_ITEM;e->s.modelindex=item;e->s.modelindex2=row->modelSlot;e->s.otherEntityNum2=1;e->s.eFlags&=~(EF_NODRAW|EF_SPINNING);e->flags=FL_DROPPED_ITEM;e->r.svFlags=SVF_USE_CURRENT_ORIGIN;e->r.contents=CONTENTS_TRIGGER|CONTENTS_ITEM;e->r.ownerNum=ENTITYNUM_NONE;memcpy(e->r.mins,row->state.mins,12);memcpy(e->r.maxs,row->state.maxs,12);e->touch=Touch_Item_Auto;e->use=NULL;e->think=NULL;e->nextthink=0;e->physicsObject=qfalse;e->physicsBounce=0;e->cod1DroppedAmmo=qtrue;e->count=q.reserve;e->cod1DropClip=q.clip<0?0:q.clip;e->cod1DropReserve=q.reserve<0?0:q.reserve;e->cod1DropOwner=ENTITYNUM_NONE;e->cod1DropOwnerUntil=0;e->active=qtrue;DropApply(row,&row->state);cod1Drops.queue[plan.slot]=ref;
  if(!DropBody(row)||!DropLinkRead(row,&row->state,&prior)||

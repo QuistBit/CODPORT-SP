@@ -49,7 +49,7 @@ typedef struct {
 } gentity_t;
 typedef struct {
  GscEntityRef ref;
- int touching,itemIndex,modelSlot,cwIndex,wp,clip,reserve,broken;
+ int touching,itemIndex,modelSlot,cwIndex,wp,clip,reserve,broken,evictionDue;
  unsigned definitionHash;
  struct {uint64_t scene;int serverId;char name[128];} model;
  c1dfState state;char classname[64];
@@ -227,6 +227,34 @@ int main(void){
  assert(!DropActorQueueCovered(NULL));
  int covered=0;
  movingCurrent=1;assert(DropActorQueueCovered(&covered)&&covered);
+ {
+  C1DroppedRow*r=cod1Drops.rows+3,old=*r;
+  GscEntityRef ref=r->ref;
+  C1CWItem hit;
+  gentity_t before=*p;
+  int now=level.time;
+  r->itemIndex=3;r->modelSlot=6;r->wp=37;r->model.scene=9;
+  p->r.linked=1;
+  assert(G_Cod1ContactDropRead(&ref,&hit)&&hit.drop.queue==1&&!hit.drop.evictionDue);
+  cod1Drops.queue[0]=(GscEntityRef){7,12,11};
+  p->think=G_FreeEntity;p->nextthink=now+1;
+  assert(!G_Cod1ContactDropRead(&ref,&hit));
+  r->evictionDue=now+1;
+  assert(G_Cod1ContactDropRead(&ref,&hit)&&!hit.drop.queue&&hit.drop.evictionDue==now+1);
+  level.time=now+50;level.previousTime=now;
+  assert(G_Cod1ContactDropRead(&ref,&hit)&&hit.index==3&&hit.weapon==37);
+  cod1Drops.queue[1]=ref;assert(!G_Cod1ContactDropRead(&ref,&hit));
+  cod1Drops.queue[1].generation++;assert(!G_Cod1ContactDropRead(&ref,&hit));
+  memset(cod1Drops.queue+1,0,sizeof(ref));
+  level.previousTime=now+1;assert(!G_Cod1ContactDropRead(&ref,&hit));
+  level.previousTime=0;level.time=now-1;assert(!G_Cod1ContactDropRead(&ref,&hit));
+  level.time=now;++p->nextthink;assert(!G_Cod1ContactDropRead(&ref,&hit));--p->nextthink;
+  p->think=NULL;assert(!G_Cod1ContactDropRead(&ref,&hit));p->think=G_FreeEntity;
+  ref.generation++;assert(!G_Cod1ContactDropRead(&ref,&hit));ref.generation--;
+  movingCurrent=0;assert(!G_Cod1ContactDropRead(&ref,&hit));movingCurrent=1;
+  *p=before;*r=old;cod1Drops.queue[0]=ref;
+  puts("PASS deferred weapon free in same tick and next visit, stale queue, timer, owner and body");
+ }
  cod1Drops.rows[8].ref=w;assert(!DropActorQueueCovered(&covered)&&!covered);
  memset(&cod1Drops.rows[8].ref,0,sizeof(w));
  cod1Drops.queue[1]=w;assert(!DropActorQueueCovered(NULL));
