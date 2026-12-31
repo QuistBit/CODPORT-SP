@@ -138,7 +138,8 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const Person*a){
 }
 #define ActorLocomotionControllerCurrent(a,s) ((s)==77)
 #define ActorCustomCurrent(a) (assert(0),0)
-#define ActorCustomLinked(a) 0
+#define ActorCustomResumeOwner(a) 0
+#define ActorCustomReturned(a,f) 0
 #define ActorLinkedBaseCurrent(a) 0
 #define ActorMapControllerStack(a) ((a)->turretMount.currentStack[0]==1)
 #define FRESH_AUX_EMPTY 0
@@ -498,6 +499,31 @@ static void claims(void){
  assert(CHANGE(a,0,n)&&GIVE(a,1,b,0,0)&&OPEN(1,b,0)&&!OPEN(1,a,0));
  assert(!memcmp(saved,data,sizeof(data)));
  puts("PASS player transfer, old claim, shared neighbor and rejection rollback");
+ for(int team=1;team<=2;team++){
+  ++cod1NodeEpoch;
+  assert(G_Cod1CoverChange(42,team,level.time,a,0,n));
+  assert(G_Cod1CoverOwned(42,3,level.time,a,1).kind==6);
+  assert(!G_Cod1CoverOwned(42,3,level.time,b,1).kind);
+  assert(!G_Cod1CoverOwned(42,3,level.time,a,0).kind&&!G_Cod1CoverOwned(42,3,level.time,a,2049).kind);
+  memcpy(before,&cod1Cover,sizeof(before));
+  assert(!G_Cod1CoverChange(42,3,level.time,a,0,n+3));
+  assert(!G_Cod1CoverChange(42,3,level.time,a,1,n+3));
+  assert(!G_Cod1CoverChange(42,3,level.time,b,1,NULL));
+  assert(!G_Cod1CoverChange(42,3,level.time,a,2,NULL));
+  assert(!G_Cod1CoverChange(42,3,level.time,a,0,NULL));
+  assert(!G_Cod1CoverChange(43,3,level.time,a,1,NULL));
+  assert(!G_Cod1CoverChange(42,3,level.time+1,a,1,NULL));
+  ++cod1NodeEpoch;assert(!G_Cod1CoverChange(42,3,level.time,a,1,NULL));--cod1NodeEpoch;
+  calls=0;stale=2;assert(!G_Cod1CoverChange(42,3,level.time,a,1,NULL));stale=0;
+  assert(!memcmp(before,&cod1Cover,sizeof(before)));
+  assert(G_Cod1CoverChange(42,3,level.time,a,1,NULL));
+  assert(!G_Cod1CoverOwned(42,3,level.time,a,1).kind&&!G_Cod1CoverChange(42,3,level.time,a,1,NULL));
+  for(int j=0;j<=2;j++){
+   const Cod1CoverEntry*row=cod1Cover.rows+j;
+   assert(!row->overlaps&&row->owner==a&&row->team==team&&row->globalUntil==level.time+5000);
+  }
+ }
+ puts("PASS neutral owner can release its own claim but cannot acquire another");
 #undef GIVE
 #undef OPEN
 #undef CHANGE

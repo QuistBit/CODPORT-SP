@@ -128,10 +128,24 @@ int G_Cod1CoverGive(uint64_t receipt,int team,int now,uint64_t serial,unsigned s
  if(!Cod1CoverAdjacent(&c,slot-1,1,team))return 0;
  return Cod1CoverCommit(&c,team,now);
 }
+/* A script can make an actor neutral before its pending animation
+ * suspends cover. Only the exact existing occupant may read or release
+ * that claim. Keep the original team for the adjacent grace intervals.
+ * Team 3 never indexes the two combat teams' timers. */
+static int Cod1CoverClaimTeam(uint64_t receipt,int team,uint64_t serial,unsigned slot){
+ const Cod1CoverEntry*row;
+ if(team!=3)return team;
+ if(!serial||!slot||slot>2048||!receipt||cod1Cover.receipt!=receipt||
+    cod1Cover.epoch!=cod1NodeEpoch)return 0;
+ row=cod1Cover.rows+slot-1;
+ return row->valid&&row->owner==serial&&!row->overlaps&&row->globalUntil==INT_MAX&&
+    (row->team==1||row->team==2)?row->team:0;
+}
 int G_Cod1CoverChange(uint64_t receipt,int team,int now,uint64_t serial,unsigned previous,
  const C1AC14Node*n){
  Cod1CoverChange c={0};
  Cod1CoverEntry*row;
+ if(!n)team=Cod1CoverClaimTeam(receipt,team,serial,previous);
  if(!serial||now>INT_MAX-5000||!Cod1CoverGraph(receipt,team,now))return 0;
  c.g=cod1GraphStaged;c.receipt=receipt;
  if(n&&!Cod1CoverPhysical(c.g,n))return 0;
@@ -152,6 +166,7 @@ int G_Cod1CoverChange(uint64_t receipt,int team,int now,uint64_t serial,unsigned
 }
 C1AC14Node G_Cod1CoverOwned(uint64_t receipt,int team,int now,uint64_t serial,unsigned slot){
  C1AC14Node n={0};
+ team=Cod1CoverClaimTeam(receipt,team,serial,slot);
  if(serial&&slot&&Cod1CoverGraph(receipt,team,now)&&slot<=cod1GraphStaged->count){
   const unsigned char*r=cod1GraphStaged->records+116*(slot-1);
   Cod1CoverEntry row=Cod1CoverRead(receipt,slot-1,r);
