@@ -914,7 +914,19 @@ static void validateStop(void){
      NO_POSITION_HOLD(bad.mapPath.timeout=level.time);NO_POSITION_HOLD(bad.mapPath.timeout=-1);
      NO_POSITION_HOLD(bad.mapPath.timeout=level.time+1);NO_POSITION_HOLD(bad.pair=1);
      NO_POSITION_HOLD(bad.pair=-1);NO_POSITION_HOLD(bad.mapPath.singleWait=1);
-     NO_POSITION_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,9));
+     NO_POSITION_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,-1));
+     NO_POSITION_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,2046));
+     NO_POSITION_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,2048));
+     for(int slot=0;slot<=2045;slot+=409){
+      C1PFSetShort(held.defaults.pathWords,0x38a,slot);
+      assert(ActorMapChangedTravelGoal(&held)&&!ActorMapSelectedPath(&held));
+     }
+     C1PFSetShort(held.defaults.pathWords,0x38a,407);
+     NO_POSITION_HOLD(bad.pair=1);NO_POSITION_HOLD(bad.mapPath.contact.serial=1);
+     NO_POSITION_HOLD(bad.mapPath.timeout=level.time);NO_POSITION_HOLD(bad.mapPath.singleWait=1);
+     NO_POSITION_HOLD(C1PFSetShort(bad.defaults.pathWords,0x380,1));
+     NO_POSITION_HOLD(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+     NO_POSITION_HOLD(bad.pathGraphReceipt=bad.goalGraphReceipt);
 #undef NO_POSITION_HOLD
      for(int frame=0;frame<2;frame++){
       ActorMapStageCritical(&held,held.mapPath.frame+1);
@@ -923,6 +935,7 @@ static void validateStop(void){
       held.scriptedController.lastSelectionFrame=held.mapPath.frame;
       assert(ActorMapOrdinaryStack(&held)&&ActorMapHeldTravelGoal(&held)&&!ActorMapSelectedPath(&held));
       assert(held.mapPath.category==7&&held.defaults.allocation.cell025c==7&&!held.pathGraphReceipt);
+       assert(C1PFShort(held.defaults.pathWords,0x38a)==407);
      }
      held.critical.native_cell02a4=1;
      assert(Cod1ActorCriticalEnd(&held.critical,0)==COD1_CRITICAL_LEFT);
@@ -948,6 +961,7 @@ static void validateStop(void){
     NO_POSITION_POP(C1PFSetShort(bad.defaults.pathWords,0x380,1));
     NO_POSITION_POP(C1PFSetShort(bad.defaults.pathWords,0x382,1));
     NO_POSITION_POP(bad.mapPath.contact.serial=1);NO_POSITION_POP(bad.mapPath.timeout=1);
+    NO_POSITION_POP(bad.mapPath.timeout=level.time-1;C1PFSetShort(bad.defaults.pathWords,0x38a,407));
     NO_POSITION_POP(bad.turretMount.claimedNode40=1);NO_POSITION_POP(bad.turretMount.mounted=1);
     NO_POSITION_POP(bad.scriptedController.timer28=215);NO_POSITION_POP(bad.combat.receipt=1);
     NO_POSITION_POP(++bad.scriptedController.actorSerial);NO_POSITION_POP(bad.scriptedController.invalid=1);

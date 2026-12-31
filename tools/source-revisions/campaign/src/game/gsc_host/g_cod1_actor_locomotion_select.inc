@@ -298,6 +298,7 @@ static int ActorMapGoalReplaced(const cod1ActorRecord_t*a){
  * running MAIN. The staged frame may precede the category write. */
 static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int tail=C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a);
  if(a->turretMount.mounted||
     !a->serial||m->actorSerial!=a->serial||!m->entered||m->invalid||m->force250||!m->selectionSerial||
     !m->lastSelectionFrame||a->mapPath.frame<m->lastSelectionFrame||
@@ -306,11 +307,14 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
     m->nativeClass268||a->nativeMode264||
     (a->defaults.allocation.cell0120!=2&&a->defaults.allocation.cell0120!=4)||
     a->mapPath.contact.serial||a->mapPath.singleWait||
-    /* A completed yield can leave its old +770 deadline on the actor.
-     * The position update must have no peer, contact or outstanding wait. */
+     /* Clearing the two path counts does not erase the old blocker at
+      * +6FE. After +770 expires it is only a slot number. Never follow
+      * it or retain the route, a live pair or a pending contact. */
     (a->mapPath.timeout&&(a->goal.assigned||a->combat.active||a->mapPath.timeout<0||
        a->mapPath.timeout>=level.time||ActorMapYieldState(a)||
-       C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)!=2047))||
+        (unsigned)tail>2047u||tail==2046||
+        /* A pending Leave on the original gait has no active hold. */
+        (tail!=2047&&a->mapPath.category==1&&a->critical.command_count)))||
     a->goal.changed!=1||!ActorMapGoalReplaced(a)||
     (a->goal.assignment-a->mapPath.goal!=1&&
      (!a->goal.assigned||a->goal.assignment!=a->mapPath.replacement)))return 0;
