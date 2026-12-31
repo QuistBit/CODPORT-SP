@@ -100,6 +100,11 @@ static void SV_SpawnServer(const char *map,int killBots) {
     assert(!held&&!owned);++spawns;spawnTime=svs.time;killBotsSeen=killBots;
     Q_strncpyz(spawned,map,sizeof(spawned));
 }
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+static void SV_Cod1CampaignRestart(char *map) {
+    SV_SpawnServer(map,qtrue);
+}
+#endif
 static void SV_RestartGameProgs(void) {
     assert(!held&&!owned&&sv.restarting&&sv.state==SS_LOADING);++restarts;spawnTime=svs.time;
 }

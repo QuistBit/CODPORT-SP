@@ -18,7 +18,7 @@ CHECK = r"""
 #include "g_public.h"
 
 enum { SS_LOADING=1,SS_GAME };
-static struct { int state,restarting; } sv;
+static struct { int state,restarting,serverId; } sv;
 static struct { int dllHandle,entryPoint; } gameA={1,1},gameB={1,1},*gvm=&gameA;
 static struct { int integer; const char *string; } type={GT_SINGLE_PLAYER},reload={RELOAD_NEXTMAP},map={0,"after"};
 #define sv_gametype (&type)
@@ -64,9 +64,56 @@ static int VM_Call(void *vm,int cmd,...){
 }
 static void reset(void){
  type.integer=GT_SINGLE_PLAYER;reload.integer=RELOAD_NEXTMAP;map.string="after";
- sv.state=SS_GAME;gvm=&gameA;pass=1;
+ sv.state=SS_GAME;sv.serverId=52;gvm=&gameA;pass=1;
  drop=old=refuse=saved=takes=arrivals=com_errorEntered=sv.restarting=0;
  SV_Cod1CampaignSupport();
+}
+static unsigned enter(void){
+ unsigned token=SV_Cod1CampaignTake("after");
+ assert(token&&takes==1&&!drop&&!svCampaign.entry);
+ sv.state=SS_LOADING;sv.serverId++;gvm=&gameB;
+ SV_Cod1CampaignSupport();
+ SV_Cod1CampaignArrive("after",token);
+ assert(!drop&&arrivals==1&&svCampaign.entry==token);
+ sv.state=SS_GAME;reload.integer=0;
+ return token;
+}
+static void restart(void){
+ unsigned token,previous;
+ reset();
+ assert(!SV_Cod1CampaignRetake("after")&&!drop&&!takes);
+ previous=enter();
+ for(int i=0;i<64;i++){
+  token=SV_Cod1CampaignRetake("after");
+  assert(token>previous&&token==svCampaign.pending&&!svCampaign.entry&&!drop);
+  sv.state=SS_LOADING;sv.serverId++;
+  SV_Cod1CampaignSupport();
+  SV_Cod1CampaignArrive("after",token);
+  assert(!drop&&takes==1&&arrivals==i+2&&svCampaign.entry==token);
+  sv.state=SS_GAME;previous=token;
+ }
+ assert(!SV_Cod1CampaignTake("after")&&!svCampaign.entry);
+ assert(!SV_Cod1CampaignRetake("after")&&!drop&&!svCampaign.pending);
+ for(int i=0;i<12;i++){
+  reset();enter();
+  switch(i){
+   case 0:sv.serverId++;break;
+   case 1:sv.state=SS_LOADING;break;
+   case 2:sv.restarting=1;break;
+   case 3:map.string="other";break;
+   case 4:saved=1;break;
+   case 5:type.integer=GT_FFA;break;
+   case 6:gvm=NULL;break;
+   case 7:com_errorEntered=1;break;
+   case 8:svCampaign.data.player.bytes=3;break;
+   case 9:svCampaign.data.graph[0]=0;break;
+   case 10:svCampaign.serial++;break;
+  }
+  assert(!SV_Cod1CampaignRetake(i==11?"other":"after")&&drop==1);
+  assert(!svCampaign.pending&&!svCampaign.entry&&takes==1&&arrivals==1);
+  assert(!SV_Cod1CampaignRetake("after")&&drop==1);
+ }
+ puts("PASS 64 fresh restart receipts, ordinary load invalidation, 12 refused entry changes");
 }
 int main(void){
  int i;
@@ -115,6 +162,7 @@ int main(void){
  reset();assert(SV_Cod1CampaignTake("after"));saved=1;
  assert(!SV_Cod1CampaignTake("after")&&!svCampaign.pending);
  puts("PASS paired VM negotiation, 11 departures, 12 arrivals, replay, abandonment");
+ restart();
  return 0;
 }
 """

@@ -432,7 +432,7 @@ static void SV_RestartAccepted( int delay, char *activeMap,
 		 !Cvar_VariableIntegerValue( "com_buildScript" ) && SV_Cod1CampaignMap( activeMap ) ) {
 		Cvar_Set( "g_reloading", "0" );
 		Cvar_Set( "savegame_filename", "" );
-		SV_SpawnServer( activeMap, qtrue );
+		SV_Cod1CampaignRestart( activeMap );
 		return;
 	}
 #endif

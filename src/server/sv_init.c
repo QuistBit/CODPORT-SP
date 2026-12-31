@@ -698,10 +698,22 @@ SV_SpawnServer
 
 Change the server to a new map, taking all connected
 clients along with it.
-This is NOT called for map_restart
+Campaign map restarts also need a full spawn.
 ================
 */
+static void SV_SpawnWorld( char *server, qboolean killBots, qboolean campaignRestart );
+
 void SV_SpawnServer( char *server, qboolean killBots ) {
+	SV_SpawnWorld( server, killBots, qfalse );
+}
+
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+void SV_Cod1CampaignRestart( char *server ) {
+	SV_SpawnWorld( server, qtrue, qtrue );
+}
+#endif
+
+static void SV_SpawnWorld( char *server, qboolean killBots, qboolean campaignRestart ) {
 #ifdef SV_COD1_CAMPAIGN_HANDOFF
     unsigned campaignReceipt;
 #endif
@@ -749,7 +761,7 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 
 	// shut down the existing game if it is running
 #ifdef SV_COD1_CAMPAIGN_HANDOFF
-    campaignReceipt=SV_Cod1CampaignTake(server);
+    campaignReceipt=campaignRestart?SV_Cod1CampaignRetake(server):SV_Cod1CampaignTake(server);
 #endif
 	SV_ShutdownGameProgs();
 	Cod1LoadProfileMark( &loadProfile, "game_shutdown" );

@@ -313,6 +313,8 @@ void SV_GetUserinfo( int index, char *buffer, int bufferSize );
 void SV_ChangeMaxClients( void );
 void SV_SpawnServer( char *server, qboolean killBots );
 #define SV_COD1_CAMPAIGN_HANDOFF 1
+void SV_Cod1CampaignRestart(char *server);
+unsigned SV_Cod1CampaignRetake(const char *target);
 unsigned SV_Cod1CampaignTake(const char *target);
 void SV_Cod1CampaignArrive(const char *target,unsigned token);
 
