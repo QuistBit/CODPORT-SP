@@ -157,11 +157,14 @@ static int ActorMapPreviousTurret(const C1MapPathOperation*op,const cod1ActorRec
    !t->mounted&&!t->occupiedGun.epoch&&!t->requestedGun.epoch&&
    !t->pendingOwnerNotify&&!t->pendingStateNotify&&!t->pendingStand&&
    GscMapTurretSource(a->mapTurret.source)&&
-   (a->mapTurret.source==m->currentSource||m->currentSource==GSC_MAP_PAIN)&&
    a->mapTurret.program==op->frame.request.binding.bank.program&&
    a->mapTurret.gun.epoch==a->owner.epoch&&a->mapTurret.gun.generation&&
-   m->lastSelectionFrame&&m->lastSelectionFrame<op->frame.request.generation&&
-   !m->resumed4&&!m->force250;
+   m->lastSelectionFrame&&!m->force250&&
+   (op->customSelection?
+     (op->customSelection==m->selectionSerial&&m->currentSource==GSC_MAP_CUSTOM&&
+      m->lastSelectionFrame==op->frame.request.generation&&m->resumed4&&ActorCustomResumeOwner(a)):
+     ((a->mapTurret.source==m->currentSource||m->currentSource==GSC_MAP_PAIN)&&
+      m->lastSelectionFrame<op->frame.request.generation&&!m->resumed4));
 }
 static int ActorMapTurretLeaveState(void*ctx,int phase,int state,int related,int*out){
  C1MapEngagement*c=ctx;
@@ -192,7 +195,9 @@ static int ActorMapTurretLeave(C1MapEngagement*c){
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t callbacks={c,ActorMapTurretLeaveState};
  int next=s->enemy.epoch?2:4;
- if(!ActorMapTurretStack(a)||t->mounted||!s->enemyKnown||s->rawGoal.node0040||
+ if((op->customSelection?
+     (t->currentStack[0]!=3||!ActorCustomReturned(a,op->frame.request.generation)):
+     !ActorMapTurretStack(a))||t->mounted||!s->enemyKnown||s->rawGoal.node0040||
     s->claimGraph||t->claimedNode40||a->combat.active||m->revision==UINT64_MAX||
     !m->revision||op->releasedTurret||!ActorMapPathOwner(op)||
     (next==2&&(!ActorMapCombatOrder(a,s)||c->now>INT_MAX-550))||

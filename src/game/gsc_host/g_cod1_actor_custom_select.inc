@@ -49,7 +49,8 @@ static int ActorCustomStack(const cod1ActorRecord_t*a){
  const cod1ActorStateCommand_t*command=a->critical.commands;
  if((actual!=1&&actual!=2)||(planned!=1&&planned!=2)||
     (a->turretMount.currentStack[0]!=4&&a->turretMount.currentStack[0]!=2&&
-     (a->turretMount.currentStack[0]!=1||a->turretMount.currentStack[1]!=10))||
+      ((a->turretMount.currentStack[0]!=1&&a->turretMount.currentStack[0]!=3)||
+       a->turretMount.currentStack[1]!=10))||
     a->turretMount.currentStack[0]!=a->critical.stack[0]||a->critical.stack[1]!=10||
     (actual==2&&a->turretMount.currentStack[2]!=COD1_CRITICAL_STATE)||
     (planned==2&&a->critical.stack[2]!=COD1_CRITICAL_STATE))return 0;
@@ -129,7 +130,56 @@ static int ActorCustomGroundOwner(const cod1ActorRecord_t*a){
  return !a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->turretMount.currentTop&&
     a->turretMount.currentStack[1]==10&&ActorCustomShape(a);
 }
+/* StopUseTurret releases the physical gun immediately. A PUSH 10 in
+ * the same wave can suspend state 3 before it has visited EXIT. This
+ * predecessor has no scripted 9, so there is no released clip to borrow. */
+static int ActorCustomGunnerBase(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->alive&&a->serial&&a->owner.epoch&&a->owner.epoch==cod1GenericMapOwner.epoch&&
+    a->turretMount.currentStack[0]==3&&a->critical.stack[0]==3&&
+    a->turretMount.initialized&&a->turretMount.serial==a->serial&&
+    !a->turretMount.mounted&&!a->turretMount.requestedGun.epoch&&!a->turretMount.occupiedGun.epoch&&
+    !a->turretMount.pendingOwnerNotify&&!a->turretMount.pendingStateNotify&&!a->turretMount.pendingStand&&
+    !a->turretMount.claimedNode40&&!a->combat.active&&!a->combat.receipt&&!a->combat.coverRoot&&
+    GscMapTurretSource(a->mapTurret.source)&&a->mapTurret.program==cod1GenericMapOwner.program&&
+    a->mapTurret.program&&a->mapTurret.gun.epoch==a->owner.epoch&&a->mapTurret.gun.generation&&
+    a->mapTurret.gun.slot!=a->owner.slot&&a->goalGraphReceipt&&a->goal.assigned==1&&
+    a->goal.assignment&&a->goal.assignment==a->initialGoalAssignment&&!a->positionAssignment&&
+    !a->stationaryGoal&&!a->pathPlanning&&!a->pathGraphReceipt&&!a->mapPath.contact.serial&&
+    !a->motion.busy&&!a->motion.model&&!a->mapTraverse.serial&&ActorControllerUnrouted(a)&&
+    !a->mapPath.releasedSerial&&!a->mapPath.releasedTree&&!a->mapPath.releasedSelection&&
+    !a->mapPath.releasedFrame&&!a->mapPath.releasedSlot&&!a->mapPath.releasedLeaf&&
+    m->initTask&&a->mapPath.directInit==m->initTask&&a->mapPath.directTree&&
+    a->scriptedAux.actorSerial==a->serial&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
+    EntityLinkScripted(a)&&!cod1EntityLinks[a->owner.slot].parent.epoch&&
+    !cod1EntityLinks[a->owner.slot].parent.slot&&!cod1EntityLinks[a->owner.slot].parent.generation&&
+    a->custom244.program==a->mapTurret.program&&m->runtime&&a->custom244.runtime==m->runtime&&
+    a->custom244.module>=0&&a->custom244.function>=0&&
+    !memcmp(a->customLabel248,"<custom>",sizeof(a->customLabel248));
+}
+static int ActorCustomGunnerPush(const cod1ActorRecord_t*a){
+ return !a->turretMount.currentTop&&a->critical.top==1&&a->critical.stack[1]==10&&
+    a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+    a->critical.commands[0].state==10&&a->scriptedController.currentSource==a->mapTurret.source&&
+    !a->scriptedController.nativeClass268&&ActorCustomGunnerBase(a);
+}
+static int ActorCustomGunnerOwner(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!ActorCustomGunnerBase(a)||a->mapPath.source!=GSC_MAP_CUSTOM||a->mapPath.kind!=1||
+    a->mapPath.goal!=a->goal.assignment||a->mapPath.push.lower||a->mapPath.push.heldNode||
+    a->mapPath.push.tree!=a->mapPath.directTree||!a->mapPath.push.selection||!a->mapPath.push.frame||
+    a->mapPath.frame<a->mapPath.push.frame)return 0;
+ if(m->currentSource!=GSC_MAP_CUSTOM){
+  if(m->currentSource!=a->mapTurret.source||m->selectionSerial!=a->mapPath.push.selection||
+     !m->lastSelectionFrame||m->lastSelectionFrame!=a->mapPath.push.frame-1||
+     a->mapPath.frame!=a->mapPath.push.frame)return 0;
+  if(!a->turretMount.currentTop)return ActorCustomGunnerPush(a);
+ }else if(m->selectionSerial<=a->mapPath.push.selection||m->lastSelectionFrame<a->mapPath.push.frame)return 0;
+ return a->turretMount.currentStack[1]==10&&ActorCustomShape(a);
+}
 static int ActorCustomBody(const cod1ActorRecord_t*a){
+ if(a->turretMount.currentStack[0]==3)return ActorCustomGunnerOwner(a);
  if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)return ActorCustomGroundOwner(a);
  return ActorCustomShape(a)&&ActorControllerUnrouted(a)&&ActorCustomBase(a)&&
   !a->mapPath.directInit&&!a->mapPath.directTree&&
@@ -146,8 +196,9 @@ static int ActorCustomCurrent(const cod1ActorRecord_t*a){
   !m->force250&&!m->resumed4&&m->nativeClass268==1&&
   a->turretMount.currentStack[1]==10&&a->scriptedAux.record==FRESH_AUX_EMPTY&&
   a->mapPath.kind==1&&a->mapPath.source==GSC_MAP_CUSTOM&&a->mapPath.frame==m->lastSelectionFrame&&
-  a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&a->mapPath.releasedSerial&&
-  a->mapPath.releasedTree&&a->custom244.program==cod1GenericMapOwner.program&&ActorCustomBody(a);
+   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+   (a->turretMount.currentStack[0]==3||(a->mapPath.releasedSerial&&a->mapPath.releasedTree))&&
+   a->custom244.program==cod1GenericMapOwner.program&&ActorCustomBody(a);
 }
 /* Match the callable and the attachment revision that completed EXIT10.
  * A passenger keeps that parent for later updates. The ground actor
@@ -155,6 +206,7 @@ static int ActorCustomCurrent(const cod1ActorRecord_t*a){
 static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int attached=a->scriptedAux.link==FRESH_LINK_ATTACHED;
+ const int gunner=a->customReturn.gunTree!=0;
  if(!a->customReturn.selection||!a->customReturn.frame||!a->customReturn.aux||
     (!attached&&a->scriptedAux.link!=FRESH_LINK_UNATTACHED)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.revision!=a->customReturn.aux||
@@ -162,13 +214,23 @@ static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
     !m->runtime||m->runtime!=a->custom244.runtime||!a->custom244.program||
     a->custom244.program!=cod1GenericMapOwner.program||
     memcmp(&a->customReturn.function,&a->custom244,sizeof(a->custom244))||
-    !a->mapPath.releasedTree||!a->mapPath.releasedSerial||a->mapPath.directInit||a->mapPath.directTree||
-    !a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->customReturn.selection||a->turretMount.mounted||
+    (!gunner&&(a->mapPath.directInit||a->mapPath.directTree))||a->turretMount.mounted||
     a->scriptedAux.actorSerial!=a->serial||!EntityLinkScripted(a)||
     !ActorRefEqual(&a->customReturn.parent,&cod1EntityLinks[a->owner.slot].parent))return 0;
+ if(gunner){
+  if(attached||!GscMapTurretSource(a->customReturn.gunSource)||
+     !m->initTask||a->mapPath.directInit!=m->initTask||a->mapPath.directTree!=a->customReturn.gunTree||
+     a->customReturn.gunSource!=a->mapTurret.source||a->mapTurret.program!=a->custom244.program||
+     !a->customReturn.gun.epoch||a->customReturn.gun.epoch!=a->owner.epoch||!a->customReturn.gun.generation||
+     !ActorRefEqual(&a->customReturn.gun,&a->mapTurret.gun)||
+     a->turretMount.occupiedGun.epoch||a->turretMount.requestedGun.epoch||
+     a->mapPath.releasedSelection||a->mapPath.releasedSerial||a->mapPath.releasedTree||
+     a->mapPath.releasedFrame||a->mapPath.releasedSlot||a->mapPath.releasedLeaf)return 0;
+ }else if(!a->mapPath.releasedTree||!a->mapPath.releasedSerial||
+    !a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->customReturn.selection)return 0;
  if(!attached&&(a->customReturn.parent.epoch||a->customReturn.parent.slot||a->customReturn.parent.generation||
-    !a->mapPath.releasedFrame||a->mapPath.releasedFrame>=a->customReturn.frame||
-    !a->mapPath.releasedSlot||!a->mapPath.releasedLeaf||
+    (!gunner&&(!a->mapPath.releasedFrame||a->mapPath.releasedFrame>=a->customReturn.frame||
+     !a->mapPath.releasedSlot||!a->mapPath.releasedLeaf))||
     a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
     a->mapPath.push.registration||a->mapPath.push.heldNode||a->mapPath.push.lower||
     a->mapPath.frame!=a->customReturn.frame||m->lastSelectionFrame!=a->customReturn.frame))return 0;
@@ -212,7 +274,8 @@ static int ActorCustomReturned(const cod1ActorRecord_t*a,uint64_t frame){
    a->mapPath.source==GSC_MAP_CUSTOM&&a->mapPath.kind==1&&
    !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
    a->turretMount.currentStack[0]==a->critical.stack[0]&&
-   (a->scriptedAux.link==FRESH_LINK_ATTACHED?ActorCustomBase(a):
+    (a->customReturn.gunTree?ActorCustomGunnerBase(a):
+     a->scriptedAux.link==FRESH_LINK_ATTACHED?ActorCustomBase(a):
     (!a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->goalGraphReceipt&&
      (cover?(a->combat.active==1&&a->combat.receipt==a->goalGraphReceipt):
       (a->turretMount.currentStack[0]==4&&!a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch))))&&
@@ -223,7 +286,8 @@ static int ActorCustomResumeSelection(const C1ControllerOperation*o,const cod1Ac
  return a->scriptedController.currentSource==GSC_MAP_CUSTOM&&ActorCustomResumeOwner(a)&&
    q->frame_generation==a->customReturn.frame&&q->runtime_identity==a->custom244.runtime&&
    !memcmp(&q->custom,&a->custom244,sizeof(q->custom))&&
-   o->treeOwnerIdentity==a->mapPath.releasedTree&&o->map.bank.program==a->custom244.program&&
+    o->treeOwnerIdentity==(a->customReturn.gunTree?a->customReturn.gunTree:a->mapPath.releasedTree)&&
+    o->map.bank.program==a->custom244.program&&
    GscMapOrdinarySource(q->locomotion_source)&&q->locomotion_source!=GSC_MAP_DEATH&&
    q->locomotion_source!=GSC_MAP_PAIN;
 }
@@ -292,7 +356,7 @@ static int ActorCustomCriticalTransition(cod1ActorRecord_t*a,int phase,int state
  * critical or scripted state. It is not necessarily the base. */
 static int ActorCustomGroundTransition(void*ctx,int phase,int state,int related,int*out){
  cod1ActorRecord_t*a=ctx;
- if(!a||!out||!ActorCustomGroundPush(a))return 0;
+ if(!a||!out||(!ActorCustomGroundPush(a)&&!ActorCustomGunnerPush(a)))return 0;
  *out=0;
  if(phase==COD1_ACTOR_STATE_SUSPEND)return state==a->turretMount.currentStack[0]&&related==10;
  if(phase!=COD1_ACTOR_STATE_ENTER||state!=10||related!=a->turretMount.currentStack[1])return 0;
@@ -312,7 +376,7 @@ static int ActorCustomGroundFacing(const cod1ActorRecord_t*a){
 static int ActorCustomTransition(void*ctx,int phase,int state,int related,int*out){
  C1ControllerOperation*o=ctx;
  cod1ActorRecord_t*a=o->stage;
- if(ActorCustomGroundPush(a))return ActorCustomGroundTransition(a,phase,state,related,out);
+ if(ActorCustomGroundPush(a)||ActorCustomGunnerPush(a))return ActorCustomGroundTransition(a,phase,state,related,out);
  if(!ActorCustomSet(a))return ActorCustomCriticalTransition(a,phase,state,related,out);
  if(!out)return 0;
  *out=0;

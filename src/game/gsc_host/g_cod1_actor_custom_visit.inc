@@ -7,6 +7,9 @@ static int ActorCustomPopState(void*ctx,int phase,int state,int related,int*out)
  const cod1ActorRecord_t*a=ctx;
  if(!a||!out)return 0;
  if(state==10&&related==a->turretMount.currentStack[0]&&phase==COD1_ACTOR_STATE_EXIT){*out=0;return 1;}
+ /* The gun has already been released. The next base visit handles
+  * the regular EXIT3, including the decision to enter combat. */
+ if(state==3&&related==10&&phase==COD1_ACTOR_STATE_RESUME&&ActorCustomGunnerBase(a)){*out=0;return 1;}
  /* RESUME1 and RESUME2 need the map pose. Defer the live observation to Route
   * in this same visit, just like the normal POP9. */
  if((state==2||(state==1&&a->scriptedAux.link==FRESH_LINK_UNATTACHED))&&
@@ -21,8 +24,8 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
  cod1ActorStateCallbacks_t cb={a,ActorCustomPopState};
  if(!ActorCustomCurrent(a)||queue.command_count||queue.top!=1||queue.stack[1]!=10||
     a->scriptedController.revision>=UINT64_MAX-3||a->scriptedController.selectionSerial==UINT64_MAX||
-    !a->scriptedAux.revision||!a->mapPath.releasedSelection||
-    a->mapPath.releasedSelection>=a->scriptedController.selectionSerial||
+    !a->scriptedAux.revision||(a->turretMount.currentStack[0]!=3&&
+     (!a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->scriptedController.selectionSerial))||
     !Cod1ActorCriticalAppend(&queue,3,0))return 0;
  --queue.top;
  ActorControllerActualRead(a,&actual);
@@ -30,11 +33,17 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
     actual.stack[0]!=a->turretMount.currentStack[0]||queue.top||
     queue.stack[0]!=actual.stack[0]||queue.command_count)return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ memset(&a->customReturn,0,sizeof(a->customReturn));
  a->customReturn.selection=a->scriptedController.selectionSerial;
  a->customReturn.frame=a->scriptedController.lastSelectionFrame;
  a->customReturn.aux=a->scriptedAux.revision;
  a->customReturn.parent=cod1EntityLinks[a->owner.slot].parent;
  a->customReturn.function=a->custom244;
+ if(actual.stack[0]==3){
+  a->customReturn.gunTree=a->mapPath.push.tree;
+  a->customReturn.gunSource=a->mapTurret.source;
+  a->customReturn.gun=a->mapTurret.gun;
+ }
  if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
  a->scriptedController.resumed4=1;
  ++a->scriptedController.revision;
@@ -67,7 +76,8 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const GscActorCallable fn=a->custom244;
  const uint64_t selection=m->selectionSerial;
- const int push=ActorCustomGroundPush(a);
+ const int gunner=ActorCustomGunnerPush(a);
+ const int push=gunner||ActorCustomGroundPush(a);
  int replace;
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult run;
@@ -80,7 +90,20 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
     fn.program!=q->binding.bank.program||fn.runtime!=q->binding.key.runtime||
     ((!push||!ActorCustomCoverPush(a))&&(t->claimGraph||t->rawGoal.node0040))||t->rawGoal.entityGoal.epoch||
     cod1MapTrees.projection[i].queued.selection)goto done;
- if(push){
+ if(gunner){
+  const C1GARecord*r=cod1GenericActors+i;
+  gate="released gunner";
+  if(!m->initialized||!m->initTask||m->invalid||m->actorSerial!=l->serial||
+     a->mapPath.directTree!=row->identity||!ActorMapDirectInitOwner(a,l,fn.program)||
+     !m->lastSelectionFrame||!q->generation||m->lastSelectionFrame!=q->generation-1||
+     a->mapPath.frame!=m->lastSelectionFrame||a->mapPath.goal!=a->goal.assignment||
+     a->mapPath.source!=m->currentSource||a->mapPath.category!=7||a->mapPath.kind||
+     a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
+     a->mapPath.push.registration||a->mapPath.push.lower||a->mapPath.push.heldNode||
+     cod1NormalRecords[i]||!row->identity||!r->notify||r->notify->ownerIdentity!=row->identity||
+     r->notify->serial==UINT64_MAX||r->runtime!=m->runtime||r->catalog!=m->catalog||
+     memcmp(&r->lease,l,sizeof(*l)))goto done;
+ }else if(push){
   gate="stationary owner";
   if(!ActorMapRouteScriptOwner(l,a,NULL,q->generation,row->identity,fn.program)||
      !ActorControllerUnrouted(a)||a->pathGraphReceipt||a->goal.assigned||

@@ -183,12 +183,13 @@ static int ActorMapCombatOrder(const cod1ActorRecord_t*a,const cod1SentientRecor
 }
 static int ActorCustomReturned(const cod1ActorRecord_t*a,uint64_t frame){
  return a==cod1Actors&&a->scriptedController.currentSource==GSC_MAP_CUSTOM&&
-        a->scriptedController.lastSelectionFrame==frame&&frame==68;
+         a->scriptedController.lastSelectionFrame==frame&&(frame==68||frame==69);
 }
+static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){return ActorCustomReturned(a,69);}
 static int ActorMapCombatTarget(C1MapEngagement*c,int latency,cod1ActorLease_t*enemy,float*value){
  assert(ActorMapPathPlanning(c->operation));
  if(c->operation->returned)assert(c->operation->returned==&resume&&c->actor->scriptedController.resumed4);
- else if(c->operation->customSelection)assert(ActorCustomReturned(c->actor,68));
+ else if(c->operation->customSelection)assert(ActorCustomReturned(c->actor,c->operation->frame.request.generation));
  else assert(ActorMapPreviousTurret(c->operation,c->actor));
  assert(ActorRefEqual(&c->member->enemy,&actors[1].entity));
  *enemy=actors[1];*value=exitKind==2?0.0f:1.0f;return 1;
@@ -328,6 +329,12 @@ static void leave(int kind,int mode){
   if(mode==1){
    gun.actor=actors[1].entity;
    a->turretMount.requestedGun=gun.owner;
+  }
+  if(mode==3){
+   m->currentSource=a->mapPath.source=GSC_MAP_CUSTOM;
+   m->lastSelectionFrame=a->mapPath.frame=operation.frame.request.generation;
+   m->resumed4=1;operation.customSelection=++m->selectionSerial;
+   assert(!ActorMapTurretStack(a));
   }
  }
  cod1Sentients->enemyKnown=1;
@@ -521,6 +528,7 @@ int main(void){
  for(source=GSC_MAP_TURRET_FIRST;source<GSC_MAP_TURRET_LIMIT;source++)
   {
    for(int mode=0;mode<3;mode++)for(int kind=0;kind<4;kind++)leave(kind,mode);
+   for(int kind=0;kind<3;kind++)leave(kind,3);
    gunHits();lethal(0);lethal(1);for(int mode=0;mode<4;mode++)injury(mode);
   }
  start(1,0,1,0);refused();source=31;refused();source=32;
@@ -537,7 +545,7 @@ int main(void){
   start(1,2,2,0);fail=i;assert(visit(0,NULL)==-1&&claim==1&&signals==(i==6?2:1));
   assert(cod1Actors->turretMount.pendingOwnerNotify==(i==5)&&sights==(i==6));
  }
- printf("PASS %d state-3 entries, 800 gun hit team pairs, 160 second hits, 64 lethal releases, 128 injuries, 384 returns to movement/combat/cover, 32 MAIN keys, 3 stances, competing requests, retained visits, preflight and callback refusals\n",count);
+ printf("PASS %d state-3 entries, 800 gun hit team pairs, 160 second hits, 64 lethal releases, 128 injuries, 384 ordinary and 96 custom returns, 32 MAIN keys, 3 stances, competing requests, retained visits, preflight and callback refusals\n",count);
  return 0;
 }
 """

@@ -209,12 +209,15 @@ typedef struct {
     /* Stored on this allocation. Referencing a function does not start it. */
     GscActorCallable custom244;
     char customLabel248[9];
-    /* The completed custom selection proves which linked passenger
-     * continued through RESUME4. Detach or rebind changes aux.revision. */
+    /* A passenger retains its link across RESUME. A dismounted gunner
+     * instead retains the identity of the outgoing turret through EXIT3. */
     struct {
         uint64_t selection,frame,aux;
         GscEntityRef parent;
         GscActorCallable function;
+        uint64_t gunTree;
+        GscEntityRef gun;
+        int gunSource;
     } customReturn;
     cod1ActorQueuedState_t critical;
     cod1ActorTurretMount_t turretMount;

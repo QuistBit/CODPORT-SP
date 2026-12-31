@@ -19,7 +19,7 @@ typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t program,runtime;int module,function;} GscActorCallable;
 typedef struct {
  int entered,invalid,currentSource,force250,resumed4,nativeClass268,base_entered_ms,criticalEnteredMs;
- uint64_t selectionSerial,lastSelectionFrame,actorSerial,runtime,revision;
+ uint64_t selectionSerial,lastSelectionFrame,actorSerial,runtime,revision,initTask;
 } cod1ActorScriptedController_t;
 typedef struct {
  uint64_t serial,pathGraphReceipt,positionAssignment,initialGoalAssignment,goalGraphReceipt;
@@ -27,11 +27,14 @@ typedef struct {
  GscEntityRef owner;
  GscActorCallable custom244;
  char customLabel248[9];
- struct {uint64_t selection,frame,aux;GscEntityRef parent;GscActorCallable function;}customReturn;
+ struct {uint64_t selection,frame,aux;GscEntityRef parent;GscActorCallable function;
+         uint64_t gunTree;GscEntityRef gun;int gunSource;}customReturn;
  struct {unsigned lifeWords[32],pathWords[246],cell0774;
   struct {unsigned cell0120,cell0134;}allocation;
  }defaults;
- struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],mounted,claimedNode40;}turretMount;
+ struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],mounted,claimedNode40;
+         int initialized,pendingOwnerNotify,pendingStateNotify,pendingStand;
+         uint64_t serial;GscEntityRef requestedGun,occupiedGun;}turretMount;
  struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {int busy,model;}motion;
  struct {int assigned;uint64_t assignment;}goal;
@@ -39,7 +42,7 @@ typedef struct {
          uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux;GscEntityRef releasedParent;
           struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
- struct {int source;}mapTurret;
+ struct {int source;GscEntityRef gun;uint64_t program;}mapTurret;
  struct {uint64_t actorSerial,revision;int prefix,record,link;}scriptedAux;
  cod1ActorCriticalState_t critical;
  cod1ActorScriptedController_t scriptedController;
@@ -53,7 +56,7 @@ typedef struct {
  uint64_t treeOwnerIdentity;struct {GscActorControllerRequest step;}q;
  struct {struct {uint64_t program;}bank;}map;
 } C1ControllerOperation;
-static struct {uint64_t program;}cod1GenericMapOwner;
+static struct {uint64_t program,epoch;}cod1GenericMapOwner;
 static struct {GscEntityRef parent;}cod1EntityLinks[2];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int ActorControllerUnrouted(const cod1ActorRecord_t*a){return !a->turretMount.mounted;}
@@ -185,6 +188,60 @@ int main(void){
    b->lastSelectionFrame++;exit.mapPath.frame++;assert(!ActorCustomResumeOwner(&exit));
   }
   x.mapPath.push.registration=x.mapPath.releasedSerial-1;assert(!ActorCustomCurrent(&x));
+  cod1EntityLinks[1].parent=parent;
+ }
+ /* StopUseTurret followed by animcustom in the same VM wave. There
+  * has never been a scripted clip. The actual base stays 3 to POP. */
+ {
+  const GscEntityRef parent=cod1EntityLinks[1].parent;
+  cod1ActorRecord_t x=a;
+  cod1ActorScriptedController_t*b=&x.scriptedController;
+  cod1ActorActualState_t actual;
+  cod1ActorStateCallbacks_t cb={&x,ActorCustomGroundTransition};
+  cod1EntityLinks[1].parent=(GscEntityRef){0};
+  x.scriptedAux.link=FRESH_LINK_UNATTACHED;
+  x.turretMount.initialized=1;x.turretMount.serial=x.serial;
+  x.turretMount.currentStack[0]=x.critical.stack[0]=3;
+  x.turretMount.currentTop=x.turretMount.currentStack[1]=0;
+  x.critical.command_count=1;x.critical.commands[0].operation=2;x.critical.commands[0].state=10;
+  x.goalGraphReceipt=9;x.goal.assigned=1;x.initialGoalAssignment=x.goal.assignment;
+  x.mapPath.releasedSerial=x.mapPath.releasedTree=x.mapPath.releasedSelection=0;
+  x.mapPath.directInit=b->initTask=18;x.mapPath.directTree=op.treeOwnerIdentity;
+  x.mapTurret.gun=(GscEntityRef){7,125,1};cod1GenericMapOwner.epoch=x.owner.epoch;
+  x.mapTurret.program=x.custom244.program;
+  x.mapTurret.source=b->currentSource=GSC_MAP_TURRET_FIRST;
+  b->lastSelectionFrame=31;b->nativeClass268=0;
+  x.mapPath.push.frame=32;x.mapPath.push.tree=op.treeOwnerIdentity;x.mapPath.push.selection=b->selectionSerial;
+  assert(ActorCustomGunnerPush(&x)&&!ActorCustomGroundPush(&x)&&ActorCustomGunnerOwner(&x));
+#define STALE_GUN(v) do{++(v);assert(!ActorCustomGunnerOwner(&x));--(v);}while(0)
+  STALE_GUN(x.turretMount.mounted);STALE_GUN(x.turretMount.occupiedGun.epoch);
+  STALE_GUN(x.turretMount.requestedGun.epoch);STALE_GUN(x.turretMount.pendingStateNotify);
+  STALE_GUN(x.turretMount.pendingStand);STALE_GUN(x.turretMount.pendingOwnerNotify);
+  STALE_GUN(x.mapTurret.program);STALE_GUN(x.mapTurret.gun.epoch);STALE_GUN(b->currentSource);
+  STALE_GUN(x.critical.commands[0].operation);STALE_GUN(x.critical.commands[0].state);
+  STALE_GUN(x.mapPath.push.selection);STALE_GUN(x.mapPath.push.frame);STALE_GUN(x.mapPath.push.lower);
+  STALE_GUN(x.turretMount.serial);STALE_GUN(x.mapPath.releasedTree);STALE_GUN(x.mapPath.releasedSerial);
+  STALE_GUN(x.mapPath.directInit);STALE_GUN(x.mapPath.directTree);STALE_GUN(b->initTask);
+  STALE_GUN(x.mapPath.releasedSelection);STALE_GUN(x.initialGoalAssignment);STALE_GUN(x.positionAssignment);
+  STALE_GUN(x.mapPath.contact.serial);STALE_GUN(x.turretMount.claimedNode40);STALE_GUN(x.combat.active);
+#undef STALE_GUN
+  ActorControllerActualRead(&x,&actual);
+  assert(Cod1ActorStateConsume(&actual,&x.critical,1600,&cb)&&b->force250);
+  ActorControllerActualCommit(&x,&actual);
+  assert(ActorCustomGunnerOwner(&x)&&!ActorCustomCurrent(&x));
+  b->force250=0;b->nativeClass268=1;b->currentSource=GSC_MAP_CUSTOM;b->lastSelectionFrame=32;b->selectionSerial++;
+  assert(ActorCustomCurrent(&x)&&!ActorCustomLinked(&x));
+  q->locomotion_source=1;
+  assert(ActorCustomPop(&x,1650)&&ActorCustomReturned(&x,32)&&ActorCustomResumeSelection(&op,&x));
+  assert(!x.mapPath.push.tree&&!x.mapPath.releasedTree&&!x.mapPath.releasedSerial&&!x.turretMount.currentTop);
+  ++x.mapTurret.gun.generation;assert(!ActorCustomReturned(&x,32));--x.mapTurret.gun.generation;
+  ++x.mapTurret.source;assert(!ActorCustomReturned(&x,32));--x.mapTurret.source;
+  ++op.treeOwnerIdentity;assert(!ActorCustomResumeSelection(&op,&x));--op.treeOwnerIdentity;
+  x.turretMount.currentStack[0]=x.critical.stack[0]=4;
+  assert(!ActorCustomReturned(&x,32)&&ActorCustomResumeSelection(&op,&x));
+  b->currentSource=1;b->resumed4=0;b->selectionSerial++;
+  assert(ActorCustomResumeOwner(&x));
+  memset(&x.mapTurret,0,sizeof(x.mapTurret));assert(!ActorCustomResumeOwner(&x));
   cod1EntityLinks[1].parent=parent;
  }
  {
@@ -1222,11 +1279,13 @@ def main():
                     read_function(controller, "static void ActorControllerActualCommit("),
                     read_function(controller, "static int ActorMapScriptedPush("),
                     read_function(controller, "static int ActorCustomGroundPush("),
+                    read_function(select, "static int ActorCustomGunnerBase("),
+                    read_function(select, "static int ActorCustomGunnerPush("),
                     read_function(controller, "static void ActorControllerRouteEmptyEnter("),
                     read_function(select, "static int ActorCustomGroundTransition("),
                     read_function(select, "static int ActorCustomGroundFacing(")]
         imported += [read_function(select, "static int " + name + "(") for name in
-                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBase", "ActorCustomGroundOwner", "ActorCustomBody", "ActorCustomCurrent",
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBase", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomCurrent",
                       "ActorCustomResumeOwner", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]

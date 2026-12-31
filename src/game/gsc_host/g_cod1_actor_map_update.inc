@@ -148,11 +148,16 @@ static int ActorMapRecordRegistration(const C1ControllerOperation*o,const C1GARe
  if(freed){
   if(o->kind==C1CTRL_SELECT&&o->q.step.locomotion_source){
    if(m->currentSource==GSC_MAP_CUSTOM&&m->resumed4){
-    /* EXIT9 was already consumed. Its leaf may have been disarmed by
-     * the custom animation. Check the same sparse tree and serial floor. */
+     /* A gunner can enter CUSTOM directly from INIT. Otherwise EXIT9
+      * supplied the registration floor before its leaf was disarmed. */
     return ActorMapRouteDomain(o,a)&&ActorCustomResumeSelection(o,a)&&
       m->selectionSerial==o->before->scriptedController.selectionSerial&&
-      r->notify->ownerIdentity==o->treeOwnerIdentity&&r->notify->serial>=a->mapPath.releasedSerial;
+       r->notify->ownerIdentity==o->treeOwnerIdentity&&
+       (a->customReturn.gunTree?
+        (a->mapPath.directInit==o->before->mapPath.directInit&&
+         a->mapPath.directTree==o->before->mapPath.directTree&&
+         ActorMapDirectInitOwner(a,&o->lease,o->map.bank.program)):
+        r->notify->serial>=a->mapPath.releasedSerial);
    }
    if(o->q.step.locomotion_source==GSC_MAP_CUSTOM&&m->currentSource==4){
     if(!o->map.exited9||!ActorMapRouteDomain(o,a)||!o->treeOwnerIdentity||

@@ -124,7 +124,8 @@ static int ActorMapControllerStack(const cod1ActorRecord_t*a){
   if(!ActorCustomResumeOwner(a))return ActorCustomCurrent(a);
   /* The suspended cover node was released on PUSH. RESUME1 must
    * inspect the live opponent before claiming a new one. */
-  if(a->turretMount.currentStack[0]==1&&!a->turretMount.claimedNode40)
+  if(a->turretMount.currentStack[0]==3||
+     (a->turretMount.currentStack[0]==1&&!a->turretMount.claimedNode40))
    return ActorCustomReturned(a,a->scriptedController.lastSelectionFrame);
  }
  if(ActorMapTraverseOwned(a))return ActorMapTraverseStack(a);
