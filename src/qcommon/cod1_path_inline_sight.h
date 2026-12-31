@@ -3,9 +3,9 @@
 #include <math.h>
 #include "cod1_path_sight.h"
 
-/* 41EF80 centers the box in world coordinates before rotating the path.
- * The local half-extents stay axis-aligned. The 41E960 preparation then
- * recenters the already rounded bounds before passing them to the clipper. */
+/* 41EF80 centers the hull in world coordinates before rotating the path.
+ * The 41E960 preparation recenters the already rounded bounds. Preserve
+ * the rotation for the path capsule's segment when the model is tilted. */
 static void C1PS_InlineSinCos(float degrees, float *sine, float *cosine) {
     float radians = C1PS_Store((double)degrees * 0.01745329238474369f);
 #if defined(_MSC_VER) && defined(_M_IX86)
@@ -47,9 +47,10 @@ static float C1PS_InlineDot(const float *point, const float *axis) {
                        + (double)point[2] * axis[2]);
 }
 
-static void C1PS_PrepareInlineBox(C1PathSight *shape, const float *start, const float *end,
-    const float *mins, const float *maxs, const float *origin, const float *angles) {
-    float axis[3][3], localStart[3], localEnd[3], localMins[3], localMaxs[3];
+static void C1PS_PrepareInline(C1PathSight *shape, const float *start, const float *end,
+    const float *mins, const float *maxs, const float *origin, const float *angles,
+    float axis[3][3]) {
+    float localStart[3], localEnd[3], localMins[3], localMaxs[3];
     int i;
 
     for (i = 0; i < 3; ++i) {

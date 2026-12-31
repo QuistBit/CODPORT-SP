@@ -1,4 +1,4 @@
-"""Replay vertical path sight through GAME nearest selection, SERVER and v59 CM."""
+"""Exercise path sight on rotated models through nearest selection, SERVER and v59 CM."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -186,9 +186,17 @@ int main(void){
  set(c,210,740,0);set(d,290,740,0);
  TEST(nearest(c,d,-1)&&pair(c,d,-1));
  angle[0]=1;
- TEST(nearest(a,b,-2)&&pair(a,b,-2));
+ TEST(nearest(a,b,0)&&pair(a,b,0)&&nearest(c,d,-1)&&pair(c,d,-1));
  angle[0]=0;angle[2]=-1;
- TEST(pair(a,b,-2));
+ TEST(pair(a,b,0)&&pair(c,d,-1));
+ /* A tilted mesh cannot use the brush-only solution. Preserve outputs. */
+ models[1].ranges[3]=1;
+ TEST(nearest(a,b,-2)&&pair(a,b,-2));
+ models[1].ranges[3]=0;
+ out=999;
+ TEST(!v59_path_inline_sight(&context,a,b,lo,hi,e->r.currentOrigin,angle,1,1,&out)&&out==999);
+ TEST(!v59_path_inline_sight(&context,a,b,lo,hi,e->r.currentOrigin,angle,0x820011,1,(int*)angle));
+ TEST(angle[2]==-1);
  angle[2]=0;angle[1]=NAN;
  TEST(pair(a,b,-2));
  angle[1]=1000001.0f;
@@ -204,6 +212,7 @@ int main(void){
  TEST(CS_PathWorldNative(&q,&out)==COD1_SPATIAL_INVALID&&out==710);
  e->s.modelindex=1;
  /* A world obstruction wins before an unavailable second target. */
+ models[1].ranges[3]=1;
  brushes[0].n=6;brushes[0].contents=1;
  set(brushes[0].mins,190,630,-40);set(brushes[0].maxs,270,720,90);
  angle[0]=1;
@@ -213,6 +222,7 @@ int main(void){
  q.passEntity[1]=ENTITYNUM_NONE;q.passEntity[0]=0;e->r.ownerNum=0;
  TEST(CS_PathWorldNative(&q,&out)==COD1_SPATIAL_OK&&!out);
  e->r.ownerNum=ENTITYNUM_NONE;angle[0]=0;
+ models[1].ranges[3]=0;
  /* A bevel must use capsule support, not box support. Local (13,13)
   * is outside radius 15 but within an axis-aligned 15 by 15 corner. */
  set(brushes[1].mins,-32,-32,-32);set(brushes[1].maxs,32,32,32);
@@ -227,9 +237,29 @@ int main(void){
  TEST(pair(p,p,-1));
  set(p,250,730,16);
  TEST(pair(p,p,0));
+ /* At the origin, the +45 roll cancels the support along (0,1,1).
+  * Opposite roll puts a full half-segment along the same normal. */
+ set(planes[6].n,0,.70710677f,.70710677f);planes[6].d=-18;
+ set(p,250,700,3);set(angle,0,0,45);
+ TEST(pair(p,p,0));
+ angle[2]=-45;
+ TEST(pair(p,p,-1));
+ /* Pitch takes height from Z and puts it along X. */
+ brushes[1].n=6;
+ set(brushes[1].mins,-20,-20,-20);set(brushes[1].maxs,20,20,20);
+ set(angle,90,0,0);set(p,250,700,-36);
+ TEST(pair(p,p,-1));
+ set(p,289,700,3);
+ TEST(pair(p,p,0));
+ /* A sight ending exactly on the plane does not enter. Check both
+  * sides inside the movement trace's 0.125-unit bias. */
+ set(angle,0,0,180);set(a,200,700,3);set(b,214.95f,700,3);
+ TEST(pair(a,b,0));
+ b[0]=215;TEST(pair(a,b,0));
+ b[0]=215.05f;TEST(pair(a,b,-1));
  e->r.bmodel=0;e->r.svFlags=SVF_CAPSULE;
  TEST(pair(a,b,-2));
- puts("PASS nearest + target/world path sight: yaw, both hulls/masks, bevel, exclusions and refusals");
+ puts("PASS nearest + target/world path sight with yaw, pitch, signed roll, both hulls and masks, bevels and exclusions");
  return 0;
 }
 """

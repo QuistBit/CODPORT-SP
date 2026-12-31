@@ -63,6 +63,7 @@ qboolean CM_Cod1LightTrace(trace_t *out,const vec3_t start,const vec3_t end);
 /* R103 authored CoD collision only; raw mask, no player-clip diagnostic
  * override and no render-triangle substitution. Unsupported shapes fail. */
 qboolean CM_HasV59(void);
+qboolean CM_Cod1InlineBrushModel(int model);
 qboolean CM_Cod1PathBrushSight(const vec3_t,const vec3_t,const vec3_t,const vec3_t,const vec3_t,int,unsigned,int*);
 qboolean CM_Cod1PathNativeSight(const vec3_t,const vec3_t,const vec3_t,const vec3_t,const vec3_t,int,unsigned,int*);
 qboolean CM_Cod1PathInlineSight(const vec3_t start, const vec3_t end,

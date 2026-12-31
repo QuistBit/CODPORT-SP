@@ -14,7 +14,19 @@ typedef struct {
  unsigned leaves,brushes,surfaces;
  /* Per-query lazy bounds, rounded exactly as the original axis tests. */
  float boundsLo[3],boundsHi[3];unsigned boundsReady;
+ /* Only a path capsule on a brush-only inline model can be tilted. */
+ int tilted;
+ float halfAxis[3];
 } C1VSQuery;
+static int C1VSTiltPlane(const C1VSQuery*q,const float*n,float distance,float*enter,float*leave){
+ const C1PathSight*t=&q->shape;
+ const float*h=q->halfAxis;
+ double projection=((double)h[0]*n[0]+(double)h[2]*n[2])+(double)h[1]*n[1];
+ double support=(double)distance+t->radius+fabs(projection);
+ float a=C1PS_Store(((double)t->start[0]*n[0]+(double)t->start[2]*n[2])+(double)t->start[1]*n[1]-support);
+ double b=((double)t->end[0]*n[0]+(double)t->end[2]*n[2])+(double)t->end[1]*n[1]-support;
+ return C1PS_Clip(a,b,enter,leave);
+}
 static int C1VSBrush(const C1VSQuery *query, const brush *b){
  const C1PathSight *t=&query->shape;
  float enter,leave;int j;
@@ -23,7 +35,8 @@ static int C1VSBrush(const C1VSQuery *query, const brush *b){
   const brush_plane *plane=b->planes+j;
   int hit=query->box==C1VS_POINT ? C1PS_BoxPlaneEntry(t,plane->n,plane->d,&enter,&leave,1)
          : query->box ? C1PS_BoxPlane(t,plane->n,plane->d,&enter,&leave)
-                     : C1PS_Plane(t,plane->n,plane->d,&enter,&leave);
+         : query->tilted ? C1VSTiltPlane(query,plane->n,plane->d,&enter,&leave)
+                         : C1PS_Plane(t,plane->n,plane->d,&enter,&leave);
   if(!hit)return 0;
  }
  return 1;

@@ -32,10 +32,11 @@ V59_API void v59_context_free(v59_context *);
  * rotated model, or special engine handle 510 yet. Returns 0 or -1. */
 V59_API int v59_query(v59_context *,const float start[3],const float end[3],
     const float mins[3],const float maxs[3],uint32_t mask,int model,float fraction);
-/* Stationary capsule, already transformed into the space of a brush-only
- * inline model. halfAxis is the signed center-to-cap vector from ENGINE.
- * Pass the radius and halfheight computed by 41D3B0 before recentering.
- * No generalization to moving queries or terrain. */
+/* Capsule in a brush-only inline model's frame. Preserve the signed
+ * center-to-cap vector and radius computed before recentering. */
+V59_API int v59_inline_capsule_trace(v59_context *,const float start[3],const float end[3],
+    const float mins[3],const float maxs[3],const float halfAxis[3],
+    float radius,float halfheight,uint32_t mask,int model);
 V59_API int v59_inline_capsule_position(v59_context *,const float center[3],
     const float mins[3],const float maxs[3],const float halfAxis[3],
     float radius,float halfheight,uint32_t mask,int model);
@@ -56,8 +57,8 @@ V59_API int v59_stationary(const v59_context *);
 V59_API int v59_path_sight(v59_context *,const float start[3],const float end[3],
  const float mins[3],const float maxs[3],const float origin[3],uint32_t mask,int model,int *result);
 
-/* Vertical path capsule against one inline model. A yaw rotation preserves
- * its axis. Pitch and roll are outside this query's supported domain. */
+/* Vertical path capsule against one inline model. Pitch and roll require
+ * brush-only geometry. Sight uses an unbiased interval, including at rest. */
 V59_API int v59_path_inline_sight(v59_context *,const float start[3],const float end[3],
     const float mins[3],const float maxs[3],const float origin[3],const float angles[3],
     uint32_t mask,int model,int *result);

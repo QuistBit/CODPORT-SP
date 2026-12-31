@@ -73,18 +73,22 @@ static int v59_query_shape(v59_context*c,const float*start,const float*end,const
 }
 V59_API int v59_query(v59_context*c,const float*s,const float*e,const float*mi,const float*ma,uint32_t mask,int model,float fraction){return v59_query_shape(c,s,e,mi,ma,mask,model,fraction,0,NULL);}
 V59_API int v59_query_box(v59_context*c,const float*s,const float*e,const float*mi,const float*ma,uint32_t mask,int model,float fraction){return v59_query_shape(c,s,e,mi,ma,mask,model,fraction,1,NULL);}
-V59_API int v59_inline_capsule_position(v59_context*c,const float*center,const float*mins,const float*maxs,
+V59_API int v59_inline_capsule_trace(v59_context*c,const float*start,const float*end,const float*mins,const float*maxs,
  const float*halfAxis,float radius,float halfheight,uint32_t mask,int model_id){
  position_sphere sphere;int k;
- if(!c||!c->w||!center||!mins||!maxs||!halfAxis||model_id<=0||model_id>=c->w->nmodels||
+ if(!c||!c->w||!start||!end||!mins||!maxs||!halfAxis||model_id<=0||model_id>=c->w->nmodels||
     !isfinite(radius)||!isfinite(halfheight)||radius<=0||halfheight<radius||
     model_id>=510||c->w->models[model_id].ranges[3])return -1;
  for(k=0;k<3;++k)if(!isfinite(halfAxis[k])||!isfinite(mins[k])||!isfinite(maxs[k])||
      !(mins[k]<maxs[k]))return -1;
  cp(halfAxis,sphere.axis);sphere.radius=radius;sphere.halfheight=halfheight;
- /* Use the same endpoint selection, strict plane comparisons, mask,
-  * order and first-solid exit as any stationary brush query. */
- return v59_query_shape(c,center,center,mins,maxs,mask,model_id,1,0,&sphere);
+ /* The sweep uses radius + abs(axis[k]) on axial sides. Each inclined
+  * side selects the cap facing its plane for both ends of the segment. */
+ return v59_query_shape(c,start,end,mins,maxs,mask,model_id,1,0,&sphere);
+}
+V59_API int v59_inline_capsule_position(v59_context*c,const float*center,const float*mins,const float*maxs,
+ const float*halfAxis,float radius,float halfheight,uint32_t mask,int model_id){
+ return v59_inline_capsule_trace(c,center,center,mins,maxs,halfAxis,radius,halfheight,mask,model_id);
 }
 V59_API const void *v59_prepared(const v59_context*c){return &c->prep;}
 V59_API const void *v59_result(const v59_context*c){return &c->t;}

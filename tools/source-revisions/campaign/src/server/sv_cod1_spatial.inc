@@ -287,8 +287,11 @@ static int CS_TargetTrace( trace_t *trace, int slot, const sharedEntity_t *ent,
     if (ent->r.bmodel) {
         if (ent->s.modelindex<=0 || ent->s.modelindex>=CM_NumInlineModels())
             return COD1_SPATIAL_INVALID;
-        /* The current V59 kernel supports yaw-only capsule transforms. */
-        if (capsule && (ent->r.currentAngles[0] || ent->r.currentAngles[2]))
+        /* Bound tilted sweeps to models handled entirely by the native
+         * brush kernel. Do not send unsupported terrain to a fallback. */
+        if (capsule && (ent->r.currentAngles[0] || ent->r.currentAngles[2]) &&
+            (!(maxs[0]>mins[0]) || !(maxs[1]>mins[1]) || !(maxs[2]>mins[2]) ||
+             !CM_Cod1InlineBrushModel(ent->s.modelindex)))
             return COD1_SPATIAL_UNAVAILABLE;
         model=CM_InlineModel(ent->s.modelindex);
         angles=ent->r.currentAngles;

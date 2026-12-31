@@ -1,4 +1,4 @@
-"""Exercise stationary inline capsules through SP server, CM and the v59 brush kernel."""
+"""Exercise inline capsule contacts and transformed sweeps through CM and the v59 brush kernel."""
 import argparse
 from pathlib import Path
 import struct
@@ -34,8 +34,8 @@ static int reports,warnings;
 static void CM_Cod1DiagReport(void){++reports;}
 static void Com_Printf(const char*line){++warnings;}
 static void Com_Error(int tag,const char*fmt,int n){abort();}
-static void CI_TraceSurface(trace_t*t,int n){abort();}
-static int CM_V59SurfaceFlags(unsigned n){assert(!n);return 0;}
+static void CI_TraceSurface(trace_t*t,int n){assert(t->fraction<1&&!t->allsolid);}
+static int CM_V59SurfaceFlags(unsigned n){return (int)n;}
 #define VectorCopy(a,b) memcpy(b,a,12)
 #define VectorSubtract(a,b,c) do{for(int j=0;j<3;j++)(c)[j]=(a)[j]-(b)[j];}while(0)
 #define VectorSet(a,x,y,z) do{(a)[0]=(x);(a)[1]=(y);(a)[2]=(z);}while(0)
@@ -46,13 +46,13 @@ static int CM_V59SurfaceFlags(unsigned n){assert(!n);return 0;}
 static void CM_TraceInternal(trace_t*tr,const vec3_t start,const vec3_t end,const vec3_t mins,
  const vec3_t maxs,int id,const vec3_t origin,int mask,int capsule,const sphere_t*sphere,
  int geometryOnly,int nativeRaw){
- assert(!geometryOnly&&!nativeRaw&&capsule&&sphere->use&&id>0&&mask==-1);
- assert(!memcmp(start,end,12));
- assert(CM_TraceV59Internal(tr,start,end,mins,maxs,id,mask,capsule,sphere,1));
+ assert(!geometryOnly&&capsule&&sphere->use&&id>0);
+ if(!nativeRaw)assert(!memcmp(start,end,12)&&mask==-1);
+ assert(CM_TraceV59Internal(tr,start,end,mins,maxs,id,mask,capsule,sphere,!nativeRaw));
 }
 static int SV_ClipHandleForEntity(const sharedEntity_t*e){return e->id;}
 @CONTACT@
-static int calls;
+static int calls,sweeps;
 static int test(int id,float pitch,float yaw,float roll,const float center[3],float radius,float span){
  sharedEntity_t e={0};
  vec3_t a,b,lo,hi;
@@ -111,16 +111,31 @@ static void centered_capsules(void){
   ++calls;
  }
 }
+static trace_t sweep(int id,const float*origin,const float*angles,const float*s,const float*e,
+ const float*lo,const float*hi,int mask){
+ trace_t tr;
+ assert(CM_Cod1InlineBrushModel(id));
+ CM_Cod1NativeTransformedBoxTrace(&tr,s,e,lo,hi,id,mask,origin,angles,1);
+ assert(!v59_stationary(codContext)&&tr.fraction>=0&&tr.fraction<=1);
+ for(int j=0;j<3;j++)assert(fabs(tr.endpos[j]-(s[j]+tr.fraction*(e[j]-s[j])))<.002);
+ ++sweeps;return tr;
+}
 static void synthetic(void){
  v59_world w={0};
  model models[3]={0};
  brush b={0};
  brush_plane planes[7]={0};
  vec3_t lo={-1,-1,-5},hi={1,1,5},axis={0,0,4},c={0,0,0};
+ material mat={0};w.materials=&mat;
  w.nmodels=3;w.models=models;w.nb=1;w.brushes=&b;
  models[1].ranges[5]=1;models[2].ranges[3]=1;
  b.n=7;b.planes=planes;b.contents=1;
  for(int k=0;k<3;++k){b.mins[k]=-10;b.maxs[k]=10;}
+ for(int k=0;k<6;k++){
+  brush_plane*p=planes+k;p->axis=k%3;p->sign=k<3?-1:1;
+  p->bound=10*p->sign;p->n[k%3]=p->sign;p->d=10;
+ }
+ planes[6].axis=-1;
  /* A sloping side distinguishes the native sign of the Y offset.
   * At +45 roll, -sin(roll) and cos(roll) cancel in the dot product. */
  VectorSet(planes[6].n,0,.70710677f,.70710677f);
@@ -161,10 +176,36 @@ static void synthetic(void){
  axis[1]=0;
  sphere_t tilted={1,1,5,{0,3,-3}};
  trace_t tr;
- /* A sweep or surface still needs a different kernel. */
- assert(!CM_TraceV59Internal(&tr,c,lo,lo,hi,1,-1,1,&tilted,1));
+ /* Client prediction and native movement share the signed axis.
+  * A model with a mesh still needs the legacy fallback. */
+ assert(CM_TraceV59Internal(&tr,c,lo,lo,hi,1,-1,1,&tilted,1));
+ assert(!memcmp(codContext->t.offset,tilted.offset,12));++sweeps;
+ assert(!CM_TraceV59Internal(&tr,c,lo,lo,hi,2,-1,1,&tilted,1));
  assert(!CM_TraceV59Internal(&tr,c,c,lo,hi,2,-1,1,&tilted,1));
  assert(tiltedFallbacks==2&&fallbackQueries==2&&warnings==1);
+ {
+  const vec3_t a={90,0,0},o={100,20,0},from={100,20,20},to={100,20,-20},inside={100,20,2};
+  assert(!CM_Cod1InlineBrushModel(0)&&!CM_Cod1InlineBrushModel(2)&&!CM_Cod1InlineBrushModel(510));
+  assert(v59_inline_capsule_trace(codContext,from,NULL,lo,hi,axis,1,5,1,1)<0);
+  assert(v59_inline_capsule_trace(codContext,from,to,lo,hi,axis,1,5,1,2)<0);
+  tr=sweep(1,o,a,from,to,lo,hi,1);
+  assert(!tr.startsolid&&!tr.allsolid&&fabsf(tr.fraction-(20-10-5-.125f)/40)<.00001f);
+  assert(tr.contents==1&&tr.plane.normal[2]>.9999f);
+  assert(fabsf(codContext->t.extents[0]-5)<.0001f&&fabsf(codContext->t.extents[2]-1)<.0001f);
+  tr=sweep(1,o,a,to,from,lo,hi,1);
+  assert(!tr.startsolid&&fabsf(tr.fraction-(20-10-5-.125f)/40)<.00001f&&tr.plane.normal[2]<-.9999f);
+  tr=sweep(1,o,a,from,to,lo,hi,2);assert(tr.fraction==1&&!tr.startsolid);
+  tr=sweep(1,o,a,o,from,lo,hi,1);assert(tr.startsolid&&!tr.allsolid);
+  tr=sweep(1,o,a,o,inside,lo,hi,1);assert(tr.startsolid&&tr.allsolid&&!tr.fraction);
+  /* The sloping side sees opposite cap projections for the two axes. */
+  vec3_t p={0,8,8},q={0,-7,-7},u={0,3,-3},v={0,-3,-3};
+  b.n=7;
+  assert(!v59_inline_capsule_trace(codContext,p,q,lo,hi,u,1,5,1,1));
+  float late=codContext->t.fraction;
+  assert(late>.5f&&late<1&&codContext->t.normal[1]>.7f);
+  assert(!v59_inline_capsule_trace(codContext,p,q,lo,hi,v,1,5,1,1));
+  assert(fabsf((late-codContext->t.fraction)-.2f)<.00001f);
+ }
  v59_context_free(codContext);codWorld=NULL;codContext=NULL;
 }
 /* Independent support-function check against all planes, in double.
@@ -188,6 +229,7 @@ static int oracle(int index,const trace_work*t){
  }
  return uncertain?-1:1;
 }
+static double first_hit(const brush*,const trace_work*,double);
 static void local_map(unsigned n){
  char error[256];
  void *mem=malloc(n);
@@ -207,7 +249,89 @@ static void local_map(unsigned n){
   }
   printf("Carride *%d: aligned and tilted contacts=%d separated=%d\n",id,hits,misses);
   assert(hits>20&&misses>20&&hits+misses>=670);
+  /* Use the movement transform and a separate, zero-bias interval as
+   * the reference for sight. These models include non-axial bevels. */
+  const vec3_t origin={121.5f,-42.25f,71},hi={15,15,72};
+  int blocked=0,clear=0;
+  for(int i=0;i<5;i++)for(int j=-7;j<=7;j++)for(int k=-4;k<=4;k++){
+   vec3_t lo={-15,-15,(j&1)?17:18},s={35.75f,-42.1f+j*7.1f,26.2f+k*11.3f};
+   vec3_t e={207.25f,s[1]+6.3f,s[2]-5.4f};
+   unsigned mask=(k&1)?0x2820011:0x820011;
+   int result=-9;
+   sweep(id,origin,pose[i],s,e,lo,hi,mask);
+   int expected=first_hit(codWorld->brushes+first,&codContext->t,0)<1?first+1:0;
+   assert(v59_path_inline_sight(codContext,s,e,lo,hi,origin,pose[i],mask,id,&result));
+   assert(result==expected);
+   if(result)++blocked;else ++clear;
+  }
+  assert(blocked>20&&clear>20);
+  printf("Carride *%d: tilted path sight blocked=%d clear=%d\n",id,blocked,clear);
  }
+ v59_context_free(codContext);v59_free(codWorld);free(mem);
+}
+/* Independent double precision interval for a moving capsule against a
+ * convex brush. Expand each plane by the support of the signed axis. */
+static double first_hit(const brush*b,const trace_work*t,double bias){
+ double entry=0,exit=1;
+ for(int j=0;j<b->n;++j){
+  const brush_plane*p=b->planes+j;
+  double offset=0,a=0,z=0;
+  for(int k=0;k<3;++k){
+   offset+=(double)p->n[k]*t->offset[k];
+   a+=(double)p->n[k]*t->start[k];z+=(double)p->n[k]*t->end[k];
+  }
+  double plane=p->d+t->radius+fabs(offset);
+  a-=plane;z-=plane;
+  if(a>0){
+    if((bias?z>=bias:z>0)||z>=a)return 1;
+    entry=fmax(entry,(a-bias)/(a-z));
+  }else if(z>0)exit=fmin(exit,a/(a-z));
+  if(entry>=exit)return 1;
+ }
+ return entry;
+}
+static void local_sweep(unsigned n){
+ char error[256];
+ void*mem=malloc(n);
+ assert(mem&&n&&n<=134217728&&fread(mem,1,n,stdin)==n);
+ codWorld=v59_load(mem,n,error,sizeof(error));assert(codWorld);
+ codContext=v59_context_create(codWorld);assert(codContext);
+ int first,count,surfaces,hits=0,misses=0;
+ assert(!v59_model_brush_range(codWorld,52,&first,&count,&surfaces)&&!surfaces&&count==2);
+ const vec3_t origin={-.000854492f,0,-.0000610352f},angles={.00001f,0,-.00001f};
+ const vec3_t lo={-15,-15,17},hi={15,15,72};
+ const vec3_t from={167.18f,-15738.2f,15.5942f},to={177,-15782,21.3011f};
+ trace_t tr=sweep(52,origin,angles,from,to,lo,hi,0x820011);
+ assert(tr.fraction==1&&!tr.startsolid&&!tr.allsolid);
+ /* Another actor checked a node across the map on the same frame.
+  * The brush's angles were near one full turn, including nonzero roll. */
+ const vec3_t a={2186.233f,-15902.627f,-55.553f},b={2246,-15889,-55.89f};
+ const vec3_t attitude={360,360,1.3428208e-12f};
+ int result=-9,blocked=0;
+ assert(v59_path_inline_sight(codContext,a,b,lo,hi,origin,attitude,0x820011,52,&result)&&!result);
+ for(int i=-12;i<=12;++i)for(int j=-7;j<=7;++j)for(int d=-1;d<=1;d+=2){
+  vec3_t s={-766+400*d,-17540+24*i,56+25*j},e={-766-400*d,s[1],s[2]};
+  tr=sweep(52,origin,angles,s,e,lo,hi,0x820011);
+  const trace_work*t=&codContext->t;
+  double hit=1;
+  int id=0;
+  for(int k=first;k<first+count;++k){
+   const brush*b=codWorld->brushes+k;
+   if(b->contents&0x820011){
+    hit=fmin(hit,first_hit(b,t,.125));
+    if(!id&&first_hit(b,t,0)<1)id=k+1;
+   }
+  }
+  assert(!tr.startsolid&&!tr.allsolid&&fabs(hit-tr.fraction)<.0001);
+  assert(v59_path_inline_sight(codContext,s,e,lo,hi,origin,angles,0x820011,52,&result));
+  assert(result==id);
+  if(result)++blocked;
+  if(hit<1)++hits;else ++misses;
+ }
+ assert(hits>20&&misses>20);
+ assert(blocked>20&&blocked<730);
+ printf("Dawnville *52: 751 unbiased path queries, %d blocked\n",blocked);
+ printf("Dawnville *52: clear standing-node path and %d hits, %d misses\n",hits,misses);
  v59_context_free(codContext);v59_free(codWorld);free(mem);
 }
 int main(void){
@@ -216,7 +340,10 @@ int main(void){
  assert(fread(&n,4,1,stdin)==1);
  synthetic();
  if(n)local_map(n);
- assert(!shapeFallbacks&&tiltedFallbacks==2&&fallbackQueries==2&&nativeQueries==(unsigned)calls);
+ assert(fread(&n,4,1,stdin)==1);
+ if(n)local_sweep(n);
+ assert(!shapeFallbacks&&tiltedFallbacks==2&&fallbackQueries==2&&nativeQueries==(unsigned)(calls+sweeps));
+ printf("PASS %d rotated sweeps plus signed sloping clips, overlaps and mask filtering\n",sweeps);
  printf("PASS %d stationary v59 queries, mask, signed axis, invalid input and unsupported shapes\n",calls);
  return 0;
 }
@@ -235,26 +362,30 @@ def fixture():
     math = (ROOT / "src/game/q_math.c").read_text(encoding="utf-8")
     core = [routine(math, "void AngleVectors("), routine(cm, "void RotatePoint("),
             routine(cm, "void TransposeMatrix("), routine(cm, "void CreateRotationMatrix("),
-            routine(main, "static qboolean CM_TraceV59Internal(")]
+            routine(main, "qboolean CM_Cod1InlineBrushModel("), routine(main, "static qboolean CM_TraceV59Internal(")]
     contact = [routine(cm, "static void CM_TransformedBoxTraceInternal("),
-               routine(cm, "void CM_TransformedBoxTrace( "), routine(sv, "qboolean    SV_EntityContact(")]
+               routine(cm, "void CM_TransformedBoxTrace( "), routine(cm, "void CM_Cod1NativeTransformedBoxTrace("),
+               routine(sv, "qboolean    SV_EntityContact(")]
     return FIXTURE.replace("@CM@", "\n".join(core)).replace("@CONTACT@", "\n".join(contact))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asan", action="store_true")
-    parser.add_argument("--main", type=Path, help="read Carride from local original PK3 files")
+    parser.add_argument("--main", type=Path, help="read Carride and, if installed, Dawnville from local PK3 files")
     args = parser.parse_args()
-    bsp = b""
+    maps = {}
     if args.main:
         for pk in sorted(args.main.glob("*.pk3"), reverse=True):
             with zipfile.ZipFile(pk) as package:
                 files = {path.lower(): path for path in package.namelist()}
-                if "maps/carride.bsp" in files:
-                    bsp = package.read(files["maps/carride.bsp"])
+                for key in ("maps/carride.bsp", "maps/dawnville.bsp"):
+                    if key not in maps and key in files:
+                        maps[key] = package.read(files[key])
+                if len(maps) == 2:
                     break
-        assert bsp[:8] == b"IBSP" + struct.pack("<I", 59)
+        assert "maps/carride.bsp" in maps
+        assert all(b[:8] == b"IBSP" + struct.pack("<I", 59) for b in maps.values())
     overlay = OVER
     with tempfile.TemporaryDirectory() as work:
         d = Path(work)
@@ -269,7 +400,9 @@ def main():
                         "/D_CRT_SECURE_NO_WARNINGS", "/I.", "/I" + str(ROOT / "src/qcommon/v59"),
                         "/I" + str(ROOT / "src/game"), *flags, "contact.c",
                         *sorted((d / "v59").glob("*.c")), "/link", "/incremental:no"], check=True, cwd=d)
-        subprocess.run([d / "contact.exe"], cwd=d, check=True, input=struct.pack("<I", len(bsp)) + bsp)
+        data = b"".join(struct.pack("<I", len(b)) + b for b in
+                        (maps.get("maps/carride.bsp", b""), maps.get("maps/dawnville.bsp", b"")))
+        subprocess.run([d / "contact.exe"], cwd=d, check=True, input=data)
 
 
 if __name__ == "__main__":

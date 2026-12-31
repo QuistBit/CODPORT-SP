@@ -30,7 +30,11 @@ enum {SVF_CAPSULE=512,COD1_SPATIAL_NATIVE_CAPSULE_FLAG=4,COD1_SPATIAL_NATIVE_DOB
 #define CM_TempBoxModelContents(a,b,c,d) 1
 #define CM_NumInlineModels() 4
 #define CM_InlineModel(i) (i)
-#define CM_Cod1NativeTransformedBoxTrace(...) assert(0)
+#define CM_Cod1InlineBrushModel(i) ((i)==2)
+static int transformed;
+#define CM_Cod1NativeTransformedBoxTrace(tr,a,b,lo,hi,id,mask,o,r,c) do { \
+ assert((id)==2&&(c)&&(r)[2]);memset(tr,0,sizeof(*(tr)));(tr)->fraction=1;transformed++; \
+} while(0)
 #include "cod1_point_capsule.h"
 /* target */
 static sharedEntity_t ent={{{-881.086f,4760.73f,-7.91026f},{0,0,0},{-15,-15,-24},{15,15,48},SVF_CAPSULE,0}};
@@ -89,6 +93,17 @@ int main(void){
  cod1SpatialActors[0].flags=COD1_SPATIAL_NATIVE_CAPSULE_FLAG|COD1_SPATIAL_NATIVE_DOBJ_FLAG;
  assert(CS_TargetTrace(&hit,0,&ent,a,b,center,center,1,0,1,1)==COD1_SPATIAL_UNAVAILABLE);
  assert(CS_TargetTrace(&hit,0,&ent,a,b,lo,hi,1,0,1,1)==COD1_SPATIAL_OK);
+ ent.r.bmodel=1;ent.s.modelindex=1;ent.r.currentAngles[2]=1;
+ assert(CS_TargetTrace(&hit,0,&ent,a,b,lo,hi,1,1,1,0)==COD1_SPATIAL_UNAVAILABLE);
+ ent.s.modelindex=2;
+ assert(CS_TargetTrace(&hit,0,&ent,a,b,center,center,1,1,1,0)==COD1_SPATIAL_UNAVAILABLE);
+ for(int j=0;j<3;j++){
+  float flat[3]={hi[0],hi[1],hi[2]};
+  flat[j]=lo[j];
+  assert(CS_TargetTrace(&hit,0,&ent,a,b,lo,flat,1,1,1,0)==COD1_SPATIAL_UNAVAILABLE);
+ }
+ assert(!transformed&&CS_TargetTrace(&hit,0,&ent,a,b,lo,hi,1,1,1,0)==COD1_SPATIAL_OK&&transformed==1);
+ ent.r.bmodel=ent.s.modelindex=0;ent.r.currentAngles[2]=0;
  for(int j=0;j<8000;j++){
   for(int k=0;k<3;k++){
    ent.r.currentOrigin[k]=next()*75;

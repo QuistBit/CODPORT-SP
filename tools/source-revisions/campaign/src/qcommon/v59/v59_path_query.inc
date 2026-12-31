@@ -31,7 +31,7 @@ static int v59_path_native(v59_context*c,const float*s,const float*e,const float
  }else{
   if(mins[0]!=-15||mins[1]!=-15||(mins[2]!=17&&mins[2]!=18)||maxs[0]!=15||maxs[1]!=15||maxs[2]!=72)return 0;
   if(mask!=0x820011u&&mask!=0x02820011u)return 0;
-  if(angles&&(angles[0]!=0.0f||angles[2]!=0.0f))return 0;
+  if(angles&&(angles[0]!=0.0f||angles[2]!=0.0f)&&c->w->models[model_id].ranges[3])return 0;
  }
  if(!model_id&&(origin[0]!=0||origin[1]!=0||origin[2]!=0))return 0;
  if(v59_path_alias(out,4,s,12)||v59_path_alias(out,4,e,12)||v59_path_alias(out,4,mins,12)||v59_path_alias(out,4,maxs,12)||v59_path_alias(out,4,origin,12)||v59_path_alias(out,4,c,sizeof(*c)))return 0;
@@ -39,15 +39,22 @@ static int v59_path_native(v59_context*c,const float*s,const float*e,const float
  if(box==C1VS_POINT&&!model_id)return C1VPWorld(&q,s,e,previous,out);
  if(!model_id){if(!C1VSWorld(&q,s,e,mins,maxs,&result))return 0;}
  else{
-  if(angles&&(box||angles[1]!=0.0f)){
-   /* 41EF80 centers in world space before translating and rotating both
-    * endpoints. For either fixed path hull the centered half extents are
-    * exact, and yaw leaves its vertical segment and circular caps intact.
-    * Keep q.box zero for the capsule brush, mesh and curve clippers. */
-   C1PS_PrepareInlineBox(&q.shape,s,e,mins,maxs,origin,angles);
+  q.tilted=!box&&angles&&(angles[0]!=0.0f||angles[2]!=0.0f);
+  if(angles&&(box||q.tilted||angles[1]!=0.0f)){
+   float rotation[3][3];
+   C1PS_PrepareInline(&q.shape,s,e,mins,maxs,origin,angles,rotation);
    if(!box){
     q.shape.radius=q.shape.extents[0];
     q.shape.offset=C1PS_Store((double)q.shape.extents[2]-q.shape.radius);
+    if(q.tilted){
+     /* Retain the same signed Y convention as the transformed movement
+      * capsule. Clip sight against planes without the movement bias. */
+     for(k=0;k<3;k++){
+      double up=k==1?-(double)rotation[k][2]:rotation[k][2];
+      q.halfAxis[k]=C1PS_Store(up*q.shape.offset);
+      q.shape.extents[k]=C1PS_Store(fabs((double)q.halfAxis[k])+q.shape.radius);
+     }
+    }
    }
   }
   else if(box)C1PS_PrepareBox(&q.shape,s,e,mins,maxs,origin);

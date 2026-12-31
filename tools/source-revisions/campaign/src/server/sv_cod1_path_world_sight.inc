@@ -1,7 +1,6 @@
 /* Original53: world sight first, then current linked entities with the native
  * two-pass owner exclusions. A trace fraction is not a sight result.
- * Tilted inline models and target capsules remain explicit unavailable
- * domains; no such candidate is silently treated as empty space. */
+ * Tilted models with surfaces and target capsules remain unavailable. */
 #include "../qcommon/cod1_path_sight.h"
 static int CS_PathWorldNative(const cod1SpatialTraceQuery_t*query,int*out){
  cod1SpatialTraceQuery_t q;cod1SpatialArea_t area;float low[3],high[3];
