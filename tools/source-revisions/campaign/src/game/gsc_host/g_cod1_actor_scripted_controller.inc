@@ -909,13 +909,20 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
   * leaving the vehicle. Check the original position, attachment and
   * (for the first restart) the exact selection displaced by PUSH 9. */
  if(a->scriptedAux.link==FRESH_LINK_ATTACHED){
+  /* The spawner may give a passenger its destination node before
+   * the first clip. Retain that assignment across the jump-out clip
+   * only while no route, movement selection or combat owns it. */
+  const int initialNode=base==4&&a->goal.assigned==1&&!a->positionAssignment&&
+     a->initialGoalAssignment==a->goal.assignment&&!a->mapPath.push.selection&&
+     !a->mapPath.push.heldNode&&!a->combat.active&&!a->combat.receipt;
   if(!a->spawnCompletion.operation||a->spawnCompletion.serial!=l->serial||
-     !a->dynamicTargetApplied||a->placedTargetApplied||a->goal.assigned||
+     !a->dynamicTargetApplied||a->placedTargetApplied||
+     (!initialNode&&(a->goal.assigned||
      /* Combat may have supplied the first position without a scripted
       * goal. Only the suspended, linked combat visit owns that position. */
      ((a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment!=a->goal.assignment)&&
       !(base==2&&a->combat.active&&a->goal.assignment==1&&
-        !a->initialGoalAssignment&&!a->positionAssignment))||
+        !a->initialGoalAssignment&&!a->positionAssignment))))||
      !EntityLinkScripted(a)||a->mapPath.push.lower||
      (a->mapPath.push.selection?
        (!a->mapPath.push.tree||a->scriptedController.selectionSerial<=1||

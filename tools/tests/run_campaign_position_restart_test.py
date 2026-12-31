@@ -221,6 +221,17 @@ int main(void){
   BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);
   BAD_POS(a->goal.position[1]);BAD_POS(a->initialGoalAssignment);
   BAD_POS(a->positionAssignment);BAD_POS(a->spawnCompletion.operation);
+  a->placedTargetApplied=0;a->dynamicTargetApplied=1;
+  a->spawnCompletion.operation=4;a->spawnCompletion.serial=lease.serial;
+  a->scriptedAux.link=FRESH_LINK_ATTACHED;
+  assert(ActorMapRestartPosition(&lease,a));
+  BAD_POS(expiredLink);BAD_POS(a->goal.assigned);BAD_POS(a->positionAssignment);
+  BAD_POS(a->spawnCompletion.serial);BAD_POS(a->goal.node.generation);
+  BAD_POS(a->goalGraphReceipt);BAD_POS(a->goal.position[1]);BAD_POS(a->initialGoalAssignment);
+  BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.heldNode);
+  BAD_POS(a->mapPath.push.frame);BAD_POS(a->mapPath.push.registration);
+  BAD_POS(a->combat.active);BAD_POS(a->combat.receipt);BAD_POS(s->claimGraph);
+  BAD_POS(a->mapPath.frame);BAD_POS(a->pathGraphReceipt);BAD_POS(a->pathPlanning);
   expectNode=0;*a=placed;
   a->placedTargetApplied=0;a->dynamicTargetApplied=1;
   a->spawnCompletion.operation=4;a->spawnCompletion.serial=lease.serial;
