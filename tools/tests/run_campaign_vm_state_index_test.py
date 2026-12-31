@@ -64,6 +64,26 @@ static void publish(int slot,Value owner,const char *name,int used){
     state_field_publish(&vm,slot,&f);
     assert(state_fields_indexed(&vm));
 }
+static int current_entity(void *arg,const GscEntityRef *e){
+    (void)arg;
+    return e->epoch==7&&e->slot==77&&e->generation==3;
+}
+static void result_size(void){
+    Value owner={0},out;
+    fresh();vm.entities.validate=current_entity;
+    owner.kind=V_ENTITY;owner.entity.epoch=7;owner.entity.slot=77;owner.entity.generation=3;
+    assert(state_field_read(&vm,&owner,"SiZe",1,&out));
+    assert(out.kind==V_NUMBER&&out.integer&&out.number==1&&out.integer_exact&&out.integer_value==1);
+    assert(state_field_read(&vm,&owner,"absent",1,&out)&&out.kind==V_UNDEFINED);
+    vm.arrays_enabled=0;
+    assert(state_field_read(&vm,&owner,"size",1,&out)&&out.kind==V_UNDEFINED);
+    vm.arrays_enabled=vm.controls_enabled=1;
+    publish(4,owner,"SIZE",1);
+    assert(state_field_read(&vm,&owner,"size",1,&out)&&out.kind==V_NUMBER&&out.number==4);
+    owner.entity.generation++;
+    assert(!state_field_read(&vm,&owner,"size",1,&out)&&vm.error[0]);
+    state_fields_release(&vm);
+}
 static void chains(void){
     unsigned char seen[GSC_STATE_FIELD_OWNED_LIMIT]={0};
     int i,end=state_fields_scan_end(&vm);
@@ -192,7 +212,7 @@ static void differential(void){
     chains();state_fields_release(&vm);
 }
 int main(void){
-    arena();collect();differential();
+    result_size();arena();collect();differential();
     assert(hits>0&&checks>hits);
     printf("PASS state index checks=%u hits=%u misses=%u slot limit=%d\n",
            checks,hits,checks-hits,GSC_STATE_FIELD_OWNED_LIMIT);

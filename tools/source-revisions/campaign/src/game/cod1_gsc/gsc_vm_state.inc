@@ -332,6 +332,11 @@ static int state_field_value_read(GscRuntime *r,const Value *receiver,const char
     index=state_field_index(r,receiver,name);
     memset(out,0,sizeof(*out));
     if(index>=0)*out=r->state_fields[index].value;
+    /* A single result can be tested alongside the empty array returned
+     * by a failed lookup. Keep native and explicit script fields first,
+     * and only supply the implicit size after validating the entity. */
+    else if(r->arrays_enabled&&receiver->kind==V_ENTITY&&control_field_equal(name,"size"))
+        scalar_integer(out,1);
     else if(receiver->kind==V_VEHICLE_NODE)return vehicle_node_field_read(r,receiver,name,line,out);
     if(checked)*checked=classified;
     return 1;
