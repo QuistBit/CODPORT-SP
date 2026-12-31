@@ -13,15 +13,17 @@ static int ActorCustomPreviousFrame(const cod1ActorScriptedController_t*m,uint64
  * order. Neither a plain POP nor another custom call matches here. */
 static int ActorCustomScriptQueue(const cod1ActorRecord_t*a){
  const int top=a->turretMount.currentTop;
+ const int base=a->turretMount.currentStack[0];
  const cod1ActorStateCommand_t*cmd=a->critical.commands;
- if((top!=1&&top!=2)||a->turretMount.currentStack[0]!=4||
+ if((top!=1&&top!=2)||(base!=4&&base!=1)||
     a->turretMount.currentStack[1]!=10||a->critical.top!=1||
-    a->critical.stack[0]!=4||a->critical.stack[1]!=9||
+    a->critical.stack[0]!=base||a->critical.stack[1]!=9||
     a->critical.command_count!=top)return 0;
  if(top==2&&(a->turretMount.currentStack[2]!=COD1_CRITICAL_STATE||
     cmd[0].operation!=3||cmd[0].state))return 0;
  return cmd[top-1].operation==1&&cmd[top-1].state==9;
 }
+static int ActorCustomGroundDomain(const cod1ActorRecord_t*,int);
 static int ActorCustomScriptOwner(const cod1ActorRecord_t*a,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return ActorCustomScriptQueue(a)&&a->alive&&ActorControllerUnrouted(a)&&
@@ -29,8 +31,11 @@ static int ActorCustomScriptOwner(const cod1ActorRecord_t*a,uint64_t program){
    a->custom244.program==program&&a->custom244.runtime==m->runtime&&
    a->custom244.module>=0&&a->custom244.function>=0&&
    !memcmp(a->customLabel248,"<custom>",sizeof(a->customLabel248))&&
-   !a->combat.active&&!a->pathGraphReceipt&&!a->mapTraverse.serial&&!a->mapTurret.source&&
-   !a->mapPath.directInit&&!a->mapPath.directTree&&a->scriptedAux.link==FRESH_LINK_ATTACHED;
+   !a->pathGraphReceipt&&!a->mapTraverse.serial&&!a->mapTurret.source&&
+   !a->mapPath.directInit&&!a->mapPath.directTree&&
+   (a->scriptedAux.link==FRESH_LINK_UNATTACHED?ActorCustomGroundDomain(a,1):
+    (a->scriptedAux.link==FRESH_LINK_ATTACHED&&a->turretMount.currentStack[0]==4&&
+     !a->combat.active&&!a->mapPath.push.selection));
 }
 static int ActorCustomSet(const cod1ActorRecord_t*a){
  return a->critical.command_count==1&&a->critical.commands[0].operation==1&&
@@ -93,12 +98,13 @@ static int ActorCustomBase(const cod1ActorRecord_t*a){
 /* PUSH 10 from a stationary MAIN retains that MAIN's tree. There is
  * no EXIT9 and no passenger link. The prior released clip remains the
  * registration floor, including while SUSPEND releases a cover node. */
-static int ActorCustomGroundOwner(const cod1ActorRecord_t*a){
+static int ActorCustomGroundDomain(const cod1ActorRecord_t*a,int replacing){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int base=a->turretMount.currentStack[0];
  if(!a->alive||!a->serial||!a->goalGraphReceipt||!a->goal.assignment||a->goal.assigned||
     a->scriptedAux.actorSerial!=a->serial||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
-    a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    a->scriptedAux.prefix!=(replacing?FRESH_PREFIX_QUEUE_COMMITTED:FRESH_PREFIX_UNUSED)||
+    a->scriptedAux.record!=FRESH_AUX_EMPTY||
     !EntityLinkScripted(a)||cod1EntityLinks[a->owner.slot].parent.epoch||
     cod1EntityLinks[a->owner.slot].parent.slot||cod1EntityLinks[a->owner.slot].parent.generation||
     !ActorControllerUnrouted(a)||a->stationaryGoal||
@@ -120,6 +126,7 @@ static int ActorCustomGroundOwner(const cod1ActorRecord_t*a){
  if(m->currentSource==GSC_MAP_CUSTOM){
   if(m->selectionSerial<=a->mapPath.push.selection||m->lastSelectionFrame<a->mapPath.push.frame)return 0;
  }else{
+  if(replacing)return 0;
   if(m->selectionSerial!=a->mapPath.push.selection||m->lastSelectionFrame!=a->mapPath.push.frame-1||
      a->mapPath.frame!=a->mapPath.push.frame||
      (base==1?(m->currentSource<GSC_MAP_COVER_FIRST||m->currentSource>GSC_MAP_COVER_LAST):
@@ -128,7 +135,10 @@ static int ActorCustomGroundOwner(const cod1ActorRecord_t*a){
       (base!=1||ActorCoverBinding(a));
  }
  return !a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->turretMount.currentTop&&
-    a->turretMount.currentStack[1]==10&&ActorCustomShape(a);
+    a->turretMount.currentStack[1]==10&&(replacing?ActorCustomScriptQueue(a):ActorCustomShape(a));
+}
+static int ActorCustomGroundOwner(const cod1ActorRecord_t*a){
+ return ActorCustomGroundDomain(a,0);
 }
 /* StopUseTurret releases the physical gun immediately. A PUSH 10 in
  * the same wave can suspend state 3 before it has visited EXIT. This

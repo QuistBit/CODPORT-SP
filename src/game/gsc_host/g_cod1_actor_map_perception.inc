@@ -223,7 +223,11 @@ static int ActorMapThreatNodeSight(const C1MapPerception*update,const cod1ActorL
   if(!q.graph)return ActorThreatReject(d,t,"missing path publication");
  }else if(update&&update->owner){
   const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
-  if(a->positionAssignment||a->goal.assigned){
+  /* Combat can establish the first grounded position without a
+   * setgoalpos. The scripted PUSH still owns that graph. Reuse it
+   * inside the trace and let ActorMapRecordGoal recheck the record. */
+  if(a->positionAssignment||a->goal.assigned||
+     (a->combat.active&&a->mapPath.push.selection&&a->goal.assignment==1)){
    q.graph=a->goalGraphReceipt;
    if(!q.graph)return ActorThreatReject(d,t,"missing scripted goal publication");
   }

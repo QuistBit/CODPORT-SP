@@ -203,6 +203,9 @@ static int ActorRouteSight(void*ignored,const float*a,const float*mins,const flo
  case 18:++cod1ControllerOperation.recordBefore.updated;break;
  case 19:cod1ControllerOperation.kind=C1CTRL_SELECT;break;
  case 20:cod1ControllerOperation.recordPointerBefore=NULL;break;
+ case 21:++cod1Actors->mapPath.push.selection;break;
+ case 22:++cod1Actors->combat.receipt;break;
+ case 23:++cod1Actors->combat.enemy.generation;break;
  }
  return sight(&mode,a,mins,maxs,b,pass,pass2,mask,blocked);
 }
@@ -238,7 +241,7 @@ static void publication(void){
  Path path;
  C1MapPerception read={&path,l};
  int visible;
- for(int record=0;record<=2;record++)for(traceMutation=0;traceMutation<(record?21:17);traceMutation++){
+ for(int record=0;record<=3;record++)for(traceMutation=0;traceMutation<(record==3?24:record?21:17);traceMutation++){
   Person before;
   if(record&&traceMutation==7)continue;
   read.path=record?NULL:&path;read.owner=record?&cod1ControllerOperation:NULL;
@@ -279,6 +282,15 @@ static void publication(void){
    a->turretMount.currentStack[0]=a->critical.stack[0]=4;
    a->turretMount.currentStack[1]=a->critical.stack[1]=9;
    a->goal.assigned=record==2;a->positionAssignment=record==1;a->goal.node=record==2?17:0;
+   if(record==3){
+    /* Grounded scripted action over cover with no remaining claim. */
+    a->turretMount.currentStack[0]=a->critical.stack[0]=1;
+    a->combat.active=1;a->combat.receipt=42;a->combat.enemy=s[0].enemy;
+    a->mapPath.push.selection=3;a->mapPath.push.tree=p->mapIdentity;
+    a->mapPath.push.frame=a->scriptedController.lastSelectionFrame;
+    a->mapPath.push.registration=5;p->mapRegistration=6;
+    a->scriptedController.selectionSerial=p->mapSelection=4;
+   }
    before=*a;
    assert(ActorMapPerceptionCurrent(&read));
    cod1GraphBusy=1;
@@ -306,7 +318,7 @@ static void publication(void){
  }
  cod1ControllerOperation.busy=0;
  puts("PASS held graph with live position goal, cache publication, path mirror, 16 interrupted traces");
- puts("PASS scripted UPDATE with position or node, both caches, no path mirror and 38 interrupted reads");
+ puts("PASS scripted UPDATE with position, node or first combat goal, both caches and 60 interrupted reads");
 }
 static void neighborhood(C1DPGraphCandidate*g,const C1AC14Node*n){
  C1PSNode nodes[6]={0};

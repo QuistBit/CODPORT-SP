@@ -14,7 +14,7 @@ POP = r"""
 #include <string.h>
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
-enum {FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=1,FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0};
+enum {FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=1,FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0,FRESH_PREFIX_QUEUE_COMMITTED=1};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t program,runtime;int module,function;} GscActorCallable;
 typedef struct {
@@ -146,6 +146,20 @@ int main(void){
   assert(ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
   c->currentSource=GSC_MAP_CUSTOM;c->lastSelectionFrame=32;c->selectionSerial++;
   assert(ActorCustomCurrent(&x)&&!ActorCustomLinked(&x));
+  {
+   cod1ActorRecord_t y=x;
+   y.scriptedAux.prefix=FRESH_PREFIX_QUEUE_COMMITTED;
+   y.critical.command_count=1;y.critical.stack[1]=9;
+   y.critical.commands[0].operation=1;y.critical.commands[0].state=9;
+   assert(ActorCustomScriptOwner(&y,42)&&!ActorCustomGroundOwner(&y));
+#define BAD_CHAIN(v) do{++(v);assert(!ActorCustomScriptOwner(&y,42));--(v);}while(0)
+   BAD_CHAIN(y.mapPath.push.selection);BAD_CHAIN(y.mapPath.push.tree);BAD_CHAIN(y.mapPath.push.heldNode);
+   BAD_CHAIN(y.mapPath.push.frame);BAD_CHAIN(y.scriptedAux.actorSerial);BAD_CHAIN(y.scriptedAux.record);
+   BAD_CHAIN(y.combat.receipt);BAD_CHAIN(y.turretMount.claimedNode40);BAD_CHAIN(y.custom244.program);
+   BAD_CHAIN(y.critical.stack[0]);BAD_CHAIN(y.critical.commands[0].operation);BAD_CHAIN(y.scriptedAux.prefix);
+#undef BAD_CHAIN
+   assert(ActorCustomScriptOwner(&y,42)&&!ActorCustomScriptOwner(&y,43));
+  }
 #define STALE_GROUND(v) do{++(v);assert(!ActorCustomCurrent(&x));--(v);}while(0)
   STALE_GROUND(x.mapPath.push.selection);STALE_GROUND(x.mapPath.push.tree);
   STALE_GROUND(x.mapPath.push.heldNode);STALE_GROUND(x.mapPath.push.lower);
@@ -1285,7 +1299,7 @@ def main():
                     read_function(select, "static int ActorCustomGroundTransition("),
                     read_function(select, "static int ActorCustomGroundFacing(")]
         imported += [read_function(select, "static int " + name + "(") for name in
-                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBase", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomCurrent",
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBase", "ActorCustomScriptQueue", "ActorCustomGroundDomain", "ActorCustomScriptOwner", "ActorCustomGroundOwner", "ActorCustomGunnerOwner", "ActorCustomBody", "ActorCustomCurrent",
                       "ActorCustomResumeOwner", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]

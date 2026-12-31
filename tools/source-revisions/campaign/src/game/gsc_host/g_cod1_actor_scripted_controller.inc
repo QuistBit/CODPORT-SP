@@ -792,7 +792,10 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
  r=cod1GenericActors+l->actorIndex;
  if(!r->notify||r->notify->ownerIdentity!=tree||r->notify->serial==UINT64_MAX||
     r->runtime!=m->runtime||r->catalog!=m->catalog||memcmp(&r->lease,l,sizeof(*l)))return 0;
- if(a->mapPath.push.selection)
+ /* Before EXIT 10 a grounded custom action still owns the PUSH that
+  * released its old cover. ENTER 9 replaces that witness on this tree. */
+ if(a->mapPath.push.selection&&!(m->currentSource==GSC_MAP_CUSTOM&&
+     a->turretMount.currentStack[1]==10))
   return before&&a->mapPath.push.selection==m->selectionSerial&&a->mapPath.push.frame==frame&&
      a->mapPath.push.tree==tree&&a->mapPath.push.registration==r->notify->serial&&
      a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&!a->critical.command_count&&
@@ -800,7 +803,9 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
  if(custom){
   if(m->lastSelectionFrame!=frame-1)return 0;
  }else if(m->currentSource==GSC_MAP_CUSTOM){
-  if(!ActorCustomScriptOwner(a,program))return 0;
+  if(!ActorCustomScriptOwner(a,program)||
+     (a->mapPath.push.selection&&(a->mapPath.push.tree!=tree||
+      a->mapPath.push.registration>r->notify->serial||m->lastSelectionFrame!=frame-1)))return 0;
   }else{
    if(a->critical.command_count!=1||a->critical.commands[0].state!=9)return 0;
    if(a->turretMount.currentTop){
@@ -845,7 +850,7 @@ static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRe
         (a->scriptedAux.link==FRESH_LINK_UNATTACHED||a->scriptedAux.link==FRESH_LINK_ATTACHED)&&
         ((a->combat.active&&(a->turretMount.currentStack[0]==2||a->turretMount.currentStack[0]==1))||
          (a->scriptedController.currentSource==GSC_MAP_CUSTOM&&
-          a->turretMount.currentStack[0]==4&&a->scriptedAux.link==FRESH_LINK_ATTACHED))&&
+          a->turretMount.currentStack[0]==4))&&
         selected&&frame>selected&&frame-selected==1&&
         ActorMapRouteScriptOwner(l,a,NULL,frame,tree,program);
 }
@@ -867,7 +872,7 @@ static int ActorMapRouteEnter(const C1ControllerOperation*o,cod1ActorRecord_t*a)
  const cod1ActorLease_t*l=&o->lease;
  const unsigned lower=a->defaults.pathWords[(0x6f8-0x374)/4]>>16;
  if(lower>32||!ActorMapClearPath(a,g_entities[l->entity.slot].r.currentOrigin))return 0;
- if(a->turretMount.currentStack[0]==1){
+ if(a->turretMount.currentStack[0]==1&&a->scriptedController.currentSource!=GSC_MAP_CUSTOM){
   if(!a->turretMount.claimedNode40||a->mapPath.push.heldNode)return 0;
   if(a->turretMount.currentTop==1)
    a->mapPath.push.heldNode=cod1Sentients[l->sentientIndex].rawGoal.node0040;
@@ -1285,7 +1290,8 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
      cod1NormalRecords[o->lease.actorIndex]||a->scriptedAux.record!=FRESH_AUX_EMPTY)return 0;
   o->replacing9=0;
  }else if(o->map.bank.program&&ActorMapScriptedPredecessor(a->scriptedController.currentSource)){
-  if(!ActorMapRouteScript(o,a)||a->mapPath.push.selection)return 0;
+  if(!ActorMapRouteScript(o,a)||(a->mapPath.push.selection&&
+     (a->scriptedController.currentSource!=GSC_MAP_CUSTOM||a->turretMount.currentStack[1]!=10)))return 0;
   if(a->scriptedController.currentSource==GSC_MAP_CUSTOM){
    /* POP 8 resumes 10 only until the next queued command. No tick or
     * MAIN elapses before SET 9 performs the same empty route enter. */
@@ -1374,9 +1380,9 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  base=actual.stack[0];
  if(base!=4&&(!o->map.bank.program||!ActorMapScriptedBase(&o->lease,a)))goto done;
  if(o->map.bank.program&&m->currentSource==GSC_MAP_CUSTOM){
-  if(base!=4||o->recordPointerBefore||!ActorMapRouteScript(o,a))goto done;
+  if((base!=4&&base!=1)||o->recordPointerBefore||!ActorMapRouteScript(o,a))goto done;
   cb.context=o;cb.invoke=ActorControllerStateCallback;
-  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||actual.stack[0]!=4||
+  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||actual.stack[0]!=base||
      actual.stack[1]!=9||!m->force250||queue.command_count)goto done;
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  }else if(actual.top==0||(actual.top==1&&actual.stack[1]==COD1_CRITICAL_STATE)){
@@ -1420,7 +1426,7 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
   a->defaults.allocation.cell0134=0;a->nativeInteraction1170=0;a->nativeMode264=0;
   a->nativeData.entity.nativeEntityFlags&=~UINT32_C(0x10000);
   if(cleanup){
-   if(route&&base==1){
+   if(route&&base==1&&m->currentSource!=GSC_MAP_CUSTOM){
     C1AC14Node node;
     if(!ActorClaimRead(&o->lease,o->now,&node)||!ActorControllerCurrent(o))goto done;
     if(a->mapPath.push.heldNode){

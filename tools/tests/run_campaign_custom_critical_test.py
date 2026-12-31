@@ -140,13 +140,16 @@ static void exercise(int timeout,int repeat){
 }
 int main(void){
  int n;
- for(int top=1;top<=2;top++){
+ for(int base=1;base<=4;base+=3)for(int top=1;top<=2;top++){
   cod1ActorRecord_t a={0};
-  a.turretMount.currentStack[0]=4;a.turretMount.currentStack[1]=10;
+  a.turretMount.currentStack[0]=base;a.turretMount.currentStack[1]=10;
   a.turretMount.currentTop=top;a.turretMount.currentStack[2]=8;
-  a.critical.native_cell02a4=1;a.critical.top=1;a.critical.stack[0]=4;a.critical.stack[1]=9;
+  a.critical.native_cell02a4=1;a.critical.top=1;a.critical.stack[0]=base;a.critical.stack[1]=9;
   if(top==2)assert(Cod1ActorCriticalAppend(&a.critical,3,0));
   assert(Cod1ActorCriticalAppend(&a.critical,1,9)&&ActorCustomScriptQueue(&a));
+  a.critical.stack[0]=5-base;assert(!ActorCustomScriptQueue(&a));a.critical.stack[0]=base;
+  a.critical.stack[0]=a.turretMount.currentStack[0]=3;assert(!ActorCustomScriptQueue(&a));
+  a.critical.stack[0]=a.turretMount.currentStack[0]=base;
   a.critical.commands[top-1].state=10;assert(!ActorCustomScriptQueue(&a));
   a.critical.commands[top-1].state=9;a.critical.commands[0].operation=2;
   assert(!ActorCustomScriptQueue(&a));
