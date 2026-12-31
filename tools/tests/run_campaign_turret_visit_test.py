@@ -103,6 +103,8 @@ static int ActorDeathLifetime(const cod1ActorRecord_t*a){
 }
 static C1TRecord*TurretFind(const GscEntityRef*g){return g&&ActorRefEqual(g,&gun.owner)?&gun:NULL;}
 static int TurretMapGunSelected(void){return active;}
+static int firing;
+static int G_Cod1MapPlacedGunFiring(const GscEntityRef*r){return firing&&ActorRefEqual(r,&gun.owner);}
 static int ActorMapTreeForLease(const cod1ActorLease_t*l){return ActorLeaseValid(l);}
 static int ActorMapPathOwner(C1MapPathOperation*p){
  return p==&operation&&p->frame.request.now==level.time&&p->frame.request.binding.bank.program==777;
@@ -360,10 +362,12 @@ static void leave(int kind,int mode){
 }
 static void lethal(int early){
  cod1ActorRecord_t*a=cod1Actors;
+ cod1ActorLease_t shot;
  GscTurretReply reply={0};
  char error[128]={0};
  C1MapEngagement c={actors,a,cod1Sentients,1150,&operation,&scene,901};
  start(4,1,1,0);assert(visit(0,NULL)==1&&signals==2);
+ assert(TurretMountedShotLease(&gun,level.time,&shot)&&shot.serial==actors->serial);
  a->scriptedController.currentSource=source;a->scriptedController.lastSelectionFrame=68;
  ++a->scriptedController.selectionSerial;
  if(early){
@@ -373,6 +377,17 @@ static void lethal(int early){
  a->alive=0;assert(Cod1ActorCriticalAppend(&a->critical,1,6));a->critical.stack[0]=6;
  assert(ActorMapGunnerDeath(a)&&ActorMapMountedPhysical(actors)==!early);
  assert(!TurretMountLease(&a->owner,&operation.frame.clock.owner.lease));
+ assert(!TurretMountedShotLease(&gun,level.time,&shot));
+ firing=1;
+ assert(TurretMountedShotLease(&gun,level.time,&shot)==!early);
+ assert(!TurretMountedShotLease(&gun,level.time+1,&shot));
+ if(!early){
+  ++gun.actor.generation;assert(!TurretMountedShotLease(&gun,level.time,&shot));--gun.actor.generation;
+  active=0;assert(!TurretMountedShotLease(&gun,level.time,&shot));active=1;
+  a->critical.commands[0].state=7;assert(!TurretMountedShotLease(&gun,level.time,&shot));a->critical.commands[0].state=6;
+  assert(TurretMountedShotLease(&gun,level.time,&shot)&&shot.serial==actors->serial);
+ }
+ firing=0;
  level.time=operation.frame.request.now=1150;operation.frame.request.generation++;
  drop=1;
  ++a->mapTurret.program;assert(!ActorMapTurretDeathExit(&c,error,sizeof(error)));--a->mapTurret.program;
@@ -580,6 +595,7 @@ def production():
             function(read("actor_locomotion_select"), "ActorMapGunnerDeath"),
             function(mount, "TurretMountRelative"), function(mount, "TurretMountOccupantLease"),
             function(mount, "TurretMountOwnerCurrent"),
+            function(read("turret_shot_host"), "TurretMountedShotLease"),
             function(read("actor_generic_host"), "ActorMapMountedPhysical"),
             function(read("actor_locomotion_select"), "ActorMapPainCurrent"),
             function(read("actor_locomotion_select"), "ActorMapPainSource"),

@@ -41,6 +41,15 @@ typedef struct {
  int placedVacant;
  int sceneCount,sceneReady,hasVictim;C1TSSceneRow scene[MAX_GENTITIES];GscEntityRef victim;int victimHealth,victimDamage;gclient_t*victimClient;
 } C1TSTicket;
+/* The burst belongs to the placed gun. A lethal hit can queue SET 6
+ * between two rounds, before EXIT 3 releases its physical occupant.
+ * The ordinary mount API still requires a live actor. */
+static int TurretMountedShotLease(C1TRecord*r,int now,cod1ActorLease_t*l){
+ GscEntityRef actor;
+ if(!TurretMountOwnerCurrent(r,now,&actor)||!TurretMountOccupantLease(&actor,l))return 0;
+ return cod1Actors[l->actorIndex].alive||
+    (TurretMapGunSelected()&&G_Cod1MapPlacedGunFiring(&r->owner));
+}
 /* A released gun can finish a scripted burst before the next animation
  * selection. An empty occupant is distinct from a stale Actor lease. */
 static int TurretVacantShot(const C1TRecord*r,unsigned team){
@@ -103,7 +112,7 @@ static void TurretShotAdvance(C1TSTicket*t,const c1tsPlan_t*plan,C1TSRecord*next
  memset(t->out,0,sizeof(*t->out));t->out->kind=GSC_TURRET_RESULT_VOID;
 }
 static int TurretShotInvokeCore(const cod1TurretFire_t*factory,uint32_t*flags,const GscTurretRequest*input,GscTurretReply*out,char*error,size_t size,int(*current)(void*),void*context){
- C1TSTicket t;C1TRecord*r;C1TSRecord next;GscEntityRef actor,events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;trace_t trace={0};cod1SpatialTraceQuery_t query;c1tsPlan_t plan;float fx[3][3],bullet[3][3],angles[3],axis[3][3],zero[3]={0,0,0},halfWidth=15;unsigned i,k;int status=-1,damage=0,committed=0,index,refusalLine=0,nativeHit=0;
+ C1TSTicket t;C1TRecord*r;C1TSRecord next;GscEntityRef events[2]={{0}};gentity_t*shotEvent=NULL,*impactEvent=NULL;trace_t trace={0};cod1SpatialTraceQuery_t query;c1tsPlan_t plan;float fx[3][3],bullet[3][3],angles[3],axis[3][3],zero[3]={0,0,0},halfWidth=15;unsigned i,k;int status=-1,damage=0,committed=0,index,refusalLine=0,nativeHit=0;
  memset(&trace,0,sizeof(trace));
  if(!input||!out||!current||cod1TurretShotBusyEpoch||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,size)){G_Printf("[R234] MG42 early refusal line=%d time=%d\n",__LINE__,level.time);return 0;}memset(&t,0,sizeof(t));t.input=input;t.request=*input;t.out=out;t.error=error;t.capacity=size;t.current=current;t.context=context;t.epoch=cod1EntityEpoch;
  if(factory){
@@ -119,7 +128,7 @@ static int TurretShotInvokeCore(const cod1TurretFire_t*factory,uint32_t*flags,co
    if(!TurretVacantShot(r,r->team))return 0;
    t.placedVacant=1;t.attackerTeam=r->team;
   }else{
-   if(!TurretMountOwnerCurrent(r,level.time,&actor)||!TurretMountLease(&actor,&t.lease))return 0;
+   if(!TurretMountedShotLease(r,level.time,&t.lease))return 0;
    t.attackerTeam=cod1Sentients[t.lease.sentientIndex].defaults.team;
    if(t.attackerTeam<1||t.attackerTeam>3)return 0;
   }
