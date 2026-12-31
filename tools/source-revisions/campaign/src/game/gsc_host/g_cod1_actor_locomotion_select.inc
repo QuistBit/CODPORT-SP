@@ -335,14 +335,16 @@ static int ActorMapChangedTravelShape(const cod1ActorRecord_t*a){
 static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
  return a->goal.assigned==1&&!a->positionAssignment&&ActorMapChangedTravelShape(a);
 }
-/* 739A0 clears +6F4 on a changed node. The outgoing travel MAIN
+/* 739A0 and 73810 clear +6F4 on a changed node or position. The outgoing travel MAIN
  * survives until 4DC40 consumes POP. Cover still owns the claim at
  * +40, while open travel must have neither a claim nor a cover root. */
 static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*a){
  const int base=a->turretMount.currentStack[0];
  if(!a->combat.active||a->turretMount.currentTop!=1||(base!=1&&base!=2)||
     a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
-    a->critical.stack[0]!=base||a->goal.assigned!=1||a->positionAssignment||
+    a->critical.stack[0]!=base||
+    (a->goal.assigned?(a->goal.assigned!=1||a->positionAssignment):
+     (base!=2||!a->positionAssignment||a->positionAssignment!=a->goal.assignment))||
     a->combat.receipt!=a->goalGraphReceipt||a->defaults.allocation.cell0120!=4||
     !ActorMapCombatTravel(a)||!ActorMapChangedTravelOwner(a)||ActorMapYieldState(a))return 0;
  if(base==1?!GscMapCoverSource(a->combat.coverRoot):

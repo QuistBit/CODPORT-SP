@@ -1758,6 +1758,21 @@ static void validateStop(void){
      bad=open;bad.combat.coverRoot=6;assert(!ActorMapChangedCombatTravelGoal(&bad));
      bad=open;bad.turretMount.claimedNode40=1;assert(!ActorMapChangedCombatTravelGoal(&bad));
      bad=open;bad.scriptedController.timer28=210;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     {
+      cod1ActorRecord_t position=open;
+      position.goal.assigned=0;position.positionAssignment=position.goal.assignment;
+      assert(ActorMapChangedCombatTravelGoal(&position)&&ActorMapOrdinaryStack(&position));
+      assert(!ActorMapSelectedPath(&position)&&!ActorMapCombatMoving(&position));
+      bad=position;bad.positionAssignment--;assert(!ActorMapChangedCombatTravelGoal(&bad));
+      bad=position;bad.goal.changed=0;assert(!ActorMapChangedCombatTravelGoal(&bad));
+      bad=position;bad.pathGraphReceipt=bad.goalGraphReceipt;assert(!ActorMapChangedCombatTravelGoal(&bad));
+      bad=position;bad.turretMount.claimedNode40=1;assert(!ActorMapChangedCombatTravelGoal(&bad));
+      bad=position;bad.combat.coverRoot=6;assert(!ActorMapChangedCombatTravelGoal(&bad));
+      ActorMapStageCritical(&position,position.mapPath.frame+1);
+      assert(ActorMapHeldTravelGoal(&position)&&ActorMapOrdinaryStack(&position));
+      assert(Cod1ActorCriticalEnd(&position.critical,0)==COD1_CRITICAL_LEFT);
+      assert(ActorMapOrdinaryStack(&position)&&!ActorMapSelectedPath(&position));
+     }
      ActorMapStageCritical(&open,open.mapPath.frame+1);
      assert(ActorMapHeldTravelGoal(&open)&&!ActorMapSelectedPath(&open)&&ActorMapOrdinaryStack(&open));
      assert(Cod1ActorCriticalEnd(&open.critical,0)==COD1_CRITICAL_LEFT);
