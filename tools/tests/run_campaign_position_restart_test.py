@@ -274,6 +274,23 @@ int main(void){
   assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
   BAD_POS(a->combat.receipt);BAD_POS(a->combat.enemy.generation);BAD_POS(a->critical.stack[0]);
   assert(!ActorMapScriptedPush(a,1,17)&&!ActorMapScriptedPush(a,2,18));
+   {
+    cod1ActorRecord_t saved=*a;
+    a->placedTargetApplied=1;a->dynamicTargetApplied=0;
+    a->spawnCompletion.operation=a->spawnCompletion.serial=0;
+    a->goal.assigned=expectNode=1;a->goal.assignment=3;
+    a->goal.node.epoch=1;a->goal.node.index=7;a->goal.node.generation=1;
+    a->initialGoalAssignment=a->positionAssignment=0;
+    assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
+    BAD_POS(a->goal.node.generation);BAD_POS(a->goalGraphReceipt);BAD_POS(a->goal.position[1]);
+    BAD_POS(a->spawnCompletion.operation);BAD_POS(a->spawnCompletion.serial);
+    BAD_POS(a->dynamicTargetApplied);BAD_POS(a->positionAssignment);BAD_POS(a->initialGoalAssignment);
+    BAD_POS(a->mapPath.push.tree);BAD_POS(a->mapPath.push.frame);BAD_POS(a->mapPath.push.selection);
+    BAD_POS(a->mapPath.push.heldNode);BAD_POS(a->mapPath.push.lower);BAD_POS(a->mapPath.frame);
+    BAD_POS(a->combat.receipt);BAD_POS(a->combat.enemy.generation);BAD_POS(expiredLink);
+    a->mapPath.push.registration=0;assert(!ActorMapRestartPosition(&lease,a));
+    *a=saved;expectNode=0;
+   }
   a->goal.assignment=1;a->goal.changed=a->initialGoalAssignment=a->positionAssignment=0;
   assert(ActorMapRestartPosition(&lease,a)&&ActorMapScriptedPush(a,1,18));
   BAD_POS(a->goal.assignment);BAD_POS(a->goal.changed);BAD_POS(a->initialGoalAssignment);BAD_POS(a->positionAssignment);

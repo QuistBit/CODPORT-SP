@@ -917,8 +917,8 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
  if(!a->goal.assignment||base!=a->critical.stack[0]||
     (base!=4&&(base!=2||a->scriptedAux.link!=FRESH_LINK_ATTACHED||
      !a->mapPath.push.selection||!a->mapPath.push.registration)))return 0;
- /* A spawned passenger can be told to play the next clip without
-  * leaving the vehicle. Check the original position, attachment and
+ /* A passenger can be told to play the next clip without leaving
+  * the vehicle. Check the original position or node, attachment and
   * (for the first restart) the exact selection displaced by PUSH 9. */
  if(a->scriptedAux.link==FRESH_LINK_ATTACHED){
   /* The spawner may give a passenger its destination node before
@@ -927,14 +927,22 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
   const int initialNode=base==4&&a->goal.assigned==1&&!a->positionAssignment&&
      a->initialGoalAssignment==a->goal.assignment&&!a->mapPath.push.selection&&
      !a->mapPath.push.heldNode&&!a->combat.active&&!a->combat.receipt;
-  if(!a->spawnCompletion.operation||a->spawnCompletion.serial!=l->serial||
-     !a->dynamicTargetApplied||a->placedTargetApplied||
-     (!initialNode&&(a->goal.assigned||
-     /* Combat may have supplied the first position without a scripted
-      * goal. Only the suspended, linked combat visit owns that position. */
-     ((a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment!=a->goal.assignment)&&
-      !(base==2&&a->combat.active&&a->goal.assignment==1&&
-        !a->initialGoalAssignment&&!a->positionAssignment))))||
+  /* Combat may have supplied the first position without a scripted
+   * goal. Only the suspended, linked combat visit owns that position. */
+  const int initialPosition=!a->goal.assigned&&
+     ((a->initialGoalAssignment==a->goal.assignment&&a->positionAssignment==a->goal.assignment)||
+      (base==2&&a->combat.active&&a->goal.assignment==1&&
+       !a->initialGoalAssignment&&!a->positionAssignment));
+  const int spawned=a->spawnCompletion.operation&&a->spawnCompletion.serial==l->serial&&
+     a->dynamicTargetApplied&&!a->placedTargetApplied&&(initialNode||initialPosition);
+  /* A placed soldier can board after reaching a new script node.
+   * The completed movement MAIN has been displaced by PUSH 9. Keep
+   * the node and the same suspended combat base through the next clip. */
+  const int boarded=base==2&&a->combat.active&&a->placedTargetApplied&&!a->dynamicTargetApplied&&
+     !a->spawnCompletion.operation&&!a->spawnCompletion.serial&&a->goal.assigned==1&&
+     !a->positionAssignment&&!a->initialGoalAssignment&&a->goal.assignment>1&&
+     l->actorIndex<COD1_ACTOR_CAPACITY&&ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0);
+  if((!boarded&&!spawned)||
      !EntityLinkScripted(a)||a->mapPath.push.lower||
      (a->mapPath.push.selection?
        (!a->mapPath.push.tree||a->scriptedController.selectionSerial<=1||
