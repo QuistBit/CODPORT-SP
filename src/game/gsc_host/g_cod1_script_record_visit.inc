@@ -65,7 +65,39 @@ static int RecordDeathPlant(const GscEntityRef *ref,c1asr14Pose_t *pose){
     return isfinite(pose->angles[0])&&isfinite(pose->angles[2]);
 }
 
-/* Return 0 for no record, 1 for published, -1 for loss of authority.
+/* The script scheduler may start a clip on the same tick its previous
+ * moveto/rotateto reach the endpoint. The entity visit has not consumed
+ * those commands yet. Check both axes before delivering either event.
+ * The ordinary mover owns the endpoints and both completion callbacks. */
+static int RecordFinishMotion(gentity_t *entity,const GscEntityRef *ref,
+        const GscTreeModel *tree,const GscScriptPlayback *play){
+    const ScriptMotionAxis *axes=scriptMotion[ref->slot];
+    GscScriptPlayback before;
+    c1asr14Record_t record;
+    int i,result;
+    if(!axes[0].owner.epoch&&!axes[1].owner.epoch)return 1;
+    if(ScriptMotionParent(ref)||!play->recordLive||play->pending||!play->clip||play->deathPlant>1||
+       !play->space.definition||!tree->topology||G_Cod1ScriptPlayback(ref,tree)!=play)return -1;
+    memcpy(&record,play->record,sizeof(record));
+    if(record.firstUpdate||record.clip!=play->clip||!C1ASR14_Record(&record))return -1;
+    for(i=0;i<2;++i){
+        const ScriptMotionAxis *axis=axes+i;
+        const trajectory_t *tr=i?&entity->s.apos:&entity->s.pos;
+        if(!axis->owner.epoch)continue;
+        if(!EntityLinkSame(ref,&axis->owner)||axis->phaseCount<1||axis->phaseCount>3||
+           axis->phase!=axis->phaseCount-1||memcmp(tr,&axis->trajectory,sizeof(*tr))||
+           tr->trTime<0||tr->trDuration<=0||(int64_t)tr->trTime+tr->trDuration>level.time)return -1;
+    }
+    memcpy(&before,play,sizeof(before));
+    result=G_Cod1ScriptMotionFrame(entity);
+    if(result==2)return 2;
+    if(result!=1||!G_Cod1EntitySameAllocation(ref)||G_Cod1ScriptPlayback(ref,tree)!=play||
+       memcmp(&before,play,sizeof(before))||axes[0].owner.epoch||axes[1].owner.epoch)return -1;
+    return 1;
+}
+
+/* Return 0 for no record, 1 for published, 2 for a retired allocation,
+ * -1 for loss of authority.
  * Do not substitute an ordinary transform for a failed sample. */
 static int RecordVisitOwned(gentity_t *entity) {
     GscEntityRef ref;
@@ -82,7 +114,7 @@ static int RecordVisitOwned(gentity_t *entity) {
     cod1PlaySample_t sample;
     uint64_t turn;
     unsigned plant;
-    int end=0,now=level.time,frame=level.framenum;
+    int result,end=0,now=level.time,frame=level.framenum;
     r=scriptModelThreads+entity->s.number;
     p=&r->playback;
     if (entity->tagParent || entity->tagName || !G_Cod1EntityCapture(entity,&ref) || ref.slot!=(unsigned)entity->s.number ||
@@ -92,6 +124,8 @@ static int RecordVisitOwned(gentity_t *entity) {
         edge=&snapshot;
     }
     seal=r->tree;plant=p->deathPlant;
+    result=RecordFinishMotion(entity,&ref,&r->tree,p);
+    if(result!=1)return result;
     if (!RecordCurrent(&ref,&r->tree,turn,p,p->cursor,p->clip,plant,&seal,now,frame,edge))return -1;
     memcpy(&record,p->record,sizeof(record));
     if (record.clip!=p->clip || record.firstUpdate>1 || !C1ASR14_Record(&record))return -1;

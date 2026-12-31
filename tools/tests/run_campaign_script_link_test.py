@@ -19,18 +19,18 @@ typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 #include "g_cod1_script_record_edge.h"
 enum {MAX_CLIENTS=1,MAX_GENTITIES=8,TR_INTERPOLATE=1,COD1_DOBJ_OK=1};
 typedef float vec3_t[3];
-typedef struct {int trType;} trajectory_t;
+typedef struct {int trType,trTime,trDuration;float trBase[3];} trajectory_t;
 typedef struct {float currentOrigin[3],currentAngles[3];} entityShared_t;
 #define G_Cod1PathTriggerRelink(...) 0
 #include <limits.h>
 typedef struct {
-    struct {int number;float origin[3],angles[3];trajectory_t pos,apos;} s;
+    struct {int number,eType;float origin[3],angles[3];trajectory_t pos,apos;} s;
     entityShared_t r;
     int tagName,tagParent,teamchain,teammaster;
 } gentity_t;
 typedef struct { int tag; } C1LinkTag;
 static gentity_t g_entities[MAX_GENTITIES];
-static struct {int time,framenum;} level={100,2};
+static struct {int time,framenum,previousTime;} level={100,2,50};
 static GscEntityRef child={1,2,31},parent={1,3,44};
 static int cod1EntityLinkBusy,cod1EntityLinkCancelled,reads,links,stops,change,finish;
 static uint64_t stamp=9;
@@ -48,8 +48,15 @@ typedef struct {
 } ScriptModelThreadOwner;
 static ScriptModelThreadOwner scriptModelThreads[MAX_GENTITIES];
 static C1EntityLink cod1EntityLinks[MAX_GENTITIES];
-typedef struct {GscEntityRef owner; int phase;} ScriptMotionAxis;
+typedef struct {
+    GscEntityRef owner;
+    trajectory_t trajectory;
+    vec3_t endpoint;
+    trajectory_t phases[3];
+    int phase,phaseCount;
+} ScriptMotionAxis;
 static ScriptMotionAxis scriptMotion[MAX_GENTITIES][2];
+static int motionEvents,replaceMove,gone;
 #include <stdlib.h>
 #define EntityLinkPlacedGun(...) (abort(),0)
 #define G_Cod1TurretFactoryOwns(q) 0
@@ -57,7 +64,7 @@ static ScriptMotionAxis scriptMotion[MAX_GENTITIES][2];
 #define G_Cod1BspHealthPose(...) (assert(0),0)
 #define G_Cod1TurretFactoryMove(q,o,a,i) 0
 static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
-    return r&&(EntityLinkSame(r,&child)||EntityLinkSame(r,&parent));
+    return r&&((!gone&&EntityLinkSame(r,&child))||EntityLinkSame(r,&parent));
 }
 static int ScriptModelThreadCurrent(const GscEntityRef*r,unsigned gen){
     return gen==child.generation&&EntityLinkSame(r,&scriptModelThreads[child.slot].owner);
@@ -99,7 +106,7 @@ static void G_SetOrigin(gentity_t*e,const float*p){
 static void G_SetAngle(gentity_t*e,const float*p){
     memcpy(e->r.currentAngles,p,12);e->s.apos.trType=0;
 }
-static int published[20];
+static int published[64];
 static void trap_LinkEntity(gentity_t*e){published[links++]=e->s.pos.trType;}
 static int trap_Cod1DObjPlayback(const cod1PlayRequest_t*q,void*l,cod1PlayResult_t*out,void*b){
     cod1PlaySample_t sample={0};
@@ -148,6 +155,26 @@ static void NativeStaticSpawnNames(gentity_t *e){nameBirth=cod1EntityGeneration[
 
 TEST = r"""
 #define ENTITYNUM_NONE 2047
+enum {ET_MOVER=4, TR_STATIONARY=0, TR_LINEAR_STOP=3, YAW=1};
+#define VectorCopy(src,dst) memcpy(dst,src,12)
+#define G_Printf(...) ((void)0)
+static struct {int integer;} g_debugMove;
+static void BG_EvaluateTrajectory(const trajectory_t*t,int now,float *v){
+    assert(now==t->trTime+t->trDuration);
+    VectorCopy(t->trBase,v);
+}
+static void G_Cod1GscTestEntityEvent(gentity_t *self,const char*name){
+    assert(self==g_entities+child.slot);
+    if(!strcmp(name,"movedone")){
+        assert(!motionEvents&&self->r.currentOrigin[0]==42);
+        if(replaceMove==1)gone=1;
+        if(replaceMove==2)++scriptModelThreads[child.slot].playback.cursor;
+    }else{
+        assert(!strcmp(name,"rotatedone")&&motionEvents==1&&self->r.currentAngles[1]==90);
+    }
+    ++motionEvents;
+}
+/* motion frame */
 typedef struct {int startsolid,allsolid;float fraction,endpos[3];struct {float normal[3];}plane;} trace_t;
 static int floorMode,probes;
 static int trap_Cod1SpatialBoxTrace(const cod1SpatialTraceQuery_t *q,trace_t *hit){
@@ -284,6 +311,47 @@ int main(void){
     floorMode=0;finish=1;
     assert(G_Cod1ScriptRecordVisit(self)==1&&!play->clip&&!play->deathPlant&&play->recordLive);
     assert(G_Cod1ScriptRecordVisit(self)==1&&!play->recordLive&&probes==8);
+    /* A timer can wake immediately before the final two axes are
+     * visited. Observe the actual motion dispatcher and callback order. */
+    for(int test=0;test<9;test++){
+        ScriptMotionAxis *axes=scriptMotion[child.slot];
+        int before=links;
+        motionEvents=replaceMove=gone=finish=0;
+        memset(axes,0,2*sizeof(*axes));
+        play->cursor=2;play->recordLive=play->deathPlant=1;play->clip=4;
+        assert(C1ASR14_NormalBasis(&record,4,0,start,zero));
+        record.firstUpdate=test==5;
+        memcpy(play->record,&record,sizeof(record));
+        for(int i=0;i<2;++i){
+            axes[i].owner=child;
+            axes[i].phaseCount=1;
+            axes[i].trajectory=(trajectory_t){TR_LINEAR_STOP,50,50};
+            axes[i].endpoint[i]=i?90.f:42.f;
+        }
+        if(test==1)axes[1].owner.generation++;
+        if(test==2)axes[1].trajectory.trDuration++;
+        if(test==3)axes[0].phaseCount=2;
+        self->s.pos=axes[0].trajectory;self->s.apos=axes[1].trajectory;
+        if(test==4)self->s.apos.trTime--;
+        if(test==6)replaceMove=1;
+        if(test==7)replaceMove=2;
+        if(test==8)play->pending=1;
+        int visit=G_Cod1ScriptRecordVisit(self);
+        if(!test){
+            assert(visit==1&&motionEvents==2&&links==before+3);
+            assert(!axes[0].owner.epoch&&!axes[1].owner.epoch);
+            assert(play->recordLive&&play->clip==4&&play->deathPlant);
+            assert(G_Cod1ScriptRecordVisit(self)==1&&motionEvents==2);
+        }else if(test==6){
+            assert(visit==2&&gone&&motionEvents==1&&links==before+1);
+        }else if(test==7){
+            assert(visit==-1&&motionEvents==2&&links==before+2&&play->cursor==3);
+        }else{
+            assert(visit==-1&&!motionEvents&&links==before);
+            assert(axes[0].owner.epoch&&axes[1].owner.epoch);
+        }
+    }
+    puts("PASS paired endpoints, premature, pending, stale axes, event retirement and replacement");
     puts("PASS deathplant support, missing floor, stale playback, terminal release and attached exclusion");
     puts("PASS reused launch slots, linked corrections, callback replacements, terminal double publication and live detach");
     return 0;
@@ -306,6 +374,9 @@ def main():
     birth = span(entity, "void G_Cod1EntityBorn(", "int G_Cod1ScriptTreeBeforeClear(")
     start = entity.index("static void ScriptMotionRetireAllocation(const GscEntityRef*previous){")
     retire = entity[start:entity.index("\n}", start) + 2]
+    motion = (SRC / "gsc_host/g_cod1_yaw_motion.inc").read_text(encoding="utf-8")
+    start = motion.index("int G_Cod1ScriptMotionFrame(")
+    frame = motion[start:motion.index("\n}", start) + 2]
     data = "\n".join([
         PRE,
         span(dobj, "#define COD1_PLAYBACK_VERSION", "typedef struct {uint32_t node;"),
@@ -320,7 +391,7 @@ def main():
         BIRTH,
         retire,
         birth,
-        TEST,
+        TEST.replace("/* motion frame */", frame),
     ])
     with tempfile.TemporaryDirectory() as work:
         temp = Path(work)

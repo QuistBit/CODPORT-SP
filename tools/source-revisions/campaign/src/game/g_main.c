@@ -3146,6 +3146,7 @@ static void G_RunFrameEntity(int i, gentity_t *ent) {
 	{
         int record=G_Cod1ScriptRecordVisit(ent);
         if(record<0){G_Error("CoD script record lost its current owner");return;}
+        if(record==2)return;
         if(record){G_RunThink(ent);return;}
     }
     if(G_Cod1ScriptMotionFrame(ent)==2)return;
