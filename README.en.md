@@ -34,9 +34,9 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Briefings | All six transitions into playable missions verified with both full and skipped briefings |
 | Pathfinder → Burnville | All five objectives completed in a Windows test build. Inventory and health carried into Burnville and survived a mission restart |
 | Burnville → Dawnville | With invulnerability enabled, the player destroyed all three flak guns, completed both objectives and entered Dawnville with player and script state carried over |
-| Dawnville | With invulnerability enabled, the player destroyed the first tank, defended the church, picked up a second Panzerfaust and reached objective five |
+| Dawnville | With invulnerability enabled, the player destroyed the first tank, defended the church and destroyed the second tank to the northeast. The game marked objective five complete and activated objective six |
 | CarRide → Brecourt | A separate run without invulnerability completed all four objectives. Brecourt started after the victory screen |
-| Brecourt | With invulnerability enabled, the player collected the first set of documents in the bunker and received the objective to pick up explosives |
+| Brecourt | With invulnerability enabled, the player collected the bunker documents, followed Moody through the door and received the objective to cover him as he went to retrieve a wounded soldier |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
 | Remaining campaign | Unresolved blockers; not yet fully investigated or playable |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
@@ -96,6 +96,8 @@ Testing for 724A covered a new game through picking up both carbines at the rang
 ## Build from source
 
 Install Visual Studio or Build Tools with **Desktop development with C++**, the x86/x64 MSVC tools and a Windows SDK. The build uses **Windows PowerShell 5.1**; Python is not required.
+
+When updating the campaign, use `WolfSP.exe`, `qagamex86.dll`, `cgamex86.dll` and `uix86.dll` from the same build. Contact checks against tilted objects require GAME ABI 89. The engine rejects older GAME libraries.
 
 Double-click **Build-Windows.cmd**, or run it from the repository root in an ordinary Windows Command Prompt:
 
