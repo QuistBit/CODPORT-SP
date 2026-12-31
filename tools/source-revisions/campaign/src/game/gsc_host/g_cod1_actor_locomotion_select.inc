@@ -978,11 +978,15 @@ static int ActorLocomotionAnimationScope(const cod1ActorRecord_t*a,const GscActo
 static int ActorLocomotionState(void*ctx,int phase,int state,int related,int*out){
  cod1ActorRecord_t*a=ctx;(void)related;
  if(!out)return 0;
- /* 5A2E0 with no claim has no exit work. 5A360 resumes from 8
-  * without running combat entry again or losing its current timers. */
+ /* 5A360 resumes from 8 without running combat entry again. The
+  * temporary point claimed by 5A520 belongs to action 211, including
+  * its stop MAIN. Only the next search decision may relinquish it. */
  if((state==4||(state==1&&a->combat.active&&related==COD1_CRITICAL_STATE&&ActorCoverBinding(a))||
     (state==2&&a->combat.active&&related==COD1_CRITICAL_STATE&&
-     a->sentientIndex<COD1_SENTIENT_CAPACITY&&!cod1Sentients[a->sentientIndex].rawGoal.node0040))&&
+     a->sentientIndex<COD1_SENTIENT_CAPACITY&&
+     (!cod1Sentients[a->sentientIndex].rawGoal.node0040||
+      (a->turretMount.currentStack[0]==2&&a->scriptedController.timer28==211&&
+       !a->combat.coverRoot&&a->combat.receipt==a->goalGraphReceipt&&ActorCoverBinding(a)))))&&
     (phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)){*out=0;return 1;}
  if(state==8){
   if(phase==COD1_ACTOR_STATE_ENTER||phase==COD1_ACTOR_STATE_RESUME)a->scriptedController.criticalEnteredMs=level.time;

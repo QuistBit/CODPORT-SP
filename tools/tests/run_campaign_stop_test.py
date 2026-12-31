@@ -1318,6 +1318,28 @@ static void validateStop(void){
    cod1ActorRecord_t point=side,bad;
    point.defaults.allocation.cell0120=4;point.turretMount.claimedNode40=1;
    point.combat.coverRoot=0;cod1Sentients[0].rawGoal.node0040=22;
+   /* A temporary search point survives PUSH 8 and POP, including
+    * the switch from the search animation to the ordinary stop. */
+   for(int k=0;k<2;k++){
+    cod1ActorRecord_t held=point,old;
+    cod1ActorActualState_t state={0};
+    cod1ActorStateCallbacks_t cb={&held,ActorLocomotionState};
+    int result=-1;
+    if(k){held.mapPath.source=1;held.mapPath.category=7;}
+    old=held;state.stack[0]=2;
+    assert(Cod1ActorCriticalBegin(&held.critical,0)==COD1_CRITICAL_READ_LABEL);
+    assert(Cod1ActorStateConsume(&state,&held.critical,level.time,&cb));
+    assert(state.top==1&&state.stack[1]==8);
+    held.turretMount.currentTop=1;held.turretMount.currentStack[1]=8;
+    assert(Cod1ActorCriticalEnd(&held.critical,0)==COD1_CRITICAL_LEFT);
+    assert(Cod1ActorStateConsume(&state,&held.critical,level.time,&cb)&&!state.top&&state.stack[0]==2);
+    assert(held.scriptedController.timer28==211&&held.turretMount.claimedNode40&&
+           cod1Sentients[0].rawGoal.node0040==22&&!memcmp(&held.mapPath,&old.mapPath,sizeof(old.mapPath)));
+    bad=old;bad.combat.coverRoot=4;assert(!ActorLocomotionState(&bad,COD1_ACTOR_STATE_SUSPEND,2,8,&result));
+    bad=old;bad.scriptedController.timer28=215;assert(!ActorLocomotionState(&bad,COD1_ACTOR_STATE_RESUME,2,8,&result));
+    bad=old;bad.turretMount.claimedNode40=0;assert(!ActorLocomotionState(&bad,COD1_ACTOR_STATE_SUSPEND,2,8,&result));
+    bad=old;bad.combat.receipt++;assert(!ActorLocomotionState(&bad,COD1_ACTOR_STATE_RESUME,2,8,&result));
+   }
    for(int count=0;count<=32;++count){
     point.pathGraphReceipt=count?point.goalGraphReceipt:0;
     C1PFSetWord(point.defaults.pathWords,0x380,count*65537u);
