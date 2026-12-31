@@ -33,8 +33,10 @@ static gentity_t g_entities[MAX_GENTITIES];
 static cod1NativeDamageTrigger_t nativeDamageTriggers[MAX_GENTITIES];
 static int cod1DamageTriggerOwned[MAX_GENTITIES],allowed,live;
 static GscEntityRef cod1DamageTriggerRefs[MAX_GENTITIES];
-static struct { int trigger,stage,checking,active,hostTime,scriptHealth;GscEntityRef entity;uint64_t spawnerIntake;gentity_t runtimeBody; } cod1DeleteFreeFence;
+static struct { int trigger,stage,checking,active,hostTime,scriptHealth,placedWeapon;GscEntityRef entity;uint64_t spawnerIntake;gentity_t runtimeBody; } cod1DeleteFreeFence;
 #define G_Cod1ScriptHealthUnlinked(r,b) (assert(0),0)
+#define G_Cod1PathWeaponPickupCurrent(r) 0
+#define G_Cod1PathWeaponUnlinked(r,b) (assert(0),0)
 enum {ET_GENERAL=0};
 typedef struct {struct {GscEntityRef entity;int team;} snapshot;uint64_t intakeIdentity;} cod1SpawnerRecord_t;
 static cod1SpawnerRecord_t cod1Spawners[MAX_GENTITIES];

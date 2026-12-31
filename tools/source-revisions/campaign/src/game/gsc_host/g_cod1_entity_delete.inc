@@ -37,6 +37,7 @@ static int EntityDeleteEligible(const GscEntityRef *ref) {
     ent=&g_entities[ref->slot];
     if(G_Cod1ItemLifecycleOwns(ref))return ScriptItemBody(ref);
     if(G_Cod1ScriptHealthOwner(ref))return G_Cod1ScriptHealthBody(ref);
+    if(ent->s.eType==ET_ITEM&&ent->item&&G_Cod1PathWeaponPickupCurrent(ref))return 1;
     if(G_Cod1SoundBlendCurrent(ref))return 1;
     if(EntityVisibilityEligible(ent)||EntityDeleteTriggerEligible(ref,ent))return 1;
     /* Item data is a static bg_itemlist descriptor, not an owned heap object.

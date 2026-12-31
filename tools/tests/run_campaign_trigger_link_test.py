@@ -39,12 +39,13 @@ void G_Cod1NativeDamageTriggerThink(gentity_t *e){abort();}
 """
 DELETE_FENCE = r"""
 static struct {
- int trigger,stage,scriptHealth;
+ int trigger,stage,scriptHealth,placedWeapon;
  uint64_t spawnerIntake;
  Cod1DeleteTriggerLink triggerLink;
  gentity_t runtimeBody;
 } cod1DeleteFreeFence;
 #define G_Cod1ScriptHealthUnlinked(r,b) (assert(0),0)
+#define G_Cod1PathWeaponUnlinked(r,b) (assert(0),0)
 """
 DELETE_TEST = r"""
 static void deleteBrush(int attached,int named,int middle){

@@ -10,6 +10,8 @@ from run_campaign_health_model_test import GAME, SRC, function, source
 CALLBACKS = r"""
 #include <math.h>
 #define G_Cod1ItemLifecycleOwns(r) (fault==25)
+#define G_Cod1PathWeaponPickupCurrent(r) 0
+#define G_Cod1PathWeaponUnlinked(r,b) (assert(0),0)
 #define G_Cod1ActorPresenceRead(r,a,e,n) ((void)(e),*(a)=fault==26,1)
 #define Cod1HealthSelectedCurrent(...) 0
 #define G_Cod1MapEntities() 1
@@ -21,7 +23,7 @@ CALLBACKS = r"""
 #define DeleteSpawnerCurrent(...) (assert(0),0)
 #define DeleteTriggerDetached(...) (assert(0),0)
 static struct {
- int trigger,stage,scriptHealth;
+ int trigger,stage,scriptHealth,placedWeapon;
  uint64_t spawnerIntake;
  gentity_t runtimeBody;
 } cod1DeleteFreeFence;

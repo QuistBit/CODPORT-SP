@@ -246,13 +246,25 @@ static int Cod1HealthCurrent(const GscEntityRef*ref){
  * Validate the same allocation, descriptor, registry and linked body as
  * its construction receipt. Never issue a configstring trap in pickup
  * or refresh a stale receipt. Script handoffs have a separate owner. */
-int G_Cod1PathWeaponPickupCurrent(const GscEntityRef*ref){
+static int Cod1PathWeaponSnapshot(const GscEntityRef*ref,const gentity_t*body){
  const C1HealthMask*h;const C1PathEntityRecord*r;
- if(cod1HealthReadBusy||!G_Cod1PathHealthDataCurrent(ref))return 0;
+ if(!body||cod1HealthReadBusy||!G_Cod1PathHealthDataCurrent(ref))return 0;
  r=cod1PathEntities+ref->slot;h=cod1HealthMasks+ref->slot;
  return r->kind==9&&r->birth==3&&r->present&&r->entity.slot==ref->slot&&
   r->nativeContents==0x407c0108u&&h->phase==4&&!G_Cod1ItemLifecycleOwns(ref)&&
-  Cod1HealthSnapshotMatches(g_entities+ref->slot,h)&&Cod1WeaponMaskCurrent(ref->slot);
+  Cod1HealthSnapshotMatches(body,h)&&Cod1WeaponMaskCurrent(ref->slot);
+}
+int G_Cod1PathWeaponPickupCurrent(const GscEntityRef*ref){
+ return G_Cod1EntitySameAllocation(ref)&&Cod1PathWeaponSnapshot(ref,g_entities+ref->slot);
+}
+/* Map scripts can remove a registered weapon with its supporting scenery.
+ * The owner must still match the completed BSP constructor, including
+ * the weapon registry. Only spatial unlink can precede this check. */
+int G_Cod1PathWeaponUnlinked(const GscEntityRef*ref,const gentity_t*before){
+ gentity_t expected;
+ if(!before||!before->r.linked||!Cod1PathWeaponSnapshot(ref,before))return 0;
+ memcpy(&expected,before,sizeof(expected));expected.r.linked=qfalse;
+ return !memcmp(g_entities+ref->slot,&expected,sizeof(expected));
 }
 
 /* 1C5A0 -> 1C080. The BSP constructor keeps targetname on suspended

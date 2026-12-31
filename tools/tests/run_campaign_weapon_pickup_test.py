@@ -348,6 +348,23 @@ int main(void) {
   training=field();named=field();flags=field();count=field();
   wp=setup()->giTag;
   {
+   gentity_t before;
+   memcpy(&before,e,sizeof(before));
+   CHECK(G_Cod1PathWeaponPickupCurrent(&ref)&&!G_Cod1PathWeaponUnlinked(&ref,&before));
+   e->r.linked=qfalse;
+   CHECK(!G_Cod1PathWeaponPickupCurrent(&ref)&&G_Cod1PathWeaponUnlinked(&ref,&before));
+   ++cod1EntityGeneration[SLOT];CHECK(!G_Cod1PathWeaponUnlinked(&ref,&before));--cod1EntityGeneration[SLOT];
+   ++cod1WeaponMaskBindings[SLOT].revision;
+   CHECK(!G_Cod1PathWeaponUnlinked(&ref,&before));
+   --cod1WeaponMaskBindings[SLOT].revision;
+   ownedLifecycle=1;CHECK(!G_Cod1PathWeaponUnlinked(&ref,&before));ownedLifecycle=0;
+   ++e->r.linkcount;CHECK(!G_Cod1PathWeaponUnlinked(&ref,&before));--e->r.linkcount;
+   ++before.s.modelindex;CHECK(!G_Cod1PathWeaponUnlinked(&ref,&before));--before.s.modelindex;
+   before.r.linked=qfalse;CHECK(!G_Cod1PathWeaponUnlinked(&ref,&before));before.r.linked=qtrue;
+   CHECK(G_Cod1PathWeaponUnlinked(&ref,&before));
+   e->r.linked=qtrue;CHECK(G_Cod1PathWeaponPickupCurrent(&ref)&&!memcmp(&before,e,sizeof(before)));
+  }
+  {
    int next;
    gitem_t lost=*e->item;
    gitem_t *known=e->item;

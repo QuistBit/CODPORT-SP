@@ -52,6 +52,7 @@ static int EntityControlInlineModel(const gentity_t*e){return 0;}
 #define G_Cod1BspHealthStatus(...) (abort(),0)
 #define G_Cod1BspHealthPose(...) (abort(),0)
 #define G_Cod1ScriptHealthOwner(r) 0
+#define G_Cod1PathWeaponPickupCurrent(r) 0
 #define G_Cod1ScriptHealthBody(r) (assert(0),0)
 #define G_Cod1ScriptHealthPose(...) (assert(0),0)
 static int ScriptItemBody(const GscEntityRef*r){return 0;}
