@@ -33,7 +33,7 @@ typedef struct {
  int activation,pathPlanning;
  uint64_t pathGraphReceipt,goalGraphReceipt;
  struct {uint64_t assignment;} goal;
- struct {int active,nextPath;} combat;
+ struct {int active,nextPath;Ref enemy;} combat;
  struct {int source,category;} mapPath;
  struct {uint32_t pathWords[256],cell0774;struct {int cell0120,cell0134,defaultsightlatency;} allocation;} defaults;
  struct {int timer28;} scriptedController;
@@ -656,7 +656,7 @@ int main(void){
  shootBeforeTarget();
  refreshEyes();
  enemyEyes();
- int total=0,bad=0;
+ int total=0,bad=0,travel=0;
  int ages[]={-1,0,1,249,250,251,1999,2000,2001,250050};
  int duration[]={0,250,2000};
  float values[]={0,.25f,.7f,1};
@@ -676,6 +676,57 @@ int main(void){
     assert(result.serial==target.serial&&ActorRefEqual(&result.entity,&target.entity));
    }
    ++total;
+  }
+  /* The 214/215 route can outlive the one-second heading sample.
+   * Read the target before movement changes the controller selection.
+   * Neither the broad decision nor a repeated heading read retraces. */
+  for(int age=950;age<=2050;age+=50)for(int mode=0;mode<=3;mode++)for(int k=0;k<4;k++){
+   c=reset(team,j,250050-age);answer=values[k];out=-1;
+   c.actor->defaults.allocation.cell0134=mode;op.actor=*c.actor;
+   assert(ActorMapCombatTarget(&c,2000,&result,&out));
+   assert(queries==(age>2000)&&out==(age>2000?answer:.5f));
+   assert(ActorMapCombatTravelSight(&c,&result)&&ActorMapCombatTravelSight(&c,&result));
+   int fresh=team==2&&!mode,expected=age>(fresh?1000:2000);
+   assert(queries==expected&&ActorMapPathSightSame(&op));
+   assert(ActorMapSightFraction(c.actor,&result,c.now,fresh?1000:2000,&out));
+   assert(out==(expected?answer:.5f)&&c.actor->observations.row[3].word[4]==3234);
+   ++travel;
+  }
+  if(team==2){
+   for(int fault=0;fault<=10;fault++){
+    c=reset(team,j,250050-1050);answer=.25f;
+    c.actor->combat.active=1;c.actor->combat.enemy=target.entity;
+    c.actor->defaults.allocation.cell0120=4;c.actor->scriptedController.timer28=215;
+    switch(fault){
+    case 1:c.actor->combat.active=0;break;
+    case 2:c.actor->defaults.allocation.cell0120=2;break;
+    case 3:c.actor->defaults.allocation.cell0134=3;break;
+    case 4:c.actor->scriptedController.timer28=211;break;
+    case 5:cod1Sentients[0].enemy=(Ref){0};c.actor->combat.enemy=(Ref){0};break;
+    case 6:++c.actor->combat.enemy.generation;break;
+    case 7:cod1Sentients[0].enemyKnown=0;break;
+    case 8:alive=0;break;
+    case 9:change=3;break;
+    case 10:change=8;break;
+    }
+    op.actor=*c.actor;op.sentient=cod1Sentients[0];
+    assert(ActorMapRetainedHeadingSight(&c)==(fault<6));
+    assert(queries==(!fault||fault>=9));
+    if(!fault)assert(ActorMapRetainedHeadingSight(&c)&&queries==1&&
+       ActorMapSightFraction(c.actor,&target,c.now,1000,&out)&&out==answer);
+   }
+   for(int fault=1;fault<=8;fault++){
+    c=reset(team,j,250050-1050);answer=.25f;
+    assert(ActorMapCombatTarget(&c,2000,&result,&out)&&!queries);
+    change=fault;
+    assert(!ActorMapCombatTravelSight(&c,&result)&&queries==1);
+   }
+   c=reset(team,j,250050-1050);result=target;++result.serial;
+   assert(!ActorMapCombatTravelSight(&c,&result)&&!queries);
+   result=target;++result.entity.generation;
+   assert(!ActorMapCombatTravelSight(&c,&result)&&!queries);
+   result=target;++op.sentient.enemy.generation;
+   assert(!ActorMapCombatTravelSight(&c,&result)&&!queries);
   }
   /* A general threat decision and a search action can have different
    * latency budgets on one tick. Only a genuinely expired row may trace. */
@@ -720,6 +771,8 @@ int main(void){
   if(team==2){DENY(cod1Sentients[j].defaults.team=2);DENY(target.kind=1);}
 #undef DENY
  }
+ assert(travel==1472);
+ printf("PASS %d route and heading sight checks, stale targets and interrupted refresh\n",travel);
  printf("PASS %d combat sight cases, %d refusals, empty and expired rows, reuse, trace wrap and no trace\n",total,bad);
  return 0;
 }
@@ -741,7 +794,9 @@ def main():
     notice = step[step.index("typedef struct C1MapNotice {"):step.index("} C1MapNotice;") + len("} C1MapNotice;")]
     code = []
     for source, name in [(binding, "ActorVisibilityBinding"), (combat, "ActorMapSightFraction"),
-                         (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"), (combat, "ActorMapGoalCombat"),
+                         (sight, "ActorMapEnemySight"), (combat, "ActorMapCombatTarget"),
+                         (combat, "ActorMapCombatTravelSight"), (combat, "ActorMapRetainedHeadingSight"),
+                         (combat, "ActorMapGoalCombat"),
                          (combat, "ActorMapCombatNextPath"), (combat, "ActorMapCombatPathDone"),
                          (eyes, "ActorMapOpponentLease"), (eyes, "ActorMapOpponentPrior"),
                          (spawn, "ActorSightPlayer"), (eyes, "ActorMapReacquireEye"),

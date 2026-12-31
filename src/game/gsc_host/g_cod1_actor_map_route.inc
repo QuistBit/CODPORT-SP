@@ -1005,6 +1005,10 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
      !(a->combat.active?ActorMapRetainedCombatShape(a):ActorMapCriticalRoute(a))||
       (a->defaults.allocation.cell025c!=a->mapPath.category&&!ActorMapSearchMotionCategory(a))||
       m->nativeClass268!=a->mapPath.kind)goto done;
+  if(a->combat.active){
+   C1MapEngagement held={l,a,t,q->now,c,s,id};
+   if(!ActorMapRetainedHeadingSight(&held))goto done;
+  }
   ActorMapStageCritical(a,q->generation);
   goto selected;
  }

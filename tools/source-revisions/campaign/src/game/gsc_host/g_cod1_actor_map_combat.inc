@@ -707,6 +707,31 @@ static int ActorMapCombatPathDone(const C1MapEngagement*c,const C1PNActorRouteRe
  }
  return ActorMapPathPlanning(op);
 }
+/* The route decision can reuse two seconds of sight. Allied heading
+ * (55700) needs a one-second sample. Refresh the same enemy while the
+ * path still owns the perception pass, before publishing a new gait. */
+static int ActorMapCombatTravelSight(const C1MapEngagement*c,const cod1ActorLease_t*enemy){
+ cod1ActorLease_t current;
+ float fraction;
+ if(c->member->defaults.team!=2||c->actor->defaults.allocation.cell0134)return 1;
+ return ActorLeaseValid(enemy)&&ActorRefEqual(&c->member->enemy,&enemy->entity)&&
+    ActorMapCombatTarget(c,1000,&current,&fraction)&&
+    current.serial==enemy->serial&&current.sentientIndex==enemy->sentientIndex&&
+    current.actorIndex==enemy->actorIndex&&ActorRefEqual(&current.entity,&enemy->entity);
+}
+/* State 8 retains the previous gait without visiting 214/215. Its
+ * movement still reads the same one-second observation. A released
+ * target and the 211 sidestep have separate heading rules. */
+static int ActorMapRetainedHeadingSight(const C1MapEngagement*c){
+ const cod1ActorRecord_t*a=c->actor;
+ const cod1SentientRecord_t*s=c->member;
+ cod1ActorLease_t target;
+ if(!a->combat.active||s->defaults.team!=2||!s->enemy.epoch||
+    a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell0134||
+    a->scriptedController.timer28==211)return 1;
+ return s->enemyKnown&&ActorRefEqual(&a->combat.enemy,&s->enemy)&&
+    SentientLeaseForEntity(&s->enemy,&target)&&ActorMapCombatTravelSight(c,&target);
+}
 /* 5A42F and 5B12E ask 51F90 for the script destination, not a
  * cover candidate. The original zero allowance forces an exact endpoint
  * check. Preserve both the Sentient reference and the current graph. */
@@ -883,7 +908,7 @@ static int ActorMapCombatStep(GscSession*s,uint64_t id,C1MapPathOperation*operat
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
  const float*pos=g_entities[l->entity.slot].r.currentOrigin;
  float visible;
- int stage=1,order=0;
+ int stage=1,order=0,headingChecked=0;
  if(!ActorMapPathPlanning(operation)||!t->enemyKnown||!t->enemy.epoch||
     !ActorMapCombatOrder(a,t)||a->turretMount.currentTop||a->critical.top||
     a->critical.command_count||(a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
@@ -942,7 +967,11 @@ coverVisit:
   if(due<0)goto fail;
   if(due&&!a->rawGoalCell078f){
    if(!ActorMapCombatGoalPath(&c,&enemy))goto fail;
-   if(C1PFShort(path,0x380)>0)ActorMapCombatTimer(m,now,214);
+   if(C1PFShort(path,0x380)>0){
+    if(!ActorMapCombatTravelSight(&c,&enemy))goto fail;
+    headingChecked=1;
+    ActorMapCombatTimer(m,now,214);
+   }
   }
  }
  /* 5A670 -> 5A130. Only fresh sight and a clear shot can return a
@@ -1013,7 +1042,8 @@ coverVisit:
   if(m->timer28==215&&!a->rawGoalCell078f&&!C1PFShort(path,0x380)&&
      !ActorMapCombatGoalPath(&c,&enemy))goto fail;
   if(!a->rawGoalCell078f&&C1PFShort(path,0x380)>0){
-   if(!ActorMapChoosePath(operation,l,a,now,operation->frame.request.generation))goto fail;
+   if((!headingChecked&&!ActorMapCombatTravelSight(&c,&enemy))||
+      !ActorMapChoosePath(operation,l,a,now,operation->frame.request.generation))goto fail;
    if(m->timer28==214)ActorMapCombatTimer(m,now,215);
    return 1;
   }
