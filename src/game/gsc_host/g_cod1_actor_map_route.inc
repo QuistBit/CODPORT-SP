@@ -931,7 +931,11 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if(!ActorMapPublishCurrent(&c->frame)||!ActorMapRouteGoal(l,a)||
     (run&&(!m->resumed4||m->currentSource!=4||m->selectionSerial!=run->selection_serial||!ActorControllerUnrouted(a)))||
     m->force250||(first?(first!=m->initTask||!ActorMapFirstVisit(l,a)):!m->selectionSerial)||
-    !ActorMapControllerStack(a)||a->motion.busy||a->motion.model||
+    /* EXIT9 has popped the script. The resumed cover base may have
+     * released its claim at SUSPEND and cannot pass an ordinary cover
+     * check until re-entry chooses and binds a new node. */
+    (run&&a->combat.active?(fromCustom||!ActorMapScriptedResumeOwner(l,a,run,q->generation)):
+                            !ActorMapControllerStack(a))||a->motion.busy||a->motion.model||
     a->stationaryGoal||a->pathPlanning||cod1NormalRecords[i]||cod1MapTrees.projection[i].queued.selection||
     !ActorMapRoutePosition(l,&v))goto done;
  /* Consume the real transition before choosing the state to visit.
@@ -939,10 +943,7 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
  if((run||fromCustom)&&a->combat.active){
   C1MapOverlay resume={{l,a,t,q->now,c,s,id},error,cap};
   stage=23;
-  if(run){
-   if(fromCustom||!ActorMapScriptedResumeOwner(l,a,run,q->generation))goto done;
-   c->returned=run;c->completion=*run;
-  }
+  if(run){c->returned=run;c->completion=*run;}
   c->actor=*a;c->sentient=*t;
   if(!ActorMapResumeScriptedCombat(&resume)||!ActorMapRoutePosition(l,&v))goto done;
   leftCombat=!a->combat.active;
