@@ -864,10 +864,19 @@ int main(void){
   memset(e,0,sizeof(*e));e->inuse=1;
   for(i=1;i<=3;i++){
    *m=(ScriptModelThreadOwner){i,1,0,i==1?0x2080u:0,ref};
+    vehicle=0;
+    e->classname=i==3?"sound_blend":NULL;
    runtimeKind=i;contents=0xffffffff;
    assert(G_Cod1RuntimeScriptMask(&ref,&contents)&&contents==m->nativeContents);
    assert(G_Cod1RuntimeScriptContents(&ref)==(int)contents);
    assert(Cod1NavigationWorldRow(1,0x2820011u,&a)&&a.kind==9&&a.nativeContents==contents);
+    if(i==3){
+     assert(!a.flags);e->r.contents=0x2080;check(0x2820011u,0);e->r.contents=0;
+     e->classname="script_vehicle";check(0x2820011u,0);e->classname="sound_blend";
+     vehicle=2;
+     assert(Cod1NavigationWorldRow(1,0x2820011u,&a)&&a.kind==C1NW_VEHICLE_SOUND);
+     vehicle=0;
+    }
    if(i==1)check(0x2080,0);
    e->r.contents=1;check(1,0);e->r.contents=0;
    ++m->owner.generation;check(0x2820011u,0);--m->owner.generation;

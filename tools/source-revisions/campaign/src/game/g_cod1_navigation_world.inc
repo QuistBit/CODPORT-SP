@@ -435,9 +435,17 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  else if(e->r.linked&&e->freeAfterEvent&&!e->r.contents&&!e->r.bmodel&&G_Cod1TeleportEffectCurrent(&v.ref))v.kind=3;
  else if(e->classname && (!strcmp(e->classname,"script_vehicle") || !strcmp(e->classname,"sound_blend"))){
   int kind=Cod1PathVehicle(&v.ref);
-  if (!kind || ((unsigned)e->r.contents&mask)) return 0;
-  v.kind=kind==1?C1NW_VEHICLE:C1NW_VEHICLE_SOUND;
-  v.nativeContents=(unsigned)e->r.contents;v.flags=kind==1?0x1000u:0;
+  if(kind){
+   if((unsigned)e->r.contents&mask)return 0;
+   v.kind=kind==1?C1NW_VEHICLE:C1NW_VEHICLE_SOUND;
+   v.nativeContents=(unsigned)e->r.contents;v.flags=kind==1?0x1000u:0;
+  }else{
+   /* A separately spawned mixer shares the vehicle child's classname.
+    * Require its own script birth and stationary, non-solid body. */
+   if(strcmp(e->classname,"sound_blend")||e->r.contents||
+      G_Cod1RuntimeScriptContents(&v.ref)!=0)return 0;
+   v.kind=9;
+  }
  }
  else if(e->classname&&!strcmp(e->classname,"cod1_loop_fx")){
 #ifdef C1NW_LOCAL_LOOP_READ
