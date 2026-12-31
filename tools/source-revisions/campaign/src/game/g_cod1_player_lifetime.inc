@@ -470,7 +470,7 @@ int G_Cod1PlayerLinkInput(gentity_t *e) {
 typedef struct {
     C1PlayerLinkRead life;
     cod1CommandEdge_t edge;
-    int health,mode;
+    int health,mode,frozen;
     pmove_t *move;
     playerState_t *ps;
 } C1CommandRead;
@@ -480,9 +480,18 @@ static int Cod1CommandCurrent(void *opaque){
     cod1CommandEdge_t live;
     if(!r || r->client->noclip || read->move->ps!=read->ps ||
        read->ps!=&r->client->ps || read->ps->clientNum!=(int)read->life.entity.slot ||
-       read->ps->pm_type!=(read->health>0?PM_NORMAL:PM_DEAD) ||
+       read->ps->pm_type!=(read->frozen?PM_FREEZE:(read->health>0?PM_NORMAL:PM_DEAD)) ||
        read->ps->stats[STAT_HEALTH]!=read->health || read->ps->cod1LinkMode!=read->mode ||
        !G_Cod1PlayerLinkEdge(&read->life.entity,&live))return 0;
+    if(read->frozen){
+        const usercmd_t *cmd=&read->move->cmd;
+        /* ClientThink suppresses the complete command during a camera
+         * or mission fade. A frozen PS alone cannot authorize this path. */
+        if((!r->client->cameraPortal &&
+            !(g_reloading.integer&(RELOAD_NEXTMAP_WAITING|RELOAD_ENDGAME))) ||
+           cmd->forwardmove || cmd->rightmove || cmd->upmove ||
+           cmd->buttons || cmd->wbuttons || cmd->wolfkick)return 0;
+    }
     return Cod1PlayerLifeRefEqual(&live.parent,&read->edge.parent) &&
            live.binding==read->edge.binding && live.revision==read->edge.revision;
 }
@@ -543,6 +552,7 @@ int G_Cod1LinkCommand(pmove_t *move){
     read.move=move;read.ps=move->ps;
     read.health=read.ps->stats[STAT_HEALTH];
     read.mode=Cod1LinkInputMode(0,0,read.health,1);
+    read.frozen=read.ps->pm_type==PM_FREEZE;
     if(!Cod1CommandCurrent(&read))return -1;
     initial=read.ps->commandTime;
     status=PM_Cod1BoundRun(move,Cod1CommandCurrent,&read);
@@ -550,7 +560,7 @@ int G_Cod1LinkCommand(pmove_t *move){
     if(!Cod1CommandCurrent(&read))return -3;
     /* Command end precedes entity packing. Origin belongs to the last
      * link. Eye height already includes this command's posture change. */
-    if(read.ps->commandTime!=initial &&
+    if(!read.frozen && read.ps->commandTime!=initial &&
        !Cod1PlayerTrailRecord(r,&read.life.entity,read.ps))
         return -3;
     return 0;

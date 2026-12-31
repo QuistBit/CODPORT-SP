@@ -19,6 +19,7 @@ PRE = r"""
 #include <math.h>
 #include <stdint.h>
 #include "g_local.h"
+#include "bg_cod1_stance.h"
 #include "gsc_fixture.h"
 #include "gsc_session.h"
 #include "bg_cod1_entity_link_math.h"
@@ -90,6 +91,40 @@ int G_Cod1PlayerLinkReady(const GscEntityRef *);
 """
 
 TEST = r"""
+/* The ordinary movement slices must not run while input is frozen. */
+int PM_Cod1BoundRun(pmove_t*m,int(*current)(void*),void*ctx){
+ assert(m->ps->pm_type==PM_FREEZE && current(ctx));
+ return PM_Cod1LinkFreeze(m,0);
+}
+static void freeze(void){
+ playerState_t *ps=&g_clients->ps,prior=*ps,expect;
+ pmove_t m={0};
+ m.ps=ps;m.cmd.serverTime=750;
+ ps->pm_type=PM_FREEZE;ps->commandTime=700;
+ ps->maxs[2]=46;ps->pm_flags|=PMF_DUCKED;
+ assert(G_Cod1PlayerLinkInput(g_entities)&&ps->cod1LinkMode==C1LINK_BOUND);
+ expect=*ps;
+ assert(!PM_Cod1LinkFreeze(&m,1)&&!memcmp(&expect,ps,sizeof(expect)));
+ assert(G_Cod1LinkCommand(&m)==-1);
+ g_reloading.integer=RELOAD_SAVEGAME;
+ assert(G_Cod1LinkCommand(&m)==-1);
+ g_reloading.integer=RELOAD_NEXTMAP_WAITING;
+ m.cmd.buttons=1;assert(G_Cod1LinkCommand(&m)==-1);m.cmd.buttons=0;
+ m.cmd.wbuttons=WBUTTON_COD1_STANCE;assert(G_Cod1LinkCommand(&m)==-1);m.cmd.wbuttons=0;
+ m.cmd.forwardmove=1;assert(G_Cod1LinkCommand(&m)==-1);m.cmd.forwardmove=0;
+ ++dummy.generation;assert(G_Cod1LinkCommand(&m)==-1);--dummy.generation;
+ assert(!memcmp(&expect,ps,sizeof(expect)));
+ assert(!G_Cod1LinkCommand(&m)&&m.mins[2]==-24&&m.maxs[2]==26);
+ expect.commandTime=750;assert(!memcmp(&expect,ps,sizeof(expect)));
+ m.cmd.serverTime=725;assert(!G_Cod1LinkCommand(&m)&&ps->commandTime==750);
+ g_reloading.integer=RELOAD_ENDGAME;ps->pm_flags&=~PMF_DUCKED;
+ m.cmd.serverTime=800;assert(!G_Cod1LinkCommand(&m)&&ps->commandTime==800&&m.maxs[2]==46);
+ g_reloading.integer=0;g_clients->cameraPortal=g_entities+DUMMY;
+ m.cmd.serverTime=850;assert(!G_Cod1LinkCommand(&m)&&ps->commandTime==850);
+ ps->stats[STAT_HEALTH]=0;assert(G_Cod1LinkCommand(&m)==-1);
+ assert(PM_Cod1LinkFreeze(&m,0)==C1LC_UNAVAILABLE);
+ g_clients->cameraPortal=NULL;*ps=prior;
+}
 static int lookup(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,size_t n){
  assert(!strcmp(b,"targetname"));*f=1;
  if(!strcmp(a,"p"))*e=man;
@@ -189,6 +224,7 @@ static void trial(int stack,int bad){
    ps->stats[STAT_HEALTH]=-39;g_entities->health=100;MUST(!G_Cod1PlayerPauseMovement(g_entities));
    ps->cod1LinkMode=old;ps->pm_type=PM_NORMAL;ps->stats[STAT_HEALTH]=hp;g_reloading.integer=0;
   }
+  freeze();
   MUST(!G_Cod1PlayerLinkScale(&r->born,NULL));
   MUST(!G_Cod1PlayerLinkScale(&man,r->link.previous));
   MUST(!G_Cod1PlayerLinkScale(&man,(float[]){0,NAN,0}));
@@ -261,6 +297,7 @@ def source():
     links = read("gsc_host/g_cod1_entity_links.inc")
     life = read("g_cod1_player_lifetime.inc")
     header = read("g_cod1_player_lifetime.h")
+    movement = (ROOT / "src/game/bg_cod1_link_move.h").read_text(encoding="utf-8")
     return "\n".join([
         PRE.replace("@MODEL@", span(read("g_cod1_entity_host.h"), "typedef struct {\n    cod1SpatialActorKey_t", "/* This state belongs")),
         span(header, "typedef struct {", "/* Internal owner contract"),
@@ -277,7 +314,12 @@ def source():
         span(links, "void G_Cod1EntityLinkPlayerBorn(", "int G_Cod1EntityLinkRunEntity("),
         span(life, "int G_Cod1PlayerLinkReady(", "#endif"),
         "#define Cod1PlayerLifeBound(e,r,s) (assert(0),0)",
-        span(life, "int G_Cod1PlayerPauseMovement(", "/* A server command cannot infer"),
+        span(header, "typedef struct {\n    GscEntityRef parent;", "int G_Cod1LinkCommand("),
+        links[links.index("int G_Cod1PlayerLinkOccupied("):],
+        span(life, "int G_Cod1PlayerPauseMovement(", '#include "g_cod1_player_trail.h"'),
+        "#define Cod1PlayerTrailRecord(...) (abort(),0)",
+        span(life, "int G_Cod1LinkCommand(", "/* GAME 158C0"),
+        span(movement, "enum { C1LC_OK=", "typedef struct {"),
         TEST,
     ])
 

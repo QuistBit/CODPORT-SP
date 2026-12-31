@@ -264,6 +264,25 @@ static int BG_Cod1LinkAngles(pmove_t *m,cod1ProneOrientation_t *pose,
 #ifndef BG_COD1_LINK_DISPATCH_H
 #define BG_COD1_LINK_DISPATCH_H
 enum { C1LC_OK=0, C1LC_UNAVAILABLE=-1, C1LC_DROP=-2, C1LC_INTERRUPTED=-3 };
+/* The vehicle still owns the transform while a camera or mission fade
+ * freezes input. Advance only the command clock and return the existing
+ * hull to ClientThink. Prediction must not apply a look in its prepass. */
+static int PM_Cod1LinkFreeze(pmove_t *m,int preAngles){
+    playerState_t *ps=m->ps;
+    if(ps->pm_type!=PM_FREEZE || ps->aiChar || (ps->pm_flags&PMF_LIMBO) ||
+       (ps->eFlags&(EF_DUMMY_PMOVE|EF_MG42_ACTIVE)) || ps->persistant[PERS_HWEAPON_USE] ||
+       ps->cod1LinkMode!=(ps->stats[STAT_HEALTH]>0?C1LINK_BOUND:C1LINK_DEAD_BOUND))
+        return C1LC_UNAVAILABLE;
+    if(preAngles)return C1LC_OK;
+    if(m->cmd.serverTime>ps->commandTime)ps->commandTime=m->cmd.serverTime;
+    m->numtouch=0;
+    VectorCopy(ps->mins,m->mins);
+    VectorCopy(ps->maxs,m->maxs);
+    if(ps->cod1LinkMode==C1LINK_BOUND && (ps->pm_flags&PMF_DUCKED))
+        m->maxs[2]=ps->mins[2]+50;
+    return C1LC_OK;
+}
+
 typedef struct {
     cod1ProneOrientation_t *pose;
     int yawCap,softEdge,wide,allowLeft,allowRight;

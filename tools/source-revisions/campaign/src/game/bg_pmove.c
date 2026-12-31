@@ -4748,6 +4748,7 @@ static int PM_Cod1BoundStep(pmove_t *move,int (*current)(void *),void *owner,int
        move->ps->mins[2]!=-24 || move->ps->standViewHeight!=36 ||
        move->ps->crouchViewHeight!=16 || !isfinite(move->ps->cod1EyeHeight))
         return C1LC_UNAVAILABLE;
+    if(move->ps->pm_type==PM_FREEZE)return PM_Cod1LinkFreeze(move,preAngles);
     profile.allowLeft=!(move->ps->stats[STAT_COD1_MODE]&COD1_BLOCK_LEAN_LEFT);
     profile.allowRight=!(move->ps->stats[STAT_COD1_MODE]&COD1_BLOCK_LEAN_RIGHT);
     if(preAngles)
