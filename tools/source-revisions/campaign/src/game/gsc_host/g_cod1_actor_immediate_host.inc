@@ -283,6 +283,7 @@ static uint64_t ActorMapPathSideTask(const C1ActorMapCommand*m){
 }
 typedef struct C1MapLookBlend {
  uint64_t sideTask,pathGoal,assignment,graph;
+ GscEntityRef combatEnemy;
  C1MapEyeRead eye;
  const C1NormalRecord*source;
  C1NormalRecord record;
@@ -368,6 +369,18 @@ static int ActorMapLookPush(const cod1ActorRecord_t*a,const cod1ActorLease_t*l){
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
     a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!a->combat.active&&!a->combat.receipt;
 }
+/* A look side task can outlive sight of a target. Pin the selected
+ * combat or search body and its target across the sparse tree edit.
+ * The controller still owns every movement and aim instruction. */
+static int ActorMapLookPathSource(const cod1ActorRecord_t*a,C1MapLookBlend*saved,int finish){
+ const int source=a->mapPath.source;
+ if(source>=1&&source<=3)return 1;
+ if((source!=GSC_MAP_COMBAT&&source!=GSC_MAP_REACQUIRE)||!ActorMapCombatRoot(a)||
+    !a->combat.enemy.epoch||!a->combat.enemy.generation)return 0;
+ if(finish)return ActorRefEqual(&saved->combatEnemy,&a->combat.enemy);
+ saved->combatEnemy=a->combat.enemy;
+ return 1;
+}
 static int ActorMapPathLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
  unsigned root,const C1ActorXAnimCommand*edit){
  const cod1ActorLease_t*l=&m->lease;
@@ -395,10 +408,11 @@ static int ActorMapPathLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
       (a->critical.command_count!=1||(!ActorMapControllerStack(a)&&!ActorMapLookPush(a,l))))||
     !c->initialized||!c->entered||!c->initTask||!c->revision||c->invalid||c->force250||c->resumed4||
     c->actorSerial!=l->serial||c->runtime!=f->runtime||c->catalog!=f->catalog||
-    c->currentSource<1||c->currentSource>3||c->currentSource!=a->mapPath.source||
+    c->currentSource!=a->mapPath.source||
     !c->selectionSerial||c->lastSelectionFrame!=a->mapPath.frame||
     !ActorLocomotionControllerCurrent(a,l->serial)||!a->mapPath.goal||
     a->goal.assignment<a->mapPath.goal||!ActorMapRouteGoal(l,a)||
+    !ActorMapLookPathSource(a,saved,edit!=NULL)||
     (edit&&(edit->tx.tree!=tree||edit->tx.revision!=tree->revision||edit->tx.failed))||
     !ActorMapLookTracks(r,root,edit))return 0;
  if(!p){

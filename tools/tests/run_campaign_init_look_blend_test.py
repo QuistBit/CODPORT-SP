@@ -17,12 +17,11 @@ CHECK = r"""
 #include <assert.h>
 #include <limits.h>
 #include <stdint.h>
-#define GSC_MAP_COMBAT 5
-#define GSC_MAP_REACQUIRE 6
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "cod1_gsc/gsc_fixture.h"
+#include "cod1_gsc/gsc_map_ordinary_source.h"
 #include "cod1_xanim_commands.h"
 #include "cod1_actor_scripted_record14.h"
 #include "g_cod1_actor_scripted_prefix.h"
@@ -126,7 +125,11 @@ uint64_t MapSessionSideTask(const GscActorAnimationRequest*q,int(*cb)(void*),voi
 static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  return a->scriptedController.actorSerial==serial&&!cod1NormalRecords[0]&&
   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
-  !a->turretMount.currentTop&&a->turretMount.currentStack[0]==4;
+   !a->turretMount.currentTop&&a->turretMount.currentStack[0]==(a->combat.active?2:4);
+}
+static int ActorMapCombatRoot(const cod1ActorRecord_t*a){
+ return a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&a->goalGraphReceipt&&
+   a->mapPath.goal==a->goal.assignment&&a->critical.stack[0]==2&&!a->critical.command_count;
 }
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){
  return a->critical.command_count==1&&a->critical.top==1&&a->critical.stack[1]==8;
@@ -136,6 +139,8 @@ static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a)
 }
 #define ActorDeathLifetime(a) 0
 #define ActorMapMountedPhysical(l) 0
+#define ActorMapRestartSample(...) (abort(),0)
+#define ActorMapRestartChildren(...) (abort(),0)
 #define ActorMapTreeForLease(l) (ActorLeaseValid(l)?&cod1ActorXAnim->tree:NULL)
 #define ActorReserveProjection(r) 1
 #define G_Cod1GscMapPathPartial(...) 0
@@ -228,6 +233,9 @@ static int current(void*ctx){
  case 63:++cod1Actors->goal.assignment;break;
  case 64:--cod1Actors->mapPath.goal;break;
  case 65:++cod1Actors->mapPath.source;break;
+ case 66:++cod1Actors->combat.enemy.generation;break;
+ case 67:++cod1Actors->combat.receipt;break;
+ case 68:++cod1Actors->combat.enemy.slot;break;
  default:abort();
  }
  return 1;
@@ -353,6 +361,12 @@ static void moving(unsigned leaf,int speech,int source){
  a->goalGraphReceipt=55;a->mapPath.goal=a->goal.assignment=8;
  sideSerial=131;
  assert(!ActorMapUnroutedLook(&command)&&ActorMapPathSideTask(&command)==sideSerial);
+}
+static void fighting(int source){
+ moving(BODY,1,source);
+ cod1Actors->combat.active=1;cod1Actors->combat.receipt=cod1Actors->goalGraphReceipt;
+ cod1Actors->combat.enemy=lease.entity;cod1Actors->combat.enemy.slot++;
+ cod1Actors->turretMount.currentStack[0]=cod1Actors->critical.stack[0]=2;
 }
 static void stepped(int source){
  moving(BODY,1,source);
@@ -692,6 +706,17 @@ int main(void){
  REJECT_PATH(cod1FaceFrames->done=0);REJECT_PATH(cod1FaceFrames->open=1);
  REJECT_PATH(cod1Actors->turretMount.mounted=1);REJECT_PATH(settled=0);
 #undef REJECT_PATH
+ for(int source=GSC_MAP_COMBAT;source<=GSC_MAP_REACQUIRE;source++){
+  fighting(source);check(0,1,1);
+  fighting(source);cod1Actors->combat.enemy.epoch=0;check(0,0,0);
+  fighting(source);cod1Actors->combat.enemy.generation=0;check(0,0,0);
+  fighting(source);cod1Actors->combat.receipt++;check(0,0,0);
+  fighting(source);cod1Actors->goal.assignment++;check(0,0,0);
+  moving(BODY,1,source);check(0,0,0);
+  for(i=61;i<=68;i++){fighting(source);fault=i;check(0,0,1);}
+ }
+ fighting(GSC_MAP_PAIN);check(0,0,0);
+ fighting(GSC_MAP_COVER_FIRST);check(0,0,0);
  moving(BODY,1,1);issued.method=GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;
  assert(!ActorMapPathSideTask(&command));
  moving(BODY,1,1);issued.animation[1].ordinal=9;assert(!ActorMapPathSideTask(&command));
@@ -736,6 +761,7 @@ def production():
 
     placed = actor("placed_init")
     route = read(BASE / "gsc_host/g_cod1_actor_map_route.inc")
+    mount = read(BASE / "gsc_host/g_cod1_actor_map_mounted_pose.inc")
     look = actor("look_host")
     update = read(BASE / "gsc_host/g_cod1_actor_map_update.inc")
     controller = actor("scripted_controller")
@@ -773,6 +799,8 @@ def production():
         part(update, "ActorMapLiveRecord"),
         section(actor("immediate_host"), "static int ActorMapUnroutedLook(", "/* Pin the previous pose"),
         part(route, "ActorMapPathApply"),
+        section(mount, "typedef struct {", "static int ActorMapRestartSample("),
+        part(mount, "ActorMapRestartCurrent"),
         part(route, "ActorMapBlendCommand"),
     ))
     return CHECK.replace("@owners@", owners).replace("@names@", names).replace("@production@", code)
