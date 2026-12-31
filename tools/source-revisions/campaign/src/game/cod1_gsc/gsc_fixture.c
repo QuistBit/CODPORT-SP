@@ -398,7 +398,15 @@ typedef struct PlacedInitReturnScope {
  uint64_t serial,instance,catalog;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map,animMap;
  GscPlacedInitReturnHost host;GscActorInitReturnRequest request,seal;
 } PlacedInitReturnScope;
-typedef struct { int used, owner_kind; GscEntityRef owner; char name[128]; Value value; uint32_t struct_owner;GscVehicleNodeRef vehicle_owner; GscHudElemRef hud_owner; } StateField;
+typedef struct {
+    int used, owner_kind;
+    GscEntityRef owner;
+    char name[128];
+    Value value;
+    uint32_t struct_owner;
+    union { GscVehicleNodeRef vehicle_owner; GscNodeRef node_owner; };
+    GscHudElemRef hud_owner;
+} StateField;
 typedef struct { int kind, number; char string[GSC_ARRAY_KEY_CAPACITY]; } ArrayKey;
 typedef struct { int owner; ArrayKey key; Value value; } ArrayEntry;
 /* Private VM backing. Reserve the existing root budget plus at most one
@@ -5422,6 +5430,8 @@ static int vehicle_node_ref_equal(const GscVehicleNodeRef*,const GscVehicleNodeR
 static int vehicle_node_field_builtin(const char*);
 static int node_query_capability(const GscRuntime*r,int kind){return is_vehicle_node_query(kind)?r->vehicle_nodes_enabled:r->node_queries_enabled;}
 static int node_value_valid(const GscRuntime *,const Value *);
+static int node_ref_equal(const GscNodeRef *,const GscNodeRef *);
+static int node_native_field(const char *);
 static int node_value_live(GscRuntime *,const Value *,int,int *);
 static int node_field_read(GscRuntime *,const Value *,const char *,int,Value *);
 static int node_compare(GscRuntime *,int,const Value *,const Value *,int,Value *);

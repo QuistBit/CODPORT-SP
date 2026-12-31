@@ -260,6 +260,7 @@ static int state_field_match(const GscRuntime *r,const StateField *field,
            (receiver->kind==V_LEVEL||
             (receiver->kind==V_HUDELEM?hud_ref_equal(&field->hud_owner,&receiver->hud):
              receiver->kind==V_VEHICLE_NODE?vehicle_node_ref_equal(&field->vehicle_owner,&receiver->vehicle_node):
+             receiver->kind==V_NODE?node_ref_equal(&field->node_owner,&receiver->node):
             (receiver->kind==V_STRUCT||receiver->kind==V_ANIM)?field->struct_owner==receiver->object:
              state_ref_equal(&field->owner,&receiver->entity)))&&
            (r->controls_enabled?control_field_equal(field->name,name):!strcmp(field->name,name));
@@ -271,6 +272,7 @@ static int state_field_index(GscRuntime *r,const Value *receiver,const char *nam
         unsigned bucket=state_field_bucket(kind,kind==V_LEVEL?0:
             kind==V_HUDELEM?receiver->hud.index:
             kind==V_VEHICLE_NODE?receiver->vehicle_node.index:
+            kind==V_NODE?receiver->node.index:
             (kind==V_STRUCT||kind==V_ANIM)?receiver->object:receiver->entity.slot,name);
         int slot=r->field_heads[bucket];
         while(slot&&slot>previous&&slot<=end){
@@ -349,7 +351,15 @@ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name
                             int line,Value *out) {
     int property=control_property_descriptor(r->program,name);
     if(receiver&&receiver->kind==V_HUDELEM&&hud_elem_field(name))return hud_field_read(r,receiver,name,line,out);
-    if(receiver&&receiver->kind==V_NODE)return node_field_read(r,receiver,name,line,out);
+    if(receiver&&receiver->kind==V_NODE){
+        int index;
+        /* Read through the live registry first. Never substitute script state
+         * for a stale node, a malformed map value or an absent native field. */
+        if(!node_field_read(r,receiver,name,line,out))return 0;
+        if(out->kind==V_UNDEFINED&&!node_native_field(name)&&
+           (index=state_field_index(r,receiver,name))>=0)*out=r->state_fields[index].value;
+        return 1;
+    }
     if(!state_field_receiver(r,receiver,name,line))return 0;
     return state_field_value(r,receiver,name,line,out,property,NULL);
 }
@@ -380,7 +390,6 @@ static int state_field_commit(GscRuntime *r,const Value *receiver,const char *na
     StateField copy;int n,index,property=control_property_descriptor(r->program,name);
     if(receiver&&receiver->kind==V_HUDELEM&&hud_elem_field(name))return hud_field_write(r,receiver,name,value,line);
     if(receiver&&receiver->kind==V_VEHICLE_NODE&&vehicle_node_field_builtin(name))return rfail(r,line,"vehicle-node builtin field write is not qualified");
-    if(receiver&&receiver->kind==V_NODE)return rfail(r,line,"node fields are read-only");
     if(value&&animation_namespace_kind(value->kind)&&!animation_namespace_value_valid(r,value))return rfail(r,line,"invalid animation metadata field value");
     if(value&&value->kind==V_ANIMATION&&!animation_value_valid(r,value))return rfail(r,line,"invalid animation reference field value");
     if(value&&value->kind==V_ANIM)return rfail(r,line,"whole anim owner field value is unsupported");
@@ -419,7 +428,16 @@ static int state_field_commit(GscRuntime *r,const Value *receiver,const char *na
         return rfail(r,line,"entity target/targetname metadata is read-only");
     if(receiver->kind==V_ENTITY&&property>=0)
         return bridge_script_property_write(r,receiver,property,value,line);
-    if(value->kind==V_UNDEFINED&&receiver->kind==V_STRUCT&&world_handle(r,receiver->object)) {
+    if(receiver->kind==V_NODE){
+        Value authored;
+        /* Mission scripts mark positions through aliases returned by
+         * getnode and getnodearray. Do not write to the path graph. */
+        if(node_native_field(name))return rfail(r,line,"node metadata fields are read-only");
+        if(!node_field_read(r,receiver,name,line,&authored))return 0;
+        if(authored.kind!=V_UNDEFINED)return rfail(r,line,"authored node field is read-only");
+    }
+    if(value->kind==V_UNDEFINED&&(receiver->kind==V_NODE||
+       (receiver->kind==V_STRUCT&&world_handle(r,receiver->object)))) {
         index=state_field_index(r,receiver,name);
         if(index>=0)state_field_erase(r,index);
         return 1;
@@ -429,6 +447,7 @@ static int state_field_commit(GscRuntime *r,const Value *receiver,const char *na
     if(receiver->kind==V_ENTITY)copy.owner=receiver->entity;
     if(receiver->kind==V_HUDELEM)copy.hud_owner=receiver->hud;
     if(receiver->kind==V_VEHICLE_NODE)copy.vehicle_owner=receiver->vehicle_node;
+    if(receiver->kind==V_NODE)copy.node_owner=receiver->node;
     if(receiver->kind==V_STRUCT||receiver->kind==V_ANIM)copy.struct_owner=receiver->object;
     str_copy(copy.name,sizeof(copy.name),name);copy.value=*value;
     index=state_field_index(r,receiver,name);

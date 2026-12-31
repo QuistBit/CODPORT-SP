@@ -1,5 +1,5 @@
-/* R199 copied map node identities. Node fields are genuine read-only host
- * metadata; they never enter entity fields/methods or a private field bag.
+/* R199 copied map node identities. Authored fields are read-only host
+ * metadata. Script fields on the same node are owned by the VM.
  * Equality compares complete current identities. Copies preserve identity;
  * isdefined reports a stale node as false, while dereference refuses it. */
 typedef struct {GscRuntime *runtime;int now_ms;GscNodeQueryHost host;} NodeQueryLease;
@@ -123,6 +123,9 @@ static int node_query_call(GscRuntime *r,int kind,const Value *args,int argc,int
         r->arrays[staged.array-1].count=r->arrays[staged.array-1].numeric_count=(int)count;
     }
     *out=staged;return 1;
+}
+static int node_native_field(const char *name) {
+    return node_field_descriptor(name)||bsp_declared_field_kind(name)!=GSC_VEHICLE_VALUE_UNDEFINED;
 }
 static int node_field_read(GscRuntime *r,const Value *receiver,const char *name,int line,Value *out) {
     NodeQueryLease lease;GscNodeRef borrowed,expected;GscNodeFieldValue field;Value staged;

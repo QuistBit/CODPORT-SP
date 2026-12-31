@@ -31,6 +31,7 @@ static unsigned node_query_static_issues(const GscProgram *g,int kind,const int 
 static int node_field_descriptor(const char *name) {
     static const char *fields[]={"origin","angles","targetname","target","classname","animscript","spawnflags",
         "type","script_noteworthy","script_delay","script_fallback","radius"};
-    int n;for(n=0;n<(int)(sizeof(fields)/sizeof(fields[0]));n++)if(!strcmp(fields[n],name))return n+1;
+    int n;if(!name)return 0;
+    for(n=0;n<(int)(sizeof(fields)/sizeof(fields[0]));n++)if(control_field_equal(fields[n],name))return n+1;
     return 0;
 }

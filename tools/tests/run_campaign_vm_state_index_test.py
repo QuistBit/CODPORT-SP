@@ -44,6 +44,7 @@ static int reference(const Value *v,const char *name){
         case V_LEVEL:return i;
         case V_STRUCT:case V_ANIM:if(f->struct_owner==v->object)return i;break;
         case V_VEHICLE_NODE:if(vehicle_node_ref_equal(&f->vehicle_owner,&v->vehicle_node))return i;break;
+        case V_NODE:if(node_ref_equal(&f->node_owner,&v->node))return i;break;
         default:if(state_ref_equal(&f->owner,&v->entity))return i;break;
         }
     }
@@ -60,6 +61,7 @@ static void publish(int slot,Value owner,const char *name,int used){
     StateField f={0};
     f.used=used;f.owner_kind=owner.kind;
     f.struct_owner=owner.object;f.owner=owner.entity;f.vehicle_owner=owner.vehicle_node;
+    if(owner.kind==V_NODE)f.node_owner=owner.node;
     strcpy(f.name,name);f.value.kind=V_NUMBER;f.value.number=(float)slot;
     state_field_publish(&vm,slot,&f);
     assert(state_fields_indexed(&vm));
@@ -168,11 +170,12 @@ static void collect(void){
 }
 
 static Value random_owner(void){
-    const int kind[]={V_LEVEL,V_ENTITY,V_VEHICLE_NODE,V_STRUCT,V_ANIM};
+    const int kind[]={V_LEVEL,V_ENTITY,V_VEHICLE_NODE,V_NODE,V_STRUCT,V_ANIM};
     Value v={0};
-    v.kind=kind[sample()%5];
+    v.kind=kind[sample()%(sizeof(kind)/sizeof(kind[0]))];
     v.entity.epoch=sample()%2;v.entity.slot=sample()%6;v.entity.generation=sample()%3;
     v.vehicle_node.epoch=sample()%2;v.vehicle_node.index=sample()%6;v.vehicle_node.generation=sample()%3;
+    v.node.epoch=sample()%2;v.node.index=sample()%6;v.node.generation=sample()%3;
     v.object=sample()%8;
     return v;
 }

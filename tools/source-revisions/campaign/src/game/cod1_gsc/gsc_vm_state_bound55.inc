@@ -42,6 +42,7 @@ static unsigned state_field_slot_bucket(const StateField *field){
     return state_field_bucket(kind,kind==V_LEVEL?0:
         kind==V_HUDELEM?field->hud_owner.index:
         kind==V_VEHICLE_NODE?field->vehicle_owner.index:
+        kind==V_NODE?field->node_owner.index:
         (kind==V_STRUCT||kind==V_ANIM)?field->struct_owner:field->owner.slot,field->name);
 }
 /* Ascending chains preserve the first matching slot even after a hole

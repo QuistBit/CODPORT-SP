@@ -77,6 +77,45 @@ static void reject(const char*key,const char*reason){
  assert(!memcmp(&before,&result,sizeof(result))&&!vm->node_query_busy&&!vm->entity_method_busy);
  vm->error[0]=0;
 }
+static void position_fields(void){
+ static const char*const protected_names[]={"target","radius","ORIGIN","AngLes","CLASSNAME",
+   "script_delay","script_mg42","SCRIPT_ANIMATION","count","script_squadname"};
+ Value one={0},unset={0},read={0},alias=ref,second=ref,stale=ref;
+ int slot;unsigned i;
+ vm->controls_enabled=1;vm->state_field_limit=GSC_STATE_FIELD_OWNED_LIMIT;
+ assert(state_fields_reserve_free(vm,1,1));
+ cod1Nodes[1]=cod1Nodes[0];cod1NodeCount=2;second.node.index=1;
+ scalar_integer(&one,1);
+ assert(state_field_read(vm,&ref,"usedForAttack",84,&read)&&read.kind==V_UNDEFINED);
+ assert(state_field_write(vm,&ref,"usedForAttack",&one,84));
+ slot=state_field_index(vm,&alias,"usedforattack");assert(slot>=0);
+ assert(state_field_read(vm,&alias,"USEDFORATTACK",84,&read)&&read.integer_exact&&read.integer_value==1);
+ assert(state_field_read(vm,&second,"usedForAttack",84,&read)&&read.kind==V_UNDEFINED);
+ assert(state_field_write(vm,&second,"usedForAttack",&ref,84));
+ assert(state_field_read(vm,&second,"usedForAttack",84,&read)&&read.kind==V_NODE&&node_ref_equal(&read.node,&ref.node));
+ assert(readfield("usedForAttack").kind==V_UNDEFINED);
+ for(i=0;i<sizeof(protected_names)/sizeof(protected_names[0]);i++){
+  assert(!state_field_write(vm,&ref,protected_names[i],&one,84)&&strstr(vm->error,"read-only"));
+  vm->error[0]=0;assert(state_field_index(vm,&ref,protected_names[i])<0);
+ }
+ assert(!state_field_write(vm,&ref,"undeclared",&one,84)&&strstr(vm->error,"declared conversion"));
+ vm->error[0]=0;
+ ++stale.node.generation;
+ assert(state_field_index(vm,&stale,"usedForAttack")<0);
+ assert(!state_field_write(vm,&stale,"usedForAttack",&unset,84)&&strstr(vm->error,"stale"));vm->error[0]=0;
+ ++cod1NodeEpoch;
+ assert(!state_field_read(vm,&alias,"usedForAttack",84,&read)&&strstr(vm->error,"stale"));vm->error[0]=0;
+ stale=ref;stale.node.epoch=cod1NodeEpoch;
+ assert(state_field_read(vm,&stale,"usedForAttack",84,&read)&&read.kind==V_UNDEFINED);
+ --cod1NodeEpoch;
+ assert(state_field_index(vm,&ref,"usedForAttack")==slot);
+ assert(state_field_write(vm,&alias,"usedforattack",&unset,84));
+ assert(state_field_index(vm,&ref,"usedForAttack")<0);
+ assert(state_field_read(vm,&ref,"usedForAttack",84,&read)&&read.kind==V_UNDEFINED);
+ assert(state_field_read(vm,&second,"usedForAttack",84,&read)&&read.kind==V_NODE);
+ state_fields_release(vm);vm->controls_enabled=0;cod1NodeCount=1;
+ puts("PASS node script fields share aliases, isolate positions and publications, and preserve metadata");
+}
 static void synthetic(void){
  Value a[2]={{0}},v;
  cod1NodeOwnerEpoch=cod1EntityEpoch;cod1NodeEpoch=74;cod1NodeCount=1;
@@ -94,6 +133,7 @@ static void synthetic(void){
  v=readfield("script_fallback");assert(v.integer_exact&&!v.integer_value);
  v=readfield("radius");assert(v.kind==V_NUMBER&&!v.integer&&v.number==12.5f);
  assert(readfield("script_squadname").kind==V_UNDEFINED&&readfield("absent").kind==V_UNDEFINED);
+ position_fields();
  reject("undeclared","declared conversion");reject("script_wait","declared conversion");
  ++cod1BspTextReceipt;reject("script_mg42","declared conversion");--cod1BspTextReceipt;
  ++cod1BspDeclarationEpoch;reject("script_mg42","declared conversion");--cod1BspDeclarationEpoch;
