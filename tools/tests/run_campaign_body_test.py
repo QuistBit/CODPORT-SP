@@ -43,9 +43,9 @@ static int ActorGenericNameSet(C1GARecord*r,unsigned n,const char*s,int len){
  ++cleared;return 1;
 }
 
-enum { C1MAP_BODY_COUNT=2, MAX_CLIENTS=1, ENTITYNUM_MAX_NORMAL=4, C1BODY_POSE_READY=2 };
+enum { C1MAP_BODY_COUNT=2, MAX_CLIENTS=1, ENTITYNUM_MAX_NORMAL=4, C1BODY_POSE_CAPTURED=1, C1BODY_POSE_READY=2 };
 typedef struct { uint64_t bank,tree;Key key;struct {uint64_t topologySerial;} model;int busy,cancelled; } C1BodyModel;
-typedef struct { unsigned open,frame;int gameFrame;uint64_t model,topology;unsigned phase; } C1BodyPose;
+typedef struct { unsigned open,frame;int gameFrame,tick;uint64_t model,topology;unsigned phase; } C1BodyPose;
 typedef struct { Bank bank;uint64_t generation,identity,tree,record,model,topology;GscEntityRef entity;unsigned slot;int now; } C1BodyPoseKey;
 typedef struct {
  struct {int number,solid,cod1TurretActorGeneration,cod1TurretEpochLo,cod1TurretEpochHi,cod1TurretActorTick;
@@ -53,7 +53,7 @@ typedef struct {
  struct {int linked,contents,bmodel,svFlags;float currentOrigin[3],currentAngles[3];} r;
  int client,clipmask;
 } gentity_t;
-static struct {int time,previousTime,framenum;} level={200,150,4};
+static struct {int time,previousTime,framenum,spawning,restarted;} level={200,150,4};
 static gentity_t g_entities[4];
 static Bank cod1GenericMapOwner={39,0};
 static int cod1ActorByEntity[4],cod1SentientByEntity[4],allocated;
@@ -67,8 +67,8 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
 static struct {
  unsigned bodyByEntity[4],poseBusy,generation;
  C1BodyModel models[2];C1GARecord body[2];C1BodyPose pose[2];
- struct {uint64_t revision;int live;} other[3];
- int ready,retained,closing,closed[2],detached[2];
+ c1XAnimTree_t other[3];
+ int ready,retained,closing,moving,closed[2],detached[2];
 } cod1MapTrees;
 typedef struct {cod1ActorLease_t lease;unsigned size,pairs;uint64_t keys,values,bytes;} cod1BspLiveRow_t;
 typedef struct {GscEntityRef entity;int startupConsumed,privateFieldsAvailable,nativeStaticAvailable;unsigned rawBytes,rawFieldCount;} cod1PlacedActorSnapshot_t;
@@ -80,11 +80,13 @@ static int ActorMapAvailable(void){return 1;}
 static int ActorLeaseRecordsValid(const cod1ActorLease_t*l){return liveRecord;}
 static int ActorBspLinkedOwner(const int*p){return *p;}
 /* membership */
-static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
- return phase==2&&k->slot==1&&k->tree==61&&k->record==77&&k->bank.id==39&&
-        k->generation==100&&k->identity==99&&k->model==18&&k->topology==109&&
-        k->now==200&&BodyMemberAt(k->slot,&k->entity);
-}
+static struct {int busy,cancelled;} cod1ActorLookOperation,cod1GenericOperation;
+static int cod1MapReview,cod1DisplacedReview,cod1EntityActive=1,cod1EntityReady=1;
+#define G_Cod1ActorReserveSettled() 1
+#define G_Cod1ActorPlacedMapDataCurrent(b,n) ((b)->id==39&&(n)==C1GA_COUNT-1)
+#define BodyPoseUnattached(r) 1
+#define AmmoCandidateOwned(r) 0
+#define ActorMapSlotMatches(t) ((t)->revision==61)
 #define VectorCompare(a,b) (!memcmp(a,b,3*sizeof(float)))
 static int validWire;
 #define C1SourcePoseWireValid(s,t) (validWire&&(t)==200)
@@ -246,17 +248,25 @@ static void provenance(void){
 
 static void physical(void){
  int i;
- for(i=0;i<32;i++){
+ for(i=0;i<39;i++){
   GscEntityRef ref={UINT64_C(0x700000001),2,117};
+  Notify n={0};c1atl14Node_t node={0};c1XAnimRow_t row={0};
   gentity_t*e=g_entities+2;
   C1BodyModel*m=cod1MapTrees.models+1;
   C1BodyPose*p=cod1MapTrees.pose+1;
   C1GARecord*r=cod1MapTrees.body+1;
   memset(&cod1MapTrees,0,sizeof(cod1MapTrees));memset(e,0,sizeof(*e));
   cod1MapTrees.bodyByEntity[2]=2;cod1MapTrees.generation=100;
-  r->used=1;r->lease.entity=ref;
+  cod1ActorByEntity[2]=cod1SentientByEntity[2]=0;allocated=1;
+  cod1GenericMapOwner.epoch=ref.epoch;
+  cod1MapTrees.ready=cod1MapTrees.retained=cod1MapTrees.other[2].live=1;
+  cod1MapTrees.other[2].rows=&row;
+  r->used=1;r->lease.entity=ref;r->notify=&n;r->nodes=&node;r->names="node";
   cod1MapTrees.other[2].revision=61;r->revision=77;r->tick=200;
-  p->frame=9;p->gameFrame=4;m->tree=99;m->key.lease=18;m->model.topologySerial=109;
+  p->frame=9;p->gameFrame=4;p->phase=C1BODY_POSE_READY;p->tick=150;
+  m->bank=100;m->key.slot=2;m->key.epoch=ref.epoch;m->key.generation=117;
+  n.ownerIdentity=m->tree=99;m->key.lease=p->model=18;m->model.topologySerial=p->topology=109;
+  cod1GenericOperation.busy=0;
   e->s.number=2;e->r.linked=1;e->r.svFlags=SVF_NOCLIENT;e->clipmask=0x820011;
   e->s.cod1TurretActorGeneration=117;e->s.cod1TurretEpochHi=7;e->s.cod1TurretEpochLo=1;
   e->s.cod1TurretActorTick=150;validWire=1;
@@ -291,10 +301,27 @@ static void physical(void){
    case 27:cod1MapTrees.poseBusy=1;break;
    case 28:e->client=1;break;
    case 29:cod1MapTrees.generation++;break;
-   case 30:r->revision++;break;
+   case 30:r->revision=0;break;
    case 31:m->model.topologySerial++;break;
+   case 32:cod1MapTrees.moving=1;break;
+   case 33:p->phase=C1BODY_POSE_CAPTURED;break;
+   case 34:cod1GenericOperation.busy=1;break;
+   case 35:cod1SentientByEntity[2]=1;break;
+   case 36:cod1MapTrees.detached[1]=1;break;
+   case 37:m->busy=1;break;
+   case 38:m->cancelled=1;break;
   }
   assert(G_Cod1MapBodyPhysical(&ref)==(i<3?18:0));
+  cod1ActorLookOperation.busy=1;
+  assert(G_Cod1MapBodyPhysical(&ref)==(i<3?18:0));
+  if(i==0){
+   C1BodyPoseKey k={cod1GenericMapOwner,100,99,61,77,18,109,ref,1,200};
+   assert(BodyPoseOwnerRead(&k,C1BODY_POSE_READY)&&!BodyPoseOwner(&k,C1BODY_POSE_READY));
+   ++k.record;assert(!BodyPoseOwnerRead(&k,C1BODY_POSE_READY));
+  }
+  cod1ActorLookOperation.cancelled=1;
+  assert(!G_Cod1MapBodyPhysical(&ref));
+  cod1ActorLookOperation.cancelled=cod1ActorLookOperation.busy=0;
  }
 }
 
@@ -405,7 +432,7 @@ static void clocks(void){
 }
 int main(void){
  sparse();adoption();clocks();physical();provenance();
- puts("PASS 4095 sparse trees, 65536 fresh body DObj cases, 32 clock guards, retired leaf and 32 physical handoff and 44 BSP body ownership cases");
+ puts("PASS 4095 sparse trees, 65536 fresh body DObj cases, 32 clock guards, retired leaf, 39 physical handoffs across Look states and 44 BSP body ownership cases");
  return 0;
 }
 """
@@ -438,7 +465,8 @@ def main():
         function(bootstrap, "int Cod1ActorPrefixCoverage"), function(ai, "int Cod1AiCollect"),
         function(game, "int BodyTreeLayout"), function(game, "void BodyTreeReissue"),
         function(server, "int CS_FreshBodyModel"), function(frame, "void ActorXAnimFrameMirror"),
-        function(body, "int BodyClockApply"), body[read:body.index("\n}", read) + 2])))
+        function(body, "int BodyClockApply"), function(game, "int BodyPoseOwnerRead"),
+        function(game, "int BodyPoseOwner"), body[read:body.index("\n}", read) + 2])))
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

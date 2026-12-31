@@ -352,7 +352,7 @@ uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*ref){
  k.identity=m->tree;k.tree=cod1MapTrees.other[j+1].revision;k.record=r->revision;
  k.model=m->key.lease;k.topology=m->model.topologySerial;k.now=level.time;
  e=g_entities+ref->slot;
- if(!BodyPoseOwner(&k,C1BODY_POSE_READY)||p->open||!p->frame||
+ if(!BodyPoseOwnerRead(&k,C1BODY_POSE_READY)||p->open||!p->frame||
     !((p->gameFrame==level.framenum&&r->tick==level.time)||
       (p->gameFrame==level.framenum-1&&r->tick==level.previousTime))||
     !e->r.linked||e->r.contents||e->r.bmodel||!(e->r.svFlags&SVF_NOCLIENT)||

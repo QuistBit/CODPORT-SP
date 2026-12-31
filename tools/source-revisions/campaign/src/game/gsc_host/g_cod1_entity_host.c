@@ -2665,7 +2665,10 @@ typedef struct {
  uint64_t generation,identity,record,tree,model,topology;
  int now;
 } C1BodyPoseKey;
-static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
+/* A turret can recheck a skipped body while reading the next Actor's
+ * eye. Only the read-only physical query may inspect a finished pose
+ * in this interval. All pose work still requires an idle Look owner. */
+static int BodyPoseOwnerRead(const C1BodyPoseKey*k,int phase){
  unsigned i=k->slot;
  const C1GARecord*r;
  const C1BodyModel*m;
@@ -2676,7 +2679,8 @@ static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
     !k->identity||!k->tree||!k->record||!k->model||!k->topology||
     !cod1MapTrees.ready||!cod1MapTrees.retained||cod1MapTrees.moving||cod1MapTrees.closing||
     cod1MapTrees.closed[i]||cod1MapTrees.detached[i]||cod1MapReview||cod1DisplacedReview||
-    cod1GenericOperation.busy||cod1ActorLookOperation.busy||level.spawning||level.restarted||
+    cod1GenericOperation.busy||level.spawning||level.restarted||
+    (cod1ActorLookOperation.busy&&(cod1ActorLookOperation.cancelled||phase!=C1BODY_POSE_READY))||
     !cod1EntityActive||!cod1EntityReady||level.time!=k->now||k->bank.epoch!=ref->epoch||
     !G_Cod1ActorReserveSettled()||!G_Cod1ActorPlacedMapDataCurrent(&k->bank,C1GA_COUNT-1)||
     !BodyMemberAt(i,ref)||!G_Cod1EntitySameAllocation(ref)||!BodyPoseUnattached(ref)||
@@ -2689,6 +2693,9 @@ static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
     !m->busy&&!m->cancelled&&m->tree==k->identity&&m->bank==k->generation&&
     m->key.lease==k->model&&m->model.topologySerial==k->topology&&
     m->key.epoch==ref->epoch&&m->key.generation==ref->generation&&m->key.slot==ref->slot;
+}
+static int BodyPoseOwner(const C1BodyPoseKey*k,int phase){
+ return !cod1ActorLookOperation.busy&&BodyPoseOwnerRead(k,phase);
 }
 typedef struct {
  const C1BodyPoseKey*live;
