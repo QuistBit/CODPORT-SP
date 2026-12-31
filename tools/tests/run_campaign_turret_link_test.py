@@ -229,6 +229,34 @@ static void setup(GscSession*s,uint64_t id){
   r->model[0]=0;r->modelResource.scene=0;
   assert(G_Cod1TurretFactoryNavigation(&dummy)==9);
   *r=saved;e->model=r->modelPath;e->s.modelindex=r->modelIndex;
+  /* The rocket's splash can hit the mounted gun as well as the
+   * vehicle. It changes neither the constructor nor the other row. */
+  assert(e->health==100&&!r->healthLost);
+  gscFactoryTurrets[1]=saved;gscFactoryTurrets[1].owner=car;
+  e->health-=57;
+  assert(!GscTurretFactoryBody(r));
+  assert(GscTurretFactoryDamage(&other,e,57)&&!r->healthLost);
+  assert(!GscTurretFactoryDamage(&dummy,e,56));
+  assert(!GscTurretFactoryDamage(&dummy,e,0));
+  assert(!GscTurretFactoryDamage(&dummy,e,-57));
+  assert(!GscTurretFactoryDamage(&dummy,g_entities+CAR,57));
+  gscFactoryTurretBusy=1;assert(!GscTurretFactoryDamage(&dummy,e,57));gscFactoryTurretBusy=0;
+  ++e->damage;assert(!GscTurretFactoryDamage(&dummy,e,57));--e->damage;
+  ++r->sessionId;assert(!GscTurretFactoryDamage(&dummy,e,57));--r->sessionId;
+  ++e->s.pos.trTime;assert(!GscTurretFactoryDamage(&dummy,e,57));--e->s.pos.trTime;
+  assert(!r->healthLost&&e->health==43&&GscTurretFactoryDamage(&dummy,e,57));
+  assert(r->healthLost==57&&GscTurretFactoryBody(r)&&G_Cod1TurretFactoryNavigation(&dummy)==9);
+  assert(!GscTurretFactoryDamage(&dummy,e,57)&&r->healthLost==57);
+  e->health-=43;
+  assert(GscTurretFactoryDamage(&dummy,e,43)&&GscTurretFactoryBody(r)&&!e->health);
+  e->health-=1250;
+  assert(GscTurretFactoryDamage(&dummy,e,1250)&&e->health==-999&&GscTurretFactoryBody(r));
+  assert(r->healthLost==1099&&r->spawn.health==100&&!gscFactoryTurrets[1].healthLost);
+  assert(!memcmp(&r->spawn,&saved.spawn,sizeof(r->spawn)));
+  ++e->health;assert(!GscTurretFactoryBody(r));
+  memset(gscFactoryTurrets+1,0,sizeof(*r));*r=saved;e->health=r->spawn.health;
+  assert(GscTurretFactoryBody(r));
+  puts("PASS mounted turret splash, repeated and lethal damage, overkill, stale and mixed owners");
  }
 }
 static void trial(int stack,int bad){

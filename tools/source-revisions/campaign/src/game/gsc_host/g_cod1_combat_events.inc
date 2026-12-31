@@ -143,6 +143,7 @@ static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
 }
 
 int G_Cod1GscTestCombatDamageEvent( const GscCombatEventTicket *ticket, int take ) {
+    if(ticket&&ticket->tracked&&!GscTurretFactoryDamage(&ticket->owner,ticket->ownerAddress,take))return 0;
     return GscTestCombatEvent(ticket, "damage", take, 1,NULL);
 }
 
