@@ -25,7 +25,12 @@ void QDECL Com_Printf(const char*fmt,...){(void)fmt;}
 void QDECL Com_Error(int code,const char*fmt,...){abort();}
 void __cdecl G_Printf(const char*fmt,...){(void)fmt;}
 void __cdecl G_DPrintf(const char*fmt,...){(void)fmt;}
-void trap_SendServerCommand(int slot,const char *command){abort();}
+static unsigned switches;
+static char sent[64];
+void trap_SendServerCommand(int slot,const char *command){
+ assert(slot==0&&!switches&&command&&strlen(command)<sizeof(sent));
+ ++switches;strcpy(sent,command);
+}
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
 vmCvar_t g_gametype;
@@ -54,6 +59,7 @@ static int PlayerMaxAmmoInvoke(const GscPlayerNativeRequest*a,GscPlayerNativeRes
 extern int GscMapPlayerSessionTake(const GscPlayerNativeRequest*,GscPlayerNativeResult*,int(*)(void*),void*,uint64_t,int);
 static int player(void*u,const GscPlayerNativeRequest*input,GscPlayerNativeResult*output,
  char*error,size_t size,int(*current)(void*),void*lease){
+ if(input->kind==GSC_PLAYER_TAKE_WEAPON&&scenario==27)client.pers.connected=CON_DISCONNECTED;
  if(input->kind==GSC_PLAYER_SET_SLOT_WEAPON){
   assert(input->player.epoch==51&&input->weapon_slot>=1&&input->weapon_slot<=5);
   GscPlayerNativeRequest copy=*input;
@@ -124,7 +130,16 @@ static int script(void*u,const char*path,GscSessionSource*src,char*err,size_t n)
     "load(){self setWeaponSlotWeapon(\"primary\",\"\");}",
     "load(){self setWeaponSlotWeapon(\"primary\",\"colt\");}",
     "load(){self setWeaponSlotWeapon(\"primary\",\"unknown\");}"};
-  if(scenario>=2&&scenario<=8)text=bad[scenario];
+   if(scenario==22||scenario==27)text=
+    "load(){w=self getWeaponSlotWeapon(\"primaryb\");self takeWeapon(w);}";
+   else if(scenario==23)text="load(){self takeWeapon(\"missing_name\");}";
+   else if(scenario==24)text="load(){self giveWeapon(\"none\");}";
+   else if(scenario==25)text="load(){self switchToWeapon(\"none\");}";
+   else if(scenario==26)text="load(){self takeWeapon(\"none \");}";
+   else if(scenario==28)text=
+    "load(){w=self getWeaponSlotWeapon(\"primaryb\");self takeWeapon(w);"
+    "self giveWeapon(\"panzerfaust\");self switchToWeapon(\"panzerfaust\");}";
+   else if(scenario>=2&&scenario<=8)text=bad[scenario];
   else if(scenario<2)text=
     "load(){precacheItem(\"colt\");"
     "if(self hasWeapon(\"thompson\"))return;"
@@ -159,6 +174,7 @@ static void trial(int stack,int kind){
  playerState_t before;
  int ok,active=kind==1?2:1,slot=3-active,weapon=CW_Find("thompson")+1;
  scenario=kind;models=publications=0;completion=1;controls.setorigin=unused;
+ switches=0;sent[0]=0;
  memset(modelNames,0,sizeof(modelNames));
  memset(&client,0,sizeof(client));client.pers.connected=CON_CONNECTED;
  level.clients=&client;level.maxclients=1;g_entities[0].client=&client;
@@ -169,6 +185,10 @@ static void trial(int stack,int kind){
  client.ps.stats[STAT_COD1_MODE]=1025;client.ps.cod1Rechamber=CW_BoltBit(WP_KAR98K);
  client.ps.ammoclip[BG_FindClipForWeapon(WP_GARAND)]=3;
  client.ps.ammo[BG_PlayerAmmoIndex(&client.ps,WP_THOMPSON)]=9;
+ if(kind==22||kind==27||kind==28){
+  client.ps.cod1Slots[slot]=WP_NONE;
+  COM_BitClear(client.ps.weapons,WP_GARAND);
+ }
  before=client.ps;
  s=gsc_session_create_with_dynamic_randomfloat(&source,&entities,&access,&controls,
    NULL,NULL,NULL,NULL,NULL,NULL,&console,NULL,NULL,NULL,NULL,NULL,NULL,&shellshock,NULL,NULL,NULL,&items,
@@ -189,7 +209,17 @@ static void trial(int stack,int kind){
   if(kind==20)gscTestItem.registry_revision++;
   ok=gsc_session_start(s,id,500,error,sizeof(error));
  }
- if(kind<2||kind==14){
+ if(kind==22){
+  MUST(ok&&!publications&&!memcmp(&before,&client.ps,sizeof(before)));
+ }else if(kind==28){
+  int def=-1,launcher=0;
+  char expected[64];
+  MUST(ok&&!publications&&PlayerNativeWeapon("panzerfaust",&def,&launcher));
+  snprintf(expected,sizeof(expected),"cod1scriptweapon %d",launcher);
+  MUST(switches==1&&!strcmp(expected,sent));
+  MUST(client.ps.weapon==launcher&&client.ps.cod1Slots[1]==WP_KAR98K&&client.ps.cod1Slots[2]==launcher);
+  MUST(COM_BitCheck(client.ps.weapons,launcher)&&COM_BitCheck(client.ps.weapons,WP_KAR98K));
+ }else if(kind<2||kind==14){
   MUST(ok&&models>0&&publications==(kind<2?3:1)&&gscTestItem.operation_id==(uint64_t)publications);
   MUST(gscTestItem.complete[weapon]&&gscTestItem.complete[CW_Get(weapon-1)->altIndex+1]);
   if(kind==14)before.origin[0]=27;
@@ -211,6 +241,7 @@ static void trial(int stack,int kind){
   MUST(!ok&&*error&&!memcmp(&before,&client.ps,sizeof(before)));
   MUST(publications==(kind>=12&&kind<=17?1:0));
  }
+ MUST(switches==(kind==28));
  MUST(!cod1PlayerNativeBusy&&!cod1AmmoInventoryGuard.active&&!gscTestItemBusy);
  MUST(gsc_session_destroy(s,error,sizeof(error)));
  #undef MUST
@@ -219,8 +250,8 @@ int main(void){
  cwTableHost_t bank={NULL,WRCurrent,WRList,WRRead};
  assert(CW_LoadOriginalTable(&bank)==48);
  for(int mode=0;mode<2;mode++){
-  for(int n=0;n<=21;n++)trial(mode,n);
-  printf("PASS mode=%d slot switch, remove, cached grant, item sequence, alternate, 19 refusals\n",mode);
+   for(int n=0;n<=28;n++)trial(mode,n);
+   printf("PASS mode=%d slot switch, empty removal, launcher replacement, cached grant and 24 refusals\n",mode);
  }
  return 0;
 }

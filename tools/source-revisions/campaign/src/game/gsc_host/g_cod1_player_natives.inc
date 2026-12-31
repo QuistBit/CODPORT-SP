@@ -258,16 +258,20 @@ static int PlayerLegacyInvoke(const GscPlayerNativeRequest *input,
     const cwDef_t *def;
     unsigned revision;
     int weapon=0,definition=-1,hostTime,ammo=0,clip=0,limit=0,i,needsWeapon,sendWeapon=-1;
+    int emptyRemoval;
     char command[64];
     request=*input;memset(&result,0,sizeof(result));
     if(request.number!=0.0f)goto refuse;
     if(request.kind<GSC_PLAYER_GET_CURRENT_WEAPON||(request.kind>GSC_PLAYER_FREEZE_CONTROLS&&request.kind!=GSC_PLAYER_GET_STANCE&&request.kind!=GSC_PLAYER_GET_SLOT_WEAPON)||
        request.now_ms<0||!memchr(request.weapon,0,sizeof(request.weapon))||
        !PlayerNativePlayer(&request.player))goto refuse;
+    /* A launcher rack takes the result of getWeaponSlotWeapon even
+     * when the slot is empty. Only takeWeapon accepts that sentinel. */
+    emptyRemoval=request.kind==GSC_PLAYER_TAKE_WEAPON&&!strcmp(request.weapon,"none");
     needsWeapon=request.kind>=GSC_PLAYER_HAS_WEAPON&&request.kind<=GSC_PLAYER_SET_AMMO_STOCK&&
-        request.kind!=GSC_PLAYER_TAKE_ALL_WEAPONS;
+        request.kind!=GSC_PLAYER_TAKE_ALL_WEAPONS&&!emptyRemoval;
     if((needsWeapon&&!PlayerNativeWeapon(request.weapon,&definition,&weapon))||
-       (!needsWeapon&&request.kind!=GSC_PLAYER_GET_SLOT_WEAPON&&request.weapon[0])||
+       (!needsWeapon&&!emptyRemoval&&request.kind!=GSC_PLAYER_GET_SLOT_WEAPON&&request.weapon[0])||
        ((request.kind!=GSC_PLAYER_SET_AMMO_CLIP&&request.kind!=GSC_PLAYER_SET_AMMO_STOCK&&
          request.kind!=GSC_PLAYER_FREEZE_CONTROLS)&&request.value)||
        ((request.kind==GSC_PLAYER_SET_AMMO_CLIP||request.kind==GSC_PLAYER_SET_AMMO_STOCK)&&request.value<0)||
@@ -317,6 +321,7 @@ static int PlayerLegacyInvoke(const GscPlayerNativeRequest *input,
         }
         CW_SetMode(&after,weapon,definition);CW_SyncSlots(&after);break;
     case GSC_PLAYER_TAKE_WEAPON:
+        if(emptyRemoval)break;
         COM_BitClear(after.weapons,weapon);CW_SyncSlots(&after);
         if(after.weapon==weapon) {
             sendWeapon=PlayerNativeFallback(&after);PlayerNativeActionReset(&after,sendWeapon);
@@ -373,7 +378,9 @@ static int PlayerLegacyInvoke(const GscPlayerNativeRequest *input,
        memcmp(&commandBefore,&client->pers.cmd,sizeof(commandBefore))||
        memcmp(&freezeBefore,&cod1PlayerFreezeOwners[request.player.slot],sizeof(freezeBefore)))goto busyRefuse;
     /* No callbacks occur between the final identity check and this commit. */
-    if(request.kind!=GSC_PLAYER_GET_SLOT_WEAPON){client->ps=after;cod1PlayerFreezeOwners[request.player.slot]=freezeAfter;}
+    if(request.kind!=GSC_PLAYER_GET_SLOT_WEAPON&&!emptyRemoval){
+        client->ps=after;cod1PlayerFreezeOwners[request.player.slot]=freezeAfter;
+    }
     if(sendWeapon>=0) {
         snprintf(command,sizeof(command),"cod1scriptweapon %d",sendWeapon);
         trap_SendServerCommand((int)request.player.slot,command);
