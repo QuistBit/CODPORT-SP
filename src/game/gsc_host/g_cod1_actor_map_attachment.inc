@@ -50,14 +50,14 @@ static int ActorMapMethodRead(const C1ControllerAnimationOperation*o,const C1Map
 static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1MapMethodWake*w){
  return ActorMapMethodRead(o,w,0);
 }
-/* A note may retarget the head during combat or fire from a scripted
- * animation on this actor's reopened frame. The native STEP bucket has
- * already drained. No other actor borrows this clock. */
-static int ActorMapLookWake(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int shot,uint64_t serial){
+/* Once the STEP bucket drains, a note may resume gaze, a scripted shot
+ * or a timed expression on this actor's reopened frame. The source
+ * determines which of those commands may use the clock. */
+static int ActorMapLookWake(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int kind,uint64_t serial){
  const C1ControllerAnimationOperation*o=&cod1ControllerAnimation;
  const C1MapMethodWake*w=o->map.wake;
  return l&&w&&!w->before&&identity&&frame&&o->map.owner.identity==identity&&
-    o->q.frame_generation==frame&&o->q.locomotion_source==(shot?0:GSC_MAP_COMBAT)&&
+    o->q.frame_generation==frame&&GscMapWakeSource(o->q.locomotion_source,kind)&&
     !memcmp(&o->lease,l,sizeof(*l))&&!o->sourceActive&&!o->lookSourceActive&&
     ActorMapMethodRead(o,w,serial)&&!memcmp(&w->dobj,&o->dobj,sizeof(w->dobj))&&
     ActorMapMethodSame(w,cod1Actors+l->actorIndex);

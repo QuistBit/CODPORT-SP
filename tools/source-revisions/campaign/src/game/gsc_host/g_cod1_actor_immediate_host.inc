@@ -554,7 +554,8 @@ static int ActorImmediateInvoke(void*unused,const GscActorAnimationRequest*input
    return 0;
   }
   mapCommand=&scope;
-  if(cod1ControllerAnimation.busy&&input->method==GSC_ACTOR_ANIMATION_SET){
+  if(cod1ControllerAnimation.busy&&(input->method==GSC_ACTOR_ANIMATION_SET||
+     input->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART)){
     /* A gaze update weights the four directional leaves and their
      * neutral sibling. Timed expressions below it keep their own clock. */
     return ActorMapFacialPose(input)&&ActorMapBlendCommand(mapCommand,1,NULL);

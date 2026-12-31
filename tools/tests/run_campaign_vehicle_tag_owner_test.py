@@ -32,7 +32,7 @@ def source():
                        + part(vehicle, "static int GscVehiclePreparedHull(", "/* GAME 3EEB0.")),
         "SNAPSHOT": (part(methods, "int G_Cod1VehicleScriptSnapshot(", "/* Native entity fields")
                      + part(methods, "int G_Cod1VehicleScriptTree(", "static int GscVehicleWheelOffset(")),
-        "VM": (part(driver, "static int r243_controller_look_current(", "static int r243_controller_step_current(")
+        "VM": (part(driver, "static int r243_controller_side_current(", "static int r243_controller_step_current(")
                + part(vm, "typedef struct {\n    GscRuntime *runtime;Task *task;", "static int actor_look_current(")
                + part(vm, "static int map_look_nodes_current(", "/* A late spawn")
                + part(vm, "int R232MapTagOwner(", "GscActorCatalogView R232MapLookData(")),
@@ -387,6 +387,14 @@ int main(void){
    vm.r243_source_step_lease=&controller;vm.r243_source_step_lease_bytes=sizeof(controller);
 #define METHOD() R232MapLookMethod(&vm,&car,val.current,&look,NULL)
    assert(!METHOD());look.tagStep=&step;assert(METHOD()==method);
+   for(int source=-1;source<=GSC_MAP_TRAVERSE_LIMIT;source++){
+    controller.q.locomotion_source=source;
+    assert(r243_controller_side_current(&vm,&car,GSC_MAP_WAKE_FACE)==
+           (source==0||source==GSC_MAP_COMBAT));
+    assert(!r243_controller_side_current(&vm,&car,GSC_MAP_WAKE_SHOT));
+    assert(METHOD()==(source==GSC_MAP_COMBAT?method:0));
+   }
+   controller.q.locomotion_source=GSC_MAP_COMBAT;
 #define STALE(field) do{++(field);assert(!METHOD());--(field);assert(METHOD()==method);}while(0)
    STALE(controller.q.entity.generation);STALE(controller.q.locomotion_source);
    STALE(controller.cancelled);STALE(controller.checking);STALE(vm.r243_source_failed);

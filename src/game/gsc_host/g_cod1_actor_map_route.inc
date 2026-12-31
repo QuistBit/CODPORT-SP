@@ -1449,9 +1449,12 @@ static int ActorMapFacialResources(C1ActorMapCommand*m,C1MapClipRead*saved,int f
 static int ActorMapFacialCurrent(C1ActorMapCommand*m,C1MapClipRead*saved,int finish){
  if(cod1ControllerAnimation.busy){
   const C1FaceFrame*f=cod1FaceFrames+m->lease.actorIndex;
-  return m->q&&m->q->method==GSC_ACTOR_ANIMATION_SET&&!m->triggerPose&&
+  return m->q&&(m->q->method==GSC_ACTOR_ANIMATION_SET||
+     (m->q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&
+      !memcmp(m->q->notify,GSC_MAP_FACE_NOTIFY,sizeof(GSC_MAP_FACE_NOTIFY))))&&!m->triggerPose&&
      f->tick==m->now&&f->gameFrame==level.framenum&&
-     ActorMapLookWake(&m->lease,f->identity,f->frame,0,0)&&
+     ActorMapLookWake(&m->lease,f->identity,f->frame,
+       m->q->method==GSC_ACTOR_ANIMATION_SET?GSC_MAP_WAKE_GAZE:GSC_MAP_WAKE_FACE,0)&&
       ActorMapFacialResources(m,saved,finish)&&
       (!cod1GenericDefinitions[m->q->animation[0].ordinal].children||
        !strcmp(cod1GenericNames[m->q->animation[0].ordinal].name,"eyes_straight"));

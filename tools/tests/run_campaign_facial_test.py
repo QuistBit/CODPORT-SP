@@ -11,6 +11,7 @@ FIXTURE = r"""
 #include <math.h>
 #include <string.h>
 #include <stdint.h>
+#include "cod1_gsc/gsc_map_ordinary_source.h"
 enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_CLEAR=1, GSC_ACTOR_ANIMATION_SET=2,
        GSC_ACTOR_ANIMATION_PRONE_NODES=3, GSC_ACTOR_ANIMATION_ENTER_PRONE=4,
        GSC_ACTOR_ANIMATION_EXIT_PRONE=5, GSC_ACTOR_ANIMATION_UPDATE_PRONE=9,
@@ -24,6 +25,8 @@ enum {GSC_ACTOR_ANIMATION_AIM_NODES=18,GSC_ACTOR_LOOK_AIM_AT_POS=100};
 typedef struct {int method;} GscActorLookRequest;
 typedef struct { unsigned ordinal; } Bound;
 typedef struct { unsigned method; Bound animation[6]; unsigned scalar_bits[3]; char notify[80]; } GscActorAnimationRequest;
+typedef struct {int map_path_main;} Task;
+/* face step */
 typedef struct { char name[64]; } C1ActorXAnimCommand;
 #include "g_cod1_actor_read_phase.h"
 typedef struct { unsigned actorIndex;struct {unsigned epoch;} entity; } Lease;
@@ -58,8 +61,9 @@ static C1FaceFrame cod1FaceFrames[1]={{0,0,1,0,5,500,10,7}};
 static struct {int time,framenum;} level={500,10};
 static struct {int busy;}cod1ControllerAnimation;
 static int wake;
-static int ActorMapLookWake(const Lease*l,uint64_t identity,uint64_t frame,int shot,uint64_t serial){
- return wake&&l->actorIndex==0&&identity==7&&frame==5&&!shot&&!serial;
+static int stepSource=GSC_MAP_COMBAT;
+static int ActorMapLookWake(const Lease*l,uint64_t identity,uint64_t frame,int kind,uint64_t serial){
+ return wake&&l->actorIndex==0&&identity==7&&frame==5&&GscMapWakeSource(stepSource,kind)&&!serial;
 }
 static int wave,valid;
 static int ActorMapFaceBound(unsigned i){return !i&&live;}
@@ -407,6 +411,38 @@ int main(void){
   assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
   notes.pendingTick[5]=7;assert(!ActorMapFacialCurrent(&m,&save,1));notes.pendingTick[5]=0;
   q.animation[0].ordinal=n;cod1GenericDefinitions[n].children=0;
+   {
+    Task side={0},mainTask={1};
+    GscActorAnimationRequest prior=q;
+    C1MapClipRead staticClip=clip;
+    assert(r232_map_face_edit(&side,&q)&&r232_map_face_edit(&mainTask,&q));
+    q.method=GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
+    strcpy(q.notify,"animscript faceanim");
+    cod1GenericDefinitions[n].parent=5;
+    clip=(C1MapClipRead){24,50,0,2,17};
+    assert(r232_map_face_edit(&side,&q)&&!r232_map_face_edit(&mainTask,&q));
+    assert(!r232_map_face_edit(NULL,&q));
+    assert(ActorMapFacialCurrent(&m,&save,0)&&ActorMapFacialCurrent(&m,&save,1));
+    for(stepSource=-1;stepSource<=GSC_MAP_TRAVERSE_LIMIT;stepSource++){
+     assert(ActorMapFacialCurrent(&m,&save,0)==
+        (stepSource==0||stepSource==GSC_MAP_COMBAT));
+    }
+    stepSource=GSC_MAP_COMBAT;
+    ++clip.identity;assert(!ActorMapFacialCurrent(&m,&save,1));--clip.identity;
+    notes.pending[n]=1;assert(!ActorMapFacialCurrent(&m,&save,1));notes.pending[n]=0;
+    wake=0;assert(!ActorMapFacialCurrent(&m,&save,1));wake=1;
+    cod1GenericDefinitions[n].parent=2;assert(!ActorMapFacialCurrent(&m,&save,0));
+    cod1GenericDefinitions[n].parent=5;
+    for(unsigned j=0;j<sizeof("animscript faceanim");j++){
+     q.notify[j]^=1;
+     assert(!r232_map_face_edit(&side,&q)&&!ActorMapFacialCurrent(&m,&save,0));
+     q.notify[j]^=1;
+    }
+    q.method=GSC_ACTOR_ANIMATION_SET;
+    assert(!r232_map_face_edit(&side,&q)&&!ActorMapFacialCurrent(&m,&save,0));
+    q=prior;clip=staticClip;cod1GenericDefinitions[n].parent=4;
+    puts("PASS timed face thread under scripted and combat STEPs, MAIN separation, changed clip, pending note and owner");
+   }
   wake=0;assert(!ActorMapFacialCurrent(&m,&save,1));
   cod1ControllerAnimation.busy=0;cod1FaceFrames[0]=savedFrame;
  }
@@ -446,6 +482,9 @@ def main():
     f = immediate[immediate.index("static int ActorMapPathFieldsAtClock("):immediate.index("static int ActorImmediateInvoke(")]
     t = aim[aim.index("static int ActorMapAimClockCurrent("):aim.index("/* ClearGoal (47D440)")]
     code = code.replace("/* aim clocks */", f + t)
+    vm = (ROOT / "tools/source-revisions/campaign/src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc").read_text(encoding="utf-8")
+    begin = vm.index("static int r232_map_face_edit(")
+    code = code.replace("/* face step */", vm[begin:vm.index("\n}", begin) + 2])
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)
         (path / "face.c").write_text(code, encoding="utf-8")

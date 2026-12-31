@@ -11,7 +11,8 @@ FIXTURE = r"""
 #include <assert.h>
 #include <string.h>
 #include <stdint.h>
-enum { COD1_ACTOR_CAPACITY=2,GSC_MAP_COMBAT=5 };
+#include "gsc_map_ordinary_source.h"
+enum { COD1_ACTOR_CAPACITY=2 };
 typedef struct {unsigned actorIndex;uint64_t serial;} cod1ActorLease_t;
 typedef struct {int dobj,assignedModel,modelComposition,registeredAttachments;} cod1ActorRecord_t;
 typedef struct {int dobj,assigned,models,parts;void*before;} C1MapMethodWake;
@@ -52,6 +53,15 @@ static void checkLookWake(void){
 #define CHANGE(x,v) do{unsigned char keep[sizeof(x)];memcpy(keep,&(x),sizeof(x)); \
  (x)=(v);assert(!LOOK());memcpy(&(x),keep,sizeof(x));assert(LOOK());}while(0)
  assert(LOOK()&&!ActorMapLookWake(NULL,75,301,0,0));
+ for(int source=-1;source<=GSC_MAP_TRAVERSE_LIMIT;source++){
+  o->q.locomotion_source=source;
+  assert(ActorMapLookWake(&lease,75,301,GSC_MAP_WAKE_FACE,0)==
+        (source==0||source==GSC_MAP_COMBAT));
+  assert(!ActorMapLookWake(&lease,75,301,3,0));
+  assert(ActorMapLookWake(&lease,75,301,GSC_MAP_WAKE_SHOT,1)==(source==0));
+  assert(LOOK()==(source==GSC_MAP_COMBAT));
+ }
+ o->q.locomotion_source=GSC_MAP_COMBAT;
  assert(!ActorMapLookWake(&lease,75,301,1,1));
  o->q.locomotion_source=0;
  assert(ActorMapLookWake(&lease,75,301,1,1)&&!LOOK());
@@ -155,7 +165,7 @@ def main():
         path = Path(temp)
         (path / "resume.c").write_text(code, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/std:c11", "/MT", "/W3", "/fp:precise",
-                        "/I" + str(ROOT / "src/qcommon"), *flags, "resume.c",
+                        "/I" + str(ROOT / "src/qcommon"), "/I" + str(ROOT / "src/game/cod1_gsc"), *flags, "resume.c",
                         "/link", "/incremental:no"], cwd=path, check=True)
         subprocess.run([path / "resume.exe"], cwd=path, check=True)
 

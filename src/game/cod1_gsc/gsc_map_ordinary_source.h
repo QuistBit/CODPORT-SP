@@ -13,6 +13,15 @@ enum { GSC_MAP_MAIN_RUNNING=1, GSC_MAP_MAIN_BODY=2, GSC_MAP_OVERLAY_ENDED=3, GSC
 static int GscMapCoverSource(int root){
  return root>=2&&root<=11?GSC_MAP_COVER_FIRST+(root-2):0;
 }
+/* A note can wake a side thread on its own controller's frame. The
+ * VM and GAME must agree on which kind of work owns that frame. */
+enum {GSC_MAP_WAKE_GAZE=0,GSC_MAP_WAKE_SHOT=1,GSC_MAP_WAKE_FACE=2};
+#define GSC_MAP_FACE_NOTIFY "animscript faceanim"
+static int GscMapWakeSource(int source,int kind){
+ if(kind==GSC_MAP_WAKE_SHOT)return source==0;
+ if(kind==GSC_MAP_WAKE_GAZE)return source==GSC_MAP_COMBAT;
+ return kind==GSC_MAP_WAKE_FACE&&(source==0||source==GSC_MAP_COMBAT);
+}
 static int GscMapOrdinarySource(int source){
  return (source>=1&&source<=3)||source==GSC_MAP_COMBAT||source==GSC_MAP_REACQUIRE||source==GSC_MAP_DEATH||source==GSC_MAP_PAIN||
    (source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST);

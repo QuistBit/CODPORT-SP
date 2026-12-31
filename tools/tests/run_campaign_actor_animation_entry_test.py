@@ -404,7 +404,7 @@ def body(game):
     descriptor=vm[vm.index("typedef struct {\n const R232ActorAnimationLease *lease;"):vm.index("/* The animation command and the look request")]
     holder=session[session.index("typedef struct {"):session.index("static int session_map_actor_animation_scope(")]
     game_host=main("g_cod1_actor_bootstrap_host.inc")
-    code+="\n"+lease+descriptor+holder+READERS
+    code+='\n#include "gsc_map_ordinary_source.h"\n'+lease+descriptor+holder+READERS
     code+=fields.actor_only_bsp_reader(read("gsc_vm_state.inc"))
     code+=function(read("gsc_vm_state.inc"),"static int readonly_context_selected(const GscRuntime *r,")
     for name in ("actor_animation_scope","actor_same_native_reader","actor_readonly_entity_live","actor_animation_current"):

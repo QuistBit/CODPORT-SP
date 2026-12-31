@@ -1,3 +1,4 @@
+#include "gsc_map_ordinary_source.h"
 /* Explicit bounded method capability. A source step uses its own exact one-shot offer. */
 int R243ProgramSelectFlaggedAll(GscProgram*g){
  if(!g||g->invalid||g->linked||g->module_count||!g->actor_animations_selected||!g->native_animation_roots_selected||g->flagged_all_selected)return 0;
@@ -48,8 +49,17 @@ typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial,instance,catalog;int now,checking,flagged_all;
     GscActorAnimationHost host;GscEntityRef entity;
     const void*faceStep;
+    int faceKind;
 } R232ActorAnimationLease;
-static int r243_controller_look_current(const GscRuntime*,const GscEntityRef*);
+static int r243_controller_side_current(const GscRuntime*,const GscEntityRef*,int);
+/* The independent face thread can restart a named expression in the
+ * controller STEP that delivered its note. Keep MAIN's animation
+ * commands on the controller dispatch. GAME verifies the actual leaf. */
+static int r232_map_face_edit(const Task*t,const GscActorAnimationRequest*q){
+    if(q->method==GSC_ACTOR_ANIMATION_SET)return !q->notify[0];
+    return t&&!t->map_path_main&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&
+           !memcmp(q->notify,GSC_MAP_FACE_NOTIFY,sizeof(GSC_MAP_FACE_NOTIFY));
+}
 static int actor_animation_scope(const R232ActorAnimationLease *l) {
     GscRuntime *r=l->runtime;
     return r&&!r->error[0]&&r->actor_animations_enabled&&(!l->flagged_all||(l->flagged_all==2?r->flagged_all_enabled:r->flagged_all_restart_enabled))&&r->entity_method_busy&&
@@ -302,7 +312,9 @@ GscActorCatalogView R232MapValidationData(const GscRuntime*r,const GscAnimationC
  if(l->runtime!=r||!r->map_actor_animations_enabled||
     !!r->r243_source_step_active!=!!l->faceStep||
     (l->faceStep&&(l->faceStep!=r->r243_source_step_owner||
-       !r243_controller_look_current(r,input)||(q&&(q->method!=GSC_ACTOR_ANIMATION_SET||q->notify[0]))))||
+       !r243_controller_side_current(r,input,l->faceKind)||
+       (q&&(!r232_map_face_edit(l->task,q)||
+        l->faceKind!=(q->method==GSC_ACTOR_ANIMATION_SET?GSC_MAP_WAKE_GAZE:GSC_MAP_WAKE_FACE)))))||
     l->checking||!actor_animation_scope(l)||memcmp(input,&l->entity,sizeof(*input))||
     l->task->context_retired||l->task->depth!=m->depth||
     l->task->frames[m->depth-1].fn!=m->fn||l->task->frames[m->depth-1].pc!=m->pc)return none;
@@ -599,10 +611,12 @@ static int actor_animation_invoke(GscRuntime *r,const Value *receiver,int descri
     if(r->map_actor_animations_enabled){
         Task*t=l.task;
         if(mapValidationInput||!t||t->depth<=0||t->depth>MAX_FRAMES)goto retired;
-        /* Gaze is an independent map command. Preserve the controller
-         * across validation and invoke. GAME checks the facial leaf. */
-        if(r->r243_source_step_active&&kind==GSC_ACTOR_ANIMATION_SET&&!q.notify[0]&&
-           r243_controller_look_current(r,&q.entity))l.faceStep=r->r243_source_step_owner;
+        /* Pin the waking controller and edit kind across validation and
+         * invoke. GAME checks the clip, facial group and live frame. */
+        if(r->r243_source_step_active&&r232_map_face_edit(t,&q)){
+            l.faceKind=kind==GSC_ACTOR_ANIMATION_SET?GSC_MAP_WAKE_GAZE:GSC_MAP_WAKE_FACE;
+            if(r243_controller_side_current(r,&q.entity,l.faceKind))l.faceStep=r->r243_source_step_owner;
+        }
         m.lease=&l;m.borrowed=&borrowed;m.current=call_current;m.context=call_context;
         m.program=gsc_runtime_program_identity(r);m.depth=t->depth;
         m.fn=t->frames[m.depth-1].fn;m.pc=t->frames[m.depth-1].pc;
