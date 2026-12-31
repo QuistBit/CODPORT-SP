@@ -20,7 +20,7 @@ static void ActorMapMethodAccept(C1ControllerAnimationOperation*o,C1MapMethodWak
  ActorMapMethodCapture(w,a);
  if(o->q.locomotion_source)o->dobj=w->dobj;
 }
-static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1MapMethodWake*w){
+static int ActorMapMethodRead(const C1ControllerAnimationOperation*o,const C1MapMethodWake*w,uint64_t lookSerial){
  const C1MapControllerStep*m=&o->map;
  const cod1ActorLease_t*l=&o->lease;
  unsigned i=l->actorIndex;
@@ -35,7 +35,7 @@ static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1Ma
     memcmp(o->input,&o->q,sizeof(o->q))||memcmp(o->borrowed,&o->api,sizeof(o->api))||
     cod1MapActorCall||cod1FaceFrameOperation||cod1GenericOperation.busy||actorStop.busy)return 0;
  read.q=&m->frame;read.owner=m->owner;
- if(!ActorMapClockOwner(&read))return 0;
+ if(!ActorMapClockReadOwner(&read,lookSerial))return 0;
  f=cod1FaceFrames+i;a=cod1Actors+i;
  if(o->q.locomotion_source)
     return f->open&&!f->done&&!f->count&&!f->nextNote&&ActorMapOrdinaryFrame(o);
@@ -46,6 +46,21 @@ static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1Ma
     !a->modelBusy&&!a->modelMethodBusy&&!a->spatial.busy&&
     a->scriptedController.revision==o->controllerRevision&&a->scriptedController.currentSource==4&&
     a->scriptedController.selectionSerial==m->selection&&a->scriptedAux.revision==m->aux;
+}
+static int ActorMapMethodFrame(const C1ControllerAnimationOperation*o,const C1MapMethodWake*w){
+ return ActorMapMethodRead(o,w,0);
+}
+/* A note may retarget the head during combat or fire from a scripted
+ * animation on this actor's reopened frame. The native STEP bucket has
+ * already drained. No other actor borrows this clock. */
+static int ActorMapLookWake(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int shot,uint64_t serial){
+ const C1ControllerAnimationOperation*o=&cod1ControllerAnimation;
+ const C1MapMethodWake*w=o->map.wake;
+ return l&&w&&!w->before&&identity&&frame&&o->map.owner.identity==identity&&
+    o->q.frame_generation==frame&&o->q.locomotion_source==(shot?0:GSC_MAP_COMBAT)&&
+    !memcmp(&o->lease,l,sizeof(*l))&&!o->sourceActive&&!o->lookSourceActive&&
+    ActorMapMethodRead(o,w,serial)&&!memcmp(&w->dobj,&o->dobj,sizeof(w->dobj))&&
+    ActorMapMethodSame(w,cod1Actors+l->actorIndex);
 }
 static int ActorMapMethodRun(C1ControllerAnimationOperation*o){
  C1MapMethodWake w;

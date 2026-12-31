@@ -461,7 +461,7 @@ def source():
         actor("locomotion_select", "static int ActorMapReservedMain(", "static int ActorLocomotionAnimationScope("),
         actor("map_clock", '#include "g_cod1_map_clock.h"', "/* Map clock calls never overlap."),
         CALENDAR[:CALENDAR.index("static int ActorMapClockFrame(")],
-        actor("map_clock", "static int ActorMapReservedClock(", "static int ActorMapClockOwner("),
+        actor("map_clock", "static int ActorMapReservedClock(", "static int ActorMapClockReadOwner("),
         CALENDAR[CALENDAR.index("static int ActorMapClockFrame("):],
         actor("map_clock", "static int ActorMapClockChanges(", "static int ActorMapClockDeliver("),
         actor("face_frame", "static void ActorFaceFramePublish(", "static void ActorFaceFramePublishStage("),

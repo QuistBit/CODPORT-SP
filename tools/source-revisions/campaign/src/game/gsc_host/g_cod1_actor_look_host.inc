@@ -40,6 +40,7 @@ typedef struct C1MapEyeRead {
  const void *initInstance;
  uint64_t initGeneration,initSession;
 } C1MapEyeRead;
+enum { C1_EYE_NATIVE=1, C1_EYE_NOTE_LOOK, C1_EYE_NOTE_SHOT, C1_EYE_NOTE_ORIGIN, C1_EYE_NOTE_TAG };
 /* The first trigger wave of the next frame can address INIT before the
  * Actor clock runs. Preserve both times and the actual owner across calls.
  * Pose queries still acquire their own physical read before sampling. */
@@ -82,9 +83,10 @@ static int ActorMapEyeReadScoped(const cod1ActorLease_t*l,int now,C1MapEyeRead*o
      !m->initTask||!m->revision||m->currentSource||m->selectionSerial||m->entered_ms!=f->tick||
      m->runtime!=f->runtime||m->catalog!=f->catalog)return 0;
   p.initTask=m->initTask;p.initRevision=m->revision;
- }else if((p.partial?(f->tick!=now||!G_Cod1GscMapPathPartial(l,f->identity,f->frame)):(!f->done||f->open))||
+ }else if((p.partial?(f->tick!=now||(allowed<=C1_EYE_NATIVE&&!G_Cod1GscMapPathPartial(l,f->identity,f->frame))):(!f->done||f->open))||
           (f->tick==now?f->gameFrame!=level.framenum:
            f->gameFrame==INT_MAX||f->gameFrame+1!=level.framenum))return 0;
+ if(p.partial&&allowed>C1_EYE_NATIVE)p.partial=allowed; /* keep controller and native wakes distinct */
  p.frame=f->frame;p.tree=cod1ActorXAnim[i].tree.revision;p.identity=f->identity;
  p.record=cod1GenericActors[i].revision;p.bank=cod1LocoResources.revision;
  p.tick=f->tick;p.gameFrame=f->gameFrame;
@@ -376,7 +378,8 @@ extern int MapSessionTagReader(const GscEntityRef*,const GscActorLookRequest*,ui
 /* The raw eye reader remains unavailable on a preceding INIT. Only the
  * original Session can request an eye or the two halves of a tag read.
  * ActorMapTagRead checks the VM and DObj owner before exposing a matrix. */
-static int ActorInitialLookRequest(const C1ALCall*c,const C1FaceFrame*f){
+static int ActorMapLookWake(const cod1ActorLease_t*,uint64_t,uint64_t,int,uint64_t);
+static int ActorSessionLookRequest(const C1ALCall*c,const C1FaceFrame*f,int note){
  const GscActorLookRequest*q;
  if(c->mapCommand||c->aimCommand||!c->copy||!c->source||!c->current)return 0;
  if(c->mapEye==1){
@@ -401,14 +404,26 @@ static int ActorInitialLookRequest(const C1ALCall*c,const C1FaceFrame*f){
   return MapSessionLookCaller(c->current)&&q->tag[0]&&memchr(q->tag,0,sizeof(q->tag))&&
      MapSessionTagReader(&((const GscActorLookRequest*)c->source)->entity,c->source,
         f->runtime,c->now,c->current,c->ctx);
- return !c->poseRead&&(q->method==GSC_ACTOR_LOOK_TARGET||
+ return !c->poseRead&&((note&&q->method==GSC_ACTOR_LOOK_SHOOT)||q->method==GSC_ACTOR_LOOK_TARGET||
     q->method==GSC_ACTOR_LOOK_YAW_LIMITS||q->method==GSC_ACTOR_LOOK_STOP);
 }
 static int ActorLookCommandRead(C1ALCall*c,int verify){
  unsigned i=c->lease.actorIndex;
  int allowed=0;
  if(i<COD1_ACTOR_CAPACITY&&!cod1FaceFrames[i].frame&&cod1FaceFrames[i].tick<c->now)
-  allowed=ActorInitialLookRequest(c,cod1FaceFrames+i);
+  allowed=ActorSessionLookRequest(c,cod1FaceFrames+i,0);
+ if(i<COD1_ACTOR_CAPACITY&&cod1FaceFrames[i].frame&&cod1FaceFrames[i].open&&
+    (!verify||c->serial)&&c->copy&&(c->mapEye==1||c->mapEye==3||
+       (c->mapEye==2&&c->bytes==sizeof(GscActorLookRequest)))){
+  const C1FaceFrame*f=cod1FaceFrames+i;
+  const int method=c->mapEye==2?((const GscActorLookRequest*)c->copy)->method:0;
+  const int shot=method==GSC_ACTOR_LOOK_SHOOT;
+  if(ActorMapLookWake(&c->lease,f->identity,f->frame,shot,verify?c->serial:0)&&
+     ActorSessionLookRequest(c,f,1))
+   allowed=c->mapEye==1?C1_EYE_NOTE_ORIGIN:shot?C1_EYE_NOTE_SHOT:
+       (c->mapEye==3||method==GSC_ACTOR_LOOK_TAG_ORIGIN||method==GSC_ACTOR_LOOK_TAG_ANGLES)?
+       C1_EYE_NOTE_TAG:C1_EYE_NOTE_LOOK;
+ }
  return ActorMapEyeReadScoped(&c->lease,c->now,&c->eye,verify,allowed);
 }
 

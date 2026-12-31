@@ -49,7 +49,9 @@ static int ActorMapReservedClock(const C1MCOperation*o){
         !memcmp(&c->lease,&cod1ActorReserve.lease,sizeof(c->lease))&&
         ActorMapReservedMain(cod1Actors+c->lease.actorIndex,&c->q);
 }
-static int ActorMapClockOwner(const C1MCOperation*o){
+/* The Look host takes the busy flag between admission and revalidation.
+ * Only the same operation can re-read its controller's animation clock. */
+static int ActorMapClockReadOwner(const C1MCOperation*o,uint64_t lookSerial){
     const C1MCRequest*q=o->q;
     const cod1ActorLease_t*l=&o->owner.lease;
     unsigned i=l->actorIndex;
@@ -68,7 +70,9 @@ static int ActorMapClockOwner(const C1MCOperation*o){
        !C1AGO14_Matches(&cod1GenericSourceOrder,C1GA_COUNT,cod1EntityEpoch,q->binding.key.program)||
        !resources.bankGeneration||memcmp(&resources,&q->binding.resources,sizeof(resources))||
        cod1MapTrees.closing||cod1MapTrees.poseBusy||cod1MapTrees.moving||cod1MapTrees.deferred[i].used||
-       cod1MapReview||cod1DisplacedReview||cod1ActorLookOperation.busy||
+       cod1MapReview||cod1DisplacedReview||
+       (lookSerial?(!cod1ActorLookOperation.busy||cod1ActorLookOperation.cancelled||
+          cod1ActorLookOperation.serial!=lookSerial):cod1ActorLookOperation.busy)||
        (!G_Cod1ActorReserveSettled()&&!ActorMapReservedClock(o))||
        cod1ControllerOperation.busy||cod1ActorCriticalBusy||cod1NormalOperation.busy||cod1NormalUpdate.busy||
        cod1TurretAnimationOperation.busy||freshOperation.busy||
@@ -96,6 +100,9 @@ static int ActorMapClockOwner(const C1MCOperation*o){
     return a->spawnCompletion.operation?
         a->spawnCompletion.program==q->binding.key.program&&ActorFactoryCompletedTarget(l,m->runtime,m->catalog):
         FreshBootstrapTarget(l);
+}
+static int ActorMapClockOwner(const C1MCOperation*o){
+    return ActorMapClockReadOwner(o,0);
 }
 static int ActorMapClockCurrent(void*p){
     C1MCOperation*o=cod1MapActorCall;

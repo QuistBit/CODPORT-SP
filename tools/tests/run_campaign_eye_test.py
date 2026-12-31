@@ -44,6 +44,10 @@ static C1FaceFrame cod1FaceFrames[2];
 static int ActorMapOutsideClock(void){return !insideClock;}
 static int ActorMapFaceBound(unsigned i){return i==1&&!invalid;}
 static int inBucket;
+static int inController;
+static int ActorMapLookWake(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int shot,uint64_t serial){
+ return inController==(shot?2:1)&&l->actorIndex==1&&l->serial==19&&identity==8&&frame==9;
+}
 int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
  return inBucket&&l->actorIndex==1&&l->serial==19&&identity==8&&frame==9;
 }
@@ -577,7 +581,7 @@ static int MapSessionTagReader(const GscEntityRef*e,const GscActorLookRequest*q,
     (tagMethod==GSC_ACTOR_LOOK_TAG_ANGLES||tagMethod==GSC_ACTOR_LOOK_TAG_ORIGIN);
 }
 /* command functions */
-static void sessionQueries(void){
+static void sessionQueries(int note){
  C1ALCall c={0};
  C1ActorPoseRead prior={0};
  GscEntityRef ref=cod1GenericActors[1].lease.entity,receiver=ref;
@@ -590,9 +594,15 @@ static void sessionQueries(void){
  assert(!BEGIN_EYE());issuedEye=&eye;
  eye.other=ref;snapshot=eye;assert(!BEGIN_EYE());
  memset(&eye.other,0,sizeof(eye.other));snapshot=eye;
- assert(BEGIN_EYE()&&ActorLookFence(&c)&&c.eye.tick==700);
+ if(note){inController=2;assert(!BEGIN_EYE());inController=1;}
+ assert(BEGIN_EYE()&&ActorLookFence(&c)&&c.eye.tick==(note?750:700));
+ assert(c.eye.partial==(note?C1_EYE_NOTE_ORIGIN:0));
  c.poseRead=&prior;
  assert(ActorLookCommandRead(&c,1));
+ if(note){
+  inController=0;inBucket=1;assert(!ActorLookCommandRead(&c,1));
+  inController=1;inBucket=0;
+ }
  issuedEye=&snapshot;assert(!ActorLookCommandRead(&c,1));issuedEye=NULL;
  cod1ActorLookOperation.busy=0;
 #undef BEGIN_EYE
@@ -602,11 +612,14 @@ static void sessionQueries(void){
  for(k=0;k<2;k++){
   q.method=tagMethod=k?GSC_ACTOR_LOOK_TAG_ANGLES:GSC_ACTOR_LOOK_TAG_ORIGIN;copy=q;
   assert(ActorLookBeginScope(&c,&ref,750,&ref,sizeof(ref),&receiver,sessionTag,&issuedTag,NULL,3));
+  assert(c.eye.partial==(note?C1_EYE_NOTE_TAG:0));
   assert(ActorLookFence(&c));tagMethod=GSC_ACTOR_LOOK_SHOOT;
   assert(!ActorLookFence(&c));cod1ActorLookOperation.busy=0;
   issuedTag=&q.entity;tagMethod=q.method;
   assert(ActorLookBeginScope(&c,&ref,750,&q,sizeof(q),&copy,sessionTag,&issuedTag,NULL,2));
   assert(ActorLookFence(&c));
+  assert(c.eye.partial==(note?C1_EYE_NOTE_TAG:0));
+  if(note){inController=2;assert(!ActorLookFence(&c));inController=1;}
   c.poseRead=&prior;assert(ActorLookCommandRead(&c,1));
   q.tag[0]=copy.tag[0]=0;assert(!ActorLookCommandRead(&c,1));q.tag[0]='T';
   cod1ActorLookOperation.busy=0;issuedTag=&ref;
@@ -750,7 +763,42 @@ int main(void){
   cod1ActorLookOperation.busy=0;
  }
  readers(0);
- sessionQueries();
+ sessionQueries(0);
+ gscMapTriggerBucket=NULL;
+ r->tick=f->tick=750;f->gameFrame=11;f->frame=9;f->open=1;f->done=0;
+ m->currentSource=5;m->selectionSerial=8;
+ q.method=GSC_ACTOR_LOOK_TARGET;memset(q.scalar_bits,0,sizeof(q.scalar_bits));
+ memcpy(q.scalar_bits,&speed,4);memcpy(q.vector_bits,xyz,12);edit.q=q;
+ assert(!enter(&c,2,&q,sizeof(q),&edit.q));
+ inController=1;
+ assert(!ActorMapEyeRead(&r->lease,750,&c.eye,0));
+ sessionQueries(1);
+ assert(enter(&c,2,&q,sizeof(q),&edit.q)&&c.eye.partial==2);
+ savedFrame=*f;before=*r;
+ inController=0;inBucket=1;
+ assert(!ActorLookFence(&c)&&!ActorMapLookCommand(&c,&edit,NULL,0)&&!memcmp(&before,r,sizeof(before)));
+ inBucket=0;inController=1;
+ assert(ActorLookFence(&c)&&ActorMapLookCommand(&c,&edit,NULL,0));
+ assert(r->revision==before.revision+1&&!memcmp(&savedFrame,f,sizeof(savedFrame)));
+ cod1ActorLookOperation.busy=0;
+ for(k=1;k<=GSC_ACTOR_LOOK_MELEE;k++){
+  int ok=k==GSC_ACTOR_LOOK_TARGET||k==GSC_ACTOR_LOOK_YAW_LIMITS||k==GSC_ACTOR_LOOK_STOP;
+  q.method=k;edit.q=q;
+  assert(enter(&c,2,&q,sizeof(q),&edit.q)==ok);
+  cod1ActorLookOperation.busy=0;
+ }
+ puts("PASS controller note look edit, wake replacement, no pose or weapon query through a state-only clock");
+ inController=2;
+ for(k=1;k<=GSC_ACTOR_LOOK_MELEE;k++){
+  q.method=k;edit.q=q;
+  assert(enter(&c,2,&q,sizeof(q),&edit.q)==(k==GSC_ACTOR_LOOK_SHOOT));
+  if(k==GSC_ACTOR_LOOK_SHOOT){
+   assert(c.eye.partial==3&&ActorLookFence(&c));
+   inController=1;assert(!ActorLookFence(&c));inController=2;
+  }
+  cod1ActorLookOperation.busy=0;
+ }
+ puts("PASS scripted weapon note isolated from a combat look wake");
  printf("PASS previous INIT trigger, four state edits, %d refusals, cancellation, read-only Eye/Tag isolation\n",refused);
  return 0;
 }
@@ -758,7 +806,7 @@ int main(void){
 
 
 def initial_request(source):
-    start = source.index("static int ActorInitialLookRequest(")
+    start = source.index("static int ActorSessionLookRequest(")
     end = source.index("\n}", source.index("static int ActorLookCommandRead(", start))
     return source[start:end + 2] + "\n"
 

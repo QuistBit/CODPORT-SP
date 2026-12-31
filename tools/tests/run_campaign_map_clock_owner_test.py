@@ -69,7 +69,8 @@ static C1GARecord cod1GenericActors[32];
 static C1ActorXAnim cod1ActorXAnim[32];
 static C1FaceFrame cod1FaceFrames[32];
 static struct {int closing,poseBusy,moving;struct {int used;}deferred[32];struct {uint64_t tree,record;}projection[32];} cod1MapTrees;
-static struct {int busy;} cod1ActorLookOperation,cod1ControllerOperation,cod1NormalOperation,cod1NormalUpdate,cod1TurretAnimationOperation,freshOperation;
+static struct {int busy,cancelled;uint64_t serial;} cod1ActorLookOperation;
+static struct {int busy;} cod1ControllerOperation,cod1NormalOperation,cod1NormalUpdate,cod1TurretAnimationOperation,freshOperation;
 static int cod1NativeAnimEnabled,cod1NativeDObjEnabled,cod1MapReview,cod1DisplacedReview,cod1ActorCriticalBusy;
 static C1MCResources live;
 static C1MCResources G_Cod1ActorMapClockResources(void){return live;}
@@ -134,6 +135,13 @@ static void exercise(unsigned i,unsigned j,unsigned slot){
  cod1ActorRecord_t*a=cod1Actors+i;cod1SentientRecord_t*s=cod1Sentients+j;
  C1GARecord*r=cod1GenericActors+i;C1FaceFrame*f=cod1FaceFrames+i;C1ActorXAnim*x=cod1ActorXAnim+i;
  setup(i,j,slot);expect(1);
+ cod1ActorLookOperation.serial=42;
+ assert(!ActorMapClockReadOwner(&op,42));
+ cod1ActorLookOperation.busy=1;expect(0);
+ assert(ActorMapClockReadOwner(&op,42)&&!ActorMapClockReadOwner(&op,43));
+ cod1ActorLookOperation.cancelled=1;assert(!ActorMapClockReadOwner(&op,42));
+ cod1ActorLookOperation.cancelled=0;x->tree.revision++;assert(!ActorMapClockReadOwner(&op,42));
+ x->tree.revision--;cod1ActorLookOperation.busy=0;expect(1);
  #define CHANGE(op) do{op;expect(0);setup(i,j,slot);}while(0)
  for(unsigned k=0;k<sizeof(*l);k++){
   CHANGE(((unsigned char*)l)[k]^=0x40);
@@ -199,14 +207,16 @@ def source(clock=None):
     ]
     lease = "\n".join(routine(s, key) for s, key in functions)
     factory = routine(load("actor_spawn_factory"), "static int ActorFactoryCompletedTarget(")
-    current = routine(clock or load("actor_map_clock"), "static int ActorMapClockOwner(")
+    text = clock or load("actor_map_clock")
+    current = routine(text, "static int ActorMapClockReadOwner(") + "\n" + routine(text, "static int ActorMapClockOwner(")
     i = current.index("!ActorClockLease(")
     j = current.index("    a=cod1Actors+i;", i)
     original = current[:i] + """!ActorClockLease(&l->entity,&current)||memcmp(l,&current,sizeof(current))||
        !ActorCriticalReady(l)||!ActorInheritedCertificate(&l->entity,l->serial))return 0;
 """ + current[j:]
     return (FIXTURE.replace("@LEASE@", lease).replace("@FACTORY@", factory)
-            .replace("@BEFORE@", original.replace("ActorMapClockOwner(", "ClockBaseline("))
+            .replace("@BEFORE@", original.replace("ActorMapClockOwner(", "ClockBaseline(")
+                     .replace("ActorMapClockReadOwner(", "ClockReadBaseline("))
             .replace("@AFTER@", current))
 
 
