@@ -2883,14 +2883,24 @@ static int PoseReadFields(const C1PoseRead*q,uint32_t cells[6]){
  return 1;
 }
 
-/* Private storage consumer only. The reader must independently establish
- * that this exact old owner is no longer read from GAME. A frame return,
- * a publication request or a snapshot number is not such a guarantee. */
+extern uint64_t G_Cod1MapBodyPhysical(const GscEntityRef*);
+/* A displaced body can still have registered animation names. The clock
+ * must have finished delivering its notifications before the switch.
+ * Bind those registrations to the reviewed record until its release. */
+static int BodyRegistrationsIdle(const C1GARecord*r){
+ unsigned i;
+ if(!r->notify||!r->names||r->notify->nameCount>C1GA_COUNT)return 0;
+ for(i=0;i<C1GA_COUNT;i++)
+  if(r->notify->pending[i]||r->notify->pendingTick[i])return 0;
+ return 1;
+}
 typedef struct {
  cod1ActorBankOwner_t bank;
  cod1ActorLease_t displaced,survivor;
  unsigned slot;
  uint64_t generation,oldIdentity,oldGraph,oldTree,identity,graph,tree,model,topology;
+ uint64_t oldRegistration;
+ unsigned oldNames;
  int now;
 } C1BodyRelease;
 static int BodyReleaseValid(const C1BodyRelease*q){
@@ -2913,11 +2923,15 @@ static int BodyReleaseValid(const C1BodyRelease*q){
     cod1Actors[i].activation>=0||cod1GenericActors[i].used)return 0;
  m=cod1MapTrees.models+j;r=cod1MapTrees.body+j;d=cod1MapTrees.deferred+i;
  owner=cod1ActorXAnim+i;old=&owner->tree;live=cod1MapTrees.other+1+j;
- return !owner->lease.serial&&!owner->identity&&!m->busy&&!m->cancelled&&
+ /* The ordinary physical reader must see the linked model both before
+  * and after the guarded callback. It cannot run during a tree move. */
+ return G_Cod1MapBodyPhysical(ref)==q->model&&
+  !owner->lease.serial&&!owner->identity&&!m->busy&&!m->cancelled&&
   m->key.lease==q->model&&m->model.topologySerial==q->topology&&
   m->key.slot==ref->slot&&m->key.epoch==ref->epoch&&m->key.generation==ref->generation&&
   m->bank==q->generation&&m->tree==q->identity&&
-  d->used&&d->nodes&&d->notify&&d->names&&!d->notify->nameCount&&!d->notify->serial&&
+  d->used&&d->nodes&&BodyRegistrationsIdle(d)&&d->notify->nameCount==q->oldNames&&
+  d->notify->serial==q->oldRegistration&&q->oldNames<=old->live&&
   r->used&&r->nodes&&r->notify&&r->names&&d->nodes!=r->nodes&&d->notify!=r->notify&&d->names!=r->names&&
   d->revision==q->oldGraph&&r->revision==q->graph&&
   d->notify->ownerIdentity==q->oldIdentity&&r->notify->ownerIdentity==q->identity&&

@@ -67,6 +67,7 @@ static int G_Cod1EntitySameAllocation(const GscEntityRef*r){
 static struct {
  unsigned bodyByEntity[4],poseBusy,generation;
  C1BodyModel models[2];C1GARecord body[2];C1BodyPose pose[2];
+ cod1ActorLease_t evicted[COD1_ACTOR_CAPACITY];
  c1XAnimTree_t other[3];
  int ready,retained,closing,moving,closed[2],detached[2];
 } cod1MapTrees;
@@ -224,6 +225,33 @@ static void provenance(void){
     assert(Cod1AiCollect(14,views,&count,&q)&&q.count==2&&q.members[0].entity.slot==2&&q.members[1].entity.slot==3);
     liveRecord=0;a->retired=1;deleted=1;assert(Cod1ActorPrefixCoverage(epoch));
     deleted=0;a->retired=0;
+    /* Recycling keeps constructor coverage without creating a live
+     * actor, a script-delete receipt or an alias of the new slot. */
+    assert(!G_Cod1BspBodyEvicted(NULL));
+    cod1MapTrees.evicted[l.actorIndex]=l;
+    assert(!G_Cod1BspBodyEvicted(&l));allocated=0;
+    assert(G_Cod1BspBodyEvicted(&l)&&Cod1ActorPrefixCoverage(epoch));
+    assert(!G_Cod1BspBodyOwner(&l)&&!Cod1ActorDeleteAuthorized(0));
+    for(unsigned fault=0;fault<9;++fault){
+     cod1ActorLease_t*old=cod1MapTrees.evicted+l.actorIndex;
+     switch(fault){
+      case 0:++old->entity.generation;break;
+      case 1:++old->entity.slot;break;
+      case 2:++old->entity.epoch;break;
+      case 3:++old->serial;break;
+      case 4:++old->actorIndex;break;
+      case 5:old->kind=0;break;
+      case 6:cod1MapTrees.closing=1;break;
+      case 7:cod1MapTrees.ready=0;break;
+      case 8:cod1MapTrees.generation=0;break;
+     }
+     assert(!G_Cod1BspBodyEvicted(&l)&&!Cod1ActorPrefixCoverage(epoch));
+     *old=l;cod1MapTrees.closing=0;cod1MapTrees.ready=1;cod1MapTrees.generation=100;
+    }
+    cod1ActorPrefix.runComplete=0;assert(!Cod1ActorPrefixAccounting(epoch));
+    cod1ActorPrefix.runComplete=1;
+    memset(cod1MapTrees.evicted,0,sizeof(cod1MapTrees.evicted));
+    assert(!Cod1ActorPrefixCoverage(epoch));allocated=1;
     puts("PASS getaiarray after a BSP body transfer, masks, verified delete and stale identity");
    }
   }
@@ -466,6 +494,7 @@ def main():
     body = (ROOT / "src/game/gsc_host/g_cod1_actor_map_body.inc").read_text(encoding="utf-8")
     server = (CAMPAIGN / "server/sv_cod1_actor_model_apply.inc").read_text(encoding="utf-8")
     read = body.index("uint64_t G_Cod1MapBodyPhysical(")
+    evicted = body.index("int G_Cod1BspBodyEvicted(")
     placed = (host / "g_cod1_placed_actor_intake.inc").read_text(encoding="utf-8")
     rows = placed.index("int G_Cod1BspLiveRows(")
     bootstrap = (host / "g_cod1_actor_bootstrap_host.inc").read_text(encoding="utf-8")
@@ -473,7 +502,8 @@ def main():
     owner = body.index("int G_Cod1BspBodyOwner(")
     code = FIXTURE.replace("/* membership */", function(game, "int BodyMemberAt"))
     code = code.replace("/* production */", "\n".join((
-        body[owner:body.index("\n}", owner) + 2], placed[rows:placed.index("\n}", rows) + 2],
+        body[owner:body.index("\n}", owner) + 2], body[evicted:body.index("\n}", evicted) + 2],
+        placed[rows:placed.index("\n}", rows) + 2],
         function(bootstrap, "int Cod1ActorPrefixCurrent"), function(bootstrap, "int Cod1ActorPrefixAccounting"),
         function(bootstrap, "int Cod1ActorPrefixCoverage"), function(ai, "int Cod1AiCollect"),
         function(game, "int BodyTreeLayout"), function(game, "void BodyTreeReissue"),

@@ -66,6 +66,7 @@ static int Cod1ActorDeleteAuthorized(unsigned i){(void)i;return 0;}
 static int Cod1BspSpawnerCohort(uint64_t id,uint64_t key){(void)id;(void)key;assert(0);return 0;}
 static int G_Cod1BspLinkedOwner(const cod1ActorLease_t *lease){return lease->entity.slot!=invalidSlot;}
 static int G_Cod1BspBodyOwner(const cod1ActorLease_t *lease){(void)lease;return 0;}
+static int G_Cod1BspBodyEvicted(const cod1ActorLease_t *lease){(void)lease;return 0;}
 static int Cod1ActorBspRecordRetained(const Cod1ActorRecordOwner *r,const cod1ActorBootstrapRow_t *row){
     ++fullReads;
     return r->ordinal==row->bspOrdinal && r->index==row->actorRecord;

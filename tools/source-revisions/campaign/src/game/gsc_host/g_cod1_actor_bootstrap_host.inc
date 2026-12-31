@@ -162,6 +162,7 @@ static void Cod1ActorPrefixFinish(void){
         cod1ActorPrefix.placedRows,cod1ActorPrefix.declarationsReady);
 }
 extern int G_Cod1BspBodyOwner(const cod1ActorLease_t *);
+extern int G_Cod1BspBodyEvicted(const cod1ActorLease_t *);
 /* After death, the body retains the original declaration and generation,
  * but no physical Actor slot. Count it for constructor coverage only.
  * Cod1AiCollect still enumerates the live pool in slot order. Keep the
@@ -174,12 +175,11 @@ static int Cod1ActorPrefixAccounting(uint64_t epoch){
         const cod1ActorBootstrapRow_t *row=&cod1ActorPrefix.rows[i];
         if(Cod1ActorDeleteAuthorized(i))continue;
         if(cod1ActorDeletes[i].state==COD1_ACTOR_DELETE_FAILED||row->retired||
-           !row->accounted||!row->lease.serial||!Cod1AiRefEqual(&row->entity,&row->lease.entity)||
-           !G_Cod1EntitySameAllocation(&row->entity))return 0;
-        if(!G_Cod1ActorLeaseCurrent(&row->lease)){
+           !row->accounted||!row->lease.serial||!Cod1AiRefEqual(&row->entity,&row->lease.entity))return 0;
+        if(!G_Cod1EntitySameAllocation(&row->entity)||!G_Cod1ActorLeaseCurrent(&row->lease)){
             if(!cod1ActorPrefix.runComplete||!row->startupConsumed||
                row->stage!=COD1_ACTOR_ENTRY_ENTERED||row->entryStatus!=GSC_ENTITY_ENTRY_RETURNED||
-               !G_Cod1BspBodyOwner(&row->lease))return 0;
+               (!G_Cod1BspBodyOwner(&row->lease)&&!G_Cod1BspBodyEvicted(&row->lease)))return 0;
             continue;
         }
         if(!G_Cod1ActorReadLease(&row->lease,&actor,NULL,0)||
@@ -712,8 +712,12 @@ static int Cod1CohortRowsFull(uint64_t receipt){uint32_t i;uint64_t program=0;
   /* The retained BSP comparison resolves row->entity through PlacedFind.
      * A dying row retains its linked lease through the state-6 transition.
      * These pure reads subsume the prefix's separate live-row scan. */
-  if(cod1ActorDeletes[i].state==COD1_ACTOR_DELETE_FAILED||row->retired||!Cod1ActorBspRecordRetained(r,row)||
-     !Cod1AiRefEqual(&row->lease.entity,&row->entity)||
+  if(cod1ActorDeletes[i].state==COD1_ACTOR_DELETE_FAILED||row->retired||
+     !Cod1AiRefEqual(&row->lease.entity,&row->entity))return 0;
+  /* The live-row cache cannot prove a freed declaration. Recheck the
+   * constructor above and the exact lease retained at body eviction. */
+  if(G_Cod1BspBodyEvicted(&row->lease))continue;
+  if(!Cod1ActorBspRecordRetained(r,row)||
      (!G_Cod1BspLinkedOwner(&row->lease)&&!G_Cod1BspBodyOwner(&row->lease)))return 0;
  }return 1;
 }

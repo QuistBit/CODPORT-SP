@@ -220,6 +220,70 @@ static int BodyLinkFrame(C1MapPoseCall*c,const C1BodyBind*b,const C1BodyModel*m,
 }
 
 extern int G_Cod1GscMapBodyDeath(const C1MCRequest*,const C1MCPrepared*);
+/* Original map Actors all occupy distinct indices at construction.
+ * A later spawn can reuse either index or entity number. Neither is
+ * evidence that the declaration was retired. Keep the whole lease. */
+int G_Cod1BspBodyEvicted(const cod1ActorLease_t*l){
+ return l&&l->kind==COD1_ACTOR_LEASE_ACTOR&&l->serial&&l->actorIndex<COD1_ACTOR_CAPACITY&&
+    cod1MapTrees.ready&&!cod1MapTrees.closing&&cod1MapTrees.generation&&
+    l->entity.epoch==cod1GenericMapOwner.epoch&&
+    !memcmp(cod1MapTrees.evicted+l->actorIndex,l,sizeof(*l))&&
+    !G_Cod1EntitySameAllocation(&l->entity);
+}
+/* BodyMapSelect chooses the farthest live allocation when all positions
+ * are occupied. Its clock has drained before the controller phase. The
+ * old body already delivered death at conversion. Free that allocation
+ * once, through the normal model, sector and entity teardown, leaving
+ * the animation storage paired until the replacement owns its pose. */
+static int BodyMakeRoom(C1MapPoseCall*c,const C1MapBodyChoice*choice,
+ C1MapBodyMove*move,C1BodyRelease*release){
+ const unsigned j=choice->index;
+ const C1GARecord*r=cod1MapTrees.body+j;
+ const c1XAnimTree_t*tree=cod1MapTrees.other+1+j;
+ const cod1ActorLease_t prior=r->lease;
+ const GscEntityRef*old=&prior.entity;
+ int placed=0;
+ if(!choice->retained)return !choice->previous.epoch;
+ if(!ActorMapOutsideClock()||cod1MapTrees.moving||cod1MapTrees.poseBusy||
+    cod1MapReview||cod1DisplacedReview||!BodyConversionCurrent(c)||
+    !r->used||!r->nodes||!BodyRegistrationsIdle(r)||!r->revision||
+    !r->notify->ownerIdentity||r->notify->ownerIdentity==move->identity||
+    r->notify->nameCount>tree->live||!BodyTreeLayout(tree)||!tree->revision||
+    prior.actorIndex>=COD1_ACTOR_CAPACITY||!prior.serial||prior.kind!=COD1_ACTOR_LEASE_ACTOR||
+    old->slot==move->lease.entity.slot||old->epoch!=move->lease.entity.epoch)return 0;
+ move->displaced=*old;move->oldRecord=r->revision;move->oldTree=tree->revision;
+ move->oldIdentity=r->notify->ownerIdentity;
+ release->displaced=prior;release->oldIdentity=move->oldIdentity;release->oldGraph=move->oldRecord;
+ release->oldRegistration=r->notify->serial;release->oldNames=r->notify->nameCount;
+ if(choice->previous.epoch){
+  if(!ActorRefEqual(old,&choice->previous)||!BodyMemberAt(j,old)||
+     !G_Cod1MapBodyPhysical(old)||!BodyPoseUnattached(old)||g_entities[old->slot].neverFree||
+     cod1MapTrees.pose[j].frame!=c->request.generation||r->tick!=move->now||
+     !G_Cod1BspBodyOwner(&prior))return 0;
+  placed=PlacedFind(old)!=NULL;
+  if(placed&&cod1MapTrees.evicted[prior.actorIndex].serial)return 0;
+  G_FreeEntity(g_entities+old->slot);
+ }
+ if(!G_Cod1EntityDeleteRetiredIdentity(old,&prior)||BodyAllocationHeld(old)||
+    !cod1MapTrees.closed[j]||!cod1MapTrees.detached[j]||cod1MapTrees.models[j].key.lease||
+    cod1MapTrees.models[j].busy||move->generation!=cod1MapTrees.generation||
+    !r->used||!r->notify||memcmp(&prior,&r->lease,sizeof(prior))||
+    r->notify->ownerIdentity!=move->oldIdentity||r->revision!=move->oldRecord||
+    tree->revision!=move->oldTree)return 0;
+ if(placed)cod1MapTrees.evicted[prior.actorIndex]=prior;
+ return BodyConversionCurrent(c)&&ActorMapPublishCurrent(c);
+}
+/* A pending body row in the map cursor carries an entity generation
+ * and model key, never a borrowed tree. BodyPublish skips that exact
+ * old row after free. The numeric pose table also owns its own copy. */
+static int BodyReplacementLinked(const C1BodyRelease*q,void*ctx){
+ const C1MapPoseCall*c=ctx;
+ return ActorMapOutsideClock()&&BodyConversionCurrent(ctx)&&
+    !memcmp(&q->survivor,&c->clock.owner.lease,sizeof(q->survivor))&&
+    G_Cod1EntityDeleteRetiredIdentity(&q->displaced.entity,&q->displaced)&&
+    !BodyAllocationHeld(&q->displaced.entity)&&
+    cod1MapTrees.pose[q->slot].frame==c->request.generation;
+}
 /* 59614 returns 2 when the death MAIN has finished. The VM has
  * delivered killanimscript at H and relinquished its one retained root.
  * The actor's identity is still current up to the tree transfer. */
@@ -236,6 +300,7 @@ static int ActorMapCompleteDeath(C1MapPoseCall*c){
  gentity_t*e=g_entities+ref->slot;
  C1MapBodyMove move={0};
  C1MapBodyChoice choice={0};
+ C1BodyRelease release={0};
  C1BodyBind bind={0};
  entityState_t wire;
  char why[160]={0};
@@ -258,9 +323,9 @@ static int ActorMapCompleteDeath(C1MapPoseCall*c){
  move.runtime=ctl->runtime;move.catalog=ctl->catalog;move.record=r->revision;
  move.tree=cod1ActorXAnim[i].tree.revision;move.now=now;
  stage=2;
- if(!G_Cod1EntityCapture(g_entities,&move.player)||!BodyMapSelect(move.capacity,&move.player,&choice)||
-    choice.retained||choice.previous.epoch)goto fail;
+ if(!G_Cod1EntityCapture(g_entities,&move.player)||!BodyMapSelect(move.capacity,&move.player,&choice))goto fail;
  move.slot=choice.index;
+ if(!BodyMakeRoom(c,&choice,&move,&release))goto fail;
  bind.bank=move.bank;bind.source=*l;bind.slot=move.slot;bind.generation=move.generation;
  bind.identity=move.identity;bind.record=move.record;bind.now=now;
  bind.build.version=COD1_DOBJ_VERSION;bind.build.bytes=sizeof(bind.build);
@@ -296,6 +361,17 @@ static int ActorMapCompleteDeath(C1MapPoseCall*c){
   const C1BodyModel*m=cod1MapTrees.models+move.slot;
   if(m->model.modelCount!=models||m->model.boneCount!=bones||
      !BodyLinkFrame(c,&bind,m,flags,&wire))goto fail;
+  if(move.oldIdentity){
+   stage=8;
+   release.bank=move.bank;release.survivor=move.lease;release.slot=move.slot;
+   release.generation=move.generation;release.oldTree=move.tree+1;
+   release.identity=move.identity;release.graph=move.record;release.tree=bind.tree;
+   release.model=m->key.lease;release.topology=m->model.topologySerial;release.now=now;
+   if(!BodyReleaseDeferred(&release,BodyReplacementLinked,c))goto fail;
+   if(g_debugMove.integer)
+    G_Printf("[body recycle] tick=%d body=%u previous=%u/%u owner=%u/%u\n",
+       now,move.slot,move.displaced.slot,move.displaced.generation,ref->slot,ref->generation);
+  }
   if(g_debugMove.integer)
    G_Printf("[body transfer] owner=%u tick=%d body=%u retired=%llu model=%llu bones=%u registrations=%u\n",
      ref->slot,now,move.slot,l->serial,m->key.lease,bones,cod1MapTrees.body[move.slot].notify->nameCount);

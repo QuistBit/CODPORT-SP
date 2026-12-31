@@ -130,9 +130,11 @@ typedef struct {
 static struct {
  c1XAnimTree_t other[C1MAP_OTHER_COUNT];
  C1GARecord body[C1MAP_BODY_COUNT];
- /* A displaced dense record is paired with the sparse header at the
-  * vacating Actor index. Only reset can drain this private proposal. */
+ /* The displaced record follows the vacated Actor header until the
+  * replacement model and pose have been linked. A placed declaration
+  * survives recycling by its original lease, never by slot alone. */
  C1GARecord deferred[COD1_ACTOR_CAPACITY];
+ cod1ActorLease_t evicted[COD1_ACTOR_CAPACITY];
  C1BodyModel models[C1MAP_BODY_COUNT];
  C1BodyPose pose[C1MAP_BODY_COUNT];
  int poseBusy,poseCancelled;
@@ -180,6 +182,7 @@ static void ActorMapTreesReset(void){
  if(cod1MapTrees.moving)cod1MapTrees.cancelled=1;
  for(i=0;i<COD1_ACTOR_CAPACITY;i++)if(cod1MapTrees.deferred[i].used)ActorGenericFreeOwned(cod1MapTrees.deferred+i);
  memset(cod1MapTrees.deferred,0,sizeof(cod1MapTrees.deferred));
+ memset(cod1MapTrees.evicted,0,sizeof(cod1MapTrees.evicted));
  if(cod1MapTrees.retained){
   for(i=0;i<C1MAP_BODY_COUNT;i++)ActorGenericFreeOwned(cod1MapTrees.body+i);
   memset(cod1MapTrees.body,0,sizeof(cod1MapTrees.body));cod1MapTrees.retained=0;
