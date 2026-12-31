@@ -74,6 +74,16 @@ static void arrival(void){
  C1PFSetFloat(p,0x38c,1);assert(ActorMapGoalRange(p,pos,target,32)==1);
  C1PFSetShort(p,0x388,3);assert(ActorMapGoalRange(p,pos,target,32)<0);
  assert(ActorMapGoalYaw(-1,180,0)==1);
+ {
+  float facing[3]={12,180,181},heading=181;
+  assert(ActorMapStopFacing(-1,facing,&heading));
+  assert(facing[0]==12&&facing[1]==180&&facing[2]==181&&heading==181);
+  assert(!ActorMapStopFacing(NAN,facing,&heading)&&heading==181);
+  assert(ActorMapStopFacing(450,facing,&heading)&&heading==90);
+  assert(facing[0]==0&&facing[1]==90&&facing[2]==90);
+  facing[1]=NAN;
+  assert(!ActorMapStopFacing(-1,facing,&heading));
+ }
  for(int i=-720;i<=720;i++){
   assert(ActorMapGoalYaw(0,(float)i,45)==(abs(i%360)<=45||abs(i%360)>=315));
   assert(ActorMapGoalYaw(180,(float)i,90)==(abs(i%360)>=90&&abs(i%360)<=270));

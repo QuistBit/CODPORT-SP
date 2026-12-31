@@ -446,6 +446,16 @@ static int ActorMapGoalRange(const unsigned char*p,const float position[3],
  return 1;
 }
 
+/* A goal change can clear the requested yaw after STOP selected
+ * orientation 5. The sentinel leaves the current facing untouched,
+ * just as it leaves the arrival notification unconstrained. */
+static int ActorMapStopFacing(float requested,float base[3],float*heading){
+ if(requested==-1.0f)return isfinite(base[0])&&isfinite(base[1])&&
+    isfinite(base[2])&&isfinite(*heading);
+ if(!ActorQuantizeAngle(requested,heading))return 0;
+ base[0]=0;base[1]=base[2]=*heading;
+ return 1;
+}
 /* 73C80, angle tolerance is inclusive on both sides of the wrap. */
 static int ActorMapGoalYaw(float requested,float yaw,float tolerance){
  float delta;
@@ -1078,6 +1088,22 @@ static void ActorMapCommitTraverse(cod1ActorRecord_t*a,const C1MapTraverseArriva
  a->mapTraverse.replacedCritical=v->after.commands[0].operation==1;
  a->defaults.allocation.cell0120=1;
 }
+/* A node script can request gravity during a climb. Its edge mode
+ * remains the traversal default. ActorSelectCategory applies animMode
+ * before MAIN runs, so move using the committed category for this frame.
+ * A later mode write is a request for the next selection. */
+static int ActorMapTraverseMotionCategory(const cod1ActorRecord_t*a){
+ const unsigned selected=a->defaults.allocation.cell025c;
+ const unsigned mode=a->nativeMode264;
+ if(!ActorMapTraverseSource(a)||!a->scriptedController.selectionSerial||
+    a->scriptedController.currentSource!=a->mapPath.source||
+    a->scriptedController.lastSelectionFrame!=a->mapPath.frame||
+    a->scriptedController.nativeClass268!=1||a->scriptedController.requestedCategory260||
+    a->scriptedController.lastCategory258!=selected||(mode&&mode!=4&&mode!=6))return 0;
+ /* Slide is only selected by an edge. Gravity and no-gravity may
+  * have been set by the animation command on the same live edge. */
+ return selected==4||selected==6||(selected==5&&a->mapPath.category==5)?(int)selected:0;
+}
 #include "g_cod1_actor_custom_motion.inc"
 static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  if(cod1Actors[owner->clock.owner.lease.actorIndex].scriptedController.currentSource==GSC_MAP_CUSTOM)
@@ -1122,14 +1148,16 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   * combat heading and separates through the combat root interval. */
  const int aiming=combat&&!moving&&(!stopped||searching);
  const int rootMotion=aiming||dying||pain||traversal;
- const int category=rootMotion?a->mapPath.category:(stopped?7:1);
+ const int category=traversal?ActorMapTraverseMotionCategory(a):
+    rootMotion?a->mapPath.category:(stopped?7:1);
  const int searchHeading=searching&&(a->mapPath.category==7||m->timer28==211);
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapMovementState(a)||
     !a->mapPath.goal||!m->selectionSerial||
     (dying?m->currentSource!=GSC_MAP_DEATH:pain?m->currentSource!=GSC_MAP_PAIN:
      traversal?m->currentSource!=a->mapPath.source:aiming?m->currentSource!=(cover||searching?a->mapPath.source:GSC_MAP_COMBAT):
      (stopped?m->currentSource!=a->mapPath.source:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
-    a->defaults.allocation.cell025c!=category||(!cover&&!dying&&a->nativeMode264)||m->nativeClass268!=(cover||traversal)||
+    !category||a->defaults.allocation.cell025c!=category||
+    (!cover&&!dying&&!traversal&&a->nativeMode264)||m->nativeClass268!=(cover||traversal)||
     (dying||pain||traversal?orientation!=1:combat?(searchHeading?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&!searching?3:4)):
      (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134>2:
@@ -1262,8 +1290,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=plan.heading=o->yawCopy;
   if(!combat&&!c.overrideMode&&orientation==5){
    float goal=cod1Sentients[l->sentientIndex].defaults.cell0020;
-   if(goal==-1.0f||!ActorQuantizeAngle(goal,&plan.heading))goto fail;
-   t->base[0]=0;t->base[1]=t->base[2]=plan.heading;
+   if(!ActorMapStopFacing(goal,t->base,&plan.heading))goto fail;
   }
   t->category=7;
  }else{

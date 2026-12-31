@@ -49,7 +49,7 @@ static int Cod1GraphTargetPrivate(const void*p,size_t n){return privateOutput;}
 @PAIR@
 typedef struct {
  unsigned pathWords[C1PF_BYTES/4];
- struct {unsigned cell024c,cell0120;} allocation;
+ struct {unsigned cell024c,cell0120,cell025c;} allocation;
 } cod1ActorLocalDefaults_t;
 typedef struct {
  cod1ActorLocalDefaults_t defaults;
@@ -60,7 +60,9 @@ typedef struct {
  struct {int active;uint64_t receipt;}combat;
  struct {uint64_t frame,goal;int kind,category,source;}mapPath;
  struct {uint64_t serial,frame,goal,ending;int replacedCritical;cod1NegotiationPair_t edge;}mapTraverse;
- struct {uint64_t selectionSerial,lastSelectionFrame;int currentSource;}scriptedController;
+ unsigned nativeMode264;
+ struct {uint64_t selectionSerial,lastSelectionFrame;int currentSource,nativeClass268;
+         unsigned lastCategory258,requestedCategory260;}scriptedController;
  struct {uint64_t assignment;} goal;
  uint64_t pathGraphReceipt,goalGraphReceipt;
  struct {struct {float origin[3];}entity;}nativeData;
@@ -197,6 +199,30 @@ static void traversal(void){
   assert(a->mapPath.category==6&&ActorMapTraverseSource(a));
   a->mapPath.frame++;a->mapPath.category=ActorMapTraverseCategory(mode);
   assert(a->mapPath.category==(mode==1?4:mode==2?6:5)&&ActorMapTraverseSource(a));
+   a->scriptedController.selectionSerial=18;
+   a->scriptedController.lastSelectionFrame=a->mapPath.frame;
+   a->scriptedController.currentSource=a->mapPath.source;
+   a->scriptedController.nativeClass268=1;
+   a->scriptedController.lastCategory258=a->defaults.allocation.cell025c=a->mapPath.category;
+   assert(ActorMapTraverseMotionCategory(a)==a->mapPath.category);
+   a->nativeMode264=4; /* The current interval is already selected. */
+   assert(ActorMapTraverseMotionCategory(a)==a->mapPath.category);
+   a->scriptedController.lastCategory258=a->defaults.allocation.cell025c=4;
+   assert(ActorMapTraverseMotionCategory(a)==4);
+   a->nativeMode264=6;
+   assert(ActorMapTraverseMotionCategory(a)==4);
+   a->scriptedController.lastCategory258=a->defaults.allocation.cell025c=6;
+   assert(ActorMapTraverseMotionCategory(a)==6);
+   prior=*a;
+#define BAD_MOTION(x) do{x;assert(!ActorMapTraverseMotionCategory(a));*a=prior;}while(0)
+   BAD_MOTION(a->nativeMode264=8);BAD_MOTION(a->nativeMode264=3);
+   BAD_MOTION(a->mapTraverse.serial++);BAD_MOTION(a->scriptedController.lastSelectionFrame--);
+   BAD_MOTION(a->scriptedController.selectionSerial=0);BAD_MOTION(a->scriptedController.currentSource++);
+   BAD_MOTION(a->scriptedController.lastCategory258=4);BAD_MOTION(a->scriptedController.nativeClass268=0);
+   BAD_MOTION(a->scriptedController.requestedCategory260=6);
+   BAD_MOTION(a->defaults.allocation.cell025c=a->scriptedController.lastCategory258=7);
+   if(mode!=3)BAD_MOTION(a->defaults.allocation.cell025c=a->scriptedController.lastCategory258=5);
+#undef BAD_MOTION
   prior=*a;
 #define BAD(x) do{x;assert(!ActorMapTraverseSource(a));*a=prior;bad++;}while(0)
   BAD(a->mapTraverse.serial++);BAD(a->mapTraverse.goal=a->goal.assignment+1);
