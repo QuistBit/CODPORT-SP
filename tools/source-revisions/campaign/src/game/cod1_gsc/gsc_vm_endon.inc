@@ -143,6 +143,27 @@ static void endon_map_main_death(GscRuntime *r,Task *t,const GscEntityRef *owner
         }
     }
 }
+/* Cancellation clears the waiter and its subscriptions. Keep the
+ * reason only on the exact retained scripted selection. The caller has
+ * already matched this entity's endon and ruled out a running frame. */
+static void endon_map_scripted_sequence(GscRuntime*r,Task*t,const GscEntityRef*owner,const char*event){
+    size_t i;
+    if(!r->map_actor_animations_enabled||!r->r243_controller_enabled||strcmp(event,"end_sequence")||
+       !t->serial||t->map_path_main||t->status!=TASK_EVENT||t->context_retired||t->depth<=0||
+       t->retained_owner_refs!=1||t->host_entry_pins||t->initial_self.kind!=V_ENTITY||
+       !entity_ref_equal(&t->initial_self.entity,owner)||t->event_scope!=EVENT_ENTITY||
+       !entity_ref_equal(&t->event_owner,owner)||strcmp(t->event,"killanimscript"))return;
+    for(i=0;i<sizeof(r->r243_controller_main)/sizeof(r->r243_controller_main[0]);i++){
+        R243ControllerMainOwner*o=r->r243_controller_main+i;
+        if(o->used&&o->task==t&&o->task_serial==t->serial&&o->receipt&&o->selection&&
+           !o->initial_stop&&!o->ordinary_source&&!o->resumed_generation&&o->last_frame&&
+           o->runtime==r->array_token&&!o->death_endon_receipt&&!o->sequence_end_receipt&&
+           entity_ref_equal(&o->entity,owner)){
+            o->sequence_end_receipt=o->receipt;
+            return;
+        }
+    }
+}
 static void endon_cancel_source(GscRuntime *r,const VmEventSource *source,const char *event) {
     int n;if(!r->endon_enabled)return;
     for(n=0;n<r->task_count;n++) {
@@ -162,6 +183,7 @@ static void endon_cancel_source(GscRuntime *r,const VmEventSource *source,const 
             }
             if(source->scope==EVENT_ENTITY){
                 endon_map_main_death(r,task,&source->entity,event);
+                endon_map_scripted_sequence(r,task,&source->entity,event);
                 native_turret_endon_cancelled(r,task,&source->entity,event,0);
             }
             task_retire_context(r,task);

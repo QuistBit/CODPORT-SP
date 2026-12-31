@@ -260,6 +260,7 @@ static int r243_main_task_owned(const GscRuntime*r,const Task*t,uint64_t serial)
  return task_member(r,t)&&t->serial==serial&&t->retained_owner_refs!=0;
 }
 #include "gsc_vm_map_step.inc"
+static int r243_scripted_sequence_ended(const R243ControllerLease*,const R243ControllerMainOwner*,int);
 #include "gsc_vm_map_update.inc"
 #include "gsc_vm_map_touch.inc"
 /* No certificate/resource/current or allocator callback in this transfer. */
@@ -389,6 +390,30 @@ static int r243_map_death_replaces_returned(const R243ControllerLease*l,const R2
  }
  return 1;
 }
+/* Before EXIT9 the preceding frame owns the waiter. After EXIT9 only
+ * the same frame's resumed route may retire it. Check the actual dead
+ * task, not just the tag on the retained handle. */
+static int r243_scripted_sequence_ended(const R243ControllerLease*l,const R243ControllerMainOwner*o,int resumed){
+ const GscRuntime*r=l->r;
+ const Task*t=o->task;
+ const uint64_t frame=l->q.frame_generation;
+ return r->map_actor_animations_enabled&&r->endon_enabled&&r->r243_controller_enabled&&
+    o->used&&!o->ordinary_source&&!o->initial_stop&&o->selection&&o->receipt&&
+    o->sequence_end_receipt==o->receipt&&!o->death_endon_receipt&&frame>1&&
+    (resumed?(o->resumed_generation==frame&&o->last_frame==frame&&
+              GscMapOrdinarySource(l->q.locomotion_source)&&l->q.locomotion_source!=GSC_MAP_DEATH&&
+              l->q.locomotion_source!=GSC_MAP_PAIN):
+             (!o->resumed_generation&&o->last_frame==frame-1&&!l->q.locomotion_source))&&
+    o->actor_serial&&o->actor_serial==l->q.actor_serial&&state_ref_equal(&o->entity,&l->q.entity)&&
+    o->runtime&&o->runtime==r->array_token&&o->runtime==l->q.runtime_identity&&
+    r243_main_task_owned(r,t,o->task_serial)&&!t->map_path_main&&t->status==TASK_DEAD&&
+    t->context_retired==1&&!t->depth&&!t->host_entry_pins&&t->retained_owner_refs==1&&!t->endon_count&&
+    t->initial_self.kind==V_ENTITY&&state_ref_equal(&t->initial_self.entity,&o->entity)&&
+    o->certificate.current&&o->certificate.serial==o->actor_serial&&
+    state_ref_equal(&o->certificate.owner,&o->entity)&&o->map.current&&o->map.receipt&&
+    !memcmp(&o->certificate,&t->certificate,sizeof(o->certificate))&&
+    !memcmp(&o->map,&t->map_certificate,sizeof(o->map))&&!memcmp(&l->map,&o->map,sizeof(o->map));
+}
 static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fence)(void*),void *game){
  R243MainReplacement *x=context;
  R243ControllerLease *l;
@@ -396,7 +421,7 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
  GscRuntime *r;
  Task *t;
  int matched,ok=0,kill_endon=0,j,queued,wake;uint64_t insertion,stamp;
- int children=0,finishedOverlay=0,finishedAtDeath=0;
+ int children=0,finishedOverlay=0,finishedAtDeath=0,sequenceEnded=0;
  const char*stage="old handle";
  R243MapEndon*saved=NULL;
  if(!x)return 0;
@@ -415,7 +440,10 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
     (o->resumed_generation!=l->q.frame_generation||o->last_frame!=l->q.frame_generation||
      !GscMapOrdinarySource(l->q.locomotion_source)||l->q.locomotion_source==GSC_MAP_DEATH||
      l->q.locomotion_source==GSC_MAP_PAIN||!r243_map_overlay_finished(r,t,GSC_MAP_CUSTOM)))goto done;
- if(o->ordinary_source&&!o->initial_stop&&t->status==TASK_DEAD){
+ if(o->sequence_end_receipt){
+   if(!r243_scripted_sequence_ended(l,o,1))goto done;
+   sequenceEnded=1;
+ }else if(o->ordinary_source&&!o->initial_stop&&t->status==TASK_DEAD){
   if(r243_map_overlay_finished(r,t,o->ordinary_source))finishedOverlay=1;
   else if(!r243_map_returned_main(r,t,o->ordinary_source)||
           !(children=r243_map_collect_endons(r,t,&l->q.entity,NULL,0))){
@@ -443,8 +471,9 @@ static int r243_replace_main(void *context,int phase,uint64_t selection,int (*fe
      x->failed||memcmp(o,&x->seal,sizeof(*o))||!r243_main_task_owned(r,t,x->seal.task_serial)||
      t->retained_owner_refs!=1||r237_bucket(r)!=l->now)goto done;
   stage="recipient retirement";
-  if(finishedOverlay||finishedAtDeath){
-   if(!(finishedOverlay?r243_map_overlay_finished(r,t,o->ordinary_source):r243_map_death_replaces_returned(l,o))||
+   if(finishedOverlay||finishedAtDeath||sequenceEnded){
+    if(!(sequenceEnded?r243_scripted_sequence_ended(l,o,1):
+         finishedOverlay?r243_map_overlay_finished(r,t,o->ordinary_source):r243_map_death_replaces_returned(l,o))||
       t->r237_enqueued!=queued||t->wake_ms!=wake||t->r237_insertion!=insertion||
       t->r243_time_root_incarnation!=stamp)goto done;
   }else if(children){
@@ -529,9 +558,11 @@ int gsc_runtime_r243_controller_prefix(GscRuntime*r,const GscEntityRef*input,uin
      !r243_controller_current(l))goto done;
  }else if(!owner->used||owner->selection!=selection.selection_serial){rfail(r,0,"unchanged native source has no owned MAIN task");goto done;}
  if(!r243_main_owner_current(l,owner))goto done;
- /* Native native45F7E0's active type covers READY/SLEEP/EVENT. Dead MAIN's
-  * independent pop branch is deliberately held, never treated as active. */
- if(owner->task->status==TASK_DEAD){rfail(r,0,"terminal MAIN pop branch requires separate native owner");goto done;}
+ if(owner->task->status==TASK_DEAD||owner->sequence_end_receipt){
+  if(selection.source_changed||!r243_scripted_sequence_ended(l,owner,0)){
+   rfail(r,0,"terminal MAIN lacks a retained scripted endon");goto done;}
+  copied->ended_selection=l->q.ended_selection=owner->selection;
+ }
  error[0]=0;frontier=-1;
  if(r->map_actor_animations_enabled){
   capture->updating=owner;memcpy(&capture->updateSeal,owner,sizeof(*owner));
@@ -544,7 +575,9 @@ int gsc_runtime_r243_controller_prefix(GscRuntime*r,const GscEntityRef*input,uin
  if(i!=1||
     (frontier!=GSC_ACTOR_CONTROLLER_STATE9_TAIL_HELD&&frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD&&frontier!=C1_STATE9_EMPTY_CONTACT_RETURNED&&frontier!=C1_STATE9_TOWER_CONTACT_RETURNED&&frontier!=C1_STATE9_MAP_TOUCH_RETURNED)||
     ((frontier==C1_STATE9_MAP_TOUCH_RETURNED)!=(capture->contact==2))||
-    !r243_main_owner_current(l,owner)){
+     !r243_main_owner_current(l,owner)||
+     (l->q.ended_selection&&(frontier!=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD||
+       owner->selection!=l->q.ended_selection||!r243_scripted_sequence_ended(l,owner,0)))){
   if(!r->error[0])rfail(r,0,"normal controller prefix refused: %s",error);goto done;}
  present=frontier==GSC_ACTOR_CONTROLLER_STATE9_TAIL_HELD||frontier==C1_STATE9_EMPTY_CONTACT_RETURNED||frontier==C1_STATE9_TOWER_CONTACT_RETURNED||frontier==C1_STATE9_MAP_TOUCH_RETURNED;
  /* Only the just-completed normal UPDATE can grant a second dispatch.
@@ -553,7 +586,8 @@ int gsc_runtime_r243_controller_prefix(GscRuntime*r,const GscEntityRef*input,uin
    frontier==GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD?l->q.frame_generation:0;
  owner->last_frame=l->q.frame_generation;memset(&result,0,sizeof(result));result.entity=l->q.entity;
  result.actor_serial=l->q.actor_serial;result.selection_serial=owner->selection;result.main_receipt=owner->receipt;
- result.task_serial=owner->task_serial;result.source_changed=selection.source_changed;result.main_status=1;
+ result.task_serial=owner->task_serial;result.source_changed=selection.source_changed;
+ result.main_status=l->q.ended_selection?GSC_ACTOR_MAIN_SEQUENCE_ENDED:GSC_ACTOR_MAIN_ACTIVE;
  result.frontier=frontier;result.record_present=present;ok=1;
 done:
  if(!ok)r243_main_capture_abort(capture);

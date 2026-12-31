@@ -19,10 +19,14 @@ int R243MapUpdateOwner(const GscRuntime*r,const GscActorControllerRequest*q,
     owner->selection!=selection||!owner->receipt||owner->last_frame>=q->frame_generation||
     !state_ref_equal(&owner->entity,&q->entity)||!(t=owner->task)||
     !r243_main_task_owned(r,t,owner->task_serial)||t->host_entry_pins||t->retained_owner_refs!=1||
-    t->status==TASK_DEAD||t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&q->entity)||
+    t->initial_self.kind!=V_ENTITY||!state_ref_equal(&t->initial_self.entity,&q->entity)||
     memcmp(&t->certificate,&owner->certificate,sizeof(t->certificate))||
     memcmp(&t->map_certificate,&owner->map,sizeof(t->map_certificate))||
     memcmp(&owner->map,&c->lease->map,sizeof(owner->map)))return 0;
+ if(q->ended_selection||owner->sequence_end_receipt||t->status==TASK_DEAD){
+    return q->ended_selection==selection&&!c->claimed&&!c->armed&&!c->owner&&!c->claimed_task&&
+       r243_scripted_sequence_ended(c->lease,owner,0);
+ }
  if(c->claimed)
     return c->armed&&c->owner==owner&&c->claimed_receipt==owner->receipt&&t==c->claimed_task&&
        t->serial==c->claimed_serial&&!memcmp(owner,&c->owner_seal,sizeof(*owner))&&

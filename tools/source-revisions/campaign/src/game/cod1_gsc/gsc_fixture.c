@@ -446,7 +446,7 @@ typedef struct GscBoundMap {uint64_t identity,runtime_identity;const GscProgram 
  AnimationNamespaceAtom atoms[GSC_R233_ANIMATION_NAMESPACE_CAPACITY];int entry_count,atom_count;} AnimationNamespace;
 typedef struct {
  int used,initial_stop,ordinary_source;GscEntityRef entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame;
- uint64_t resumed_generation,death_endon_receipt;
+ uint64_t resumed_generation,death_endon_receipt,sequence_end_receipt;
  Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
  GscActorCallable custom; /* animcustom identity, never an ordinary source index */
 } R243ControllerMainOwner;

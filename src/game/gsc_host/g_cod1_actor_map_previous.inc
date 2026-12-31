@@ -84,6 +84,90 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
  memcpy(&old->record,p,sizeof(*p));memcpy(&old->frame,f,sizeof(*f));memcpy(&old->row,row,sizeof(*row));
  return 1;
 }
+/* Replacing and cancelling a live state-9 clip disarm the same named
+ * leaf. Preserve its clocks and every unrelated registration. */
+static int ActorMapStageDisarm(c1XAnimTxn_t*tx,c1XAnimTree_t*t,unsigned n,uint64_t slot,uint64_t registration){
+ c1XAnimCommand_t cmd={C1XANIM_SET,n,0,0,1,.2f,1,0};
+ c1XAnimRow_t*leaf;
+ unsigned j;
+ if(!slot||!registration||tx->tree!=t||tx->revision!=t->revision||tx->failed||tx->count||
+    !C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata)||!(leaf=C1XAnimEdit(tx,n))||
+    leaf->generation!=slot||leaf->registrationGeneration!=registration||
+    leaf->flag.token||leaf->flag.cursor!=-1||leaf->flag.descendant||
+    leaf->server.goalWeight!=1||leaf->server.rate!=1)return 0;
+ leaf->registrationGeneration=0;
+ for(j=0;j<tx->count;++j){
+  const c1XAnimChange_t*edit=tx->changes+j;
+  const c1XAnimRow_t*v=&edit->row,*before=C1XAnimGet(t,edit->ordinal);
+  if(!before||!edit->present||edit->created||edit->ordinal>=C1GA_COUNT||
+     v->ordinal!=edit->ordinal||v->generation!=before->generation||v->slot!=before->slot||
+     !C1XAnimValidClock(&v->server)||v->registrationGeneration||
+     v->flag.token||v->flag.cursor!= -1||v->flag.descendant||
+     memcmp(&v->client,&before->client,sizeof(v->client))||
+     memcmp(&v->server.currentWeight,&before->server.currentWeight,sizeof(float))||
+     memcmp(&v->server.phase,&before->server.phase,sizeof(float))||
+     v->server.oldPhase!=before->server.oldPhase||v->server.cycle!=before->server.cycle||
+     v->server.oldCycle!=before->server.oldCycle)return 0;
+ }
+ return !tx->failed&&tx->count&&t->live<=t->capacity&&t->capacity<=t->count&&t->revision!=UINT64_MAX;
+}
+/* The actual EXIT9 and RESUME4 callbacks are predicted without
+ * releasing a record. Publish the release only after the tree edit
+ * and the retained VM waiter have both been checked. */
+static int ActorMapSequenceExit(void*context,int phase,int state,int related,int*out){
+ int*step=context;
+ if(!out||!step)return 0;
+ if(!*step&&phase==COD1_ACTOR_STATE_EXIT&&state==9&&related==4)*step=1;
+ else if(*step==1&&phase==COD1_ACTOR_STATE_RESUME&&state==4&&related==9)*step=2;
+ else return 0;
+ *out=0;return 1;
+}
+static int ActorMapSequencePop(C1ControllerOperation*o,cod1ActorActualState_t*actual){
+ const unsigned i=o->lease.actorIndex;
+ const C1NormalRecord*p=&o->recordBefore;
+ const unsigned n=p->value.clip;
+ cod1ActorRecord_t*a=o->stage;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+ cod1ActorStateCallbacks_t cb;
+ C1GARecord*r=cod1GenericActors+i;
+ c1XAnimTree_t*t=&cod1ActorXAnim[i].tree;
+ c1XAnimTxn_t tx={0};
+ int step=0,ok=0;
+ if(o->kind!=C1CTRL_UPDATE||!o->map.bank.program||o->map.queued.selection||
+    !o->q.step.ended_selection||o->q.step.ended_selection!=m->selectionSerial||
+    !m->lastSelectionFrame||m->lastSelectionFrame>=o->q.step.frame_generation||
+    actual->top!=1||actual->stack[0]!=4||actual->stack[1]!=9||
+    queue.top!=1||queue.stack[0]!=4||queue.stack[1]!=9||queue.command_count||
+    !a->alive||a->combat.active||a->mapPath.push.selection||a->mapPath.releasedFrame||
+    a->scriptedAux.link!=FRESH_LINK_UNATTACHED||a->scriptedAux.record!=FRESH_AUX_OWNED||
+    !a->scriptedAux.revision||a->scriptedAux.revision==UINT64_MAX||
+    !o->recordPointerBefore||!p->value.firstUpdate||p->updated!=level.previousTime||
+    p->mapSelection!=m->selectionSerial||p->mapIdentity!=o->treeOwnerIdentity||
+    !ActorMapLiveRecord(r,t,p)||r->revision==UINT64_MAX||!ActorControllerCurrent(o))return 0;
+ cb.context=&step;cb.invoke=ActorMapSequenceExit;
+ if(Cod1ActorScriptedQueuePop(&queue)!=1||!Cod1ActorStateConsume(actual,&queue,o->now,&cb)||
+    step!=2||actual->top||actual->stack[0]!=4||queue.top||queue.stack[0]!=4||queue.command_count||
+    !C1XAnimStart(&tx,t)||!ActorMapStageDisarm(&tx,t,n,p->mapSlot,p->mapRegistration)||
+    !ActorControllerCurrent(o)||!ActorMapLiveRecord(r,t,p)||!C1XAnimApply(&tx))goto done;
+ ActorXAnimFrameMirror(r,&tx,0);
+ ActorGenericNamedCancelCell(r,n);
+ cod1MapTrees.projection[i].record=++r->revision;
+ cod1MapTrees.projection[i].tree=t->revision;
+ ActorNormalReleaseOwned(i,&a->scriptedAux);
+ ActorControllerActualCommit(a,actual);ActorStateQueueCommit(a,&queue);
+ a->mapPath.releasedFrame=o->q.step.frame_generation;
+ a->mapPath.releasedTree=p->mapIdentity;a->mapPath.releasedSlot=p->mapSlot;
+ a->mapPath.releasedSerial=p->mapRegistration;a->mapPath.releasedSelection=p->mapSelection;
+ a->mapPath.releasedLeaf=n;
+ memset(&a->mapPath.releasedParent,0,sizeof(a->mapPath.releasedParent));
+ a->mapPath.releasedAux=0;
+ m->resumed4=1;++m->revision;
+ cod1Actors[i]=*a;ok=1;
+done:
+ C1XAnimDiscard(&tx);
+ return ok;
+}
 /* GAME queues state 9 before service 109. The map tree is already live.
  * Preflight the reducer and a bounded edit on existing rows. No allocator,
  * user callback, pose change or task switch occurs between the two commits. */
@@ -94,9 +178,6 @@ static int ActorMapPreviousCommit(const FreshPrefixCall*c,C1MapPrevious*old,int*
  C1GARecord*r=cod1GenericActors+i;
  c1XAnimTxn_t*tx=&old->review.tx;
  c1XAnimTree_t*t=&cod1ActorXAnim[i].tree;
- c1XAnimCommand_t cmd={C1XANIM_SET,n,0,0,1,.2f,1,0};
- c1XAnimRow_t*leaf;
- unsigned j;
  if(old->queued.selection){
   /* Multiple scripts can replace the same passenger before SELECT.
    * The first request already cleared the leaf and queued EXIT/ENTER.
@@ -115,27 +196,8 @@ static int ActorMapPreviousCommit(const FreshPrefixCall*c,C1MapPrevious*old,int*
  if(!queue.native_cell02a4||Cod1ActorScriptedQueuePush(&queue)!=1||
     queue.top!=1||queue.stack[0]!=a->turretMount.currentStack[0]||queue.stack[1]!=9||queue.command_count!=1||
     queue.commands[0].operation!=1||queue.commands[0].state!=9||
-    tx->tree!=t||tx->revision!=t->revision||tx->failed||tx->count||
-    !C1XAnimCommandStage(tx,&cmd,cod1LocoResources.metadata)||!(leaf=C1XAnimEdit(tx,n))||
-    leaf->generation!=old->row.generation||leaf->registrationGeneration!=old->row.registrationGeneration||
-    leaf->flag.token||leaf->flag.cursor!=-1||leaf->flag.descendant||
-    leaf->server.goalWeight!=1||leaf->server.rate!=1)return 0;
- leaf->registrationGeneration=0;
- for(j=0;j<tx->count;++j){
-  const c1XAnimChange_t*edit=tx->changes+j;
-  const c1XAnimRow_t*v=&edit->row,*before=C1XAnimGet(t,edit->ordinal);
-  if(!before||!edit->present||edit->created||edit->ordinal>=C1GA_COUNT||
-     v->ordinal!=edit->ordinal||v->generation!=before->generation||v->slot!=before->slot||
-     !C1XAnimValidClock(&v->server)||v->registrationGeneration||
-     v->flag.token||v->flag.cursor!= -1||v->flag.descendant||
-     memcmp(&v->client,&before->client,sizeof(v->client))||
-     memcmp(&v->server.currentWeight,&before->server.currentWeight,sizeof(float))||
-     memcmp(&v->server.phase,&before->server.phase,sizeof(float))||
-     v->server.oldPhase!=before->server.oldPhase||v->server.cycle!=before->server.cycle||
-     v->server.oldCycle!=before->server.oldCycle)return 0;
- }
- if(tx->failed||!tx->count||!ActorCriticalReady(&c->lease)||cod1ActorCriticalBusy||
-    t->live>t->capacity||t->capacity>t->count||t->revision==UINT64_MAX)return 0;
+    !ActorMapStageDisarm(tx,t,n,old->row.generation,old->row.registrationGeneration)||
+    !ActorCriticalReady(&c->lease)||cod1ActorCriticalBusy)return 0;
  ActorStateQueueCommit(a,&queue);
  if(!C1XAnimApply(tx))return 0;
  ActorXAnimFrameMirror(r,tx,0);

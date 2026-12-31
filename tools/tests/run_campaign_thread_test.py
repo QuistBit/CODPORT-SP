@@ -368,7 +368,7 @@ typedef struct { uint64_t receipt; int(*current)(void); } GscMapExecutionCertifi
 typedef struct { uint64_t serial;Ref owner;int(*current)(void); } GscEntityExecutionCertificate;
 typedef struct {
  int used,initial_stop,ordinary_source;
- Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame,resumed_generation,death_endon_receipt;
+ Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame,resumed_generation,death_endon_receipt,sequence_end_receipt;
  Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
 } R243ControllerMainOwner;
 typedef struct {
@@ -454,6 +454,7 @@ static int entity_notify_internal(GscRuntime*r,const Ref*entity,const char*name)
  case 21:r->actors[1]->certificate.current=other;break;
  case 22:t->initial_self.entity.generation++;break;
   case 23:o->death_endon_receipt=0;break;
+   case 24:o->sequence_end_receipt=0;break;
  }
  return 0;
 }
@@ -1041,6 +1042,91 @@ static void overlay_replacement_test(Task root,Task child,int source){
  endingFault=notified=0;
  printf("PASS completed MAIN %d, independent waiters, endon retirement and stale task owners\n",source);
 }
+static void scripted_endon_test(Task root){
+ for(int i=0;i<42;++i){
+  GscRuntime r={0};Task t=root;R243ControllerLease lease={0};R243MainReplacement x={0};
+  R243ControllerMainOwner*o=r.r243_controller_main;
+  Ref source=t.initial_self.entity;
+  endingFault=notified=0;
+  r.actors[0]=&t;r.task_count=1;r.array_token=63;
+  r.r243_controller_enabled=r.map_actor_animations_enabled=r.endon_enabled=1;
+  r.event_payloads_enabled=r.r237_frame_buckets_enabled=1;
+  t.map_path_main=t.host_entry_pins=0;t.retained_owner_refs=1;t.status=TASK_EVENT;
+  t.event_scope=EVENT_ENTITY;t.event_owner=source;strcpy(t.event,"killanimscript");
+  o->task=&t;o->task_serial=t.serial;o->used=1;o->entity=source;
+  o->selection=3;o->receipt=71;o->last_frame=238;o->runtime=63;
+  memcpy(&o->certificate,&t.certificate,sizeof(o->certificate));
+  memcpy(&o->map,&t.map_certificate,sizeof(o->map));
+  lease.r=&r;lease.now=r.bucket=23750;lease.time_root=5;lease.q.entity=source;
+  lease.map=o->map;lease.q.frame_generation=239;lease.q.runtime_identity=63;
+  lease.q.actor_serial=o->actor_serial=o->certificate.serial;
+  switch(i){
+   case 1:source.generation++;break;
+   case 2:t.event_owner.slot++;break;
+   case 3:t.event_scope=0;break;
+   case 4:t.event[0]='x';break;
+   case 5:t.map_path_main=t.serial;break;
+   case 6:t.status=TASK_SLEEP;break;
+   case 7:t.context_retired=1;break;
+   case 8:t.host_entry_pins=1;break;
+   case 9:t.retained_owner_refs=2;break;
+   case 10:o->ordinary_source=2;break;
+   case 11:o->initial_stop=1;break;
+   case 12:o->task_serial++;break;
+   case 13:o->receipt=0;break;
+   case 14:o->entity.epoch++;break;
+   case 15:o->resumed_generation=238;break;
+   case 16:r.array_token++;break;
+   case 17:r.map_actor_animations_enabled=0;break;
+  }
+  endon_map_scripted_sequence(&r,&t,&source,i==18?"death":"end_sequence");
+  assert(o->sequence_end_receipt==((i==0||i>18)?71:0));
+  if(i>=1&&i<=18)continue;
+  assert(!r243_scripted_sequence_ended(&lease,o,0));
+  t.status=TASK_DEAD;t.context_retired=1;t.depth=0;t.event[0]=0;
+  switch(i){
+   case 19:t.depth++;break;
+   case 20:t.serial++;break;
+   case 21:t.endon_count++;break;
+   case 22:t.map_certificate.receipt++;break;
+   case 23:t.certificate.owner.slot++;break;
+   case 24:t.initial_self.entity.generation++;break;
+   case 25:o->last_frame--;break;
+   case 26:o->sequence_end_receipt++;break;
+   case 27:o->death_endon_receipt=71;break;
+   case 28:lease.q.actor_serial++;break;
+   case 29:lease.q.runtime_identity++;break;
+   case 30:lease.q.entity.epoch++;break;
+   case 31:r.actors[0]=NULL;break;
+   case 32:t.context_retired=0;break;
+   case 33:r.endon_enabled=0;break;
+  }
+  assert(r243_scripted_sequence_ended(&lease,o,0)==(i==0||i>=34));
+  if(i>=19&&i<=33)continue;
+  assert(!r243_scripted_sequence_ended(&lease,o,1));
+  o->resumed_generation=o->last_frame=239;lease.q.locomotion_source=1;
+  switch(i){
+   case 34:lease.q.locomotion_source=GSC_MAP_DEATH;break;
+   case 35:o->resumed_generation--;break;
+   case 36:lease.q.locomotion_source=GSC_MAP_PAIN;break;
+   case 37:lease.q.frame_generation++;break;
+   case 38:endingFault=24;break;
+   case 39:endingFault=4;break;
+   case 40:endingFault=5;break;
+   case 41:endingFault=22;break;
+  }
+  x.lease=&lease;x.owner=o;x.seal=*o;
+  assert(!r243_scripted_sequence_ended(&lease,o,0));
+  assert(r243_replace_main(&x,0,3,replacement_current,&r)==(i==0||i>=38));
+  assert(!notified&&o->used&&t.retained_owner_refs==1);
+  if(i==0||i>=38){
+   assert(r243_replace_main(&x,1,3,replacement_current,&r)==(i==0));
+   assert(notified==1&&o->used==(i!=0)&&t.retained_owner_refs==(i!=0));
+  }
+ }
+ endingFault=notified=0;
+ puts("PASS 42 scripted sequence cancellation, stale owner, POP and release cases");
+}
 static void death_replacement_test(Task root,Task child){
  unsigned i;
  for(i=0;i<63;i++){
@@ -1177,6 +1263,7 @@ int main(void){
  overlay_replacement_test(root,child,GSC_MAP_PAIN);
  overlay_replacement_test(root,child,GSC_MAP_CUSTOM);
  death_replacement_test(root,child);
+ scripted_endon_test(root);
  CHANGE(root.host_entry_pins,1);CHANGE(root.status,TASK_SLEEP);CHANGE(root.status,TASK_DEAD);
  CHANGE(root.context_retired,1);CHANGE(root.initial_self.kind,1);CHANGE(root.map_path_main,4);
  CHANGE(root.map_certificate.receipt,0);CHANGE(root.map_certificate.current,other);
@@ -1312,6 +1399,7 @@ def main():
     start = controller.index("/* One select call owns the old reference")
     kill = controller[start:controller.index("int gsc_runtime_r243_controller_prefix(", start)]
     kill += "\n" + read_function(CAMPAIGN / "gsc_vm_endon.inc", "static void endon_map_main_death(")
+    kill += "\n" + read_function(CAMPAIGN / "gsc_vm_endon.inc", "static void endon_map_scripted_sequence(")
     death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
     returned_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_death_returned(")
     end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")

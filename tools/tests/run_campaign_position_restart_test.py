@@ -23,7 +23,7 @@ typedef struct {U epoch;unsigned index,generation;} GscNodeRef;
 typedef struct {GscEntityRef entity;unsigned actorIndex,sentientIndex;U serial;int kind;} cod1ActorLease_t;
 typedef struct {int record,admitted,link,prefix;U actorSerial,revision;} cod1ActorScriptedAux_t;
 typedef struct {int initialized,entered,invalid,resumed4,force250,currentSource;
- U actorSerial,runtime,catalog,initTask,selectionSerial,lastSelectionFrame;} cod1ActorScriptedController_t;
+ U actorSerial,runtime,catalog,initTask,selectionSerial,lastSelectionFrame,revision;int base_entered_ms;} cod1ActorScriptedController_t;
 typedef struct {int assigned,changed;U assignment;GscNodeRef node;float position[3];} cod1ActorGoalSnapshot_t;
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
@@ -32,7 +32,7 @@ typedef struct {
 } cod1SentientRecord_t;
 typedef struct {
  U serial,positionAssignment,initialGoalAssignment,goalGraphReceipt,pathGraphReceipt;
- int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,pathPlanning,scriptStateBusy;
+ int positionPostinit,targetAttempted,placedTargetApplied,dynamicTargetApplied,stationaryGoal,pathPlanning,scriptStateBusy,alive;
  struct {int busy,model,active;} motion;
  struct {int present;} dobj;struct {U operation,serial;} spawnCompletion;
  struct {struct {unsigned nativeEntityFlags;} entity;} nativeData;
@@ -40,6 +40,8 @@ typedef struct {
  struct {int active;U receipt;GscEntityRef enemy;} combat;
  struct {unsigned pathWords[246],cell0774;} defaults;
  struct {U frame,goal,source,directInit,directTree;struct {U serial;} contact;
+  U releasedFrame,releasedTree,releasedSlot,releasedSerial,releasedSelection,releasedAux;
+  unsigned releasedLeaf;GscEntityRef releasedParent;
   struct {U selection,frame,tree,registration;unsigned lower,heldNode;} push;} mapPath;
  GscEntityRef owner;cod1ActorGoalSnapshot_t goal;
  cod1ActorCriticalState_t critical;
@@ -67,7 +69,7 @@ typedef struct {int type;unsigned ordinal,root,token;float weight,blend,rate;int
 typedef struct {c1XAnimTree_t*tree;U revision;unsigned count;int failed;c1XAnimChange_t changes[1];} c1XAnimTxn_t;
 typedef struct {C1NormalRecord record;C1FaceFrame frame;c1XAnimRow_t row;C1MapQueued queued;U dispatch;struct {c1XAnimTxn_t tx;} review;} C1MapPrevious;
 typedef struct {
- struct {struct {U frame_generation,runtime_identity,catalog_identity;int locomotion_source;}step;} q;
+ struct {struct {U frame_generation,runtime_identity,catalog_identity,ended_selection;int locomotion_source;}step;} q;
  struct {struct {U epoch,program;} bank;C1MapQueued queued;int exited9;} map;
  int kind,replacing9,now;U epoch,resourceRevision,treeOwnerIdentity;
  cod1ActorLease_t lease;C1NormalRecord recordBefore,*recordPointerBefore;cod1ActorRecord_t *stage,*before;
@@ -132,6 +134,13 @@ static int C1ASR14_Record(const Record*r){return r->clip!=0;}
 /* Isolate the native queue, ownership and state consumer from the animation allocator. */
 static cod1ActorCriticalState_t ActorStateQueueKernel(const cod1ActorRecord_t*a){return a->critical;}
 static void ActorStateQueueCommit(cod1ActorRecord_t*a,const cod1ActorCriticalState_t*s){a->critical=*s;}
+static int sequenceCalls,sequenceRefusal;
+static int ActorControllerCurrent(const C1ControllerOperation*o){
+ return ++sequenceCalls!=sequenceRefusal&&o->recordPointerBefore==cod1NormalRecords[0]&&
+     !memcmp(o->before,cod1Actors,sizeof(*o->before))&&!memcmp(&o->recordBefore,o->recordPointerBefore,sizeof(o->recordBefore));
+}
+static int C1XAnimStart(c1XAnimTxn_t*t,c1XAnimTree_t*tree){t->tree=tree;t->revision=tree->revision;return 1;}
+static void C1XAnimDiscard(c1XAnimTxn_t*t){memset(t,0,sizeof(*t));}
 static int C1XAnimCommandStage(c1XAnimTxn_t*t,const c1XAnimCommand_t*c,int unused){
  c1XAnimChange_t*e=t->changes;
  assert(c->type==C1XANIM_SET&&!c->token&&c->weight==1&&c->rate==1&&c->blend==.2f&&!c->restart);
@@ -202,6 +211,62 @@ int main(int argc,char**argv){
  nodes[n].currentWeight=nodes[n].goalWeight=nodes[n].rate=nodes[n].phase=1;
  x->tree.live=x->tree.capacity=x->tree.count=C1GA_COUNT;x->tree.revision=1;
  row->ordinal=n;row->generation=6;row->registrationGeneration=1;row->server=nodes[n];row->flag=notes.flags[n];
+ /* A cancelled waiter resumes base 4 with the partially played pose
+  * intact. An invalid release must leave the tree and record untouched. */
+ {
+  const cod1ActorRecord_t saved=*a;
+  const c1XAnimTree_t tree=x->tree;
+  const Notify notify=notes;
+  const C1GARecord generic=*r;
+  for(int bad=0;bad<=20;++bad){
+   cod1ActorActualState_t state=actual;
+   C1ControllerOperation stop={0};
+   a->alive=1;m->revision=31;
+   nodes[n].phase=row->server.phase=.375f;
+   stage=before=*a;stop.stage=&stage;stop.before=&before;
+   stop.kind=C1CTRL_UPDATE;stop.lease=lease;stop.now=level.time;
+   stop.recordPointerBefore=&rec;stop.recordBefore=rec;
+   stop.map.bank.program=1;stop.treeOwnerIdentity=1;
+   stop.q.step.frame_generation=113;stop.q.step.ended_selection=1;
+   sequenceCalls=sequenceRefusal=0;
+   switch(bad){
+    case 1:stop.q.step.ended_selection++;break;
+    case 2:stop.map.queued.selection=1;break;
+    case 3:stop.recordBefore.updated--;break;
+    case 4:stop.recordBefore.mapIdentity++;break;
+    case 5:stop.recordBefore.mapRegistration++;break;
+    case 6:stage.scriptedAux.link=FRESH_LINK_ATTACHED;break;
+    case 7:stage.combat.active=1;break;
+    case 8:stage.mapPath.push.selection=1;break;
+    case 9:stage.mapPath.releasedFrame=1;break;
+    case 10:stage.scriptedAux.revision=UINT64_MAX;break;
+    case 11:row->generation++;break;
+    case 12:notes.pending[n]=1;break;
+    case 13:sequenceRefusal=1;break;
+    case 14:sequenceRefusal=2;break;
+    case 15:state.stack[0]=2;break;
+    case 16:state.top=0;break;
+    case 17:stage.critical.command_count=1;break;
+    case 18:stage.alive=0;break;
+    case 19:stop.kind=C1CTRL_SELECT;break;
+    case 20:stage.scriptedController.lastSelectionFrame=113;break;
+   }
+   assert(ActorMapSequencePop(&stop,&state)==!bad);
+   if(bad){
+    assert(!releases&&cod1NormalRecords[0]==&rec&&notes.nameCount==1&&
+      x->tree.revision==tree.revision&&r->revision==generic.revision&&!m->resumed4);
+   }else{
+    assert(sequenceCalls==2&&releases==1&&!cod1NormalRecords[0]&&m->resumed4&&m->revision==32);
+    assert(!state.top&&!a->critical.top&&!a->turretMount.currentTop&&a->turretMount.currentStack[0]==4);
+    assert(a->mapPath.releasedLeaf==n&&a->mapPath.releasedFrame==113&&a->mapPath.releasedSlot==6&&
+      a->mapPath.releasedSerial==1&&a->mapPath.releasedSelection==1&&a->mapPath.releasedTree==1);
+    assert(ActorMapDisarmedLeaf(r,&x->tree,n,6,1)&&row->server.phase==.375f&&!rec.endFrame);
+   }
+   *a=saved;x->tree=tree;notes=notify;*r=generic;nodes[n]=row->server;strcpy(names[n],"done");
+   cod1NormalRecords[0]=&rec;releases=0;memset(&cod1MapTrees,0,sizeof(cod1MapTrees));
+  }
+  puts("PASS cancelled state 9, early EXIT with preserved phase and 20 refused releases");
+ }
  assert(!ActorControllerFreshDomain(a)&&ActorMapRestartPosition(&lease,a));
 #define BAD_POS(x) DENY(ActorMapRestartPosition(&lease,a),x)
  BAD_POS(a->goal.assigned);BAD_POS(a->goal.assignment);BAD_POS(a->goalGraphReceipt);
@@ -464,11 +529,13 @@ def source():
     for name, functions in (
         ("scripted_controller", "ActorControllerUnrouted ActorMapScriptedBase ActorMapScriptedPush ActorMapRawGoalCurrent ActorControllerFreshDomain ActorMapScriptedGoal ActorMapRestartPosition ActorMapRestartSelection ActorMapScriptedPredecessor ActorControllerRecordDomain"),
         ("map_route", "ActorMapPositionFields ActorMapPositionOnGraph ActorMapPositionBound ActorMapStoredGoal"),
-        ("map_update", "ActorMapRecordTracks"),
+        ("map_update", "ActorMapRecordTracks ActorMapRegisteredLeaf ActorMapLiveRecord"),
         ("map_previous", "ActorMapPrefixFrame"),
         ("map_queued", "ActorMapDisarmedLeaf ActorMapQueuedTree ActorMapQueuedSelection ActorMapReplaceRow"),
         ("map_record", "ActorMapQueuedRebind ActorMapDetachedNode"),
-        ("map_previous", "ActorMapPreviousOwner ActorMapPreviousCommit"),
+        ("map_previous", "ActorMapPreviousOwner ActorMapStageDisarm ActorMapPreviousCommit"),
+        ("scripted_controller", "ActorControllerActualCommit"),
+        ("map_previous", "ActorMapSequenceExit ActorMapSequencePop"),
         ("scripted_controller", "ActorControllerRouteEmptyEnter ActorControllerExitNine ActorControllerStateCallback"),
         ("map_record", "ActorMapStartPredecessor"),
     ):

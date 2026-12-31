@@ -327,7 +327,7 @@ typedef struct {
  int entity_method_busy,entity_field_busy,entity_sequence_busy;
  R243MainCapture*r243_controller_capture;char error[2];
 } GscRuntime;
-typedef struct {GscEntityRef entity;} GscActorControllerRequest;
+typedef struct {GscEntityRef entity;uint64_t ended_selection;} GscActorControllerRequest;
 typedef struct {int kind;GscEntityRef entity;} Value;
 enum {V_ENTITY=13};
 static int vmEvents,vmLoss,vmBrush;
@@ -357,6 +357,9 @@ static void controller(void){
  clockOk=1;
  for(unsigned i=0;i<sizeof(slots)/sizeof(slots[0]);i++){
   vmBrush=brush.slot=slots[i];
+  q.ended_selection=74;
+  assert(!R243MapTouch(&r,&q,current,&clockOk,74,&brush,current,&clockOk));
+  q.ended_selection=0;
   assert(R243MapTouch(&r,&q,current,&clockOk,74,&brush,current,&clockOk));
   assert(vmEvents==2*(i+1)&&c.contact==2);
   assert(!R243MapTouch(&r,&q,current,&clockOk,74,&brush,current,&clockOk));

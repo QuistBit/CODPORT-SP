@@ -1601,6 +1601,7 @@ static int ActorControllerRealRecordUpdate(C1ControllerOperation*o,int*present,c
 }
 #include "foley_state9_tail.inc"
 #include "g_cod1_actor_map_record_link.inc"
+static int ActorMapSequencePop(C1ControllerOperation*,cod1ActorActualState_t*);
 static int ActorControllerNormalUpdate(void*u,const GscActorControllerRequest*input,int*outFrontier,
  char*error,size_t cap,int(*current)(void*),void*ctx){
  C1ControllerOperation*o=&cod1ControllerOperation;cod1ActorRecord_t*a;cod1ActorScriptedController_t*m;
@@ -1618,6 +1619,10 @@ static int ActorControllerNormalUpdate(void*u,const GscActorControllerRequest*in
  base=actual.stack[0];
  if(actual.top!=1||actual.stack[1]!=9||a->critical.command_count||
     (base!=4&&(!o->map.bank.program||!ActorMapScriptedBase(&o->lease,a))))goto done;
+  if(input->ended_selection){
+   if(!ActorMapSequencePop(o,&actual))goto done;
+   *outFrontier=GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD;ok=1;goto done;
+  }
  VectorCopy(o->entity->r.currentOrigin,oldOrigin);VectorCopy(o->entity->r.currentAngles,oldAngles);
  present=cod1NormalRecords[o->lease.actorIndex]!=NULL;
  if(present){

@@ -3041,6 +3041,9 @@ typedef struct {
   * -1 retains the current ordinary source,1 stop,2 run. */
  int locomotion_source;
  GscActorCallable custom; /* animcustom identity, never an ordinary source index */
+ /* Only a retained scripted waiter cancelled by self endon can request
+  * an immediate EXIT9. No animation completion is implied. */
+ uint64_t ended_selection;
 } GscActorControllerRequest;
 typedef struct {
  GscEntityExecutionCertificate certificate;
@@ -3079,6 +3082,7 @@ typedef struct {
  int(*normal_update)(void*,const GscActorControllerRequest*,int*,char*,size_t,int(*)(void*),void*);
 } GscActorScriptedControllerHost;
 enum {GSC_ACTOR_CONTROLLER_STATE9_TAIL_HELD=1,GSC_ACTOR_CONTROLLER_RESUMED4_THINK_HELD=2};
+enum {GSC_ACTOR_MAIN_ACTIVE=1,GSC_ACTOR_MAIN_SEQUENCE_ENDED=2};
 typedef struct {
  GscEntityRef entity;uint64_t actor_serial,selection_serial,main_receipt,task_serial;
  int source_changed,main_status,frontier,record_present;

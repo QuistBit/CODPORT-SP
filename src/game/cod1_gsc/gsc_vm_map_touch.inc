@@ -34,7 +34,7 @@ int R243MapTouch(GscRuntime*r,const GscActorControllerRequest*q,
  R243MainCapture*c;
  R243Touch p={r,q,current,ctx,selection,brush,world,contact};
  int side;
- if(!world||!contact||!brush||!R243MapUpdateOwner(r,q,current,ctx,selection)||
+ if(!world||!contact||!brush||!q||q->ended_selection||!R243MapUpdateOwner(r,q,current,ctx,selection)||
     !gsc_runtime_r243_controller_storage_separate(r,brush,sizeof(*brush))||
     !brush->generation||brush->epoch!=q->entity.epoch||brush->slot==q->entity.slot)return 0;
  c=r->r243_controller_capture;
