@@ -338,7 +338,7 @@ static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
 /* 739A0 and 73810 clear +6F4 on a changed node or position. The outgoing travel MAIN
  * survives until 4DC40 consumes POP. Cover still owns the claim at
  * +40, while open travel must have neither a claim nor a cover root. */
-static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*a){
+static int ActorMapChangedCombatTravelOwner(const cod1ActorRecord_t*a){
  const int base=a->turretMount.currentStack[0];
  if(!a->combat.active||a->turretMount.currentTop!=1||(base!=1&&base!=2)||
     a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
@@ -349,6 +349,10 @@ static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*a){
     !ActorMapCombatTravel(a)||!ActorMapChangedTravelOwner(a)||ActorMapYieldState(a))return 0;
  if(base==1?!GscMapCoverSource(a->combat.coverRoot):
             (a->turretMount.claimedNode40||a->combat.coverRoot))return 0;
+ return 1;
+}
+static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*a){
+ if(!ActorMapChangedCombatTravelOwner(a))return 0;
  if(a->critical.top==1)
   return a->critical.stack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count;
  return !a->critical.top&&a->critical.command_count==1&&
@@ -554,7 +558,7 @@ static int ActorMapPendingTravelReplace(const cod1ActorRecord_t*a){
    a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
    m->lastSelectionFrame==a->mapPath.frame&&m->lastCategory258==a->mapPath.category&&
    !m->requestedCategory260&&a->defaults.allocation.cell025c==a->mapPath.category&&
-   ActorMapChangedTravelSelection(a);
+   (a->combat.active?ActorMapChangedCombatTravelOwner(a):ActorMapChangedTravelSelection(a));
 }
 /* An ordinary travel MAIN may query its stance after a position or
  * leader assignment retired the node route and queued Leave. 4DC40
@@ -612,8 +616,9 @@ static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  if((current==1&&a->turretMount.currentStack[1]==7)||(planned==1&&a->critical.stack[1]==7))
   return ActorMapPainStack(a);
  if(!current&&!planned&&!a->critical.command_count)return 1;
- if(!(a->combat.active?(ActorMapRetainedCombatShape(a)||ActorMapTravelPop(a)):
-      (ActorMapCriticalRoute(a)||ActorMapPendingTravelReplace(a)||ActorMapPendingPositionPop(a)))||
+ if(!(ActorMapPendingTravelReplace(a)||(a->combat.active?
+       (ActorMapRetainedCombatShape(a)||ActorMapTravelPop(a)):
+       (ActorMapCriticalRoute(a)||ActorMapPendingPositionPop(a))))||
     (unsigned)current>1u||(unsigned)planned>1u||
     (current&&a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE)||
     (planned&&a->critical.stack[1]!=COD1_CRITICAL_STATE))return 0;

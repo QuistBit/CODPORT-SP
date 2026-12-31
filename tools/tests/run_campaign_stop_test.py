@@ -1770,8 +1770,27 @@ static void validateStop(void){
       bad=position;bad.combat.coverRoot=6;assert(!ActorMapChangedCombatTravelGoal(&bad));
       ActorMapStageCritical(&position,position.mapPath.frame+1);
       assert(ActorMapHeldTravelGoal(&position)&&ActorMapOrdinaryStack(&position));
+      ActorMapSelectCategory(&position,1);ActorFinishCategory(&position);
+      position.scriptedController.lastSelectionFrame=position.mapPath.frame;
+      position.critical.native_cell02a4=1;
       assert(Cod1ActorCriticalEnd(&position.critical,0)==COD1_CRITICAL_LEFT);
       assert(ActorMapOrdinaryStack(&position)&&!ActorMapSelectedPath(&position));
+      assert(Cod1ActorCriticalBegin(&position.critical,0)==COD1_CRITICAL_READ_LABEL);
+      assert(ActorMapPendingTravelReplace(&position)&&ActorMapOrdinaryStack(&position));
+      assert(!ActorMapHeldTravelGoal(&position)&&!ActorMapSelectedPath(&position));
+      /* Walk may also own an independent STOP. Only the outgoing
+       * travel selection is allowed to authorize this REPLACE. */
+      bad=position;bad.positionAssignment++;assert(!ActorMapPendingTravelReplace(&bad));
+      if(gait==2)assert(!ActorMapOrdinaryStack(&bad));
+      bad=position;bad.critical.commands[0].state=7;assert(!ActorMapOrdinaryStack(&bad));
+      bad=position;bad.critical.commands[0].operation=2;assert(!ActorMapOrdinaryStack(&bad));
+      bad=position;bad.scriptedController.requestedCategory260=1;assert(!ActorMapPendingTravelReplace(&bad));
+      if(gait==2)assert(!ActorMapOrdinaryStack(&bad));
+      bad=position;bad.turretMount.claimedNode40=1;assert(!ActorMapPendingTravelReplace(&bad));
+      if(gait==2)assert(!ActorMapOrdinaryStack(&bad));
+      bad=position;bad.combat.receipt++;assert(!ActorMapOrdinaryStack(&bad));
+      assert(ActorMapConsumeState(&position,level.time,0)&&ActorMapOrdinaryStack(&position));
+      assert(ActorMapHeldTravelGoal(&position)&&!ActorMapSelectedPath(&position));
      }
      ActorMapStageCritical(&open,open.mapPath.frame+1);
      assert(ActorMapHeldTravelGoal(&open)&&!ActorMapSelectedPath(&open)&&ActorMapOrdinaryStack(&open));
