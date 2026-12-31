@@ -267,8 +267,10 @@ static int ActorSightPeerCurrent(const C1ActorSight*o){
     memcmp(&r->lease,t,sizeof(*t))||!ActorSightClockSame(f,&p->clock,&p->notes)||
     f->tick>o->now||f->count||f->nextNote||
     (f->open&&(!G_Cod1GscMapPathPartial(t,f->identity,f->frame)||f->done))||
+    /* A spawner can inspect a placed peer in the wave immediately
+     * following INIT. Its first STEP has no completion bit yet. */
     (f->tick==o->now?f->gameFrame!=o->frame:
-       (!p->prior||f->open||!f->done||!ActorPoseReadAllowed(r,o->now,p->prior)))||
+       (!p->prior||!ActorPoseReadAllowed(r,o->now,p->prior)||!ActorMapPoseCommitted(t,f)))||
     !ActorGenericReadOwnerCurrent(r,&p->graph,p->identity)||
     memcmp(&cod1ActorXAnim[j].tree,&p->tree,sizeof(p->tree))||
     memcmp(cod1ActorEyes+j,&p->cache,sizeof(p->cache))||

@@ -57,6 +57,19 @@ static int ActorMapInitLookPrevious(const cod1ActorLease_t*l,const C1FaceFrame*f
  out->initInstance=p.instance;out->initGeneration=p.generation;out->initSession=p.session;
  return 1;
 }
+/* INIT publishes a committed graph before the first STEP owns a frame.
+ * The caller still has to pin the clock, pose and current read phase. */
+static int ActorMapPoseCommitted(const cod1ActorLease_t*l,const C1FaceFrame*f){
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(f->open||f->poisoned||f->count||f->nextNote)return 0;
+ if(f->frame)return f->done;
+ return !f->done&&!f->suppressed&&
+    a->alive&&!a->initialized&&a->nativeDataInitialized&&a->dataInitialized&&
+    m->initialized&&m->entered&&!m->invalid&&m->actorSerial==l->serial&&
+    m->initTask&&m->revision&&!m->currentSource&&!m->selectionSerial&&m->entered_ms==f->tick&&
+    m->runtime==f->runtime&&m->catalog==f->catalog;
+}
 static int ActorMapEyeReadScoped(const cod1ActorLease_t*l,int now,C1MapEyeRead*out,int verify,
  int allowed){
  unsigned i;
@@ -76,12 +89,8 @@ static int ActorMapEyeReadScoped(const cod1ActorLease_t*l,int now,C1MapEyeRead*o
    * read here must keep the actual INIT owner and its committed revision. */
   const cod1ActorRecord_t*a=cod1Actors+i;
   const cod1ActorScriptedController_t*m=&a->scriptedController;
-  if(f->open||f->done||f->suppressed||
-     (f->tick==now?f->gameFrame!=level.framenum:!ActorMapInitLookPrevious(l,f,now,allowed,&p))||
-     !a->alive||a->initialized||!a->nativeDataInitialized||!a->dataInitialized||
-     !m->initialized||!m->entered||m->invalid||m->actorSerial!=l->serial||
-     !m->initTask||!m->revision||m->currentSource||m->selectionSerial||m->entered_ms!=f->tick||
-     m->runtime!=f->runtime||m->catalog!=f->catalog)return 0;
+  if(!ActorMapPoseCommitted(l,f)||
+     (f->tick==now?f->gameFrame!=level.framenum:!ActorMapInitLookPrevious(l,f,now,allowed,&p)))return 0;
   p.initTask=m->initTask;p.initRevision=m->revision;
  }else if((p.partial?(f->tick!=now||(allowed<=C1_EYE_NATIVE&&!G_Cod1GscMapPathPartial(l,f->identity,f->frame))):(!f->done||f->open))||
           (f->tick==now?f->gameFrame!=level.framenum:

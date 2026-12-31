@@ -686,6 +686,21 @@ int main(void){
  r->runtime=m->runtime=f->runtime=51;r->catalog=m->catalog=f->catalog=71;
  assert(C1AL14_Nodes(&state,nodes,700,&setup));
  memcpy(r->lookCells,&setup.state,sizeof(setup.state));
+ /* A spawn observer may use a pinned, closed peer on the INIT to STEP
+  * boundary. Once STEP starts it must require an ordinary completion. */
+ assert(ActorMapPoseCommitted(&r->lease,f));
+#define PENDING(x,bad) do{unsigned char keep[sizeof(x)];memcpy(keep,&(x),sizeof(x)); \
+ (x)=(bad);assert(!ActorMapPoseCommitted(&r->lease,f));memcpy(&(x),keep,sizeof(x)); \
+}while(0)
+ PENDING(f->open,1);PENDING(f->done,1);PENDING(f->suppressed,1);PENDING(f->poisoned,1);
+ PENDING(f->count,1);PENDING(f->nextNote,1);PENDING(m->actorSerial,21);PENDING(m->initTask,0);
+ PENDING(m->entered_ms,650);PENDING(m->currentSource,2);PENDING(m->selectionSerial,1);
+ PENDING(m->runtime,52);PENDING(m->catalog,72);PENDING(a->alive,0);PENDING(a->initialized,1);
+ f->frame=1;assert(!ActorMapPoseCommitted(&r->lease,f));
+ f->done=1;assert(ActorMapPoseCommitted(&r->lease,f));
+ PENDING(f->open,1);PENDING(f->poisoned,1);PENDING(f->nextNote,1);
+ f->frame=0;f->done=0;
+#undef PENDING
  readers(1);
  level.previousTime=700;level.time=750;level.framenum=11;
  reading=1;phase=(cod1ActorReadPhase_t){&bucket,5,82,1,750,700,11,NATIVE_TRIGGERS};
