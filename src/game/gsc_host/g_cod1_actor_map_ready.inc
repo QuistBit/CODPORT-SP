@@ -230,9 +230,10 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
  if(m->currentSource==GSC_MAP_DEATH){
   if(a->turretMount.currentStack[0]!=6||!ActorLocomotionControllerCurrent(a,l->serial)||
      a->pathPlanning||a->stationaryGoal||m->force250||m->resumed4||
-     /* 401 detaches sight, but the selected death task can still run
-      * its final note in the current STEP after collision changed. */
-     (m->timer28!=400&&!(m->timer28==401&&f->open&&
+     /* A death note can resume in STEP or in the final script drain.
+      * After sight detaches, require the same selected death owner and
+      * the corpse collision transition in either phase. */
+     (m->timer28!=400&&!(m->timer28==401&&ActorMapDeathSource(a)&&
                          a->nativeData.entity.nativeContents==CONTENTS_CORPSE))||
      !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame)return 0;
  }else if(!ActorMapPendingCommand(a,NULL))return 0;
@@ -250,7 +251,7 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
      a->mapPath.category!=4||a->mapPath.kind||a->defaults.allocation.cell0120!=1||
      a->pathGraphReceipt||a->pathPlanning||C1PFWord((const unsigned char*)a->defaults.pathWords,0x380)||
      a->stationaryGoal||m->force250||m->resumed4)return 0;
- }else if(!f->done)return 0;
+ }else if(f->done!=1)return 0;
  if(!a->spatial.linked||!e->r.linked||
     e->r.contents||e->clipmask||e->client||e->r.bmodel||e->physicsObject||e->neverFree||
     (e->r.svFlags&(SVF_CASTAI|SVF_BOT))||a->turretMount.mounted||

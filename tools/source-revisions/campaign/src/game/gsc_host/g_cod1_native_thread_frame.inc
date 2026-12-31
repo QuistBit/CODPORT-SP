@@ -134,12 +134,12 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEn
  const GscStringCastValue*value,uint64_t runtime,uint64_t catalog,uint64_t selection,
  uint64_t frame,int source,uint64_t selected,int partial){
  const C1MCBinding*b=&gscMapClockBinding;
- /* A fatal hit can queue death while the last PAIN note is waiting
-  * for the post-clock script phase. At that point all rows must be
-  * closed. Require that exact MAIN, just as for a final death note. */
- const int complete=source==GSC_MAP_DEATH||(source==GSC_MAP_PAIN&&!partial&&
-     !gscMapClockBucket&&gscFrameCursor.mapClock.next==gscFrameCursor.mapClock.count);
- const int rootOnly=complete||partial;
+ /* The retained death MAIN can also wake between two other actors'
+  * notes. A closed actor row does not imply a drained map clock. */
+ const int death=source==GSC_MAP_DEATH;
+ const int complete=(death||source==GSC_MAP_PAIN)&&!partial&&!gscMapClockBucket&&
+     gscFrameCursor.mapClock.next==gscFrameCursor.mapClock.count;
+ const int rootOnly=death||complete||partial;
  GscSessionTiming t;
  if(!entity||!value||!runtime||!catalog||!G_Cod1ScriptFrameEntered()||
     !gscVehicleFramesSelected||g_gametype.integer!=GT_SINGLE_PLAYER||
@@ -147,7 +147,7 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEn
     frame!=GscActorMethodFrame()||b->key.runtime!=runtime||b->key.catalog!=catalog||
     (partial?(partial!=1||((source<1||source>3)&&source!=GSC_MAP_PAIN&&source!=GSC_MAP_DEATH)||
               !GscMapCurrentPoseRow(l,identity,frame)):
-              !GscMapSteppedActor(l,identity,frame,complete))||memcmp(entity,&l->entity,sizeof(*entity))||
+              !GscMapSteppedActor(l,identity,frame,complete,death))||memcmp(entity,&l->entity,sizeof(*entity))||
     !gsc_session_timing(gscTestSession,&t)||t.session_id!=gscTestId||!t.busy||t.has_error||
     t.state!=GSC_SESSION_RUNNING||t.last_host_ms!=level.time||t.origin_host_ms<0||
     level.time-t.origin_host_ms!=t.logical_ms)return 0;

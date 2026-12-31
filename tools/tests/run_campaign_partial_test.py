@@ -86,7 +86,22 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
  C1MCCursor*w=&gscFrameCursor.mapClock;C1MCRequest*q=&w->q;
  ++visits;
  assert(s==5&&id==12&&gen==10&&!exclusive&&!p&&!err&&!cap&&phase==GSC53_CURRENT);
- assert(!drained()&&stepped()&&!GscMapSteppedActor(&owner.lease,81,10,0)&&!GscMapSteppedActor(&owner.lease,88,10,0));
+ assert(!drained()&&stepped()&&!GscMapSteppedActor(&owner.lease,81,10,0,0)&&!GscMapSteppedActor(&owner.lease,88,10,0,0));
+ {
+  const C1MCCursor saved=*w;
+  w->owners[1].lease.entity.slot=42;w->owners[2].lease.entity.slot=43;
+  q->expected=w->owners[1];q->slot=42;
+  assert(drained()&&!pain(80,GSC_MAP_DEATH,1)&&!pain(81,GSC_MAP_DEATH,0));
+#define DENY_PRIOR(x,y) do{unsigned char orig[sizeof(x)];memcpy(orig,&(x),sizeof(x)); \
+   (x)=(y);assert(!drained());memcpy(&(x),orig,sizeof(x));assert(drained());}while(0)
+  DENY_PRIOR(w->owners[2].lease.entity.slot,41);DENY_PRIOR(w->owners[0].identity,99);
+  DENY_PRIOR(w->owners[0].body,1);DENY_PRIOR(w->owners[0].lease.serial,102);
+  DENY_PRIOR(w->owners[0].lease.entity.generation,2);DENY_PRIOR(w->next,0);DENY_PRIOR(w->next,3);
+  DENY_PRIOR(q->slot,41);DENY_PRIOR(q->expected.identity,1234);DENY_PRIOR(q->stage,0);
+  DENY_PRIOR(gscMapClockBucket,NULL);DENY_PRIOR(gscMapClockCall,1);DENY_PRIOR(timing.busy,0);
+#undef DENY_PRIOR
+  *w=saved;
+ }
  {
   const C1MCCursor saved=*w;
   w->owners[0].lease.entity.slot=40;w->owners[2].lease.entity.slot=42;q->slot=41;

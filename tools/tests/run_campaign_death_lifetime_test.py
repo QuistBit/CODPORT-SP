@@ -287,7 +287,7 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
  m->nativeClass268=a->mapPath.kind=0;m->lastSelectionFrame=a->mapPath.frame=f->frame;
  assert(ActorMapDeathSource(a)&&WRITE_POSE);
  /* A drain can wake the retained death MAIN exactly one frame later.
-  * The pending owner, detached bodies and all generic callers stay out. */
+  * A detached actor still needs a bound corpse and the same task. */
  a->nativeData.actor.zeroCells[4]=0;strcpy(v.string,"crouch");
  m->lastSelectionFrame=a->mapPath.frame=9;m->timer28=400;
  assert(!WRITE_POSE);poseOwned=1;assert(!WRITE_POSE);poseOwned=2;
@@ -323,8 +323,14 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
  DENY_POSE(f->done,1);DENY_POSE(f->nextNote,1);DENY_POSE(f->frame,11);
  DENY_POSE(poseOwned,0);DENY_POSE(m->timer28,402);DENY_POSE(m->selectionSerial,94);
  assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"crouch"));
- f->done=1;f->open=0;poseOwned=2;assert(!WRITE_POSE);
- puts("PASS completed and interrupted death MAIN pose, final detached note and stale selection refusals");
+ f->done=1;f->open=0;strcpy(v.string,"stand");assert(!WRITE_POSE);
+ poseOwned=2;
+ DENY_POSE(f->done,0);DENY_POSE(f->done,2);DENY_POSE(f->frame,11);DENY_POSE(f->count,1);
+ DENY_POSE(m->timer28,402);DENY_POSE(m->selectionSerial,94);DENY_POSE(m->lastSelectionFrame,8);
+ DENY_POSE(a->mapPath.kind,1);DENY_POSE(a->nativeData.entity.nativeContents,0);
+ DENY_POSE(a->spatial.linked,0);DENY_POSE(ref.generation,20);DENY_POSE(poseOwned,0);
+ assert(!strcmp(a->scriptStrings.pose,"crouch")&&WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
+ puts("PASS death MAIN pose during STEP and final script drain, detached notes and stale selection refusals");
  *a=saved;*f=old;
 #undef DENY_POSE
 #undef WRITE_POSE

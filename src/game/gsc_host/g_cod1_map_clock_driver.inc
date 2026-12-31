@@ -92,18 +92,22 @@ static const C1MCCursor*GscMapStepBucket(const cod1ActorLease_t*l,uint64_t ident
     !GscMapReceiverScope(&b->bank,map))return 0;
  return w;
 }
-static int GscMapSteppedActor(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int complete){
+static int GscMapSteppedActor(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame,int complete,int unique){
  const C1MCCursor*w=GscMapStepBucket(l,identity,frame,complete);
  unsigned i;int found=0;
- if(!w)return 0;
- for(i=0;i<w->next;i++){
+ if(!w||((complete||unique)&&w->q.slot!=(int)w->q.expected.lease.entity.slot))return 0;
+ /* A retained death task can wake during another actor's STEP.
+  * Its row must already be closed, with no second owner in the
+  * unstepped suffix. The current row has its own partial check. */
+ for(i=0;i<(unique?w->count:w->next);i++){
   const C1MCPrepared*row=w->owners+i;
   if(row->lease.entity.slot!=l->entity.slot)continue;
+  if(i>=w->next)return 0;
   if(!row->body&&row->identity==identity&&!memcmp(l,&row->lease,sizeof(*l))){
-   if(!complete)return 1;
+   if(!complete&&!unique)return 1;
    if(found)return 0;
    found=1;
-  }else if(complete)return 0;
+  }else if(complete||unique)return 0;
  }
  return found;
 }
