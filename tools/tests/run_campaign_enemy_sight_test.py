@@ -466,6 +466,22 @@ static void hiddenHeading(void){
  }
 #undef DENY_NOTICE
  printf("PASS %d retained hidden route headings and %d direct or stale rejections\n",count,count*4);
+ for(int source=2;source<=3;++source)for(int category=1;category<=7;category+=6)
+ for(int age=0;age<=501;++age){
+  C1MapNotice v={0};
+  cod1ActorRecord_t*a=reset(2,1,250050-age).actor;
+  const float seen=.75f;
+  a->alive=1;a->mapPath.source=source;a->mapPath.category=category;
+  a->defaults.allocation.cell0120=4;a->scriptedController.timer28=500;
+  a->observations.row[1].word[0]=1;
+  memcpy(a->observations.row[1].word+1,&seen,4);
+  assert(ActorMapNoticeRead(&owner,a,level.time,&v)==(age<=500));
+  if(age<=500)assert(v.face&&v.visibility==seen&&v.target.serial==target.serial);
+  ++a->observationTargets[1].serial;
+  assert(!ActorMapNoticeRead(&owner,a,level.time,&v));
+  assert(!queries&&!cod1Sight);
+ }
+ puts("PASS 2008 visible walk/run observations with expiry and target changes");
 }
 static void goalCombat(void){
  const int age[]={0,1,249,250,251,500,700,4000};

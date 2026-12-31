@@ -63,14 +63,14 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  v.offset=a->orientWord130;
  memcpy(v.enemy,g_entities[v.target.entity.slot].r.currentOrigin,12);
  if(!C1MMP14_Vec(v.enemy))return 0;
- /* 55700 in mode 4, no remaining route or no horizontal velocity.
-  * Team two checks sight unless sidestepping. Its hidden branch uses
-  * 552C0, which retains the heading at a stop. */
+ /* 55700 in mode 4. A sight update can reach a travelling Actor
+  * before the next combat SELECT. Defer the approach decision until
+  * the step has advanced its route. A hidden target keeps 552C0. */
  v.face=v.team==1||v.action==211||v.visibility>0;
  /* 55700 checks a hidden enemy on a one-second interval before
   * following 552C0. Direct facing still needs a recent sample here
   * because this call has no node lookup for 55560. */
- if(v.face&&(a->mapPath.source!=1||(uint32_t)now-v.stamp>500u))return 0;
+ if(v.face&&((a->mapPath.source!=1&&!v.visibility)||(uint32_t)now-v.stamp>500u))return 0;
  memcpy(out,&v,sizeof(v));return 1;
 }
 
@@ -507,6 +507,19 @@ static int ActorMapApproachFacing(const unsigned char*p,const float*origin,const
  }
  return 1;
 }
+/* Both an ordinary walk/run and a combat gait test the same normalized
+ * three-dimensional direction against the updated path. */
+static int ActorMapMovingFacing(const unsigned char*path,const float*origin,const float*enemy,int now){
+ float toward[3],length,inverse;
+ unsigned j;
+ for(j=0;j<3;j++)toward[j]=(float)((double)enemy[j]-origin[j]);
+ length=(float)((double)toward[0]*toward[0]+(double)toward[1]*toward[1]+(double)toward[2]*toward[2]);
+ length=(float)sqrt(length);
+ if(!isfinite(length))return -1;
+ inverse=length?(float)(1./length):0.f;
+ for(j=0;j<3;j++)toward[j]=(float)((double)toward[j]*inverse);
+ return ActorMapApproachFacing(path,origin,toward,now);
+}
 static int ActorInterestPoint(C1MapMovement*,float[3],const float**);
 /* 55560 after the direct window. Keep this particular enemy reserved
  * throughout the node query. A graph with no visible approach point
@@ -543,8 +556,7 @@ static int ActorMapTravelAngles(C1MapMovement*c,const C1PathStep*plan,const cod1
   return 1;
  }
  if(!mode){
-  float velocity[2],toward[3],length,inverse,visible;
-  unsigned j;
+  float velocity[2],visible;
   memcpy(&offset,&c->offset130,4);
   memcpy(velocity,life+0xc,8);
   if(!isfinite(velocity[0])||!isfinite(velocity[1])){*guard="velocity";return 0;}
@@ -560,13 +572,8 @@ static int ActorMapTravelAngles(C1MapMovement*c,const C1PathStep*plan,const cod1
     if((unsigned)now-row[2]>1000)visible=0;
    }
    if(a->scriptedController.timer28==211||visible>0){
-    for(j=0;j<3;j++)toward[j]=(float)((double)c->enemy[j]-origin[j]);
-    length=(float)((double)toward[0]*toward[0]+(double)toward[1]*toward[1]+(double)toward[2]*toward[2]);
-    length=(float)sqrt(length);
-    if(!isfinite(length)){*guard="enemy-distance";return 0;}
-    inverse=length?(float)(1./length):0.f;
-    for(j=0;j<3;j++)toward[j]=(float)((double)toward[j]*inverse);
-    face=ActorMapApproachFacing(plan->path,origin,toward,now);
+    face=ActorMapMovingFacing(plan->path,origin,c->enemy,now);
+    if(face<0){*guard="enemy-distance";return 0;}
    }
   }
  }
@@ -1225,8 +1232,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   if(from->enemy.epoch){
    /* An unseen opponent keeps 552C0's path heading (or the current
     * heading at rest) and excludes the no-enemy interest scan. */
-   if(!ActorMapNoticeRead(l,a,q->now,&c.notice)||
-      (c.notice.face&&(!stopped||!interest)))goto fail;
+   if(!ActorMapNoticeRead(l,a,q->now,&c.notice))goto fail;
    interest=0;
   }
  }
@@ -1315,14 +1321,17 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
    if(!ActorMapFixedHeading(c.overrideMode,o->pitch,o->yaw,o->yawCopy,t->alternate,t->base,&t->desired)){headingRefused="fixed";goto fail;}
   }else if(!c.releasedGait&&(moving||held||(combat&&changedTravel))&&!ActorMapTravelAngles(&c,&plan,a,q->now,position,life,t,&headingRefused))goto fail;
   if(!plan.traverse&&c.notice.target.serial){
-   float offset;
-   memcpy(&offset,&c.notice.offset,4);
-   if(c.notice.face&&!ActorVisibleAngles(position,c.notice.enemy,offset,t->base)){headingRefused="notice-angle";goto fail;}
+   float offset,v[2];
+   int face=c.notice.face;
+   memcpy(&offset,&c.notice.offset,4);memcpy(v,life+0xc,sizeof(v));
+   if(face&&(v[0]||v[1])&&C1PFShort(plan.path,0x380)>0)
+    face=ActorMapMovingFacing(plan.path,position,c.notice.enemy,q->now);
+   if(face<0||(face&&!ActorVisibleAngles(position,c.notice.enemy,offset,t->base))){headingRefused="notice-angle";goto fail;}
    t->desired=t->base[2];
    if(g_debugMove.integer>1)
     G_Printf("[map notice] owner=%u tick=%d target=%u team=%u action=%d path=%d sight=%.6f face=%d yaw=%.3f\n",
       l->entity.slot,q->now,c.notice.target.entity.slot,c.notice.team,c.notice.action,
-      C1PFShort(c.path,0x380),c.notice.visibility,c.notice.face,t->desired);
+       C1PFShort(c.path,0x380),c.notice.visibility,face,t->desired);
   }else if(!plan.traverse&&interest){
    const cod1ActorOrientationDefaults_t*o=&a->nativeData.orientation;
    t->base[0]=o->pitch;t->base[1]=o->yaw;t->base[2]=o->yawCopy;

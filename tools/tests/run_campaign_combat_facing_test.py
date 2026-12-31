@@ -146,6 +146,12 @@ static void approach(void){
  assert(ActorMapLongApproach(p));
  assert(ActorMapApproachFacing(p,origin,enemy,5999));
  assert(!ActorMapApproachFacing(p,origin,enemy,6000));
+ {
+  const float far[3]={1540,0,0},invalid[3]={0,0,INFINITY};
+  assert(ActorMapMovingFacing(p,origin,far,5999)==1);
+  assert(!ActorMapMovingFacing(p,origin,far,6000));
+  assert(ActorMapMovingFacing(p,origin,invalid,5999)<0);
+ }
  C1PFSetFloat(p,0x3d0,6);
  assert(ActorMapApproachFacing(p,origin,enemy,1300));
  C1PFSetFloat(p,0x3d0,6.001f);
