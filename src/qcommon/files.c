@@ -693,6 +693,23 @@ qboolean FS_FileExists( const char *file ) {
 	return qfalse;
 }
 
+/* Read an engine-owned local file from the same directory as writes.
+ * User progress cannot be supplied by a pack or a base installation.
+ * A partial or oversized record is never reported as a shorter file. */
+int FS_ReadHomeFile( const char *name, void *data, int capacity ) {
+	FILE *fp;
+	int n, complete;
+	if ( !fs_searchpaths || !name || !*name || *name == '/' ||
+		 strchr( name, '\\' ) || strchr( name, ':' ) || strstr( name, ".." ) ||
+		 strlen( name ) >= MAX_QPATH || !data || capacity < 1 ) return -1;
+	fp = fopen( FS_BuildOSPath( fs_homepath->string, fs_gamedir, name ), "rb" );
+	if ( !fp ) return -1;
+	n = (int)fread( data, 1, (size_t)capacity, fp );
+	complete = ( fgetc( fp ) == EOF && !ferror( fp ) );
+	fclose( fp );
+	return complete ? n : -1;
+}
+
 /*
 ================
 FS_SV_FileExists

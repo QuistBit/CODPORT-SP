@@ -26,6 +26,7 @@ static byte save[320], current[320];
 static char args[2][MAX_QPATH], recordedSave[MAX_QPATH], spawned[MAX_QPATH], queued[170];
 static cvar_t dedicated,*com_dedicated=&dedicated;
 static int buildMode, requestedGame, benchExit;
+static int entryAvailable,entrySkill,entryUserSkill,entryToken;
 static char extraBsp[MAX_QPATH];
 
 static void Q_strncpyz(char *to,const char *from,int size) {snprintf(to,size,"%s",from);}
@@ -60,6 +61,8 @@ static char *Cvar_VariableString(const char *name){assert(!strcmp(name,"mapname"
 static void Cvar_Set(const char *name,const char *value) {
     assert(!held);++mutations;
     if(!strcmp(name,"g_gametype"))requestedGame=atoi(value);
+    if(!strcmp(name,"g_gameskill"))entrySkill=atoi(value);
+    if(!strcmp(name,"g_spSkill"))entryUserSkill=atoi(value);
     if(!strcmp(name,"savegame_loading"))loading=atoi(value);
     if(!strcmp(name,"g_reloading"))reloading.integer=atoi(value);
     if(!strcmp(name,"savegame_filename"))Q_strncpyz(recordedSave,value,sizeof(recordedSave));
@@ -104,6 +107,18 @@ static void SV_SpawnServer(const char *map,int killBots) {
 static void SV_Cod1CampaignRestart(char *map) {
     SV_SpawnServer(map,qtrue);
 }
+static unsigned SV_Cod1MissionSelect(char *map) {
+    if(!entryAvailable)return 0;
+    strcpy(map,"training");return 26;
+}
+static int SV_Cod1MissionStage(const char *map,unsigned sequence,unsigned *token,int *skill) {
+    assert(!held&&!mutations&&!strcmp(map,"training")&&sequence==26);
+    if(entryAvailable<0)return 0;
+    *token=entryAvailable==1?0:38;*skill=3;return 1;
+}
+static void SV_Cod1MissionLaunch(char *map,unsigned token) {
+    assert(token==38);entryToken=token;SV_SpawnServer(map,qtrue);
+}
 #endif
 static void SV_RestartGameProgs(void) {
     assert(!held&&!owned&&sv.restarting&&sv.state==SS_LOADING);++restarts;spawnTime=svs.time;
@@ -130,6 +145,7 @@ static void init(const char *command,const char *arg) {
     bsp=held=1;drains=mutations=spawns=restarts=owned=freed=writeCount=failCopy=loading=cheats=0;
     *spawned=*recordedSave=*queued=*extraBsp=0;
     dedicated.integer=buildMode=requestedGame=benchExit=reloading.integer=0;
+    entryAvailable=entrySkill=entryUserSkill=entryToken=0;
 }
 static void unchanged(void) {
     assert(!clockSettleCount && held && svs.time==1950 && sv.state==SS_GAME && !sv.restarting && !sv.restartTime);
@@ -151,6 +167,18 @@ int main(void) {
     {
         static const char *commands[]={"map","devmap","spmap","spdevmap"};
         unsigned i,j,pass,checks=0;
+        init("spresume","");SV_Map_f();unchanged();
+        init("spresume","ignored");entryAvailable=1;SV_Map_f();unchanged();
+        init("spresume","");entryAvailable=1;bsp=0;SV_Map_f();unchanged();
+        init("spresume","");entryAvailable=-1;SV_Map_f();
+        assert(drains==1&&!mutations&&!spawns&&!entryToken);
+        for(i=1;i<=2;i++){
+            init("spresume","");entryAvailable=i;
+            SV_Map_f();
+            assert(drains==1&&spawns==1&&killBotsSeen&&!strcmp(spawned,"training"));
+            assert(requestedGame==GT_SINGLE_PLAYER&&!cheats&&!loading&&!writeCount);
+            assert(entrySkill==3&&entryUserSkill==4&&entryToken==(i==2?38:0));
+        }
         assert(sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0])==33);
         assert(C1CP47_FindMap("actor_benchmark")==&c1cp47Benchmark);
         assert(C1CP47_FindProfile(c1cp47Benchmark.profile)==&c1cp47Benchmark);

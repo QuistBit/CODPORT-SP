@@ -556,6 +556,7 @@ char    **FS_ListFiles( const char *directory, const char *extension, int *numfi
 void    FS_FreeFileList( char **list );
 
 qboolean FS_FileExists( const char *file );
+int FS_ReadHomeFile( const char *name, void *data, int capacity );
 
 int     FS_LoadStack();
 

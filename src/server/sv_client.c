@@ -647,6 +647,11 @@ void SV_ClientEnterWorld( client_t *client, usercmd_t *cmd ) {
 
 	// call the game begin function
 	VM_Call( gvm, GAME_CLIENT_BEGIN, client - svs.clients );
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	if ( clientNum == 0 && client->state == CS_ACTIVE && client->netchan.remoteAddress.type == NA_LOOPBACK ) {
+		SV_Cod1MissionRemember();
+	}
+#endif
 }
 
 /*

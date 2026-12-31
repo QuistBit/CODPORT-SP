@@ -19,6 +19,7 @@ typedef struct {menuDef_t*parent;} itemDef_t;
 static menuDef_t death,mainMenu;
 static itemDef_t item={&death};
 static int running,mode,reload,paused,mainOpen,prompt,closed,saveQueries,commands;
+static int entry,shown;
 static const char*map;
 static char executed[160],backdrop[MAX_QPATH];
 #define Q_stricmp _stricmp
@@ -27,6 +28,7 @@ static const char*va(const char*fmt,...){
 }
 static float value(const char*k){
  if(!strcmp(k,"sv_running"))return (float)running;
+ if(!strcmp(k,"sv_missionEntry"))return (float)entry;
  if(!strcmp(k,"g_gametype"))return (float)mode;
  if(!strcmp(k,"g_reloading"))return (float)reload;
  assert(0);return -1;
@@ -61,6 +63,9 @@ static void Menus_OpenByName(const char*n){
  else{assert(!strcmp(n,"restart_popmenu")&&mainOpen);++prompt;}
 }
 static int String_Parse(char**args,const char**v){*v=*args;return 1;}
+static void Menu_ShowItemByName(menuDef_t*m,const char*name,int show){
+ assert(m==&mainMenu&&!strcmp(name,"resume"));shown=show;
+}
 #define trap_Cvar_VariableStringBuffer get
 #define trap_Cvar_Set set
 static void COM_StripExtension(const char*s,char*out){
@@ -105,7 +110,17 @@ static void testMenus(void){
   action("loadgame_continue");
   assert(!mainOpen&&!prompt&&commands==1&&!closed&&saveQueries==1&&!strcmp(executed,"loadgame legacy\n"));
  }
- printf("PASS %d registered death menus, direct restart, main menu, prompt and nine exclusions\n",n);
+ for(int i=0;i<4;i++){
+  char*name="resume";
+  reset("pathfinder");item.parent=&mainMenu;entry=i&1;running=i>>1;shown=0;
+  Script_Cod1SaveHide(&item,&name);assert(shown);
+  action("loadgame_continue");
+  assert(commands==1&&!strcmp(executed,i==1?"spresume\n":"loadgame legacy\n"));
+  assert(saveQueries==(i==1?0:2));
+ }
+ entry=1;reset("pathfinder");action("loadgame_continue");
+ assert(mainOpen&&prompt==1&&!commands);
+ printf("PASS %d registered death menus, direct restart, mission entry, prompt and nine exclusions\n",n);
 }
 static void testArt(void){
  const char*names[]={"american","british","russian"};
@@ -131,6 +146,8 @@ def main():
     main_ui = (ROOT / "src/ui/ui_main.c").read_text(encoding="utf-8")
     code = []
     for src, name in [(shared, "static qboolean CoD_LocalCampaignMenu("),
+                      (shared, "static qboolean CoD_MissionEntryAvailable("),
+                      (shared, "static void Script_Cod1SaveHide("),
                       (shared, "static qboolean CoD_OpenFailedCampaignMain("),
                       (shared, "void Script_Open("), (shared, "void Script_Exec("),
                       (main_ui, "static void UI_Cod1VictoryBackdrop(")]:

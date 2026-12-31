@@ -701,19 +701,23 @@ clients along with it.
 Campaign map restarts also need a full spawn.
 ================
 */
-static void SV_SpawnWorld( char *server, qboolean killBots, qboolean campaignRestart );
+static void SV_SpawnWorld( char *server, qboolean killBots, qboolean campaignRestart, unsigned entry );
 
 void SV_SpawnServer( char *server, qboolean killBots ) {
-	SV_SpawnWorld( server, killBots, qfalse );
+	SV_SpawnWorld( server, killBots, qfalse, 0 );
 }
 
 #ifdef SV_COD1_CAMPAIGN_HANDOFF
 void SV_Cod1CampaignRestart( char *server ) {
-	SV_SpawnWorld( server, qtrue, qtrue );
+	SV_SpawnWorld( server, qtrue, qtrue, 0 );
+}
+
+void SV_Cod1MissionLaunch( char *server, unsigned entry ) {
+	SV_SpawnWorld( server, qtrue, qfalse, entry );
 }
 #endif
 
-static void SV_SpawnWorld( char *server, qboolean killBots, qboolean campaignRestart ) {
+static void SV_SpawnWorld( char *server, qboolean killBots, qboolean campaignRestart, unsigned entry ) {
 #ifdef SV_COD1_CAMPAIGN_HANDOFF
     unsigned campaignReceipt;
 #endif
@@ -761,7 +765,7 @@ static void SV_SpawnWorld( char *server, qboolean killBots, qboolean campaignRes
 
 	// shut down the existing game if it is running
 #ifdef SV_COD1_CAMPAIGN_HANDOFF
-    campaignReceipt=campaignRestart?SV_Cod1CampaignRetake(server):SV_Cod1CampaignTake(server);
+    campaignReceipt=entry?entry:(campaignRestart?SV_Cod1CampaignRetake(server):SV_Cod1CampaignTake(server));
 #endif
 	SV_ShutdownGameProgs();
 	Cod1LoadProfileMark( &loadProfile, "game_shutdown" );
@@ -1019,6 +1023,9 @@ void SV_Init( void ) {
 	// done
 	// Resume Game needs the last successfully committed save across launches.
 	Cvar_Get( "g_lastSaveGame", "", CVAR_ARCHIVE );
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	SV_Cod1MissionInit();
+#endif
 
 	Cvar_Get( "sv_keywords", "", CVAR_SERVERINFO );
 	Cvar_Get( "protocol", va( "%i", PROTOCOL_VERSION ), CVAR_SERVERINFO | CVAR_ROM );

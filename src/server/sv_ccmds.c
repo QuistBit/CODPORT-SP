@@ -284,12 +284,25 @@ static void SV_Map_f( void ) {
 	int size = 0, savegameTime = -1;
 	qboolean killBots, cheat, buildScript, singlePlayer;
 	char rtCrc[9] = "";
-
-	if ( !arg || !*arg || strlen( arg ) >= sizeof( mapname ) ) {
-		return;
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	unsigned entry = 0, sequence = 0;
+	int skill;
+	if ( !Q_stricmp( Cmd_Argv( 0 ), "spresume" ) ) {
+		if ( Cmd_Argc() != 1 || !( sequence = SV_Cod1MissionSelect( mapname ) ) ) {
+			Com_Printf( "[Campaign] No mission entry available\n" );
+			return;
+		}
+		Q_strncpyz( command, "spmap", sizeof( command ) );
+	} else
+#endif
+	{
+		if ( !arg || !*arg || strlen( arg ) >= sizeof( mapname ) ) {
+			return;
+		}
+		Q_strncpyz( command, Cmd_Argv( 0 ), sizeof( command ) );
+		Q_strncpyz( mapname, arg, sizeof( mapname ) );
 	}
-	Q_strncpyz( command, Cmd_Argv( 0 ), sizeof( command ) );
-	Q_strncpyz( mapname, arg, sizeof( mapname ) );
+
 	buildScript = Cvar_VariableIntegerValue( "com_buildScript" );
 	if ( !buildScript && sv_reloading->integer && sv_reloading->integer != RELOAD_NEXTMAP ) {
 		return;
@@ -338,6 +351,17 @@ static void SV_Map_f( void ) {
 
 	/* The old GAME may call back through command services while draining. */
 	SV_FinishFrameSlice();
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	if ( sequence ) {
+		if ( !SV_Cod1MissionStage( mapname, sequence, &entry, &skill ) ) {
+			Com_Printf( "[Campaign] Mission entry changed during load\n" );
+			return;
+		}
+		Cvar_SetValue( "g_gameskill", skill );
+		Cvar_SetValue( "g_spSkill", skill + 1 );
+		Cvar_Set( "g_reloading", "0" );
+	}
+#endif
 	if ( buffer ) {
 		qboolean copied = SV_CopyCurrentSave( savemap, buffer, size );
 		Hunk_FreeTempMemory( buffer );
@@ -393,7 +417,11 @@ static void SV_Map_f( void ) {
 		SV_RenderBspBind(*rtCrc ? mapname : "",rtCrc);
 
 	// start up the map
-	SV_SpawnServer( mapname, killBots );
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	if ( entry ) SV_Cod1MissionLaunch( mapname, entry );
+	else
+#endif
+		SV_SpawnServer( mapname, killBots );
 
 	// set the cheat value
 	// if the level was started with "map <levelname>", then
@@ -1061,6 +1089,9 @@ void SV_AddOperatorCommands( void ) {
 	SV_RenderBspBind("","");
 	Cmd_AddCommand( "sprtmap", SV_Map_f );
 	Cmd_AddCommand( "spmap", SV_Map_f );
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	Cmd_AddCommand( "spresume", SV_Map_f );
+#endif
 #ifndef WOLF_SP_DEMO
 	Cmd_AddCommand( "map", SV_Map_f );
 	Cmd_AddCommand( "devmap", SV_Map_f );

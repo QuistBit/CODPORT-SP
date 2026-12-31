@@ -47,6 +47,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "sv_cod1_navigation_placement.inc"
 #include "../game/bg_cod1_keybinding.h"
 #include "sv_cod1_campaign_transfer.inc"
+#include "sv_cod1_mission_entry.inc"
 extern const char *CL_Cod1KeyBindingFailure(void);
 extern qboolean CL_Cod1KeyBindingQuery(cod1KeyBindingQuery_t *);
 extern qboolean CL_Cod1KeyBindingStartupQuery(cod1KeyBindingQuery_t *,int);

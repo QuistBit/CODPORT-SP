@@ -31,6 +31,7 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | --- | --- |
 | Training (Camp Toccoa) | Completed in development builds; ongoing regression testing |
 | Training → us_intro | Automatic transition and opening briefing dialogue verified in earlier development builds |
+| Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
 | Remaining campaign | Unresolved blockers; not yet fully investigated or playable |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
 | Audio and entity events | Native-style reconstruction in experimental review patches |
@@ -38,6 +39,12 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Android | Early gameplay tested on REDMAGIC 11 Pro via DroidDeck; native Android build remains a goal |
 
 The published 724A release is an older Training preview, not a representation of every development milestone. Its verified route ends at the firing range after picking up both carbines. Later development builds have reached the opening dialogue of us_intro. Experimental patches are not automatically part of a playable build.
+
+### Resuming a campaign
+
+After restarting the game, choose **Resume Game** in the main menu and confirm. The console command `spresume` also works from the main menu. The mission starts over with any inventory and script data carried over from the previous mission. Progress within the level is not saved yet.
+
+The engine alternates between `save/mission_a.c1m` and `save/mission_b.c1m` in the game profile. If a write is interrupted, the previous intact copy is used. Briefings, credits and launches through `spdevmap` leave these files alone.
 
 ## Why engine reconstruction matters
 

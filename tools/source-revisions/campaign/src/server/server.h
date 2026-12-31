@@ -317,6 +317,11 @@ void SV_Cod1CampaignRestart(char *server);
 unsigned SV_Cod1CampaignRetake(const char *target);
 unsigned SV_Cod1CampaignTake(const char *target);
 void SV_Cod1CampaignArrive(const char *target,unsigned token);
+void SV_Cod1MissionInit(void);
+void SV_Cod1MissionRemember(void);
+unsigned SV_Cod1MissionSelect(char *map);
+int SV_Cod1MissionStage(const char *map,unsigned sequence,unsigned *token,int *skill);
+void SV_Cod1MissionLaunch(char *map,unsigned token);
 
 //RF, reliable commands
 char *SV_GetReliableCommand( client_t *cl, int index );

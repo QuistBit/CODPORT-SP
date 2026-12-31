@@ -1235,6 +1235,13 @@ static qboolean CoD_LocalCampaignMenu(void) {
 #endif
 }
 
+#ifdef C1CP47_CAMPAIGN_ENTRIES
+static qboolean CoD_MissionEntryAvailable(void) {
+    return DC->getCVarValue("sv_running") == 0 &&
+        DC->getCVarValue("sv_missionEntry") == 1;
+}
+#endif
+
 /* The death menu paints after main. Close it before opening the pause menu
  * or its restart prompt. Its retail onClose releases the pause. */
 static qboolean CoD_OpenFailedCampaignMain(itemDef_t *item) {
@@ -1526,6 +1533,12 @@ void Script_Exec( itemDef_t *item, char **args ) {
                 Menus_OpenByName("restart_popmenu");
                 return;
             }
+#ifdef C1CP47_CAMPAIGN_ENTRIES
+            if (CoD_MissionEntryAvailable()) {
+                DC->executeText(EXEC_APPEND,"spresume\n");
+                return;
+            }
+#endif
             DC->getCVarString("g_lastSaveGame",lastSave,sizeof(lastSave));
             if (lastSave[0] && DC->savegameExists &&
                 DC->savegameExists(lastSave))
@@ -1605,6 +1618,12 @@ static void Script_Cod1SaveHide(itemDef_t *item, char **args) {
     const char *name;
     char lastSave[MAX_QPATH];
     if (!String_Parse(args,&name)) return;
+#ifdef C1CP47_CAMPAIGN_ENTRIES
+    if (!Q_stricmp(name,"resume") && CoD_MissionEntryAvailable()) {
+        Menu_ShowItemByName(item->parent,name,qtrue);
+        return;
+    }
+#endif
     DC->getCVarString("g_lastSaveGame",lastSave,sizeof(lastSave));
     Menu_ShowItemByName(item->parent,name,
         lastSave[0] && DC->savegameExists && DC->savegameExists(lastSave));
