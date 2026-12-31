@@ -11,7 +11,20 @@ typedef struct {
     void *context;
 } C1ActorTagFxRead;
 
-static int ActorTagFxObserve(C1ActorTagFxPin *out,const GscTagFxQuery *q,uint64_t session,int logical) {
+/* A death notification can emit effects on both sides of SET 6. The
+ * outgoing MAIN and the first death blend have distinct pose leases.
+ * The ordinary DObj entry points continue to require a live actor. */
+static int ActorTagFxDeathLease(const GscEntityRef *ref,cod1ActorLease_t *lease){
+    if(ActorMapPendingTagLease(ref,lease))return 1;
+    return ActorMapDeathBlendLease(ref,lease)?C1_POSE_DEATH_BLEND:0;
+}
+static int ActorDeathFxCurrent(const cod1ActorLease_t *lease,uint64_t serial) {
+    cod1ActorLease_t current;
+    return serial&&serial!=UINT64_MAX&&ActorTagFxDeathLease(&lease->entity,&current)&&
+        !memcmp(&current,lease,sizeof(current))&&ActorHiddenTopology(lease,0,1)&&
+        ActorDObjSummaryCurrent(cod1Actors+lease->actorIndex,serial);
+}
+static int ActorTagFxObserve(C1ActorTagFxPin *out,const GscTagFxQuery *q,uint64_t session,int logical,int deathMode) {
     cod1ActorDObjLease_t owner;
     const cod1ActorRecord_t *actor;
     const gentity_t *entity;
@@ -20,15 +33,25 @@ static int ActorTagFxObserve(C1ActorTagFxPin *out,const GscTagFxQuery *q,uint64_
     if(!q || logical<0 || !session || !q->operation_id || !q->model_present || !q->model_identity ||
        !G_Cod1ScriptFrameEntered() || !G_Cod1GscNativeCampaignActive() ||
        !ActorGenericMapMatches(&cod1GenericMapOwner) || cod1GenericMapOwner.id!=session ||
-       q->entity.epoch!=cod1GenericMapOwner.epoch || cod1NativeDObjEnabled ||
-       !G_Cod1ActorCaptureDObj(&q->entity,&owner,NULL,0) ||
-       q->model_identity!=owner.topologySerial ||
+       q->entity.epoch!=cod1GenericMapOwner.epoch || cod1NativeDObjEnabled)return 0;
+    if(deathMode){
+        if(ActorTagFxDeathLease(&q->entity,&owner.lease)!=deathMode||
+           !ActorDeathFxCurrent(&owner.lease,q->model_identity))return 0;
+        owner.topologySerial=q->model_identity;
+    }else if(!G_Cod1ActorCaptureDObj(&q->entity,&owner,NULL,0))return 0;
+    if(q->model_identity!=owner.topologySerial ||
        !ActorMapEyeRead(&owner.lease,level.time,&pose,0))return 0;
     actor=cod1Actors+owner.lease.actorIndex;
     entity=g_entities+q->entity.slot;
-    if(!actor->alive || actor->motion.busy || actor->dobj.summary.skippedCount ||
+    if(!!actor->alive==!!deathMode || actor->motion.busy || actor->dobj.summary.skippedCount ||
        actor->dobj.summary.modelCount!=actor->modelComposition.descriptorCount)return 0;
     memset(&p,0,sizeof(p));
+    if(deathMode){
+        const cod1ActorScriptedController_t *m=&actor->scriptedController;
+        if(!m->selectionSerial||!m->revision||m->actorSerial!=owner.lease.serial||
+           !m->lastSelectionFrame||m->lastSelectionFrame>pose.frame||pose.frame-m->lastSelectionFrame>1)return 0;
+        p.deathMode=deathMode;p.deathSelection=m->selectionSerial;p.deathRevision=m->revision;
+    }
     p.logical=logical;p.session=session;p.early=cod1GenericMapOwner.early;p.program=cod1GenericMapOwner.program;
     p.operation=q->operation_id;p.index=q->index;p.epoch=q->entity.epoch;
     p.slot=q->entity.slot;p.generation=q->entity.generation;
@@ -47,12 +70,35 @@ static int ActorTagFxObserve(C1ActorTagFxPin *out,const GscTagFxQuery *q,uint64_
 int G_Cod1ActorTagFxBind(C1ActorTagFxPin *pin,const GscTagFxQuery *q,uint64_t session,int logical) {
     return pin && q && q->phase==GSC_TAG_FX_MODEL && q->bone_index==-1 &&
         ActorGoalBuffers(q,sizeof(*q),pin,sizeof(*pin),NULL,0) &&
-        ActorTagFxObserve(pin,q,session,logical);
+        ActorTagFxObserve(pin,q,session,logical,0);
 }
 int G_Cod1ActorTagFxCurrent(const C1ActorTagFxPin *pin,const GscTagFxQuery *q) {
     C1ActorTagFxPin current;
-    return pin && ActorTagFxObserve(&current,q,pin->session,pin->logical) &&
+    return pin && ActorTagFxObserve(&current,q,pin->session,pin->logical,pin->deathMode) &&
         !memcmp(pin,&current,sizeof(current));
+}
+/* Zero leaves live actors, vehicles and script models to their provider.
+ * Once a dying actor is identified, provider failure is final. */
+int G_Cod1ActorDeathFxModel(C1ActorTagFxPin *pin,GscTagFxQuery *q,uint64_t session,int logical) {
+    cod1ActorLease_t lease;
+    cod1DObjQueryResult_t result;
+    GscTagFxQuery before,copy;
+    C1ActorTagFxPin observed;
+    if(!pin||!q||!ActorGoalBuffers(q,sizeof(*q),pin,sizeof(*pin),NULL,0)||
+       q->phase!=GSC_TAG_FX_MODEL||!tag_fx_query_valid(q))return -1;
+    const int deathMode=ActorTagFxDeathLease(&q->entity,&lease);
+    if(!deathMode)return 0;
+    before=copy=*q;
+    copy.model_present=1;copy.model_identity=cod1Actors[lease.actorIndex].dobj.summary.topologySerial;
+    if(!ActorTagFxObserve(&observed,&copy,session,logical,deathMode)||
+       !ActorDObjQueryRead(&lease,copy.model_identity,COD1_DOBJ_QUERY_MODEL,copy.tag,
+                           &result,NULL,0,ActorDeathFxCurrent)||
+       memcmp(&before,q,sizeof(before))||!G_Cod1ActorTagFxCurrent(&observed,&copy)||
+       strlen(result.model)>=sizeof(copy.model_name))return -1;
+    memset(copy.model_name,0,sizeof(copy.model_name));
+    memcpy(copy.model_name,result.model,strlen(result.model)+1);
+    if(!tag_fx_reply_valid(&before,&copy))return -1;
+    *q=copy;*pin=observed;return 1;
 }
 int G_Cod1ActorTagFxBone(const C1ActorTagFxPin *pin,GscTagFxQuery *q) {
     GscTagFxQuery before,lookup;
@@ -65,8 +111,16 @@ int G_Cod1ActorTagFxBone(const C1ActorTagFxPin *pin,GscTagFxQuery *q) {
      * q->tag and the dictionary always keep the original string. */
     for(i=0;lookup.tag[i];i++)if(lookup.tag[i]>='A' && lookup.tag[i]<='Z')
         lookup.tag[i]=(char)(lookup.tag[i]+('a'-'A'));
-    if(!G_Cod1EntityTagFxQuery(NULL,pin->logical,&lookup,NULL,0) ||
-       memcmp(q,&before,sizeof(before)) || !G_Cod1ActorTagFxCurrent(pin,q))return 0;
+    if(pin->deathMode){
+        cod1ActorLease_t lease;
+        cod1DObjQueryResult_t result;
+        if(ActorTagFxDeathLease(&q->entity,&lease)!=pin->deathMode||
+           !ActorDObjQueryRead(&lease,pin->topology,COD1_DOBJ_QUERY_BONE,lookup.tag,
+                               &result,NULL,0,ActorDeathFxCurrent)||
+           strcmp(result.model,lookup.model_name))return 0;
+        lookup.bone_index=result.boneIndex;
+    }else if(!G_Cod1EntityTagFxQuery(NULL,pin->logical,&lookup,NULL,0))return 0;
+    if(memcmp(q,&before,sizeof(before)) || !G_Cod1ActorTagFxCurrent(pin,q))return 0;
     q->bone_index=lookup.bone_index;
     return 1;
 }
@@ -107,7 +161,8 @@ int G_Cod1ActorTagFxSample(const C1ActorTagFxPin *pin,const GscTagFxQuery *q,
        lookup.bone_index!=r.request.bone_index || !ActorTagFxReadCurrent(&r))return 0;
     /* Read the preceding committed tree only with the pre-Actor receipt. */
     if(r.pin.poseTime!=r.pin.now) {
-        if(r.pin.partial || !ActorPoseReadBegin(&r.request.entity,r.pin.now,&prior))return 0;
+        if(r.pin.partial || !ActorPoseReadBeginMode(&r.request.entity,r.pin.now,&prior,
+                                                  r.pin.deathMode))return 0;
         r.prior=&prior;
     }
     if(!ActorFaceTagMatrixRead(&r.request.entity,r.request.tag,r.pin.now,world,

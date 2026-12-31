@@ -1,10 +1,7 @@
 /* R125: one copied request, no side effects; engine callbacks in fixtures are
  * adversarial ownership boundaries. Do not set dobj.busy: that existing flag
  * belongs to Build/Free and must not prevent genuine retirement by a callback. */
-static int ActorDObjQueryCurrent(const cod1ActorLease_t *lease, uint64_t serial) {
-    const cod1ActorRecord_t *a;
-    if (!serial || !ActorDObjStageValid(lease, 0)) return 0;
-    a = &cod1Actors[lease->actorIndex];
+static int ActorDObjSummaryCurrent(const cod1ActorRecord_t *a, uint64_t serial) {
     return a->dobj.present && a->dobj.summary.topologySerial == serial &&
         a->dobj.summary.modelCount <= COD1_DOBJ_MODELS_MAX &&
         a->dobj.summary.skippedCount <= COD1_DOBJ_MODELS_MAX - a->dobj.summary.modelCount &&
@@ -12,9 +9,14 @@ static int ActorDObjQueryCurrent(const cod1ActorLease_t *lease, uint64_t serial)
             a->dobj.summary.modelCount + a->dobj.summary.skippedCount);
 }
 
-int G_Cod1ActorQueryDObj(const cod1ActorLease_t *input, uint64_t serial,
+static int ActorDObjQueryCurrent(const cod1ActorLease_t *lease, uint64_t serial) {
+    return serial && ActorDObjStageValid(lease, 0) &&
+        ActorDObjSummaryCurrent(&cod1Actors[lease->actorIndex], serial);
+}
+
+static int ActorDObjQueryRead(const cod1ActorLease_t *input, uint64_t serial,
     uint32_t phase, const char *tag, cod1DObjQueryResult_t *out,
-    char *error, size_t size) {
+    char *error, size_t size, int (*current)(const cod1ActorLease_t *, uint64_t)) {
     cod1ActorLease_t lease;
     cod1DObjQuery_t request, original;
     cod1DObjQueryResult_t result;
@@ -29,7 +31,7 @@ int G_Cod1ActorQueryDObj(const cod1ActorLease_t *input, uint64_t serial,
     for (length = 0; length < COD1_DOBJ_NAME_MAX && tag[length]; ++length) {}
     if (length == COD1_DOBJ_NAME_MAX ||
         (phase == COD1_DOBJ_QUERY_MODEL && length) ||
-        !ActorDObjQueryCurrent(&lease, serial)) goto refuse;
+        !current(&lease, serial)) goto refuse;
     memset(&request, 0, sizeof(request)); memset(&result, 0, sizeof(result));
     request.version = COD1_DOBJ_QUERY_VERSION; request.bytes = sizeof(request);
     request.key = ActorSpatialKey(&lease); request.topologySerial = serial;
@@ -37,7 +39,7 @@ int G_Cod1ActorQueryDObj(const cod1ActorLease_t *input, uint64_t serial,
     original = request; before = cod1Actors[lease.actorIndex].dobj.summary;
     status = trap_Cod1DObjQuery(&request, &result);
     if (status != COD1_DOBJ_OK || memcmp(&request, &original, sizeof(request)) ||
-        !ActorDObjQueryCurrent(&lease, serial) ||
+        !current(&lease, serial) ||
         memcmp(&before, &cod1Actors[lease.actorIndex].dobj.summary, sizeof(before)) ||
         result.version != COD1_DOBJ_QUERY_VERSION || result.bytes != sizeof(result) ||
         result.topologySerial != serial || result.modelCount != before.modelCount ||
@@ -51,6 +53,12 @@ int G_Cod1ActorQueryDObj(const cod1ActorLease_t *input, uint64_t serial,
 refuse:
     EntityError(error, size, "DObj query unavailable, stale lease/revision or invalid copied reply");
     return 0;
+}
+
+int G_Cod1ActorQueryDObj(const cod1ActorLease_t *input, uint64_t serial,
+    uint32_t phase, const char *tag, cod1DObjQueryResult_t *out,
+    char *error, size_t size) {
+    return ActorDObjQueryRead(input, serial, phase, tag, out, error, size, ActorDObjQueryCurrent);
 }
 
 int G_Cod1ActorCaptureDObj(const GscEntityRef *input,

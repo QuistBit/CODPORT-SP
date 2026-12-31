@@ -52,6 +52,7 @@ static int ActorSightTagOwned(const C1FActorTagCall*,uint64_t*);
 static int ActorSightDeathTagLease(C1FActorTagCall*);
 #ifdef G_COD1_ACTOR_TAG_FX_H
 static int ActorTagFxReadCurrent(void *);
+static int ActorTagFxDeathLease(const GscEntityRef *,cod1ActorLease_t *);
 static int ActorTagFxOwned(const C1FActorTagCall *,uint64_t *,int);
 #endif
 static int ActorMapDropCurrent(void*);
@@ -381,6 +382,9 @@ static C1FActorTagCall *ActorFaceTagAcquire(const GscEntityRef*actor,const char*
  c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;
  if(!(current==ActorMapDropCurrent?ActorClockLease(actor,&c->lease):
       ActorGoalLease(actor,&c->lease)||ActorSightDeathTagLease(c)||
+#ifdef G_COD1_ACTOR_TAG_FX_H
+      (current==ActorTagFxReadCurrent&&ActorTagFxDeathLease(actor,&c->lease))||
+#endif
       ActorMapDeathHeadLease(c)||
       (current==ActorMapCollisionCurrent&&!name[0]&&
        (read?(read->pendingMuzzle==C1_POSE_DEATH_HIT&&ActorMapPriorHitLease(actor,&c->lease,read)):

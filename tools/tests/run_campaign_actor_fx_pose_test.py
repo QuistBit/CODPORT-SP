@@ -66,13 +66,13 @@ typedef struct {
 } C1FaceFrame;
 typedef struct {
     int initialized,entered,invalid,currentSource,entered_ms;
-    uint64_t actorSerial,initTask,revision,selectionSerial,runtime,catalog;
+    uint64_t actorSerial,initTask,revision,selectionSerial,runtime,catalog,lastSelectionFrame;
 } cod1ActorScriptedController_t;
 #define COD1_ACTOR_CAPACITY 1u
 typedef struct {
     int alive,initialized,nativeDataInitialized,dataInitialized;
     struct {int busy;} motion;
-    struct {int mounted;} turretMount;
+    struct {int mounted;GscEntityRef occupiedGun;} turretMount;
     struct {int busy;cod1DObjSummary_t summary;} dobj;
     struct {unsigned descriptorCount;} modelComposition;
     cod1ActorScriptedController_t scriptedController;
@@ -157,7 +157,26 @@ static int G_Cod1ActorQueryDObj(const cod1ActorLease_t *l,uint64_t serial,uint32
     if(actors==3&&mode==32)cod1Actors->dobj.summary.topologySerial++;
     if(actors==3&&mode==33)out->boneIndex=0;
     if(mode==34&&phase==COD1_DOBJ_QUERY_BONE)out->boneIndex=0;
+    if(mode==62&&actors==1)cod1Actors->scriptedController.revision++;
+    if(mode==63&&actors==2)cod1Actors->scriptedController.selectionSerial++;
+    if(mode==64&&actors==3)cod1Actors->alive=1;
     return 1;
+}
+static int ActorMapPendingTagLease(const GscEntityRef*q,cod1ActorLease_t*l){
+    if(!G_Cod1EntitySameAllocation(q)||cod1Actors->alive||mode<58||mode==60||mode>=68)return 0;
+    *l=cod1GenericActors->lease;return 1;
+}
+static int ActorHiddenTopology(const cod1ActorLease_t*l,int busy,int pending){
+    return !busy&&pending&&!cod1Actors->alive&&!cod1Actors->dobj.busy&&
+           !memcmp(l,&cod1GenericActors->lease,sizeof(*l))&&mode!=61;
+}
+static int ActorDObjSummaryCurrent(const cod1ActorRecord_t*a,uint64_t serial){
+    return a->dobj.summary.topologySerial==serial;
+}
+static int ActorDObjQueryRead(const cod1ActorLease_t*l,uint64_t serial,uint32_t phase,
+                             const char*name,cod1DObjQueryResult_t*out,char*s,size_t n,
+                             int(*validate)(const cod1ActorLease_t*,uint64_t)){
+    return validate(l,serial)&&G_Cod1ActorQueryDObj(l,serial,phase,name,out,s,n)&&validate(l,serial);
 }
 static int ActorArguments(const void*p,size_t n,void*o,size_t b,char*e,size_t c){
     return !C1AB14_Overlap(p,n,e,c)&&!C1AB14_Overlap(o,b,e,c);
@@ -175,7 +194,17 @@ static int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t *out){
 static int ActorGenericReadOwnerCurrent(const C1GARecord*r,const C1GARecord*s,uint64_t id){
     return !memcmp(r,s,sizeof(*s))&&r->notify->ownerIdentity==id;
 }
+#define C1_ACTOR_MAP_MUZZLE 1
+#define ActorMapMountedPhysical(l) 0
+static int ActorMapFallingLease(const GscEntityRef*r,cod1ActorLease_t*l,int p){return 0;}
+static int ActorMapDeathSightLease(const GscEntityRef*r,cod1ActorLease_t*l){return 0;}
+static int ActorMapDeathBlendLease(const GscEntityRef*r,cod1ActorLease_t*l){
+    if(mode<68||!G_Cod1EntitySameAllocation(r)||cod1Actors->alive||
+       cod1Actors->scriptedController.lastSelectionFrame!=cod1FaceFrames->frame)return 0;
+    *l=cod1GenericActors->lease;return 1;
+}
 #include "src/game/gsc_host/g_cod1_actor_pose_read.inc"
+#undef C1_ACTOR_MAP_MUZZLE
 typedef struct {uint64_t epoch,lease;int tick;} C1ActorLookClock;
 static C1ActorLookClock cod1ActorLookClocks[COD1_ACTOR_CAPACITY];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
@@ -235,6 +264,7 @@ static C1FActorTagResource *ActorFaceTagResource(C1FActorTagCall*c){
     if(mode==41)gscTestStopRequested=1;
     if(mode==42)receipt.generation++;
     if(mode==43)cod1Actors->alive=0;
+    if(mode==65)cod1Actors->scriptedController.revision++;
     if(mode==44)cod1Actors->dobj.busy=1;
     if(mode==45)gscTestFx.epoch++;
     if(mode==46)return NULL;
@@ -275,7 +305,7 @@ static void prepare(int which){
     f->selected=f->done=f->scripted=1;f->lease=r->lease;
     f->identity=notify.ownerIdentity;f->runtime=r->runtime;f->catalog=r->catalog;
     f->tick=900;f->gameFrame=10;f->frame=9;
-    if(which==1||which==35||which==42){f->tick=850;f->gameFrame=9;}
+    if(which==1||which==35||which==42||which==59||which==69){f->tick=850;f->gameFrame=9;}
     if(which==4){f->done=0;f->open=1;}
     r->tick=f->tick;
     receipt.epoch=5;receipt.session=11;receipt.generation=10;
@@ -283,6 +313,12 @@ static void prepare(int which){
     cod1Actors->alive=1;cod1Actors->modelComposition.descriptorCount=1;
     cod1Actors->dobj.summary.modelCount=1;cod1Actors->dobj.summary.boneCount=body.bones;
     cod1Actors->dobj.summary.topologySerial=21;
+    if(which>=58){
+        cod1ActorScriptedController_t *m=&cod1Actors->scriptedController;
+        cod1Actors->alive=0;m->revision=15;m->selectionSerial=6;
+        m->lastSelectionFrame=which==66?7:which==67?10:(which==59||which==68||which==69)?9:8;
+        m->actorSerial=r->lease.serial;
+    }
     tag=which==2?"Bip01 Neck":which==3?"bip01 pelvis":which==29?"missing":"Bip01 Pelvis";
     if(which==30)cod1Actors->dobj.summary.skippedCount=1;
     if(which==48)f->poisoned=1;
@@ -321,7 +357,8 @@ static void checkCase(int which){
 }
 int main(void){
     static const int reject[]={12,14,16,18,19,20,23,24,25,29,30,31,32,33,34,35,36,37,38,
-                                39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57};
+                                39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,
+                                60,61,62,63,64,65,66,67,70};
 #ifndef REFERENCE
     unsigned i;
 #endif
@@ -343,13 +380,14 @@ int main(void){
     assert(emit()&&sends==1&&actors==3&&!poses);
     split(message);assert(argc==10&&!strcmp(args[1],"1"));
     checkCase(0);checkCase(1);selectPose(0.75f);checkCase(2);checkCase(3);checkCase(4);checkCase(5);
+    checkCase(58);checkCase(59);checkCase(68);checkCase(69);
     for(i=0;i<sizeof(reject)/sizeof(*reject);i++){
         prepare(reject[i]);
         if(emit()||sends||gscTestTagFx.sequence||gscTestTagFx.tokens[1][0]||cod1FaceTagBusy){
             printf("accepted invalid %d\n",mode);return 1;
         }
     }
-    printf("world=%s cases=6 plays=%d legacy=1 rejects=%u\n",clip?"xanim":"synthetic",plays,i);
+    printf("world=%s cases=10 plays=%d legacy=1 rejects=%u\n",clip?"xanim":"synthetic",plays,i);
 #endif
     if(clip){C1AB14_Free(clip);C1AD14_Free(model);}
     return 0;
@@ -428,5 +466,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = probe(payload(archive_paths(args)), args.asan)
     print(result.stdout.decode("ascii", "replace"), end="")
-    if result.returncode or b"plays=6 " not in result.stdout:
+    if result.returncode or b"plays=10 " not in result.stdout:
         raise SystemExit(result.returncode or 1)

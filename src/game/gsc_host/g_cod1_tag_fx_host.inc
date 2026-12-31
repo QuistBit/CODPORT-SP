@@ -82,6 +82,13 @@ static int GscTestMapTagFxQuery(GscTagFxQuery *q,int now,uint64_t session) {
     C1ActorTagFxPin *pin=&gscTestTagFx.actor;
     if(q->phase==GSC_TAG_FX_BONE && pin->session)
         return pin->session==session && pin->logical==now && G_Cod1ActorTagFxBone(pin,q);
+    if(q->phase==GSC_TAG_FX_MODEL && gscTestTagFx.mapActors) {
+        int death=G_Cod1ActorDeathFxModel(pin,q,session,now);
+        if(death) {
+            memset(&gscTestTagFx.vehicle,0,sizeof(gscTestTagFx.vehicle));
+            return death>0;
+        }
+    }
     if(!GscVehicleFxQuery(&gscTestTagFx.vehicle,q,now))return 0;
     if(q->phase==GSC_TAG_FX_MODEL && q->model_present && !gscTestTagFx.vehicle.active &&
        gscTestTagFx.mapActors)
