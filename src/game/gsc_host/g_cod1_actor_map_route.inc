@@ -703,6 +703,9 @@ static int ActorMapTraverseConsume(C1MapOverlay*p,int pop){
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  ++a->scriptedController.revision;
  if(!pop)return ActorMapTraverseActive(a)&&ActorMapTraverseStack(a);
+ a->mapPath.traverseReturn.selection=a->mapTraverse.ending;
+ a->mapPath.traverseReturn.frame=c->operation->frame.request.generation;
+ a->mapPath.traverseReturn.mode=a->nativeMode264;
  memset(&a->mapTraverse,0,sizeof(a->mapTraverse));
  if((base==1||base==2)&&actual.stack[0]==2&&!ActorMapOpenCombat(c))return 0;
  return ActorMapControllerStack(a);
@@ -999,7 +1002,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   stage=18;
   if(!ActorMapOrdinaryStack(a)||m->currentSource!=a->mapPath.source||
      !(a->combat.active?ActorMapRetainedCombatShape(a):ActorMapCriticalRoute(a))||
-     a->defaults.allocation.cell025c!=a->mapPath.category||m->nativeClass268!=a->mapPath.kind)goto done;
+      (a->defaults.allocation.cell025c!=a->mapPath.category&&!ActorMapSearchMotionCategory(a))||
+      m->nativeClass268!=a->mapPath.kind)goto done;
   ActorMapStageCritical(a,q->generation);
   goto selected;
  }

@@ -1111,6 +1111,27 @@ static int ActorMapTraverseMotionCategory(const cod1ActorRecord_t*a){
   * have been set by the animation command on the same live edge. */
  return selected==4||selected==6||(selected==5&&a->mapPath.category==5)?(int)selected:0;
 }
+/* On POP 11 the next Think may already request a search. Selection
+ * applies the last animation mode before the MAIN replacement clears
+ * it. Critical state 8 keeps the same selection and physics until
+ * the base Think is allowed to select a category again. */
+static int ActorMapSearchMotionCategory(const cod1ActorRecord_t*a){
+ const unsigned selected=a->defaults.allocation.cell025c;
+ const uint64_t previous=a->mapPath.traverseReturn.selection;
+ if(selected==a->mapPath.category)return (int)selected;
+ if(a->mapPath.source!=GSC_MAP_REACQUIRE||a->mapPath.category!=2||a->mapPath.kind||
+    !a->combat.active||ActorMapTraverseOwned(a)||!previous||previous==UINT64_MAX||
+    !a->mapPath.traverseReturn.frame||a->mapPath.traverseReturn.frame>a->mapPath.frame||
+    (a->mapPath.traverseReturn.frame!=a->mapPath.frame&&
+     (a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE))||
+    a->scriptedController.selectionSerial!=previous+1||
+    a->scriptedController.lastSelectionFrame!=a->mapPath.frame||
+    a->scriptedController.currentSource!=a->mapPath.source||
+    a->scriptedController.nativeClass268||a->scriptedController.requestedCategory260||
+    a->scriptedController.lastCategory258!=selected||a->nativeMode264||
+    a->mapPath.traverseReturn.mode!=selected)return 0;
+ return selected==4||selected==6?(int)selected:0;
+}
 #include "g_cod1_actor_custom_motion.inc"
 static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  if(cod1Actors[owner->clock.owner.lease.actorIndex].scriptedController.currentSource==GSC_MAP_CUSTOM)
@@ -1156,6 +1177,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const int aiming=combat&&!moving&&(!stopped||searching);
  const int rootMotion=aiming||dying||pain||traversal;
  const int category=traversal?ActorMapTraverseMotionCategory(a):
+    aiming&&searching?ActorMapSearchMotionCategory(a):
     rootMotion?a->mapPath.category:(stopped?7:1);
  const int searchHeading=searching&&(a->mapPath.category==7||m->timer28==211);
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapMovementState(a)||
