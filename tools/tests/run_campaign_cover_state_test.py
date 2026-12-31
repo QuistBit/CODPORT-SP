@@ -307,7 +307,19 @@ int main(int argc,char**argv){
   assert(!ActorMapConsumeCover(&l,c.now)&&a->critical.command_count==2);
   *a=queued;
   memcpy(g_entities[0].r.currentOrigin,target,12);
-  assert(!ActorMapConsumeCover(&l,c.now)&&!memcmp(a,&queued,sizeof(*a)));
+  C1PFSetFloat(p,0x38c,target[0]+1);
+  assert(!ActorMapConsumeCover(&l,c.now)&&a->critical.command_count==2);
+  for(int distance=0;distance<=3;distance++){
+   *a=queued;
+   g_entities[0].r.currentOrigin[0]=target[0]+distance;
+   assert(ActorMapConsumeCover(&l,c.now)&&ActorMapCoverCritical(a));
+   assert(m->timer28==(distance<3?101:100)&&m->base_entered_ms==500&&m->criticalEnteredMs==500);
+   assert(a->defaults.allocation.cell0120==(distance<3?1:3));
+   assert(a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==1&&a->turretMount.currentStack[1]==8);
+   assert(!a->critical.command_count&&ActorClaimRead(&l,c.now,&read)&&read.index==1);
+   assert(!memcmp(a->defaults.pathWords,queued.defaults.pathWords,sizeof(a->defaults.pathWords)));
+  }
+  *a=queued;
   memset(g_entities[0].r.currentOrigin,0,12);
   assert(ActorMapConsumeCover(&l,c.now)&&ActorMapCoverCritical(a));
   assert(a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==1&&

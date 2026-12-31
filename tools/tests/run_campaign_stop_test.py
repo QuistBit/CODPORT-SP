@@ -1674,6 +1674,13 @@ static void validateStop(void){
     assert(ActorMapCombatRoot(&q)&&!ActorMapCombatMoving(&q));
     bad=q;++bad.mapPath.frame;assert(!ActorMapSelectedPath(&bad));
     bad=q;bad.scriptedController.timer28=101;assert(!ActorMapSelectedPath(&bad));
+    bad.defaults.allocation.cell0120=1;
+    assert(ActorMapCoverCritical(&bad)&&ActorMapSelectedPath(&bad)&&ActorMapCombatRoot(&bad));
+    assert(!ActorMapCoverFiring(&bad)&&!ActorMapCombatMoving(&bad));
+    assert(Cod1ActorCriticalEnd(&bad.critical,0)==COD1_CRITICAL_LEFT);
+    assert(ActorMapOrdinaryStack(&bad)&&ActorMapCombatRoot(&bad));
+    assert(ActorMapConsumeState(&bad,level.time,0)&&!ActorMapCoverCritical(&bad));
+    bad=q;bad.defaults.allocation.cell0120=1;assert(!ActorMapSelectedPath(&bad));
     bad=q;bad.critical.commands[0].state=7;bad.critical.command_count=1;
     assert(!ActorMapOrdinaryStack(&bad));
     q.scriptedController.lastSelectionFrame=3182;

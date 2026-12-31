@@ -129,6 +129,7 @@ static int ActorMapMovementCurrent(C1MapMovement*c){return current(c,&actor,&own
 static int exercise(unsigned team,int action,unsigned age,int fraction,int category,int remaining,
                     int aiming,int orientation,int mode,int fault){
  const int dying=0,pain=0,combat=1,cover=0,traversal=0,custom=0;
+ const int atCover=action==101&&orientation==1&&category==4;
  struct {int now;} now={279650},*q=&now;
  level.time=now.now;headingRefused=NULL;
  C1MapMovement c={0};
@@ -280,6 +281,7 @@ int main(void){
    assert(!exercise(2,action,0,0,7,2,0,4,mode,12));
   }
  }
+ assert(exercise(2,101,0,0,4,0,1,1,0,0)&&same()&&!requests&&result.desired==39);
  assert(exercise(2,101,0,0,3,0,1,1,3,12)&&same()&&requests==1&&result.desired==171);
  assert(!memcmp(result.base,(float[]){5,38,39},12)&&!memcmp(result.alternate,(float[]){10,170,171},12));
  STALE(++actor.combat.enemy.generation,--actor.combat.enemy.generation);

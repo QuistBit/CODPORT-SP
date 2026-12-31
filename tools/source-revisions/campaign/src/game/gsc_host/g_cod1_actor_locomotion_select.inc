@@ -204,6 +204,7 @@ static int ActorMapCoverClaimQueued(const cod1ActorRecord_t*a){
 static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
+ const int heading=a->defaults.allocation.cell0120;
  int count,total;
  if(a->critical.stack[0]!=1||a->mapPath.source!=GSC_MAP_COMBAT)return 0;
  count=C1PFShort(p,0x380);total=C1PFShort(p,0x382);
@@ -212,13 +213,13 @@ static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
     !m->entered||m->invalid||m->force250||m->painHeldNode||!m->selectionSerial||
     !m->lastSelectionFrame||m->currentSource!=GSC_MAP_COMBAT||m->nativeClass268||
     a->mapPath.category!=4||a->mapPath.kind||
-    a->defaults.allocation.cell025c!=4||a->defaults.allocation.cell0120!=3||
+    a->defaults.allocation.cell025c!=4||
     !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||a->pathPlanning||
     !a->goalGraphReceipt||a->combat.receipt!=a->goalGraphReceipt||
     a->pathGraphReceipt!=a->goalGraphReceipt||count<=0||count>total||total>32||
     !GscMapCoverSource(a->combat.coverRoot)||!ActorCoverBinding(a))return 0;
  if(!a->turretMount.currentTop)
-  return a->turretMount.currentStack[0]==2&&m->timer28==200&&
+  return a->turretMount.currentStack[0]==2&&m->timer28==200&&heading==3&&
     m->lastSelectionFrame==a->mapPath.frame&&
     a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
     a->critical.command_count==2&&a->critical.commands[0].operation==1&&
@@ -227,7 +228,8 @@ static int ActorMapCoverCritical(const cod1ActorRecord_t*a){
  /* The regular stack validator still checks pending POP or REPLACE 8.
   * Between the critical visit and SELECT, the path is one frame ahead. */
  return a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==1&&
-    a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&m->timer28==100&&
+    a->turretMount.currentStack[1]==COD1_CRITICAL_STATE&&
+    ((m->timer28==100&&heading==3)||(m->timer28==101&&heading==1))&&
     a->mapPath.frame>=m->lastSelectionFrame&&a->mapPath.frame-m->lastSelectionFrame<=1;
 }
 static int ActorMapCoverQueued(const cod1ActorRecord_t*a){

@@ -512,7 +512,8 @@ static int ActorMapCoverCriticalEnter(void*ctx,int phase,int state,int related,i
   return ActorMapCoverEnter(ctx,phase,state,related,out);
  return ((phase==COD1_ACTOR_STATE_SUSPEND&&state==1&&related==COD1_CRITICAL_STATE)||
          (phase==COD1_ACTOR_STATE_ENTER&&state==COD1_CRITICAL_STATE))&&
-        c->actor->scriptedController.timer28==100&&
+         (c->actor->scriptedController.timer28==100||
+          (c->actor->scriptedController.timer28==101&&c->actor->defaults.allocation.cell0120==1))&&
         ActorLocomotionState(c->actor,phase,state,related,out);
 }
 static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
@@ -526,10 +527,11 @@ static int ActorMapConsumeCover(const cod1ActorLease_t*l,int now){
  if(push){
   C1AC14Node n;
   const float*origin=g_entities[l->entity.slot].r.currentOrigin;
-  /* Only travel keeps orientation 3. Arrival installs a different
-   * heading and cannot be inferred from this pending combat root. */
+  /* The interrupted MAIN may claim the point already under the Actor.
+   * Authenticate the exact endpoint before ENTER 1 chooses the heading
+   * and arrival timers. SUSPEND 1 preserves that decision. */
   if(now!=level.time||!ActorClaimRead(l,now,&n)||!C1AC14Valid(&n)||
-     ActorMapAtCover(origin,&n)||!ActorMapCoverPath(a,origin,&n))return 0;
+     !ActorMapCoverPath(a,origin,&n))return 0;
   callbacks.invoke=ActorMapCoverCriticalEnter;
  }
  ActorControllerActualRead(a,&actual);

@@ -1200,6 +1200,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const int moving=combat&&ActorMapCombatMoving(a);
  const int searching=combat&&ActorMapCombatSearching(a);
  const int cover=combat&&ActorMapCoverFiring(a);
+ const int atCover=combat&&orientation==1&&m->timer28==101&&ActorMapCoverCritical(a);
  /* Search can select WALK with category 7. It still owns the
   * combat heading and separates through the combat root interval. */
  const int aiming=combat&&!moving&&(!stopped||searching);
@@ -1218,7 +1219,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
     !category||a->defaults.allocation.cell025c!=category||
     (!cover&&!dying&&!traversal&&!custom&&a->nativeMode264)||m->nativeClass268!=(cover||traversal||custom)||
     (custom?!ActorCustomGroundFacing(a):dying||pain||traversal?orientation!=1:combat?(searchHeading?(orientation!=3&&orientation!=4):
-      orientation!=(cover?1:aiming&&!searching?3:4)):
+      orientation!=((cover||atCover)?1:aiming&&!searching?3:4)):
      (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134>2:
       (orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
     !ActorMapStepObstacles(l,a,q->now,stopped,aiming,waiting))goto fail;
@@ -1325,7 +1326,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
     * for the active base angles, not the script override block. */
    if(!C1PathHeldHeading(&c.history,c.path,category,f.base))goto fail;
    f.enemy=NULL;
-  }else if(dying||pain||traversal||c.overrideMode==1||((cover||custom)&&!c.overrideMode))f.enemy=NULL;
+   }else if(dying||pain||traversal||c.overrideMode==1||((cover||atCover||custom)&&!c.overrideMode))f.enemy=NULL;
   else if(c.target.serial&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word)&&
           (!ActorMapHiddenPoint(&c,a,q->now,interestOrigin,&f.enemy)||!ActorMapMovementCurrent(&c))){
    headingRefused="combat-node";goto fail;
