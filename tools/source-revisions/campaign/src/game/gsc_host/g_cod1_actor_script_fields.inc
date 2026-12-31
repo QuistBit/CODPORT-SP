@@ -277,6 +277,15 @@ static int ActorScriptFieldReadSelected(int runtime,void *user,const GscEntityRe
     if(!(runtime?ActorPoseLease(input,&lease):ActorScriptLease(input,&lease))&&
        !ActorDamageFieldOwner(input,name,&lease)&&!ActorRetainedFieldOwner(input,name,&lease)){EntityError(error,size,"native field read requires a current owned actor in a ready map");return 0;}
     memset(&copy,0,sizeof(copy));
+    if(!Q_stricmp(name,"anglelerprate")){
+        const cod1EntityNativeStaticRecord_t *record=NativeStaticFind(&lease.entity);
+        if(!record||!record->extrasPresent||
+           ActorOverlap(out,sizeof(*out),cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic))||
+           ActorOverlap(error,size,cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic)))return 0;
+        copy.type=4;memcpy(&copy.number,&record->stored.anglelerprateBits,4);
+        if(!isfinite(copy.number))return 0;
+        *out=copy;return 1;
+    }
     if(!Q_stricmp(name,"damagelocation")){
         const cod1ActorRecord_t *a=cod1Actors+lease.actorIndex;
         if(a->damageStateUnavailable||!a->damageLocation230||
@@ -440,6 +449,22 @@ static int ActorScriptFieldWrite(void *user,const GscEntityRef *input,const char
         s->ignoreMe30=v;return 1;
     }
     copy=*value;
+    if(!Q_stricmp(name,"anglelerprate")){
+        /* Use the allocation cell sampled by both the prediction and
+         * record UPDATE. Match the rate domain of C1ASR14_UpdatePose. */
+        cod1EntityNativeStaticRecord_t *record;
+        if(ActorOverlap(value,sizeof(*value),cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic))||
+           ActorOverlap(error,size,cod1EntityNativeStatic,sizeof(cod1EntityNativeStatic)))return 0;
+        if(!ActorPoseLease(input,&lease)||!ActorScriptExactFloat(&copy,&converted)||
+           converted<0.f||converted>10000.f||
+           !(record=NativeStaticFind(&lease.entity))||!record->extrasPresent){
+            EntityError(error,size,"anglelerprate requires a current Actor and a rate in [0,10000]");
+            return 0;
+        }
+        memcpy(&record->stored.anglelerprateBits,&converted,4);
+        record->sourceCertified=0;record->everChanged=1;
+        return 1;
+    }
     if(!Q_stricmp(name,"allowdeath")){
         int32_t word;
         if(!ActorPoseLease(input,&lease)||!ActorScriptInteger(&copy,&word)){

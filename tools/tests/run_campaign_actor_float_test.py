@@ -93,6 +93,14 @@ static gentity_t g_entities[2];
 #define EntityError(e,n,s) snprintf(e,n,"%s",s)
 #define ActorArguments(a,...) ((a)!=NULL)
 #define NativeStaticWriteTextField(...) (abort(),0)
+typedef struct {
+ int extrasPresent,sourceCertified,everChanged;
+ struct {uint32_t anglelerprateBits;} stored;
+} cod1EntityNativeStaticRecord_t;
+static cod1EntityNativeStaticRecord_t rate;
+static cod1EntityNativeStaticRecord_t *NativeStaticFind(const GscEntityRef*r){
+ return !memcmp(r,&owner,sizeof(owner))?&rate:NULL;
+}
 #define ActorMapAvailable() 1
 #define ActorDeathLifetime(a) 0
 #define ActorRetainedFieldOwner(...) 0
@@ -198,7 +206,22 @@ static void controls(void){
   cod1Actors->alive=0;assert(!write_field(&owner,fields[i].name,&v));cod1Actors->alive=1;
   assert(bits(cell)==before);
  }
- /* Only maxsightdistsqrd, interval and walkdist have a pose fallback here. */
+ {
+  GscEntityRef stale=owner;stale.generation++;
+  v=integer_value(150);rate.sourceCertified=1;
+  assert(!write_field(&owner,"angleLerpRate",&v));
+  rate.extrasPresent=1;
+  assert(!write_field(&stale,"angleLerpRate",&v)&&!rate.everChanged&&rate.sourceCertified);
+  assert(write_field(&owner,"angleLerpRate",&v)&&rate.everChanged&&!rate.sourceCertified);
+  assert(rate.stored.anglelerprateBits==UINT32_C(0x43160000));
+  v=integer_value(-1);assert(!write_field(&owner,"anglelerprate",&v));
+  v=integer_value(10001);assert(!write_field(&owner,"anglelerprate",&v));
+  assert(rate.stored.anglelerprateBits==UINT32_C(0x43160000));
+  v.type=4;v.number=540.f;
+  assert(write_field(&owner,"anglelerprate",&v)&&rate.stored.anglelerprateBits==UINT32_C(0x44070000));
+  v=integer_value(100000000);
+ }
+ /* Only maxsightdistsqrd, interval and walkdist in the table have a pose fallback here. */
  cod1Actors->motion.active=cod1Actors->spatial.linked=g_entities[1].r.linked=1;
  g_entities[1].r.contents=CONTENTS_BODY;g_entities[1].clipmask=MASK_PLAYERSOLID;
  for(unsigned i=0;i<sizeof(fields)/sizeof(fields[0]);i++){
