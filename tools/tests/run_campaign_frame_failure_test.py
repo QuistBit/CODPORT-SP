@@ -36,6 +36,10 @@ static int gscTestCompleted,gscTestStopRequested,gscTestId=23;
 static int fault,drop,leave,entered,reported,boundary,done,suspended;
 static char message[800];
 static int g_renderTestActive,links;
+static struct { int phase,last; } gscChangeLevel;
+static int changeCurrent,loopCalls;
+static int GscChangeOwned(const void *p){assert(p==&gscChangeLevel);return changeCurrent;}
+static void G_Cod1GscLoopSoundFrame(void){++loopCalls;}
 static void G_RenderTestLinkScript(void){
  assert(g_renderTestActive&&g_scriptSliceEntered&&!reported&&!drop&&!boundary);
  ++links;
@@ -50,7 +54,7 @@ static int G_Cod1ScriptFrameEntered(void){return g_scriptSliceEntered;}
 static int G_ReserveBoundary(void){assert(!g_scriptSliceEntered);++boundary;return 1;}
 static void G_Error(const char*fmt,...){
  va_list args;
- assert(!g_scriptSliceEntered&&!entered&&leave&&drop==1&&!boundary);
+ assert(!g_scriptSliceEntered&&!entered&&leave&&drop==(fault!=16)&&!boundary);
  assert(!strcmp(fmt,"%s"));
  va_start(args,fmt);vsnprintf(message,sizeof(message),fmt,args);va_end(args);
  ++reported;
@@ -65,6 +69,7 @@ static int GscTestEnter(void){assert(!entered);entered=1;return 1;}
 static int GscTestBeginFrame(int now,char*e){
  C1MCCursor*c=&gscFrameCursor.mapClock;
  assert(!e[0]&&now==g_frameSliceTime);
+ if(fault==16){GscTestEnter();GscTestLeave();return 0;}
  if(fault==13||fault==14||fault==15){
   GscTestEnter();
   if(fault==13)snprintf(e,GSC_SESSION_ERROR_CAP,"line 1119, getkeybinding 100%% [test::beacon]");
@@ -108,6 +113,13 @@ static int GscTestLoopFxFrame(void){return fault!=6;}
 @SLICE@
 @DISPATCH@
 static int budget(void){return suspended&&!--suspended;}
+enum {G_FRAME_CLOSED=0,G_FRAME_HANDOFF=2,G_FRAME_ENTITIES,COD1_FRAME_MORE,COD1_FRAME_TAIL,COD1_FRAME_DONE};
+#define G_FrameSliceExpired budget
+static int advance(int levelTime,int g_frameSliceBudget){
+ c1fp35Token profilePart;
+ @FRAME@
+ assert(g_frameSliceStage==G_FRAME_ENTITIES);return -10;
+}
 static void start(int kind){
  checks=0;gscTestGraph.published=kind!=12;gscTestGraph.receipt=41;
  fault=kind;drop=leave=reported=boundary=done=suspended=0;message[0]=0;
@@ -171,6 +183,29 @@ int main(void){
  assert(!G_RunScriptSlice(g_frameSliceTime,NULL)&&links==1&&!boundary&&reported==1);
  puts("PASS render-test link dispatch after completion only, including pause and both failures");
  puts("PASS 29 campaign slice outcomes, 4 fixture calls, synchronous startup refusal, graph expiry, actor resume, primary error, owner and cleanup order");
+ g_renderTestActive=0;
+ for(int sliced=0;sliced<=1;sliced++)for(int phase=0;phase<=4;phase++){
+  g_frameSliceStage=G_FRAME_SCRIPT;
+  start(16);loopCalls=0;changeCurrent=1;
+  gscChangeLevel.phase=phase;gscChangeLevel.last=g_frameSliceTime;
+  int result=advance(g_frameSliceTime,sliced);
+  if(phase==3){
+   if(sliced){
+    assert(result==COD1_FRAME_TAIL&&g_frameSliceStage==G_FRAME_HANDOFF);
+    assert(advance(g_frameSliceTime,1)==COD1_FRAME_TAIL&&boundary==1);
+    result=advance(g_frameSliceTime,0);
+   }
+   assert(result==COD1_FRAME_DONE&&g_frameSliceStage==G_FRAME_CLOSED&&boundary==2);
+  }else assert(result==-10&&boundary==1);
+  assert(loopCalls==1&&leave==1&&!reported&&!drop);
+ }
+ for(int i=0;i<2;i++){
+  g_frameSliceStage=G_FRAME_SCRIPT;start(16);loopCalls=0;changeCurrent=i;
+  gscChangeLevel.phase=3;gscChangeLevel.last=g_frameSliceTime+i;
+  assert(advance(g_frameSliceTime,1)==COD1_FRAME_MORE&&reported==1&&!loopCalls&&!boundary);
+  assert(strstr(message,"lost the queued changelevel"));
+ }
+ puts("PASS synchronous and budgeted departure, live fade and victory phases, retired and future targets");
  return 0;
 }
 """
@@ -189,6 +224,9 @@ def main():
                                           script.index("void G_Cod1GscTestRunFrame(int levelTime){")])
     code = code.replace("@DISPATCH@", main_c[main_c.index("static int G_RunScriptSlice("):
                                                main_c.index("static int G_FrameSliceExpired(void){")])
+    start = main_c.index("    if (g_frameSliceStage == G_FRAME_SCRIPT) {",
+                         main_c.index("static int G_RunFrameSliceImpl("))
+    code = code.replace("@FRAME@", main_c[start:main_c.index("    if (g_frameSliceStage == G_FRAME_ENTITIES) {", start)])
     with tempfile.TemporaryDirectory() as output:
         path = Path(output)
         (path / "slice.c").write_text(code, encoding="utf-8")

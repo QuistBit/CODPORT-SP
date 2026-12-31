@@ -3221,6 +3221,14 @@ int G_Cod1GameScriptSlice(int levelTime,int (*deadline)(void),char*report,size_t
         int receiver=report&&cap&&gscOrdinaryBspSelected&&gscTestEntityMode==43&&G_Cod1ScriptFrameEntered();
         result=GscTestBeginFrame(levelTime,error);
         if(result<=0){
+            /* A queued command has frozen the outgoing Session. There is
+             * no playback step to sample and no next world update here.
+             * Keep the Session alive for the server's transfer query. */
+            if(!result&&receiver&&gscChangeLevel.phase==3){
+                if(gscChangeLevel.last<=levelTime&&GscChangeOwned(&gscChangeLevel))return 2;
+                Com_sprintf(report,cap,"Campaign lost the queued changelevel at %d",levelTime);
+                return -1;
+            }
             if(result<0&&receiver){
                 Com_sprintf(report,cap,"Campaign GSC %s failed at %d - %.600s",
                             result==-1?"startup":"frame",levelTime,

@@ -31,6 +31,8 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | --- | --- |
 | Training (Camp Toccoa) | Completed in development builds; ongoing regression testing |
 | Training → us_intro | Automatic transition and opening briefing dialogue verified in earlier development builds |
+| Briefings | All six transitions into playable missions verified with both full and skipped briefings |
+| Pathfinder → Burnville | All five objectives completed in a Windows test build. Inventory and health carried into Burnville and survived a mission restart |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
 | Remaining campaign | Unresolved blockers; not yet fully investigated or playable |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |

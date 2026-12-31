@@ -369,7 +369,7 @@ static void G_RenderTestLinkVisit(int);
 int G_RunFrame( int levelTime );
 static int G_OpenFrame(int levelTime);
 static int G_RunFrameSlice(int levelTime,int budgetMs);
-enum { G_FRAME_CLOSED, G_FRAME_PREPARE, G_FRAME_SCRIPT, G_FRAME_ENTITIES, G_FRAME_TAIL, G_FRAME_RESTART };
+enum { G_FRAME_CLOSED, G_FRAME_PREPARE, G_FRAME_SCRIPT, G_FRAME_ENTITIES, G_FRAME_TAIL, G_FRAME_RESTART, G_FRAME_HANDOFF };
 static int g_frameSliceStage,g_frameSliceTime,g_frameSliceCursor;
 static int g_frameSliceEntity=-1;
 static unsigned g_frameSliceStart,g_frameSliceBudget;
@@ -442,7 +442,7 @@ static int G_RunScriptSlice(int now,int (*expired)(void)) {
     }
 #endif
     /* An unfinished slice is not the end of the logical tick. */
-    return done && G_ReserveBoundary();
+    return done && G_ReserveBoundary() ? done : 0;
 }
 static int G_FrameSliceExpired(void){
     return (unsigned)trap_Milliseconds()-g_frameSliceStart>=g_frameSliceBudget;
@@ -3198,7 +3198,16 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
         if (!done) return COD1_FRAME_MORE;
         /* Retire delivered loop owners even after VM completion or destruction. */
         G_Cod1GscLoopSoundFrame();
-        g_frameSliceStage = G_FRAME_ENTITIES;
+        g_frameSliceStage = done==2 ? G_FRAME_HANDOFF : G_FRAME_ENTITIES;
+    }
+    if (g_frameSliceStage == G_FRAME_HANDOFF) {
+        /* Script result 2 means the next map or movie is already in the
+         * command buffer. Close this tick at the usual server barrier.
+         * No client, actor or model should advance past the last pose. */
+        if (g_frameSliceBudget) return COD1_FRAME_TAIL;
+        if (!G_ReserveBoundary()) return COD1_FRAME_MORE;
+        g_frameSliceStage = G_FRAME_CLOSED;
+        return COD1_FRAME_DONE;
     }
     if (g_frameSliceStage == G_FRAME_ENTITIES) {
         profilePart = C1FP35_Begin(levelTime);
