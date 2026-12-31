@@ -38,7 +38,7 @@ typedef struct {
  struct {struct {int defaultsightlatency,cell0120,cell024c,cell025c,cell0134;}allocation;unsigned char pathWords[C1PF_BYTES];int cell0774;}defaults;
  struct {int active,coverRoot,attempt;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {cod1ActorLease_t contact;uint64_t frame,goal,replacement;int kind,category,source,timeout,singleWait;
-  struct {uint64_t selection,frame;unsigned mode;}traverseReturn;
+  struct {uint64_t selection,frame;unsigned mode;int source;}motionReturn;
  }mapPath;
  struct {int assigned,changed;uint64_t assignment;}goal;
  int pathPlanning,alive,pair,nativeMode264;unsigned sentientIndex;
@@ -470,8 +470,8 @@ static void traverseTest(void){
   a->nativeMode264=mode==1?4:mode==2?6:0;
   live=GSC_MAP_OVERLAY_ENDED;
   assert(traverseVisit(23)==0&&queries==2&&routes==1&&dispatches==2);
-  assert(a->mapPath.traverseReturn.frame==23&&a->mapPath.traverseReturn.selection==42&&
-     a->mapPath.traverseReturn.mode==a->nativeMode264);
+  assert(a->mapPath.motionReturn.frame==23&&a->mapPath.motionReturn.selection==42&&
+     a->mapPath.motionReturn.mode==a->nativeMode264&&a->mapPath.motionReturn.source==66);
   assert(!ActorMapTraverseOwned(a)&&!a->critical.command_count&&!a->turretMount.currentTop&&!a->critical.top);
   assert(a->critical.stack[0]==(lost?4:base)&&a->turretMount.currentStack[0]==(lost?4:base));
   assert(claim==(base==1)&&a->mapPath.frame==22&&a->goal.assignment==1+change);

@@ -702,9 +702,10 @@ static int ActorMapTraverseConsume(C1MapOverlay*p,int pop){
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  ++a->scriptedController.revision;
  if(!pop)return ActorMapTraverseActive(a)&&ActorMapTraverseStack(a);
- a->mapPath.traverseReturn.selection=a->mapTraverse.ending;
- a->mapPath.traverseReturn.frame=c->operation->frame.request.generation;
- a->mapPath.traverseReturn.mode=a->nativeMode264;
+ a->mapPath.motionReturn.selection=a->mapTraverse.ending;
+ a->mapPath.motionReturn.frame=c->operation->frame.request.generation;
+ a->mapPath.motionReturn.mode=a->nativeMode264;
+ a->mapPath.motionReturn.source=a->scriptedController.currentSource;
  memset(&a->mapTraverse,0,sizeof(a->mapTraverse));
  if((base==1||base==2)&&actual.stack[0]==2&&!ActorMapOpenCombat(c))return 0;
  return ActorMapControllerStack(a);

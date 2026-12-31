@@ -59,7 +59,7 @@ typedef struct {
  cod1ActorCriticalState_t critical;
  struct {int active;uint64_t receipt;}combat;
  struct {uint64_t frame,goal;int kind,category,source;
-  struct {uint64_t selection,frame;unsigned mode;}traverseReturn;
+  struct {uint64_t selection,frame;unsigned mode;int source;}motionReturn;
  }mapPath;
  struct {uint64_t serial,frame,goal,ending;int replacedCritical;cod1NegotiationPair_t edge;}mapTraverse;
  unsigned nativeMode264;
@@ -229,11 +229,28 @@ static void traversal(void){
     cod1ActorRecord_t b=*a,saved;
     memset(&b.mapTraverse,0,sizeof(b.mapTraverse));
     b.turretMount.currentTop=b.critical.top=0;b.combat.active=1;
-    b.mapPath.traverseReturn.selection=b.scriptedController.selectionSerial++;
-    b.mapPath.traverseReturn.mode=b.scriptedController.lastCategory258=b.defaults.allocation.cell025c=anim;
-    b.mapPath.traverseReturn.frame=b.scriptedController.lastSelectionFrame=++b.mapPath.frame;
+    b.mapPath.motionReturn.selection=b.scriptedController.selectionSerial++;
+    b.mapPath.motionReturn.source=GSC_MAP_TRAVERSE_FIRST;
+    b.mapPath.motionReturn.mode=b.scriptedController.lastCategory258=b.defaults.allocation.cell025c=anim;
+    b.mapPath.motionReturn.frame=b.scriptedController.lastSelectionFrame=++b.mapPath.frame;
     b.mapPath.source=b.scriptedController.currentSource=GSC_MAP_REACQUIRE;
     b.mapPath.category=2;b.nativeMode264=b.mapPath.kind=b.scriptedController.nativeClass268=0;
+    for(int cover=GSC_MAP_COVER_FIRST;cover<=GSC_MAP_COVER_LAST;cover++){
+     cod1ActorRecord_t stop=b,bad;
+     stop.mapPath.source=stop.scriptedController.currentSource=1;
+     stop.mapPath.motionReturn.source=cover;
+     stop.mapPath.category=7;stop.turretMount.currentStack[0]=1;
+     stop.scriptedController.timer28=100;stop.mapPath.goal=stop.goal.assignment=12;
+     assert(ActorMapStopReturnCategory(&stop)==anim);
+#define BAD_STOP(x) do{bad=stop;x;assert(!ActorMapStopReturnCategory(&bad));}while(0)
+     BAD_STOP(bad.combat.active=0);BAD_STOP(bad.mapPath.motionReturn.source=GSC_MAP_COMBAT);
+     BAD_STOP(++bad.mapPath.motionReturn.selection);BAD_STOP(--bad.mapPath.motionReturn.frame);
+     BAD_STOP(bad.mapPath.motionReturn.mode=5);BAD_STOP(bad.scriptedController.currentSource=2);
+     BAD_STOP(bad.scriptedController.requestedCategory260=7);BAD_STOP(++bad.scriptedController.timer28);
+     BAD_STOP(bad.turretMount.currentStack[0]=2);BAD_STOP(++bad.goal.assignment);
+     BAD_STOP(bad.mapPath.category=1);BAD_STOP(bad.nativeMode264=anim);
+#undef BAD_STOP
+    }
     for(int travel=2;travel<=3;travel++){
      cod1ActorRecord_t ordinary=b,bad;
      ordinary.combat.active=0;ordinary.mapPath.category=1;
@@ -249,9 +266,9 @@ static void traversal(void){
      BAD_ORDINARY(bad.scriptedController.timer28++);
      BAD_ORDINARY(bad.mapPath.goal++);
      BAD_ORDINARY(bad.mapPath.goal=bad.goal.assignment=0);
-     BAD_ORDINARY(bad.mapPath.traverseReturn.mode=0);
+     BAD_ORDINARY(bad.mapPath.motionReturn.mode=0);
      BAD_ORDINARY(bad.scriptedController.selectionSerial++);
-     BAD_ORDINARY(bad.mapPath.traverseReturn.frame--);
+     BAD_ORDINARY(bad.mapPath.motionReturn.frame--);
      BAD_ORDINARY(bad.nativeMode264=anim);
      BAD_ORDINARY(bad.mapPath.source=bad.scriptedController.currentSource=1);
 #undef BAD_ORDINARY
@@ -263,9 +280,9 @@ static void traversal(void){
      move.mapPath.category=1;move.turretMount.currentStack[0]=from;
      assert(ActorMapTravelReturnCategory(&move)==anim&&!ActorMapSearchMotionCategory(&move));
 #define BAD_RETURN(x) do{bad=move;x;assert(!ActorMapTravelReturnCategory(&bad));}while(0)
-     BAD_RETURN(++bad.mapPath.traverseReturn.selection);
-     BAD_RETURN(--bad.mapPath.traverseReturn.frame);
-     BAD_RETURN(bad.mapPath.traverseReturn.mode=0);
+     BAD_RETURN(++bad.mapPath.motionReturn.selection);
+     BAD_RETURN(--bad.mapPath.motionReturn.frame);
+     BAD_RETURN(bad.mapPath.motionReturn.mode=0);
      BAD_RETURN(bad.scriptedController.lastCategory258=1);
      BAD_RETURN(bad.mapPath.category=7);BAD_RETURN(bad.mapPath.kind=1);
      BAD_RETURN(bad.mapPath.source=bad.scriptedController.currentSource=4);
@@ -280,19 +297,19 @@ static void traversal(void){
 #undef BAD_RETURN
     }
 #define BAD_SEARCH(x) do{x;assert(!ActorMapSearchMotionCategory(&b));b=saved;}while(0)
-    BAD_SEARCH(b.mapPath.traverseReturn.selection--);BAD_SEARCH(b.mapPath.traverseReturn.frame--);
-    BAD_SEARCH(b.mapPath.traverseReturn.mode=0);BAD_SEARCH(b.mapTraverse.serial=1);
+    BAD_SEARCH(b.mapPath.motionReturn.selection--);BAD_SEARCH(b.mapPath.motionReturn.frame--);
+    BAD_SEARCH(b.mapPath.motionReturn.mode=0);BAD_SEARCH(b.mapTraverse.serial=1);
     BAD_SEARCH(b.scriptedController.lastCategory258=2);BAD_SEARCH(b.scriptedController.nativeClass268=1);
     BAD_SEARCH(b.scriptedController.lastSelectionFrame--);BAD_SEARCH(b.scriptedController.currentSource++);
     BAD_SEARCH(b.scriptedController.requestedCategory260=2);BAD_SEARCH(b.combat.active=0);
     BAD_SEARCH(b.mapPath.kind=1);BAD_SEARCH(b.mapPath.source++);BAD_SEARCH(b.nativeMode264=4);
-    BAD_SEARCH(b.mapPath.traverseReturn.mode=b.scriptedController.lastCategory258=b.defaults.allocation.cell025c=5);
+    BAD_SEARCH(b.mapPath.motionReturn.mode=b.scriptedController.lastCategory258=b.defaults.allocation.cell025c=5);
     ++b.mapPath.frame;++b.scriptedController.lastSelectionFrame;
     assert(!ActorMapSearchMotionCategory(&b));
     b.turretMount.currentTop=b.critical.top=1;
     b.turretMount.currentStack[1]=b.critical.stack[1]=COD1_CRITICAL_STATE;
     assert(ActorMapSearchMotionCategory(&b)==anim);saved=b;
-    BAD_SEARCH(b.mapPath.traverseReturn.frame=0);BAD_SEARCH(b.mapPath.traverseReturn.frame=b.mapPath.frame+1);
+    BAD_SEARCH(b.mapPath.motionReturn.frame=0);BAD_SEARCH(b.mapPath.motionReturn.frame=b.mapPath.frame+1);
     BAD_SEARCH(b.turretMount.currentStack[1]=7);BAD_SEARCH(b.turretMount.currentTop=0);
     BAD_SEARCH(b.scriptedController.selectionSerial++);
     b.scriptedController.lastCategory258=b.defaults.allocation.cell025c=2;

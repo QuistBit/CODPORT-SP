@@ -1062,7 +1062,17 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
  if(changed){
   if((selection!=0)!=!!(service&&service->run))goto done;
   if(service&&(!ActorControllerReplacement(service,0,selection,o)||!ActorControllerCurrent(o)))goto done;
-  m->force250=0;a->defaults.allocation.cell0134=0;
+   /* 570D0 has already applied the mode of the outgoing cover MAIN.
+    * Pin it before clearing +264. Keep the newly selected route. */
+   if(o->map.bank.program&&selection&&!critical&&
+      m->currentSource>=GSC_MAP_COVER_FIRST&&m->currentSource<=GSC_MAP_COVER_LAST&&
+      (a->nativeMode264==4||a->nativeMode264==6)&&m->requestedCategory260==a->nativeMode264){
+    a->mapPath.motionReturn.selection=selection;
+    a->mapPath.motionReturn.frame=input->frame_generation;
+    a->mapPath.motionReturn.mode=a->nativeMode264;
+    a->mapPath.motionReturn.source=m->currentSource;
+   }
+   m->force250=0;a->defaults.allocation.cell0134=0;
   a->nativeInteraction1170=0;a->nativeMode264=0;a->nativeData.entity.nativeEntityFlags&=~UINT32_C(0x10000);
   ++m->revision;cod1Actors[o->lease.actorIndex]=*a;*o->before=*a;
   stage="killanimscript";

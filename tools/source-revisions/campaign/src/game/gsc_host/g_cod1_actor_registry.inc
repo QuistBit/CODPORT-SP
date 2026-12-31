@@ -173,9 +173,9 @@ typedef struct {
         GscEntityRef releasedParent;
         uint64_t releasedAux;
         int timeout, source, category, kind, singleWait;
-        /* An animation mode written by the outgoing state-11 MAIN
-         * can still select physics for its immediate successor. */
-        struct {uint64_t selection,frame;unsigned mode;} traverseReturn;
+        /* Category selection precedes MAIN replacement. A traversal or
+         * cover animation may still select its successor's first physics. */
+        struct {uint64_t selection,frame;unsigned mode;int source;} motionReturn;
         /* Outgoing ordinary MAIN at PUSH 9. The next scripted MAIN
          * replaces its real selection and cancels its own XAnim notes. */
         struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;} push;

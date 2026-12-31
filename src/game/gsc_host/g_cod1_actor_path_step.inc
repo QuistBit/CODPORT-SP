@@ -1127,24 +1127,33 @@ static int ActorMapTraverseMotionCategory(const cod1ActorRecord_t*a){
   * have been set by the animation command on the same live edge. */
  return selected==4||selected==6||(selected==5&&a->mapPath.category==5)?(int)selected:0;
 }
-/* On POP 11 the next Think may request search or resume travel. Selection
+/* On POP 11 or leaving cover the next Think can change gait. Selection
  * applies the last animation mode before the MAIN replacement clears
  * it. Critical state 8 keeps the same selection and physics until
  * the base Think is allowed to select a category again. */
 static int ActorMapReturnMotionCategory(const cod1ActorRecord_t*a){
  const unsigned selected=a->defaults.allocation.cell025c;
- const uint64_t previous=a->mapPath.traverseReturn.selection;
+ const uint64_t previous=a->mapPath.motionReturn.selection;
+ const int source=a->mapPath.motionReturn.source;
+ if(!GscMapTraverseSource(source)&&
+    (!a->combat.active||source<GSC_MAP_COVER_FIRST||source>GSC_MAP_COVER_LAST))return 0;
  if(a->mapPath.kind||ActorMapTraverseOwned(a)||!previous||previous==UINT64_MAX||
-    !a->mapPath.traverseReturn.frame||a->mapPath.traverseReturn.frame>a->mapPath.frame||
-    (a->mapPath.traverseReturn.frame!=a->mapPath.frame&&
+    !a->mapPath.motionReturn.frame||a->mapPath.motionReturn.frame>a->mapPath.frame||
+    (a->mapPath.motionReturn.frame!=a->mapPath.frame&&
      (a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE))||
     a->scriptedController.selectionSerial!=previous+1||
     a->scriptedController.lastSelectionFrame!=a->mapPath.frame||
     a->scriptedController.currentSource!=a->mapPath.source||
     a->scriptedController.nativeClass268||a->scriptedController.requestedCategory260||
     a->scriptedController.lastCategory258!=selected||a->nativeMode264||
-    a->mapPath.traverseReturn.mode!=selected)return 0;
+    a->mapPath.motionReturn.mode!=selected)return 0;
  return selected==4||selected==6?(int)selected:0;
+}
+static int ActorMapStopReturnCategory(const cod1ActorRecord_t*a){
+ if(!a->combat.active||a->mapPath.category!=7||a->mapPath.source<1||a->mapPath.source>3||
+    a->turretMount.currentStack[0]!=1||a->scriptedController.timer28!=100||
+    !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment)return 0;
+ return ActorMapReturnMotionCategory(a);
 }
 static int ActorMapSearchMotionCategory(const cod1ActorRecord_t*a){
  const unsigned selected=a->defaults.allocation.cell025c;
@@ -1209,9 +1218,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const int aiming=combat&&!moving&&(!stopped||searching);
  const int returning=(moving||(!combat&&!dying&&!pain&&!traversal&&!custom&&!stopped))&&
                      a->defaults.allocation.cell025c!=1;
- const int rootMotion=aiming||dying||pain||traversal||custom||returning;
+ const int stopReturn=held&&!aiming&&a->defaults.allocation.cell025c!=7;
+ const int rootMotion=aiming||dying||pain||traversal||custom||returning||stopReturn;
  const int category=traversal?ActorMapTraverseMotionCategory(a):
     returning?ActorMapTravelReturnCategory(a):
+     stopReturn?ActorMapStopReturnCategory(a):
     aiming&&searching?ActorMapSearchMotionCategory(a):
     rootMotion?a->mapPath.category:(stopped?7:1);
  const int searchHeading=searching&&(a->mapPath.category==7||m->timer28==211);
