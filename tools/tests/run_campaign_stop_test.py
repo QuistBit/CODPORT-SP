@@ -1210,7 +1210,50 @@ static void validateStop(void){
    q.goal.changed=0;assert(!ActorMapSearchContact(&q));q.goal.changed=1;
    q.turretMount.claimedNode40=1;assert(!ActorMapSearchContact(&q));
   }
-  /* A two-point remainder was still present when 202 missed both
+   /* Replacing a node between a stopped search and its pending PUSH
+    * retires the old route. Only the stack survives until dispatch. */
+   for(int position=0;position<=1;position++)
+   for(int action=200;action<=202;action+=2)
+   for(int mode=3;mode<=4;mode++){
+    cod1ActorRecord_t q=side,bad,prior;
+    q.scriptedController.timer28=action;q.scriptedController.currentSource=GSC_MAP_REACQUIRE;
+    q.scriptedController.lastSelectionFrame=q.mapPath.frame;
+    q.mapPath.category=q.defaults.allocation.cell025c=7;q.defaults.allocation.cell0120=mode;
+    q.critical.native_cell02a4=1;
+    assert(ActorMapSelectedPath(&q)&&Cod1ActorCriticalBegin(&q.critical,0)==COD1_CRITICAL_READ_LABEL);
+    ++q.goal.assignment;q.goal.changed=1;q.goal.assigned=!position;
+    q.positionAssignment=position?q.goal.assignment:0;
+    prior=q;
+    assert(ActorMapOrdinaryStack(&q)&&ActorMapRetainedCombatShape(&q)&&ActorMapDisplacedSearch(&q));
+    assert(!ActorMapSelectedPath(&q)&&!ActorMapCombatRoot(&q)&&!ActorMapCombatSearching(&q));
+    assert(!memcmp(&q,&prior,sizeof(q)));
+#define NO_STOP_PUSH(op) do{bad=q;op;assert(!ActorMapOrdinaryStack(&bad));}while(0)
+    NO_STOP_PUSH(bad.mapPath.source=GSC_MAP_COMBAT);
+    NO_STOP_PUSH(bad.scriptedController.currentSource=GSC_MAP_COMBAT);
+    NO_STOP_PUSH(bad.scriptedController.lastSelectionFrame++);
+    NO_STOP_PUSH(bad.scriptedController.timer28=201);
+    NO_STOP_PUSH(bad.defaults.allocation.cell0120=1);
+    NO_STOP_PUSH(bad.mapPath.kind=1);
+    NO_STOP_PUSH(bad.goal.changed=0);
+    NO_STOP_PUSH(bad.goalGraphReceipt++);
+    NO_STOP_PUSH(bad.positionAssignment++);
+    NO_STOP_PUSH(bad.turretMount.claimedNode40=1);
+    NO_STOP_PUSH(bad.combat.coverRoot=1);
+    NO_STOP_PUSH(bad.pathGraphReceipt=bad.goalGraphReceipt);
+    NO_STOP_PUSH(C1PFSetWord(bad.defaults.pathWords,0x380,0x10000));
+    NO_STOP_PUSH(bad.critical.commands[0].state=9);
+    NO_STOP_PUSH(bad.critical.commands[0].operation=1);
+    NO_STOP_PUSH(bad.critical.command_count=0);
+#undef NO_STOP_PUSH
+    assert(ActorMapConsumeState(&q,level.time,0)&&q.turretMount.currentTop==1);
+    assert(ActorMapOrdinaryStack(&q)&&!ActorMapSelectedPath(&q)&&q.mapPath.goal==prior.mapPath.goal);
+    ActorMapStageCritical(&q,q.mapPath.frame+1);
+    assert(q.mapPath.goal==q.goal.assignment&&ActorMapSelectedPath(&q)&&!q.pathGraphReceipt);
+    assert(Cod1ActorCriticalEnd(&q.critical,0)==COD1_CRITICAL_LEFT);
+    assert(ActorMapConsumeState(&q,level.time+50,0)&&!q.turretMount.currentTop&&ActorMapSelectedPath(&q));
+   }
+   puts("PASS stopped search across goal replacement and state 8, 8 cases and 128 refused mutations");
+   /* A two-point remainder was still present when 202 missed both
    * side tests. No provider has replaced it yet. */
   for(int count=1;count<=32;++count){
    cod1ActorRecord_t held=side,bad,prior;

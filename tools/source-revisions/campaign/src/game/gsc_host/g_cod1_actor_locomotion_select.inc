@@ -415,6 +415,13 @@ static int ActorMapCombatMoving(const cod1ActorRecord_t*a){
    a->pathGraphReceipt&&a->pathGraphReceipt==a->goalGraphReceipt&&
    C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
 }
+static int ActorMapSearchStop(const cod1ActorRecord_t*a){
+ const int action=a->scriptedController.timer28;
+ return a->mapPath.source==GSC_MAP_REACQUIRE&&a->mapPath.category==7&&!a->mapPath.kind&&
+    (action==200||action==202)&&
+    (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4)&&
+    !a->pathGraphReceipt&&!C1PFWord((const unsigned char*)a->defaults.pathWords,0x380);
+}
 /* A successful sidestep retains the search animation for the tick
  * that created the route. The next visit can move or resume firing. */
 static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
@@ -434,9 +441,7 @@ static int ActorMapCombatSearching(const cod1ActorRecord_t*a){
  if(a->mapPath.source==3)return action==202&&ActorMapStopShape(a)&&
    (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4);
  if(a->mapPath.source!=GSC_MAP_REACQUIRE)return 0;
- if(a->mapPath.category==7)return (action==200||action==202)&&
-   (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4)&&
-   !a->pathGraphReceipt&&!C1PFWord(p,0x380);
+ if(a->mapPath.category==7)return ActorMapSearchStop(a);
  if(a->mapPath.category!=2)return 0;
  if(action==211){
   if(a->defaults.allocation.cell0120==4){
@@ -487,6 +492,16 @@ static int ActorMapCombatShape(const cod1ActorRecord_t*a){
  * nor firing may use that selection until SELECT binds the new order. */
 static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
  if(ActorMapCombatShape(a)||ActorMapChangedCombatTravelGoal(a))return 1;
+ /* A stop during reacquisition can queue PUSH 8 just before script
+  * supplies another goal. Retain the outgoing search through the state
+  * transition only. SELECT must still bind the new goal before motion. */
+ if(a->combat.active&&a->turretMount.currentStack[0]==2&&!a->turretMount.claimedNode40&&
+    !a->combat.coverRoot&&a->combat.receipt==a->goalGraphReceipt&&
+    a->scriptedController.currentSource==GSC_MAP_REACQUIRE&&
+    a->scriptedController.lastSelectionFrame==a->mapPath.frame&&
+    a->goal.changed==1&&ActorMapGoalReplaced(a)&&ActorMapSearchStop(a)&&
+    (a->goal.assigned==1?!a->positionAssignment:
+      !a->goal.assigned&&a->positionAssignment==a->goal.assignment))return 1;
  return a->alive&&a->mapPath.goal<a->goal.assignment&&
    !a->goal.assigned&&a->goal.changed==1&&a->positionAssignment==a->goal.assignment&&
    a->combat.receipt==a->goalGraphReceipt&&!a->pathGraphReceipt&&
@@ -659,8 +674,7 @@ static int ActorMapDisplacedSearch(const cod1ActorRecord_t*a){
     a->turretMount.currentStack[0]!=2||a->turretMount.claimedNode40||
     a->mapPath.source!=GSC_MAP_REACQUIRE||a->scriptedController.currentSource!=a->mapPath.source||
     a->mapPath.kind||!ActorMapOrdinaryStack(a))return 0;
- if(a->mapPath.category==7)return (action==200||action==202)&&
-    (a->defaults.allocation.cell0120==3||a->defaults.allocation.cell0120==4);
+ if(a->mapPath.category==7)return ActorMapSearchStop(a);
  return a->mapPath.category==2&&a->defaults.allocation.cell0120==4&&
     action>=203&&action<=210;
 }
