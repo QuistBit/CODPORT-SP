@@ -7,6 +7,7 @@ import tempfile
 GAME = Path(__file__).resolve().parents[2] / "tools/source-revisions/campaign/src/game/gsc_host"
 TEST = r"""
 #include <assert.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -83,10 +84,20 @@ int main(void){
     unsigned j;
     for(j=0;j<=17;++j){
         reset();node.type=j;
+        assert(ActorTargetNodeReply(&node));
+        assert(ActorTargetNeedsScan(&node)==(j>=2&&j<=12));
         assert(drive()==(j>=2&&j<=12));
         assert(sight==threat && sight==(j>=2&&j<=12));
     }
-    reset();node.status=1;assert(!drive()&&!sight);
+    reset();node.status=1;assert(ActorTargetNodeReply(&node)&&!ActorTargetNeedsScan(&node)&&!drive()&&!sight);
+    reset();node.status=0;assert(!ActorTargetNodeReply(&node));
+    reset();node.status=3;assert(!ActorTargetNodeReply(&node));
+    reset();node.type=18;assert(!ActorTargetNodeReply(&node));
+    reset();node.type=UINT32_MAX;assert(!ActorTargetNodeReply(&node));
+    for(j=0;j<3;++j){
+        reset();node.type=0;node.origin[j]=NAN;assert(!ActorTargetNodeReply(&node));
+        node.origin[j]=INFINITY;assert(!ActorTargetNodeReply(&node));
+    }
     reset();scope.id=0;assert(!drive()&&!sight);
     reset();scope.api=1;assert(!drive()&&!sight);
     for(mode=1;mode<=10;++mode){

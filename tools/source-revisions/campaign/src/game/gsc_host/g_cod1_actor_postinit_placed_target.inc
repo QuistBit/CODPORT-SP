@@ -51,10 +51,19 @@ typedef struct {
     GscActorBootstrapNodeTarget node;
 } C1TargetScan;
 static const C1TargetScan *cod1TargetScan;
+/* Placement may clear a node's type without discarding its name or
+ * resolved position. It remains a point target, never a cover claim. */
+static int ActorTargetNodeReply(const GscActorBootstrapNodeTarget*n){
+    return n->status==1||(n->status==2&&n->type<=17&&
+        isfinite(n->origin[0])&&isfinite(n->origin[1])&&isfinite(n->origin[2]));
+}
+static int ActorTargetNeedsScan(const GscActorBootstrapNodeTarget*n){
+    return n->status==2&&n->type>=2&&n->type<=12;
+}
 static int ActorTargetScanCurrent(const C1TargetScan *p,const cod1ActorLease_t *l){
     return p&&p==cod1TargetScan&&cod1PlacedTargetBusy==1&&!cod1PlacedTargetCancelled&&
-        (!!p->scope.session!=!!p->scope.api)&&p->scope.id&&p->scope.program&&p->node.status==2&&
-        p->node.type>=2&&p->node.type<=12&&l&&!memcmp(l,&p->observer,sizeof(*l))&&
+        (!!p->scope.session!=!!p->scope.api)&&p->scope.id&&p->scope.program&&
+        ActorTargetNeedsScan(&p->node)&&l&&!memcmp(l,&p->observer,sizeof(*l))&&
         ActorTargetPhaseCurrent(&p->scope,l,1)&&p==cod1TargetScan&&!cod1PlacedTargetCancelled&&
         !memcmp(cod1Sentients[l->sentientIndex].rawGoal.position,p->node.origin,12);
 }
@@ -153,7 +162,7 @@ static int ActorTargetNode(const ActorTargetScope*c,const cod1ActorLease_t*l,con
         }
     }else if(!c->api->node_target(c->api->context,&row,text,out,error,cap))return 0;
     if(!ActorRefEqual(&row,&l->entity)||memcmp(text,name,sizeof(text))||
-       (out->status!=1&&(out->status!=2||out->type<1||out->type>17))){
+       !ActorTargetNodeReply(out)){
         EntityError(error,cap,"postinit node lookup returned an invalid status, type or borrowed owner");return 0;
     }
     return 1;
@@ -188,7 +197,7 @@ static int ActorTargetResolve(const ActorTargetScope*c,const cod1ActorLease_t*l,
                 if(node.status==1)warning=2;
                 else{
                     vector=1;memcpy(goal,node.origin,sizeof(goal));
-                    mask=node.type>=2&&node.type<=12;
+                    mask=ActorTargetNeedsScan(&node);
                 }
             }else if(found==3){
                 if(saved.prior.epoch)goto lost;
