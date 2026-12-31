@@ -16,6 +16,7 @@ int G_Cod1PathSpawnWorldReady(void);
 int G_Cod1ScriptHealthInstall(const GscEntityRef*,gitem_t*,int,const float[3],int);
 int G_Cod1ScriptHealthOwner(const GscEntityRef*);
 int G_Cod1ScriptHealthBody(const GscEntityRef*);
+int G_Cod1ScriptHealthUnlinked(const GscEntityRef*,const gentity_t*);
 int G_Cod1ScriptHealthPose(const GscEntityRef*,const float[3],int);
 /* Suspended, one-shot BSP kits retain their original constructor. Status
  * 1 is current, 0 is unrelated, -1 is a stale or unpublished receipt. */

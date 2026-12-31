@@ -18,6 +18,13 @@ CALLBACKS = r"""
 #define G_Cod1SoundBlendCurrent(r) 0
 #define EntityVisibilityEligible(e) 0
 #define EntityDeleteTriggerEligible(r,e) 0
+#define DeleteSpawnerCurrent(...) (assert(0),0)
+#define DeleteTriggerDetached(...) (assert(0),0)
+static struct {
+ int trigger,stage,scriptHealth;
+ uint64_t spawnerIntake;
+ gentity_t runtimeBody;
+} cod1DeleteFreeFence;
 #define G_Cod1GscNativeCampaignActive() 1
 int Q_stricmpn(const char *a,const char *b,int n){return _strnicmp(a,b,n);}
 #include "bg_cod1_weapondef.h"
@@ -141,6 +148,23 @@ int main(void){
     assert(G_Cod1ScriptHealthBody(&ref)&&Cod1HealthCurrent(&ref));
     assert(Cod1CampaignFieldRead(NULL,&ref,"model",&value,NULL,0));
     assert(!strcmp(value.string,paths[s])&&EntityDeleteEligible(&ref));
+    cod1DeleteFreeFence.stage=0;cod1DeleteFreeFence.scriptHealth=1;
+    memcpy(&cod1DeleteFreeFence.runtimeBody,e,sizeof(*e));
+    assert(!DeleteTransactionOrdinaryGuard(&ref,0));
+    e->r.linked=qfalse;
+    assert(!G_Cod1ScriptHealthBody(&ref)&&!EntityDeleteEligible(&ref));
+    assert(DeleteTransactionOrdinaryGuard(&ref,0)&&!cod1DeleteFreeFence.stage);
+    assert(DeleteTransactionOrdinaryGuard(&ref,1)&&cod1DeleteFreeFence.stage==1);
+    e->s.modelindex++;assert(!DeleteTransactionOrdinaryGuard(&ref,1));e->s.modelindex--;
+    e->r.linkcount++;assert(!DeleteTransactionOrdinaryGuard(&ref,1));e->r.linkcount--;
+    cod1DeleteFreeFence.runtimeBody.r.linked=qfalse;
+    assert(!DeleteTransactionOrdinaryGuard(&ref,1));
+    cod1DeleteFreeFence.runtimeBody.r.linked=qtrue;
+    ++cod1EntityGeneration[SLOT];assert(!DeleteTransactionOrdinaryGuard(&ref,1));--cod1EntityGeneration[SLOT];
+    cod1HealthReadBusy=1;assert(!DeleteTransactionOrdinaryGuard(&ref,1));cod1HealthReadBusy=0;
+    assert(DeleteTransactionOrdinaryGuard(&ref,1)&&cod1DeleteFreeFence.stage==2);
+    assert(!DeleteTransactionOrdinaryGuard(&ref,0));
+    e->r.linked=qtrue;
     ++e->s.modelindex;
     assert(!G_Cod1ScriptHealthBody(&ref)&&!Cod1HealthCurrent(&ref)&&!EntityDeleteEligible(&ref));
     assert(!G_Cod1ScriptHealthPose(&ref,moved,0)&&links==3);
@@ -180,7 +204,7 @@ int main(void){
   assert(!G_Cod1ScriptHealthOwner(&ref)&&!G_Cod1ScriptHealthPose(&ref,angles,1));
  }
  assert(ScriptHealthClass("weapon_mp40",&row)==-1&&ScriptHealthClass("item_health_extra",&row)==-1);
- printf("PASS immediate health placement, rotation, motion, model, delete eligibility %d, callback faults %d\n",count,failures);
+ printf("PASS immediate health placement, rotation, motion, model, two-stage deletion %d, callback faults %d\n",count,failures);
  return 0;
 }
 """
@@ -206,6 +230,8 @@ def build():
         source("g_cod1_script_health.inc"),
         function(source("gsc_host/g_cod1_item_lifecycle.inc"), "static int ScriptHealthClass("),
         function(source("gsc_host/g_cod1_entity_delete.inc"), "static int EntityDeleteEligible("),
+        function(source("gsc_host/g_cod1_entity_delete_transaction.inc"), "static int DeleteTransactionOrdinaryCurrent("),
+        function(source("gsc_host/g_cod1_entity_delete_transaction.inc"), "static int DeleteTransactionOrdinaryGuard("),
         RUN,
     ])
 

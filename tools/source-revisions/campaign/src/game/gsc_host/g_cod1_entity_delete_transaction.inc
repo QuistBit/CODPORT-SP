@@ -95,7 +95,7 @@ static int DeleteTriggerDetached(const GscEntityRef *ref,const Cod1DeleteTrigger
 }
 static struct {
     int active,checking,isActor,hostTime,runtimeActor,stage;
-    int scriptItem,trigger;
+    int scriptItem,trigger,scriptHealth;
     Cod1DeleteTriggerLink triggerLink;
     uint64_t spawnerIntake;
     Cod1DeleteItem item;GscEntityRef entity;cod1ActorLease_t lease;
@@ -135,6 +135,9 @@ static int DeleteTransactionOrdinaryCurrent(const GscEntityRef *entity) {
         return cod1DeleteFreeFence.stage>=0&&cod1DeleteFreeFence.stage<2&&
             DeleteSpawnerCurrent(entity,cod1DeleteFreeFence.spawnerIntake)&&
             !memcmp(&cod1DeleteFreeFence.runtimeBody,&g_entities[entity->slot],sizeof(gentity_t));
+    if(cod1DeleteFreeFence.scriptHealth)
+        return cod1DeleteFreeFence.stage>=0&&cod1DeleteFreeFence.stage<2&&
+            EntityDeleteOwnerAllowed(entity)&&G_Cod1ScriptHealthUnlinked(entity,&cod1DeleteFreeFence.runtimeBody);
     if(!cod1DeleteFreeFence.trigger)return EntityDeleteEligible(entity);
     if(!EntityDeleteOwnerAllowed(entity))return 0;
     memcpy(&expected,&cod1DeleteFreeFence.runtimeBody,sizeof(expected));
@@ -146,7 +149,8 @@ static int DeleteTransactionOrdinaryGuard(const GscEntityRef *entity,int commit)
     if(!DeleteTransactionOrdinaryCurrent(entity))return 0;
     if(cod1DeleteFreeFence.trigger&&(cod1DeleteFreeFence.stage<0||cod1DeleteFreeFence.stage>=2||
        !DeleteTriggerDetached(entity,&cod1DeleteFreeFence.triggerLink)))return 0;
-    if(commit&&(cod1DeleteFreeFence.spawnerIntake||cod1DeleteFreeFence.trigger))++cod1DeleteFreeFence.stage;
+    if(commit&&(cod1DeleteFreeFence.spawnerIntake||cod1DeleteFreeFence.trigger||
+                cod1DeleteFreeFence.scriptHealth))++cod1DeleteFreeFence.stage;
     return 1;
 }
 static int DeleteTransactionTopology(const GscEntityRef *,const cod1ActorLease_t *);
@@ -309,7 +313,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     GscDeleteTransactionRequest request;GscDeleteTransactionServices api;
     cod1ActorLease_t actor;cod1ActorDeleteReceipt_t receipt;
     cod1ActorRecord_t beforeActor;gentity_t before;Cod1DeleteAttempt *attempt;
-    Cod1DeleteItem item;int scriptItem=0;
+    Cod1DeleteItem item;int scriptItem=0,scriptHealth=0;
     Cod1DeleteTriggerLink triggerLink;int trigger=0;
     uint64_t spawnerIntake;
     const char *failure=NULL;
@@ -343,7 +347,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     if(!isActor&&!spawnerIntake&&G_Cod1ItemLifecycleOwns(&request.entity)){
         if(!DeleteItemCapture(&request.entity,&item))goto refuse;
         scriptItem=1;
-    }
+    }else if(!isActor&&!spawnerIntake&&G_Cod1ScriptHealthOwner(&request.entity))scriptHealth=1;
     before=g_entities[request.entity.slot];hostTime=level.time;
     if(!isActor&&!scriptItem&&!spawnerIntake&&EntityDeleteTriggerEligible(&request.entity,&before)){
         if(!DeleteTriggerCapture(&request.entity,&triggerLink)){failure="trigger link owner";goto refuse;}
@@ -408,6 +412,10 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
         cod1DeleteFreeFence.spawnerIntake=spawnerIntake;
         memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
     }else if(trigger)DeleteTriggerFence(&before,&triggerLink);
+    else if(scriptHealth){
+        cod1DeleteFreeFence.scriptHealth=1;
+        memcpy(&cod1DeleteFreeFence.runtimeBody,&before,sizeof(before));
+    }
     if(runtimeActor){
         cod1DeleteFreeFence.runtimeActor=1;cod1DeleteFreeFence.stage=0;
         cod1DeleteFreeFence.runtimeBody=g_entities[request.entity.slot];cod1DeleteFreeFence.runtimeBody.r.linked=qfalse;
@@ -428,7 +436,7 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     if(trigger&&(cod1DeleteFreeFence.stage!=2||!DeleteTriggerDetached(&request.entity,&triggerLink))){
         failure="trigger free";goto done;
     }
-    if((scriptItem||runtimeActor==DELETE_FACTORY_ACTOR)&&cod1DeleteFreeFence.stage!=2)goto done;
+    if((scriptItem||scriptHealth||runtimeActor==DELETE_FACTORY_ACTOR)&&cod1DeleteFreeFence.stage!=2)goto done;
     memset(&cod1DeleteFreeFence,0,sizeof(cod1DeleteFreeFence));
     if(cod1EntityDeleteCancelled||G_Cod1EntityMapEpoch()!=request.entity.epoch||
        level.time!=hostTime||!G_Cod1EntityDeleteRetiredIdentity(&request.entity,isActor?&actor:NULL))goto done;

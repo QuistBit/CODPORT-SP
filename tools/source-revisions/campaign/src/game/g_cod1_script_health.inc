@@ -47,13 +47,26 @@ int G_Cod1ScriptHealthOwner(const GscEntityRef *ref) {
     r=cod1PathEntities+ref->slot;
     return r->kind==8&&!memcmp(&r->entity,ref,sizeof(*ref))&&cod1HealthMasks[ref->slot].script;
 }
-int G_Cod1ScriptHealthBody(const GscEntityRef *ref) {
+static int Cod1ScriptHealthSnapshot(const GscEntityRef *ref,const gentity_t *body) {
     const C1HealthMask *h;
     const C1PathEntityRecord *r;
     if(!G_Cod1ScriptHealthOwner(ref)||cod1HealthReadBusy||!G_Cod1PathHealthDataCurrent(ref))return 0;
     r=cod1PathEntities+ref->slot;h=cod1HealthMasks+ref->slot;
     return r->birth==3&&r->present&&h->phase==4&&r->nativeContents==0x407c0108u&&
-        Cod1HealthSnapshotMatches(g_entities+ref->slot,h);
+        Cod1HealthSnapshotMatches(body,h);
+}
+int G_Cod1ScriptHealthBody(const GscEntityRef *ref) {
+    return G_Cod1EntitySameAllocation(ref)&&Cod1ScriptHealthSnapshot(ref,g_entities+ref->slot);
+}
+/* G_FreeEntity unlinks before the two GAME retirement callbacks. Keep the
+ * constructor and last pose pinned to the linked, pre-notification body.
+ * The ordinary pose, model and pickup readers still require a live link. */
+int G_Cod1ScriptHealthUnlinked(const GscEntityRef *ref,const gentity_t *before) {
+    gentity_t expected;
+    if(!before||!before->r.linked||!Cod1ScriptHealthSnapshot(ref,before))return 0;
+    memcpy(&expected,before,sizeof(expected));
+    expected.r.linked=qfalse;
+    return !memcmp(&expected,g_entities+ref->slot,sizeof(expected));
 }
 
 int G_Cod1ScriptHealthPose(const GscEntityRef *input,const float value[3],int angle) {
