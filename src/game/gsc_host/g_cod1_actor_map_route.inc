@@ -1058,7 +1058,9 @@ goalDecision:
     l->entity.slot,q->now,t->enemy.slot,(unsigned long long)a->goal.assignment);
  }
  if((a->mapPath.contact.serial&&!ActorMapContactHeld(l,a))||
-    (a->mapPath.timeout>q->now&&!leftCombat&&!ActorMapOrdinaryWait(a,q->now))||!isfinite(v.radius)||v.radius<0||
+    (a->mapPath.timeout>q->now&&!leftCombat&&!ActorMapOrdinaryWait(a,q->now)&&
+     !(returnedPain&&routeQuery==C1_ROUTE_WAIT&&ActorMapPainWait(a,q->now,q->generation)))||
+    !isfinite(v.radius)||v.radius<0||
     !isfinite(a->nativeData.actor.cell074c)||a->nativeData.actor.cell074c<0)goto done;
  /* A completed search can publish no points (an isolated node, a
   * blocked connection or a cleared path). A zero-length route uses the

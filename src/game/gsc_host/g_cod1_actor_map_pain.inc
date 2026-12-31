@@ -272,6 +272,19 @@ static int ActorMapPainRest(const cod1ActorRecord_t*a,uint64_t frame){
   a->mapPath.source==GSC_MAP_PAIN&&a->mapPath.category==4&&!a->mapPath.kind&&
   !a->pathGraphReceipt&&a->goalGraphReceipt&&a->mapPath.goal==a->goal.assignment;
 }
+/* EXIT7 restores state 4 without selecting a new MAIN. A pending
+ * +770 yield still belongs to the interrupted goal. ENTER7 cleared
+ * its path, so this admits a stationary scan only. */
+static int ActorMapPainWait(const cod1ActorRecord_t*a,int now,uint64_t frame){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ int pair;
+ if(now<0||now>=a->mapPath.timeout||a->mapPath.timeout-now>500||
+    !ActorMapPainRest(a,frame)||!a->serial||m->actorSerial!=a->serial||!m->entered||m->invalid||
+    !a->mapPath.goal||a->pathPlanning||a->defaults.allocation.cell0120!=1||
+    C1PFWord((const unsigned char*)a->defaults.pathWords,0x380))return 0;
+ pair=ActorMapYieldState(a);
+ return pair>=0&&(pair?a->mapPath.singleWait==0:a->mapPath.singleWait==1);
+}
 /* A returned MAIN requests POP. The caller runs the resumed Think
  * in this dispatch, without a second selection or a second animation step. */
 static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operation,
