@@ -620,7 +620,17 @@ static void resumed(Task parent,Task child){
     NO_POSE(parent.retained_owner_refs,0);NO_POSE(parent.frames[1].self.entity.generation,77);
     r.executing_task=&child;assert(!POSE("anim_pose"));r.executing_task=&parent;
    }
-   poseSource=o->ordinary_source=GSC_MAP_COMBAT;assert(!POSE("anim_pose"));
+   poseSource=o->ordinary_source=GSC_MAP_COMBAT;
+   assert(!POSE("anim_pose"));poseRootOnly=0;
+   assert(POSE("anim_pose")&&!POSE("anim_movement"));
+   NO_POSE(parent.retained_owner_refs,0);NO_POSE(o->task_serial,child.serial);
+   NO_POSE(parent.frames[1].self.entity.generation,77);NO_POSE(o->ordinary_source,GSC_MAP_PAIN);
+   NO_POSE(parent.context_retired,1);NO_POSE(o->selection,7);NO_POSE(poseRootOnly,2);
+   r.executing_task=&child;assert(POSE("anim_pose")&&!POSE("anim_movement"));
+   NO_POSE(child.map_path_main,0);NO_POSE(child.retained_owner_refs,1);NO_POSE(child.context_retired,1);
+   NO_POSE(o->task_serial,child.serial);NO_POSE(parent.retained_owner_refs,0);
+   r.executing_task=&parent;poseRootOnly=1;
+   poseSource=o->ordinary_source=GSC_MAP_REACQUIRE;assert(!POSE("anim_pose"));
    poseRootOnly=0;
    poseSource=o->ordinary_source=2;poseSelected=o->last_frame=472;
    parent=saved;r.executing_task=&child;
