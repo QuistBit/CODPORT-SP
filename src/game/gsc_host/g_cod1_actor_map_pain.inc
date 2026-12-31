@@ -103,6 +103,18 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
  if(!out||!ActorMapPathOwner(c->operation)||!ActorLeaseValid(l))return 0;
  *out=0;
  if(state==7){
+  if(related==8&&phase==COD1_ACTOR_STATE_SUSPEND){
+   if(!m->force250||m->painEnteredMs!=c->now||m->currentSource!=GSC_MAP_COMBAT)return 0;
+   m->force250=0;
+   return 1;
+  }
+  if(related==8&&phase==COD1_ACTOR_STATE_RESUME){
+   if(m->force250||!ActorMapPainCritical(a))return 0;
+   /* Start the reaction on its first unsuspended visit. There is no
+    * pain MAIN to poll until SELECT has actually replaced combat. */
+   m->painEnteredMs=c->now;m->requestedCategory260=4;m->requestedClass269=0;m->force250=1;
+   return 1;
+  }
   if(phase==COD1_ACTOR_STATE_EXIT)return ActorPainRelay(l,c->now);
   if(phase!=COD1_ACTOR_STATE_ENTER)return 0;
   /* PUSH first runs SUSPEND on the base. REPLACE(8,7) goes directly
@@ -124,7 +136,12 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
   return 1;
  }
  if(a->turretMount.currentStack[0]==3)return ActorMapTurretPain(p,phase,state,related,out);
- if(state==8)return phase==COD1_ACTOR_STATE_EXIT&&(related==7||related==11);
+ if(state==8){
+  if(phase==COD1_ACTOR_STATE_ENTER&&m->painEnteredMs==c->now&&ActorMapPainCritical(a)){
+   m->criticalEnteredMs=c->now;return 1;
+  }
+  return phase==COD1_ACTOR_STATE_EXIT&&(related==7||related==11);
+ }
  if(state==4){
   if(phase==COD1_ACTOR_STATE_SUSPEND||phase==COD1_ACTOR_STATE_RESUME)return related==7||related==11;
   if(phase!=COD1_ACTOR_STATE_ENTER||(related!=1&&related!=2)||
@@ -224,8 +241,9 @@ static int ActorPainConsume(C1MapOverlay*p,int pop){
   --queue.top;
  }
  if(!queue.command_count||!Cod1ActorStateConsume(&actual,&queue,c->now,&callbacks)||
-    (unsigned)actual.top>1u||queue.command_count||queue.top!=actual.top||
+    (unsigned)actual.top>2u||queue.command_count||queue.top!=actual.top||
     (actual.top&&(pop||actual.stack[1]!=7))||
+    (actual.top==2&&(actual.stack[2]!=8||!ActorMapPainCritical(a)))||
     (actual.stack[0]!=1&&actual.stack[0]!=2&&actual.stack[0]!=3&&actual.stack[0]!=4)||
     !ActorMapPathOwner(c->operation)||!ActorLeaseValid(c->owner))return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
@@ -267,6 +285,14 @@ static int ActorMapPainStep(GscSession*s,uint64_t id,C1MapPathOperation*operatio
  *selected=0;
  if(now<0||now>INT_MAX-2000||m->revision>=UINT64_MAX-4||
     !ActorMapPathOwner(operation)||!ActorLeaseValid(l)||!ActorMapControllerStack(a))return 0;
+ if(a->turretMount.currentTop==2&&!a->critical.command_count){
+  if(!ActorMapPainCritical(a)||m->criticalEnteredMs<0||now<m->criticalEnteredMs)return 0;
+  if(now-m->criticalEnteredMs>10000){
+   cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
+   if(Cod1ActorCriticalEnd(&queue,0)!=COD1_CRITICAL_LEFT)return 0;
+   ActorStateQueueCommit(a,&queue);
+  }
+ }
  if(a->critical.command_count&&!ActorPainConsume(&p,0))return 0;
  if(!ActorMapPainCurrent(a))return ActorMapControllerStack(a);
  if(m->painEnteredMs<0||now<m->painEnteredMs)return 0;

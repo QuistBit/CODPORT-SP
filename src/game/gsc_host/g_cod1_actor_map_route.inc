@@ -960,7 +960,8 @@ int G_Cod1MapActorRoute(GscSession*s,uint64_t id,const C1MCRequest*q,const C1MCP
   if(!ActorMapRoutePosition(l,&v))goto done;
   stage=12;
  }
- if(!run&&(ActorMapPainCurrent(a)||(a->critical.top==1&&a->critical.stack[1]==7))){
+ if(!run&&(ActorMapPainCurrent(a)||(a->critical.top==1&&a->critical.stack[1]==7)||
+    ((a->turretMount.currentTop==2||a->critical.top==2)&&ActorMapPainCritical(a)))){
   int pain;
   stage=15;
   if(!ActorMapPainStep(s,id,c,&pain,error,cap))goto done;

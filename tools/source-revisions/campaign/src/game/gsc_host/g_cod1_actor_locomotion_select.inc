@@ -568,11 +568,35 @@ static int ActorMapPendingPositionPop(const cod1ActorRecord_t*a){
    !m->requestedCategory260&&a->defaults.allocation.cell025c==a->mapPath.category&&
    ActorMapChangedTravelShape(a);
 }
+/* A stance notetrack can start a second critical section after a hit
+ * queued REPLACE(7) on top of state 2. PUSH(8) suspends the new pain
+ * state. Until its POP only the original stationary combat MAIN runs. */
+static int ActorMapPainCritical(const cod1ActorRecord_t*a){
+ const int current=a->turretMount.currentTop,planned=a->critical.top;
+ const cod1ActorStateCommand_t*command=a->critical.commands;
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ if(!a->alive||!a->combat.active||!a->combat.receipt||a->combat.receipt!=a->goalGraphReceipt||
+    a->turretMount.currentStack[0]!=2||a->critical.stack[0]!=2||a->turretMount.claimedNode40||
+    m->force250||m->painHeldNode||m->timer28!=200||m->currentSource!=GSC_MAP_COMBAT||
+    !m->selectionSerial||!ActorMapCombatStationary(a)||a->pathPlanning||a->pathGraphReceipt||
+    a->mapPath.goal!=a->goal.assignment||a->critical.stack[1]!=7)return 0;
+ if(current==1)return a->turretMount.currentStack[1]==8&&planned==2&&a->critical.stack[2]==8&&
+    a->critical.command_count==2&&command[0].operation==1&&command[0].state==7&&
+    command[1].operation==2&&command[1].state==8;
+ if(current!=2||a->turretMount.currentStack[1]!=7||a->turretMount.currentStack[2]!=8)return 0;
+ if(planned==2)return a->critical.stack[2]==8&&!a->critical.command_count;
+ /* A second hit prunes both overlays and pushes 7 again. The native
+  * queue reduces POP, POP, PUSH 7 to POP, REPLACE 7. */
+ return planned==1&&command->operation==3&&!command->state&&
+    (a->critical.command_count==1||(a->critical.command_count==2&&
+      command[1].operation==1&&command[1].state==7));
+}
 static int ActorMapOrdinaryStack(const cod1ActorRecord_t*a){
  const int current=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
  const int base=a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4;
  if(ActorMapCoverQueued(a)||ActorMapCoverExitQueued(a))return 1;
+ if(current==2||planned==2)return ActorMapPainCritical(a);
  /* PUSH suspends the base and drops its claim. REPLACE does neither.
   * Only the recorded old node on the same live graph may survive. */
  if(ActorMapPainCurrent(a)){
@@ -1007,10 +1031,12 @@ static int ActorLocomotionSelect(const GscActorControllerRequest*input,GscActorC
      (input->locomotion_source==GSC_MAP_PAIN&&a->turretMount.currentStack[0]==3))?3:a->combat.active?(a->turretMount.currentStack[0]==1?1:2):4)||
     (GscMapTraverseSource(input->locomotion_source)?(actual.top!=1||actual.stack[1]!=11):
      input->locomotion_source==GSC_MAP_PAIN?(actual.top!=1||actual.stack[1]!=7):
-      (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8))))goto done;
+      (actual.top!=0&&(actual.top!=1||actual.stack[1]!=8)&&
+       !(actual.top==2&&actual.stack[1]==7&&actual.stack[2]==8&&o->map.bank.program&&
+         ActorMapPainCritical(a)))))goto done;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  stage="source category";
- critical=actual.top==1&&actual.stack[1]==COD1_CRITICAL_STATE;
+ critical=actual.top>0&&actual.stack[actual.top]==COD1_CRITICAL_STATE;
  source=input->locomotion_source;
  if(source==-1){if(!critical||!m->currentSource)goto done;source=m->currentSource;}
  else if(critical&&m->currentSource&&source!=m->currentSource)goto done;

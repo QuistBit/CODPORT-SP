@@ -525,7 +525,50 @@ static void replaceCritical(void){
  }
  puts("PASS 32 REPLACE(8,7) cases, repeated injury, node identity and one release before re-entry");
 }
+static void nestedCritical(void){
+ cod1ActorRecord_t*a=cod1Actors,bad;
+ cod1ActorScriptedController_t*m=&a->scriptedController;
+ for(int release=0;release<3;release++){
+  const int timeout=release==1,again=release==2;
+  setup(2,0);
+  a->turretMount.currentTop=a->critical.top=1;
+  a->turretMount.currentStack[1]=a->critical.stack[1]=8;
+  assert(Cod1ActorPlanPush(&a->critical,7)==1);
+  assert(Cod1ActorCriticalBegin(&a->critical,0)==COD1_CRITICAL_READ_LABEL);
+  assert(ActorMapPainCritical(a)&&ActorMapControllerStack(a));
+#define BAD_OVERLAP(op) do{bad=*a;op;assert(!ActorMapOrdinaryStack(&bad));}while(0)
+  BAD_OVERLAP(bad.critical.commands[0].operation=2);BAD_OVERLAP(bad.critical.commands[0].state=8);
+  BAD_OVERLAP(bad.critical.commands[1].operation=1);BAD_OVERLAP(bad.critical.commands[1].state=9);
+  BAD_OVERLAP(bad.critical.command_count=1);BAD_OVERLAP(bad.critical.stack[1]=8);
+  BAD_OVERLAP(bad.turretMount.currentStack[1]=7);BAD_OVERLAP(bad.combat.receipt++);
+  BAD_OVERLAP(bad.scriptedController.force250=1);BAD_OVERLAP(bad.mapPath.goal++);
+  BAD_OVERLAP(bad.turretMount.claimedNode40=1);BAD_OVERLAP(bad.pathGraphReceipt=50);
+  assert(step(17000)==0&&m->criticalEnteredMs==17000&&!m->force250&&!pain&&!query);
+  assert(a->turretMount.currentTop==2&&a->turretMount.currentStack[1]==7&&a->turretMount.currentStack[2]==8);
+  assert(m->currentSource==GSC_MAP_COMBAT&&m->selectionSerial==41&&ActorMapPainCritical(a));
+  BAD_OVERLAP(bad.critical.stack[2]=9);BAD_OVERLAP(bad.turretMount.currentStack[2]=11);
+  BAD_OVERLAP(bad.critical.command_count=1);
+  if(timeout)assert(step(27000)==0&&ActorMapPainCritical(a)&&!pain&&!query);
+  else{
+   assert(step(17050)==0&&!query&&!pain&&!notice);
+   if(again){
+    assert(Cod1ActorPlanPush(&a->critical,7)==1&&a->critical.command_count==2);
+    BAD_OVERLAP(bad.critical.commands[1].state=8);BAD_OVERLAP(bad.critical.commands[1].operation=2);
+   }else assert(Cod1ActorCriticalEnd(&a->critical,0)==COD1_CRITICAL_LEFT);
+   assert(ActorMapPainCritical(a));
+   BAD_OVERLAP(bad.critical.commands[0].state=7);BAD_OVERLAP(bad.critical.commands[0].operation=2);
+  }
+  const int now=timeout?27050:17100;
+  assert(step(now)==1&&a->turretMount.currentTop==1&&ActorMapPainCurrent(a));
+  assert(pain==1&&!query&&notice==again&&m->painEnteredMs==now&&m->currentSource==GSC_MAP_PAIN);
+  live=GSC_MAP_PAIN_ENDED;
+  assert(step(now+50)==0&&query==1&&notice==1&&!a->turretMount.currentTop&&m->base_entered_ms==420);
+#undef BAD_OVERLAP
+ }
+ puts("PASS combat stance over a pending injury, explicit release, timeout, second hit, retained base and rejected queues");
+}
 int main(void){
+ nestedCritical();
  heldTravelMovement();traverseTest();replaceCritical();
  coverResult=dispatches=0;
  cod1ActorRecord_t*a=cod1Actors;
