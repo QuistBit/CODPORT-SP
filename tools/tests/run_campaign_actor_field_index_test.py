@@ -236,7 +236,7 @@ def body(game):
     code=actor.body(game)
     code=once(code,"#define Q_stricmp _stricmp",strings+DECL)
     code=once(code,"struct GscRuntime {","""struct GscRuntime {
-    int controls_enabled;
+    int controls_enabled,arrays_enabled;
     struct {Value value;} state_fields[1];
     struct {int invoke;} damage;""")
     code=once(code,"struct GscSession {","""struct GscSession {

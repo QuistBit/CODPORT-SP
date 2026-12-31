@@ -34,7 +34,7 @@ def fixture(read):
     base = base.replace("static int ActorMapSightEnclosed(const C1FActorTagCall*c){return c->sourcePose==2;}",
                         SIGHT + between(sight, "static int ActorSightLocalPath(", "static int ActorSightCurrent(")
                         + between(sight, "static int ActorSightSynchronous(", "static int ActorSightDeathTagLease(")
-                        + between(pose, "static int ActorMapSightEnclosed(", "/* INIT can select"))
+                        + between(pose, "static int ActorMapSightEnclosed(", "\n}") + "\n}\n")
     # Replace both test macros with the real storage implementation.
     macros = between(base, "#define ActorGoalBuffers(", "#define ActorLookPrivate(")
     assert macros.count("#define ActorGoalRanges(") == 1 and base.count(macros) == 1

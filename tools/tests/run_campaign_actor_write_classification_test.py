@@ -26,6 +26,7 @@ static int unavailable(void){assert(0);return 0;}
 #define world_handle(a,b) unavailable()
 #define struct_value_valid(a,b) unavailable()
 #define vehicle_node_value_live(a,b,c,d) (*(d)=0,unavailable())
+#define node_value_live(a,b,c,d) (*(d)=0,unavailable())
 #define control_field_equal(a,b) unavailable()
 static int readonly_receivers_live(GscRuntime *v,Task *t,int *read){
     assert(v==&r&&t==&task);*read=1;++scansAfterEntry;return 1;

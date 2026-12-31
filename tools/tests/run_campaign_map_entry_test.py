@@ -27,7 +27,10 @@ int main(void){
  unsigned count=sizeof(c1cp47Routes)/sizeof(c1cp47Routes[0]),i,j,mask;
  uint64_t epoch=0;
  const char *invalid[]={NULL,"","mp_dawnville","Burnville","../factory","maps/dam","dam/","gamefinished","pathfinder.bsp"};
- assert(count==33&&count+1==C1CP47_PROFILE_COUNT);
+ assert(count==33&&count+1==C1CP47_PROFILE_ACTOR_BENCHMARK);
+ assert(count+2==C1CP47_PROFILE_COUNT);
+ assert(C1CP47_FindMap("actor_benchmark")==&c1cp47Benchmark);
+ assert(C1CP47_FindProfile(C1CP47_PROFILE_ACTOR_BENCHMARK)==&c1cp47Benchmark);
  assert(!C1CP47_FindProfile((c1cp47Profile)-1)&&!C1CP47_FindProfile(C1CP47_PROFILE_NONE));
  assert(!C1CP47_FindProfile(C1CP47_PROFILE_COUNT));
  for(i=0;i<sizeof(invalid)/sizeof(*invalid);i++)assert(!C1CP47_FindMap(invalid[i]));

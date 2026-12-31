@@ -23,6 +23,7 @@ HOST = r"""
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
 vmCvar_t g_gametype;
+static qboolean g_cod1MapEntities=qtrue;
 static int cod1EntityReady=1,cod1EntityActive=1;
 static uint64_t cod1EntityEpoch=19;
 static unsigned cod1EntityGeneration[MAX_GENTITIES],cod1EntityRetired[MAX_GENTITIES];
@@ -54,7 +55,7 @@ enum {ACTOR=MAX_CLIENTS+1, MODEL=ACTOR+1, INDEX=3, MIND=7};
 static int ActorMapAvailable(void){return cod1EntityActive;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int G_Cod1VehicleBodyPublished(const GscEntityRef*r){return 0;}
-qboolean G_Cod1MapEntities(void){return qtrue;}
+qboolean G_Cod1MapEntities(void){return g_cod1MapEntities;}
 uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
 void G_Cod1TriggerMultipleTouch(gentity_t*a,gentity_t*b,trace_t*t){assert(0);}
 void G_Cod1TriggerUse(gentity_t*a,gentity_t*b,gentity_t*c){assert(0);}
