@@ -515,6 +515,11 @@ int G_Cod1PlayerFreeTrail(gentity_t*e,int previous){
     if(ps->commandTime==previous||ps->cod1LinkMode==C1LINK_BOUND||
        ps->cod1LinkMode==C1LINK_DEAD_BOUND)return 1;
     if(!Cod1PlayerLifeCompleted(&r->born))return 0;
+    /* A camera or the changelevel fade can consume a command with
+     * PM_FREEZE. Pmove retires the free stance in this case. Keep the
+     * last physical eye samples until movement resumes or the map ends. */
+    if(ps->pm_type==PM_FREEZE&&(e->client->cameraPortal||
+       (g_reloading.integer&(RELOAD_NEXTMAP_WAITING|RELOAD_ENDGAME))))return 1;
     return Cod1PlayerTrailRecord(r,&r->born,ps);
 }
 

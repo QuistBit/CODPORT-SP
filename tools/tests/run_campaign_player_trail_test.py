@@ -18,12 +18,12 @@ CHECK = r"""
 
 typedef struct {uint32_t epoch,slot,generation;} GscEntityRef;
 typedef struct {GscEntityRef born;struct {GscEntityRef entity;uint64_t completion;} receipt;uint64_t connection;} C1PlayerLife;
-typedef struct {playerState_t ps;} Client;
+typedef struct {playerState_t ps;int cameraPortal;} Client;
 typedef struct {Client*client;int health;struct {vec3_t currentOrigin;} r;} gentity_t;
 static C1PlayerLife cod1PlayerLife[1];
 static gentity_t g_entities[2];
 static struct {int time;} level;
-static vmCvar_t g_playerTrailTime;
+static vmCvar_t g_playerTrailTime,g_reloading;
 static c1TrailOwner_t cod1TrailOwner;
 enum {C1LINK_BOUND=1,C1LINK_DEAD_BOUND=5};
 static int Cod1PlayerLifeRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*b));}
@@ -69,7 +69,27 @@ int main(void){
  }
  {
   c1TrailOwner_t before=cod1TrailOwner;
+  const int lastLiveTime=level.time;
   ps->cod1EyeTarget=0;
+  ps->pm_type=PM_FREEZE;
+  level.time+=550;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  g_reloading.integer=RELOAD_SAVEGAME;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  g_reloading.integer=RELOAD_NEXTMAP_WAITING;
+  for(int j=0;j<24;j++){
+   level.time+=50;ps->commandTime+=50;
+   assert(G_Cod1PlayerFreeTrail(g_entities,0)&&!memcmp(&before,&cod1TrailOwner,sizeof(before)));
+  }
+  ++p->born.generation;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
+  --p->born.generation;
+  g_reloading.integer=RELOAD_ENDGAME;
+  assert(G_Cod1PlayerFreeTrail(g_entities,0)&&!memcmp(&before,&cod1TrailOwner,sizeof(before)));
+  g_reloading.integer=0;player.cameraPortal=1;
+  assert(G_Cod1PlayerFreeTrail(g_entities,0)&&!memcmp(&before,&cod1TrailOwner,sizeof(before)));
+  player.cameraPortal=0;
+  assert(!G_Cod1PlayerFreeTrail(g_entities,0));
   ps->pm_type=PM_DEAD;
   ps->stats[STAT_COD1_EDGES]=0;
   ps->deadViewHeight=-16;
@@ -104,7 +124,6 @@ int main(void){
    cod1TrailOwner=before;level.time=time;
    ps->cod1LinkMode=0;ps->cod1EyeTarget=ps->stats[STAT_COD1_EDGES]=0;
   }
-  int start=level.time+50;
   for(int j=0;j<90;j++){
    int oldTime=ps->commandTime;
    level.time+=50;ps->commandTime=level.time;
@@ -115,7 +134,7 @@ int main(void){
     assert(cod1TrailOwner.record.last==level.time);
     assert(G_Cod1PlayerTrailPrevious(&ref,8,pos,&stamp));
     if(j)assert(pos[0]==3000.0f+j-11&&pos[1]==0&&pos[2]==8&&stamp==level.time-550);
-    else assert(pos[0]==2000.0f&&pos[2]==60&&stamp==start-600);
+     else assert(pos[0]==2000.0f&&pos[2]==60&&stamp==lastLiveTime);
     before=cod1TrailOwner;
    }
   }
@@ -137,7 +156,7 @@ int main(void){
  p->connection++;
  assert(!G_Cod1PlayerTrailPrevious(&ref,8,pos,&stamp));
  assert(!G_Cod1PlayerTrailPrevious(&ref,9,pos,&stamp));
- puts("PASS 2000 command pairs, bound release, repeated input, 90 dead commands with timed eyes, respawn and allocation change");
+ puts("PASS 2000 command pairs, frozen transition and camera, bound release, repeated input, 90 dead commands with timed eyes, respawn and allocation change");
  return 0;
 }
 """
