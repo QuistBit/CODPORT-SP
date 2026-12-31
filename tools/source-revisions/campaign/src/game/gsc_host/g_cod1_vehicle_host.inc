@@ -60,7 +60,8 @@ static int GscVehicleRef(const GscEntityRef*,const GscEntityRef*);
 typedef struct {
     GscEntityRef owner;
     uint64_t serial,topology,treeRevision;
-    int modelIndex,published,freeing;
+    int modelIndex,published,freeing,contents;
+    vec3_t origin,angles,mins,maxs;
 } GscVehicleBodyReceipt;
 static GscVehicleBodyReceipt gscVehicleBodies[MAX_GENTITIES];
 static int GscVehicleNotifyOwner(const GscEntityRef*,uint64_t);
@@ -272,6 +273,21 @@ int G_Cod1VehicleBulletStage(int(*current)(void*),void*ctx,const GscActorLookReq
    (MapSessionVehicleBullet(gscTestSession,gscTestId,current,ctx,q,&v->owner,v->damage,v->after<=0)&&
     G_Cod1VehicleBulletCurrent(v)&&G_Cod1EntitySameAllocation(&q->entity));
 }
+/* Deleting the script controller retains the physical hull. Use its
+ * handoff receipt after the vehicle pool slot has been released. */
+static int GscVehicleRetainedHull(const GscEntityRef*ref,int masked){
+    const GscVehicleBodyReceipt*b;
+    const gentity_t*e;
+    if(!G_Cod1VehicleBodyPublished(ref))return 0;
+    b=gscVehicleBodies+ref->slot;e=g_entities+ref->slot;
+    return (b->contents==GscVehicleContents(0)||b->contents==GscVehicleContents(1))&&
+        e->r.contents==(masked?0:b->contents)&&e->r.linked&&!e->r.bmodel&&
+        !e->client&&!e->aiCharacter&&!e->item&&!e->neverFree&&!e->freeAfterEvent&&
+        !e->think&&!e->nextthink&&!e->s.loopSound&&
+        e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_STATIONARY&&
+        !memcmp(e->r.currentOrigin,b->origin,12)&&!memcmp(e->r.currentAngles,b->angles,12)&&
+        !memcmp(e->r.mins,b->mins,12)&&!memcmp(e->r.maxs,b->maxs,12);
+}
 /* Native GAME 3AB4A sets flag 0x1000. This permits the node-placement
  * bracket to mask the hull. It does not by itself disconnect a link.
  * A sound child is a distinct, nonsolid allocation of that same owner. */
@@ -284,6 +300,7 @@ int G_Cod1VehiclePathState(const GscEntityRef *ref,int masked) {
             !GscVehiclePreparedHull(r,GscVehicleHealth(r),masked?0:GscVehicleContents(r->spawnFlags))) return 0;
         return 1;
     }
+    if(GscVehicleRetainedHull(ref,masked))return 1;
     if (masked) return 0;
     for (unsigned i=0;i<C1V14_CAPACITY;i++) {
         r=gscVehicles+i;

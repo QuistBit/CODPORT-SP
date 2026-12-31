@@ -13,13 +13,16 @@ CHECK = r"""
 #include <stdio.h>
 #include <string.h>
 enum {qtrue=1,qfalse=0};
+enum {MAX_GENTITIES=32,TR_STATIONARY=0,ET_GENERAL=0,COD1_VEHICLE_NET_MARKER=679};
+typedef float vec3_t[3];
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct ent {
  int inuse,health,neverFree,freetime;
+ int takedamage,client,aiCharacter,item,freeAfterEvent,think,nextthink;
  const char *team,*classname,*tagName;
  struct ent *teamchain,*teammaster,*tagParent;
- struct {int bmodel,contents,linkcount,linked;float absmin[3],absmax[3],mins[3],maxs[3],currentOrigin[3];}r;
- struct {int solid,loopSound;}s;
+ struct {int bmodel,contents,linkcount,linked;float absmin[3],absmax[3],mins[3],maxs[3],currentOrigin[3],currentAngles[3];}r;
+ struct {int solid,loopSound,modelindex,density,eType;struct {int trType;}pos,apos;}s;
 } gentity_t;
 typedef struct {
  int present,committed,freeing,deleteAttempted,childLinked[2];
@@ -72,7 +75,38 @@ static void G_FreeEntity(gentity_t*e){
  memset(e,0,sizeof(*e));e->classname="freed";e->freetime=l->time;
  assert(G_Cod1VehicleFreePhase(ref,3));
 }
+static void retained(void){
+ GscEntityRef ref={1,4,2};
+ GscVehicleBodyReceipt*b=gscVehicleBodies+ref.slot;
+ gentity_t*e=g_entities+ref.slot;
+ for(int flags=0;flags<=1;flags++)for(int masked=0;masked<=1;masked++){
+  memset(b,0,sizeof(*b));memset(e,0,sizeof(*e));
+  b->owner=ref;b->serial=12;b->topology=81;b->published=1;
+  e->inuse=e->r.linked=1;e->classname="script_vehicle_corpse";
+  e->s.density=COD1_VEHICLE_NET_MARKER;e->s.modelindex=b->modelIndex=124;
+  e->r.contents=GscVehicleContents(flags);e->r.mins[0]=-40;e->r.maxs[2]=80;
+  e->r.currentOrigin[0]=1390;e->r.currentAngles[1]=142;
+  @HULL@
+  if(masked)e->r.contents=0;
+  assert(GscVehicleRetainedHull(&ref,masked)&&!GscVehicleRetainedHull(&ref,!masked));
+#define BAD(field) do{++(field);assert(!GscVehicleRetainedHull(&ref,masked));--(field);}while(0)
+  BAD(b->owner.generation);BAD(b->owner.slot);BAD(b->freeing);BAD(b->contents);
+  BAD(e->r.contents);BAD(e->r.bmodel);BAD(e->client);BAD(e->aiCharacter);BAD(e->item);
+  BAD(e->health);BAD(e->takedamage);BAD(e->neverFree);BAD(e->freeAfterEvent);BAD(e->think);
+  BAD(e->nextthink);BAD(e->s.density);BAD(e->s.eType);BAD(e->s.loopSound);BAD(e->s.modelindex);
+  BAD(e->s.pos.trType);BAD(e->s.apos.trType);BAD(e->r.mins[0]);BAD(e->r.maxs[2]);
+  BAD(e->r.currentOrigin[0]);BAD(e->r.currentAngles[1]);
+#undef BAD
+  b->published=0;assert(!GscVehicleRetainedHull(&ref,masked));b->published=1;
+  e->r.linked=0;assert(!GscVehicleRetainedHull(&ref,masked));e->r.linked=1;
+  b->serial=0;assert(!GscVehicleRetainedHull(&ref,masked));b->serial=12;
+  e->classname="script_vehicle";assert(!GscVehicleRetainedHull(&ref,masked));
+ }
+ memset(b,0,sizeof(*b));
+ puts("PASS published vehicle wrecks keep their collision shape, both placement masks and slot reuse");
+}
 int main(void){
+ retained();
  int count=0;
  int healths[]={-1,0,1,100,700};
  GscVehicleDeleteLease*l=&gscVehicleDelete;
@@ -132,11 +166,18 @@ def main():
         return text[start:text.index("\n}", start) + 2]
 
     code = CHECK.replace("@ROUTINES@", "\n".join([
+        host[host.index("typedef struct {", host.index("/* The vehicle pool can be reused")):
+             host.index("static int GscVehicleNotifyOwner(")],
+        routine(host, "static int GscVehicleBodyMatches("),
+        routine(host, "int G_Cod1VehicleBodyPublished("),
+        routine(host, "static int GscVehicleContents("),
+        routine(host, "static int GscVehicleRetainedHull("),
         routine(host, "static GscVehicleRow *GscVehicleRetireReferences("),
         next(line for line in delete.splitlines() if line.startswith("static int GscVehicleDeleteSlot(")),
         routine(delete, "int G_Cod1VehicleFreePhase("),
         routine(delete, "static int GscVehicleDeleteHelpers("),
         routine(delete, "static int GscVehicleDeleteTopology(")]))
+    code = code.replace("@HULL@", delete[delete.index("b->contents=e->r.contents;"):delete.index("l->detached=*b;")])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "cases.c").write_text(code, encoding="utf-8")

@@ -403,6 +403,7 @@ static int Cod1PathRecordOwns(const C1PathEntityRecord*r,const GscEntityRef*ref)
 static int Cod1PathVehicle(const GscEntityRef *ref){
  const gentity_t *e=g_entities+ref->slot;
  if (!e->classname || (strcmp(e->classname,"script_vehicle") &&
+                       strcmp(e->classname,"script_vehicle_corpse") &&
                        strcmp(e->classname,"sound_blend"))) return 0;
  return G_Cod1VehiclePathState(ref,Cod1PlacementMasked(ref));
 }
@@ -518,7 +519,8 @@ static int Cod1PathEntityBrushBorn(gentity_t*ent,const GscEntityRef*ref,int32_t 
 enum { C1_NODE_MASKED=2,C1_NODE_NORMAL=3,C1_NODE_PLACING=4 };
 static int Cod1PlacementDynamic(const GscEntityRef*id,const C1PathEntityRecord*r,
  const gentity_t*e,uint32_t flags,int masked){
- if(flags==0x1000u&&e->classname&&!strcmp(e->classname,"script_vehicle"))
+ if(flags==0x1000u&&e->classname&&(!strcmp(e->classname,"script_vehicle")||
+                                    !strcmp(e->classname,"script_vehicle_corpse")))
   return Cod1PlacementMasked(id)==masked&&G_Cod1VehiclePathState(id,masked)==1;
  if(e->client||!e->r.bmodel||!e->r.linked||e->s.eType!=ET_MOVER||!e->classname||
     !r->present||r->entity.epoch!=id->epoch||r->entity.generation!=id->generation||

@@ -766,6 +766,9 @@ int main(void){
    vehicle=0;check(mask,0);vehicle=1;
    assert(Cod1NavigationWorldRow(1,mask,&a)&&a.kind==C1NW_VEHICLE&&a.flags==0x1000);
    check(mask|0x2080u,0);
+   e->classname="script_vehicle_corpse";vehicle=0;check(mask,0);vehicle=1;
+   assert(Cod1NavigationWorldRow(1,mask,&b)&&b.kind==C1NW_VEHICLE&&b.flags==0x1000);
+   check(mask|0x2080u,0);
    e->classname="sound_blend";e->r.contents=0;vehicle=2;
    assert(Cod1NavigationWorldRow(1,mask,&b)&&b.kind==C1NW_VEHICLE_SOUND&&!b.flags);
    memset(e,0,sizeof(*e));memset(r,0,sizeof(*r));

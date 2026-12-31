@@ -433,7 +433,8 @@ static int Cod1NavigationObserveRun(unsigned slot,unsigned mask,C1NWRow*out,cons
  if(e->neverFree&&G_Cod1BodyReserveCurrent(&v.ref))v.kind=1;
  else if(e->s.eType==ET_CAMERA&&!e->r.linked&&!e->r.contents&&G_Cod1ScriptHelperCurrent(&v.ref))v.kind=2;
  else if(e->r.linked&&e->freeAfterEvent&&!e->r.contents&&!e->r.bmodel&&G_Cod1TeleportEffectCurrent(&v.ref))v.kind=3;
- else if(e->classname && (!strcmp(e->classname,"script_vehicle") || !strcmp(e->classname,"sound_blend"))){
+ else if(e->classname && (!strcmp(e->classname,"script_vehicle") ||
+         !strcmp(e->classname,"script_vehicle_corpse") || !strcmp(e->classname,"sound_blend"))){
   int kind=Cod1PathVehicle(&v.ref);
   if(kind){
    if((unsigned)e->r.contents&mask)return 0;

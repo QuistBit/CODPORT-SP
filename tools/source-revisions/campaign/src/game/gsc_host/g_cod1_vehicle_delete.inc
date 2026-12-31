@@ -123,6 +123,9 @@ static int GscVehicleTransfer(GscVehicleDeleteLease *l,char *error,size_t cap){
     l->bodies[0]=*e;
     memset(b,0,sizeof(*b));b->owner=*ref;b->serial=r->serial;b->modelIndex=r->modelIndex;
     b->treeRevision=r->treeRevision;b->topology=r->topology.topologySerial;
+    b->contents=e->r.contents;
+    memcpy(b->origin,e->r.currentOrigin,12);memcpy(b->angles,e->r.currentAngles,12);
+    memcpy(b->mins,e->r.mins,12);memcpy(b->maxs,e->r.maxs,12);
     l->detached=*b;
     memset(r,0,sizeof(*r));l->expected=*r;
     if(!GscVehicleDeleteCurrent())return 0;
