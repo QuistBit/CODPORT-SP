@@ -472,7 +472,7 @@ static int run_task_stack(GscRuntime *r, Task *task, int *budget) {
             if (op == SB_FIELD) {
                 if (!(value.kind == V_ARRAY || string_size_field(&value, e->name) ?
                       array_field_read(r, &value, e->name, line, &out) :
-                      state_field_read(r, &value, e->name, line, &out))) return 0;
+                      state_expression_field(r, &value, e, line, &out))) return 0;
             } else if (!stack_unary(r, e, &value, line, &out)) return 0;
             if (task->status == TASK_READY && !stack_replace(r, s, s->count - 1, &out, line))
                 return 0;

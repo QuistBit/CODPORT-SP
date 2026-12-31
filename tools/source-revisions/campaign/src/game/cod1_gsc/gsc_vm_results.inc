@@ -679,7 +679,8 @@ static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line
         if(r->scalar_switch_enabled)return scalar_unary(r,&a,line,out);
         *out=a;out->number=-a.number;return 1;
     }
-    if(b.kind==V_UNDEFINED)return rfail(r,line,"undefined value in expression");
+    if(b.kind==V_UNDEFINED&&!console_append_missing(r,e,&a,&b))
+        return rfail(r,line,"undefined value in expression");
     if(r->integer_bitwise_enabled&&(e->op=='|'||e->op=='^'||e->op=='&'))
         return integer_bitwise_binary(r,e->op,&a,&b,line,out);
     /* R96 event payload filters compare opaque complete identities. This
@@ -1336,7 +1337,7 @@ static int results_eval_continuation(GscRuntime *r,Task *task,Frame *f,int expre
                     if(!state_receiver_after_entry(r,&node->a,line,NULL)||
                        !state_field_value_read(r,&node->a,e->name,line,&value,property,
                            &fieldRead,nativeRead))return 0;
-                } else if(!state_field_read(r,&node->a,e->name,line,&value))return 0;
+                } else if(!state_expression_field(r,&node->a,e,line,&value))return 0;
             } else {
                 localOnly=results_plain_definition(r,e->target,&node->a,1,nativeRead);
                 if(!R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,&node->a,1,line,&value)))return 0;

@@ -120,7 +120,7 @@ typedef struct { int kind, op, a, b, integer, argc, line, target, owner_module, 
                  int call_binding;
                  /* R69: separate static receiver script namespace, never builtin. */
                  int receiver_binding_kind, receiver_script_target, receiver_native_target, receiver_event_target;
-                 unsigned char field_write_target, grouped_undefined;
+                 unsigned char field_write_target, grouped_undefined, console_display;
 #if (defined(COD1_GSC_RESULTS_PLAN) && COD1_GSC_RESULTS_PLAN) || RESULTS_CLOSED_BUILD
                  unsigned char results_plan, results_loads;
 #endif
@@ -4267,6 +4267,22 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
                 return 0;
             }
             i->target=-1-CONSOLE_TARGET_BASE-console;
+            /* A failed spawn can leave both a diagnostic label and the
+             * object it describes undefined. Mark only statement arguments
+             * bound to the native console. Never propagate into calls,
+             * subscripts, or the owner of another field. */
+            for(int arg=0;arg<i->argc;arg++) {
+                int id=i->args[arg];
+                if(id<0||id>=g->expr_count)continue;
+                Expr *part=&g->expr[id];
+                if(part->kind==E_FIELD&&part->a>=0&&part->a<id&&g->expr[part->a].kind==E_VAR)
+                    part->console_display=1;
+                while(part->kind==E_BINARY&&part->op=='+'&&part->a>=0&&part->a<id) {
+                    part->console_display=1;
+                    id=part->a;
+                    part=&g->expr[id];
+                }
+            }
             continue;
         }
         if(objective>=0) {
@@ -6124,7 +6140,7 @@ static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,
             return rfail(r,line,"unsupported entity property read");
         if(!eval(r,f,e->a,depth+1,&a,line))return 0;
         if(r->arrays_enabled&&(a.kind==V_ARRAY||string_size_field(&a,e->name)))return array_field_read(r,&a,e->name,line,out);
-        if(r->state_enabled)return state_field_read(r,&a,e->name,line,out);
+        if(r->state_enabled)return state_expression_field(r,&a,e,line,out);
         return bridge_property_read(r,&a,entity_property_descriptor(e->name),line,out);
     }
     if(e->kind==E_INDEX&&r->arrays_enabled) {
@@ -6236,7 +6252,8 @@ static int eval_nested(GscRuntime *r,Frame *f,const Expr *e,int index,int depth,
     if(a.kind==V_NODE||b.kind==V_NODE)return node_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_HUDELEM||b.kind==V_HUDELEM)return hud_compare(r,e->op,&a,&b,line,out);
     if(localized_token_equal(r,e->op,&a,&b,out))return 1;
-    if(b.kind==V_UNDEFINED)return rfail(r,line,"undefined value in expression");
+    if(b.kind==V_UNDEFINED&&!console_append_missing(r,e,&a,&b))
+        return rfail(r,line,"undefined value in expression");
     if(r->integer_bitwise_enabled&&(e->op=='|'||e->op=='^'||e->op=='&'))
         return integer_bitwise_binary(r,e->op,&a,&b,line,out);
     if(e->op=='+'&&string_vector_concat_pair(r,&a,&b))return string_vector_concat(r,&a,&b,line,out);

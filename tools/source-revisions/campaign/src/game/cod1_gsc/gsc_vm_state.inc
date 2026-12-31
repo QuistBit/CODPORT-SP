@@ -353,6 +353,28 @@ static int state_field_read(GscRuntime *r,const Value *receiver,const char *name
     if(!state_field_receiver(r,receiver,name,line))return 0;
     return state_field_value(r,receiver,name,line,out,property,NULL);
 }
+/* Match console_statement's spelling and its campaign-only capability.
+ * Receivers and operands have already run. Keep ordinary field reads,
+ * arithmetic and script string conversion strict. */
+static int console_missing_enabled(const GscRuntime *r,const Expr *e) {
+    return e->console_display&&r->console_int32_enabled&&r->state_enabled&&
+           r->program->r232_source_float_selected;
+}
+static int state_expression_field(GscRuntime *r,const Value *owner,const Expr *e,
+                                  int line,Value *out) {
+    if(owner->kind==V_UNDEFINED&&console_missing_enabled(r,e)) {
+        memset(out,0,sizeof(*out));
+        return 1;
+    }
+    return state_field_read(r,owner,e->name,line,out);
+}
+static int console_append_missing(const GscRuntime *r,const Expr *e,const Value *prefix,Value *suffix) {
+    if(prefix->kind!=V_STRING||e->kind!=E_BINARY||e->op!='+'||!console_missing_enabled(r,e))return 0;
+    memset(suffix,0,sizeof(*suffix));
+    suffix->kind=V_STRING;
+    memcpy(suffix->str,"undefined",sizeof("undefined"));
+    return 1;
+}
 static int state_field_commit(GscRuntime *r,const Value *receiver,const char *name,
                               const Value *value,int line,int entry) {
     StateField copy;int n,index,property=control_property_descriptor(r->program,name);

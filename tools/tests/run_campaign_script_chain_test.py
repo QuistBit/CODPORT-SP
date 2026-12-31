@@ -12,6 +12,10 @@ WORLD = r"""
 #include "gsc_fixture.c"
 #include <assert.h>
 
+/* Isolate the campaign console branch without booting the turret,
+ * animation and random-number hosts of the full map profile. */
+void campaign_display(GscProgram*g){g->r232_source_float_selected=1;}
+
 void check_world_fields(GscRuntime*r,uint64_t epoch){
     static const char *const registered[]={
         "Origin","Angles","Target","TargetName","Enemy","Grenade",
@@ -66,8 +70,9 @@ typedef struct {
     char why[1024];
     int calls[512], count;
     int gates, events;
-    int reads,inline_origin;
+    int reads,inline_origin,display;
 } Trial;
+void campaign_display(GscProgram*);
 
 void __cdecl G_Printf(const char *fmt,...) { (void)fmt; }
 static const GscEntityRef source = {44, 71, 3}, actor = {44, 541, 7}, truck = {44,649,7};
@@ -122,6 +127,15 @@ static int gate(void*u,int now,int kind,int phase,int*on,char*e,size_t size){
 static int display_event(void*u,int now,const GscConsoleEvent*v,char*e,size_t size){
     Trial*t=u;
     int index=t->events%4, resumed=t->events>=4;
+    if(t->display==2){
+        const char*text=index==0?"lost [undefined]":index==1?"undefined":"\n";
+        check(t,t->events<4&&v->kind==GSC_CONSOLE_PRINTLN&&t->gates==2,"diagnostic dispatch");
+        check(t,v->argument_index==(index==3?-1:index),"argument order");
+        if(index==2)check(t,v->phase==GSC_CONSOLE_ENTITY&&same(&v->entity,&actor),"live argument");
+        else check(t,v->phase==(index==3?GSC_CONSOLE_NEWLINE:GSC_CONSOLE_ARGUMENT)&&
+                   v->length==strlen(text)&&!strcmp(text,v->text),"missing argument text");
+        t->events++;return 1;
+    }
     check(t,t->events<8&&v->kind==GSC_CONSOLE_PRINTLN&&t->gates==(resumed?4:2),"println dispatch");
     if(!index){
         check(t,v->phase==GSC_CONSOLE_ENTITY&&v->argument_index==0&&same(&v->entity,&actor)&&
@@ -142,6 +156,7 @@ static void start_case(Trial*t,int stack,int composed,const char*main,const char
     GscEntityControlHost controls={0};
     GscMapExecutionCertificate map={44,map_current};
     memset(t,0,sizeof(*t));
+    t->display=display;
     controls.user=t;controls.setorigin=record;
     access.user=t;access.getorigin=read_origin;
     t->program=gsc_program_create_with_structs();
@@ -177,6 +192,13 @@ static void start_case(Trial*t,int stack,int composed,const char*main,const char
     if(shots)check(t,gsc_runtime_select_magicbullet(r,&shot)&&!gsc_runtime_select_magicbullet(r,&shot),"shot host");
     if(display)check(t,gsc_runtime_select_console_int32_display(r),"console host");
     if(stack)check(t,gsc_runtime_select_stack_vm(r,t->why,sizeof(t->why)),"stack");
+    if(display==2||display==3)campaign_display(g);
+    if(display>=3){
+        check(t,!gsc_start_with_map(r,&map,current,t)&&gsc_runtime_error(r)[0]&&
+              !t->events&&!t->gates&&!t->reads&&!t->count,"ordinary evaluation must fail");
+        gsc_runtime_free(r);gsc_program_free(g);
+        return;
+    }
     if(composed){
         GscResourceBootstrapEntry entry={"shared/record","preload",map};
         GscResourceBootstrapResult result;
@@ -205,6 +227,26 @@ static void bucket(Trial*t,int now) {
     uint64_t gen;
     check(t,gsc_r237_frame_begin(t->vm,now,&gen)&&gsc_r237_run_current_bucket(t->vm,gen)&&
           gsc_r237_advance_exclusive(t->vm,gen),"advance");
+}
+static void missing_display(int stack){
+    Trial t;
+    const char*main="main(){a=getent(\"absent\",\"targetname\");label=undefined;"
+        "println(\"lost [\" + label + \"]\",a.origin,getent(\"actor\",\"targetname\"));"
+        "if(!isdefined(a))shared\\record::emit(73);}";
+    const char*bad[]={
+        "main(){a=undefined;x=a.origin;}",
+        "main(){a=undefined;a.origin=(1,2,3);}",
+        "main(){a=undefined;x=\"outside\"+a;println(x);}",
+        "main(){a=undefined;println(4+a);}",
+        "main(){a=undefined;println(a.origin.x);}",
+        "main(){a=1;println(a.origin);}"
+    };
+    start_case(&t,stack,0,main,"arm(){}","resume(){}",2);
+    check(&t,t.gates==2&&t.events==4&&!t.reads,"absent owner not dereferenced");
+    expect(&t,0,73);finish(&t,1);
+    start_case(&t,stack,0,main,"arm(){}","resume(){}",4);
+    for(size_t i=0;i<sizeof(bad)/sizeof(bad[0]);i++)
+        start_case(&t,stack,0,bad[i],"arm(){}","resume(){}",3);
 }
 static void console_wait(int stack){
     Trial t;
@@ -893,6 +935,8 @@ int main(void){
         printf("PASS mode=%d paired health before damage/death, floor, healing and stale identity\n",stack);
         console_wait(stack);
         printf("PASS mode=%d entity println across wait, nested resume and notify\n",stack);
+        missing_display(stack);
+        printf("PASS mode=%d missing diagnostic arguments and seven ordinary evaluation refusals\n",stack);
         lifecycle(stack);
         world_trigger(stack);
         repeated_formals(stack);
