@@ -528,6 +528,16 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
     if(!ActorBulletStrikePredict(h,ActorBulletPrevious(v,v->strikes)))return 0;
     ++v->strikes;struck=1;
    }
+  }else if(trace->entityNum==0&&v->player.serial){
+   /* Only the last contact is excluded. A friendly bone inside the
+    * capsule margin can therefore expose the same player again, even
+    * at fraction zero. ContactCurrent has revalidated both owners.
+    * A straight ray crosses this convex shape once. Keep the first
+    * width/team decision and the damage left for the next segment. */
+   *stage=3;
+   if(!c->mapEye||v->player.entity.epoch!=c->entity.epoch||v->player.entity.slot||
+      query->owner==0||query->suppressedEntity==0||trace->fraction==1||
+      trace->contents!=CONTENTS_BODY)return 0;
   }else if(trace->fraction==1||trace->entityNum==ENTITYNUM_WORLD){
    terminal=1;
   }else if(trace->entityNum!=0){
