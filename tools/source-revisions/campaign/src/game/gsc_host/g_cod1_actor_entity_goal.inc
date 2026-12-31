@@ -238,9 +238,14 @@ static int ActorMapLeaderPlan(C1MapLeaderOrder*o,const cod1ActorRecord_t*a,const
        !row)return 0;
     if(!o->plan.target){
         const cod1SentientRecord_t*t=cod1Sentients+o->leader.sentientIndex;
-        if(a->defaults.allocation.followmin<=a->defaults.allocation.followmax||
-           s->defaults.team!=t->defaults.team||!isfinite(o->origin[0])||
-           !isfinite(o->origin[1])||!isfinite(o->origin[2]))return 0;
+        const unsigned team=s->defaults.team;
+        /* ActorEntityGoalData skips formation selection for opponents
+         * even when a normal follow range is configured. Chase the live
+         * body without consuming the opposing team's chain or anchor. */
+        const int pursuit=(team==1||team==2)&&t->defaults.team==3-team;
+        if((!pursuit&&(a->defaults.allocation.followmin<=a->defaults.allocation.followmax||
+                       team!=t->defaults.team))||
+           !isfinite(o->origin[0])||!isfinite(o->origin[1])||!isfinite(o->origin[2]))return 0;
         o->direct=1;
     }else if(o->plan.target!=cod1Sentients+o->leader.sentientIndex)return 0;
     memcpy(o->observation,row,sizeof(o->observation));

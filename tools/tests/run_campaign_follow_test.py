@@ -901,6 +901,31 @@ static void mappedOrders(void){
  }
  assert(!fclose(f)&&total==1152&&released==64&&repeat==512);
  baseClaims();
+ /* Ambush spawns issue SetGoalEntity before choosing a combat target.
+  * Even a leader with a valid chain must not grant an opponent a node. */
+ for(unsigned team=1;team<=2;team++)for(int chain=0;chain<2;chain++)
+ for(int range=0;range<2;range++){
+  client_t client={0};
+  char why[96]={0};
+  setupOrder(0,0,0,0,4930,0,350);
+  s->defaults.team=team;cod1Sentients->defaults.team=3-team;
+  if(!chain)cod1Sentients->node0044=cod1Sentients->chainGraph=0;
+  if(range)a->defaults.allocation.followmin=0;
+  g_entities[0].client=&client;client.ps.origin[0]=375;
+  cod1SentientRecord_t leader=*cod1Sentients;
+  assert(mappedOrder()&&s->followDirect&&s->followPending&&!s->rawGoal.node004c);
+  assert(!memcmp(&leader,cod1Sentients,sizeof(leader))&&ActorFollowTarget(s)==cod1Sentients);
+  assert(a->goal.assignment==9&&a->goal.position[0]==375&&s->rawGoal.position[0]==375);
+  s->enemy=leader.owner;assert(ActorMapCombatOrder(a,s));
+  client.ps.origin[0]=390;level.time+=50;
+  assert(ActorRefreshFollowGoal(a,s,why,sizeof(why),frame,NULL)&&a->goal.position[0]==390);
+  assert(s->rawGoal.position[0]==390&&s->followTime==level.time&&a->goal.assignment==9);
+  assert(!memcmp(&leader,cod1Sentients,sizeof(leader)));
+  ++cod1Sentients->serial;
+  assert(!ActorRefreshFollowGoal(a,s,why,sizeof(why),frame,NULL)&&a->goal.position[0]==390);
+  g_entities[0].client=NULL;
+ }
+ puts("PASS 8 opposing player orders with and without a chain or formation range");
  /* Direct leader without any formation node, including movement
   * after dispatch, a recycled slot and a foreign graph. */
  {
