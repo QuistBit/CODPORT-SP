@@ -199,12 +199,15 @@ def main():
         (path/"lifetime.c").write_text(body(path/"src/game"), encoding="utf-8")
         flags=["/Od","/fsanitize=address","/Zi"] if args.asan else ["/O2"]
         for campaign,verify in ((0,0),(1,0),(1,1)):
+            # Windows may retain an image mapping briefly after a sanitized
+            # process exits. Each build configuration owns its executable.
+            binary=f"lifetime_{campaign}_{verify}.exe"
             subprocess.run(["cl","/nologo","/W3","/MT","/std:c11",*flags,
                             "/D_CRT_SECURE_NO_WARNINGS","/Isrc/game","/Isrc/game/cod1_gsc",
                             f"/DCOD1_VERIFY_ACTOR_FRAME={verify}",
-                            f"/DCOD1_GSC_TEST_WIP={campaign}","lifetime.c","/link","/incremental:no","/stack:8388608"],
+                            f"/DCOD1_GSC_TEST_WIP={campaign}",f"/Fe{binary}","lifetime.c","/link","/incremental:no","/stack:8388608"],
                            check=True,cwd=path)
-            subprocess.run([path/"lifetime.exe"],check=True,cwd=path)
+            subprocess.run([path/binary],check=True,cwd=path)
 
 
 if __name__=="__main__":
