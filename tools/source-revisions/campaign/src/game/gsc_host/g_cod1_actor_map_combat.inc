@@ -86,11 +86,19 @@ static int ActorMapCombatOrder(const cod1ActorRecord_t*a,const cod1SentientRecor
  const unsigned team=t->defaults.team;
  if(team!=1&&team!=2)return 0;
  if(!t->rawGoal.node004c&&!t->followPending)return !t->rawGoal.entityGoal.epoch;
- if(team!=2||a->goal.assigned||!a->goal.assignment||!a->goalGraphReceipt||
+ if(a->goal.assigned||!a->goal.assignment||!a->goalGraphReceipt||
     t->chainGraph!=a->goalGraphReceipt||!ActorRefEqual(&a->owner,&t->owner)||
     memcmp(a->goal.position,t->rawGoal.position,12))return 0;
  leader=ActorFollowTarget(t);
- return leader&&leader!=t&&leader->defaults.team==team&&
+ /* Direct pursuit tracks an opposing body without a formation point.
+  * Perception can independently select another opponent for firing. */
+ if(leader&&t->followDirect==1&&leader->defaults.team==3-team) {
+  cod1ActorLease_t target;
+  return t->enemyKnown&&t->enemy.epoch&&SentientLeaseForEntity(&t->enemy,&target)&&
+    target.serial&&target.sentientIndex<COD1_SENTIENT_CAPACITY&&
+    ActorRefEqual(&target.entity,&t->enemy)&&cod1Sentients[target.sentientIndex].defaults.team==3-team;
+ }
+ return team==2&&leader&&leader!=t&&leader->defaults.team==team&&
    !ActorRefEqual(&leader->owner,&t->enemy);
 }
 static int ActorMapEnemySight(C1MapPathOperation*,const cod1ActorLease_t*,int,int,float*);

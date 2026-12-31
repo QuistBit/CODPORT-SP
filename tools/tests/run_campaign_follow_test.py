@@ -248,6 +248,7 @@ static int G_Cod1NodeRetiringChain(uint64_t receipt){return receipt!=0;}
 /* retire follow graph */
 /* live cover binding */
 #include "gsc_host/g_cod1_actor_entity_goal.inc"
+static int SentientLeaseForEntity(const GscEntityRef*,cod1ActorLease_t*);
 /* combat order */
 static int cod1EntityReady=1,cod1NodeBusy,cod1GraphBusy,cod1GraphCancelled;
 static uint64_t cod1GraphTopologyRevision=11,cod1NodeEpoch=93;
@@ -914,6 +915,24 @@ static void mappedOrders(void){
   char reason[96]={0};
   assert(ActorRefreshFollowGoal(a,s,reason,sizeof(reason),frame,NULL)&&a->goal.position[0]==390);
   assert(a->goal.assignment==9&&s->rawGoal.position[0]==390);
+   for(unsigned team=1;team<=2;team++){
+    s->defaults.team=team;cod1Sentients->defaults.team=3-team;
+    s->enemy=cod1Sentients->owner;s->enemyKnown=1;
+    assert(ActorMapCombatOrder(a,s));
+#define BAD_PURSUIT(x,v) do{unsigned char b[sizeof(x)];memcpy(b,&(x),sizeof(x));(x)=(v); \
+ assert(!ActorMapCombatOrder(a,s));memcpy(&(x),b,sizeof(x));assert(ActorMapCombatOrder(a,s));}while(0)
+    BAD_PURSUIT(s->enemyKnown,0);BAD_PURSUIT(s->enemy.generation,0);
+    BAD_PURSUIT(s->enemy.slot,1);BAD_PURSUIT(s->followDirect,0);BAD_PURSUIT(s->followPending,0);
+    BAD_PURSUIT(s->rawGoal.node004c,4);BAD_PURSUIT(cod1Sentients->chainGraph,8);
+    BAD_PURSUIT(cod1Sentients->defaults.team,team);BAD_PURSUIT(cod1Sentients->defaults.team,3);
+    BAD_PURSUIT(s->followSerial,0);BAD_PURSUIT(a->goal.position[0],391);
+    s->enemy=cod1Sentients[2].owner;cod1Sentients[2].defaults.team=3-team;
+    assert(ActorMapCombatOrder(a,s)&&ActorFollowTarget(s)==cod1Sentients);
+    BAD_PURSUIT(cod1Sentients[2].serial,0);BAD_PURSUIT(cod1Sentients[2].defaults.team,team);
+    BAD_PURSUIT(cod1Sentients[2].owner.generation,2);
+#undef BAD_PURSUIT
+   }
+   puts("PASS direct pursuit, switched combat target on either team and 28 stale or crossed commands");
   ++cod1Sentients->serial;assert(!ActorFollowTarget(s));--cod1Sentients->serial;
   cod1Sentients->chainGraph=8;assert(!ActorFollowTarget(s));
   g_entities[0].client=NULL;
