@@ -15,9 +15,13 @@ typedef struct {
 #else
     int levelStartTime,serverCommandSequence;
     char mapname[MAX_QPATH];
-    gameState_t gameState;
 #endif
 } cwEngineOwner_t;
+#ifndef GAMEDLL
+/* A nested initialization advances cwEngineSerial first. The old
+ * owner is rejected before it can read the replacement snapshot. */
+static gameState_t cwEngineState;
+#endif
 static unsigned cwEngineSerial;
 static int CW_EngineCurrent(void*user) {
     const cwEngineOwner_t*o=(const cwEngineOwner_t*)user;
@@ -28,7 +32,7 @@ static int CW_EngineCurrent(void*user) {
     return o->levelStartTime==cgs.levelStartTime &&
         o->serverCommandSequence==cgs.serverCommandSequence &&
         !memcmp(o->mapname,cgs.mapname,sizeof(o->mapname)) &&
-        !memcmp(&o->gameState,&cgs.gameState,sizeof(o->gameState));
+        !memcmp(&cwEngineState,&cgs.gameState,sizeof(cwEngineState));
 #endif
 }
 static int CW_EngineList(void*user,char*data,int capacity) {
@@ -74,7 +78,7 @@ static void CW_InitEngineWeapons(void) {
     owner.epoch=G_Cod1EntityMapEpoch();
 #else
     owner.levelStartTime=cgs.levelStartTime;owner.serverCommandSequence=cgs.serverCommandSequence;
-    memcpy(owner.mapname,cgs.mapname,sizeof(owner.mapname));owner.gameState=cgs.gameState;
+    memcpy(owner.mapname,cgs.mapname,sizeof(owner.mapname));cwEngineState=cgs.gameState;
 #endif
     host.user=&owner;host.current=CW_EngineCurrent;host.list=CW_EngineList;host.read=CW_EngineTableRead;
     result=CW_LoadOriginalTable(&host);

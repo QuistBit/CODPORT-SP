@@ -3,7 +3,7 @@
 #ifndef BG_COD1_ACTOR_RUNTIME_H
 #define BG_COD1_ACTOR_RUNTIME_H
 
-#define COD1_ACTOR_CGAME_ABI 61 /* Paired player orientation PS. */
+#define COD1_ACTOR_CGAME_ABI 63 /* Paired 64 KiB configstring data. */
 #define COD1_ACTOR_STATE_VERSION 1
 #define COD1_ACTOR_MODEL_ALIAS "cod1actor/wehrmacht_mp40a"
 #define COD1_ACTOR_FOLEY_ALIAS "cod1actor/foley_training"

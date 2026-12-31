@@ -251,12 +251,13 @@ void CL_ConfigstringModified( void ) {
 	char        *old, *s;
 	int i, index;
 	char        *dup;
-	gameState_t oldGs;
+	static gameState_t next;
 	int len;
 
 	index = atoi( Cmd_Argv( 1 ) );
 	if ( index < 0 || index >= MAX_CONFIGSTRINGS ) {
 		Com_Error( ERR_DROP, "configstring > MAX_CONFIGSTRINGS" );
+		return;
 	}
 //	s = Cmd_Argv(2);
 	// get everything after "cs <num>"
@@ -267,35 +268,25 @@ void CL_ConfigstringModified( void ) {
 		return;     // unchanged
 	}
 
-	// build the new gameState_t
-	oldGs = cl.gameState;
-
-	memset( &cl.gameState, 0, sizeof( cl.gameState ) );
-
-	// leave the first 0 for uninitialized strings
-	cl.gameState.dataCount = 1;
-
+	/* Stage this table outside the x86 stack. There are no callbacks
+	 * while packing. On overflow the published table stays intact. */
+	memset( &next, 0, sizeof( next ) );
+	next.dataCount = 1;
 	for ( i = 0 ; i < MAX_CONFIGSTRINGS ; i++ ) {
-		if ( i == index ) {
-			dup = s;
-		} else {
-			dup = oldGs.stringData + oldGs.stringOffsets[ i ];
-		}
+		dup = i == index ? s : cl.gameState.stringData + cl.gameState.stringOffsets[i];
 		if ( !dup[0] ) {
-			continue;       // leave with the default empty string
+			continue;
 		}
-
-		len = strlen( dup );
-
-		if ( len + 1 + cl.gameState.dataCount > MAX_GAMESTATE_CHARS ) {
-			Com_Error( ERR_DROP, "MAX_GAMESTATE_CHARS exceeded" );
+		len = strlen( dup ) + 1;
+		if ( len > MAX_GAMESTATE_CHARS - next.dataCount ) {
+			Com_Error( ERR_DROP, "MAX_GAMESTATE_CHARS exceeded updating configstring %d", index );
+			return;
 		}
-
-		// append it to the gameState string buffer
-		cl.gameState.stringOffsets[ i ] = cl.gameState.dataCount;
-		memcpy( cl.gameState.stringData + cl.gameState.dataCount, dup, len + 1 );
-		cl.gameState.dataCount += len + 1;
+		next.stringOffsets[i] = next.dataCount;
+		memcpy( next.stringData + next.dataCount, dup, len );
+		next.dataCount += len;
 	}
+	cl.gameState = next;
 
 	if ( index == CS_SYSTEMINFO ) {
 		// parse serverId and other cvars
