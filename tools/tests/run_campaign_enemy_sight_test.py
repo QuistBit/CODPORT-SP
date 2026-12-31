@@ -70,10 +70,10 @@ static int cod1Sight,queries,change,validQuest,alive;
 static float answer;
 #define G_Printf printf
 static int ActorRefEqual(const Ref*x,const Ref*y){return !memcmp(x,y,sizeof(*x));}
-/* No retired records in this fixture. Real release and reuse are
- * exercised together by run_campaign_observation_history_test.py. */
+/* The actual retirement witness is exercised by the history fixture. */
+static int reusedRow;
 static int ActorObservationReused(const cod1ActorRecord_t*a,const cod1ActorLease_t*t){
- (void)a;(void)t;return 0;
+ return reusedRow&&a==cod1Actors&&t->serial==target.serial&&t->sentientIndex==target.sentientIndex;
 }
 static int ActorLeaseValid(const cod1ActorLease_t*l){
  return !memcmp(l,&owner,sizeof(*l))||(alive&&!memcmp(l,&target,sizeof(*l)));
@@ -233,7 +233,7 @@ static C1MapEngagement reset(unsigned team,unsigned index,uint32_t stamp){
   memcpy(a->observations.row[index].word+1,&half,4);
  }
  op.actor=*a;op.sentient=cod1Sentients[0];
- cod1Sight=change=queries=0;validQuest=alive=1;
+ cod1Sight=change=queries=reusedRow=0;validQuest=alive=1;
  return (C1MapEngagement){&owner,a,cod1Sentients,level.time,&op};
 }
 static void enemyEyes(void){
@@ -689,6 +689,16 @@ int main(void){
    assert(ActorRefEqual(&first.entity,&result.entity)&&first.serial==result.serial);
    assert(queries==(age>250)&&out==(age>250?answer:.5f));
    assert(c.actor->observations.row[3].word[4]==3234);
+  }
+  for(int age=0;age<=2000;age+=50){
+   c=reset(team,j,250050-age);answer=.25f;out=-1;
+   memset(c.actor->observationTargets+j,0,sizeof(c.actor->observationTargets[j]));
+   op.actor=*c.actor;
+   assert(!ActorMapCombatTarget(&c,2000,&result,&out)&&!queries&&out==-1);
+   reusedRow=1;
+   assert(ActorMapCombatTarget(&c,2000,&result,&out)&&out==answer&&queries==1);
+   assert(c.actor->observationTargets[j].serial==target.serial);
+   assert(ActorMapCombatTarget(&c,2000,&result,&out)&&out==answer&&queries==1);
   }
   for(int i=1;i<=9;i++){
    c=reset(team,j,0);answer=0;out=-1;change=i;

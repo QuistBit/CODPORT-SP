@@ -353,8 +353,12 @@ static int ActorMapEnemySight(C1MapPathOperation*c,const cod1ActorLease_t*t,
  if(!ActorVisibilityBinding(a,t))return 0;
  row=a->observations.row[t->sentientIndex].word;
  memcpy(&previous,row+1,sizeof(previous));
+ /* A freed sentient can leave a recent sample in a reused row.
+  * ActorVisibilityBinding has authenticated that history, but its
+  * timestamp cannot postpone the first trace for this allocation. */
  if(!isfinite(previous)||previous<0||previous>1||row[2]>(uint32_t)now||
-    (row[2]&&(int64_t)row[2]+latency>=now))return 0;
+    (row[2]&&a->observationTargets[t->sentientIndex].serial&&
+     (int64_t)row[2]+latency>=now))return 0;
  plan.observer=*l;plan.frame=level.framenum;plan.now=now;
  plan.queries=a->nativeVisibilityQueriesF0;
  update.path=c;
