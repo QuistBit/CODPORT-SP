@@ -31,7 +31,8 @@ typedef struct {
  uint32_t nativeVisibilityQueriesF0,orientWord130;
  int alive;
  int activation,pathPlanning;
- uint64_t pathGraphReceipt;
+ uint64_t pathGraphReceipt,goalGraphReceipt;
+ struct {uint64_t assignment;} goal;
  struct {int active,nextPath;} combat;
  struct {int source,category;} mapPath;
  struct {uint32_t pathWords[256],cell0774;struct {int cell0120,cell0134,defaultsightlatency;} allocation;} defaults;
@@ -529,6 +530,30 @@ static void goalCombat(void){
   if(j==8)change=1;
   if(j==9)change=2;
   assert(!ActorMapGoalCombat(&c,&enter)&&enter==-1&&queries==(j>=8));
+ }
+ for(int j=0;j<11;j++){
+  C1MapEngagement c=reset(2,1,249650);int enter=-1;C1MapNotice notice;
+  cod1Sentients[0].defaults.team=3;
+  c.actor->alive=1;c.actor->goal.assignment=1;c.actor->goalGraphReceipt=9;
+  c.actor->defaults.allocation.cell0120=4;c.actor->mapPath.category=1;
+  c.actor->mapPath.source=2;c.actor->scriptedController.timer28=500;
+  memset(&c.actor->observations,0,sizeof(c.actor->observations));
+  if(j==1)c.actor->alive=0;
+  if(j==2)c.actor->goal.assignment=0;
+  if(j==3)c.actor->goalGraphReceipt=0;
+  if(j==4)cod1Sentients[0].enemy.generation++;
+  if(j==5)target.sentientIndex=owner.sentientIndex;
+  if(j==6)target.kind=COD1_ACTOR_LEASE_PLAYER;
+  if(j==7)alive=0;
+  if(j==8)c.actor->combat.active=1;
+  if(j==9)c.actor->observationTargets[1].serial++;
+  if(j==10)c.actor->observationTargets[1].owner.generation++;
+  op.actor=*c.actor;op.sentient=cod1Sentients[0];
+  assert(ActorMapGoalCombat(&c,&enter)==(j==0)&&enter==(j?-1:0));
+  assert(ActorMapNoticeRead(&owner,c.actor,level.time,&notice)==(j==0));
+  if(!j)assert(notice.team==3&&!notice.face&&!notice.visibility&&!notice.stamp&&notice.target.serial==target.serial);
+  assert(!queries&&!memcmp(&op.sentient,cod1Sentients,sizeof(op.sentient))&&
+     !memcmp(&op.actor,c.actor,sizeof(op.actor)));
  }
  assert(count==256&&routes==128);
  printf("PASS %d script goal decisions, %d hidden route headings and 10 rejected transitions\n",count,routes);

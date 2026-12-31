@@ -117,6 +117,20 @@ static int ActorMapGoalCombat(C1MapEngagement*c,int*enter){
  float fraction;
  if(!enter||a->combat.active||!t->enemyKnown||!t->enemy.epoch||
     !ActorMapPathPlanning(c->operation))return 0;
+ /* A script may neutralize a newly spawned actor after the goal
+  * selected an enemy. The team write preserves the sentient reference
+  * and 6BA60 exits before ranking. Keep the assigned destination and
+  * the actual target allocation, without starting a new fight. */
+ if(t->defaults.team==3){
+  if(!a->alive||!a->goal.assignment||!a->goalGraphReceipt||
+     !ActorLeaseValid(c->owner)||t!=cod1Sentients+c->owner->sentientIndex||
+     !SentientLeaseForEntity(&t->enemy,&target)||target.sentientIndex==c->owner->sentientIndex||
+     !target.serial||!ActorLeaseValid(&target)||target.kind!=COD1_ACTOR_LEASE_ACTOR||
+     !ActorRefEqual(&target.entity,&t->enemy)||
+     a->observationTargets[target.sentientIndex].serial!=target.serial||
+     !ActorRefEqual(&a->observationTargets[target.sentientIndex].owner,&target.entity))return 0;
+  *enter=0;return 1;
+ }
  if(t->defaults.team==1){*enter=1;return 1;}
  if(t->defaults.team!=2||
     !ActorMapCombatTarget(c,a->defaults.allocation.defaultsightlatency,&target,&fraction))return 0;

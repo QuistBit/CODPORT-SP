@@ -48,17 +48,25 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  memset(&v,0,sizeof(v));
  v.team=s->defaults.team;v.action=a->scriptedController.timer28;
  if(!a->alive||a->combat.active||
-    (a->mapPath.source!=1&&(v.team!=2||
+    (a->mapPath.source!=1&&((v.team!=2&&v.team!=3)||
      (a->mapPath.source!=2&&a->mapPath.source!=3)||
      (a->mapPath.category!=1&&a->mapPath.category!=7)))||
     a->defaults.allocation.cell0120!=4||a->defaults.allocation.cell0134||
-    (v.team!=1&&v.team!=2)||!s->enemyKnown||!s->enemy.epoch||
+    (v.team!=1&&v.team!=2&&v.team!=3)||!s->enemyKnown||!s->enemy.epoch||
     !SentientLeaseForEntity(&s->enemy,&v.target)||!v.target.serial||
     v.target.sentientIndex==l->sentientIndex||!ActorLeaseValid(&v.target)||
     (v.target.kind!=COD1_ACTOR_LEASE_ACTOR&&v.target.kind!=COD1_ACTOR_LEASE_PLAYER)||
-    (v.team==2&&v.target.kind!=COD1_ACTOR_LEASE_ACTOR)||
-    !ActorMapSightFraction(a,&v.target,now,1000,&v.visibility)||
-    cod1Sentients[v.target.sentientIndex].defaults.team!=3-v.team)return 0;
+    (v.team!=1&&v.target.kind!=COD1_ACTOR_LEASE_ACTOR))return 0;
+ if(v.team==3){
+  /* The former enemy still occupies the observation slot after a
+   * script team change. There need not be a sight sample. Preserve
+   * the binding for the movement checks and follow the route. */
+  if(!ActorLeaseValid(l)||!a->goal.assignment||!a->goalGraphReceipt||
+     !ActorRefEqual(&s->enemy,&v.target.entity)||
+     a->observationTargets[v.target.sentientIndex].serial!=v.target.serial||
+     !ActorRefEqual(&a->observationTargets[v.target.sentientIndex].owner,&v.target.entity))return 0;
+ }else if(!ActorMapSightFraction(a,&v.target,now,1000,&v.visibility)||
+          cod1Sentients[v.target.sentientIndex].defaults.team!=3-v.team)return 0;
  v.stamp=a->observations.row[v.target.sentientIndex].word[2];
  v.offset=a->orientWord130;
  memcpy(v.enemy,g_entities[v.target.entity.slot].r.currentOrigin,12);
@@ -66,7 +74,7 @@ static int ActorMapNoticeRead(const cod1ActorLease_t*l,const cod1ActorRecord_t*a
  /* 55700 in mode 4. A sight update can reach a travelling Actor
   * before the next combat SELECT. Defer the approach decision until
   * the step has advanced its route. A hidden target keeps 552C0. */
- v.face=v.team==1||v.action==211||v.visibility>0;
+ v.face=v.team!=3&&(v.team==1||v.action==211||v.visibility>0);
  /* 55700 checks a hidden enemy on a one-second interval before
   * following 552C0. Direct facing still needs a recent sample here
   * because this call has no node lookup for 55560. */
