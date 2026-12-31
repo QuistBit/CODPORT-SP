@@ -24,6 +24,7 @@ typedef struct {
  uint64_t runtime,catalog;
 } cod1ActorScriptedController_t;
 typedef struct {int posePresent;char pose[32];} cod1ActorScriptStrings_t;
+#define CONTENTS_CORPSE 0x04000000u
 typedef struct {
  int alive,nativeDataInitialized,dataInitialized,initialized,modelBusy,modelMethodBusy;
  GscEntityRef owner;
@@ -34,7 +35,7 @@ typedef struct {
  struct { int currentTop,currentStack[4],mounted,claimedNode40;GscEntityRef occupiedGun,requestedGun; } turretMount;
  cod1ActorCriticalState_t critical;
  int allowDeathCC;
- struct { struct { int health;unsigned nativeEntityFlags; } entity;
+ struct { struct { int health;unsigned nativeEntityFlags,nativeContents; } entity;
   struct { int dontavoidplayer,dropweapon,drawoncompass,pacifist; uint16_t chainfallback; uint8_t useable;uint32_t zeroCells[6]; } actor;
  } nativeData;
  struct { int linked,busy; } spatial;
@@ -316,7 +317,13 @@ static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){
  DENY_POSE(m->timer28,401);DENY_POSE(m->selectionSerial,94);DENY_POSE(m->lastSelectionFrame,8);
  DENY_POSE(m->invalid,1);DENY_POSE(a->mapPath.kind,1);DENY_POSE(a->stationaryGoal,1);
  assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"stand"));
- puts("PASS completed and interrupted death MAIN pose, owner, note and stale selection refusals");
+ m->timer28=401;a->nativeData.entity.nativeContents=CONTENTS_CORPSE;
+ strcpy(v.string,"crouch");
+ DENY_POSE(f->done,1);DENY_POSE(f->nextNote,1);DENY_POSE(f->frame,11);
+ DENY_POSE(poseOwned,0);DENY_POSE(m->timer28,402);DENY_POSE(m->selectionSerial,94);
+ assert(WRITE_POSE&&!strcmp(a->scriptStrings.pose,"crouch"));
+ f->done=1;f->open=0;poseOwned=2;assert(!WRITE_POSE);
+ puts("PASS completed and interrupted death MAIN pose, final detached note and stale selection refusals");
  *a=saved;*f=old;
 #undef DENY_POSE
 #undef WRITE_POSE

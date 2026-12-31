@@ -229,7 +229,11 @@ static int ActorMapResumedPoseWrite(const GscEntityRef*ref,const GscStringCastVa
  if(a->alive)return 0;
  if(m->currentSource==GSC_MAP_DEATH){
   if(a->turretMount.currentStack[0]!=6||!ActorLocomotionControllerCurrent(a,l->serial)||
-     a->pathPlanning||a->stationaryGoal||m->timer28!=400||m->force250||m->resumed4||
+     a->pathPlanning||a->stationaryGoal||m->force250||m->resumed4||
+     /* 401 detaches sight, but the selected death task can still run
+      * its final note in the current STEP after collision changed. */
+     (m->timer28!=400&&!(m->timer28==401&&f->open&&
+                         a->nativeData.entity.nativeContents==CONTENTS_CORPSE))||
      !m->selectionSerial||m->lastSelectionFrame!=a->mapPath.frame)return 0;
  }else if(!ActorMapPendingCommand(a,NULL))return 0;
  if(f->open){
