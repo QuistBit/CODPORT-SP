@@ -242,12 +242,13 @@ int main(void){run();return 0;}
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--main", type=Path, required=True, help="Local install's Main directory")
+    parser.add_argument("--evidence", type=Path, default=training.EVIDENCE, help="Archived Training tag witness directory")
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        training.extract(folder, args.main, training.EVIDENCE)
+        training.extract(folder, args.main, args.evidence)
         (folder / "src").mkdir()
         stage(folder / "src")
         (folder / "test.c").write_text(source(), encoding="utf-8")

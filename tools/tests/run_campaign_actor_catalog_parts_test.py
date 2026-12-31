@@ -303,8 +303,8 @@ int main(int argc,char **argv){
 """
 
 
-def assets(folder, main, names):
-    training.extract(folder, main, training.EVIDENCE)
+def assets(folder, main, names, evidence=training.EVIDENCE):
+    training.extract(folder, main, evidence)
     wanted = {name.lower() for name in names}
     data = {}
     # Use the same ordered PK3 precedence for both halves of a model.
@@ -333,6 +333,7 @@ def assets(folder, main, names):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--main", type=Path, required=True, help="Local install with original PK3 files")
+    parser.add_argument("--evidence", type=Path, default=training.EVIDENCE, help="Archived Training tag witness directory")
     parser.add_argument("--asan", action="store_true")
     args = parser.parse_args()
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
@@ -346,7 +347,7 @@ def main():
                         "/STACK:4194304"], check=True, cwd=folder)
         exe = folder / "test.exe"
         names = subprocess.check_output([exe, "--list"], cwd=folder, text=True).splitlines()
-        assets(folder, args.main, names)
+        assets(folder, args.main, names, args.evidence)
         subprocess.run([exe], check=True, cwd=folder)
 
 

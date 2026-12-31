@@ -43,8 +43,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asan", action="store_true")
     parser.add_argument("--map", type=Path, action="append", default=[])
+    parser.add_argument("--evidence", type=Path, default=ROOT / "docs/optimization/native-game-runtime/evidence/iteration-0344",
+                        help="Directory holding RETAIL_SURFACE_SIGHT.json")
     options = parser.parse_args()
-    evidence = ROOT / "docs/optimization/native-game-runtime/evidence/iteration-0344"
+    evidence = options.evidence
     oracle = json.loads((evidence / "RETAIL_SURFACE_SIGHT.json").read_text())["cases"]
     with tempfile.TemporaryDirectory() as work:
         d = Path(work)
