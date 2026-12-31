@@ -353,6 +353,12 @@ static void moving(unsigned leaf,int speech,int source){
  sideSerial=131;
  assert(!ActorMapUnroutedLook(&command)&&ActorMapPathSideTask(&command)==sideSerial);
 }
+static void stepped(int source){
+ moving(BODY,1,source);
+ cod1FaceFrames->frame=11;cod1FaceFrames->tick=cod1GenericActors->tick=1250;
+ cod1FaceFrames->gameFrame=level.framenum;
+ assert(ActorMapPathSideTask(&command)==sideSerial);
+}
 static void check(int facial,int success,int reached){
  C1MapLookBlend eye={0};
  c1XAnimTree_t*t=&cod1ActorXAnim->tree;
@@ -371,7 +377,9 @@ static void check(int facial,int success,int reached){
   return;
  }
  if(eye.eye.frame){
-  assert(eye.eye.frame==10&&eye.eye.tick==1200&&!eye.eye.initTask);
+  const int now=eye.eye.frame==11;
+  assert((now||eye.eye.frame==10)&&eye.eye.tick==(now?1250:1200)&&!eye.eye.initTask);
+  if(now)assert(eye.sideTask);
   if(eye.sideTask){
    assert(!eye.source&&!cod1NormalRecords[0]&&eye.sideTask==sideSerial&&
      cod1Actors->scriptedController.lastSelectionFrame==10&&cod1Actors->mapPath.frame==10);
@@ -381,8 +389,9 @@ static void check(int facial,int success,int reached){
    assert(cod1Actors->scriptedController.lastSelectionFrame==1);
   }
   assert(cod1Actors->scriptedController.revision==22);
-  assert(cod1FaceFrames->frame==10&&cod1FaceFrames->done&&!cod1FaceFrames->open&&
-         cod1FaceFrames->tick==1200&&cod1GenericActors->tick==1200&&cod1ActorLookClocks->tick==1200);
+  assert(cod1FaceFrames->frame==eye.eye.frame&&cod1FaceFrames->done&&!cod1FaceFrames->open&&
+         cod1FaceFrames->tick==eye.eye.tick&&cod1GenericActors->tick==eye.eye.tick&&
+         cod1ActorLookClocks->tick==(now?eye.idleClock.tick:1200));
   assert(!memcmp(nodes+BODY,before+BODY,sizeof(nodes[BODY]))&&
          !memcmp(nodes+FACE,before+FACE,sizeof(nodes[FACE]))&&
          !memcmp(nodes,before,sizeof(nodes[0]))&&ActorMapFaceBound(0));
@@ -686,6 +695,20 @@ int main(void){
  assert(!ActorMapPathSideTask(&command));
  moving(BODY,1,1);issued.animation[1].ordinal=9;assert(!ActorMapPathSideTask(&command));
  moving(BODY,1,1);cod1GenericActors->tick=1250;assert(!ActorMapPathSideTask(&command));
+ for(int source=1;source<=3;++source){
+  stepped(source);check(0,1,1);
+  stepped(source);cod1ActorLookClocks->tick=1250;check(0,1,1);
+  stepped(source);fault=61;check(0,0,1);
+  stepped(source);fault=36;check(0,0,1);
+ }
+#define REJECT_STEP(expr) do{stepped(3);expr;check(0,0,0);}while(0)
+ REJECT_STEP(cod1FaceFrames->gameFrame--);REJECT_STEP(cod1FaceFrames->frame++);
+ REJECT_STEP(cod1FaceFrames->open=1);REJECT_STEP(cod1FaceFrames->suppressed=1);
+ REJECT_STEP(cod1FaceFrames->done=0);REJECT_STEP(cod1ActorLookClocks->tick--);
+ REJECT_STEP(cod1ActorLookClocks->epoch++);REJECT_STEP(cod1ActorLookClocks->lease++);
+ REJECT_STEP(cod1Actors->mapPath.frame--);REJECT_STEP(cod1Actors->scriptedController.lastSelectionFrame++);
+ REJECT_STEP(sideSerial=0);REJECT_STEP(cod1Actors->goalGraphReceipt=0);
+#undef REJECT_STEP
  puts("PASS independent Look tasks on stop/walk/run with rollback");
  C1XAnimDestroy(&cod1ActorXAnim->tree);
  puts("PASS same-frame INIT, trigger and scripted gaze, independent body and face, clock, selection and rollback");
