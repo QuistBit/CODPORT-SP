@@ -175,6 +175,13 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return Entit
 @CLOCK_STATE@
 @CLOCK_RETIRE@
 @ROUTE_OWNER@
+static int ActorMapFirstVisit(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return ActorLeaseValid(l)&&a->alive&&a->spawnCompletion.operation&&m->initialized&&m->entered&&
+     !m->currentSource&&!m->selectionSerial&&!m->lastSelectionFrame&&!a->mapPath.frame&&
+     !a->mapPath.source&&!a->mapPath.goal&&!a->pathGraphReceipt&&!a->motion.model&&
+     !cod1MapTrees.projection[l->actorIndex].queued.selection&&ActorMapFaceBound(l->actorIndex);
+}
 static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
  assert(ActorLeaseValid(l)&&now==level.time);
  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
@@ -394,6 +401,26 @@ int main(void){
    * Neither the old receipt nor a stale child edge grants deletion. */
   cod1FaceFrames[1]=(C1FaceFrame){0,1,700,0,0,28,5};
   a->scriptedController.entered=a->scriptedController.initialized=a->scriptedController.initTask=1;
+  {
+   cod1ActorDeleteReceipt_t initial;
+   cod1FaceFrames[1].tick=level.time;
+   a->scriptedController.selectionSerial=0;a->scriptedController.currentSource=0;
+   assert(h->admit(&child,&l,&initial)&&h->notified(&initial)&&h->current(&initial));
+   assert(initial.row==MAX_GENTITIES&&initial.transaction==1&&initial.receipt==99);
+   assert(FactoryRetireQuiesce(&child,&l,current,&initial)&&!h->commit(&initial));
+#define STALE_INIT(x) do{++(x);assert(!h->current(&initial));--(x);assert(h->current(&initial));}while(0)
+   STALE_INIT(a->scriptedController.initTask);STALE_INIT(a->scriptedController.selectionSerial);
+   STALE_INIT(a->scriptedController.currentSource);STALE_INIT(a->mapPath.frame);
+   STALE_INIT(cod1FaceFrames[1].tick);STALE_INIT(cod1FaceFrames[1].count);
+   STALE_INIT(cod1FaceFrames[1].nextNote);STALE_INIT(cod1FaceFrames[1].open);
+   STALE_INIT(cod1FaceFrames[1].suppressed);STALE_INIT(cod1ActorGoalBusy);
+   STALE_INIT(cod1EntityLinkHeads[index]);STALE_INIT(cod1MapTrees.projection[1].queued.selection);
+   STALE_INIT(cod1Sentients[l.sentientIndex].claimGraph);STALE_INIT(a->turretMount.claimedNode40);
+   STALE_INIT(a->scriptedAux.record);STALE_INIT(a->motion.model);STALE_INIT(initial.row);
+#undef STALE_INIT
+   a->scriptedController.initTask=0;assert(!h->current(&initial));a->scriptedController.initTask=1;
+   cod1FaceFrames[1].tick=level.previousTime;
+  }
   a->scriptedController.lastSelectionFrame=a->mapPath.frame=5;
   a->mapPath.goal=a->goal.assignment=2;
   a->goalGraphReceipt=100;

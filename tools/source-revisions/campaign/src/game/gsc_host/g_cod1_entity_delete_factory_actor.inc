@@ -36,13 +36,24 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
  const C1FaceFrame *frame=cod1FaceFrames+i;
  const char *why;
  C1AC14Node claim;
- if(!GscMapOrdinarySource(a->scriptedController.currentSource)||
-    a->scriptedController.currentSource==GSC_MAP_DEATH)return "route MAIN";
+ /* A forced spawn can fill the last free slot, then select that same
+  * completed allocation for eviction before its first MAIN. There is
+  * an INIT task to retire but no selected route or animation record. */
+ const int initial=!a->scriptedController.selectionSerial;
+ if(!initial&&(!GscMapOrdinarySource(a->scriptedController.currentSource)||
+    a->scriptedController.currentSource==GSC_MAP_DEATH))return "route MAIN";
  if(a->scriptedAux.record!=FRESH_AUX_EMPTY||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     cod1NormalRecords[i])return "route scripted record";
  if(edge->owner.epoch||edge->parent.epoch||edge->next||edge->actorSerial||edge->named)
     return "route parent link";
  if(cod1EntityLinkHeads[ref->slot])return "route child links";
+ if(initial){
+    if(!a->scriptedController.initTask||!ActorMapFirstVisit(l,a)||
+       frame->open||frame->suppressed||frame->count||frame->nextNote||
+       frame->tick!=level.time||cod1ActorGoalBusy)return "initial actor";
+    return s->rawGoal.node0040||s->claimGraph||a->turretMount.claimedNode40?
+        "initial node owner":NULL;
+ }
  /* Phase 3 prepares all clocks before running any of the current
   * scripts. A goal waiter can resume after another actor's note or its
   * own drained note. Only this tick's suspended bucket may release an
@@ -77,12 +88,12 @@ static const char*FactoryRetireProblem(const GscEntityRef *ref,const cod1ActorLe
  if(a->motion.active||a->motion.busy||a->pathPlanning||a->turretMount.mounted||
     a->turretMount.requestedGun.epoch||a->turretMount.occupiedGun.epoch)return "motion or turret";
  if(a->scriptedController.invalid||a->scriptedController.actorSerial!=l->serial||
-    !a->scriptedController.selectionSerial||
     a->scriptedController.runtime!=graph->runtime||a->scriptedController.catalog!=graph->catalog)return "actor controller";
  if(!graph->nodes||!graph->notify||cod1MapTrees.deferred[i].used||
     !ActorMapTreeForLease(l)||!cod1ActorXAnim[i].identity)return "animation tree";
  if(aux->actorSerial!=l->serial||!aux->revision||aux->prefix!=FRESH_PREFIX_UNUSED)return "scripted prefix";
- if(a->scriptedController.currentSource!=4)return FactoryRetireRouteProblem(ref,l);
+ if(!a->scriptedController.selectionSerial||a->scriptedController.currentSource!=4)
+    return FactoryRetireRouteProblem(ref,l);
  return aux->revision<UINT64_MAX-1&&aux->record==FRESH_AUX_OWNED&&
     aux->link==FRESH_LINK_ATTACHED&&EntityLinkScripted(a)&&
     record&&record->present&&record->revision&&!memcmp(&record->lease,l,sizeof(*l))&&
@@ -106,6 +117,12 @@ static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,
  /* A parent edge can never reference its own child. The actor slot
   * therefore separates an ordinary selection from a record revision. */
  if(record){out->transaction=record->revision;out->row=record->parent.slot;}
+ else if(!cod1Actors[l->actorIndex].scriptedController.selectionSerial){
+  /* INIT and MAIN task numbers may coincide. No physical parent or
+   * route slot can have this row. */
+  out->transaction=cod1Actors[l->actorIndex].scriptedController.initTask;
+  out->row=MAX_GENTITIES;
+ }
  else{
   out->transaction=cod1Actors[l->actorIndex].scriptedController.selectionSerial;
   out->row=ref->slot;
