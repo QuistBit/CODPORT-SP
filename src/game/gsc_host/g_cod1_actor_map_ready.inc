@@ -134,7 +134,7 @@ static int ActorMapDeathReady(const C1MCPrepared*row,uint64_t frame){
     !a->motion.busy&&!a->motion.active&&!a->motion.model&&!a->pathPlanning&&!a->stationaryGoal&&
     !cod1NormalRecords[i]&&!cod1MapTrees.projection[i].queued.selection&&
     a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
-    a->mapPath.goal==a->goal.assignment&&ActorMapRouteGoal(l,a)&&ActorMapFaceBound(i);
+    (base==4||a->mapPath.goal==a->goal.assignment)&&ActorMapRouteGoal(l,a)&&ActorMapFaceBound(i);
 }
 /* The outgoing MAIN still owns this pose between lethal damage and
  * the next state selection. Limit access to the borrowed tag reader.

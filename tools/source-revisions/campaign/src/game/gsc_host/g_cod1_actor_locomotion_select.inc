@@ -793,10 +793,15 @@ static int ActorMapGoalDeath(const cod1ActorRecord_t*a){
     a->mapPath.frame==m->lastSelectionFrame&&a->mapPath.goal==a->goal.assignment&&
     !m->nativeClass268&&!a->mapPath.kind&&a->mapPath.category==4&&
     a->defaults.allocation.cell0120==1;
- return source>=1&&source<=3&&source==a->mapPath.source&&
-    a->mapPath.frame==m->lastSelectionFrame&&a->mapPath.goal==a->goal.assignment&&
-    !m->nativeClass268&&!a->mapPath.kind&&(a->mapPath.category==1||a->mapPath.category==7)&&
-    (count||((source==1||source==3)&&a->mapPath.category==7));
+ if(source<1||source>3||source!=a->mapPath.source||a->mapPath.frame!=m->lastSelectionFrame||
+    m->nativeClass268||a->mapPath.kind||(a->mapPath.category!=1&&a->mapPath.category!=7))return 0;
+ /* A goal write can retire the route immediately before lethal damage.
+  * The outgoing MAIN still owns the tags. No old path may survive, and
+  * the new goal is checked again by ActorMapDeathReady before SET 6. */
+ if(a->mapPath.goal!=a->goal.assignment)
+  return !count&&a->mapPath.goal&&a->mapPath.goal<a->goal.assignment&&a->goal.changed&&
+     (a->goal.assigned?!a->positionAssignment:a->positionAssignment==a->goal.assignment);
+ return count||((source==1||source==3)&&a->mapPath.category==7);
 }
 static int ActorMapBaseDeath(const cod1ActorRecord_t*a){
  return ActorMapGoalDeath(a)||(ActorMapUnroutedDeath(a)&&

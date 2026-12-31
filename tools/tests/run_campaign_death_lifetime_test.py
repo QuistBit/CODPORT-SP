@@ -45,7 +45,7 @@ typedef struct {
  struct { int assigned,changed,assignment; } goal;
  struct { int frame,goal,source,category,kind,deathFrom;uint64_t deathSelection,deathGoal; } mapPath;
  cod1ActorScriptedController_t scriptedController;
- uint64_t goalGraphReceipt,pathGraphReceipt;
+ uint64_t goalGraphReceipt,pathGraphReceipt,positionAssignment;
  int pathPlanning,stationaryGoal;
  struct {int link,record;} scriptedAux;
  uint32_t nativeMode264;
@@ -155,6 +155,14 @@ int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t id,const GscEntityRe
 }
 enum{FRESH_AUX_EMPTY=0,FRESH_LINK_UNATTACHED=0};
 static int cod1NormalRecords[1];
+typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
+static struct {struct {struct {uint64_t selection;} queued;} projection[1];} cod1MapTrees;
+static int ActorMapScriptedDeathReady(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,uint64_t f){return 0;}
+static int routeCurrent;
+static int ActorMapRouteGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
+ return routeCurrent&&ActorLeaseValid(l)&&a==cod1Actors;
+}
+@DEATH_READY@
 /* A retained death owner cannot enter the live controller branches. */
 #define ActorMapTurretStack(a) (assert(0),0)
 #define ActorMapTraverseOwned(a) (assert(0),0)
@@ -440,6 +448,23 @@ int main(void){
    m->currentSource=a->mapPath.source=2;m->nativeClass268=a->mapPath.kind=1;
    pose_writes(ref,a);
    cod1ActorRecord_t pending=*a;
+   {
+    C1MCPrepared row={l};
+    a->turretMount.currentStack[0]=4;a->combat.active=0;a->combat.receipt=0;
+    m->actorSerial=a->serial;m->initTask=1;
+    m->currentSource=a->mapPath.source=3;m->nativeClass268=a->mapPath.kind=0;
+    a->mapPath.category=1;a->mapPath.goal=3;
+    a->goal.changed=a->goal.assigned=1;a->goal.assignment=4;
+    routeCurrent=1;
+    assert(ActorMapPendingTagLease(&ref,&k)&&!memcmp(&k,&l,sizeof(k)));
+    assert(!ActorMapDeathBlendLease(&ref,&k)&&!ActorGoalLease(&ref,&k));
+    assert(ActorMapDeathReady(&row,10)&&!ActorMapDeathReady(&row,9));
+    routeCurrent=0;assert(!ActorMapDeathReady(&row,10));routeCurrent=1;
+    --row.lease.serial;assert(!ActorMapDeathReady(&row,10));++row.lease.serial;
+    a->goal.changed=0;
+    assert(!ActorMapPendingTagLease(&ref,&k)&&!ActorMapDeathReady(&row,10));
+    *a=pending;
+   }
    assert(!ActorMapDeathBlendLease(&ref,&k));
 #define ANGLE ActorFloatReceiver(&ref,COD1_ACTOR_MOTION_ANGLE,&k)
    cod1Sentients[7].defaults.team=1;
@@ -552,6 +577,8 @@ def main():
     pending = placed[placed.index("static int ActorMapPendingCommand(const cod1ActorRecord_t*a,"):]
     pending = pending[:pending.index("\n}") + 2]
     ready = (ROOT / "src/game/gsc_host/g_cod1_actor_map_ready.inc").read_text(encoding="utf-8")
+    start = ready.index("static int ActorMapDeathReady(")
+    code = code.replace("@DEATH_READY@", ready[start:ready.index("\n}", start)+2])
     p = ready.index("static int ActorMapResumedPoseWrite(")
     death = ready[ready.index("static int ActorMapDeathClockLease("):ready.index("extern int G_Cod1GscMapPoseStore(")]
     controller = selection[selection.index("static int ActorLocomotionSourceCurrent("):

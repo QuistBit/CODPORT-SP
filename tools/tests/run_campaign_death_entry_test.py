@@ -72,7 +72,7 @@ typedef struct {
  struct { uint64_t frame; } towerTouch;
  struct { int present; } dobj;
  struct { int linked; } spatial;
- uint64_t goalGraphReceipt,pathGraphReceipt;
+ uint64_t goalGraphReceipt,pathGraphReceipt,positionAssignment;
  cod1ActorScriptedController_t scriptedController;
  c1apr14State_t pose;
  unsigned aimNodes154[6];
@@ -351,6 +351,39 @@ int main(void){
   assert(ActorMapDeathSource(a)&&ActorMapMovementState(a));
  }
  puts("PASS 9 base-4 deaths retaining stop, run, separating walk and script goals across SET 6");
+ for(i=1;i<=3;i++)for(j=0;j<2;j++){
+  cod1ActorScriptedController_t*m=&a->scriptedController;
+  unsigned char*p=(unsigned char*)a->defaults.pathWords;
+  memset(a,0,sizeof(*a));released=traces=0;
+  a->owner.epoch=101;a->serial=m->actorSerial=47;m->entered=1;
+  a->turretMount.currentStack[0]=4;a->critical.stack[0]=6;
+  a->critical.command_count=1;a->critical.commands[0].operation=1;a->critical.commands[0].state=6;
+  m->currentSource=a->mapPath.source=i;m->lastSelectionFrame=a->mapPath.frame=54;
+  m->selectionSerial=105;a->mapPath.category=i==1?7:1;
+  a->goal.changed=1;a->goal.assigned=j;a->positionAssignment=j?0:4;
+  a->goal.assignment=4;a->mapPath.goal=3;a->goalGraphReceipt=9;
+  a->goal.position[1]=-48;
+  assert(ActorMapGoalDeath(a)&&ActorMapPendingCommand(a,NULL));
+#define BAD_CHANGE(expr) do{cod1ActorRecord_t before=*a;expr;saved=*a; \
+   assert(!ActorMapGoalDeath(a)&&!ActorMapPendingCommand(a,NULL)); \
+   assert(!ActorMapDeathStep(&c)&&!memcmp(a,&saved,sizeof(saved)));*a=before;}while(0)
+  BAD_CHANGE(a->mapPath.goal=0);BAD_CHANGE(a->mapPath.goal=5);
+  BAD_CHANGE(a->goal.changed=0);BAD_CHANGE(a->goalGraphReceipt=0);
+  BAD_CHANGE(a->positionAssignment=3);BAD_CHANGE(a->pathGraphReceipt=9);
+  BAD_CHANGE(a->mapPath.frame--);BAD_CHANGE(a->mapPath.kind=1);
+  BAD_CHANGE(a->mapPath.category=4);BAD_CHANGE(a->mapPath.source++);
+  BAD_CHANGE(a->mapPath.deathSelection=105);BAD_CHANGE(m->actorSerial++);
+  BAD_CHANGE(C1PFSetShort(p,0x382,1));
+  BAD_CHANGE(C1PFSetShort(p,0x380,1);C1PFSetShort(p,0x382,1);a->pathGraphReceipt=9);
+#undef BAD_CHANGE
+  saved=*a;assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a)&&!released);
+  assert(!memcmp(&saved.goal,&a->goal,sizeof(a->goal))&&a->goalGraphReceipt==9);
+  assert(a->mapPath.goal==4&&a->mapPath.deathGoal==4&&a->mapPath.deathFrom==i);
+  assert(a->mapPath.deathSelection==105&&!ActorMapPendingCommand(a,NULL));
+  m->currentSource=GSC_MAP_DEATH;++m->selectionSerial;
+  assert(ActorMapDeathStep(&c)&&ActorMapDeathSource(a));
+ }
+ puts("PASS goal replacement before lethal SET 6, six outgoing selections and stale route refusals");
  /* Two successive pain selections over the same base can leave only
   * the latest receipt when damage pops the overlay and queues SET 6. */
  for(j=0;j<=1;++j){

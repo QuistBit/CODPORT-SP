@@ -1049,7 +1049,7 @@ static int ActorMapPendingCommand(const cod1ActorRecord_t*a,const GscActorAnimat
  return (base==4?ActorMapGoalDeath(a):((base==1||base==2)&&ActorDeathLifetime(a)&&
   a->combat.active&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt))&&
   a->mapPath.frame&&a->mapPath.frame==m->lastSelectionFrame&&m->selectionSerial&&
-  a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&m->entered&&!m->invalid&&
+  a->mapPath.goal&&(base==4||a->mapPath.goal==a->goal.assignment)&&m->entered&&!m->invalid&&
   GscMapOrdinarySource(m->currentSource)&&m->currentSource!=GSC_MAP_DEATH&&
   m->currentSource==a->mapPath.source&&m->nativeClass268==a->mapPath.kind&&
   (!q||ActorMapPendingNode(a,q)||(q->method==GSC_ACTOR_ANIMATION_ORIENT_MODE&&
