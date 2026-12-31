@@ -357,7 +357,8 @@ def main():
     resources = (GAME / "gsc_host/g_cod1_actor_locomotion_resources.inc").read_text(encoding="utf-8")
     fields = (GAME / "g_cod1_path_entity_host.h").read_text(encoding="utf-8")
     fields = fields[fields.index("/* A value copy of the horizontal plane"):fields.index("cod1PathContact_t G_Cod1NodeGraphContact(")]
-    ground = resources[resources.index("static int ActorMovementGround("):resources.index("/* Private stack output only.")]
+    start = resources.index("static int ActorMovementGround(")
+    ground = resources[start:resources.index("\n}", start) + 2] + "\n"
     wall = step[step.index("/* A step can touch three different surfaces"):step.index("/* 572C0 leaves the GSC orientation")]
     travel = (ROOT / "src/game/gsc_host/g_cod1_actor_reacquire.inc").read_text(encoding="utf-8")
     travel = travel[travel.index("/* 52E37 uses"):travel.index("static int ActorMapSideReach(")]

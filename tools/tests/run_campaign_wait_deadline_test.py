@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from run_campaign_script_chain_test import CAMPAIGN, HOST, CHECK, stage
+from run_campaign_script_chain_test import CAMPAIGN, HOST, CHECK, DISPLAY, stage
 
 # Added only to the fixture translation unit in the temporary test directory.
 READER = r"""
@@ -101,7 +101,7 @@ def main():
         path = Path(work)
         stage(path)
         # Keep the production API opaque. The reader can only observe pending tasks.
-        (path / "observe.c").write_text('#include "gsc_fixture.c"\n' + READER, encoding="utf-8")
+        (path / "observe.c").write_text('#include "gsc_fixture.c"\n' + DISPLAY + READER, encoding="utf-8")
         (path / "waits.c").write_text(source(), encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",

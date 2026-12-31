@@ -8,13 +8,15 @@ from run_campaign_vehicle_event_test import CAMPAIGN, stage
 
 ROOT = Path(__file__).resolve().parents[2]
 HOST = ROOT / "src/game/gsc_host"
-WORLD = r"""
-#include "gsc_fixture.c"
-#include <assert.h>
-
+DISPLAY = r"""
 /* Isolate the campaign console branch without booting the turret,
  * animation and random-number hosts of the full map profile. */
 void campaign_display(GscProgram*g){g->r232_source_float_selected=1;}
+"""
+WORLD = r"""
+#include "gsc_fixture.c"
+#include <assert.h>
+""" + DISPLAY + r"""
 
 void check_world_fields(GscRuntime*r,uint64_t epoch){
     static const char *const registered[]={
