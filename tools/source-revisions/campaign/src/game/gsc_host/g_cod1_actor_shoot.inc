@@ -421,25 +421,26 @@ static int ActorBulletLocation(const cod1LocationTraceRequest_t*query,const cod1
      if(query->owner==0||query->suppressedEntity==0||trace->contents!=CONTENTS_BODY)return 0;
     }else if(trace->contents&CONTENTS_BODY)return 0;
     else if(trace->entityNum!=ENTITYNUM_WORLD&&!overlapMiss){
-     /* CS_QueryTrace can merge a losing start overlap into a later
-      * nonzero box entry. Vehicle and fake AI hulls have no DObj part. Require
-      * the physical slot and contents here, then let the ordinary
-      * stage 10 allocation and class checks own the hit. */
+     /* A later inline brush or box can win after an initial overlap.
+      * Check its physical slot and contents here. Stage 10 then pins
+      * the winning model and pose before publishing the impact. */
      const int n=trace->entityNum;
      const gentity_t*e;
      if(n>=ENTITYNUM_WORLD||n>=level.num_entities||n==query->owner||
         n==query->suppressedEntity||trace->startsolid!=qtrue)return 0;
      e=g_entities+n;
-     if(!e->inuse||!e->r.linked||e->r.bmodel||e->s.number!=n||e->s.eType!=ET_GENERAL||
-        (e->s.density!=COD1_VEHICLE_NET_MARKER&&!C1SM_DroneShape(e))||
-         e->r.contents!=trace->contents)return 0;
+     if(!e->inuse||!e->r.linked||e->s.number!=n||e->r.contents!=trace->contents)return 0;
+     if(e->r.bmodel){
+      if(trace->contents!=CONTENTS_SOLID||!R200BrushShape(e))return 0;
+     }else if(e->s.eType!=ET_GENERAL||
+              (e->s.density!=COD1_VEHICLE_NET_MARKER&&!C1SM_DroneShape(e)))return 0;
     }
     if(memcmp(&hit->part,&empty,sizeof(empty))||
        (!overlapMiss&&!((unsigned)trace->contents&query->mask))||
        ((unsigned)trace->contents&COD1_SPATIAL_ACTOR_CONTENTS)||
        (!exitWorld&&!trace->plane.normal[0]&&!trace->plane.normal[1]&&!trace->plane.normal[2]))return 0;
     for(unsigned i=0;i<3;i++){
-     /* World, transformed box and player capsule use float steps. */
+     /* World, transformed brush, box and player capsule use float steps. */
      volatile float delta=query->end[i]-query->start[i];
      volatile float travel=delta*trace->fraction;
      volatile float at=query->start[i]+travel;

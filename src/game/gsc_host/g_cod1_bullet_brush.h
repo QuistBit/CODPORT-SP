@@ -44,9 +44,11 @@ static int BulletBrushRead(C1BulletBrush *out,const GscEntityRef *ref,
     tr->entityNum!=(int)ref->slot||!(tr->fraction>=0&&tr->fraction<1)||
      tr->allsolid||!(mask&tr->contents)||memcmp(&hit->part,&empty,sizeof(empty)))return 0;
  b.drone=tr->contents==C1SM_DRONE_CONTENTS;
- if(b.drone){
-  if(tr->startsolid&&(tr->startsolid!=qtrue||tr->fraction<=0))return 0;
- }else if(tr->startsolid||!(mask&CONTENTS_SOLID))return 0;
+ /* ActorBulletLocation checks the exact endpoint of a later solid
+  * entry. A through-window trace cannot use this overlap case. */
+ if(tr->startsolid&&(tr->startsolid!=qtrue||tr->fraction<=0||
+    (!b.drone&&tr->contents!=CONTENTS_SOLID)))return 0;
+ if(!b.drone&&!(mask&CONTENTS_SOLID))return 0;
  b.owner=*ref;b.time=level.time;
  b.model=g_entities[ref->slot].s.modelindex;b.shape=g_entities[ref->slot].r;
  if(!BulletBrushCurrent(&b))return 0;

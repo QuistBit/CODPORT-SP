@@ -149,6 +149,21 @@ int trap_Cod1LocationTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceR
   assert(C1PC_MovingBoxTrace(&overlap,q->start,q->end,zero,zero,low,high,zero,CONTENTS_BODY));
   assert(overlap.startsolid&&!overlap.allsolid&&overlap.fraction==1);
   t->entityNum=70;t->fraction=.0587347f;t->startsolid|=overlap.startsolid;
+  if(mode>=130){
+   t->entityNum=166;t->contents=CONTENTS_SOLID;t->fraction=.2049754f;
+   t->plane.normal[0]=-1;t->endpos[0]=100.f*t->fraction;
+   switch(mode){
+   case 131:t->startsolid=(qboolean)2;break;
+   case 132:t->fraction=t->endpos[0]=0;break;
+   case 133:t->allsolid=qtrue;break;
+   case 134:t->contents|=0x2000;break;
+   case 135:t->endpos[1]=.125f;break;
+   case 136:t->plane.normal[0]=0;break;
+   case 137:out->part.actor.slot=71;break;
+   case 138:t->fraction=1;t->endpos[0]=100;break;
+   }
+   return COD1_SPATIAL_OK;
+  }
   t->contents=0x2080;t->plane.normal[0]=-1;t->endpos[0]=100.f*t->fraction;
   switch(mode){
   case 101:t->fraction=0;break;
@@ -913,6 +928,35 @@ int main(void){
   gscVehicleBusy=truck.deleteAttempted=0;*t=old;
  }
  puts("PASS 2 forward vehicle hits with a losing overlap, 46 invalid or stale contacts");
+ level.num_entities=167;
+ for(mode=130;mode<=148;mode++)for(rifle=0;rifle<=1;rifle++){
+  C1ALCall c={0};C1ActorBulletContact v={0};
+  cod1LocationTraceRequest_t q;trace_t trace={0};int stage=0;
+  float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
+  gentity_t*b=solidBrush();
+  c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
+  C1B14TraceRequest(&q,72,rifle,start,end);valid=fence=1;segments=calls=0;
+  switch(mode){
+  case 139:b->r.bmodel=qfalse;break;
+  case 140:b->r.linked=qfalse;break;
+  case 141:b->s.number++;break;
+  case 142:b->r.contents|=0x2000;break;
+  case 143:b->s.modelindex=0;break;
+  case 144:b->classname="script_model";break;
+  case 145:b->takedamage=qtrue;break;
+  case 146:b->s.eFlags|=EF_NONSOLID_BMODEL;break;
+  case 147:b->s.modelindex=510;break;
+  case 148:c.mapEye=0;break;
+  }
+  int ok=ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed);
+  assert(ok==(mode==130)&&calls==1&&!v.hull.serial&&!v.strikes&&!v.allies&&!v.damage);
+  if(!ok){assert(!segments&&!v.brush.owner.epoch);continue;}
+  assert(stage==10&&v.brush.owner.slot==166&&!v.brush.drone&&segments==1&&incident[0]==125);
+  assert(trace.entityNum==166&&trace.startsolid&&ActorBulletContactCurrent(&v));
+  b->r.currentOrigin[1]++;assert(!ActorBulletContactCurrent(&v));
+ }
+ level.num_entities=73;
+ puts("PASS solid inline brush after muzzle overlap, 36 invalid or stale traces");
  for(mode=21;mode<=22;mode++)for(rifle=0;rifle<=1;rifle++)
  for(int immune=0;immune<3;immune++)for(int hp=-999;hp<=603;hp+=71){
   C1ALCall c={0};C1ActorBulletContact v={0};
