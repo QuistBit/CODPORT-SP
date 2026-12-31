@@ -1,8 +1,14 @@
 #include "tr_cod1_turret.h"
 static cod1TurretModel_t *cod1TurretResources;
+static void R_FreeCod1TurretModel(cod1TurretModel_t *r){
+ if(!r)return;
+ C1TM_Free(r->resource);C1AW14_Free(r->animatedSkeleton);
+ for(int i=0;i<COD1_TURRET_RENDER_TRACKS;i++)C1AB14_Free(r->animatedClip[i]);
+ free(r);
+}
 void R_Cod1TurretReset(void){
  cod1TurretModel_t *r=cod1TurretResources,*next;
- while(r){next=r->next;C1TM_Free(r->resource);C1AW14_Free(r->animatedSkeleton);C1AB14_Free(r->animatedClip[0]);C1AB14_Free(r->animatedClip[1]);free(r);r=next;}
+ while(r){next=r->next;R_FreeCod1TurretModel(r);r=next;}
  cod1TurretResources=NULL;
 }
 static int R_LoadCod1Turret(model_t *mod){
@@ -16,6 +22,20 @@ static int R_LoadCod1Turret(model_t *mod){
  if(r->resource->mesh.numSurfaces!=5||!C1AW14_Decode(data[1],bytes[1],&r->animatedSkeleton)||
     !C1AB14_Decode(data[3],bytes[3],&r->animatedClip[0])||!C1AB14_Decode(data[4],bytes[4],&r->animatedClip[1]))goto done;
  for(i=0;i<2;i++){unsigned char map[128];if(r->animatedClip[i]->bones!=9||r->animatedClip[i]->fps!=30||r->animatedClip[i]->flags!=(unsigned)(i?3:2)||!C1AW14_Map(r->animatedSkeleton,r->animatedClip[i],map))goto done;}
+#ifdef COD1_TURRET_RECOVERY
+ {
+  const char *path="xanim/proneMG42gun_recover_forward_medium";
+  void *data3=NULL;int length=ri.FS_ReadFile(path,NULL);unsigned char map[128];
+  if(length>0&&length<=16*1024*1024){
+   c1ab14Clip_t *clip=NULL;
+   if(ri.FS_ReadFile(path,&data3)==length&&data3&&C1AB14_Decode(data3,length,&clip)&&
+      clip->bones==9&&clip->fps==30&&clip->flags==2&&C1AW14_Map(r->animatedSkeleton,clip,map))
+    r->animatedClip[2]=clip;
+   else C1AB14_Free(clip);
+   if(data3)ri.FS_FreeFile(data3);
+  }
+ }
+#endif
  for(i=0;i<r->resource->mesh.numSurfaces;i++){
   char path[MAX_QPATH];const char *name=r->resource->model.skin[0][i];size_t n=strlen(name),j;
   if(!n||n+6>=MAX_QPATH||strstr(name,"..")||strchr(name,':')||strchr(name,'\\')||name[0]=='/')goto done;
@@ -34,7 +54,7 @@ static int R_LoadCod1Turret(model_t *mod){
  r->next=cod1TurretResources;cod1TurretResources=r;r=NULL;ok=1;
  done:/* Reverse acquisition order for the temporary Hunk stack. */
  for(i=5;i>0;--i)if(data[i-1])ri.FS_FreeFile(data[i-1]);
- if(r){C1TM_Free(r->resource);C1AW14_Free(r->animatedSkeleton);C1AB14_Free(r->animatedClip[0]);C1AB14_Free(r->animatedClip[1]);free(r);}return ok;
+ R_FreeCod1TurretModel(r);return ok;
 }
 
 static int R_RegisterCod1TurretResource(model_t *mod,const char *name){

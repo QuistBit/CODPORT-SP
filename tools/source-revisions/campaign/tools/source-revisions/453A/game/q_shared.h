@@ -799,7 +799,8 @@ SAVE
 */
 
 #define SAVE_VERSION    25 /* R243: view-hands field changes raw saved client layout. */
-#define COD1_STATE_ABI 87 /* Campaign GAME/ENGINE share one entityState_t per entity. */
+#define COD1_STATE_ABI 88 /* Paired gun recovery payload and placement-aware sampling. */
+#define COD1_TURRET_RECOVERY 1
 #define COD1_STATE_PROTOCOL 61 /* Typed player view model slot on the snapshot wire. */
 #define SAVE_INFOSTRING_LENGTH  256
 
@@ -1469,7 +1470,15 @@ typedef struct entityState_s {
  int cod1TurretAnimated;float cod1TurretPhases[2],cod1TurretWeights[2];
  int cod1TurretActorVersion,cod1TurretActorGeneration,cod1TurretActorGun,cod1TurretActorGunGeneration;
  int cod1TurretActorTick,cod1TurretActorConfig,cod1TurretActorFlags;
- float cod1TurretActorCurrent[2][25],cod1TurretActorPhases[2][21];
+ /* A placed gun and its operator occupy separate entities. The gun
+  * has an extra recovery track. Its two floats use the same delta
+  * fields as the operator's first two weights, preserving the stride
+  * and saved entity offsets. Only one version tag may be active. */
+ union {
+  float cod1TurretActorCurrent[2][25];
+  struct {float phase,weight;} cod1TurretRecovery;
+ };
+ float cod1TurretActorPhases[2][21];
  float cod1TurretActorGenericCurrent[98];
 
 

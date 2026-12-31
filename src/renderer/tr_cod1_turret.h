@@ -5,7 +5,7 @@
 struct cod1TurretModel_s {
  c1tmResource_t *resource;
  c1aw14Skeleton_t *animatedSkeleton;
- c1ab14Clip_t *animatedClip[2];
+ c1ab14Clip_t *animatedClip[COD1_TURRET_RENDER_TRACKS];
  shader_t *shader[XM14_SURFS];
  vec3_t bounds[2];
  struct cod1TurretModel_s *next;

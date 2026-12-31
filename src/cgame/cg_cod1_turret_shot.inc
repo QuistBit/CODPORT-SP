@@ -57,6 +57,9 @@ int CG_Cod1TurretFlashFrame(int owner,uint64_t epoch,uint32_t generation,float o
  }
  if(s->cod1TurretTick!=cg.snap->serverTime)return 0;copy=*s;snapshot=cg.snap;snapshotTime=snapshot->serverTime;model=cgs.gameModels[s->modelindex];memset(&state,0,sizeof(state));state.version=COD1_TURRET_RENDER_VERSION;state.size=sizeof(state);state.hModel=model;state.ownerNum=owner;state.epochLo=s->cod1TurretEpochLo;state.epochHi=s->cod1TurretEpochHi;state.generation=generation;state.sampleTick=s->cod1TurretTick;
  VectorCopy(s->pos.trBase,state.origin);VectorCopy(s->apos.trBase,state.baseAngles);VectorCopy(s->cod1TurretAngles,state.controlAngles);state.animated=1;memcpy(state.phases,s->cod1TurretPhases,8);memcpy(state.weights,s->cod1TurretWeights,8);
+#ifdef COD1_TURRET_RECOVERY
+ state.phases[2]=s->cod1TurretRecovery.phase;state.weights[2]=s->cod1TurretRecovery.weight;
+#endif
  if(!trap_R_Cod1TurretTagFlash(&state,matrix)||revision!=cgTurretShot.revision||cg.time!=time||cg.snap!=snapshot||snapshot->serverTime!=snapshotTime||(s=C1TC_Owner(owner,epoch,generation))==NULL||memcmp(s,&copy,sizeof(copy))||cgs.gameModels[copy.modelindex]!=model)return 0;
  for(i=0;i<16;i++)if(!(matrix[i]>=-1000000&&matrix[i]<=1000000))return 0;
  for(i=0;i<3;i++)for(j=i;j<3;j++){double dot=0;for(k=0;k<3;k++)dot+=(double)matrix[4*i+k]*matrix[4*j+k];if(fabs(dot-(i==j?1.:0.))>.001)return 0;}

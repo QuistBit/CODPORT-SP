@@ -1,4 +1,14 @@
 #include "tr_cod1_turret.h"
+static int R_Cod1TurretTracks(const cod1TurretRenderState_t*s){
+ int active=0;
+ if(s->animated!=0&&s->animated!=1)return 0;
+ for(int i=0;i<COD1_TURRET_RENDER_TRACKS;i++){
+  if(!(s->phases[i]>=0&&s->phases[i]<=1)||!(s->weights[i]>=0&&s->weights[i]<=1)||
+     (!s->animated&&s->phases[i]!=0))return 0;
+  active|=s->weights[i]>0;
+ }
+ return active==s->animated;
+}
 /* Read-only current supplied pose query; owner admission belongs to CGAME.
  * Shares the exact registered skeleton/clips and sampler with submission. */
 int RE_Cod1TurretTagFlash(const cod1TurretRenderState_t*input,float out[16]){
@@ -6,9 +16,9 @@ int RE_Cod1TurretTagFlash(const cod1TurretRenderState_t*input,float out[16]){
  if(!tr.registered||!input||!out||C1TM_Overlap(input,sizeof(*input),out,64))return 0;s=*input;
  if(s.version!=COD1_TURRET_RENDER_VERSION||s.size!=sizeof(s)||s.ownerNum<0||s.ownerNum>=MAX_GENTITIES||!(s.epochLo|s.epochHi)||!s.generation||s.sampleTick<0||s.hModel<1||s.hModel>=tr.numModels||s.animated!=1)return 0;
  for(i=0;i<3;i++)if(!C1TP_Finite(s.origin[i],1000000)||!C1TP_Finite(s.baseAngles[i],3600)||!C1TP_Finite(s.controlAngles[i],3600))return 0;
- for(i=0;i<2;i++)if(!(s.phases[i]>=0&&s.phases[i]<=1)||!(s.weights[i]>=0&&s.weights[i]<=1))return 0;
- if(!(s.weights[0]>0||s.weights[1]>0))return 0;m=R_GetModelByHandle(s.hModel);if(m->type!=MOD_COD1_TURRET_XMODEL||!(r=m->cod1Turret)||!r->resource||C1TM_Overlap(out,64,r,sizeof(*r))||C1TM_Overlap(out,64,r->resource,sizeof(*r->resource)))return 0;
- if(!C1TR_Model(&r->resource->bones,&tags)||tags.flash<0||tags.flash>=13||!C1TAP14_SampleGun(r->animatedSkeleton,(const c1ab14Clip_t*const*)r->animatedClip,s.phases,s.weights,s.controlAngles,&pose)||!C1AW14_Place(&pose,s.origin,s.baseAngles,&world))return 0;
+ if(!R_Cod1TurretTracks(&s))return 0;
+ m=R_GetModelByHandle(s.hModel);if(m->type!=MOD_COD1_TURRET_XMODEL||!(r=m->cod1Turret)||!r->resource||C1TM_Overlap(out,64,r,sizeof(*r))||C1TM_Overlap(out,64,r->resource,sizeof(*r->resource)))return 0;
+ if(!C1TR_Model(&r->resource->bones,&tags)||tags.flash<0||tags.flash>=13||!C1TAP14_SampleTracks(r->animatedSkeleton,(const c1ab14Clip_t*const*)r->animatedClip,s.phases,s.weights,s.controlAngles,&pose,COD1_TURRET_RENDER_TRACKS)||!C1AW14_Place(&pose,s.origin,s.baseAngles,&world))return 0;
  memcpy(out,world.matrix[tags.flash],64);return 1;
 }
 /* Typed submission is the only admission path. A generation/tick is carried,
@@ -24,11 +34,10 @@ int RE_AddCod1TurretToScene(const cod1TurretRenderState_t *input){
  for(i=0;i<3;i++)if(!C1TP_Finite(state.origin[i],1000000)||!C1TP_Finite(state.baseAngles[i],3600)||!C1TP_Finite(state.controlAngles[i],3600))return 0;
  model=R_GetModelByHandle(state.hModel);if(model->type!=MOD_COD1_TURRET_XMODEL||!model->cod1Turret||!model->cod1Turret->resource)return 0;
  frame=backEndData[tr.smpFrame];if(!frame)return 0;before=frame->cod1TurretArena.used;
- if(state.animated!=0&&state.animated!=1)return 0;
- for(i=0;i<2;i++)if(!(state.phases[i]>=0&&state.phases[i]<=1)||!(state.weights[i]>=0&&state.weights[i]<=1)||(!state.animated&&(state.phases[i]!=0||state.weights[i]!=0)))return 0;
+ if(!R_Cod1TurretTracks(&state))return 0;
  if(state.animated){
   c1aw14Pose_t current;c1tpStaticPose_t posed;C1TRModel tags;cod1TurretModel_t *r=model->cod1Turret;
-  if(!C1TR_Model(&r->resource->bones,&tags)||!C1TAP14_SampleGun(r->animatedSkeleton,(const c1ab14Clip_t*const*)r->animatedClip,state.phases,state.weights,state.controlAngles,&current))return 0;
+  if(!C1TR_Model(&r->resource->bones,&tags)||!C1TAP14_SampleTracks(r->animatedSkeleton,(const c1ab14Clip_t*const*)r->animatedClip,state.phases,state.weights,state.controlAngles,&current,COD1_TURRET_RENDER_TRACKS))return 0;
   memset(&posed,0,sizeof(posed));posed.bones=current.bones;posed.flash=tags.flash;
   for(i=0;i<13;i++){memcpy(posed.q[i],current.q[i],16);memcpy(posed.p[i],current.matrix[i]+12,12);}
   capture=C1TAM_CapturePose(r->resource,state.controlAngles,&posed,&frame->cod1TurretArena);

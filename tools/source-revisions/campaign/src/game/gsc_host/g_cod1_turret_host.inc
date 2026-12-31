@@ -15,7 +15,7 @@ typedef struct {
  int used,modelIndex,poseTick,pendingStateNotify;
  int turretClass;C1TRPlaced placed;
  float controls[3],arc[4];
- int animated;float phases[2],weights[2];
+ int animated;float phases[3],weights[3];
  c1ttConfig_t config;c1ttState_t tracking;
  /* Private +58 records the Sentient which caused bit 0x10. The
   * historical pair alone never establishes a current target. */
@@ -24,7 +24,7 @@ typedef struct {
  float restPitch;
  c1tpStaticPose_t pose;c1tpWorldFlash_t flash;unsigned nativeContents;int team;
 } C1TRecord;
-static int TurretAnimationGunSamples(const C1TRecord *,int,float[2],float[2]);
+static int TurretAnimationGunSamples(const C1TRecord *,int,float[3],float[3]);
 static C1TRecord cod1Turrets[C1T_CAPACITY];
 /* Initial idle mask proof only. A control handoff consumes this snapshot;
  * returning to the old mode/body never enrolls the allocation again. */
@@ -152,8 +152,9 @@ static int TurretGunPose(const float*controls,int animated,const float*phases,co
  c1aw14Pose_t animatedPose;C1TRModel tags;int i;
  c1tpStaticPose_t pose;
  if(animated){
+  const c1ab14Clip_t*tracks[3]={cod1TurretGunBodies[0],cod1TurretGunBodies[1],cod1TurretRecoverBody};
   if(!cod1TurretAnimatedSkeleton||!C1TR_Model(&cod1TurretModel,&tags)||
-     !C1TAP14_SampleGun(cod1TurretAnimatedSkeleton,(const c1ab14Clip_t*const*)cod1TurretGunBodies,phases,weights,controls,&animatedPose))return 0;
+     !C1TAP14_SampleTracks(cod1TurretAnimatedSkeleton,tracks,phases,weights,controls,&animatedPose,3))return 0;
   memset(&pose,0,sizeof(pose));pose.bones=animatedPose.bones;pose.flash=tags.flash;
   for(i=0;i<13;i++){memcpy(pose.q[i],animatedPose.q[i],16);memcpy(pose.p[i],animatedPose.matrix[i]+12,12);}
  }else if(!C1TP_StaticResource(&cod1TurretModel,controls,&pose))return 0;
@@ -161,19 +162,23 @@ static int TurretGunPose(const float*controls,int animated,const float*phases,co
 }
 static int TurretPrepare(C1TRecord *r,int now) {
  gentity_t *e;c1tpStaticPose_t pose;c1tpWorldFlash_t flash;
- float phases[2]={0,0},weights[2]={0,0};int animated;
+ float phases[3]={0},weights[3]={0};int animated;
  if(!r||!r->used||now!=level.time||now<0||!G_Cod1EntitySameAllocation(&r->owner)||
     cod1TurretResourceEpoch!=r->owner.epoch)return 0;
  e=&g_entities[r->owner.slot];
- if(!TurretBodyClass(r,e->classname)||e->s.modelindex!=r->modelIndex)return 0;
+ if(!TurretBodyClass(r,e->classname)||e->s.modelindex!=r->modelIndex||e->s.cod1TurretActorVersion)return 0;
  animated=TurretAnimationGunSamples(r,now,phases,weights);if(animated<0)return 0;
  if(!TurretGunPose(r->controls,animated,phases,weights,&pose))return 0;
  if(!C1TP_WorldFlash(&pose,e->r.currentOrigin,e->r.currentAngles,&flash))return 0;
- r->pose=pose;r->flash=flash;r->poseTick=now;r->animated=animated;memcpy(r->phases,phases,8);memcpy(r->weights,weights,8);
+ r->pose=pose;r->flash=flash;r->poseTick=now;r->animated=animated;
+ memcpy(r->phases,phases,sizeof(phases));memcpy(r->weights,weights,sizeof(weights));
  e->s.cod1TurretVersion=COD1_TURRET_WIRE_VERSION;e->s.cod1TurretEpochLo=(int)(uint32_t)r->owner.epoch;
  e->s.cod1TurretEpochHi=(int)(uint32_t)(r->owner.epoch>>32);e->s.cod1TurretGeneration=(int)r->owner.generation;
  e->s.cod1TurretTick=now;VectorCopy(r->controls,e->s.cod1TurretAngles);
- e->s.cod1TurretAnimated=animated;memcpy(e->s.cod1TurretPhases,phases,8);memcpy(e->s.cod1TurretWeights,weights,8);return 1;
+ e->s.cod1TurretAnimated=animated;
+ memcpy(e->s.cod1TurretPhases,phases,sizeof(e->s.cod1TurretPhases));
+ memcpy(e->s.cod1TurretWeights,weights,sizeof(e->s.cod1TurretWeights));
+ e->s.cod1TurretRecovery.phase=phases[2];e->s.cod1TurretRecovery.weight=weights[2];return 1;
 }
 #include "g_cod1_turret_mount_host.inc"
 #include "g_cod1_turret_mount_fit.inc"

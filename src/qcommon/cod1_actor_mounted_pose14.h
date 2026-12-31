@@ -46,9 +46,9 @@ static int C1AMP14_Group(const c1XAnimTree_t *tree,unsigned family,unsigned grou
  * after GSC has set its knob. Stage only its height/yaw children in a
  * private journal. The selected knob keeps its exact flag, registration
  * generation and cursor. Disposal on failure belongs to the caller. */
-static int C1AMP14_Stage(c1XAnimTxn_t *tx,unsigned family,const c1amp14Group_t *expected,
+static int C1AMP14_Select(c1XAnimTxn_t *tx,unsigned family,const c1amp14Group_t *expected,
                         const c1ar14Root_t *const bank[21],float yaw,float increment,
-                        float desired,c1att14Selection_t *out) {
+                        float desired,const float restart[3],c1att14Selection_t *out) {
     c1att14Tree_t t={0};
     c1att14Selection_t result;
     c1amp14Group_t g;
@@ -64,7 +64,7 @@ static int C1AMP14_Stage(c1XAnimTxn_t *tx,unsigned family,const c1amp14Group_t *
         n=g.node[i];
         row=C1XAnimRead(tx,n);
         if (!row) {
-            if (!i || tx->tree->slots[n]) return 0;
+            if ((!i && !restart) || tx->tree->slots[n]) return 0;
             t.node[i].rate=1;
         } else {
             if (row->ordinal!=n || (i && (row->flag.token || row->registrationGeneration))) return 0;
@@ -76,6 +76,17 @@ static int C1AMP14_Stage(c1XAnimTxn_t *tx,unsigned family,const c1amp14Group_t *
                 (clip->flags&1u)!=t.loop) return 0;
             t.bank[i-4]=clip;
         }
+    }
+    if (restart) {
+        /* A named restart needs the phase-zero children to choose its
+         * notification source, even on first use. Preview the new parent
+         * locally. Only the subsequent ordinary command owns its clock,
+         * sibling fade, restart, cursor and registration. */
+        c1atl14Node_t clock={0};
+        clock.currentWeight=t.node[0].currentWeight;
+        if (!C1ATL14_SetGoal(&clock,restart[0],restart[1],restart[2],0) ||
+            !clock.goalWeight) return 0;
+        t.node[0]=clock;
     }
     if (!C1ATT14_SelectWidth(g.width,&t,yaw,increment,desired,&result)) return 0;
     for (i=1;i<count;i++) {
@@ -90,5 +101,10 @@ static int C1AMP14_Stage(c1XAnimTxn_t *tx,unsigned family,const c1amp14Group_t *
     }
     *out=result;
     return 1;
+}
+static int C1AMP14_Stage(c1XAnimTxn_t *tx,unsigned family,const c1amp14Group_t *expected,
+                        const c1ar14Root_t *const bank[21],float yaw,float increment,
+                        float desired,c1att14Selection_t *out) {
+    return C1AMP14_Select(tx,family,expected,bank,yaw,increment,desired,NULL,out);
 }
 #endif

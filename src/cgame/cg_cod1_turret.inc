@@ -35,5 +35,8 @@ static int CG_Cod1TurretEntity(centity_t *cent) {
  VectorCopy(s->pos.trBase,state.origin);VectorCopy(s->apos.trBase,state.baseAngles);
  VectorCopy(s->cod1TurretAngles,state.controlAngles);
  state.animated=s->cod1TurretAnimated;memcpy(state.phases,s->cod1TurretPhases,8);memcpy(state.weights,s->cod1TurretWeights,8);
+#ifdef COD1_TURRET_RECOVERY
+ state.phases[2]=s->cod1TurretRecovery.phase;state.weights[2]=s->cod1TurretRecovery.weight;
+#endif
  trap_R_AddCod1TurretToScene(&state);return 1;
 }

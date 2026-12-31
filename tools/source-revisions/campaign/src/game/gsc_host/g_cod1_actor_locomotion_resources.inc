@@ -452,7 +452,10 @@ static int ActorLocomotionStage(C1GARecord*r,const GscActorAnimationRequest*q,C1
  cmd.target=n;cmd.stop=stop;cmd.token=token;cmd.weight=f[0];cmd.blend=cmd.kind==C1XANIM_CLEAR?f[0]:f[1];cmd.rate=f[2];
  if(edit){
   if(named && !cmd.weight)return 0;
-  ok=mapped?ActorXAnimStageJournal(&edit->tx,&edit->owner->tree,&cmd,cod1LocoResources.metadata):
+  /* The map owner has opened this journal and may already have selected
+   * the mounted group's children. Never restart or copy that transaction. */
+  ok=mapped?(edit->tx.tree==&edit->owner->tree&&
+     C1XAnimCommandStage(&edit->tx,&cmd,cod1LocoResources.metadata)):
     ActorXAnimStageCommand(edit,&cmd,cod1LocoResources.metadata);
  }else if(cmd.kind==C1XANIM_KNOB_ALL){
   ok=C1AGFL14_Select(cod1GenericDefinitions,r->nodes,r->notify->flags,&cod1GenericTopology,cod1LocoResources.metadata,n,stop,token,f[0],f[1],f[2],cmd.restart);

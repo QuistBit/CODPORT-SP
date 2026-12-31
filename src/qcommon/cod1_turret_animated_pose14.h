@@ -42,14 +42,16 @@ static int C1TAP14_Build(const c1aw14Skeleton_t*s,const c1ab14Accumulator_t*a,co
 #endif
  return ok;
 }
-/* Original two-leaf mg42 tree body blend, mapped by actual clip bone names.
+/* The standing gun has two leaves. The prone gun can also be returning
+ * from a burst. Blend all active tracks by their actual clip bone names.
  * weights are real current node weights; a zero tree is not a posed gun. */
-static C1AB14_NOINLINE int C1TAP14_SampleGunInner(const c1aw14Skeleton_t*s,const c1ab14Clip_t*const clips[2],const float phases[2],const float weights[2],const float angles[3],c1aw14Pose_t*out){
- c1ab14Accumulator_t local[128]={{0}},mapped[128]={{0}};unsigned char map[2][128];unsigned i,j;int any=0;
- if(!s||!clips||!phases||!weights||!angles||!out||s->source.boneCount!=13||
-  C1AB14_Overlap(out,sizeof(*out),s,sizeof(*s))||C1AB14_Overlap(out,sizeof(*out),clips,2*sizeof(*clips))||
-  C1AB14_Overlap(out,sizeof(*out),phases,8)||C1AB14_Overlap(out,sizeof(*out),weights,8)||C1AB14_Overlap(out,sizeof(*out),angles,12))return 0;
- for(i=0;i<2;i++){
+static C1AB14_NOINLINE int C1TAP14_SampleGunInner(const c1aw14Skeleton_t*s,const c1ab14Clip_t*const*clips,const float*phases,const float*weights,const float angles[3],c1aw14Pose_t*out,unsigned count){
+ c1ab14Accumulator_t local[128]={{0}},mapped[128]={{0}};unsigned char map[3][128];unsigned i,j;int any=0;
+ if((count!=2&&count!=3)||!s||!clips||!phases||!weights||!angles||!out||s->source.boneCount!=13||
+  C1AB14_Overlap(out,sizeof(*out),s,sizeof(*s))||C1AB14_Overlap(out,sizeof(*out),clips,count*sizeof(*clips))||
+  C1AB14_Overlap(out,sizeof(*out),phases,count*sizeof(*phases))||C1AB14_Overlap(out,sizeof(*out),weights,count*sizeof(*weights))||C1AB14_Overlap(out,sizeof(*out),angles,12))return 0;
+ for(i=0;i<count;i++){
+  if(i==2&&!clips[i]&&!weights[i]&&!phases[i])continue;
   if(!clips[i]||clips[i]->bones!=9||!(phases[i]>=0&&phases[i]<=1)||!(weights[i]>=0&&weights[i]<=1)||!C1AW14_Map(s,clips[i],map[i]))return 0;
   if(C1AB14_Overlap(out,sizeof(*out),clips[i],sizeof(*clips[i])))return 0;
   for(j=0;j<9;j++){const c1ab14Bone_t*b=&clips[i]->bone[j];if(C1AB14_Overlap(out,sizeof(*out),b->qi,b->nq*sizeof(*b->qi))||C1AB14_Overlap(out,sizeof(*out),b->q,b->nq*sizeof(*b->q))||C1AB14_Overlap(out,sizeof(*out),b->ti,b->nt*sizeof(*b->ti))||C1AB14_Overlap(out,sizeof(*out),b->t,b->nt*sizeof(*b->t)))return 0;}
@@ -60,19 +62,22 @@ static C1AB14_NOINLINE int C1TAP14_SampleGunInner(const c1aw14Skeleton_t*s,const
  for(j=0;j<9;j++)mapped[map[0][j]]=local[j];
  return C1TAP14_Build(s,mapped,angles,out);
 }
-static int C1TAP14_SampleGun(const c1aw14Skeleton_t*s,const c1ab14Clip_t*const clips[2],const float phases[2],const float weights[2],const float angles[3],c1aw14Pose_t*out){int ok;
+static int C1TAP14_SampleTracks(const c1aw14Skeleton_t*s,const c1ab14Clip_t*const*clips,const float*phases,const float*weights,const float angles[3],c1aw14Pose_t*out,unsigned count){int ok;
 #if defined(_MSC_VER)&&defined(_M_IX86)
  unsigned char outer[108];uint32_t savedMx,nearestMx=0x1f80u;const unsigned short nearest=0x027f;
  __asm fnsave outer
  __asm stmxcsr savedMx
  __asm fldcw nearest
  __asm ldmxcsr nearestMx
- ok=C1TAP14_SampleGunInner(s,clips,phases,weights,angles,out);
+ ok=C1TAP14_SampleGunInner(s,clips,phases,weights,angles,out,count);
  __asm ldmxcsr savedMx
  __asm frstor outer
 #else
  ok=0;
 #endif
  return ok;
+}
+static int C1TAP14_SampleGun(const c1aw14Skeleton_t*s,const c1ab14Clip_t*const clips[2],const float phases[2],const float weights[2],const float angles[3],c1aw14Pose_t*out){
+ return C1TAP14_SampleTracks(s,clips,phases,weights,angles,out,2);
 }
 #endif

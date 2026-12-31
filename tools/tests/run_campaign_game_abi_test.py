@@ -14,7 +14,7 @@ def fixture():
     for path in (GAME, CAMPAIGN / "tools/source-revisions/118C/game",
                  CAMPAIGN / "tools/source-revisions/453A/game"):
         q = (path / "q_shared.h").read_bytes()
-        for name, value in ((b"COD1_STATE_ABI", b"87"), (b"COD1_STATE_PROTOCOL", b"61"),
+        for name, value in ((b"COD1_STATE_ABI", b"88"), (b"COD1_STATE_PROTOCOL", b"61"),
                             (b"SAVE_VERSION", b"25")):
             assert re.findall(rb"(?m)^#define\s+" + name + rb"\s+(\d+)\b", q) == [value]
     server = (CAMPAIGN / "src/server/sv_game.c").read_text(encoding="latin-1")
@@ -35,6 +35,7 @@ C = r"""
 #include <stdio.h>
 #include <string.h>
 #include "g_local.h"
+#include "bg_cod1_turret_wire.h"
 #undef COD1_GSC_TEST_WIP
 static int module, *gvm, replies, releases, drops, entered, abi, psDelta, cmdDelta;
 static int accept(int cmd, int arg0, int arg1) {
@@ -47,7 +48,7 @@ static int fake_call(int *owner, int cmd, int ps, int user) {
     assert(owner==&module && cmd==GAME_COD1_STATE_ABI && !replies);
     ++replies;
     assert(ps==sizeof(playerState_t) && user==sizeof(usercmd_t));
-    if(abi!=87) return abi;
+    if(abi!=88) return abi;
     return accept(cmd,ps+psDelta,user+cmdDelta);
 }
 static void fake_free(int *owner) {
@@ -55,7 +56,7 @@ static void fake_free(int *owner) {
     ++releases;
 }
 static void fake_error(int code,const char *msg,int required) {
-    assert(code==ERR_DROP && required==87 && strstr(msg,"qagamex86.dll"));
+    assert(code==ERR_DROP && required==88 && strstr(msg,"qagamex86.dll"));
     assert(!gvm && releases==1);
     ++drops;
 }
@@ -78,15 +79,35 @@ static void check(int version,int a,int b,int ok) {
 }
 int main(void) {
     assert(sizeof(void*)==4 && sizeof(gentity_t)==2000);
-    check(87,0,0,1);
+    entityState_t gun={0};
+    gun.number=14;gun.modelindex=1;gun.cod1TurretEpochLo=1;gun.cod1TurretGeneration=7;
+    gun.cod1TurretVersion=COD1_TURRET_WIRE_VERSION;
+    assert(C1TW_Valid(&gun,200));
+    gun.cod1TurretRecovery.weight=1;
+    assert(!C1TW_Valid(&gun,200));
+    gun.cod1TurretAnimated=1;
+    for(int i=0;i<=100;i++){
+        gun.cod1TurretRecovery.phase=i/100.f;
+        assert(C1TW_Valid(&gun,200));
+        assert(gun.cod1TurretActorCurrent[0][0]==gun.cod1TurretRecovery.phase);
+        assert(gun.cod1TurretActorCurrent[0][1]==1);
+    }
+    gun.cod1TurretActorVersion=1;assert(!C1TW_Valid(&gun,200));
+    gun.cod1TurretActorVersion=0;gun.cod1TurretRecovery.weight=0;assert(!C1TW_Valid(&gun,200));
+    gun.cod1TurretWeights[0]=1;assert(C1TW_Valid(&gun,200));
+    gun.cod1TurretRecovery.phase=-1;assert(!C1TW_Valid(&gun,200));
+    gun.cod1TurretRecovery.phase=0;gun.cod1TurretRecovery.weight=1.1f;assert(!C1TW_Valid(&gun,200));
+    gun.cod1TurretRecovery.weight=0;gun.cod1TurretVersion=2;assert(!C1TW_Valid(&gun,200));
+    check(88,0,0,1);
+    check(87,0,0,0);
     check(86,0,0,0);
     check(77,0,0,0);
     check(-1,0,0,0);
-    check(87,1,0,0);
-    check(87,0,-1,0);
-    check(87,0,0,1);
-    assert(accept(GAME_COD1_STATE_ABI,sizeof(playerState_t),sizeof(usercmd_t))==87);
-    puts("PASS campaign ABI 87 and stale GAME rejection before capabilities");
+    check(88,1,0,0);
+    check(88,0,-1,0);
+    check(88,0,0,1);
+    assert(accept(GAME_COD1_STATE_ABI,sizeof(playerState_t),sizeof(usercmd_t))==88);
+    puts("PASS campaign ABI 88 and stale GAME rejection before capabilities");
     return 0;
 }
 """

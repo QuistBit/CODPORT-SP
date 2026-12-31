@@ -46,7 +46,7 @@ static struct {int turretMount;} cod1Actors[1];
 static uint64_t cod1TurretAnimationReceipt=9,cod1TurretAnimationSerial;
 static GscTurretAnimationHost cod1TurretAnimationFacade;
 static struct {uint64_t epoch,serial;int busy,cancelled;} cod1TurretAnimationOperation;
-static c1ar14Root_t roots[2],*cod1TurretRoots[2][21],*cod1TurretGunRoots[2];
+static c1ar14Root_t roots[3],*cod1TurretRoots[2][21],*cod1TurretGunRoots[2],*cod1TurretRecoverRoot;
 static int ActorRefEqual(const GscEntityRef*x,const GscEntityRef*y){return !memcmp(x,y,sizeof(*x));}
 static int G_Cod1EntitySameAllocation(const GscEntityRef*x){
  return live&&(ActorRefEqual(x,&ref)||ActorRefEqual(x,&owner));
@@ -132,7 +132,7 @@ static void run(int stack,int fault){
  GscMapAnimationNamespaceSelection resources={0};
  GscProgram*g=gsc_program_create_with_dynamic_randomfloat();
  GscAnimationCatalog*def,*rig;
- const char*atr="discarded\nidle\naim\nfire\n";
+ const char*atr="discarded\nidle\naim\nfire\nrecover\n";
  C1TARecord *row=cod1TurretAnimations,old;
  int ok;
  #define MUST(x) do{if(!(x)){fprintf(stderr,"%d stack=%d bad=%d steps=%d %s %s\n",__LINE__,stack,bad,steps,error,rt?gsc_runtime_error(rt):"");abort();}}while(0)
@@ -157,6 +157,8 @@ static void run(int stack,int fault){
   if(bad==24)cod1TurretAnimationDeclarations[2][i].ordinal++;
   if(bad==26&&i==1)cod1TurretAnimationDeclarations[2][i].ordinal=0;
  }
+ cod1TurretRecoverRoot=roots+2;roots[2]=roots[0];
+ MUST(gsc_animation_catalog_entry(rig,4,&cod1TurretAnimationDeclarations[2][2]));
  MUST(g&&def&&rig&&gsc_program_select_anim_data(g)&&
       gsc_program_select_map_animation_namespace(g,&names)&&
       gsc_program_select_entity_tree(g)&&gsc_program_select_map_actor_animations(g)&&

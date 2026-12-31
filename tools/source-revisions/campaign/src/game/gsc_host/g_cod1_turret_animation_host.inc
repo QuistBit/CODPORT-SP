@@ -7,7 +7,7 @@
 typedef struct {
  int used,selected,gunActive,gunTick;GscEntityRef gun,actor;cod1ActorLease_t lease;
  uint64_t runtime,catalog,treeSerial,actorClockIdentity,actorClockRevision;
- c1att14Tree_t actorTree[2];c1atl14Node_t gunNode[2];
+ c1att14Tree_t actorTree[2];c1atl14Node_t gunNode[3];
 } C1TARecord;
 static int TurretMapGunSelected(void);
 static int ActorGenericTurretCommit(const GscTurretAnimationRequest *,const C1TARecord *);
@@ -21,7 +21,7 @@ static void TurretActorClockChanged(C1TARecord *row) {
  row->actorClockRevision=++cod1TurretActorClockSerial;
  if(!row->actorClockIdentity)row->actorClockIdentity=row->actorClockRevision;
 }
-static GscAnimationCatalogEntry cod1TurretAnimationDeclarations[3][2];
+static GscAnimationCatalogEntry cod1TurretAnimationDeclarations[3][3];
 static uint16_t cod1TurretActorOrdinals[2][25];
 static Cod1ATRWatch cod1TurretWatches[2];
 static Cod1ATRSeal cod1TurretSeals[2];
@@ -67,6 +67,9 @@ static int TurretAnimationBanks(void) {
  if(!cod1TurretAnimationEpoch||cod1TurretAnimationEpoch!=cod1EntityEpoch||
     cod1TurretBankEpoch!=cod1EntityEpoch||cod1TurretResourceEpoch!=cod1EntityEpoch)return 0;
  sealed=TurretClipSealedCurrent(cod1SealedTurretClips,&cod1TurretClips,cod1TurretBankEpoch);
+ if(cod1TurretProneEpoch&&(cod1TurretProneEpoch!=cod1EntityEpoch||
+    !cod1TurretRecoverRoot||cod1TurretRecoverRoot->magic!=C1AR14_MAGIC||
+    !cod1TurretRecoverBody||cod1TurretRecoverBody->magic!=C1AB14_MAGIC))return 0;
  for(i=0;i<2;i++){
   if(!cod1TurretAnimationATR[i]||!cod1TurretAnimationATRBytes[i]||
      !cod1TurretAnimationReference[i]||(!Cod1ATRSealCurrent(&cod1TurretSeals[i],cod1TurretAnimationATR[i],cod1TurretAnimationReference[i],cod1TurretAnimationATRBytes[i]) && !Cod1ATRWatchClean(&cod1TurretWatches[i],cod1TurretAnimationATR[i],cod1TurretAnimationReference[i],cod1TurretAnimationATRBytes[i]) &&
@@ -98,7 +101,7 @@ static int TurretAnimationLoad(void) {
  static const char *const roles[2]={"aim","fire"};
  unsigned char *bytes[2]={NULL,NULL},*reference[2]={NULL,NULL};size_t sizes[2]={0,0};GscAnimationCatalog *catalog=NULL;
  uint16_t ordinals[2][25];
- GscAnimationCatalogEntry declarations[3][2]={0},row,leaf;char path[128],why[256];fileHandle_t file=0;
+ GscAnimationCatalogEntry declarations[3][3]={0},row,leaf;char path[128],why[256];fileHandle_t file=0;
  uint64_t epoch=cod1EntityEpoch;int t,i,j,k,length,ok=0;
  if(cod1TurretAnimationEpoch==epoch&&epoch)return TurretAnimationBanks();
  if(!epoch||!cod1EntityActive||!level.spawning||cod1TurretAnimationOperation.busy||cod1TurretAnimationSerial==UINT64_MAX)return 0;
@@ -136,6 +139,8 @@ static int TurretAnimationLoad(void) {
     }
    }
   }
+  if(t&&TurretAnimationDeclaration(catalog,"proneMG42gun_recover_forward_medium",&leaf)&&
+     !leaf.flags&&leaf.ordinal)declarations[2][2]=leaf;
   gsc_animation_catalog_free(catalog);catalog=NULL;
  }
  if(epoch!=cod1EntityEpoch||!level.spawning||!cod1EntityActive||cod1TurretAnimationOperation.cancelled||cod1TurretAnimationEpoch)goto done;
@@ -213,11 +218,13 @@ static int TurretAnimationAdvanceInner(C1TARecord *row,int now) {
  if(now<row->gunTick||now-row->gunTick>60000)return 0;
  if(row->used)for(i=0;i<2;i++)if(now>row->actorTree[i].sampleTick&&!C1ATT14_Advance(&row->actorTree[i],now))return 0;
  if(row->gunActive&&now>row->gunTick){dt=(float)((double)(now-row->gunTick)*.001);
-  for(i=0;i<2;i++){
+  for(i=0;i<3;i++){
+   const c1ar14Root_t *root=i==2?cod1TurretRecoverRoot:cod1TurretGunRoots[i];
    if(!C1ATL14_AdvanceWeight(&row->gunNode[i],dt))return 0;
    if((row->gunNode[i].currentWeight>0||row->gunNode[i].goalWeight>0)&&
-      !C1ATL14_AdvanceLeaf(&row->gunNode[i],cod1TurretGunRoots[i]->intervals,cod1TurretGunRoots[i]->fps,
-        cod1TurretGunRoots[i]->flags&1,cod1TurretGunRoots[i]->noteCount,dt,&delta))return 0;
+      (!root||(i==2&&cod1TurretProneEpoch!=cod1EntityEpoch)||
+       !C1ATL14_AdvanceLeaf(&row->gunNode[i],root->intervals,root->fps,
+        root->flags&1,root->noteCount,dt,&delta)))return 0;
   }
  }row->gunTick=now;return 1;
 }
@@ -238,16 +245,18 @@ static int TurretAnimationAdvance(C1TARecord *row,int now) {
 #endif
  if(!ok)return 0;*row=next;return 1;
 }
-static int TurretAnimationGunRestartInner(c1atl14Node_t nodes[2],int which,float weight,float blend,float rate) {
+static int TurretAnimationGunRestartInner(c1atl14Node_t nodes[3],int which,float weight,float blend,float rate) {
  float eps,difference,maximum,fade;uint32_t u=0x3a83126fu;
+ if((unsigned)which>=3)return 0;
  memcpy(&eps,&u,4);if(weight<eps)weight=0;
  difference=(float)((double)weight-nodes[which].currentWeight);if(difference<0)difference=-difference;maximum=difference;
- if(nodes[1-which].currentWeight>maximum)maximum=nodes[1-which].currentWeight;fade=(float)((double)maximum*blend);
- return C1ATL14_ClearGoal(&nodes[1-which],fade,nodes[1-which].currentWeight>0)&&
-  C1ATL14_SetGoal(&nodes[which],weight,blend,rate,0)&&C1ATL14_RestartNodes(&nodes[which],1);
+ for(int i=0;i<3;i++)if(i!=which&&nodes[i].currentWeight>maximum)maximum=nodes[i].currentWeight;
+ fade=(float)((double)maximum*blend);
+ for(int i=0;i<3;i++)if(i!=which&&!C1ATL14_ClearGoal(&nodes[i],fade,nodes[i].currentWeight>0))return 0;
+ return C1ATL14_SetGoal(&nodes[which],weight,blend,rate,0)&&C1ATL14_RestartNodes(&nodes[which],1);
 }
-static int TurretAnimationGunRestart(c1atl14Node_t nodes[2],int which,float weight,float blend,float rate) {
- c1atl14Node_t next[2];int ok;memcpy(next,nodes,sizeof(next));
+static int TurretAnimationGunRestart(c1atl14Node_t nodes[3],int which,float weight,float blend,float rate) {
+ c1atl14Node_t next[3];int ok;memcpy(next,nodes,sizeof(next));
 #if defined(_MSC_VER)&&defined(_M_IX86)
  {unsigned char outer[108];uint32_t mx,nmx=0x1f80;const unsigned short cw=0x027f;
  __asm fnsave outer
@@ -274,7 +283,9 @@ static int TurretAnimationInitialize(C1TARecord *row,C1TRecord *r,int now,uint64
   * independently of the public declared ordinal/source-bank order. */
  for(i=0;i<2;i++){for(j=0;j<21;j++){runtimeBank[j]=cod1TurretRoots[i][20-j];notes[j]=runtimeBank[j]->noteCount;}
   if(!C1ATT14_Init(&row->actorTree[i],runtimeBank,notes,now))return 0;row->gunNode[i].rate=1;
- }return ActorDismountRestore(row,now);
+ }
+ row->gunNode[2].rate=1;
+ return ActorDismountRestore(row,now);
 }
 static int TurretAnimationEnter(void) {
  if(cod1TurretAnimationOperation.busy){cod1TurretAnimationOperation.cancelled=1;return 0;}
@@ -471,7 +482,7 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
  if(q.method==GSC_ANIMATION_USE_TREE){
   if(isActor||strcmp(q.tree,"mg42")||q.animation.tree[0]||q.animation.name[0]||q.animation.ordinal||q.animation.flags||q.weight_bits||q.blend_bits||q.rate_bits)goto done;
   if(!keep){
-   memset(next.gunNode,0,sizeof(next.gunNode));for(i=0;i<2;i++)next.gunNode[i].rate=1;next.gunActive=1;next.treeSerial=op;
+   memset(next.gunNode,0,sizeof(next.gunNode));for(i=0;i<3;i++)next.gunNode[i].rate=1;next.gunActive=1;next.treeSerial=op;
   }
  }else if(q.method==GSC_ANIMATION_STOP_USE_TREE){
   if(isActor||q.tree[0]||q.animation.tree[0]||q.animation.name[0]||q.animation.ordinal||q.animation.flags||q.weight_bits||q.blend_bits||q.rate_bits)goto done;
@@ -485,10 +496,11 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
    char module[64];
    if(!TurretMapGunSelected()||cod1TurretProneEpoch!=epoch||
       !TurretRecordModule(r,module,sizeof(module))||strcmp(module,"animscripts/mg42/prone")||
-      !cod1TurretAnimationDeclarations[2][0].ordinal||!cod1TurretAnimationDeclarations[2][1].ordinal)goto done;
+      !cod1TurretAnimationDeclarations[2][0].ordinal||!cod1TurretAnimationDeclarations[2][1].ordinal||
+      !cod1TurretAnimationDeclarations[2][2].ordinal||!cod1TurretRecoverRoot)goto done;
    profile=2;
   }
-  for(i=0;i<2;i++){declaration=cod1TurretAnimationDeclarations[profile][i];
+  for(i=0;i<(profile==2?3:2);i++){declaration=cod1TurretAnimationDeclarations[profile][i];
    if(q.animation.ordinal==declaration.ordinal&&q.animation.flags==declaration.flags&&!strcmp(q.animation.name,declaration.name))which=i;}
   if(which<0)goto done;
   if(q.method==GSC_ANIMATION_SET_TURRET){
@@ -534,7 +546,7 @@ static void TurretAnimationRetire(const GscEntityRef *actor) {
   *v=only;
  }
 }
-static int TurretAnimationGunSamples(const C1TRecord *input,int now,float phases[2],float weights[2]) {
+static int TurretAnimationGunSamples(const C1TRecord *input,int now,float phases[3],float weights[3]) {
  C1TRecord *r;C1TARecord value;int i,index;
  if(!input||!phases||!weights||cod1TurretAnimationOperation.busy)return -1;
  r=TurretFind(&input->owner);if(r!=input)return -1;index=(int)(r-cod1Turrets);value=cod1TurretAnimations[index];
@@ -543,7 +555,7 @@ static int TurretAnimationGunSamples(const C1TRecord *input,int now,float phases
     !TurretAnimationAdvance(&value,now))return -1;
  if(value.actorTree[0].sampleTick!=cod1TurretAnimations[index].actorTree[0].sampleTick ||
     value.actorTree[1].sampleTick!=cod1TurretAnimations[index].actorTree[1].sampleTick)TurretActorClockChanged(&value);
- cod1TurretAnimations[index]=value;for(i=0;i<2;i++){phases[i]=value.gunNode[i].phase;weights[i]=value.gunNode[i].currentWeight;}return 1;
+ cod1TurretAnimations[index]=value;for(i=0;i<3;i++){phases[i]=value.gunNode[i].phase;weights[i]=value.gunNode[i].currentWeight;}return 1;
 }
 static int TurretAnimationActorRead(const C1TRecord *input,int now,c1att14Tree_t out[2],int *selected) {
  C1TRecord *r;C1TARecord value;int index;

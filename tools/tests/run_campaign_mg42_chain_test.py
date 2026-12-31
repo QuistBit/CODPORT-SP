@@ -113,9 +113,11 @@ static int actorEdit(void*u,const GscActorAnimationRequest*q,char*err,size_t cap
  GscActorCatalogView v=R232MapValidationData(rt,def,map,&q->entity,f,c,&presence,99,q);
  assert(v.instance==q->runtime_identity&&v.space==q->catalog_identity&&v.command[0].index&&
     f(c)&&presenceCurrent(u,&q->entity,99)&&q->now_ms==level.time-750&&actorCount<32);
- assert(q->method==GSC_ACTOR_ANIMATION_SET_TURRET||q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART);
+ assert(q->method==GSC_ACTOR_ANIMATION_SET_TURRET||q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART||
+    (prone&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART&&!strcmp(q->notify,"animdone")));
  actorMethods[actorCount]=q->method;
  if(!_stricmp(q->animation[0].name,prone?"proneMG42gunner_fire":"standMG42gunner_fire"))actorFire[actorCount]=1;
+ else if(prone&&!_stricmp(q->animation[0].name,"proneMG42gunner_recover"))actorFire[actorCount]=4;
  else{assert(!_stricmp(q->animation[0].name,prone?"proneMG42gunner_aim":"standMG42gunner_aim"));actorFire[actorCount]=0;}
  actorAt[actorCount++]=q->now_ms;return 1;
 }
@@ -126,7 +128,8 @@ static int placedGun(void*u,const GscEntityTreeRequest*q,char*e,size_t n,GscEnti
   gunAt[gunCount]=q->now_ms;
   if(q->method==GSC_ANIMATION_USE_TREE)gunOp[gunCount]=2;
   else if(q->method==GSC_ANIMATION_STOP_USE_TREE)gunOp[gunCount]=3;
-  else gunOp[gunCount]=cod1TurretAnimations->gunNode[1].goalWeight==1;
+  else gunOp[gunCount]=cod1TurretAnimations->gunNode[2].goalWeight==1?4:
+     cod1TurretAnimations->gunNode[1].goalWeight==1;
   gunCount++;
  }
  return ok;
@@ -198,7 +201,7 @@ static void run(int stack,int active){
  GscMapAnimationNames names={0};
  GscMapAnimationNamespaceSelection resources={0};
  GscProgram*g=gsc_program_create_with_dynamic_randomfloat();
- int killAt=active==2?650:active==3?100:500;
+ int killAt=prone&&active==1?700:active==2?650:active==3?100:500;
  #define MUST(x) do{if(!(x)){fprintf(stderr,"%d stack=%d active=%d time=%d actor=%d gun=%d shots=%d %s %s\n",__LINE__,stack,active,level.time-750,actorCount,gunCount,shoots,error,rt?gsc_runtime_error(rt):"");abort();}}while(0)
  live=1;gscTestId=23;
  steps=gscTestStopRequested=liveCalls=mutation=firing=shoots=gets=draws=actorCount=gunCount=0;
@@ -221,6 +224,9 @@ static void run(int stack,int active){
   MUST(TurretAnimationDeclaration(rig,i?"proneMG42gun_fire_forward_medium":"proneMG42gun_aim_forward_medium",
           &cod1TurretAnimationDeclarations[2][i]));
  }
+ cod1TurretRecoverRoot=roots+2;roots[2]=roots[0];roots[2].fps=30;
+ MUST(TurretAnimationDeclaration(rig,"proneMG42gun_recover_forward_medium",
+        &cod1TurretAnimationDeclarations[2][2]));
  MUST(g&&def&&rig&&gsc_program_select_local_identifier_case(g)&&
       gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
       gsc_program_select_owned_wait_delivery(g)&&gsc_program_select_r237_frame_buckets(g)&&
@@ -291,8 +297,20 @@ static void run(int stack,int active){
    firing=t==50;
    MUST(gsc_notify_entity_with_payload(rt,&ref,"turretstatechange",NULL,0,&woken)&&woken==1);
   }
+  if(prone&&active==1&&t==350){
+   float p[3],w[3];
+   MUST(gunOp[3]==4&&actorFire[5]==4&&cod1TurretAnimations->gunNode[2].goalWeight==1);
+   MUST(TurretAnimationGunSamples(cod1Turrets,level.time,p,w)==1&&p[2]>0&&w[2]>0);
+  }
+  /* The pose clock is a controlled input in this fixture. Deliver its
+   * completion only after a full 10-interval recovery at 30 Hz. */
+  if(prone&&active==1&&t==600){
+   float p[3],w[3];
+   MUST(TurretAnimationGunSamples(cod1Turrets,level.time,p,w)==1&&p[2]==1&&w[2]==1);
+   MUST(gsc_notify_entity_with_payload(rt,&owner,"animdone",NULL,0,&woken)&&woken==1);
+  }
   if(t==killAt&&active==3){
-   float p[2],w[2];
+   float p[3],w[3];
    C1TARecord*v=cod1TurretAnimations;
    uint64_t serial=v->treeSerial;
    /* The gun's init task is waiting on the old Actor. Release that
@@ -310,12 +328,16 @@ static void run(int stack,int active){
  MUST(!cod1TurretAnimations->gunActive&&gunOp[gunCount-1]==3&&gunAt[gunCount-1]==killAt);
  if(active==3)MUST(!cod1TurretAnimations->runtime&&!cod1TurretAnimations->treeSerial);
  static const int groups[]={1,3,4,2},expectedShots[]={0,2,6,1};
- MUST(actorCount==groups[active]*2&&gunCount==groups[active]+2&&
+ int visits=groups[active]+(prone&&active==1);
+ MUST(actorCount==visits*2&&gunCount==visits+2&&
       shoots==expectedShots[active]&&draws==groups[active]-1);
  for(int i=0;i<actorCount;i+=2){
-  MUST(actorMethods[i]==GSC_ACTOR_ANIMATION_SET_TURRET&&actorMethods[i+1]==GSC_ACTOR_ANIMATION_KNOB_RESTART&&
+  int recovering=prone&&active==1&&i==4;
+  int role=recovering?4:prone&&i==6?0:((i/2)&1);
+  MUST(actorMethods[i]==GSC_ACTOR_ANIMATION_SET_TURRET&&
+    actorMethods[i+1]==(recovering?GSC_ACTOR_ANIMATION_FLAGGED_RESTART:GSC_ACTOR_ANIMATION_KNOB_RESTART)&&
     actorAt[i]==actorAt[i+1]&&actorAt[i]==gunAt[i/2+1]&&
-    actorFire[i]==((i/2)&1)&&actorFire[i+1]==actorFire[i]&&gunOp[i/2+1]==actorFire[i]);
+    actorFire[i]==role&&actorFire[i+1]==actorFire[i]&&gunOp[i/2+1]==actorFire[i]);
  }
  /* Notifications are issued in native order. Ready waiters are
   * inserted at the head of the same VM bucket. */
@@ -337,8 +359,8 @@ int main(void){
   prone=0;
   for(unmanned=0;unmanned<=1;unmanned++)for(int active=0;active<4;active++)run(s,active);
   prone=1;
-  for(unmanned=0;unmanned<=1;unmanned++){run(s,0);run(s,3);}
-  printf("PASS mode=%d installed prone gun and actor aim, fire and release during burst\n",s);
+  for(unmanned=0;unmanned<=1;unmanned++){run(s,0);run(s,1);run(s,3);}
+  printf("PASS mode=%d installed prone gun and actor aim, fire, recovery, return to aim and release during burst\n",s);
   printf("PASS mode=%d crew and unoccupied attacker, installed stand/common idle, stop, timed burst, kill, two hits, death, release, brush damage and trigger, 8 invalid rays\n",s);
  }
  for(int i=0;i<5;i++)free(src[i]);

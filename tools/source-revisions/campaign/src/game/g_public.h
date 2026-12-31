@@ -110,7 +110,9 @@ typedef struct {
 #include <stddef.h>
 /* An object built against a stale state header must not advertise this ABI. */
 typedef char cod1CampaignSharedLayout[
-    COD1_STATE_ABI == 87 &&
+    COD1_STATE_ABI == 88 &&
+    offsetof(entityState_t, cod1TurretRecovery) == offsetof(entityState_t, cod1TurretActorCurrent) &&
+    sizeof(((entityState_t *)0)->cod1TurretRecovery) == 2 * sizeof(float) &&
     sizeof(entityState_t) == 1128 && sizeof(entityShared_t) == 104 &&
     offsetof(entityShared_t, linked) == 0 &&
     offsetof(entityShared_t, contents) == 44 &&

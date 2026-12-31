@@ -137,13 +137,13 @@ static int TurretUseObstruction(C1TUseCall*c,const c1tpStaticPose_t*pose,const f
 static int TurretUsePose(const C1TUseFacts*v,int now,c1tpStaticPose_t*pose){
  C1TRecord*r;
  C1TARecord clock;
- float phases[2],weights[2];
+ float phases[3],weights[3];
  if(!v->gunTree)return C1TP_StaticResource(&cod1TurretModel,v->controls,pose);
  if(!(r=TurretFind(&v->gun)))return 0;
  clock=cod1TurretAnimations[r-cod1Turrets];
  if(clock.treeSerial!=v->gunTree||clock.gunTick!=v->gunTick||
     !TurretGunOnly(&clock,r,now)||!TurretAnimationAdvance(&clock,now))return 0;
- for(unsigned i=0;i<2;i++){
+ for(unsigned i=0;i<3;i++){
   phases[i]=clock.gunNode[i].phase;weights[i]=clock.gunNode[i].currentWeight;
  }
  return TurretGunPose(v->controls,1,phases,weights,pose);

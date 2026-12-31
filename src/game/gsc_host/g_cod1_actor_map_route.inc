@@ -1499,6 +1499,7 @@ static int ActorMapPathApply(C1ActorMapCommand*m,C1ActorXAnimCommand*edit,int re
 }
 static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial,struct C1MapLookBlend*look){
  C1MapClipRead clip={0};
+ C1MapMountRestart fit={0};
  unsigned i=m->lease.actorIndex;
  C1MapSetReview a={0};
  C1ActorXAnimCommand edit={0};
@@ -1532,7 +1533,9 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial,struct C1MapLookB
  stage=1;
  if(!C1XAnimStart(&a.tx,&edit.owner->tree)||!ActorMapReviewRows(&a,r,0))goto done;
  stage=2;
- if(!ActorLocomotionStage(r,q,&edit))goto done;
+ if(!C1XAnimStart(&edit.tx,&edit.owner->tree)||
+    (!look&&!facial&&!ActorMapRestartChildren(m,&edit.tx,&fit))||
+    !ActorLocomotionStage(r,q,&edit))goto done;
  stage=3;
  cod1MapReview=&a;cod1GenericOperation.commandGuard=&edit;cod1GenericOperation.busy=1;
  live=m->current(m->ctx)==1;
@@ -1541,6 +1544,7 @@ static int ActorMapBlendCommand(C1ActorMapCommand*m,int facial,struct C1MapLookB
     !ActorMapReviewRows(&a,r,1)||
     !edit.locomotionProvider||edit.resources!=cod1LocoResources.revision||
     edit.revision!=r->revision||edit.identity!=edit.owner->identity||
+    !ActorMapRestartCurrent(m,&fit)||
     (!look&&!(facial?ActorMapFacialCurrent(m,&clip,1):ActorMapPathCommandCurrent(m,1)))||
     !ActorMapPathApply(m,&edit,reserved))goto done;
  ActorXAnimPublishRows(&edit);ActorMapFaceProject(i);ok=1;

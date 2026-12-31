@@ -45,7 +45,7 @@ static struct {int time,framenum;} level;
 static C1TRecord weapon;
 #define cod1Turrets (&weapon)
 typedef struct {int used,gunActive,gunTick;uint64_t treeSerial;
- struct {float phase,currentWeight;} gunNode[2];} C1TARecord;
+ struct {float phase,currentWeight;} gunNode[3];} C1TARecord;
 static C1TARecord cod1TurretAnimations[1];
 static struct {int busy;uint64_t serial;} cod1TurretAnimationOperation;
 #define TurretGunOnly(...) (abort(),0)

@@ -21,7 +21,7 @@ PRE = r"""
 #include "../qcommon/cod1_exact_bytes_r242.h"
 #include <stddef.h>
 #include "gsc_fixture.h"
-_Static_assert(sizeof(void*)==4 && COD1_STATE_ABI==87 && COD1_STATE_PROTOCOL==61,
+_Static_assert(sizeof(void*)==4 && COD1_STATE_ABI==88 && COD1_STATE_PROTOCOL==61,
                "paired x86 campaign, unchanged wire");
 _Static_assert(sizeof(entityState_t)==1128 && offsetof(entityState_t,cod1TurretTick)==304 &&
                sizeof(entityShared_t)==104 && offsetof(entityShared_t,linked)==0 &&

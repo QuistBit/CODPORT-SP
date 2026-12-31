@@ -2188,8 +2188,11 @@ static int EntityLinkPlacedGun(const GscEntityRef *ref,const float *origin,const
        memcmp(e->s.origin,e->r.currentOrigin,12) || memcmp(e->s.angles,e->r.currentAngles,12) ||
        memcmp(e->s.cod1TurretAngles,gun->controls,sizeof(gun->controls)) ||
        e->s.cod1TurretAnimated!=gun->animated ||
-       memcmp(e->s.cod1TurretPhases,gun->phases,sizeof(gun->phases)) ||
-       memcmp(e->s.cod1TurretWeights,gun->weights,sizeof(gun->weights)))return 0;
+       e->s.cod1TurretActorVersion ||
+       memcmp(e->s.cod1TurretPhases,gun->phases,sizeof(e->s.cod1TurretPhases)) ||
+       memcmp(e->s.cod1TurretWeights,gun->weights,sizeof(e->s.cod1TurretWeights)) ||
+       memcmp(&e->s.cod1TurretRecovery.phase,gun->phases+2,sizeof(float)) ||
+       memcmp(&e->s.cod1TurretRecovery.weight,gun->weights+2,sizeof(float)))return 0;
     if(gun->actor.epoch){
         if(!TurretMountOwnerCurrent(gun,level.time,&actor) || !EntityLinkSame(&actor,&gun->actor) ||
            !TurretMountOccupantLease(&actor,&lease))return 0;
