@@ -41,9 +41,11 @@ static int G_Cod1GscNativeCampaignActive(void){return campaign;}
 #define CW_WeaponDef(w) ((w)==WP_MP40)
 typedef struct {int wp;struct {int type;} descriptor;} Cod1LiveItem;
 static struct {playerState_t predictedPlayerState;} cg;
-static struct {int gametype;} cgs;
+static struct {int gametype,cod1MapEntities;} cgs;
 static struct {int integer;} cg_predictItems,cg_autoactivate;
-typedef struct {int visited;} centity_t;
+typedef struct {int visited;entityState_t currentState;} centity_t;
+gitem_t bg_itemlist[3];
+int bg_numItems=3;
 typedef int cod1WeaponRegistrationReceipt_t;
 typedef int cod1AmmoRegistryReceipt_t;
 typedef struct {void *user;int (*current)(void*);} cod1ItemLifecycleServices_t;
@@ -102,8 +104,14 @@ static void touch(int blocked){
  centity_t predicted={0};
  cgs.gametype=GT_SINGLE_PLAYER;cg_predictItems.integer=cg_autoactivate.integer=1;
  cg.predictedPlayerState=local.ps;
+ bg_itemlist[1].giType=IT_HEALTH;bg_itemlist[2].giType=IT_WEAPON;
+ cgs.cod1MapEntities=1;predicted.currentState.modelindex=1;
  CG_TouchItem(&predicted);
  assert(predicted.visited==!blocked);
+ predicted.visited=0;predicted.currentState.modelindex=2;
+ CG_TouchItem(&predicted);assert(!predicted.visited);
+ cgs.cod1MapEntities=0;CG_TouchItem(&predicted);assert(predicted.visited==!blocked);
+ cgs.cod1MapEntities=1;
  who.client=&local;item.item=&data;
  local.pers.autoActivate=PICKUP_TOUCH;
  data.giType=IT_HEALTH;row.descriptor.type=3;
