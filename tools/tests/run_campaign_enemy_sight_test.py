@@ -136,7 +136,7 @@ static float BG_Cod1LeanEyeHeight(const playerState_t*p){return p->height;}
 static int C1TeleportFinite(const float*p){return isfinite(p[0])&&isfinite(p[1])&&isfinite(p[2]);}
 typedef Ref GscEntityRef;
 typedef struct {struct {struct {cod1ActorLease_t lease;} owner;} clock;} C1MapPoseCall;
-enum { GSC_ACTOR_LOOK_SHOOT=9 };
+enum { GSC_ACTOR_LOOK_SHOOT=9,GSC_ACTOR_LOOK_MELEE=15 };
 typedef struct { Ref entity; int now_ms,method; char tag[32]; } GscActorLookRequest;
 typedef struct { int tick; } C1ActorPoseRead;
 typedef struct {
@@ -310,6 +310,7 @@ static void refreshEyes(void){
 }
 static void shootBeforeTarget(void){
  int count=0,accepted=0;
+ for(int melee=0;melee<2;melee++)
  for(int dead=0;dead<2;dead++)for(int age=0;age<=150;age+=50)
  for(int slot=1;slot<4;slot++)for(int initial=0;initial<2;initial++)
  for(int fault=0;fault<=29;fault++){
@@ -321,7 +322,7 @@ static void shootBeforeTarget(void){
   GscActorLookRequest q={0};
   reset(1,1,0);target.actorIndex=slot;
   level.time=200650;falling=dead;priorAge=age;refreshFault=fault;refreshReads=0;
-  q.method=GSC_ACTOR_LOOK_SHOOT;q.entity=owner.entity;q.now_ms=level.time;
+  q.method=melee?GSC_ACTOR_LOOK_MELEE:GSC_ACTOR_LOOK_SHOOT;q.entity=owner.entity;q.now_ms=level.time;
   c.entity=owner.entity;c.lease=owner;c.now=level.time;c.mapEye=2;
   c.copy=&q;c.bytes=sizeof(q);c.poseRead=&muzzle;
   f.target=target;f.stamp=level.time;f.frame.tick=level.time-age;
@@ -351,12 +352,19 @@ static void shootBeforeTarget(void){
    case 26:c.lease.sentientIndex=target.sentientIndex;break;
   }
   old=*eye;before=c;
-  if(fault){
-   assert(!ActorFirePeerEye(&c,&f));
-   if(fault==11)old.tick++;
+  if(melee&&fault==22)continue; /* The melee helper acquires its own frame. */
+  if(fault||(melee&&dead)){
+   if(melee){
+    C1ActorEyeCache untouched={0};
+    assert(!ActorMeleePeerEye(&c,&f.target,&untouched)&&!untouched.valid);
+   }else assert(!ActorFirePeerEye(&c,&f));
+   if(fault==11&&!(melee&&dead))old.tick++;
    assert(!memcmp(&old,eye,sizeof(old)));++count;
   }else{
-   assert(ActorFirePeerEye(&c,&f)&&ActorFirePeerCurrent(&f));
+   if(melee){
+    assert(ActorMeleePeerEye(&c,&f.target,&f.peer)&&!memcmp(eye,&f.peer,sizeof(*eye)));
+    assert(ActorMeleePeerEye(&c,&f.target,&f.peer)&&refreshReads==1);
+   }else assert(ActorFirePeerEye(&c,&f)&&ActorFirePeerCurrent(&f));
    assert(eye->tick==level.time&&eye->origin[0]==-2169.85f&&eye->origin[2]==58.66f);
    assert(ActorFirePeerEye(&c,&f)&&refreshReads==1);
    falling=2;
@@ -369,9 +377,9 @@ static void shootBeforeTarget(void){
   assert(!memcmp(&c,&before,sizeof(c))&&muzzle.tick==-123);
  }
  cod1ActorLookOperation.busy=0;priorAge=refreshFault=falling=0;
- assert(accepted==48);
+  assert(accepted==72);
  puts("PASS active and attached death targets, old and new clocks, cache invalid after detach");
- printf("PASS %d shot head refreshes before or during target turn, cache hits, %d rejected changes\n",accepted,count);
+ printf("PASS %d shot and melee head refreshes before or during target turn, cache hits, %d rejected changes\n",accepted,count);
 }
 static void peerShot(void){
  int count=0;
@@ -733,6 +741,8 @@ def main():
         start = source.index("static int " + name + "(")
         code.append(source[start:source.index("\n}", start) + 2])
     code.append(shoot[shoot.index("typedef struct {\n C1ALCall*shooter;"):shoot.index("static int ActorFireTargetCurrent(")])
+    action = (ROOT / "src/game/gsc_host/g_cod1_actor_action.inc").read_text(encoding="utf-8")
+    code.append(action[action.index("static int ActorMeleePeerEye("):action.index("static int ActorMelee(")])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
         (path / "target.c").write_text(CHECK.replace("/* notice record */", notice).replace("/* production */", "\n".join(code)), encoding="utf-8")

@@ -258,7 +258,8 @@ int MapSessionActorBullet(int(*current)(void*),void*ctx,const GscActorLookReques
                           const GscEntityRef*victim,int amount,int lethal,int afterPlayer,const GscEntityRef*gun){
  SessionMapActorLookLease*l=ctx;
  if(current!=session_map_actor_look_current||!l||!l->s||!l->id||
-    l->checking||q!=&l->q||!l->borrowed||q->method!=GSC_ACTOR_LOOK_SHOOT||
+    l->checking||q!=&l->q||!l->borrowed||q->method!=l->borrowed->method||
+    (q->method!=GSC_ACTOR_LOOK_SHOOT&&(q->method!=GSC_ACTOR_LOOK_MELEE||afterPlayer))||
     q->now_ms!=l->hostNow||l->borrowed->now_ms!=l->now||
     memcmp(&q->entity,&l->owner,sizeof(l->owner))||!session_map_actor_look_current(l))return 0;
  return R232MapActorBullet(l->current,l->context,l->borrowed,victim,amount,lethal,afterPlayer,gun)&&

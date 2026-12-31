@@ -34,6 +34,7 @@ typedef struct {
      * This list belongs to one VM invocation and never crosses the public ABI. */
     struct { GscEntityRef owner,released; int amount,lethal,afterPlayer; } struck[13];
     unsigned strikes;
+    int strikeMethod;
  GscEntityRef entity;
 } R232ActorLookLease;
 typedef struct {
@@ -500,6 +501,26 @@ static void actorChain(void){
   if(i==12||i==13||i==14)assert(ok<0&&posted==(i==13?1:2));
   else assert(!ok&&!posted);
  }
+ for(int i=0;i<10;i++){
+  GscActorLookReply reply={0};reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;
+  reset(0);
+  if(i==2)call.melee=NULL;
+  if(i==3)call.shot=&input;
+  if(i==4)++window.hostNow;
+  if(i==5)input.method=GSC_ACTOR_LOOK_SHOOT;
+  assert(!stageActor(100,0,1)&&!call.strikes);
+  if(i>=2&&i<=5){assert(!stageActor(100,0,0)&&!call.strikes&&!posted);continue;}
+  assert(stageActor(100,i==1,0)&&!posted&&call.strikes==1);
+  assert(!stageActor(101,0,0)&&call.strikes==1);
+  if(i==6)GscActorHit14Write(&reply,&player,125,1);
+  if(i==7)call.struck->owner.generation++;
+  if(i==8)call.strikes=2;
+  call.melee=call.expected=NULL;
+  int ok=actor_look_hits(&call,&reply,i==9?GSC_ACTOR_LOOK_SHOOT:GSC_ACTOR_LOOK_MELEE,88);
+  if(i>=6)assert(!ok&&!posted);
+  else assert(ok==1&&posted==1+i&&order[0]==200&&(!i||order[1]==201));
+ }
+ puts("PASS actor melee staged once, damage before death, stale or mixed contact refused");
  penetration=0;
  for(int mode=0;mode<5;mode++){
   GscEntityRef gun={7,120,3},same={7,100,3};

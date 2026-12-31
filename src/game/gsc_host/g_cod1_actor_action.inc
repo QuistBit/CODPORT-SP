@@ -192,18 +192,57 @@ static int ActorActionArea(C1ALCall *c,const C1ActorAction *s,
     return 1;
 }
 
+/* The ray can reach a different body from the one used for aiming.
+ * Bind damage to that exact physical contact. A friendly body stops
+ * the swing and is still rechecked across event allocation. */
+static int ActorMeleeBody(C1ALCall*c,C1ActorBulletContact*v,const cod1LocationTraceResult_t*result,
+                          const float dir[3],int base,uint32_t*seed){
+    const trace_t*tr=&result->trace;
+    const cod1LocationPart_t*hit=&result->part;
+    cod1ActorLease_t target;
+    GscEntityRef ref;
+    C1ActorBulletStrike*h=v->struck;
+    int team;
+    if((hit->kind!=COD1_LOCATION_BOX&&hit->kind!=COD1_LOCATION_SURFACE)||
+       tr->entityNum<=0||tr->entityNum>=level.num_entities||tr->entityNum>=ENTITYNUM_WORLD||
+       (unsigned)tr->entityNum==c->entity.slot||hit->actor.slot!=(unsigned)tr->entityNum||
+       !ActorRefEqual(&c->entity,&c->lease.entity)||c->lease.kind!=COD1_ACTOR_LEASE_ACTOR||
+       !G_Cod1EntityCapture(g_entities+tr->entityNum,&ref)||!SentientLeaseForEntity(&ref,&target)||
+       !ActorRefEqual(&ref,&target.entity)||target.kind!=COD1_ACTOR_LEASE_ACTOR||
+       !ActorLeaseValid(&target))return 0;
+    team=cod1Sentients[c->lease.sentientIndex].defaults.team;
+    if(ActorBulletAlly(&target,hit,team)){
+        v->attackerTeam=team;v->allies=1;v->ally[0]=target;v->part[0]=*hit;
+        v->allyAlive[0]=cod1Actors[target.actorIndex].alive;
+        return 1;
+    }
+    h->source=c->lease;h->victim=target;h->part=*hit;
+    h->incident=base;
+    if(cod1Actors[target.actorIndex].nativeData.entity.takedamage)
+        h->incident+=(int)(C1TB_Draw(seed)%5u);
+    memcpy(h->point,tr->endpos,sizeof(h->point));
+    memcpy(h->direction,dir,sizeof(h->direction));
+    if(!ActorBulletStrikePlan(h))return 0;
+    v->strikes=1;
+    return 1;
+}
+
 /* GAME 48900 emits event 166 for a sentient and 167 on world impact.
  * Only damageable targets consume the one modulo-five draw. */
-static int ActorMeleeImpact(C1ALCall*c,const C1ActorAction*s,trace_t*tr,
+static int ActorMeleeImpact(C1ALCall*c,const C1ActorAction*s,cod1LocationTraceResult_t*result,
                             const float dir[3],GscActorLookReply*out){
     C1ActorBulletContact v={0};
+    trace_t*tr=&result->trace;
     uint32_t previous=cod1TurretShotRandom.crt,seed=previous;
     GscEntityRef event={0};
     gentity_t*e;
     const int world=tr->entityNum==ENTITYNUM_WORLD;
     int damage=0;
     if(!c->mapEye||!ActorActionCurrent(c,s,s->asset))return 0;
-    if(!world){
+    if(result->part.kind){
+        if(!ActorMeleeBase(s,&damage)||!ActorMeleeBody(c,&v,result,dir,damage,&seed))return 0;
+        damage=v.strikes?v.struck[0].plan.take:0;
+    }else if(!world){
         if(!ActorPlayerContactBegin(c,&v,tr->entityNum)||!ActorMeleeBase(s,&damage))return 0;
         damage+=(int)(C1TB_Draw(&seed)%5u);
         if(!ActorPlayerContactDamage(&v,dir,damage))return 0;
@@ -211,6 +250,14 @@ static int ActorMeleeImpact(C1ALCall*c,const C1ActorAction*s,trace_t*tr,
     e=TurretShotAllocate(tr->endpos,&event);
     if(!e||!G_Cod1EntitySameAllocation(&event)||previous!=cod1TurretShotRandom.crt||
        !ActorActionCurrent(c,s,s->asset)||!ActorBulletContactCurrent(&v))goto failed;
+    if(v.strikes){
+        const C1ActorBulletStrike*h=v.struck;
+        if(h->plan.take&&(!MapSessionActorBullet(c->current,c->ctx,c->source,&h->victim.entity,
+              h->plan.take,h->plan.after<=0,0,h->gunPain.stop?&h->gunPain.gun:NULL)||
+           !ActorActionCurrent(c,s,s->asset)||!ActorBulletContactCurrent(&v)||
+           !G_Cod1EntitySameAllocation(&event)||previous!=cod1TurretShotRandom.crt))goto failed;
+        if(!ActorBulletStrikeCommit(h))goto failed;
+    }
     if(v.damage&&v.after.remaining<=0&&!(v.flags&FL_GODMODE)){
         if(!ActorBulletPlayerDeath(c,&v)||!ActorActionCurrent(c,s,s->asset)||
            !ActorBulletContactCurrent(&v)||!G_Cod1EntitySameAllocation(&event)||
@@ -227,7 +274,8 @@ static int ActorMeleeImpact(C1ALCall*c,const C1ActorAction*s,trace_t*tr,
     }
     if(g_debugMove.integer)
         G_Printf("[actor melee] owner=%u tick=%d target=%d definition=%d damage=%d remaining=%d\n",
-            c->entity.slot,c->now,tr->entityNum,s->definition,damage,v.after.remaining);
+            c->entity.slot,c->now,tr->entityNum,s->definition,damage,
+            v.strikes?g_entities[tr->entityNum].health:v.after.remaining);
     return 1;
 failed:
     TurretShotDrop(&event);
@@ -250,15 +298,36 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
        result.version!=COD1_LOCATION_TRACE_VERSION||result.bytes!=sizeof(result)||
        !isfinite(tr->fraction)||tr->fraction<0||tr->fraction>1||
        !isfinite(tr->plane.dist)||tr->startsolid||tr->allsolid||
-       memcmp(&none,&result.part,sizeof(none)))return 0;
+       (!result.part.kind&&memcmp(&none,&result.part,sizeof(none))))return 0;
     for(i=0;i<3;i++)if(!isfinite(tr->endpos[i])||!isfinite(tr->plane.normal[i]))return 0;
-    if(tr->fraction==1){
+    if(result.part.kind){
+        if(tr->fraction==1||tr->entityNum<=0||tr->entityNum>=level.num_entities||
+           tr->entityNum>=ENTITYNUM_WORLD||tr->entityNum==q.owner||
+           result.part.actor.slot!=(unsigned)tr->entityNum||
+           (result.part.kind!=COD1_LOCATION_BOX&&result.part.kind!=COD1_LOCATION_SURFACE))return 0;
+    }else if(tr->fraction==1){
         if(tr->entityNum!=ENTITYNUM_NONE||memcmp(tr->endpos,q.end,12))return 0;
     }else if(tr->entityNum!=ENTITYNUM_WORLD&&tr->entityNum!=0)return 0;
     if(!ActorActionArea(c,s,q.start,tr->endpos))return 0;
-    return tr->fraction==1||(tr->surfaceFlags&0x10)||ActorMeleeImpact(c,s,tr,dir,out);
+    return tr->fraction==1||(tr->surfaceFlags&0x10)||ActorMeleeImpact(c,s,&result,dir,out);
 }
 
+/* The victim may still own the preceding pose when CatchMeleeNote
+ * runs. Sample that live actor's head under the same animation clock
+ * checks as a shot. The strike itself still uses the attacker's eye. */
+static int ActorMeleePeerEye(C1ALCall*c,const cod1ActorLease_t*target,C1ActorEyeCache*out){
+    C1ActorFire peer={0};
+    cod1ActorLease_t live;
+    if(c->mapEye!=2||c->mapCommand||target->kind!=COD1_ACTOR_LEASE_ACTOR||
+       target->sentientIndex==c->lease.sentientIndex||
+       !ActorGoalLease(&target->entity,&live)||memcmp(&live,target,sizeof(live))||
+       !ActorMapEyeRead(target,c->now,&peer.frame,0))return 0;
+    peer.target=*target;peer.stamp=c->now;
+    memcpy(peer.origin,g_entities[target->entity.slot].r.currentOrigin,12);
+    if(!ActorFirePeerEye(c,&peer)||!ActorFirePeerCurrent(&peer)||
+       !ActorGoalLease(&target->entity,&live)||memcmp(&live,target,sizeof(live)))return 0;
+    *out=peer.peer;return 1;
+}
 static int ActorMelee(C1ALCall *c,C1ActorPoseRead *read,GscActorLookReply *out){
     cod1ActorRecord_t *a=cod1Actors+c->lease.actorIndex;
     const cod1SentientRecord_t *sent=cod1Sentients+c->lease.sentientIndex;
@@ -276,6 +345,8 @@ static int ActorMelee(C1ALCall *c,C1ActorPoseRead *read,GscActorLookReply *out){
         }else{
             if(!ActorGoalLease(&s.enemy,&s.target))return 0;
             s.focus=cod1ActorEyes[s.target.actorIndex];
+            if((!s.focus.valid||s.focus.tick!=c->now)&&
+               !ActorMeleePeerEye(c,&s.target,&s.focus))return 0;
             if(!s.focus.valid||s.focus.tick!=c->now||
                memcmp(&s.focus.lease,&s.target,sizeof(s.target)))return 0;
         }

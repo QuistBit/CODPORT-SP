@@ -39,6 +39,7 @@ typedef struct {
      * This list belongs to one VM invocation and never crosses the public ABI. */
     struct { GscEntityRef owner,released; int amount,lethal,afterPlayer; } struck[13];
     unsigned strikes;
+    int strikeMethod;
     int line,delivering;
 } R232ActorLookLease;
 static int actor_look_scope(const R232ActorLookLease *l) {
@@ -131,8 +132,8 @@ int R232MapVehicleBullet(int(*current)(void*),void*ctx,const GscActorLookRequest
     if(ok){l->hull=hit;l->hullDamage=damage;l->hullLethal=lethal;}
     return ok;
 }
-/* Stage physical contacts on the live shot without delivering an event
- * from the middle of a GAME callback. The player has a separate reply. */
+/* Stage physical contacts without delivering an event from the middle
+ * of a GAME callback. A melee swing stops at its first body. */
 int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
                        const GscEntityRef*victim,int amount,int lethal,int afterPlayer,const GscEntityRef*gun){
     R232ActorLookLease*l=ctx;
@@ -141,9 +142,11 @@ int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q
     int ok;
     unsigned n;
     if(current!=actor_look_current||!l||l->checking||!q||!victim||amount<=0||
-       (unsigned)lethal>1||(unsigned)afterPlayer>1||l->shot!=q||!l->expected||
+       (unsigned)lethal>1||(unsigned)afterPlayer>1||!l->expected||
        l->delivering||l->hullDamage||(n=l->strikes)>=13||
-       q->method!=GSC_ACTOR_LOOK_SHOOT||memcmp(q,l->expected,sizeof(*q))||
+       (q->method==GSC_ACTOR_LOOK_MELEE?(l->melee!=q||l->shot||afterPlayer||n):
+        (q->method!=GSC_ACTOR_LOOK_SHOOT||l->shot!=q||l->melee))||
+       (n&&l->strikeMethod!=q->method)||memcmp(q,l->expected,sizeof(*q))||
        memcmp(&l->entity,&q->entity,sizeof(l->entity))||
        !victim->slot||!victim->generation||victim->epoch!=l->entity.epoch||
        victim->slot==l->entity.slot||!(r=l->runtime)||!r->map_actor_look_enabled||
@@ -166,6 +169,7 @@ int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q
     if(!ok||l->strikes!=n)return 0;
     l->struck[n].owner=hit;l->struck[n].amount=amount;l->struck[n].lethal=lethal;
     l->struck[n].afterPlayer=afterPlayer;l->struck[n].released=released;
+    l->strikeMethod=q->method;
     ++l->strikes;
     return 1;
 }
@@ -192,7 +196,9 @@ static int actor_look_hits(R232ActorLookLease*l,const GscActorLookReply*reply,in
        (l->hullDamage&&(kind!=GSC_ACTOR_LOOK_SHOOT||state_entity_live(r,&l->hull)!=1))||
        !actor_look_current(l))return 0;
     if(l->strikes){
-        if(kind!=GSC_ACTOR_LOOK_SHOOT||l->strikes>13||
+        if(kind!=l->strikeMethod||
+           (kind==GSC_ACTOR_LOOK_MELEE?(l->strikes!=1||amount||l->hullDamage):
+            (kind!=GSC_ACTOR_LOOK_SHOOT||l->strikes>13))||
            l->strikes+(amount!=0)+(l->hullDamage!=0)>13)return 0;
         for(unsigned i=0;i<l->strikes;++i){
             const GscEntityRef*gun=&l->struck[i].released;

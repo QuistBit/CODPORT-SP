@@ -52,7 +52,7 @@ typedef struct {
 } cod1ActorRecord_t;
 enum { COD1_ACTOR_LEASE_ACTOR=1, COD1_ACTOR_LEASE_PLAYER=2 };
 static cod1ActorRecord_t cod1Actors[1];
-static struct {struct {int team;}defaults;} cod1Sentients[1];
+static struct {struct {int team;}defaults;} cod1Sentients[2];
 static int calls,mode,rifle,valid,fence;
 static uint32_t pathSeed;
 static int factoryRay,droneTest;
@@ -312,6 +312,14 @@ static int GscVehiclePrepared(GscVehicleRow*r){return g_entities[70].r.linked&&g
 #undef G_Cod1EntitySameAllocation
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
+ if(mode>=110){
+  if(h->source.entity.slot!=72||h->source.serial!=9||h->victim.serial!=8||
+     h->victim.entity.slot!=71||h->part.topology!=13||h->incident<40||h->incident>44||
+     h->point[0]!=21||h->direction[0]!=1||h->afterPlayer)return 0;
+  h->plan.take=mode==118?0:h->incident;
+  h->plan.after=g_entities[71].health-h->plan.take;
+  return 1;
+ }
  if(mode==40){
   h->plan.take=100;h->plan.after=15;
   h->gunPain.stop=1;h->gunPain.gun=(GscEntityRef){5,68,31};
@@ -351,6 +359,16 @@ static int ActorActionCurrent(C1ALCall*c,const C1ActorAction*s,unsigned id){
 }
 static int areaFault,probed,notified;
 static GscActorLookRequest swing;
+static int actorStage,actorCommit;
+static int ActorBulletStrikeCommit(const C1ActorBulletStrike*);
+static int MapSessionActorBullet(int(*current)(void*),void*ctx,const void*q,
+ const GscEntityRef*victim,int amount,int lethal,int after,const GscEntityRef*gun){
+ assert(!actorStage&&q==&swing&&ActorRefEqual(victim,&lease.entity)&&!after&&!gun);
+ assert(amount>=40&&amount<=44&&lethal==(g_entities[71].health<=amount));
+ ++actorStage;
+ if(mode==116)valid=0;
+ return mode!=115;
+}
 static int G_Cod1MeleeBrushHit(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
                               const GscEntityRef*trigger,int damage){
  assert(q==&swing&&trigger->slot==70&&damage==baseDamage&&events==0);
@@ -409,6 +427,7 @@ static gentity_t*TurretShotAllocate(const float*end,GscEntityRef*out){
  if(mode==12)player.serial++;
  if(mode==13)g_entities[0].flags++;
  if(mode==14)client.ps.velocity[0]++;
+ if(mode==114)valid=0;
  return &g_entities[73];
 }
 static void TurretShotDrop(const GscEntityRef*ref){++drops;}
@@ -431,6 +450,14 @@ static int StrikeTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResul
  if(mode==5)out->trace.startsolid=1;
  if(mode==6)out->part.kind=COD1_LOCATION_BOX;
  if(mode==7)return COD1_SPATIAL_STALE;
+ if(mode>=110){
+  out->trace.entityNum=71;
+  out->part.kind=mode==110?COD1_LOCATION_BOX:COD1_LOCATION_SURFACE;
+  out->part.actor=key;out->part.topology=13;
+  if(mode==112)out->part.topology++;
+  if(mode==113)out->part.actor.slot++;
+  if(mode==117)out->trace.fraction=1;
+ }
  return COD1_SPATIAL_OK;
 }
 #define G_Cod1EntitySameAllocation(r) ((r)->slot==73&&mode!=16)
@@ -512,6 +539,31 @@ static void strikes(void){
  }
  puts("PASS 18 brush and area refusals, clipped misses, 5 damage-trigger contacts including stale owners");
  puts("PASS 5376 melee traces, player and world contacts, misses, stale owners, event and RNG");
+ areaFault=0;
+ for(mode=110;mode<=119;mode++)for(i=0;i<32;i++){
+  C1ALCall c={0};C1ActorAction s={0};GscActorLookReply out={0};
+  cod1ActorRecord_t*a=cod1Actors;
+  uint32_t before=738+i,seed=before;
+  const int base=40,amount=base+(int)(C1TB_Draw(&seed)%5u),hp=i&1?40:112;
+  const int accepted=mode==110||mode==111||mode>=118,hit=mode==110||mode==119;
+  *a=(cod1ActorRecord_t){0};
+  a->nativeDataInitialized=a->alive=a->spatial.linked=a->dobj.present=1;
+  a->nativeData.entity.takedamage=mode!=118;
+  a->dobj.summary.topologySerial=13;a->dobj.summary.boneCount=10;a->dobj.summary.modelCount=3;
+  cod1Sentients[0].defaults.team=mode==111?1:2;cod1Sentients[1].defaults.team=1;
+  c.entity=(GscEntityRef){5,72,2};c.mapEye=2;c.lease.entity=c.entity;
+  c.lease.serial=9;c.lease.kind=COD1_ACTOR_LEASE_ACTOR;c.lease.sentientIndex=1;c.source=&swing;
+  s.asset=12;s.definition=19;s.eye.origin[0]=5;s.forward[0]=1;
+  fence=valid=1;links=events=calls=areas=drops=actorCommit=actorStage=0;
+  level.num_entities=74;g_entities[71].health=hp;baseDamage=base;cod1TurretShotRandom.crt=before;
+  out.kind=GSC_ACTOR_LOOK_RESULT_VOID;
+  assert(ActorActionWorld(&c,&s,&out)==accepted&&calls==1);
+  assert(links==accepted&&actorCommit==(hit||mode==118)&&actorStage==(hit||mode==115||mode==116));
+  assert(g_entities[71].health==hp-(hit?amount:0)&&cod1TurretShotRandom.crt==(hit?seed:before));
+  assert(out.kind==GSC_ACTOR_LOOK_RESULT_VOID&&events==links+drops);
+  if(links)assert(g_entities[73].s.otherEntityNum==71&&g_entities[73].s.otherEntityNum2==72);
+ }
+ puts("PASS 320 actor melee contacts with both body types, ally, immunity and six failed transactions");
 }
 
 #undef trap_Cod1LocationTrace
@@ -857,6 +909,10 @@ static int ActorPlayerDeathOwned(C1ActorBulletContact*v,const GscEntityRef*src,i
  return 1;
 }
 static int ActorBulletStrikeCommit(const C1ActorBulletStrike*h){
+ if(mode>=110){
+  assert(ActorBulletStrikeCurrent(h)&&actorStage==!!h->plan.take&&!actorCommit);
+  ++actorCommit;g_entities[71].health=h->plan.after;return 1;
+ }
  assert(ActorBulletStrikeCurrent(h)&&phase==2&&h->incident==125&&h->plan.take==100);
  g_entities[71].health=h->plan.after;
  ++actions;return 1;
@@ -967,7 +1023,7 @@ def main():
     a = source.index("static int ActorPlayerImpactApply(")
     b = source.index("\n}", source.index("static void ActorBulletContactCommit(", a)) + 2
     pieces = [source[a:b]]
-    for fn in ("ActorActionRay", "ActorMeleeBase", "ActorActionArea", "ActorMeleeImpact", "ActorActionWorld"):
+    for fn in ("ActorActionRay", "ActorMeleeBase", "ActorActionArea", "ActorMeleeBody", "ActorMeleeImpact", "ActorActionWorld"):
         c = melee.index("static int " + fn + "(")
         pieces.append(melee[c:melee.index("\n}", c) + 2])
     code = code.replace("@MELEE@", "\n".join(pieces))

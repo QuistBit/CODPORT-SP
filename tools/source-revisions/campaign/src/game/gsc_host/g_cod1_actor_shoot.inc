@@ -43,7 +43,7 @@ static int ActorFirePeerCurrent(const C1ActorFire*f){
    C1TeleportFinite(f->peer.origin);
 }
 
-/* An animscript can shoot before the target has had its turn this
+/* A shot or melee note can run before the target has had its turn this
  * frame. 4FAA0 obtains the animated head once per GAME time. Borrow
  * the target's committed pose under the existing Shoot call. Keep the
  * muzzle read and the target read separate, including their clocks. */
@@ -61,10 +61,15 @@ static int ActorFireEyeCurrent(void*ctx){
  const GscActorLookRequest*q=c->copy;
  const cod1SentientRecord_t*s;
  if(cod1ActorLookOperation.stage!=r||cod1ActorLookOperation.bytes!=sizeof(*r)||
-    c->mapEye!=2||c->mapCommand||c->bytes!=sizeof(*q)||!q||q->method!=GSC_ACTOR_LOOK_SHOOT||
+    c->mapEye!=2||c->mapCommand||c->bytes!=sizeof(*q)||!q||
+    (q->method!=GSC_ACTOR_LOOK_SHOOT&&q->method!=GSC_ACTOR_LOOK_MELEE)||
     q->tag[0]||q->now_ms!=c->now||!ActorRefEqual(&q->entity,&c->entity)||
     !ActorLookFence(c)||!ActorFirePeerBound(f)||
     c->lease.sentientIndex==f->target.sentientIndex)return 0;
+ if(q->method==GSC_ACTOR_LOOK_MELEE){
+  cod1ActorLease_t live;
+  if(!ActorGoalLease(&f->target.entity,&live)||memcmp(&live,&f->target,sizeof(live)))return 0;
+ }
  s=cod1Sentients+c->lease.sentientIndex;
  return s->enemyKnown&&ActorRefEqual(&s->enemy,&f->target.entity)&&
     !memcmp(&r->before,cod1ActorEyes+f->target.actorIndex,sizeof(r->before));
