@@ -108,6 +108,8 @@ static int callVM(vm_t *vm,int op) {
 #define Key_KeynumToString(...) "test"
 #define S_Cod1ReverbReset() ((void)0)
 #define RE_Cod1SetCullDist(...) ((void)0)
+#define CL_LocalClockClear() ((void)0)
+#define CL_ResetSnapshotPartial() ((void)0)
 #define CL_R241TraceMapReset() ((void)0)
 #define CL_Cod1KeyBindingStop() ((void)0)
 #define S_Cod1AmbientModuleReset() ((void)0)
