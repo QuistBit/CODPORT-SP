@@ -156,6 +156,11 @@ static int ActorLocomotionControllerCurrent(const cod1ActorRecord_t*a,uint64_t s
  return a->scriptedController.actorSerial==serial&&a->scriptedController.entered;
 }
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){return a->scriptedController.initialized;}
+static int selectedEdge;
+static int ActorMapTraverseSource(const cod1ActorRecord_t*a){
+ return selectedEdge&&a->mapPath.kind==1&&a->mapPath.source==GscMapTraverseKey(1)&&
+    a->mapPath.goal==a->goal.assignment;
+}
 static int ActorMapStoredGoal(const cod1ActorLease_t*l,const cod1ActorRecord_t*a){
  return ActorLeaseValid(l)&&a->goal.assignment==2;
 }
@@ -533,6 +538,21 @@ int main(void){
   STALE(a->pathGraphReceipt);STALE(a->goal.assignment);
   a->mapPath.goal=3;assert(!h->current(&r)&&!strcmp(FactoryRetireProblem(&child,&l),"goal assignment"));
   a->mapPath.goal=2;
+   {
+    const cod1ActorRecord_t saved=*a;
+    cod1ActorDeleteReceipt_t edge;
+    a->scriptedController.currentSource=a->mapPath.source=GscMapTraverseKey(1);
+    a->mapPath.kind=a->scriptedController.nativeClass268=1;
+    assert(!h->admit(&child,&l,&edge));
+    selectedEdge=1;
+    assert(h->admit(&child,&l,&edge)&&h->notified(&edge)&&h->current(&edge));
+    ++a->scriptedController.currentSource;assert(!h->current(&edge));--a->scriptedController.currentSource;
+    ++a->mapPath.goal;assert(!h->current(&edge));--a->mapPath.goal;
+    ++a->scriptedController.lastSelectionFrame;assert(!h->current(&edge));--a->scriptedController.lastSelectionFrame;
+    ++cod1FaceFrames[1].count;assert(!h->current(&edge));--cod1FaceFrames[1].count;
+    assert(h->current(&edge));selectedEdge=0;assert(!h->current(&edge));
+    *a=saved;assert(h->current(&r));
+   }
   {
    const cod1ActorRecord_t saved=*a;
    cod1ActorDeleteReceipt_t mounted;

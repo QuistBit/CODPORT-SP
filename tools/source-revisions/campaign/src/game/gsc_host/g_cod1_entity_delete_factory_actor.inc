@@ -53,8 +53,14 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
   * completed allocation for eviction before its first MAIN. There is
   * an INIT task to retire but no selected route or animation record. */
  const int initial=!a->scriptedController.selectionSerial;
- if(!initial&&!a->turretMount.mounted&&(!GscMapOrdinarySource(a->scriptedController.currentSource)||
-    a->scriptedController.currentSource==GSC_MAP_DEATH))return "route MAIN";
+ if(!initial&&!a->turretMount.mounted){
+  const int source=a->scriptedController.currentSource;
+  /* A lifetime thread can expire during a state-11 edge. Only the
+   * active, selected edge owns that MAIN. Its return and pending
+   * commands cannot stand in for the live traversal. */
+  if(GscMapTraverseSource(source)?!ActorMapTraverseSource(a):
+     !GscMapOrdinarySource(source)||source==GSC_MAP_DEATH)return "route MAIN";
+ }
  if(a->scriptedAux.record!=FRESH_AUX_EMPTY||cod1NormalRecords[i])return "route scripted record";
  /* A passenger can finish state 9, then run an ordinary combat MAIN
   * while still attached. POP pinned this exact parent and aux revision.
