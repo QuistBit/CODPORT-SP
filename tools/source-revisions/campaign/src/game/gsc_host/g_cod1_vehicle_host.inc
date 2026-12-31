@@ -198,7 +198,23 @@ static int GscVehiclePrepared(GscVehicleRow*r){return GscVehiclePreparedAtHealth
 static int GscVehicleCommitted(const GscVehicleRow*r,const GscEntityRef*ref,uint64_t serial){
  return r&&r->present&&r->committed&&!r->freeing&&r->serial==serial&&GscVehicleRef(&r->owner,ref);
 }
-/* GAME 3EEB0. The source MOD is the GAME value, distinct from the donor
+/* GAME 3EEB0. Resolve the physical receiver before applying a live
+ * vehicle's damage filters. After script handoff the vehicle pool
+ * slot can already have been reused. Only the retained body remains. */
+static int GscVehicleRetainedHull(const GscEntityRef*ref,int masked){
+    const GscVehicleBodyReceipt*b;
+    const gentity_t*e;
+    if(!G_Cod1VehicleBodyPublished(ref))return 0;
+    b=gscVehicleBodies+ref->slot;e=g_entities+ref->slot;
+    return (b->contents==GscVehicleContents(0)||b->contents==GscVehicleContents(1))&&
+        e->r.contents==(masked?0:b->contents)&&e->r.linked&&!e->r.bmodel&&
+        !e->client&&!e->aiCharacter&&!e->item&&!e->neverFree&&!e->freeAfterEvent&&
+        !e->think&&!e->nextthink&&!e->s.loopSound&&
+        e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_STATIONARY&&
+        !memcmp(e->r.currentOrigin,b->origin,12)&&!memcmp(e->r.currentAngles,b->angles,12)&&
+        !memcmp(e->r.mins,b->mins,12)&&!memcmp(e->r.maxs,b->maxs,12);
+}
+/* The source MOD is the GAME value, distinct from the donor
  * enum. The definition selects a separate bit for each pair. A script hit
  * (24) passes the filter regardless of those bits. */
 static int GscVehicleHitRead(const GscEntityRef*ref,int incident,int mod,cod1VehicleBullet_t*out){
@@ -210,16 +226,26 @@ static int GscVehicleHitRead(const GscEntityRef*ref,int incident,int mod,cod1Veh
     ref->epoch!=gscVehicleBankEpoch||gscVehicleBankEpoch!=G_Cod1EntityMapEpoch()||
     !G_Cod1MapEntities()||!G_Cod1EntitySameAllocation(ref))return 0;
  r=GscVehicleFind(ref);
- if(!r||!r->serial||!r->program||r->deleteAttempted||
+ e=g_entities+ref->slot;
+ memset(&v,0,sizeof(v));
+ v.owner=*ref;v.now=level.time;v.links=e->r.linkcount;v.flags=e->flags;
+ v.before=v.after=e->health;v.incident=incident;
+ if(!r){
+  /* The physical wreck still stops bullets. Pin its published body for
+   * the whole ray, without reusing a definition or sending damage to
+   * the former script owner. A masked navigation hull cannot be hit. */
+  const GscVehicleBodyReceipt*b=gscVehicleBodies+ref->slot;
+  if(mod!=1||!GscVehicleRetainedHull(ref,0))return 0;
+  v.serial=b->serial;v.topology=b->topology;v.definition=-1;
+  memcpy(out,&v,sizeof(v));
+  return 1;
+ }
+ if(!r->serial||!r->program||r->deleteAttempted||
     !GscVehicleCommitted(r,ref,r->serial)||r->record.entity!=(int)ref->slot||
     !GscVehiclePrepared(r))return 0;
  index=r->record.definition;
  if(index<0||(unsigned)index>=gscVehicleBank.count||gscVehicleBank.count>C1V14_DEFINITIONS)return 0;
- e=g_entities+ref->slot;
- memset(&v,0,sizeof(v));
- v.owner=*ref;v.serial=r->serial;v.topology=r->topology.topologySerial;
- v.now=level.time;v.definition=index;v.links=e->r.linkcount;v.flags=e->flags;
- v.before=v.after=e->health;v.incident=incident;
+ v.serial=r->serial;v.topology=r->topology.topologySerial;v.definition=index;
  if(!(v.flags&FL_GODMODE)&&(
      ((mod==1||mod==2)&&gscVehicleBank.definitions[index].bulletDamage)||
      ((mod==3||mod==4)&&gscVehicleBank.definitions[index].grenadeDamage)||
@@ -276,21 +302,6 @@ int G_Cod1VehicleBulletStage(int(*current)(void*),void*ctx,const GscActorLookReq
  return !v->damage||
    (MapSessionVehicleBullet(gscTestSession,gscTestId,current,ctx,q,&v->owner,v->damage,v->after<=0)&&
     G_Cod1VehicleBulletCurrent(v)&&G_Cod1EntitySameAllocation(&q->entity));
-}
-/* Deleting the script controller retains the physical hull. Use its
- * handoff receipt after the vehicle pool slot has been released. */
-static int GscVehicleRetainedHull(const GscEntityRef*ref,int masked){
-    const GscVehicleBodyReceipt*b;
-    const gentity_t*e;
-    if(!G_Cod1VehicleBodyPublished(ref))return 0;
-    b=gscVehicleBodies+ref->slot;e=g_entities+ref->slot;
-    return (b->contents==GscVehicleContents(0)||b->contents==GscVehicleContents(1))&&
-        e->r.contents==(masked?0:b->contents)&&e->r.linked&&!e->r.bmodel&&
-        !e->client&&!e->aiCharacter&&!e->item&&!e->neverFree&&!e->freeAfterEvent&&
-        !e->think&&!e->nextthink&&!e->s.loopSound&&
-        e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_STATIONARY&&
-        !memcmp(e->r.currentOrigin,b->origin,12)&&!memcmp(e->r.currentAngles,b->angles,12)&&
-        !memcmp(e->r.mins,b->mins,12)&&!memcmp(e->r.maxs,b->maxs,12);
 }
 /* Native GAME 3AB4A sets flag 0x1000. This permits the node-placement
  * bracket to mask the hull. It does not by itself disconnect a link.

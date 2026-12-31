@@ -346,7 +346,8 @@ static int G_Cod1GscVehicleImpactEvent(const GscCombatEventTicket*q,int take,int
  if(hullFault==3)truck.topology.topologySerial++;
  return hullFault!=3+hullNotices;
 }
-static GscVehicleRow*GscVehicleFind(const GscEntityRef*r){return r->slot==70?&truck:NULL;}
+static int detached;
+static GscVehicleRow*GscVehicleFind(const GscEntityRef*r){return !detached&&r->slot==70?&truck:NULL;}
 static int GscVehicleCommitted(GscVehicleRow*r,const GscEntityRef*q,uint64_t serial){return r==&truck&&serial==9;}
 static int GscVehiclePrepared(GscVehicleRow*r){return g_entities[70].r.linked&&g_entities[70].takedamage;}
 @VEHICLE@
@@ -957,6 +958,43 @@ int main(void){
  }
  level.num_entities=73;
  puts("PASS solid inline brush after muzzle overlap, 36 invalid or stale traces");
+ /* A physical wreck remains after the controller and its definition
+  * have left the vehicle bank. It cannot inherit a reused row's damage. */
+ for(rifle=0;rifle<=1;rifle++)for(int use=0;use<=1;use++){
+  gentity_t*t=g_entities+70,old=*t;
+  GscVehicleBodyReceipt*b=gscVehicleBodies+70;
+  C1ALCall c={0};C1ActorBulletContact v={0};
+  cod1LocationTraceRequest_t q;trace_t trace={0};int stage=0;
+  float start[3]={0},end[3]={100,0,0},dir[3]={1,0,0};
+  cod1VehicleBullet_t untouched={0};
+  memset(t,0,sizeof(*t));t->s.number=70;t->s.eType=ET_GENERAL;
+  t->s.density=COD1_VEHICLE_NET_MARKER;t->s.modelindex=113;t->classname="script_vehicle_corpse";
+  t->inuse=t->r.linked=qtrue;t->r.contents=GscVehicleContents(use);t->r.linkcount=14;
+  b->owner=truckRef;b->serial=21;b->topology=81;b->published=1;
+  b->modelIndex=t->s.modelindex;b->contents=t->r.contents;
+  b->origin[0]=t->r.currentOrigin[0]=1390;b->maxs[2]=t->r.maxs[2]=96;
+  c.entity.slot=72;c.entity.epoch=5;c.mapEye=1;
+  mode=21;valid=fence=detached=1;calls=segments=0;
+  C1B14TraceRequest(&q,72,rifle,start,end);
+  assert(ActorBulletTrace(&c,&v,&q,&trace,dir,1,rifle,125,&stage,&pathSeed));
+  assert(stage==10&&calls==1&&trace.entityNum==70&&v.hull.serial==21&&v.hull.topology==81);
+  assert(v.hull.definition==-1&&v.hull.incident==125&&!v.hull.damage&&!v.hull.before&&!v.hull.after);
+  assert(!v.strikes&&!v.damage&&!v.brush.owner.epoch&&ActorBulletContactCurrent(&v));
+  assert(!GscVehicleHitRead(&truckRef,125,24,&untouched)&&!untouched.serial);
+  assert(G_Cod1VehicleProjectileHit(&tank,&truckRef,125,0)==0&&!hullNotices);
+#define STALE_WRECK(field) do{++(field);assert(!ActorBulletContactCurrent(&v));--(field);}while(0)
+  STALE_WRECK(b->serial);STALE_WRECK(b->topology);STALE_WRECK(b->owner.generation);
+  STALE_WRECK(b->freeing);STALE_WRECK(t->r.linkcount);STALE_WRECK(t->r.currentOrigin[0]);
+  STALE_WRECK(t->r.maxs[2]);STALE_WRECK(t->health);STALE_WRECK(t->takedamage);
+  STALE_WRECK(t->s.modelindex);STALE_WRECK(t->flags);STALE_WRECK(level.time);
+#undef STALE_WRECK
+  t->r.contents=0;assert(!ActorBulletContactCurrent(&v));t->r.contents=b->contents;
+  b->published=0;assert(!G_Cod1VehicleBulletRead(&truckRef,1,&untouched)&&!untouched.serial);
+  b->published=1;assert(ActorBulletContactCurrent(&v));
+  detached=0;assert(!ActorBulletContactCurrent(&v));
+  *t=old;memset(b,0,sizeof(*b));
+ }
+ puts("PASS terminal wreck contacts, masked hulls, stale allocations and inactive script owners");
  for(mode=21;mode<=22;mode++)for(rifle=0;rifle<=1;rifle++)
  for(int immune=0;immune<3;immune++)for(int hp=-999;hp<=603;hp+=71){
   C1ALCall c={0};C1ActorBulletContact v={0};
@@ -1208,7 +1246,18 @@ def main():
     host = (GAME / "gsc_host/g_cod1_vehicle_host.inc").read_text(encoding="utf-8")
     a = host.index("static int GscVehicleHitRead(")
     b = host.index("extern int MapSessionVehicleBullet(", a)
-    code = code.replace("@VEHICLE@", host[a:b])
+    def routine(signature):
+        start = host.index(signature)
+        return host[start:host.index("\n}", start) + 2]
+
+    code = code.replace("@VEHICLE@", "\n".join([
+        host[host.index("typedef struct {", host.index("/* The vehicle pool can be reused")):
+             host.index("static int GscVehicleNotifyOwner(")],
+        routine("static int GscVehicleBodyMatches("),
+        routine("int G_Cod1VehicleBodyPublished("),
+        routine("static int GscVehicleContents("),
+        routine("static int GscVehicleRetainedHull("),
+        host[a:b]]))
     melee = (ROOT / "src/game/gsc_host/g_cod1_actor_action.inc").read_text(encoding="utf-8")
     a = source.index("static int ActorPlayerImpactApply(")
     b = source.index("\n}", source.index("static void ActorBulletContactCommit(", a)) + 2

@@ -29,7 +29,7 @@ def source():
         "HEAD": head,
         "RETAINED": (part(vehicle, "/* The vehicle pool can be reused", "static int GscVehicleNotifyOwner(")
                      + part(vehicle, "static int GscVehicleBodyMatches(", "static int GscVehicleReturnedBody(")
-                     + part(vehicle, "static int GscVehicleRetainedHull(", "/* Native GAME 3AB4A")
+                     + part(vehicle, "static int GscVehicleRetainedHull(", "\n}\n") + "\n}\n"
                      + part(delete, "int G_Cod1VehicleBodyTag(", "static int GscVehicleTransfer(")),
         "HANDOFF": part(delete, "e->nextthink=0;e->think=NULL;", "l->detached=*b;").replace("l->bodies[0]=*e;", ""),
         "PREPARE": prepare,
