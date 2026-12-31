@@ -23,8 +23,11 @@ def once(text, old, new):
 DECL = r"""
 #include "gsc_actor_field_index.h"
 #include <stdarg.h>
-enum {V_ENTITY=13,V_VEHICLE_NODE=20,ENTITY_PROPERTY_ORIGIN=77};
-typedef struct {GscEntityRef entity;int kind,payload;float vector[3];} Value;
+enum {V_NUMBER=1,V_ENTITY=13,V_VEHICLE_NODE=20,ENTITY_PROPERTY_ORIGIN=77};
+typedef struct {
+    GscEntityRef entity;int kind,payload;float vector[3];
+    int integer,integer_exact;int32_t integer_value;float number;
+} Value;
 static unsigned selectedFields,indexCalls,originalCalls,validations,legacyNames,cmp,expireAt;
 static unsigned long long probes,comparisons;
 static char diagnostic[512];
@@ -71,9 +74,9 @@ BIND = r"""
 """
 
 STATE = r"""
-static int dynamicLookups,nativeReads,referenceReads,properties,allowRead;
+static int dynamicLookups,nativeReads,referenceReads,properties,allowRead,missing;
 static int state_field_index(GscRuntime *rt,const Value *owner,const char *field){
-    ++dynamicLookups;return 0;
+    ++dynamicLookups;return missing?-1:0;
 }
 static int entity_field_read(GscRuntime *rt,const GscEntityRef *q,const char *field,int line,Value *v,int *checked){
     assert(!rt->entity_field_busy&&*checked==0);++nativeReads;return allowRead;
@@ -214,6 +217,21 @@ static void shadow(int c){
         assert((out.payload==111)==(i==5)&&checked==(i==5?EVAL_RUN:0));
         assert(!r.entity_field_busy&&!wrongEffect);
     }
+    /* A single result has implicit size one only after the native and
+     * script tables have both declined the name. */
+    for(int enabled=0;enabled<=1;enabled++)for(int absent=0;absent<=1;absent++){
+        Value owner={0},out={0};int checked=0;
+        reset(c);owner.kind=V_ENTITY;owner.entity=task.certificate.owner;
+        r.controls_enabled=1;r.arrays_enabled=enabled;r.state_fields[0].value.payload=111;
+        missing=absent;dynamicLookups=nativeReads=referenceReads=properties=0;
+        assert(state_field_value_read(&r,&owner,"SiZe",25,&out,-1,&checked,EVAL_RUN));
+        assert(dynamicLookups==1&&!nativeReads&&!referenceReads&&!properties&&checked==EVAL_RUN);
+        if(!absent)assert(out.payload==111&&!out.integer_exact);
+        else if(enabled)assert(out.kind==V_NUMBER&&out.integer_exact&&out.integer_value==1);
+        else assert(!out.kind&&!out.payload);
+        assert(!r.entity_field_busy&&!wrongEffect);
+    }
+    missing=0;
 }
 int main(void){
     if(inherited())return 1;
@@ -270,7 +288,11 @@ def body(game):
     code=once(code,"    task.status=TASK_READY;task.certificate.owner=owner;",
               BIND+"    task.status=TASK_READY;task.certificate.owner=owner;")
     code=once(code,"int main(void){","static int inherited(void){")
-    return code+STATE+function(state,"static int state_field_value_read(")+ADDED
+    scalar=(cod/"gsc_vm_scalar.inc").read_text(encoding="utf-8")
+    fixture=(cod/"gsc_fixture.c").read_text(encoding="utf-8")
+    return "\n".join((code,STATE,function(fixture,"static int control_field_equal("),
+                      function(scalar,"static void scalar_integer("),
+                      function(state,"static int state_field_value_read("),ADDED))
 
 
 def run(candidate,asan):

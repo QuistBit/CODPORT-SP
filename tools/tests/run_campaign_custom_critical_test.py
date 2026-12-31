@@ -29,7 +29,7 @@ HEADER = r"""
 #include "g_cod1_actor_state_consumer_core.h"
 
 typedef struct {
- int force250,criticalEnteredMs,base_entered_ms,nativeClass268,requestedClass269;
+ int force250,criticalEnteredMs,base_entered_ms,nativeClass268,requestedClass269,timer28;
  unsigned requestedCategory260,lastCategory258;
 } cod1ActorScriptedController_t;
 typedef struct {
@@ -37,7 +37,8 @@ typedef struct {
  cod1ActorCriticalState_t critical;
  cod1ActorScriptedController_t scriptedController;
  struct {unsigned slot;} owner;
- struct {int active;} combat;
+ struct {int active,coverRoot;uint64_t receipt;} combat;
+ uint64_t goalGraphReceipt;
  struct {
    struct {unsigned cell025c;} allocation;
    unsigned cell0774,lifeWords[15],pathWords[226];
