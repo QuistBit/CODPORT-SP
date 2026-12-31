@@ -1674,6 +1674,38 @@ static void validateStop(void){
    cover.mapPath.source=2;cover.mapPath.category=1;
    assert(ActorMapCoverTravel(&cover)&&ActorMapCombatMoving(&cover)&&ActorMapSelectedPath(&cover));
    assert(ActorMapInterruptRow(&cover)==1);
+   /* Burnville, 32300. A second POP7 reclaims the cover path with
+    * 300 ms of a player separation wait still in force. */
+   {
+    cod1ActorRecord_t q=cover,bad,prior;
+    q.alive=q.scriptedController.entered=1;
+    q.serial=q.scriptedController.actorSerial=9;
+    q.mapPath.frame=q.scriptedController.lastSelectionFrame=629;
+    q.mapPath.source=q.scriptedController.currentSource=GSC_MAP_PAIN;
+    q.scriptedController.selectionSerial=13;
+    q.mapPath.category=4;q.defaults.allocation.cell0120=1;
+    q.mapPath.timeout=32600;q.mapPath.singleWait=0;
+    q.pair=1;q.avoidance77c.owner.slot=0;
+    C1PFSetShort(q.defaults.pathWords,0x380,2);C1PFSetShort(q.defaults.pathWords,0x382,2);
+    C1PFSetShort(q.defaults.pathWords,0x38a,0);
+    prior=q;
+    for(int ms=1;ms<=500;ms++)assert(ActorMapCombatWait(&q,32600-ms));
+    assert(!ActorMapCombatWait(&q,32099)&&!ActorMapCombatWait(&q,32600));
+    assert(!ActorMapSelectedPath(&q)&&!ActorMapCombatRoot(&q)&&!memcmp(&q,&prior,sizeof(q)));
+#define BAD_PAIN_WAIT(op) do{bad=q;op;assert(!ActorMapCombatWait(&bad,32300));}while(0)
+    BAD_PAIN_WAIT(++bad.serial);BAD_PAIN_WAIT(bad.alive=0);BAD_PAIN_WAIT(bad.pair=-1);
+    BAD_PAIN_WAIT(bad.scriptedController.selectionSerial=0);BAD_PAIN_WAIT(++bad.mapPath.frame);
+    BAD_PAIN_WAIT(bad.scriptedController.force250=1);BAD_PAIN_WAIT(bad.scriptedController.painHeldNode=3);
+    BAD_PAIN_WAIT(bad.scriptedController.currentSource=2);BAD_PAIN_WAIT(bad.mapPath.source=2);
+    BAD_PAIN_WAIT(++bad.mapPath.goal);BAD_PAIN_WAIT(++bad.mapPath.kind);
+    BAD_PAIN_WAIT(++bad.combat.receipt);BAD_PAIN_WAIT(++bad.pathGraphReceipt);
+    BAD_PAIN_WAIT(bad.critical.command_count=1);BAD_PAIN_WAIT(bad.critical.stack[0]=2);
+    BAD_PAIN_WAIT(bad.turretMount.claimedNode40=0);BAD_PAIN_WAIT(bad.turretMount.currentTop=1);
+    BAD_PAIN_WAIT(bad.mapPath.singleWait=1);BAD_PAIN_WAIT(bad.avoidance77c.owner.slot=1);
+    BAD_PAIN_WAIT(C1PFSetShort(bad.defaults.pathWords,0x380,0));
+#undef BAD_PAIN_WAIT
+    puts("PASS 500 post-pain cover waits and 20 stale selections, claims or obstacles");
+   }
    /* Physical cover + critical travel. A new node retires the route
     * while the claim and the old MAIN still have distinct owners. */
    for(int gait=2;gait<=3;gait++){

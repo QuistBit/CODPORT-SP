@@ -639,6 +639,20 @@ static int ActorMapSearchContact(const cod1ActorRecord_t*a){
  * success 5A670 can select the search MAIN and install a new route
  * within that interval. Only the next 5AEFE travel decision consumes
  * the delay via 53500. The intervening MAIN still runs root motion. */
+/* RESUME1 may claim a fresh path inside POP7. The travel decision still
+ * sees the half-second separation delay, while the completed pain MAIN
+ * owns the previous selection. This is not a selected travel pose. */
+static int ActorMapPainCoverDelay(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ return a->alive&&a->serial&&m->actorSerial==a->serial&&m->selectionSerial&&
+    m->entered&&!m->invalid&&!m->force250&&!m->painHeldNode&&
+    m->currentSource==GSC_MAP_PAIN&&m->lastSelectionFrame&&m->lastSelectionFrame==a->mapPath.frame&&
+    a->mapPath.source==GSC_MAP_PAIN&&a->mapPath.category==4&&!a->mapPath.kind&&
+    a->defaults.allocation.cell0120==1&&a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&
+    !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
+    a->critical.stack[0]==1&&ActorMapCoverTravel(a)&&!a->pathPlanning&&
+    a->pathGraphReceipt==a->goalGraphReceipt&&C1PFShort((const unsigned char*)a->defaults.pathWords,0x380)>0;
+}
 static int ActorMapRootDelay(const cod1ActorRecord_t*a){
  const unsigned char*p=(const unsigned char*)a->defaults.pathWords;
  const int count=C1PFShort(p,0x380),tail=C1PFShort(p,0x38a);
@@ -647,7 +661,7 @@ static int ActorMapRootDelay(const cod1ActorRecord_t*a){
   * The same combat or search MAIN keeps its bounded +770 wait until
   * the next decision. Never promote this to a selected route. */
  if(!ActorMapCombatRoot(a)&&!(a->alive&&a->goalGraphReceipt&&a->combat.receipt==a->goalGraphReceipt&&
-     (ActorMapDisplacedSearch(a)||(a->scriptedController.currentSource==GSC_MAP_COMBAT&&
+      (ActorMapPainCoverDelay(a)||ActorMapDisplacedSearch(a)||(a->scriptedController.currentSource==GSC_MAP_COMBAT&&
       ActorMapCombatStationary(a)&&ActorMapGoalReplaced(a)&&ActorMapOrdinaryStack(a)))))return 0;
  if(a->mapPath.contact.serial&&!ActorMapRootPeerCurrent(a))return 0;
  pair=ActorMapYieldState(a);
