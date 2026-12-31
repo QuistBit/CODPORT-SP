@@ -304,7 +304,12 @@ static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*a){
     (a->mapPath.source!=2&&a->mapPath.source!=3)||a->mapPath.kind||
     m->nativeClass268||a->nativeMode264||
     (a->defaults.allocation.cell0120!=2&&a->defaults.allocation.cell0120!=4)||
-    a->mapPath.contact.serial||a->mapPath.singleWait||a->mapPath.timeout||
+    a->mapPath.contact.serial||a->mapPath.singleWait||
+    /* A completed yield can leave its old +770 deadline on the actor.
+     * The position update must have no peer, contact or outstanding wait. */
+    (a->mapPath.timeout&&(a->goal.assigned||a->combat.active||a->mapPath.timeout<0||
+       a->mapPath.timeout>=level.time||ActorMapYieldState(a)||
+       C1PFShort((const unsigned char*)a->defaults.pathWords,0x38a)!=2047))||
     a->goal.changed!=1||!ActorMapGoalReplaced(a)||
     (a->goal.assignment-a->mapPath.goal!=1&&
      (!a->goal.assigned||a->goal.assignment!=a->mapPath.replacement)))return 0;
@@ -344,7 +349,18 @@ static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*a){
 }
 static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
  if(a->combat.active)return ActorMapChangedCombatTravelGoal(a);
- if(!ActorMapChangedTravelSelection(a))return 0;
+ if(!ActorMapChangedTravelSelection(a)){
+  const cod1ActorScriptedController_t*m=&a->scriptedController;
+  /* A position order can arrive before the running MAIN has issued
+   * Leave. Only an already active 8 may carry that animation until
+   * POP. A queued Leave on the original gait stays a dispatch-only
+   * observation in ActorMapPendingPositionPop. */
+  if(a->goal.assigned||!a->positionAssignment||a->positionAssignment!=a->goal.assignment||
+     a->combat.receipt||a->combat.coverRoot||a->turretMount.currentTop!=1||
+     m->timer28!=500||!ActorMapChangedTravelShape(a)||
+     (a->mapPath.category==1&&(a->critical.command_count||m->lastCategory258!=1||
+                               m->requestedCategory260)))return 0;
+ }
  if(!a->turretMount.currentTop)
   return a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
      a->critical.command_count==1&&a->critical.commands[0].operation==2&&

@@ -980,7 +980,7 @@ def main():
             "ActorMapGoalReplaced", "ActorMapChangedTravelOwner", "ActorMapChangedTravelShape", "ActorMapPendingPositionPop")]
         shape.extend([method(controller, "ActorMapRawGoalCurrent"),
                       method(route_owner, "ActorMapPositionFields"), method(route_owner, "ActorMapPositionOnGraph")])
-        code = code.replace("/* selected position predicates */", "\n".join(shape))
+        code = code.replace("/* selected position predicates */", "#define ActorMapYieldState(a) 0\n" + "\n".join(shape))
         (out/'follow.c').write_text(code,encoding='utf-8')
         subprocess.run(['cl','/nologo','/std:c11','/MT','/W3','/fp:precise','/I',ROOT/'tools/source-revisions/campaign/src/game','/I',SRC/'gsc_host','/I',SRC,
                         *flags,'follow.c','/link','/incremental:no'],cwd=out,check=True)

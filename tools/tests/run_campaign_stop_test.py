@@ -896,7 +896,40 @@ static void validateStop(void){
     cod1ActorRecord_t x=q;
     ActorMapSelectCategory(&x,0);ActorFinishCategory(&x);
     x.goal.assigned=0;x.positionAssignment=x.goal.assignment;
-    assert(!ActorMapOrdinaryStack(&x));
+    assert(ActorMapOrdinaryStack(&x)&&ActorMapChangedTravelGoal(&x)&&!ActorMapSelectedPath(&x));
+    {
+     cod1ActorRecord_t held=x;
+#define NO_POSITION_HOLD(change) do{bad=held;change;assert(!ActorMapChangedTravelGoal(&bad));}while(0)
+     NO_POSITION_HOLD(bad.turretMount.currentTop=0);NO_POSITION_HOLD(bad.critical.top=0);
+     NO_POSITION_HOLD(bad.critical.command_count=1);NO_POSITION_HOLD(bad.critical.stack[1]=7);
+     NO_POSITION_HOLD(bad.scriptedController.timer28=215);NO_POSITION_HOLD(bad.combat.coverRoot=3);
+     NO_POSITION_HOLD(++bad.scriptedController.lastCategory258);NO_POSITION_HOLD(bad.scriptedController.requestedCategory260=1);
+     NO_POSITION_HOLD(bad.combat.receipt=1);NO_POSITION_HOLD(--bad.positionAssignment);
+     NO_POSITION_HOLD(--bad.mapPath.goal);NO_POSITION_HOLD(bad.goal.assigned=1);
+     NO_POSITION_HOLD(bad.mapPath.contact.serial=1);NO_POSITION_HOLD(bad.pathGraphReceipt=bad.goalGraphReceipt);
+     NO_POSITION_HOLD(C1PFSetShort(bad.defaults.pathWords,0x382,1));
+     C1PFSetShort(held.defaults.pathWords,0x38a,2047);
+     held.mapPath.timeout=level.time-1;
+     assert(held.mapPath.timeout>0&&ActorMapChangedTravelGoal(&held));
+     NO_POSITION_HOLD(bad.mapPath.timeout=level.time);NO_POSITION_HOLD(bad.mapPath.timeout=-1);
+     NO_POSITION_HOLD(bad.mapPath.timeout=level.time+1);NO_POSITION_HOLD(bad.pair=1);
+     NO_POSITION_HOLD(bad.pair=-1);NO_POSITION_HOLD(bad.mapPath.singleWait=1);
+     NO_POSITION_HOLD(C1PFSetShort(bad.defaults.pathWords,0x38a,9));
+#undef NO_POSITION_HOLD
+     for(int frame=0;frame<2;frame++){
+      ActorMapStageCritical(&held,held.mapPath.frame+1);
+      assert(ActorMapHeldTravelGoal(&held)&&held.mapPath.goal==q.mapPath.goal);
+      ActorMapSelectCategory(&held,1);ActorFinishCategory(&held);
+      held.scriptedController.lastSelectionFrame=held.mapPath.frame;
+      assert(ActorMapOrdinaryStack(&held)&&ActorMapHeldTravelGoal(&held)&&!ActorMapSelectedPath(&held));
+      assert(held.mapPath.category==7&&held.defaults.allocation.cell025c==7&&!held.pathGraphReceipt);
+     }
+     held.critical.native_cell02a4=1;
+     assert(Cod1ActorCriticalEnd(&held.critical,0)==COD1_CRITICAL_LEFT);
+     assert(ActorMapHeldTravelGoal(&held)&&!ActorMapSelectedPath(&held));
+     assert(ActorMapConsumeState(&held,750,0)&&!held.turretMount.currentTop);
+     assert(!ActorMapHeldTravelGoal(&held)&&ActorMapGoalReplaced(&held)&&!ActorMapSelectedPath(&held));
+    }
     x.critical.native_cell02a4=1;
     assert(Cod1ActorCriticalEnd(&x.critical,0)==COD1_CRITICAL_LEFT);
     assert(ActorMapOrdinaryStack(&x)&&!ActorMapCriticalRoute(&x));
