@@ -900,6 +900,15 @@ static int ActorMapRestartPosition(const cod1ActorLease_t*l,const cod1ActorRecor
         a->mapPath.push.selection!=a->scriptedController.selectionSerial-1||
         !a->mapPath.push.frame||a->mapPath.push.frame!=a->scriptedController.lastSelectionFrame):
        (a->mapPath.push.frame||a->mapPath.push.tree||a->mapPath.push.registration)))return 0;
+ }else if(a->scriptedAux.link==FRESH_LINK_UNATTACHED&&a->mapPath.push.selection){
+  /* A spawned Actor can play another clip at its initial position
+   * after the first PUSH displaced a movement MAIN. The prefix and
+   * SELECT additionally check the live clip's registration. */
+  if(base!=4||!a->spawnCompletion.operation||a->spawnCompletion.serial!=l->serial||
+     !a->dynamicTargetApplied||a->placedTargetApplied||a->goal.assigned||
+     a->initialGoalAssignment!=a->goal.assignment||a->positionAssignment!=a->goal.assignment||
+     !EntityLinkScripted(a)||a->mapPath.push.lower||a->mapPath.push.heldNode||
+     !ActorMapScriptedPush(a,cod1FaceFrames[l->actorIndex].identity,0))return 0;
  }else if(a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
     a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
     a->mapPath.push.registration||a->mapPath.push.lower)return 0;
@@ -1398,8 +1407,9 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
   }
   if(!C1AST14_MainSelected(&a->scriptState))goto done;
   if(replaced&&o->map.bank.program&&a->mapPath.push.selection){
-   if(base==2||base==1){
-    /* REPLACE 9 keeps combat suspended. The live queue certified the old
+    if(base==2||base==1||(base==4&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+       a->spawnCompletion.operation&&a->initialGoalAssignment==a->goal.assignment)){
+     /* REPLACE 9 keeps the base suspended. The live queue certified the old
      * clip and tree before EXIT. Chain its registration to the next MAIN. */
     a->mapPath.push.selection=selection;
     a->mapPath.push.frame=input->frame_generation;

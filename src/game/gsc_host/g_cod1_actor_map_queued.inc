@@ -37,6 +37,8 @@ static int ActorMapQueuedSelection(const C1ControllerOperation*o,const C1GARecor
     a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=9||
     (a->turretMount.currentStack[0]!=4&&(a->turretMount.currentStack[0]!=2||
       !ActorMapRestartPosition(l,a)||!ActorMapScriptedPush(a,q->identity,q->registration)))||
+    (a->mapPath.push.selection&&aux->link==FRESH_LINK_UNATTACHED&&
+      !ActorMapScriptedPush(a,q->identity,q->registration))||
 
     a->critical.top!=1||a->critical.stack[0]!=a->turretMount.currentStack[0]||a->critical.stack[1]!=9)return 0;
  if(o->map.exited9)return !p&&!o->recordPointerBefore&&aux->record==FRESH_AUX_EMPTY&&

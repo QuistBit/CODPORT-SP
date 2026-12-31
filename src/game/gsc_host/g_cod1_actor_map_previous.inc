@@ -52,6 +52,8 @@ static int ActorMapPreviousOwner(FreshPrefixCall*c,C1MapPrevious*old,int finish)
     a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=9||
     (a->turretMount.currentStack[0]!=4&&(a->turretMount.currentStack[0]!=2||
       !ActorMapRestartPosition(l,a)||!ActorMapScriptedPush(a,c->treeIdentity,p->mapRegistration)))||
+    (a->mapPath.push.selection&&a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+      (!p->mapRegistration||!ActorMapScriptedPush(a,c->treeIdentity,p->mapRegistration)))||
 
     a->critical.top!=1||a->critical.stack[0]!=a->turretMount.currentStack[0]||a->critical.stack[1]!=9||
     (pending->selection?!ActorMapQueuedRebind(l,a,r,p):a->critical.command_count!=0)||

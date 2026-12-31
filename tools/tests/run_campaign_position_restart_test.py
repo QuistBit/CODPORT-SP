@@ -236,6 +236,21 @@ int main(void){
   m->selectionSerial=2;a->mapPath.push.selection=1;
   a->mapPath.push.tree=1;a->mapPath.push.frame=m->lastSelectionFrame;
   assert(ActorMapRestartPosition(&lease,a));
+  a->scriptedAux.link=FRESH_LINK_UNATTACHED;
+  assert(ActorMapRestartPosition(&lease,a));
+  BAD_POS(expiredLink);BAD_POS(a->spawnCompletion.serial);BAD_POS(a->mapPath.push.selection);
+  BAD_POS(a->mapPath.push.frame);BAD_POS(a->mapPath.push.tree);BAD_POS(a->mapPath.push.heldNode);
+  BAD_POS(a->mapPath.push.lower);BAD_POS(a->initialGoalAssignment);BAD_POS(a->positionAssignment);
+  BAD_POS(a->pathGraphReceipt);BAD_POS(s->claimGraph);BAD_POS(a->goal.assigned);
+  {
+   C1MapPrevious previous={0};FreshPrefixCall prefix=c;
+   rec.mapSelection=m->selectionSerial;
+   assert(ActorMapPreviousOwner(&prefix,&previous,0));
+   DENY(ActorMapPreviousOwner(&prefix,&previous,1),a->mapPath.push.registration);
+   assert(ActorMapPreviousOwner(&prefix,&previous,1));
+   rec.mapSelection=1;
+  }
+  a->scriptedAux.link=FRESH_LINK_ATTACHED;
   BAD_POS(expiredLink);BAD_POS(a->mapPath.push.selection);BAD_POS(a->mapPath.push.frame);
   BAD_POS(a->mapPath.push.lower);BAD_POS(a->spawnCompletion.serial);
   BAD_POS(a->initialGoalAssignment);BAD_POS(a->goal.assignment);BAD_POS(a->positionAssignment);
