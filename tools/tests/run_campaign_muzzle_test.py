@@ -97,6 +97,10 @@ static int ActorGenericReadOwnerCurrent(const C1GARecord*g,const C1GARecord*h,ui
  return !memcmp(g,h,sizeof(*g))&&g->notify->ownerIdentity==id;
 }
 static int sight,blend,body=1;
+static int collisionBucket;
+static int G_Cod1GscMapPathPartial(const cod1ActorLease_t*l,uint64_t identity,uint64_t frame){
+ return collisionBucket&&identity==cod1FaceFrames->identity&&frame==10&&!memcmp(l,&cod1FaceFrames->lease,sizeof(*l));
+}
 static int ActorMapFallingLease(const GscEntityRef*e,cod1ActorLease_t*l,int physical){
  return (physical?body:sight)&&!cod1Actors->alive&&GscOwner(e,l);
 }
@@ -374,6 +378,15 @@ int main(void){
      assert(!ActorMapDeathPoseLease(&ref,&checked)&&!BODY());
      assert(g->revision==68&&g->tick==650&&f->frame==10&&cod1Actors->mapPath.frame==9);
      puts("PASS closed face before Actor, current hit without prior body or script write");
+     f->open=1;f->done=0;
+     assert(!HIT());collisionBucket=1;
+     assert(HIT()&&!BODY()&&!ActorMapDeathPoseLease(&ref,&checked));
+     FAIL(f->gameFrame,12,HIT());FAIL(f->tick,550,HIT());FAIL(f->count,1,HIT());
+     FAIL(f->poisoned,1,HIT());FAIL(f->nextNote,1,HIT());FAIL(f->suppressed,1,HIT());
+     FAIL(f->lease.serial,34,HIT());FAIL(f->done,1,HIT());FAIL(f->open,0,HIT());
+     FAIL(cod1Actors->nativeData.entity.nativeContents,0x4000000,HIT());
+     collisionBucket=0;f->done=1;f->open=0;
+     puts("PASS exact pending face bucket permits collision without granting script write");
      g->tick=600;
      *cod1Actors=saved;*f=frame;death=1;
      assert(PREPARE()&&read.pendingMuzzle==C1_POSE_DEATH_SIGHT&&CURRENT());

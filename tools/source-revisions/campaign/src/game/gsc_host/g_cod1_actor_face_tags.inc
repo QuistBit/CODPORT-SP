@@ -87,10 +87,10 @@ static int ActorMapPriorHitLease(const GscEntityRef*ref,cod1ActorLease_t*l,
     !a->spatial.linked||a->spatial.busy||!f->done||f->suppressed||f->nextNote)return 0;
  *l=read->header.lease;return 1;
 }
-/* The face pass can finish before the next Actor pass. A shot in
- * that window already sees the current head of the attached target.
- * Read its same closed tree for collision only, while the body still
- * has actor contents. Do not expose this clock to scripted setters. */
+/* A shot can run between the face pass and the target's Actor
+ * visit. In the current VM bucket the tree may still be open. Only
+ * the exact waiting owner with no undelivered notes may lend its
+ * pose for collision. Do not grant the same phase to setters. */
 static int ActorMapCurrentHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  const cod1ActorRecord_t*a;
  const C1FaceFrame*f;
@@ -99,8 +99,9 @@ static int ActorMapCurrentHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return !a->alive&&a->turretMount.currentStack[0]==6&&a->spatial.linked&&!a->spatial.busy&&
         a->nativeData.entity.nativeContents==COD1_SPATIAL_ACTOR_CONTENTS&&
         f->tick==level.time&&f->gameFrame==level.framenum&&f->frame>a->mapPath.frame&&
-        f->frame-a->mapPath.frame==1&&f->done&&!f->open&&!f->suppressed&&!f->count&&
-        !f->nextNote&&!memcmp(&f->lease,l,sizeof(*l));
+        f->frame-a->mapPath.frame==1&&!f->poisoned&&!f->suppressed&&!f->count&&
+        !f->nextNote&&!memcmp(&f->lease,l,sizeof(*l))&&
+        (f->open?(!f->done&&G_Cod1GscMapPathPartial(l,f->identity,f->frame)):f->done);
 }
 static int ActorMapDeathHitLease(const GscEntityRef*ref,cod1ActorLease_t*l){
  return ActorMapDeathPoseLease(ref,l)||ActorMapCurrentHitLease(ref,l)||ActorMapPriorHitLease(ref,l,NULL);
