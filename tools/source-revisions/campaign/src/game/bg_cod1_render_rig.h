@@ -132,8 +132,7 @@ static int C1RIG14_Valid(const entityState_t *s, int now) {
 
 /* Inverse of C1TAW_ConfigIndex for a validated ordinary slot. */
 static unsigned C1RIG14_Index(int config) {
-    if (config >= CS_COD1_TURRET_ACTORS) return (unsigned)(config - CS_COD1_TURRET_ACTORS);
-    return MAX_COD1_TURRET_ACTORS + (unsigned)(config - CS_COD1_ACTOR_EXTRA);
+    return (unsigned)C1TAW_ConfigSlot(config);
 }
 
 static void C1RIG14_Free(c1rig14Resource_t *r) {

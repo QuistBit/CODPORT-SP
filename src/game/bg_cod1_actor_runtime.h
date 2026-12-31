@@ -3,7 +3,7 @@
 #ifndef BG_COD1_ACTOR_RUNTIME_H
 #define BG_COD1_ACTOR_RUNTIME_H
 
-#define COD1_ACTOR_CGAME_ABI 62 /* Paired 64 KiB configstring data. */
+#define COD1_ACTOR_CGAME_ABI 64 /* Paired 64 KiB configstrings with 256 actor compositions. */
 #define COD1_ACTOR_STATE_VERSION 1
 #define COD1_ACTOR_MODEL_ALIAS "cod1actor/wehrmacht_mp40a"
 #define COD1_ACTOR_FOLEY_ALIAS "cod1actor/foley_training"

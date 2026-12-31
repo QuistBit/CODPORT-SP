@@ -15,18 +15,33 @@
  * an older snapshot may still refer to it. */
 #define CS_COD1_ACTOR_EXTRA 1407
 #define MAX_COD1_ACTOR_EXTRA 112
-#define MAX_COD1_ACTOR_CONFIGS (MAX_COD1_TURRET_ACTORS + MAX_COD1_ACTOR_EXTRA)
-#if CS_COD1_ACTOR_EXTRA < CS_MAX || CS_COD1_ACTOR_EXTRA + MAX_COD1_ACTOR_EXTRA > CS_COD1_SHADERS
+/* Large vehicle missions keep introducing new uniforms and equipment
+ * after all 128 original slots have been used. Append another 128 in
+ * the free range below them, keeping every existing wire ID stable. */
+#define MAX_COD1_ACTOR_ORIGINAL (MAX_COD1_TURRET_ACTORS + MAX_COD1_ACTOR_EXTRA)
+#define MAX_COD1_ACTOR_RESERVE 128
+#define CS_COD1_ACTOR_RESERVE (CS_COD1_ACTOR_EXTRA - MAX_COD1_ACTOR_RESERVE)
+#define MAX_COD1_ACTOR_CONFIGS (MAX_COD1_ACTOR_ORIGINAL + MAX_COD1_ACTOR_RESERVE)
+#if CS_COD1_ACTOR_RESERVE < CS_MAX || CS_COD1_ACTOR_EXTRA + MAX_COD1_ACTOR_EXTRA > CS_COD1_SHADERS
 #error CoD1 actor configurations overlap legacy or shader storage
 #endif
 static int C1TAW_ConfigIndex(unsigned slot){
  if(slot>=MAX_COD1_ACTOR_CONFIGS)return -1;
+ if(slot>=MAX_COD1_ACTOR_ORIGINAL)return CS_COD1_ACTOR_RESERVE+(int)(slot-MAX_COD1_ACTOR_ORIGINAL);
  return slot<MAX_COD1_TURRET_ACTORS?CS_COD1_TURRET_ACTORS+(int)slot:
      CS_COD1_ACTOR_EXTRA+(int)(slot-MAX_COD1_TURRET_ACTORS);
 }
+static int C1TAW_ConfigSlot(int index){
+ if(index>=CS_COD1_TURRET_ACTORS&&index<CS_COD1_TURRET_ACTORS+MAX_COD1_TURRET_ACTORS)
+  return index-CS_COD1_TURRET_ACTORS;
+ if(index>=CS_COD1_ACTOR_EXTRA&&index<CS_COD1_ACTOR_EXTRA+MAX_COD1_ACTOR_EXTRA)
+  return MAX_COD1_TURRET_ACTORS+(index-CS_COD1_ACTOR_EXTRA);
+ if(index>=CS_COD1_ACTOR_RESERVE&&index<CS_COD1_ACTOR_EXTRA)
+  return MAX_COD1_ACTOR_ORIGINAL+(index-CS_COD1_ACTOR_RESERVE);
+ return -1;
+}
 static int C1TAW_ConfigValid(int index){
- return (index>=CS_COD1_TURRET_ACTORS&&index<CS_COD1_TURRET_ACTORS+MAX_COD1_TURRET_ACTORS)||
-        (index>=CS_COD1_ACTOR_EXTRA&&index<CS_COD1_ACTOR_EXTRA+MAX_COD1_ACTOR_EXTRA);
+ return C1TAW_ConfigSlot(index)>=0;
 }
 #define CS_COD1_JUMPER (CS_COD1_TURRET_ACTORS + MAX_COD1_TURRET_ACTORS)
 #define CS_COD1_ALLY_INFO (CS_COD1_JUMPER+1)

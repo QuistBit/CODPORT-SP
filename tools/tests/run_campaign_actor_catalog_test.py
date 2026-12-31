@@ -177,35 +177,35 @@ static int decode(void){
     return cold==2&&!hot&&pair==2&&!repeat;
 }
 static int capacity(void){
-    int first[128]={0},n=0;reset();
-    assert(MAX_COD1_ACTOR_CONFIGS==128);
-    for(int i=0;i<128;i++){
+    int first[MAX_COD1_ACTOR_CONFIGS]={0},n=0;reset();
+    assert(MAX_COD1_ACTOR_CONFIGS==256);
+    for(int i=0;i<MAX_COD1_ACTOR_CONFIGS;i++){
         install(C1TAW_ConfigIndex(i),i,29,500+i);
         if(draw()){first[i]=lastHandle;++n;}
     }
-    printf("unique compositions %d/128 loaded, registrations=%d warnings=%d\n",n,regs,alerts);
+    printf("unique compositions %d/%d loaded, registrations=%d warnings=%d\n",n,MAX_COD1_ACTOR_CONFIGS,regs,alerts);
     assert(regs==n&&reads==4*n&&live==n);
-    for(int i=127;i>=0;i--){
+    for(int i=MAX_COD1_ACTOR_CONFIGS-1;i>=0;i--){
         install(C1TAW_ConfigIndex(i),i,29,500+i);
         assert(draw()==(first[i]!=0));if(first[i])assert(lastHandle==first[i]);
     }
     assert(regs==n);
-    install(C1TAW_ConfigIndex(2),129,29,578);assert(!draw()&&alerts&&regs==n);
+    install(C1TAW_ConfigIndex(2),MAX_COD1_ACTOR_CONFIGS+1,29,578);assert(!draw()&&alerts&&regs==n);
     install(C1TAW_ConfigIndex(2),2,29,578);assert(draw()&&lastHandle==first[2]);
-    if(n==128){
+    if(n==MAX_COD1_ACTOR_CONFIGS){
         install(C1TAW_ConfigIndex(2),2,4,578);assert(draw()&&lastHandle!=first[2]);
         install(C1TAW_ConfigIndex(2),2,25,578);assert(draw()&&lastHandle==first[2]);
         install(CS_COD1_JUMPER,18,29,578);assert(draw());
         a.entities[0].cod1TurretActorGeneration=3;assert(!draw());
-        assert(live==130);
+        assert(live==MAX_COD1_ACTOR_CONFIGS+2);
     }
-    return n==128;
+    return n==MAX_COD1_ACTOR_CONFIGS;
 }
 static void changes(void){
     int config=C1TAW_ConfigIndex(3);reset();install(config,3,29,578);assert(draw());int first=lastHandle;
     install(config,4,29,578);assert(draw()&&lastHandle!=first);int second=lastHandle;
     install(config,3,29,578);assert(draw()&&lastHandle==first);
-    install(C1TAW_ConfigIndex(127),4,29,582);assert(draw()&&lastHandle==second&&regs==2);
+    install(C1TAW_ConfigIndex(MAX_COD1_ACTOR_CONFIGS-1),4,29,582);assert(draw()&&lastHandle==second&&regs==2);
     install(config,3,25,578);upgradeFail=1;assert(!draw());
     install(config,3,29,578);assert(draw()&&lastHandle==first);
     install(config,3,25,578);upgradeFail=0;assert(draw()&&lastHandle==first);
@@ -225,7 +225,7 @@ int main(void){
         failAlloc=0;assert(draw()&&live==1);reset();
     }
     if(!one||!two)return 2;
-    puts("PASS 128 unique v29 compositions, 25/4, jumper, rollback, snapshot and config changes");
+    puts("PASS 256 unique v29 compositions, 25/4, jumper, rollback, snapshot and config changes");
     return 0;
 }
 """
