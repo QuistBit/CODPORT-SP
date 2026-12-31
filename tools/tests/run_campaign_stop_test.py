@@ -1647,7 +1647,22 @@ static void validateStop(void){
     x.pathGraphReceipt=0;
     assert(ActorMapOrdinaryStack(&x)&&ActorMapChangedTravelGoal(&x)&&!ActorMapHeldTravelGoal(&x));
     assert(!ActorMapSelectedPath(&x)&&!ActorMapCombatMoving(&x)&&!ActorMapCombatRoot(&x));
-#define NO_COVER_TRAVEL(action) do{bad=x;action;assert(!ActorMapChangedCoverTravelGoal(&bad));}while(0)
+    for(int travel=211;travel<=215;travel+=4){
+     cod1ActorRecord_t open=x;
+     open.turretMount.currentStack[0]=open.critical.stack[0]=2;
+     open.turretMount.claimedNode40=open.combat.coverRoot=0;
+     open.scriptedController.timer28=travel;
+     assert(ActorMapOrdinaryStack(&open)&&ActorMapChangedCombatTravelGoal(&open));
+     assert(!ActorMapSelectedPath(&open)&&!ActorMapCombatMoving(&open)&&!ActorMapCombatRoot(&open));
+     bad=open;bad.combat.coverRoot=6;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     bad=open;bad.turretMount.claimedNode40=1;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     bad=open;bad.scriptedController.timer28=210;assert(!ActorMapChangedCombatTravelGoal(&bad));
+     ActorMapStageCritical(&open,open.mapPath.frame+1);
+     assert(ActorMapHeldTravelGoal(&open)&&!ActorMapSelectedPath(&open)&&ActorMapOrdinaryStack(&open));
+     assert(Cod1ActorCriticalEnd(&open.critical,0)==COD1_CRITICAL_LEFT);
+     assert(ActorMapOrdinaryStack(&open)&&ActorMapHeldTravelGoal(&open));
+    }
+#define NO_COVER_TRAVEL(action) do{bad=x;action;assert(!ActorMapChangedCombatTravelGoal(&bad));}while(0)
     NO_COVER_TRAVEL(bad.alive=0);NO_COVER_TRAVEL(bad.combat.active=0);
     NO_COVER_TRAVEL(bad.combat.receipt++);NO_COVER_TRAVEL(bad.combat.coverRoot=0);
     NO_COVER_TRAVEL(bad.turretMount.claimedNode40=0);NO_COVER_TRAVEL(bad.turretMount.mounted=1);

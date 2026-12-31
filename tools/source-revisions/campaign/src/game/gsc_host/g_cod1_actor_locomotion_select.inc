@@ -319,23 +319,25 @@ static int ActorMapChangedTravelShape(const cod1ActorRecord_t*a){
 static int ActorMapChangedTravelSelection(const cod1ActorRecord_t*a){
  return a->goal.assigned==1&&!a->positionAssignment&&ActorMapChangedTravelShape(a);
 }
-/* 739A0 clears +6F4 on a changed node, but the physical claim at +40
- * and the travel MAIN above cover survive until 4DC40 consumes POP.
- * Neither a pending PUSH nor a new claim can establish that ownership. */
-static int ActorMapChangedCoverTravelGoal(const cod1ActorRecord_t*a){
- if(!a->combat.active||a->turretMount.currentTop!=1||
-    a->turretMount.currentStack[0]!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
-    a->critical.stack[0]!=1||a->goal.assigned!=1||a->positionAssignment||
+/* 739A0 clears +6F4 on a changed node. The outgoing travel MAIN
+ * survives until 4DC40 consumes POP. Cover still owns the claim at
+ * +40, while open travel must have neither a claim nor a cover root. */
+static int ActorMapChangedCombatTravelGoal(const cod1ActorRecord_t*a){
+ const int base=a->turretMount.currentStack[0];
+ if(!a->combat.active||a->turretMount.currentTop!=1||(base!=1&&base!=2)||
+    a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
+    a->critical.stack[0]!=base||a->goal.assigned!=1||a->positionAssignment||
     a->combat.receipt!=a->goalGraphReceipt||a->defaults.allocation.cell0120!=4||
-    !GscMapCoverSource(a->combat.coverRoot)||!ActorMapCoverTravel(a)||
-    !ActorMapChangedTravelOwner(a)||ActorMapYieldState(a))return 0;
+    !ActorMapCombatTravel(a)||!ActorMapChangedTravelOwner(a)||ActorMapYieldState(a))return 0;
+ if(base==1?!GscMapCoverSource(a->combat.coverRoot):
+            (a->turretMount.claimedNode40||a->combat.coverRoot))return 0;
  if(a->critical.top==1)
   return a->critical.stack[1]==COD1_CRITICAL_STATE&&!a->critical.command_count;
  return !a->critical.top&&a->critical.command_count==1&&
     a->critical.commands[0].operation==3&&!a->critical.commands[0].state;
 }
 static int ActorMapChangedTravelGoal(const cod1ActorRecord_t*a){
- if(a->combat.active)return ActorMapChangedCoverTravelGoal(a);
+ if(a->combat.active)return ActorMapChangedCombatTravelGoal(a);
  if(!ActorMapChangedTravelSelection(a))return 0;
  if(!a->turretMount.currentTop)
   return a->critical.top==1&&a->critical.stack[1]==COD1_CRITICAL_STATE&&
@@ -449,7 +451,7 @@ static int ActorMapCombatShape(const cod1ActorRecord_t*a){
  * claim only through the owner's checks and SELECT. Neither movement
  * nor firing may use that selection until SELECT binds the new order. */
 static int ActorMapRetainedCombatShape(const cod1ActorRecord_t*a){
- if(ActorMapCombatShape(a)||ActorMapChangedCoverTravelGoal(a))return 1;
+ if(ActorMapCombatShape(a)||ActorMapChangedCombatTravelGoal(a))return 1;
  return a->alive&&a->mapPath.goal<a->goal.assignment&&
    !a->goal.assigned&&a->goal.changed==1&&a->positionAssignment==a->goal.assignment&&
    a->combat.receipt==a->goalGraphReceipt&&!a->pathGraphReceipt&&
