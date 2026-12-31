@@ -413,7 +413,7 @@ int trap_Cod1SpatialArea(const cod1SpatialAreaQuery_t*q,int*slots,int cap,int*co
  ++areas;
  assert(q->version==COD1_SPATIAL_VERSION&&q->bytes==sizeof(*q));
  assert(q->contentsMask==(0x400000u|CONTENTS_TRIGGER)&&cap==MAX_GENTITIES);
- assert(q->mins[0]==5&&q->maxs[0]==(mode==1?69:21));
+ assert(q->mins[0]==5&&q->maxs[0]==(mode==1||mode==21?69:21));
  memset(t,0,sizeof(*t));t->s.number=70;t->inuse=qtrue;t->r.linked=qtrue;
  t->classname="trigger_damage";t->s.modelindex=17;
  slots[0]=70;*count=1;
@@ -429,7 +429,7 @@ int G_Cod1DamageTriggerThreadCurrent(const GscEntityRef*ref,uint64_t gen){
  return gen==3&&ref->generation==gen&&ref->slot==70&&areaFault!=7&&!(areaFault==8&&probed);
 }
 void trap_TraceUseEntity(trace_t*t,const vec3_t from,const vec3_t to,int n){
- assert(n==70&&from[0]==5&&to[0]==(mode==1?69:21));
+ assert(n==70&&from[0]==5&&to[0]==(mode==1||mode==21?69:21));
  ++probed;
  t->fraction=1;t->entityNum=ENTITYNUM_NONE;VectorCopy(to,t->endpos);
  if(areaFault==9)g_entities[n].s.modelindex++;
@@ -482,6 +482,19 @@ static int StrikeTrace(const cod1LocationTraceRequest_t*q,cod1LocationTraceResul
  if(mode==5)out->trace.startsolid=1;
  if(mode==6)out->part.kind=COD1_LOCATION_BOX;
  if(mode==7)return COD1_SPATIAL_STALE;
+ if(mode>=21&&mode<=26){
+  const float low[]={-10,-10,-20},high[]={10,10,20},zero[3]={0};
+  trace_t overlap;
+  assert(C1PC_MovingBoxTrace(&overlap,q->start,q->end,zero,zero,low,high,zero,CONTENTS_BODY));
+  assert(overlap.startsolid&&!overlap.allsolid&&overlap.fraction==1);
+  out->trace.fraction=1;out->trace.entityNum=ENTITYNUM_NONE;
+  VectorCopy(q->end,out->trace.endpos);out->trace.startsolid=overlap.startsolid;
+  if(mode==22)out->trace.startsolid=(qboolean)2;
+  if(mode==23)out->trace.allsolid=qtrue;
+  if(mode==24)out->trace.endpos[2]=.01f;
+  if(mode==25)out->trace.entityNum=0;
+  if(mode==26)out->part.actor.slot=71;
+ }
  if(mode>=110){
   out->trace.entityNum=71;
   out->part.kind=mode==110?COD1_LOCATION_BOX:COD1_LOCATION_SURFACE;
@@ -521,7 +534,7 @@ vmCvar_t g_debugMove;
 @MELEE@
 static void strikes(void){
  unsigned i;
- for(mode=0;mode<=20;mode++)for(i=0;i<256;i++){
+ for(mode=0;mode<=26;mode++)for(i=0;i<256;i++){
   C1ALCall c={0};
   C1ActorAction s={0};
   gentity_t*e=g_entities+73,*t=g_entities;
@@ -545,7 +558,8 @@ static void strikes(void){
   if(mode==20)client.ps.pm_type=PM_DEAD;
   out.kind=GSC_ACTOR_LOOK_RESULT_VOID;
   ok=ActorActionWorld(&c,&s,&out);
-  assert(ok==(mode<4)&&calls==1);
+  assert(ok==(mode<4||mode==21)&&calls==1);
+  if(mode>=21)assert(areas==(mode==21)&&!events&&!drops);
   assert(links==(mode==0||mode==2)&&(!links||!drops));
   if(links){
    assert(e->s.eType==ET_EVENTS+EV_COD1_MELEE_HIT&&e->s.eventParm==20);
@@ -574,19 +588,19 @@ static void strikes(void){
   assert(!ActorActionWorld(&c,&s,&out)&&!events&&!links);
   assert(probed==(areaFault>=8));
  }
- for(areaFault=19;areaFault<=23;areaFault++){
+ for(mode=1;mode<=21;mode+=20)for(areaFault=19;areaFault<=23;areaFault++){
   C1ALCall c={0};
   C1ActorAction s={0};
   GscActorLookReply out={0};
-  mode=1;fence=1;notified=probed=events=links=0;c.entity.slot=72;c.mapEye=2;
+  fence=1;notified=probed=events=links=0;c.entity.slot=72;c.mapEye=2;
   c.source=&swing;c.bytes=sizeof(swing);
   s.asset=12;s.definition=19;s.eye.origin[0]=5;s.forward[0]=1;
   baseDamage=40;
   assert(ActorActionWorld(&c,&s,&out)==(areaFault<22));
   assert(probed==1&&notified==1&&!events&&!links);
  }
- puts("PASS 18 brush and area refusals, clipped misses, 5 damage-trigger contacts including stale owners");
- puts("PASS 5376 melee traces, player and world contacts, misses, stale owners, event and RNG");
+ puts("PASS 18 brush and area refusals, clipped misses, 10 damage-trigger contacts including stale owners");
+ puts("PASS 6912 melee traces, player and world contacts, overlapping misses, stale owners, event and RNG");
  areaFault=0;
  for(mode=110;mode<=128;mode++)for(i=0;i<32;i++){
   C1ALCall c={0};C1ActorAction s={0};GscActorLookReply out={0};

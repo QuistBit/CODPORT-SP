@@ -318,10 +318,12 @@ static int ActorActionWorld(C1ALCall *c,const C1ActorAction *s,GscActorLookReply
             }
             if(!normal||!memcmp(q.start,tr->endpos,12))return 0;
         }
-    }else if(tr->startsolid)return 0;
-    else if(tr->fraction==1){
-        if(tr->entityNum!=ENTITYNUM_NONE||memcmp(tr->endpos,q.end,12))return 0;
-    }else if(tr->entityNum!=ENTITYNUM_WORLD&&tr->entityNum!=0)return 0;
+    }else if(tr->fraction==1){
+        /* Leaving a box contributes startsolid even when no surface
+         * wins the trace. Keep the full segment for damage triggers. */
+        if((tr->startsolid!=qfalse&&tr->startsolid!=qtrue)||
+           tr->entityNum!=ENTITYNUM_NONE||memcmp(tr->endpos,q.end,12))return 0;
+    }else if(tr->startsolid||(tr->entityNum!=ENTITYNUM_WORLD&&tr->entityNum!=0))return 0;
     if(!ActorActionArea(c,s,q.start,tr->endpos))return 0;
     return tr->fraction==1||(tr->surfaceFlags&0x10)||ActorMeleeImpact(c,s,&result,dir,out);
 }
