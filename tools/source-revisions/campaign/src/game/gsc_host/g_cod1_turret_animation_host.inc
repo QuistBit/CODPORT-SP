@@ -21,7 +21,7 @@ static void TurretActorClockChanged(C1TARecord *row) {
  row->actorClockRevision=++cod1TurretActorClockSerial;
  if(!row->actorClockIdentity)row->actorClockIdentity=row->actorClockRevision;
 }
-static GscAnimationCatalogEntry cod1TurretAnimationDeclarations[2][2];
+static GscAnimationCatalogEntry cod1TurretAnimationDeclarations[3][2];
 static uint16_t cod1TurretActorOrdinals[2][25];
 static Cod1ATRWatch cod1TurretWatches[2];
 static Cod1ATRSeal cod1TurretSeals[2];
@@ -92,12 +92,13 @@ static int TurretAnimationLoad(void) {
  static const char *const trees[2]={"generic_human","mg42"};
  static const char *const groups[2]={"standMG42gunner_aim","standMG42gunner_fire"};
  static const char *const guns[2]={"standMG42gun_aim_foward","standMG42gun_fire_foward"};
+ static const char *const prone[2]={"proneMG42gun_aim_forward_medium","proneMG42gun_fire_forward_medium"};
  static const char *const yaw[7]={"45left","30left","15left","forward","15right","30right","45right"};
  static const char *const height[3]={"15down","level","15up"};
  static const char *const roles[2]={"aim","fire"};
  unsigned char *bytes[2]={NULL,NULL},*reference[2]={NULL,NULL};size_t sizes[2]={0,0};GscAnimationCatalog *catalog=NULL;
  uint16_t ordinals[2][25];
- GscAnimationCatalogEntry declarations[2][2],row,leaf;char path[128],why[256];fileHandle_t file=0;
+ GscAnimationCatalogEntry declarations[3][2]={0},row,leaf;char path[128],why[256];fileHandle_t file=0;
  uint64_t epoch=cod1EntityEpoch;int t,i,j,k,length,ok=0;
  if(cod1TurretAnimationEpoch==epoch&&epoch)return TurretAnimationBanks();
  if(!epoch||!cod1EntityActive||!level.spawning||cod1TurretAnimationOperation.busy||cod1TurretAnimationSerial==UINT64_MAX)return 0;
@@ -112,7 +113,11 @@ static int TurretAnimationLoad(void) {
   catalog=gsc_animation_catalog_parse(trees[t],bytes[t],sizes[t],why,sizeof(why));if(!catalog)goto done;
   for(i=0;i<2;i++){
    if(!TurretAnimationDeclaration(catalog,t?guns[i]:groups[i],&declarations[t][i]))goto done;
-   if(t){if(declarations[t][i].flags)goto done;}
+   if(t){
+    if(declarations[t][i].flags)goto done;
+    if(TurretAnimationDeclaration(catalog,prone[i],&leaf)&&!leaf.flags&&leaf.ordinal)
+     declarations[2][i]=leaf;
+   }
    else {
     if(declarations[t][i].flags!=(uint32_t)(GSC_ANIMATION_NODE_BRANCH|GSC_ANIMATION_NODE_COMPLETE|
         (i?GSC_ANIMATION_NODE_LOOPSYNC:GSC_ANIMATION_NODE_NONLOOPSYNC)))goto done;
@@ -475,7 +480,15 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
   }
  }else {
   if(strcmp(q.tree,isActor?"generic_human":"mg42")||strcmp(q.tree,q.animation.tree))goto done;
-  for(i=0;i<2;i++){declaration=cod1TurretAnimationDeclarations[isActor?0:1][i];
+  int profile=isActor?0:1;
+  if(!isActor&&r->placed.index==2){
+   char module[64];
+   if(!TurretMapGunSelected()||cod1TurretProneEpoch!=epoch||
+      !TurretRecordModule(r,module,sizeof(module))||strcmp(module,"animscripts/mg42/prone")||
+      !cod1TurretAnimationDeclarations[2][0].ordinal||!cod1TurretAnimationDeclarations[2][1].ordinal)goto done;
+   profile=2;
+  }
+  for(i=0;i<2;i++){declaration=cod1TurretAnimationDeclarations[profile][i];
    if(q.animation.ordinal==declaration.ordinal&&q.animation.flags==declaration.flags&&!strcmp(q.animation.name,declaration.name))which=i;}
   if(which<0)goto done;
   if(q.method==GSC_ANIMATION_SET_TURRET){

@@ -185,6 +185,9 @@ def payload(path):
     out = bytearray()
     with zipfile.ZipFile(path) as pak:
         files = {f.lower(): f for f in pak.namelist()}
+        for role in ("aim", "fire"):
+            assert pak.read(files[f"xanim/standmg42gun_{role}_foward"]) == pak.read(
+                files[f"xanim/pronemg42gun_{role}_forward_medium"])
         for root in (1340, 1359, 1378, 1397, 1422, 1447):
             width = 5 if root < 1397 else 7
             for y in (2, 1, 0):

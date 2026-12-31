@@ -29,7 +29,13 @@ static int cert(uint64_t e){return e==51&&live;}
 static GscMapExecutionCertificate map={51,cert};
 static struct {int time,framenum;} level;
 enum {ET_GENERAL,C1T_CAPACITY};
-typedef struct {int used,modelIndex;GscEntityRef owner,actor;} C1TRecord;
+typedef struct {int used,modelIndex;GscEntityRef owner,actor;struct {int index;} placed;} C1TRecord;
+static uint64_t cod1TurretProneEpoch;
+static int TurretRecordModule(const C1TRecord*r,char *s,size_t n){
+ const char*name="animscripts/mg42/prone";
+ if(r->placed.index!=2||bad==25||strlen(name)>=n)return 0;
+ strcpy(s,name);return 1;
+}
 typedef struct {int actorIndex;GscEntityRef entity;uint64_t serial;} cod1ActorLease_t;
 typedef int cod1ActorTurretMount_t;
 typedef struct {int classname,client,physicsObject,neverFree;struct {int modelindex,eType;} s;
@@ -136,6 +142,8 @@ static void run(int stack,int fault){
  memset(row,0,sizeof(*row));cod1TurretAnimationSerial=0;
  level.time=750;level.framenum=7;
  *cod1Turrets=(C1TRecord){1,0,ref,owner};cod1Actors->turretMount=bad!=1;
+ cod1Turrets->placed.index=bad>=22?2:0;
+ cod1TurretProneEpoch=bad==23?cod1EntityEpoch+1:cod1EntityEpoch;
  strcpy(names.names[0],"generic_human");strcpy(names.names[1],bad==2?"other":"mg42");names.count=2;
  def=gsc_animation_catalog_parse("generic_human",atr,strlen(atr),error,sizeof(error));
  rig=gsc_animation_catalog_parse(names.names[1],atr,strlen(atr),error,sizeof(error));
@@ -145,6 +153,9 @@ static void run(int stack,int fault){
   cod1TurretGunRoots[i]=roots+i;
   for(int j=0;j<21;j++)cod1TurretRoots[i][j]=roots+i;
   MUST(gsc_animation_catalog_entry(rig,i+2,&cod1TurretAnimationDeclarations[1][i]));
+  cod1TurretAnimationDeclarations[2][i]=cod1TurretAnimationDeclarations[1][i];
+  if(bad==24)cod1TurretAnimationDeclarations[2][i].ordinal++;
+  if(bad==26&&i==1)cod1TurretAnimationDeclarations[2][i].ordinal=0;
  }
  MUST(g&&def&&rig&&gsc_program_select_anim_data(g)&&
       gsc_program_select_map_animation_namespace(g,&names)&&
@@ -176,12 +187,14 @@ static void run(int stack,int fault){
  bridge.map_animation_names=names;bridge.animation_namespace_catalogs[0]=def;bridge.animation_namespace_catalogs[1]=rig;
  bridge.entity_tree=(GscEntityTreeHost){&bridge,invoke};
  ok=gsc_start_with_map(rt,&map,running,NULL);
- if(bad&&bad<=12){
+ if(bad>=23){
+  MUST(!ok&&steps==1&&row->gunActive&&!row->gunNode[0].goalWeight&&!row->gunNode[1].goalWeight);
+ }else if(bad&&bad<=12){
   MUST(!ok&&steps==(bad==4)&&row->gunActive==(bad==4)&&!row->gunNode[0].goalWeight&&mutation==(bad>=6));
  }else{
   MUST(ok&&steps==2&&row->used&&row->gunActive&&row->gunTick==750&&row->treeSerial&&
        row->gunNode[0].goalWeight==1&&row->gunNode[0].rate==1&&!row->gunNode[1].goalWeight);
-  if(bad>=18){
+  if(bad>=18&&bad<=21){
    uint64_t id=row->treeSerial,identity=row->actorClockIdentity;
    TurretAnimationRetire(&owner);
    MUST(row->treeSerial==id&&!row->used&&row->gunActive&&!row->actor.epoch&&
@@ -204,7 +217,7 @@ static void run(int stack,int fault){
     old=*row;
    }
    ok=gsc_advance(rt,i*50);
-   if((bad>=19&&i==1)||(bad>0&&bad<=17&&i==2)){MUST(!ok&&steps==2&&!memcmp(&old,row,sizeof(old)));break;}
+   if((bad>=19&&bad<=21&&i==1)||(bad>0&&bad<=17&&i==2)){MUST(!ok&&steps==2&&!memcmp(&old,row,sizeof(old)));break;}
    MUST(ok);
    if(i==1&&bad==18){
     MUST(steps==2&&row->used&&ActorRefEqual(&row->actor,&owner)&&row->actorClockIdentity&&
@@ -224,8 +237,8 @@ static void run(int stack,int fault){
 }
 int main(void){
  for(int s=0;s<2;s++){
-  for(int b=0;b<=21;b++)run(s,b);
-  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, new mount transfer, 20 refusals\n",s);
+  for(int b=0;b<=26;b++)run(s,b);
+  printf("PASS mode=%d linked gun attach/aim/rebind/fire/detach, standing and prone, new mount transfer, 24 refusals\n",s);
  }
  return 0;
 }

@@ -10,6 +10,7 @@ static Cod1SealedTurretClips *cod1SealedTurretClips;
 #define cod1TurretBodies (cod1TurretClips.bodies)
 #define cod1TurretGunBodies (cod1TurretClips.gunBodies)
 static uint64_t cod1TurretBankEpoch,cod1TurretBankBusyEpoch;
+static uint64_t cod1TurretProneEpoch;
 /* Storage is immutable from TurretBankLoad's commit until reset.  The
  * inclusive extent can reject disjoint requests; overlap still requires the
  * original precise per-allocation check. Static bank fields are separate. */
@@ -24,6 +25,7 @@ static int TurretClipRange(const void *p,size_t n,const void *owner,size_t bytes
  return 0;
 }
 static void TurretBankReset(void){int i,j;
+ cod1TurretProneEpoch=0;
  cod1TurretExtent.lo=UINTPTR_MAX;cod1TurretExtent.hi=0;
  if(cod1SealedTurretClips){
   Cod1SealedTurretClips *old=cod1SealedTurretClips;
@@ -58,6 +60,7 @@ static int TurretBankPrivate(const void *p,size_t n){uintptr_t start=(uintptr_t)
  if(ActorOverlap(p,n,&cod1TurretExtent,sizeof(cod1TurretExtent))||ActorOverlap(p,n,cod1TurretBodies,sizeof(cod1TurretBodies))||ActorOverlap(p,n,cod1TurretGunBodies,sizeof(cod1TurretGunBodies))||ActorOverlap(p,n,cod1TurretRoots,sizeof(cod1TurretRoots))||
     ActorOverlap(p,n,cod1TurretGunRoots,sizeof(cod1TurretGunRoots))||
     ActorOverlap(p,n,&cod1TurretBankEpoch,sizeof(cod1TurretBankEpoch))||
+    ActorOverlap(p,n,&cod1TurretProneEpoch,sizeof(cod1TurretProneEpoch))||
     ActorOverlap(p,n,&cod1TurretBankBusyEpoch,sizeof(cod1TurretBankBusyEpoch)))return 1;
  if(cod1TurretBankEpoch && cod1TurretExtent.lo<=cod1TurretExtent.hi && p && n &&
     (start>cod1TurretExtent.hi || (start<cod1TurretExtent.lo && n<=cod1TurretExtent.lo-start)))return 0;
@@ -105,17 +108,39 @@ static void TurretPackDecodedBody(c1ab14Clip_t **body){
     C1AB14_Free(src);
 }
 static int ActorPlacedFileCurrent(void);
-static int TurretBankRead(const char *name,c1ar14Root_t **out,c1ab14Clip_t **body,uint64_t epoch){
+/* The installed prone and standing gun tracks can have different names
+ * but identical data. Only share the two gun channels after comparing
+ * the complete VFS bytes that were used to decode this bank. */
+static int TurretBankMatch(const char *name,const unsigned char *data,int bytes){
+ fileHandle_t file=0;unsigned char *other=NULL;int match=0;
+ int size=trap_FS_FOpenFile(name,&file,FS_READ);
+ if(!file)return 0;
+ if(size==bytes&&bytes>0&&(other=malloc(bytes))!=NULL){
+  trap_FS_Read(other,bytes,file);
+  match=!memcmp(data,other,bytes);
+ }
+ trap_FS_FCloseFile(file);free(other);return match;
+}
+static int TurretBankReadPair(const char *name,c1ar14Root_t **out,c1ab14Clip_t **body,uint64_t epoch,
+ const char *alias,int *paired){
  fileHandle_t file=0;int bytes,ok=0;unsigned char *data;
  bytes=trap_FS_FOpenFile(name,&file,FS_READ);
  if(bytes<9||bytes>(int)C1AR14_CLIP_LIMIT||!file||epoch!=cod1EntityEpoch||!level.spawning||!ActorPlacedFileCurrent()){if(file)trap_FS_FCloseFile(file);return 0;}
  data=malloc(bytes);if(!data){trap_FS_FCloseFile(file);return 0;}
  trap_FS_Read(data,bytes,file);trap_FS_FCloseFile(file);
+ if(alias&&paired&&*paired){
+  if(epoch!=cod1EntityEpoch||!level.spawning||!cod1EntityActive||!ActorPlacedFileCurrent()){free(data);return 0;}
+  *paired=TurretBankMatch(alias,data,bytes);
+ }
  if(epoch==cod1EntityEpoch&&level.spawning&&cod1EntityActive&&ActorPlacedFileCurrent())ok=C1AB14_DecodePair(data,bytes,out,body);
  if(ok)TurretPackDecodedBody(body);
  free(data);return ok;
 }
+static int TurretBankRead(const char *name,c1ar14Root_t **out,c1ab14Clip_t **body,uint64_t epoch){
+ return TurretBankReadPair(name,out,body,epoch,NULL,NULL);
+}
 static int TurretBankLoad(void){
+ char prone[96];int paired=1;
  static const char *yaw[7]={"45left","30left","15left","forward","15right","30right","45right"};
  static const char *height[3]={"15down","level","15up"};
  static const char *role[2]={"aim","fire"};
@@ -130,7 +155,8 @@ static int TurretBankLoad(void){
       stage[i][j*7+k]->fps!=30||stage[i][j*7+k]->flags!=(unsigned)(i?3:2))goto done;
   }
   snprintf(path,sizeof(path),"xanim/standMG42gun_%s_foward",role[i]);
-  if(!TurretBankRead(path,&gun[i],&gunBody[i],epoch)||gun[i]->bones!=9||gun[i]->fps!=30||gun[i]->flags!=(unsigned)(i?3:2))goto done;
+  snprintf(prone,sizeof(prone),"xanim/proneMG42gun_%s_forward_medium",role[i]);
+  if(!TurretBankReadPair(path,&gun[i],&gunBody[i],epoch,prone,&paired)||gun[i]->bones!=9||gun[i]->fps!=30||gun[i]->flags!=(unsigned)(i?3:2))goto done;
  }
  if(epoch!=cod1EntityEpoch||!level.spawning||!cod1EntityActive||cod1TurretBankEpoch)goto done;
  memcpy(cod1TurretRoots,stage,sizeof(stage));memcpy(cod1TurretGunRoots,gun,sizeof(gun));
@@ -144,7 +170,7 @@ static int TurretBankLoad(void){
   memset(stage,0,sizeof(stage));memset(gun,0,sizeof(gun));
  }
  cod1TurretExtent.lo=UINTPTR_MAX;cod1TurretExtent.hi=0;
- TurretBankData(NULL,0,&cod1TurretExtent);cod1TurretBankEpoch=epoch;ok=1;
+ TurretBankData(NULL,0,&cod1TurretExtent);cod1TurretProneEpoch=paired?epoch:0;cod1TurretBankEpoch=epoch;ok=1;
 done:
  for(i=0;i<2;i++){for(j=0;j<21;j++){C1AR14_Free(stage[i][j]);C1AB14_Free(body[i][j]);}C1AR14_Free(gun[i]);C1AB14_Free(gunBody[i]);}
  if(cod1TurretBankBusyEpoch==epoch)cod1TurretBankBusyEpoch=0;

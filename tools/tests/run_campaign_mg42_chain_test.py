@@ -18,7 +18,7 @@ from run_campaign_turret_tree_test import GAME, ROOT, extract, source, stage
 
 CHECK = r"""
 static int firing,shoots,gets,draws,actorCount,gunCount;
-static int scenario,deliveries,brushNotes,unmanned;
+static int scenario,deliveries,brushNotes,unmanned,prone;
 static int gscTestEntityMode=43,gscTestCompleted,gscTestBusy=1;
 static uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
 typedef struct GscCombatEventTicket GscCombatEventTicket;
@@ -115,8 +115,8 @@ static int actorEdit(void*u,const GscActorAnimationRequest*q,char*err,size_t cap
     f(c)&&presenceCurrent(u,&q->entity,99)&&q->now_ms==level.time-750&&actorCount<32);
  assert(q->method==GSC_ACTOR_ANIMATION_SET_TURRET||q->method==GSC_ACTOR_ANIMATION_KNOB_RESTART);
  actorMethods[actorCount]=q->method;
- if(!_stricmp(q->animation[0].name,"standMG42gunner_fire"))actorFire[actorCount]=1;
- else{assert(!_stricmp(q->animation[0].name,"standMG42gunner_aim"));actorFire[actorCount]=0;}
+ if(!_stricmp(q->animation[0].name,prone?"proneMG42gunner_fire":"standMG42gunner_fire"))actorFire[actorCount]=1;
+ else{assert(!_stricmp(q->animation[0].name,prone?"proneMG42gunner_aim":"standMG42gunner_aim"));actorFire[actorCount]=0;}
  actorAt[actorCount++]=q->now_ms;return 1;
 }
 static int placedGun(void*u,const GscEntityTreeRequest*q,char*e,size_t n,GscEntityTreeCurrent f,void*c){
@@ -182,7 +182,7 @@ static char *readText(void){
  s=calloc(n+1,1);assert(s&&fread(s,1,n,stdin)==n&&strlen(s)==n);
  return s;
 }
-static char *src[4];
+static char *src[5];
 static void run(int stack,int active){
  char error[1024]={0};
  GscEntityHost entities={NULL,actor,writepos,valid};
@@ -207,6 +207,7 @@ static void run(int stack,int active){
  memset(cod1TurretAnimations,0,sizeof(cod1TurretAnimations));cod1TurretAnimationSerial=0;
  level.time=750;level.framenum=7;
  *cod1Turrets=(C1TRecord){1,0,ref,owner};cod1Actors->turretMount=1;
+ cod1Turrets->placed.index=prone?2:0;cod1TurretProneEpoch=prone?cod1EntityEpoch:0;
  strcpy(names.names[0],"generic_human");strcpy(names.names[1],"mg42");names.count=2;
  def=gsc_animation_catalog_parse("generic_human",src[0],strlen(src[0]),error,sizeof(error));
  rig=gsc_animation_catalog_parse("mg42",src[1],strlen(src[1]),error,sizeof(error));
@@ -217,6 +218,8 @@ static void run(int stack,int active){
   for(int j=0;j<21;j++)cod1TurretRoots[i][j]=roots+i;
   MUST(TurretAnimationDeclaration(rig,i?"standMG42gun_fire_foward":"standMG42gun_aim_foward",
           &cod1TurretAnimationDeclarations[1][i]));
+  MUST(TurretAnimationDeclaration(rig,i?"proneMG42gun_fire_forward_medium":"proneMG42gun_aim_forward_medium",
+          &cod1TurretAnimationDeclarations[2][i]));
  }
  MUST(g&&def&&rig&&gsc_program_select_local_identifier_case(g)&&
       gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
@@ -236,7 +239,7 @@ static void run(int stack,int active){
     "if(%d)level thread wound(v,s);if(%d)level thread died(v,s);if(%d)level thread freed(g);"
     "if(%d)level thread rear(s);"
   "if(%d){b=getent(\"brush\",\"targetname\");level thread impact(b,s);level thread activated(b,s);}"
-    "e animscripts\\mg42\\stand::main();} place(mode){}"
+    "e animscripts\\mg42\\%s::main();} place(mode){}"
     "impact(b,e){b waittill(\"damage\",n,a);if(n==51&&a==e)x=getent(\"brush_damage\",\"targetname\");}"
   "activated(b,e){b waittill(\"trigger\",a);if(a==e)x=getent(\"brush_trigger\",\"targetname\");}"
   "rear(e){r=getent(\"second\",\"targetname\");r waittill(\"damage\",n,a);"
@@ -244,12 +247,12 @@ static void run(int stack,int active){
     "wound(v,e){v waittill(\"damage\",take,a);if(take==17&&a==e)x=getent(\"damage_ok\",\"targetname\");}"
     "died(v,e){v waittill(\"death\",a);if(a==e)x=getent(\"death_ok\",\"targetname\");}"
     "freed(g){g waittill(\"turretownerchange\");x=getent(\"freed_ok\",\"targetname\");}",
-    active!=0,active==2,active==1,active==1||active==2,active!=0);
+    active!=0,active==2,active==1,active==1||active==2,active!=0,prone?"prone":"stand");
  MUST(length>0&&length<sizeof(caller)&&gsc_module_compile(g,"caller",caller,error,sizeof(error)));
  MUST(gsc_module_compile(g,"animscripts/utility","UpdateAnimPose(){} initAnimTree(w){}",error,sizeof(error)));
  MUST(gsc_module_compile(g,"maps/_mg42","burst_fire_settings(k){"
     "if(k==\"delay\")return .10;if(k==\"burst\")return .35;return 0;}",error,sizeof(error)));
- MUST(gsc_module_compile(g,"animscripts/mg42/stand",src[2],error,sizeof(error)));
+ MUST(gsc_module_compile(g,prone?"animscripts/mg42/prone":"animscripts/mg42/stand",src[prone?4:2],error,sizeof(error)));
  MUST(gsc_module_compile(g,"animscripts/mg42/common",src[3],error,sizeof(error)));
  MUST(gsc_program_link_with_dynamic_randomfloat(g,"caller",error,sizeof(error)));
  rt=gsc_runtime_new_with_dynamic_randomfloat(g,onfog,NULL,&entities,&access,&controls,
@@ -329,12 +332,16 @@ static void run(int stack,int active){
 }
 int main(void){
  _setmode(_fileno(stdin),_O_BINARY);
- for(int i=0;i<4;i++)src[i]=readText();
+ for(int i=0;i<5;i++)src[i]=readText();
  for(int s=0;s<2;s++){
+  prone=0;
   for(unmanned=0;unmanned<=1;unmanned++)for(int active=0;active<4;active++)run(s,active);
+  prone=1;
+  for(unmanned=0;unmanned<=1;unmanned++){run(s,0);run(s,3);}
+  printf("PASS mode=%d installed prone gun and actor aim, fire and release during burst\n",s);
   printf("PASS mode=%d crew and unoccupied attacker, installed stand/common idle, stop, timed burst, kill, two hits, death, release, brush damage and trigger, 8 invalid rays\n",s);
  }
- for(int i=0;i<4;i++)free(src[i]);
+ for(int i=0;i<5;i++)free(src[i]);
  return 0;
 }
 """
@@ -349,7 +356,7 @@ def main():
     with zipfile.ZipFile(args.archive) as z:
         payload = bytearray()
         for name in ("animtrees/generic_human.atr", "animtrees/mg42.atr",
-                     "animscripts/mg42/stand.gsc", "animscripts/mg42/common.gsc"):
+                     "animscripts/mg42/stand.gsc", "animscripts/mg42/common.gsc", "animscripts/mg42/prone.gsc"):
             data = z.read(name)
             print(name, sha256(data).hexdigest())
             payload += struct.pack("<I", len(data)) + data
