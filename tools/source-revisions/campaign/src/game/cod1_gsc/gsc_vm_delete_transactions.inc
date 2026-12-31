@@ -15,7 +15,7 @@ int gsc_runtime_select_delete_transactions(GscRuntime *r,const GscDeleteTransact
 }
 typedef struct {
     GscRuntime *runtime;Task *task;uint64_t serial;int now_ms,line,active,notified,current_busy;
-    GscEntityRef owner;GscMapExecutionCertificate map;GscEntityExecutionCertificate body;
+    GscEntityRef owner,released;GscMapExecutionCertificate map;GscEntityExecutionCertificate body;
     const GscDeleteTransactionRequest *request;
     const GscDeleteTransactionServices *services;
 } DeleteTransactionLease;
@@ -35,21 +35,35 @@ static int delete_transaction_current(void *context) {
 /* The ordinary validator consults the caller's execution certificate. That is
  * deliberately unsuitable after death endon canceled the caller: the actual
  * host result must still be proved against the exact receiver allocation. */
-static int delete_transaction_owner_live(DeleteTransactionLease *l) {
-    GscRuntime *r=l->runtime;GscEntityRef owner=l->owner;int alive;
+static int delete_transaction_entity_live(DeleteTransactionLease *l,const GscEntityRef*ref) {
+    GscRuntime *r=l->runtime;GscEntityRef owner=*ref;int alive;
     if(!delete_transaction_current(l))return -1;
     if(r->entity_certificate_busy||r->entity_prepare_busy){rfail(r,l->line,"delete identity validation reentered");return -1;}
     r->entity_certificate_busy=1;alive=r->entities.validate(r->entities.user,&owner);r->entity_certificate_busy=0;
     if(r->error[0])return -1;
-    if(!entity_ref_equal(&owner,&l->owner)){rfail(r,l->line,"delete validator mutated borrowed owner");return -1;}
+    if(!entity_ref_equal(&owner,ref)){rfail(r,l->line,"delete validator mutated borrowed owner");return -1;}
     if(alive!=0&&alive!=1){rfail(r,l->line,"invalid delete identity validation result");return -1;}
     return delete_transaction_current(l)?alive:-1;
+}
+static int delete_transaction_owner_live(DeleteTransactionLease*l){
+    return delete_transaction_entity_live(l,&l->owner);
 }
 static int delete_transaction_external(DeleteTransactionLease *l,const void *p,size_t n) {
     return gsc_runtime_storage_separate(l->runtime,p,n)&&
         !Cod1ModelStringOverlap(p,n,l,sizeof(*l))&&
         !Cod1ModelStringOverlap(p,n,l->request,sizeof(*l->request))&&
         !Cod1ModelStringOverlap(p,n,l->services,sizeof(*l->services));
+}
+static int delete_transaction_release_turret(void*context,const GscEntityRef*gun){
+    DeleteTransactionLease*l=context;GscEntityRef copy;
+    if(!l||!gun||!l->notified||l->released.epoch||!delete_transaction_current(l)||
+       l->request->vehicle_program||!l->runtime->native_turret_events_enabled||
+       !l->runtime->program->map_turret_events||!delete_transaction_external(l,gun,sizeof(*gun)))return 0;
+    copy=*gun;
+    if(!copy.slot||!copy.generation||copy.slot==l->owner.slot||copy.epoch!=l->owner.epoch||
+       delete_transaction_entity_live(l,&copy)!=1||!entity_ref_equal(gun,&copy))return 0;
+    l->released=copy;
+    return 1;
 }
 static int delete_transaction_death(void *context,char *error,size_t cap) {
     DeleteTransactionLease *l=context;GscRuntime *r=l?l->runtime:NULL;
@@ -189,7 +203,10 @@ static int delete_transaction_call(GscRuntime *r,const Value *receiver,int line,
     lease.runtime=r;lease.task=r->executing_task;lease.serial=lease.task->serial;lease.now_ms=r->now_ms;
     lease.line=line;lease.active=1;lease.owner=request.entity;lease.map=lease.task->map_certificate;
     lease.request=&request;lease.services=&services;
-    services.context=&lease;services.current=delete_transaction_current;services.notify_death=delete_transaction_death;original=services;
+    services.context=&lease;services.current=delete_transaction_current;services.notify_death=delete_transaction_death;
+    if(!vehicle&&r->native_turret_events_enabled&&r->program->map_turret_events)
+        services.release_turret=delete_transaction_release_turret;
+    original=services;
     /* A live notify can consume a death subscription in-place. Keep
      * the original retirement path for that owner even after delivery. */
     const int deathEndon=endon_matches(r,lease.task,&lease.owner,"death");
@@ -213,6 +230,15 @@ static int delete_transaction_call(GscRuntime *r,const Value *receiver,int line,
     }else{
         ok=delete_transaction_release_main(r,&lease.owner,line);
         if(ok)delete_transaction_retire_waiters(r,&lease.owner);
+        /* No scheduler entry inside GAME. The original gun allocation
+         * remains live and the outgoing MAIN can no longer consume this. */
+        if(ok&&lease.released.epoch){
+            if(delete_transaction_entity_live(&lease,&lease.released)!=1||
+               entity_notify_internal(r,&lease.released,"turretownerchange")<0||
+               r->error[0]||!delete_transaction_current(&lease)){
+                ok=rfail(r,line,"delete transaction lost released turret");goto done;
+            }
+        }
     }
     /* Host/death/current/absence proofs and owner-thread retirement finished.
      * No borrowed host state or provider call crosses this field-root commit. */

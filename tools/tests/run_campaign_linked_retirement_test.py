@@ -29,6 +29,7 @@ typedef struct {GscEntityRef entity;unsigned actorIndex;uint64_t serial;unsigned
 typedef struct {GscEntityRef child;int operation,now_ms;GscEntityRef parent;int explicit_offsets;char tag[16];} GscEntityLinkRequest;
 typedef struct {
  uint64_t epoch,receipt,transaction;unsigned row;GscEntityRef entity;cod1ActorLease_t lease;
+ GscEntityRef occupiedGun;
 } cod1ActorDeleteReceipt_t;
 typedef struct {
  int (*candidate)(const GscEntityRef*,cod1ActorLease_t*);
@@ -194,6 +195,28 @@ static int ActorClaimRead(const cod1ActorLease_t*l,int now,C1AC14Node*out){
  return s->claimGraph==100&&out->node==48&&cod1Actors[l->actorIndex].turretMount.claimedNode40;
 }
 static int ActorCustomLinked(const cod1ActorRecord_t*a){return 0;}
+typedef struct {GscEntityRef owner,actor;} C1TRecord;
+typedef struct {GscEntityRef entity;int kind;} GscTurretReply;
+enum {GSC_TURRET_RESULT_OWNER_RELEASED=2};
+static C1TRecord gun;
+static int cod1TurretBusy,cod1TurretFrameBusyEpoch,cod1TurretMountBusyEpoch,cod1TurretShotBusyEpoch;
+static int cod1TurretFitBusyEpoch,cod1TurretMountedBusyEpoch,gunStops;
+static struct {int busy;}cod1TurretAnimationOperation;
+static C1TRecord*TurretFind(const GscEntityRef*r){return ActorRefEqual(r,&gun.owner)?&gun:NULL;}
+static int ActorMapTurretStack(const cod1ActorRecord_t*a){
+ return a->turretMount.mounted==1&&ActorRefEqual(&a->turretMount.occupiedGun,&a->turretMount.requestedGun);
+}
+static int ActorMapMountedPhysical(const cod1ActorLease_t*l){
+ return ActorLeaseValid(l)&&ActorRefEqual(&gun.actor,&l->entity)&&
+     TurretFind(&cod1Actors[l->actorIndex].turretMount.occupiedGun)!=NULL;
+}
+static int TurretActorStop(const cod1ActorLease_t*l,int now,GscTurretReply*out){
+ cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ assert(now==level.time&&ActorMapMountedPhysical(l)&&ActorMapTurretStack(a));
+ out->kind=GSC_TURRET_RESULT_OWNER_RELEASED;out->entity=gun.owner;
+ memset(&gun.actor,0,sizeof(gun.actor));memset(&a->turretMount,0,sizeof(a->turretMount));
+ ++gunStops;return 1;
+}
 @OWNERS@
 static int changedRoute(void*ctx){++cod1Actors[1].scriptedController.selectionSerial;return FactoryRetireCurrent(ctx);}
 static int current(void *context){return FactoryRetireCurrent(context);}
@@ -510,6 +533,26 @@ int main(void){
   STALE(a->pathGraphReceipt);STALE(a->goal.assignment);
   a->mapPath.goal=3;assert(!h->current(&r)&&!strcmp(FactoryRetireProblem(&child,&l),"goal assignment"));
   a->mapPath.goal=2;
+  {
+   const cod1ActorRecord_t saved=*a;
+   cod1ActorDeleteReceipt_t mounted;
+   gun.owner=(GscEntityRef){1,6,9};gun.actor=child;gunStops=0;
+   a->scriptedController.currentSource=a->mapPath.source=GSC_MAP_TURRET_FIRST;
+   a->turretMount.requestedGun=gun.owner;assert(!h->admit(&child,&l,&mounted));
+   a->turretMount.occupiedGun=gun.owner;a->turretMount.mounted=1;
+   assert(h->admit(&child,&l,&mounted)&&h->notified(&mounted)&&!h->current(&r));
+   assert(ActorRefEqual(&mounted.occupiedGun,&gun.owner));
+   ++gun.actor.generation;assert(!FactoryRetireQuiesce(&child,&l,current,&mounted));--gun.actor.generation;
+   ++a->turretMount.requestedGun.generation;assert(!h->current(&mounted));--a->turretMount.requestedGun.generation;
+   ++cod1TurretShotBusyEpoch;assert(!h->current(&mounted));--cod1TurretShotBusyEpoch;
+   ++cod1TurretAnimationOperation.busy;assert(!h->current(&mounted));--cod1TurretAnimationOperation.busy;
+   ++a->turretMount.claimedNode40;assert(!h->current(&mounted));--a->turretMount.claimedNode40;
+   ++mounted.occupiedGun.generation;assert(!h->current(&mounted));--mounted.occupiedGun.generation;
+   assert(!gunStops&&h->current(&mounted)&&FactoryRetireQuiesce(&child,&l,current,&mounted));
+   assert(gunStops==1&&!gun.actor.epoch&&!a->turretMount.mounted&&!h->current(&mounted));
+   assert(!FactoryRetireQuiesce(&child,&l,current,&mounted)&&gunStops==1);
+   *a=saved;assert(h->current(&r));
+  }
   /* Goal radius can resume delete before the last path segment is consumed. */
   unsigned char*p=(unsigned char*)a->defaults.pathWords;
   a->pathGraphReceipt=100;

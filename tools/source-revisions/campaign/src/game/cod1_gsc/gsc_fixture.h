@@ -2898,6 +2898,9 @@ typedef struct {
     int (*current)(void *);
     int (*notify_death)(void *,char *,size_t);
     int (*handoff)(void*,const GscEntityExecutionCertificate*);
+    /* Reserve a single gun-owner notification after death. It is
+     * delivered only when the host proves the operator was freed. */
+    int (*release_turret)(void*,const GscEntityRef*);
 } GscDeleteTransactionServices;
 typedef struct {
     void *user;

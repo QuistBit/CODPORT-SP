@@ -35,6 +35,20 @@ static int session_delete_death(void *context,char *error,size_t cap) {
     if(!l->backend.notify_death(l->backend.context,error,cap))return 0;
     return session_delete_current(l);
 }
+static int session_delete_release_turret(void*context,const GscEntityRef*gun){
+    SessionDeleteTransactionLease*l=context;
+    GscEntityRef copy;
+    if(!l||!gun||!l->active||l->claimed||!l->backend.release_turret||
+       !l->expected||l->expected->vehicle_program||memcmp(l->expected,l->request,sizeof(*l->expected))||
+       !gsc_runtime_storage_separate(l->runtime,gun,sizeof(*gun))||
+       session_delete_overlap(gun,sizeof(*gun),l,sizeof(*l))||
+       session_delete_overlap(gun,sizeof(*gun),l->session,sizeof(*l->session))||
+       session_delete_overlap(gun,sizeof(*gun),l->request,sizeof(*l->request))||
+       session_delete_overlap(gun,sizeof(*gun),l->facade,sizeof(*l->facade)))return 0;
+    copy=*gun;
+    return session_delete_current(l)&&l->backend.release_turret(l->backend.context,&copy)==1&&
+       !memcmp(&copy,gun,sizeof(copy))&&session_delete_current(l);
+}
 static int session_delete_handoff(void *context,const GscEntityExecutionCertificate *body){
     SessionDeleteTransactionLease *l=context;GscEntityExecutionCertificate copy;
     if(!l||!body||!l->active||!l->claimed||!l->backend.handoff||
@@ -67,7 +81,7 @@ static int session_delete_transaction(void *user,const GscDeleteTransactionReque
     if(request.vehicle_program){
         if(!s->vehicle_methods_enabled||!services->handoff)return 0;
         facade.handoff=session_delete_handoff;
-    }
+    }else if(services->release_turret)facade.release_turret=session_delete_release_turret;
     original=facade;
     if(!session_delete_current(&lease)){lease.active=0;return session_reject(error,cap,"delete Session transaction lease expired");}
     ok=s->delete_transactions.invoke(s->delete_transactions.user,&request,&facade,error,cap);

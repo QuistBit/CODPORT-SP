@@ -194,7 +194,32 @@ static int actor(void*u,const char*a,const char*b,GscEntityRef*e,int*f,char*m,si
  if(!strcmp(a,"occupied"))*e=otherGun;
  if(!strcmp(a,"damage_ok"))deliveries=deliveries*10+1;
  if(!strcmp(a,"death_ok"))deliveries=deliveries*10+2;
- if(!strcmp(a,"freed_ok"))deliveries=deliveries*10+3;
+ if(!strcmp(a,"freed_ok")){
+  if(!scenario)assert(gone&&level.time==750+gone);
+  deliveries=deliveries*10+3;
+ }
+ return 1;
+}
+static int readvec(void*u,const GscEntityRef*e,float p[3],char*err,size_t n){abort();return 0;}
+static int ordinary(void*u,const GscEntityRef*e,int now,char*err,size_t n,int(*cur)(void*),void*c){
+ abort();return 0;
+}
+static int retire(void*u,const GscDeleteTransactionRequest*q,const GscDeleteTransactionServices*api,
+                  char*error,size_t cap){
+ GscEntityRef stale=otherGun;
+ assert(u==&bridge&&!scenario&&!deliveries&&!gone);
+ assert(q->now_ms>=50&&level.time==750+q->now_ms);
+ assert(ActorRefEqual(&q->entity,&victim));
+ assert(api->current(api->context)&&api->release_turret&&!api->handoff);
+ assert(!api->release_turret(api->context,&otherGun));
+ assert(api->notify_death(api->context,error,cap));
+ ++stale.generation;
+ assert(!api->release_turret(api->context,&stale));
+ assert(!api->release_turret(api->context,&victim));
+ assert(api->release_turret(api->context,&otherGun));
+ assert(!api->release_turret(api->context,&otherGun));
+ gone=q->now_ms;
+ assert(!deliveries&&api->current(api->context));
  return 1;
 }
 static char *readText(void){
@@ -207,6 +232,8 @@ static char *src[5];
 static void run(int stack,int active){
  char error[1024]={0};
  GscEntityHost entities={NULL,actor,writepos,valid};
+ GscEntityDeleteHost del={NULL,ordinary};
+ GscDeleteTransactionHost tx={&bridge,session_delete_transaction};
  GscEntityAccessHost access={0};
  GscEntityControlHost controls={0};
  GscEntityTreeHost host={&bridge,session_entity_tree_invoke};
@@ -222,8 +249,9 @@ static void run(int stack,int active){
  int killAt=prone&&active==1?700:active==2?650:active==3?100:500;
  #define MUST(x) do{if(!(x)){fprintf(stderr,"%d stack=%d active=%d time=%d actor=%d gun=%d shots=%d %s %s\n",__LINE__,stack,active,level.time-750,actorCount,gunCount,shoots,error,rt?gsc_runtime_error(rt):"");abort();}}while(0)
  live=1;gscTestId=23;
+ access.getorigin=access.getangles=readvec;access.setangles=writepos;
  steps=gscTestStopRequested=liveCalls=mutation=firing=shoots=gets=draws=actorCount=gunCount=0;
- scenario=active;deliveries=brushNotes=0;
+ scenario=active;gone=deliveries=brushNotes=0;
  memset(&bridge,0,sizeof(bridge));memset(g_entities,0,sizeof(g_entities));
  memset(cod1TurretAnimations,0,sizeof(cod1TurretAnimations));cod1TurretAnimationSerial=0;
  level.time=750;level.framenum=7;
@@ -247,6 +275,7 @@ static void run(int stack,int active){
         &cod1TurretAnimationDeclarations[2][2]));
  MUST(g&&def&&rig&&gsc_program_select_local_identifier_case(g)&&
       gsc_program_select_endon(g)&&gsc_program_select_waittillmatch(g)&&
+      gsc_program_select_entity_operations(g)&&gsc_program_select_delete_transactions(g)&&
       gsc_program_select_owned_wait_delivery(g)&&gsc_program_select_r237_frame_buckets(g)&&
       gsc_program_select_r243_thread_start(g)&&gsc_program_select_r243_same_bucket_wait(g)&&
       gsc_program_select_anim_data(g)&&gsc_program_select_map_animation_namespace(g,&names)&&
@@ -261,9 +290,11 @@ static void run(int stack,int active){
     "v=getent(\"receiver\",\"targetname\");g=getent(\"occupied\",\"targetname\");"
     "s=getent(\"source\",\"targetname\");"
     "if(%d)level thread wound(v,s);if(%d)level thread died(v,s);if(%d)level thread freed(g);"
+    "if(%d)level thread remove(v);"
     "if(%d)level thread rear(s);"
   "if(%d){b=getent(\"brush\",\"targetname\");level thread impact(b,s);level thread activated(b,s);}"
     "e animscripts\\mg42\\%s::main();} place(mode){}"
+    "remove(v){wait 0.05;v delete();}"
     "impact(b,e){b waittill(\"damage\",n,a);if(n==51&&a==e)x=getent(\"brush_damage\",\"targetname\");}"
   "activated(b,e){b waittill(\"trigger\",a);if(a==e)x=getent(\"brush_trigger\",\"targetname\");}"
   "rear(e){r=getent(\"second\",\"targetname\");r waittill(\"damage\",n,a);"
@@ -271,7 +302,7 @@ static void run(int stack,int active){
     "wound(v,e){v waittill(\"damage\",take,a);if(take==17&&a==e)x=getent(\"damage_ok\",\"targetname\");}"
     "died(v,e){v waittill(\"death\",a);if(a==e)x=getent(\"death_ok\",\"targetname\");}"
     "freed(g){g waittill(\"turretownerchange\");x=getent(\"freed_ok\",\"targetname\");}",
-    active!=0,active==2,active==1,active==1||active==2,active!=0,prone?"prone":"stand");
+    active!=0,active==2,active<=1,!active,active==1||active==2,active!=0,prone?"prone":"stand");
  MUST(length>0&&length<sizeof(caller)&&gsc_module_compile(g,"caller",caller,error,sizeof(error)));
  MUST(gsc_module_compile(g,"animscripts/utility","UpdateAnimPose(){} initAnimTree(w){}",error,sizeof(error)));
  MUST(gsc_module_compile(g,"maps/_mg42","burst_fire_settings(k){"
@@ -284,6 +315,7 @@ static void run(int stack,int active){
     NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
     NULL,NULL,&timeHost,NULL,NULL,NULL,&random,NULL,NULL,error,sizeof(error));
  MUST(rt&&gsc_runtime_select_endon(rt)&&gsc_runtime_select_waittillmatch(rt)&&
+      gsc_runtime_select_entity_operations(rt,&del)&&gsc_runtime_select_delete_transactions(rt,&tx)&&
       gsc_runtime_select_owned_wait_delivery(rt)&&gsc_runtime_select_r237_frame_buckets(rt)&&
       gsc_runtime_select_r243_thread_start(rt)&&gsc_runtime_select_r243_same_bucket_wait(rt)&&
       gsc_runtime_select_r243_thread_entities(rt,&authority)&&
@@ -295,6 +327,8 @@ static void run(int stack,int active){
       gsc_runtime_select_r232_turrets(rt,&gun)&&gsc_runtime_select_native_turret_events(rt));
  if(stack)MUST(gsc_runtime_select_stack_vm(rt,error,sizeof(error)));
  bridge.map_turret_commands=bridge.turrets_enabled=bridge.native_turret_events_enabled=1;
+ bridge.entity_operations_enabled=bridge.delete_transactions_enabled=1;
+ bridge.delete_transactions=(GscDeleteTransactionHost){&bridge,retire};
  bridge.actor_bootstrap_enabled=bridge.map_actor_program_enabled=1;
  bridge.actor_bootstrap.map_certificate=map;
  bridge.turrets.user=&bridge;bridge.turrets.invoke=turret;
@@ -360,7 +394,7 @@ static void run(int stack,int active){
  /* Notifications are issued in native order. Ready waiters are
   * inserted at the head of the same VM bucket. */
  MUST(brushNotes==(active?3:0));
- MUST(deliveries==(active==1?431:active==2?421:active==3?1:0));
+ MUST(!!gone==!active&&deliveries==(active==1?431:active==2?421:active==3?1:3));
  if(active)MUST(shotTime[0]==50);
  if(active==1)MUST(shotTime[1]==150&&gunAt[3]==250);
  if(active==2){
@@ -379,6 +413,7 @@ int main(void){
   prone=1;
   for(unmanned=0;unmanned<=1;unmanned++){run(s,0);run(s,1);run(s,3);}
   printf("PASS mode=%d installed prone gun and actor aim, fire, recovery, return to aim and release during burst\n",s);
+  printf("PASS mode=%d mounted deletion wakes only the surviving gun after committed release\n",s);
   printf("PASS mode=%d crew and unoccupied attacker, installed stand/common idle, stop, timed burst, kill, re-entry, death, release, brush damage and trigger, 14 invalid rays\n",s);
  }
  for(int i=0;i<5;i++)free(src[i]);
@@ -404,9 +439,9 @@ def main():
             extract(clock, "static int TurretAnimationDeclaration(", "static int TurretAnimationLoad(") + CHECK)
     text = text.replace("int time,framenum;", "int time,framenum,spawning,restarted;")
     text = text.replace("static GscEntityRef ref=",
-                        "static GscEntityRef victim={51,9,2},otherGun={51,10,3},behind={51,11,4},panel={51,12,5};\nstatic GscEntityRef ref=")
+                        "static int gone;\nstatic GscEntityRef victim={51,9,2},otherGun={51,10,3},behind={51,11,4},panel={51,12,5};\nstatic GscEntityRef ref=")
     text = text.replace("return live&&(ActorRefEqual(x,&ref)",
-                        "return live&&(ActorRefEqual(x,&panel)||ActorRefEqual(x,&behind)||ActorRefEqual(x,&victim)||ActorRefEqual(x,&otherGun)||ActorRefEqual(x,&ref)")
+                        "return live&&(ActorRefEqual(x,&panel)||ActorRefEqual(x,&behind)||(!gone&&ActorRefEqual(x,&victim))||ActorRefEqual(x,&otherGun)||ActorRefEqual(x,&ref)")
     shot = GAME / "gsc_host/g_cod1_native_turret_events.inc"
     text = text.replace("@TURRET_HIT@", extract(shot, "typedef struct {", "static void GscNativeTurretCapture("))
     with tempfile.TemporaryDirectory() as temp:

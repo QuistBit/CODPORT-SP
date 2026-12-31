@@ -381,6 +381,15 @@ static int DeleteTransactionInvoke(void *user,const GscDeleteTransactionRequest 
     if(runtimeActor){
         memset(&runtimeCall,0,sizeof(runtimeCall));runtimeCall.input=input;runtimeCall.services=services;
         runtimeCall.request=request;runtimeCall.api=api;runtimeCall.owner=owner;runtimeCall.receipt=receipt;runtimeCall.time=hostTime;
+        if(runtimeActor==DELETE_FACTORY_ACTOR&&receipt.occupiedGun.epoch){
+            GscEntityRef gun=receipt.occupiedGun;
+            if(!api.release_turret||api.release_turret(api.context,&gun)!=1||
+               !ActorRefEqual(&gun,&receipt.occupiedGun)||!DeleteRuntimeCurrent(&runtimeCall)||
+               memcmp(&beforeActor,&cod1Actors[actor.actorIndex],sizeof(beforeActor))||
+               memcmp(&before,&g_entities[request.entity.slot],sizeof(before))){
+                failure="mounted actor release";goto done;
+            }
+        }
         if(!(runtimeActor==DELETE_FACTORY_ACTOR?
                 FactoryRetireQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall):
                 RuntimeActorDeleteQuiesce(&request.entity,&actor,DeleteRuntimeCurrent,&runtimeCall))||

@@ -231,6 +231,7 @@ typedef struct {
     uint32_t row;
     GscEntityRef entity;
     cod1ActorLease_t lease;
+    GscEntityRef occupiedGun;
 } cod1ActorDeleteReceipt_t;
 typedef struct {
     GscEntityRef entity;

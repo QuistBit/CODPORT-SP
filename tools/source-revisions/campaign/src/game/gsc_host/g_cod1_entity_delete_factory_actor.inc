@@ -24,6 +24,19 @@ static int FactoryRetireEdge(const GscEntityRef *child,const GscEntityRef *paren
 static int FactoryRetireCandidate(const GscEntityRef *ref,cod1ActorLease_t *lease){
  return ActorGoalLease(ref,lease)&&cod1Actors[lease->actorIndex].spawnCompletion.operation!=0;
 }
+/* The spawner can retire a gunner during its running weapon MAIN.
+ * Both allocations must still name each other. A pending UseTurret
+ * request is not an occupied gun and must never release its operator. */
+static int FactoryRetireMounted(const cod1ActorLease_t*l){
+ const cod1ActorRecord_t*a=cod1Actors+l->actorIndex;
+ return !cod1TurretBusy&&!cod1TurretFrameBusyEpoch&&!cod1TurretMountBusyEpoch&&
+   !cod1TurretShotBusyEpoch&&!cod1TurretFitBusyEpoch&&!cod1TurretMountedBusyEpoch&&
+   !cod1TurretAnimationOperation.busy&&!cod1GenericOperation.busy&&
+   a->scriptedController.selectionSerial&&GscMapTurretSource(a->scriptedController.currentSource)&&
+   a->scriptedController.currentSource==a->mapPath.source&&
+   a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!a->turretMount.claimedNode40&&
+   ActorMapTurretStack(a)&&ActorMapMountedPhysical(l);
+}
 /* A native MAIN can be deleted without ever owning a state-9 record.
  * Reuse the live path owner proof, including a pending goal assignment.
  * A cover claim belongs to this allocation until ActorRetireSentient
@@ -40,7 +53,7 @@ static const char*FactoryRetireRouteProblem(const GscEntityRef *ref,const cod1Ac
   * completed allocation for eviction before its first MAIN. There is
   * an INIT task to retire but no selected route or animation record. */
  const int initial=!a->scriptedController.selectionSerial;
- if(!initial&&(!GscMapOrdinarySource(a->scriptedController.currentSource)||
+ if(!initial&&!a->turretMount.mounted&&(!GscMapOrdinarySource(a->scriptedController.currentSource)||
     a->scriptedController.currentSource==GSC_MAP_DEATH))return "route MAIN";
  if(a->scriptedAux.record!=FRESH_AUX_EMPTY||cod1NormalRecords[i])return "route scripted record";
  /* A passenger can finish state 9, then run an ordinary combat MAIN
@@ -92,8 +105,9 @@ static const char*FactoryRetireProblem(const GscEntityRef *ref,const cod1ActorLe
  if(!cod1GenericMapOwner.program||a->spawnCompletion.program!=cod1GenericMapOwner.program||
     !ActorFactoryCompletedTarget(l,graph->runtime,graph->catalog))return "spawn owner";
  if(!a->alive||!a->spatial.linked||!g_entities[ref->slot].r.linked||!a->dobj.present)return "actor world link";
- if(a->motion.active||a->motion.busy||a->pathPlanning||a->turretMount.mounted||
-    a->turretMount.requestedGun.epoch||a->turretMount.occupiedGun.epoch)return "motion or turret";
+ if(a->motion.active||a->motion.busy||a->pathPlanning)return "actor motion";
+ if(a->turretMount.mounted?!FactoryRetireMounted(l):
+    a->turretMount.requestedGun.epoch||a->turretMount.occupiedGun.epoch)return "turret ownership";
  if(a->scriptedController.invalid||a->scriptedController.actorSerial!=l->serial||
     a->scriptedController.runtime!=graph->runtime||a->scriptedController.catalog!=graph->catalog)return "actor controller";
  if(!graph->nodes||!graph->notify||cod1MapTrees.deferred[i].used||
@@ -121,6 +135,8 @@ static int FactoryRetireAdmit(const GscEntityRef *ref,const cod1ActorLease_t *l,
  memset(out,0,sizeof(*out));
  out->entity=*ref;out->lease=*l;out->epoch=ref->epoch;
  out->receipt=cod1Actors[l->actorIndex].spawnCompletion.operation;
+ if(cod1Actors[l->actorIndex].turretMount.mounted)
+    out->occupiedGun=cod1Actors[l->actorIndex].turretMount.occupiedGun;
  /* A parent edge can never reference its own child. The actor slot
   * therefore separates an ordinary selection from a record revision. */
  if(record){out->transaction=record->revision;out->row=record->parent.slot;}
@@ -146,6 +162,18 @@ static int FactoryRetireQuiesce(const GscEntityRef *ref,const cod1ActorLease_t *
  cod1ActorScriptedAux_t *aux;
  if(!current||current(context)!=1||!FactoryRetireEntry(ref,l))return 0;
  aux=&cod1Actors[l->actorIndex].scriptedAux;
+ if(cod1Actors[l->actorIndex].turretMount.mounted){
+    const GscEntityRef gun=cod1Actors[l->actorIndex].turretMount.occupiedGun;
+    GscTurretReply reply={0};
+    C1TRecord*r;
+    /* Death has already been delivered. StopUseTurret transfers the
+     * actor tree and retires the fit, publisher and firing owner once. */
+    return TurretActorStop(l,level.time,&reply)&&reply.kind==GSC_TURRET_RESULT_OWNER_RELEASED&&
+       ActorRefEqual(&gun,&reply.entity)&&(r=TurretFind(&gun))!=NULL&&!r->actor.epoch&&
+       !cod1Actors[l->actorIndex].turretMount.mounted&&
+       !cod1Actors[l->actorIndex].turretMount.occupiedGun.epoch&&
+       !cod1Actors[l->actorIndex].turretMount.requestedGun.epoch;
+ }
  /* A routed passenger retains its link after releasing the heap record.
   * Leave the active MAIN and tree intact for the two-stage free. */
  if(!cod1NormalRecords[l->actorIndex]&&aux->link==FRESH_LINK_UNATTACHED)return 1;
@@ -157,7 +185,9 @@ static int FactoryRetireQuiesce(const GscEntityRef *ref,const cod1ActorLease_t *
 }
 static int FactoryRetireCommit(const cod1ActorDeleteReceipt_t *r){
  unsigned i=r->lease.actorIndex;
+ C1TRecord*gun;
  return cod1EntityDeleteBusy&&r->epoch==cod1EntityEpoch&&r->transaction&&r->receipt&&
+    (!r->occupiedGun.epoch||((gun=TurretFind(&r->occupiedGun))!=NULL&&!gun->actor.epoch))&&
     G_Cod1EntityDeleteRetiredIdentity(&r->entity,&r->lease)&&
     !EntityLinkOwner(&r->entity)&&!cod1NormalRecords[i]&&!cod1GenericActors[i].used&&
     !cod1ActorXAnim[i].identity;
