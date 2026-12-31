@@ -14,6 +14,7 @@ FIXTURE = r"""
 enum { C1GA_COUNT=12, GSC_ACTOR_ANIMATION_CLEAR=1, GSC_ACTOR_ANIMATION_SET=2,
        GSC_ACTOR_ANIMATION_PRONE_NODES=3, GSC_ACTOR_ANIMATION_ENTER_PRONE=4,
        GSC_ACTOR_ANIMATION_EXIT_PRONE=5, GSC_ACTOR_ANIMATION_UPDATE_PRONE=9,
+       GSC_ACTOR_ANIMATION_ANIM_MODE=10,
        GSC_ACTOR_ANIMATION_FLAGGED_RESTART=6, GSC_ACTOR_ANIMATION_KNOB_ALL=7,
        GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART=11, GSC_ACTOR_ANIMATION_FLAGGED_ALL=12,
        GSC_ACTOR_ANIMATION_KNOB=14, GSC_ACTOR_INTERRUPT_POINT=15, GSC_ACTOR_ANIMATION_FLAGGED_KNOB=16,
@@ -180,6 +181,15 @@ int main(void){
    cod1Actors->alive=0;assert(!ActorMapPathFieldsAtClock(&m));cod1Actors->alive=1;
    q.notify[0]='x';assert(!ActorMapPathFieldsAtClock(&m));q.notify[0]=0;
    assert(fieldStores==1&&!m.triggerPose);
+   q.method=GSC_ACTOR_ANIMATION_ANIM_MODE;strcpy(q.notify,"gravity");
+   assert(ActorMapPathFieldsAtClock(&m)&&!m.triggerPose&&fieldStores==2);
+   wave=0;assert(!ActorMapPathFieldsAtClock(&m));wave=1;
+   cod1Actors->alive=0;assert(!ActorMapPathFieldsAtClock(&m));cod1Actors->alive=1;
+   q.scalar_bits[0]=1;assert(!ActorMapPathFieldsAtClock(&m));q.scalar_bits[0]=0;
+   q.animation[1].ordinal=n;assert(!ActorMapPathFieldsAtClock(&m));q.animation[1].ordinal=0;
+   --cod1Actors->mapPath.frame;assert(!ActorMapPathFieldsAtClock(&m));++cod1Actors->mapPath.frame;
+   assert(!m.triggerPose&&fieldStores==2&&f->tick==450&&cod1GenericActors->tick==450);
+   memset(&q,0,sizeof(q));q.method=GSC_ACTOR_ANIMATION_AIM_NODES;
    m.q=NULL;m.lookNodes=&look;c.lease=m.lease;c.source=&look;c.aimCommand=&m;c.mapEye=2;c.now=500;c.eye.tick=450;
    assert(ActorMapAimBindPose(&c,&sampled)&&c.poseRead==&sampled&&m.triggerPose==&sampled);
    assert(cod1ActorLookOperation.readStage==&sampled&&cod1ActorLookOperation.readBytes==sizeof(sampled));
@@ -227,7 +237,7 @@ int main(void){
      BAD(look.method,0);BAD(sampled.phase.previousTime,440);
      for(unsigned j=0;j<6;j++)BAD(cod1Actors->aimNodes154[j],999);
     }
-    assert(fieldStores==5&&pendingReads==8&&f->tick==450&&cod1GenericActors->tick==450);
+    assert(fieldStores==6&&pendingReads==8&&f->tick==450&&cod1GenericActors->tick==450);
     m.triggerPose=&prior;m.q=&q;m.lookNodes=NULL;cod1Actors->current=0;
     memset(cod1Actors->aimNodes154,0,sizeof(cod1Actors->aimNodes154));
     puts("PASS outgoing aim command and Look leases for four standing and crouched sets before SET 6");

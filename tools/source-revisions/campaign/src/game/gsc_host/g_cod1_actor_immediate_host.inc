@@ -92,7 +92,7 @@ static int ActorMapPathFields(C1ActorMapCommand*m){
  }else if(q->method==GSC_ACTOR_ANIMATION_ANIM_MODE){
   if(!memchr(q->notify,0,sizeof(q->notify))||!ActorMapModeReady(i))return 0;
   for(j=0;j<6;j++)if(q->animation[j].ordinal)return 0;
-  mode=ActorModeNumber(q->notify);
+  mode=ActorModeNumber(q->notify);if(mode<0)return 0;
  }else{
   if(q->notify[0])return 0;
   for(j=0;j<6;j++)if(!q->animation[j].ordinal||!ActorGenericBinding(q->animation+j,q->runtime_identity))return 0;
@@ -493,9 +493,11 @@ static int ActorMapPathFieldsAtClock(C1ActorMapCommand*m){
  C1ActorPoseRead prior;
  int ok;
  if(m->triggerPose)return 0;
- if(m->q->method!=GSC_ACTOR_ANIMATION_AIM_NODES||
-    cod1GenericActors[m->lease.actorIndex].tick==m->now)return ActorMapPathFields(m);
- if(!G_Cod1ActorReserveSettled()||!ActorMapTriggerAim(m)||
+ const C1GARecord*r=cod1GenericActors+m->lease.actorIndex;
+ const int mode=m->q->method==GSC_ACTOR_ANIMATION_ANIM_MODE;
+ if((!mode&&m->q->method!=GSC_ACTOR_ANIMATION_AIM_NODES)||r->tick==m->now)
+  return ActorMapPathFields(m);
+ if(!G_Cod1ActorReserveSettled()||!(mode?ActorMapTriggerPathEdit(m,r):ActorMapTriggerAim(m))||
     !ActorPoseReadBeginMode(&m->lease.entity,m->now,&prior,!cod1Actors[m->lease.actorIndex].alive))return 0;
  m->triggerPose=&prior;
  ok=ActorMapPathFields(m);

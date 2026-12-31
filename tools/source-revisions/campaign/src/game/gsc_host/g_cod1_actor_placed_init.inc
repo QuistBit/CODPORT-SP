@@ -233,6 +233,19 @@ static int ActorMapTriggerPathEdit(const C1ActorMapCommand*m,const C1GARecord*r)
  int named=0,all=0;
  const char*end;
  if(!q||m->lookNodes||!r||!r->notify||!cod1Actors[m->lease.actorIndex].mapPath.frame)return 0;
+ /* A corner MAIN can wake from a notify and switch to gravity
+  * before the next Actor visit. Only borrow the closed tree that
+  * still owns this path. ActorMapPathFields decodes the mode. */
+ if(q->method==GSC_ACTOR_ANIMATION_ANIM_MODE){
+  const unsigned i=m->lease.actorIndex;
+  unsigned j;
+  if(!cod1Actors[i].alive||cod1Actors[i].turretMount.mounted||
+     cod1Actors[i].mapPath.frame!=cod1FaceFrames[i].frame||
+     !q->notify[0]||!memchr(q->notify,0,sizeof(q->notify))||
+     q->scalar_bits[0]||q->scalar_bits[1]||q->scalar_bits[2])return 0;
+  for(j=0;j<6;j++)if(q->animation[j].ordinal)return 0;
+  return 1;
+ }
  /* A locomotion waiter can set the slope bindings and enter/leave prone
   * in this wave, then adjust the pose in a separate UpdateProne. The
   * command owner checks the bindings, scalar values and stored nodes. */
