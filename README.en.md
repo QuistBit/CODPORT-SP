@@ -33,6 +33,10 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Training → us_intro | Automatic transition and opening briefing dialogue verified in earlier development builds |
 | Briefings | All six transitions into playable missions verified with both full and skipped briefings |
 | Pathfinder → Burnville | All five objectives completed in a Windows test build. Inventory and health carried into Burnville and survived a mission restart |
+| Burnville → Dawnville | With invulnerability enabled, the player destroyed all three flak guns, completed both objectives and entered Dawnville with player and script state carried over |
+| Dawnville | With invulnerability enabled, the player destroyed the first tank, defended the church, picked up a second Panzerfaust and reached objective five |
+| CarRide → Brecourt | A separate run without invulnerability completed all four objectives. Brecourt started after the victory screen |
+| Brecourt | With invulnerability enabled, the player collected the first set of documents in the bunker and received the objective to pick up explosives |
 | Resume Game | Builds made with `--campaign` restore the last mission from its start at the selected difficulty |
 | Remaining campaign | Unresolved blockers; not yet fully investigated or playable |
 | GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
@@ -40,7 +44,9 @@ The port reads maps, original GSC mission scripts, models, animations and audio 
 | Performance and client timing | Optimization ongoing; parity with the original not achieved |
 | Android | Early gameplay tested on REDMAGIC 11 Pro via DroidDeck; native Android build remains a goal |
 
-The published 724A release is an older Training preview, not a representation of every development milestone. Its verified route ends at the firing range after picking up both carbines. Later development builds have reached the opening dialogue of us_intro. Experimental patches are not automatically part of a playable build.
+The mission tests used separate Windows development runs with automated player input. Arrows mark transitions observed in the game. A continuous campaign playthrough and equivalent Android checks are still pending.
+
+The published 724A release is an older Training preview. Its verified route ends at the firing range after picking up both carbines.
 
 ### Resuming a campaign
 
