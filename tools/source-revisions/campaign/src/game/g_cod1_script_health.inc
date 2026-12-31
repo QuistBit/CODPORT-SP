@@ -58,6 +58,24 @@ static int Cod1ScriptHealthSnapshot(const GscEntityRef *ref,const gentity_t *bod
 int G_Cod1ScriptHealthBody(const GscEntityRef *ref) {
     return G_Cod1EntitySameAllocation(ref)&&Cod1ScriptHealthSnapshot(ref,g_entities+ref->slot);
 }
+/* A map can schedule a delayed operation on a placed pickup, including
+ * a kit dropped to the floor by FinishSpawningItem. This does not grant
+ * the script pose writer or reserve a player pickup. */
+int G_Cod1BspHealthThreadCurrent(const GscEntityRef *ref,uint64_t serial) {
+    const C1HealthMask *h;
+    const C1PathEntityRecord *r;
+    const gentity_t *e;
+    if(!ref||!serial||serial!=ref->generation||ref->slot<MAX_CLIENTS||
+       ref->slot>=ENTITYNUM_MAX_NORMAL||cod1HealthReadBusy||
+       !G_Cod1EntitySameAllocation(ref))return 0;
+    r=cod1PathEntities+ref->slot;h=cod1HealthMasks+ref->slot;e=g_entities+ref->slot;
+    return r->kind==8&&r->birth==3&&r->present&&h->phase==4&&!h->script&&!h->pickup&&
+        !memcmp(&r->entity,ref,sizeof(*ref))&&r->nativeContents==0x407c0108u&&
+        !G_Cod1ItemLifecycleOwns(ref)&&G_Cod1PathHealthDataCurrent(ref)&&
+        e->r.linked&&!e->client&&!e->r.bmodel&&e->s.eType==ET_ITEM&&
+        e->think==FinishSpawningItem&&!e->nextthink&&e->touch==Touch_Item_Auto&&
+        e->use==Use_Item&&Cod1HealthSnapshotMatches(e,h);
+}
 /* G_FreeEntity unlinks before the two GAME retirement callbacks. Keep the
  * constructor and last pose pinned to the linked, pre-notification body.
  * The ordinary pose, model and pickup readers still require a live link. */

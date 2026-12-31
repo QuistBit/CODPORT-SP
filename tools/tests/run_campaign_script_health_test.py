@@ -138,6 +138,7 @@ int main(void){
     assert(e->r.currentOrigin[2]==(flags?10:0)&&!e->think&&!e->nextthink);
     assert(e->touch==Touch_Item_Auto&&e->use==Use_Item);
     assert(G_Cod1ScriptHealthOwner(&ref)&&EntityDeleteEligible(&ref));
+    assert(!G_Cod1BspHealthThreadCurrent(&ref,ref.generation));
     assert(!G_Cod1ScriptHealthPose(&ref,bad,1)&&links==1);
     angles[1]=(float)angle;
     assert(G_Cod1ScriptHealthPose(&ref,angles,1)&&links==2);
@@ -200,8 +201,21 @@ int main(void){
   fresh(s);expected=0;assert(!install(0));
   fresh(s);bg_itemlist[1].classname=names[s];bg_itemlist[1].giType=IT_WEAPON;
   assert(!ScriptHealthClass(names[s],&row));
+  setup(s,42,0);
+  assert(!G_Cod1BspHealthThreadCurrent(&ref,ref.generation));
   setup(s,42,1);
   assert(!G_Cod1ScriptHealthOwner(&ref)&&!G_Cod1ScriptHealthPose(&ref,angles,1));
+  assert(G_Cod1BspHealthThreadCurrent(&ref,ref.generation));
+  assert(!G_Cod1BspHealthThreadCurrent(&ref,0));
+  assert(!G_Cod1BspHealthThreadCurrent(&ref,ref.generation+1));
+  cod1HealthMasks[SLOT].pickup=1;assert(!G_Cod1BspHealthThreadCurrent(&ref,ref.generation));
+  cod1HealthMasks[SLOT].pickup=0;cod1HealthReadBusy=1;
+  assert(!G_Cod1BspHealthThreadCurrent(&ref,ref.generation));cod1HealthReadBusy=0;
+  g_entities[SLOT].r.linked=qfalse;assert(!G_Cod1BspHealthThreadCurrent(&ref,ref.generation));
+  g_entities[SLOT].r.linked=qtrue;g_entities[SLOT].s.modelindex2++;
+  assert(!G_Cod1BspHealthThreadCurrent(&ref,ref.generation));
+  g_entities[SLOT].s.modelindex2--;assert(G_Cod1BspHealthThreadCurrent(&ref,ref.generation));
+  ++cod1EntityGeneration[SLOT];assert(!G_Cod1BspHealthThreadCurrent(&ref,ref.generation));
  }
  assert(ScriptHealthClass("weapon_mp40",&row)==-1&&ScriptHealthClass("item_health_extra",&row)==-1);
  printf("PASS immediate health placement, rotation, motion, model, two-stage deletion %d, callback faults %d\n",count,failures);

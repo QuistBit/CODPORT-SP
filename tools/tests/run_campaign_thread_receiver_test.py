@@ -63,6 +63,7 @@ static int other(const GscEntityRef*r,uint64_t serial){return 0;}
 #define ScriptModelThreadCurrent other
 #define G_Cod1PlacedModelThreadCurrent other
 #define ScriptBrushThreadCurrent other
+#define G_Cod1BspHealthThreadCurrent other
 typedef struct {
  int (*turret_current)(const GscEntityRef*,uint64_t);
  int (*touch_current)(const GscEntityRef*,uint64_t);

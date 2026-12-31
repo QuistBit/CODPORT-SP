@@ -17,6 +17,7 @@ static int unavailable(const GscEntityRef*r,uint64_t serial){return 0;}
 #define ScriptThreadPlayerCurrent unavailable
 #define PlayerNativePlayer(...) 0
 #define TrainingRigReceiverCurrent unavailable
+#define G_Cod1BspHealthThreadCurrent unavailable
 #define ScriptThreadTurretCurrent unavailable
 #define G_Cod1SignThreadCurrent unavailable
 #define G_Cod1TouchThreadCurrent unavailable

@@ -120,6 +120,11 @@ static int ScriptThreadResolve(void *user,const GscEntityRef *input,
         *out=certificate;
         return 1;
     }
+    if(G_Cod1BspHealthThreadCurrent(&ref,ref.generation)){
+        memset(&certificate,0,sizeof(certificate));certificate.owner=ref;
+        certificate.serial=ref.generation;certificate.current=G_Cod1BspHealthThreadCurrent;
+        *out=certificate;return 1;
+    }
     return ActorThreadResolve(NULL,&ref,out,error,size);
 }
 #ifdef GSC_READ_ONLY_BSP_RECEIVERS
