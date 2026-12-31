@@ -512,6 +512,46 @@ int main(void){
   assert(!command.triggerPose&&(!k==!!C1XAnimGet(&cod1ActorXAnim->tree,5)));
   if(!k)assert(cod1ActorLookClocks->tick==700&&cod1FaceFrames->tick==level.time);
  }
+ /* A spawned Actor can install both look weights in the frame that
+  * created its INIT tree. Neither write is a STEP. */
+ for(unsigned k=0;k<=13;k++){
+  C1MapLookBlend eye={0};
+  setup();
+  cod1ActorRecord_t*a=cod1Actors;
+  cod1FaceFrames->gameFrame=level.framenum;
+  cod1FaceFrames->tick=cod1GenericActors->tick=cod1ActorLookClocks->tick=a->scriptedController.entered_ms=level.time;
+  a->dobj.present=1;
+  a->turretMount.currentStack[0]=a->critical.stack[0]=4;
+  a->scriptedAux.actorSerial=lease.serial;
+  a->scriptedAux.prefix=FRESH_PREFIX_UNUSED;
+  a->scriptedAux.link=FRESH_LINK_UNATTACHED;
+  a->scriptedAux.record=FRESH_AUX_EMPTY;
+  if(k==1)a->critical.command_count=1;
+  if(k==2)cod1ActorLookClocks->tick-=50;
+  if(k==3)cod1FaceFrames->done=1;
+  if(k==4)a->scriptedController.entered_ms-=50;
+  if(k==5)cod1FaceFrames->gameFrame--;
+  if(k==6)a->scriptedAux.actorSerial++;
+  if(k==7)a->scriptedController.initTask=0;
+  if(k==8)cod1ActorLookClocks->lease++;
+  if(k==9)a->combat.active=1;
+  if(k==10)a->turretMount.currentTop=1;
+  if(k==11)fault=2;
+  if(k==12)fault=8;
+  if(k==13)fault=25;
+  ActorMapFaceProject(0);request(5,2,1);expected=issued;
+  assert(ActorMapUnroutedLook(&command));
+  assert(ActorMapBlendCommand(&command,0,&eye)==!k);
+  assert(callCount==(k==0||k>=11)&&!command.triggerPose&&(!k==!!C1XAnimGet(&cod1ActorXAnim->tree,5)));
+  if(!k){
+   C1MapLookBlend other={0};
+   assert(eye.eye.initTask==18&&!eye.eye.frame&&!eye.eye.initInstance);
+   request(7,3,1);expected=issued;
+   assert(ActorMapBlendCommand(&command,0,&other)&&callCount==2);
+   assert(nodes[5].goalWeight==1&&nodes[7].goalWeight==1);
+   assert(cod1ActorLookClocks->tick==level.time&&!cod1FaceFrames->frame&&!cod1FaceFrames->done);
+  }
+ }
  /* Active face clock with no body selection yet. A same-frame edit
   * must still bind the idle controller across the VM callback. */
  for(unsigned k=0;k<4;k++){
@@ -642,7 +682,7 @@ int main(void){
  moving(BODY,1,1);cod1GenericActors->tick=1250;assert(!ActorMapPathSideTask(&command));
  puts("PASS independent Look tasks on stop/walk/run with rollback");
  C1XAnimDestroy(&cod1ActorXAnim->tree);
- puts("PASS INIT and scripted gaze, independent body and face, clock, selection and rollback");
+ puts("PASS same-frame INIT, trigger and scripted gaze, independent body and face, clock, selection and rollback");
  return 0;
 }
 """

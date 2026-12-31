@@ -233,8 +233,10 @@ static int ActorMapUnroutedLook(const C1ActorMapCommand*m){
  const GscActorAnimationRequest*q=m->q;
  if(cod1Actors[i].mapPath.frame||cod1GenericActors[i].tick>m->now)return 0;
  /* The face clock keeps advancing on idle Actors with no body MAIN.
-  * A look task can run immediately after that clock closes. */
- if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&cod1FaceFrames[i].frame&&
+  * A look task can run both on the new INIT tree and immediately
+  * after the first face clock closes. The owner is checked below. */
+ if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
+    (cod1FaceFrames[i].frame||cod1GenericActors[i].tick==m->now)&&
     !cod1Actors[i].scriptedController.currentSource&&!cod1Actors[i].scriptedController.selectionSerial)return 1;
  if(cod1GenericActors[i].tick==m->now)return 0;
  if(cod1FaceFrames[i].frame)return q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
@@ -422,7 +424,10 @@ static int ActorMapIdleLookOwner(const C1ActorMapCommand*m,C1MapLookBlend*saved,
  const C1ActorLookClock*clock=cod1ActorLookClocks+i;
  /* Do not advance either clock here. The next controller visit owns
   * the body step, including when a task has already queued PUSH 9. */
- if(!f->frame||!f->selected||!f->scripted||!f->done||f->open||f->suppressed||
+ /* INIT can publish Look nodes and set their weights synchronously.
+  * No previous pose or completed face step exists in that frame. */
+ if(!f->selected||!f->scripted||f->open||f->suppressed||
+    (f->frame?!f->done:(p||f->done||clock->tick!=f->tick||!ActorMapIdleLookBase(a,l)))||
     clock->lease!=l->serial||clock->epoch!=l->entity.epoch||
     (clock->tick!=f->tick&&(p||clock->tick!=level.previousTime||
      clock->tick>=f->tick||(!ActorMapLookPush(a,l)&&!ActorMapIdleLookBase(a,l))))||
@@ -456,7 +461,8 @@ static int ActorMapLookBlendReview(C1ActorMapCommand*m,C1MapSetReview*a,C1MapLoo
  c1al14State_t look;
  unsigned n,root,used=facial?1:2;
  const int restart=facial&&q&&q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
- const int idle=!facial&&q&&q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&cod1FaceFrames[i].frame&&
+ const int idle=!facial&&q&&q->method==GSC_ACTOR_ANIMATION_KNOB_ALL&&
+    (cod1FaceFrames[i].frame||r->tick==m->now)&&
     !cod1Actors[i].mapPath.frame&&!cod1Actors[i].scriptedController.currentSource;
  if(!q||m->lookNodes||q->now_ms!=m->now||(!p&&!idle)||
     (p&&(!p->scripted||p->pendingMuzzle||memcmp(&p->header.lease,&m->lease,sizeof(m->lease))))||
