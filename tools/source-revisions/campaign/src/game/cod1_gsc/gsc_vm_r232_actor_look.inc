@@ -38,7 +38,7 @@ typedef struct {
     int hullDamage,hullLethal;
     /* One record per trace, including the initial ray (depth 0..12).
      * This list belongs to one VM invocation and never crosses the public ABI. */
-    struct { GscEntityRef owner,released; int amount,lethal,afterPlayer; } struck[13];
+    struct { GscEntityRef owner,released; int amount,lethal,afterPlayer; unsigned segment; } struck[13];
     unsigned strikes;
     int strikeMethod;
     int line,delivering;
@@ -136,7 +136,8 @@ int R232MapVehicleBullet(int(*current)(void*),void*ctx,const GscActorLookRequest
 /* Stage physical contacts without delivering an event from the middle
  * of a GAME callback. A melee swing stops at its first body. */
 int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q,
-                       const GscEntityRef*victim,int amount,int lethal,int afterPlayer,const GscEntityRef*gun){
+                       const GscEntityRef*victim,int amount,int lethal,int afterPlayer,const GscEntityRef*gun,
+                       unsigned segment){
     R232ActorLookLease*l=ctx;
     GscRuntime*r;
     GscEntityRef hit,released={0};
@@ -145,8 +146,8 @@ int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q
     if(current!=actor_look_current||!l||l->checking||!q||!victim||amount<=0||
        (unsigned)lethal>1||(unsigned)afterPlayer>1||!l->expected||
        l->delivering||l->hullDamage||(n=l->strikes)>=13||
-       (q->method==GSC_ACTOR_LOOK_MELEE?(l->melee!=q||l->shot||afterPlayer||n):
-        (q->method!=GSC_ACTOR_LOOK_SHOOT||l->shot!=q||l->melee))||
+       (q->method==GSC_ACTOR_LOOK_MELEE?(l->melee!=q||l->shot||afterPlayer||n||segment):
+        (q->method!=GSC_ACTOR_LOOK_SHOOT||l->shot!=q||l->melee||!segment||segment>13))||
        (n&&l->strikeMethod!=q->method)||memcmp(q,l->expected,sizeof(*q))||
        memcmp(&l->entity,&q->entity,sizeof(l->entity))||
        !victim->slot||!victim->generation||victim->epoch!=l->entity.epoch||
@@ -158,7 +159,9 @@ int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q
         released=*gun;
     }
     for(unsigned i=0;i<n;++i)
-        if(l->struck[i].owner.slot==victim->slot||l->struck[i].afterPlayer>afterPlayer||
+        if(l->struck[i].segment>=segment||l->struck[i].afterPlayer>afterPlayer||
+           (l->struck[i].owner.slot==victim->slot&&
+            (l->struck[i].segment+1>=segment||memcmp(&l->struck[i].owner,victim,sizeof(*victim))))||
            l->struck[i].released.slot==victim->slot||
            (gun&&(l->struck[i].owner.slot==released.slot||l->struck[i].released.slot==released.slot)))return 0;
     hit=*victim;
@@ -170,6 +173,7 @@ int R232MapActorBullet(int(*current)(void*),void*ctx,const GscActorLookRequest*q
     if(!ok||l->strikes!=n)return 0;
     l->struck[n].owner=hit;l->struck[n].amount=amount;l->struck[n].lethal=lethal;
     l->struck[n].afterPlayer=afterPlayer;l->struck[n].released=released;
+    l->struck[n].segment=segment;
     l->strikeMethod=q->method;
     ++l->strikes;
     return 1;

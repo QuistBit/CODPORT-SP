@@ -32,6 +32,7 @@ static int TurretRayTargets(const C1ActorBulletContact*v,C1TMapHit*contacts,
    const C1ActorBulletStrike*h=v->struck+i++;
    if(!!h->afterPlayer!=(!player&&v->damage>0))return 0;
    p->actor=h;p->hit.victim=h->victim.entity;p->hit.take=h->plan.take;
+    p->hit.segment=h->segment;
    p->hit.killed=h->plan.take&&h->plan.after<=0;
    if(h->gunPain.stop)p->hit.release=h->gunPain.gun;
   }

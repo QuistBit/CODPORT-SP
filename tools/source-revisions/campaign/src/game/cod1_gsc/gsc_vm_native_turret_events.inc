@@ -132,13 +132,20 @@ static int native_turret_ray(void*p,uint64_t token,const GscEntityRef*actor,
  for(unsigned i=0;i<count;++i){
   const GscTurretRayHit*h=v+i;
   if(h->take<=0||(unsigned)h->killed>1||h->victim.slot==a.slot||
+     h->segment>GSC_TURRET_RAY_LIMIT||(h->segment&&!h->victim.slot)||
      h->victim.slot==l->request.entity.slot||!native_turret_live(l,&h->victim))return 0;
   if(h->release.epoch){
    if(!h->release.slot||h->release.slot==l->request.entity.slot||h->release.slot==a.slot||
       !native_turret_live(l,&h->release))return 0;
   }else if(h->release.slot||h->release.generation)return 0;
   for(unsigned j=0;j<count;++j){
-   if(i!=j&&h->victim.slot==v[j].victim.slot)return 0;
+   if(j<i){
+    if(h->segment&&v[j].segment>=h->segment)return 0;
+    /* A bullet may re-enter a previously wounded actor after another
+     * physical segment. A replay or a replacement allocation is invalid. */
+    if(h->victim.slot==v[j].victim.slot&&(!v[j].segment||v[j].segment+1>=h->segment||
+       !entity_ref_equal(&h->victim,&v[j].victim)))return 0;
+   }
    if(h->release.epoch&&(h->release.slot==v[j].victim.slot||
       (i!=j&&v[j].release.epoch&&h->release.slot==v[j].release.slot)))return 0;
   }

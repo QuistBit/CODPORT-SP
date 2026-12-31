@@ -43,6 +43,7 @@ typedef struct {
  struct {int take,after;}plan;
  struct {int stop;GscEntityRef gun;}gunPain;
  float point[3],direction[3];
+ unsigned segment;
 } C1ActorBulletStrike;
 typedef struct {
  int alive,nativeDataInitialized,modelBusy,modelMethodBusy;
@@ -358,6 +359,12 @@ static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
  C1ActorBulletStrike copy=*h;
  return ActorBulletStrikePlan(&copy)&&valid&&cod1Sentients[0].defaults.team==2;
 }
+static int ActorBulletStrikePredict(C1ActorBulletStrike*h,const C1ActorBulletStrike*before){
+ return !before&&ActorBulletStrikePlan(h);
+}
+static int ActorBulletStrikePending(const C1ActorBulletStrike*h,const C1ActorBulletStrike*before){
+ return !before&&ActorBulletStrikeCurrent(h);
+}
 #define G_Cod1EntitySameAllocation(r) (ActorRefEqual((r),&barrier))
 #include "gsc_host/g_cod1_bullet_brush.h"
 #undef G_Cod1EntitySameAllocation
@@ -386,8 +393,8 @@ static GscActorLookRequest swing;
 static int actorStage,actorCommit;
 static int ActorBulletStrikeCommit(const C1ActorBulletStrike*);
 static int MapSessionActorBullet(int(*current)(void*),void*ctx,const void*q,
- const GscEntityRef*victim,int amount,int lethal,int after,const GscEntityRef*gun){
- assert(!actorStage&&q==&swing&&ActorRefEqual(victim,&lease.entity)&&!after&&!gun);
+ const GscEntityRef*victim,int amount,int lethal,int after,const GscEntityRef*gun,unsigned segment){
+ assert(!segment&&!actorStage&&q==&swing&&ActorRefEqual(victim,&lease.entity)&&!after&&!gun);
  assert(amount>=40&&amount<=44&&lethal==(g_entities[71].health<=amount));
  ++actorStage;
  if(mode==116)valid=0;

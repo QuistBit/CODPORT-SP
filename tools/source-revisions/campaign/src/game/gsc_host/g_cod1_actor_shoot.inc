@@ -258,12 +258,17 @@ typedef struct {
  C1ScriptDamage plan;
  C1GunPain gunPain;
  GscEntityRef turret;
+ unsigned segment;
+ cod1ActorCriticalState_t pending;
+ int dismounted;
 } C1ActorBulletStrike;
+static int ActorBulletStrikePredict(C1ActorBulletStrike*,const C1ActorBulletStrike*);
+static int ActorBulletStrikePending(const C1ActorBulletStrike*,const C1ActorBulletStrike*);
 static int ActorBulletStrikePlan(C1ActorBulletStrike*);
 static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*);
 static int ActorBulletStrikeCommit(const C1ActorBulletStrike*);
 extern int MapSessionActorBullet(int(*)(void*),void*,const GscActorLookRequest*,
-                                 const GscEntityRef*,int,int,int,const GscEntityRef*);
+                                 const GscEntityRef*,int,int,int,const GscEntityRef*,unsigned);
 #include "g_cod1_bullet_brush.h"
 #include "../g_cod1_world_shot.h"
 typedef struct {
@@ -325,13 +330,26 @@ static int ActorBulletPlayerCurrent(const C1ActorBulletContact*v){
    !memcmp(&t->client->ps,&v->before,sizeof(v->before));
 }
 
+/* 48BD0 excludes only the last body. A later segment can hit a different
+ * bone on the same actor after crossing an intervening body or window. */
+static const C1ActorBulletStrike* ActorBulletPrevious(const C1ActorBulletContact*v,unsigned i){
+ const C1ActorBulletStrike*h=v->struck+i;
+ while(i){
+  const C1ActorBulletStrike*p=v->struck+--i;
+  if(p->victim.entity.slot==h->victim.entity.slot)return p;
+ }
+ return NULL;
+}
 static int ActorBulletContactCurrent(const C1ActorBulletContact*v){
  if((unsigned)v->allies>13u||v->strikes>13u||!BulletWindowsCurrent(&v->windows)||
     v->strikes+v->allies+v->windows.count>13u||
     (v->brush.owner.epoch&&(v->hull.serial||!BulletBrushCurrent(&v->brush)))||
     (v->hull.serial&&!G_Cod1VehicleBulletCurrent(&v->hull)))return 0;
- for(unsigned i=0;i<v->strikes;++i)
-  if(!ActorBulletStrikeCurrent(v->struck+i))return 0;
+ for(unsigned i=0;i<v->strikes;++i){
+  const C1ActorBulletStrike*h=v->struck+i;
+  if(h->segment>13||(i&&h->segment<=v->struck[i-1].segment)||
+     !ActorBulletStrikePending(h,ActorBulletPrevious(v,i)))return 0;
+ }
  for(int i=0;i<v->allies;++i)
   if(!ActorBulletAlly(v->ally+i,v->part+i,v->attackerTeam)||
      cod1Actors[v->ally[i].actorIndex].alive!=v->allyAlive[i])return 0;
@@ -498,8 +516,6 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
         (c->unmanned?(c->lease.serial||!G_Cod1TurretFactoryFiring(&c->entity,team)):
          !ActorRefEqual(&c->entity,&c->lease.entity))||
        !ActorRefEqual(&ref,&other.entity))return 0;
-    for(unsigned i=0;i<v->strikes;++i)
-     if(v->struck[i].victim.entity.slot==ref.slot)return 0;
     h=v->struck+v->strikes;
     if(c->unmanned){h->turret=c->entity;h->sourceTeam=team;}
      else h->source=c->lease;
@@ -507,7 +523,8 @@ static int ActorBulletRay(const C1ActorRay*c,C1ActorBulletContact*v,cod1Location
     h->afterPlayer=v->damage>0;
     memcpy(h->point,trace->endpos,sizeof(h->point));
     memcpy(h->direction,dir,sizeof(h->direction));
-    if(!ActorBulletStrikePlan(h))return 0;
+    h->segment=(unsigned)depth+1;
+    if(!ActorBulletStrikePredict(h,ActorBulletPrevious(v,v->strikes)))return 0;
     ++v->strikes;struck=1;
    }
   }else if(trace->fraction==1||trace->entityNum==ENTITYNUM_WORLD){
@@ -653,7 +670,7 @@ static int ActorShoot(C1ALCall*c,const GscActorLookRequest*q,GscActorLookReply*o
   stage=13;
   if(!MapSessionActorBullet(c->current,c->ctx,c->source,&h->victim.entity,h->plan.take,
        h->plan.after<=0,h->afterPlayer&&!(contact.flags&FL_GODMODE),
-       h->gunPain.stop?&h->gunPain.gun:NULL)||
+        h->gunPain.stop?&h->gunPain.gun:NULL,h->segment)||
      !ActorLookFence(c)||!ActorFireTargetCurrent(&fire)||!ActorBulletContactCurrent(&contact)||
      !G_Cod1EntitySameAllocation(&events[0])||(impactEvent&&!G_Cod1EntitySameAllocation(&events[1])))goto done;
  }

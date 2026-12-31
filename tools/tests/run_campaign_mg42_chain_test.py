@@ -48,7 +48,7 @@ static void firstHit(const GscTurretRequest*q,const GscNativeTurretEvents*events
  assert(G_Cod1NativeTurretBrush(&emitter,&panel,SH_TRIGGER,0));
  assert(!deliveries&&!brushNotes&&!shot.phase&&!shot.failed);
  if(scenario!=3){
-  GscTurretRayHit batch[2]={{0}};
+  GscTurretRayHit batch[3]={{0}};
   batch[0].victim=victim;batch[0].take=17;batch[0].killed=scenario==2;
   if(scenario==1)batch[0].release=otherGun;
   batch[1].victim=behind;batch[1].take=8;
@@ -66,7 +66,19 @@ static void firstHit(const GscTurretRequest*q,const GscNativeTurretEvents*events
    if(k==7)bad[1].killed=2;
    assert(!events->ray(events->context,events->token,&emitter,bad,2));
   }
-  assert(G_Cod1NativeTurretRay(&emitter,batch,2));
+  batch[0].segment=1;batch[1].segment=2;
+  batch[2].victim=victim;batch[2].take=4;batch[2].segment=3;
+  for(int k=0;k<6;k++){
+   GscTurretRayHit bad[3];memcpy(bad,batch,sizeof(bad));
+   if(k==0)bad[2].segment=2;
+   if(k==1)bad[2].segment=14;
+   if(k==2)bad[2].victim.generation++;
+   if(k==3)bad[0].segment=0;
+   if(k==4)bad[1].victim=victim;
+   if(k==5)bad[1].segment=4;
+   assert(!events->ray(events->context,events->token,&emitter,bad,3));
+  }
+  assert(G_Cod1NativeTurretRay(&emitter,batch,scenario==1?3:2));
   assert(!events->brush(events->context,events->token,&emitter,&panel,SH_DAMAGE,51));
   assert(!events->ray(events->context,events->token,&emitter,batch,2));
   assert(!events->begin(events->context,events->token,&behind,&emitter));
@@ -91,6 +103,12 @@ static void firstHit(const GscTurretRequest*q,const GscNativeTurretEvents*events
   assert(G_Cod1NativeTurretHitActor(&behind,&emitter,8,0,NULL));
   assert(G_Cod1NativeTurretHitEnd()&&!deliveries&&!shot.failed);
   assert(!events->begin(events->context,events->token,&behind,&emitter));
+  if(scenario==1){
+   assert(G_Cod1NativeTurretHitBegin(&victim,&emitter)==1&&G_Cod1NativeTurretHitArm());
+   assert(G_Cod1NativeTurretHitActor(&victim,&emitter,4,0,NULL));
+   assert(G_Cod1NativeTurretHitEnd()&&!deliveries&&!shot.failed);
+   assert(!events->begin(events->context,events->token,&victim,&emitter));
+  }
  }
  assert(!events->release(events->context,events->token,&otherGun));
  gameNativeTurret=NULL;
@@ -361,7 +379,7 @@ int main(void){
   prone=1;
   for(unmanned=0;unmanned<=1;unmanned++){run(s,0);run(s,1);run(s,3);}
   printf("PASS mode=%d installed prone gun and actor aim, fire, recovery, return to aim and release during burst\n",s);
-  printf("PASS mode=%d crew and unoccupied attacker, installed stand/common idle, stop, timed burst, kill, two hits, death, release, brush damage and trigger, 8 invalid rays\n",s);
+  printf("PASS mode=%d crew and unoccupied attacker, installed stand/common idle, stop, timed burst, kill, re-entry, death, release, brush damage and trigger, 14 invalid rays\n",s);
  }
  for(int i=0;i<5;i++)free(src[i]);
  return 0;

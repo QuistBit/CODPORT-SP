@@ -32,7 +32,7 @@ typedef struct {
  int hullDamage,hullLethal;
     /* One record per trace, including the initial ray (depth 0..12).
      * This list belongs to one VM invocation and never crosses the public ABI. */
-    struct { GscEntityRef owner,released; int amount,lethal,afterPlayer; } struck[13];
+    struct { GscEntityRef owner,released; int amount,lethal,afterPlayer; unsigned segment; } struck[13];
     unsigned strikes;
     int strikeMethod;
  GscEntityRef entity;
@@ -372,7 +372,7 @@ static int stageHull(void){
 static int stageGun(unsigned slot,int lethal,int after,const GscEntityRef*gun){
  GscEntityRef victim={7,slot,3};
  return MapSessionActorBullet(session_map_actor_look_current,&window,&window.q,
-   &victim,(int)slot-90,lethal,after,gun);
+   &victim,(int)slot-90,lethal,after,gun,call.shot?call.strikes+1:0);
 }
 static int stageActor(unsigned slot,int lethal,int after){
  return stageGun(slot,lethal,after,NULL);
@@ -444,6 +444,15 @@ static void testActorTriggers(void){
 }
 static void actorChain(void){
  penetration=2;
+ {
+  GscActorLookReply reply={0};reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;
+  beginShot();
+  assert(stageActor(100,0,0)&&!stageActor(100,0,0));
+  assert(stageActor(101,0,0)&&stageActor(100,0,0)&&!posted);
+  call.shot=call.expected=NULL;
+  assert(actor_look_hits(&call,&reply,GSC_ACTOR_LOOK_SHOOT,88)==1);
+  assert(posted==3&&order[0]==200&&order[1]==202&&order[2]==200);
+ }
  int trials=0;
  for(int mounted=0;mounted<2;mounted++)for(int n=1;n<=13;n++)for(int playerAt=-1;playerAt<=n;playerAt++)
  for(int hullAtEnd=0;hullAtEnd<=1;hullAtEnd++)for(int parity=0;parity<=1;parity++){

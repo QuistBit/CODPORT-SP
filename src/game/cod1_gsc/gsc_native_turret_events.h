@@ -9,6 +9,7 @@ enum { GSC_TURRET_RAY_LIMIT=13 };
 typedef struct {
  GscEntityRef victim,release;
  int take,killed;
+ unsigned segment; /* 1..13 for an actor on the penetrating ray, zero otherwise */
 } GscTurretRayHit;
 typedef struct {
  void *context;uint64_t token;

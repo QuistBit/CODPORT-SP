@@ -53,9 +53,10 @@ static cod1ActorRecord_t *ActorShotOwner(const cod1ActorLease_t*source,
 /* Evaluate each typed physical hit in ray order. No callbacks and no
  * player ticket here. The invoking VM owns these notifications until the
  * entire shot (including any player or vehicle) has been accepted. */
-static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
+static int ActorBulletStrikePredict(C1ActorBulletStrike*h,const C1ActorBulletStrike*prior){
     cod1ActorRecord_t*a;
     cod1ActorCriticalState_t state,projected;
+    int result,killed;
     const cod1ActorLease_t*v=&h->victim;
     const GscEntityRef*gun=h->turret.epoch?&h->turret:NULL;
     const cod1ActorLease_t*source=gun?NULL:&h->source;
@@ -72,25 +73,67 @@ static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
      * still admit damage after the VM has reserved this particular hit. */
     if(source)h->sourceTeam=cod1Sentients[source->sentientIndex].defaults.team;
     h->victimTeam=cod1Sentients[a->sentientIndex].defaults.team;
+    state=ActorStateQueueKernel(a);
+    h->dismounted=0;
+    if(prior){
+        if(!prior->segment||prior->segment>13||h->segment>13||prior->segment+1>=h->segment||
+           prior->now!=h->now||prior->runtime!=h->runtime||prior->incident/2<h->incident||
+           memcmp(&prior->victim,v,sizeof(*v))||memcmp(&prior->source,&h->source,sizeof(h->source))||
+           !ActorRefEqual(&prior->turret,&h->turret)||prior->sourceTeam!=h->sourceTeam||
+           prior->victimTeam!=h->victimTeam||prior->part.topology!=h->part.topology)return 0;
+        /* Preflight stays read-only. Commit will repeat this calculation
+         * against the real health and queue published by the preceding hit. */
+        SDDeath(prior->plan.take?prior->plan.after:prior->health,&h->health);
+        state=prior->pending;
+        h->dismounted=prior->dismounted||prior->gunPain.stop;
+    }
+    h->pending=state;
     h->location=0;
     memset(&h->plan,0,sizeof(h->plan));
     memset(&h->gunPain,0,sizeof(h->gunPain));
     if(!a->nativeData.entity.takedamage||g_reloading.integer||
        (a->nativeData.entity.nativeEntityFlags&UINT32_C(1)))return 1;
     if(a->nativeData.entity.cell01bc!=1||a->nativeData.entity.cell01c0!=1)return 0;
-    state=ActorStateQueueKernel(a);
-    return SDBulletPlan(h->incident,h->direction,a->nativeData.entity.cell0010,h->part.hitGroup,
-        cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,h->health,a->allowDeathCC,&state,&h->plan,&h->location)&&
-        (!h->plan.take||ActorDamageProjection(a,h->runtime,h->plan.after<=0,source,gun,1,&projected,&h->gunPain)!=SD_INVALID);
+    if(!SDBulletPlan(h->incident,h->direction,a->nativeData.entity.cell0010,h->part.hitGroup,
+        cod1DamageTable.values,C1_DAMAGE_LOCATION_COUNT,h->health,a->allowDeathCC,&state,&h->plan,&h->location))return 0;
+    if(!h->plan.take)return 1;
+    killed=h->plan.after<=0;
+    result=ActorDamageProjection(a,h->runtime,killed,source,gun,1,&projected,&h->gunPain);
+    if(result==SD_INVALID)return 0;
+    if(prior){
+        const int top=a->turretMount.currentTop;
+        result=SDQueuePlan(&state,killed,a->turretMount.currentStack[top],killed?0:top,&projected);
+        if(result==SD_INVALID)return 0;
+        if(h->dismounted)memset(&h->gunPain,0,sizeof(h->gunPain));
+        else if(!killed&&prior->gunPain.gun.epoch){
+            if(!ActorRefEqual(&h->gunPain.gun,&prior->gunPain.gun))return 0;
+            h->gunPain.stop=1;
+        }
+    }
+    if(result==SD_PENDING)h->pending=projected;
+    return 1;
 }
-static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
+static int ActorBulletStrikePlan(C1ActorBulletStrike*h){
+    return ActorBulletStrikePredict(h,NULL);
+}
+static int ActorBulletStrikeMatches(const C1ActorBulletStrike*h,const C1ActorBulletStrike*prior,int staged){
     C1ActorBulletStrike current=*h;
-    return ActorBulletStrikePlan(&current)&&current.now==h->now&&current.runtime==h->runtime&&
+    return ActorBulletStrikePredict(&current,prior)&&current.now==h->now&&current.runtime==h->runtime&&
+        (!staged||(current.dismounted==h->dismounted&&
+         !memcmp(&current.pending,&h->pending,sizeof(h->pending))))&&
         current.health==h->health&&current.location==h->location&&
         current.sourceTeam==h->sourceTeam&&current.victimTeam==h->victimTeam&&
         current.plan.take==h->plan.take&&current.plan.after==h->plan.after&&
         current.plan.prevented==h->plan.prevented&&current.gunPain.stop==h->gunPain.stop&&
         ActorRefEqual(&current.gunPain.gun,&h->gunPain.gun);
+}
+static int ActorBulletStrikePending(const C1ActorBulletStrike*h,const C1ActorBulletStrike*prior){
+    return ActorBulletStrikeMatches(h,prior,1);
+}
+static int ActorBulletStrikeCurrent(const C1ActorBulletStrike*h){
+    /* Earlier hits have now published their own queue, including any
+     * real exits. Re-read it instead of applying the projection twice. */
+    return ActorBulletStrikeMatches(h,NULL,0);
 }
 static int ActorBulletStrikeCommit(const C1ActorBulletStrike*h){
     const cod1ActorLease_t*v=&h->victim;

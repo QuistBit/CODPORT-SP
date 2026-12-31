@@ -253,7 +253,7 @@ static int ActorMeleeImpact(C1ALCall*c,const C1ActorAction*s,cod1LocationTraceRe
     if(v.strikes){
         const C1ActorBulletStrike*h=v.struck;
         if(h->plan.take&&(!MapSessionActorBullet(c->current,c->ctx,c->source,&h->victim.entity,
-              h->plan.take,h->plan.after<=0,0,h->gunPain.stop?&h->gunPain.gun:NULL)||
+              h->plan.take,h->plan.after<=0,0,h->gunPain.stop?&h->gunPain.gun:NULL,0)||
            !ActorActionCurrent(c,s,s->asset)||!ActorBulletContactCurrent(&v)||
            !G_Cod1EntitySameAllocation(&event)||previous!=cod1TurretShotRandom.crt))goto failed;
         if(!ActorBulletStrikeCommit(h))goto failed;

@@ -268,6 +268,43 @@ static void physical(void){
   n++;
  }
  {
+  /* The 30,15,7 penetration in Burnville crosses the same actor twice.
+   * Plan the second injury on the first one's queue, and reject replays. */
+  C1ActorBulletStrike first={0},again,bad,third;
+  reset();cod1Actors->sentientIndex=1;
+  cod1Actors->nativeData.entity.health=g_entities[4].health=116;
+  cod1Actors[1].alive=cod1Actors[1].nativeDataInitialized=1;
+  cod1Sentients[1].defaults.team=2;cod1Sentients[2].defaults.team=1;
+  first.source=(cod1ActorLease_t){{9,5,3},1,2,2,11};first.victim=victim;
+  first.part=(cod1LocationPart_t){1,2,0,37,4};first.part.actor=ActorSpatialKey(&victim);
+  first.direction[0]=1;first.incident=30;first.segment=1;
+  cod1DamageTable.values[4]=0.4f;
+  assert(ActorBulletStrikePlan(&first)&&first.plan.take==12&&first.plan.after==104);
+  again=first;again.part.bone=3;again.incident=7;again.segment=3;
+  assert(ActorBulletStrikePredict(&again,&first)&&ActorBulletStrikePending(&again,&first));
+  assert(again.health==104&&again.plan.take==2&&again.plan.after==102);
+  assert(!ActorBulletStrikeCurrent(&again)&&!ActorBulletStrikeCommit(&again));
+  bad=again;bad.segment=2;assert(!ActorBulletStrikePredict(&bad,&first));
+  bad=again;bad.segment=14;assert(!ActorBulletStrikePredict(&bad,&first));
+  bad=again;bad.incident=16;assert(!ActorBulletStrikePredict(&bad,&first));
+  bad=first;bad.victim.serial++;assert(!ActorBulletStrikePending(&again,&bad));
+  bad=first;bad.runtime++;assert(!ActorBulletStrikePending(&again,&bad));
+  bad=first;bad.plan.after++;assert(!ActorBulletStrikePending(&again,&bad));
+  bad=first;bad.segment=UINT32_MAX;assert(!ActorBulletStrikePending(&again,&bad));
+  bad=first;bad.pending.top++;assert(!ActorBulletStrikePending(&bad,NULL));
+  bad=again;bad.dismounted=1;assert(!ActorBulletStrikePending(&bad,&first));
+  third=again;third.incident=1;third.segment=5;
+  assert(ActorBulletStrikePredict(&third,&again)&&third.health==102&&third.plan.after==101);
+  assert(!finishes&&!events&&g_entities[4].health==116);
+  assert(ActorBulletStrikeCommit(&first)&&finishes==1&&g_entities[4].health==104);
+  assert(!ActorBulletStrikeCommit(&third)&&finishes==1);
+  assert(ActorBulletStrikeCommit(&again)&&finishes==2&&g_entities[4].health==102);
+  assert(ActorBulletStrikeCommit(&third)&&finishes==3&&g_entities[4].health==101);
+  assert(!ActorBulletStrikeCommit(&again)&&!ActorBulletStrikeCommit(&third));
+  cod1DamageTable.values[4]=0;
+  puts("PASS ordered re-entry, three physical hits, no writes before commit and stale contacts");
+ }
+ {
   /* A captured MG contact sent 100 incident damage to hit group 4.
    * Use a controlled multiplier and verify the original team change. */
   C1ActorBulletStrike h={0};
