@@ -168,11 +168,33 @@ static int r243_map_overlay_finished(const GscRuntime*r,const Task*root,int sour
  }
  return 1;
 }
+/* A level thread can invoke UpdateAnimPose on a moving actor before
+ * assigning a scripted clip. Its nested ExitProne belongs to the method
+ * receiver. It does not own the gait MAIN or any of its descendants. */
+static int r243_map_level_exit(const GscRuntime*r,const Task*t,const GscActorAnimationRequest*q,
+ uint64_t serial,uint64_t frame,int source,uint64_t selected,GscMapExecutionCertificate map){
+ const MapValidationInput*m=mapValidationInput;
+ const Frame*f;
+ if(!q||q->method!=GSC_ACTOR_ANIMATION_EXIT_PRONE||source<1||source>3||
+    !selected||selected>=frame||frame-selected!=1||!m||m->request!=q||m->borrowed!=&q->entity||
+    !m->expected||m->expected==q||memcmp(q,m->expected,sizeof(*q))||
+    !m->program||m->program!=gsc_runtime_program_identity(r)||m->serial!=serial||
+    !m->lease||m->context!=m->lease||m->current!=actor_animation_current||
+    m->lease->task!=t||m->lease->serial!=t->serial||m->lease->faceStep||m->lease->flagged_all||
+    !state_ref_equal(&q->entity,&m->lease->entity)||t->initial_self.kind!=V_LEVEL||
+    t->certificate.current||t->certificate.serial||t->map_path_main||t->retained_owner_refs||
+    t->host_entry_pins||t->r237_enqueued||memcmp(&t->map_certificate,&map,sizeof(map))||
+    t->depth<=1||t->depth>MAX_FRAMES||t->depth!=m->depth)return 0;
+ f=t->frames+t->depth-1;
+ return f->allocation&&f->fn==m->fn&&f->pc==m->pc&&f->self.kind==V_ENTITY&&
+        state_ref_equal(&f->self.entity,&q->entity);
+}
 static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int now,
  uint64_t runtime,uint64_t catalog,uint64_t serial,uint64_t selection,uint64_t frame,
- int source,uint64_t selected,GscMapExecutionCertificate map,int field){
+ int source,uint64_t selected,GscMapExecutionCertificate map,int field,const GscActorAnimationRequest*command){
  const R243ControllerMainOwner*owner=NULL;
  const Task*t=NULL,*root;
+ int levelExit;
  const char*reason;
  unsigned i;
  if(!r||!entity||!serial||!selection||!selected||selected>=frame||!GscMapControllerSource(source)||
@@ -185,10 +207,13 @@ static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int
     r237_bucket(r)<r->r243_previous_host_ms||r237_bucket(r)>r->now_ms)return 0;
  if(!(t=r->executing_task)||!task_member(r,t))return 0;
  reason="task";
- if(!t->serial||!t->map_path_main||
-    t->status!=TASK_READY||t->context_retired||t->initial_self.kind!=V_ENTITY||
-    !state_ref_equal(entity,&t->initial_self.entity)||now!=r->now_ms||
+ levelExit=!t->map_path_main;
+ if(!t->serial||t->status!=TASK_READY||t->context_retired||now!=r->now_ms||
     runtime!=r->array_token||catalog!=r->animation_namespace.identity)goto refused;
+ if(levelExit){
+  if(field||!command||entity!=&command->entity||
+     !r243_map_level_exit(r,t,command,serial,frame,source,selected,map))goto refused;
+ }else if(t->initial_self.kind!=V_ENTITY||!state_ref_equal(entity,&t->initial_self.entity))goto refused;
  reason="duplicate";
  for(i=0;i<32;++i){
   const R243ControllerMainOwner*p=r->r243_controller_main+i;
@@ -199,7 +224,8 @@ static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int
  reason="selection";
  if(!owner||owner->initial_stop||owner->ordinary_source!=source||owner->actor_serial!=serial||
     owner->selection!=selection||owner->runtime!=runtime||!owner->receipt||
-    owner->last_frame!=selected||owner->task_serial!=t->map_path_main)goto refused;
+    owner->last_frame!=selected||!owner->task_serial||
+    (!levelExit&&owner->task_serial!=t->map_path_main))goto refused;
  reason="certificate";
  if(!map.receipt||!map.current||memcmp(&map,&owner->map,sizeof(map))||
     !owner->certificate.current||owner->certificate.serial!=serial||
@@ -209,9 +235,17 @@ static int r243_map_path_resume_owner(GscRuntime*r,const GscEntityRef*entity,int
     !task_member(r,root)||root->serial!=owner->task_serial||root->map_path_main!=root->serial||
     root->retained_owner_refs!=1||root->context_retired)goto refused;
  reason="family";
- if((root->status==TASK_DEAD&&(root->depth||root->host_entry_pins||!r243_map_family_member(root,t)))||
-    memcmp(&owner->map,&root->map_certificate,sizeof(map))||
+ if(memcmp(&owner->map,&root->map_certificate,sizeof(map))||
     memcmp(&owner->certificate,&root->certificate,sizeof(root->certificate)))goto refused;
+ if(levelExit){
+  if(t==root||t->serial==root->serial||root->host_entry_pins||owner->resumed_generation||
+     owner->sequence_end_receipt||owner->death_endon_receipt||root->initial_self.kind!=V_ENTITY||
+     !state_ref_equal(entity,&root->initial_self.entity))goto refused;
+  if(root->status==TASK_DEAD)return r243_map_returned_main(r,root,source);
+  return root->depth>0&&root->depth<=MAX_FRAMES&&
+     (root->status==TASK_READY||root->status==TASK_SLEEP||root->status==TASK_EVENT);
+ }
+ if(root->status==TASK_DEAD&&(root->depth||root->host_entry_pins||!r243_map_family_member(root,t)))goto refused;
  if(t==root||(!t->retained_owner_refs&&r243_map_path_child(root,t)==root->serial))return 1;
  reason="child";
 refused:
@@ -246,7 +280,7 @@ int R243MapPoseWrite(GscRuntime*r,const GscEntityRef*entity,const GscStringCastV
  return f->self.kind==V_ENTITY&&state_ref_equal(&f->self.entity,entity)&&
     f->allocation&&f->allocation==p->allocation&&f->fn==p->fn&&f->pc==p->pc&&
     r243_map_path_resume_owner(r,entity,now,runtime,catalog,serial,selection,
-     frame,source,selected,map,1);
+      frame,source,selected,map,1,NULL);
 }
 int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
  int(*current)(void*),void*ctx,uint64_t serial,uint64_t selection,uint64_t frame,
@@ -255,7 +289,7 @@ int R243MapPathResume(GscRuntime*r,const GscActorAnimationRequest*q,
  if(!r||!q||!m||!m->lease||m->request!=q||m->current!=current||m->context!=ctx||
     m->lease->runtime!=r||!actor_animation_scope(m->lease)||m->lease->checking)return 0;
  return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,q->catalog_identity,
-    serial,selection,frame,source,selected,map,0);
+     serial,selection,frame,source,selected,map,0,q);
 }
 /* Look has its own instruction lease and arguments. Only the ordinary
  * task and controller receipts are common with animation commands. */
@@ -268,7 +302,7 @@ int R243MapPathAim(GscRuntime*r,const GscActorLookRequest*q,
  if(selected==frame)return r243_map_path_entry_owner(r,&q->entity,q->now_ms,q->runtime_identity,
     q->catalog_identity,serial,selection,frame,source);
  return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,q->catalog_identity,
-    serial,selection,frame,source,selected,map,0);
+     serial,selection,frame,source,selected,map,0,NULL);
 }
 /* Prediction and contact queries have the Actor method lease, not an
  * animation command lease. Keep the two packets distinct while sharing
@@ -284,5 +318,5 @@ int R243MapPrediction(GscRuntime*r,const GscActorMethodRequest*q,
  if(selected==frame)return r243_map_path_entry_owner(r,&q->entity,q->now_ms,
     q->runtime_identity,catalog,serial,selection,frame,GSC_MAP_DEATH);
  return r243_map_path_resume_owner(r,&q->entity,q->now_ms,q->runtime_identity,
-    catalog,serial,selection,frame,GSC_MAP_DEATH,selected,map,0);
+     catalog,serial,selection,frame,GSC_MAP_DEATH,selected,map,0,NULL);
 }

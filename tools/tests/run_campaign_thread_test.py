@@ -343,7 +343,7 @@ enum { EVENT_ENTITY=1 };
 enum {TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD};
 enum {GSC_ENTITY_ENTRY_RETURNED=1,GSC_ENTITY_ENTRY_SLEEPING,GSC_ENTITY_ENTRY_WAITING,GSC_ENTITY_ENTRY_CANCELLED};
 typedef struct {int currentSource;uint64_t lastSelectionFrame;} cod1ActorScriptedController_t;
-enum {V_ENTITY=7};
+enum {V_ENTITY=7,V_LEVEL=8,GSC_ACTOR_ANIMATION_EXIT_PRONE=5};
 typedef struct { uint64_t epoch; unsigned slot,generation; } Ref;
 typedef Ref GscEntityRef;
 enum { MAX_FRAMES=8, GSC_SESSION_RUNNING=1 };
@@ -385,12 +385,19 @@ typedef struct {
  R243ControllerMainOwner r243_controller_main[32];
  GscEntityFieldHost entity_fields;
 } GscRuntime;
-typedef struct { Ref entity;int now_ms;uint64_t runtime_identity,catalog_identity; } GscActorAnimationRequest;
-typedef struct { GscRuntime*runtime; int checking; } TestLease;
+typedef struct {
+ Ref entity;int now_ms;uint64_t runtime_identity,catalog_identity;int method;uint32_t scalar_bits[3];
+} GscActorAnimationRequest;
+typedef struct {
+ GscRuntime*runtime;int checking;Task*task;uint64_t serial;Ref entity;int faceStep,flagged_all;
+} TestLease;
 typedef struct {
  TestLease*lease;const GscActorAnimationRequest*request;int(*current)(void*);void*context;
+ const Ref*borrowed;const GscActorAnimationRequest*expected;uint64_t program,serial;int depth,fn,pc;
 } MapValidationInput;
 static MapValidationInput*mapValidationInput;
+static int actor_animation_current(void*p){return p&&p!=&mapValidationInput;}
+static uint64_t gsc_runtime_program_identity(const GscRuntime*r){return r?71:0;}
 static int actor_animation_scope(const TestLease*l){return l&&l->runtime!=NULL;}
 static int r237_owner_current(GscRuntime*r,uint64_t stamp){return r&&stamp==5;}
 static int r237_bucket(const GscRuntime*r){return r->bucket;}
@@ -556,6 +563,52 @@ static void resumed(Task parent,Task child){
  REJECT(r.actors[1],NULL);REJECT(r.actors[0],NULL);REJECT(r.r237_frame_time_root,6);
  r.r243_controller_main[4]=*o;assert(!CALL);
  r.r243_controller_main[4].used=0;
+ /* A level thread changes its receiver inside a nested method call.
+  * Only the live ExitProne invocation can use the actor's current gait. */
+ {
+  Task ext={0};
+  GscActorAnimationRequest exit=q,expected;
+  TestLease ex={&r,0};
+  MapValidationInput pin={&ex,&exit,actor_animation_current,&ex};
+  Frame*f=ext.frames+1;
+  ext.serial=123;ext.status=TASK_READY;ext.depth=2;ext.initial_self.kind=V_LEVEL;
+  memcpy(&ext.map_certificate,&map,sizeof(map));
+  f->fn=19;f->pc=2;f->allocation=33;f->self.kind=V_ENTITY;f->self.entity=q.entity;
+  ex.task=&ext;ex.serial=ext.serial;ex.entity=q.entity;
+  exit.method=GSC_ACTOR_ANIMATION_EXIT_PRONE;exit.scalar_bits[0]=0x3f000000u;expected=exit;
+  pin.expected=&expected;pin.borrowed=&exit.entity;pin.serial=9;pin.program=71;
+  pin.depth=2;pin.fn=19;pin.pc=2;
+  r.actors[2]=r.executing_task=&ext;r.task_count=3;mapValidationInput=&pin;o->last_frame=475;
+#define LEVEL_EXIT R243MapPathResume(&r,&exit,actor_animation_current,&ex,9,4,476,o->ordinary_source,475,map)
+#define STALE(x,bad) do{unsigned char copy[sizeof(x)];memcpy(copy,&(x),sizeof(x)); \
+  (x)=(bad);assert(!LEVEL_EXIT);memcpy(&(x),copy,sizeof(x));assert(LEVEL_EXIT);}while(0)
+  for(int i=-1;i<=96;i++){
+   o->ordinary_source=i;assert(LEVEL_EXIT==(i>=1&&i<=3));
+  }
+  o->ordinary_source=2;
+  assert(LEVEL_EXIT);
+  STALE(pin.borrowed,&expected.entity);STALE(pin.expected,&exit);STALE(expected.scalar_bits[0],0);
+  STALE(pin.program,70);STALE(pin.serial,8);STALE(pin.depth,1);STALE(pin.pc,3);STALE(pin.fn,18);
+  STALE(ex.task,&child);STALE(ex.serial,124);STALE(ex.entity.slot,12);STALE(ex.faceStep,1);
+  STALE(ex.flagged_all,1);STALE(ext.initial_self.kind,V_ENTITY);STALE(ext.map_certificate.receipt,6);
+  STALE(ext.certificate.serial,9);STALE(ext.host_entry_pins,1);STALE(ext.r237_enqueued,1);
+  STALE(ext.retained_owner_refs,1);STALE(ext.context_retired,1);STALE(ext.status,TASK_SLEEP);
+  STALE(f->allocation,0);STALE(f->self.kind,V_LEVEL);STALE(f->self.entity.generation,4);
+  STALE(o->last_frame,474);STALE(o->resumed_generation,1);STALE(o->sequence_end_receipt,1);
+  STALE(o->death_endon_receipt,1);STALE(parent.initial_self.entity.epoch,9);
+  STALE(parent.host_entry_pins,1);STALE(parent.status,TASK_DEAD);STALE(parent.depth,0);
+  exit.method=expected.method=0;assert(!LEVEL_EXIT);
+  exit.method=expected.method=GSC_ACTOR_ANIMATION_EXIT_PRONE;
+  assert(!R243MapPathResume(&r,&exit,actor_animation_current,&ex,9,4,476,2,474,map));
+  assert(!r243_map_path_resume_owner(&r,&exit.entity,23800,7,9,9,4,476,2,475,map,0,NULL));
+  assert(!r243_map_path_resume_owner(&r,&q.entity,23800,7,9,9,4,476,2,475,map,0,&exit));
+  parent.status=TASK_DEAD;parent.depth=0;assert(LEVEL_EXIT);STALE(child.context_retired,1);
+  assert(!ext.map_path_main&&!ext.retained_owner_refs&&parent.retained_owner_refs==1);
+  parent.status=TASK_SLEEP;parent.depth=1;o->last_frame=472;
+  r.executing_task=&child;r.actors[2]=NULL;mapValidationInput=&m;assert(CALL);
+#undef STALE
+#undef LEVEL_EXIT
+ }
  parent.status=TASK_DEAD;parent.depth=0;r.task_count=3;
  assert(CALL&&r243_map_returned_main(&r,&parent,5));
  /* A returned root and its executing child have distinct task receipts. */
@@ -1378,7 +1431,8 @@ def main():
     resumed = read_function(ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc", "int R243MapPathResume(")
     source = (ROOT / "src/game/cod1_gsc/gsc_map_ordinary_source.h").read_text(encoding="utf-8")
     path = ROOT / "src/game/cod1_gsc/gsc_vm_map_main.inc"
-    resume_owner = read_function(path, "static int r243_map_path_resume_owner(")
+    resume_owner = (read_function(path, "static int r243_map_level_exit(") + "\n" +
+                    read_function(path, "static int r243_map_path_resume_owner("))
     pose = read_function(path, "int R243MapPoseWrite(")
     field = (CAMPAIGN / "gsc_vm_entity_fields.inc").read_text(encoding="utf-8")
     first = field.rindex("typedef struct {", 0, field.index("} R243PoseField;"))
