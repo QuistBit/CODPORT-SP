@@ -63,7 +63,7 @@ typedef struct {
  }mapPath;
  struct {uint64_t serial,frame,goal,ending;int replacedCritical;cod1NegotiationPair_t edge;}mapTraverse;
  unsigned nativeMode264;
- struct {uint64_t selectionSerial,lastSelectionFrame;int currentSource,nativeClass268;
+  struct {uint64_t selectionSerial,lastSelectionFrame;int currentSource,nativeClass268,timer28;
          unsigned lastCategory258,requestedCategory260;}scriptedController;
  struct {uint64_t assignment;} goal;
  uint64_t pathGraphReceipt,goalGraphReceipt;
@@ -234,6 +234,28 @@ static void traversal(void){
     b.mapPath.traverseReturn.frame=b.scriptedController.lastSelectionFrame=++b.mapPath.frame;
     b.mapPath.source=b.scriptedController.currentSource=GSC_MAP_REACQUIRE;
     b.mapPath.category=2;b.nativeMode264=b.mapPath.kind=b.scriptedController.nativeClass268=0;
+    for(int travel=2;travel<=3;travel++){
+     cod1ActorRecord_t ordinary=b,bad;
+     ordinary.combat.active=0;ordinary.mapPath.category=1;
+     ordinary.mapPath.source=ordinary.scriptedController.currentSource=travel;
+     ordinary.critical.stack[0]=ordinary.turretMount.currentStack[0]=4;
+     ordinary.scriptedController.timer28=500;
+     ordinary.mapPath.goal=ordinary.goal.assignment=12;
+     assert(ActorMapTravelReturnCategory(&ordinary)==anim&&!ActorMapSearchMotionCategory(&ordinary));
+#define BAD_ORDINARY(x) do{bad=ordinary;x;assert(!ActorMapTravelReturnCategory(&bad));}while(0)
+     BAD_ORDINARY(bad.combat.active=1);
+     BAD_ORDINARY(bad.critical.stack[0]--);
+     BAD_ORDINARY(bad.turretMount.currentStack[0]--);
+     BAD_ORDINARY(bad.scriptedController.timer28++);
+     BAD_ORDINARY(bad.mapPath.goal++);
+     BAD_ORDINARY(bad.mapPath.goal=bad.goal.assignment=0);
+     BAD_ORDINARY(bad.mapPath.traverseReturn.mode=0);
+     BAD_ORDINARY(bad.scriptedController.selectionSerial++);
+     BAD_ORDINARY(bad.mapPath.traverseReturn.frame--);
+     BAD_ORDINARY(bad.nativeMode264=anim);
+     BAD_ORDINARY(bad.mapPath.source=bad.scriptedController.currentSource=1);
+#undef BAD_ORDINARY
+    }
     assert(ActorMapSearchMotionCategory(&b)==anim);saved=b;
     for(int travel=1;travel<=3;travel++)for(int from=1;from<=2;from++){
      cod1ActorRecord_t move=b,bad;
