@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from run_campaign_script_chain_test import source as linked
+from run_campaign_script_chain_test import WORLD, source as linked
 from run_campaign_vehicle_event_test import ROOT, CAMPAIGN, stage
 
 GAME = ROOT / "src/game"
@@ -752,10 +752,12 @@ def main():
         stage(path)
         (path / "driver.c").write_text(linked().split("int main(void){")[0]+DRIVER, encoding="utf-8")
         (path / "world.c").write_text(engine(), encoding="utf-8")
+        # start_case uses the same display selector as the script-chain driver.
+        (path / "fixture.c").write_text(WORLD, encoding="utf-8")
         subprocess.run(["cl", "/nologo", "/W3", "/MT", "/std:c11", "/Gy", "/Gw", *flags,
                         "/D_CRT_SECURE_NO_WARNINGS", "/Isrc/game", "/Isrc/game/cod1_gsc",
                         "/I", HOST, "/I", LANE, "/I", GAME, "/I", GAME.parent / "qcommon",
-                        "driver.c", "world.c", "src/game/cod1_gsc/gsc_fixture.c",
+                        "driver.c", "world.c", "fixture.c",
                         "src/game/cod1_gsc/gsc_session.c", "src/game/cod1_gsc/gsc_native_imports.c",
                         "/link", "/opt:ref", "/incremental:no", "/stack:8388608"], cwd=path, check=True)
         subprocess.run([path / "driver.exe"], cwd=path, check=True)
