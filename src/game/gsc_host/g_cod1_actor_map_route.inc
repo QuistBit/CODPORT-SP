@@ -1246,7 +1246,8 @@ static int ActorMapPathCommandCurrent(C1ActorMapCommand*m,int take){
   GscMapControllerSource(c->currentSource)&&c->currentSource==a->mapPath.source&&
   !c->resumed4&&c->actorSerial==m->lease.serial&&!cod1NormalRecords[i]))reason="selection";
  else if(!(ActorLocomotionControllerCurrent(a,m->lease.serial)||
-    (m->q&&!m->lookNodes&&m->q->method!=GSC_ACTOR_INTERRUPT_POINT&&a->alive&&
+    (a->alive&&((m->q&&!m->lookNodes&&m->q->method!=GSC_ACTOR_INTERRUPT_POINT)||
+      (m->lookNodes&&ActorCustomCoverPush(a)&&ActorMapTriggerAim(m)))&&
      m->bank.epoch==m->lease.entity.epoch&&
      ActorMapMovementBeforePush(&m->lease,a,dispatch,cod1FaceFrames[i].identity,m->bank.program))||
     (!a->alive&&((m->q&&ActorMapPendingCommand(a,m->q))||ActorMapPendingAim(a,m->q,m->lookNodes))&&

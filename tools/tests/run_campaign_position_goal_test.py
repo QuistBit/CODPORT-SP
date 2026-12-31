@@ -47,6 +47,8 @@ typedef struct {
  struct {GscEntityRef gun;uint64_t program;int source;} mapTurret;
  struct {uint32_t pathWords[246],cell0774;struct {int cell0120,cell025c;} allocation;} defaults;
  int nativeMode264;
+ struct {uint64_t runtime,program;int module,function;} custom244;
+ char customLabel248[9];
  struct {uint64_t actorSerial,revision;int record,link,prefix,admitted;} scriptedAux;
  struct {GscEntityRef releasedParent;uint64_t releasedAux,deathGoal,deathSelection,directInit,directTree,releasedFrame,releasedSelection,releasedLeaf,releasedSerial,releasedSlot,releasedTree,frame,goal,replacement,source;int category,kind,deathFrom,singleWait,timeout;struct {uint64_t serial;} contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;} push;} mapPath;
 } cod1ActorRecord_t;
@@ -231,8 +233,10 @@ enum {GSC_ACTOR_INTERRUPT_POINT=99};
 #define ActorLocomotionControllerCurrent(...) 0
 #define ActorMapPendingCommand(...) 0
 #define ActorMapPendingAim(...) 0
-#define GscMapControllerSource(n) ((unsigned)((n)-1)<3)
-#define MapSessionPathAim(...) 0
+#define GscMapControllerSource(n) ((unsigned)((n)-1)<3||(n)==GSC_MAP_COVER_FIRST)
+#define ActorMapTriggerAim(m) (!(m)->q&&(m)->lookNodes==10)
+static const TestCommand aimRequest={10};
+#define MapSessionPathAim(q,fn,ctx,...) ((q)==10&&test_path_session(&aimRequest,__VA_ARGS__))
 static int test_path_session(const TestCommand*q,uint64_t serial,uint64_t selection,
  uint64_t frame,int source,int take,uint64_t selected){
  const cod1ActorScriptedController_t*c=&cod1Actors->scriptedController;
@@ -352,6 +356,39 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
    m->timer28=101;a.defaults.allocation.cell0120=1;
    m->currentSource=a.mapPath.source=GSC_MAP_COVER_FIRST;
    m->nativeClass268=a.mapPath.kind=1;a.mapPath.category=3;
+    cod1ActorRecord_t cover=a;
+    a.scriptedAux.prefix=FRESH_PREFIX_UNUSED;a.scriptedAux.admitted=0;
+    a.critical.stack[1]=a.critical.commands[0].state=10;
+    a.custom244.program=op.map.bank.program;a.custom244.runtime=m->runtime;
+    memcpy(a.customLabel248,"<custom>",sizeof(a.customLabel248));
+#define PENDING_CUSTOM() ActorMapMovementBeforePush(l,&a,f.frame,op.treeOwnerIdentity,op.map.bank.program)
+    assert(PENDING_CUSTOM()&&!ActorControllerRecordDomain(&op,&a));
+    {
+     cod1ActorRecord_t savedActor=*cod1Actors;
+     C1FaceFrame savedFace=*cod1FaceFrames;
+     C1ActorMapCommand aim={0};
+     *cod1Actors=a;cod1FaceFrames->identity=op.treeOwnerIdentity;
+     aim.lease=*l;aim.lookNodes=10;aim.frame=f.frame;aim.bank.program=op.map.bank.program;
+     aim.bank.epoch=cod1EntityEpoch=cod1LocoResources.epoch=op.epoch;
+     sessionReads=0;sessionAccept=1;
+     assert(ActorMapPathCommandCurrent(&aim,0)&&ActorMapPathCommandCurrent(&aim,1)&&sessionReads==3);
+     aim.lookNodes=1;assert(!ActorMapPathCommandCurrent(&aim,0)&&sessionReads==3);
+     aim.lookNodes=10;aim.q=&aimRequest;assert(!ActorMapPathCommandCurrent(&aim,0)&&sessionReads==3);
+     aim.q=NULL;cod1Actors->custom244.program++;
+     assert(!ActorMapPathCommandCurrent(&aim,0)&&sessionReads==3);
+     *cod1Actors=savedActor;*cod1FaceFrames=savedFace;
+    }
+#define REFUSE_CUSTOM(field) do{++(field);assert(!PENDING_CUSTOM());--(field);}while(0)
+    REFUSE_CUSTOM(a.custom244.program);REFUSE_CUSTOM(a.custom244.runtime);REFUSE_CUSTOM(a.customLabel248[0]);
+    REFUSE_CUSTOM(a.critical.command_count);REFUSE_CUSTOM(a.critical.commands[0].operation);
+    REFUSE_CUSTOM(a.critical.commands[0].state);REFUSE_CUSTOM(a.critical.stack[1]);
+    REFUSE_CUSTOM(a.turretMount.currentTop);REFUSE_CUSTOM(a.scriptedAux.record);
+    REFUSE_CUSTOM(a.scriptedAux.link);REFUSE_CUSTOM(m->timer28);REFUSE_CUSTOM(f.frame);
+    REFUSE_CUSTOM(a.combat.receipt);REFUSE_CUSTOM(op.treeOwnerIdentity);
+    REFUSE_CUSTOM(a.mapPath.releasedTree);REFUSE_CUSTOM(a.mapPath.push.selection);
+    assert(PENDING_CUSTOM());a=cover;
+#undef REFUSE_CUSTOM
+#undef PENDING_CUSTOM
   }
   before=a;assert(ActorControllerRecordDomain(&op,&a));
   ++s->claimGraph;assert(!ActorControllerRecordDomain(&op,&a));--s->claimGraph;
@@ -1266,7 +1303,7 @@ def main():
     code = code.replace("@SCRIPTED@", "\n".join(clear) + "\n" + "\n".join(function(controller, name) for name in (
         "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapScriptedClockOwner",
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
-        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
+        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorCustomCoverPush", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
         "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback")) + "\n" + function(route, "ActorMapScriptedResumeOwner"))
     code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))

@@ -494,13 +494,28 @@ static int ActorControllerPendingGun(const cod1ActorTurretMount_t*m){
    (r=TurretFind(&m->requestedGun))!=NULL&&G_Cod1EntitySameAllocation(&r->owner)&&
    TurretRecordModule(r,module,sizeof(module)));
 }
+/* An unlinked custom action can be requested while a cover volley
+ * still owns this frame. Only PUSH 10 goes through SUSPEND on base 1.
+ * A SET, a critical overlay or a queued scripted clip has another owner. */
+static int ActorCustomCoverPush(const cod1ActorRecord_t*a){
+ return !a->turretMount.currentTop&&a->turretMount.currentStack[0]==1&&
+   a->critical.top==1&&a->critical.stack[0]==1&&a->critical.stack[1]==10&&
+   a->critical.command_count==1&&a->critical.commands[0].operation==2&&
+   a->critical.commands[0].state==10&&a->turretMount.claimedNode40&&
+   a->combat.active&&a->combat.receipt==a->goalGraphReceipt&&a->goalGraphReceipt&&
+   a->scriptedAux.record==FRESH_AUX_EMPTY&&a->scriptedAux.prefix==FRESH_PREFIX_UNUSED&&
+   a->scriptedAux.link==FRESH_LINK_UNATTACHED&&!a->mapPath.push.selection&&
+   a->custom244.program&&a->custom244.runtime==a->scriptedController.runtime&&
+   a->custom244.module>=0&&a->custom244.function>=0&&
+   !memcmp(a->customLabel248,"<custom>",sizeof(a->customLabel248));
+}
 static int ActorControllerMobileBase(const cod1ActorRecord_t*a){
  const cod1ActorTurretMount_t*m=&a->turretMount;
  return m->initialized&&m->serial==a->serial&&!m->mounted&&ActorControllerPendingGun(m)&&!m->occupiedGun.epoch&&
   !m->pendingOwnerNotify&&!m->pendingStateNotify&&!m->pendingStand&&
   m->blocker1164Known&&!m->blocker1164&&m->claimedNode40Known&&
   (!m->claimedNode40||(m->currentStack[0]==1&&a->critical.stack[0]==1&&a->combat.active&&
-    ((a->critical.top==1&&a->critical.stack[1]==9)||
+    ((a->critical.top==1&&a->critical.stack[1]==9)||ActorCustomCoverPush(a)||
      (!a->critical.top&&a->mapPath.push.heldNode&&a->scriptedController.resumed4))&&ActorCoverBinding(a)))&&
   !a->motion.active&&a->dataInitialized&&a->nativeDataInitialized&&a->alive;
 }
@@ -745,6 +760,7 @@ static int ActorMapDirectInitOwner(const cod1ActorRecord_t*,const cod1ActorLease
 static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorRecord_t*a,
  const cod1ActorRecord_t*before,uint64_t frame,uint64_t tree,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int custom=!before&&ActorCustomCoverPush(a);
  const C1GARecord*r;
  if(l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||!tree||!program||cod1NormalRecords[l->actorIndex]||
     !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
@@ -761,9 +777,11 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
     (before&&(a->goalGraphReceipt!=before->goalGraphReceipt||
       a->initialGoalAssignment!=before->initialGoalAssignment||
       memcmp(&a->goal,&before->goal,sizeof(a->goal))))||!ActorMapStoredGoal(l,a)||
-    a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.admitted!=1||
-    a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
-    !EntityLinkScripted(a)||a->critical.top!=1||a->critical.stack[1]!=9)return 0;
+    a->scriptedAux.actorSerial!=l->serial||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    !EntityLinkScripted(a)||a->critical.top!=1||
+    (custom?(a->custom244.program!=program||!ActorMapCoverFiring(a)):
+      (a->scriptedAux.admitted!=1||a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||
+       a->critical.stack[1]!=9)))return 0;
  r=cod1GenericActors+l->actorIndex;
  if(!r->notify||r->notify->ownerIdentity!=tree||r->notify->serial==UINT64_MAX||
     r->runtime!=m->runtime||r->catalog!=m->catalog||memcmp(&r->lease,l,sizeof(*l)))return 0;
@@ -772,7 +790,9 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
      a->mapPath.push.tree==tree&&a->mapPath.push.registration==r->notify->serial&&
      a->turretMount.currentTop==1&&a->turretMount.currentStack[1]==9&&!a->critical.command_count&&
      !a->mapPath.frame&&!a->mapPath.goal&&!a->mapPath.source&&!a->pathGraphReceipt&&ActorControllerUnrouted(a);
- if(m->currentSource==GSC_MAP_CUSTOM){
+ if(custom){
+  if(m->lastSelectionFrame!=frame-1)return 0;
+ }else if(m->currentSource==GSC_MAP_CUSTOM){
   if(!ActorCustomScriptOwner(a,program))return 0;
  }else if(a->critical.command_count!=1||a->critical.commands[0].state!=9||
           (a->turretMount.currentTop?
@@ -804,7 +824,7 @@ static int ActorMapMovementBeforePush(const cod1ActorLease_t*l,const cod1ActorRe
  const uint64_t selected=a->scriptedController.lastSelectionFrame;
  /* The outgoing MAIN still owns its last notes after LinkTo. Verify
   * the live edge through ActorMapRouteScriptOwner before each write. */
- return a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED&&
+ return (a->scriptedAux.prefix==FRESH_PREFIX_QUEUE_COMMITTED||ActorCustomCoverPush(a))&&
         (a->scriptedAux.link==FRESH_LINK_UNATTACHED||a->scriptedAux.link==FRESH_LINK_ATTACHED)&&
         ((a->combat.active&&(a->turretMount.currentStack[0]==2||a->turretMount.currentStack[0]==1))||
          (a->scriptedController.currentSource==GSC_MAP_CUSTOM&&

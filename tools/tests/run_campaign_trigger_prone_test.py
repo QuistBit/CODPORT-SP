@@ -103,6 +103,7 @@ static int R243MapPathResume(void*r,const GscActorAnimationRequest*q,int(*f)(voi
 @session@
 #define ActorLocomotionControllerCurrent(a,s) 1
 #define ActorMapMovementBeforePush(...) 0
+#define ActorCustomCoverPush(a) 0
 #define ActorMapPendingCommand(...) 0
 #define ActorMapPendingAim(...) 0
 #define ActorMapRouteGoal(...) 1
