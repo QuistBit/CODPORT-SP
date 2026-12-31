@@ -10,7 +10,7 @@ static int SpatialNativeOverlap(const void *a,size_t na,const void *b,size_t nb)
 static int SpatialNativeFinite3(const float value[3]) {
     return isfinite(value[0])&&isfinite(value[1])&&isfinite(value[2]);
 }
-enum { C1_TOUCH_PLAYER=1, C1_TOUCH_POINT, C1_TOUCH_ACTOR };
+enum { C1_TOUCH_PLAYER=1, C1_TOUCH_POINT, C1_TOUCH_ACTOR, C1_TOUCH_SPAWNER };
 static int SpatialNativeBrushOwner(const GscEntityRef *ref,int kind) {
     const gentity_t *ent;int i;
     if(!ref||!EntityValidate(NULL,ref)||!ActorOwnerAllowed(ref,0))return 0;
@@ -22,10 +22,11 @@ static int SpatialNativeBrushOwner(const GscEntityRef *ref,int kind) {
     for(i=0;i<3;++i)if(ent->r.maxs[i]<ent->r.mins[i])return 0;
     /* Actor reads use the current BSP constructor record. Trigger channels
      * govern automatic delivery, even a zero channel mask can own a brush. */
-    if(kind==C1_TOUCH_ACTOR&&EntityControlInlineModel(ent)&&G_Cod1PathTriggerRole(ref))return 1;
+    if((kind==C1_TOUCH_ACTOR||kind==C1_TOUCH_SPAWNER)&&
+       EntityControlInlineModel(ent)&&G_Cod1PathTriggerRole(ref))return 1;
     if(!ent->r.contents)return 0;
     if(ent->classname&&!strcmp(ent->classname,"script_brushmodel"))return EntityVisibilityEligible(ent);
-    return kind!=C1_TOUCH_ACTOR&&(EntityTriggerOriginEligible(ent)||
+    return kind!=C1_TOUCH_ACTOR&&kind!=C1_TOUCH_SPAWNER&&(EntityTriggerOriginEligible(ent)||
         (kind==C1_TOUCH_POINT&&EntityControlInlineModel(ent)&&
          G_Cod1DamageTriggerThreadCurrent(ref,ref->generation)));
 }
@@ -85,6 +86,7 @@ static int SpatialNativeOriginPoint(const GscEntityRef *ref) {
 }
 typedef struct {
     cod1ActorLease_t lease;
+    uint64_t spawner;
     uint32_t serverFlags,contents,team;
     int alive;
     float standingTop;
@@ -95,6 +97,20 @@ static int SpatialNativeBodyOwner(const GscEntityRef *ref,C1TouchOwner *owner) {
     const gentity_t *e;
     memset(owner,0,sizeof(*owner));
     if(SpatialNativeOriginPoint(ref))return C1_TOUCH_POINT;
+    /* axis_dead checks unspawned reinforcements as well as living actors.
+     * The BSP registry owns an unlinked, zero-volume point. Read the
+     * current position after setorigin and keep the intake across CM. */
+    if((owner->spawner=G_Cod1SpawnerIntakeIdentity(ref))!=0){
+        cod1SpawnerSnapshot_t spawner;
+        if(!EntityValidate(NULL,ref)||!ActorOwnerAllowed(ref,0)||
+           !G_Cod1SpawnerRead(ref,&spawner,NULL,0))return 0;
+        e=g_entities+ref->slot;
+        if((e->r.svFlags&SVF_CAPSULE)||!SpatialNativeFinite3(e->r.currentOrigin)||
+           memcmp(e->r.currentOrigin,spawner.origin,sizeof(spawner.origin)))return 0;
+        for(int i=0;i<3;i++)if(e->r.mins[i]!=0.0f||e->r.maxs[i]!=0.0f)return 0;
+        owner->team=spawner.team;
+        return C1_TOUCH_SPAWNER;
+    }
     /* A pending SET 6 can still belong to getaiarray. ActorClockLease checks
      * both reverse indices and requires a real death lifetime in that case. */
     if(!EntityValidate(NULL,ref)||ref->slot<MAX_CLIENTS||ref->slot>=ENTITYNUM_MAX_NORMAL||
@@ -189,7 +205,7 @@ static int SpatialNativeInvoke(void *user,const GscSpatialNativeRequest *input,
             player=request.other;brush=request.receiver;
         } else {
             if(SpatialNativeBodyContact(input,&request,output,current,lease))return 1;
-            EntityError(error,size,"isTouching requires a current actor, point or player and a linked inline brush");return 0;
+            EntityError(error,size,"isTouching requires a current actor, spawner, point or player and a linked inline brush");return 0;
         }
         hasBrush=1;brushBefore=g_entities[brush.slot];
     } else goto refuse;

@@ -17,6 +17,7 @@ HOST = r"""
 #define COD1_GSC_TEST_WIP 1
 #include "g_local.h"
 #include "g_cod1_entity_host.h"
+#include "g_cod1_spawner.h"
 #include "bg_cod1_script_entity.h"
 #include "g_cod1_path_entity_host.h"
 
@@ -56,6 +57,7 @@ static int ActorMapAvailable(void){return cod1EntityActive;}
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int G_Cod1VehicleBodyPublished(const GscEntityRef*r){return 0;}
 qboolean G_Cod1MapEntities(void){return g_cod1MapEntities;}
+void Q_strncpyz(char*d,const char*s,int n){assert(n>0&&strlen(s)<(size_t)n);strcpy_s(d,n,s);}
 uint64_t G_Cod1EntityMapEpoch(void){return cod1EntityEpoch;}
 void G_Cod1TriggerMultipleTouch(gentity_t*a,gentity_t*b,trace_t*t){assert(0);}
 void G_Cod1TriggerUse(gentity_t*a,gentity_t*b,gentity_t*c){assert(0);}
@@ -149,6 +151,12 @@ static int query(const vec3_t lo,const vec3_t hi,const gentity_t*e,int capsule){
  case 29:cod1EntityReady=0;break;
  case 30:level.restarted=1;break;
  case 31:++a->nativeData.entity.nativeContents;break;
+ case 60:++cod1Spawners[ACTOR].intakeIdentity;break;
+ case 61:++cod1Spawners[ACTOR].snapshot.origin[2];break;
+ case 62:++cod1Spawners[ACTOR].snapshot.team;break;
+ case 63:++cod1Spawners[ACTOR].snapshot.entity.generation;break;
+ case 64:actor->r.linked=qtrue;break;
+ case 65:cod1ActorByEntity[ACTOR]=INDEX+1;break;
  }
  return hit;
 }
@@ -211,11 +219,46 @@ static void expect(int value){
  }
  assert(!cod1SpatialNativeBusy);
 }
+static void spawnerPoint(int reverse,int channels,float offset){
+ gentity_t*e=g_entities+ACTOR;
+ cod1SpawnerRecord_t*row=cod1Spawners+ACTOR;
+ setup(reverse,0,channels,offset,offset);
+ cod1ActorByEntity[ACTOR]=cod1SentientByEntity[ACTOR]=0;
+ e->classname="actor_axis_soldier";e->spawnflags=1;
+ e->r.svFlags=SVF_USE_CURRENT_ORIGIN|SVF_NOCLIENT;e->r.linked=qfalse;
+ VectorClear(e->r.mins);VectorClear(e->r.maxs);
+ cod1SpawnerEpoch=cod1EntityEpoch;
+ memset(row,0,sizeof(*row));row->intakeIdentity=2;
+ row->snapshot.entity=reverse?request.other:request.receiver;row->snapshot.team=1;
+ VectorCopy(e->r.currentOrigin,row->snapshot.origin);
+ assert(G_Cod1SpawnerIntakeIdentity(&row->snapshot.entity)==2);
+}
 int main(void){
  gentity_t*e=g_entities+ACTOR,*b=g_entities+MODEL;
  cod1ActorRecord_t*a=cod1Actors+INDEX;
  cod1ActorNativeEntityDefaults_t*d=&a->nativeData.entity;
  C1PathEntityRecord*r=cod1PathEntities+MODEL;
+ for(int reverse=0;reverse<2;reverse++){
+  for(int channels=0;channels<=31;channels++){
+   spawnerPoint(reverse,channels,-1);expect(1);
+   spawnerPoint(reverse,channels,1);expect(0);
+  }
+  for(int i=60;i<=65;i++){
+   spawnerPoint(reverse,0,-1);fault=i;expect(-1);assert(calls==1);
+  }
+#define BAD_SPAWNER(edit) do{spawnerPoint(reverse,0,-1);fault=66;edit;expect(-1);assert(!calls);}while(0)
+  BAD_SPAWNER(cod1Spawners[ACTOR].intakeIdentity=0);
+  BAD_SPAWNER(++cod1SpawnerEpoch);
+  BAD_SPAWNER(++cod1Spawners[ACTOR].snapshot.origin[2]);
+  BAD_SPAWNER(e->r.maxs[2]=1);
+  BAD_SPAWNER(e->r.svFlags|=SVF_CAPSULE);
+  BAD_SPAWNER(e->r.contents=CONTENTS_BODY);
+  BAD_SPAWNER(e->r.linked=qtrue);
+  BAD_SPAWNER(cod1SentientByEntity[ACTOR]=MIND+1);
+  BAD_SPAWNER(r->present=0);
+#undef BAD_SPAWNER
+ }
+ memset(cod1Spawners+ACTOR,0,sizeof(cod1Spawners[ACTOR]));
  for(int reverse=0;reverse<2;reverse++){
   setup(reverse,0,0,-1,-1);
   cod1ActorByEntity[ACTOR]=cod1SentientByEntity[ACTOR]=0;
@@ -283,7 +326,7 @@ int main(void){
  }
  setup(0,0,0,0,0);e->r.mins[1]=d->mins[1]=-10;expect(1);
  setup(1,1,0,0,0);e->r.mins[1]=d->mins[1]=-10;fault=59;expect(-1);assert(!calls);
- printf("PASS %d isTouching cases, actor/brush orders, box/capsule, sloped plane, leases, player and point\n",tests);
+ printf("PASS %d isTouching cases, actor/brush orders, box/capsule, sloped plane, leases, player, spawner and point\n",tests);
  return 0;
 }
 """
@@ -331,10 +374,19 @@ def sources():
     host = source("game/gsc_host/g_cod1_entity_host.c")
     actor = source("game/gsc_host/g_cod1_actor_registry.inc")
     path = source("game/g_cod1_path_entity_registry.inc")
+    spawners = source("game/g_cod1_spawner_registry.inc")
     owners = [
         function(host, "static void EntityError( char *error"),
         function(host, "int G_Cod1EntitySameAllocation( const"),
         function(host, "static int EntityValidate( void *user"),
+        spawners[spawners.index("typedef struct {"):spawners.index("static void Cod1SpawnerSpanInclude(")],
+        "static uint64_t cod1SpawnerEpoch;",
+        function(spawners, "static int Cod1SpawnerOverlap("),
+        function(spawners, "static int Cod1SpawnerError("),
+        function(spawners, "static int Cod1SpawnerMapCurrent("),
+        function(spawners, "static const cod1SpawnerRecord_t *Cod1SpawnerFind("),
+        function(spawners, "int G_Cod1SpawnerRead("),
+        function(spawners, "uint64_t G_Cod1SpawnerIntakeIdentity("),
         function(host, "static int EntityControlInlineModel("),
         function(host, "static int EntityVisibilityEligible("),
         function(host, "static int EntityTriggerOriginEligible("),
