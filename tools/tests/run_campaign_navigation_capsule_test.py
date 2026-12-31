@@ -27,10 +27,12 @@ PROBE = r"""
 #include "g_local.h"
 #include "bg_cod1_actor_move_api.h"
 #include "cod1_capsule_read.h"
+#include "cod1_world_contact.h"
 enum { BASE, FIRST, OLD, PREDICTION, ENTITY, ENTITY_BAD, DIAG, FLUSH, CHANGE, REFUSE,
  FAILED, REBOUND, PAUSE, COUNT, EPOCH, LOST, CANCEL, TAMPER, MOUNTED, STALE, MUTATE,
  NO_MODEL, WRONG_SIZE, AFTER, TARGET_ERROR, FRESH_TICK, BAD_PASS, SECOND, RESET_DLL,
- FENCE, INACTIVE, IGNORED, TARGET_NO_MASK, CLIPPED, BAD_RESULT, INTRO, END_CASES };
+ FENCE, INACTIVE, IGNORED, TARGET_NO_MASK, CLIPPED, BAD_RESULT, INTRO,
+ INSET, INSET_LIMIT, INSET_ENTITY, INSET_LONG, INSET_PLANE, INSET_MASK, INSET_SOLID, INSET_NAN, END_CASES };
 static int mode,calls,replays,captures,queries,targets,ownerChecks,events,legacy,qualified,body,original;
 static int epoch=41,g_cod1MapEntities=1,cod1PathWorldPhase;
 level_locals_t level;
@@ -135,6 +137,17 @@ static int QDECL mockSyscall(int which,...){
  int status;assert(which==G_COD1_NAVIGATION_CAPSULE);calls++;qualified++;
  boundary();
  status=SV_Cod1NavigationCapsule(in,out);
+  if(mode>=INSET&&mode<END_CASES){
+   assert(status==COD1_CAPSULE_READ_WORLD);
+   out->entityNum=mode==INSET_ENTITY?10:ENTITYNUM_WORLD;
+   out->fraction=mode==INSET_LIMIT?-C1_V59_MESH_EPSILON:-6.81621e-8f;
+   if(mode==INSET_LONG)out->fraction=nextafterf(-C1_V59_MESH_EPSILON,-1.f);
+   out->endpos[2]=15.00002f;
+   out->contents=mode==INSET_MASK?4:1;
+   out->plane.normal[2]=mode==INSET_PLANE?0:.999f;
+   out->allsolid=mode==INSET_SOLID;
+   if(mode==INSET_NAN)out->plane.dist=NAN;
+  }
  if(mode==REBOUND){cod1CapsuleReads=0;body++;}
  if(mode==TAMPER)((cod1SpatialTraceQuery_t*)in)->start[1]++;
  return status;
@@ -190,7 +203,9 @@ static void run(int scenario,unsigned ownerMask){
  expected=!(mode==ENTITY_BAD||mode==CHANGE||mode==REFUSE||mode==FAILED||mode==REBOUND||
   mode==PAUSE||mode==COUNT||mode==EPOCH||mode==LOST||mode==CANCEL||mode==TAMPER||
   mode==STALE||mode==MUTATE||mode==AFTER||mode==TARGET_ERROR||mode==FRESH_TICK||
-  mode==BAD_PASS||mode==FENCE||mode==BAD_RESULT||mode==INTRO);
+   mode==BAD_PASS||mode==FENCE||mode==BAD_RESULT||mode==INTRO||mode>=INSET_ENTITY);
+  if(mode==INSET||mode==INSET_LIMIT)
+   assert(ok&&tr.fraction==0&&tr.entity==2046&&tr.end[2]==15.00002f&&tr.normal[2]==.999f&&!tr.startsolid);
  if(ok!=expected){fprintf(stderr,"unexpected verdict %d case %d checks %d\n",ok,mode,replays);abort();}
  if(!ok)assert(!memcmp(&tr,&old,sizeof(old)));
  if(mode==BAD_PASS){assert(!calls&&!ownerChecks&&!captures);return;}

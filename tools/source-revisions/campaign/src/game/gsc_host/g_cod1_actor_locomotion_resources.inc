@@ -1039,6 +1039,15 @@ static int ActorCapsuleMoveTrace(uint64_t *world,unsigned slot,unsigned ownerMas
        (replay&&!G_Cod1NavigationWorldCurrent(*world)) || !current(ctx) ||
        tr.entityNum<0 || tr.entityNum>ENTITYNUM_NONE ||
        (unsigned)tr.allsolid>1 || (unsigned)tr.startsolid>1)return 0;
+    /* A V59 world edge or vertex can report its inset just behind
+     * the start of this step. Retain the actual endpoint and plane,
+     * but consume zero movement time on that contact. */
+    if(tr.fraction<0){
+        if(tr.entityNum!=ENTITYNUM_WORLD||tr.allsolid||!(tr.contents&mask)||
+           !isfinite(tr.plane.dist)||!C1WorldMeshInset(tr.fraction,tr.plane.normal)||
+           !C1APVec(tr.endpos)||!C1APVec(tr.plane.normal))return 0;
+        tr.fraction=0;
+    }
     out->fraction=tr.fraction;memcpy(out->end,tr.endpos,12);memcpy(out->normal,tr.plane.normal,12);
     out->allsolid=(uint8_t)tr.allsolid;out->startsolid=(uint8_t)tr.startsolid;
     out->surface=tr.surfaceFlags;out->contents=tr.contents;
