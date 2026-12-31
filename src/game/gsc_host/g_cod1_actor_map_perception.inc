@@ -82,7 +82,7 @@ static int ActorMapPathSightCheck(const C1MapPathOperation*c,uint64_t graph){
  a=cod1Actors+l->actorIndex;m=&a->scriptedController;
  if(c->customSelection){
   return !c->firstInit&&!c->returned&&!c->mount.key&&!c->traverseSelection&&!c->interrupt&&!c->cover&&
-   ActorLeaseValid(l)&&(ActorCustomCurrent(a)||(m->resumed4&&ActorCustomLinked(a)&&ActorMapControllerStack(a)))&&
+   ActorLeaseValid(l)&&(ActorCustomCurrent(a)||(m->resumed4&&ActorCustomResumeOwner(a)&&ActorMapControllerStack(a)))&&
    ActorLocomotionControllerCurrent(a,l->serial)&&
    m->selectionSerial==c->customSelection&&m->lastSelectionFrame==c->frame.request.generation&&
    (!graph||graph==a->goalGraphReceipt)&&ActorMapSightGoal(l,a,graph);

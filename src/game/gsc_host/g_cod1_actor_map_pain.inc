@@ -91,7 +91,7 @@ static int ActorMapEndCombat(C1MapEngagement*c){
  return 1;
 }
 /* 5C700 forwards SUSPEND to EXIT. The 5C720 and 5A360
- * resumes from 7, 9 and 11 run the underlying entry, including cover selection. */
+ * resumes from 7, 9, 10 and 11 run the underlying entry, including cover selection. */
 static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,int*out){
  C1MapOverlay*p=ctx;
  C1MapEngagement*c=&p->combat;
@@ -145,7 +145,7 @@ static int ActorMapOverlayTransition(void*ctx,int phase,int state,int related,in
  }
  if(phase!=COD1_ACTOR_STATE_RESUME||
     (related!=7&&related!=11&&!(related==9&&c->operation->returned)&&
-     !(state==2&&related==10&&c->operation->customSelection)))return 0;
+     !(related==10&&c->operation->customSelection)))return 0;
  /* Re-entry, not EXIT7, retires the base claim. EXIT7 can be
   * immediately followed by ENTER7 after another hit. */
  if(related==7&&m->painHeldNode!=t->rawGoal.node0040)return 0;
@@ -191,7 +191,7 @@ static int ActorMapResumeScriptedCombat(C1MapOverlay*p){
     m->revision==UINT64_MAX||!a->combat.active||!ActorMapPathPlanning(op)||
     !ActorLeaseValid(c->owner)||!ActorMapRouteGoal(c->owner,a))return 0;
  ActorControllerActualRead(a,&actual);
- if((base!=2&&(base!=1||op->customSelection))||actual.top||actual.stack[0]!=base||
+ if((base!=2&&base!=1)||actual.top||actual.stack[0]!=base||
     queue.top||queue.stack[0]!=base||queue.command_count||
     !ActorMapOverlayTransition(p,COD1_ACTOR_STATE_RESUME,base,op->customSelection?10:9,&next))return 0;
  if(next){

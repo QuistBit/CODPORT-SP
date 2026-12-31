@@ -128,7 +128,7 @@ static int ActorInterestPoint(C1MapMovement*c,float origin[3],const float**point
 static int ActorMapMovementCurrent(C1MapMovement*c){return current(c,&actor,&owner);}
 static int exercise(unsigned team,int action,unsigned age,int fraction,int category,int remaining,
                     int aiming,int orientation,int mode,int fault){
- const int dying=0,pain=0,combat=1,cover=0,traversal=0;
+ const int dying=0,pain=0,combat=1,cover=0,traversal=0,custom=0;
  struct {int now;} now={279650},*q=&now;
  level.time=now.now;headingRefused=NULL;
  C1MapMovement c={0};

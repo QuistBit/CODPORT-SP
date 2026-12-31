@@ -358,7 +358,15 @@ static int ActorMapMovementCheck(const C1MapMovement*c,uint64_t interestGraph){
   * follows the edge yaw, so there is no combat-facing target to
   * reserve. ActorMapMovementState above checks the live edge, both
   * stacks, goal, selection source and traversal category on each read. */
- if(GscMapTraverseSource(a->mapPath.source)){
+ if(a->mapPath.source==GSC_MAP_CUSTOM){
+  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+  cod1ActorLease_t target;
+  if(c->overrideMode==3){
+   if(!t->enemyKnown||!t->enemy.epoch||!SentientLeaseForEntity(&t->enemy,&target)||
+      !ActorLeaseValid(&target)||memcmp(&target,&c->target,sizeof(target))||
+      memcmp(c->enemy,g_entities[target.entity.slot].r.currentOrigin,12))return 0;
+  }else if(c->target.serial)return 0;
+ }else if(GscMapTraverseSource(a->mapPath.source)){
   if(c->target.serial||!ActorMapTraverseActive(a))return 0;
  }else if(c->target.serial){
   cod1ActorLease_t current;
@@ -1134,8 +1142,6 @@ static int ActorMapSearchMotionCategory(const cod1ActorRecord_t*a){
 }
 #include "g_cod1_actor_custom_motion.inc"
 static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
- if(cod1Actors[owner->clock.owner.lease.actorIndex].scriptedController.currentSource==GSC_MAP_CUSTOM)
-  return ActorCustomMotion(owner,error,cap);
  const C1MCRequest*q=owner->clock.q;
  const cod1ActorLease_t*l=&owner->clock.owner.lease;
  const unsigned i=l->actorIndex;
@@ -1146,6 +1152,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const c1XAnimTree_t*tree=ActorMapTreeForLease(l);
  C1MapMovement c={0};
  const int linked=a->scriptedAux.link==FRESH_LINK_ATTACHED;
+ const int custom=a->alive&&m->currentSource==GSC_MAP_CUSTOM;
+ if(custom&&linked)return ActorCustomMotion(owner,error,cap);
  C1LinkedBasePose linkPose;
  C1MapReplan wall={0};
  C1MapWallHits planes={0};
@@ -1161,7 +1169,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  const char*headingRefused=NULL;
  const int dying=!a->alive,pain=a->alive&&a->mapPath.source==GSC_MAP_PAIN;
  const int traversal=a->alive&&GscMapTraverseSource(a->mapPath.source);
- const int combat=!dying&&!pain&&!traversal&&a->combat.active;
+ const int combat=!dying&&!pain&&!traversal&&!custom&&a->combat.active;
  const int held=combat&&ActorMapRetainedStop(a);
  const int waiting=!dying&&!pain&&!traversal&&!combat&&ActorMapOrdinaryWait(a,q->now);
  /* Cover and ordinary travel use the same zero-root category while
@@ -1175,7 +1183,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  /* Search can select WALK with category 7. It still owns the
   * combat heading and separates through the combat root interval. */
  const int aiming=combat&&!moving&&(!stopped||searching);
- const int rootMotion=aiming||dying||pain||traversal;
+ const int rootMotion=aiming||dying||pain||traversal||custom;
  const int category=traversal?ActorMapTraverseMotionCategory(a):
     aiming&&searching?ActorMapSearchMotionCategory(a):
     rootMotion?a->mapPath.category:(stopped?7:1);
@@ -1183,11 +1191,11 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
  if(!tree||memcmp(l,&r->lease,sizeof(*l))||!a->mapPath.frame||!ActorMapMovementState(a)||
     !a->mapPath.goal||!m->selectionSerial||
     (dying?m->currentSource!=GSC_MAP_DEATH:pain?m->currentSource!=GSC_MAP_PAIN:
-     traversal?m->currentSource!=a->mapPath.source:aiming?m->currentSource!=(cover||searching?a->mapPath.source:GSC_MAP_COMBAT):
+     (traversal||custom)?m->currentSource!=a->mapPath.source:aiming?m->currentSource!=(cover||searching?a->mapPath.source:GSC_MAP_COMBAT):
      (stopped?m->currentSource!=a->mapPath.source:(m->currentSource<(moving?1:2)||m->currentSource>3)))||
     !category||a->defaults.allocation.cell025c!=category||
-    (!cover&&!dying&&!traversal&&a->nativeMode264)||m->nativeClass268!=(cover||traversal)||
-    (dying||pain||traversal?orientation!=1:combat?(searchHeading?(orientation!=3&&orientation!=4):
+    (!cover&&!dying&&!traversal&&!custom&&a->nativeMode264)||m->nativeClass268!=(cover||traversal||custom)||
+    (custom?!ActorCustomGroundFacing(a):dying||pain||traversal?orientation!=1:combat?(searchHeading?(orientation!=3&&orientation!=4):
       orientation!=(cover?1:aiming&&!searching?3:4)):
      (a->defaults.allocation.cell0134?a->defaults.allocation.cell0134>2:
       (orientation!=2&&orientation!=4&&(!stopped||orientation!=5))))||
@@ -1211,6 +1219,12 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
    if(!ActorMapOverrideCurrent(l,r,p,c.overrideMode,q->now,pain))goto fail;
    c.immediate=*p;
   }
+ }
+ if(custom&&c.overrideMode==3){
+  const cod1SentientRecord_t*t=cod1Sentients+l->sentientIndex;
+  if(!t->enemyKnown||!t->enemy.epoch||!SentientLeaseForEntity(&t->enemy,&c.target)||
+     !ActorLeaseValid(&c.target)||!c.target.serial||c.target.sentientIndex==l->sentientIndex)goto fail;
+  memcpy(c.enemy,g_entities[c.target.entity.slot].r.currentOrigin,12);
  }
  if(combat){
   const cod1SentientRecord_t*from=cod1Sentients+l->sentientIndex;
@@ -1263,8 +1277,8 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
   * first frame, while the old travel clip is still blending out.
   * A retained 7 after a goal change has neither a separation peer
   * nor a root request. It still turns and runs the normal solver. */
- if(!changedTravel&&(!MotionCollectRoots(r->nodes,tree,ActorMapMotionRoot,0,-1,0,traversal,&active)||
-    !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,traversal,&t->root)))goto fail;
+ if(!changedTravel&&(!MotionCollectRoots(r->nodes,tree,ActorMapMotionRoot,0,-1,0,traversal||custom,&active)||
+    !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,traversal||custom,&t->root)))goto fail;
  if(!ActorMapMovementCurrent(&c))goto fail;
  stage=3;
  if(rootMotion){
@@ -1289,7 +1303,7 @@ static int ActorMapMotionStep(C1MapPoseCall*owner,char*error,size_t cap){
     * for the active base angles, not the script override block. */
    if(!C1PathHeldHeading(&c.history,c.path,category,f.base))goto fail;
    f.enemy=NULL;
-  }else if(dying||pain||traversal||c.overrideMode==1||(cover&&!c.overrideMode))f.enemy=NULL;
+  }else if(dying||pain||traversal||c.overrideMode==1||((cover||custom)&&!c.overrideMode))f.enemy=NULL;
   else if(c.target.serial&&!ActorMapDirectFacing(q->now,c.path,a->observations.row[c.target.sentientIndex].word)&&
           (!ActorMapHiddenPoint(&c,a,q->now,interestOrigin,&f.enemy)||!ActorMapMovementCurrent(&c))){
    headingRefused="combat-node";goto fail;

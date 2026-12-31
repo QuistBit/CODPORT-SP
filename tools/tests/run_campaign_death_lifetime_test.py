@@ -162,7 +162,8 @@ static int cod1NormalRecords[1];
 #define ActorMapPainCurrent(a) (assert(0),0)
 #define ActorMapOrdinaryStack(a) (assert(0),0)
 #define ActorCustomCurrent(a) (assert(0),0)
-#define ActorCustomLinked(a) 0
+#define ActorCustomResumeOwner(a) 0
+#define ActorCustomReturned(a,f) 0
 #define ActorLinkedBaseCurrent(a) 0
 @POSE@
 static void pose_writes(GscEntityRef ref,cod1ActorRecord_t*a){

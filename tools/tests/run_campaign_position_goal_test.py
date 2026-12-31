@@ -201,7 +201,8 @@ static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){
 }
 #define ActorCustomScriptOwner(a,p) (assert(0),0)
 #define ActorCustomCurrent(a) (assert(0),0)
-#define ActorCustomLinked(a) 0
+#define ActorCustomResumeOwner(a) 0
+#define ActorCustomReturned(a,f) 0
 #define ActorLinkedBaseCurrent(a) 0
 #define ActorCustomResumeSelection(o,a) 0
 #define ActorCustomDomain(o,a) (assert(0),0)
@@ -1303,7 +1304,7 @@ def main():
     code = code.replace("@SCRIPTED@", "\n".join(clear) + "\n" + "\n".join(function(controller, name) for name in (
         "ActorMapScriptedBase", "ActorMapScriptedStack", "ActorMapScriptedClockOwner",
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
-        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorCustomCoverPush", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
+        "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorCustomGroundPush", "ActorCustomCoverPush", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
         "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
         "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback")) + "\n" + function(route, "ActorMapScriptedResumeOwner"))
     code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))

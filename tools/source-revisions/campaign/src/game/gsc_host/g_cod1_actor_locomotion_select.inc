@@ -120,13 +120,19 @@ static int ActorMapTraverseSource(const cod1ActorRecord_t*a){
 }
 #include "g_cod1_actor_custom_select.inc"
 static int ActorMapControllerStack(const cod1ActorRecord_t*a){
- if(a->scriptedController.currentSource==GSC_MAP_CUSTOM&&!ActorCustomLinked(a))return ActorCustomCurrent(a);
+ if(a->scriptedController.currentSource==GSC_MAP_CUSTOM){
+  if(!ActorCustomResumeOwner(a))return ActorCustomCurrent(a);
+  /* The suspended cover node was released on PUSH. RESUME1 must
+   * inspect the live opponent before claiming a new one. */
+  if(a->turretMount.currentStack[0]==1&&!a->turretMount.claimedNode40)
+   return ActorCustomReturned(a,a->scriptedController.lastSelectionFrame);
+ }
  if(ActorMapTraverseOwned(a))return ActorMapTraverseStack(a);
  return a->turretMount.currentStack[0]==3?ActorMapTurretStack(a):ActorMapOrdinaryStack(a);
 }
 static int ActorMapHeldTravelGoal(const cod1ActorRecord_t*);
 static int ActorMapControllerPath(const cod1ActorRecord_t*a){
- if(a->scriptedController.currentSource==GSC_MAP_CUSTOM&&!ActorCustomLinked(a))return ActorCustomCurrent(a);
+ if(a->scriptedController.currentSource==GSC_MAP_CUSTOM&&!ActorCustomResumeOwner(a))return ActorCustomCurrent(a);
  if(ActorMapTraverseOwned(a))return ActorMapTraverseActive(a)?ActorMapTraverseSource(a):
   ActorMapTraverseStack(a)&&a->mapPath.goal==a->goal.assignment;
  return a->turretMount.currentStack[0]==3?
@@ -845,7 +851,7 @@ static int ActorMapNewController(const cod1ActorRecord_t*a,const cod1ActorLease_
  * ordinary domain admits a single critical section over base 4 or 2. */
 static int ActorLocomotionSourceCurrent(const cod1ActorRecord_t*a,uint64_t serial){
  if(a->scriptedController.currentSource==GSC_MAP_CUSTOM)
-  return a->serial==serial&&(ActorCustomCurrent(a)||ActorCustomLinked(a));
+  return a->serial==serial&&(ActorCustomCurrent(a)||ActorCustomResumeOwner(a));
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  return a->dataInitialized&&a->nativeDataInitialized&&m->entered&&!m->invalid&&
   m->actorSerial==serial&&!a->motion.busy&&

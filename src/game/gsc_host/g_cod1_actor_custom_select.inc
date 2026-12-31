@@ -48,7 +48,8 @@ static int ActorCustomStack(const cod1ActorRecord_t*a){
  const int actual=a->turretMount.currentTop,planned=a->critical.top;
  const cod1ActorStateCommand_t*command=a->critical.commands;
  if((actual!=1&&actual!=2)||(planned!=1&&planned!=2)||
-    (a->turretMount.currentStack[0]!=4&&a->turretMount.currentStack[0]!=2)||
+    (a->turretMount.currentStack[0]!=4&&a->turretMount.currentStack[0]!=2&&
+     (a->turretMount.currentStack[0]!=1||a->turretMount.currentStack[1]!=10))||
     a->turretMount.currentStack[0]!=a->critical.stack[0]||a->critical.stack[1]!=10||
     (actual==2&&a->turretMount.currentStack[2]!=COD1_CRITICAL_STATE)||
     (planned==2&&a->critical.stack[2]!=COD1_CRITICAL_STATE))return 0;
@@ -88,7 +89,48 @@ static int ActorCustomBase(const cod1ActorRecord_t*a){
     a->mapPath.releasedSelection&&a->mapPath.releasedSelection<m->selectionSerial&&
     a->mapPath.releasedSerial&&a->mapPath.releasedLeaf&&a->mapPath.releasedSlot;
 }
+/* PUSH 10 from a stationary MAIN retains that MAIN's tree. There is
+ * no EXIT9 and no passenger link. The prior released clip remains the
+ * registration floor, including while SUSPEND releases a cover node. */
+static int ActorCustomGroundOwner(const cod1ActorRecord_t*a){
+ const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int base=a->turretMount.currentStack[0];
+ if(!a->alive||!a->serial||!a->goalGraphReceipt||!a->goal.assignment||a->goal.assigned||
+    a->scriptedAux.actorSerial!=a->serial||a->scriptedAux.link!=FRESH_LINK_UNATTACHED||
+    a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    !EntityLinkScripted(a)||cod1EntityLinks[a->owner.slot].parent.epoch||
+    cod1EntityLinks[a->owner.slot].parent.slot||cod1EntityLinks[a->owner.slot].parent.generation||
+    !ActorControllerUnrouted(a)||a->stationaryGoal||
+    a->pathPlanning||a->pathGraphReceipt||a->motion.busy||a->motion.model||
+    a->mapPath.contact.serial||a->mapTraverse.serial||a->mapTurret.source||
+    a->mapPath.directInit||a->mapPath.directTree||!a->mapPath.releasedSerial||
+    !a->mapPath.releasedLeaf||!a->mapPath.releasedSlot||!a->mapPath.releasedTree||
+    !a->mapPath.releasedFrame||!a->mapPath.releasedSelection||
+    a->mapPath.push.selection<=a->mapPath.releasedSelection||
+    a->mapPath.push.frame<=a->mapPath.releasedFrame||
+    a->mapPath.push.tree!=a->mapPath.releasedTree||
+    a->mapPath.push.registration<a->mapPath.releasedSerial||a->mapPath.push.lower||
+    (!!a->mapPath.push.heldNode!=(base==1&&!a->turretMount.currentTop))||
+    a->mapPath.source!=GSC_MAP_CUSTOM||a->mapPath.kind!=1||
+    a->mapPath.goal!=a->goal.assignment||a->mapPath.frame<a->mapPath.push.frame||
+    a->critical.stack[0]!=base||
+    (base==1?(a->combat.active!=1||a->combat.receipt!=a->goalGraphReceipt):
+      (base!=4||a->combat.active||a->combat.receipt||a->combat.enemy.epoch)))return 0;
+ if(m->currentSource==GSC_MAP_CUSTOM){
+  if(m->selectionSerial<=a->mapPath.push.selection||m->lastSelectionFrame<a->mapPath.push.frame)return 0;
+ }else{
+  if(m->selectionSerial!=a->mapPath.push.selection||m->lastSelectionFrame!=a->mapPath.push.frame-1||
+     a->mapPath.frame!=a->mapPath.push.frame||
+     (base==1?(m->currentSource<GSC_MAP_COVER_FIRST||m->currentSource>GSC_MAP_COVER_LAST):
+      m->currentSource!=1))return 0;
+  if(!a->turretMount.currentTop)return ActorCustomGroundPush(a)&&
+      (base!=1||ActorCoverBinding(a));
+ }
+ return !a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->turretMount.currentTop&&
+    a->turretMount.currentStack[1]==10&&ActorCustomShape(a);
+}
 static int ActorCustomBody(const cod1ActorRecord_t*a){
+ if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)return ActorCustomGroundOwner(a);
  return ActorCustomShape(a)&&ActorControllerUnrouted(a)&&ActorCustomBase(a)&&
   !a->mapPath.directInit&&!a->mapPath.directTree&&
   !a->mapPath.contact.serial&&!a->mapTraverse.serial&&!a->mapTurret.source&&
@@ -107,13 +149,14 @@ static int ActorCustomCurrent(const cod1ActorRecord_t*a){
   a->mapPath.goal&&a->mapPath.goal==a->goal.assignment&&a->mapPath.releasedSerial&&
   a->mapPath.releasedTree&&a->custom244.program==cod1GenericMapOwner.program&&ActorCustomBody(a);
 }
-/* A linked base gets no blanket exemption from the ordinary route
- * checks. Its old link, callable and actor must still be the ones which
- * actually completed EXIT10. The next MAIN owns its own selection. */
-static int ActorCustomLinked(const cod1ActorRecord_t*a){
+/* Match the callable and the attachment revision that completed EXIT10.
+ * A passenger keeps that parent for later updates. The ground actor
+ * needs the return only for the same visit and immediate replacement. */
+static int ActorCustomResumeOwner(const cod1ActorRecord_t*a){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
+ const int attached=a->scriptedAux.link==FRESH_LINK_ATTACHED;
  if(!a->customReturn.selection||!a->customReturn.frame||!a->customReturn.aux||
-    a->scriptedAux.link!=FRESH_LINK_ATTACHED||a->scriptedAux.record!=FRESH_AUX_EMPTY||
+    (!attached&&a->scriptedAux.link!=FRESH_LINK_UNATTACHED)||a->scriptedAux.record!=FRESH_AUX_EMPTY||
     a->scriptedAux.prefix!=FRESH_PREFIX_UNUSED||a->scriptedAux.revision!=a->customReturn.aux||
     !a->alive||!a->serial||!m->entered||m->invalid||m->actorSerial!=a->serial||
     !m->runtime||m->runtime!=a->custom244.runtime||!a->custom244.program||
@@ -121,14 +164,24 @@ static int ActorCustomLinked(const cod1ActorRecord_t*a){
     memcmp(&a->customReturn.function,&a->custom244,sizeof(a->custom244))||
     !a->mapPath.releasedTree||!a->mapPath.releasedSerial||a->mapPath.directInit||a->mapPath.directTree||
     !a->mapPath.releasedSelection||a->mapPath.releasedSelection>=a->customReturn.selection||a->turretMount.mounted||
-    !EntityLinkScripted(a)||
+    a->scriptedAux.actorSerial!=a->serial||!EntityLinkScripted(a)||
     !ActorRefEqual(&a->customReturn.parent,&cod1EntityLinks[a->owner.slot].parent))return 0;
+ if(!attached&&(a->customReturn.parent.epoch||a->customReturn.parent.slot||a->customReturn.parent.generation||
+    !a->mapPath.releasedFrame||a->mapPath.releasedFrame>=a->customReturn.frame||
+    !a->mapPath.releasedSlot||!a->mapPath.releasedLeaf||
+    a->mapPath.push.selection||a->mapPath.push.frame||a->mapPath.push.tree||
+    a->mapPath.push.registration||a->mapPath.push.heldNode||a->mapPath.push.lower||
+    a->mapPath.frame!=a->customReturn.frame||m->lastSelectionFrame!=a->customReturn.frame))return 0;
  if(m->currentSource==GSC_MAP_CUSTOM)
   return m->resumed4==1&&m->selectionSerial==a->customReturn.selection&&
     m->lastSelectionFrame==a->customReturn.frame&&a->mapPath.frame==a->customReturn.frame;
  return !m->resumed4&&m->selectionSerial>a->customReturn.selection&&
+   (attached||m->selectionSerial==a->customReturn.selection+1)&&
    m->lastSelectionFrame>=a->customReturn.frame&&GscMapOrdinarySource(m->currentSource)&&
    m->currentSource!=GSC_MAP_DEATH&&m->currentSource!=GSC_MAP_PAIN;
+}
+static int ActorCustomLinked(const cod1ActorRecord_t*a){
+ return a->scriptedAux.link==FRESH_LINK_ATTACHED&&ActorCustomResumeOwner(a);
 }
 /* An ordinary passenger can finish a scripted clip without running a
  * custom function. POP pins the attachment separately from EXIT10.
@@ -153,16 +206,21 @@ static int ActorLinkedBaseCurrent(const cod1ActorRecord_t*a){
 }
 static int ActorCustomReturned(const cod1ActorRecord_t*a,uint64_t frame){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
- return m->currentSource==GSC_MAP_CUSTOM&&ActorCustomLinked(a)&&
+ const int cover=a->turretMount.currentStack[0]==1;
+ return m->currentSource==GSC_MAP_CUSTOM&&ActorCustomResumeOwner(a)&&
    m->lastSelectionFrame==frame&&!m->force250&&m->nativeClass268==1&&
    a->mapPath.source==GSC_MAP_CUSTOM&&a->mapPath.kind==1&&
    !a->turretMount.currentTop&&!a->critical.top&&!a->critical.command_count&&
-   a->turretMount.currentStack[0]==a->critical.stack[0]&&ActorCustomBase(a)&&
+   a->turretMount.currentStack[0]==a->critical.stack[0]&&
+   (a->scriptedAux.link==FRESH_LINK_ATTACHED?ActorCustomBase(a):
+    (!a->turretMount.claimedNode40&&!a->combat.coverRoot&&a->goalGraphReceipt&&
+     (cover?(a->combat.active==1&&a->combat.receipt==a->goalGraphReceipt):
+      (a->turretMount.currentStack[0]==4&&!a->combat.active&&!a->combat.receipt&&!a->combat.enemy.epoch))))&&
    a->mapPath.goal&&a->mapPath.goal==a->goal.assignment;
 }
 static int ActorCustomResumeSelection(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
  const GscActorControllerRequest*q=&o->q.step;
- return a->scriptedController.currentSource==GSC_MAP_CUSTOM&&ActorCustomLinked(a)&&
+ return a->scriptedController.currentSource==GSC_MAP_CUSTOM&&ActorCustomResumeOwner(a)&&
    q->frame_generation==a->customReturn.frame&&q->runtime_identity==a->custom244.runtime&&
    !memcmp(&q->custom,&a->custom244,sizeof(q->custom))&&
    o->treeOwnerIdentity==a->mapPath.releasedTree&&o->map.bank.program==a->custom244.program&&
@@ -174,17 +232,28 @@ static int ActorCustomDomain(const C1ControllerOperation*o,const cod1ActorRecord
  const cod1ActorLease_t*l=&o->lease;
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const C1NormalRecord*n;
+ const int ground=a->scriptedAux.link==FRESH_LINK_UNATTACHED;
+ const int entering=ground&&m->currentSource!=GSC_MAP_CUSTOM;
  if(o->kind!=C1CTRL_SELECT||!o->before||!o->map.bank.program||o->map.bank.epoch!=l->entity.epoch||
     o->map.queued.selection||o->replacing9||q->locomotion_source!=GSC_MAP_CUSTOM||
     q->custom.runtime!=q->runtime_identity||q->custom.program!=o->map.bank.program||
     memcmp(&q->custom,&a->custom244,sizeof(q->custom))||!ActorCustomBody(a)||
     !ActorLeaseValid(l)||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
     !m->entered||m->invalid||m->actorSerial!=l->serial||!m->selectionSerial||m->resumed4||
-    !ActorCustomPreviousFrame(m,q->frame_generation)||
+    (entering?(!q->frame_generation||m->lastSelectionFrame!=q->frame_generation-1):
+     !ActorCustomPreviousFrame(m,q->frame_generation))||
     a->mapPath.frame!=q->frame_generation||a->mapPath.source!=GSC_MAP_CUSTOM||a->mapPath.kind!=1||
     a->mapPath.goal!=a->goal.assignment||!a->mapPath.goal||
     memcmp(&o->before->goal,&a->goal,sizeof(a->goal))||!ActorMapRouteGoal(l,a))return 0;
  n=cod1NormalRecords[l->actorIndex];
+ if(ground){
+  const cod1SentientRecord_t*s=cod1Sentients+l->sentientIndex;
+  const C1GARecord*r=cod1GenericActors+l->actorIndex;
+  return !n&&!o->map.exited9&&a->mapPath.push.tree==o->treeOwnerIdentity&&r->notify&&
+     r->notify->ownerIdentity==o->treeOwnerIdentity&&r->notify->serial>=a->mapPath.push.registration&&
+     (!entering||r->notify->serial==a->mapPath.push.registration)&&
+     (ActorCustomCoverPush(a)?ActorMapScriptedBase(l,a):(!s->rawGoal.node0040&&!s->claimGraph));
+ }
  if(a->turretMount.currentStack[1]==9)
   return !o->map.exited9&&m->currentSource==4&&!m->force250&&
     a->scriptedAux.record==FRESH_AUX_OWNED&&n&&n->value.clip&&n->updated==level.previousTime&&
@@ -218,9 +287,32 @@ static int ActorCustomCriticalTransition(cod1ActorRecord_t*a,int phase,int state
  *out=0;
  return 1;
 }
+/* DC40 suspends the base, increments top and then enters the slot.
+ * The ENTER argument is the slot's previous value, including a popped
+ * critical or scripted state. It is not necessarily the base. */
+static int ActorCustomGroundTransition(void*ctx,int phase,int state,int related,int*out){
+ cod1ActorRecord_t*a=ctx;
+ if(!a||!out||!ActorCustomGroundPush(a))return 0;
+ *out=0;
+ if(phase==COD1_ACTOR_STATE_SUSPEND)return state==a->turretMount.currentStack[0]&&related==10;
+ if(phase!=COD1_ACTOR_STATE_ENTER||state!=10||related!=a->turretMount.currentStack[1])return 0;
+ ActorControllerRouteEmptyEnter(a);
+ a->scriptedController.force250=1;
+ return 1;
+}
+/* The ground actor keeps the base orientation from its suspended
+ * Think. When the animation sets an explicit angle or enemy, 55840
+ * uses the alternate block. Movement revalidates that block and its
+ * producer before taking the root interval. */
+static int ActorCustomGroundFacing(const cod1ActorRecord_t*a){
+ const unsigned base=a->defaults.allocation.cell0120,mode=a->defaults.allocation.cell0134;
+ return a->scriptedAux.link==FRESH_LINK_UNATTACHED&&
+    (base==1||((base==3||base==4)&&(mode==1||mode==3)));
+}
 static int ActorCustomTransition(void*ctx,int phase,int state,int related,int*out){
  C1ControllerOperation*o=ctx;
  cod1ActorRecord_t*a=o->stage;
+ if(ActorCustomGroundPush(a))return ActorCustomGroundTransition(a,phase,state,related,out);
  if(!ActorCustomSet(a))return ActorCustomCriticalTransition(a,phase,state,related,out);
  if(!out)return 0;
  *out=0;
@@ -252,6 +344,7 @@ static int ActorCustomConsume(C1ControllerOperation*o){
  cod1ActorActualState_t actual;
  cod1ActorCriticalState_t queue=ActorStateQueueKernel(a);
  cod1ActorStateCallbacks_t cb={o,ActorCustomTransition};
+ const int cover=ActorCustomCoverPush(a);
  if(!ActorCustomDomain(o,a)||a->scriptedController.force250)return 0;
  ActorControllerActualRead(a,&actual);
  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=queue.top||
@@ -259,6 +352,13 @@ static int ActorCustomConsume(C1ControllerOperation*o){
     actual.stack[0]!=queue.stack[0]||actual.stack[1]!=10||
     (actual.top==2&&actual.stack[2]!=COD1_CRITICAL_STATE)||queue.command_count)return 0;
  ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
+ if(cover){
+  C1AC14Node held;
+  if(!ActorClaimRead(&o->lease,o->now,&held)||held.index+1!=a->mapPath.push.heldNode)return 0;
+  if(!ActorControllerCurrent(o))return 0;
+  if(!ActorClaimChange(&o->lease,o->now,NULL))return 0;
+  a->turretMount.claimedNode40=0;a->combat.coverRoot=0;a->mapPath.push.heldNode=0;
+ }
  *o->before=cod1Actors[o->lease.actorIndex]=*a;
  return ActorControllerCurrent(o);
 }

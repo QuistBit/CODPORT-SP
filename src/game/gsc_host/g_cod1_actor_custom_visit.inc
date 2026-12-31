@@ -7,9 +7,11 @@ static int ActorCustomPopState(void*ctx,int phase,int state,int related,int*out)
  const cod1ActorRecord_t*a=ctx;
  if(!a||!out)return 0;
  if(state==10&&related==a->turretMount.currentStack[0]&&phase==COD1_ACTOR_STATE_EXIT){*out=0;return 1;}
- /* RESUME2 needs the map pose. Defer the live observation to Route
+ /* RESUME1 and RESUME2 need the map pose. Defer the live observation to Route
   * in this same visit, just like the normal POP9. */
- if(state==2&&related==10&&phase==COD1_ACTOR_STATE_RESUME&&a->combat.active){*out=0;return 1;}
+ if((state==2||(state==1&&a->scriptedAux.link==FRESH_LINK_UNATTACHED))&&
+    state==a->turretMount.currentStack[0]&&related==10&&phase==COD1_ACTOR_STATE_RESUME&&
+    a->combat.active){*out=0;return 1;}
  return state==4&&related==10&&phase==COD1_ACTOR_STATE_RESUME&&
    ActorLocomotionState(ctx,phase,state,related,out);
 }
@@ -19,7 +21,8 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
  cod1ActorStateCallbacks_t cb={a,ActorCustomPopState};
  if(!ActorCustomCurrent(a)||queue.command_count||queue.top!=1||queue.stack[1]!=10||
     a->scriptedController.revision>=UINT64_MAX-3||a->scriptedController.selectionSerial==UINT64_MAX||
-    !a->scriptedAux.revision||a->mapPath.releasedSelection>=a->scriptedController.selectionSerial||
+    !a->scriptedAux.revision||!a->mapPath.releasedSelection||
+    a->mapPath.releasedSelection>=a->scriptedController.selectionSerial||
     !Cod1ActorCriticalAppend(&queue,3,0))return 0;
  --queue.top;
  ActorControllerActualRead(a,&actual);
@@ -32,6 +35,7 @@ static int ActorCustomPop(cod1ActorRecord_t*a,int now){
  a->customReturn.aux=a->scriptedAux.revision;
  a->customReturn.parent=cod1EntityLinks[a->owner.slot].parent;
  a->customReturn.function=a->custom244;
+ if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)memset(&a->mapPath.push,0,sizeof(a->mapPath.push));
  a->scriptedController.resumed4=1;
  ++a->scriptedController.revision;
  return ActorCustomReturned(a,a->customReturn.frame);
@@ -63,6 +67,7 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const GscActorCallable fn=a->custom244;
  const uint64_t selection=m->selectionSerial;
+ const int push=ActorCustomGroundPush(a);
  int replace;
  GscEntityExecutionCertificate cert={0};
  GscLocomotionMainResult run;
@@ -70,12 +75,18 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  const char*gate="entry";
  uint64_t graph;
  int ok=0;
- if(!ActorCustomBody(a)||!ActorMapFaceBound(i)||!m->entered||!selection||selection==UINT64_MAX||
-    !ActorCustomPreviousFrame(m,q->generation)||m->resumed4||m->force250||
+ if((!push&&!ActorCustomBody(a))||!ActorMapFaceBound(i)||!m->entered||!selection||selection==UINT64_MAX||
+    (!push&&!ActorCustomPreviousFrame(m,q->generation))||m->resumed4||m->force250||
     fn.program!=q->binding.bank.program||fn.runtime!=q->binding.key.runtime||
-    t->claimGraph||t->rawGoal.node0040||t->rawGoal.entityGoal.epoch||
+    ((!push||!ActorCustomCoverPush(a))&&(t->claimGraph||t->rawGoal.node0040))||t->rawGoal.entityGoal.epoch||
     cod1MapTrees.projection[i].queued.selection)goto done;
- if(a->turretMount.currentStack[1]==9){
+ if(push){
+  gate="stationary owner";
+  if(!ActorMapRouteScriptOwner(l,a,NULL,q->generation,row->identity,fn.program)||
+     !ActorControllerUnrouted(a)||a->pathGraphReceipt||a->goal.assigned||
+     a->mapPath.directInit||a->mapPath.directTree||a->mapPath.push.heldNode||
+     a->mapPath.push.lower||a->mapPath.push.selection||!a->mapPath.releasedSerial)goto done;
+ }else if(a->turretMount.currentStack[1]==9){
   const C1NormalRecord*n=cod1NormalRecords[i];
   gate="scripted owner";
   if(!ActorCustomSet(a)||m->currentSource!=4||!n||!n->value.clip||!n->mapRegistration||
@@ -98,8 +109,15 @@ static int ActorCustomVisit(GscSession*s,uint64_t id,const C1MCRequest*q,const C
  if(!ActorMapRouteGoal(l,a)||!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l))goto done;
  gate="critical";
  if(!ActorCustomCriticalTimeout(a,q->now))goto done;
- replace=ActorCustomSet(a)||(a->turretMount.currentTop==2&&a->critical.top==1);
+ replace=push||ActorCustomSet(a)||(a->turretMount.currentTop==2&&a->critical.top==1);
  c=calloc(1,sizeof(*c));if(!c)goto done;
+ if(push){
+  a->mapPath.push.selection=selection;
+  a->mapPath.push.frame=q->generation;
+  a->mapPath.push.tree=row->identity;
+  a->mapPath.push.registration=cod1GenericActors[i].notify->serial;
+  a->mapPath.push.heldNode=t->rawGoal.node0040;
+ }
  a->mapPath.frame=q->generation;a->mapPath.goal=a->goal.assignment;
  a->mapPath.source=GSC_MAP_CUSTOM;a->mapPath.kind=1;
  a->mapPath.category=a->critical.top==2?a->defaults.allocation.cell025c:

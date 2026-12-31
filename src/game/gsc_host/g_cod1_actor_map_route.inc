@@ -1130,7 +1130,7 @@ goalDecision:
 selected:
  stage=4;
  if(fromCustom&&(fromCustom!=m->selectionSerial||oldSource!=GSC_MAP_CUSTOM||
-    !ActorCustomLinked(a)||!ActorMapPublishCurrent(&c->frame)||!ActorLeaseValid(l)||
+    !ActorCustomResumeOwner(a)||!ActorMapPublishCurrent(&c->frame)||!ActorLeaseValid(l)||
     !GscMapOrdinarySource(a->mapPath.source)||a->mapPath.source==GSC_MAP_DEATH||
     a->mapPath.source==GSC_MAP_PAIN))goto done;
  forced=m->force250!=0;
@@ -1159,7 +1159,7 @@ selected:
  if(!G_Cod1GscMapPoseCurrent(q,row)||!ActorLeaseValid(l)||m->resumed4||
     m->currentSource!=a->mapPath.source||m->selectionSerial!=selection+(forced||oldSource!=m->currentSource)||m->force250||
     m->lastSelectionFrame!=q->generation||!ActorMapRouteGoal(l,a))goto done;
- if(fromCustom&&(!ActorCustomLinked(a)||m->selectionSerial!=fromCustom+1))goto done;
+ if(fromCustom&&(!ActorCustomResumeOwner(a)||m->selectionSerial!=fromCustom+1))goto done;
  if(c->releasedTurret){
   if(GscMapTurretSource(m->currentSource)||!GscMapOrdinarySource(m->currentSource)||a->turretMount.mounted)goto done;
   memset(&a->mapTurret,0,sizeof(a->mapTurret));

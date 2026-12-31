@@ -14,7 +14,7 @@ POP = r"""
 #include <string.h>
 #include "g_cod1_actor_state_consumer_core.h"
 #include "cod1_gsc/gsc_map_ordinary_source.h"
-enum {FRESH_LINK_ATTACHED=1,FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0};
+enum {FRESH_LINK_UNATTACHED=0,FRESH_LINK_ATTACHED=1,FRESH_AUX_EMPTY=0,FRESH_PREFIX_UNUSED=0};
 typedef struct {uint64_t epoch;unsigned slot,generation;} GscEntityRef;
 typedef struct {uint64_t program,runtime;int module,function;} GscActorCallable;
 typedef struct {
@@ -28,14 +28,16 @@ typedef struct {
  GscActorCallable custom244;
  char customLabel248[9];
  struct {uint64_t selection,frame,aux;GscEntityRef parent;GscActorCallable function;}customReturn;
- struct {unsigned lifeWords[32];}defaults;
- struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],mounted;}turretMount;
- struct {int active;uint64_t receipt;GscEntityRef enemy;}combat;
+ struct {unsigned lifeWords[32],pathWords[246],cell0774;
+  struct {unsigned cell0120,cell0134;}allocation;
+ }defaults;
+ struct {int currentTop,currentStack[COD1_CRITICAL_STACK_CAPACITY],mounted,claimedNode40;}turretMount;
+ struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;}combat;
  struct {int busy,model;}motion;
  struct {int assigned;uint64_t assignment;}goal;
  struct {int kind,source;uint64_t goal,frame,releasedTree,releasedSelection,releasedSerial,directInit,directTree;
          uint64_t releasedFrame,releasedSlot,releasedLeaf,releasedAux;GscEntityRef releasedParent;
-          struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration;unsigned lower;}push;}mapPath;
+          struct {uint64_t serial;}contact;struct {uint64_t selection,frame,tree,registration;unsigned lower,heldNode;}push;}mapPath;
  struct {uint64_t serial;}mapTraverse;
  struct {int source;}mapTurret;
  struct {uint64_t actorSerial,revision;int prefix,record,link;}scriptedAux;
@@ -55,7 +57,9 @@ static struct {uint64_t program;}cod1GenericMapOwner;
 static struct {GscEntityRef parent;}cod1EntityLinks[2];
 static int ActorRefEqual(const GscEntityRef*a,const GscEntityRef*b){return !memcmp(a,b,sizeof(*a));}
 static int ActorControllerUnrouted(const cod1ActorRecord_t*a){return !a->turretMount.mounted;}
+static int ActorCoverBinding(const cod1ActorRecord_t*a){return a->turretMount.claimedNode40&&a->combat.coverRoot;}
 static int EntityLinkScripted(const cod1ActorRecord_t*a){
+ if(a->scriptedAux.link==FRESH_LINK_UNATTACHED)return !cod1EntityLinks[1].parent.epoch;
  return a->owner.slot==1&&a->scriptedAux.link==FRESH_LINK_ATTACHED&&
         a->scriptedAux.actorSerial==a->serial&&cod1EntityLinks[1].parent.epoch;
 }
@@ -89,6 +93,100 @@ int main(void){
  a.turretMount.currentStack[0]=a.critical.stack[0]=4;
  a.turretMount.currentStack[1]=a.critical.stack[1]=10;
  assert(ActorCustomCurrent(&a)&&!ActorCustomLinked(&a));
+ /* A rooted, unlinked custom MAIN has a different predecessor from
+  * the passenger branch. Check entry and retention on both bases. */
+ for(int base=1;base<=4;base+=3){
+  cod1ActorRecord_t x=a;
+  cod1ActorScriptedController_t*c=&x.scriptedController;
+  const GscEntityRef parent=cod1EntityLinks[1].parent;
+  cod1EntityLinks[1].parent=(GscEntityRef){0};
+  x.scriptedAux.link=FRESH_LINK_UNATTACHED;
+  x.goalGraphReceipt=8;x.combat.active=base==1;
+  x.combat.receipt=base==1?8:0;
+  x.turretMount.currentStack[0]=x.critical.stack[0]=base;
+  x.turretMount.currentTop=0;x.turretMount.currentStack[1]=9;
+  x.critical.command_count=1;x.critical.commands[0].operation=2;x.critical.commands[0].state=10;
+  x.mapPath.releasedFrame=21;x.mapPath.releasedSlot=12;x.mapPath.releasedLeaf=7;
+  x.mapPath.push.frame=32;x.mapPath.push.selection=c->selectionSerial=3;
+  x.mapPath.push.tree=x.mapPath.releasedTree;x.mapPath.push.registration=15;
+  x.turretMount.claimedNode40=x.combat.coverRoot=base==1;
+  x.mapPath.push.heldNode=base==1?354:0;
+  c->currentSource=base==1?GSC_MAP_COVER_FIRST:1;c->lastSelectionFrame=31;
+  assert(ActorCustomGroundPush(&x)&&ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
+   for(unsigned face=0;face<6;++face)for(unsigned mode=0;mode<4;++mode){
+    cod1ActorRecord_t b=x;
+    b.defaults.allocation.cell0120=face;b.defaults.allocation.cell0134=mode;
+    assert(ActorCustomGroundFacing(&b)==(face==1||((face==3||face==4)&&(mode==1||mode==3))));
+    b.scriptedAux.link=FRESH_LINK_ATTACHED;assert(!ActorCustomGroundFacing(&b));
+   }
+  for(int prior=0;prior<=11;++prior){
+   cod1ActorRecord_t a=x;
+   cod1ActorActualState_t actual;
+   cod1ActorStateCallbacks_t cb={&a,ActorCustomGroundTransition};
+   cod1ActorCriticalState_t queue=a.critical;
+   int out;
+   a.turretMount.currentStack[1]=prior;
+   a.defaults.cell0774=123;
+   ActorControllerActualRead(&a,&actual);
+   assert(!ActorCustomGroundTransition(&a,COD1_ACTOR_STATE_ENTER,10,prior+1,&out)&&
+      !a.scriptedController.force250&&a.defaults.cell0774==123);
+   assert(Cod1ActorStateConsume(&actual,&queue,1600,&cb));
+   assert(actual.top==1&&actual.stack[0]==base&&actual.stack[1]==10&&!queue.command_count);
+   assert(!a.defaults.cell0774&&a.scriptedController.force250&&actual.base_entered_ms==50);
+  }
+  ++x.critical.commands[0].operation;assert(!ActorCustomGroundOwner(&x));--x.critical.commands[0].operation;
+  x.turretMount.currentTop=1;x.turretMount.currentStack[1]=10;x.critical.command_count=0;
+  if(base==1)assert(!ActorCustomGroundOwner(&x));
+  x.turretMount.claimedNode40=x.combat.coverRoot=0;
+  if(base==1)assert(!ActorCustomGroundOwner(&x));
+  x.mapPath.push.heldNode=0;
+  assert(ActorCustomGroundOwner(&x)&&!ActorCustomCurrent(&x));
+  c->currentSource=GSC_MAP_CUSTOM;c->lastSelectionFrame=32;c->selectionSerial++;
+  assert(ActorCustomCurrent(&x)&&!ActorCustomLinked(&x));
+#define STALE_GROUND(v) do{++(v);assert(!ActorCustomCurrent(&x));--(v);}while(0)
+  STALE_GROUND(x.mapPath.push.selection);STALE_GROUND(x.mapPath.push.tree);
+  STALE_GROUND(x.mapPath.push.heldNode);STALE_GROUND(x.mapPath.push.lower);
+  STALE_GROUND(x.mapPath.push.frame);STALE_GROUND(x.mapPath.releasedSelection);
+  STALE_GROUND(x.scriptedAux.actorSerial);STALE_GROUND(x.turretMount.claimedNode40);
+  STALE_GROUND(x.combat.coverRoot);STALE_GROUND(x.combat.receipt);
+  STALE_GROUND(x.critical.stack[0]);STALE_GROUND(x.custom244.program);
+  STALE_GROUND(x.mapPath.contact.serial);STALE_GROUND(x.mapPath.directInit);
+#undef STALE_GROUND
+  {
+   cod1ActorRecord_t exit=x;
+   cod1ActorScriptedController_t*b=&exit.scriptedController;
+   int count=resumes;
+   q->locomotion_source=base==1?GSC_MAP_REACQUIRE:1;
+   cod1EntityLinks[1].parent.slot=3;
+   assert(!ActorCustomPop(&exit,1550)&&!memcmp(&exit,&x,sizeof(x))&&resumes==count);
+   cod1EntityLinks[1].parent.slot=0;
+   cod1EntityLinks[1].parent.generation=7;
+   assert(!ActorCustomPop(&exit,1550)&&!memcmp(&exit,&x,sizeof(x))&&resumes==count);
+   cod1EntityLinks[1].parent.generation=0;
+   assert(ActorCustomPop(&exit,1550)&&resumes==count+(base==4));
+   resumes=count;
+   assert(!ActorCustomCurrent(&exit)&&!ActorCustomLinked(&exit)&&!ActorLinkedBaseCurrent(&exit));
+   assert(ActorCustomReturned(&exit,32)&&ActorCustomResumeSelection(&op,&exit));
+   assert(!ActorCustomReturned(&exit,33)&&!ActorCustomReturned(&exit,31));
+#define STALE_POP(v) do{++(v);assert(!ActorCustomReturned(&exit,32));--(v);}while(0)
+   STALE_POP(exit.customReturn.parent.epoch);STALE_POP(exit.customReturn.aux);
+   STALE_POP(exit.scriptedAux.actorSerial);STALE_POP(exit.customReturn.function.module);
+   STALE_POP(exit.combat.receipt);STALE_POP(exit.turretMount.claimedNode40);
+   STALE_POP(exit.mapPath.push.frame);STALE_POP(exit.scriptedAux.revision);
+   STALE_POP(exit.customReturn.frame);STALE_POP(exit.customReturn.selection);
+   STALE_POP(exit.combat.coverRoot);
+   ++exit.mapPath.releasedTree;assert(!ActorCustomResumeSelection(&op,&exit));--exit.mapPath.releasedTree;
+#undef STALE_POP
+   exit.mapPath.kind=b->nativeClass268=0;
+   exit.mapPath.source=q->locomotion_source;
+   assert(!ActorCustomReturned(&exit,32)&&ActorCustomResumeSelection(&op,&exit));
+   b->currentSource=exit.mapPath.source;b->selectionSerial++;b->resumed4=0;
+   assert(ActorCustomResumeOwner(&exit)&&!ActorCustomLinked(&exit));
+   b->lastSelectionFrame++;exit.mapPath.frame++;assert(!ActorCustomResumeOwner(&exit));
+  }
+  x.mapPath.push.registration=x.mapPath.releasedSerial-1;assert(!ActorCustomCurrent(&x));
+  cod1EntityLinks[1].parent=parent;
+ }
  {
   cod1ActorRecord_t q=a;
   q.turretMount.currentStack[0]=q.critical.stack[0]=2;
@@ -1122,10 +1220,14 @@ def main():
                     read_function(registry, "static void ActorStateQueueCommit("),
                     read_function(controller, "static void ActorControllerActualRead("),
                     read_function(controller, "static void ActorControllerActualCommit("),
-                    read_function(controller, "static int ActorMapScriptedPush(")]
+                    read_function(controller, "static int ActorMapScriptedPush("),
+                    read_function(controller, "static int ActorCustomGroundPush("),
+                    read_function(controller, "static void ActorControllerRouteEmptyEnter("),
+                    read_function(select, "static int ActorCustomGroundTransition("),
+                    read_function(select, "static int ActorCustomGroundFacing(")]
         imported += [read_function(select, "static int " + name + "(") for name in
-                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBase", "ActorCustomBody", "ActorCustomCurrent",
-                      "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
+                     ("ActorCustomSet", "ActorCustomStack", "ActorCustomShape", "ActorCustomBase", "ActorCustomGroundOwner", "ActorCustomBody", "ActorCustomCurrent",
+                      "ActorCustomResumeOwner", "ActorCustomLinked", "ActorLinkedBaseCurrent", "ActorCustomReturned", "ActorCustomResumeSelection")]
         imported += [read_function(visit, "static int " + name + "(") for name in
                      ("ActorCustomPopState", "ActorCustomPop")]
         (path / "pop.c").write_text(POP.replace("/* imported POP */", "\n".join(imported)), encoding="utf-8")
