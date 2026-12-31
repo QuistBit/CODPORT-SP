@@ -303,7 +303,8 @@ static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_
 }
 static int pushNodeCount;
 static void push_node(const cod1ActorLease_t*l,const cod1ActorRecord_t*selected,
-                      C1ControllerOperation op,cod1ActorActualState_t actual,cod1ActorCriticalState_t queue){
+                      C1ControllerOperation op,cod1ActorActualState_t actual,cod1ActorCriticalState_t queue,
+                      int arrived){
  cod1ActorRecord_t*a=cod1Actors,saved=*a,before;
  C1MapGoalOwner first={0},current={0};
  C1FaceFrame*f=cod1FaceFrames,previous=*f;
@@ -311,11 +312,13 @@ static void push_node(const cod1ActorLease_t*l,const cod1ActorRecord_t*selected,
  unsigned char*path=(unsigned char*)a->defaults.pathWords;
  *a=*selected;op.before=&before;op.stage=a;
  a->goal.assignment=a->mapPath.goal=27;a->initialGoalAssignment=0;
- a->rawGoalCell078f=1;a->defaults.allocation.cell025c=1;
+ a->rawGoalCell078f=arrived;a->defaults.allocation.cell025c=1;
  *f=(C1FaceFrame){op.treeOwnerIdentity,0,0,level.previousTime,70,1,0};
  assert(ActorMapNodeGoalCapture(l,&first)==2&&first.tree==f->identity);
 #define BAD_NODE(x) do{++(x);assert(ActorMapNodeGoalCapture(l,&current)<0);--(x);}while(0)
- BAD_NODE(a->rawGoalCell078f);BAD_NODE(a->critical.commands[0].operation);
+ a->rawGoalCell078f=2;assert(ActorMapNodeGoalCapture(l,&current)<0);a->rawGoalCell078f=arrived;
+ BAD_NODE(a->critical.commands[0].operation);BAD_NODE(a->mapPath.singleWait);
+ BAD_NODE(a->mapPath.timeout);BAD_NODE(a->nativeMode264);BAD_NODE(a->defaults.allocation.cell025c);
  BAD_NODE(a->mapPath.source);BAD_NODE(a->goal.node.generation);BAD_NODE(a->turretMount.currentTop);
  BAD_NODE(a->combat.coverRoot);BAD_NODE(a->pathGraphReceipt);BAD_NODE(a->scriptedAux.link);
  BAD_NODE(f->frame);BAD_NODE(f->tick);BAD_NODE(f->count);BAD_NODE(f->identity);
@@ -478,7 +481,10 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  before=a;
  assert(ActorControllerRecordDomain(&op,&a));
  if(base==2&&!search&&!aim)moving_commands(&op,&a);
- if(base==2&&pathMove&&!direct&&a.goal.assigned)push_node(l,&a,op,actual,queue);
+ if(base==2&&pathMove&&!direct&&a.goal.assigned){
+  push_node(l,&a,op,actual,queue,0);
+  push_node(l,&a,op,actual,queue,1);
+ }
  if(aim)assert(ActorMapMovementBeforePush(l,&a,f.frame,op.treeOwnerIdentity,op.map.bank.program));
 #define BAD_PUSH(x) do{ ++x;assert(!ActorControllerRecordDomain(&op,&a));--x; }while(0)
  BAD_PUSH(a.goal.assignment);BAD_PUSH(a.initialGoalAssignment);BAD_PUSH(a.goalGraphReceipt);
@@ -1124,8 +1130,8 @@ static void first_visit(void){
  }
  assert(tracked==accepted);
  puts("PASS 256 first and repeated held SELECT owners with an outgoing assignment");
- assert(pushNodeCount==256);
- puts("PASS 256 arrived combat routes reassigned between a scripted PUSH and ENTER 9");
+ assert(pushNodeCount==512);
+ puts("PASS 512 moving and arrived combat routes reassigned between a scripted PUSH and ENTER 9");
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
  printf("PASS 768 goal and 768 combat PUSH transitions, 512 arrival replacements, area carry, record retargeting and POP to the same base\n");
  printf("PASS 2176 placed node dispatches, 128 first and retained run selections, stale identities\n");

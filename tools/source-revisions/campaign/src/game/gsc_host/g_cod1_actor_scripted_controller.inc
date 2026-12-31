@@ -769,9 +769,9 @@ static int ActorMapPainSource(const cod1ActorRecord_t*);
 static int ActorPainRelay(const cod1ActorLease_t*,int);
 static int ActorMapChangedTravelOwner(const cod1ActorRecord_t*);
 static int ActorMapCombatTravel(const cod1ActorRecord_t*);
-/* A goal notification can start a clip and immediately assign the next
- * node. The outgoing travel MAIN owns the old path up to the write.
- * After it, only the one recorded replacement can reach ENTER 9. */
+/* A script may start a clip on arrival or as soon as the actor touches
+ * a trigger along the route. The arrival bit describes the old target.
+ * The selected gait owns that path until the node write retires it. */
 static int ActorMapTravelPushNode(const cod1ActorRecord_t*a,uint64_t frame,int changed){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  if(!frame||!m->lastSelectionFrame||m->lastSelectionFrame!=frame-1||
@@ -783,7 +783,8 @@ static int ActorMapTravelPushNode(const cod1ActorRecord_t*a,uint64_t frame,int c
     a->scriptedAux.link!=FRESH_LINK_UNATTACHED||a->goal.assigned!=1||a->positionAssignment||
     a->initialGoalAssignment||a->mapPath.category!=1||a->mapPath.kind||
     (a->mapPath.source!=2&&a->mapPath.source!=3))return 0;
- if(!changed)return a->rawGoalCell078f==1&&ActorMapCombatMoving(a);
+ if(!changed)return a->rawGoalCell078f<=1&&!a->mapPath.singleWait&&!a->mapPath.timeout&&
+     !a->nativeMode264&&a->defaults.allocation.cell025c==1&&ActorMapCombatMoving(a);
  return a->mapPath.replacement==a->goal.assignment&&a->goal.assignment-1==a->mapPath.goal&&
         ActorMapChangedTravelOwner(a);
 }
