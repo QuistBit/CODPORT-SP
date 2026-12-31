@@ -130,6 +130,15 @@ extern int64_t MapSessionPrediction(GscSession*,uint64_t,uint64_t,GscEntityClock
  * STEP. Never treat another prepared row as that interrupt. */
 extern int MapSessionPoseWrite(const void*,uint64_t,int,const GscEntityRef*,
  const GscStringCastValue*,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,int);
+/* ClientBegin can publish an initial snapshot before the first
+ * animation tick. The server clock can already include earlier maps. */
+int G_Cod1GscMapInitialTick(void){
+ GscSessionTiming t;
+ return gscTestSession&&gscTestId&&gscTestMapEpoch&&gscTestMapEpoch==G_Cod1EntityMapEpoch()&&
+     !gscTestCompleted&&!gscTestStopRequested&&gsc_session_timing(gscTestSession,&t)&&
+     t.session_id==gscTestId&&t.state==GSC_SESSION_RUNNING&&!t.busy&&!t.has_error&&
+     t.origin_host_ms==level.time&&t.last_host_ms==level.time&&!t.logical_ms;
+}
 int G_Cod1GscMapPoseStore(const cod1ActorLease_t*l,uint64_t identity,const GscEntityRef*entity,
  const GscStringCastValue*value,uint64_t runtime,uint64_t catalog,uint64_t selection,
  uint64_t frame,int source,uint64_t selected,int partial){

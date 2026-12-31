@@ -85,6 +85,8 @@ int G_Cod1PlayerLifetimeOwnsSentient(const GscEntityRef*r,uint64_t serial){
  return ActorRefEqual(r,&player.entity)&&serial==player.serial;
 }
 int G_Cod1GscNativeCampaignActive(void){return active;}
+static int initial;
+int G_Cod1GscMapInitialTick(void){return initial;}
 static cod1SpatialActorKey_t ActorSpatialKey(const cod1ActorLease_t*l){
  cod1SpatialActorKey_t k={0};k.slot=l->entity.slot;return k;
 }
@@ -153,6 +155,10 @@ static void commands(void){
  gentity_t*t=g_entities+7;
  int i;
  level.time=500;assert(G_Cod1FriendlyFrame(g_entities)&&!traces);
+ level.time=9000;initial=1;cod1Friendly.actor=ally;cod1Friendly.deadline=9123;
+ g_entities->client->ps.stats[STAT_COD1_EDGES]=C1FF14_KEEP|7;
+ assert(G_Cod1FriendlyFrame(g_entities)&&!traces&&!cod1Friendly.actor.serial&&!cod1Friendly.deadline);
+ assert(g_entities->client->ps.stats[STAT_COD1_EDGES]==7);initial=0;
  level.time=550;t->r.currentOrigin[0]=256;t->r.currentOrigin[2]=60;
  assert(G_Cod1FriendlyFrame(g_entities)&&!flags()&&cod1Friendly.actor.serial==ally.serial);
  t->r.currentOrigin[0]=255;

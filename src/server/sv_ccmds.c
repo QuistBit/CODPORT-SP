@@ -423,6 +423,19 @@ static void SV_RestartAccepted( int delay, char *activeMap,
 	qboolean isBot;
 
 	SV_FinishFrameSlice();
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+	/* A campaign restart needs a fresh ClientBegin, pregame and script
+	 * session. Fast restart keeps the old local gamestate and strands
+	 * the new player in the load pause. Keep save loads on their own path. */
+	if ( !save && !Cvar_VariableIntegerValue( "savegame_loading" ) &&
+		 sv_gametype->integer == GT_SINGLE_PLAYER && ( !com_dedicated || !com_dedicated->integer ) &&
+		 !Cvar_VariableIntegerValue( "com_buildScript" ) && SV_Cod1CampaignMap( activeMap ) ) {
+		Cvar_Set( "g_reloading", "0" );
+		Cvar_Set( "savegame_filename", "" );
+		SV_SpawnServer( activeMap, qtrue );
+		return;
+	}
+#endif
 	if ( save ) {
 		qboolean copied = SV_CopyCurrentSave( save, buffer, size );
 		Hunk_FreeTempMemory( buffer );

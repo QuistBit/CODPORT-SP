@@ -61,6 +61,7 @@ static void Cvar_Set(const char *name,const char *value) {
     assert(!held);++mutations;
     if(!strcmp(name,"g_gametype"))requestedGame=atoi(value);
     if(!strcmp(name,"savegame_loading"))loading=atoi(value);
+    if(!strcmp(name,"g_reloading"))reloading.integer=atoi(value);
     if(!strcmp(name,"savegame_filename"))Q_strncpyz(recordedSave,value,sizeof(recordedSave));
     if(!strcmp(name,"sv_cheats"))cheats=atoi(value);
 }
@@ -123,7 +124,7 @@ static void init(const char *command,const char *arg) {
     running.integer=1;maxclients.integer=maxclients.modified=0;gametype.integer=GT_SINGLE_PLAYER;
     bsp=held=1;drains=mutations=spawns=restarts=owned=freed=writeCount=failCopy=loading=cheats=0;
     *spawned=*recordedSave=*queued=*extraBsp=0;
-    dedicated.integer=buildMode=requestedGame=benchExit=0;
+    dedicated.integer=buildMode=requestedGame=benchExit=reloading.integer=0;
 }
 static void unchanged(void) {
     assert(!clockSettleCount && held && svs.time==1950 && sv.state==SS_GAME && !sv.restarting && !sv.restartTime);
@@ -196,7 +197,26 @@ int main(void) {
     init("loadgame","slot");failCopy=1;SV_LoadGame_f();
     assert(!mutations&&!owned&&!spawns&&!restarts&&!writeCount&&svs.time==1950);
     init("map_restart","0");loading=2;SV_MapRestart_f();assert(restarts==1&&spawnTime==900&&!owned);
+#ifdef SV_COD1_CAMPAIGN_HANDOFF
+    for(unsigned i=0;i<33;i++)for(int dev=0;dev<2;dev++){
+        const char *name=c1cp47Routes[i].map;
+        init("map_restart","0");strcpy(mapCvar.string,name);
+        snprintf(extraBsp,sizeof(extraBsp),"maps/%s.bsp",name);
+        cheats=dev;reloading.integer=dev?1:4;strcpy(recordedSave,"old");
+        SV_MapRestart_f();
+        assert(spawns==1&&drains==1&&!restarts&&spawnTime==1950&&killBotsSeen);
+        assert(!strcmp(spawned,name)&&cheats==dev&&!loading&&!writeCount&&!owned);
+        assert(!reloading.integer&&!*recordedSave);
+    }
+    init("map_restart","0");dedicated.integer=1;SV_MapRestart_f();assert(restarts==1&&!spawns);
+    init("map_restart","0");gametype.integer=GT_FFA;SV_MapRestart_f();assert(restarts==1&&!spawns);
+    init("map_restart","0");buildMode=1;SV_MapRestart_f();assert(restarts==1&&!spawns);
+    init("map_restart","0");strcpy(mapCvar.string,"custom/training");
+    strcpy(extraBsp,"maps/custom/training.bsp");SV_MapRestart_f();assert(restarts==1&&!spawns);
+    puts("PASS fresh campaign restarts across 33 maps, both cheat settings and fast restart exclusions");
+#else
     init("map_restart","0");SV_MapRestart_f();assert(restarts==1&&spawnTime==1950);
+#endif
     init("map_restart","0");maxclients.modified=1;SV_MapRestart_f();
     assert(spawns==1&&!strcmp(spawned,"training")&&spawnTime==1950&&!restarts);
     init("loadgame","slot");strcpy((char*)save+4,"us_intro");SV_LoadGame_f();

@@ -163,6 +163,18 @@ static int GscProfilePhase53(int s,int id,int gen,int exclusive,void*p,char*err,
 int main(void){
  C1MCCursor*w=&gscFrameCursor.mapClock;C1MCRequest*q=&w->q;
  gscFrameCursor.stage=1;gscFrameCursor.sessionId=gscTestId;
+ {
+  GscSessionTiming old=timing;
+  assert(!G_Cod1GscMapInitialTick());
+  timing.busy=0;timing.origin_host_ms=level.time;timing.logical_ms=0;
+  assert(G_Cod1GscMapInitialTick());
+#define DENY_START(field) do{++(field);assert(!G_Cod1GscMapInitialTick());--(field);}while(0)
+  DENY_START(timing.busy);DENY_START(timing.has_error);DENY_START(timing.origin_host_ms);
+  DENY_START(timing.logical_ms);DENY_START(timing.last_host_ms);DENY_START(timing.session_id);
+  DENY_START(timing.state);DENY_START(gscTestMapEpoch);DENY_START(gscTestCompleted);DENY_START(gscTestStopRequested);
+#undef DENY_START
+  assert(G_Cod1GscMapInitialTick());timing=old;
+ }
  w->owners[0]=w->owners[1]=w->owners[2]=owner;
  w->owners[0].identity=80;w->owners[1].identity=81;w->next=1;w->count=3;
  q->stage=C1MC_STEP;q->expected=w->owners[1];q->generation=10;
@@ -209,8 +221,9 @@ def main():
     program = FIXTURE.replace("/* cursor */", declarations).replace("/* bucket */", bucket)
     active = HOST.parents[2] / "tools/source-revisions/campaign/src/game/gsc_host"
     native = (active / "g_cod1_native_thread_frame.inc").read_text(encoding="utf-8")
-    a = native.index("int G_Cod1GscMapPoseStore(")
-    program = program.replace("/* pose store */", native[a:native.index("\n}",a)+2])
+    a = native.index("int G_Cod1GscMapInitialTick(")
+    b = native.index("int G_Cod1GscMapPoseStore(", a)
+    program = program.replace("/* pose store */", native[a:native.index("\n}",b)+2])
     flags = ["/Od", "/Zi", "/fsanitize=address"] if args.asan else ["/O2"]
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

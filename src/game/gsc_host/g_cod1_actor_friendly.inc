@@ -6,6 +6,7 @@
 #include "../g_cod1_campaign_api47.h"
 extern vmCvar_t g_friendlyfireDist,g_friendlyfireUseDist,g_friendlyfireUseTime;
 extern int G_Cod1FriendlyRay(gentity_t*,cod1LocationTraceRequest_t*);
+extern int G_Cod1GscMapInitialTick(void);
 
 typedef struct {
     cod1ActorLease_t player,actor;
@@ -70,7 +71,10 @@ int G_Cod1FriendlyFrame(gentity_t*ent){
     if(ent!=g_entities||!level.clients||ent->client!=level.clients)return 1;
     ps=&ent->client->ps;
     if(!G_Cod1GscNativeCampaignActive()||!ps->commandTime||now<=500||ent->health<=0||
-       level.spawning||level.restarted||level.intermissiontime){
+       level.spawning||level.restarted||level.intermissiontime||G_Cod1GscMapInitialTick()){
+        /* There are no animated hit volumes at script creation. Never
+         * carry the previous map's sight target through that snapshot. */
+        memset(&cod1Friendly,0,sizeof(cod1Friendly));
         ps->stats[STAT_COD1_EDGES]&=~C1FF14_KEEP;
         return 1;
     }
