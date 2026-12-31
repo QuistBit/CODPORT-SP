@@ -178,7 +178,7 @@ static int decode(void){
 }
 static int capacity(void){
     int first[MAX_COD1_ACTOR_CONFIGS]={0},n=0;reset();
-    assert(MAX_COD1_ACTOR_CONFIGS==256);
+    assert(MAX_COD1_ACTOR_CONFIGS==367);
     for(int i=0;i<MAX_COD1_ACTOR_CONFIGS;i++){
         install(C1TAW_ConfigIndex(i),i,29,500+i);
         if(draw()){first[i]=lastHandle;++n;}
@@ -225,7 +225,7 @@ int main(void){
         failAlloc=0;assert(draw()&&live==1);reset();
     }
     if(!one||!two)return 2;
-    puts("PASS 256 unique v29 compositions, 25/4, jumper, rollback, snapshot and config changes");
+    puts("PASS 367 unique v29 compositions, 25/4, jumper, rollback, snapshot and config changes");
     return 0;
 }
 """

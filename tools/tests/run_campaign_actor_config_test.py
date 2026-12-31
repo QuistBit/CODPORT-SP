@@ -34,7 +34,9 @@ int main(void){
  entityState_t basic={0},normal,jump,run;
  assert(CS_COD1_TURRET_ACTORS==1750&&CS_COD1_JUMPER==1766&&CS_COD1_ALLY_INFO==1767);
  assert(COD1_ALLY_INFO_COUNT==25&&CS_COD1_SCRIPT_HINTS==1792);
- assert(MAX_COD1_ACTOR_CONFIGS==256&&CS_MAX<=CS_COD1_ACTOR_RESERVE);
+ assert(MAX_COD1_ACTOR_CONFIGS==367&&CS_MAX<=CS_COD1_ACTOR_TAIL);
+ assert(!C1TAW_ConfigValid(CS_MAX-1)&&!C1TAW_ConfigValid(CS_COD1_SHADERS));
+ assert(C1TAW_ConfigIndex(255)==1406&&C1TAW_ConfigIndex(256)==1168);
  assert(C1TAW_ConfigIndex(MAX_COD1_ACTOR_CONFIGS)==-1&&C1TAW_ConfigIndex(UINT_MAX)==-1);
  assert(!C1TAW_ConfigValid(INT_MIN)&&!C1TAW_ConfigValid(INT_MAX));
  for(unsigned i=0;i<MAX_COD1_ACTOR_CONFIGS;i++){
@@ -46,7 +48,8 @@ int main(void){
   assert(index>=0&&index<MAX_CONFIGSTRINGS&&!used[index]&&C1TAW_ConfigValid(index));
   if(i<16)assert(index==1750+(int)i);
   else if(i<128)assert(index==1407+(int)i-16);
-  else assert(index==1279+(int)i-128&&index>=CS_MAX&&index<CS_COD1_ACTOR_EXTRA);
+  else if(i<256)assert(index==1279+(int)i-128&&index<CS_COD1_ACTOR_EXTRA);
+  else assert(index==1168+(int)i-256&&index>=CS_MAX&&index<CS_COD1_ACTOR_RESERVE);
   assert(C1TAW_ConfigSlot(index)==(int)i);
   used[index]=1;
  }

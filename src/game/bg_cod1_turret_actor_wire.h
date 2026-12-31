@@ -21,12 +21,19 @@
 #define MAX_COD1_ACTOR_ORIGINAL (MAX_COD1_TURRET_ACTORS + MAX_COD1_ACTOR_EXTRA)
 #define MAX_COD1_ACTOR_RESERVE 128
 #define CS_COD1_ACTOR_RESERVE (CS_COD1_ACTOR_EXTRA - MAX_COD1_ACTOR_RESERVE)
-#define MAX_COD1_ACTOR_CONFIGS (MAX_COD1_ACTOR_ORIGINAL + MAX_COD1_ACTOR_RESERVE)
-#if CS_COD1_ACTOR_RESERVE < CS_MAX || CS_COD1_ACTOR_EXTRA + MAX_COD1_ACTOR_EXTRA > CS_COD1_SHADERS
+/* Reinforcements can introduce more than 256 distinct compositions in
+ * one map. Append the remaining gap above the legacy tag connections.
+ * Neither a retired actor nor a map-local respawn frees a snapshot ID. */
+#define CS_COD1_ACTOR_TAIL 1168
+#define MAX_COD1_ACTOR_TAIL (CS_COD1_ACTOR_RESERVE - CS_COD1_ACTOR_TAIL)
+#define MAX_COD1_ACTOR_CONFIGS (MAX_COD1_ACTOR_ORIGINAL + MAX_COD1_ACTOR_RESERVE + MAX_COD1_ACTOR_TAIL)
+#if CS_COD1_ACTOR_TAIL < CS_MAX || MAX_COD1_ACTOR_TAIL <= 0 || CS_COD1_ACTOR_EXTRA + MAX_COD1_ACTOR_EXTRA > CS_COD1_SHADERS
 #error CoD1 actor configurations overlap legacy or shader storage
 #endif
 static int C1TAW_ConfigIndex(unsigned slot){
  if(slot>=MAX_COD1_ACTOR_CONFIGS)return -1;
+ if(slot>=MAX_COD1_ACTOR_ORIGINAL+MAX_COD1_ACTOR_RESERVE)
+  return CS_COD1_ACTOR_TAIL+(int)(slot-MAX_COD1_ACTOR_ORIGINAL-MAX_COD1_ACTOR_RESERVE);
  if(slot>=MAX_COD1_ACTOR_ORIGINAL)return CS_COD1_ACTOR_RESERVE+(int)(slot-MAX_COD1_ACTOR_ORIGINAL);
  return slot<MAX_COD1_TURRET_ACTORS?CS_COD1_TURRET_ACTORS+(int)slot:
      CS_COD1_ACTOR_EXTRA+(int)(slot-MAX_COD1_TURRET_ACTORS);
@@ -38,6 +45,8 @@ static int C1TAW_ConfigSlot(int index){
   return MAX_COD1_TURRET_ACTORS+(index-CS_COD1_ACTOR_EXTRA);
  if(index>=CS_COD1_ACTOR_RESERVE&&index<CS_COD1_ACTOR_EXTRA)
   return MAX_COD1_ACTOR_ORIGINAL+(index-CS_COD1_ACTOR_RESERVE);
+ if(index>=CS_COD1_ACTOR_TAIL&&index<CS_COD1_ACTOR_RESERVE)
+  return MAX_COD1_ACTOR_ORIGINAL+MAX_COD1_ACTOR_RESERVE+(index-CS_COD1_ACTOR_TAIL);
  return -1;
 }
 static int C1TAW_ConfigValid(int index){
