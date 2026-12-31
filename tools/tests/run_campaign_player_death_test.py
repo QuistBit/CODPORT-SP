@@ -173,6 +173,34 @@ static float TestYaw(const float d[3]){
 #define COD1_LOCATION_TRACE_VERSION 1
 #endif
 @CONTEXT@
+#define g_gameskill testDifficulty
+static vmCvar_t testDifficulty;
+static int TestExplosiveDamage(gentity_t*targ,int mod,int damage){
+@SKILL@
+ return damage;
+}
+static void TestDifficulty(void){
+ static const int type[]={MOD_ROCKET,MOD_ROCKET_SPLASH,MOD_GRENADE,MOD_GRENADE_SPLASH};
+ static const int expected[]={250,750,900,900};
+ gentity_t*tank=g_entities+MAX_CLIENTS;
+ for(unsigned i=0;i<sizeof(type)/sizeof(type[0]);i++){
+  for(int skill=GSKILL_EASY;skill<=GSKILL_MAX;skill++){
+   g_gameskill.integer=skill;
+   assert(TestExplosiveDamage(g_entities,type[i],1000)==expected[skill]);
+   assert(TestExplosiveDamage(tank,type[i],1000)==1000);
+   assert(TestExplosiveDamage(tank,type[i],800)==800);
+   assert(TestExplosiveDamage(g_entities,MOD_UNKNOWN,1000)==1000);
+   campaign=0;
+   assert(TestExplosiveDamage(tank,type[i],1000)==expected[skill]);
+   tank->r.svFlags=SVF_CASTAI;assert(TestExplosiveDamage(tank,type[i],1000)==1000);
+   tank->r.svFlags=0;
+   g_gametype.integer=GT_TEAM;
+   assert(TestExplosiveDamage(g_entities,type[i],1000)==1000);
+   g_gametype.integer=GT_SINGLE_PLAYER;campaign=1;
+  }
+ }
+ puts("PASS player difficulty, original nonplayer direct and splash damage, legacy and multiplayer");
+}
 static void TestPlayerDie(gentity_t*self,gentity_t*inflictor,gentity_t*attacker,int damage,int meansOfDeath){
 @ENTRY@
  ++legacy;
@@ -265,6 +293,7 @@ int main(void){
  int amount;
  float dir[3]={1,0,0};
  level.clients=&client;level.time=c.now;
+ TestDifficulty();
  t->r.linked=qtrue;t->r.maxs[2]=48;t->r.mins[2]=-24;t->r.currentOrigin[2]=11;
  t->r.currentAngles[YAW]=90;t->r.contents=CONTENTS_BODY;t->s.weapon=WP_COLT;
  t->client=&client;client.ps.ammo[3]=30;
@@ -436,6 +465,7 @@ def main():
         return combat[start:combat.index(end, start)]
     code = code.replace("@PLAYER_HOST@", host)
     code = code.replace("@CONTEXT@", part("typedef struct GscCombatContext_s", "#if defined(COD1_LOCATION_TRACE_VERSION)"))
+    code = code.replace("@SKILL@", part("/* Difficulty scales explosive hits", "if ( !inflictor )", "void G_Damage("))
     code = code.replace("@ENTRY@", part("#if defined(COD1_GSC_TEST_WIP)", "//----(SA) commented out as we have no hook", "void player_die("))
     code = code.replace("@CAPTURE@", part("#if defined(COD1_GSC_TEST_WIP)", "if ( !targ->takedamage", "void G_Damage("))
     code = code.replace("@SOURCE@", part("if ( !inflictor )", "// shootable doors", "void G_Damage("))

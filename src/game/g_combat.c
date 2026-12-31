@@ -1025,7 +1025,14 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		}
 	}
 
-	if ( ( g_gametype.integer == GT_SINGLE_PLAYER ) && !( targ->r.svFlags & SVF_CASTAI ) ) { // the player
+	/* Difficulty scales explosive hits on the player. A native campaign
+	 * vehicle or script object need not carry the Cast AI flag. Preserve
+	 * its weapon damage, including a direct Panzerfaust impact. */
+	if ( ( g_gametype.integer == GT_SINGLE_PLAYER ) && !( targ->r.svFlags & SVF_CASTAI )
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP && defined(COD1_LOCATION_TRACE_VERSION)
+		 && ( targ == g_entities || !G_Cod1GscNativeCampaignActive() )
+#endif
+	) {
 		switch ( mod )
 		{
 		case MOD_GRENADE:
