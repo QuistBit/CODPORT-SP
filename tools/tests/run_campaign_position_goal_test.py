@@ -40,6 +40,7 @@ typedef struct {
  struct {int top,command_count,stack[4];struct {int operation,state;}commands[1];} critical;
  cod1ActorScriptedController_t scriptedController;
  cod1ActorGoalSnapshot_t goal;
+ unsigned char rawGoalCell078f;
  struct {int busy,model,active;} motion;
  struct {int active,coverRoot;uint64_t receipt;GscEntityRef enemy;} combat;
  cod1ActorTurretMount_t turretMount;
@@ -298,7 +299,7 @@ static void moving_commands(const C1ControllerOperation*o,const cod1ActorRecord_
  a->scriptedAux.link=FRESH_LINK_UNATTACHED;
  assert(!memcmp(a,owner,sizeof(*a)));cod1FaceFrames[0]=f;*a=saved;
 }
-static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,int source,int direct,int base){
+static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,int source,int direct,int base,int arrived){
  cod1ActorRecord_t a=*owner,before;
  C1ControllerOperation op={0};
  cod1ActorScriptedController_t*m=&a.scriptedController;
@@ -395,7 +396,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   ++s->claimGraph;assert(!ActorControllerRecordDomain(&op,&a));--s->claimGraph;
   a.turretMount.claimedNode40=0;assert(!ActorControllerRecordDomain(&op,&a));a.turretMount.claimedNode40=1;
   ++a.critical.commands[0].operation;assert(!ActorControllerRecordDomain(&op,&a));--a.critical.commands[0].operation;
-  assert(Cod1ActorStateConsume(&actual,&queue,op.now,&callbacks));
+  assert(ActorControllerScriptStart(&op,&actual,&queue));
   assert(actual.top==1&&actual.stack[1]==9&&actual.stack[0]==1&&m->force250&&!queue.command_count);
   assert(!a.mapPath.frame&&!a.pathGraphReceipt&&!C1PFWord(path,0x380));
   assert(a.mapPath.push.heldNode==(replace?155:0)&&a.turretMount.claimedNode40==replace);
@@ -409,6 +410,14 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   assert(ActorMapScriptedStack(l,&a,seal.identity,8));*s=saved;
   return;
  }
+ if(arrived){
+  assert(base==4&&(source==2||source==3));
+  a.turretMount.currentTop=actual.top=1;
+  a.turretMount.currentStack[1]=actual.stack[1]=COD1_CRITICAL_STATE;
+  a.critical.commands[0].operation=queue.commands[0].operation=1;
+  before=a;assert(!ActorControllerScriptStart(&op,&actual,&queue));
+  a.rawGoalCell078f=1;
+ }
  before=a;
  assert(ActorControllerRecordDomain(&op,&a));
  if(base==2&&!search)moving_commands(&op,&a);
@@ -421,6 +430,12 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  BAD_PUSH(a.scriptedController.force250);BAD_PUSH(a.scriptedController.actorSerial);
  BAD_PUSH(a.combat.active);BAD_PUSH(a.pathPlanning);BAD_PUSH(a.mapPath.contact.serial);
  BAD_PUSH(a.critical.stack[0]);BAD_PUSH(a.turretMount.currentStack[0]);
+ if(arrived){
+  BAD_PUSH(a.rawGoalCell078f);BAD_PUSH(a.mapPath.category);BAD_PUSH(op.q.step.frame_generation);
+  BAD_PUSH(a.turretMount.currentStack[1]);BAD_PUSH(a.turretMount.claimedNode40);
+  ++queue.commands[0].operation;assert(!ActorControllerScriptStart(&op,&actual,&queue));
+  --queue.commands[0].operation;
+ }
  if(base==2){
   BAD_PUSH(m->timer28);BAD_PUSH(a.defaults.allocation.cell0120);BAD_PUSH(a.mapPath.category);
   BAD_PUSH(a.combat.receipt);BAD_PUSH(a.combat.enemy.generation);BAD_PUSH(s->enemy.slot);
@@ -437,7 +452,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   assert(!ActorControllerRecordDomain(&op,&a));C1PFSetShort(path,0x382,4);
  }
  assert(!memcmp(&before,&a,sizeof(a)));
- assert(Cod1ActorStateConsume(&actual,&queue,op.now,&callbacks));
+ assert(ActorControllerScriptStart(&op,&actual,&queue));
  assert(actual.top==1&&actual.stack[1]==9&&m->force250&&!queue.command_count);
  assert(actual.stack[0]==base&&queue.stack[0]==base&&actual.base_entered_ms==1400);
  assert(a.mapPath.push.selection==m->selectionSerial&&a.mapPath.push.registration==7&&
@@ -836,16 +851,17 @@ static void first_visit(void){
     }
     for(int source=1;source<=3;source++)for(int direct=0;direct<=1;direct++)
     {
-     moving_push(&l,p,source,direct,4);
-     moving_push(&l,p,source,direct,2);
-     if(!direct&&(source==1||source==3))moving_push(&l,p,source,direct,1);
+     moving_push(&l,p,source,direct,4,0);
+     if(source!=1)moving_push(&l,p,source,direct,4,1);
+     moving_push(&l,p,source,direct,2,0);
+     if(!direct&&(source==1||source==3))moving_push(&l,p,source,direct,1,0);
     }
     {
      cod1ActorRecord_t seeking=*p;
      seeking.positionAssignment=seeking.initialGoalAssignment=0;
      seeking.goal.assignment=1;seeking.goal.assigned=seeking.goal.changed=0;
      memset(&seeking.goal.node,0,sizeof(seeking.goal.node));
-     moving_push(&l,&seeking,GSC_MAP_REACQUIRE,1,2);
+     moving_push(&l,&seeking,GSC_MAP_REACQUIRE,1,2,0);
     }
     scripted_goal(&l,p);
     *p=original;cod1Nodes[2].type=1;
@@ -1027,7 +1043,7 @@ static void first_visit(void){
  assert(tracked==accepted);
  puts("PASS 256 first and repeated held SELECT owners with an outgoing assignment");
  printf("PASS direct tree binds, revisits and scripted comparisons across %d selections\n",tracked);
- printf("PASS 768 goal and 768 combat PUSH transitions, area carry, record retargeting and POP to the same base\n");
+ printf("PASS 768 goal and 768 combat PUSH transitions, 512 arrival replacements, area carry, record retargeting and POP to the same base\n");
  printf("PASS 2176 placed node dispatches, 128 first and retained run selections, stale identities\n");
  printf("PASS 128 placed cover targets through scripted PUSH, first update, rebase and POP\n");
  printf("PASS 128 placed and 128 spawned INIT owners, all 17 node classes, narrow path-node requests and invalid classes\n");
@@ -1306,7 +1322,7 @@ def main():
         "ActorControllerFreshDomain", "ActorMapScriptedGoal", "ActorMapScriptedStartDomain",
         "ActorMapFirstRecordGoal", "ActorMapRecordGoal", "ActorCustomGroundPush", "ActorCustomCoverPush", "ActorMapRouteScriptOwner", "ActorMapMovementBeforePush", "ActorMapRouteScript",
         "ActorMapRouteEnter", "ActorMapRestartPosition", "ActorMapRestartSelection", "ActorMapScriptedPredecessor", "ActorControllerRecordDomain",
-        "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback")) + "\n" + function(route, "ActorMapScriptedResumeOwner"))
+        "ActorControllerRouteEmptyEnter", "ActorControllerStateCallback", "ActorControllerScriptStart")) + "\n" + function(route, "ActorMapScriptedResumeOwner"))
     code = code.replace("@COMMAND@", function(route, "ActorMapPathCommandCurrent"))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)

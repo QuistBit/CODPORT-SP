@@ -801,11 +801,21 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
   if(m->lastSelectionFrame!=frame-1)return 0;
  }else if(m->currentSource==GSC_MAP_CUSTOM){
   if(!ActorCustomScriptOwner(a,program))return 0;
- }else if(a->critical.command_count!=1||a->critical.commands[0].state!=9||
-          (a->turretMount.currentTop?
-           (a->turretMount.currentTop!=1||a->turretMount.currentStack[0]!=1||
-            a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||a->critical.commands[0].operation!=1):
-           a->critical.commands[0].operation!=2))return 0;
+  }else{
+   if(a->critical.command_count!=1||a->critical.commands[0].state!=9)return 0;
+   if(a->turretMount.currentTop){
+    if(a->turretMount.currentTop!=1||a->turretMount.currentStack[1]!=COD1_CRITICAL_STATE||
+       a->critical.commands[0].operation!=1)return 0;
+    /* A goal notification can resume a script before the last travel
+     * action has popped. Replace 8 with 9 on that same arrival, keeping
+     * the underlying 4 for RESUME after the scripted animation. */
+    if(a->turretMount.currentStack[0]!=1&&
+       (a->turretMount.currentStack[0]!=4||a->combat.active||a->turretMount.claimedNode40||
+        a->rawGoalCell078f!=1||m->lastSelectionFrame!=frame-1||
+        (m->currentSource!=2&&m->currentSource!=3)||a->mapPath.kind||
+        a->mapPath.category!=1||a->pathGraphReceipt!=a->goalGraphReceipt))return 0;
+   }else if(a->critical.commands[0].operation!=2)return 0;
+  }
  if(a->mapPath.frame!=m->lastSelectionFrame||
     a->mapPath.source!=m->currentSource||a->mapPath.kind!=m->nativeClass268||
     !a->mapPath.goal||a->mapPath.goal!=a->goal.assignment||
@@ -1285,7 +1295,8 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
    if(phase==COD1_ACTOR_STATE_EXIT&&state==10&&related==9){*out=0;return 1;}
   }
   if(phase==COD1_ACTOR_STATE_EXIT&&state==COD1_CRITICAL_STATE&&related==9&&
-     a->turretMount.currentTop==1&&a->turretMount.currentStack[0]==1){*out=0;return 1;}
+      a->turretMount.currentTop==1&&
+      (a->turretMount.currentStack[0]==1||a->turretMount.currentStack[0]==4)){*out=0;return 1;}
   if(phase==COD1_ACTOR_STATE_SUSPEND&&state==a->turretMount.currentStack[0]&&related==9){*out=0;return 1;}
   if(phase!=COD1_ACTOR_STATE_ENTER||state!=9||related!=a->turretMount.currentStack[1]||!ActorMapRouteEnter(o,a))return 0;
  }else if(a->turretMount.currentStack[0]==2||a->turretMount.currentStack[0]==1){
@@ -1325,6 +1336,21 @@ static int ActorControllerReplacement(const GscMainReplacementService*service,in
   (!service->context||!ActorControllerWorkspacePrivate(service->context,1))&&
   service->run(service->context,phase,selection,ActorControllerCurrent,o);
 }
+/* A queued script can enter over the bare base or replace its final
+ * critical action. Only a verified movement handoff can replace 8 on 4. */
+static int ActorControllerScriptStart(C1ControllerOperation*o,cod1ActorActualState_t*actual,
+ cod1ActorCriticalState_t*queue){
+ cod1ActorRecord_t*a=o->stage;
+ const int base=actual->stack[0];
+ cod1ActorStateCallbacks_t cb={o,ActorControllerStateCallback};
+ if(actual->top&&(actual->top!=1||actual->stack[1]!=COD1_CRITICAL_STATE||
+    (base!=1&&(base!=4||!ActorMapRouteScript(o,a)))))return 0;
+ if(queue->command_count!=1||queue->commands[0].operation!=(actual->top?1:2)||queue->commands[0].state!=9||
+    queue->top!=1||queue->stack[0]!=base||queue->stack[1]!=9||
+    a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY)return 0;
+ return Cod1ActorStateConsume(actual,queue,o->now,&cb)&&actual->top==1&&
+    actual->stack[0]==base&&actual->stack[1]==9;
+}
 #include "g_cod1_actor_locomotion_select.inc"
 int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
  GscActorControllerSelection*out,char*error,size_t cap,int(*current)(void*),void*ctx,const GscMainReplacementService*service){
@@ -1353,12 +1379,8 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
   if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||actual.stack[0]!=4||
      actual.stack[1]!=9||!m->force250||queue.command_count)goto done;
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
- }else if(actual.top==0||(base==1&&actual.top==1&&actual.stack[1]==COD1_CRITICAL_STATE)){
-  if(queue.command_count!=1||queue.commands[0].operation!=(actual.top?1:2)||queue.commands[0].state!=9||
-     queue.top!=1||queue.stack[0]!=base||queue.stack[1]!=9||
-     a->scriptedAux.prefix!=FRESH_PREFIX_QUEUE_COMMITTED||a->scriptedAux.record!=FRESH_AUX_EMPTY)goto done;
-  cb.context=o;cb.invoke=ActorControllerStateCallback;
-  if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||actual.stack[0]!=base||actual.stack[1]!=9)goto done;
+ }else if(actual.top==0||(actual.top==1&&actual.stack[1]==COD1_CRITICAL_STATE)){
+  if(!ActorControllerScriptStart(o,&actual,&queue))goto done;
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  }else if(o->map.bank.program?ActorMapReplaceRow(o,a):InstructorReplaceRow(o,a)){
   /* 57610..57634 frees only the old 0x68-byte record and clears its
