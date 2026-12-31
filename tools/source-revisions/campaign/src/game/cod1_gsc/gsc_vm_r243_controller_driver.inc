@@ -353,8 +353,8 @@ static int r243_map_endons_retired(const GscRuntime*r,const R243MapEndon*saved,i
  }
  return 1;
 }
-/* The actor can enter SET 6 after the outgoing MAIN has returned and
- * the last killanimscript subscriber has already gone away. 57080 still
+/* SET 6 can follow a normal return or this MAIN's own death endon,
+ * after its last killanimscript subscriber has gone away. 57080 still
  * notifies the entity and releases the handle. Only this replacement can
  * use an empty recipient set. It never grants a task resume or transfer. */
 static int r243_map_death_replaces_returned(const R243ControllerLease*l,const R243ControllerMainOwner*o){
@@ -368,7 +368,9 @@ static int r243_map_death_replaces_returned(const R243ControllerLease*l,const R2
     o->last_frame!=l->q.frame_generation-1||!o->runtime||o->runtime!=l->q.runtime_identity||
     !o->actor_serial||o->actor_serial!=l->q.actor_serial||!state_ref_equal(&l->q.entity,&o->entity)||
     !r243_main_task_owned(r,root,o->task_serial)||root->map_path_main!=root->serial||
-    root->status!=TASK_DEAD||root->depth||root->context_retired||root->host_entry_pins||
+    root->status!=TASK_DEAD||root->depth||root->host_entry_pins||
+    (root->context_retired?(root->context_retired!=1||o->death_endon_receipt!=o->receipt||root->endon_count):
+                           o->death_endon_receipt!=0)||
     root->retained_owner_refs!=1||root->initial_self.kind!=V_ENTITY||
     !state_ref_equal(&root->initial_self.entity,&o->entity)||
     !o->certificate.current||o->certificate.serial!=o->actor_serial||

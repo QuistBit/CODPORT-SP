@@ -368,7 +368,7 @@ typedef struct { uint64_t receipt; int(*current)(void); } GscMapExecutionCertifi
 typedef struct { uint64_t serial;Ref owner;int(*current)(void); } GscEntityExecutionCertificate;
 typedef struct {
  int used,initial_stop,ordinary_source;
- Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame,resumed_generation;
+ Ref entity;uint64_t actor_serial,runtime,selection,receipt,task_serial,last_frame,resumed_generation,death_endon_receipt;
  Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
 } R243ControllerMainOwner;
 typedef struct {
@@ -399,6 +399,7 @@ static int valid(void){return 1;}
 /* Keep a distinct target even with MSVC identical COMDAT folding. */
 static int other(void){return 0;}
 static int state_ref_equal(const Ref*a,const Ref*b){return !memcmp(a,b,sizeof(*b));}
+#define entity_ref_equal state_ref_equal
 static Task*task_at(const GscRuntime*r,int i){assert(i>=0&&i<3);return r->actors[i];}
 static int task_member(const GscRuntime*r,const Task*t){
  return t==r->actors[0]||t==r->actors[1]||t==r->actors[2];
@@ -452,6 +453,7 @@ static int entity_notify_internal(GscRuntime*r,const Ref*entity,const char*name)
  case 20:r->actors[1]->kill=1;break;
  case 21:r->actors[1]->certificate.current=other;break;
  case 22:t->initial_self.entity.generation++;break;
+  case 23:o->death_endon_receipt=0;break;
  }
  return 0;
 }
@@ -1041,7 +1043,7 @@ static void overlay_replacement_test(Task root,Task child,int source){
 }
 static void death_replacement_test(Task root,Task child){
  unsigned i;
- for(i=0;i<42;i++){
+ for(i=0;i<63;i++){
   GscRuntime r={0};Task t=root,later=child,copy;
   R243ControllerLease lease={0};
   R243ControllerMainOwner*o=r.r243_controller_main;
@@ -1060,6 +1062,35 @@ static void death_replacement_test(Task root,Task child){
   lease.map=o->map;lease.q.frame_generation=239;lease.q.locomotion_source=GSC_MAP_DEATH;
   lease.q.actor_serial=o->actor_serial=o->certificate.serial;
   lease.q.runtime_identity=o->runtime=63;
+  if(i>=42){
+   GscEntityRef source=o->entity;
+   t.status=TASK_EVENT;t.depth=5;t.context_retired=0;
+   o->ordinary_source=GSC_MAP_COMBAT;r.r243_controller_enabled=1;r.array_token=o->runtime;
+   switch(i){
+    case 44:source.generation++;break;
+    case 45:source.slot++;break;
+    case 46:t.map_path_main++;break;
+    case 47:t.retained_owner_refs=2;break;
+    case 48:t.host_entry_pins=1;break;
+    case 49:t.status=TASK_DEAD;break;
+    case 50:t.depth=0;break;
+    case 51:t.context_retired=1;break;
+    case 52:r.array_token++;break;
+    case 53:o->task_serial++;break;
+    case 54:o->initial_stop=1;break;
+    case 55:o->selection=0;break;
+    case 56:o->entity.epoch++;break;
+    case 57:r.r243_controller_enabled=0;break;
+   }
+   endon_map_main_death(&r,&t,&source,i==43?"killanimscript":"death");
+   assert(o->death_endon_receipt==((i==42||i>=58)?71:0));
+   t.status=TASK_DEAD;t.depth=0;t.context_retired=1;t.endon_count=0;
+   if(i==58)o->death_endon_receipt++;
+   if(i==59)t.endon_count=1;
+   if(i==60)t.context_retired=0;
+   if(i==61)endingFault=23;
+   if(i==62)endingFault=22;
+  }
   switch(i){
    case 0:later.status=TASK_DEAD;break;
    case 1:break;
@@ -1105,18 +1136,20 @@ static void death_replacement_test(Task root,Task child){
    case 41:later.kill=1;break;
   }
   x.lease=&lease;x.owner=o;x.seal=*o;copy=later;
-  assert(r243_map_death_replaces_returned(&lease,o)==(i<=6||(i>=34&&i<41)));
-  assert(r243_replace_main(&x,0,3,replacement_current,&r)==(i<=6||i>=34));
-  if(i<=6||i>=34){
+  const int accepted=i<=6||i==42;
+  const int admitted=accepted||(i>=34&&i<=41)||i>=61;
+  assert(r243_map_death_replaces_returned(&lease,o)==(admitted&&i!=41));
+  assert(r243_replace_main(&x,0,3,replacement_current,&r)==admitted);
+  if(admitted){
    assert(!notified&&x.next==1&&o->used&&t.retained_owner_refs==1);
-   assert(r243_replace_main(&x,1,3,replacement_current,&r)==(i<=6));
+   assert(r243_replace_main(&x,1,3,replacement_current,&r)==accepted);
    assert(notified==1);
   }else assert(!notified);
-  assert((i<=6)?(!o->used&&!t.retained_owner_refs):(o->used&&t.retained_owner_refs));
+  assert(accepted?(!o->used&&!o->death_endon_receipt&&!t.retained_owner_refs):(o->used&&t.retained_owner_refs));
   if(i!=36&&i!=37)assert(!memcmp(&copy,&later,sizeof(copy)));
  }
  endingFault=notified=0;
- puts("PASS 42 death replacements of returned MAIN, exact subscriptions, identity checks and post-notify changes");
+ puts("PASS 63 MAIN replacements after return or death endon, exact subscriptions, identity checks and post-notify changes");
 }
 int main(void){
  scripted_death_test();
@@ -1278,6 +1311,7 @@ def main():
     controller = (CAMPAIGN / "gsc_vm_r243_controller_driver.inc").read_text(encoding="utf-8")
     start = controller.index("/* One select call owns the old reference")
     kill = controller[start:controller.index("int gsc_runtime_r243_controller_prefix(", start)]
+    kill += "\n" + read_function(CAMPAIGN / "gsc_vm_endon.inc", "static void endon_map_main_death(")
     death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_scripted_death(")
     returned_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_death_returned(")
     end_death = read_function(CAMPAIGN / "gsc_vm_locomotion_main.inc", "static int locomotion_end_death(")

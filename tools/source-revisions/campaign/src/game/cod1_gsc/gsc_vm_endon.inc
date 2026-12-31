@@ -124,6 +124,25 @@ static int endon_matches_owner(const GscRuntime *r,const Task *task,
 static int endon_matches(const GscRuntime *r,const Task *task,const GscEntityRef *owner,const char *event) {
     return endon_matches_owner(r,task,owner,event,0);
 }
+/* A nested function can register self endon("death") on the actor's
+ * current MAIN. The event retires its continuation before the next
+ * controller pass. Keep the cause on that exact retained handle only. */
+static void endon_map_main_death(GscRuntime *r,Task *t,const GscEntityRef *owner,const char *event) {
+    size_t i;
+    if(!r->map_actor_animations_enabled||!r->r243_controller_enabled||strcmp(event,"death")||
+       !t->serial||t->map_path_main!=t->serial||t->status==TASK_DEAD||t->context_retired||
+       t->depth<=0||t->retained_owner_refs!=1||t->host_entry_pins||t->initial_self.kind!=V_ENTITY||
+       !entity_ref_equal(&t->initial_self.entity,owner))return;
+    for(i=0;i<sizeof(r->r243_controller_main)/sizeof(r->r243_controller_main[0]);i++){
+        R243ControllerMainOwner *o=r->r243_controller_main+i;
+        if(o->used&&o->task==t&&o->task_serial==t->serial&&o->receipt&&o->selection&&
+           !o->initial_stop&&o->ordinary_source&&o->runtime==r->array_token&&
+           entity_ref_equal(&o->entity,owner)){
+            o->death_endon_receipt=o->receipt;
+            return;
+        }
+    }
+}
 static void endon_cancel_source(GscRuntime *r,const VmEventSource *source,const char *event) {
     int n;if(!r->endon_enabled)return;
     for(n=0;n<r->task_count;n++) {
@@ -141,8 +160,10 @@ static void endon_cancel_source(GscRuntime *r,const VmEventSource *source,const 
                 memset(task->endon+task->endon_count,0,sizeof(task->endon[0]));
                 continue;
             }
-            if(source->scope==EVENT_ENTITY)
+            if(source->scope==EVENT_ENTITY){
+                endon_map_main_death(r,task,&source->entity,event);
                 native_turret_endon_cancelled(r,task,&source->entity,event,0);
+            }
             task_retire_context(r,task);
             clear_wait_owner(task);task->blast_wait_serial=0;
             memset(task->endon,0,sizeof(task->endon));task->endon_count=0;
