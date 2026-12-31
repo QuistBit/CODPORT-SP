@@ -23,7 +23,7 @@ typedef struct {
  uint64_t serial;
  GscEntityRef occupiedGun,requestedGun;
 } cod1ActorTurretMount_t;
-typedef struct {int nativeClass268,initialized,initTask,entered,resumed4,invalid,force250,currentSource,timer28,lastCategory258,requestedCategory260;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
+typedef struct {int nativeClass268,initialized,initTask,entered,resumed4,invalid,force250,currentSource,timer28,lastCategory258,requestedCategory260,painHeldNode;uint64_t selectionSerial,actorSerial,lastSelectionFrame,runtime,catalog;} cod1ActorScriptedController_t;
 typedef struct {
  struct {GscEntityRef entityGoal;unsigned node0040,node004c;float position[3];} rawGoal;
  uint64_t claimGraph,chainGraph;unsigned followPending;
@@ -183,8 +183,7 @@ static int ActorFactoryCompletedTarget(const cod1ActorLease_t*l,uint64_t runtime
  return factory&&valid&&runtime&&catalog;
 }
 
-static int ActorMapPainCurrent(const cod1ActorRecord_t*a){return 0;}
-static int ActorMapPainSource(const cod1ActorRecord_t*a){return 0;}
+@PAIN_SOURCE@
 typedef struct {cod1ActorLease_t lease;} C1MCPrepared;
 static int ActorMapGunnerDeath(const cod1ActorRecord_t*a){return 0;}
 static int ActorMapDeathSource(const cod1ActorRecord_t*a){return 0;}
@@ -332,6 +331,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  m->currentSource=a.mapPath.source=source;m->selectionSerial=direct?1:3;
  m->lastSelectionFrame=a.mapPath.frame=70;a.mapPath.goal=a.goal.assignment;
  const int search=source==GSC_MAP_REACQUIRE,aim=source==GSC_MAP_COMBAT;
+ const int pain=source==GSC_MAP_PAIN,pathMove=source!=1&&!search&&!aim&&!pain;
  a.mapPath.category=search?2:source==1?7:1;
  if(search)m->timer28=210;
  if(aim){m->timer28=200;a.defaults.allocation.cell0120=3;a.mapPath.category=4;}
@@ -340,7 +340,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   a.mapPath.releasedFrame=60;a.mapPath.releasedTree=seal.identity;a.mapPath.releasedSerial=6;
   a.mapPath.releasedLeaf=25;a.mapPath.releasedSlot=30;a.mapPath.releasedSelection=2;
  }
- if(source!=1&&!search&&!aim){
+ if(pathMove){
   a.pathGraphReceipt=a.goalGraphReceipt;
   C1PFSetShort(path,0x380,4);C1PFSetShort(path,0x382,4);C1PFSetShort(path,0x386,1);
   C1PFSetFloat(path,2*28,2);C1PFSetFloat(path,2*28+16,1);C1PFSetFloat(path,2*28+20,6);
@@ -412,6 +412,12 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
   assert(ActorMapScriptedStack(l,&a,seal.identity,8));*s=saved;
   return;
  }
+ if(pain){
+  m->timer28=500;a.defaults.allocation.cell0120=1;a.mapPath.category=4;
+  a.turretMount.currentTop=actual.top=1;
+  a.turretMount.currentStack[1]=actual.stack[1]=7;
+  a.critical.commands[0].operation=queue.commands[0].operation=1;
+ }
  if(arrived){
   assert((base==4&&(source==2||source==3))||(base==2&&aim));
   a.turretMount.currentTop=actual.top=1;
@@ -435,6 +441,15 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  BAD_PUSH(a.scriptedController.force250);BAD_PUSH(a.scriptedController.actorSerial);
  BAD_PUSH(a.combat.active);BAD_PUSH(a.pathPlanning);BAD_PUSH(a.mapPath.contact.serial);
  BAD_PUSH(a.critical.stack[0]);BAD_PUSH(a.turretMount.currentStack[0]);
+ if(pain){
+  BAD_PUSH(m->timer28);
+  BAD_PUSH(a.mapPath.category);BAD_PUSH(m->painHeldNode);BAD_PUSH(op.q.step.frame_generation);
+  BAD_PUSH(a.turretMount.currentStack[1]);BAD_PUSH(a.turretMount.claimedNode40);
+  BAD_PUSH(a.defaults.allocation.cell0120);BAD_PUSH(a.pathGraphReceipt);BAD_PUSH(a.mapPath.kind);
+  C1PFSetWord(path,0x380,1);assert(!ActorControllerRecordDomain(&op,&a));C1PFSetWord(path,0x380,0);
+  ++queue.commands[0].operation;assert(!ActorControllerScriptStart(&op,&actual,&queue));
+  --queue.commands[0].operation;
+ }
  if(arrived){
   if(!aim)BAD_PUSH(a.rawGoalCell078f);
   BAD_PUSH(a.mapPath.category);BAD_PUSH(op.q.step.frame_generation);
@@ -453,7 +468,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  }
  if(direct){BAD_PUSH(a.mapPath.directInit);BAD_PUSH(a.mapPath.directTree);}
  else {BAD_PUSH(a.mapPath.releasedSelection);BAD_PUSH(a.mapPath.releasedTree);}
- if(source!=1&&!search&&!aim){
+ if(pathMove){
   BAD_PUSH(a.pathGraphReceipt);C1PFSetShort(path,0x382,3);
   assert(!ActorControllerRecordDomain(&op,&a));C1PFSetShort(path,0x382,4);
  }
@@ -463,8 +478,8 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  assert(actual.stack[0]==base&&queue.stack[0]==base&&actual.base_entered_ms==1400);
  assert(a.mapPath.push.selection==m->selectionSerial&&a.mapPath.push.registration==7&&
         !a.mapPath.directInit&&!a.mapPath.releasedTree&&!a.mapPath.frame&&!a.pathGraphReceipt);
- assert(!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==(source!=1&&!search&&!aim));
- if(source!=1&&!search&&!aim)assert(C1PFFloat(path,0x3b0)==13);
+ assert(!C1PFWord(path,0x380)&&C1PFShort(path,0x386)==pathMove);
+ if(pathMove)assert(C1PFFloat(path,0x3b0)==13);
  a.turretMount.currentTop=1;a.turretMount.currentStack[1]=9;a.critical.command_count=0;
  m->force250=0;before=a;
  assert(ActorControllerRecordDomain(&op,&a));
@@ -476,7 +491,7 @@ static void moving_push(const cod1ActorLease_t*l,const cod1ActorRecord_t*owner,i
  assert(ActorMapScriptedStartDomain(l,&a)&&!memcmp(&owner->goal,&a.goal,sizeof(a.goal)));
  assert(ActorMapStartPredecessor(&seal,l,&a,r,&f));
  assert(ActorMapScriptedGoalPath(&a,seal.identity,8));
- if(source!=1&&!search&&!aim){
+ if(pathMove){
   assert(!ActorMapScriptedGoalPath(&a,seal.identity+1,8));
   assert(!ActorMapScriptedGoalPath(&a,seal.identity,7));
 #define BAD_GOAL_ROUTE(x) do{++(x);assert(!ActorMapScriptedGoalPath(&a,seal.identity,8));--(x);}while(0)
@@ -863,6 +878,7 @@ static void first_visit(void){
      p->mapPath.directInit++;assert(!ActorMapOrdinaryRegistration(&move,p,&registered));
      *p=saved;factory=1;
     }
+    moving_push(&l,p,GSC_MAP_PAIN,0,4,0);
     for(int source=1;source<=3;source++)for(int direct=0;direct<=1;direct++)
     {
      moving_push(&l,p,source,direct,4,0);
@@ -1301,6 +1317,8 @@ def main():
     perception = (ROOT / "src/game/gsc_host/g_cod1_actor_map_perception.inc").read_text(encoding="utf-8")
     actual.append(function(perception, "ActorMapCombatReturnSame"))
     code = FIXTURE.replace("@ACTUAL@", "\n".join(actual))
+    code = code.replace("@PAIN_SOURCE@", function(selection, "ActorMapPainCurrent") + "\n" +
+                        function(selection, "ActorMapPainSource"))
     step = (ROOT / "src/game/gsc_host/g_cod1_actor_path_step.inc").read_text(encoding="utf-8")
     assert "ActorRouteTrace,ActorMapReplanPinned,c" in function(step, "ActorMapWallPlan")
     endpoint = (ROOT / "src/game/gsc_host/g_cod1_actor_route.inc").read_text(encoding="utf-8")

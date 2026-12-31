@@ -765,6 +765,8 @@ static int ActorCustomScriptOwner(const cod1ActorRecord_t*,uint64_t);
 static int ActorMapCombatStopped(const cod1ActorRecord_t*);
 static int ActorMapClearPath(cod1ActorRecord_t*,const float*);
 static int ActorMapDirectInitOwner(const cod1ActorRecord_t*,const cod1ActorLease_t*,uint64_t);
+static int ActorMapPainSource(const cod1ActorRecord_t*);
+static int ActorPainRelay(const cod1ActorLease_t*,int);
 /* A motion MAIN still owns its instructions between the animscripted PUSH
  * and the controller service which sends killanimscript. Check the same
  * movement, planned stack, graph and tree at both boundaries. Only SELECT
@@ -773,13 +775,16 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
  const cod1ActorRecord_t*before,uint64_t frame,uint64_t tree,uint64_t program){
  const cod1ActorScriptedController_t*m=&a->scriptedController;
  const int custom=!before&&ActorCustomGroundPush(a);
+ const int pain=m->currentSource==GSC_MAP_PAIN;
  const C1GARecord*r;
  if(l->actorIndex>=COD1_ACTOR_CAPACITY||!frame||!tree||!program||cod1NormalRecords[l->actorIndex]||
     !l->serial||a->serial!=l->serial||!ActorRefEqual(&a->owner,&l->entity)||
     !m->entered||!m->initialized||!m->initTask||m->invalid||m->force250||m->resumed4||
     m->actorSerial!=l->serial||!m->selectionSerial||m->selectionSerial==UINT64_MAX||
     !m->lastSelectionFrame||m->lastSelectionFrame>=frame||m->currentSource<1||
-    (m->currentSource>3&&m->currentSource!=GSC_MAP_CUSTOM&&
+    (pain&&(a->turretMount.currentStack[0]!=4||a->turretMount.claimedNode40||m->painHeldNode||
+      m->timer28!=500||m->lastSelectionFrame!=frame-1))||
+    (m->currentSource>3&&!pain&&m->currentSource!=GSC_MAP_CUSTOM&&
       ((m->currentSource!=GSC_MAP_REACQUIRE&&m->currentSource!=GSC_MAP_COMBAT)||!a->combat.active)&&
       !(a->turretMount.currentStack[0]==1&&m->currentSource>=GSC_MAP_COVER_FIRST&&
         m->currentSource<=GSC_MAP_COVER_LAST))||
@@ -812,6 +817,11 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
   if(!ActorCustomScriptOwner(a,program)||
      (a->mapPath.push.selection&&(a->mapPath.push.tree!=tree||
       a->mapPath.push.registration>r->notify->serial||m->lastSelectionFrame!=frame-1)))return 0;
+  }else if(pain){
+   /* A timed animscripted can replace a live injury reaction. Only
+    * the selected 4/7 with its retired path can enter 9 this way. */
+   if(!ActorMapPainSource(a)||a->critical.command_count!=1||
+      a->critical.commands[0].state!=9||a->critical.commands[0].operation!=1)return 0;
   }else{
    if(a->critical.command_count!=1||a->critical.commands[0].state!=9)return 0;
    if(a->turretMount.currentTop){
@@ -837,7 +847,7 @@ static int ActorMapRouteScriptOwner(const cod1ActorLease_t*l,const cod1ActorReco
      a->pathGraphReceipt||!ActorMapCombatStationary(a)))||
     /* OrdinaryStack would reject the prospective 9. Check the real
      * outgoing travel action against its own path and orientation. */
-    (m->currentSource!=GSC_MAP_CUSTOM&&m->currentSource!=GSC_MAP_COMBAT&&
+    (!pain&&m->currentSource!=GSC_MAP_CUSTOM&&m->currentSource!=GSC_MAP_COMBAT&&
      !(a->combat.active?(m->currentSource==GSC_MAP_REACQUIRE?ActorMapCombatSearching(a):
       (ActorMapCombatMoving(a)||ActorMapCombatStopped(a)||ActorMapCoverFiring(a))):ActorMapSelectedPath(a)))||
     (a->pathGraphReceipt&&!C1PFData((const unsigned char*)a->defaults.pathWords,
@@ -988,7 +998,8 @@ static int ActorMapRestartSelection(const C1ControllerOperation*o,const cod1Acto
     ActorMapQueuedSelection(o,cod1GenericActors+l->actorIndex);
 }
 static int ActorMapScriptedPredecessor(int source){
- return (source>=1&&source<=3)||source==GSC_MAP_REACQUIRE||source==GSC_MAP_COMBAT||source==GSC_MAP_CUSTOM||
+ return (source>=1&&source<=3)||source==GSC_MAP_REACQUIRE||source==GSC_MAP_COMBAT||
+        source==GSC_MAP_PAIN||source==GSC_MAP_CUSTOM||
         (source>=GSC_MAP_COVER_FIRST&&source<=GSC_MAP_COVER_LAST);
 }
 static int ActorControllerRecordDomain(const C1ControllerOperation*o,const cod1ActorRecord_t*a){
@@ -1327,6 +1338,10 @@ static int ActorControllerStateCallback(void*context,int phase,int state,int rel
        (phase==COD1_ACTOR_STATE_RESUME&&state==10&&related==COD1_CRITICAL_STATE))){*out=0;return 1;}
    if(phase==COD1_ACTOR_STATE_EXIT&&state==10&&related==9){*out=0;return 1;}
   }
+  /* Relay the remaining impact at publication, outside the private
+   * queue prediction. A replacement has no intervening RESUME 4. */
+  if(phase==COD1_ACTOR_STATE_EXIT&&state==7&&related==9&&
+     a->scriptedController.currentSource==GSC_MAP_PAIN){*out=0;return 1;}
   if(phase==COD1_ACTOR_STATE_EXIT&&state==COD1_CRITICAL_STATE&&related==9&&
       a->turretMount.currentTop==1&&
       (a->turretMount.currentStack[0]==1||a->turretMount.currentStack[0]==4||
@@ -1379,7 +1394,9 @@ static int ActorControllerScriptStart(C1ControllerOperation*o,cod1ActorActualSta
  cod1ActorRecord_t*a=o->stage;
  const int base=actual->stack[0];
  cod1ActorStateCallbacks_t cb={o,ActorControllerStateCallback};
- if(actual->top&&(actual->top!=1||actual->stack[1]!=COD1_CRITICAL_STATE||
+ if(actual->top==1&&actual->stack[1]==7){
+  if(base!=4||a->scriptedController.currentSource!=GSC_MAP_PAIN||!ActorMapRouteScript(o,a))return 0;
+ }else if(actual->top&&(actual->top!=1||actual->stack[1]!=COD1_CRITICAL_STATE||
      (base!=1&&((base!=4&&(base!=2||a->scriptedController.currentSource!=GSC_MAP_COMBAT))||
                 !ActorMapRouteScript(o,a)))))return 0;
  if(queue->command_count!=1||queue->commands[0].operation!=(actual->top?1:2)||queue->commands[0].state!=9||
@@ -1416,7 +1433,8 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
   if(!Cod1ActorStateConsume(&actual,&queue,o->now,&cb)||actual.top!=1||actual.stack[0]!=base||
      actual.stack[1]!=9||!m->force250||queue.command_count)goto done;
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
- }else if(actual.top==0||(actual.top==1&&actual.stack[1]==COD1_CRITICAL_STATE)){
+ }else if(actual.top==0||(actual.top==1&&(actual.stack[1]==COD1_CRITICAL_STATE||
+          (actual.stack[1]==7&&m->currentSource==GSC_MAP_PAIN&&o->map.bank.program)))){
   if(!ActorControllerScriptStart(o,&actual,&queue))goto done;
   ActorControllerActualCommit(a,&actual);ActorStateQueueCommit(a,&queue);
  }else if(o->map.bank.program?ActorMapReplaceRow(o,a):InstructorReplaceRow(o,a)){
@@ -1463,6 +1481,17 @@ int G_Cod1ActorSelectWithCleanup(void*u,const GscActorControllerRequest*input,
     if(a->mapPath.push.heldNode){
      if(a->mapPath.push.heldNode!=node.index+1||!a->turretMount.claimedNode40)goto done;
     }else if(a->turretMount.claimedNode40||!ActorClaimChange(&o->lease,o->now,NULL))goto done;
+   }
+   if(route&&m->currentSource==GSC_MAP_PAIN){
+    /* EXIT7 reports an injury once, even if its 500 ms wake has not
+     * run. Preserve any observation sent to this actor as well. */
+    const cod1ActorRecord_t*live=cod1Actors+o->lease.actorIndex;
+    if(!ActorPainRelay(&o->lease,o->now))goto done;
+    a->damageAttacker=live->damageAttacker;
+    a->damageWorldEpoch=live->damageWorldEpoch;
+    a->damageReportedEpoch=live->damageReportedEpoch;
+    a->observations=live->observations;
+    memcpy(a->observationTargets,live->observationTargets,sizeof(a->observationTargets));
    }
    /* Native 57127..57149 precede 57080. Seal the actual intermediate actor before calling the VM. */
    ++m->revision;

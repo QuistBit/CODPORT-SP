@@ -109,6 +109,7 @@ static int ActorMapQueuedSelection(const C1ControllerOperation*,const C1GARecord
 #define GSC_MAP_REACQUIRE 6
 #define GSC_MAP_COVER_FIRST 7
 #define GSC_MAP_COVER_LAST 16
+#define GSC_MAP_PAIN 18
 #define GSC_MAP_CUSTOM 19
 #define ActorMapRouteScript(...) 0
 #define ActorMapRouteEnter(...) 0
